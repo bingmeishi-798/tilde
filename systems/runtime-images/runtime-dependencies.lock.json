@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "baseImages": {
+    "go": "golang:1.26.10-bookworm@sha256:fe3da92a5cb2881e4aa75e625cb0b7c50571632fb4cf340cbe53e6ccdcffdd51",
+    "shell": "alpine:3.23.5@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40",
+    "meeting": "debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132",
+    "imageTools": "debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132",
+    "station": "node:24.22.1-bookworm-slim@sha256:1681862882da07ee5476fee047bcf34138833f1df42633bb25bcb0f438d5bf3d",
+    "codingSandbox": "node:24.22.1-trixie-slim@sha256:43b9ba1142b8dcf33fa8f922ca1be85714adc444e0586c7cf7726daaeabc1bea"
+  },
+  "packageSnapshot": "20261026T082042Z",
+  "npm": {
+    "package": "npm",
+    "version": "11.19.0",
+    "license": "Artistic-2.0",
+    "tarball": "https://registry.npmjs.org/npm/-/npm-11.19.0.tgz",
+    "integrity": "sha512-SDd/hHg3KqHE5Ht2NHWxNYNtqCQ2pXAPLl6OtQhPyED5PHsRfrOtO199MZTIG2cQoQ1ZRI9t28shrD+2cr3AAw=="
+  },
+  "npmSecurityPatches": {
+    "braceExpansion": {
+      "package": "brace-expansion",
+      "version": "5.0.11",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.11.tgz",
+      "integrity": "sha512-awigjhi6cLTh90bdw6+QJ9CtmJmyYhEIi70iCbc8Rozn04Fw9FeQIBjv/E22FFGuCGx1bLJyUfB64x/szUSXUg=="
+    },
+    "ipAddress": {
+      "package": "ip-address",
+      "version": "10.3.1",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/ip-address/-/ip-address-10.3.1.tgz",
+      "integrity": "sha512-1e9d3kb97NHJTIJDZW9rKqW2h6+dFa50Dy0fpPSMQp2ADje5gvKsXmdiK6dwY5t76TaTt5+P5N1Y/LoToIxP6g=="
+    },
+    "tar": {
+      "package": "tar",
+      "version": "7.5.21",
+      "license": "BlueOak-1.0.0",
+      "tarball": "https://registry.npmjs.org/tar/-/tar-7.5.21.tgz",
+      "integrity": "sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA=="
+    },
+    "undici": {
+      "package": "undici",
+      "version": "6.29.1",
+      "license": "MIT",
+      "tarball": "https://registry.npmjs.org/undici/-/undici-6.29.1.tgz",
+      "integrity": "sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA=="
+    }
+  },
+  "codex": {
+    "package": "@openai/codex",
+    "version": "0.163.0",
+    "license": "Apache-2.0",
+    "tarball": "https://registry.npmjs.org/@openai/codex/-/codex-0.163.0.tgz",
+    "integrity": "sha512-HNd7vR9oTK6M2ikxFnvNDCdYUgAsyo9VVnd5KnEd2ON0GYI++7MiX9XNPUkhtdgGKFPsWS+CEppQ1UU63uVhUw=="
+  },
+  "claude": {
+    "package": "@anthropic-ai/claude-code",
+    "version": "2.1.308",
+    "license": "SEE LICENSE IN README.md",
+    "tarball": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.308.tgz",
+    "integrity": "sha512-b2HnszgyN73wRTFP+IYPDJNn9ADXnG6jr26ibL+w03HSKqfb6GqE8Jnfr4mz37Zv4AT/NP+B5/3c1F89WTdWSA==",
+    "platformPackage": "@anthropic-ai/claude-code-linux-arm64",
+    "platformTarball": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64/-/claude-code-linux-arm64-2.1.308.tgz",
+    "platformIntegrity": "sha512-xtT2Cd7n+yZN9PiWbWHaZf9w25YflV+7VOX5IBPB/IWErKZFhsst2/Ay1tSgq/Mzp1vp56xwFRqPa6UAI9BZIw=="
+  },
+  "pi": {
+    "package": "@earendil-works/pi-coding-agent",
+    "version": "0.87.1",
+    "license": "MIT",
+    "tarball": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-0.87.1.tgz",
+    "integrity": "sha512-m8ArJUtVcQMSe1lLE/Ei7vX/JV7O39sWmWBsXV2NOU70F0qCp8GubA24pT3LnwTmM6LL2xV80/h6sQg85n69ew=="
+  },
+  "meetnative": {
+    "repository": "https://github.com/afk-surf/meetnative.git",
+    "revision": "f65f8ccfb804c90bc59f5d8690a29706b87f8239"
+  },
+  "claudeAmd64": {
+    "package": "@anthropic-ai/claude-code-linux-x64",
+    "version": "2.1.308",
+    "tarball": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.308.tgz",
+    "integrity": "sha512-ffUryevpH7POStPJ/xpUI5R1ozYbH9o/Dbh/xPSmyVJehELnRMZmRnejdQmq0TejOW/SbNnJFhCGMgwIsOqFTQ=="
+  },
+  "silkV3Decoder": {
+    "repository": "https://github.com/kn007/silk-v3-decoder",
+    "revision": "507be6bca8ce1fb977a061481f1d79e8c610e309",
+    "license": "MIT",
+    "tarball": "https://codeload.github.com/kn007/silk-v3-decoder/tar.gz/507be6bca8ce1fb977a061481f1d79e8c610e309",
+    "integrity": "sha512-twjdjYUpmUv0rQ8jeTPjl9N2VXa2jDUR8E5TlfS2Oj2M2aIoNyunYJzEd2gT2os/5s1tQKXy3IRuZoaH9o0SjA=="
+  },
+  "uv": {
+    "version": "0.12.22",
+    "image": "ghcr.io/astral-sh/uv:0.12.22@sha256:f513a91fc62fe7c17567eee97230dd198e43edb8a9fbecca843714a4358fe1bc",
+    "license": "MIT OR Apache-2.0"
+  }
+}

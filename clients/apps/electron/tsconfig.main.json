@@ -1,0 +1,84 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM"],
+    "tsBuildInfoFile": "../../../node_modules/.tmp/tsconfig.electron.main.tsbuildinfo",
+    "types": ["node", "@electron-forge/plugin-vite/forge-vite-env"],
+    "paths": {
+      "@comma/config": ["../../packages/config/src/index.ts"],
+      "@comma/core/contract": ["../../packages/core/src/contract.ts"],
+      "@comma/core/chat": ["../../packages/core/src/chat/public.ts"],
+      "@comma/core/markdown": ["../../packages/core/src/markdown/index.ts"],
+      "@comma/core/api-schemas": ["../../packages/core/src/comma/api-schemas.ts"],
+      "@comma/core/utility-protocol": [
+        "../../packages/core/src/hosts/utility-protocol.ts"
+      ],
+      "@comma/i18n": ["../../packages/i18n/src/index.ts"],
+      "@comma/native-bridge": ["../../packages/native-bridge/src/index.ts"],
+      "@comma/session-contract": ["../../packages/session-contract/src/index.ts"],
+      "@comma/core-kernel": ["../../packages/core-kernel/src/index.ts"],
+      "@comma/core-kernel/client": ["../../packages/core-kernel/src/client/index.ts"],
+      "@comma/core-kernel/testing": ["../../packages/core-kernel/src/testing.ts"],
+      "@comma/core-kernel/node-sql": ["../../packages/core-kernel/src/node-sql.ts"],
+      "@comma/core-kernel/web-worker": [
+        "../../packages/core-kernel/src/worker/relay.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/main.ts",
+    "src/main/**/*.ts",
+    "src/main/**/*.tsx",
+    "src/quick-chat-host/*.ts",
+    "src/app-version.ts",
+    "src/release-config.ts",
+    "native/macos/NotificationAuthorization/index.ts",
+    "native/macos/CableScanner/index.ts",
+    "native/macos/FileApplications/index.ts",
+    "native/macos/FontFamilies/index.ts",
+    "native/macos/KeychainPassword/index.ts",
+    "native/macos/SleepGuard/index.ts"
+  ],
+  "exclude": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "../../packages/**/*.test.*",
+    "../../packages/**/*.spec.*"
+  ],
+  "references": [
+    {
+      "path": "../../packages/app"
+    },
+    {
+      "path": "../../packages/chat-contract"
+    },
+    {
+      "path": "../../packages/config"
+    },
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/core-kernel"
+    },
+    {
+      "path": "../../packages/i18n"
+    },
+    {
+      "path": "../../packages/miniapp-sdk"
+    },
+    {
+      "path": "../../packages/native-bridge"
+    },
+    {
+      "path": "../../packages/recommendation-contract"
+    },
+    {
+      "path": "../../packages/session-contract"
+    },
+    {
+      "path": "../../packages/ui"
+    }
+  ]
+}

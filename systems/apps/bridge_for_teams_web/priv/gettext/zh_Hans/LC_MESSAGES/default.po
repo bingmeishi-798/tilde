@@ -1,0 +1,2171 @@
+# # "msgid"s in this file come from POT (.pot) files.
+# ##
+# ## Do not add, change, or remove "msgid"s manually here as
+# ## they're tied to the ones in the corresponding POT file
+# ## (with the same domain).
+# ##
+# ## Use "mix gettext.extract --merge" or "mix gettext.merge"
+# ## to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: zh_Hans\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:416
+#: lib/bridge_for_teams_web/dashboard/live/conversation_session_live/show.ex:135
+#: lib/bridge_for_teams_web/dashboard/live/conversation_session_live/show.ex:266
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4065
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4066
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6103
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7955
+msgid "Agent"
+msgstr "Agent"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4855
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4866
+msgid "Agent Swarm is still preparing. Retry shortly."
+msgstr "Agent Swarm 仍在准备中，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:175
+msgid "Agent Swarm not found."
+msgstr "未找到 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1083
+msgid "Agent archived."
+msgstr "已归档 Agent。"
+
+msgid "Agent not found."
+msgstr "未找到 Agent。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_plugins.ex
+msgid "Android admission status is unavailable. Try again shortly."
+msgstr "Android 准入状态暂不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_plugins.ex
+msgid "Android connector access is not enabled for this organization."
+msgstr "此组织未开通 Android 连接器访问。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Can't demote the last owner."
+msgstr "无法降级最后一位所有者。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Can't remove the last owner."
+msgstr "无法移除最后一位所有者。"
+
+#: lib/bridge_for_teams_web/dashboard/components/device_provisioning.ex:57
+#: lib/bridge_for_teams_web/dashboard/components/device_provisioning.ex:83
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:242
+#: lib/bridge_for_teams_web/dashboard/controllers/impersonation_html/new.html.heex:27
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:1214
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5070
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5263
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5565
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5710
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5809
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5859
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6116
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7492
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7918
+msgid "Cancel"
+msgstr "取消"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1528
+msgid "Connect deleted."
+msgstr "已删除连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1510
+msgid "Connect disabled."
+msgstr "已停用连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1519
+msgid "Connect enabled."
+msgstr "已启用连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4874
+msgid "Connect is missing required fields: %{fields}."
+msgstr "连接缺少必填字段：%{fields}。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:80
+msgid "Continue with SSO"
+msgstr "使用 SSO 继续"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1090
+msgid "Could not archive the agent."
+msgstr "无法归档该 Agent。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_projects.ex:59
+msgid "Could not create the Agent Swarm. Please try again."
+msgstr "无法创建 Agent Swarm，请重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:951
+msgid "Could not create the agent."
+msgstr "无法创建 Agent。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:848
+msgid "Could not remove access."
+msgstr "无法移除访问权限。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3691
+msgid "Could not save the configuration."
+msgstr "无法保存配置。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:145
+#: lib/bridge_for_teams_web/dashboard/live/new_home_live.ex:1143
+msgid "Could not send the message."
+msgstr "无法发送消息。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:818
+msgid "Could not update access role."
+msgstr "无法更新访问角色。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:786
+msgid "Could not update access."
+msgstr "无法更新访问权限。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4888
+msgid "Could not update the IM connect."
+msgstr "无法更新该 IM 连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Couldn't add %{email}."
+msgstr "无法添加 %{email}。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_projects.ex:48
+msgid "Couldn't create the Agent Swarm."
+msgstr "无法创建 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Couldn't remove member."
+msgstr "无法移除成员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't remove the OAuth app (%{reason})."
+msgstr "无法移除 OAuth 应用（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't save the OAuth app (%{reason})."
+msgstr "无法保存 OAuth 应用（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't save the SSO connection."
+msgstr "无法保存 SSO 连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:57
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:58
+msgid "Couldn't save the plugin."
+msgstr "无法保存插件。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't update organization."
+msgstr "无法更新组织。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Couldn't update role."
+msgstr "无法更新角色。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:231
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:318
+msgid "Create organization"
+msgstr "创建组织"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:86
+msgid "Create organization with invite code"
+msgstr "使用邀请码创建组织"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:758
+msgid "Email can't be blank."
+msgstr "邮箱不能为空。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/impersonation_html/new.html.heex:18
+msgid "Email or user ID"
+msgstr "邮箱或用户 ID"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:28
+msgid "Enter your organization to continue with SSO."
+msgstr "输入你的组织以使用 SSO 继续。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1329
+msgid "Device disconnected."
+msgstr "已断开设备连接。"
+
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:389
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:619
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live/catalog.ex:320
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3755
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7687
+msgid "Devices"
+msgstr "设备"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2197
+msgid "Feishu webhook connect ready."
+msgstr "飞书 webhook 连接已就绪。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/impersonation_html/new.html.heex:29
+msgid "Impersonate"
+msgstr "模拟登录"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/impersonation_html/new.html.heex:4
+msgid "Impersonate user"
+msgstr "模拟登录用户"
+
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:396
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:617
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3736
+msgid "Integrations"
+msgstr "集成"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:247
+msgid "Invite code"
+msgstr "邀请码"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Member not found."
+msgstr "未找到成员。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:433
+#: lib/bridge_for_teams_web/dashboard/live/conversation_session_live/show.ex:270
+msgid "Message"
+msgstr "消息"
+
+#: lib/bridge_for_teams_web/dashboard/components/device_provisioning.ex:35
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:215
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:303
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5149
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5154
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5495
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5594
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7465
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7723
+msgid "Name"
+msgstr "名称"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:732
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:798
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:828
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:858
+msgid "Only Agent Swarm admins can manage access."
+msgstr "只有 Agent Swarm 管理员才能管理访问权限。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:261
+msgid "Organization name"
+msgstr "组织名称"
+
+#: lib/bridge_for_teams_web/dashboard/live/home_live.ex:29
+msgid "Organization not found."
+msgstr "未找到组织。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:66
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:135
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:275
+msgid "Organization slug"
+msgstr "组织标识 (slug)"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:104
+msgid "Plugins are unavailable right now. Retry shortly."
+msgstr "插件暂时不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4860
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4886
+msgid "Salix is unavailable. Retry shortly."
+msgstr "Salix 不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4861
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4887
+msgid "Salix timed out. Retry shortly."
+msgstr "Salix 超时，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:26
+msgid "Sign in"
+msgstr "登录"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:324
+msgid "Sign in with SSO"
+msgstr "使用 SSO 登录"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:23
+msgid "Sign in with your organization account."
+msgstr "使用你的组织账号登录。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_skills.ex
+msgid "Skill not found."
+msgstr "未找到该技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1476
+msgid ""
+"Slack connect created. Open the install URL to finish the OAuth install."
+msgstr "已创建 Slack 连接。打开安装 URL 以完成 OAuth 安装。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/impersonation_html/new.html.heex:6
+msgid "Switch your dashboard session to another Bridge For Teams user."
+msgstr "将你的仪表盘会话切换为另一个 Bridge For Teams 用户。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4869
+msgid "That IM provider is not supported."
+msgstr "不支持该 IM 服务方。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4871
+msgid "That connect no longer exists."
+msgstr "该连接已不存在。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4878
+msgid ""
+"The provider rejected the connect setup. Check the app credentials and retry."
+msgstr "服务方拒绝了此连接设置。请检查应用凭据后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:729
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3108
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3181
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6302
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6818
+msgid "The runtime is not ready yet. Retry shortly."
+msgstr "运行时尚未就绪，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:233
+msgid "Use your invite code to create your organization and owner account."
+msgstr "使用你的邀请码创建组织和所有者账号。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:151
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:290
+msgid "Work email"
+msgstr "工作邮箱"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:432
+msgid "You"
+msgstr "你"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:309
+msgid "Your name"
+msgstr "你的姓名"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:534
+#: lib/bridge_for_teams_web/dashboard/live/new_home_live.ex:2080
+msgid "[image]"
+msgstr "[图片]"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:904
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:919
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:931
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:976
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:999
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1018
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1041
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1052
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1075
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1099
+msgid "Only Agent Swarm admins can manage agents."
+msgstr "只有 Agent Swarm 管理员才能管理 Agent。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1399
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1424
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2130
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2202
+msgid "Only Agent Swarm admins can manage integrations."
+msgstr "只有 Agent Swarm 管理员才能管理集成。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Only organization admins can change roles."
+msgstr "只有组织管理员才能更改角色。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Only organization admins can invite members."
+msgstr "只有组织管理员才能邀请成员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Only organization admins can manage settings."
+msgstr "只有组织管理员才能管理设置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+msgid "Only organization admins can remove members."
+msgstr "只有组织管理员才能移除成员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Runner API key not found."
+msgstr "未找到置备程序 API 密钥。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Couldn't revoke the runner API key (%{reason})."
+msgstr "无法吊销置备程序 API 密钥（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Couldn't rotate the runner API key (%{reason})."
+msgstr "无法轮换置备程序 API 密钥（%{reason}）。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1009
+msgid "Choose a model from the list before saving."
+msgstr "保存前请从列表中选择一个模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't save the model settings."
+msgstr "无法保存模型设置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "The default model must be one of the allowed models."
+msgstr "默认模型必须是允许的模型之一。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1579
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1657
+msgid "Account disconnected."
+msgstr "已断开账号连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:741
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3123
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3196
+msgid "Could not connect the account. Please try again."
+msgstr "无法连接账号，请重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1536
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1615
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1846
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6962
+msgid "Only Agent Swarm admins can connect accounts."
+msgstr "只有 Agent Swarm 管理员才能连接账号。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1559
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1637
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2230
+msgid "Only Agent Swarm admins can manage connected accounts."
+msgstr "只有 Agent Swarm 管理员才能管理已连接的账号。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:738
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2873
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3120
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3193
+msgid "Salix is unavailable right now. Retry shortly."
+msgstr "Salix 不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3111
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3114
+msgid "That platform isn't configured for your organization yet."
+msgstr "你的组织尚未配置该平台。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3117
+msgid "The platform rejected the authorization request."
+msgstr "该平台拒绝了授权请求。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:6825
+msgid "The runtime is unavailable right now. Retry shortly."
+msgstr "运行时当前不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:140
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:210
+msgid "We couldn't connect that account. Please try again."
+msgstr "无法连接该账号，请重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1206
+msgid "Could not delete the schedule."
+msgstr "无法删除该计划任务。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1184
+msgid "Only Agent Swarm admins can manage schedules."
+msgstr "只有 Agent Swarm 管理员才能管理计划任务。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:383
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1202
+msgid "That schedule no longer exists."
+msgstr "该计划任务已不存在。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3038
+msgid "Agent Swarm \"%{name}\" archived."
+msgstr "已归档 Agent Swarm“%{name}”。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3042
+msgid "Could not archive the Agent Swarm."
+msgstr "无法归档该 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:612
+msgid "Could not rename the Agent Swarm."
+msgstr "无法重命名该 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:718
+msgid ""
+"Couldn't verify the Agent Swarm state. Salix is unavailable — retry shortly."
+msgstr "无法确认 Agent Swarm 的状态。Salix 不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:686
+msgid "Only Agent Swarm admins can archive this Agent Swarm."
+msgstr "只有 Agent Swarm 管理员才能归档此 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:587
+msgid "Only Agent Swarm admins can rename this Agent Swarm."
+msgstr "只有 Agent Swarm 管理员才能重命名此 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:1075
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:387
+#: lib/bridge_for_teams_web/dashboard/components/layouts.ex:612
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3727
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5443
+msgid "Agents"
+msgstr "Agents"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid ""
+"App ID cannot be changed for an existing Feishu app. Delete it and add a new "
+"app instead."
+msgstr "已有飞书应用的 App ID 无法修改。请删除后重新添加应用。"
+
+msgid "At least one runner heartbeat is stale or unknown."
+msgstr "至少有一个 Runner 的心跳已过期或未知。"
+
+msgid "At least one runner is offline or failed."
+msgstr "至少有一个 Runner 已离线或失败。"
+
+msgid "At least one runner reports a critical status."
+msgstr "至少有一个 Runner 报告了严重状态。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Check local posture"
+msgstr "检查本机状态"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7993
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Checks ran, but Operations could not record them."
+msgstr "检查已运行，但运维记录写入失败。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:1124
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:1177
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4620
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4841
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:7014
+msgid "Connected"
+msgstr "已连接"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:206
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:823
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:827
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:834
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:5085
+msgid "Continue"
+msgstr "继续"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:44
+msgid "Continue as"
+msgstr ""
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid ""
+"Could not enable the Feishu bot. Enter the App Secret, or first enable SSO "
+"for this same Feishu App ID so the bot can reuse that secret."
+msgstr "无法启用飞书机器人。请填写 App Secret，或先为同一飞书 App ID 启用 SSO，让机器人复用该密钥。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1415
+msgid "Could not run Feishu checks."
+msgstr ""
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Could not run SSO checks."
+msgstr "无法运行 SSO 检查。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Could not save the Feishu app. Check the App ID and secret."
+msgstr "无法保存飞书应用。请检查 App ID 和密钥。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:674
+msgid "Could not save. Please try again."
+msgstr "保存失败,请重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "Could not update this CLI login request."
+msgstr "无法更新该 CLI 登录请求。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't remove the Feishu app (%{reason})."
+msgstr "无法移除飞书应用（%{reason}）。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:204
+msgid "Create an Agent Swarm first to connect accounts."
+msgstr "请先创建 Agent Swarm 再连接账号。"
+
+msgid "Delivery"
+msgstr "发送设置"
+
+msgid "Diagnostic recorded"
+msgstr "已记录诊断"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:464
+msgid "External user"
+msgstr "外部用户"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Feishu app not found."
+msgstr "未找到飞书应用。"
+
+#, fuzzy
+msgid "Gate"
+msgstr "授予时间"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Inspect status and logs"
+msgstr "检查状态与日志"
+
+msgid "Latest check snapshots are healthy."
+msgstr "最近的检查快照均正常。"
+
+msgid "Latest check: %{summary}"
+msgstr "最近检查：%{summary}"
+
+msgid "Latest diagnostic: %{summary}"
+msgstr "最近诊断：%{summary}"
+
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:115
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:502
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:1159
+msgid "Messaging"
+msgstr "消息"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "No Feishu app is enabled for sign-in yet."
+msgstr "尚未有飞书应用启用登录。"
+
+msgid "No check result observed"
+msgstr "尚未观测到检查结果"
+
+msgid "No gates recorded"
+msgstr "未记录检查项"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid ""
+"Only one Feishu app can be enabled for the group bot right now. Disable the "
+"existing bot app before enabling another."
+msgstr "目前只能为群机器人启用一个飞书应用。请先停用现有的机器人应用，再启用其他应用。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:734
+#, fuzzy
+msgid "Participant"
+msgstr "参与者"
+
+msgid "Recent bounded execution runs failed or were canceled."
+msgstr "最近的执行运行失败或被取消。"
+
+msgid "Recent bounded execution runs include critical failures."
+msgstr "最近的执行运行包含严重失败。"
+
+msgid "Recent check snapshots include critical failures."
+msgstr "最近的检查快照包含严重失败。"
+
+msgid "Recent check snapshots include failures."
+msgstr "最近的检查快照包含失败。"
+
+msgid "Recent checks need manual follow-up or were skipped."
+msgstr "最近的检查需要人工跟进或已跳过。"
+
+msgid "Recent operational events include critical alerts."
+msgstr "最近的运行事件包含严重告警。"
+
+msgid "Recent operational events include errors."
+msgstr "最近的运行事件包含错误。"
+
+msgid "Recent runs need manual follow-up or were skipped."
+msgstr "最近的运行需要人工跟进或已跳过。"
+
+msgid "Resource"
+msgstr "资源"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2192
+msgid ""
+"Reused the existing Feishu connect and refreshed its credentials from the "
+"org app."
+msgstr ""
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+msgid "Runners"
+msgstr "Runner 列表"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:45
+msgid "SSO"
+msgstr ""
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:202
+msgid "Signing you in..."
+msgstr ""
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "This CLI login has expired."
+msgstr "该 CLI 登录已过期。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "This CLI login request was not found."
+msgstr "未找到该 CLI 登录请求。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "This CLI login was already cancelled."
+msgstr "该 CLI 登录已被取消。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "This CLI login was already completed."
+msgstr "该 CLI 登录已完成。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4882
+msgid ""
+"This Feishu app is already connected to another Agent Swarm. Current "
+"limitation: one Feishu app can serve one Agent Swarm; delete the existing "
+"connect or use a different app."
+msgstr "这个飞书应用已连接到另一个 Agent Swarm。当前限制：一个飞书应用只能服务一个 Agent Swarm；请删除现有连接，或改用其他应用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "You do not have permission to approve CLI login requests."
+msgstr "你没有批准 CLI 登录请求的权限。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:676
+msgid "You're all set."
+msgstr "一切就绪。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:53
+msgid "or"
+msgstr ""
+
+msgid "system"
+msgstr "系统"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:426
+#, fuzzy
+msgid "user"
+msgstr "用户"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:624
+msgid "Attachment"
+msgstr "附件"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_projects.ex:85
+msgid ""
+"Org members can create only one Agent Swarm; you have already created yours."
+msgstr "普通成员只能创建一个 Agent Swarm；你已经创建过了。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1741
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2085
+msgid "A skill with that name already exists."
+msgstr "已存在同名技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1598
+#, fuzzy
+msgid "Account disabled."
+msgstr "已停用连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1607
+#, fuzzy
+msgid "Account enabled."
+msgstr "账号"
+
+msgid "Agent Swarms exist, but no runner is connected."
+msgstr "已有 Agent Swarm，但没有已连接的 Runner。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1334
+msgid "Could not disconnect the device."
+msgstr "无法断开该设备。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2548
+#, fuzzy
+msgid "Could not rebind the runtime."
+msgstr "无法重新绑定运行时。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Couldn't create the runner install command (%{reason})."
+msgstr "无法创建 runner 安装命令（%{reason}）。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1337
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1375
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1382
+msgid "Device not found."
+msgstr "未找到该设备。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1736
+msgid "Give the skill a name (letters or numbers)."
+msgstr "请为技能命名（使用字母或数字）。"
+
+msgid "Latest device event: %{summary}"
+msgstr "最近设备事件：%{summary}"
+
+msgid "No device diagnostic observed"
+msgstr "尚未观测到设备诊断"
+
+msgid "No runner heartbeat observed"
+msgstr "尚未观测到 Runner 心跳"
+
+#: lib/bridge_for_teams_web/dashboard/live/new_home_live.ex:994
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:641
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1275
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1294
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1307
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1346
+msgid "Only Agent Swarm admins can manage devices."
+msgstr "只有 Agent Swarm 管理员才能管理设备。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:107
+msgid "Only organization admins can manage plugins."
+msgstr "只有组织管理员才能管理插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2112
+msgid "SKILL.md frontmatter is missing its closing --- delimiter"
+msgstr "SKILL.md 的 frontmatter 缺少结尾的 --- 分隔符"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2115
+msgid "SKILL.md frontmatter needs a non-empty name (letters or numbers)"
+msgstr "SKILL.md 的 frontmatter 需要非空的 name（字母或数字）"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2101
+msgid "SKILL.md must be smaller than 200 KB."
+msgstr "SKILL.md 必须小于 200 KB。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2109
+msgid "SKILL.md must start with YAML frontmatter delimited by ---"
+msgstr "SKILL.md 必须以 --- 分隔的 YAML frontmatter 开头"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2512
+msgid "Select a connected device."
+msgstr "请选择一台已连接的设备。"
+
+#: lib/bridge_for_teams_web/dashboard/live/new_home_live.ex:983
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1299
+msgid "Select an online runner."
+msgstr "请选择一台在线的 runner。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1728
+msgid "Skill created."
+msgstr "已创建技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1777
+msgid "Skill deleted."
+msgstr "已删除技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2074
+msgid "Skill uploaded."
+msgstr "已上传技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2118
+msgid "The runtime is unreachable right now. Try again shortly."
+msgstr "运行时暂时无法访问，请稍后重试。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:421
+msgid "%{name}'s Swarm"
+msgstr "%{name} 的 Swarm"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:732
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3184
+msgid "Composio isn't configured for your organization yet."
+msgstr "你的组织尚未配置 Composio。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't remove the Composio settings (%{reason})."
+msgstr "无法移除 Composio 设置（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+msgid "Couldn't save the Composio settings (%{reason})."
+msgstr "无法保存 Composio 设置（%{reason}）。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:424
+msgid "My Swarm"
+msgstr "我的 Swarm"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:208
+msgid "Only this swarm's owners can connect accounts."
+msgstr "只有该 Swarm 的所有者才能连接账号。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+#: lib/bridge_for_teams_web/controllers/dashboard_cli_login.ex
+msgid "Select at least one organization."
+msgstr "请至少选择一个组织。"
+
+#: lib/bridge_for_teams_web/dashboard/live/onboarding_live.ex:735
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3190
+msgid "The platform rejected the connection request."
+msgstr "平台拒绝了本次连接请求。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:3187
+msgid "Could not start the connection. Please try again."
+msgstr "无法发起连接，请重试。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:172
+msgid "Back to sign in"
+msgstr ""
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:166
+msgid "Email me a sign-in link"
+msgstr ""
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:146
+#, fuzzy
+msgid "Organization:"
+msgstr "组织"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:109
+#, fuzzy
+msgid "Sign in with email"
+msgstr "使用 SSO 登录"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex:111
+msgid ""
+"This organization does not use SSO. We'll email you a one-time sign-in link "
+"instead."
+msgstr ""
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1917
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1980
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:76
+msgid "Choose a valid setup destination."
+msgstr "请选择有效的设置目标。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:36
+msgid "Could not load plugins."
+msgstr "无法加载插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4863
+msgid "Could not update plugin state."
+msgstr "无法更新插件状态。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1719
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2063
+msgid "Create an Agent Swarm agent first."
+msgstr "请先创建一个 Agent Swarm 智能体。"
+
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:370
+msgid "Each capability category must be an array."
+msgstr "每个能力类别都必须是数组。"
+
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:109
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:498
+msgid "MCP"
+msgstr "MCP"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1823
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1882
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1934
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2005
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4858
+msgid "Only Agent Swarm admins can manage plugins."
+msgstr "只有 Agent Swarm 管理员才能管理插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1689
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1715
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1758
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2060
+msgid "Only Agent Swarm admins can manage skills."
+msgstr "只有 Agent Swarm 管理员才能管理技能。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1898
+msgid "Plugin created: %{id}."
+msgstr "已创建插件：%{id}。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4862
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:110
+msgid "Plugin data was not found."
+msgstr "未找到插件数据。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2029
+msgid "Plugin disabled."
+msgstr "已停用插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2029
+msgid "Plugin enabled."
+msgstr "已启用插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1957
+msgid "Plugin updated."
+msgstr "已更新插件。"
+
+#: lib/bridge_for_teams_web/dashboard/components/plugin_components.ex:369
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1909
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1972
+#: lib/bridge_for_teams_web/controllers/dashboard_plugins.ex:70
+msgid "Refs JSON must be an object."
+msgstr "引用 JSON 必须是对象。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2102
+msgid "Upload a Markdown file with SKILL.md frontmatter."
+msgstr "请上传带有 SKILL.md frontmatter 的 Markdown 文件。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "After the smoke succeeds, start the managed login service."
+msgstr "前台试运行成功后，启动由系统管理的登录服务。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Make the runner persistent"
+msgstr "持久运行 runner"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+msgid "Only organization admins can manage runners."
+msgstr "只有组织管理员才能管理 runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Read the local worker state and redacted logs for diagnostics."
+msgstr "读取本地 worker 状态和脱敏日志以进行诊断。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Run a no-secret preflight before starting a long-running worker."
+msgstr "在启动长期运行的 worker 前，执行不含密钥的预检。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Smoke in the foreground"
+msgstr "前台试运行"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Start the worker and confirm that this page receives a fresh heartbeat."
+msgstr "启动 worker，并确认此页面收到新的心跳。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "runtime timed out"
+msgstr "运行时超时"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "runtime unavailable"
+msgstr "运行时不可用"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1087
+msgid "Router agents cannot be archived."
+msgstr "不能归档 router Agent。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1173
+msgid "Choose an agent for this task."
+msgstr "请为此任务选择一个 Agent。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1170
+msgid "Could not create the task."
+msgstr "无法创建任务。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1141
+msgid "Only Agent Swarm admins can manage tasks."
+msgstr "只有 Agent Swarm 管理员才能管理任务。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:70
+msgid "Task not found."
+msgstr "未找到任务。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:631
+msgid "Cloud computer disabled for this Agent Swarm."
+msgstr "已为此 Agent Swarm 停用云电脑。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:630
+msgid "Cloud computer enabled for this Agent Swarm."
+msgstr "已为此 Agent Swarm 启用云电脑。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:637
+msgid "Couldn't update the cloud computer setting."
+msgstr "无法更新云电脑设置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+msgid "Couldn't remove the runner (%{reason})."
+msgstr "无法删除 runner（%{reason}）。"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:271
+msgid "%{period} %{hour} o'clock"
+msgstr "%{period} %{hour} 点"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:273
+msgid "%{period} %{hour} o'clock %{minute} minutes"
+msgstr "%{period} %{hour} 点 %{minute} 分"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:262
+msgid "%{schedule} (%{timezone})"
+msgstr "%{schedule}（%{timezone}）"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:184
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:192
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:201
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:211
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:215
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:227
+msgid "Custom schedule"
+msgstr "自定义计划"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:207
+msgid "Enter a valid schedule."
+msgstr "请输入有效的计划。"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:151
+msgid "Every %{count} day"
+msgid_plural "Every %{count} days"
+msgstr[0] "每 %{count} 天"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:148
+msgid "Every %{count} hour"
+msgid_plural "Every %{count} hours"
+msgstr[0] "每 %{count} 小时"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:145
+msgid "Every %{count} minute"
+msgid_plural "Every %{count} minutes"
+msgstr[0] "每 %{count} 分钟"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:240
+msgid "Every %{weekday} at %{time}"
+msgstr "每%{weekday}%{time}"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:136
+msgid "Every day"
+msgstr "每天"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:233
+msgid "Every day at %{time}"
+msgstr "每天%{time}"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:142
+msgid "Every hour"
+msgstr "每小时"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:139
+msgid "Every minute"
+msgstr "每分钟"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:247
+msgid "Every month on day %{day} at %{time}"
+msgstr "每月 %{day} 日%{time}"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:236
+msgid "Every weekday at %{time}"
+msgstr "每个工作日%{time}"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:254
+msgid "Every year on %{month}/%{day} at %{time}"
+msgstr "每年 %{month} 月 %{day} 日%{time}"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:303
+msgid "Friday"
+msgstr "周五"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:299
+msgid "Monday"
+msgstr "周一"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:304
+msgid "Saturday"
+msgstr "周六"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:88
+msgid "Schedule not configured"
+msgstr "未设置计划"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:120
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:163
+msgid "Set a valid schedule"
+msgstr "请设置有效的计划"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:298
+msgid "Sunday"
+msgstr "周日"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:302
+msgid "Thursday"
+msgstr "周四"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:300
+msgid "Tuesday"
+msgstr "周二"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:301
+msgid "Wednesday"
+msgstr "周三"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:309
+msgid "afternoon"
+msgstr "下午"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:306
+msgid "early morning"
+msgstr "凌晨"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:310
+msgid "evening"
+msgstr "晚上"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:307
+msgid "morning"
+msgstr "上午"
+
+#: lib/bridge_for_teams_web/dashboard/schedule_presentation.ex:308
+msgid "noon"
+msgstr "中午"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:162
+msgid "Could not save the task schedule."
+msgstr "无法保存任务计划。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:173
+msgid "Could not update the task schedule."
+msgstr "无法更新任务计划。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4762
+msgid "Connection disconnected."
+msgstr "连接已断开。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4653
+msgid "Only Agent Swarm admins can connect plugins."
+msgstr "只有 Agent Swarm 管理员才能连接插件。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2545
+msgid "Only existing external workers can be rebound."
+msgstr "只有现有的外部 Worker 可以重新绑定。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:4704
+msgid "Plugin connection was not found."
+msgstr "未找到该插件连接。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2513
+msgid "Select an external runtime."
+msgstr "请选择一个外部运行时。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:2539
+msgid ""
+"Selected external runtime is ambiguous. Select the device and runtime again."
+msgstr "所选外部运行时不唯一。请重新选择设备和运行时。"
+
+#: lib/bridge_for_teams_web/dashboard/live/conversation_live/show.ex:169
+msgid "The task changed. Review it again before completing it."
+msgstr "任务已发生变化。请重新审核后再完成。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:672
+msgid "Compute environment updated."
+msgstr "计算环境已更新。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1379
+#, fuzzy
+msgid "Could not delete the device."
+msgstr "无法删除该设备。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1447
+msgid "Could not run Slack calendar checks."
+msgstr ""
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:675
+msgid "Could not update Compute environment."
+msgstr "无法更新计算环境。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:1368
+#, fuzzy
+msgid "Device deleted."
+msgstr "设备已删除。"
+
+#: lib/bridge_for_teams_web/dashboard/live/project_live/show.ex:679
+msgid "Only Agent Swarm admins can manage Compute."
+msgstr "只有 Agent Swarm 管理员才能管理计算资源。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:1075
+msgid "%{label} is unavailable"
+msgstr "%{label}读取失败"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:273
+msgid ""
+"An approved channel is required before Triage authority can be provisioned."
+msgstr "必须先指定已批准频道，才能开通 Triage 授权。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:248
+msgid "Only organization owners and admins can change Triage switches."
+msgstr "只有组织所有者和管理员可以改动 Triage 开关。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:268
+msgid "That connect is no longer part of this organization."
+msgstr "该连接已不属于本组织。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:299
+msgid "The Triage switch could not be changed (%{reason})."
+msgstr "Triage 开关改动失败（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:689
+msgid ""
+"The message text could not be revealed: the access record failed to write."
+msgstr "消息正文无法显示：访问记录写入失败。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:279
+msgid "This organization is not connected to Salix yet."
+msgstr "本组织尚未接入 Salix。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:165
+msgid ""
+"%{added} channels were added; %{failed} could not be added. The current "
+"state was re-read."
+msgstr ""
+"已添加 %{added} 个频道；另有 %{failed} 个添加失败。当前状态已重新读取。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:159
+msgid "1 Slack channel added."
+msgid_plural "%{count} Slack channels added."
+msgstr[0] "已添加 %{count} 个 Slack 频道。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:253
+msgid "Choose one or more Slack channels from the list."
+msgstr "请从列表中选择一个或多个 Slack 频道。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:226
+msgid "That Slack assistant is no longer available."
+msgstr "这个 Slack 助手已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:755
+msgid "That timeline item is no longer available."
+msgstr "这条时间线记录已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:240
+msgid "This channel is active in Triage."
+msgstr "这个频道已在 Triage 中启用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:243
+msgid "This channel is paused. Other configured channels are unchanged."
+msgstr "这个频道已暂停，其他已配置频道不受影响。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:236
+msgid ""
+"Triage monitoring disabled for this assistant. Ambient messages will no "
+"longer be received, recorded, or processed. Explicit human @bot commands "
+"remain available."
+msgstr ""
+"已关闭这个助手的 Triage 环境消息监控；环境消息不会再被接收、记录或处理。用户"
+"显式发送的 @bot 命令仍然可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:231
+msgid "Triage monitoring enabled for this assistant."
+msgstr "已开启这个助手的 Triage 环境消息监控。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:292
+msgid ""
+"Salix could not be reached, so the switch was not changed. This is a "
+"transient fault, not a missing connect — the state below was re-read; try "
+"again."
+msgstr ""
+"无法连接 Salix，开关未被改动。这是一次瞬时故障，不是连接丢失——下方状态已重新"
+"读取，请重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:285
+msgid ""
+"Salix did not answer in time, so the result is unconfirmed: the change may "
+"or may not have landed. The state below was re-read after the attempt — "
+"check it before retrying."
+msgstr ""
+"Salix 未在时限内响应，结果无法确认：改动可能已生效，也可能没有。下方状态已在"
+"本次尝试后重新读取，请先核对再重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:735
+msgid ""
+"Slack receipt details are unavailable, so source references remain visible "
+"but message text cannot be opened."
+msgstr "Slack 回执详情不可用；来源引用仍会显示，但无法打开消息正文。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:1067
+msgid "That Agent is no longer available."
+msgstr "这个 Agent 已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:259
+msgid ""
+"Slack's channel list cannot be refreshed right now. Your configured channels "
+"are still shown and can be managed; try adding channels again later."
+msgstr ""
+"暂时无法刷新 Slack 的可选频道。已配置频道仍会显示并可正常管理；如需添加频道，"
+"请稍后重试。"
+
+msgid "Could not switch the canonical Router session."
+msgstr "无法切换 Router 标准会话。"
+
+msgid "Only Agent Swarm admins can switch the Router session."
+msgstr "只有 Agent Swarm 管理员才能切换 Router 会话。"
+
+msgid "Only Router agents have a canonical session."
+msgstr "只有 Router Agent 才有标准会话。"
+
+msgid "Refresh before switching the Router session."
+msgstr "请刷新页面后再切换 Router 会话。"
+
+msgid "Started a new canonical Router session."
+msgstr "已开始新的 Router 标准会话。"
+
+msgid ""
+"The Router session was already switched. The current session is shown below."
+msgstr "Router 会话已被切换。当前会话显示如下。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+#, elixir-autogen, elixir-format
+msgid "Server release is unavailable."
+msgstr ""
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:779
+#, elixir-autogen, elixir-format
+msgid "Slack participant"
+msgstr "Slack 参与者"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:486
+#, elixir-autogen, elixir-format
+msgid "Triage activity is temporarily unavailable. Listening settings are unchanged; refresh to check again."
+msgstr "Triage 活动暂不可用。监听设置未改变；请刷新后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:354
+#, elixir-autogen, elixir-format
+msgid "Triage Worker updated. Existing assignments keep their Worker."
+msgstr "已更新 Triage Worker。已分配的任务继续使用原 Worker。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:362
+#, elixir-autogen, elixir-format
+msgid "Worker updated. The audit attempt is saved, but the audit completion could not be written."
+msgstr "已更新 Worker，变更请求已记录，但审计结果写入失败。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:369
+#, elixir-autogen, elixir-format
+msgid "The Worker selection changed in another session. Review the current selection before saving again."
+msgstr "其他会话已更改 Worker。请查看当前选择后再保存。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:375
+#, elixir-autogen, elixir-format
+msgid "This Worker is unavailable. Choose an active Worker in this Swarm with a ready runtime."
+msgstr "此 Worker 不可用。请选择本 Swarm 中处于启用状态且运行时可用的 Worker。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:380
+#, elixir-autogen, elixir-format
+msgid "Only project administrators can change the Triage Worker."
+msgstr "只有项目管理员可以更改 Triage Worker。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:384
+#, elixir-autogen, elixir-format
+msgid "The audit record could not be saved. The Worker selection was not changed."
+msgstr "审计记录保存失败，Worker 选择未更改。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:390
+#, elixir-autogen, elixir-format
+msgid "Worker change was not confirmed. Check the current selection and availability before retrying."
+msgstr "尚未确认 Worker 是否已更改。重试前请查看当前选择和可用状态。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_triage.ex:335
+#, elixir-autogen, elixir-format
+msgid "Worker configuration is unavailable."
+msgstr "暂时无法读取 Worker 配置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Connect a Google Calendar account for this Agent Swarm first."
+msgstr "请先为此 Agent Swarm 连接 Google Calendar 账号。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Reconnect Slack, then try again."
+msgstr "请重新连接 Slack 后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Check the selected calendars, meeting and channel, then save again."
+msgstr "请检查所选日历、会议和频道后重新保存。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "The meeting service has reached its configured capacity. Contact your administrator."
+msgstr "会议服务已达到当前容量上限，请联系管理员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Meeting preparation is temporarily unavailable. Your saved settings have not been replaced by this page."
+msgstr "会前准备暂时不可用，已保存的设置未被此页面覆盖。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Meeting history is unavailable. Refresh to try again. This does not mean there are no meeting records."
+msgstr "会议历史暂时不可用，请刷新重试。这并不代表没有会议记录。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "This meeting changed or its report is unavailable. Refresh the meeting list."
+msgstr "会议信息已变化或准备内容不可用，请刷新会议列表。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a channel the bot has joined."
+msgstr "请选择机器人已加入的频道。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "That conversation is no longer available. Refresh the page."
+msgstr "该会话已不可用，请刷新页面。"
+
+#, elixir-format
+msgid "This bot's Slack permissions are unknown. Reconnect it before enabling attendee DMs."
+msgstr "无法确认当前 Bot 的 Slack 权限。请重新连接后再开启参会人私信。"
+
+#, elixir-format
+msgid "This bot is missing Slack permissions for attendee DMs. Reconnect it, then try again."
+msgstr "当前 Bot 缺少向参会人发送私信所需的 Slack 权限。请重新连接后重试。"
+
+msgid "Default (unavailable)"
+msgstr "Default（暂不可用）"
+
+msgid "Default (%{model})"
+msgstr "Default（%{model}）"
+
+msgid "Platform"
+msgstr "平台"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Choose a model from the list."
+msgstr "请从列表中选择模型。"
+
+#, elixir-format
+msgid "Batch evidence is unavailable. The recorded processing status is still shown."
+msgstr "批次证据暂时不可用，仍显示已记录的处理状态。"
+
+#, elixir-format
+msgid "Task lookup is unavailable. Try again."
+msgstr "暂时无法查询任务，请重试。"
+
+#, elixir-format
+msgid "That delegation is no longer available."
+msgstr "该委派已不可用。"
+
+#, elixir-format
+msgid "Processing status is unavailable. Refresh to retry."
+msgstr "处理状态不可用，请刷新后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Usage for %{name} could not be refreshed"
+msgstr "%{name} 的用量未能刷新"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The numbers shown may be out of date."
+msgstr "显示的数字可能不是最新的。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Agents that run on it cannot start new work."
+msgstr "在它上面运行的 Agent 无法开始新的工作。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Runner %{name} is degraded"
+msgstr "Runner %{name} 运行降级"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Runner %{name} is offline"
+msgstr "Runner %{name} 已离线"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgid "Latest heartbeat: %{runner}"
+msgstr "最近心跳：%{runner}"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgid "No health signals have been recorded yet."
+msgstr "尚未记录任何运行状况信号。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgid "No integration diagnostic observed"
+msgstr "尚未观测到集成诊断"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgid "Some signals are missing, so the status stays degraded until they arrive."
+msgstr "部分信号缺失，状态会保持为降级，直到信号到达。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgctxt "health signal"
+msgid "Delivery"
+msgstr "消息投递"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgctxt "health signal"
+msgid "Runners"
+msgstr "Runner"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_health.ex
+#, elixir-autogen, elixir-format
+msgctxt "check gate"
+msgid "Gate"
+msgstr "检查项"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+#, elixir-autogen, elixir-format
+msgid "%{email} is already a member. Change their role instead."
+msgstr "%{email} 已是成员。请改为修改其角色。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+#, elixir-autogen
+msgid "Enter a valid email address."
+msgstr "请输入有效的邮箱地址。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+#, elixir-autogen
+msgid "Only owners can grant or remove the owner role."
+msgstr "只有所有者可以授予或移除所有者角色。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_members.ex
+#, elixir-autogen
+msgid "Role must be owner, admin or member."
+msgstr "角色必须是所有者、管理员或成员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_runners.ex
+#, elixir-autogen
+msgid "Runner not found."
+msgstr "未找到 Runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+#, elixir-autogen, elixir-format
+msgid "BFT CLI session not found."
+msgstr "未找到 BFT CLI 会话。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Couldn't save the Signal number (%{reason})."
+msgstr "无法保存 Signal 号码（%{reason}）。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+#, elixir-autogen, elixir-format
+msgid "This number belongs to another organization."
+msgstr "该号码属于其他组织。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+#, elixir-autogen, elixir-format
+msgid "This number is not active."
+msgstr "该号码未激活。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_settings.ex
+#, elixir-autogen, elixir-format
+msgid "This number is not registered for Signal on this server."
+msgstr "该号码未在此服务器上注册 Signal。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "A tag cannot be empty or contain the | character."
+msgstr "标签不能为空，也不能包含 | 字符。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a valid audience."
+msgstr "请选择有效的受众。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a valid language."
+msgstr "请选择有效的语言。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a valid mode."
+msgstr "请选择有效的模式。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "Enter the provider user id."
+msgstr "请输入服务商用户 ID。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_meetings.ex
+#, elixir-autogen, elixir-format
+msgid "History needs a configured public team channel. Private channels are not shown because Dashboard logins do not verify Slack membership."
+msgstr "会议历史需要配置公开的团队频道。由于控制台登录不会验证 Slack 成员身份，私密频道不会显示。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "That Agent Swarm is no longer available."
+msgstr "该 Agent Swarm 已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "That change could not be saved."
+msgstr "无法保存此更改。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_data_policy.ex
+#, elixir-autogen, elixir-format
+msgid "These settings could not be read just now. Nothing has changed."
+msgstr "暂时无法读取这些设置，未做任何更改。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "Could not complete this operation. Refresh the page and try again."
+msgstr "无法完成此操作。请刷新页面后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "Invalid credentials or authorization code. Check the input and start authorization again if needed."
+msgstr "凭据或授权码无效。请检查输入，必要时重新开始授权。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "This account changed. Refresh the list and try again."
+msgstr "该账户已变更。请刷新列表后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "A workload still uses this account. Open its usage and unbind every workload first."
+msgstr "仍有工作负载在使用该账户。请先查看用量并解除所有工作负载的绑定。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "This item is no longer available. Refresh the list and try again."
+msgstr "该项已不可用。请刷新列表后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "The reset result is not confirmed. Retry the same reset to check its result without using another reset credit."
+msgstr "重置结果尚未确认。请重试同一次重置以查看结果，不会再消耗重置次数。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "Another reset is pending. Refresh the list to resume that request."
+msgstr "另一个重置仍在进行中。请刷新列表以继续该请求。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "This authorization expired or was already used. Start again and use the new link."
+msgstr "该授权已过期或已被使用。请重新开始并使用新的链接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_model_accounts.ex
+msgid "The model catalog exceeds the 100-template interactive limit. Contact a platform administrator."
+msgstr "模型目录超过了 100 个模板的交互上限。请联系平台管理员。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+msgid "Delete every schedule in the Scheduled view of Tasks before archiving this Agent Swarm."
+msgstr "请先在任务的定时视图中删除所有定时计划，再归档此 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+msgid "Disable every IM connection on the Integrations page before archiving this Agent Swarm."
+msgstr "请先在集成页面停用所有 IM 连接，再归档此 Agent Swarm。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+msgid "Role must be admin or user."
+msgstr "角色必须是管理员或用户。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+msgid "This page of tasks is no longer available."
+msgstr "这一页任务已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+msgid "Could not load more tasks. Salix is unavailable — retry shortly."
+msgstr "无法加载更多任务。Salix 不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+msgid "This page of access grants is no longer available."
+msgstr "这一页访问授权已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+msgid "You no longer have access to Agent Swarm \"%{name}\"."
+msgstr "你已不再拥有 Agent Swarm“%{name}”的访问权限。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "This page of agents is no longer available."
+msgstr "这一页 Agent 已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "Could not load more agents. Salix is unavailable — retry shortly."
+msgstr "无法加载更多 Agent。Salix 不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "Agent creation accepted. Refresh the list after provisioning."
+msgstr "已接受创建 Agent 的请求。完成配置后请刷新列表。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "Agent configuration saved."
+msgstr "已保存 Agent 配置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "An existing system prompt cannot be cleared."
+msgstr "已有的系统提示词不能清空。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "Only organization owners can change the system prompt."
+msgstr "只有组织所有者可以修改系统提示词。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "Agent runtime rebound."
+msgstr "已重新绑定 Agent 运行时。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "This Worker is now assigned to Triage. Open Archive again to review the impact."
+msgstr "该 Worker 现已分配给 Triage。请重新打开归档，查看影响。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "%{model} (current; unavailable for selection)"
+msgstr "%{model}（当前选择；不可再选）"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "The binding changed. Reopen the form and try again."
+msgstr "绑定已变更。请重新打开表单后再试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+msgid "The agent is still being set up. Try again when it is ready."
+msgstr "该 Agent 仍在创建中。请在就绪后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Compute environment not found."
+msgstr "未找到 Compute 环境。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Could not create the Shell workload."
+msgstr "无法创建 Shell 工作负载。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Could not create the device connection."
+msgstr "无法创建设备连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Device connection request created."
+msgstr "已创建设备连接请求。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Runner is offline."
+msgstr "Runner 已离线。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Shell workload accepted. Refresh to check its runtime status."
+msgstr "已接受 Shell 工作负载。刷新后可查看其运行状态。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "This Agent Swarm is archived."
+msgstr "此 Agent Swarm 已归档。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "This Compute environment changed. Refresh and try again."
+msgstr "此 Compute 环境已变化。请刷新后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Choose on or off."
+msgstr "请选择开启或关闭。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Signal has no number on this server yet."
+msgstr "此服务器尚未配置 Signal 号码。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Couldn't create a Signal code."
+msgstr "无法创建 Signal 连接码。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Signal chat disconnected."
+msgstr "已断开 Signal 聊天。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Couldn't disconnect the Signal chat."
+msgstr "无法断开 Signal 聊天。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Only project admins can do this."
+msgstr "只有 Agent Swarm 管理员才能执行此操作。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Configure a Google Admin OAuth app in Composio with Directory group read scopes before connecting."
+msgstr "连接前，请先在 Composio 中配置带有 Directory 群组读取权限的 Google Admin OAuth 应用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_plugins.ex
+msgid "Set up this messaging connection on the Connections page."
+msgstr "请在“连接”页面设置此消息连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "That Signal chat is no longer connected."
+msgstr "该 Signal 聊天已不再连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "That account is no longer connected."
+msgstr "该帐号已不再连接。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "Choose an active agent of this Agent Swarm."
+msgstr "请选择此 Agent Swarm 中处于启用状态的 agent。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "The organization's Feishu bot app is a different app now. Reload the page and choose it again."
+msgstr "组织的飞书机器人应用已更换。请刷新页面后重新选择。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+msgid "The organization's Feishu app has no app secret. An organization admin must add it in organization settings."
+msgstr "组织的飞书应用没有 app secret。需要组织管理员在组织设置中添加。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:622
+msgid "Could not load this task. Salix is unavailable — retry shortly."
+msgstr "无法加载此任务。Salix 暂时不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:158
+msgid "Enter the command this schedule runs."
+msgstr "请输入此定时计划要执行的指令。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:627
+msgid "These messages are no longer available."
+msgstr "这些消息已不可用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex:112
+msgid "Write a message first."
+msgstr "请先输入消息。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex
+msgid "Could not complete the task. Salix is unavailable — retry shortly."
+msgstr "无法完成任务。Salix 暂时不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex
+msgid "This task cannot be completed here."
+msgstr "此任务无法在这里完成。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_task_detail.ex
+msgid "The schedule changed. Reload the task and try again."
+msgstr "计划已变更。请重新加载任务后再试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_onboarding_wizard.ex
+msgid "That account type is not offered here."
+msgstr "这里不提供该类型的账号。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_onboarding_wizard.ex
+msgid "Choose on or off for the listed capabilities."
+msgstr "请为列出的能力选择开启或关闭。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+msgid "Admins configure OAuth clients in Settings → Integrations."
+msgstr "管理员可在「设置 → 集成」中自行配置 OAuth 客户端。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_api_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Could not remind the admins. Try again."
+msgstr "无法提醒管理员，请重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "The device is disconnected. Reconnect it and check again."
+msgstr "设备已断开连接。请重新连接后再检查。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "This device's Connector cannot check runtimes on demand. Update the Connector."
+msgstr "此设备的 Connector 不支持即时检查运行时。请更新 Connector。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "The device did not answer in time. Check again shortly."
+msgstr "设备未及时响应。请稍后再检查。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "Could not check the runtime. Check again shortly."
+msgstr "无法检查运行时。请稍后再检查。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a model and reasoning effort from the list before saving."
+msgstr "保存前请从列表中选择模型和思考水平。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "Only a Worker on a connected Codex or Claude Code runtime can detect models."
+msgstr "只有绑定在已连接设备上的 Codex 或 Claude Code Worker 才能检测模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "The Worker's device is not connected. Connect it and detect again."
+msgstr "Worker 所在的设备未连接。请连接后重新检测。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "Update the connector on the Worker's device to detect its models."
+msgstr "请先更新 Worker 所在设备上的连接器，再检测模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_agents.ex
+#, elixir-autogen, elixir-format
+msgid "Could not list the runtime's models. Try again shortly."
+msgstr "无法列出运行时的模型。请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "The runner was asked to prepare the VMM Station."
+msgstr "已请求 Runner 准备 VMM Station。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Runner removed from this Agent Swarm."
+msgstr "已从此 Agent Swarm 移除 Runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "This Agent Swarm already has a runner. Remove it before you choose another runner."
+msgstr "此 Agent Swarm 已有 Runner。请先移除它，再选择其他 Runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "The Cloud VM runs on this runner. You cannot remove the runner."
+msgstr "云电脑运行在此 Runner 上，无法移除此 Runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "This Agent Swarm has no runner."
+msgstr "此 Agent Swarm 没有 Runner。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_devices.ex
+msgid "Couldn't update the runner."
+msgstr "无法更新 Runner。"
+
+#: lib/bridge_for_teams_web/station_notice.ex
+msgid "This device runs the old connector, which cannot take tasks. Install the Comma desktop app on it (it includes the station), or install the station with the command from Add station in Comma."
+msgstr "此设备运行的是旧版连接器，无法接任务。请在该设备上安装 Comma 桌面应用（内含工作站），或用 Comma 中「添加工作站」给出的命令安装工作站。"
+
+#: lib/bridge_for_teams_web/station_notice.ex
+msgid "This device's station is too old to take tasks. Update the Comma desktop app, or on a standalone station run `stillfail update` or use its Updates page."
+msgstr "此设备的工作站版本过旧，无法接任务。请更新 Comma 桌面应用；单独安装的工作站请运行 `stillfail update`，或在其「更新」页面更新。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Updated the QQ bot's credentials."
+msgstr "已更新 QQ 机器人的凭证。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Menu saved and sent to QQ."
+msgstr "菜单已保存并发送到 QQ。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Menu saved."
+msgstr "菜单已保存。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Menu saved. The bot has a command panel made in the QQ bot console, which QQ keeps showing. Delete that panel there to show this menu."
+msgstr "菜单已保存。这个机器人在 QQ 机器人管理端有一个指令面板，QQ 会继续显示它；在管理端删除那个面板后，这里的菜单才会显示。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Send the menu items as a list."
+msgstr "请以列表形式提交菜单项。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "QQ bot connected. Save the callback address in the QQ bot console."
+msgstr "QQ 机器人已连接。请在 QQ 机器人管理端保存回调地址。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "This QQ bot is already connected to another Agent Swarm. One QQ bot serves one Agent Swarm; delete the existing connect or use a different bot."
+msgstr "这个 QQ 机器人已连接到另一个 Agent Swarm。一个 QQ 机器人只能服务一个 Agent Swarm；请删除已有连接，或换一个机器人。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "QQ rejected these credentials. Check the AppID and AppSecret and retry."
+msgstr "QQ 拒绝了这组凭证。请检查 AppID 和 AppSecret 后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Enter the Verification Token or the Encrypt Key of the Lark app. Lark signs events with them."
+msgstr "请填写 Lark 应用的 Verification Token 或 Encrypt Key。Lark 用它们为事件签名。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Updated the Lark app's credentials."
+msgstr "已更新 Lark 应用的凭证。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Lark app connected. Save the request URL in the Lark Developer Console."
+msgstr "Lark 应用已连接。请在 Lark 开发者后台保存请求地址。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "This Lark app is already connected to another Agent Swarm. One Lark app serves one Agent Swarm; delete the existing connect or use a different app."
+msgstr "这个 Lark 应用已连接到另一个 Agent Swarm。一个 Lark 应用只能服务一个 Agent Swarm；请删除已有连接，或换一个应用。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Lark rejected these credentials. Check the App ID and App Secret, and that the app has the Bot capability and a published version."
+msgstr "Lark 拒绝了这组凭证。请检查 App ID 和 App Secret，并确认应用已开启机器人能力且已发布版本。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex
+#, elixir-autogen, elixir-format
+msgid "Could not run Lark checks."
+msgstr "无法运行 Lark 检查。"
+
+#: lib/bridge_for_teams_web/dashboard/controllers/auth_html.ex
+#, elixir-autogen, elixir-format
+msgid "Sign in with Lark"
+msgstr "使用 Lark 登录"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Each Worker's model"
+msgstr "各 Worker 自己的模型"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Platform model"
+msgstr "平台模型"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Platform model (%{model})"
+msgstr "平台模型（%{model}）"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Only Agent Swarm admins can change the default Task model."
+msgstr "只有 Agent Swarm 管理员才能更改默认任务模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Could not save the default Task model."
+msgstr "无法保存默认任务模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Salix"
+msgstr "Salix"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "The Cloud VM"
+msgstr "云电脑"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Only Agent Swarm admins can change the default place to run Tasks."
+msgstr "只有 Agent Swarm 管理员可以更改任务的默认运行位置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Could not save the default place to run Tasks."
+msgstr "无法保存任务的默认运行位置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "The Cloud VM is turned off for this swarm."
+msgstr "此 Agent Swarm 的云电脑已关闭。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_settings.ex
+#, elixir-autogen, elixir-format
+msgid "Choose Salix, the Cloud VM or a station that takes Tasks."
+msgstr "请选择 Salix、云电脑或可以接收任务的工作站。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Only Agent Swarm members can create tasks."
+msgstr "只有 Agent Swarm 成员可以创建任务。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Say what the task should do."
+msgstr "请说明这个任务要做什么。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Choose Salix, the Cloud VM or a station of this swarm."
+msgstr "请选择 Salix、云电脑或此 Agent Swarm 的工作站。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "That station has no profile with this model enabled. Choose another model."
+msgstr "该工作站没有启用此模型的配置。请选择其他模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "The organization does not allow this model. Choose another model."
+msgstr "组织不允许使用此模型。请选择其他模型。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "The station did not take the task. Check the station and try again."
+msgstr "工作站没有接收这个任务。请检查工作站后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "This Agent Swarm has no Router to create tasks yet."
+msgstr "此 Agent Swarm 还没有可以创建任务的 Router。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Could not create the task. Salix is unavailable — retry shortly."
+msgstr "无法创建任务。Salix 暂时不可用，请稍后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "The Cloud VM is not running. Start it on the Devices page, then try again."
+msgstr "云电脑没有运行。请在设备页面启动它，然后重试。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "That station is not connected now. Choose another place."
+msgstr "该工作站现在未连接。请选择其他运行位置。"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Swarm default (%{model})"
+msgstr "Agent Swarm 默认（%{model}）"
+
+#: lib/bridge_for_teams_web/controllers/dashboard_swarm_tasks.ex
+#, elixir-autogen, elixir-format
+msgid "Swarm default"
+msgstr "Agent Swarm 默认"
