@@ -830,8 +830,8 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
       status-indicator:
-        specifier: github:alex/status-indicator-web-component#5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9
-        version: https://codeload.github.com/alex/status-indicator-web-component/tar.gz/5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9
+        specifier: workspace:*
+        version: link:../../vendor/status-indicator
       storybook:
         specifier: ^10.4.6
         version: 10.4.6(@testing-library/dom@10.4.1)(@types/react@19.2.17)(prettier@3.8.4)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -850,6 +850,8 @@ importers:
       wrangler:
         specifier: ^4.101.0
         version: 4.101.0
+
+  clients/vendor/status-indicator: {}
 
   observability/grafana:
     dependencies:
@@ -900,55 +902,6 @@ importers:
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
-
-  website:
-    dependencies:
-      '@comma/analytics':
-        specifier: workspace:*
-        version: link:../clients/packages/analytics
-      gsap:
-        specifier: ^3.15.0
-        version: 3.15.0
-      posthog-js:
-        specifier: ^1.426.2
-        version: 1.426.2(@types/react@19.2.17)(react@19.2.7)
-      status-indicator:
-        specifier: github:alex/status-indicator-web-component#5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9
-        version: https://codeload.github.com/alex/status-indicator-web-component/tar.gz/5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9
-    devDependencies:
-      '@playwright/test':
-        specifier: ^1.61.0
-        version: 1.61.0
-      '@tailwindcss/vite':
-        specifier: ^4.3.1
-        version: 4.3.1(vite@8.0.16(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.1)(yaml@2.9.0))
-      '@types/node':
-        specifier: ^25.9.3
-        version: 25.9.3
-      miniflare:
-        specifier: 4.20260616.0
-        version: 4.20260616.0
-      parse5:
-        specifier: ^8.0.1
-        version: 8.0.1
-      shiki:
-        specifier: ^3.23.0
-        version: 3.23.0
-      stream-markdown-parser:
-        specifier: 1.0.5
-        version: 1.0.5
-      tailwindcss:
-        specifier: ^4.3.1
-        version: 4.3.1
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^8.0.16
-        version: 8.0.16(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.1)(yaml@2.9.0)
-      wrangler:
-        specifier: ^4.101.0
-        version: 4.101.0
 
 packages:
 
@@ -3682,6 +3635,7 @@ packages:
   '@smithy/core@3.33.3':
     resolution: {integrity: sha512-CsOeKq/9kA3y6VJHt+/+VTCtBaxJ4OTFpgrjIUhPpDIKxBci1k2bJaQASF2h/ELWrulGp+t97DZ0mevfAD8idg==}
     engines: {node: '>=18.0.0'}
+    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.5.2':
     resolution: {integrity: sha512-A9uSdn72ozbRUSit0eib0TW7nXuNPlaeM0zcGkJ+nE6tFcSDbnmtwoxbTCFBukVQcszDAyvsd7+rTduPTXpygg==}
@@ -5829,9 +5783,6 @@ packages:
     resolution: {integrity: sha512-/4KopAbsjvuRP9MdPtlDjOHUmUVEohOX73JNcsWpzAtFxh+bq5+Dhb6gzvRieLDwIPQIR3/vy8V1NNTuz4Zsmg==}
     engines: {node: '>=18'}
 
-  gsap@3.15.0:
-    resolution: {integrity: sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==}
-
   hachure-fill@0.5.2:
     resolution: {integrity: sha512-3GKBOn+m2LX9iq+JC1064cSFprJY4jL1jCXTcpnfER5HYE2l/4EfWSGzkPa/ZDBmYI0ZOEj5VHV/eKnPGkHuOg==}
 
@@ -7659,10 +7610,6 @@ packages:
 
   standardwebhooks@1.1.1:
     resolution: {integrity: sha512-bCbX9ZEyFkWPsRz7Bl3NuQUJohmwGSev/yhr7vhaGPlc4AfIrspIRa6cPTBuI1ItmrTDJ4d/S2hCsfe4+vQGnQ==}
-
-  status-indicator@https://codeload.github.com/alex/status-indicator-web-component/tar.gz/5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9:
-    resolution: {tarball: https://codeload.github.com/alex/status-indicator-web-component/tar.gz/5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9}
-    version: 0.1.0
 
   statuses@2.0.2:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
@@ -13659,8 +13606,6 @@ snapshots:
 
   grok-mermaid@0.2.3: {}
 
-  gsap@3.15.0: {}
-
   hachure-fill@0.5.2: {}
 
   has-flag@4.0.0: {}
@@ -15817,8 +15762,6 @@ snapshots:
     dependencies:
       '@stablelib/base64': 1.0.1
       fast-sha256: 1.3.0
-
-  status-indicator@https://codeload.github.com/alex/status-indicator-web-component/tar.gz/5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9: {}
 
   statuses@2.0.2: {}
 

@@ -6,6 +6,11 @@ x-comma: &comma
     context: .
     dockerfile: systems/Dockerfile
     target: runtime
+    args:
+      # Package downloads cross a slow link on some hosts; raise the retry
+      # budget and, where it helps, point the builder at a nearer mirror.
+      NPM_REGISTRY: ${COMMA_NPM_REGISTRY:-https://registry.npmjs.org/}
+      PNPM_FETCH_RETRIES: ${COMMA_PNPM_FETCH_RETRIES:-6}
   environment: &comma-env
     COMMA_SUBSYSTEMS: salix,comma_product
     COMMA_ENVIRONMENT: selfhost

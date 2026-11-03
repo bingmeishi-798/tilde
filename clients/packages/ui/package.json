@@ -65,7 +65,7 @@
     "@vitest/browser-playwright": "^4.1.11",
     "react-dom": "^19.2.7",
     "storybook": "^10.4.6",
-    "status-indicator": "github:alex/status-indicator-web-component#5dc7d9db6d04fee85b9376e2fb6575fdc079e5e9",
+    "status-indicator": "workspace:*",
     "tailwindcss": "^4.3.1",
     "tsx": "^4.22.4",
     "tweakpane": "^4.0.5",

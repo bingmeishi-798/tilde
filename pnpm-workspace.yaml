@@ -1,8 +1,8 @@
 packages:
   - clients
-  - website
   - clients/apps/*
   - clients/packages/*
+  - clients/vendor/*
   - observability/grafana
   - systems/station
 

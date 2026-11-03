@@ -10,14 +10,7 @@
     "architecture:prepare-preview": "node docs/architecture/scripts/prepare-preview.mjs",
     "architecture:build": "pnpm architecture:validate && pnpm architecture:prepare-preview && likec4 build docs/architecture --output docs/architecture/.preview/site --use-hash-history --output-single-file --title \"Comma 架构导览\" && likec4 export png docs/architecture --output docs/architecture/.preview/png --flat --seq --notation --description",
     "typecheck:pi": "tsc --project tsconfig.pi.json",
-    "docs:check": "node scripts/check-docs.mjs",
-    "dev:website": "pnpm --filter @comma/website dev",
-    "build:website": "pnpm --filter @comma/website build",
-    "build:website:cloudflare": "pnpm --filter @comma/website build:cloudflare",
-    "deploy:website": "pnpm --filter @comma/website run deploy",
-    "deploy:website:preview": "pnpm --filter @comma/website run deploy:preview",
-    "smoke:website": "pnpm --filter @comma/website smoke",
-    "typecheck:website": "pnpm --filter @comma/website typecheck"
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
     "vite": "8.0.16",

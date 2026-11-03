@@ -23,3 +23,5 @@ apps/electron/native/**/.derived/
 apps/electron/native/**/.swiftpm/
 # A copy of systems/apps/salix_agent/priv/browser/page.js, formatted as that one.
 apps/electron/src/main/modules/browser-sidebar/agent/page.js
+# Vendored upstream sources, copied verbatim (see each directory's README).
+vendor/status-indicator/

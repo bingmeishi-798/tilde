@@ -31,6 +31,10 @@ RUN go mod init cloud-sql-proxy-build \
 FROM golang:1.26.10-trixie AS subscription-worker-builder
 WORKDIR /src
 COPY systems/account-proxy/go.mod systems/account-proxy/go.sum systems/account-proxy/bootstrap.sh ./
+# The pinned CLIProxyAPI fork is a Git-only dependency (see go.mod's replace).
+# bootstrap.sh unpacks this vendored archive when it is present, so the image
+# builds without a Git transport to github.com.
+COPY systems/account-proxy/upstream ./upstream
 COPY systems/account-proxy/patches ./patches
 RUN ./bootstrap.sh && go mod download
 COPY systems/account-proxy/*.go ./
@@ -81,7 +85,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tailnet_gateway ./cmd/
 # salix_agent's priv/ exactly like the subscription worker. The binary embeds
 # its C compiler, so no toolchain is involved at any stage.
 FROM debian:trixie-slim AS spinfoam-fetcher
-RUN apt-get update -y && apt-get install -y --no-install-recommends ca-certificates curl \
+RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
+    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY systems/native/spinfoam/SPINFOAM_VERSION systems/native/spinfoam/SHA256SUMS systems/native/spinfoam/fetch.sh ./native/spinfoam/
@@ -91,7 +96,8 @@ RUN ./native/spinfoam/fetch.sh OUT=/out/spinfoam
 # the one the Cloud VM images build): audio.transcribe decodes WeChat and QQ
 # voice messages with it, since ffmpeg has no SILK decoder.
 FROM debian:trixie-slim AS silk-decoder-builder
-RUN apt-get update -y && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
+    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
       ca-certificates curl gcc g++ jq make openssl \
     && rm -rf /var/lib/apt/lists/*
 COPY systems/runtime-images/runtime-dependencies.lock.json /tmp/runtime-dependencies.lock.json
@@ -113,12 +119,22 @@ RUN set -eu; \
 FROM node:24-trixie-slim AS bft-dashboard-builder
 WORKDIR /src
 RUN corepack enable
+# A slow link drops individual package downloads while the rest of the graph is
+# in flight. The defaults (10 s connection, 60 s total, 2 retries) are sized for
+# a registry on the same network as the builder, not for a cross-border one.
+ARG PNPM_FETCH_RETRIES=6
+ARG PNPM_FETCH_TIMEOUT=180000
+ARG PNPM_FETCH_RETRY_MAXTIMEOUT=600000
+ARG NPM_REGISTRY=https://registry.npmjs.org/
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY patches ./patches
-COPY website/package.json website/package.json
 COPY observability/grafana/package.json observability/grafana/package.json
 COPY clients ./clients
-RUN pnpm install --frozen-lockfile --ignore-scripts --filter "@comma/bft..."
+RUN pnpm config set registry "$NPM_REGISTRY" \
+    && pnpm config set fetch-retries "$PNPM_FETCH_RETRIES" \
+    && pnpm config set fetch-timeout "$PNPM_FETCH_TIMEOUT" \
+    && pnpm config set fetch-retry-maxtimeout "$PNPM_FETCH_RETRY_MAXTIMEOUT" \
+    && pnpm install --frozen-lockfile --ignore-scripts --filter "@comma/bft..."
 RUN pnpm --filter @comma/i18n compile && pnpm --filter @comma/bft build
 
 FROM hexpm/elixir:1.20.1-erlang-29.0.2-debian-trixie-20260610-slim AS elixir-builder
@@ -128,7 +144,8 @@ ARG COMMA_LOCAL_RECOMMENDATION_MOCK=false
 ENV MIX_ENV=prod \
     LANG=C.UTF-8
 
-RUN apt-get update -y && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
+    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
       build-essential git ca-certificates nodejs npm curl cmake pkg-config libuv1-dev libssl-dev \
       libsodium-dev libopus-dev libsrtp2-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -248,7 +265,8 @@ FROM debian:trixie-slim AS runtime
 # runtime image carries no toolchain for it (DEPLOYMENT.md, "Background Loops").
 ARG RUNTIME_APT_REFRESH=local
 RUN echo "${RUNTIME_APT_REFRESH}" >/dev/null \
-    && apt-get update -y && apt-get install -y --no-install-recommends \
+    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
+    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
       libstdc++6 libssl3t64 libsodium23 libopus0 libsrtp2-1 openssl libpcre2-8-0 ca-certificates curl ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
