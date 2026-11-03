@@ -78,6 +78,13 @@ systems/apps/salix_agent/priv/tailnet_gateway
 systems/apps/salix_agent/priv/tailnet_testpeer
 systems/apps/salix_web/priv/cloud_vm_connector.tar.gz
 
+# Build archives staged for an offline image build. Each is verified against
+# the digest in its pin file (SHA256SUMS, runtime-dependencies.lock.json), so
+# these are reproducible downloads rather than source. See the README next to
+# each entry for how to stage them.
+systems/native/spinfoam/spinfoam-*.tar.gz
+systems/runtime-images/archives/*.tar.gz
+
 # Self-hosted instance credentials.
 /.env
 /selfhost/backups/

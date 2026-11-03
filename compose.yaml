@@ -11,6 +11,8 @@ x-comma: &comma
       # budget and, where it helps, point the builder at a nearer mirror.
       NPM_REGISTRY: ${COMMA_NPM_REGISTRY:-https://registry.npmjs.org/}
       PNPM_FETCH_RETRIES: ${COMMA_PNPM_FETCH_RETRIES:-6}
+      DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
+      RUSTUP_DIST_SERVER: ${COMMA_RUSTUP_DIST_SERVER:-}
   environment: &comma-env
     COMMA_SUBSYSTEMS: salix,comma_product
     COMMA_ENVIRONMENT: selfhost

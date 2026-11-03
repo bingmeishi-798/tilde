@@ -10,6 +10,12 @@
 #
 # See DEPLOYMENT.md for required environment and topology.
 
+# Some networks get a 502 from the deb.debian.org CDN while a regional mirror
+# answers. Set DEBIAN_MIRROR to a Debian mirror root (for example
+# https://mirrors.tuna.tsinghua.edu.cn) to rewrite both the main and the
+# security suite before the first apt-get. Empty keeps the image defaults.
+ARG DEBIAN_MIRROR=
+
 # ---- Cloud SQL Proxy builder -----------------------------------------------
 # Build the official proxy v2.25.4 from its pinned release commit with a patched
 # Go toolchain. This release contains the reviewed upstream dependency updates
@@ -85,26 +91,39 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tailnet_gateway ./cmd/
 # salix_agent's priv/ exactly like the subscription worker. The binary embeds
 # its C compiler, so no toolchain is involved at any stage.
 FROM debian:trixie-slim AS spinfoam-fetcher
-RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
-    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends ca-certificates curl \
-    && rm -rf /var/lib/apt/lists/*
+ARG DEBIAN_MIRROR
+COPY systems/scripts/apt-install.sh /usr/local/bin/apt-install
+RUN chmod +x /usr/local/bin/apt-install && apt-install ca-certificates curl
 WORKDIR /src
-COPY systems/native/spinfoam/SPINFOAM_VERSION systems/native/spinfoam/SHA256SUMS systems/native/spinfoam/fetch.sh ./native/spinfoam/
+# Copy the whole pin directory: the release archive is staged there when the
+# host wants an offline build, and copying a fixed file list would make the
+# layer break on checkouts that only carry the pin.
+COPY systems/native/spinfoam/ ./native/spinfoam/
 RUN ./native/spinfoam/fetch.sh OUT=/out/spinfoam
 
 # The locked SILK v3 decoder (systems/runtime-images/runtime-dependencies.lock.json,
 # the one the Cloud VM images build): audio.transcribe decodes WeChat and QQ
 # voice messages with it, since ffmpeg has no SILK decoder.
 FROM debian:trixie-slim AS silk-decoder-builder
-RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
-    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
-      ca-certificates curl gcc g++ jq make openssl \
-    && rm -rf /var/lib/apt/lists/*
+ARG DEBIAN_MIRROR
+COPY systems/scripts/apt-install.sh /usr/local/bin/apt-install
+RUN chmod +x /usr/local/bin/apt-install \
+    && apt-install ca-certificates curl gcc g++ jq make openssl
 COPY systems/runtime-images/runtime-dependencies.lock.json /tmp/runtime-dependencies.lock.json
+# A checkout may stage the pinned archive to build without reaching codeload.
+# The digest in the lock file is checked either way, so a local copy that does
+# not match is rejected rather than trusted.
+COPY systems/runtime-images/archives/ /tmp/archives/
 RUN set -eu; \
     tarball="$(jq -er .silkV3Decoder.tarball /tmp/runtime-dependencies.lock.json)"; \
     integrity="$(jq -er .silkV3Decoder.integrity /tmp/runtime-dependencies.lock.json)"; \
-    curl --fail --location --silent --show-error "${tarball}" --output /tmp/silk.tgz; \
+    if [ -f /tmp/archives/silk-v3-decoder.tar.gz ]; then \
+      cp /tmp/archives/silk-v3-decoder.tar.gz /tmp/silk.tgz; \
+    else \
+      curl --fail --location --silent --show-error \
+        --retry 10 --retry-all-errors --retry-delay 3 --connect-timeout 30 \
+        "${tarball}" --output /tmp/silk.tgz; \
+    fi; \
     printf '%s' "${integrity#sha512-}" | base64 --decode >/tmp/silk.expected; \
     openssl dgst -sha512 -binary /tmp/silk.tgz | cmp /tmp/silk.expected -; \
     mkdir /tmp/silk && tar -xzf /tmp/silk.tgz -C /tmp/silk --strip-components=1; \
@@ -139,23 +158,31 @@ RUN pnpm --filter @comma/i18n compile && pnpm --filter @comma/bft build
 
 FROM hexpm/elixir:1.20.1-erlang-29.0.2-debian-trixie-20260610-slim AS elixir-builder
 
+ARG DEBIAN_MIRROR
+
 ARG COMMA_LOCAL_RECOMMENDATION_MOCK=false
 
 ENV MIX_ENV=prod \
     LANG=C.UTF-8
 
-RUN apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
-    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
-      build-essential git ca-certificates nodejs npm curl cmake pkg-config libuv1-dev libssl-dev \
-      libsodium-dev libopus-dev libsrtp2-dev \
-    && rm -rf /var/lib/apt/lists/*
+COPY systems/scripts/apt-install.sh /usr/local/bin/apt-install
+RUN chmod +x /usr/local/bin/apt-install \
+    && apt-install build-essential git ca-certificates nodejs npm curl cmake pkg-config \
+      libuv1-dev libssl-dev libsodium-dev libopus-dev libsrtp2-dev zstd
 
 # ex_sctp builds a Rust NIF; use the same toolchain as CI.
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
 ENV PATH="/opt/cargo/bin:${PATH}"
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh \
-    && sh /tmp/rustup-init.sh -y --no-modify-path --profile minimal --default-toolchain 1.96.0 \
-    && rm /tmp/rustup-init.sh
+# RUSTUP_DIST_SERVER points rustup at a mirror root. The default
+# (https://static.rust-lang.org) drops TLS on long downloads from some
+# networks, which kills the toolchain install mid-build. Empty keeps upstream.
+ARG RUSTUP_DIST_SERVER=
+RUN set -eux; \
+    if [ -n "$RUSTUP_DIST_SERVER" ]; then export RUSTUP_DIST_SERVER; fi; \
+    curl -fsSL --retry 10 --retry-all-errors --retry-delay 3 --connect-timeout 30 \
+      https://sh.rustup.rs -o /tmp/rustup-init.sh; \
+    sh /tmp/rustup-init.sh -y --no-modify-path --profile minimal --default-toolchain 1.96.0; \
+    rm /tmp/rustup-init.sh
 
 WORKDIR /app
 
@@ -166,7 +193,10 @@ COPY systems/native/verified_kernel/lean-toolchain /tmp/lean-toolchain
 COPY systems/native/verified_kernel/scripts/install-toolchain.sh /tmp/install-lean-toolchain.sh
 RUN bash /tmp/install-lean-toolchain.sh /tmp/lean-toolchain
 
-RUN mix local.hex --force && mix local.rebar --force
+# Hex and Rebar come from builds.hex.pm; the mirror CDN occasionally closes the
+# connection mid-handshake, so retry instead of failing the whole build.
+COPY systems/scripts/install-mix-tools.sh /usr/local/bin/install-mix-tools
+RUN chmod +x /usr/local/bin/install-mix-tools && install-mix-tools
 
 # Delay the capability input until after the OS/toolchain layer so toggling a
 # local-only compile feature does not invalidate package installation.
@@ -225,7 +255,15 @@ COPY systems/apps/salix_signal/c_src apps/salix_signal/c_src
 COPY systems/connector/mac-mini-provisioner-install.sh connector/mac-mini-provisioner-install.sh
 COPY systems/runtime-images/runtime-dependencies.lock.json runtime-images/runtime-dependencies.lock.json
 COPY systems/private private
-RUN mix deps.get --only prod && mix deps.compile
+# Hex fetches dependencies over the same CDN that drops connections; retry the
+# fetch rather than the whole dependency layer.
+RUN set -eu; ok=0; \
+    for i in 1 2 3 4 5; do \
+      if mix deps.get --only prod; then ok=1; break; fi; \
+      echo "mix deps.get: attempt $i failed, retrying" >&2; sleep 5; \
+    done; \
+    [ "$ok" = 1 ] || { echo "mix deps.get failed after 5 attempts" >&2; exit 1; }; \
+    mix deps.compile
 
 # Source + release.
 COPY systems/config config
@@ -255,6 +293,8 @@ RUN mix compile && mix release comma
 # see the same OpenSSL ABI it linked against during release compilation.
 FROM debian:trixie-slim AS runtime
 
+ARG DEBIAN_MIRROR
+
 # libssl3t64 provides libcrypto.so.3 (required by the crypto NIF — see above).
 # Trixie ships OpenSSL 3.5, which gives `:crypto` ML-KEM.
 # libsodium23 is the shared library behind the salix_signal_proto NIF.
@@ -264,11 +304,11 @@ FROM debian:trixie-slim AS runtime
 # spinfoam (Agent background Loops) embeds its own C compiler, so the
 # runtime image carries no toolchain for it (DEPLOYMENT.md, "Background Loops").
 ARG RUNTIME_APT_REFRESH=local
+COPY systems/scripts/apt-install.sh /usr/local/bin/apt-install
 RUN echo "${RUNTIME_APT_REFRESH}" >/dev/null \
-    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 update -y \
-    && apt-get -o Acquire::Retries=8 -o Acquire::http::Timeout=60 install -y --no-install-recommends \
-      libstdc++6 libssl3t64 libsodium23 libopus0 libsrtp2-1 openssl libpcre2-8-0 ca-certificates curl ffmpeg \
-    && rm -rf /var/lib/apt/lists/*
+    && chmod +x /usr/local/bin/apt-install \
+    && apt-install libstdc++6 libssl3t64 libsodium23 libopus0 libsrtp2-1 openssl \
+      libpcre2-8-0 ca-certificates curl ffmpeg
 
 COPY --from=cloud-sql-proxy-builder /out/cloud-sql-proxy /usr/local/bin/cloud-sql-proxy
 COPY --from=silk-decoder-builder /out/silk-v3-decoder /usr/local/bin/silk-v3-decoder

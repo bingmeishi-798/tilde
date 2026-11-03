@@ -56,7 +56,24 @@ fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL --retry 3 -o "$tmp/$package" "$url"
+
+# A caller may stage the pinned archive next to the script (or point
+# LOCAL_ARCHIVE at it) so a build does not depend on github.com reachability.
+# The digest check below runs either way: the archive is trusted only after it
+# matches SHA256SUMS.
+archive=""
+if [ -n "${LOCAL_ARCHIVE:-}" ] && [ -f "${LOCAL_ARCHIVE}" ]; then
+  archive="${LOCAL_ARCHIVE}"
+elif [ -f "$here/$package" ]; then
+  archive="$here/$package"
+fi
+
+if [ -n "$archive" ]; then
+  cp "$archive" "$tmp/$package"
+else
+  curl -fsSL --retry 3 -o "$tmp/$package" "$url"
+fi
+
 actual="$(sha256sum "$tmp/$package" 2>/dev/null || shasum -a 256 "$tmp/$package")"
 actual="${actual%% *}"
 if [ "$actual" != "$expected" ]; then

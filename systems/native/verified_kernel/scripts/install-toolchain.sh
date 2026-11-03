@@ -13,7 +13,7 @@ case "$(uname -s)" in
   Darwin) elan_os=apple-darwin ;;
   *) echo 'Unsupported Lean build operating system' >&2; exit 1 ;;
 esac
-curl --fail --location --retry 3 \
+curl --fail --location --retry 10 --retry-all-errors --retry-delay 3 \
   "https://github.com/leanprover/elan/releases/download/v4.2.4/elan-${elan_arch}-${elan_os}.tar.gz" \
   --output "$installer_dir/elan.tar.gz"
 tar -xzf "$installer_dir/elan.tar.gz" -C "$installer_dir"
@@ -30,14 +30,15 @@ if [[ "$elan_os" == unknown-linux-gnu && "$toolchain" == leanprover/lean4:v* ]] 
     *) asset="lean-$version-linux.tar.zst" ;;
   esac
   url="https://github.com/leanprover/lean4/releases/download/v$version/$asset"
-  size="$(curl --fail --silent --location --head "$url" |
+  size="$(curl --fail --silent --location --retry 10 --retry-all-errors --head "$url" |
     awk 'tolower($1) == "content-length:" { n = $2 } END { print n + 0 }')"
   parts=16
   if [[ "$size" -gt 0 ]]; then
     part=$(((size + parts - 1) / parts))
     pids=()
     for ((i = 0; i < parts; i++)); do
-      curl --fail --silent --show-error --location --retry 5 \
+      curl --fail --silent --show-error --location --retry 10 --retry-all-errors \
+        --retry-delay 2 --connect-timeout 30 \
         --range "$((i * part))-$((i * part + part - 1))" --output "$installer_dir/part-$i" "$url" &
       pids+=("$!")
     done
