@@ -33,6 +33,12 @@ export interface TransferDeps {
   ): Effect.Effect<LocalDriveOps[O]["result"], CoreError>;
   node: LocalDrivePorts | undefined;
   desktop: DesktopPorts | undefined;
+  /** Uploads a staged file to the hosted Drive (desktop); absent where it cannot. */
+  uploadHosted?(
+    space: string,
+    path: string,
+    ref: string
+  ): Effect.Effect<void, CoreError>;
   /** The list changed. */
   changed(): void;
   /** An upload landed: Drive reads the node again. */
@@ -213,10 +219,16 @@ export class DriveTransfers {
       );
     const work = Effect.gen(function* () {
       const node = deps.node;
-      if (!node)
-        return yield* Effect.fail(
-          new CoreError("unavailable", "This Drive is read-only here.")
-        );
+      if (!node) {
+        const hosted = deps.uploadHosted;
+        if (!hosted)
+          return yield* Effect.fail(
+            new CoreError("unavailable", "This Drive is read-only here.")
+          );
+        yield* deps.writable(upload.space);
+        yield* hosted(upload.space, upload.path, upload.ref);
+        return;
+      }
       yield* deps.writable(upload.space);
       yield* deps.run(node, "importStaged", upload);
     });

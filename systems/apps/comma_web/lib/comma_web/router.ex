@@ -18,6 +18,7 @@ defmodule CommaWeb.Router do
 
   @default_comma_sse_wait_ms 1_000
   @max_comma_sse_wait_ms 30_000
+  @max_drive_upload_bytes 100 * 1024 * 1024
   @default_comma_sse_heartbeat_ms 15_000
   @conversation_unavailable_reasons [
     :invalid_conversation_binding,
@@ -3734,6 +3735,57 @@ defmodule CommaWeb.Router do
     end)
   end
 
+  # Writes to the hosted Drive from the desktop client. The body is the file's
+  # bytes (the client streams a staged pick), the path is the query parameter.
+  put "/v1/comma/groups/:group_id/drive/file" do
+    with_user(conn, fn user, session ->
+      with :ok <- full_workspace_session(session),
+           {:ok, _group_scope} <- Comma.Workspaces.authorize_group(user, session, group_id) do
+        case CommaWeb.DriveBrowse.file_path(conn.query_params["path"]) do
+          {:ok, path} ->
+            case read_drive_upload(conn) do
+              {:ok, body, conn} ->
+                case SalixAgent.Drive.write(%{group_id: group_id}, path, body, byte_size(body)) do
+                  {:ok, result} -> send_json(conn, 200, %{path: path, size: result.size})
+                  {:error, reason} -> drive_error(conn, reason)
+                end
+
+              {:error, :too_large} ->
+                send_error(conn, 413, :payload_too_large)
+
+              {:error, reason} ->
+                drive_error(conn, reason)
+            end
+
+          {:error, reason} ->
+            drive_error(conn, reason)
+        end
+      else
+        {:error, reason} -> comma_error(conn, reason)
+      end
+    end)
+  end
+
+  delete "/v1/comma/groups/:group_id/drive/file" do
+    with_user(conn, fn user, session ->
+      with :ok <- full_workspace_session(session),
+           {:ok, _group_scope} <- Comma.Workspaces.authorize_group(user, session, group_id) do
+        case CommaWeb.DriveBrowse.file_path(conn.query_params["path"]) do
+          {:ok, path} ->
+            case SalixAgent.Drive.delete(%{group_id: group_id}, path) do
+              {:ok, result} -> send_json(conn, 200, result)
+              {:error, reason} -> drive_error(conn, reason)
+            end
+
+          {:error, reason} ->
+            drive_error(conn, reason)
+        end
+      else
+        {:error, reason} -> comma_error(conn, reason)
+      end
+    end)
+  end
+
   post "/v1/comma/groups/:group_id/agents/:agent_id/resources" do
     with_user(conn, fn user, session ->
       with :ok <- full_workspace_session(session),
@@ -5573,6 +5625,37 @@ defmodule CommaWeb.Router do
       end)
     rescue
       _error -> conn
+    end
+  end
+
+  # Reads at most @max_drive_upload_bytes of a Drive upload. `Plug.Conn.read_body`
+  # may answer in several `:more` chunks; the total is checked here rather than
+  # trusting Content-Length.
+  defp read_drive_upload(conn, acc \\ [], size \\ 0) do
+    case Plug.Conn.read_body(conn,
+           length: @max_drive_upload_bytes,
+           read_length: 1_000_000
+         ) do
+      {:ok, body, conn} ->
+        total = size + byte_size(body)
+
+        if total > @max_drive_upload_bytes do
+          {:error, :too_large}
+        else
+          {:ok, IO.iodata_to_binary(Enum.reverse([body | acc])), conn}
+        end
+
+      {:more, body, conn} ->
+        total = size + byte_size(body)
+
+        if total > @max_drive_upload_bytes do
+          {:error, :too_large}
+        else
+          read_drive_upload(conn, [body | acc], total)
+        end
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

@@ -166,6 +166,7 @@ export class DriveFiles {
       run: (node, op, input) => this.#run(node, op, input),
       node: this.#node,
       desktop: ctx.host.desktop,
+      uploadHosted: (space, path, ref) => this.#uploadHosted(space, path, ref),
       changed: () => this.#changed(),
       imported: () => this.#wake("change"),
       fork: (work) => void ctx.runner.fork(work),
@@ -845,7 +846,7 @@ export class DriveFiles {
                 id: HOSTED_SPACE,
                 name: "Drive",
                 remote: true,
-                writable: false,
+                writable: this.#ctx.host.uploadsLocalFiles === true,
                 synced: true,
               },
             ],
@@ -930,6 +931,12 @@ export class DriveFiles {
   }
 
   #writable(space: string): Effect.Effect<void, CoreError> {
+    if (
+      space === HOSTED_SPACE &&
+      !this.#node &&
+      this.#ctx.host.uploadsLocalFiles === true
+    )
+      return Effect.void;
     const state = this.#state;
     const known = state?.spaces.find((entry) => entry.id === space);
     const defaultSource =
@@ -989,6 +996,10 @@ export class DriveFiles {
       if (file.system) {
         const account = yield* this.#ctx.session.account();
         return yield* deleteSystemFile(this.#ctx, account, file);
+      }
+      if (this.#hostedFile(file)) {
+        yield* this.#deleteHosted(file);
+        return;
       }
       const { node } = yield* this.#nodeFile(id);
       yield* this.#writable(file.spaceId);
@@ -1201,6 +1212,63 @@ export class DriveFiles {
   /** A file of the hosted Drive: listed while there is no node (the node's own space has the same id). */
   #hostedFile(file: DriveFile): boolean {
     return !this.#node && file.spaceId === HOSTED_SPACE;
+  }
+
+  #uploadHosted(
+    space: string,
+    path: string,
+    ref: string
+  ): Effect.Effect<void, CoreError> {
+    return Effect.gen({ self: this }, function* () {
+      if (space !== HOSTED_SPACE || this.#node)
+        return yield* Effect.fail(
+          new CoreError("unavailable", "This Drive is read-only here.")
+        );
+      const account = yield* this.#ctx.session.account();
+      const group = this.#hostedGroup();
+      if (!group)
+        return yield* Effect.fail(
+          new CoreError("unavailable", "The hosted Drive is not available.")
+        );
+      yield* this.#ctx.api
+        .raw(
+          account,
+          "PUT",
+          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`,
+          {
+            headers: [["content-type", "application/octet-stream"]],
+            localFileRef: ref,
+            timeoutMs: 10 * 60_000,
+          }
+        )
+        .pipe(Effect.asVoid);
+      yield* this.#loadHosted(account, group);
+      this.#changed();
+    });
+  }
+
+  #deleteHosted(file: DriveFile): Effect.Effect<void, CoreError> {
+    return Effect.gen({ self: this }, function* () {
+      const account = yield* this.#ctx.session.account();
+      const group = this.#hostedGroup();
+      if (!group)
+        return yield* Effect.fail(
+          new CoreError("unavailable", "The hosted Drive is not available.")
+        );
+      const path = fullPath(file);
+      yield* this.#ctx.api
+        .raw(
+          account,
+          "DELETE",
+          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`
+        )
+        .pipe(Effect.asVoid);
+      this.#hosted = {
+        ...this.#hosted,
+        files: this.#hosted.files.filter((entry) => entry.id !== file.id),
+      };
+      this.#changed();
+    });
   }
 
   #hostedGroup(): string {
