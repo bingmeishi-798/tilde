@@ -1,4 +1,4 @@
-﻿import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
 import { browserNetworkArgs } from "../../../../../scripts/test-network-browser.mjs";
 import { posthogHost } from "./posthog-capture";

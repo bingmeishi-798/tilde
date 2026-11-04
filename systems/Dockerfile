@@ -1,4 +1,4 @@
-﻿# Comma systems 鈥?one image and one `comma` umbrella release containing every
+# Comma systems 鈥?one image and one `comma` umbrella release containing every
 # subsystem. Each pod starts only the subset selected by `COMMA_SUBSYSTEMS`.
 # The built-in Docker healthcheck below targets Salix; deployments that omit
 # Salix must override it with the selected subsystem's health endpoint.

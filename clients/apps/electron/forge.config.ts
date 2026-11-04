@@ -1,8 +1,6 @@
 import type { ForgeConfig } from "@electron-forge/shared-types";
 import { MakerDeb } from "@electron-forge/maker-deb";
-import { MakerDMG } from "@electron-forge/maker-dmg";
 import { MakerRpm } from "@electron-forge/maker-rpm";
-import { MakerZIP } from "@electron-forge/maker-zip";
 import { AutoUnpackNativesPlugin } from "@electron-forge/plugin-auto-unpack-natives";
 import { FusesPlugin } from "@electron-forge/plugin-fuses";
 import { VitePlugin } from "@electron-forge/plugin-vite";
@@ -10,16 +8,10 @@ import { FuseV1Options, FuseVersion } from "@electron/fuses";
 import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import {
-  notificationSoundPath,
-  prepareDevElectronBundle,
-} from "./scripts/dev-electron-bundle";
+import { notificationSoundPath } from "./scripts/dev-electron-bundle";
 import { appLocalizationsHook } from "./scripts/app-localizations";
-import { ensureDevNativeAddons } from "./scripts/dev-native-addons";
 import { electronDownloadCache } from "./scripts/electron-download-cache";
-import { macosDisplayNameHook } from "./scripts/macos-display-name";
 import { chromiumLocalesHook, trimVelopackNatives } from "./scripts/package-trim";
-import { sleepGuardLaunchdHook } from "./scripts/sleep-guard-launchd";
 import { getCommaReleaseConfig } from "./src/release-config";
 
 const require = createRequire(import.meta.url);
@@ -97,20 +89,7 @@ function toError(error: unknown) {
 
 const config: ForgeConfig = {
   outDir: forgeOutDir,
-  hooks: {
-    // A from-source run must not execute as node_modules' `com.github.Electron`
-    // (see scripts/dev-electron-bundle.ts). Forge reads the override when it
-    // locates the executable, which comes after this hook.
-    preStart: async () => {
-      if (process.platform !== "darwin") return;
-      process.env.ELECTRON_OVERRIDE_DIST_PATH = (
-        await prepareDevElectronBundle()
-      ).distDir;
-      // A checkout that never ran build:native would otherwise start without
-      // the Node-API addons and degrade "Open in" to "Could not load apps".
-      ensureDevNativeAddons();
-    },
-  },
+  hooks: {},
   packagerConfig: {
     ...(electronCacheRoot ? { download: { cacheRoot: electronCacheRoot } } : {}),
     name: releaseConfig.productName,
@@ -118,33 +97,8 @@ const config: ForgeConfig = {
     ...(process.env.COMMA_ELECTRON_ZIP_DIR
       ? { electronZipDir: process.env.COMMA_ELECTRON_ZIP_DIR }
       : {}),
-    appBundleId: releaseConfig.appBundleId,
-    extendInfo: {
-      // macOS 14.4+ gates Core Audio process taps on this usage string; without
-      // it the tap fails closed instead of prompting.
-      NSCameraUsageDescription:
-        "Websites you allow can use your camera for video meetings.",
-      NSMicrophoneUsageDescription:
-        "Comma uses your microphone for recording and for websites you allow, including meeting calls.",
-      NSAudioCaptureUsageDescription:
-        "Comma records meeting audio playing on this Mac so it can transcribe and summarize it.",
-      NSScreenCaptureUsageDescription:
-        "Comma lists the apps playing audio so a recording can be scoped to one of them.",
-      // Signing in with a passkey from a phone checks that the phone is near.
-      NSBluetoothAlwaysUsageDescription:
-        "Comma uses Bluetooth to set up Comma devices and sign in with a passkey from your phone.",
-      // The Mac apps plugins. MacAppsHost runs as Comma's child, so macOS
-      // attributes these permissions to Comma; it embeds the same strings.
-      NSCalendarsFullAccessUsageDescription:
-        "When you turn on Calendar in Plugins, Comma's Agent can read and create events for you.",
-      NSRemindersFullAccessUsageDescription:
-        "When you turn on Reminders in Plugins, Comma's Agent can read and create reminders for you.",
-      NSContactsUsageDescription:
-        "When you turn on Contacts in Plugins, Comma's Agent can look up people's phone numbers and email addresses for you.",
-      NSAppleEventsUsageDescription:
-        "When you turn on Messages, Mail, Notes, Music or System Control in Plugins, Comma's Agent can use that app for you.",
-    },
-    // Production includes a layered .icon; Dev and Staging use their detailed ICNS.
+    // Window, tray and file icons. macOS .icns assets are not part of this
+    // checkout: it builds for Windows and Linux only.
     icon: channelIconBasePath,
     protocols: [
       {
@@ -163,10 +117,8 @@ const config: ForgeConfig = {
       ...statusTrayIconPaths,
     ],
     afterCopyExtraResources: [
-      macosDisplayNameHook(releaseConfig.productName),
       chromiumLocalesHook(releaseConfig.productName),
       appLocalizationsHook(releaseConfig.productName),
-      sleepGuardLaunchdHook(releaseConfig.productName, releaseConfig.appBundleId),
     ],
     afterCopy: [
       (buildPath, _electronVersion, platform, arch, callback) => {
@@ -199,12 +151,7 @@ const config: ForgeConfig = {
     ],
   },
   rebuildConfig: {},
-  makers: [
-    new MakerZIP({}, ["darwin"]),
-    new MakerDMG({}),
-    new MakerRpm({}),
-    new MakerDeb({}),
-  ],
+  makers: [new MakerRpm({}), new MakerDeb({})],
   plugins: [
     new AutoUnpackNativesPlugin({}),
     new VitePlugin({

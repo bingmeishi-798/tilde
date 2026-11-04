@@ -1,4 +1,4 @@
-﻿import { gunzipSync } from "node:zlib";
+import { gunzipSync } from "node:zlib";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { installBrowserTestSession } from "../../../../e2e/helpers/browser-auth";
 import {
