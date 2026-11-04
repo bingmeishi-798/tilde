@@ -40,6 +40,10 @@ export function resolveElectronDisplayVersion({
     return `${stableVersion}-dev`;
   }
 
+  if (flavor === "personal") {
+    return `${stableVersion}-personal`;
+  }
+
   const explicitReleaseVersion = releaseVersion?.trim();
   if (flavor === "prod") {
     return explicitReleaseVersion

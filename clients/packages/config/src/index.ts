@@ -1,4 +1,4 @@
-export type CommaChannel = "dev" | "staging" | "prod";
+export type CommaChannel = "dev" | "staging" | "prod" | "personal";
 
 export interface CommaConfig {
   channel: CommaChannel;
@@ -39,10 +39,27 @@ const commaConfigs: Record<CommaChannel, CommaConfig> = {
     webBaseUrl: "https://app.comma.surf",
     urlScheme: "comma",
   },
+  /**
+   * This checkout's own instance. It is a separate channel, not a flavor of
+   * `prod`, so a personal build keeps its own identity (product name, install
+   * directory, protocol scheme, user-data directory) beside a release build.
+   */
+  personal: {
+    channel: "personal",
+    productName: "Comma Personal",
+    apiBaseUrl: "http://127.0.0.1:8081",
+    webBaseUrl: "http://127.0.0.1:8080",
+    urlScheme: "comma-personal",
+  },
 };
 
 export function parseCommaChannel(channel: string | undefined): CommaChannel {
-  if (channel === "prod" || channel === "staging" || channel === "dev") {
+  if (
+    channel === "prod" ||
+    channel === "staging" ||
+    channel === "personal" ||
+    channel === "dev"
+  ) {
     return channel;
   }
 
@@ -57,11 +74,18 @@ export function parseCommaChannelStrict(
     return "dev";
   }
 
-  if (channel === "prod" || channel === "staging" || channel === "dev") {
+  if (
+    channel === "prod" ||
+    channel === "staging" ||
+    channel === "personal" ||
+    channel === "dev"
+  ) {
     return channel;
   }
 
-  throw new Error(`Invalid ${label} "${channel}". Expected prod, staging, or dev.`);
+  throw new Error(
+    `Invalid ${label} "${channel}". Expected prod, staging, personal, or dev.`
+  );
 }
 
 export function getCommaConfig(channel?: string): CommaConfig {

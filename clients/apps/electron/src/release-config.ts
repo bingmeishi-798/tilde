@@ -5,7 +5,7 @@ import {
 } from "@comma/config";
 
 export type CommaBuildFlavor = CommaChannel;
-export type CommaReleaseChannel = "prod" | "staging";
+export type CommaReleaseChannel = "prod" | "staging" | "personal";
 
 declare const COMMA_DEFINED_BUILD_FLAVOR: string | undefined;
 declare const COMMA_DEFINED_R2_PUBLIC_BASE_URL: string | undefined;
@@ -73,6 +73,25 @@ const configs: Record<CommaBuildFlavor, Omit<CommaReleaseConfig, "updateUrl">> =
     appUserModelId: "surf.comma.desktop.dev",
     urlScheme: getCommaConfig("dev").urlScheme,
     apiBaseUrl: getCommaConfig("dev").apiBaseUrl,
+  },
+  /**
+   * This checkout's own build. Every identity below differs from `prod` on
+   * purpose: a personal install must not replace, upgrade, or share state with
+   * the released Comma app on the same machine.
+   */
+  personal: {
+    flavor: "personal",
+    runtimeNamespace: "@comma-personal",
+    releaseChannel: "personal",
+    packageName: "comma-personal",
+    productName: "Comma Personal",
+    executableName: "comma-personal",
+    packId: "local.comma.personal",
+    appBundleId: "local.comma.personal",
+    appUserModelId: "local.comma.personal",
+    urlScheme: getCommaConfig("personal").urlScheme,
+    apiBaseUrl: getCommaConfig("personal").apiBaseUrl,
+    r2Path: "comma/electron/personal",
   },
 };
 
