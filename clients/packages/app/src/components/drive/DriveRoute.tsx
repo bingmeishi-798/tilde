@@ -568,6 +568,7 @@ export function DriveRoute() {
             {
               ...(target.length > 0 ? { folderPath: target.join("/") } : {}),
               spaceId: snapshot.selectedSpaceId,
+              hosted: snapshot.node.status === "off",
             },
             transferDeps
           );
@@ -577,6 +578,7 @@ export function DriveRoute() {
     [
       folderPath,
       openTransfers,
+      snapshot.node.status,
       snapshot.selectedSpaceId,
       transferDeps,
       selectedSpaceWritable,
@@ -599,6 +601,7 @@ export function DriveRoute() {
         {
           ...(folderPath.length > 0 ? { folderPath: folderPath.join("/") } : {}),
           spaceId: snapshot.selectedSpaceId,
+          hosted: snapshot.node.status === "off",
         },
         transferDeps
       );
@@ -606,6 +609,7 @@ export function DriveRoute() {
     [
       folderPath,
       openTransfers,
+      snapshot.node.status,
       snapshot.selectedSpaceId,
       transferDeps,
       selectedSpaceWritable,

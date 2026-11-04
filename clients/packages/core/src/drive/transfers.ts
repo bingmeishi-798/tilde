@@ -32,6 +32,8 @@ export interface TransferDeps {
     input: LocalDriveOps[O]["input"]
   ): Effect.Effect<LocalDriveOps[O]["result"], CoreError>;
   node: LocalDrivePorts | undefined;
+  /** Whether Drive is showing the hosted copy (a node that never became ready, or none at all). */
+  hosted(): boolean;
   desktop: DesktopPorts | undefined;
   /** Uploads a staged file to the hosted Drive (desktop); absent where it cannot. */
   uploadHosted?(
@@ -230,7 +232,7 @@ export class DriveTransfers {
   #download(id: string, file: DriveFile): Effect.Effect<DriveDownloaded, CoreError> {
     const deps = this.#deps;
     const work = Effect.gen(function* () {
-      const node = deps.node;
+      const node = deps.hosted() ? undefined : deps.node;
       // A file of this device's node streams from the node straight into Downloads.
       if (node && deps.nodeFile(file.id)) {
         const saved = yield* deps.run(node, "saveDownload", {
@@ -264,7 +266,7 @@ export class DriveTransfers {
         new CoreError("not_found", "The upload's file is no longer kept.")
       );
     const work = Effect.gen(function* () {
-      const node = deps.node;
+      const node = deps.hosted() ? undefined : deps.node;
       if (upload.bytes !== undefined) {
         if (node) {
           yield* deps.writable(upload.space);

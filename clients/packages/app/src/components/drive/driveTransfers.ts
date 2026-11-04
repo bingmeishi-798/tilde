@@ -254,25 +254,30 @@ export async function downloadDriveFiles(
  */
 export async function uploadDriveFiles(
   sources: readonly File[],
-  target: { folderPath?: string; spaceId: string },
+  target: { folderPath?: string; spaceId: string; hosted?: boolean },
   { bridge = getNativeBridge(), call, locale }: DriveTransferDeps
 ): Promise<void> {
-  const staged = await Promise.all(
-    sources.map(async (source) => {
-      const result = await bridge.synchronicity
-        .stageImport({ source })
-        .catch(() => ({ status: "unavailable" }) as const);
-      if (result.status !== "staged") return null;
-      const relativeDir = source.webkitRelativePath
-        ? source.webkitRelativePath.split("/").slice(0, -1).join("/")
-        : "";
-      return {
-        ref: result.ref,
-        name: source.name,
-        ...(relativeDir ? { relativeDir } : {}),
-      };
-    })
-  );
+  // A hosted Drive has no local node to import a staged file. Its bytes go
+  // straight to the server; `stageImport` returns a Synchronicity UUID, not
+  // the LFI ref `api.raw` would expect.
+  const staged = target.hosted
+    ? sources.map(() => null)
+    : await Promise.all(
+        sources.map(async (source) => {
+          const result = await bridge.synchronicity
+            .stageImport({ source })
+            .catch(() => ({ status: "unavailable" }) as const);
+          if (result.status !== "staged") return null;
+          const relativeDir = source.webkitRelativePath
+            ? source.webkitRelativePath.split("/").slice(0, -1).join("/")
+            : "";
+          return {
+            ref: result.ref,
+            name: source.name,
+            ...(relativeDir ? { relativeDir } : {}),
+          };
+        })
+      );
   const files = staged.filter((file) => file !== null);
   const unstaged = sources.filter((_source, index) => staged[index] === null);
   if (files.length > 0)
@@ -302,7 +307,7 @@ export async function uploadDriveFiles(
               ...(relativeDir ? { relativeDir } : {}),
             },
           ],
-        });
+        }).catch(() => undefined);
         if (!result || (result as { failed: number }).failed > 0) failed += 1;
       } catch {
         failed += 1;

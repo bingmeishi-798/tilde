@@ -1,0 +1,26 @@
+# Keep the build context to source. Local installs, packaged desktop apps and
+# test artifacts are large and are rebuilt inside the image where needed.
+.git
+.gitignore
+.env
+.env.*
+**/node_modules
+**/.pnpm-store
+**/.turbo
+**/.vite
+**/.native-cache
+**/dist
+**/out
+**/build
+**/coverage
+**/playwright-report
+**/test-results
+clients/apps/electron/Releases
+clients/apps/electron/native
+clients/apps/electron/.native-cache
+clients/apps/electron/out
+clients/apps/electron/dist
+clients/apps/electron/build
+clients/apps/electron/.vite
+clients/e2e/**/artifacts
+*.log

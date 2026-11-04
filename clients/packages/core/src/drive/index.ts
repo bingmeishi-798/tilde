@@ -167,6 +167,7 @@ export class DriveFiles {
       writable: (space) => this.#writable(space),
       run: (node, op, input) => this.#run(node, op, input),
       node: this.#node,
+      hosted: () => this.#status.status === "off",
       desktop: ctx.host.desktop,
       uploadHosted: (space, path, ref) => this.#uploadHosted(space, path, ref),
       uploadHostedBytes: (space, path, bytes) =>
@@ -973,7 +974,7 @@ export class DriveFiles {
   #writable(space: string): Effect.Effect<void, CoreError> {
     if (
       space === HOSTED_SPACE &&
-      !this.#node &&
+      this.#status.status === "off" &&
       this.#ctx.host.uploadsLocalFiles === true
     )
       return Effect.void;
@@ -1251,7 +1252,7 @@ export class DriveFiles {
 
   /** A file of the hosted Drive: listed while there is no node (the node's own space has the same id). */
   #hostedFile(file: DriveFile): boolean {
-    return !this.#node && file.spaceId === HOSTED_SPACE;
+    return this.#status.status === "off" && file.spaceId === HOSTED_SPACE;
   }
 
   #uploadHosted(
@@ -1260,7 +1261,7 @@ export class DriveFiles {
     ref: string
   ): Effect.Effect<void, CoreError> {
     return Effect.gen({ self: this }, function* () {
-      if (space !== HOSTED_SPACE || this.#node)
+      if (space !== HOSTED_SPACE || this.#status.status !== "off")
         return yield* Effect.fail(
           new CoreError("unavailable", "This Drive is read-only here.")
         );
@@ -1271,16 +1272,11 @@ export class DriveFiles {
           new CoreError("unavailable", "The hosted Drive is not available.")
         );
       yield* this.#ctx.api
-        .raw(
-          account,
-          "PUT",
-          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`,
-          {
-            headers: [["content-type", "application/octet-stream"]],
-            localFileRef: ref,
-            timeoutMs: 10 * 60_000,
-          }
-        )
+        .raw(account, "PUT", route`/v1/comma/groups/${group}/drive/file?path=${path}`, {
+          headers: [["content-type", "application/octet-stream"]],
+          localFileRef: ref,
+          timeoutMs: 10 * 60_000,
+        })
         .pipe(Effect.asVoid);
       yield* this.#loadHosted(account, group);
       this.#changed();
@@ -1293,7 +1289,7 @@ export class DriveFiles {
     bytes: Uint8Array
   ): Effect.Effect<void, CoreError> {
     return Effect.gen({ self: this }, function* () {
-      if (space !== HOSTED_SPACE || this.#node)
+      if (space !== HOSTED_SPACE || this.#status.status !== "off")
         return yield* Effect.fail(
           new CoreError("unavailable", "This Drive is read-only here.")
         );
@@ -1304,16 +1300,11 @@ export class DriveFiles {
           new CoreError("unavailable", "The hosted Drive is not available.")
         );
       yield* this.#ctx.api
-        .raw(
-          account,
-          "PUT",
-          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`,
-          {
-            headers: [["content-type", "application/octet-stream"]],
-            body: bytes,
-            timeoutMs: 10 * 60_000,
-          }
-        )
+        .raw(account, "PUT", route`/v1/comma/groups/${group}/drive/file?path=${path}`, {
+          headers: [["content-type", "application/octet-stream"]],
+          body: bytes,
+          timeoutMs: 10 * 60_000,
+        })
         .pipe(Effect.asVoid);
       yield* this.#loadHosted(account, group);
       this.#changed();
@@ -1333,7 +1324,7 @@ export class DriveFiles {
         .raw(
           account,
           "DELETE",
-          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`
+          route`/v1/comma/groups/${group}/drive/file?path=${path}`
         )
         .pipe(Effect.asVoid);
       this.#hosted = {

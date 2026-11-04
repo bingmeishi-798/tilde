@@ -28,14 +28,24 @@ function watch(on: CoreClient) {
 }
 
 /** A desktop with a node (`web`: neither, the hosted Drive instead). */
-function setup({ web = false } = {}) {
+function setup({
+  web = false,
+  uploadsLocalFiles = false,
+  driveStatus,
+}: {
+  web?: boolean;
+  uploadsLocalFiles?: boolean;
+  driveStatus?: "starting";
+} = {}) {
   const host = new FakeHost();
   const drive = new FakeLocalDrive();
   const desktop = new FakeDesktop();
+  host.uploadsLocalFiles = uploadsLocalFiles;
   if (!web) {
     host.localDrive = drive;
     host.desktop = desktop;
     drive.domain = "w1.sync.test";
+    if (driveStatus) drive.status = driveStatus;
   }
   host.api.on("GET", "/v1/comma/workspaces", {
     data: [{ id: "w1", group_id: "grp_w1", name: "One" }],
@@ -259,6 +269,62 @@ describe("Drive uploads", () => {
     await t.settle();
     expect(t.value().transfers).toEqual([]);
     expect(t.drive.staged.size).toBe(0);
+  });
+
+  it("uploads window-read bytes to the hosted Drive when there is no node", async () => {
+    const t = setup({ web: true, uploadsLocalFiles: true });
+    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", { entries: [] });
+    t.host.api.on("PUT", "/v1/comma/groups/grp_w1/drive/file", {
+      path: "a.txt",
+      size: 2,
+    });
+    await t.settle();
+
+    expect(t.value().spaces.find((space) => space.id === HOSTED_SPACE)?.writable).toBe(
+      true
+    );
+    expect(
+      await t.client.call("drive.uploadBytes", {
+        space: HOSTED_SPACE,
+        folderPath: "docs",
+        files: [{ name: "a.txt", bytes: new Uint8Array([1, 2]) }],
+      })
+    ).toEqual({ uploaded: 1, failed: 0 });
+    await t.settle();
+    const put = t.host.api.seen("PUT", "/v1/comma/groups/grp_w1/drive/file")[0];
+    expect(put?.body).toEqual(new Uint8Array([1, 2]));
+    expect(put?.path).toContain("path=docs%2Fa.txt");
+    expect(t.rows()).toEqual([["upload", "a.txt", "success"]]);
+  });
+
+  it("uploads window-read bytes to the hosted Drive when the node never became ready", async () => {
+    const t = setup({ uploadsLocalFiles: true, driveStatus: "starting" });
+    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", {
+      entries: [
+        { path: "docs/a.md", name: "a.md", kind: "file", size: 2, modified_at: 5 },
+      ],
+    });
+    t.host.api.on("PUT", "/v1/comma/groups/grp_w1/drive/file", {
+      path: "uploaded.txt",
+      size: 3,
+    });
+    await t.settle();
+
+    expect(t.value().node.status).toBe("off");
+    expect(t.value().spaces.find((space) => space.id === HOSTED_SPACE)?.writable).toBe(
+      true
+    );
+    expect(
+      await t.client.call("drive.uploadBytes", {
+        space: HOSTED_SPACE,
+        files: [{ name: "uploaded.txt", bytes: new Uint8Array([1, 2, 3]) }],
+      })
+    ).toEqual({ uploaded: 1, failed: 0 });
+    await t.settle();
+    expect(
+      t.host.api.seen("PUT", "/v1/comma/groups/grp_w1/drive/file")[0]?.body
+    ).toEqual(new Uint8Array([1, 2, 3]));
+    expect(t.drive.ran.map(([op]) => op)).toEqual([]);
   });
 
   it("refuses a path that leaves the space, before any row", async () => {
