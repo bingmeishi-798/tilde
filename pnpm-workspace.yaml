@@ -1,9 +1,8 @@
-packages:
+﻿packages:
   - clients
   - clients/apps/*
   - clients/packages/*
   - clients/vendor/*
-  - observability/grafana
   - systems/station
 
 ignoredBuiltDependencies:

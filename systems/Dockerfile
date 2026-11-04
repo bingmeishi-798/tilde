@@ -1,4 +1,4 @@
-# Comma systems — one image and one `comma` umbrella release containing every
+﻿# Comma systems 鈥?one image and one `comma` umbrella release containing every
 # subsystem. Each pod starts only the subset selected by `COMMA_SUBSYSTEMS`.
 # The built-in Docker healthcheck below targets Salix; deployments that omit
 # Salix must override it with the selected subsystem's health endpoint.
@@ -147,7 +147,6 @@ ARG PNPM_FETCH_RETRY_MAXTIMEOUT=600000
 ARG NPM_REGISTRY=https://registry.npmjs.org/
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY patches ./patches
-COPY observability/grafana/package.json observability/grafana/package.json
 COPY clients ./clients
 RUN pnpm config set registry "$NPM_REGISTRY" \
     && pnpm config set fetch-retries "$PNPM_FETCH_RETRIES" \
@@ -238,13 +237,13 @@ COPY systems/apps/salix_mcp/mix.exs apps/salix_mcp/
 COPY systems/apps/bridge_for_teams_core/mix.exs apps/bridge_for_teams_core/
 COPY systems/apps/bridge_for_teams_web/mix.exs apps/bridge_for_teams_web/
 COPY systems/config/config.exs config/
-# Compile-time inputs that umbrella apps read while compiling — must be present
+# Compile-time inputs that umbrella apps read while compiling 鈥?must be present
 # BEFORE deps.compile (umbrella apps compile as path deps there), not just
 # before the later `mix compile`:
-#   * native/ — the verified kernel path dependency and the spinfoam fetch
+#   * native/ 鈥?the verified kernel path dependency and the spinfoam fetch
 #     script (`apps/salix_agent`'s `:spinfoam` compiler is a no-op here
 #     because the fetch stage supplies the binary).
-#   * salix_signal_proto's Makefile and C sources — its libsodium NIF builds
+#   * salix_signal_proto's Makefile and C sources 鈥?its libsodium NIF builds
 #     whenever the app compiles, including as an in-umbrella dependency.
 #     salix_signal's libopus NIF (call media) likewise.
 COPY systems/native native
@@ -300,7 +299,7 @@ FROM debian:trixie-slim AS runtime
 
 ARG DEBIAN_MIRROR
 
-# libssl3t64 provides libcrypto.so.3 (required by the crypto NIF — see above).
+# libssl3t64 provides libcrypto.so.3 (required by the crypto NIF 鈥?see above).
 # Trixie ships OpenSSL 3.5, which gives `:crypto` ML-KEM.
 # libsodium23 is the shared library behind the salix_signal_proto NIF.
 # libopus0 is the shared library behind the salix_signal Opus NIF (call media)
