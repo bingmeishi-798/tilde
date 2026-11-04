@@ -17,7 +17,12 @@ export default defineConfig({
   define: {
     ...analyticsBuildDefines(import.meta.dirname),
     COMMA_DEFINED_BUILD_FLAVOR: JSON.stringify(releaseConfig.flavor),
-    COMMA_DEFINED_API_BASE_URL: JSON.stringify("/"),
+    // A self-hosted instance lives at an origin the release channels do not
+    // name, so a personal build points at it through COMMA_API_BASE_URL.
+    // "/" keeps the release default when the variable is unset.
+    COMMA_DEFINED_API_BASE_URL: JSON.stringify(
+      process.env.COMMA_API_BASE_URL?.trim() || "/"
+    ),
     COMMA_DEFINED_POSTHOG_KEY: JSON.stringify(
       process.env.COMMA_POSTHOG_KEY?.trim() ?? ""
     ),

@@ -1,4 +1,4 @@
-.DS_Store
+﻿.DS_Store
 
 # Dependency installs
 **/node_modules/
@@ -28,6 +28,8 @@ clients/packages/i18n/.paraglide-*/
 # swallow Elixir source under systems/**/artifacts/.
 clients/artifacts/
 dist-electron/
+# Velopack release output from pnpm --filter @comma/electron pack:velopack.
+clients/apps/electron/Releases/
 *.tsbuildinfo
 .context
 
