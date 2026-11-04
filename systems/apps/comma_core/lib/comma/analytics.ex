@@ -32,7 +32,7 @@ defmodule Comma.Analytics do
     domain = email |> String.downcase() |> String.split("@") |> List.last()
 
     config()
-    |> Keyword.get(:internal_email_domains, ~w(cue.surf comma.surf))
+    |> Keyword.get(:internal_email_domains, ~w(comma.local))
     |> List.wrap()
     |> Enum.any?(fn
       candidate when is_binary(candidate) ->

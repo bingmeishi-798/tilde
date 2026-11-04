@@ -15,7 +15,7 @@ defmodule Comma.Admin do
   alias Comma.Data.{ExternalOperation, Workspace}
   alias Comma.{Repo, WorkspaceBootstrap}
 
-  @default_admin_email_domain "comma.surf"
+  @default_admin_email_domain "comma.local"
   @max_session_ttl_seconds 60 * 60
   @max_support_session_ttl_seconds 15 * 60
   @max_interaction_budget 1_000

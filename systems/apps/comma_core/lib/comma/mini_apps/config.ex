@@ -16,7 +16,7 @@ defmodule Comma.MiniApps.Config do
 
   @defaults [
     template_repo: "AFK-surf/comma-app-template",
-    link_base_url: "https://app.comma.surf/a/"
+    link_base_url: "http://localhost:8080/a/"
   ]
 
   @doc "One setting, or its default."

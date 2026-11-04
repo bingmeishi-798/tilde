@@ -18,7 +18,7 @@ defmodule Comma.MiniApps.Manifest do
   }
   @secret_name ~r/\A[A-Z][A-Z0-9_]{0,63}\z/
   @host ~r/\A(?=.{1,253}\z)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z/
-  @comma_hosts ~w(comma.surf comma.app)
+  @comma_hosts ~w(comma.local)
   @max_list 20
 
   def capabilities, do: @capabilities

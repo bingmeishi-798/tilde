@@ -1,6 +1,6 @@
-{
+﻿{
   "storage": {
-    "endpoint": "https://s3.us-east-1.amazonaws.com",
+    "endpoint": "http://localhost:9000",
     "region": "us-east-1",
     "bucket": "example-salix-bucket",
     "access_key_id": "AKIA...",
@@ -21,7 +21,7 @@
     "api_token": "change-me",
     "sites_domain": "salix.localhost",
     "sites_port": 4000,
-    "api_base_url": "https://salix.comma.surf"
+    "api_base_url": "http://localhost:4000"
   },
   "llm": {
     "default_template": {
@@ -39,7 +39,7 @@
   },
   "decide": {
     "api_key": "",
-    "endpoint": "https://api.typesafe.ai/v1/systemone",
+    "endpoint": "http://localhost:8090/v1/systemone",
     "model": "jev-1.13.0",
     "provider": "typesafe"
   },
@@ -56,8 +56,8 @@
   },
   "email": {
     "postmark_server_token": "...",
-    "owner_notification_from_email": "agents@comma.surf",
-    "magic_link_from_email": "login@comma.surf"
+    "owner_notification_from_email": "agents@comma.local",
+    "magic_link_from_email": "login@comma.local"
   },
   "cluster": {
     "strategy": "kubernetes_dns",
@@ -153,12 +153,12 @@
     "bot_name": "Cirno",
     "caption_language": "Chinese, Mandarin (Simplified)",
     "master_token_factory": {
-      "base_url": "https://meet-mtf-staging.afk.surf",
+      "base_url": "http://localhost:8085",
       "secret": "replace-with-token-factory-secret",
       "profile": "Default"
     },
     "guest_factory": {
-      "url": "https://meet-guest-factory-staging.afk.surf/v1/handoff",
+      "url": "http://localhost:8086/v1/handoff",
       "secret": "replace-with-token-factory-secret"
     },
     "feishu_action_activation_enabled": false,
@@ -168,16 +168,12 @@
       "channels": {
         "replace-with-slack-connect-id": {
           "channel": "#your-channel",
-          "calendars": [
-            "Your Team Calendar"
-          ]
+          "calendars": ["Your Team Calendar"]
         },
         "replace-with-feishu-connect-id": {
           "mode": "notify",
           "chat_id": "oc_replace_with_target_group",
-          "calendars": [
-            "Your Team Calendar"
-          ],
+          "calendars": ["Your Team Calendar"],
           "create_calendar": "Your Team Calendar",
           "mentions": {
             "mode": "none",
@@ -187,9 +183,7 @@
         "replace-with-lark-connect-id": {
           "mode": "notify",
           "chat_id": "oc_replace_with_target_lark_group",
-          "calendars": [
-            "Your Team Calendar"
-          ],
+          "calendars": ["Your Team Calendar"],
           "create_calendar": "Your Team Calendar",
           "mentions": {
             "mode": "none",
@@ -204,7 +198,7 @@
     "providers": {
       "cloudflare": {
         "enabled": true,
-        "gateway_base_url": "https://salix-vm-gateway-staging.afk.surf",
+        "gateway_base_url": "http://localhost:8087",
         "gateway_secret": "replace-with-salix-vm-gateway-secret"
       }
     }
@@ -254,16 +248,13 @@
       "redis_url": "rediss://user:password@redis.example.com:6379/0"
     },
     "email": {
-      "from": "login@comma.surf",
-      "support": "support@comma.surf"
+      "from": "login@comma.local",
+      "support": "support@comma.local"
     },
     "web": {
-      "web_cookie_origin": "https://app.comma.surf",
-      "admin_cookie_origin": "https://admin.comma.surf",
-      "allowed_origins": [
-        "https://app.comma.surf",
-        "https://admin.comma.surf"
-      ]
+      "web_cookie_origin": "http://localhost:8080",
+      "admin_cookie_origin": "http://localhost:8082",
+      "allowed_origins": ["http://localhost:8080", "http://localhost:8082"]
     },
     "google_auth": {
       "web_client_id": "replace-with-web-client-id.apps.googleusercontent.com",
@@ -276,7 +267,7 @@
       "provisioning_secret": "replace-with-at-least-32-random-bytes"
     },
     "admin": {
-      "email_domain": "comma.surf"
+      "email_domain": "comma.local"
     },
     "billing": {
       "stripe_lookup_key_prefix": "comma",
@@ -286,14 +277,14 @@
       "bucket": "example-avatars"
     },
     "mini_apps": {
-      "dispatch_base_url": "https://miniapp-dispatch-prod.afk.surf",
+      "dispatch_base_url": "http://localhost:8091",
       "dispatch_secret": "replace-with-the-dispatch-worker-secret",
       "cloudflare_account_id": "replace-with-cloudflare-account-id",
       "cloudflare_api_token": "replace-with-workers-for-platforms-api-token",
       "dispatch_namespace": "comma-miniapps-stable",
       "viewer_key": "replace-with-at-least-32-random-bytes",
       "template_repo": "AFK-surf/comma-app-template",
-      "link_base_url": "https://app.comma.surf/a/"
+      "link_base_url": "http://localhost:8080/a/"
     }
   },
   "bridge_for_teams": {

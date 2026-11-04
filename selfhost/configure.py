@@ -61,24 +61,39 @@ config = {
                      "redis_url": "redis://redis:6379/0", "auto_create_users": local or allow_signup},
             "web": {"web_cookie_origin": public, "admin_cookie_origin": admin,
                     "allowed_origins": [public, admin]},
+            # Everything below defaults to this machine's own names. Upstream
+            # ships comma.surf / cue.surf defaults; on a personal instance an
+            # @comma.surf address must not become an administrator by itself.
+            "admin": {"email_domain": os.environ.get("COMMA_ADMIN_EMAIL_DOMAIN", "comma.local")},
+            "analytics": {"internal_email_domains": [os.environ.get("COMMA_ADMIN_EMAIL_DOMAIN", "comma.local")]},
             "email": {"provider": "smtp", "from": os.environ.get("COMMA_SMTP_FROM", "comma@localhost"),
+                      "support": os.environ.get("COMMA_SUPPORT_EMAIL", "support@comma.local"),
                       "smtp": {"host": smtp_host, "port": int(os.environ.get("COMMA_SMTP_PORT", "1025")),
                                "username": os.environ.get("COMMA_SMTP_USERNAME", ""),
                                "password": os.environ.get("COMMA_SMTP_PASSWORD", ""),
                                "tls": os.environ.get("COMMA_SMTP_TLS", "never" if smtp_host == "mailpit" else "always"),
-                               "ssl": os.environ.get("COMMA_SMTP_SSL", "false") == "true"}}},
+                               "ssl": os.environ.get("COMMA_SMTP_SSL", "false") == "true"}},
+            "mini_apps": {"link_base_url": f"{public}/a/"}},
     "clickhouse": {"url": "http://clickhouse:8123", "table": "salix_analytics.events"},
     "subscription_proxy": {"storage_key": keys["subscription"]},
     "search": {"exa_api_key": os.environ.get("COMMA_EXA_API_KEY", "")},
-    "llm": {"default_template": {
+}
+
+# The instance model comes from this machine's .env only. Without a base URL
+# and key the template is omitted, so the instance boots without a model rather
+# than pointing at a provider nobody configured; set both and re-run
+# `docker compose up -d configure comma` to add it.
+llm_base_url = os.environ.get("COMMA_LLM_BASE_URL", "").strip()
+llm_api_key = os.environ.get("COMMA_LLM_API_KEY", "").strip()
+if llm_base_url and llm_api_key:
+    config["llm"] = {"default_template": {
         "template_id": "selfhost-default", "name": "Instance default",
-        "model": os.environ.get("COMMA_LLM_MODEL", "gpt-4.1"),
+        "model": os.environ.get("COMMA_LLM_MODEL", ""),
         "max_tokens": int(os.environ.get("COMMA_LLM_MAX_TOKENS", "8192")),
         "context_tokens": int(os.environ.get("COMMA_LLM_CONTEXT_TOKENS", "128000")),
         "provider_config": {"protocol": os.environ.get("COMMA_LLM_PROTOCOL", "chat_completions"),
-                            "base_url": os.environ.get("COMMA_LLM_BASE_URL", "https://api.openai.com/v1"),
-                            "api_key": os.environ.get("COMMA_LLM_API_KEY", "")}}}
-}
+                            "base_url": llm_base_url,
+                            "api_key": llm_api_key}}}
 for name, value in {"config.json": json.dumps(config), "postgres-password": keys["postgres"],
                     "storage-password": keys["storage"], "release-cookie": keys["cookie"]}.items():
     temporary = root / (name + ".tmp")

@@ -98,6 +98,6 @@ defmodule Comma.EmailDelivery do
   end
 
   defp support_email do
-    SystemsRuntime.get_env(:comma_core, :support_email, "support@comma.surf")
+    SystemsRuntime.get_env(:comma_core, :support_email, "support@comma.local")
   end
 end
