@@ -3,7 +3,14 @@ WORKDIR /src
 RUN corepack enable
 COPY . .
 ENV HUSKY=0 ELECTRON_SKIP_BINARY_DOWNLOAD=1
-RUN pnpm install --frozen-lockfile --ignore-scripts
+# Same registry override and retry budget as systems/Dockerfile: a cross-border
+# fetch of the whole workspace times out on individual packages otherwise.
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+RUN pnpm config set registry "$NPM_REGISTRY" \
+    && pnpm config set fetch-retries 6 \
+    && pnpm config set fetch-timeout 180000 \
+    && pnpm config set fetch-retry-maxtimeout 600000 \
+    && pnpm install --frozen-lockfile --ignore-scripts
 ARG COMMA_API_BASE_URL=http://localhost:8081
 RUN COMMA_SELFHOST_BUILD=true COMMA_BUILD_FLAVOR=prod COMMA_API_BASE_URL=${COMMA_API_BASE_URL} pnpm --dir clients/apps/web build
 RUN COMMA_SELFHOST_BUILD=true COMMA_BUILD_FLAVOR=prod COMMA_API_BASE_URL=${COMMA_API_BASE_URL} pnpm --dir clients/apps/admin build:prod

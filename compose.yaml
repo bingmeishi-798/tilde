@@ -78,6 +78,9 @@ services:
       context: selfhost
       dockerfile: Storage.Dockerfile
       target: minio
+      args:
+        DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
+        GOPROXY: ${COMMA_GOPROXY:-https://goproxy.cn,direct}
     entrypoint:
       [
         "/bin/sh",
@@ -103,6 +106,9 @@ services:
       context: selfhost
       dockerfile: Storage.Dockerfile
       target: mc
+      args:
+        DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
+        GOPROXY: ${COMMA_GOPROXY:-https://goproxy.cn,direct}
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - 'mc alias set local http://minio:9000 comma "$$(cat /config/storage-password)"; mc mb --ignore-existing local/comma local/comma-avatars'
@@ -173,6 +179,7 @@ services:
       dockerfile: selfhost/Web.Dockerfile
       args:
         COMMA_API_BASE_URL: ${COMMA_API_URL:-http://localhost:8081}
+        NPM_REGISTRY: ${COMMA_NPM_REGISTRY:-https://registry.npmjs.org/}
     ports:
       - "${COMMA_BIND_ADDRESS:-127.0.0.1}:${COMMA_HTTP_PORT:-8080}:8080"
       - "${COMMA_BIND_ADDRESS:-127.0.0.1}:${COMMA_API_PORT:-8081}:8081"

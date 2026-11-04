@@ -255,6 +255,11 @@ COPY systems/apps/salix_signal/c_src apps/salix_signal/c_src
 COPY systems/connector/mac-mini-provisioner-install.sh connector/mac-mini-provisioner-install.sh
 COPY systems/runtime-images/runtime-dependencies.lock.json runtime-images/runtime-dependencies.lock.json
 COPY systems/private private
+# FetchContent sources for the verified kernel. Every later Mix invocation that
+# reconfigures CMake (deps.compile, assets.setup, mix compile) reads this, so it
+# is an image-wide env var rather than a prefix on one command. Staged archives
+# are keyed by the URL digest; a missing entry falls back to a download.
+ENV COMMA_TOOL_CACHE=/app/native/verified_kernel/.tool-cache
 # Hex fetches dependencies over the same CDN that drops connections; retry the
 # fetch rather than the whole dependency layer.
 RUN set -eu; ok=0; \

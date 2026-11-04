@@ -2,3 +2,5 @@
 _build/
 priv/
 .native/
+# Staged FetchContent archives (see CMakeLists.txt `verified_kernel_source`).
+.tool-cache/
