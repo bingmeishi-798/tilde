@@ -274,17 +274,46 @@ export async function uploadDriveFiles(
     })
   );
   const files = staged.filter((file) => file !== null);
-  if (files.length < sources.length)
-    toast.error(messages.drive_upload_failed_publish(undefined, { locale }), {
-      id: "comma-drive-upload-failed",
-      testId: "comma-drive-upload-failed",
-    });
-  if (files.length === 0) return;
-  await call("drive.upload", {
-    space: target.spaceId,
-    ...(target.folderPath ? { folderPath: target.folderPath } : {}),
-    files,
-  }).catch(() => undefined);
+  const unstaged = sources.filter((_source, index) => staged[index] === null);
+  if (files.length > 0)
+    await call("drive.upload", {
+      space: target.spaceId,
+      ...(target.folderPath ? { folderPath: target.folderPath } : {}),
+      files,
+    }).catch(() => undefined);
+  if (unstaged.length > 0) {
+    // A personal instance's local node may not be enrolled, so `stageImport`
+    // can refuse. The window still holds the picked File, so read it and send
+    // the bytes to the hosted Drive instead. One file at a time bounds memory.
+    let failed = 0;
+    for (const source of unstaged) {
+      const relativeDir = source.webkitRelativePath
+        ? source.webkitRelativePath.split("/").slice(0, -1).join("/")
+        : "";
+      try {
+        const bytes = new Uint8Array(await source.arrayBuffer());
+        const result = await call("drive.uploadBytes", {
+          space: target.spaceId,
+          ...(target.folderPath ? { folderPath: target.folderPath } : {}),
+          files: [
+            {
+              name: source.name,
+              bytes,
+              ...(relativeDir ? { relativeDir } : {}),
+            },
+          ],
+        });
+        if (!result || (result as { failed: number }).failed > 0) failed += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+    if (failed > 0)
+      toast.error(messages.drive_upload_failed_publish(undefined, { locale }), {
+        id: "comma-drive-upload-failed",
+        testId: "comma-drive-upload-failed",
+      });
+  }
 }
 
 /** Runs a failed transfer again; a download shows its outcome as a first one does. */

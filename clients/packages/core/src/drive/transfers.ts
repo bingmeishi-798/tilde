@@ -39,6 +39,12 @@ export interface TransferDeps {
     path: string,
     ref: string
   ): Effect.Effect<void, CoreError>;
+  /** Uploads bytes read in the window to the hosted Drive; absent where it cannot. */
+  uploadHostedBytes?(
+    space: string,
+    path: string,
+    bytes: Uint8Array
+  ): Effect.Effect<void, CoreError>;
   /** The list changed. */
   changed(): void;
   /** An upload landed: Drive reads the node again. */
@@ -47,7 +53,12 @@ export interface TransferDeps {
   fork(work: Effect.Effect<void>): void;
 }
 
-type Upload = { ref: string; space: string; path: string };
+type Upload = {
+  ref?: string;
+  bytes?: Uint8Array;
+  space: string;
+  path: string;
+};
 
 const failed = (message: string) => new CoreError("failed", message);
 
@@ -96,6 +107,41 @@ export class DriveTransfers {
         spaceId: space,
       });
       this.#uploads.set(id, { ref: file.ref, space, path });
+      return id;
+    });
+    return Effect.forEach(ids, (id) => Effect.result(this.#upload(id)), {
+      concurrency: "unbounded",
+    }).pipe(
+      Effect.map((results) => {
+        const uploaded = results.filter(Result.isSuccess).length;
+        return { uploaded, failed: results.length - uploaded };
+      })
+    );
+  }
+
+  /** Uploads files the window read itself, for a Drive that takes no staged reference. */
+  uploadBytes(
+    space: string,
+    folderPath: string | undefined,
+    files: readonly {
+      bytes: Uint8Array;
+      name: string;
+      relativeDir?: string | undefined;
+    }[]
+  ): Effect.Effect<{ uploaded: number; failed: number }, CoreError> {
+    const planned = files.map((file) => {
+      const folder = [folderPath, file.relativeDir].filter(Boolean).join("/");
+      const path = driveWritePath(folder || undefined, file.name);
+      if (!path) throw CoreError.invalid("the path has an unsafe segment");
+      return { path, file };
+    });
+    const ids = planned.map(({ path, file }) => {
+      const id = this.#begin({
+        direction: "upload",
+        fileName: file.name,
+        spaceId: space,
+      });
+      this.#uploads.set(id, { bytes: file.bytes, space, path });
       return id;
     });
     return Effect.forEach(ids, (id) => Effect.result(this.#upload(id)), {
@@ -219,6 +265,30 @@ export class DriveTransfers {
       );
     const work = Effect.gen(function* () {
       const node = deps.node;
+      if (upload.bytes !== undefined) {
+        if (node) {
+          yield* deps.writable(upload.space);
+          yield* deps.run(node, "write", {
+            space: upload.space,
+            path: upload.path,
+            content: upload.bytes,
+          });
+          return;
+        }
+        const hosted = deps.uploadHostedBytes;
+        if (!hosted)
+          return yield* Effect.fail(
+            new CoreError("unavailable", "This Drive is read-only here.")
+          );
+        yield* deps.writable(upload.space);
+        yield* hosted(upload.space, upload.path, upload.bytes);
+        return;
+      }
+      const ref = upload.ref;
+      if (!ref)
+        return yield* Effect.fail(
+          new CoreError("not_found", "The upload's file is no longer kept.")
+        );
       if (!node) {
         const hosted = deps.uploadHosted;
         if (!hosted)
@@ -226,11 +296,15 @@ export class DriveTransfers {
             new CoreError("unavailable", "This Drive is read-only here.")
           );
         yield* deps.writable(upload.space);
-        yield* hosted(upload.space, upload.path, upload.ref);
+        yield* hosted(upload.space, upload.path, ref);
         return;
       }
       yield* deps.writable(upload.space);
-      yield* deps.run(node, "importStaged", upload);
+      yield* deps.run(node, "importStaged", {
+        space: upload.space,
+        path: upload.path,
+        ref,
+      });
     });
     return this.#settle(id, work, () => ({
       fileId: driveFileIdFor(upload.space, upload.path),
@@ -260,7 +334,7 @@ export class DriveTransfers {
     const refs = ids.flatMap((id) => {
       const upload = this.#uploads.get(id);
       this.#uploads.delete(id);
-      return upload ? [upload.ref] : [];
+      return upload?.ref ? [upload.ref] : [];
     });
     const node = this.#deps.node;
     if (node && refs.length > 0)

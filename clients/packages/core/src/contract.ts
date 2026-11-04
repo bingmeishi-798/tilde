@@ -3787,6 +3787,15 @@ export interface Calls {
     };
     result: { uploaded: number; failed: number };
   };
+  /** Uploads files the window read itself (a hosted Drive with no local node to stage them). */
+  "drive.uploadBytes": {
+    params: {
+      space: string;
+      folderPath?: string;
+      files: { bytes: Uint8Array; name: string; relativeDir?: string }[];
+    };
+    result: { uploaded: number; failed: number };
+  };
   /** Runs a failed transfer again: a download answers as `drive.download` does, an upload null. Fails as it does. */
   "drive.retryTransfer": {
     params: { transfer: string };

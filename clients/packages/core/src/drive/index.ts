@@ -75,6 +75,8 @@ const READ_MAX = 256 * 1024 * 1024;
 const RANGE = 10_000_000;
 const HOSTED_READ_MAX = 10_000_000;
 const WRITE_MAX = 10_000_000;
+/** A file the window read itself for a hosted upload; the server's own cap is 100 MiB. */
+const UPLOAD_BYTES_MAX = 100 * 1024 * 1024;
 
 const hostedTreeSchema = z
   .object({
@@ -167,6 +169,8 @@ export class DriveFiles {
       node: this.#node,
       desktop: ctx.host.desktop,
       uploadHosted: (space, path, ref) => this.#uploadHosted(space, path, ref),
+      uploadHostedBytes: (space, path, bytes) =>
+        this.#uploadHostedBytes(space, path, bytes),
       changed: () => this.#changed(),
       imported: () => this.#wake("change"),
       fork: (work) => void ctx.runner.fork(work),
@@ -492,6 +496,42 @@ export class DriveFiles {
           )
             throw CoreError.invalid("files are staged files with names");
           return this.#transfers.upload(space, folderPath || undefined, files);
+        },
+      },
+      "drive.uploadBytes": {
+        doing: true,
+        run: (p) => {
+          const space = text(p, "space");
+          const { folderPath, files } = (p ?? {}) as {
+            folderPath?: unknown;
+            files?: unknown;
+          };
+          if (
+            (folderPath !== undefined && typeof folderPath !== "string") ||
+            !Array.isArray(files) ||
+            files.length === 0 ||
+            files.length > 1000 ||
+            !files.every(
+              (
+                file: unknown
+              ): file is {
+                bytes: Uint8Array;
+                name: string;
+                relativeDir?: string;
+              } => {
+                const f = file as Record<string, unknown> | null;
+                return (
+                  f?.bytes instanceof Uint8Array &&
+                  f.bytes.byteLength <= UPLOAD_BYTES_MAX &&
+                  typeof f.name === "string" &&
+                  f.name !== "" &&
+                  (f.relativeDir === undefined || typeof f.relativeDir === "string")
+                );
+              }
+            )
+          )
+            throw CoreError.invalid("files are bytes with names");
+          return this.#transfers.uploadBytes(space, folderPath || undefined, files);
         },
       },
       "drive.retryTransfer": {
@@ -1238,6 +1278,39 @@ export class DriveFiles {
           {
             headers: [["content-type", "application/octet-stream"]],
             localFileRef: ref,
+            timeoutMs: 10 * 60_000,
+          }
+        )
+        .pipe(Effect.asVoid);
+      yield* this.#loadHosted(account, group);
+      this.#changed();
+    });
+  }
+
+  #uploadHostedBytes(
+    space: string,
+    path: string,
+    bytes: Uint8Array
+  ): Effect.Effect<void, CoreError> {
+    return Effect.gen({ self: this }, function* () {
+      if (space !== HOSTED_SPACE || this.#node)
+        return yield* Effect.fail(
+          new CoreError("unavailable", "This Drive is read-only here.")
+        );
+      const account = yield* this.#ctx.session.account();
+      const group = this.#hostedGroup();
+      if (!group)
+        return yield* Effect.fail(
+          new CoreError("unavailable", "The hosted Drive is not available.")
+        );
+      yield* this.#ctx.api
+        .raw(
+          account,
+          "PUT",
+          route`/v1/comma/groups/${group}/drive/file?path=${encodeURIComponent(path)}`,
+          {
+            headers: [["content-type", "application/octet-stream"]],
+            body: bytes,
             timeoutMs: 10 * 60_000,
           }
         )
