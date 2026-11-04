@@ -976,7 +976,10 @@ export async function createElectronMainContext(
     void synchronicity.start();
   }
   const driveNode = deps.synchronicityProvider ?? synchronicity;
-  localDrive = driveNode;
+  // A personal instance has no Synchronicity control plane, so its Drive is the
+  // server's hosted copy. Do not expose the local node as a Drive source there;
+  // the node still serves local files and connectors.
+  localDrive = getCommaReleaseConfig().flavor === "personal" ? undefined : driveNode;
   const stopDriveChanges = driveNode.subscribeChanges?.(() => coreHost?.driveChanged());
   const localFileRegistrar = new LocalFileRouteRegistrationService({
     call: (name, params) =>

@@ -93,3 +93,5 @@ systems/runtime-images/archives/*.tar.gz
 
 /selfhost/__pycache__/
 __pycache__/
+systems/private/verified_kernel.so
+systems/build-assets/

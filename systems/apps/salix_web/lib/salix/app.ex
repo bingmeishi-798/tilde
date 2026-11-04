@@ -62,7 +62,7 @@ defmodule Salix.App do
     )
 
     SystemsRuntime.put_env(:salix_agent, :composio_store_mod, Salix.Bindings.AgentComposioStore)
-    SystemsRuntime.put_env(:salix_agent, :drive_mod, Salix.Bindings.AgentDrive)
+    SystemsRuntime.put_env(:salix_agent, :drive_mod, drive_mod())
     SystemsRuntime.put_env(:salix_agent, :remote_shell_mod, Salix.RemoteShell)
 
     SystemsRuntime.put_env(:salix_agent, :plugin_store_mod, Salix.Bindings.AgentPluginStore)
@@ -218,5 +218,17 @@ defmodule Salix.App do
       |> Enum.uniq()
 
     SystemsRuntime.put_env(:salix_agent, :notifiers, notifiers)
+  end
+
+  # A personal deployment has no Synchronicity control plane. With
+  # `salix_web.local_drive_enabled` set, the Drive is the instance's own object
+  # storage instead (`Salix.Bindings.LocalDrive`); otherwise the hosted
+  # Synchronicity binding stays in place.
+  defp drive_mod do
+    if SystemsRuntime.get_env(:salix_web, :local_drive_enabled, false) do
+      Salix.Bindings.LocalDrive
+    else
+      Salix.Bindings.AgentDrive
+    end
   end
 end

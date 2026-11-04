@@ -22,6 +22,8 @@ ARG DEBIAN_MIRROR=
 # for gRPC 1.83.2 and golang.org/x/crypto 0.55.0. A build module raises
 # golang.org/x/net to 0.60.0 for CVE-2026-78669; v2.26.0 still pins 0.59.0.
 FROM golang:1.26.10-trixie AS cloud-sql-proxy-builder
+ARG GOPROXY=
+ENV GOPROXY=${GOPROXY}
 
 ARG CLOUD_SQL_PROXY_VERSION=7905bdd628cd80cfb15714a7197f5bbd4a49d844
 ARG CLOUD_SQL_PROXY_X_NET_VERSION=v0.60.0
@@ -35,6 +37,8 @@ RUN go mod init cloud-sql-proxy-build \
 
 # ---- Subscription worker builder ------------------------------------------
 FROM golang:1.26.10-trixie AS subscription-worker-builder
+ARG GOPROXY=
+ENV GOPROXY=${GOPROXY}
 WORKDIR /src
 COPY systems/account-proxy/go.mod systems/account-proxy/go.sum systems/account-proxy/bootstrap.sh ./
 # The pinned CLIProxyAPI fork is a Git-only dependency (see go.mod's replace).
@@ -65,6 +69,8 @@ RUN cargo build --release --locked --manifest-path profiles/nif/Cargo.toml \
 # (SalixAgent.Tailcat.Gateway). Only the gateway command ships; the test peer
 # stays out of the image.
 FROM golang:1.27.3-trixie AS tailcat-gateway-builder
+ARG GOPROXY=
+ENV GOPROXY=${GOPROXY}
 WORKDIR /src
 COPY systems/tailcat-gateway/go.mod systems/tailcat-gateway/go.sum ./
 RUN go mod download
@@ -76,6 +82,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tailcat_gateway ./cmd/
 # One process per Salix node for the tailnet nodes of the Agent Groups that
 # node owns (SalixAgent.Tailnet.Gateway).
 FROM golang:1.27.3-trixie AS tailnet-gateway-builder
+ARG GOPROXY=
+ENV GOPROXY=${GOPROXY}
 WORKDIR /src
 COPY systems/tailnet-gateway/go.mod systems/tailnet-gateway/go.sum ./
 RUN go mod download
@@ -186,11 +194,20 @@ RUN set -eux; \
 WORKDIR /app
 
 # Lean is a build dependency. The runtime image receives only the static NIF.
+# A build that stages `native/verified_kernel/priv/verified_kernel.so` and sets
+# VERIFIED_KERNEL_PREBUILT=1 skips the toolchain download; the Mix compiler
+# reuses the NIF (`Mix.Tasks.Compile.VerifiedKernel`). The default keeps the
+# source build.
+ARG VERIFIED_KERNEL_PREBUILT=0
 ENV ELAN_HOME=/opt/elan
 ENV PATH="/opt/elan/bin:${PATH}"
 COPY systems/native/verified_kernel/lean-toolchain /tmp/lean-toolchain
 COPY systems/native/verified_kernel/scripts/install-toolchain.sh /tmp/install-lean-toolchain.sh
-RUN bash /tmp/install-lean-toolchain.sh /tmp/lean-toolchain
+RUN if [ "$VERIFIED_KERNEL_PREBUILT" != "1" ]; then bash /tmp/install-lean-toolchain.sh /tmp/lean-toolchain; fi
+ENV VERIFIED_KERNEL_PREBUILT=${VERIFIED_KERNEL_PREBUILT}
+# Build precompiled Rustler NIFs (mdex_native) from their crate sources instead
+# of downloading release assets from github.com. The builder already has Rust.
+ENV RUSTLER_PRECOMPILED_FORCE_BUILD=1
 
 # Hex and Rebar come from builds.hex.pm; the mirror CDN occasionally closes the
 # connection mid-handshake, so retry instead of failing the whole build.
@@ -254,6 +271,13 @@ COPY systems/apps/salix_signal/c_src apps/salix_signal/c_src
 COPY systems/connector/mac-mini-provisioner-install.sh connector/mac-mini-provisioner-install.sh
 COPY systems/runtime-images/runtime-dependencies.lock.json runtime-images/runtime-dependencies.lock.json
 COPY systems/private private
+# A build host may stage the prebuilt NIF under `systems/private`; it takes
+# precedence over the source build that the `VERIFIED_KERNEL_PREBUILT` path
+# above skipped.
+RUN mkdir -p native/verified_kernel/priv \
+    && if [ -f private/verified_kernel.so ]; then \
+         cp private/verified_kernel.so native/verified_kernel/priv/verified_kernel.so; \
+       fi
 # FetchContent sources for the verified kernel. Every later Mix invocation that
 # reconfigures CMake (deps.compile, assets.setup, mix compile) reads this, so it
 # is an image-wide env var rather than a prefix on one command. Staged archives
@@ -288,6 +312,15 @@ COPY --from=bft-dashboard-builder /src/systems/apps/bridge_for_teams_web/priv/st
 # Build the bridge_for_teams dashboard assets (standalone tailwind+esbuild Hex
 # installers download their binaries here) into priv/static before the release,
 # which bundles each app's priv/. Harmless when the subsystem isn't run.
+# The Salix dashboard assets need the standalone Tailwind CLI. The `tailwind`
+# Hex package otherwise downloads it from github.com; a build host can stage
+# the pinned binary under systems/build-assets.
+COPY systems/build-assets build-assets
+RUN if [ -f build-assets/tailwindcss-linux-x64-3.4.13 ]; then \
+      mkdir -p _build \
+      && cp build-assets/tailwindcss-linux-x64-3.4.13 _build/tailwind-linux-x64-3.4.13 \
+      && chmod +x _build/tailwind-linux-x64-3.4.13; \
+    fi
 RUN mix assets.setup && mix assets.deploy
 RUN mix compile && mix release comma
 

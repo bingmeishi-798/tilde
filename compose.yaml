@@ -13,8 +13,10 @@ x-comma: &comma
       PNPM_FETCH_RETRIES: ${COMMA_PNPM_FETCH_RETRIES:-6}
       DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
       RUSTUP_DIST_SERVER: ${COMMA_RUSTUP_DIST_SERVER:-}
+      GOPROXY: ${COMMA_GOPROXY:-}
+      VERIFIED_KERNEL_PREBUILT: ${COMMA_VERIFIED_KERNEL_PREBUILT:-0}
   environment: &comma-env
-    COMMA_SUBSYSTEMS: salix,comma_product
+    COMMA_SUBSYSTEMS: salix,comma_product,bridge_for_teams
     COMMA_ENVIRONMENT: selfhost
     COMMA_PUBLIC_URL: ${COMMA_PUBLIC_URL:-http://localhost:8080}
     COMMA_REDIS_URL: redis://redis:6379/0
@@ -36,6 +38,7 @@ services:
         required: false
     environment:
       COMMA_PUBLIC_URL: ${COMMA_PUBLIC_URL:-http://localhost:8080}
+      COMMA_BFT_URL: ${COMMA_BFT_URL:-http://localhost:4101}
     volumes:
       - config:/config
       - ./selfhost/configure.py:/configure.py:ro
@@ -160,6 +163,7 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${COMMA_SALIX_PORT:-4000}:4000"
+      - "127.0.0.1:${COMMA_BFT_PORT:-4101}:4101"
     healthcheck:
       test:
         [

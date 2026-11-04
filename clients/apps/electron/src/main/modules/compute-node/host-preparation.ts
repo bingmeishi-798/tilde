@@ -67,7 +67,7 @@ export interface HostConfiguration {
 }
 
 export function resolveHostConfiguration(
-  flavor: "dev" | "staging" | "prod",
+  flavor: "dev" | "staging" | "prod" | "personal",
   env: NodeJS.ProcessEnv = process.env,
   home = homedir()
 ): HostConfiguration {
@@ -240,7 +240,12 @@ export class AgentVMMHostPreparation implements HostPreparation {
   async stageMaintenance(
     requestId: string,
     report: (state: HostPreparationState) => void,
-    artifact = publishedHost,
+    artifact: {
+      release_id: string;
+      path: string;
+      sha256: string;
+      size: number;
+    } = publishedHost,
     execute?: (bundle: {
       sourceApp: string;
       targetReleaseId: string;
@@ -535,7 +540,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
     directory: string,
     phase: (phase: HostPreparationState["phase"]) => void,
     deadline: number,
-    artifact?: typeof publishedHost
+    artifact?: { release_id: string; path: string; sha256: string; size: number }
   ) {
     const selected = artifact ?? publishedHost;
     const url = new URL(

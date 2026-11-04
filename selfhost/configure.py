@@ -23,7 +23,8 @@ public = os.environ.get("COMMA_PUBLIC_URL", "http://localhost:8080").rstrip("/")
 admin = os.environ.get("COMMA_ADMIN_URL", "http://localhost:8082").rstrip("/")
 salix = os.environ.get("COMMA_SALIX_URL", "http://localhost:4000").rstrip("/")
 api = os.environ.get("COMMA_API_URL", "http://localhost:8081").rstrip("/")
-for url in (public, admin, salix, api):
+bft = os.environ.get("COMMA_BFT_URL", "http://localhost:4101").rstrip("/")
+for url in (public, admin, salix, api, bft):
     parsed = urlsplit(url)
     if (parsed.scheme not in ("http", "https") or not parsed.hostname or
             parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment):
@@ -56,6 +57,18 @@ config = {
     "salix_dashboard": {"secret_key_base": keys["dashboard"]},
     "salix": {"database": {"url": dsn, "pool_size": 4}},
     "billing": {"database": {"url": dsn, "pool_size": 6}},
+    # Bridge For Teams: the team dashboard on 4101, its own Repo over the same
+    # Postgres, and magic links over the instance SMTP instead of Postmark.
+    "bridge_for_teams": {
+        "database": {"url": dsn, "pool_size": 4},
+        "login_link_delivery": os.environ.get("COMMA_BFT_LOGIN_DELIVERY", "smtp"),
+        "dashboard": {
+            "public_base_url": bft,
+            "secret_key_base": keys["dashboard"],
+            "server": True,
+            "port": urlsplit(bft).port or 4101,
+        },
+    },
     "comma": {"selfhost": {"owner_email": owner_email}, "database": {"url": dsn, "pool_size": 8},
             "auth": {"secret": keys["auth"], "rate_limit_secret": keys["rate_limit"],
                      "redis_url": "redis://redis:6379/0", "auto_create_users": local or allow_signup},

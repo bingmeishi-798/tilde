@@ -39,7 +39,9 @@ const hostedPosthogProjects = {
   },
 };
 const hostedPosthog =
-  commaBuildFlavor !== "dev" && process.env.COMMA_SELFHOST_BUILD !== "true"
+  commaBuildFlavor !== "dev" &&
+  commaBuildFlavor !== "personal" &&
+  process.env.COMMA_SELFHOST_BUILD !== "true"
     ? hostedPosthogProjects[commaBuildFlavor]
     : undefined;
 

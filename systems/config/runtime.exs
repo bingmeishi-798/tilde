@@ -321,6 +321,18 @@ for {app, key, value} <- SalixStore.ConfigJson.synchronicity_env(salix_config) d
   config app, [{key, value}]
 end
 
+# A personal instance has no Synchronicity control plane, so its Drive is the
+# same S3/MinIO bucket as the rest of the storage kernel. An explicit
+# COMMA_LOCAL_DRIVE wins; otherwise the binding is on only for the self-host
+# profile, and the hosted Synchronicity binding stays in place elsewhere.
+local_drive =
+  case System.get_env("COMMA_LOCAL_DRIVE") do
+    nil -> comma_environment == "selfhost"
+    value -> value in ["1", "true", "yes", "on"]
+  end
+
+config :salix_web, local_drive_enabled: local_drive
+
 # ====================== Alert Router subsystem ======================
 #
 # This is an independently selectable pod from the same Comma release image. It
@@ -1946,6 +1958,21 @@ if :bridge_for_teams in enabled and config_env() != :test do
       pool_size:
         SalixStore.ConfigJson.integer(salix_config, ~w(bridge_for_teams database pool_size)) ||
           10
+  end
+
+  # Magic-link delivery is Postmark upstream. A self-hosted instance points it
+  # at the same SMTP server Comma's own login codes use.
+  case SalixStore.ConfigJson.string(salix_config, ~w(bridge_for_teams login_link_delivery)) do
+    "smtp" ->
+      config :bridge_for_teams_core,
+        login_link_delivery: BridgeForTeams.LoginLinks.Delivery.SMTP
+
+    "postmark" ->
+      config :bridge_for_teams_core,
+        login_link_delivery: BridgeForTeams.LoginLinks.Delivery.Postmark
+
+    _other ->
+      :ok
   end
 
   # The sourced-context executor is BFT-owned and must also be configured on a

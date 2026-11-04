@@ -506,9 +506,10 @@ export class DriveFiles {
   // ---- the value
 
   #value(): DriveValue {
-    const source = this.#node
-      ? { spaces: this.#nodeSpaces, files: this.#nodeFiles }
-      : this.#hosted;
+    const source =
+      this.#node && this.#status.status !== "off"
+        ? { spaces: this.#nodeSpaces, files: this.#nodeFiles }
+        : this.#hosted;
     const system = this.#system;
     const files = source.files.map((file) => {
       const read = this.#versions.get(file.id);
@@ -625,8 +626,16 @@ export class DriveFiles {
         resolved = this.#workspaces.resolve("");
       }
       const workspace = resolved.status === "ready" ? resolved.workspace : null;
-      if (this.#node) yield* this.#loadNode(this.#node);
-      else if (workspace) yield* this.#loadHosted(account.value, workspace.groupId);
+      if (this.#node) {
+        yield* this.#loadNode(this.#node);
+        // A personal instance runs no Synchronicity control plane, so its
+        // node never becomes ready. Fall back to the server's own Drive
+        // rather than showing an error page with nothing in it.
+        if (workspace && this.#status.status !== "ready") {
+          yield* this.#loadHosted(account.value, workspace.groupId);
+          if (this.#hosted.spaces.length > 0) this.#setStatus({ status: "off" });
+        }
+      } else if (workspace) yield* this.#loadHosted(account.value, workspace.groupId);
       if (workspace)
         yield* this.#loadSystem(account.value, workspace.id, workspace.groupId);
       else if (resolved.status === "ready") this.#system = null;

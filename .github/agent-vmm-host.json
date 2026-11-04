@@ -1,8 +1,9 @@
 {
   "component": "agent-vmm-host",
-  "platform": "darwin-arm64",
+  "platform": "win32-x64",
   "artifact": "Agent-VMM-Host.zip",
   "release_id": "unpublished",
   "path": "agent-vmm-host/unpublished/Agent-VMM-Host.zip",
-  "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "size": 0
 }
