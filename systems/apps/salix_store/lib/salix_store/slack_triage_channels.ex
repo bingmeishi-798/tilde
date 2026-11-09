@@ -13,7 +13,7 @@ defmodule SalixStore.SlackTriageChannels do
   alias SalixStore.{Repo, ULID}
 
   @max_list 200
-  @authority_generation_domain "comma.slack-triage-channel-authority.v1"
+  @authority_generation_domain "tilde.slack-triage-channel-authority.v1"
   @expression_modes ~w(project social)
 
   @doc "Creates or revalidates one channel under an exact Slack installation."

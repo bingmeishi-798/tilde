@@ -111,7 +111,7 @@ defmodule SalixIM.Triage.BucketingTest do
     assert Map.keys(durable) |> Enum.sort() ==
              ~w(bucket_scope open_fast_path open_first_at open_generation open_last_at open_receipts schema sealed_generations)
 
-    assert durable["schema"] == "comma.triage-durable-bucket.v1"
+    assert durable["schema"] == "tilde.triage-durable-bucket.v1"
     assert durable["bucket_scope"] == scope
     assert durable["open_receipts"] == [first, second]
     assert durable["sealed_generations"] == []
@@ -166,7 +166,7 @@ defmodule SalixIM.Triage.BucketingTest do
       end
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "receipt_ref" => receipt_ref,
       "connect_id" => "connect-1",
       "connect_generation" => @generation,
@@ -190,7 +190,7 @@ defmodule SalixIM.Triage.BucketingTest do
               "thread_ts" => @thread_ts
             },
             "endpoint_provenance" => %{
-              "schema" => "comma.slack-endpoint-provenance.v1",
+              "schema" => "tilde.slack-endpoint-provenance.v1",
               "captured_at_ms" => created_at,
               "callback_api_app_id" => "A_BFT",
               "fast_path_bot_user_id" => "U_BFT",

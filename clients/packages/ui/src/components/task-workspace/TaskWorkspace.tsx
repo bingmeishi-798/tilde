@@ -1,6 +1,6 @@
 import { TaskArchiveMenu } from "./TaskArchiveMenu";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   memo,
   startTransition,
@@ -69,6 +69,7 @@ export type TaskWorkspaceTask = TaskSummaryViewModel & {
 };
 
 export type TaskWorkspaceProps = {
+  extraToolbarAction?: ReactNode;
   capabilityState?: "ready" | "planned";
   className?: string;
   /** Extra filter dimensions (labels, platforms) the caller resolves and narrows by. */
@@ -86,7 +87,7 @@ export type TaskWorkspaceProps = {
   loading?: boolean | undefined;
   onCopyLink?: ((task: TaskWorkspaceTask) => Promise<void> | void) | undefined;
   codeClipboard?: MarkdownStreamClipboard | undefined;
-  onChatWithComma?: (() => void) | undefined;
+  onChatWithTilde?: (() => void) | undefined;
   onCreateTask?: (() => void) | undefined;
   onExpand?: ((task: TaskWorkspaceTask) => void) | undefined;
   onLoadMore?: (() => Promise<void> | void) | undefined;
@@ -101,11 +102,11 @@ export type TaskWorkspaceProps = {
   /** Visible navigation targets, for bounded preparation owned by the runtime. */
   onVisibleTasksChange?: ((tasks: readonly TaskWorkspaceTask[]) => void) | undefined;
   /**
-   * Hands a multi-selection to the Comma assistant. Its presence turns
+   * Hands a multi-selection to the Tilde assistant. Its presence turns
    * selection on: shift-click a card or a row (or tick a row's checkbox) to
    * start one, then plain clicks toggle until the bar is closed.
    */
-  onAskComma?: ((tasks: readonly TaskWorkspaceTask[]) => void) | undefined;
+  onAskTilde?: ((tasks: readonly TaskWorkspaceTask[]) => void) | undefined;
   onRetry?: (() => Promise<void> | void) | undefined;
   onSendMessage?:
     | ((task: TaskWorkspaceTask, text: string) => Promise<void> | void)
@@ -151,11 +152,12 @@ export function TaskWorkspace({
   loading = false,
   onCopyLink,
   codeClipboard,
-  onChatWithComma,
+  onChatWithTilde,
   onCreateTask,
+  extraToolbarAction,
   onExpand,
   onLoadMore,
-  onAskComma,
+  onAskTilde,
   onOpenTask,
   onVisibleTasksChange,
   onRetry,
@@ -167,8 +169,8 @@ export function TaskWorkspace({
   workerFilterOptions,
 }: TaskWorkspaceProps) {
   const rootRef = useRef<HTMLElement | null>(null);
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(
     initialTaskId
   );
@@ -271,6 +273,13 @@ export function TaskWorkspace({
       return undefined;
     }
     toast.error(degradedError, {
+      ...(loadError && onRetry
+        ? {
+            actions: [
+              { label: messages.common_retry(), onPress: () => void onRetry() },
+            ],
+          }
+        : {}),
       duration: Number.POSITIVE_INFINITY,
       id: TASKS_SYNC_ERROR_TOAST_ID,
       testId: "tasks-sync-error",
@@ -278,7 +287,7 @@ export function TaskWorkspace({
     return () => {
       toast.dismiss(TASKS_SYNC_ERROR_TOAST_ID);
     };
-  }, [degradedError]);
+  }, [degradedError, loadError, messages, onRetry]);
 
   // Status groups the reader folded in the list. Their Tasks are not on show,
   // so an opened Task's page does not step into them.
@@ -322,8 +331,8 @@ export function TaskWorkspace({
   // click toggles instead of opening, so a run of picks needs no modifier.
   const [checkedIds, setCheckedIds] = useState<ReadonlySet<string>>(() => new Set());
   const checkedTasks = useMemo(
-    () => (onAskComma ? tasks.filter((task) => checkedIds.has(task.id)) : []),
-    [checkedIds, onAskComma, tasks]
+    () => (onAskTilde ? tasks.filter((task) => checkedIds.has(task.id)) : []),
+    [checkedIds, onAskTilde, tasks]
   );
   const selecting = checkedTasks.length > 0;
   // Read committed selection mode without replacing every row's click handler.
@@ -390,13 +399,13 @@ export function TaskWorkspace({
   };
   const pressTask = useCallback(
     (task: TaskWorkspaceTask, event: MouseEvent | KeyboardEvent) => {
-      if (onAskComma && (event.shiftKey || selectingRef.current)) {
+      if (onAskTilde && (event.shiftKey || selectingRef.current)) {
         toggleChecked(task);
         return;
       }
       selectTask(task);
     },
-    [onAskComma, toggleChecked, selectTask]
+    [onAskTilde, toggleChecked, selectTask]
   );
   useEffect(() => {
     if (!selecting) return undefined;
@@ -427,6 +436,7 @@ export function TaskWorkspace({
         workerFilterOptions={availableWorkers}
         workerCounts={workerCounts}
       />
+      {extraToolbarAction}
       {/* The empty state offers it itself. */}
       {onCreateTask && !showEmptyState ? (
         // Sized as Drive's Transfer button, the toolbar button beside its filters.
@@ -574,7 +584,7 @@ export function TaskWorkspace({
             ) : showEmptyState ? (
               <>
                 <TaskWorkspaceEmptyState
-                  onChatWithComma={onChatWithComma}
+                  onChatWithTilde={onChatWithTilde}
                   onCreateTask={onCreateTask}
                 />
                 {pageEnd()}
@@ -646,7 +656,7 @@ export function TaskWorkspace({
                         key={task.id}
                         locale={locale}
                         onPress={pressTask}
-                        {...(onAskComma ? { onToggleChecked: toggleChecked } : {})}
+                        {...(onAskTilde ? { onToggleChecked: toggleChecked } : {})}
                         selected={task.id === selectedTaskId}
                         task={task}
                       />
@@ -677,7 +687,7 @@ export function TaskWorkspace({
           />
         ) : null}
       </div>
-      {onAskComma && selecting ? (
+      {onAskTilde && selecting ? (
         <SelectionBar
           aria-label={messages.tasks_selection_toolbar()}
           clearLabel={messages.tasks_clear_selection()}
@@ -690,16 +700,16 @@ export function TaskWorkspace({
         >
           <button
             className={cx(selectionBarButtonClasses, "px-md")}
-            data-testid="tasks-ask-comma"
+            data-testid="tasks-ask-tilde"
             onClick={() => {
-              onAskComma(checkedTasks);
+              onAskTilde(checkedTasks);
               clearChecked();
             }}
             type="button"
           >
             <Cursor1Icon aria-hidden className="size-5" />
             <span className="px-xxs whitespace-nowrap">
-              {messages.tasks_ask_comma()}
+              {messages.tasks_ask_tilde()}
             </span>
           </button>
           {/* Blocked is aria-disabled, not disabled: the button keeps hover and
@@ -767,7 +777,7 @@ function TaskWorkspaceCenteredState({
 }
 
 function TaskWorkspaceLoadingState() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <PageLoading
@@ -783,7 +793,7 @@ function TaskWorkspaceErrorState({
 }: {
   onRetry?: (() => Promise<void> | void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <TaskWorkspaceCenteredState
@@ -815,13 +825,13 @@ function TaskWorkspaceErrorState({
 }
 
 function TaskWorkspaceEmptyState({
-  onChatWithComma,
+  onChatWithTilde,
   onCreateTask,
 }: {
-  onChatWithComma?: (() => void) | undefined;
+  onChatWithTilde?: (() => void) | undefined;
   onCreateTask?: (() => void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <TaskWorkspaceCenteredState className="gap-xl" slot="task-workspace-empty-state">
@@ -834,21 +844,21 @@ function TaskWorkspaceEmptyState({
           {messages.tasks_empty_description()}
         </p>
       </div>
-      {onCreateTask || onChatWithComma ? (
+      {onCreateTask || onChatWithTilde ? (
         <div className="flex flex-wrap items-start justify-center gap-md">
           {onCreateTask ? (
             <Button className="h-auto px-md py-xs" onPress={onCreateTask} size="sm">
               {messages.tasks_create_new()}
             </Button>
           ) : null}
-          {onChatWithComma ? (
+          {onChatWithTilde ? (
             <Button
               className="h-auto px-lg py-xs"
               hierarchy="secondary-gray"
-              onPress={onChatWithComma}
+              onPress={onChatWithTilde}
               size="sm"
             >
-              {messages.tasks_chat_with_comma()}
+              {messages.tasks_chat_with_tilde()}
             </Button>
           ) : null}
         </div>
@@ -858,7 +868,7 @@ function TaskWorkspaceEmptyState({
 }
 
 function TaskWorkspaceFilterEmptyState() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <TaskWorkspaceCenteredState
@@ -923,7 +933,7 @@ function countTasksByWorker(
 type TaskWorkspaceRowProps = {
   renderTaskBadges: TaskWorkspaceProps["renderTaskBadges"];
   checked: boolean;
-  locale: CommaLocale;
+  locale: TildeLocale;
   onPress: (task: TaskWorkspaceTask, event: MouseEvent | KeyboardEvent) => void;
   selected: boolean;
   task: TaskWorkspaceTask;
@@ -972,7 +982,7 @@ const TaskWorkspaceListRow = memo(function TaskWorkspaceListRow({
   /** Present when the list can be multi-selected: the row grows a checkbox. */
   onToggleChecked?: ((task: TaskWorkspaceTask, checked: boolean) => void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // With a checkbox inside, the row is a div playing button: a button may
   // not hold another control.
   const rowAs = onToggleChecked ? "div" : "button";
@@ -1062,7 +1072,7 @@ function TaskDetailPanel({
   task: TaskWorkspaceTask;
   userEmail: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
 

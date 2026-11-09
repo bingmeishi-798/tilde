@@ -416,7 +416,7 @@ defmodule SalixStore.TriageTransactions do
     receipt = admission.receipt
 
     desired = %{
-      "schema" => "comma.triage-receipt-projection.v1",
+      "schema" => "tilde.triage-receipt-projection.v1",
       "receipt_ref" => receipt["receipt_ref"],
       "event_id" => receipt["event_id"]
     }
@@ -465,7 +465,7 @@ defmodule SalixStore.TriageTransactions do
     receipt = admission.receipt
 
     desired = %{
-      "schema" => "comma.triage-source-alias.v1",
+      "schema" => "tilde.triage-source-alias.v1",
       "source_message_ref" => receipt["source_message_ref"],
       "canonical_receipt_ref" => receipt["receipt_ref"],
       "recipient_key" => identity.recipient_key
@@ -691,7 +691,7 @@ defmodule SalixStore.TriageTransactions do
     key = TriageKeys.ctl_im_triage_bucket(admission.namespace, admission.bucket_identity)
 
     initial = %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => admission.bucket_identity,
       "open_generation" => ULID.generate(),
       "open_first_at" => receipt["created_at"],
@@ -866,7 +866,7 @@ defmodule SalixStore.TriageTransactions do
 
   defp valid_bucket_for_append?(bucket, bucket_identity) do
     is_map(bucket) and exact_keys?(bucket, @durable_bucket_keys) and
-      bucket["schema"] == "comma.triage-durable-bucket.v1" and
+      bucket["schema"] == "tilde.triage-durable-bucket.v1" and
       bucket["bucket_scope"] == bucket_identity and is_list(bucket["open_receipts"]) and
       is_list(bucket["sealed_generations"]) and is_boolean(bucket["open_fast_path"])
   end
@@ -927,7 +927,7 @@ defmodule SalixStore.TriageTransactions do
   # bytes in text, provenance, bucket, trigger or fast-path state.
   defp normalize_v1_receipt_for_handoff(
          %{
-           "schema" => "comma.slack-triage-event-receipt.v1",
+           "schema" => "tilde.slack-triage-event-receipt.v1",
            "triage_event" => event
          } = receipt
        )
@@ -935,7 +935,7 @@ defmodule SalixStore.TriageTransactions do
     trigger_kind = if direct_question?(event["text"]), do: "question_heuristic", else: "none"
 
     receipt
-    |> Map.put("schema", "comma.slack-triage-event-receipt.v2")
+    |> Map.put("schema", "tilde.slack-triage-event-receipt.v2")
     |> Map.put(
       "triage_event",
       event
@@ -961,7 +961,7 @@ defmodule SalixStore.TriageTransactions do
     is_map(body) and
       (exact_keys?(body, @ambient_alias_keys) or
          exact_keys?(body, @ambient_alias_recipient_keys)) and
-      body["schema"] == "comma.triage-source-alias.v1" and
+      body["schema"] == "tilde.triage-source-alias.v1" and
       Enum.all?(
         [body["source_message_ref"], body["canonical_receipt_ref"]],
         &canonical_nonblank?/1
@@ -973,7 +973,7 @@ defmodule SalixStore.TriageTransactions do
 
   defp valid_settlement?(settlement) do
     exact_keys?(settlement, @settlement_keys) and
-      settlement["schema"] == "comma.slack-intent-settlement.v1" and
+      settlement["schema"] == "tilde.slack-intent-settlement.v1" and
       Enum.all?(
         ~w(connect_id event_id reason admission_ref),
         &canonical_nonblank?(settlement[&1])
@@ -1428,7 +1428,7 @@ defmodule SalixStore.TriageTransactions do
         "triage-context://" <> id -> byte_size(id) in 1..2000
         _ -> false
       end) and
-      obligation["schema"] == "comma.triage-product-obligation.v1" and
+      obligation["schema"] == "tilde.triage-product-obligation.v1" and
       obligation["run_id"] == run_id and obligation["fence_key"] == fence_key and
       is_binary(namespace) and namespace != "" and
       TriageKeys.namespace_key(namespace) == namespace_key and
@@ -1488,7 +1488,7 @@ defmodule SalixStore.TriageTransactions do
 
   defp valid_product_reaction_authority?(
          %{
-           "schema" => "comma.triage-expression-context.v1",
+           "schema" => "tilde.triage-expression-context.v1",
            "mode" => mode,
            "allow_reactions" => true,
            "allowed_emojis" => allowed_emojis,
@@ -1583,7 +1583,7 @@ defmodule SalixStore.TriageTransactions do
       obligation,
       ~w(schema namespace fence_key run_id correlations activity_required time_required)
     ) and
-      obligation["schema"] == "comma.triage-projection-obligation.v1" and
+      obligation["schema"] == "tilde.triage-projection-obligation.v1" and
       obligation["run_id"] == run_id and obligation["fence_key"] == fence_key and
       is_binary(namespace) and namespace != "" and
       SalixStore.TriageKeys.namespace_key(namespace) == namespace_key and

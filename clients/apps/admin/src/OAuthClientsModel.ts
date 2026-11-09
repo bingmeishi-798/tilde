@@ -1,4 +1,4 @@
-// OAuth clients: the registered applications that use Comma as an OpenID Connect provider, and their audited
+// OAuth clients: the registered applications that use Tilde as an OpenID Connect provider, and their audited
 // lifecycle. A one-time client secret lives only in its drawer's model: it is never stored, and closing the drawer
 // drops it.
 import {
@@ -25,7 +25,7 @@ import {
   type Confirmation,
   type Failures,
 } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export type CatalogOauthClient = AdminOauthClient & { client_secret?: never };
 

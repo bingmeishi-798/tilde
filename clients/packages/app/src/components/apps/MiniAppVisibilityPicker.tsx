@@ -1,6 +1,6 @@
-import type { MiniAppVisibility } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { ChoiceList } from "@comma/ui/components/choice-list";
+import type { MiniAppVisibility } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ChoiceList } from "@tilde/ui/components/choice-list";
 import { useId } from "react";
 
 /** Who can open an app: only its owner's members, the Workspace, or anyone with its link. */
@@ -13,7 +13,7 @@ export function MiniAppVisibilityPicker({
   onChange: (next: MiniAppVisibility) => void;
   disabled?: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const labelId = useId();
   return (
     <div className="flex w-full flex-col gap-xs" data-testid="mini-app-visibility">

@@ -1,5 +1,5 @@
-import { uiClock } from "@comma/ui/clock";
-import { keepClearElementMoved } from "@comma/ui/components/keep-clear/keepClear";
+import { uiClock } from "@tilde/ui/clock";
+import { keepClearElementMoved } from "@tilde/ui/components/keep-clear/keepClear";
 import {
   createSpring,
   placeSpring,
@@ -8,8 +8,8 @@ import {
   springStateAt,
   type Spring,
   type SpringConfig,
-} from "@comma/ui/motion";
-import { isReducedMotionEnabled } from "@comma/ui/tokens";
+} from "@tilde/ui/motion";
+import { isReducedMotionEnabled } from "@tilde/ui/tokens";
 import { useEffect, useId, useSyncExternalStore } from "react";
 
 /**

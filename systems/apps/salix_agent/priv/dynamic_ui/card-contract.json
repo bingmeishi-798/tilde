@@ -33,7 +33,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -190,7 +190,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -362,7 +362,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -518,7 +518,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -755,7 +755,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -905,7 +905,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1058,7 +1058,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1165,7 +1165,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1265,7 +1265,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1403,7 +1403,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1614,7 +1614,7 @@
           "format": "date-time"
         },
         "actions": {
-          "description": "a click proposes the prompt like comma.request",
+          "description": "a click proposes the prompt like tilde.request",
           "type": "array",
           "items": {
             "type": "object",
@@ -1711,7 +1711,7 @@
   "manual": [
     "Fields are text unless a type follows the name. ? marks an optional field.",
     "Card text holds no clock time or time zone. Pass a moment in an ISO time field, such as observedAt: 2026-10-05T03:17:00Z. The card shows it in the viewer's time zone.",
-    "Every kind accepts {title, meta? (short header context), source?, sourceBrand?, updatedAt? (a freshness label without a clock time, such as \"截至 9/22\"), observedAt?: ISO time (when the facts were read), actions?: [{label, prompt}] (<= 2; a click proposes the prompt like comma.request)}.",
+    "Every kind accepts {title, meta? (short header context), source?, sourceBrand?, updatedAt? (a freshness label without a clock time, such as \"截至 9/22\"), observedAt?: ISO time (when the facts were read), actions?: [{label, prompt}] (<= 2; a click proposes the prompt like tilde.request)}.",
     "tone: neutral | brand | success | warning | error",
     "condition: clear | clear-night | partly-cloudy | cloudy | rain | snow",
     "state: done | current | upcoming",

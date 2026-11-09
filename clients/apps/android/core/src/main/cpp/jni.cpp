@@ -12,7 +12,7 @@
 
 namespace {
 
-const char* TAG = "CommaCore";
+const char* TAG = "TildeCore";
 
 std::string bytesOf(JNIEnv* env, jbyteArray array) {
   if (!array) return {};
@@ -29,7 +29,7 @@ jbyteArray arrayOf(JNIEnv* env, const void* data, size_t size) {
 }
 
 /// The Kotlin EngineHost, called on the core's thread with that thread's JNIEnv.
-class JniHost : public comma::EngineHost {
+class JniHost : public tilde::EngineHost {
  public:
   JniHost(JNIEnv* env, jobject host) : host_(env->NewGlobalRef(host)) {
     jclass cls = env->GetObjectClass(host);
@@ -110,7 +110,7 @@ struct Handle {
   Handle(JNIEnv* env, jobject host, std::string script, std::string url, std::string config)
       : host(env, host), engine(this->host, std::move(script), std::move(url), std::move(config)) {}
   JniHost host;
-  comma::Engine engine;
+  tilde::Engine engine;
 };
 
 Handle* handle(jlong value) { return reinterpret_cast<Handle*>(value); }
@@ -122,33 +122,33 @@ std::optional<std::string> optionalBytes(JNIEnv* env, jbyteArray array) {
 
 }  // namespace
 
-extern "C" JNIEXPORT jlong JNICALL Java_surf_comma_android_core_HermesNative_create(JNIEnv* env, jobject, jbyteArray script, jbyteArray url, jbyteArray config, jobject host) {
+extern "C" JNIEXPORT jlong JNICALL Java_surf_tilde_android_core_HermesNative_create(JNIEnv* env, jobject, jbyteArray script, jbyteArray url, jbyteArray config, jobject host) {
   return reinterpret_cast<jlong>(new Handle(env, host, bytesOf(env, script), bytesOf(env, url), bytesOf(env, config)));
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_run(JNIEnv* env, jobject, jlong value) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_run(JNIEnv* env, jobject, jlong value) {
   handle(value)->host.attach(env);
   handle(value)->engine.run();
   handle(value)->host.attach(nullptr);
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_receive(JNIEnv* env, jobject, jlong value, jbyteArray json) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_receive(JNIEnv* env, jobject, jlong value, jbyteArray json) {
   handle(value)->engine.receive(bytesOf(env, json));
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_rejected(JNIEnv* env, jobject, jlong value, jbyteArray lease, jint status) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_rejected(JNIEnv* env, jobject, jlong value, jbyteArray lease, jint status) {
   handle(value)->engine.rejected(bytesOf(env, lease), int(status));
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_complete(JNIEnv* env, jobject, jlong value, jlong id, jbyteArray json, jbyteArray error, jbyteArray bytes) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_complete(JNIEnv* env, jobject, jlong value, jlong id, jbyteArray json, jbyteArray error, jbyteArray bytes) {
   handle(value)->engine.complete(uint64_t(id), optionalBytes(env, json), optionalBytes(env, error), optionalBytes(env, bytes));
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_stop(JNIEnv*, jobject, jlong value) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_stop(JNIEnv*, jobject, jlong value) {
   handle(value)->engine.stop();
 }
 
-extern "C" JNIEXPORT void JNICALL Java_surf_comma_android_core_HermesNative_destroy(JNIEnv* env, jobject, jlong value) {
+extern "C" JNIEXPORT void JNICALL Java_surf_tilde_android_core_HermesNative_destroy(JNIEnv* env, jobject, jlong value) {
   handle(value)->host.release(env);
   delete handle(value);
 }

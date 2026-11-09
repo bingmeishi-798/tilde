@@ -4226,7 +4226,7 @@ defmodule SalixIM.ConversationsTest do
       "created_at" => "2026-07-01T00:00:00Z",
       "conversation" => %{
         "kind" => "user_chat",
-        "title" => "Comma",
+        "title" => "Tilde",
         "participants" => [
           %{
             "actor_type" => "user",

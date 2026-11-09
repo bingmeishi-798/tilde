@@ -11,19 +11,19 @@ import { emptyRoutineEnvelope } from "../../../e2e/helpers/routine-fixture";
 
 const accountA = {
   conversationId: "cnv-public-chat-a",
-  email: "account-a@comma.local",
+  email: "account-a@tilde.local",
   groupId: "shared-group",
   sessionId: "11111111-1111-4111-8111-111111111111",
-  token: "comma_sess_account_a",
+  token: "tilde_sess_account_a",
   userId: "user-a",
   workspaceId: "shared-workspace",
 };
 const accountB = {
   conversationId: "cnv-public-chat-b",
-  email: "account-b@comma.local",
+  email: "account-b@tilde.local",
   groupId: "shared-group",
   sessionId: "22222222-2222-4222-8222-222222222222",
-  token: "comma_sess_account_b",
+  token: "tilde_sess_account_b",
   userId: "user-b",
   workspaceId: "shared-workspace",
 };
@@ -55,8 +55,8 @@ test("startup retries a briefly unavailable session service without an error scr
 
   try {
     await page.addInitScript((apiBaseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", apiBaseUrl);
-      const errorTitles = ["Comma can’t continue", "Comma is temporarily unavailable"];
+      localStorage.setItem("tilde.apiBaseUrl", apiBaseUrl);
+      const errorTitles = ["Tilde can’t continue", "Tilde is temporarily unavailable"];
       const record = () => {
         const text = document.body?.textContent ?? "";
         if (errorTitles.some((title) => text.includes(title))) {
@@ -110,7 +110,7 @@ test("Google signs in through an HttpOnly cookie without exposing a bearer", asy
     const completionResponse = page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
-        new URL(response.url()).pathname === "/v1/comma/auth/google"
+        new URL(response.url()).pathname === "/v1/tilde/auth/google"
     );
     await page.getByRole("button", { name: "Continue with Google" }).click();
 
@@ -149,7 +149,7 @@ test("Google signs in through an HttpOnly cookie without exposing a bearer", asy
     expect(stub.emailVerifications).toEqual([]);
 
     const sessionCookie = (await page.context().cookies(stub.baseUrl)).find(
-      (cookie) => cookie.name === "comma_session"
+      (cookie) => cookie.name === "tilde_session"
     );
     expect(sessionCookie).toMatchObject({
       httpOnly: true,
@@ -165,7 +165,7 @@ test("Google signs in through an HttpOnly cookie without exposing a bearer", asy
     const sessionResponse = page.waitForResponse(
       (response) =>
         response.request().method() === "GET" &&
-        new URL(response.url()).pathname === "/v1/comma/auth/session"
+        new URL(response.url()).pathname === "/v1/tilde/auth/session"
     );
     await page.reload();
 
@@ -335,7 +335,7 @@ test("Google conditional linking completes through its purpose-bound OTP", async
     expect(stub.emailVerifications).toEqual([]);
 
     const authStorage = await page.evaluate(() => ({
-      token: localStorage.getItem("comma.sessionToken"),
+      token: localStorage.getItem("tilde.sessionToken"),
       values: Object.values(localStorage),
     }));
     expect(authStorage.token).toBeNull();
@@ -343,7 +343,7 @@ test("Google conditional linking completes through its purpose-bound OTP", async
     expect(authStorage.values).not.toContain(googleLink.credential);
 
     const sessionCookie = (await page.context().cookies(stub.baseUrl)).find(
-      (cookie) => cookie.name === "comma_session"
+      (cookie) => cookie.name === "tilde_session"
     );
     expect(sessionCookie).toMatchObject({
       httpOnly: true,
@@ -390,10 +390,10 @@ async function installGoogleCredentialStub(
   input: { apiBaseUrl: string; credential: string }
 ) {
   await page.addInitScript(({ apiBaseUrl, credential }) => {
-    localStorage.setItem("comma.apiBaseUrl", apiBaseUrl);
-    localStorage.setItem("comma.sessionToken", "legacy-renderer-bearer");
-    localStorage.setItem("comma.userEmail", "legacy@example.com");
-    localStorage.setItem("comma.userAdmin", "true");
+    localStorage.setItem("tilde.apiBaseUrl", apiBaseUrl);
+    localStorage.setItem("tilde.sessionToken", "legacy-renderer-bearer");
+    localStorage.setItem("tilde.userEmail", "legacy@example.com");
+    localStorage.setItem("tilde.userAdmin", "true");
 
     let credentialCallback: ((response: { credential?: string }) => void) | undefined;
     (
@@ -462,13 +462,13 @@ async function expectRendererAuthStateIsTokenFree(
   }, input.secrets);
 
   expect(state.exposedSecrets).toEqual([]);
-  expect(state.local["comma.apiBaseUrl"]).toBe(input.apiBaseUrl);
-  expect(state.local).not.toHaveProperty("comma.sessionToken");
-  expect(state.local).not.toHaveProperty("comma.userEmail");
-  expect(state.local).not.toHaveProperty("comma.userAdmin");
-  expect(state.session).not.toHaveProperty("comma.sessionToken");
-  expect(state.session).not.toHaveProperty("comma.userEmail");
-  expect(state.session).not.toHaveProperty("comma.userAdmin");
+  expect(state.local["tilde.apiBaseUrl"]).toBe(input.apiBaseUrl);
+  expect(state.local).not.toHaveProperty("tilde.sessionToken");
+  expect(state.local).not.toHaveProperty("tilde.userEmail");
+  expect(state.local).not.toHaveProperty("tilde.userAdmin");
+  expect(state.session).not.toHaveProperty("tilde.sessionToken");
+  expect(state.session).not.toHaveProperty("tilde.userEmail");
+  expect(state.session).not.toHaveProperty("tilde.userAdmin");
 }
 
 async function startSessionIsolationStub({
@@ -498,7 +498,7 @@ async function startSessionIsolationStub({
 
     const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
 
-    if (request.method === "POST" && path === "/v1/comma/auth/email/login") {
+    if (request.method === "POST" && path === "/v1/tilde/auth/email/login") {
       const body = (await readJson(request)) as { email?: string };
       const account = body.email === accountA.email ? accountA : accountB;
       const challengeId = `challenge-${account.userId}`;
@@ -507,7 +507,7 @@ async function startSessionIsolationStub({
       return;
     }
 
-    if (request.method === "POST" && path === "/v1/comma/auth/email/verify") {
+    if (request.method === "POST" && path === "/v1/tilde/auth/email/verify") {
       const body = (await readJson(request)) as { challenge_id?: string };
       emailVerifications.push(body);
       const account = challenges.get(body.challenge_id ?? "");
@@ -527,7 +527,7 @@ async function startSessionIsolationStub({
     if (
       googleFlow &&
       request.method === "POST" &&
-      path === "/v1/comma/auth/google/attempt"
+      path === "/v1/tilde/auth/google/attempt"
     ) {
       googleAttempts.push(await readJson(request));
       if (deferSecondGoogleAttempt && googleAttempts.length === 2) {
@@ -547,9 +547,9 @@ async function startSessionIsolationStub({
       return;
     }
 
-    if (googleFlow && request.method === "POST" && path === "/v1/comma/auth/google") {
+    if (googleFlow && request.method === "POST" && path === "/v1/tilde/auth/google") {
       googleCompletions.push(await readJson(request));
-      googleCompletionTransports.push(request.headers["x-comma-session-transport"]);
+      googleCompletionTransports.push(request.headers["x-tilde-session-transport"]);
       if (googleFlow === "otp_required") {
         writeJson(response, {
           challenge_id: googleLink.challengeId,
@@ -573,7 +573,7 @@ async function startSessionIsolationStub({
     if (
       googleFlow === "otp_required" &&
       request.method === "POST" &&
-      path === "/v1/comma/auth/google/link/verify"
+      path === "/v1/tilde/auth/google/link/verify"
     ) {
       googleLinkVerifications.push(await readJson(request));
       setSessionCookie(response, accountA.token);
@@ -589,7 +589,7 @@ async function startSessionIsolationStub({
 
     // Mirrors the server: a request that expects one session while the
     // Cookie names another is rejected with 409 session_changed.
-    const expectedSessionId = request.headers["x-comma-expected-auth-session-id"];
+    const expectedSessionId = request.headers["x-tilde-expected-auth-session-id"];
     if (
       account &&
       typeof expectedSessionId === "string" &&
@@ -603,7 +603,7 @@ async function startSessionIsolationStub({
 
     if (
       request.method === "GET" &&
-      path === "/v1/comma/auth/session" &&
+      path === "/v1/tilde/auth/session" &&
       failingSessionProbes > 0
     ) {
       failingSessionProbes -= 1;
@@ -612,7 +612,7 @@ async function startSessionIsolationStub({
       return;
     }
 
-    if (request.method === "GET" && path === "/v1/comma/auth/session") {
+    if (request.method === "GET" && path === "/v1/tilde/auth/session") {
       if (!account) {
         writeJson(response, { error: "unauthorized" }, 401);
         return;
@@ -626,7 +626,7 @@ async function startSessionIsolationStub({
       return;
     }
 
-    if (request.method === "POST" && path === "/v1/comma/auth/logout") {
+    if (request.method === "POST" && path === "/v1/tilde/auth/logout") {
       clearSessionCookie(response);
       writeJson(response, { signed_out: true });
       return;
@@ -637,11 +637,11 @@ async function startSessionIsolationStub({
       return;
     }
 
-    const workspaceRoot = `/v1/comma/workspaces/${account.workspaceId}`;
-    const groupRoot = `/v1/comma/groups/${account.groupId}`;
+    const workspaceRoot = `/v1/tilde/workspaces/${account.workspaceId}`;
+    const groupRoot = `/v1/tilde/groups/${account.groupId}`;
     const conversationRoot = `${groupRoot}/conversations/${account.conversationId}`;
 
-    if (request.method === "POST" && path === "/v1/comma/me/bootstrap") {
+    if (request.method === "POST" && path === "/v1/tilde/me/bootstrap") {
       writeJson(response, {
         status: "ready",
         workspace: {
@@ -739,8 +739,8 @@ function accountFor(cookieHeader: string | undefined) {
   const token = cookieHeader
     ?.split(";")
     .map((entry) => entry.trim())
-    .find((entry) => entry.startsWith("comma_session="))
-    ?.slice("comma_session=".length);
+    .find((entry) => entry.startsWith("tilde_session="))
+    ?.slice("tilde_session=".length);
 
   if (token === accountA.token) return accountA;
   if (token === accountB.token) return accountB;
@@ -815,7 +815,7 @@ function setCorsHeaders(request: IncomingMessage, response: ServerResponse) {
   response.setHeader("access-control-allow-credentials", "true");
   response.setHeader(
     "access-control-allow-headers",
-    "authorization,content-type,accept,if-none-match,x-comma-expected-auth-session-id,x-comma-session-lifecycle-version,x-comma-session-transport"
+    "authorization,content-type,accept,if-none-match,x-tilde-expected-auth-session-id,x-tilde-session-lifecycle-version,x-tilde-session-transport"
   );
   response.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
   response.setHeader("vary", "origin");
@@ -824,14 +824,14 @@ function setCorsHeaders(request: IncomingMessage, response: ServerResponse) {
 function setSessionCookie(response: ServerResponse, token: string) {
   response.setHeader(
     "set-cookie",
-    `comma_session=${token}; Path=/; HttpOnly; SameSite=Lax`
+    `tilde_session=${token}; Path=/; HttpOnly; SameSite=Lax`
   );
 }
 
 function clearSessionCookie(response: ServerResponse) {
   response.setHeader(
     "set-cookie",
-    "comma_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+    "tilde_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
   );
 }
 

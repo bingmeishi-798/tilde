@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -11,12 +11,12 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const ws = "workspace-1";
-const PATH = `/v1/comma/workspaces/${ws}/local-file-refs`;
+const PATH = `/v1/tilde/workspaces/${ws}/local-file-refs`;
 const ref = `lfi1_${"A".repeat(43)}`;
 const registered = { local_file_ref: ref, state: "registered" };
 const ownerMissing = json(409, {
   action: "reissue_connector_token",
-  connector_token_endpoint: `/v1/comma/workspaces/${ws}/connector-token`,
+  connector_token_endpoint: `/v1/tilde/workspaces/${ws}/connector-token`,
   error: "connector_reconfiguration_required",
   reason: "connector_owner_missing",
 });
@@ -103,7 +103,7 @@ describe("a local file's route", () => {
     t.api.on("POST", PATH, ownerMissing);
     expect(await t.register()).toMatchObject({
       error: {
-        message: expect.stringContaining("Reconnect this workspace's Comma Connector"),
+        message: expect.stringContaining("Reconnect this workspace's Tilde Connector"),
         detail: {
           outcome: "rejected",
           retryable: true,
@@ -133,10 +133,10 @@ describe("a local file's route", () => {
 
   it("asks no more once its chat intake closed during an unclear request, and keeps the outcome ambiguous", async () => {
     const t = setup();
-    const chat = "/v1/comma/groups/grp_1/conversations/cnv_1";
+    const chat = "/v1/tilde/groups/grp_1/conversations/cnv_1";
     t.api
       .onStream(`${chat}/events`)
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     t.api.on("GET", chat, {
       group_id: "grp_1",
       id: "cnv_1",

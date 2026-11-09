@@ -3,12 +3,12 @@ import Config
 if config_env() == :dev do
   config :salix_env,
     device_install_local_artifact_root:
-      System.get_env("COMMA_DEVICE_CONNECTOR_DIR") ||
+      System.get_env("TILDE_DEVICE_CONNECTOR_DIR") ||
         Path.expand("../../.local/device-install-artifacts", __DIR__)
 end
 
 config :salix_agent,
-  snapshot_recovery_enabled: System.get_env("COMMA_SNAPSHOT_RECOVERY_ENABLED") == "true",
+  snapshot_recovery_enabled: System.get_env("TILDE_SNAPSHOT_RECOVERY_ENABLED") == "true",
   # The user agent LMHub admits this deployment by (SalixAgent.ProviderAdapters).
   lmhub_user_agent: System.get_env("SALIX_LMHUB_USER_AGENT")
 
@@ -89,10 +89,10 @@ if Enum.any?(agent_vmm_gateway, fn {_key, value} -> is_binary(value) and value !
     ]
 end
 
-# Subsystem selection (one image, per-pod choice): COMMA_SUBSYSTEMS is a
+# Subsystem selection (one image, per-pod choice): TILDE_SUBSYSTEMS is a
 # comma-separated list of subsystem names (e.g. "salix"). Unset/empty = run
 # every subsystem in this build, except an explicit release job may select none
-# for artifact-only `eval`. Consumed by Comma.Application at boot; in a release
+# for artifact-only `eval`. Consumed by Tilde.Application at boot; in a release
 # the unselected subsystems' apps stay loaded-but-not-started. (No effect under
 # `mix run`/`mix test`, where Mix starts all umbrella apps.)
 #
@@ -100,16 +100,16 @@ end
 # its prod requirement checks — run only when it is enabled, so a node that does
 # not run a subsystem needs none of that subsystem's configuration.
 known_subsystems =
-  if Code.ensure_loaded?(Comma) and function_exported?(Comma, :known_subsystems, 0) do
-    Comma.known_subsystems()
+  if Code.ensure_loaded?(Tilde) and function_exported?(Tilde, :known_subsystems, 0) do
+    Tilde.known_subsystems()
   else
-    [:alert_router, :salix, :comma_product, :bridge_for_teams]
+    [:alert_router, :salix, :tilde_product, :bridge_for_teams]
   end
 
-release_job? = System.get_env("COMMA_RELEASE_JOB") == "1"
+release_job? = System.get_env("TILDE_RELEASE_JOB") == "1"
 
 enabled =
-  case {release_job?, System.get_env("COMMA_SUBSYSTEMS")} do
+  case {release_job?, System.get_env("TILDE_SUBSYSTEMS")} do
     {true, value} when value in [nil, ""] ->
       []
 
@@ -126,20 +126,20 @@ enabled =
         name = String.trim(raw_name)
 
         Enum.find(known_subsystems, &(Atom.to_string(&1) == name)) ||
-          raise "unknown COMMA_SUBSYSTEMS entry #{inspect(name)}; known: #{inspect(known_subsystems)}"
+          raise "unknown TILDE_SUBSYSTEMS entry #{inspect(name)}; known: #{inspect(known_subsystems)}"
       end)
   end
 
-config :comma, enabled_subsystems: enabled
+config :tilde, enabled_subsystems: enabled
 
-redis_required? = Enum.any?(enabled, &(&1 in [:salix, :comma_product, :bridge_for_teams]))
+redis_required? = Enum.any?(enabled, &(&1 in [:salix, :tilde_product, :bridge_for_teams]))
 
 redis_url =
   if not redis_required? do
     nil
   else
     System.get_env("REDIS_URL") ||
-      System.get_env("COMMA_REDIS_URL") ||
+      System.get_env("TILDE_REDIS_URL") ||
       if(config_env() == :prod,
         do: raise("REDIS_URL is required for distributed auth and rate limiting"),
         else: "redis://127.0.0.1:6379/0"
@@ -152,35 +152,35 @@ if is_binary(redis_url) do
 
   # OAuth IdP entry-point limiter (docs/identity-security.md): shares the
   # deployment Redis. Configuring the URL is what mounts the limiter child,
-  # so only comma_product pods carry the extra Redis connection.
-  if :comma_product in enabled do
-    config :comma_core, :oauth_idp_rate_limit_redis_url, redis_url
-    config :comma_core, :task_share_rate_limit_redis_url, redis_url
+  # so only tilde_product pods carry the extra Redis connection.
+  if :tilde_product in enabled do
+    config :tilde_core, :oauth_idp_rate_limit_redis_url, redis_url
+    config :tilde_core, :task_share_rate_limit_redis_url, redis_url
   end
 end
 
 # Release Jobs boot the same artifact to evaluate a plan or execute an explicitly
 # authorized stage. Domain convergence remains owned by serving workers; do not
 # start another worker copy as a side effect of a release command.
-if System.get_env("COMMA_RELEASE_JOB") == "1" do
+if System.get_env("TILDE_RELEASE_JOB") == "1" do
   config :billing_core, pending_charge_worker_enabled: false
 end
 
 # One release-owned trace SDK. Development/test stays no-op unless an explicit
-# collector endpoint is supplied; deployed environments use the dedicated Comma
+# collector endpoint is supplied; deployed environments use the dedicated Tilde
 # trace-only collector. Parent-based sampling preserves upstream decisions.
 otel_endpoint = System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT")
-comma_environment = System.get_env("COMMA_ENVIRONMENT") || to_string(config_env())
+tilde_environment = System.get_env("TILDE_ENVIRONMENT") || to_string(config_env())
 
 # Release log level. Nothing set it before, so releases ran at Logger's
 # default :debug and Ecto printed every query: the pod log budget covered only
 # about two minutes of history, which hid the crash context of the 2026-09-03
-# comma-1 loop and the 2026-09-04 stand-up dispatch. Info by default; COMMA_LOG_LEVEL
+# tilde-1 loop and the 2026-09-04 stand-up dispatch. Info by default; TILDE_LOG_LEVEL
 # (emergency|alert|critical|error|warning|notice|info|debug) opens it back up
 # for a diagnosis without a rebuild.
 if config_env() == :prod do
   log_level =
-    case System.get_env("COMMA_LOG_LEVEL", "") |> String.trim() |> String.downcase() do
+    case System.get_env("TILDE_LOG_LEVEL", "") |> String.trim() |> String.downcase() do
       "" ->
         :info
 
@@ -188,13 +188,13 @@ if config_env() == :prod do
         Enum.find(
           [:emergency, :alert, :critical, :error, :warning, :notice, :info, :debug],
           &(Atom.to_string(&1) == level)
-        ) || raise "unknown COMMA_LOG_LEVEL #{inspect(level)}"
+        ) || raise "unknown TILDE_LOG_LEVEL #{inspect(level)}"
     end
 
   config :logger, level: log_level
 end
 
-allowed_comma_environments = [
+allowed_tilde_environments = [
   "local",
   "development",
   "dev",
@@ -205,12 +205,12 @@ allowed_comma_environments = [
   "prod"
 ]
 
-if comma_environment not in allowed_comma_environments do
-  raise "COMMA_ENVIRONMENT must be one of #{Enum.join(allowed_comma_environments, ", ")}, got: #{inspect(comma_environment)}"
+if tilde_environment not in allowed_tilde_environments do
+  raise "TILDE_ENVIRONMENT must be one of #{Enum.join(allowed_tilde_environments, ", ")}, got: #{inspect(tilde_environment)}"
 end
 
-local_comma_environment? = comma_environment in ["local", "development", "dev", "test"]
-config :comma_core, selfhost: comma_environment == "selfhost", environment: comma_environment
+local_tilde_environment? = tilde_environment in ["local", "development", "dev", "test"]
+config :tilde_core, selfhost: tilde_environment == "selfhost", environment: tilde_environment
 
 # Enable staging's explicit preview-only Slack-history flow. Publication and
 # Agent grounding remain off; production and prod remain deny-by-default, and
@@ -218,10 +218,10 @@ config :comma_core, selfhost: comma_environment == "selfhost", environment: comm
 if config_env() == :prod do
   config :bridge_for_teams_core,
     sourced_context_features: [
-      onboarding_preview: comma_environment == "staging",
-      discovery: comma_environment == "staging",
-      acquisition: comma_environment == "staging",
-      derivation: comma_environment == "staging",
+      onboarding_preview: tilde_environment == "staging",
+      discovery: tilde_environment == "staging",
+      acquisition: tilde_environment == "staging",
+      derivation: tilde_environment == "staging",
       commit: false,
       grounding: false,
       knowledge_inspection: false
@@ -232,8 +232,8 @@ end
 # Forge can relaunch Main without another login. Keep ordinary/admin support
 # Sessions bounded to their production limits; only an explicitly marked local
 # developer Session may use this non-production lifetime.
-if local_comma_environment? do
-  config :comma_core, local_dev_session_ttl_seconds: 10 * 365 * 24 * 60 * 60
+if local_tilde_environment? do
+  config :tilde_core, local_dev_session_ttl_seconds: 10 * 365 * 24 * 60 * 60
 end
 
 config :salix_web,
@@ -242,38 +242,38 @@ config :salix_web,
   # Authenticated meeting replay is an internal deployed-environment ops surface.
   # Local/dev/test remain fail-closed; production keeps the same admin, project,
   # confirmation, idempotency, audit, metering, privacy, and no-delivery gates.
-  meeting_notes_online_replay_enabled: comma_environment in ["staging", "production", "prod"]
+  meeting_notes_online_replay_enabled: tilde_environment in ["staging", "production", "prod"]
 
-case System.get_env("COMMA_SESSION_COOKIE_SECURE") do
+case System.get_env("TILDE_SESSION_COOKIE_SECURE") do
   nil ->
     :ok
 
   "true" ->
-    config :comma_web, session_cookie: [secure: true]
+    config :tilde_web, session_cookie: [secure: true]
 
-  "false" when comma_environment in ["local", "development", "dev", "test"] ->
-    config :comma_web, session_cookie: [secure: false]
+  "false" when tilde_environment in ["local", "development", "dev", "test"] ->
+    config :tilde_web, session_cookie: [secure: false]
 
-  "false" when comma_environment == "selfhost" ->
-    public_url = URI.parse(System.get_env("COMMA_PUBLIC_URL") || "")
+  "false" when tilde_environment == "selfhost" ->
+    public_url = URI.parse(System.get_env("TILDE_PUBLIC_URL") || "")
 
     unless public_url.scheme == "http" and public_url.host in ["localhost", "127.0.0.1", "::1"] do
-      raise "Self-hosted HTTP cookies require a loopback COMMA_PUBLIC_URL. Use HTTPS for remote access."
+      raise "Self-hosted HTTP cookies require a loopback TILDE_PUBLIC_URL. Use HTTPS for remote access."
     end
 
-    config :comma_web, session_cookie: [secure: false]
+    config :tilde_web, session_cookie: [secure: false]
 
   "false" ->
-    raise "COMMA_SESSION_COOKIE_SECURE=false is only allowed in an explicit local/dev/test environment"
+    raise "TILDE_SESSION_COOKIE_SECURE=false is only allowed in an explicit local/dev/test environment"
 
   value ->
-    raise "COMMA_SESSION_COOKIE_SECURE must be true or false, got: #{inspect(value)}"
+    raise "TILDE_SESSION_COOKIE_SECURE must be true or false, got: #{inspect(value)}"
 end
 
 sample_ratio =
-  case Float.parse(System.get_env("COMMA_TRACE_SAMPLE_RATIO") || "") do
+  case Float.parse(System.get_env("TILDE_TRACE_SAMPLE_RATIO") || "") do
     {ratio, ""} when ratio >= 0.0 and ratio <= 1.0 -> ratio
-    _ when comma_environment in ["production", "prod"] -> 0.10
+    _ when tilde_environment in ["production", "prod"] -> 0.10
     _ -> 1.0
   end
 
@@ -323,11 +323,11 @@ end
 
 # A personal instance has no Synchronicity control plane, so its Drive is the
 # same S3/MinIO bucket as the rest of the storage kernel. An explicit
-# COMMA_LOCAL_DRIVE wins; otherwise the binding is on only for the self-host
+# TILDE_LOCAL_DRIVE wins; otherwise the binding is on only for the self-host
 # profile, and the hosted Synchronicity binding stays in place elsewhere.
 local_drive =
-  case System.get_env("COMMA_LOCAL_DRIVE") do
-    nil -> comma_environment == "selfhost"
+  case System.get_env("TILDE_LOCAL_DRIVE") do
+    nil -> tilde_environment == "selfhost"
     value -> value in ["1", "true", "yes", "on"]
   end
 
@@ -335,9 +335,9 @@ config :salix_web, local_drive_enabled: local_drive
 
 # ====================== Alert Router subsystem ======================
 #
-# This is an independently selectable pod from the same Comma release image. It
+# This is an independently selectable pod from the same Tilde release image. It
 # uses a dedicated logical Postgres database on the existing Cloud SQL instance
-# and owns its own Oban tables. It does not require Redis, Billing, Comma Product,
+# and owns its own Oban tables. It does not require Redis, Billing, Tilde Product,
 # or Salix. Provider credentials are mandatory only when delivery is active;
 # the default remains fail-closed `disabled`.
 if :alert_router in enabled and config_env() != :test do
@@ -507,46 +507,46 @@ if :alert_router in enabled and config_env() != :test do
   end
 end
 
-default_comma_allowed_origins =
-  case comma_environment do
+default_tilde_allowed_origins =
+  case tilde_environment do
     environment when environment in ["production", "prod"] ->
-      ["https://app.comma.surf", "https://admin.comma.surf"]
+      ["http://127.0.0.1:8080", "http://127.0.0.1:8082"]
 
     "staging" ->
-      ["https://app-staging.comma.surf", "https://admin-staging.comma.surf"]
+      ["http://127.0.0.1:8080", "http://127.0.0.1:8082"]
 
     _local_or_test ->
-      SystemsRuntime.get_env(:comma_web, :allowed_origins, [])
+      SystemsRuntime.get_env(:tilde_web, :allowed_origins, [])
   end
 
-default_comma_web_cookie_origin =
-  case comma_environment do
+default_tilde_web_cookie_origin =
+  case tilde_environment do
     environment when environment in ["production", "prod"] ->
-      "https://app.comma.surf"
+      "http://127.0.0.1:8080"
 
     "staging" ->
-      "https://app-staging.comma.surf"
+      "http://127.0.0.1:8080"
 
     _local_or_test ->
-      SystemsRuntime.fetch_env!(:comma_web, :web_cookie_origin)
+      SystemsRuntime.fetch_env!(:tilde_web, :web_cookie_origin)
   end
 
-default_comma_admin_cookie_origin =
-  case comma_environment do
+default_tilde_admin_cookie_origin =
+  case tilde_environment do
     environment when environment in ["production", "prod"] ->
-      "https://admin.comma.surf"
+      "http://127.0.0.1:8082"
 
     "staging" ->
-      "https://admin-staging.comma.surf"
+      "http://127.0.0.1:8082"
 
     _local_or_test ->
-      SystemsRuntime.fetch_env!(:comma_web, :admin_cookie_origin)
+      SystemsRuntime.fetch_env!(:tilde_web, :admin_cookie_origin)
   end
 
-comma_allowed_origins =
-  case SalixStore.ConfigJson.get(salix_config, ~w(comma web allowed_origins)) do
+tilde_allowed_origins =
+  case SalixStore.ConfigJson.get(salix_config, ~w(tilde web allowed_origins)) do
     nil ->
-      default_comma_allowed_origins
+      default_tilde_allowed_origins
 
     origins when is_list(origins) ->
       Enum.map(origins, fn
@@ -559,22 +559,22 @@ comma_allowed_origins =
                is_nil(uri.fragment) do
             origin
           else
-            raise "comma.web.allowed_origins contains an invalid origin: #{inspect(origin)}"
+            raise "tilde.web.allowed_origins contains an invalid origin: #{inspect(origin)}"
           end
 
         origin ->
-          raise "comma.web.allowed_origins must contain only strings, got: #{inspect(origin)}"
+          raise "tilde.web.allowed_origins must contain only strings, got: #{inspect(origin)}"
       end)
       |> Enum.uniq()
 
     value ->
-      raise "comma.web.allowed_origins must be a list, got: #{inspect(value)}"
+      raise "tilde.web.allowed_origins must be a list, got: #{inspect(value)}"
   end
 
-comma_web_cookie_origin =
-  case SalixStore.ConfigJson.get(salix_config, ~w(comma web web_cookie_origin)) do
+tilde_web_cookie_origin =
+  case SalixStore.ConfigJson.get(salix_config, ~w(tilde web web_cookie_origin)) do
     nil ->
-      default_comma_web_cookie_origin
+      default_tilde_web_cookie_origin
 
     origin when is_binary(origin) ->
       origin = String.trim(origin)
@@ -585,17 +585,17 @@ comma_web_cookie_origin =
            is_nil(uri.fragment) do
         origin
       else
-        raise "comma.web.web_cookie_origin contains an invalid origin: #{inspect(origin)}"
+        raise "tilde.web.web_cookie_origin contains an invalid origin: #{inspect(origin)}"
       end
 
     value ->
-      raise "comma.web.web_cookie_origin must be exactly one origin string, got: #{inspect(value)}"
+      raise "tilde.web.web_cookie_origin must be exactly one origin string, got: #{inspect(value)}"
   end
 
-comma_admin_cookie_origin =
-  case SalixStore.ConfigJson.get(salix_config, ~w(comma web admin_cookie_origin)) do
+tilde_admin_cookie_origin =
+  case SalixStore.ConfigJson.get(salix_config, ~w(tilde web admin_cookie_origin)) do
     nil ->
-      default_comma_admin_cookie_origin
+      default_tilde_admin_cookie_origin
 
     origin when is_binary(origin) ->
       origin = String.trim(origin)
@@ -606,86 +606,86 @@ comma_admin_cookie_origin =
            is_nil(uri.fragment) do
         origin
       else
-        raise "comma.web.admin_cookie_origin contains an invalid origin: #{inspect(origin)}"
+        raise "tilde.web.admin_cookie_origin contains an invalid origin: #{inspect(origin)}"
       end
 
     value ->
-      raise "comma.web.admin_cookie_origin must be exactly one origin string, got: #{inspect(value)}"
+      raise "tilde.web.admin_cookie_origin must be exactly one origin string, got: #{inspect(value)}"
   end
 
-if Enum.count(comma_allowed_origins, &(&1 == comma_web_cookie_origin)) != 1 do
-  raise "comma.web.web_cookie_origin must appear exactly once in comma.web.allowed_origins, got: #{inspect(comma_web_cookie_origin)}"
+if Enum.count(tilde_allowed_origins, &(&1 == tilde_web_cookie_origin)) != 1 do
+  raise "tilde.web.web_cookie_origin must appear exactly once in tilde.web.allowed_origins, got: #{inspect(tilde_web_cookie_origin)}"
 end
 
-if Enum.count(comma_allowed_origins, &(&1 == comma_admin_cookie_origin)) != 1 do
-  raise "comma.web.admin_cookie_origin must appear exactly once in comma.web.allowed_origins, got: #{inspect(comma_admin_cookie_origin)}"
+if Enum.count(tilde_allowed_origins, &(&1 == tilde_admin_cookie_origin)) != 1 do
+  raise "tilde.web.admin_cookie_origin must appear exactly once in tilde.web.allowed_origins, got: #{inspect(tilde_admin_cookie_origin)}"
 end
 
-if comma_admin_cookie_origin == comma_web_cookie_origin do
-  raise "comma.web.admin_cookie_origin must differ from comma.web.web_cookie_origin"
+if tilde_admin_cookie_origin == tilde_web_cookie_origin do
+  raise "tilde.web.admin_cookie_origin must differ from tilde.web.web_cookie_origin"
 end
 
-config :comma_web,
-  allowed_origins: comma_allowed_origins,
-  web_cookie_origin: comma_web_cookie_origin,
-  admin_cookie_origin: comma_admin_cookie_origin
+config :tilde_web,
+  allowed_origins: tilde_allowed_origins,
+  web_cookie_origin: tilde_web_cookie_origin,
+  admin_cookie_origin: tilde_admin_cookie_origin
 
 # Station device tools travel over each station's presence socket by default.
-# COMMA_STATION_TOOLS_TRANSPORT=gateway switches them to the gateway below.
-if System.get_env("COMMA_STATION_TOOLS_TRANSPORT") == "gateway" do
-  config :comma_web, :station_tools_transport, :gateway
+# TILDE_STATION_TOOLS_TRANSPORT=gateway switches them to the gateway below.
+if System.get_env("TILDE_STATION_TOOLS_TRANSPORT") == "gateway" do
+  config :tilde_web, :station_tools_transport, :gateway
 end
 
 # With the gateway transport, station device tools reach stations through the separate station
-# gateway service (systems/gateway/comma-station-gateway). The chart always
+# gateway service (systems/gateway/tilde-station-gateway). The chart always
 # passes the gateway's in-cluster URL and reads its token from the gateway's
 # Secret when that Secret exists, so deploying the gateway turns the tools on.
 # A URL without a token means the gateway is not deployed: tools stay off.
-case {System.get_env("COMMA_STATION_GATEWAY_URL", ""),
-      System.get_env("COMMA_STATION_GATEWAY_TOKEN", "")} do
+case {System.get_env("TILDE_STATION_GATEWAY_URL", ""),
+      System.get_env("TILDE_STATION_GATEWAY_TOKEN", "")} do
   {_url, ""} ->
     :ok
 
   {url, token} when url != "" and byte_size(token) >= 32 ->
-    config :comma_web, :station_gateway, url: String.trim_trailing(url, "/"), token: token
+    config :tilde_web, :station_gateway, url: String.trim_trailing(url, "/"), token: token
 
   _ ->
-    raise "COMMA_STATION_GATEWAY_TOKEN needs COMMA_STATION_GATEWAY_URL and at least 32 bytes"
+    raise "TILDE_STATION_GATEWAY_TOKEN needs TILDE_STATION_GATEWAY_URL and at least 32 bytes"
 end
 
-# Comma product Telegram DM ingress is opt-in. Webhook registration remains an
-# explicit release operation (`mix comma.telegram.webhook --apply`); boot and
+# Tilde product Telegram DM ingress is opt-in. Webhook registration remains an
+# explicit release operation (`mix tilde.telegram.webhook --apply`); boot and
 # migrations only validate configuration and never mutate Telegram state.
-comma_telegram_enabled? =
-  System.get_env("COMMA_TELEGRAM_ENABLED") == "true" or
-    SalixStore.ConfigJson.get(salix_config, ~w(comma telegram enabled)) == true
+tilde_telegram_enabled? =
+  System.get_env("TILDE_TELEGRAM_ENABLED") == "true" or
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde telegram enabled)) == true
 
-if comma_telegram_enabled? do
+if tilde_telegram_enabled? do
   telegram_value = fn env_name, config_path ->
     case System.get_env(env_name) || SalixStore.ConfigJson.string(salix_config, config_path) do
       value when is_binary(value) and value != "" -> String.trim(value)
-      _ -> raise "#{env_name} is required when Comma Telegram is enabled"
+      _ -> raise "#{env_name} is required when Tilde Telegram is enabled"
     end
   end
 
-  telegram_bot_token = telegram_value.("COMMA_TELEGRAM_BOT_TOKEN", ~w(comma telegram bot_token))
+  telegram_bot_token = telegram_value.("TILDE_TELEGRAM_BOT_TOKEN", ~w(tilde telegram bot_token))
 
   telegram_bot_username =
-    telegram_value.("COMMA_TELEGRAM_BOT_USERNAME", ~w(comma telegram bot_username))
+    telegram_value.("TILDE_TELEGRAM_BOT_USERNAME", ~w(tilde telegram bot_username))
     |> String.trim_leading("@")
 
   telegram_public_base_url =
-    telegram_value.("COMMA_TELEGRAM_PUBLIC_BASE_URL", ~w(comma telegram public_base_url))
+    telegram_value.("TILDE_TELEGRAM_PUBLIC_BASE_URL", ~w(tilde telegram public_base_url))
 
   telegram_webhook_secret =
-    telegram_value.("COMMA_TELEGRAM_WEBHOOK_SECRET", ~w(comma telegram webhook_secret))
+    telegram_value.("TILDE_TELEGRAM_WEBHOOK_SECRET", ~w(tilde telegram webhook_secret))
 
   telegram_api_base_url =
-    case System.get_env("COMMA_TELEGRAM_API_BASE_URL") do
+    case System.get_env("TILDE_TELEGRAM_API_BASE_URL") do
       value when value in [nil, ""] ->
         "https://api.telegram.org"
 
-      value when local_comma_environment? ->
+      value when local_tilde_environment? ->
         value = String.trim(value)
         uri = URI.parse(value)
 
@@ -694,50 +694,50 @@ if comma_telegram_enabled? do
              is_nil(uri.fragment) do
           String.trim_trailing(value, "/")
         else
-          raise "COMMA_TELEGRAM_API_BASE_URL must be a bare http/https origin in local environments"
+          raise "TILDE_TELEGRAM_API_BASE_URL must be a bare http/https origin in local environments"
         end
 
       _value ->
-        raise "COMMA_TELEGRAM_API_BASE_URL is only supported in local environments"
+        raise "TILDE_TELEGRAM_API_BASE_URL is only supported in local environments"
     end
 
   unless Regex.match?(~r/^[A-Za-z][A-Za-z0-9_]{1,28}[Bb][Oo][Tt]$/, telegram_bot_username) do
-    raise "COMMA_TELEGRAM_BOT_USERNAME must be a valid Telegram bot username ending in bot"
+    raise "TILDE_TELEGRAM_BOT_USERNAME must be a valid Telegram bot username ending in bot"
   end
 
   unless byte_size(telegram_webhook_secret) >= 32 and byte_size(telegram_webhook_secret) <= 256 and
            Regex.match?(~r/^[A-Za-z0-9_-]+$/, telegram_webhook_secret) do
-    raise "COMMA_TELEGRAM_WEBHOOK_SECRET must contain 32-256 ASCII letters, digits, underscores, or hyphens"
+    raise "TILDE_TELEGRAM_WEBHOOK_SECRET must contain 32-256 ASCII letters, digits, underscores, or hyphens"
   end
 
   telegram_base_uri = URI.parse(telegram_public_base_url)
-  telegram_schemes = if local_comma_environment?, do: ["http", "https"], else: ["https"]
+  telegram_schemes = if local_tilde_environment?, do: ["http", "https"], else: ["https"]
 
   unless telegram_base_uri.scheme in telegram_schemes and is_binary(telegram_base_uri.host) and
            telegram_base_uri.host != "" and is_nil(telegram_base_uri.userinfo) and
            telegram_base_uri.path in [nil, ""] and is_nil(telegram_base_uri.query) and
            is_nil(telegram_base_uri.fragment) do
-    raise "COMMA_TELEGRAM_PUBLIC_BASE_URL must be a bare #{Enum.join(telegram_schemes, "/")} origin"
+    raise "TILDE_TELEGRAM_PUBLIC_BASE_URL must be a bare #{Enum.join(telegram_schemes, "/")} origin"
   end
 
   telegram_client_id =
-    System.get_env("COMMA_TELEGRAM_CLIENT_ID") ||
-      SalixStore.ConfigJson.string(salix_config, ~w(comma telegram client_id))
+    System.get_env("TILDE_TELEGRAM_CLIENT_ID") ||
+      SalixStore.ConfigJson.string(salix_config, ~w(tilde telegram client_id))
 
   telegram_client_secret =
-    System.get_env("COMMA_TELEGRAM_CLIENT_SECRET") ||
-      SalixStore.ConfigJson.string(salix_config, ~w(comma telegram client_secret))
+    System.get_env("TILDE_TELEGRAM_CLIENT_SECRET") ||
+      SalixStore.ConfigJson.string(salix_config, ~w(tilde telegram client_secret))
 
   if (is_binary(telegram_client_id) and telegram_client_id != "") !=
        (is_binary(telegram_client_secret) and telegram_client_secret != "") do
-    raise "COMMA_TELEGRAM_CLIENT_ID and COMMA_TELEGRAM_CLIENT_SECRET must be configured together"
+    raise "TILDE_TELEGRAM_CLIENT_ID and TILDE_TELEGRAM_CLIENT_SECRET must be configured together"
   end
 
   telegram_oidc_enabled? =
     is_binary(telegram_client_id) and telegram_client_id != "" and
       is_binary(telegram_client_secret) and telegram_client_secret != ""
 
-  config :comma_web, :telegram,
+  config :tilde_web, :telegram,
     enabled: true,
     oidc_enabled: telegram_oidc_enabled?,
     bot_token: telegram_bot_token,
@@ -747,142 +747,142 @@ if comma_telegram_enabled? do
     client_id: telegram_client_id,
     client_secret: telegram_client_secret,
     api_base_url: telegram_api_base_url,
-    bot_adapter: CommaWeb.TelegramBot.Req,
-    oidc_adapter: CommaWeb.TelegramOIDC.Oidcc
+    bot_adapter: TildeWeb.TelegramBot.Req,
+    oidc_adapter: TildeWeb.TelegramOIDC.Oidcc
 
-  # Comma sends lifecycle messages directly while Salix sends Agent replies.
+  # Tilde sends lifecycle messages directly while Salix sends Agent replies.
   # Keep both clients on the same endpoint in local deterministic acceptance.
   config :salix_im, telegram_api_base_url: telegram_api_base_url
 end
 
-# Comma as a Linear agent is opt-in. One Linear OAuth application per
-# deployment represents Comma; its webhook signing secret authenticates the
+# Tilde as a Linear agent is opt-in. One Linear OAuth application per
+# deployment represents Tilde; its webhook signing secret authenticates the
 # `AgentSessionEvent` pushes. See docs/tools-integrations.md.
-comma_linear_agent_enabled? =
-  System.get_env("COMMA_LINEAR_AGENT_ENABLED") == "true" or
-    SalixStore.ConfigJson.get(salix_config, ~w(comma linear_agent enabled)) == true
+tilde_linear_agent_enabled? =
+  System.get_env("TILDE_LINEAR_AGENT_ENABLED") == "true" or
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde linear_agent enabled)) == true
 
-if comma_linear_agent_enabled? do
+if tilde_linear_agent_enabled? do
   linear_value = fn env_name, key ->
     case System.get_env(env_name) ||
-           SalixStore.ConfigJson.string(salix_config, ["comma", "linear_agent", key]) do
+           SalixStore.ConfigJson.string(salix_config, ["tilde", "linear_agent", key]) do
       value when is_binary(value) and value != "" -> String.trim(value)
-      _ -> raise "#{env_name} is required when the Comma Linear agent is enabled"
+      _ -> raise "#{env_name} is required when the Tilde Linear agent is enabled"
     end
   end
 
-  linear_public_base_url = linear_value.("COMMA_LINEAR_AGENT_PUBLIC_BASE_URL", "public_base_url")
+  linear_public_base_url = linear_value.("TILDE_LINEAR_AGENT_PUBLIC_BASE_URL", "public_base_url")
   linear_base_uri = URI.parse(linear_public_base_url)
-  linear_schemes = if local_comma_environment?, do: ["http", "https"], else: ["https"]
+  linear_schemes = if local_tilde_environment?, do: ["http", "https"], else: ["https"]
 
   unless linear_base_uri.scheme in linear_schemes and is_binary(linear_base_uri.host) and
            linear_base_uri.host != "" and is_nil(linear_base_uri.userinfo) and
            linear_base_uri.path in [nil, ""] and is_nil(linear_base_uri.query) and
            is_nil(linear_base_uri.fragment) do
-    raise "COMMA_LINEAR_AGENT_PUBLIC_BASE_URL must be a bare #{Enum.join(linear_schemes, "/")} origin"
+    raise "TILDE_LINEAR_AGENT_PUBLIC_BASE_URL must be a bare #{Enum.join(linear_schemes, "/")} origin"
   end
 
-  config :comma_web, :linear_agent,
+  config :tilde_web, :linear_agent,
     enabled: true,
-    client_id: linear_value.("COMMA_LINEAR_AGENT_CLIENT_ID", "client_id"),
-    client_secret: linear_value.("COMMA_LINEAR_AGENT_CLIENT_SECRET", "client_secret"),
-    webhook_secret: linear_value.("COMMA_LINEAR_AGENT_WEBHOOK_SECRET", "webhook_secret"),
+    client_id: linear_value.("TILDE_LINEAR_AGENT_CLIENT_ID", "client_id"),
+    client_secret: linear_value.("TILDE_LINEAR_AGENT_CLIENT_SECRET", "client_secret"),
+    webhook_secret: linear_value.("TILDE_LINEAR_AGENT_WEBHOOK_SECRET", "webhook_secret"),
     public_base_url: String.trim_trailing(linear_public_base_url, "/")
 end
 
 # One shared iMessage relay, disabled until its operator selects an identity.
-comma_imessage_enabled? =
-  System.get_env("COMMA_IMESSAGE_ENABLED") == "true" or
-    SalixStore.ConfigJson.get(salix_config, ~w(comma imessage enabled)) == true
+tilde_imessage_enabled? =
+  System.get_env("TILDE_IMESSAGE_ENABLED") == "true" or
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde imessage enabled)) == true
 
-if comma_imessage_enabled? do
+if tilde_imessage_enabled? do
   imessage_value = fn name, key ->
     case System.get_env(name) ||
-           SalixStore.ConfigJson.string(salix_config, ["comma", "imessage", key]) do
+           SalixStore.ConfigJson.string(salix_config, ["tilde", "imessage", key]) do
       value when is_binary(value) and value != "" -> String.trim(value)
-      _ -> raise "#{name} is required when Comma iMessage is enabled"
+      _ -> raise "#{name} is required when Tilde iMessage is enabled"
     end
   end
 
-  imessage_base = imessage_value.("COMMA_IMESSAGE_RELAY_BASE_URL", "relay_base_url")
+  imessage_base = imessage_value.("TILDE_IMESSAGE_RELAY_BASE_URL", "relay_base_url")
   imessage_uri = URI.parse(imessage_base)
-  imessage_schemes = if local_comma_environment?, do: ["http", "https"], else: ["https"]
+  imessage_schemes = if local_tilde_environment?, do: ["http", "https"], else: ["https"]
 
   unless imessage_uri.scheme in imessage_schemes and is_binary(imessage_uri.host) and
            imessage_uri.host != "" and is_nil(imessage_uri.userinfo) and
            imessage_uri.path in [nil, ""] and is_nil(imessage_uri.query) and
            is_nil(imessage_uri.fragment) do
-    raise "COMMA_IMESSAGE_RELAY_BASE_URL must be a bare permitted HTTP origin"
+    raise "TILDE_IMESSAGE_RELAY_BASE_URL must be a bare permitted HTTP origin"
   end
 
   config :salix_im, :imessage,
     enabled: true,
-    relay_id: imessage_value.("COMMA_IMESSAGE_RELAY_ID", "relay_id"),
+    relay_id: imessage_value.("TILDE_IMESSAGE_RELAY_ID", "relay_id"),
     base_url: imessage_base,
-    bearer_token: imessage_value.("COMMA_IMESSAGE_RELAY_BEARER_TOKEN", "relay_bearer_token"),
-    shared_handle: imessage_value.("COMMA_IMESSAGE_SHARED_HANDLE", "shared_handle"),
+    bearer_token: imessage_value.("TILDE_IMESSAGE_RELAY_BEARER_TOKEN", "relay_bearer_token"),
+    shared_handle: imessage_value.("TILDE_IMESSAGE_SHARED_HANDLE", "shared_handle"),
     shared_identity:
-      System.get_env("COMMA_IMESSAGE_SHARED_IDENTITY") ||
-        SalixStore.ConfigJson.string(salix_config, ~w(comma imessage shared_identity)) || "Comma"
+      System.get_env("TILDE_IMESSAGE_SHARED_IDENTITY") ||
+        SalixStore.ConfigJson.string(salix_config, ~w(tilde imessage shared_identity)) || "Tilde"
 end
 
-# Photon (Spectrum Cloud) shared lines: the second Comma iMessage transport.
+# Photon (Spectrum Cloud) shared lines: the second Tilde iMessage transport.
 # Disabled until an operator configures a Photon project for this deployment.
-comma_photon_enabled? =
-  System.get_env("COMMA_PHOTON_ENABLED") == "true" or
-    SalixStore.ConfigJson.get(salix_config, ~w(comma photon enabled)) == true
+tilde_photon_enabled? =
+  System.get_env("TILDE_PHOTON_ENABLED") == "true" or
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde photon enabled)) == true
 
-if comma_photon_enabled? do
+if tilde_photon_enabled? do
   photon_value = fn name, key ->
     case System.get_env(name) ||
-           SalixStore.ConfigJson.string(salix_config, ["comma", "photon", key]) do
+           SalixStore.ConfigJson.string(salix_config, ["tilde", "photon", key]) do
       value when is_binary(value) and value != "" -> String.trim(value)
-      _ -> raise "#{name} is required when Comma Photon iMessage is enabled"
+      _ -> raise "#{name} is required when Tilde Photon iMessage is enabled"
     end
   end
 
   config :salix_im, :imessage_photon,
     enabled: true,
-    project_id: photon_value.("COMMA_PHOTON_PROJECT_ID", "project_id"),
-    api_key: photon_value.("COMMA_PHOTON_API_KEY", "api_key"),
-    webhook_secret: photon_value.("COMMA_PHOTON_WEBHOOK_SECRET", "webhook_secret"),
+    project_id: photon_value.("TILDE_PHOTON_PROJECT_ID", "project_id"),
+    api_key: photon_value.("TILDE_PHOTON_API_KEY", "api_key"),
+    webhook_secret: photon_value.("TILDE_PHOTON_WEBHOOK_SECRET", "webhook_secret"),
     identity:
-      System.get_env("COMMA_PHOTON_IDENTITY") ||
-        SalixStore.ConfigJson.string(salix_config, ~w(comma photon identity)) || "Comma"
+      System.get_env("TILDE_PHOTON_IDENTITY") ||
+        SalixStore.ConfigJson.string(salix_config, ~w(tilde photon identity)) || "Tilde"
 end
 
 # OAuth/OIDC IdP endpoint flag (docs/identity-security.md). Off by
 # default everywhere; enabling requires the public API origin as issuer so a
 # misconfigured deployment fails at boot instead of publishing a discovery
 # document with wrong endpoints.
-comma_oauth_idp_enabled? =
-  System.get_env("COMMA_OAUTH_IDP_ENABLED") == "true" or
-    SalixStore.ConfigJson.get(salix_config, ~w(comma web oauth_idp enabled)) == true
+tilde_oauth_idp_enabled? =
+  System.get_env("TILDE_OAUTH_IDP_ENABLED") == "true" or
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde web oauth_idp enabled)) == true
 
-if comma_oauth_idp_enabled? do
-  comma_oauth_idp_issuer =
-    System.get_env("COMMA_OAUTH_IDP_ISSUER") ||
-      SalixStore.ConfigJson.string(salix_config, ~w(comma web oauth_idp issuer)) ||
+if tilde_oauth_idp_enabled? do
+  tilde_oauth_idp_issuer =
+    System.get_env("TILDE_OAUTH_IDP_ISSUER") ||
+      SalixStore.ConfigJson.string(salix_config, ~w(tilde web oauth_idp issuer)) ||
       raise(
-        "comma.web.oauth_idp.issuer (or COMMA_OAUTH_IDP_ISSUER) is required when the OAuth IdP is enabled"
+        "tilde.web.oauth_idp.issuer (or TILDE_OAUTH_IDP_ISSUER) is required when the OAuth IdP is enabled"
       )
 
-  issuer_uri = URI.parse(comma_oauth_idp_issuer)
+  issuer_uri = URI.parse(tilde_oauth_idp_issuer)
 
   # OIDC Discovery §3: the issuer is an HTTPS URL, and every URL the
   # discovery document derives from it inherits the scheme. http stays
   # available only for explicit local/dev/test environments.
-  allowed_issuer_schemes = if local_comma_environment?, do: ["http", "https"], else: ["https"]
+  allowed_issuer_schemes = if local_tilde_environment?, do: ["http", "https"], else: ["https"]
 
   unless issuer_uri.scheme in allowed_issuer_schemes and is_binary(issuer_uri.host) and
            issuer_uri.host != "" and is_nil(issuer_uri.userinfo) and
            issuer_uri.path in [nil, ""] and is_nil(issuer_uri.query) and
            is_nil(issuer_uri.fragment) do
-    raise "comma.web.oauth_idp.issuer must be a bare #{Enum.join(allowed_issuer_schemes, "/")} origin without credentials, got: #{inspect(comma_oauth_idp_issuer)}"
+    raise "tilde.web.oauth_idp.issuer must be a bare #{Enum.join(allowed_issuer_schemes, "/")} origin without credentials, got: #{inspect(tilde_oauth_idp_issuer)}"
   end
 
-  config :comma_web, :oauth_idp_enabled, true
-  config :boruta, Boruta.Oauth, issuer: comma_oauth_idp_issuer
+  config :tilde_web, :oauth_idp_enabled, true
+  config :boruta, Boruta.Oauth, issuer: tilde_oauth_idp_issuer
 end
 
 bridge_public_base_url =
@@ -890,14 +890,14 @@ bridge_public_base_url =
     SalixStore.ConfigJson.string(salix_config, ~w(bridge_for_teams web public_base_url))
 
 if default_template = SalixStore.ConfigJson.get(salix_config, ~w(llm default_template)) do
-  config :comma_core, :default_agent_template, default_template
+  config :tilde_core, :default_agent_template, default_template
   config :salix_agent, llm: SalixLlm.Provider
 
   template_id = default_template["template_id"]
   model_id = default_template["model"]
   model_provider = default_template["provider"]
 
-  if comma_environment == "staging" and :salix in enabled and :bridge_for_teams in enabled and
+  if tilde_environment == "staging" and :salix in enabled and :bridge_for_teams in enabled and
        Enum.all?([template_id, model_id, model_provider], &(is_binary(&1) and &1 != "")) do
     # Readiness seed only. The production Processor replaces this with the actual
     # project Router/template evidence before the reconciler persists a request.
@@ -941,7 +941,7 @@ if default_template = SalixStore.ConfigJson.get(salix_config, ~w(llm default_tem
   end
 end
 
-billing_enabled? = Enum.any?(enabled, &(&1 in [:salix, :comma_product, :bridge_for_teams]))
+billing_enabled? = Enum.any?(enabled, &(&1 in [:salix, :tilde_product, :bridge_for_teams]))
 
 billing_database_url =
   if billing_enabled? and config_env() != :test do
@@ -950,82 +950,82 @@ billing_database_url =
          raise "billing.database.url is required for billing-capable subsystems")
   end
 
-comma_database_url =
-  if :comma_product in enabled and config_env() != :test do
-    SalixStore.ConfigJson.string(salix_config, ~w(comma database url)) ||
-      (config_env() == :prod and raise "comma.database.url is required for comma_product")
+tilde_database_url =
+  if :tilde_product in enabled and config_env() != :test do
+    SalixStore.ConfigJson.string(salix_config, ~w(tilde database url)) ||
+      (config_env() == :prod and raise "tilde.database.url is required for tilde_product")
   end
 
-if is_binary(comma_database_url) do
-  comma_pool_size =
-    if System.get_env("COMMA_RELEASE_JOB") == "1" do
+if is_binary(tilde_database_url) do
+  tilde_pool_size =
+    if System.get_env("TILDE_RELEASE_JOB") == "1" do
       2
     else
-      SalixStore.ConfigJson.integer(salix_config, ~w(comma database pool_size)) || 8
+      SalixStore.ConfigJson.integer(salix_config, ~w(tilde database pool_size)) || 8
     end
 
-  config :comma_core,
-    ecto_repos: [Comma.Repo],
+  config :tilde_core,
+    ecto_repos: [Tilde.Repo],
     start_repo: true,
-    start_oban: System.get_env("COMMA_RELEASE_JOB") != "1"
+    start_oban: System.get_env("TILDE_RELEASE_JOB") != "1"
 
-  config :comma_core, Comma.Repo,
-    url: comma_database_url,
-    pool_size: comma_pool_size,
-    telemetry_prefix: [:comma, :repo]
+  config :tilde_core, Tilde.Repo,
+    url: tilde_database_url,
+    pool_size: tilde_pool_size,
+    telemetry_prefix: [:tilde, :repo]
 end
 
-# Serving Comma nodes export to the configured PostHog project automatically.
+# Serving Tilde nodes export to the configured PostHog project automatically.
 # Release jobs do not send product observations.
-config :comma_core, :analytics,
+config :tilde_core, :analytics,
   api_key:
-    if(:comma_product in enabled and System.get_env("COMMA_RELEASE_JOB") != "1",
-      do: SalixStore.ConfigJson.string(salix_config, ~w(comma analytics api_key))
+    if(:tilde_product in enabled and System.get_env("TILDE_RELEASE_JOB") != "1",
+      do: SalixStore.ConfigJson.string(salix_config, ~w(tilde analytics api_key))
     ),
-  host: SalixStore.ConfigJson.string(salix_config, ~w(comma analytics host)),
-  environment: comma_environment,
+  host: SalixStore.ConfigJson.string(salix_config, ~w(tilde analytics host)),
+  environment: tilde_environment,
   internal_email_domains:
-    SalixStore.ConfigJson.get(salix_config, ~w(comma analytics internal_email_domains)) ||
-      ~w(cue.surf comma.surf),
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde analytics internal_email_domains)) ||
+      ~w(tilde.local),
   excluded_user_ids:
-    SalixStore.ConfigJson.get(salix_config, ~w(comma analytics excluded_user_ids))
+    SalixStore.ConfigJson.get(salix_config, ~w(tilde analytics excluded_user_ids))
     |> List.wrap()
     |> Enum.filter(&is_binary/1)
 
-comma_apple_client_id =
-  SalixStore.ConfigJson.string(salix_config, ~w(comma apple_auth client_id)) ||
-    System.get_env("COMMA_APPLE_CLIENT_ID")
+tilde_apple_client_id =
+  SalixStore.ConfigJson.string(salix_config, ~w(tilde apple_auth client_id)) ||
+    System.get_env("TILDE_APPLE_CLIENT_ID")
 
-if is_binary(comma_apple_client_id) and comma_apple_client_id != "" do
-  config :comma_core, :apple_auth, client_id: comma_apple_client_id
+if is_binary(tilde_apple_client_id) and tilde_apple_client_id != "" do
+  config :tilde_core, :apple_auth, client_id: tilde_apple_client_id
 end
 
 # A Cloudflare TURN key lets screen stream peers on different networks connect.
-comma_screen_stream_turn =
+tilde_screen_stream_turn =
   for key <- ~w(key_id api_token)a do
-    {key, SalixStore.ConfigJson.string(salix_config, ["comma", "screen_stream_turn", "#{key}"])}
+    {key, SalixStore.ConfigJson.string(salix_config, ["tilde", "screen_stream_turn", "#{key}"])}
   end
 
-if Enum.all?(comma_screen_stream_turn, fn {_key, value} -> is_binary(value) and value != "" end) do
-  config :comma_core, :screen_stream_turn, comma_screen_stream_turn
+if Enum.all?(tilde_screen_stream_turn, fn {_key, value} -> is_binary(value) and value != "" end) do
+  config :tilde_core, :screen_stream_turn, tilde_screen_stream_turn
 end
 
-comma_google_web_client_id =
-  SalixStore.ConfigJson.string(salix_config, ~w(comma google_auth web_client_id))
+tilde_google_web_client_id =
+  SalixStore.ConfigJson.string(salix_config, ~w(tilde google_auth web_client_id))
 
-if is_binary(comma_google_web_client_id) and comma_google_web_client_id != "" do
-  config :comma_core, :google_auth, web_client_id: comma_google_web_client_id
+if is_binary(tilde_google_web_client_id) and tilde_google_web_client_id != "" do
+  config :tilde_core, :google_auth, web_client_id: tilde_google_web_client_id
 end
 
-comma_google_electron_client_id =
-  SalixStore.ConfigJson.string(salix_config, ~w(comma google_auth electron_client_id))
+tilde_google_electron_client_id =
+  SalixStore.ConfigJson.string(salix_config, ~w(tilde google_auth electron_client_id))
 
-if is_binary(comma_google_electron_client_id) and comma_google_electron_client_id != "" do
-  config :comma_core, :google_auth, electron_client_id: comma_google_electron_client_id
+if is_binary(tilde_google_electron_client_id) and tilde_google_electron_client_id != "" do
+  config :tilde_core, :google_auth, electron_client_id: tilde_google_electron_client_id
 end
 
-comma_google_android_client_ids =
-  case SalixStore.ConfigJson.get(salix_config, ~w(comma google_auth android_client_ids)) do
+tilde_google_android_client_ids =
+  case SalixStore.ConfigJson.get(salix_config, ~w(tilde google_auth android_client_ids)) do
     nil ->
       []
 
@@ -1033,88 +1033,88 @@ comma_google_android_client_ids =
       Enum.map(ids, fn id ->
         case is_binary(id) && String.trim(id) do
           trimmed when is_binary(trimmed) and trimmed != "" -> trimmed
-          _invalid -> raise("comma.google_auth.android_client_ids must contain nonempty strings")
+          _invalid -> raise("tilde.google_auth.android_client_ids must contain nonempty strings")
         end
       end)
 
     _invalid ->
-      raise("comma.google_auth.android_client_ids must be a list")
+      raise("tilde.google_auth.android_client_ids must be a list")
   end
 
-if comma_google_android_client_ids != [] do
-  config :comma_core, :google_auth, android_client_ids: comma_google_android_client_ids
+if tilde_google_android_client_ids != [] do
+  config :tilde_core, :google_auth, android_client_ids: tilde_google_android_client_ids
 end
 
-comma_google_electron_client_secret =
-  SalixStore.ConfigJson.string(salix_config, ~w(comma google_auth electron_client_secret)) ||
-    System.get_env("COMMA_GOOGLE_ELECTRON_CLIENT_SECRET")
+tilde_google_electron_client_secret =
+  SalixStore.ConfigJson.string(salix_config, ~w(tilde google_auth electron_client_secret)) ||
+    System.get_env("TILDE_GOOGLE_ELECTRON_CLIENT_SECRET")
 
-if is_binary(comma_google_electron_client_secret) and comma_google_electron_client_secret != "" do
-  config :comma_core, :google_auth, electron_client_secret: comma_google_electron_client_secret
+if is_binary(tilde_google_electron_client_secret) and tilde_google_electron_client_secret != "" do
+  config :tilde_core, :google_auth, electron_client_secret: tilde_google_electron_client_secret
 end
 
 signup_cap =
-  SalixStore.ConfigJson.integer(salix_config, ~w(comma billing signup_credit_daily_cap_usd)) ||
+  SalixStore.ConfigJson.integer(salix_config, ~w(tilde billing signup_credit_daily_cap_usd)) ||
     2_000
 
-if signup_cap < 0, do: raise("comma.billing.signup_credit_daily_cap_usd must be nonnegative")
-config :comma_core, signup_credit_daily_cap_usd: signup_cap
+if signup_cap < 0, do: raise("tilde.billing.signup_credit_daily_cap_usd must be nonnegative")
+config :tilde_core, signup_credit_daily_cap_usd: signup_cap
 
 if domains =
-     SalixStore.ConfigJson.get(salix_config, ~w(comma billing signup_credit_excluded_domains)) do
+     SalixStore.ConfigJson.get(salix_config, ~w(tilde billing signup_credit_excluded_domains)) do
   unless is_list(domains) and Enum.all?(domains, &(is_binary(&1) and &1 != "")),
-    do: raise("comma.billing.signup_credit_excluded_domains must be a list of domains")
+    do: raise("tilde.billing.signup_credit_excluded_domains must be a list of domains")
 
-  config :comma_core, signup_credit_excluded_domains: Enum.map(domains, &String.downcase/1)
+  config :tilde_core, signup_credit_excluded_domains: Enum.map(domains, &String.downcase/1)
 end
 
 # OAuth IdP key-encryption key (docs/identity-security.md, D3 as revised
-# 2026-08-25): signing key pairs live in the shared comma_oauth_signing_keys
+# 2026-08-25): signing key pairs live in the shared tilde_oauth_signing_keys
 # table; this KEK (32 bytes, base64) only unwraps their encrypted private
-# halves at read time. It arrives from the content-addressed comma-secrets
-# Secret like every other Comma credential and participates in no rotation
+# halves at read time. It arrives from the content-addressed tilde-secrets
+# Secret like every other Tilde credential and participates in no rotation
 # protocol. Absent KEK leaves the IdP unconfigured (valid while no IdP
 # endpoint is routed); a malformed value fails the boot.
 # Operator-owned identities that differ per deployment: the Google Workspace
-# domain whose accounts may administer Comma, the support mailbox, the Stripe
+# domain whose accounts may administer Tilde, the support mailbox, the Stripe
 # price lookup-key prefix, and the billing-account id prefix for new workspaces.
 for {key, path} <- [
-      admin_email_domain: ~w(comma admin email_domain),
-      support_email: ~w(comma email support),
-      stripe_lookup_key_prefix: ~w(comma billing stripe_lookup_key_prefix),
-      billing_account_prefix: ~w(comma billing account_prefix)
+      admin_email_domain: ~w(tilde admin email_domain),
+      support_email: ~w(tilde email support),
+      stripe_lookup_key_prefix: ~w(tilde billing stripe_lookup_key_prefix),
+      billing_account_prefix: ~w(tilde billing account_prefix)
     ],
     value = SalixStore.ConfigJson.string(salix_config, path),
     is_binary(value) and value != "" do
-  config :comma_core, [{key, value}]
+  config :tilde_core, [{key, value}]
 end
 
-# Mini Apps (Comma.MiniApps.Config): the private dispatch Worker, the Workers
+# Mini Apps (Tilde.MiniApps.Config): the private dispatch Worker, the Workers
 # for Platforms namespace, the pairwise viewer-ID key and the template
-# repository. JSON section `comma.mini_apps`; each value may also come from
-# its COMMA_MINI_APPS_* environment variable. Without the Cloudflare and
+# repository. JSON section `tilde.mini_apps`; each value may also come from
+# its TILDE_MINI_APPS_* environment variable. Without the Cloudflare and
 # dispatch settings, deploys with a backend and backend calls are refused.
-comma_mini_apps =
+tilde_mini_apps =
   for key <-
         ~w(dispatch_base_url dispatch_secret cloudflare_account_id cloudflare_api_token dispatch_namespace viewer_key template_repo link_base_url app_storage_module_path)a,
       value =
-        System.get_env("COMMA_MINI_APPS_" <> String.upcase(Atom.to_string(key))) ||
-          SalixStore.ConfigJson.string(salix_config, ["comma", "mini_apps", Atom.to_string(key)]),
+        System.get_env("TILDE_MINI_APPS_" <> String.upcase(Atom.to_string(key))) ||
+          SalixStore.ConfigJson.string(salix_config, ["tilde", "mini_apps", Atom.to_string(key)]),
       is_binary(value) and value != "" do
     {key, value}
   end
 
-case Keyword.get(comma_mini_apps, :viewer_key) do
+case Keyword.get(tilde_mini_apps, :viewer_key) do
   key when is_binary(key) and byte_size(key) < 32 ->
-    raise "comma.mini_apps.viewer_key must contain at least 32 bytes"
+    raise "tilde.mini_apps.viewer_key must contain at least 32 bytes"
 
   _ ->
     :ok
 end
 
-if comma_mini_apps != [], do: config(:comma_core, :mini_apps, comma_mini_apps)
+if tilde_mini_apps != [], do: config(:tilde_core, :mini_apps, tilde_mini_apps)
 
-case System.get_env("COMMA_OAUTH_IDP_KEK") do
+case System.get_env("TILDE_OAUTH_IDP_KEK") do
   nil ->
     :ok
 
@@ -1124,15 +1124,15 @@ case System.get_env("COMMA_OAUTH_IDP_KEK") do
   encoded ->
     case Base.decode64(encoded) do
       {:ok, kek} when byte_size(kek) == 32 ->
-        config :comma_core, :oauth_idp, kek: kek
+        config :tilde_core, :oauth_idp, kek: kek
 
       _other ->
-        raise "COMMA_OAUTH_IDP_KEK must be exactly 32 bytes, base64-encoded"
+        raise "TILDE_OAUTH_IDP_KEK must be exactly 32 bytes, base64-encoded"
     end
 end
 
-# Station control plane (Comma.Stations). Every setting has a default
-# (Comma.Stations.Config): the signing-key KEK falls back to one derived from
+# Station control plane (Tilde.Stations). Every setting has a default
+# (Tilde.Stations.Config): the signing-key KEK falls back to one derived from
 # the subscription storage key, the origin to the request's own.
 station_list = fn name ->
   (System.get_env(name) || "")
@@ -1142,7 +1142,7 @@ station_list = fn name ->
 end
 
 station_origin =
-  case System.get_env("COMMA_STATION_ORIGIN") do
+  case System.get_env("TILDE_STATION_ORIGIN") do
     value when value in [nil, ""] ->
       nil
 
@@ -1150,29 +1150,29 @@ station_origin =
       origin = String.trim_trailing(value, "/")
 
       unless Regex.match?(~r{\Ahttps?://[A-Za-z0-9.-]+(:[0-9]+)?\z}, origin),
-        do: raise("COMMA_STATION_ORIGIN must be a bare http(s) origin, got: #{inspect(value)}")
+        do: raise("TILDE_STATION_ORIGIN must be a bare http(s) origin, got: #{inspect(value)}")
 
       origin
   end
 
 station_kek =
-  case System.get_env("COMMA_STATION_SIGNING_KEK") do
+  case System.get_env("TILDE_STATION_SIGNING_KEK") do
     value when value in [nil, ""] ->
       nil
 
     encoded ->
       case Base.decode64(encoded) do
         {:ok, kek} when byte_size(kek) == 32 -> kek
-        _ -> raise "COMMA_STATION_SIGNING_KEK must be exactly 32 bytes, base64-encoded"
+        _ -> raise "TILDE_STATION_SIGNING_KEK must be exactly 32 bytes, base64-encoded"
       end
   end
 
 # The gateway's own node id, derived from its secret key when the chart mounts
-# it, is admitted without listing it in COMMA_STATION_GATEWAY_KEYS.
+# it, is admitted without listing it in TILDE_STATION_GATEWAY_KEYS.
 station_gateway_keys =
-  case System.get_env("COMMA_STATION_GATEWAY_SECRET_KEY", "") |> String.trim() do
+  case System.get_env("TILDE_STATION_GATEWAY_SECRET_KEY", "") |> String.trim() do
     "" ->
-      station_list.("COMMA_STATION_GATEWAY_KEYS")
+      station_list.("TILDE_STATION_GATEWAY_KEYS")
 
     secret ->
       case Base.decode16(secret, case: :mixed) do
@@ -1180,31 +1180,31 @@ station_gateway_keys =
           {public, _private} = :crypto.generate_key(:eddsa, :ed25519, seed)
 
           Enum.uniq(
-            station_list.("COMMA_STATION_GATEWAY_KEYS") ++ [Base.encode16(public, case: :lower)]
+            station_list.("TILDE_STATION_GATEWAY_KEYS") ++ [Base.encode16(public, case: :lower)]
           )
 
         _ ->
-          raise "COMMA_STATION_GATEWAY_SECRET_KEY must be 64 hex characters"
+          raise "TILDE_STATION_GATEWAY_SECRET_KEY must be 64 hex characters"
       end
   end
 
 unless Enum.all?(station_gateway_keys, &Regex.match?(~r/\A[0-9a-f]{64}\z/, &1)),
-  do: raise("COMMA_STATION_GATEWAY_KEYS must be comma-separated 64-hex iroh node ids")
+  do: raise("TILDE_STATION_GATEWAY_KEYS must be comma-separated 64-hex iroh node ids")
 
 station_release_manifest =
-  case System.get_env("COMMA_STATION_RELEASE_MANIFEST") do
+  case System.get_env("TILDE_STATION_RELEASE_MANIFEST") do
     value when value in [nil, ""] ->
       nil
 
     json ->
       case Jason.decode(json) do
         {:ok, %{"version" => version} = manifest} when is_binary(version) -> manifest
-        _ -> raise "COMMA_STATION_RELEASE_MANIFEST must be a JSON object with a string version"
+        _ -> raise "TILDE_STATION_RELEASE_MANIFEST must be a JSON object with a string version"
       end
   end
 
 station_release_base =
-  case System.get_env("COMMA_STATION_RELEASE_BASE_URL") do
+  case System.get_env("TILDE_STATION_RELEASE_BASE_URL") do
     value when value in [nil, ""] ->
       nil
 
@@ -1212,124 +1212,124 @@ station_release_base =
       base = String.trim_trailing(value, "/")
 
       unless Regex.match?(~r{\Ahttps://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?\z}, base),
-        do: raise("COMMA_STATION_RELEASE_BASE_URL must be an https URL without query")
+        do: raise("TILDE_STATION_RELEASE_BASE_URL must be an https URL without query")
 
       base
   end
 
-config :comma_core,
+config :tilde_core,
        :stations,
        [
          origin: station_origin,
-         relay_urls: station_list.("COMMA_STATION_RELAY_URLS"),
+         relay_urls: station_list.("TILDE_STATION_RELAY_URLS"),
          gateway_keys: station_gateway_keys,
          release_manifest: station_release_manifest,
-         release_manifest_url: System.get_env("COMMA_STATION_RELEASE_MANIFEST_URL"),
+         release_manifest_url: System.get_env("TILDE_STATION_RELEASE_MANIFEST_URL"),
          release_base_url: station_release_base,
          # User devices of members who use stations run station sessions and
          # get the station installer (on unless set to "false").
-         device_cutover: System.get_env("COMMA_STATIONS_DEVICE_CUTOVER") != "false"
+         device_cutover: System.get_env("TILDE_STATIONS_DEVICE_CUTOVER") != "false"
        ]
        |> Enum.reject(fn {_key, value} -> value in [nil, "", []] end)
 
 # Salix keeps the keys that sign member credentials (SalixStore.Stations),
-# those copied from Comma among them, sealed under this KEK.
+# those copied from Tilde among them, sealed under this KEK.
 if station_kek, do: config(:salix_store, :stations, kek: station_kek)
 
-if :comma_product in enabled do
-  comma_profile_avatar_bucket =
-    System.get_env("COMMA_PROFILE_AVATAR_BUCKET") ||
-      SalixStore.ConfigJson.string(salix_config, ~w(comma profile_avatar bucket)) ||
-      if(comma_environment == "local", do: "comma-user-avatar-dev")
+if :tilde_product in enabled do
+  tilde_profile_avatar_bucket =
+    System.get_env("TILDE_PROFILE_AVATAR_BUCKET") ||
+      SalixStore.ConfigJson.string(salix_config, ~w(tilde profile_avatar bucket)) ||
+      if(tilde_environment == "local", do: "tilde-user-avatar-dev")
 
   # Hosted bucket names are live GCS resources and come from the environment's
   # configuration. Production must never write avatars into a staging or dev bucket.
-  if comma_environment in ["staging", "production", "prod"] and
-       not (is_binary(comma_profile_avatar_bucket) and comma_profile_avatar_bucket != "") do
-    raise "Comma profile avatars need comma.profile_avatar.bucket in #{comma_environment}"
+  if tilde_environment in ["staging", "production", "prod"] and
+       not (is_binary(tilde_profile_avatar_bucket) and tilde_profile_avatar_bucket != "") do
+    raise "Tilde profile avatars need tilde.profile_avatar.bucket in #{tilde_environment}"
   end
 
-  if comma_environment in ["production", "prod"] and is_binary(comma_profile_avatar_bucket) and
-       String.match?(comma_profile_avatar_bucket, ~r/(^|[-_.])(staging|dev)([-_.]|$)/) do
-    raise "production Comma profile avatars cannot use the non-production bucket #{comma_profile_avatar_bucket}"
+  if tilde_environment in ["production", "prod"] and is_binary(tilde_profile_avatar_bucket) and
+       String.match?(tilde_profile_avatar_bucket, ~r/(^|[-_.])(staging|dev)([-_.]|$)/) do
+    raise "production Tilde profile avatars cannot use the non-production bucket #{tilde_profile_avatar_bucket}"
   end
 
-  comma_profile_avatar_config =
-    if comma_environment in ["local", "selfhost"] do
+  tilde_profile_avatar_config =
+    if tilde_environment in ["local", "selfhost"] do
       [
-        adapter: Comma.ProfileAvatar.Storage.S3,
-        bucket: comma_profile_avatar_bucket,
+        adapter: Tilde.ProfileAvatar.Storage.S3,
+        bucket: tilde_profile_avatar_bucket,
         endpoint:
-          System.get_env("COMMA_PROFILE_AVATAR_S3_ENDPOINT") ||
+          System.get_env("TILDE_PROFILE_AVATAR_S3_ENDPOINT") ||
             SalixStore.ConfigJson.string(salix_config, ~w(storage endpoint)) ||
             "http://127.0.0.1:19000",
         region:
-          System.get_env("COMMA_PROFILE_AVATAR_S3_REGION") ||
+          System.get_env("TILDE_PROFILE_AVATAR_S3_REGION") ||
             SalixStore.ConfigJson.string(salix_config, ~w(storage region)) || "us-east-1",
         access_key_id:
-          System.get_env("COMMA_PROFILE_AVATAR_S3_ACCESS_KEY_ID") ||
+          System.get_env("TILDE_PROFILE_AVATAR_S3_ACCESS_KEY_ID") ||
             SalixStore.ConfigJson.string(salix_config, ~w(storage access_key_id)) ||
             "minioadmin",
         secret_access_key:
-          System.get_env("COMMA_PROFILE_AVATAR_S3_SECRET_ACCESS_KEY") ||
+          System.get_env("TILDE_PROFILE_AVATAR_S3_SECRET_ACCESS_KEY") ||
             SalixStore.ConfigJson.string(salix_config, ~w(storage secret_access_key)) ||
             "minioadmin"
       ]
     else
-      [adapter: Comma.ProfileAvatar.Storage.GCS, bucket: comma_profile_avatar_bucket]
+      [adapter: Tilde.ProfileAvatar.Storage.GCS, bucket: tilde_profile_avatar_bucket]
     end
 
-  config :comma_core, :profile_avatar, comma_profile_avatar_config
+  config :tilde_core, :profile_avatar, tilde_profile_avatar_config
 
-  comma_auth_secret =
-    case SalixStore.ConfigJson.string(salix_config, ~w(comma auth secret)) do
+  tilde_auth_secret =
+    case SalixStore.ConfigJson.string(salix_config, ~w(tilde auth secret)) do
       value when is_binary(value) -> String.trim(value)
       nil -> nil
     end
 
-  comma_rate_limit_secret =
-    case SalixStore.ConfigJson.string(salix_config, ~w(comma auth rate_limit_secret)) do
+  tilde_rate_limit_secret =
+    case SalixStore.ConfigJson.string(salix_config, ~w(tilde auth rate_limit_secret)) do
       value when is_binary(value) -> String.trim(value)
       nil -> nil
     end
 
-  comma_redis_url =
-    SalixStore.ConfigJson.string(salix_config, ~w(comma auth redis_url)) ||
-      System.get_env("COMMA_REDIS_URL")
+  tilde_redis_url =
+    SalixStore.ConfigJson.string(salix_config, ~w(tilde auth redis_url)) ||
+      System.get_env("TILDE_REDIS_URL")
 
-  comma_login_from = SalixStore.ConfigJson.string(salix_config, ~w(comma email from))
+  tilde_login_from = SalixStore.ConfigJson.string(salix_config, ~w(tilde email from))
 
-  comma_postmark_token =
+  tilde_postmark_token =
     SalixStore.ConfigJson.string(salix_config, ~w(email postmark_server_token))
 
-  if comma_environment == "selfhost" do
-    config :comma_core, :auth,
+  if tilde_environment == "selfhost" do
+    config :tilde_core, :auth,
       auto_create_users:
-        SalixStore.ConfigJson.boolean(salix_config, ~w(comma auth auto_create_users)) == true
+        SalixStore.ConfigJson.boolean(salix_config, ~w(tilde auth auto_create_users)) == true
 
-    config :comma_core,
+    config :tilde_core,
            :selfhost_owner_email,
-           SalixStore.ConfigJson.string(salix_config, ~w(comma selfhost owner_email))
+           SalixStore.ConfigJson.string(salix_config, ~w(tilde selfhost owner_email))
   end
 
-  comma_email_provider =
-    SalixStore.ConfigJson.string(salix_config, ~w(comma email provider)) ||
-      if(local_comma_environment?, do: "smtp", else: "postmark")
+  tilde_email_provider =
+    SalixStore.ConfigJson.string(salix_config, ~w(tilde email provider)) ||
+      if(local_tilde_environment?, do: "smtp", else: "postmark")
 
-  unless comma_email_provider in ["smtp", "postmark"],
-    do: raise("comma.email.provider must be smtp or postmark")
+  unless tilde_email_provider in ["smtp", "postmark"],
+    do: raise("tilde.email.provider must be smtp or postmark")
 
-  if comma_email_provider == "smtp" do
-    smtp = SalixStore.ConfigJson.get(salix_config, ~w(comma email smtp)) || %{}
-    tls = Map.get(smtp, "tls", if(local_comma_environment?, do: "never", else: "always"))
-    unless tls in ["always", "never"], do: raise("comma.email.smtp.tls must be always or never")
+  if tilde_email_provider == "smtp" do
+    smtp = SalixStore.ConfigJson.get(salix_config, ~w(tilde email smtp)) || %{}
+    tls = Map.get(smtp, "tls", if(local_tilde_environment?, do: "never", else: "always"))
+    unless tls in ["always", "never"], do: raise("tilde.email.smtp.tls must be always or never")
 
     if Map.get(smtp, "username", "") != "" and tls == "never" and
          Map.get(smtp, "ssl", false) != true do
       raise "Authenticated SMTP requires TLS or SSL"
     end
 
-    config :comma_core, :mail,
+    config :tilde_core, :mail,
       host: Map.get(smtp, "host", "localhost"),
       port: Map.get(smtp, "port", 1025),
       username: Map.get(smtp, "username", ""),
@@ -1338,74 +1338,74 @@ if :comma_product in enabled do
       ssl: Map.get(smtp, "ssl", false)
   end
 
-  if not local_comma_environment? do
+  if not local_tilde_environment? do
     required_email =
-      if comma_email_provider == "postmark",
-        do: [{comma_postmark_token, "email.postmark_server_token"}],
+      if tilde_email_provider == "postmark",
+        do: [{tilde_postmark_token, "email.postmark_server_token"}],
         else: []
 
     for {value, path} <-
           required_email ++
             [
-              {comma_auth_secret, "comma.auth.secret"},
-              {comma_rate_limit_secret, "comma.auth.rate_limit_secret"},
-              {comma_redis_url, "comma.auth.redis_url"},
-              {comma_login_from, "comma.email.from"}
+              {tilde_auth_secret, "tilde.auth.secret"},
+              {tilde_rate_limit_secret, "tilde.auth.rate_limit_secret"},
+              {tilde_redis_url, "tilde.auth.redis_url"},
+              {tilde_login_from, "tilde.email.from"}
             ] do
       if not is_binary(value) or String.trim(value) == "" do
-        raise "#{path} is required for production Comma email authentication"
+        raise "#{path} is required for production Tilde email authentication"
       end
     end
 
-    if byte_size(comma_auth_secret) < 32 or byte_size(comma_rate_limit_secret) < 32 do
-      raise "comma.auth secrets must each contain at least 32 bytes"
+    if byte_size(tilde_auth_secret) < 32 or byte_size(tilde_rate_limit_secret) < 32 do
+      raise "tilde.auth secrets must each contain at least 32 bytes"
     end
 
-    if comma_auth_secret == comma_rate_limit_secret do
-      raise "comma.auth.secret and comma.auth.rate_limit_secret must be different"
+    if tilde_auth_secret == tilde_rate_limit_secret do
+      raise "tilde.auth.secret and tilde.auth.rate_limit_secret must be different"
     end
 
-    redis_uri = URI.parse(comma_redis_url)
+    redis_uri = URI.parse(tilde_redis_url)
 
     if redis_uri.scheme not in ["redis", "rediss"] or not is_binary(redis_uri.host) or
          redis_uri.host == "" do
-      raise "comma.auth.redis_url must be an absolute redis:// or rediss:// URL"
+      raise "tilde.auth.redis_url must be an absolute redis:// or rediss:// URL"
     end
   end
 
-  comma_auth_runtime =
+  tilde_auth_runtime =
     [
-      secret: comma_auth_secret,
-      rate_limit_secret: comma_rate_limit_secret,
-      redis_url: comma_redis_url
+      secret: tilde_auth_secret,
+      rate_limit_secret: tilde_rate_limit_secret,
+      redis_url: tilde_redis_url
     ]
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
 
-  comma_auth_runtime =
+  tilde_auth_runtime =
     if config_env() == :prod do
       [
-        challenge_store: Comma.AuthChallengeStore.Redis,
+        challenge_store: Tilde.AuthChallengeStore.Redis,
         email_delivery:
-          if(comma_email_provider == "smtp",
-            do: Comma.EmailDelivery.SMTP,
-            else: Comma.EmailDelivery.Postmark
+          if(tilde_email_provider == "smtp",
+            do: Tilde.EmailDelivery.SMTP,
+            else: Tilde.EmailDelivery.Postmark
           ),
         expose_codes: false
-      ] ++ comma_auth_runtime
+      ] ++ tilde_auth_runtime
     else
-      comma_auth_runtime
+      tilde_auth_runtime
     end
 
-  config :comma_core, :auth, comma_auth_runtime
+  config :tilde_core, :auth, tilde_auth_runtime
 
-  if is_binary(comma_login_from) do
-    config :comma_core, :mail, from: comma_login_from
+  if is_binary(tilde_login_from) do
+    config :tilde_core, :mail, from: tilde_login_from
   end
 
-  if is_binary(comma_postmark_token) do
-    # Comma-only pods do not execute the Salix app-env mapping below, but the
+  if is_binary(tilde_postmark_token) do
+    # Tilde-only pods do not execute the Salix app-env mapping below, but the
     # shared Postmark adapter still owns this provider credential.
-    config :salix_store, postmark_server_token: comma_postmark_token
+    config :salix_store, postmark_server_token: tilde_postmark_token
   end
 end
 
@@ -1472,7 +1472,7 @@ if :salix in enabled do
 
   if is_binary(salix_database_url) do
     salix_pool_size =
-      if System.get_env("COMMA_RELEASE_JOB") == "1" do
+      if System.get_env("TILDE_RELEASE_JOB") == "1" do
         2
       else
         SalixStore.ConfigJson.integer(salix_config, ~w(salix database pool_size)) || 8
@@ -1623,7 +1623,7 @@ if :salix in enabled do
       ]
 
     # Activation follows the deployment environment, never a JSON toggle.
-    # Missing connection credentials fail semantic calls, not Comma startup.
+    # Missing connection credentials fail semantic calls, not Tilde startup.
     config :salix_im, slack_semantic_reader: SalixAnalytics.SlackSemanticIndex
     config :salix_im, slack_message_search_reader: SalixAnalytics.SlackMessageSearch
     config :salix_analytics, slack_semantic_file_source: SalixIM.SlackSemanticFiles
@@ -1631,7 +1631,7 @@ if :salix in enabled do
 
     config :salix_analytics,
       slack_semantic_search: [
-        environment: comma_environment,
+        environment: tilde_environment,
         url: SalixStore.ConfigJson.string(salix_config, ~w(slack_semantic_search url)),
         client_id:
           SalixStore.ConfigJson.string(salix_config, ~w(slack_semantic_search client_id)),
@@ -1961,7 +1961,7 @@ if :bridge_for_teams in enabled and config_env() != :test do
   end
 
   # Magic-link delivery is Postmark upstream. A self-hosted instance points it
-  # at the same SMTP server Comma's own login codes use.
+  # at the same SMTP server Tilde's own login codes use.
   case SalixStore.ConfigJson.string(salix_config, ~w(bridge_for_teams login_link_delivery)) do
     "smtp" ->
       config :bridge_for_teams_core,
@@ -2112,12 +2112,12 @@ end
 # SALIX_CONFIG_JSON is rendered by the existing release bundle into the
 # secret-mounted config.json already loaded above. Do not introduce a separate
 # key mount or put signing material in values/logs. Only local legacy setups
-# without comma.apns may use the original explicitly configured file path.
+# without tilde.apns may use the original explicitly configured file path.
 apns_config =
   case SalixStore.ConfigJson.apns_config(salix_config) do
     nil ->
       private_key =
-        case System.get_env("COMMA_APNS_PRIVATE_KEY_PATH") do
+        case System.get_env("TILDE_APNS_PRIVATE_KEY_PATH") do
           nil ->
             nil
 
@@ -2129,9 +2129,9 @@ apns_config =
         end
 
       SalixStore.ConfigJson.apns_config(salix_config,
-        team_id: System.get_env("COMMA_APNS_TEAM_ID"),
-        key_id: System.get_env("COMMA_APNS_KEY_ID"),
-        bundle_id: System.get_env("COMMA_APPLE_BUNDLE_ID"),
+        team_id: System.get_env("TILDE_APNS_TEAM_ID"),
+        key_id: System.get_env("TILDE_APNS_KEY_ID"),
+        bundle_id: System.get_env("TILDE_APPLE_BUNDLE_ID"),
         private_key: private_key
       )
 
@@ -2139,13 +2139,13 @@ apns_config =
       profiles
   end
 
-config :comma_core, :apns, apns_config || []
+config :tilde_core, :apns, apns_config || []
 
-# Kubernetes injects COMMA_SSH_PORT for the comma-ssh Service as a tcp:// URL.
+# Kubernetes injects TILDE_SSH_PORT for the tilde-ssh Service as a tcp:// URL.
 # Use a distinct application setting, and ignore it on non-product nodes.
-if :comma_product in enabled do
-  if port = System.get_env("COMMA_SSH_LISTEN_PORT") do
-    config :comma_ssh, port: String.to_integer(port)
+if :tilde_product in enabled do
+  if port = System.get_env("TILDE_SSH_LISTEN_PORT") do
+    config :tilde_ssh, port: String.to_integer(port)
   end
 end
 

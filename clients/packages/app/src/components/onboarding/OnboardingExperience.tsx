@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCommaClientSettings } from "../commaClientSettings";
+import { useTildeClientSettings } from "../tildeClientSettings";
 import { useRouterIdentity } from "../router-identity/RouterIdentityProvider";
 import { onboardingConnectedAppIds } from "./items/OnboardingAppsPanel";
 import { OnboardingOverlay, randomOnboardingVoice } from "./OnboardingOverlay";
@@ -25,9 +25,9 @@ export type OnboardingExperienceProps = {
 };
 
 /**
- * The whole first-launch experience (a conversation with Comma: its greeting,
+ * The whole first-launch experience (a conversation with Tilde: its greeting,
  * then one exchange each to connect apps, name the assistant, and allow the
- * macOS grants where they exist, the Open Comma shortcut in the macOS app,
+ * macOS grants where they exist, the Open Tilde shortcut in the macOS app,
  * and a welcome page) with its own session hooks.
  * Render it inside the signed-in providers (auth, client settings, the client
  * core, RouterIdentityProvider).
@@ -49,10 +49,10 @@ export function OnboardingExperience({
     workspace,
   });
   const permissionsAvailable = usePermissionsStepAvailable();
-  // The macOS app's window teaches the Open Comma shortcut, where it is set.
-  const { settings } = useCommaClientSettings();
+  // The macOS app's window teaches the Open Tilde shortcut, where it is set.
+  const { settings } = useTildeClientSettings();
   const mac = presentation === "window" && permissionsAvailable;
-  const openShortcut = (mac && settings.openCommaShortcut) || undefined;
+  const openShortcut = (mac && settings.openTildeShortcut) || undefined;
   // A tone picked for this onboarding, kept to its end.
   const [voice] = useState(randomOnboardingVoice);
 

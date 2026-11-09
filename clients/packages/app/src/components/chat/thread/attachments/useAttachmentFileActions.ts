@@ -1,5 +1,5 @@
-import { useCall } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useCall } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import { useMemo } from "react";
 import { createFileOpenInAction } from "../../../../runtime-files/fileOpenActions";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../../../runtime-files/fileSources";
 import { useOptionalChatSidebar } from "../../../chat-sidebar/ChatSidebarContext";
 import { useOptionalChatRegistry } from "../../ChatProvider";
-import type { ChatAttachment } from "@comma/core/chat";
+import type { ChatAttachment } from "@tilde/core/chat";
 import type { ThreadFileSource } from "../threadContexts";
 import { attachmentLabel } from "./attachmentLabels";
 
@@ -17,8 +17,8 @@ export function useAttachmentFileActions(
   messageId: string,
   sourceContext: ThreadFileSource | undefined
 ) {
-  const locale = useCommaLocale();
-  const messagesApi = useCommaMessages();
+  const locale = useTildeLocale();
+  const messagesApi = useTildeMessages();
   const call = useCall();
   const registry = useOptionalChatRegistry();
   const sidebar = useOptionalChatSidebar();

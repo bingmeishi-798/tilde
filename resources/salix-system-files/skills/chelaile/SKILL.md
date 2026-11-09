@@ -29,5 +29,5 @@ Coordinates are GCJ-02.
 
 This package is unofficial and can stop working when Chelaile changes its
 keys. If it fails, open `https://web.chelaile.net.cn/ch5/index.html` in the
-Comma in-app browser (it uses the user's location), or give line and stop
+Tilde in-app browser (it uses the user's location), or give line and stop
 information from `amap`.

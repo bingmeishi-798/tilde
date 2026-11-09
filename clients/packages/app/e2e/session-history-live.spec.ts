@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { ServerResponse } from "node:http";
-import type { SessionHistoryRecord } from "@comma/core-client";
+import type { SessionHistoryRecord } from "@tilde/core-client";
 import { installBrowserTestSession } from "../../../e2e/helpers/browser-auth";
 import { chatSmokeWorkspaceChat, startChatSmokeStub } from "../../../e2e/p0/chat-stub";
 import { enableSessionHistory } from "./session-history-settings";
@@ -41,7 +41,7 @@ test("hover and detail share SSE updates while the mini keeps a real three-minut
   const streams = new Set<ServerResponse>();
   const requests: URL[] = [];
   const stub = await startChatSmokeStub({
-    sessionEmail: "live-history@comma.local",
+    sessionEmail: "live-history@tilde.local",
     sessionHistory: (url) => {
       requests.push(url);
       const rows = records.slice(-Number(url.searchParams.get("limit")));
@@ -66,8 +66,8 @@ test("hover and detail share SSE updates while the mini keeps a real three-minut
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "live-history@comma.local",
-      token: "comma_sess_live",
+      email: "live-history@tilde.local",
+      token: "tilde_sess_live",
     });
     await page.goto("/");
     await page.getByRole("textbox", { name: "AI prompt" }).click();
@@ -90,7 +90,7 @@ test("hover and detail share SSE updates while the mini keeps a real three-minut
     await expect
       .poll(() => mini.locator("[data-span-id]").count())
       .toBeGreaterThan(100);
-    await expect(preview.locator(".comma-session-preview-row")).toHaveCount(3);
+    await expect(preview.locator(".tilde-session-preview-row")).toHaveCount(3);
     const range = await mini.evaluate((e) => [
       Number(e.getAttribute("data-start-ms")),
       Number(e.getAttribute("data-end-ms")),
@@ -128,7 +128,7 @@ test("hover and detail share SSE updates while the mini keeps a real three-minut
       .toBeGreaterThan(9000);
     // The first duration adds a second line to the live row without a new record.
     await expect(
-      history.locator('[data-record-id="tool:parallel-read"] .comma-session-duration')
+      history.locator('[data-record-id="tool:parallel-read"] .tilde-session-duration')
     ).toBeVisible();
     await expect.poll(bottomGap).toBeLessThanOrEqual(4);
     await miniTool.hover();
@@ -160,9 +160,9 @@ test("hover and detail share SSE updates while the mini keeps a real three-minut
     await expect(fullTool).toHaveAttribute("data-end-ms", String(epoch + 12_000));
     await expect(miniTool).toHaveAttribute("data-end-ms", String(epoch + 12_000));
     await expect(
-      history.locator('[data-record-id="tool:parallel-read"] .comma-session-duration')
+      history.locator('[data-record-id="tool:parallel-read"] .tilde-session-duration')
     ).toHaveText("12s");
-    await expect(preview.locator(".comma-session-duration").last()).toHaveText("12s");
+    await expect(preview.locator(".tilde-session-duration").last()).toHaveText("12s");
     await expect(inspector.getByTestId("session-inspector-duration")).toHaveText("12s");
     await expect(inspector).toContainText("Completed");
     await fullTool.hover();

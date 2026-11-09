@@ -4,15 +4,15 @@ import { tmpdir } from "node:os";
 import {
   encodeSessionPresenceExpectation,
   sessionPresenceExpectationHeader,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   appRendererUrl,
-  proxyCommaApiRequest,
+  proxyTildeApiRequest,
   registerAppProtocol,
   registerPrivilegedSchemes,
   resolveRendererPath,
-  type CommaApiCredentialAuthority,
+  type TildeApiCredentialAuthority,
 } from "../protocol";
 import type { MainProductCredentialLease } from "../modules/session";
 
@@ -68,7 +68,7 @@ describe("Electron app protocol", () => {
   });
 
   it("falls back to index.html for missing and escaped renderer paths", () => {
-    const rendererRoot = mkdtempSync(join(tmpdir(), "comma-renderer-"));
+    const rendererRoot = mkdtempSync(join(tmpdir(), "tilde-renderer-"));
 
     try {
       writeFileSync(join(rendererRoot, "index.html"), "");
@@ -122,7 +122,7 @@ describe("Electron app protocol", () => {
         { headers: { "content-type": "text/javascript" } }
       );
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -177,7 +177,7 @@ describe("Electron app protocol", () => {
         )
       );
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -192,7 +192,7 @@ describe("Electron app protocol", () => {
     const documentRequest = handler(new Request("assets://./"));
     const documentResponse = await documentRequest;
     expect(electronMocks.fetch).toHaveBeenCalledTimes(32);
-    expect(fetchedUrls.at(-1)).toBe("https://vite.comma.test/");
+    expect(fetchedUrls.at(-1)).toBe("https://vite.tilde.test/");
     expect(peakActive).toBe(32);
 
     await documentResponse.body?.cancel("document consumed");
@@ -232,7 +232,7 @@ describe("Electron app protocol", () => {
         { headers: { "content-type": "text/javascript" } }
       );
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -275,7 +275,7 @@ describe("Electron app protocol", () => {
         headers: { "content-type": "text/javascript" },
       });
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -330,7 +330,7 @@ describe("Electron app protocol", () => {
         )
       );
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -358,7 +358,7 @@ describe("Electron app protocol", () => {
       if (index === 1) throw new Error("Vite unavailable");
       return new Response(new ReadableStream<Uint8Array>({}, { highWaterMark: 0 }));
     });
-    registerAppProtocol("https://vite.comma.test/");
+    registerAppProtocol("https://vite.tilde.test/");
 
     const handler = electronMocks.handle.mock.calls.find(
       ([scheme]) => scheme === "assets"
@@ -381,9 +381,9 @@ describe("Electron app protocol", () => {
   });
 
   it.each([
-    "/v1/comma/auth/email/verify",
-    "/v1/comma/%61uth/email/verify",
-    "/v1%2Fcomma%2Fauth/email/verify",
+    "/v1/tilde/auth/email/verify",
+    "/v1/tilde/%61uth/email/verify",
+    "/v1%2Ftilde%2Fauth/email/verify",
     // The pre-namespace path, which the server still serves.
     "/v1/auth/email/verify",
     "/v1/%61uth/email/verify",
@@ -420,10 +420,10 @@ describe("Electron app protocol", () => {
       ([scheme]) => scheme === "assets"
     )?.[1] as (request: Request) => Promise<Response>;
     const missing = await handler(
-      new Request("assets://./v1/comma/workspaces", { method: "GET" })
+      new Request("assets://./v1/tilde/workspaces", { method: "GET" })
     );
     const stale = await handler(
-      commaApiRequest({
+      tildeApiRequest({
         generation: 8,
       })
     );
@@ -447,10 +447,10 @@ describe("Electron app protocol", () => {
         })
     );
     const caller = new AbortController();
-    const request = new Request(commaApiRequest(), { signal: caller.signal });
-    const answered = proxyCommaApiRequest(
+    const request = new Request(tildeApiRequest(), { signal: caller.signal });
+    const answered = proxyTildeApiRequest(
       request,
-      new URL("assets://./v1/comma/groups/grp_1/conversations/events"),
+      new URL("assets://./v1/tilde/groups/grp_1/conversations/events"),
       authority,
       electronMocks.fetch
     );
@@ -477,9 +477,9 @@ describe("Electron app protocol", () => {
       }
     );
     // As Electron's protocol handler gives it: a request whose signal never aborts.
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/groups/grp_1/conversations/events"),
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/groups/grp_1/conversations/events"),
       authority,
       electronMocks.fetch
     );
@@ -501,26 +501,26 @@ describe("Electron app protocol", () => {
       })
     );
 
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(
         {},
         {
           authorization: "Bearer renderer_legacy",
           cookie: "ambient=secret",
           "idempotency-key": "req_1",
           "proxy-authorization": "Basic renderer_proxy",
-          "x-comma-client-surface": "web",
-          "x-comma-session-lifecycle-version": "999",
+          "x-tilde-client-surface": "web",
+          "x-tilde-session-lifecycle-version": "999",
         }
       ),
-      new URL("assets://./v1/comma/workspaces?limit=5"),
+      new URL("assets://./v1/tilde/workspaces?limit=5"),
       authority,
       electronMocks.fetch
     );
 
     expect(response.status).toBe(200);
     expect(electronMocks.fetch).toHaveBeenCalledWith(
-      "https://api.comma.example/v1/comma/workspaces?limit=5",
+      "https://api.tilde.example/v1/tilde/workspaces?limit=5",
       expect.objectContaining({
         bypassCustomProtocolHandlers: true,
         credentials: "omit",
@@ -535,7 +535,7 @@ describe("Electron app protocol", () => {
     // A write's dedupe key reaches the server; without it an install request is rejected.
     expect(init.headers.get("idempotency-key")).toBe("req_1");
     expect(init.headers.get("proxy-authorization")).toBeNull();
-    expect(init.headers.get("x-comma-client-surface")).toBeNull();
+    expect(init.headers.get("x-tilde-client-surface")).toBeNull();
     expect(init.headers.get(sessionPresenceExpectationHeader)).toBeNull();
   });
 
@@ -551,7 +551,7 @@ describe("Electron app protocol", () => {
 
     // Also the pre-namespace path, which the server still serves.
     for (const path of [
-      "/v1/comma/workspaces/wsp_1/compute-nodes/agent-vmm/install-operations",
+      "/v1/tilde/workspaces/wsp_1/compute-nodes/agent-vmm/install-operations",
       "/v1/workspaces/wsp_1/compute-nodes/agent-vmm/install-operations",
     ]) {
       const response = await handler(
@@ -572,17 +572,17 @@ describe("Electron app protocol", () => {
           "content-type": "application/json",
           location: "https://evil.example",
           "proxy-authenticate": "Basic realm=secret",
-          "set-cookie": "comma_session=secret",
+          "set-cookie": "tilde_session=secret",
           "www-authenticate": "Bearer realm=secret",
-          "x-comma-session-id": "session-secret",
+          "x-tilde-session-id": "session-secret",
         },
         status: 200,
       })
     );
 
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -594,19 +594,19 @@ describe("Electron app protocol", () => {
     expect(response.headers.get("proxy-authenticate")).toBeNull();
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("www-authenticate")).toBeNull();
-    expect(response.headers.get("x-comma-session-id")).toBeNull();
+    expect(response.headers.get("x-tilde-session-id")).toBeNull();
   });
 
   it("sends a read that got no response once more before reporting the upstream unavailable", async () => {
     vi.useFakeTimers();
     const { authority } = fakeCredentialAuthority();
-    const url = new URL("assets://./v1/comma/workspaces");
+    const url = new URL("assets://./v1/tilde/workspaces");
     electronMocks.fetch
       .mockRejectedValueOnce(new Error("net::ERR_CONNECTION_CLOSED"))
       .mockResolvedValueOnce(new Response("ok", { status: 200 }));
 
-    const recovered = proxyCommaApiRequest(
-      commaApiRequest(),
+    const recovered = proxyTildeApiRequest(
+      tildeApiRequest(),
       url,
       authority,
       electronMocks.fetch
@@ -620,8 +620,8 @@ describe("Electron app protocol", () => {
     electronMocks.fetch.mockRejectedValue(
       new Error("net::ERR_TUNNEL_CONNECTION_FAILED")
     );
-    const failed = proxyCommaApiRequest(
-      commaApiRequest(),
+    const failed = proxyTildeApiRequest(
+      tildeApiRequest(),
       url,
       authority,
       electronMocks.fetch
@@ -646,9 +646,9 @@ describe("Electron app protocol", () => {
       },
     });
 
-    const response = await proxyCommaApiRequest(
-      new Request(commaApiRequest(), { method: "PUT" }),
-      new URL("assets://./v1/comma/groups/grp_1/files?name=a.bin&size=10"),
+    const response = await proxyTildeApiRequest(
+      new Request(tildeApiRequest(), { method: "PUT" }),
+      new URL("assets://./v1/tilde/groups/grp_1/files?name=a.bin&size=10"),
       authority,
       electronMocks.fetch,
       body
@@ -670,9 +670,9 @@ describe("Electron app protocol", () => {
     const { authority } = fakeCredentialAuthority();
     electronMocks.fetch.mockRejectedValue(new Error("net::ERR_CONNECTION_RESET"));
 
-    const response = await proxyCommaApiRequest(
-      new Request(commaApiRequest(), { body: "{}", method: "POST" }),
-      new URL("assets://./v1/comma/workspaces"),
+    const response = await proxyTildeApiRequest(
+      new Request(tildeApiRequest(), { body: "{}", method: "POST" }),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -689,9 +689,9 @@ describe("Electron app protocol", () => {
     });
     electronMocks.fetch.mockRejectedValue(new Error("net::ERR_NETWORK_CHANGED"));
 
-    const pending = proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const pending = proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -704,18 +704,41 @@ describe("Electron app protocol", () => {
     vi.useRealTimers();
   });
 
+  it("passes a conditional task list response back as 304", async () => {
+    const { authority } = fakeCredentialAuthority();
+    const url = new URL("assets://./v1/tilde/groups/grp_test/conversations");
+    const request = new Request(url, {
+      headers: tildeApiRequest({}, { "if-none-match": '"tasks-v1"' }).headers,
+    });
+    electronMocks.fetch.mockResolvedValue(
+      new Response(null, { status: 304, headers: { etag: '"tasks-v1"' } })
+    );
+
+    const response = await proxyTildeApiRequest(
+      request,
+      url,
+      authority,
+      electronMocks.fetch
+    );
+
+    expect(response.status).toBe(304);
+    expect(response.headers.get("etag")).toBe('"tasks-v1"');
+    expect(response.body).toBeNull();
+    expect(electronMocks.fetch).toHaveBeenCalledOnce();
+  });
+
   it("rejects redirects without contacting their target", async () => {
     const { authority } = fakeCredentialAuthority();
     electronMocks.fetch.mockResolvedValue(
       new Response(null, {
-        headers: { location: "https://api-b.example/v1/comma/workspaces" },
+        headers: { location: "https://api-b.example/v1/tilde/workspaces" },
         status: 307,
       })
     );
 
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -740,9 +763,9 @@ describe("Electron app protocol", () => {
       return new Response("late", { status: 200 });
     });
 
-    const staleResponse = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const staleResponse = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -757,9 +780,9 @@ describe("Electron app protocol", () => {
         status: 401,
       })
     );
-    const unauthorized = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const unauthorized = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -772,8 +795,8 @@ describe("Electron app protocol", () => {
   });
 
   for (const path of [
-    "/v1/comma/me/bootstrap",
-    "/v1/comma/groups/grp_1/assistant-chat",
+    "/v1/tilde/me/bootstrap",
+    "/v1/tilde/groups/grp_1/assistant-chat",
   ]) {
     it.each([401, 403, 404])(
       `reports only a 401 from POST ${path} to the session owner (%i)`,
@@ -784,9 +807,9 @@ describe("Electron app protocol", () => {
         );
         const request = new Request(`assets://.${path}`, {
           method: "POST",
-          headers: commaApiRequest().headers,
+          headers: tildeApiRequest().headers,
         });
-        const response = await proxyCommaApiRequest(
+        const response = await proxyTildeApiRequest(
           request,
           new URL(request.url),
           authority,
@@ -836,9 +859,9 @@ describe("Electron app protocol", () => {
       })
     );
 
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -884,9 +907,9 @@ describe("Electron app protocol", () => {
       )
     );
 
-    const response = await proxyCommaApiRequest(
-      commaApiRequest(),
-      new URL("assets://./v1/comma/workspaces"),
+    const response = await proxyTildeApiRequest(
+      tildeApiRequest(),
+      new URL("assets://./v1/tilde/workspaces"),
       authority,
       electronMocks.fetch
     );
@@ -905,18 +928,18 @@ describe("Electron app protocol", () => {
 });
 
 const canonicalLease: Omit<MainProductCredentialLease, "signal" | "token"> = {
-  audience: "https://api.comma.example",
+  audience: "https://api.tilde.example",
   authorityInstanceId: "authority-1",
   generation: 7,
   sessionId: "session-1",
 };
 
-function commaApiRequest(
+function tildeApiRequest(
   lease: Partial<typeof canonicalLease> = {},
   headers: HeadersInit = {}
 ) {
   const session = { ...canonicalLease, ...lease };
-  return new Request("assets://./v1/comma/workspaces", {
+  return new Request("assets://./v1/tilde/workspaces", {
     headers: {
       ...Object.fromEntries(new Headers(headers)),
       [sessionPresenceExpectationHeader]: encodeSessionPresenceExpectation({
@@ -942,7 +965,7 @@ function fakeCredentialAuthority({
     token: "main_secret",
   });
   const reportUnauthorized = vi.fn();
-  const authority: CommaApiCredentialAuthority = {
+  const authority: TildeApiCredentialAuthority = {
     acquireProductCredential(expected) {
       return expected.authorityInstanceId === canonicalLease.authorityInstanceId &&
         expected.expectedAudience === canonicalLease.audience &&

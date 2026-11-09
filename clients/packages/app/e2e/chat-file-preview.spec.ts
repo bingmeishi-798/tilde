@@ -37,8 +37,8 @@ test("a chat Markdown attachment opens a shared sidebar tab without fetching doc
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "preview@comma.local",
-      token: "comma_sess_preview",
+      email: "preview@tilde.local",
+      token: "tilde_sess_preview",
     });
     // As the attachment endpoint answers: as an attachment under its own name, which a browser downloading from the
     // media URL (the stub's is this address) saves.
@@ -131,8 +131,8 @@ async function startPreview(page: Page, files: PreviewFixture[]) {
   });
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "preview-media@comma.local",
-    token: "comma_sess_preview_media",
+    email: "preview-media@tilde.local",
+    token: "tilde_sess_preview_media",
   });
   await page.goto(
     `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -282,7 +282,7 @@ test("image attachments preview from their bytes, and MP3 and MP4 attachments pl
           .evaluate((element: HTMLAudioElement) => element.readyState)
       )
       .toBeGreaterThan(0);
-    const inlineVideo = page.locator(".comma-chat-inline-video video");
+    const inlineVideo = page.locator(".tilde-chat-inline-video video");
     await expect
       .poll(() =>
         inlineVideo.evaluate((element: HTMLVideoElement) => element.videoWidth)
@@ -388,8 +388,8 @@ test("Chat inline images retain their original source in messages and full-windo
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "image-menu@comma.local",
-      token: "comma_sess_image_menu",
+      email: "image-menu@tilde.local",
+      token: "tilde_sess_image_menu",
     });
     await page.route("**/messages/msg_menu_images/attachments/*", (route) => {
       const index = Number(route.request().url().split("/").at(-1));
@@ -404,7 +404,7 @@ test("Chat inline images retain their original source in messages and full-windo
       `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
     );
     const group = page.locator(
-      '[data-message-id="msg_menu_images"] .comma-chat-inline-images'
+      '[data-message-id="msg_menu_images"] .tilde-chat-inline-images'
     );
     const menu = page.getByRole("menu", { name: "Image actions" });
     // Add to Context names the original attachment, which the server stores by reference: nothing is read or uploaded.
@@ -451,7 +451,7 @@ test("Chat inline images retain their original source in messages and full-windo
     await expect(menu).toBeHidden();
 
     const viewport = await page
-      .locator(".comma-chat-scroll-viewport:visible")
+      .locator(".tilde-chat-scroll-viewport:visible")
       .boundingBox();
     expect(viewport).not.toBeNull();
     await group.getByRole("img", { name: "image-3.png" }).click({ button: "right" });
@@ -487,7 +487,7 @@ for (const [extension, mime] of [
           .click();
       }
       const panel = inline
-        ? page.locator(".comma-chat-inline-video")
+        ? page.locator(".tilde-chat-inline-video")
         : page.getByTestId("file-preview-panel");
       const video = panel.locator("video");
       // A streamed player (`preload="metadata"`) has its metadata; the rest may wait until it plays.

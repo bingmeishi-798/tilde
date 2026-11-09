@@ -5,10 +5,10 @@ import {
   guestPowMaxAttempts,
   hasLeadingZeroBits,
   type GuestPowSolution,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { HostError } from "@comma/core-kernel";
+import type { HostError } from "@tilde/core-kernel";
 
 /** An auth endpoint's answer: its status and its JSON body (undefined when it had none that parsed). */
 export type AuthResponse = { ok: boolean; status: number; body: unknown };
@@ -139,7 +139,7 @@ const POW_BATCH = 256;
 
 /**
  * A nonce for the guest challenge: `SHA-256(challenge + ":" + nonce)` with `difficulty` leading zero bits, nonces
- * tried in order (as @comma/session-contract's solver), at most `guestPowMaxAttempts`. Interrupted, it stops. Each
+ * tried in order (as @tilde/session-contract's solver), at most `guestPowMaxAttempts`. Interrupted, it stops. Each
  * batch waits for the host's digests (the browser's are a promise, so the worker answers its pages between batches):
  * how far it got is fixed by those answers, not by turns of the event loop.
  */

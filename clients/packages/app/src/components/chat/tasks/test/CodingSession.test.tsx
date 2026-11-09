@@ -1,10 +1,10 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { fireEvent, render, screen, within } from "@comma/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChatTaskRun } from "@comma/chat-contract";
+import type { ChatTaskRun } from "@tilde/chat-contract";
 import { TaskDetailsPanel, type TaskDetailsPanelProps } from "../TaskDetailsPanel";
 import { CodingPullRequestPrompt } from "../CodingPullRequestPrompt";
 import {
@@ -26,7 +26,7 @@ const conversation = {
   client_platform: "macos",
   id: "cnv_1",
   labels: [],
-  origin: "comma",
+  origin: "tilde",
   status: "running",
 } as unknown as TaskDetailsPanelProps["conversation"];
 
@@ -34,7 +34,7 @@ const conversation = {
 const run = (state: string): ChatTaskRun => ({
   place: {
     kind: "sandbox",
-    repo: { owner: "acme", name: "api", baseRef: "main", branch: "comma/abc" },
+    repo: { owner: "acme", name: "api", baseRef: "main", branch: "tilde/abc" },
     state,
   },
   model: { kind: "runtime", provider: "claude", name: "claude-opus-4-5" },
@@ -44,7 +44,7 @@ const run = (state: string): ChatTaskRun => ({
 const changes = (source: "sandbox" | "github") => ({
   source,
   base: "main",
-  branch: "comma/abc",
+  branch: "tilde/abc",
   truncated: false,
   files: [
     {
@@ -188,7 +188,7 @@ it("shows the sandbox, its repository and branch, and the changes in one line th
     "Open in terminal",
   ]);
   await user().keyboard("{Escape}");
-  await user().click(environment.getByRole("button", { name: "comma/abc" }));
+  await user().click(environment.getByRole("button", { name: "tilde/abc" }));
   menu = within(await screen.findByRole("menu"));
   expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
     "Copy branch name",
@@ -399,7 +399,7 @@ it("puts an ended session's line at the foot of its branch's menu", async () => 
 
   expect(screen.queryByTestId("task-panel-sandbox-hint")).toBeNull();
   const environment = within(screen.getByTestId("task-panel-environment"));
-  await user().click(environment.getByRole("button", { name: "comma/abc" }));
+  await user().click(environment.getByRole("button", { name: "tilde/abc" }));
   const menu = await screen.findByRole("menu");
   expect(
     within(menu)
@@ -487,7 +487,7 @@ it("says what to do when the sandbox is gone, and still makes the pull request o
   expect(screen.getByTestId("task-panel-sandbox-hint")).toHaveTextContent(
     "Shut down while idle; the branch is pushed. Reply to continue from it."
   );
-  // Comma opens the pushed branch on GitHub: the sandbox need not run for the pull request.
+  // Tilde opens the pushed branch on GitHub: the sandbox need not run for the pull request.
   const create = screen.getByRole("button", { name: "Create PR" });
   expect(create).not.toHaveAttribute("aria-disabled");
   await user().click(create);
@@ -806,7 +806,7 @@ it("makes one pull request at a time from all of the Task's surfaces, and stays 
           run={run("ready")}
         />
         <CodingPullRequestPrompt
-          branch="comma/abc"
+          branch="tilde/abc"
           coding={{ workspaceId: "w1", taskId: "cnv_1" }}
           due
           working={false}
@@ -1150,7 +1150,7 @@ it("opens the terminal inside the app where the panel says it can, else in the b
     if (name === "coding.changes") return changes("sandbox");
     if (name === "coding.history") return unavailableHistory;
     if (name === "coding.terminal")
-      return { url: "https://l4es.example/t/comma:g1/sbx" };
+      return { url: "https://l4es.example/t/tilde:g1/sbx" };
     return null;
   });
   const onOpenCodingTerminal = vi.fn();
@@ -1164,6 +1164,6 @@ it("opens the terminal inside the app where the panel says it can, else in the b
     { workspaceId: "w1", taskId: "cnv_1" },
   ]);
   expect(onOpenCodingTerminal).toHaveBeenCalledWith(
-    "https://l4es.example/t/comma:g1/sbx"
+    "https://l4es.example/t/tilde:g1/sbx"
   );
 });

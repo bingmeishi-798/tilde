@@ -6,7 +6,7 @@
 # Text fields are declared as bytes, so a field that is not valid UTF-8 does
 # not make the whole message unreadable; validation checks UTF-8 where CRS-05
 # requires it. Enumerations are plain varints, so an unrecognized value never
-# fails a parse (CRS-05 §2). Messages that Comma only passes through or
+# fails a parse (CRS-05 §2). Messages that Tilde only passes through or
 # discards (sync, story, sender key distribution, call messages) stay bytes.
 # Attachment pointers use the one pointer codec,
 # SalixSignalProto.Attachment.Pointer (CRS-05 §5.6, CRS-10).
@@ -248,7 +248,7 @@ end
 defmodule SalixSignalProto.Message.Wire.Content do
   @moduledoc false
   # CRS-05 §5, the content container. Fields 2, 3, 7, 8 and 9 keep their
-  # bytes: Comma discards sync and story messages, and the call message
+  # bytes: Tilde discards sync and story messages, and the call message
   # (CRS-12, SalixSignalProto.CallSignaling), the sender key distribution
   # (CRS-09) and the decryption error message (§7) have their own codecs.
   use Protobuf, syntax: :proto2

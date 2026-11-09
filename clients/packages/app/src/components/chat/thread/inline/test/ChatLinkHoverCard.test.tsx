@@ -1,14 +1,14 @@
-import type { LinkPreview, LinkPreviewValue } from "@comma/core/contract";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { render as renderBase, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { LinkPreview, LinkPreviewValue } from "@tilde/core/contract";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { render as renderBase, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatLinkHoverCard } from "../ChatLinkHoverCard";
 
-const PR_HREF = "https://github.com/AFK-surf/Comma/pull/845";
+const PR_HREF = "https://github.com/AFK-surf/Tilde/pull/845";
 /** The hover card opens this long after the pointer rests on its anchor (HoverCard's `delay`). */
 const OPEN_DELAY = 250;
 
@@ -20,7 +20,7 @@ const pullRequestPreview = {
   href: PR_HREF,
   kind: "github_pull_request" as const,
   number: 845,
-  repository: "AFK-surf/Comma",
+  repository: "AFK-surf/Tilde",
   state: "merged" as const,
   title: "feat(chat): add inline task elements",
   updatedAt: null,
@@ -92,7 +92,7 @@ describe("ChatLinkHoverCard", () => {
   it("labels the generic card with the link host when the anchor has no text", async () => {
     // A repository root is not a shape the server can read, so this link keeps
     // the generic card and never asks for a preview.
-    const repositoryHref = "https://github.com/AFK-surf/Comma";
+    const repositoryHref = "https://github.com/AFK-surf/Tilde";
     render(
       <ChatLinkHoverCard
         anchor={<a aria-label="Repository" href={repositoryHref} />}

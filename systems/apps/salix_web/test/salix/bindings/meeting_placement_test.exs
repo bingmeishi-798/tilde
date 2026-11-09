@@ -4,7 +4,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
   require SystemsClock
 
   import Ecto.Query
-  alias SalixMeet.{CommaProvider, JoinDispatch, MeetingComputeCarrier, Store}
+  alias SalixMeet.{TildeProvider, JoinDispatch, MeetingComputeCarrier, Store}
   alias SalixStore.{AgentVMM, Compute, ComputeRuntimeCarrier, Ids, Keys, Repo, S3}
 
   defmodule Chat do
@@ -57,7 +57,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
       {:salix_meet, :runtime_driver, SalixMeet.RuntimeDriver.SalixConnect},
       {:salix_meet, :meeting_dispatch_mod, Salix.Bindings.MeetingConnectDispatch},
       {:salix_meet, :agent_runtime_mod, SalixMeet.TestAgentRuntime},
-      {:salix_meet, :comma_chat_mod, Chat},
+      {:salix_meet, :tilde_chat_mod, Chat},
       {:salix_web, :meeting_native_runtime_opts,
        [session_module: SalixMeetNative.FakeSession, session: [test_pid: self()]]},
       {:salix_store, :compute_workload_credential_secret, String.duplicate("m", 40)}
@@ -120,7 +120,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
        ctx do
     vmm = vmm!(ctx)
     connected!(ctx, {:ok, %{"accepted" => true}})
-    task = SystemsRuntime.Task.async(fn -> CommaProvider.join_from_router(ctx.source, %{}) end)
+    task = SystemsRuntime.Task.async(fn -> TildeProvider.join_from_router(ctx.source, %{}) end)
     workload = wait_selected_workload!()
     runtime = ready_runtime!(vmm, workload)
     assert {:ok, %{"meeting_id" => meeting_id}} = settled_await(task)
@@ -156,7 +156,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
 
   test "an accepted VMM join with a lost checkpoint remains pinned after retry", ctx do
     vmm = vmm!(ctx)
-    task = SystemsRuntime.Task.async(fn -> CommaProvider.join_from_router(ctx.source, %{}) end)
+    task = SystemsRuntime.Task.async(fn -> TildeProvider.join_from_router(ctx.source, %{}) end)
     workload = wait_selected_workload!()
     meeting_id = workload.owner_ref["id"]
     S3.Fake.set_fault({:pause, :put, Keys.meet_state(meeting_id)})
@@ -239,7 +239,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
       )
 
     on_exit(fn -> SystemsRuntime.Telemetry.detach(handler) end)
-    task = SystemsRuntime.Task.async(fn -> CommaProvider.join_from_router(ctx.source, %{}) end)
+    task = SystemsRuntime.Task.async(fn -> TildeProvider.join_from_router(ctx.source, %{}) end)
     workload = wait_selected_workload!()
     started_at = SystemsClock.monotonic_time(:millisecond)
     assert {:ok, %{"meeting_id" => meeting_id}} = settled_await(task)
@@ -261,7 +261,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
 
   test "a connected timeout pins the selected device and never starts a native bot", ctx do
     connected!(ctx, {:error, :timeout})
-    assert {:error, {:join_failed, _}} = CommaProvider.join_from_router(ctx.source, %{})
+    assert {:error, {:join_failed, _}} = TildeProvider.join_from_router(ctx.source, %{})
     assert {:ok, [meeting_id]} = Store.list()
     assert {:ok, %{"state" => state}, _} = Store.get(meeting_id)
     assert state["runtime_target"]["source"] == "connected_runtime"
@@ -275,7 +275,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
 
   test "a provider denial stays on the connected runtime", ctx do
     connected!(ctx, {:ok, %{"accepted" => false, "reason_code" => "admission_denied"}})
-    assert {:error, {:join_failed, _}} = CommaProvider.join_from_router(ctx.source, %{})
+    assert {:error, {:join_failed, _}} = TildeProvider.join_from_router(ctx.source, %{})
     assert {:ok, [meeting_id]} = Store.list()
     assert {:ok, %{"state" => state}, _} = Store.get(meeting_id)
     assert state["runtime_source"] == "connected_runtime"
@@ -291,7 +291,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
     override(:salix_store, :runtime_bundle_root, :unavailable)
 
     assert {:error, {:join_failed, ":meeting_compute_unavailable"}} =
-             CommaProvider.join_from_router(ctx.source, %{})
+             TildeProvider.join_from_router(ctx.source, %{})
 
     refute_received {:connected_request, _}
     refute_received {:fake_session, _, _}
@@ -322,7 +322,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
       )
 
     on_exit(fn -> SystemsRuntime.Telemetry.detach(handler) end)
-    task = SystemsRuntime.Task.async(fn -> CommaProvider.join_from_router(ctx.source, %{}) end)
+    task = SystemsRuntime.Task.async(fn -> TildeProvider.join_from_router(ctx.source, %{}) end)
     settle_receive({:compute_placement_written, caller})
     assert {:ok, [meeting_id]} = Store.list()
     S3.Fake.set_fault_for(caller, {:fail, 503, :put, Keys.meet_state(meeting_id)})
@@ -394,7 +394,7 @@ defmodule Salix.Bindings.MeetingPlacementTest do
     override(:salix_meet, :runtime_base_url, "http://127.0.0.1:#{port}")
     assert SalixMeet.MeetingRuntimePolicy.default_source() == "connected_runtime"
     override(:salix_meet, :http_runtime_source, "native_runtime")
-    assert {:error, {:join_failed, _}} = CommaProvider.join_from_router(ctx.source, %{})
+    assert {:error, {:join_failed, _}} = TildeProvider.join_from_router(ctx.source, %{})
     assert_received {:http_join, payload}
     assert payload["runtime_source"] == "native_runtime"
     assert payload["runtime_policy"] == %{"source" => "native_runtime", "join_as" => "guest"}

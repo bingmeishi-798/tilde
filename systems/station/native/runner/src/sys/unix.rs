@@ -319,7 +319,7 @@ mod tests {
     fn a_socket_too_long_for_its_directory_goes_under_tmp() {
         let short = Path::new("/tmp/sfr");
         assert_eq!(socket_path(short, "a"), PathBuf::from("/tmp/sfr/a.sock"));
-        let long = PathBuf::from(format!("/Users/someone/Library/Application Support/@comma/station/run/runners{}", "/x".repeat(10)));
+        let long = PathBuf::from(format!("/Users/someone/Library/Application Support/@tilde/station/run/runners{}", "/x".repeat(10)));
         let id = "claude-ember_c-27019641bb-9cdfc301a9";
         let sock = socket_path(&long, id);
         assert!(sock.as_os_str().len() <= SOCKET_PATH_MAX, "{}", sock.display());

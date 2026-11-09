@@ -11,8 +11,8 @@ import {
   type CoreMessage,
   type Sql,
   type SqlError,
-} from "@comma/core-kernel";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+} from "@tilde/core-kernel";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import type { Effect, Scope } from "effect";
 import type { DriveEntry, StationVia } from "./contract.ts";
 import type {
@@ -122,7 +122,7 @@ export interface LegacyWorkspaceTasks {
 }
 
 /**
- * A request to the session lifecycle's auth endpoints (`/v1/comma/auth/*`, and the guest import): no lease, as it is
+ * A request to the session lifecycle's auth endpoints (`/v1/tilde/auth/*`, and the guest import): no lease, as it is
  * what makes or ends a session. The Cookie goes with it (`credentials: include`); `expectedSessionId` is the session
  * the lifecycle believes the Cookie names (`none`, `unknown`, or an id), sent in `authHeaders`.
  */
@@ -144,9 +144,9 @@ export interface AuthRequest {
 export function authHeaders(request: AuthRequest): [string, string][] {
   return [
     ...request.headers,
-    ["x-comma-expected-auth-session-id", request.expectedSessionId ?? "none"],
-    ["x-comma-session-lifecycle-version", "1"],
-    ["x-comma-session-transport", "cookie"],
+    ["x-tilde-expected-auth-session-id", request.expectedSessionId ?? "none"],
+    ["x-tilde-session-lifecycle-version", "1"],
+    ["x-tilde-session-transport", "cookie"],
   ];
 }
 
@@ -162,7 +162,7 @@ export interface HintChannel {
 
 /** What the web session lifecycle coordinates with besides its requests (all of it works in a worker). */
 export interface WebSessionPorts {
-  /** The Comma API's origin: the session's audience, and the name of its lock, channel and record. */
+  /** The Tilde API's origin: the session's audience, and the name of its lock, channel and record. */
   readonly apiOrigin: string;
   /** The browser's user agent (the sign-in requests say the platform). */
   readonly userAgent: string;
@@ -182,7 +182,7 @@ export interface WebSessionPorts {
  * or the Android app.
  */
 export interface BearerSessionPorts {
-  /** The Comma API's origin: the only audience whose credentials are used. */
+  /** The Tilde API's origin: the only audience whose credentials are used. */
   readonly apiOrigin: string;
   /** The kind of client the sign-in requests name (Electron unless given). */
   readonly clientKind?: ClientKind | undefined;
@@ -259,7 +259,7 @@ export interface Loopback {
   readonly next: Effect.Effect<LoopbackVisit, HostError>;
 }
 
-/** A request to a provider outside the Comma API: no credential, no cookie, no redirect followed. */
+/** A request to a provider outside the Tilde API: no credential, no cookie, no redirect followed. */
 export interface ProviderRequest {
   url: string;
   method: "POST";
@@ -365,7 +365,7 @@ export interface MeetingPorts {
 }
 
 /**
- * The `comma.voice.v1` socket of the desktop's voice call (voice-call.ts), held by Main: it carries the voice key, the
+ * The `tilde.voice.v1` socket of the desktop's voice call (voice-call.ts), held by Main: it carries the voice key, the
  * call's audio goes between it and the window's speaker and microphone, and its text messages come to the core.
  */
 export interface VoiceCallPorts {
@@ -542,7 +542,7 @@ export interface StationRequest {
 }
 
 /**
- * This device's endpoint on the mesh (`comma/mesh/1`, the `@comma/mesh` package), open while its scope is: one
+ * This device's endpoint on the mesh (`tilde/mesh/1`, the `@tilde/mesh` package), open while its scope is: one
  * connection per station, opened by the first request or `connect` and again after it went. A station is named by
  * its endpoint id.
  */
@@ -560,7 +560,7 @@ export interface StationReach {
   addrs: readonly string[];
 }
 
-/** Comma's client relay socket for a workspace's Group: where it is, and the single-use ticket that opens it. */
+/** Tilde's client relay socket for a workspace's Group: where it is, and the single-use ticket that opens it. */
 export interface StationRelayTicket {
   url: string;
   ticket: string;
@@ -675,7 +675,7 @@ export interface ResetPorts {
   readonly restart: Effect.Effect<void, HostError>;
 }
 
-/** What the core's requests say about the app making them (`x-comma-client`). */
+/** What the core's requests say about the app making them (`x-tilde-client`). */
 export interface ClientIdentity {
   readonly kind: ClientKind | "web";
   readonly platform: ClientPlatform;
@@ -688,7 +688,7 @@ export interface Host {
   readonly client?: ClientIdentity | undefined;
   /** Foreground BLE setup and secure revocation records. Unavailable on unsupported hosts. */
   readonly deviceSetup?: DeviceSetupPort;
-  /** A request to the Comma API, with the session's credential added by the host. */
+  /** A request to the Tilde API, with the session's credential added by the host. */
   fetch(request: ApiRequest): Effect.Effect<ApiResponse, HostError>;
   /**
    * `fetch` sends a request's `localFileRef` as its body (Electron, whose picks leave files with Main; Android, whose
@@ -722,7 +722,7 @@ export interface Host {
   deleteDb(name: string): Effect.Effect<void, HostError>;
 
   /**
-   * The Tasks a host kept before the core (Electron's `comma.sqlite`), per workspace, for an account: brought over once,
+   * The Tasks a host kept before the core (Electron's `tilde.sqlite`), per workspace, for an account: brought over once,
    * when the account's database is new. A host without one has none.
    */
   legacyTasks?(

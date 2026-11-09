@@ -2,13 +2,13 @@ import type {
   ChatConversationFile,
   ChatTaskRunChoice,
   ManualTaskStatus,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type {
   AttachmentUploadInput,
   ChatImagePreviewRef,
   ConversationChannelState,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 type Listener = () => void;
 
@@ -21,6 +21,7 @@ export type QuestionCardAnswer = {
 };
 
 export type ChatSendOptions = {
+  clientRequestId?: string;
   consumeDraft?: boolean;
   /** Files that go with this message alone, apart from the draft. */
   files?: { bytes: Uint8Array; name: string; size: number }[];

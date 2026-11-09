@@ -1,5 +1,5 @@
 import type { ShikiHighlightResult } from "../shikiHighlightTokens";
-import { act, render, waitFor } from "@comma/test-utils/render";
+import { act, render, waitFor } from "@tilde/test-utils/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { requests } = vi.hoisted(() => ({

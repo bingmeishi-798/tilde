@@ -15,7 +15,7 @@ export const chatSmokeWorkspaceChat = {
   updated_at: 1_720_000_000,
 };
 /**
- * A Loop Task's public `loop`, as the Comma API sends it for a Task the person
+ * A Loop Task's public `loop`, as the Tilde API sends it for a Task the person
  * asked to repeat or keep watching (no other Task has one). `state`: pending
  * (no Background Loop yet), active, paused or ended, with a `reason` when
  * paused or ended; `cadence`: `{every_minutes}`, `{cron, timezone}` or

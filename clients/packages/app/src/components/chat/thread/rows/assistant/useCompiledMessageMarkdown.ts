@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import {
   messageMarkdownElements,
   sameMessageParts,

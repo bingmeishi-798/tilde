@@ -56,7 +56,7 @@ defmodule SalixSignal.Messaging.Api do
   @doc "The media type of a multi-recipient upload."
   def multi_recipient_content_type, do: "application/vnd.signal-messenger.mrm"
 
-  @doc "The sender certificate path; Comma asks for a certificate without the phone number."
+  @doc "The sender certificate path; Tilde asks for a certificate without the phone number."
   def certificate_path, do: "/v1/certificate/delivery?includeE164=false"
 
   @doc "The pre-key bundle path for one device, or `:all` devices."

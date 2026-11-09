@@ -7,7 +7,7 @@ import {
   type AdminAuditFilters,
 } from "./adminApi";
 import { makeFailures } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export const auditPageSize = 50;
 

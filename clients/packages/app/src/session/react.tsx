@@ -1,10 +1,10 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import type { SessionHostController } from "./controller";
 
 const SessionHostContext = createContext<SessionHostController | undefined>(undefined);
 
-export function CommaSessionHostProvider({
+export function TildeSessionHostProvider({
   children,
   controller,
 }: {

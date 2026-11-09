@@ -137,7 +137,7 @@ defmodule SalixIM.FeishuTaskCard do
             %{
               "projection" => @kind,
               "projection_version" => @projection_version,
-              "task_id" => "comma_" <> _,
+              "task_id" => "tilde_" <> _,
               "chat_id" => chat_id,
               "reply_message_id" => reply_message_id,
               "card_message_id" => card_message_id,
@@ -332,7 +332,7 @@ defmodule SalixIM.FeishuTaskCard do
     }
 
     task_id =
-      "comma_" <>
+      "tilde_" <>
         Crypto.hex(
           conversation["conversation_id"] <> ProviderConversationInput.target_key(target)
         )

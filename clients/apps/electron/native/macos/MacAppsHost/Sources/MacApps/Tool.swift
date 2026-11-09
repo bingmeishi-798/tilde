@@ -2,7 +2,7 @@ import Foundation
 import MCP
 
 /// One Mac app the user turns on or off in Plugins. A tool's name starts
-/// with its app's prefix; Comma's Main relies on that to filter tools.
+/// with its app's prefix; Tilde's Main relies on that to filter tools.
 public enum MacApp: String, CaseIterable, Sendable {
     case calendar
     case reminders
@@ -82,7 +82,7 @@ public struct ToolFailure: Error, Sendable {
     public static func permissionRequired(_ requirement: Requirement, _ state: PermissionState) -> ToolFailure {
         ToolFailure(
             "permission_required",
-            "Comma does not have macOS permission for this. Ask the user to allow it in Comma > Plugins on this Mac.",
+            "Tilde does not have macOS permission for this. Ask the user to allow it in Tilde > Plugins on this Mac.",
             details: ["requirement": .string(requirement.id), "state": .string(state.rawValue)]
         )
     }

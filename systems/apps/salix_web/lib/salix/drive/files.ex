@@ -10,7 +10,7 @@ defmodule Salix.Drive.Files do
   What the API is, so callers do not expect more of it:
 
     * Reads answer from whichever member is attached to the control plane —
-      the hosted replica `cloud-1` for a Comma Workspace — so they work with the
+      the hosted replica `cloud-1` for a Tilde Workspace — so they work with the
       user's devices offline, once `cloud-1` has replicated the content.
     * A write is published as `cloud-1`'s own version of the path. It never
       alters a version a user's device published; where one exists, both are

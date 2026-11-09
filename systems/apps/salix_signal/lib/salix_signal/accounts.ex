@@ -2,7 +2,7 @@ defmodule SalixSignal.Accounts do
   @moduledoc """
   Signal account records and the placement of their owner processes.
 
-  An account is a Signal account ID plus device ID that Comma registered as a
+  An account is a Signal account ID plus device ID that Tilde registered as a
   primary device, owned by the platform or by one Organization (the Signal
   Account entity of the domain inventory). Its record and state live in
   `signal_accounts` (`SalixSignal.Storage`). Its only writer is one
@@ -37,7 +37,7 @@ defmodule SalixSignal.Accounts do
   The new keys, device password, registration IDs and profile key are
   stored (state `registering`) before the registration request is sent, so
   a crash after the service accepted the request never leaves it holding
-  keys that Comma lacks. On success the account becomes `active`. On failure
+  keys that Tilde lacks. On success the account becomes `active`. On failure
   the stored account stays `registering`, and `resume_registration/4` sends
   the same keys again.
 

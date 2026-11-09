@@ -1,4 +1,4 @@
-# comma-android 视觉规范
+# tilde-android 视觉规范
 
 视觉以 Mac 客户端为准。本文把 Mac 客户端的设计 token 映射到 Android。
 
@@ -77,14 +77,14 @@ Android 用 `androidx.dynamicanimation` 的 `SpringForce`（质量为 1）。Mac
 
 - 安卓把 Central Icons 转成 VectorDrawable（`res/drawable/ic_composer_*`、`ic_task_*`），保留原 viewBox 和路径，颜色由代码着色。
 - 授权：Central Icons 是商业授权，可以用在 App 里，但**不能公开分享或再分发图标文件**。仓库私有期间可以放 VectorDrawable。**开源前必须移走或改成构建时生成**。
-- 每个图标的来源登记在 `app/src/main/java/surf/comma/android/ui/icons/IconSources.kt`，开源前按它移除或替换。`IconSourcesTest` 检查登记和资源一致。
+- 每个图标的来源登记在 `app/src/main/java/local/tilde/android/ui/icons/IconSources.kt`，开源前按它移除或替换。`IconSourcesTest` 检查登记和资源一致。
 - VectorDrawable 不支持虚线。虚线图标要把虚线烤成一段段弧线。
 
 ## 7.5 App 图标
 
 - dev 橙色，staging 蓝色，prod 白底黑色标志，照 Mac 客户端 `clients/apps/electron/build/icons/`。
 - Mac 的 PNG 自带 macOS 圆角方块和透明边，**不能直接当 Android 图标用**。
-- 用 Android 自适应图标，放在各 flavor 的 res 目录，同时提供 round 版本和单色层。标志矢量来自 `build/icons/tray/CommaTemplate.svg`。细节见 [design-foundation.md](design-foundation.md)。
+- 用 Android 自适应图标，放在各 flavor 的 res 目录，同时提供 round 版本和单色层。标志矢量来自 `build/icons/tray/TildeTemplate.svg`。细节见 [design-foundation.md](design-foundation.md)。
 
 ## 8. 待确认
 

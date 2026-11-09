@@ -3,17 +3,17 @@
    in the sidebar (~2,600 for a long Task chat, about 25ms a frame). Only the
    aside and its surface read them, so they do not inherit; the surface takes
    the aside's value explicitly (RightSidebar). */
-@property --comma-right-sidebar-rendered-width {
+@property --tilde-right-sidebar-rendered-width {
   syntax: "*";
   inherits: false;
 }
 
-@property --comma-chat-sidebar-width {
+@property --tilde-chat-sidebar-width {
   syntax: "*";
   inherits: false;
 }
 
-.comma-chat-sidebar-resize-handle {
+.tilde-chat-sidebar-resize-handle {
   pointer-events: auto;
   -webkit-app-region: no-drag;
 }
@@ -23,10 +23,10 @@
    toward both ends. */
 /* The handle extends 12px outside the sidebar and 4px inside (see
    RightSidebar), so the highlight bar sits on the sidebar edge at 75%. */
-.comma-chat-sidebar-resize-handle::after {
+.tilde-chat-sidebar-resize-handle::after {
   position: absolute;
-  top: var(--comma-window-inner-corner-radius, 0px);
-  bottom: var(--comma-window-inner-corner-radius, 0px);
+  top: var(--tilde-window-inner-corner-radius, 0px);
+  bottom: var(--tilde-window-inner-corner-radius, 0px);
   left: 75%;
   width: 1px;
   border-radius: var(--radius-full);
@@ -42,25 +42,25 @@
   transition: opacity 140ms ease;
 }
 
-.comma-chat-sidebar-resize-handle:hover::after,
-.comma-chat-sidebar-resize-handle:focus-visible::after,
-.comma-chat-sidebar[data-resizing="true"] .comma-chat-sidebar-resize-handle::after {
+.tilde-chat-sidebar-resize-handle:hover::after,
+.tilde-chat-sidebar-resize-handle:focus-visible::after,
+.tilde-chat-sidebar[data-resizing="true"] .tilde-chat-sidebar-resize-handle::after {
   opacity: 1;
 }
 
-.comma-chat-sidebar-resize-cursor-overlay {
+.tilde-chat-sidebar-resize-cursor-overlay {
   position: fixed;
   inset: 0;
   z-index: 60;
   cursor: col-resize;
 }
 
-.comma-chat-sidebar-resize-handle:focus-visible {
+.tilde-chat-sidebar-resize-handle:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: -2px;
 }
 
-.comma-chat-sidebar-resize-tooltip {
+.tilde-chat-sidebar-resize-tooltip {
   position: fixed;
   top: 0;
   left: 0;
@@ -69,7 +69,7 @@
   will-change: transform;
 }
 
-.comma-chat-sidebar-resize-tooltip-bubble {
+.tilde-chat-sidebar-resize-tooltip-bubble {
   opacity: 1;
   transform: translateY(-50%) scale(1);
   transform-origin: right center;
@@ -83,17 +83,17 @@
   }
 }
 
-.comma-chat-sidebar-resize-tooltip [data-slot="tooltip-bubble"] > span {
+.tilde-chat-sidebar-resize-tooltip [data-slot="tooltip-bubble"] > span {
   line-height: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-chat-sidebar-resize-tooltip-bubble {
+  .tilde-chat-sidebar-resize-tooltip-bubble {
     transition: opacity 125ms ease;
   }
 }
 
-:root[data-comma-reduced-motion="true"] .comma-chat-sidebar-resize-tooltip-bubble {
+:root[data-tilde-reduced-motion="true"] .tilde-chat-sidebar-resize-tooltip-bubble {
   transition: opacity 125ms ease;
 }
 
@@ -104,13 +104,13 @@
  * Past that minimum the strip scrolls, and the ScrollArea edge fade marks the
  * tabs out of view.
  */
-.comma-chat-sidebar-tabs {
-  --comma-right-sidebar-tab-min-width: var(--spacing-8xl);
+.tilde-chat-sidebar-tabs {
+  --tilde-right-sidebar-tab-min-width: var(--spacing-8xl);
 }
 
-.comma-right-sidebar-tab-item {
+.tilde-right-sidebar-tab-item {
   flex: 1 1 0;
-  min-width: var(--comma-right-sidebar-tab-min-width);
+  min-width: var(--tilde-right-sidebar-tab-min-width);
   max-width: max-content;
   /* Keyboard focus and scroll-into-view clear the edge fade. */
   scroll-margin-inline: var(--spacing-3xl);
@@ -122,11 +122,11 @@
 
 /* Taking the hold is instant: the next close button must already be under
    the pointer. */
-.comma-chat-sidebar-tabs[data-tab-width-locked="true"] .comma-right-sidebar-tab-item {
+.tilde-chat-sidebar-tabs[data-tab-width-locked="true"] .tilde-right-sidebar-tab-item {
   transition: none;
 }
 
-.comma-right-sidebar-tab-selected {
+.tilde-right-sidebar-tab-selected {
   background: var(--color-bg-quaternary);
   box-shadow: inset 0 0 0 0.5px
     color-mix(in srgb, var(--color-border-primary) 80%, transparent);
@@ -134,12 +134,12 @@
 }
 
 /* Host shells lift every header control with an unlayered
-   `.comma-content header :is(button, [role="button"]) { position: relative }`
+   `.tilde-content header :is(button, [role="button"]) { position: relative }`
    rule, which outranks the `absolute` utility and drops the close button out
    of its tab. Pin the geometry here with enough specificity to win. */
-.comma-chat-sidebar-tabs
-  .comma-right-sidebar-tab-item
-  > .comma-right-sidebar-tab-close {
+.tilde-chat-sidebar-tabs
+  .tilde-right-sidebar-tab-item
+  > .tilde-right-sidebar-tab-close {
   position: absolute;
   top: 50%;
   right: var(--spacing-xs);
@@ -147,7 +147,7 @@
   transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.comma-right-sidebar-tab-close::before {
+.tilde-right-sidebar-tab-close::before {
   position: absolute;
   top: 0;
   right: 100%;
@@ -159,102 +159,102 @@
   pointer-events: none;
 }
 
-.comma-right-sidebar-tab-close-icon {
+.tilde-right-sidebar-tab-close-icon {
   position: relative;
   color: var(--color-text-tertiary);
   opacity: 0;
   pointer-events: none;
 }
 
-.comma-right-sidebar-tab-item:focus-within .comma-right-sidebar-tab-close {
+.tilde-right-sidebar-tab-item:focus-within .tilde-right-sidebar-tab-close {
   background: var(--color-bg-quaternary);
   pointer-events: auto;
 }
 
-.comma-right-sidebar-tab-item:focus-within .comma-right-sidebar-tab-close::before {
+.tilde-right-sidebar-tab-item:focus-within .tilde-right-sidebar-tab-close::before {
   opacity: 1;
 }
 
-.comma-right-sidebar-tab-item:focus-within .comma-right-sidebar-tab-close-icon {
+.tilde-right-sidebar-tab-item:focus-within .tilde-right-sidebar-tab-close-icon {
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .comma-right-sidebar-tab-item:hover .comma-right-sidebar-tab {
+  .tilde-right-sidebar-tab-item:hover .tilde-right-sidebar-tab {
     background: var(--color-bg-quaternary);
     color: var(--color-text-primary);
   }
 
-  .comma-right-sidebar-add-tab:hover {
+  .tilde-right-sidebar-add-tab:hover {
     background: var(--color-sidebar-bg-item);
     color: var(--color-text-primary);
   }
 
-  .comma-chat-sidebar-toolbar-button:hover {
+  .tilde-chat-sidebar-toolbar-button:hover {
     background: var(--color-sidebar-bg-item);
     color: var(--color-text-primary);
   }
 
-  .comma-chat-sidebar-toolbar-button:active {
+  .tilde-chat-sidebar-toolbar-button:active {
     transform: scale(0.97);
   }
 
-  .comma-right-sidebar-tab:active,
-  .comma-right-sidebar-add-tab:active {
+  .tilde-right-sidebar-tab:active,
+  .tilde-right-sidebar-add-tab:active {
     transform: scale(0.96);
   }
 
-  .comma-right-sidebar-tab-item:hover .comma-right-sidebar-tab-close {
+  .tilde-right-sidebar-tab-item:hover .tilde-right-sidebar-tab-close {
     background: var(--color-bg-quaternary);
     pointer-events: auto;
   }
 
-  .comma-right-sidebar-tab-item:hover .comma-right-sidebar-tab-close::before {
+  .tilde-right-sidebar-tab-item:hover .tilde-right-sidebar-tab-close::before {
     opacity: 1;
   }
 
-  .comma-right-sidebar-tab-item:hover .comma-right-sidebar-tab-close-icon {
+  .tilde-right-sidebar-tab-item:hover .tilde-right-sidebar-tab-close-icon {
     opacity: 1;
   }
 
-  .comma-right-sidebar-tab-item:hover .comma-right-sidebar-tab-close:hover {
+  .tilde-right-sidebar-tab-item:hover .tilde-right-sidebar-tab-close:hover {
     background: var(--color-sidebar-bg-item);
   }
 
-  .comma-right-sidebar-tab-close:hover .comma-right-sidebar-tab-close-icon {
+  .tilde-right-sidebar-tab-close:hover .tilde-right-sidebar-tab-close-icon {
     color: var(--color-text-primary);
   }
 }
 
 @media (hover: none), (pointer: coarse), (any-pointer: coarse) {
-  .comma-right-sidebar-tab-item[data-closable="true"] .comma-right-sidebar-tab {
+  .tilde-right-sidebar-tab-item[data-closable="true"] .tilde-right-sidebar-tab {
     padding-right: var(--spacing-4xl);
   }
 
-  .comma-right-sidebar-tab-close {
+  .tilde-right-sidebar-tab-close {
     width: var(--spacing-3xl);
     height: var(--spacing-3xl);
     pointer-events: auto;
   }
 
-  .comma-right-sidebar-tab-close-icon {
+  .tilde-right-sidebar-tab-close-icon {
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-chat-sidebar-toolbar-button:active,
-  .comma-right-sidebar-tab:active,
-  .comma-right-sidebar-add-tab:active {
+  .tilde-chat-sidebar-toolbar-button:active,
+  .tilde-right-sidebar-tab:active,
+  .tilde-right-sidebar-add-tab:active {
     transform: none;
   }
 
-  .comma-right-sidebar-tab-item {
+  .tilde-right-sidebar-tab-item {
     transition: none;
   }
 }
 
-:root[data-comma-reduced-motion="true"] .comma-right-sidebar-tab-item {
+:root[data-tilde-reduced-motion="true"] .tilde-right-sidebar-tab-item {
   transition: none;
 }
 
@@ -263,7 +263,7 @@
    its width in one step. Its layout does not contribute to siblings. Once the
    exit finishes, skip its hidden content without discarding mounted chat
    state or restarting subscriptions. */
-.comma-chat-sidebar > .comma-chat-sidebar-surface {
+.tilde-chat-sidebar > .tilde-chat-sidebar-surface {
   contain: layout style;
   transform: translateX(0);
   transition:
@@ -271,26 +271,26 @@
     content-visibility 0s 0s allow-discrete;
 }
 
-.comma-chat-sidebar[data-open="false"] > .comma-chat-sidebar-surface {
+.tilde-chat-sidebar[data-open="false"] > .tilde-chat-sidebar-surface {
   content-visibility: hidden;
   transform: translateX(100%);
   transition-delay: 0s, var(--motion-duration-panel-enter);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-chat-sidebar > .comma-chat-sidebar-surface,
-  .comma-chat-sidebar[data-open="false"] > .comma-chat-sidebar-surface {
+  .tilde-chat-sidebar > .tilde-chat-sidebar-surface,
+  .tilde-chat-sidebar[data-open="false"] > .tilde-chat-sidebar-surface {
     transition-duration: 0s;
     transition-delay: 0s;
   }
 }
 
-:root[data-comma-reduced-motion="true"]
-  .comma-chat-sidebar
-  > .comma-chat-sidebar-surface,
-:root[data-comma-reduced-motion="true"]
-  .comma-chat-sidebar[data-open="false"]
-  > .comma-chat-sidebar-surface {
+:root[data-tilde-reduced-motion="true"]
+  .tilde-chat-sidebar
+  > .tilde-chat-sidebar-surface,
+:root[data-tilde-reduced-motion="true"]
+  .tilde-chat-sidebar[data-open="false"]
+  > .tilde-chat-sidebar-surface {
   transition-duration: 0s;
   transition-delay: 0s;
 }

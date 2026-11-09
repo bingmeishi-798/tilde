@@ -20,8 +20,8 @@ def ProductReceipt.ReturnEquations : ProductReceipt → Prop
 variable {framing : CodecFraming} {versions : VersionBytes}
 variable (codec : SnapshotCodec)
 variable (roundtrip : ∀ snapshot bytes,
-  ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-  ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+  ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+  ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
 
 /-- A finite Lean trace with declared input, log, and duplicate reports.
 External report correspondence is an assumption. Receipts add no runtime state. -/

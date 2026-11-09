@@ -1,5 +1,5 @@
-import { messages, type CommaLocale } from "@comma/i18n";
-import { toast } from "@comma/ui/components/toast";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import { toast } from "@tilde/ui/components/toast";
 
 export const OUT_OF_CREDITS_TOAST_ID = "out-of-credits";
 
@@ -23,7 +23,7 @@ export function openFundingSettings(
  * same id, so repeated attempts replace the toast instead of stacking it. The
  * action keeps it up until it is closed or the member leaves for billing.
  */
-export function showOutOfCreditsToast(locale: CommaLocale, onClose?: () => void) {
+export function showOutOfCreditsToast(locale: TildeLocale, onClose?: () => void) {
   return toast.error(messages.billing_out_of_credits_title(undefined, { locale }), {
     actions: [
       {

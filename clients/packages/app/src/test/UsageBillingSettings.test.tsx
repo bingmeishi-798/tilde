@@ -1,8 +1,8 @@
 import userEvent from "@testing-library/user-event";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { SettingsPanel } from "@comma/ui/components/settings-panel";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { SettingsPanel } from "@tilde/ui/components/settings-panel";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useUsageBillingCategory } from "../components/billing/useUsageBillingCategory";
 
@@ -42,9 +42,9 @@ function renderUsageBilling(
   });
   render(
     core.wrap(
-      <CommaI18nProvider>
+      <TildeI18nProvider>
         <UsageBilling />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     )
   );
   return {
@@ -65,11 +65,11 @@ function ready(summary: Summary, plans: unknown[] = [], allowance: unknown = nul
 }
 
 const valuePlan = {
-  plan_key: "comma_value_v1",
-  package_code: "comma_value",
+  plan_key: "tilde_value_v1",
+  package_code: "tilde_value",
   package_version: "v1",
   mode: "subscription" as const,
-  name: "Comma Value",
+  name: "Tilde Value",
   currency: "usd",
   amount_minor: 2_000,
   grant_credits: 20_000_000,
@@ -77,11 +77,11 @@ const valuePlan = {
   grant_period: "current_period",
 };
 const proPlan = {
-  plan_key: "comma_pro_v1",
-  package_code: "comma_pro",
+  plan_key: "tilde_pro_v1",
+  package_code: "tilde_pro",
   package_version: "v1",
   mode: "subscription" as const,
-  name: "Comma Pro",
+  name: "Tilde Pro",
   currency: "usd",
   amount_minor: 6_000,
   grant_credits: 60_000_000,
@@ -90,14 +90,14 @@ const proPlan = {
 };
 const valueAnnualPlan = {
   ...valuePlan,
-  plan_key: "comma_value_annual_v1",
+  plan_key: "tilde_value_annual_v1",
   package_version: "2026-09-annual",
   amount_minor: 20_000,
   billing_period: "year",
 };
 const topupPack = {
-  plan_key: "comma_topup_700",
-  package_code: "comma_topup",
+  plan_key: "tilde_topup_700",
+  package_code: "tilde_topup",
   package_version: "v1",
   mode: "payment" as const,
   name: "700 credits",
@@ -189,7 +189,7 @@ describe("useUsageBillingCategory", () => {
     expect(screen.getByText("Personal · Current balance")).toBeInTheDocument();
 
     expect(screen.getByRole("heading", { name: "Subscription plans" })).toBeVisible();
-    expect(screen.getByText("Comma Value")).toBeInTheDocument();
+    expect(screen.getByText("Tilde Value")).toBeInTheDocument();
     expect(
       screen.getByText("$20.00 / month · 20,000,000 credits every month")
     ).toBeInTheDocument();
@@ -203,7 +203,7 @@ describe("useUsageBillingCategory", () => {
     // A credit pack is a settings row of its own in the Buy credits card.
     expect(screen.getByRole("heading", { name: "Buy credits" })).toBeVisible();
     const pack = screen.getByText("700 credits").closest("[data-setting-id]");
-    expect(pack).toHaveAttribute("data-setting-id", "billing.packs.comma_topup_700");
+    expect(pack).toHaveAttribute("data-setting-id", "billing.packs.tilde_topup_700");
     expect(
       screen.getByText(/One-time · 700 credits · Estimated expiry/)
     ).toBeInTheDocument();
@@ -212,7 +212,7 @@ describe("useUsageBillingCategory", () => {
       expect(page.named("billing.checkout")).toEqual([
         {
           workspace: "workspace-1",
-          plan: "comma_topup_700",
+          plan: "tilde_topup_700",
           return: { apiBase: expect.any(String), environment: expect.any(String) },
         },
       ]);
@@ -270,7 +270,7 @@ describe("useUsageBillingCategory", () => {
     expect(screen.getByRole("button", { name: "Subscribe" })).toBeEnabled();
     expect(page.named("billing.checkout")[0]).toMatchObject({
       workspace: "workspace-1",
-      plan: "comma_value_v1",
+      plan: "tilde_value_v1",
     });
 
     resolveCheckout({ url: "https://checkout.stripe.com/test" });
@@ -293,7 +293,7 @@ describe("useUsageBillingCategory", () => {
         billingSummary({
           current_credits: 20_000_000,
           active_subscription: {
-            package_code: "comma_value",
+            package_code: "tilde_value",
             package_version: "v1",
             source_id: "sub_1",
             status: "active",
@@ -311,7 +311,7 @@ describe("useUsageBillingCategory", () => {
 
     // The page names the plan you are on (once as status, once in the list)
     // and puts the way to its invoices beside the status.
-    expect(await screen.findAllByText("Comma Value")).toHaveLength(2);
+    expect(await screen.findAllByText("Tilde Value")).toHaveLength(2);
     expect(screen.getByText("$20.00 / month · Active")).toBeVisible();
     expect(screen.getByRole("button", { name: "Manage" })).toBeEnabled();
 
@@ -320,7 +320,7 @@ describe("useUsageBillingCategory", () => {
     expect(
       screen.queryByRole("button", { name: "Current plan" })
     ).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Upgrade to Comma Pro" }));
+    await userEvent.click(screen.getByRole("button", { name: "Upgrade to Tilde Pro" }));
 
     expect(
       await screen.findByRole("dialog", { name: "Confirm plan change" })
@@ -332,7 +332,7 @@ describe("useUsageBillingCategory", () => {
       expect(page.named("billing.change")).toEqual([
         {
           workspace: "workspace-1",
-          plan: "comma_pro_v1",
+          plan: "tilde_pro_v1",
           preview,
           request: "change-1",
           return: { apiBase: expect.any(String), environment: expect.any(String) },
@@ -345,9 +345,9 @@ describe("useUsageBillingCategory", () => {
   it("keeps a hidden annual current plan through its historical key", async () => {
     const currentPlan = {
       plan_key: "cue_max_annual_v1",
-      package_code: "comma_max",
+      package_code: "tilde_max",
       package_version: "annual-v1",
-      name: "Comma Max",
+      name: "Tilde Max",
       mode: "subscription" as const,
       currency: "usd",
       amount_minor: 200_000,
@@ -357,9 +357,9 @@ describe("useUsageBillingCategory", () => {
     };
     const pro = {
       ...currentPlan,
-      plan_key: "comma_pro_annual_v1",
-      package_code: "comma_pro",
-      name: "Comma Pro",
+      plan_key: "tilde_pro_annual_v1",
+      package_code: "tilde_pro",
+      name: "Tilde Pro",
       amount_minor: 60_000,
       grant_credits: 60_000_000,
     };
@@ -396,7 +396,7 @@ describe("useUsageBillingCategory", () => {
           pro,
           {
             ...pro,
-            plan_key: "comma_pro_v1",
+            plan_key: "tilde_pro_v1",
             package_version: "v1",
             billing_period: "month",
             amount_minor: 6_000,
@@ -413,7 +413,7 @@ describe("useUsageBillingCategory", () => {
     // The plan is no longer offered, yet its scheduled downgrade can be cleared.
     const keep = await screen.findByRole("button", { name: "Keep current plan" });
     await waitFor(() => expect(keep).toBeEnabled());
-    expect(screen.getAllByText("Comma Max").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Tilde Max").length).toBeGreaterThan(0);
     expect(screen.getByText("$2,000.00 / year · Active")).toBeVisible();
     expect(screen.getByRole("button", { name: "Monthly" })).toBeDisabled();
     await userEvent.click(keep);
@@ -439,7 +439,7 @@ describe("useUsageBillingCategory", () => {
           billing_account_id: "billing-1",
           current_credits: 12_000_000,
           active_subscription: {
-            package_code: "comma_value",
+            package_code: "tilde_value",
             package_version: "v1",
             source_id: "sub_1",
             status: "active",
@@ -448,7 +448,7 @@ describe("useUsageBillingCategory", () => {
           active_grants: [
             {
               id: "grant_cycle",
-              package_code: "comma_value",
+              package_code: "tilde_value",
               package_version: "v1",
               remaining_credits: 12_000_000,
               valid_from: "2026-09-01T12:00:00Z",

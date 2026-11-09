@@ -25,7 +25,7 @@ const electronMain = resolve(electronAppDir, ".vite/build/main.js");
 let userDataDir = "";
 
 test.beforeEach(async () => {
-  userDataDir = await electronTestDirectory("comma-window-resize-settled-");
+  userDataDir = await electronTestDirectory("tilde-window-resize-settled-");
 });
 
 const mainWindow = (app: ElectronApplication) =>
@@ -64,7 +64,7 @@ const waitForStableChatColumn = (
 
       await new Promise<void>((finish, reject) => {
         const sample = (now: number) => {
-          const column = document.querySelector(".comma-chat-column");
+          const column = document.querySelector(".tilde-chat-column");
           lastWidth = column ? Math.round(column.getBoundingClientRect().width) : -1;
 
           if (lastWidth === width) {
@@ -105,7 +105,7 @@ test(
       await appWindow.evaluate(() => {
         const bridge = (
           window as Window & {
-            commaNative?: {
+            tildeNative?: {
               surfaces?: {
                 onWindowResizeSettled?: (
                   listener: (payload: { height: number; width: number }) => void
@@ -113,9 +113,9 @@ test(
               };
             };
           }
-        ).commaNative;
+        ).tildeNative;
         const received: { height: number; width: number }[] = [];
-        (window as Window & { commaResizeSettled?: unknown }).commaResizeSettled =
+        (window as Window & { tildeResizeSettled?: unknown }).tildeResizeSettled =
           received;
         bridge?.surfaces?.onWindowResizeSettled?.((payload) => received.push(payload));
       });
@@ -134,8 +134,8 @@ test(
         .poll(async () =>
           appWindow.evaluate(
             () =>
-              (window as Window & { commaResizeSettled?: { width: number }[] })
-                .commaResizeSettled ?? []
+              (window as Window & { tildeResizeSettled?: { width: number }[] })
+                .tildeResizeSettled ?? []
           )
         )
         .toHaveLength(1);
@@ -144,9 +144,9 @@ test(
         () =>
           (
             window as Window & {
-              commaResizeSettled?: { height: number; width: number }[];
+              tildeResizeSettled?: { height: number; width: number }[];
             }
-          ).commaResizeSettled ?? []
+          ).tildeResizeSettled ?? []
       );
       const contentSize = await app.evaluate(({ BrowserWindow }, url) => {
         const target = BrowserWindow.getAllWindows().find(
@@ -185,9 +185,9 @@ test(
       cwd: electronAppDir,
       env: {
         ...hostEnv,
-        COMMA_API_BASE_URL: apiStub.baseUrl,
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "window-resize@comma.local",
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "window-resize-session-token",
+        TILDE_API_BASE_URL: apiStub.baseUrl,
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "window-resize@tilde.local",
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "window-resize-session-token",
         NODE_ENV: "test",
       },
     });
@@ -195,7 +195,7 @@ test(
     try {
       const appWindow = await findElectronWindowByNativeRole(app, "main-window");
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer
         .getByRole("textbox", { name: "AI prompt" })
         .fill("Open the browser");
@@ -203,7 +203,7 @@ test(
       await content.getByRole("link", { name: "Open browser" }).click();
       const sidebar = content.getByTestId("chat-sidebar");
       await expect(sidebar).toHaveAttribute("data-open", "true");
-      const viewportSlot = sidebar.locator(".comma-chat-sidebar-browser-viewport");
+      const viewportSlot = sidebar.locator(".tilde-chat-sidebar-browser-viewport");
       await expect
         .poll(async () => (await viewportSlot.boundingBox())?.width ?? 0)
         .toBeGreaterThan(100);
@@ -221,16 +221,16 @@ test(
       // Derive a resting window in Greeting's reflow interval from the current
       // layout, so changes to the rail floor do not invalidate this scenario.
       const initialWidth = await appWindow.evaluate(() => {
-        const layout = document.querySelector<HTMLElement>(".comma-home-layout")!;
+        const layout = document.querySelector<HTMLElement>(".tilde-home-layout")!;
         const style = getComputedStyle(layout);
         const railMinimum = Number.parseFloat(
-          style.getPropertyValue("--comma-home-rail-min")
+          style.getPropertyValue("--tilde-home-rail-min")
         );
         const railPreferred = Number.parseFloat(
-          style.getPropertyValue("--comma-home-greet-preferred")
+          style.getPropertyValue("--tilde-home-greet-preferred")
         );
         const chatMinimum = Number.parseFloat(
-          style.getPropertyValue("--comma-home-chat-min")
+          style.getPropertyValue("--tilde-home-chat-min")
         );
         const gutter = Number.parseFloat(style.getPropertyValue("--spacing-xl"));
         const routeWidth =
@@ -256,7 +256,7 @@ test(
       await expect
         .poll(() =>
           content
-            .locator(".comma-home-chat")
+            .locator(".tilde-home-chat")
             .evaluate((element) => Math.round(element.getBoundingClientRect().width))
         )
         .toBe(393);
@@ -264,14 +264,14 @@ test(
       // stability barrier before collecting any live-resize samples.
       await waitForStableChatColumn(appWindow, 345);
       const reflowMinimum = await appWindow.evaluate(() => {
-        const layout = document.querySelector<HTMLElement>(".comma-home-layout")!;
+        const layout = document.querySelector<HTMLElement>(".tilde-home-layout")!;
         const style = getComputedStyle(layout);
         return (
           Number.parseFloat(style.paddingLeft) +
           Number.parseFloat(style.paddingRight) +
-          Number.parseFloat(style.getPropertyValue("--comma-home-chat-min")) +
+          Number.parseFloat(style.getPropertyValue("--tilde-home-chat-min")) +
           Number.parseFloat(style.getPropertyValue("--spacing-xl")) +
-          Number.parseFloat(style.getPropertyValue("--comma-home-rail-min"))
+          Number.parseFloat(style.getPropertyValue("--tilde-home-rail-min"))
         );
       });
       expect(Number.isFinite(reflowMinimum)).toBe(true);
@@ -287,27 +287,27 @@ test(
         viewport: number;
       };
       type ResizeProbe = Window & {
-        commaResizeSamples?: ResizeSample[];
-        commaStopResizeSamples?: () => void;
+        tildeResizeSamples?: ResizeSample[];
+        tildeStopResizeSamples?: () => void;
       };
       await appWindow.evaluate(() => {
         const probe = window as ResizeProbe;
         const samples: ResizeSample[] = [];
-        probe.commaResizeSamples = samples;
+        probe.tildeResizeSamples = samples;
         let running = true;
-        probe.commaStopResizeSamples = () => {
+        probe.tildeStopResizeSamples = () => {
           running = false;
         };
         const tick = () => {
-          const column = document.querySelector(".comma-chat-column");
-          const slot = document.querySelector(".comma-chat-sidebar-browser-viewport");
-          const bar = document.querySelector(".comma-chat-sidebar");
+          const column = document.querySelector(".tilde-chat-column");
+          const slot = document.querySelector(".tilde-chat-sidebar-browser-viewport");
+          const bar = document.querySelector(".tilde-chat-sidebar");
           samples.push({
             bar: bar ? Math.round(bar.getBoundingClientRect().width) : -1,
             column: column ? Math.round(column.getBoundingClientRect().width) : -1,
             slot: slot ? Math.round(slot.getBoundingClientRect().width) : -1,
             route:
-              document.querySelector(".comma-home-layout")?.getBoundingClientRect()
+              document.querySelector(".tilde-home-layout")?.getBoundingClientRect()
                 .width ?? -1,
             viewport: window.innerWidth,
           });
@@ -317,7 +317,7 @@ test(
       });
       const sampleCount = () =>
         appWindow.evaluate(
-          () => (window as ResizeProbe).commaResizeSamples?.length ?? 0
+          () => (window as ResizeProbe).tildeResizeSamples?.length ?? 0
         );
 
       // Frames at the resting width come first, so the interval above the fold
@@ -338,7 +338,7 @@ test(
         .poll(() =>
           appWindow.evaluate(
             (width) =>
-              (window as ResizeProbe).commaResizeSamples?.some(
+              (window as ResizeProbe).tildeResizeSamples?.some(
                 (sample) => sample.viewport === width
               ) ?? false,
             settledViewport
@@ -348,8 +348,8 @@ test(
 
       const samples = await appWindow.evaluate(() => {
         const probe = window as ResizeProbe;
-        probe.commaStopResizeSamples?.();
-        return probe.commaResizeSamples ?? [];
+        probe.tildeStopResizeSamples?.();
+        return probe.tildeResizeSamples ?? [];
       });
       // The sidebar really did have to yield across the whole drag.
       expect(Math.min(...samples.map((sample) => sample.bar))).toBeLessThan(
@@ -416,9 +416,9 @@ test(
 
     try {
       useApi(apiStub.server);
-      await signIn({ email: "sidebar-restore@comma.local", userId: apiStub.userId });
+      await signIn({ email: "sidebar-restore@tilde.local", userId: apiStub.userId });
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer
         .getByRole("textbox", { name: "AI prompt" })
         .fill("Open the browser");

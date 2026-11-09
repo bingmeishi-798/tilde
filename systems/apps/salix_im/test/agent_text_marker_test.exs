@@ -5,7 +5,7 @@ defmodule SalixIM.AgentTextMarkerTest do
   use SalixAgent.TestSupport.Settle
   alias SalixIM.ConversationMessage
 
-  @task_marker "{comma:task/cnv1_2100802232776658944}"
+  @task_marker "{tilde:task/cnv1_2100802232776658944}"
   setup do
     previous = SystemsRuntime.get_env(:salix_im, :agent_text_marker_enforcement)
     on_exit(fn -> restore_enforcement(previous) end)

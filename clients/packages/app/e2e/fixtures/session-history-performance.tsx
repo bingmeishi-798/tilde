@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CoreProvider } from "@comma/core-client";
-import type { SessionHistoryRecord, SessionHistoryValue } from "@comma/core-client";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { CoreProvider } from "@tilde/core-client";
+import type { SessionHistoryRecord, SessionHistoryValue } from "@tilde/core-client";
 // A fixture page builds with the web app's aliases, which leave test packages out.
 import { createScriptedCore } from "../../../test-utils/src/scripted-core";
 import { ChatProvider } from "../../src/components/chat/ChatProvider";
@@ -10,7 +10,7 @@ import { SessionHistoryPage } from "../../src/components/chat/session-history/Se
 import { sessionStressRecords } from "./session-history-stress-records";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 const count = Number(new URLSearchParams(location.search).get("count") ?? 100);
 // `?stress=N`: the first N records of the stress history, every page already read (a cold render of all of them).
 const stress = Number(new URLSearchParams(location.search).get("stress") ?? 0);

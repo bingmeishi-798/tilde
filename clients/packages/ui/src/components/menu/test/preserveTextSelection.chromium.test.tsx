@@ -1,4 +1,4 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
 import { afterEach, expect, it } from "vitest";
 import {

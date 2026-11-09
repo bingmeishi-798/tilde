@@ -9,7 +9,7 @@ import type {
 const windowFor = (owner: unknown) =>
   owner instanceof BaseWindow && !owner.isDestroyed() ? owner : undefined;
 
-/** OS consent stays native; website settings use the trusted Comma menu window. */
+/** OS consent stays native; website settings use the trusted Tilde menu window. */
 export function createSitePermissionPlatform(
   locale?: string,
   menu?: SitePermissionMenuWindow
@@ -84,8 +84,8 @@ export function createSitePermissionPlatform(
           error(
             owner,
             zh
-              ? `请在系统设置 → 隐私与安全性 → ${mediaName(type)}中允许 Comma（开发版为 Electron），然后重新加载页面。`
-              : `Allow Comma (Electron in development) under System Settings → Privacy & Security → ${mediaName(type)}, then reload the page.`
+              ? `请在系统设置 → 隐私与安全性 → ${mediaName(type)}中允许 Tilde（开发版为 Electron），然后重新加载页面。`
+              : `Allow Tilde (Electron in development) under System Settings → Privacy & Security → ${mediaName(type)}, then reload the page.`
           );
           return false;
         }

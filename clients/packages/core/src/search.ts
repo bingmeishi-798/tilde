@@ -2,11 +2,11 @@
 // cancels when the query changes; the core waits 180 ms before it asks, so a query typed past asks nothing.
 //
 // Bounds: one request per query that stays typed for 180 ms; at most 20 results.
-import { CoreError, Priority } from "@comma/core-kernel";
+import { CoreError, Priority } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
-import { taskSearchResultSchema } from "./comma/schemas.ts";
+import { taskSearchResultSchema } from "./tilde/schemas.ts";
 import type { TaskSearchValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
@@ -81,7 +81,7 @@ export class Search {
         .request(
           account,
           "GET",
-          `${route`/v1/comma/groups/${scope.groupId}/conversations/search`}?${params}`,
+          `${route`/v1/tilde/groups/${scope.groupId}/conversations/search`}?${params}`,
           z.object({ data: z.array(taskSearchResultSchema) })
         )
         .pipe(

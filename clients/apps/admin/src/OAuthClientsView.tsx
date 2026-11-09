@@ -1,8 +1,8 @@
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
-import { PlusIcon } from "@comma/ui/components/icons";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
+import { PlusIcon } from "@tilde/ui/components/icons";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import {
@@ -26,7 +26,7 @@ import {
   type OauthClientType,
   type ShownSecret,
 } from "./OAuthClientsModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 const oauthClientLimit = 200;
 

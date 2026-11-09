@@ -1,7 +1,7 @@
 import { app } from "electron";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import type { SessionProductLease } from "@comma/session-contract";
+import type { SessionProductLease } from "@tilde/session-contract";
 import type { MainSessionHost } from "../session/session-host";
 import { SecureDeviceStore } from "../../secure-device-store";
 
@@ -37,8 +37,8 @@ export class DeviceSetupHost {
     // Resolve the native addon from the app using an absolute loader filename.
     this.addon ??= createRequire(join(app.getAppPath(), "device-bluetooth-loader.cjs"))(
       app.isPackaged
-        ? join(process.resourcesPath, "native/macos/comma-device-bluetooth.node")
-        : join(app.getAppPath(), "dist/native/macos/comma-device-bluetooth.node")
+        ? join(process.resourcesPath, "native/macos/tilde-device-bluetooth.node")
+        : join(app.getAppPath(), "dist/native/macos/tilde-device-bluetooth.node")
     ) as Addon;
     if (op === "start") this.active = input;
     return JSON.parse(await this.addon.call(op, JSON.stringify(input))) as unknown;

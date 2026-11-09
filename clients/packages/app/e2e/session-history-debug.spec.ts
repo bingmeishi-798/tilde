@@ -11,7 +11,7 @@ test("Session history is opt-in, releases open views when disabled and remembers
   let streamRequests = 0;
   const originalInput = `<system-reminder>${"IM provider context ".repeat(40)}</system-reminder>\nTelegram message from user in chat:\nSession debug record 我今天的天气如何`;
   const stub = await startChatSmokeStub({
-    sessionEmail: "history-debug@comma.local",
+    sessionEmail: "history-debug@tilde.local",
     sessionHistory(url) {
       historyRequests.push(url);
       return {
@@ -64,8 +64,8 @@ test("Session history is opt-in, releases open views when disabled and remembers
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "history-debug@comma.local",
-      token: "comma_sess_history_debug",
+      email: "history-debug@tilde.local",
+      token: "tilde_sess_history_debug",
     });
     await page.goto("/");
     const participant = page.getByTestId("session-history-participant");
@@ -81,7 +81,7 @@ test("Session history is opt-in, releases open views when disabled and remembers
     const savedEnabled = () =>
       page.evaluate(
         () =>
-          JSON.parse(localStorage.getItem("comma.client-settings") ?? "{}")
+          JSON.parse(localStorage.getItem("tilde.client-settings") ?? "{}")
             .sessionHistoryEnabled
       );
     await expect(page.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
@@ -132,7 +132,7 @@ test("Session history is opt-in, releases open views when disabled and remembers
       if (index === -1) break;
       const node = nodes.nth(index);
       await node.locator(":scope > summary").click();
-      await expect(node.locator(":scope > .comma-session-json-children")).toBeVisible();
+      await expect(node.locator(":scope > .tilde-session-json-children")).toBeVisible();
     }
     expect(JSON.parse((await tree.textContent())!).content.content).toBe(originalInput);
     await inputRow.locator(":scope > details > summary").click();
@@ -144,7 +144,7 @@ test("Session history is opt-in, releases open views when disabled and remembers
     // The rail opens Settings as a modal over Home. The `/settings` deep link
     // would leave Home and close the Chat Sidebar with the Session in it.
     await page
-      .locator(".comma-sidebar-body")
+      .locator(".tilde-sidebar-body")
       .getByRole("button", { name: "Settings", exact: true })
       .click();
     await page

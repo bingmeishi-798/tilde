@@ -1,5 +1,5 @@
-import { COALESCE_MS } from "@comma/core-kernel";
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { COALESCE_MS } from "@tilde/core-kernel";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { DriveSearchValue } from "../src/contract.ts";
 import { comparable, replay } from "../src/testing/replay.ts";

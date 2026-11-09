@@ -1,4 +1,4 @@
-# Comma documentation
+# Tilde documentation
 
 This directory holds current engineering contracts and the Chinese product manual.
 [AGENTS.md](../AGENTS.md) sets the documentation scope and budget.

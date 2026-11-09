@@ -1,9 +1,9 @@
-import { act, render, screen } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { act, render, screen } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { describe, expect, it } from "vitest";
 import {
   DesktopAppPromptHost,
-  commaDesktopDownloadUrl,
+  tildeDesktopDownloadUrl,
   requestDesktopApp,
 } from "../components/DesktopAppPrompt";
 
@@ -28,21 +28,17 @@ describe("desktop app prompt", () => {
 
     act(() => requestDesktopApp("voice"));
     expect(
-      screen.getByRole("dialog", { name: "Get the Comma desktop app" })
-    ).toHaveTextContent("Voice input needs the Comma desktop app.");
+      screen.getByRole("dialog", { name: "Get the Tilde desktop app" })
+    ).toHaveTextContent("Voice input needs the Tilde desktop app.");
 
     act(() => requestDesktopApp("computer-use"));
     expect(
-      screen.getByRole("dialog", { name: "Get the Comma desktop app" })
-    ).toHaveTextContent("Computer use needs the Comma app for Mac.");
+      screen.getByRole("dialog", { name: "Get the Tilde desktop app" })
+    ).toHaveTextContent("Computer use needs the Tilde app for Mac.");
   });
 
   it("starts the macOS download only for a Mac reader", () => {
-    expect(commaDesktopDownloadUrl(macUserAgent)).toBe(
-      "https://comma.surf/download?start=mac"
-    );
-    expect(commaDesktopDownloadUrl(windowsUserAgent)).toBe(
-      "https://comma.surf/download"
-    );
+    expect(tildeDesktopDownloadUrl(macUserAgent)).toBe("/download?start=mac");
+    expect(tildeDesktopDownloadUrl(windowsUserAgent)).toBe("/download");
   });
 });

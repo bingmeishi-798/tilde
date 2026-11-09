@@ -64,8 +64,8 @@ theorem resident_step_observer_simulation {framing : CodecFraming} {versions : V
     {before after : ResidentWorld} {tracked : List FactProtocol.Observer} {abstract : FactProtocol.State}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before)
     (relation : ObserverRelation tracked before.store abstract) (step : ResidentStep versions before after) :
     ∃ next, FactProtocol.Trace abstract next ∧ ObserverRelation tracked after.store next := by
@@ -76,8 +76,8 @@ theorem resident_trace_observer_simulation {framing : CodecFraming} {versions : 
     {before after : ResidentWorld} {tracked : List FactProtocol.Observer} {abstract : FactProtocol.State}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before) (relation : ObserverRelation tracked before.store abstract)
     (trace : ResidentTrace versions before after) :
     ∃ next, FactProtocol.Trace abstract next ∧ ObserverRelation tracked after.store next := by
@@ -93,8 +93,8 @@ theorem ResidentReachable.observer_simulation {framing : CodecFraming} {versions
     {world : ResidentWorld} {past : List ResidentWorld} (tracked : List FactProtocol.Observer)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : ResidentReachable versions world past) :
     ∃ abstract, FactProtocol.Trace {} abstract ∧ ObserverRelation tracked world.store abstract := by
   induction execution with

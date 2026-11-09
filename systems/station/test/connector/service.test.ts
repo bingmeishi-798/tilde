@@ -155,12 +155,12 @@ test("an instance's connection gets the app's commands first on its PATH and the
     path,
     JSON.stringify({
       connector: { server: "https://salix.test", connector_token: "tok", root: tempDir() },
-      electron: { bin_dir: "/app/bin", env: { COMMA_CLIENT_CONTROL_URL: "http://127.0.0.1:9", SYNCH_DATA_DIR: "/synch" } },
+      electron: { bin_dir: "/app/bin", env: { TILDE_CLIENT_CONTROL_URL: "http://127.0.0.1:9", SYNCH_DATA_DIR: "/synch" } },
     }),
   );
   const cfg = await run(instanceConfig(path, { PATH: "/usr/bin" }));
   assert.equal(cfg?.env.PATH, "/app/bin:/usr/bin");
-  assert.equal(cfg?.env.COMMA_CLIENT_CONTROL_URL, "http://127.0.0.1:9");
+  assert.equal(cfg?.env.TILDE_CLIENT_CONTROL_URL, "http://127.0.0.1:9");
   assert.equal(cfg?.env.SYNCH_DATA_DIR, "/synch");
 });
 
@@ -171,7 +171,7 @@ test("Salix places its Workload's station in the Group's workspace, as an enroll
   const call = (method: string, params: Record<string, unknown> = {}) => Effect.runPromise(c.dispatchForTest(method, method, params)) as Promise<Record<string, any>>;
   const { station } = await call("station_identity");
   assert.equal(station, loadKey(data).id);
-  const where = { origin: "https://salix.test", provider: "comma", workspace: "ws_group", workspace_name: "Team", name: "Cloud VM", relay_urls: ["https://relay.test"], grant_keys: [], gateway_keys: ["g1"] };
+  const where = { origin: "https://salix.test", provider: "tilde", workspace: "ws_group", workspace_name: "Team", name: "Cloud VM", relay_urls: ["https://relay.test"], grant_keys: [], gateway_keys: ["g1"] };
 
   const elsewhere = await Effect.runPromiseExit(c.dispatchForTest("p", "station_place", { ...where, station: "f".repeat(64) }));
   assert.ok(Exit.isFailure(elsewhere), "a place for another key was taken");
@@ -179,7 +179,7 @@ test("Salix places its Workload's station in the Group's workspace, as an enroll
 
   assert.deepEqual(await call("station_place", { ...where, station }), { placed: true });
   const state = readState(data)!;
-  assert.deepEqual([state.provider, state.origin, state.workspace, state.station, state.relay_url, state.gateway_keys], ["comma", "https://salix.test", "ws_group", station, "https://relay.test", ["g1"]]);
+  assert.deepEqual([state.provider, state.origin, state.workspace, state.station, state.relay_url, state.gateway_keys], ["tilde", "https://salix.test", "ws_group", station, "https://relay.test", ["g1"]]);
   await Effect.runPromise(c.close());
 
   // A device's connector joins its workspace by enrolling: Salix does not place it.

@@ -1,9 +1,9 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- A source's Routine cards are one labelled group of actions, not a form, so fieldset does not fit. */
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { SourceContext } from "./SourceContext";
 import { useTaskSummary, useArchiveAction } from "../tasks/useTaskArchive";
 import { useProductInboxSnapshot } from "../../product-inbox";
-import { TaskArchiveMenu } from "@comma/ui/components/task-workspace/TaskArchiveMenu";
+import { TaskArchiveMenu } from "@tilde/ui/components/task-workspace/TaskArchiveMenu";
 import type {
   RecommendationAction,
   RecommendationCard,
@@ -12,35 +12,35 @@ import type {
   RecommendationGeneratedCard,
   RecommendationQuoteLine,
   RecommendationSource,
-} from "@comma/recommendation-contract";
+} from "@tilde/recommendation-contract";
 import {
   recommendationGeneratedCardSchema,
   recommendationLimits,
-} from "@comma/recommendation-contract";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+} from "@tilde/recommendation-contract";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   CircleMinusOutlineIcon,
   DragHandleIcon,
   LoadingCircleIcon,
   ReloadIcon,
   SettingsSliderThreeIcon,
-} from "@comma/ui/components/icons";
-import { Dropdown } from "@comma/ui/components/dropdown";
+} from "@tilde/ui/components/icons";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import {
   GithubProviderLogo,
   GoogleDriveProviderLogo,
   LinearProviderLogo,
   normalizeProviderBrandName,
   SlackProviderLogo,
-} from "@comma/ui/components/provider-brand-logos";
-import { HoverCard } from "@comma/ui/components/hover-card";
+} from "@tilde/ui/components/provider-brand-logos";
+import { HoverCard } from "@tilde/ui/components/hover-card";
 import {
   isReducedMotionEnabled,
   motionDuration,
   motionEasing,
   spacing,
-} from "@comma/ui/tokens";
+} from "@tilde/ui/tokens";
 import {
   LinkContextMenu,
   type LinkContextMenuAction,
@@ -48,11 +48,11 @@ import {
   MenuItem,
   MenuPopover,
   useTextEditContextMenuState,
-} from "@comma/ui/components/menu";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { toast } from "@comma/ui/components/toast";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/menu";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { toast } from "@tilde/ui/components/toast";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -78,7 +78,7 @@ import {
   GridListItem,
   useDragAndDrop,
 } from "react-aria-components";
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import {
   nativePlatformClipboard,
   openNativePlatformExternalUrl,
@@ -225,14 +225,14 @@ type RoutinePointerDrag = {
 };
 
 const emptyRoutineCardIds: ReadonlySet<string> = new Set<string>();
-const routineCardDragType = "application/x-comma-routine-card-id";
+const routineCardDragType = "application/x-tilde-routine-card-id";
 
 function setRoutineDragCursor(active: boolean) {
   if (typeof document === "undefined") return;
   if (active) {
-    document.documentElement.setAttribute("data-comma-routine-dragging", "true");
+    document.documentElement.setAttribute("data-tilde-routine-dragging", "true");
   } else {
-    document.documentElement.removeAttribute("data-comma-routine-dragging");
+    document.documentElement.removeAttribute("data-tilde-routine-dragging");
   }
 }
 
@@ -316,8 +316,8 @@ export const RecommendationRail = memo(function RecommendationRail({
   onUsePrompt,
   workspaceId,
 }: RecommendationRailProps) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   // The core reads the briefing while the rail shows (and again as runs, discovery and the delivery need).
   const call = useCall();
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -559,8 +559,8 @@ export const RecommendationRail = memo(function RecommendationRail({
       return;
     }
     // Every prompt action stages its text in the composer; the user decides
-    // whether to send. Nothing goes to Comma without an explicit send from the input.
-    const member = action.type === "send_to_comma" ? action : undefined;
+    // whether to send. Nothing goes to Tilde without an explicit send from the input.
+    const member = action.type === "send_to_tilde" ? action : undefined;
     onUsePrompt({
       source:
         resolveRecommendationSource(sources, member?.sourceId) ??
@@ -603,7 +603,7 @@ export const RecommendationRail = memo(function RecommendationRail({
         void openNativePlatformExternalUrl(url);
         return;
       }
-      if (action === "open-in-comma") {
+      if (action === "open-in-tilde") {
         onOpenUrl(url);
         return;
       }
@@ -629,10 +629,10 @@ export const RecommendationRail = memo(function RecommendationRail({
   const reconnectNotice =
     reconnectNames.length > 0 ? (
       <div
-        className="comma-recommendations-reconnect"
+        className="tilde-recommendations-reconnect"
         data-testid="routine-reconnect-notice"
       >
-        <p className="comma-recommendations-empty-copy">
+        <p className="tilde-recommendations-empty-copy">
           {messages.recommendations_source_needs_reconnect({
             names: new Intl.ListFormat(locale, { type: "conjunction" }).format(
               reconnectNames
@@ -686,7 +686,7 @@ export const RecommendationRail = memo(function RecommendationRail({
   return (
     <RecommendationLinkPreviewProvider boundaryRef={railRef} workspaceId={workspaceId}>
       <div
-        className="comma-recommendations"
+        className="tilde-recommendations"
         data-state={isRefreshing ? "refreshing" : (envelope?.state ?? "loading")}
         onContextMenuCapture={handleContextMenuCapture}
         ref={railRef}
@@ -700,8 +700,8 @@ export const RecommendationRail = memo(function RecommendationRail({
         ) : null}
         {envelope?.snapshot || initialLoading ? (
           <ScrollArea
-            className="comma-recommendations-scroll"
-            contentClassName="comma-recommendations-content"
+            className="tilde-recommendations-scroll"
+            contentClassName="tilde-recommendations-content"
             edgeEffect="mask"
             orientation="vertical"
             scrollbarVisibility="scroll"
@@ -720,7 +720,7 @@ export const RecommendationRail = memo(function RecommendationRail({
             {routinesToolbar}
             {staleSince ? (
               <p
-                className="comma-recommendations-stale"
+                className="tilde-recommendations-stale"
                 data-testid="routine-stale-notice"
               >
                 {messages.recommendations_stale({ time: staleSince })}
@@ -764,7 +764,7 @@ export const RecommendationRail = memo(function RecommendationRail({
                 sources={envelope?.settings.sources}
                 testId="recommendations-generating"
               >
-                <p className="comma-recommendations-empty-copy comma-recommendations-generating comma-shiny-text">
+                <p className="tilde-recommendations-empty-copy tilde-recommendations-generating tilde-shiny-text">
                   {messages.recommendations_generating()}
                 </p>
               </RecommendationsEmptyState>
@@ -773,7 +773,7 @@ export const RecommendationRail = memo(function RecommendationRail({
                 sources={envelope.settings.sources}
                 testId="recommendations-discovering"
               >
-                <p className="comma-recommendations-empty-copy">
+                <p className="tilde-recommendations-empty-copy">
                   {messages.recommendations_discovering_sources()}
                 </p>
               </RecommendationsEmptyState>
@@ -782,7 +782,7 @@ export const RecommendationRail = memo(function RecommendationRail({
                 sources={envelope?.settings.sources}
                 testId="recommendations-ready"
               >
-                <p className="comma-recommendations-empty-copy">
+                <p className="tilde-recommendations-empty-copy">
                   {envelope.lastError === "renderer_declined"
                     ? messages.recommendations_nothing_new()
                     : messages.recommendations_ready()}
@@ -793,12 +793,12 @@ export const RecommendationRail = memo(function RecommendationRail({
                 sources={envelope?.settings.sources}
                 testId="recommendations-empty"
               >
-                <p className="comma-recommendations-empty-copy">
+                <p className="tilde-recommendations-empty-copy">
                   {messages.recommendations_empty()}
                 </p>
                 {onConnectApps ? (
                   <Button
-                    className="comma-recommendations-empty-action h-7 px-lg"
+                    className="tilde-recommendations-empty-action h-7 px-lg"
                     hierarchy="secondary-gray"
                     onPress={onConnectApps}
                     size="sm"
@@ -815,7 +815,7 @@ export const RecommendationRail = memo(function RecommendationRail({
           labels={{
             ariaLabel: messages.chat_link_menu(),
             copyLink: messages.chat_copy_link(),
-            openInComma: messages.chat_open_in_comma(),
+            openInTilde: messages.chat_open_in_tilde(),
             openInExternalBrowser: messages.chat_open_in_external_browser(),
           }}
           onAction={handleLinkMenuAction}
@@ -828,7 +828,7 @@ export const RecommendationRail = memo(function RecommendationRail({
   );
 });
 
-// Decorative sample of the apps Comma briefs from, shown before any source is
+// Decorative sample of the apps Tilde briefs from, shown before any source is
 // connected; once sources exist their own marks are shown instead.
 const sampleSourceLogos = [
   <LinearProviderLogo key="linear" />,
@@ -853,8 +853,8 @@ function RecommendationsEmptyState({
     .filter((source) => source.enabled)
     .slice(0, maxEmptyStateSourceLogos);
   return (
-    <div className="comma-recommendations-empty-state" data-testid={testId}>
-      <div aria-hidden="true" className="comma-recommendations-empty-logos">
+    <div className="tilde-recommendations-empty-state" data-testid={testId}>
+      <div aria-hidden="true" className="tilde-recommendations-empty-logos">
         {connectedSources.length > 0
           ? connectedSources.map((source) => (
               <LinkProviderIcon key={source.connectionId} source={source} />
@@ -923,7 +923,7 @@ function RoutinesToolbar({
   onVisibilityChange: (cardId: string, visible: boolean) => void;
   sources: readonly RecommendationSource[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [isOpen, setIsOpen] = useState(false);
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
@@ -999,7 +999,7 @@ function RoutinesToolbar({
     return () => observer.disconnect();
   }, [animateRoutineRowsFromTops, hasRoutineCards, isOpen]);
   const clearRoutinePointerTransforms = useCallback(() => {
-    routineListRef.current?.style.removeProperty("--comma-routines-drag-shift");
+    routineListRef.current?.style.removeProperty("--tilde-routines-drag-shift");
     routineRowRefs.current.forEach((row) => {
       row.removeAttribute("data-pointer-dragging");
       row.removeAttribute("data-routine-drag-shift");
@@ -1021,7 +1021,7 @@ function RoutinesToolbar({
       drag.startClientY += consumedThreshold;
       pointerDeltaY -= consumedThreshold;
       routineListRef.current?.style.setProperty(
-        "--comma-routines-drag-shift",
+        "--tilde-routines-drag-shift",
         `${drag.rowHeight}px`
       );
       setRoutineDragCursor(true);
@@ -1267,22 +1267,22 @@ function RoutinesToolbar({
   );
 
   return (
-    <div className="comma-recommendations-heading">
+    <div className="tilde-recommendations-heading">
       <h2>{messages.recommendations_title()}</h2>
-      <div className="comma-recommendations-heading-actions">
+      <div className="tilde-recommendations-heading-actions">
         <Tooltip
           content={messages.recommendations_refresh_tooltip()}
           placement="bottom"
         >
           <ShellIconButtonControl
             aria-label={messages.common_refresh()}
-            className="comma-recommendations-refresh-control"
+            className="tilde-recommendations-refresh-control"
             data-no-press-feedback
             icon={
               isRefreshing ? (
-                <LoadingCircleIcon className="comma-input-icon motion-safe:animate-spin" />
+                <LoadingCircleIcon className="tilde-input-icon motion-safe:animate-spin" />
               ) : (
-                <ReloadIcon className="comma-input-icon" />
+                <ReloadIcon className="tilde-input-icon" />
               )
             }
             isDisabled={isRefreshDisabled}
@@ -1296,25 +1296,25 @@ function RoutinesToolbar({
           >
             <ShellIconButtonControl
               aria-label={messages.recommendations_customize()}
-              className="comma-recommendations-heading-control"
+              className="tilde-recommendations-heading-control"
               data-no-press-feedback
-              icon={<SettingsSliderThreeIcon className="comma-input-icon" />}
+              icon={<SettingsSliderThreeIcon className="tilde-input-icon" />}
             />
           </Tooltip>
           <MenuPopover
-            className="comma-routines-popover"
+            className="tilde-routines-popover"
             offset={spacing.md}
             placement="right top"
           >
             <AriaDialog
               aria-label={messages.recommendations_customize()}
-              className="comma-routines-panel"
+              className="tilde-routines-panel"
               data-has-cards={cards.length > 0 ? "true" : "false"}
             >
               {cards.length > 0 ? (
                 <ScrollArea
-                  className="comma-routines-card-scroll"
-                  contentClassName="comma-routines-card-scroll-content"
+                  className="tilde-routines-card-scroll"
+                  contentClassName="tilde-routines-card-scroll-content"
                   edgeEffect="mask"
                   orientation="vertical"
                   ref={routineScrollViewportRef}
@@ -1323,7 +1323,7 @@ function RoutinesToolbar({
                 >
                   <GridList
                     aria-label={messages.recommendations_customize()}
-                    className="comma-routines-card-list"
+                    className="tilde-routines-card-list"
                     dependencies={[hiddenCardIds, sources, visibilityItems]}
                     dragAndDropHooks={directManipulationDragAndDropHooks}
                     items={cards}
@@ -1338,13 +1338,13 @@ function RoutinesToolbar({
                       );
                       return (
                         <GridListItem
-                          className="comma-routines-card-row"
+                          className="tilde-routines-card-row"
                           id={card.id}
                           ref={(element) => registerRoutineRow(card.id, element)}
                           textValue={displayTitle}
                         >
                           <span
-                            className="comma-routines-card-drag-hit-area"
+                            className="tilde-routines-card-drag-hit-area"
                             onLostPointerCapture={(event) => {
                               if (
                                 routinePointerDrag.current?.pointerId ===
@@ -1390,21 +1390,21 @@ function RoutinesToolbar({
                               aria-label={messages.recommendations_card_reorder({
                                 title: displayTitle,
                               })}
-                              className="comma-routines-card-drag-handle"
+                              className="tilde-routines-card-drag-handle"
                               slot="drag"
                             >
                               <DragHandleIcon aria-hidden="true" />
                             </AriaButton>
                           </span>
                           <RecommendationCardLogo card={card} sources={sources} />
-                          <span className="comma-routines-card-title">
+                          <span className="tilde-routines-card-title">
                             {displayTitle}
                           </span>
                           <Dropdown
                             ariaLabel={messages.recommendations_card_visibility({
                               title: displayTitle,
                             })}
-                            className="comma-routines-card-visibility"
+                            className="tilde-routines-card-visibility"
                             items={visibilityItems}
                             onChange={(value) =>
                               onVisibilityChange(card.id, value === "show")
@@ -1421,7 +1421,7 @@ function RoutinesToolbar({
               ) : null}
               <Menu
                 aria-label={messages.recommendations_settings()}
-                className="comma-routines-panel-actions"
+                className="tilde-routines-panel-actions"
                 onAction={() => setIsOpen(false)}
                 variant="embedded"
               >
@@ -1484,12 +1484,12 @@ function RecommendationFallbackCardView({
   return (
     <div
       aria-label={origin.name}
-      className="comma-recommendation-card"
+      className="tilde-recommendation-card"
       data-template="fallback"
       role="group"
     >
-      <article className="comma-recommendation-task-card">
-        <p className="comma-recommendation-task-objective">{card.fallbackText}</p>
+      <article className="tilde-recommendation-task-card">
+        <p className="tilde-recommendation-task-objective">{card.fallbackText}</p>
         <RecommendationSourceOrigin {...origin} />
       </article>
     </div>
@@ -1546,7 +1546,7 @@ export function RecommendationTextListCard({
   return (
     <div
       aria-label={origin.name}
-      className="comma-recommendation-card"
+      className="tilde-recommendation-card"
       data-template={card.template}
       role="group"
     >
@@ -1575,11 +1575,11 @@ export function RecommendationTextListCard({
       {card.footerAction ? (
         <button
           aria-label={card.footerAction.label}
-          className="comma-recommendation-task-card comma-recommendation-footer-action"
+          className="tilde-recommendation-task-card tilde-recommendation-footer-action"
           onClick={() => onAction(card.footerAction!)}
           type="button"
         >
-          <span className="comma-recommendation-task-objective">
+          <span className="tilde-recommendation-task-objective">
             {card.footerAction.label}
           </span>
           <RecommendationSourceOrigin {...origin} />
@@ -1612,12 +1612,12 @@ function rowSourceItem(
 
 // A member row's prompt is the member's own task title, then its source URL.
 // Sent as is, the imperative would hand the member's part, such as a decision,
-// to Comma. The composer asks Comma for help with it in the member's first person.
+// to Tilde. The composer asks Tilde for help with it in the member's first person.
 function recommendationComposerText(
   action: Extract<RecommendationAction, { prompt: string }>,
-  messages: ReturnType<typeof useCommaMessages>
+  messages: ReturnType<typeof useTildeMessages>
 ) {
-  if (action.type !== "send_to_comma" || !action.memberTask) return action.prompt;
+  if (action.type !== "send_to_tilde" || !action.memberTask) return action.prompt;
   // "Decide whether..." follows "Help me" in lower case. A leading name such
   // as "GitHub" or "PR" keeps its case.
   const task = action.prompt.replace(/^[A-Z](?=[a-z]+\b)/, (letter) =>
@@ -1639,7 +1639,7 @@ function linkTaskAction(
     requiresConfirmation: true,
     ...(link.sourceId ? { sourceId: link.sourceId } : {}),
     sourceUrl: link.href,
-    type: "send_to_comma",
+    type: "send_to_tilde",
   };
 }
 
@@ -1679,7 +1679,7 @@ function RecommendationTextItem({
   origin: RecommendationOrigin;
   sources: readonly RecommendationSource[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const sourceItem = onDismiss ? rowSourceItem(item) : undefined;
   // A row that is only its source link is the member's task: the card leads
   // with the task's objective (the link's label without one), then quotes the
@@ -1691,22 +1691,22 @@ function RecommendationTextItem({
   const linkedTask = linkedRowTask(item);
 
   return (
-    <div className="comma-recommendation-task-card comma-recommendation-text-item">
+    <div className="tilde-recommendation-task-card tilde-recommendation-text-item">
       <button
         aria-label={linkedTask?.label ?? item.action.label}
-        className="comma-recommendation-text-item-action"
+        className="tilde-recommendation-text-item-action"
         onClick={() =>
           linkedTask ? onOpenTask(linkedTask.conversationId) : onAction(item.action)
         }
         type="button"
       />
       {sourceLink ? (
-        <p className="comma-recommendation-task-objective">
+        <p className="tilde-recommendation-task-objective">
           {sourceLink.objective ?? sourceLink.label}
         </p>
       ) : (
         <RecommendationDocument
-          className="comma-recommendation-task-objective comma-recommendation-text-item-content"
+          className="tilde-recommendation-task-objective tilde-recommendation-text-item-content"
           onAction={onAction}
           fallbackAction={item.action}
           onOpenTask={onOpenTask}
@@ -1719,7 +1719,7 @@ function RecommendationTextItem({
       {sourceLink?.quote ? (
         <blockquote
           aria-label={messages.recommendations_source_context()}
-          className="comma-recommendation-source-detail"
+          className="tilde-recommendation-source-detail"
         >
           <SourceContext lines={sourceLink.quote} onOpenUrl={onOpenUrl} />
         </blockquote>
@@ -1729,7 +1729,7 @@ function RecommendationTextItem({
         <Tooltip content={messages.recommendations_dismiss()} placement="top">
           <button
             aria-label={messages.recommendations_dismiss()}
-            className="comma-recommendation-row-dismiss"
+            className="tilde-recommendation-row-dismiss"
             data-testid="routine-row-dismiss"
             onClick={() => onDismiss(sourceItem)}
             type="button"
@@ -1755,7 +1755,7 @@ export function RecommendationMediaListCard({
   return (
     <div
       aria-label={origin.name}
-      className="comma-recommendation-card"
+      className="tilde-recommendation-card"
       data-template={card.template}
       role="group"
     >
@@ -1816,7 +1816,7 @@ function isRenderableAction(value: unknown): value is RecommendationAction {
   if (value.type === "open_url") {
     return "href" in value && typeof value.href === "string";
   }
-  if (value.type === "open_task_form" || value.type === "send_to_comma") {
+  if (value.type === "open_task_form" || value.type === "send_to_tilde") {
     return "prompt" in value && typeof value.prompt === "string";
   }
   return false;
@@ -1834,12 +1834,12 @@ function RecommendationMediaItem({
   const safeImageUrl = useLinkPreviewMediaUrl(item.imageUrl);
   return (
     <button
-      className="comma-recommendation-task-card comma-recommendation-media-item"
+      className="tilde-recommendation-task-card tilde-recommendation-media-item"
       data-has-image={safeImageUrl ? "true" : "false"}
       onClick={() => onAction(item.action)}
       type="button"
     >
-      <span className="comma-recommendation-media-item-body">
+      <span className="tilde-recommendation-media-item-body">
         {safeImageUrl ? <img alt="" src={safeImageUrl} /> : null}
         <span>
           <strong>{item.title}</strong>
@@ -1873,7 +1873,7 @@ function RecommendationLinkHoverCard({
   };
   source: RecommendationSource | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const previewContext = useContext(RecommendationLinkPreviewContext);
   // Read lazily, once the card first opens; an excerpt admitted with the snapshot needs none.
   const [preview, handleOpenChange] = useLinkPreview(
@@ -1892,11 +1892,11 @@ function RecommendationLinkHoverCard({
     return (
       <HoverCard
         boundaryRef={previewContext?.boundaryRef}
-        className="comma-recommendation-prompt-hover-card comma-recommendation-source-detail-card"
+        className="tilde-recommendation-prompt-hover-card tilde-recommendation-source-detail-card"
         content={
           <ScrollArea
-            className="comma-recommendation-source-scroll"
-            contentClassName="comma-recommendation-source-card"
+            className="tilde-recommendation-source-scroll"
+            contentClassName="tilde-recommendation-source-card"
             orientation="vertical"
             edgeEffect="none"
           >
@@ -1904,11 +1904,11 @@ function RecommendationLinkHoverCard({
                 quoted source words under it are its evidence, and the last
                 line names their source. */}
             {link.objective ? (
-              <p className="comma-recommendation-task-objective">{link.objective}</p>
+              <p className="tilde-recommendation-task-objective">{link.objective}</p>
             ) : null}
             <blockquote
               aria-label={messages.recommendations_source_context()}
-              className="comma-recommendation-source-detail"
+              className="tilde-recommendation-source-detail"
             >
               <SourceContext lines={link.quote} onOpenUrl={onOpenUrl} />
             </blockquote>
@@ -1934,8 +1934,8 @@ function RecommendationLinkHoverCard({
     <HoverCard
       className={
         preview
-          ? "comma-recommendation-prompt-hover-card comma-recommendation-link-hover-card comma-recommendation-rich-link-hover-card"
-          : "comma-recommendation-prompt-hover-card comma-recommendation-link-hover-card"
+          ? "tilde-recommendation-prompt-hover-card tilde-recommendation-link-hover-card tilde-recommendation-rich-link-hover-card"
+          : "tilde-recommendation-prompt-hover-card tilde-recommendation-link-hover-card"
       }
       content={
         preview === "loading" ? (
@@ -1943,16 +1943,16 @@ function RecommendationLinkHoverCard({
         ) : preview ? (
           <LinkPreviewCard preview={preview} source={source} />
         ) : (
-          <div className="comma-recommendation-link-preview">
+          <div className="tilde-recommendation-link-preview">
             <span
               aria-hidden="true"
-              className="comma-recommendation-link-preview-thumb"
+              className="tilde-recommendation-link-preview-thumb"
             >
               <LinkProviderIcon source={source} />
             </span>
-            <div className="comma-recommendation-link-preview-body">
+            <div className="tilde-recommendation-link-preview-body">
               <strong>{link.label}</strong>
-              <span className="comma-recommendation-link-preview-url" title={link.href}>
+              <span className="tilde-recommendation-link-preview-url" title={link.href}>
                 {source?.appName ? `${source.appName} · ${destination}` : destination}
               </span>
             </div>
@@ -1991,7 +1991,7 @@ export function RecommendationSummary({
   pending?: boolean;
   sources?: readonly RecommendationSource[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const split = splitRecommendationSummary(parts, fallbackTitle);
   const body = split.body;
   // The briefing heading is a fixed greeting, not model output. The split still
@@ -2001,13 +2001,13 @@ export function RecommendationSummary({
   const title = greetingName ? briefingGreeting(messages, greetingName) : split.title;
 
   return (
-    <section className="comma-recommendations-summary">
-      <Heading className="comma-recommendations-summary-title">{title}</Heading>
+    <section className="tilde-recommendations-summary">
+      <Heading className="tilde-recommendations-summary-title">{title}</Heading>
       {pending ? (
         <RecommendationsSkeleton groups={summarySkeletonLines} />
       ) : body.length > 0 ? (
         <RecommendationDocument
-          className="comma-recommendations-summary-body"
+          className="tilde-recommendations-summary-body"
           onAction={onAction}
           onOpenTask={onOpenTask}
           onOpenUrl={onOpenUrl}
@@ -2027,7 +2027,7 @@ export function RecommendationSummary({
  * model's prose stays in the body.
  */
 export function briefingGreeting(
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   name: string,
   now: Date = new Date(uiClock.now())
 ): string {
@@ -2103,7 +2103,7 @@ export function RecommendationDocument({
                 source={source}
               >
                 <button
-                  className="comma-recommendation-inline comma-recommendation-inline-link comma-recommendation-inline-source"
+                  className="tilde-recommendation-inline tilde-recommendation-inline-link tilde-recommendation-inline-source"
                   data-variant={variant}
                   data-source-detail={part.link.quote ? "true" : undefined}
                   onClick={() =>
@@ -2126,12 +2126,12 @@ export function RecommendationDocument({
           if (part.kind === "inline-task") {
             const source = resolveRecommendationSource(sources, part.task.sourceId);
             const sourceClassName = part.task.sourceId
-              ? " comma-recommendation-inline-source"
+              ? " tilde-recommendation-inline-source"
               : "";
             return (
               <VisibleRecommendationTask id={part.task.conversationId}>
                 <button
-                  className={`comma-recommendation-inline${sourceClassName}`}
+                  className={`tilde-recommendation-inline${sourceClassName}`}
                   data-variant={variant}
                   onClick={() => onOpenTask(part.task.conversationId)}
                   type="button"
@@ -2155,7 +2155,7 @@ export function RecommendationDocument({
         final
         inlineElements={compiled.inlineElements}
         nodes={compiled.nodes}
-        streamId="comma-recommendation-document"
+        streamId="tilde-recommendation-document"
       />
     </div>
   );
@@ -2188,7 +2188,7 @@ function RecommendationCardLogo({
       : undefined;
 
   return (
-    <span className="comma-recommendation-card-logo" aria-hidden="true">
+    <span className="tilde-recommendation-card-logo" aria-hidden="true">
       <LinkProviderIcon source={source} />
     </span>
   );
@@ -2215,11 +2215,11 @@ function recommendationCardOrigin(
 
 function RecommendationSourceOrigin({ name, source }: RecommendationOrigin) {
   return (
-    <span className="comma-recommendation-source-origin">
-      <span aria-hidden="true" className="comma-recommendation-source-origin-mark">
+    <span className="tilde-recommendation-source-origin">
+      <span aria-hidden="true" className="tilde-recommendation-source-origin-mark">
         <LinkProviderIcon source={source} />
       </span>
-      <span className="comma-recommendation-source-origin-name">{name}</span>
+      <span className="tilde-recommendation-source-origin-name">{name}</span>
     </span>
   );
 }

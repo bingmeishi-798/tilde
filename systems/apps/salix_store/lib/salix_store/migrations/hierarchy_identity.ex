@@ -31,7 +31,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       case HierarchyIdMigration.phase_complete?(:s3, seed) do
         {:ok, true} ->
           stats = %{migrated: 0, unchanged: 0}
-          CommaLog.log("migrate_salix_hierarchy_identity_already_complete", stats)
+          TildeLog.log("migrate_salix_hierarchy_identity_already_complete", stats)
           {:ok, stats}
 
         {:ok, false} ->
@@ -84,7 +84,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       |> migrate_phase(:timers, &migrate_timer_keys(&1, context))
       |> migrate_phase(:rewrite_ctl, &rewrite_prefix(&1, "ctl/", context))
       |> migrate_phase(:rewrite_meet, &rewrite_prefix(&1, "meet/", context))
-      |> migrate_phase(:rewrite_comma, &rewrite_prefix(&1, "comma/", context))
+      |> migrate_phase(:rewrite_tilde, &rewrite_prefix(&1, "tilde/", context))
 
     refresh_inventory!(inventory)
 
@@ -98,7 +98,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       {:error, reason} -> abort({:mark_s3_completion_failed, reason})
     end
 
-    CommaLog.log("migrate_salix_hierarchy_identity", stats)
+    TildeLog.log("migrate_salix_hierarchy_identity", stats)
     {:ok, stats}
   end
 
@@ -120,14 +120,14 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
   defp load_seed!(source), do: abort({:invalid_identity_seed, source})
 
   defp collect_identity!(seed, inventory) do
-    comma_workspaces = collect_comma_workspaces!(inventory)
+    tilde_workspaces = collect_tilde_workspaces!(inventory)
     group_owner_hints = collect_group_owner_hints!(inventory)
-    tenants = collect_tenants!(seed.tenants, comma_workspaces, group_owner_hints, inventory)
+    tenants = collect_tenants!(seed.tenants, tilde_workspaces, group_owner_hints, inventory)
 
     groups =
-      collect_groups!(tenants, seed.groups, comma_workspaces, group_owner_hints, inventory)
+      collect_groups!(tenants, seed.groups, tilde_workspaces, group_owner_hints, inventory)
 
-    agents = collect_agents!(tenants, groups, seed.agents, comma_workspaces, inventory)
+    agents = collect_agents!(tenants, groups, seed.agents, tilde_workspaces, inventory)
 
     %{
       identity: %{tenants: tenants.mappings, groups: groups.mappings, agents: agents.mappings},
@@ -157,8 +157,8 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
     end)
   end
 
-  defp collect_comma_workspaces!(inventory) do
-    list_keys!("comma/workspaces/", inventory)
+  defp collect_tilde_workspaces!(inventory) do
+    list_keys!("tilde/workspaces/", inventory)
     |> parallel_map(fn key ->
       record = key |> S3.get() |> read_json_object!(key)
 
@@ -166,15 +166,15 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       group_id = trim(record["default_group_id"])
       agent_id = trim(record["default_agent_id"])
 
-      require!(tenant_id != "", {:comma_workspace_tenant_missing, key})
-      require!(group_id != "", {:comma_workspace_group_missing, key})
-      require!(agent_id != "", {:comma_workspace_agent_missing, key})
+      require!(tenant_id != "", {:tilde_workspace_tenant_missing, key})
+      require!(group_id != "", {:tilde_workspace_group_missing, key})
+      require!(agent_id != "", {:tilde_workspace_agent_missing, key})
 
       %{key: key, tenant_id: tenant_id, group_id: group_id, agent_id: agent_id}
     end)
   end
 
-  defp collect_tenants!(mappings, comma_workspaces, group_owner_hints, inventory) do
+  defp collect_tenants!(mappings, tilde_workspaces, group_owner_hints, inventory) do
     state = mapping_state(mappings)
 
     result =
@@ -191,7 +191,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       end)
 
     result =
-      Enum.reduce(comma_workspaces, result, fn workspace, acc ->
+      Enum.reduce(tilde_workspaces, result, fn workspace, acc ->
         {_, state} =
           canonical_id(
             acc.state,
@@ -218,7 +218,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
     |> then(&%{mappings: &1.state.mappings, records: &1.records, targets: &1.state.targets})
   end
 
-  defp collect_groups!(tenants, mappings, comma_workspaces, group_owner_hints, inventory) do
+  defp collect_groups!(tenants, mappings, tilde_workspaces, group_owner_hints, inventory) do
     state = mapping_state(mappings)
 
     result =
@@ -251,7 +251,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
       end)
 
     result =
-      Enum.reduce(comma_workspaces, result, fn workspace, acc ->
+      Enum.reduce(tilde_workspaces, result, fn workspace, acc ->
         collect_group_identity!(acc, workspace.tenant_id, workspace.group_id, tenants)
       end)
 
@@ -277,7 +277,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
     %{acc | state: state}
   end
 
-  defp collect_agents!(tenants, groups, mappings, comma_workspaces, inventory) do
+  defp collect_agents!(tenants, groups, mappings, tilde_workspaces, inventory) do
     state = mapping_state(mappings)
 
     result =
@@ -329,7 +329,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
         %{state: state, records: Map.put(acc.records, source, entry)}
       end)
 
-    comma_workspaces
+    tilde_workspaces
     |> Enum.reduce(result, fn workspace, acc ->
       target_tenant =
         canonical_parent!(workspace.tenant_id, tenants.mappings, &Ids.valid_tenant_id?/1)
@@ -813,10 +813,10 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
     verify_group_records!(context)
     verify_agent_records!(context)
     verify_vm_records!(context)
-    verify_comma_workspaces!(context)
+    verify_tilde_workspaces!(context)
     verify_site_doc_namespaces!(context)
 
-    Enum.each(["ctl/", "meet/", "comma/", "agents/"], fn prefix ->
+    Enum.each(["ctl/", "meet/", "tilde/", "agents/"], fn prefix ->
       verify_rewritten_prefix!(prefix, context)
     end)
   end
@@ -893,22 +893,22 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
     end)
   end
 
-  defp verify_comma_workspaces!(context) do
-    collect_comma_workspaces!(context.inventory)
+  defp verify_tilde_workspaces!(context) do
+    collect_tilde_workspaces!(context.inventory)
     |> parallel_each(fn workspace ->
       require!(
         Ids.valid_tenant_id?(workspace.tenant_id),
-        {:legacy_comma_tenant_remains, workspace.key}
+        {:legacy_tilde_tenant_remains, workspace.key}
       )
 
       require!(
         Ids.valid_group_id_for_tenant?(workspace.group_id, workspace.tenant_id),
-        {:legacy_comma_group_remains, workspace.key}
+        {:legacy_tilde_group_remains, workspace.key}
       )
 
       require!(
         Ids.valid_agent_id_for_group?(workspace.agent_id, workspace.group_id),
-        {:legacy_comma_agent_remains, workspace.key}
+        {:legacy_tilde_agent_remains, workspace.key}
       )
     end)
   end
@@ -1122,7 +1122,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
 
   defp rewrite_body(key, body, identity) do
     cond do
-      String.starts_with?(key, "comma/") ->
+      String.starts_with?(key, "tilde/") ->
         case Jason.decode(body) do
           {:ok, value} -> value |> rewrite_term(identity) |> encode_json()
           {:error, reason} -> abort({:decode_failed, key, reason})
@@ -1163,7 +1163,7 @@ defmodule SalixStore.Migrations.HierarchyIdentity do
 
   defp equivalent_body?(key, left, right) do
     cond do
-      String.starts_with?(key, "comma/") or String.ends_with?(key, ".json") ->
+      String.starts_with?(key, "tilde/") or String.ends_with?(key, ".json") ->
         decoded_json(left) == decoded_json(right)
 
       String.ends_with?(key, ".jsonl") ->

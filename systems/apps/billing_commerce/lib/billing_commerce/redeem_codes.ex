@@ -690,7 +690,7 @@ defmodule BillingCommerce.RedeemCodes do
     do: normalize_code(code) |> String.slice(0, 8)
 
   defp random_code,
-    do: "COMMA-" <> (SystemsRuntime.Proc.random_bytes(18) |> Base.url_encode64(padding: false))
+    do: "TILDE-" <> (SystemsRuntime.Proc.random_bytes(18) |> Base.url_encode64(padding: false))
 
   defp row_to_code([
          id,

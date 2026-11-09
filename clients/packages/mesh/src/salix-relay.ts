@@ -1,6 +1,6 @@
 // Salix as the relay of last resort, on a client's side (a station's is systems/station/src/mesh/salix-relay.ts): the
-// endpoint bound with `salixRelay` hands its packets for Salix here, and sockets to Comma's client relay
-// (`GET /v1/comma/station-relay`, one for each Workspace, each in its Group) carry them. Salix passes a packet only to
+// endpoint bound with `salixRelay` hands its packets for Salix here, and sockets to Tilde's client relay
+// (`GET /v1/tilde/station-relay`, one for each Workspace, each in its Group) carry them. Salix passes a packet only to
 // a peer in the Group of the socket it came on, so a peer's packets go on the socket that peer was last heard on;
 // until it is heard, on every socket. While no socket carries them, they are dropped, as any lost path's are: QUIC
 // sends them again, and iroh tries its other paths. Nothing here is Node's: the desktop's endpoint (station-native.ts)
@@ -108,7 +108,7 @@ export class SalixRelay {
       const carrier: Carrier = (to, data) => socket?.send(frame(to, data));
       const register = async (challenge: string) => {
         const proof = await this.#sign(
-          new TextEncoder().encode(`comma-salix-relay-v1:${ticketId}:${challenge}`)
+          new TextEncoder().encode(`tilde-salix-relay-v1:${ticketId}:${challenge}`)
         );
         socket?.send(
           JSON.stringify({

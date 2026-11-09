@@ -12,8 +12,8 @@ theorem resident_log_confirmation {framing : CodecFraming} {versions : VersionBy
     {observations events : List Term} {staged : PendingRevision.Cursor} {etag : ByteArray}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (admission : AdmissionTrace
       (CommandDriver.resident (some captured.cursor.pack) (a "start")

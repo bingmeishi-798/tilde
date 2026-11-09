@@ -10,10 +10,10 @@ test("toasts stay reachable over the Settings modal and leave it open", async ({
   await page.setViewportSize({ width: 1280, height: 800 });
   await installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "toast-top-layer@comma.local",
-    token: "comma_sess_toast_top_layer",
+    email: "toast-top-layer@tilde.local",
+    token: "tilde_sess_toast_top_layer",
   });
-  const workspacesUrl = "http://127.0.0.1:65535/v1/comma/workspaces";
+  const workspacesUrl = "http://127.0.0.1:65535/v1/tilde/workspaces";
   await page.route(workspacesUrl, (route) => route.abort("connectionrefused"));
   // A failed workspace request raises the plugins load error as a toast.
   await page.goto("/#/plugins");

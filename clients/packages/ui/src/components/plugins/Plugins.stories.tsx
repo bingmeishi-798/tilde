@@ -442,7 +442,7 @@ export const SkillDetail: Story = {
               "- Propose next-week priorities",
               "",
               "```sh",
-              "comma report --week current",
+              "tilde report --week current",
               "```",
             ].join("\n")}
             final

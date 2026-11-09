@@ -4,7 +4,7 @@ defmodule SalixVoice do
   @moduledoc """
   Voice call core: admission and carrier attach (docs/messaging-voice.md).
 
-  A carrier route (Twilio webhook, or `comma.voice.v1` over WebSocket/HTTPS) calls
+  A carrier route (Twilio webhook, or `tilde.voice.v1` over WebSocket/HTTPS) calls
   `admit/1` after it has authenticated and bound the caller, then its socket
   process calls `attach/3`. After attach the socket and the call exchange:
 

@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button } from "../Button";
 import { meetingWaveformLevel } from "./waveformLevel";
 import { PauseIcon, PlayIcon, StopIcon } from "../icons";
-import { CommaMark } from "../login/BrandMarks";
+import { TildeMark } from "../login/BrandMarks";
 import { AiInputVoiceWaveform } from "../ai-input/voice/AiInputVoiceWaveform";
 
 /** Figma 1457:17693, Frame 1686557479. One shared capture, no local recorder. */
@@ -19,17 +19,17 @@ export function MeetingRecordingBlock({
   onResume(): void;
   onStop(): void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <div
-      className="comma-recording-block"
+      className="tilde-recording-block"
       data-slot="meeting-recording-block"
       data-paused={paused || undefined}
     >
       <div className="flex items-center gap-md" data-recorder-drag-handle>
-        <CommaMark className="size-5 text-primary" viewBox="3.75 4.44 40.56 40.56" />
+        <TildeMark className="size-5 text-primary" viewBox="1.5 1.5 17 17" />
         <span
-          className={paused ? "text-mini text-disabled" : "text-mini comma-shiny-text"}
+          className={paused ? "text-mini text-disabled" : "text-mini tilde-shiny-text"}
         >
           {paused
             ? m.ui_meeting_recorder_paused()

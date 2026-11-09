@@ -159,13 +159,13 @@ export type RecordRead =
 
 /** Where the record is kept for the API origin (the device storage key; localStorage's for the page adapter). */
 export const webSessionStorageKey = (origin: string) =>
-  `comma.session-lifecycle.v1:${encodeURIComponent(origin)}`;
+  `tilde.session-lifecycle.v1:${encodeURIComponent(origin)}`;
 
 /** The Web Lock and the BroadcastChannel every context changing the origin's Cookie uses, the page adapter too. */
 export const webSessionLockName = (origin: string) =>
-  `comma.session-lifecycle.v1:${origin}`;
+  `tilde.session-lifecycle.v1:${origin}`;
 export const webSessionChannelName = (origin: string) =>
-  `comma.session-lifecycle.v1:${origin}`;
+  `tilde.session-lifecycle.v1:${origin}`;
 
 /**
  * What the next core continues of this one's snapshots (device storage): its authority, generation and revision, and
@@ -173,7 +173,7 @@ export const webSessionChannelName = (origin: string) =>
  * pages' views and expectations of the session stay valid when it finds the same session.
  */
 export const webSessionAuthorityKey = (origin: string) =>
-  `comma.session-authority.v1:${encodeURIComponent(origin)}`;
+  `tilde.session-authority.v1:${encodeURIComponent(origin)}`;
 
 export const webSessionAuthoritySchema = z.strictObject({
   authorityInstanceId: boundedId,
@@ -184,7 +184,7 @@ export const webSessionAuthoritySchema = z.strictObject({
 
 /** Where the core notes that a guest's chat waits to be imported into the next registered account. */
 export const guestImportMarkerKey = (origin: string) =>
-  `comma.guestImportPending.v1:${origin}`;
+  `tilde.guestImportPending.v1:${origin}`;
 
 export function readRecord(raw: string | null, origin: string): RecordRead {
   if (raw === null) return { kind: "missing" };

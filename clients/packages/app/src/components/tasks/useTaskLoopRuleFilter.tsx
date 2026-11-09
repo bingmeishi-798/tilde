@@ -1,14 +1,14 @@
 import {
   readTaskLoopRule,
   type TaskLoopRuleOption,
-} from "@comma/core/task-loop-filter";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { InfinityIcon } from "@comma/ui/components/icons";
+} from "@tilde/core/task-loop-filter";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { InfinityIcon } from "@tilde/ui/components/icons";
 import type {
   TaskFilterOption,
   TaskFilterSection,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import { useMemo } from "react";
 import {
   taskLoopFilterLabel,
@@ -17,7 +17,7 @@ import {
   taskLoopZoneClock,
 } from "./taskLoopLabels";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 const ALL_TASKS = "all";
 
@@ -32,8 +32,8 @@ export function useTaskLoopRuleFilter(
   selected: string | undefined,
   onChange: (key: string | undefined) => void
 ): TaskFilterSection | undefined {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   return useMemo(() => {
     if (rules.size === 0 && !selected) return undefined;
     const entries = [...rules.values()];
@@ -73,8 +73,8 @@ interface RuleRow extends TaskFilterOption {
  */
 function ruleOptions(
   entries: readonly TaskLoopRuleOption[],
-  messages: CommaMessages,
-  locale: CommaLocale
+  messages: TildeMessages,
+  locale: TildeLocale
 ): TaskFilterOption[] {
   const clock = taskLoopZoneClock();
   const rows = entries.map(({ key, cadence, count }): RuleRow => {

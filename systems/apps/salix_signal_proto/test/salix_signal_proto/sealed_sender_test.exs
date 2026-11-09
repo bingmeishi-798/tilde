@@ -247,7 +247,7 @@ defmodule SalixSignalProto.SealedSenderTest do
       end
     end
 
-    test "Comma seals and opens its own messages" do
+    test "Tilde seals and opens its own messages" do
       sender = Keys.ec_keypair(SystemsRuntime.Proc.random_bytes(32))
       recipient = Keys.ec_keypair(SystemsRuntime.Proc.random_bytes(32))
       inner = inner_bytes(sender.public)
@@ -384,7 +384,7 @@ defmodule SalixSignalProto.SealedSenderTest do
       end
     end
 
-    test "Comma's upload parses, fans out and opens for each recipient" do
+    test "Tilde's upload parses, fans out and opens for each recipient" do
       sender = Keys.ec_keypair(SystemsRuntime.Proc.random_bytes(32))
       alice = Keys.ec_keypair(SystemsRuntime.Proc.random_bytes(32))
       bob = Keys.ec_keypair(SystemsRuntime.Proc.random_bytes(32))

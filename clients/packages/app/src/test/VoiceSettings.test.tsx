@@ -3,10 +3,10 @@ import type {
   VoiceKey,
   VoicePreferences,
   VoiceValue,
-} from "@comma/core/contract";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, waitFor, within } from "@comma/test-utils/render";
+} from "@tilde/core/contract";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useVoiceSettingsCategory } from "../components/voice/useVoiceSettingsCategory";
@@ -212,7 +212,7 @@ it("sets a caller's PIN, and shows only that one is set", async () => {
   expect(t.called("voice.setPin")).toEqual([{ workspace, e164: caller, pin: "2468" }]);
 });
 
-it("shows a new voice key's plaintext and a comma-voice command once", async () => {
+it("shows a new voice key's plaintext and a tilde-voice command once", async () => {
   const t = await openVoice({ numbers: [], keys: [] });
   await t.user.click(screen.getByRole("button", { name: "New voice key" }));
   const create = within(await screen.findByRole("dialog", { name: "New voice key" }));
@@ -223,18 +223,18 @@ it("shows a new voice key's plaintext and a comma-voice command once", async () 
   expect(screen.getByTestId("voice-key-secret")).toHaveTextContent(secret);
   const example = screen.getByTestId("voice-key-example");
   expect(example).toHaveTextContent(
-    "export COMMA_VOICE_SERVER='https://salix.example.test'"
+    "export TILDE_VOICE_SERVER='https://salix.example.test'"
   );
-  expect(example).toHaveTextContent("export COMMA_VOICE_GROUP='grp_voice'");
+  expect(example).toHaveTextContent("export TILDE_VOICE_GROUP='grp_voice'");
   // The key goes to an owner-only file and reaches the CLI by --key-file,
   // never through the environment.
   expect(example).toHaveTextContent(
-    `(umask 077; printf '%s' '${secret}' > ~/.comma-voice-key)`
+    `(umask 077; printf '%s' '${secret}' > ~/.tilde-voice-key)`
   );
   expect(example).toHaveTextContent(
-    "comma-voice check --key-file ~/.comma-voice-key && comma-voice call --key-file ~/.comma-voice-key"
+    "tilde-voice check --key-file ~/.tilde-voice-key && tilde-voice call --key-file ~/.tilde-voice-key"
   );
-  expect(example).not.toHaveTextContent("COMMA_VOICE_API_KEY");
+  expect(example).not.toHaveTextContent("TILDE_VOICE_API_KEY");
   expect(t.called("voice.createKey")).toEqual([{ workspace, name: "Front desk" }]);
 
   await t.user.click(within(created).getByRole("button", { name: "Done" }));

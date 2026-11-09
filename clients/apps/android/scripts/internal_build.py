@@ -17,8 +17,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 # Local tags that record each distributed internal build; versionCode comes from version.properties.
 TAG_PREFIX = 'android-internal/'
-SIGNING_NAMES = ('COMMA_INTERNAL_KEY_ALIAS', 'COMMA_INTERNAL_STORE_PASSWORD',
-                 'COMMA_INTERNAL_KEY_PASSWORD')
+SIGNING_NAMES = ('TILDE_INTERNAL_KEY_ALIAS', 'TILDE_INTERNAL_STORE_PASSWORD',
+                 'TILDE_INTERNAL_KEY_PASSWORD')
 
 
 def properties(path):
@@ -52,11 +52,11 @@ def properties(path):
 def settings():
     local = properties(ROOT / 'local.properties')
     return {**local, **{key: os.environ[key] for key in
-                      ('COMMA_INTERNAL_KEYSTORE', *SIGNING_NAMES) if key in os.environ}}
+                      ('TILDE_INTERNAL_KEYSTORE', *SIGNING_NAMES) if key in os.environ}}
 
 
 def keystore_path(config):
-    value = config.get('COMMA_INTERNAL_KEYSTORE') or '~/.comma-android/internal.keystore'
+    value = config.get('TILDE_INTERNAL_KEYSTORE') or '~/.tilde-android/internal.keystore'
     path = Path(value).expanduser()
     return path if path.is_absolute() else ROOT / path
 
@@ -85,9 +85,9 @@ def require_signing():
     outside_repository(path)
     if not path.is_file() or any(not config.get(name, '').strip() for name in SIGNING_NAMES):
         raise ValueError('Internal signing is not configured. Run scripts/create-internal-keystore.sh; '
-                         'save the password in a password manager, then set COMMA_INTERNAL_KEY_ALIAS, '
-                         'COMMA_INTERNAL_STORE_PASSWORD and COMMA_INTERNAL_KEY_PASSWORD in the '
-                         'environment or local.properties. COMMA_INTERNAL_KEYSTORE optionally overrides '
+                         'save the password in a password manager, then set TILDE_INTERNAL_KEY_ALIAS, '
+                         'TILDE_INTERNAL_STORE_PASSWORD and TILDE_INTERNAL_KEY_PASSWORD in the '
+                         'environment or local.properties. TILDE_INTERNAL_KEYSTORE optionally overrides '
                          'the default external keystore. There is no debug-key fallback.')
 
 
@@ -107,22 +107,22 @@ def create_keystore():
     if probe.returncode == 0:
         raise ValueError('The internal keystore must be outside all Git repositories.')
     password = secrets.token_urlsafe(32)
-    env = dict(os.environ, COMMA_GENERATED_KEY_PASSWORD=password)
+    env = dict(os.environ, TILDE_GENERATED_KEY_PASSWORD=password)
     today = date.today()
     try:
         expiry = today.replace(year=today.year + 25)
     except ValueError:
         expiry = today.replace(year=today.year + 25, day=28)
     # Generate beside the target, then atomically link without ever replacing an existing key.
-    with tempfile.TemporaryDirectory(prefix='.comma-key-', dir=target.parent) as directory:
+    with tempfile.TemporaryDirectory(prefix='.tilde-key-', dir=target.parent) as directory:
         temporary = Path(directory) / 'internal.keystore'
         result = subprocess.run([
             keytool, '-genkeypair', '-noprompt', '-storetype', 'JKS',
-            '-keystore', str(temporary), '-alias', config.get('COMMA_INTERNAL_KEY_ALIAS') or 'comma-internal',
-            '-storepass:env', 'COMMA_GENERATED_KEY_PASSWORD',
-            '-keypass:env', 'COMMA_GENERATED_KEY_PASSWORD',
+            '-keystore', str(temporary), '-alias', config.get('TILDE_INTERNAL_KEY_ALIAS') or 'tilde-internal',
+            '-storepass:env', 'TILDE_GENERATED_KEY_PASSWORD',
+            '-keypass:env', 'TILDE_GENERATED_KEY_PASSWORD',
             '-keyalg', 'RSA', '-keysize', '4096', '-validity', str((expiry - today).days),
-            '-dname', 'CN=comma Internal, OU=Internal Testing, O=comma',
+            '-dname', 'CN=tilde Internal, OU=Internal Testing, O=tilde',
         ], env=env, capture_output=True)
         if result.returncode:
             raise ValueError('keytool failed; check the JDK and keystore configuration. '
@@ -130,7 +130,7 @@ def create_keystore():
         temporary.chmod(0o600)
         os.link(temporary, target)
     print('内部签名 key 已生成。下面的随机密码仅显示一次；请立即保存到密码管理器。')
-    print('COMMA_INTERNAL_STORE_PASSWORD 和 COMMA_INTERNAL_KEY_PASSWORD 使用同一个密码：')
+    print('TILDE_INTERNAL_STORE_PASSWORD 和 TILDE_INTERNAL_KEY_PASSWORD 使用同一个密码：')
     print(password)
     print('请按 README 配置签名，并安全备份 keystore；后续覆盖安装必须复用此 key。')
 
@@ -206,13 +206,13 @@ def build(asr):
     if newest is not None and newest > code:
         raise ValueError(f'versionCode {code} is lower than an earlier internal build ({newest}). '
                          'Increase versionCode in version.properties.')
-    subprocess.run([*shlex.split(os.environ.get('COMMA_GRADLE_COMMAND', './gradlew --max-workers=2')),
+    subprocess.run([*shlex.split(os.environ.get('TILDE_GRADLE_COMMAND', './gradlew --max-workers=2')),
                     ':app:assembleStagingInternal',
-                    f'-Pcomma.internal.asr={str(asr).lower()}'], cwd=ROOT, check=True)
+                    f'-Ptilde.internal.asr={str(asr).lower()}'], cwd=ROOT, check=True)
     output = ROOT / 'app/build/outputs/apk/staging/internal'
     metadata = json.loads((output / 'output-metadata.json').read_text())
     elements = metadata['elements']
-    if (metadata['applicationId'] != 'surf.comma.android.staging' or len(elements) != 1
+    if (metadata['applicationId'] != 'local.tilde.android.staging' or len(elements) != 1
             or elements[0]['versionCode'] != code or elements[0]['versionName'] != name):
         raise ValueError('APK metadata does not match version.properties and the Git revision.')
     if version() != before:
@@ -234,19 +234,19 @@ def build(asr):
     previous = previous_tag(head, code)
     revision_range = f'{previous}..{head}' if previous else head
     subjects = changelog_subjects(revision_range)
-    changelog = (f'comma staging {name}\nVersion code: {code}\nCommit: {head}\n'
+    changelog = (f'tilde staging {name}\nVersion code: {code}\nCommit: {head}\n'
                  f'Previous internal tag: {previous or "none (first internal build)"}\n'
                  f'ASR: {"explicitly enabled" if asr else "disabled"}\n\n{subjects}\n')
     if dirty:
         changelog += '\nWARNING: This APK includes uncommitted changes; the tag records HEAD only.\n'
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)
-    filename = f'comma-staging-{name}.apk'
+    filename = f'tilde-staging-{name}.apk'
     # Stage the complete bundle before replacing published files.
     with tempfile.TemporaryDirectory(prefix='.internal-', dir=dist) as directory:
         staging = Path(directory)
         shutil.copyfile(apk, staging / filename)
-        shutil.copyfile(mapping, staging / f'comma-staging-{name}-mapping.txt')
+        shutil.copyfile(mapping, staging / f'tilde-staging-{name}-mapping.txt')
         digest = hashlib.sha256()
         with (staging / filename).open('rb') as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b''):
@@ -257,7 +257,7 @@ def build(asr):
             os.replace(file, dist / file.name)
     if existing.returncode != 0:
         subprocess.run(['git', 'tag', '--no-sign', tag, head], cwd=ROOT, check=True)
-    print(f'dist/{filename}\ndist/{filename}.sha256\ndist/comma-staging-{name}-mapping.txt'
+    print(f'dist/{filename}\ndist/{filename}.sha256\ndist/tilde-staging-{name}-mapping.txt'
           f'\ndist/CHANGELOG.txt\nLocal tag: {tag}')
 
 
@@ -267,7 +267,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('create-keystore')
     package = commands.add_parser('build')
-    package.add_argument('-Pcomma.internal.asr', dest='asr', choices=('true', 'false'), default='false')
+    package.add_argument('-Ptilde.internal.asr', dest='asr', choices=('true', 'false'), default='false')
     args = parser.parse_args()
     try:
         if args.command == 'create-keystore':

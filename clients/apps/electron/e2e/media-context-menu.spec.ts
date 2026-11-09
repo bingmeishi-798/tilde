@@ -58,7 +58,7 @@ test(
     ];
     const bytes = Buffer.from("Original attachment bytes\n");
     const stub = await startChatSmokeStub({
-      sessionEmail: "filenames@comma.local",
+      sessionEmail: "filenames@tilde.local",
       attachmentFiles: Object.fromEntries(
         cases.map((_entry, index) => [
           `msg_filename_${index}:0`,
@@ -86,7 +86,7 @@ test(
     try {
       sharedElectron.useApi(stub.server);
       await sharedElectron.signIn({
-        email: "filenames@comma.local",
+        email: "filenames@tilde.local",
         userId: stub.userId,
       });
       await page.evaluate((hash) => {
@@ -137,7 +137,7 @@ test(
   { tag: "@mac" },
   async ({ browserName: _browserName }, testInfo) => {
     test.skip(process.platform !== "darwin", "File clipboard integration uses AppKit.");
-    const root = await mkdtemp(join(tmpdir(), "comma-media-menu-"));
+    const root = await mkdtemp(join(tmpdir(), "tilde-media-menu-"));
     const downloads = join(root, "Downloads");
     await mkdir(downloads);
     const png = await readFile(
@@ -182,7 +182,7 @@ test(
         contentType: "image/png",
       };
     const stub = await startChatSmokeStub({
-      sessionEmail: "media@comma.local",
+      sessionEmail: "media@tilde.local",
       agentImage: {
         agentId: "worker_media",
         bytes: png,
@@ -235,9 +235,9 @@ test(
       env: {
         ...env,
         NODE_ENV: "test",
-        COMMA_API_BASE_URL: stub.baseUrl,
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "comma_sess_media",
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "media@comma.local",
+        TILDE_API_BASE_URL: stub.baseUrl,
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "tilde_sess_media",
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "media@tilde.local",
       },
       recordVideo: {
         dir: testInfo.outputPath("video"),
@@ -252,7 +252,7 @@ test(
     const page = await findElectronWindowByNativeRole(app, "main-window");
     const videoRecording = page.video();
     const hold = () =>
-      page.waitForTimeout(process.env.COMMA_PLAYWRIGHT_RECORD_ALL === "1" ? 700 : 0);
+      page.waitForTimeout(process.env.TILDE_PLAYWRIGHT_RECORD_ALL === "1" ? 700 : 0);
     try {
       await page.waitForLoadState("domcontentloaded");
       await setElectronWindowBounds(app, page, { width: 1280, height: 800 });
@@ -297,12 +297,12 @@ test(
               subtree: true,
             });
           });
-          Object.assign(window, { commaToastShown: shown });
+          Object.assign(window, { tildeToastShown: shown });
         }, testId);
         return () =>
           page.evaluate(
             () =>
-              (window as unknown as { commaToastShown: Promise<void> }).commaToastShown
+              (window as unknown as { tildeToastShown: Promise<void> }).tildeToastShown
           );
       };
       const waitForCopiedImage = async () => {
@@ -361,7 +361,7 @@ test(
         await hold();
       };
       const group = page.locator(
-        '[data-message-id="msg_images"] .comma-chat-inline-images'
+        '[data-message-id="msg_images"] .tilde-chat-inline-images'
       );
       await expect(group).toBeVisible();
       // Native test windows start inactive. Activate before opening a focus-owned menu.
@@ -406,7 +406,7 @@ test(
         }
         const panel = inline
           ? page
-              .locator(".comma-chat-inline-video")
+              .locator(".tilde-chat-inline-video")
               .filter({ has: page.getByLabel(file.name, { exact: true }) })
           : page.getByTestId("file-preview-panel");
         const media = isVideo

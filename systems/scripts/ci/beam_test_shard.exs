@@ -59,9 +59,9 @@ defmodule BeamTestShard do
      ~w(salix_calendar salix_env salix_media salix_im salix_analytics salix_migrate salix_llm
         salix_meet salix_meet_native salix_voice salix_signal_proto salix_signal salix_mcp)},
     {"salix-web", ~w(salix_web)},
-    {"product-comma",
-     ~w(systems_observability comma comma_log alert_router billing_core comma_core comma_tui
-        comma_ssh billing_commerce billing_stripe comma_web systems_clock systems_runtime systems_sim)},
+    {"product-tilde",
+     ~w(systems_observability tilde tilde_log alert_router billing_core tilde_core tilde_tui
+        tilde_ssh billing_commerce billing_stripe tilde_web systems_clock systems_runtime systems_sim)},
     {"product-bft", ~w(bridge_for_teams_core bridge_for_teams_web)}
   ]
 

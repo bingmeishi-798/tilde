@@ -7,14 +7,14 @@ defmodule Salix.Drive.FilesTest do
   @drive %Handle{
     group_id: "grp_1",
     base_url: "http://sync.test",
-    org_slug: "comma-x",
+    org_slug: "tilde-x",
     network: "default",
-    space: "comma-drive",
+    space: "tilde-drive",
     token: "synch_token",
     req_options: [plug: {Req.Test, Salix.Drive.Files}]
   }
 
-  @base "/api/orgs/comma-x/networks/default/browse"
+  @base "/api/orgs/tilde-x/networks/default/browse"
 
   defp entry(name, kind, size) do
     %{
@@ -24,7 +24,7 @@ defmodule Salix.Drive.FilesTest do
       "size" => size,
       "mtime_ns" => 1_756_800_000_000_000_000,
       "versions" => 1,
-      "origin" => "laptop@default.comma-x.sync.test",
+      "origin" => "laptop@default.tilde-x.sync.test",
       "root" => "abc",
       "all" => []
     }
@@ -65,7 +65,7 @@ defmodule Salix.Drive.FilesTest do
       assert conn.request_path == @base <> "/ls"
       assert get_req_header(conn, "authorization") == ["Bearer synch_token"]
       params = query(conn)
-      assert params["space"] == "comma-drive"
+      assert params["space"] == "tilde-drive"
       assert params["path"] == "docs"
 
       case params["cursor"] do
@@ -122,18 +122,18 @@ defmodule Salix.Drive.FilesTest do
 
   test "a space without a holder is unavailable, while other 503s remain retryable" do
     Req.Test.stub(Salix.Drive.Files, fn conn ->
-      send_resp(conn, 503, "no attached daemon holds comma-drive\n")
+      send_resp(conn, 503, "no attached daemon holds tilde-drive\n")
     end)
 
-    assert {:error, :no_device_attached} = Files.read(@drive, "Comma/Notebook.md", 1024)
-    assert {:error, :no_device_attached} = Files.stream(@drive, "Comma/Notebook.md")
+    assert {:error, :no_device_attached} = Files.read(@drive, "Tilde/Notebook.md", 1024)
+    assert {:error, :no_device_attached} = Files.stream(@drive, "Tilde/Notebook.md")
 
     Req.Test.stub(Salix.Drive.Files, fn conn ->
       send_resp(conn, 503, "the daemon did not answer in time\n")
     end)
 
     assert {:error, {:retryable, {:status, 503}}} =
-             Files.read(@drive, "Comma/Notebook.md", 1024)
+             Files.read(@drive, "Tilde/Notebook.md", 1024)
   end
 
   test "stream yields the body and its size" do
@@ -151,15 +151,15 @@ defmodule Salix.Drive.FilesTest do
     Req.Test.stub(Salix.Drive.Files, fn conn ->
       assert conn.method == "PUT"
       assert conn.request_path == @base <> "/file"
-      assert query(conn) == %{"space" => "comma-drive", "path" => "out/report.md"}
+      assert query(conn) == %{"space" => "tilde-drive", "path" => "out/report.md"}
       assert get_req_header(conn, "content-length") == ["5"]
       assert get_req_header(conn, "if-none-match") == ["*"]
       {:ok, "hello", conn} = read_body(conn)
 
       Req.Test.json(conn, %{
         "device" => "cloud-1",
-        "origin" => "cloud-1@default.comma-x.sync.test",
-        "space" => "comma-drive",
+        "origin" => "cloud-1@default.tilde-x.sync.test",
+        "space" => "tilde-drive",
         "path" => "out/report.md",
         "root" => "3e0c",
         "size" => 5,
@@ -210,8 +210,8 @@ defmodule Salix.Drive.FilesTest do
         "devices" => [
           %{
             "device" => "cloud-1",
-            "origin" => "cloud-1@default.comma-x.sync.test",
-            "spaces" => ["comma-drive"]
+            "origin" => "cloud-1@default.tilde-x.sync.test",
+            "spaces" => ["tilde-drive"]
           }
         ],
         "attach_url" => "https://sync.test/agent/v1/attach",

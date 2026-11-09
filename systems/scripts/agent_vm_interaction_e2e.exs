@@ -1,4 +1,4 @@
-Code.require_file("support/comma_workspace_bootstrap.exs", __DIR__)
+Code.require_file("support/tilde_workspace_bootstrap.exs", __DIR__)
 
 defmodule AgentVMInteractionE2E do
   @moduledoc false
@@ -14,13 +14,13 @@ defmodule AgentVMInteractionE2E do
 
   @admin_token "agent-vm-interaction-e2e-admin"
   @env_alias "cloud-vm"
-  @comma_opts CommaWeb.Router.init([])
+  @tilde_opts TildeWeb.Router.init([])
 
   def run do
     surface = required_env!("SALIX_AGENT_VM_E2E_SURFACE")
     provider = System.get_env("SALIX_AGENT_VM_E2E_PROVIDER") || "cloudflare"
 
-    unless surface in ["comma", "bft"], do: raise("unsupported surface: #{surface}")
+    unless surface in ["tilde", "bft"], do: raise("unsupported surface: #{surface}")
 
     unless provider == "cloudflare", do: raise("unsupported provider: #{provider}")
 
@@ -28,7 +28,7 @@ defmodule AgentVMInteractionE2E do
 
     ref =
       case surface do
-        "comma" -> create_comma_agent_vm!(provider)
+        "tilde" -> create_tilde_agent_vm!(provider)
         "bft" -> create_bft_agent_vm!(provider)
       end
 
@@ -64,15 +64,15 @@ defmodule AgentVMInteractionE2E do
     ensure_repo_started!(BillingCore.Repo)
     {:ok, _} = Application.ensure_all_started(:billing_commerce)
     {:ok, _} = Application.ensure_all_started(:bridge_for_teams_core)
-    {:ok, _} = Application.ensure_all_started(:comma_web)
+    {:ok, _} = Application.ensure_all_started(:tilde_web)
     {:ok, _} = SalixAgent.LLM.Mock.start_link()
 
     setup_repo!(BridgeForTeams.Repo)
     setup_repo!(BillingCore.Repo)
 
-    if surface == "comma" do
-      ensure_repo_started!(Comma.Repo)
-      setup_repo!(Comma.Repo)
+    if surface == "tilde" do
+      ensure_repo_started!(Tilde.Repo)
+      setup_repo!(Tilde.Repo)
     end
 
     Application.put_env(:bridge_for_teams_core, :salix_nodes_override, [Node.self()])
@@ -86,13 +86,13 @@ defmodule AgentVMInteractionE2E do
     )
 
     Application.put_env(:salix_web, :api_token, @admin_token)
-    Application.put_env(:comma_web, :api_token, @admin_token)
-    Application.put_env(:comma_core, :salix_client, CommaWeb.SalixClient)
+    Application.put_env(:tilde_web, :api_token, @admin_token)
+    Application.put_env(:tilde_core, :salix_client, TildeWeb.SalixClient)
 
-    Application.put_env(:comma_core, :auth,
-      challenge_store: Comma.AuthChallengeStore.Memory,
-      email_delivery: Comma.EmailDelivery.Logger,
-      secret: "comma-agent-vm-e2e-secret",
+    Application.put_env(:tilde_core, :auth,
+      challenge_store: Tilde.AuthChallengeStore.Memory,
+      email_delivery: Tilde.EmailDelivery.Logger,
+      secret: "tilde-agent-vm-e2e-secret",
       challenge_ttl_seconds: 900,
       max_attempts: 5,
       session_ttl_seconds: 3600,
@@ -106,40 +106,40 @@ defmodule AgentVMInteractionE2E do
 
     Attachments.stop_all()
     SalixAgent.TestSupport.stop_all_agents()
-    Comma.AuthChallengeStore.Memory.reset!()
+    Tilde.AuthChallengeStore.Memory.reset!()
 
     sections = provider_sections!(providers)
     Application.put_env(:salix_web, :vm_e2e_provider_sections, sections)
-    Application.put_env(:comma_core, :salix_vm, %{"providers" => sections})
+    Application.put_env(:tilde_core, :salix_vm, %{"providers" => sections})
 
-    if surface == "comma" do
-      CommaScripts.WorkspaceBootstrap.ensure_operation_runtime_started!()
+    if surface == "tilde" do
+      TildeScripts.WorkspaceBootstrap.ensure_operation_runtime_started!()
     end
   end
 
-  defp create_comma_agent_vm!(provider) do
-    suffix = unique("comma-#{provider}")
+  defp create_tilde_agent_vm!(provider) do
+    suffix = unique("tilde-#{provider}")
 
     user =
-      admin_req(:post, "/v1/comma/admin/users", %{
-        "email" => "comma-agent-vm-#{suffix}@example.com",
-        "name" => "Comma Agent VM #{suffix}"
+      admin_req(:post, "/v1/tilde/admin/users", %{
+        "email" => "tilde-agent-vm-#{suffix}@example.com",
+        "name" => "Tilde Agent VM #{suffix}"
       })
       |> expect_json!(201)
 
     {session, workspace} =
-      bootstrap_comma_workspace!(user["id"], %{
-        "name" => "Comma Agent VM #{suffix}",
+      bootstrap_tilde_workspace!(user["id"], %{
+        "name" => "Tilde Agent VM #{suffix}",
         "vm" => %{"enabled" => true, "provider" => provider}
       })
 
-    issue_comma_billing_grant!(workspace)
+    issue_tilde_billing_grant!(workspace)
 
     assistant_chat_path =
-      "/v1/comma/groups/#{workspace["default_group_id"]}/assistant-chat"
+      "/v1/tilde/groups/#{workspace["default_group_id"]}/assistant-chat"
 
     conversation =
-      CommaScripts.WorkspaceBootstrap.ensure_assistant_chat_ready!(
+      TildeScripts.WorkspaceBootstrap.ensure_assistant_chat_ready!(
         fn ->
           user_req(
             session["token"],
@@ -156,14 +156,14 @@ defmodule AgentVMInteractionE2E do
 
     expect!(
       SalixStore.Ids.valid_conversation_id?(salix_conversation_id),
-      "comma canonical Salix conversation id"
+      "tilde canonical Salix conversation id"
     )
 
     {:ok, activity_context} =
-      CommaWeb.SalixClient.conversation_activity_context(workspace, salix_conversation_id)
+      TildeWeb.SalixClient.conversation_activity_context(workspace, salix_conversation_id)
 
     %{
-      surface: "comma",
+      surface: "tilde",
       user: user,
       workspace: workspace,
       session_token: session["token"],
@@ -269,14 +269,14 @@ defmodule AgentVMInteractionE2E do
     ])
   end
 
-  defp send_user_message!(%{surface: "comma"} = ref, text) do
+  defp send_user_message!(%{surface: "tilde"} = ref, text) do
     user_req(
       ref.session_token,
       :post,
-      "/v1/comma/groups/#{ref.group_id}/conversations/#{ref.conversation_id}/messages",
+      "/v1/tilde/groups/#{ref.group_id}/conversations/#{ref.conversation_id}/messages",
       %{
         "content" => [%{"type" => "text", "text" => text}],
-        "client_request_id" => unique("comma-msg")
+        "client_request_id" => unique("tilde-msg")
       }
     )
     |> expect_json!(202)
@@ -294,13 +294,13 @@ defmodule AgentVMInteractionE2E do
     )
   end
 
-  defp wait_for_visible_reply!(%{surface: "comma"} = ref, visible_reply) do
-    eventually!("comma visible VM reply", fn ->
+  defp wait_for_visible_reply!(%{surface: "tilde"} = ref, visible_reply) do
+    eventually!("tilde visible VM reply", fn ->
       messages =
         user_req(
           ref.session_token,
           :get,
-          "/v1/comma/groups/#{ref.group_id}/conversations/#{ref.conversation_id}/messages",
+          "/v1/tilde/groups/#{ref.group_id}/conversations/#{ref.conversation_id}/messages",
           nil
         )
         |> expect_json!(200)
@@ -468,17 +468,17 @@ defmodule AgentVMInteractionE2E do
     }
   end
 
-  defp issue_comma_billing_grant!(%{"billing_account_id" => account_id, "id" => workspace_id}) do
+  defp issue_tilde_billing_grant!(%{"billing_account_id" => account_id, "id" => workspace_id}) do
     :ok =
       BillingCore.Accounts.ensure_account(%{
         repo: BillingCore.Repo,
         billing_account_id: account_id,
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         product_owner_id: workspace_id
       })
 
-    issue_billing_grant!(account_id, "agent-vm-e2e:comma:#{workspace_id}")
+    issue_billing_grant!(account_id, "agent-vm-e2e:tilde:#{workspace_id}")
   end
 
   defp issue_bridge_billing_grant!(org) do
@@ -553,17 +553,17 @@ defmodule AgentVMInteractionE2E do
     end
   end
 
-  defp comma_session!(user_id) do
-    admin_req(:post, "/v1/comma/admin/users/#{user_id}/sessions", %{})
+  defp tilde_session!(user_id) do
+    admin_req(:post, "/v1/tilde/admin/users/#{user_id}/sessions", %{})
     |> expect_json!(201)
   end
 
-  defp bootstrap_comma_workspace!(user_id, attrs) do
-    session = comma_session!(user_id)
+  defp bootstrap_tilde_workspace!(user_id, attrs) do
+    session = tilde_session!(user_id)
 
     workspace =
-      CommaScripts.WorkspaceBootstrap.ensure_ready!(
-        fn -> user_req(session["token"], :post, "/v1/comma/me/bootstrap", %{}) end,
+      TildeScripts.WorkspaceBootstrap.ensure_ready!(
+        fn -> user_req(session["token"], :post, "/v1/tilde/me/bootstrap", %{}) end,
         max_attempts: max(div(timeout_ms(), 2_000), 1),
         poll_ms: 2_000
       )
@@ -573,24 +573,24 @@ defmodule AgentVMInteractionE2E do
     [{"name", attrs["name"]}, {"vm", attrs["vm"]}]
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
     |> Enum.each(fn {key, value} ->
-      patch_comma_workspace!(session["token"], workspace_id, %{key => value})
+      patch_tilde_workspace!(session["token"], workspace_id, %{key => value})
     end)
 
     workspace =
-      case Comma.Workspaces.get(workspace_id) do
+      case Tilde.Workspaces.get(workspace_id) do
         {:ok, stored} when is_map(stored) -> stored
-        other -> raise("Comma workspace is unavailable: #{inspect(other)}")
+        other -> raise("Tilde workspace is unavailable: #{inspect(other)}")
       end
 
     {session, workspace}
   end
 
-  defp patch_comma_workspace!(token, workspace_id, attrs) do
+  defp patch_tilde_workspace!(token, workspace_id, attrs) do
     workspace =
-      user_req(token, :patch, "/v1/comma/workspaces/#{workspace_id}", attrs)
+      user_req(token, :patch, "/v1/tilde/workspaces/#{workspace_id}", attrs)
       |> expect_json!(200)
 
-    CommaScripts.WorkspaceBootstrap.progress_external_operations!()
+    TildeScripts.WorkspaceBootstrap.progress_external_operations!()
     workspace
   end
 
@@ -598,14 +598,14 @@ defmodule AgentVMInteractionE2E do
     method
     |> json_conn(path, body)
     |> put_req_header("authorization", "Bearer #{@admin_token}")
-    |> call_comma()
+    |> call_tilde()
   end
 
   defp user_req(token, method, path, body) do
     method
     |> json_conn(path, body)
     |> put_req_header("authorization", "Bearer #{token}")
-    |> call_comma()
+    |> call_tilde()
   end
 
   defp json_conn(method, path, nil), do: conn(method, path)
@@ -615,7 +615,7 @@ defmodule AgentVMInteractionE2E do
     |> put_req_header("content-type", "application/json")
   end
 
-  defp call_comma(conn), do: CommaWeb.Router.call(conn, @comma_opts)
+  defp call_tilde(conn), do: TildeWeb.Router.call(conn, @tilde_opts)
 
   defp post_admin!(path, body, expected_status \\ 201),
     do: request!(@admin_token, :post, path, body, expected_status)

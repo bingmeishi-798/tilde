@@ -1,5 +1,5 @@
 import { LoadingIndicator } from "../LoadingIndicator";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import {
   ChevronDownSmallIcon,
@@ -27,7 +27,7 @@ export function RecorderMicrophone({
   compact?: boolean;
   onMenuOpenChange?: (open: boolean) => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const selected = microphone === "on" ? (microphoneDeviceId ?? "default") : "off";
   const defaultDevice = microphoneDevices.find((device) => device.isDefault);
   const options = [
@@ -36,7 +36,7 @@ export function RecorderMicrophone({
   ];
   return (
     <div
-      className="comma-recorder-microphone"
+      className="tilde-recorder-microphone"
       data-recorder-motion="microphone"
       data-recorder-presence=""
       inert={compact}
@@ -50,7 +50,7 @@ export function RecorderMicrophone({
       >
         <AriaButton
           aria-label={m.ui_meeting_recorder_choose_microphone()}
-          className="comma-recorder-control comma-recorder-mic-trigger"
+          className="tilde-recorder-control tilde-recorder-mic-trigger"
           isDisabled={microphonePending || !onMicrophoneChange}
         >
           {microphonePending ? (
@@ -64,7 +64,7 @@ export function RecorderMicrophone({
         </AriaButton>
         <MenuPopover
           placement={menuPlacement}
-          className="comma-recorder-menu rounded-xl shadow-xs"
+          className="tilde-recorder-menu rounded-xl shadow-xs"
         >
           <ScrollArea
             edgeEffect="none"
@@ -118,12 +118,12 @@ export function RecorderStopMenu({
   compact?: boolean;
   onMenuOpenChange?: (open: boolean) => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <MenuTrigger onOpenChange={(open) => onMenuOpenChange?.(open)}>
       <AriaButton
         aria-label={m.ui_meeting_recorder_stop_options()}
-        className="comma-recorder-control comma-recorder-stop-chevron"
+        className="tilde-recorder-control tilde-recorder-stop-chevron"
         data-recorder-motion="stop-chevron"
         data-recorder-presence=""
         inert={compact}
@@ -132,7 +132,7 @@ export function RecorderStopMenu({
       >
         <ChevronDownSmallIcon className="size-4" />
       </AriaButton>
-      <MenuPopover placement="bottom end" className="comma-recorder-menu">
+      <MenuPopover placement="bottom end" className="tilde-recorder-menu">
         <Menu
           aria-label={m.ui_meeting_recorder_stop_options()}
           className="w-max min-w-44"

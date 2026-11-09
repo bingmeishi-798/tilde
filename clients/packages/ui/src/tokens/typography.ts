@@ -1,5 +1,5 @@
 /**
- * Typography tokens — Comma Design System.
+ * Typography tokens — Tilde Design System.
  * Source: Figma "Typography" page (node 18:1951).
  * Sizes/line-heights stay as px numbers here so the Figma source remains easy
  * to compare. The CSS generator emits these lengths as rem from a 16px root.

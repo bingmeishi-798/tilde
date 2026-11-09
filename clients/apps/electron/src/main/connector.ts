@@ -10,7 +10,7 @@ import type {
   ComputerUsePermissionFlowResult,
   ConnectorConfig,
   ConnectorStatus,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import {
   connectorConfigPath,
@@ -20,7 +20,7 @@ import {
   type SalixConnectorFileConfig,
 } from "./connector-config";
 import { isMacOS } from "./os";
-import { getCommaReleaseConfig } from "../release-config";
+import { getTildeReleaseConfig } from "../release-config";
 import { openWaitTargetAlreadyExited } from "./open-wait";
 import { stationPath } from "./station";
 
@@ -138,7 +138,7 @@ export class ConnectorService {
     }
 
     if (!status.available) {
-      status.reason = `The station was not found at ${binaryPath}. Run pnpm --filter @comma/electron build:native.`;
+      status.reason = `The station was not found at ${binaryPath}. Run pnpm --filter @tilde/electron build:native.`;
     }
 
     if (configured) {
@@ -156,7 +156,7 @@ export class ConnectorService {
   /**
    * Retires the abandoned managed-mode launchd deployment. Local-file
    * registration targets are now owned by the Main-supervised per-workspace
-   * connector runtime, so a `comma`-managed singleton service left behind by an
+   * connector runtime, so a `tilde`-managed singleton service left behind by an
    * earlier build must stop competing for the same identity. Explicit static
    * configurations (custom server + token) remain untouched.
    */
@@ -172,7 +172,7 @@ export class ConnectorService {
     } catch {
       return false;
     }
-    if (!config.comma) return false;
+    if (!config.tilde) return false;
 
     if (existsSync(this.plistPath())) {
       await this.bootout();
@@ -258,10 +258,10 @@ export class ConnectorService {
     try {
       const helperApp =
         this.options.computerUseHelperApp ?? resolveComputerUseHelperApp();
-      const executable = join(helperApp, "Contents", "MacOS", "CommaComputerUseDaemon");
+      const executable = join(helperApp, "Contents", "MacOS", "TildeComputerUseDaemon");
       if (!existsSync(executable)) {
         throw new Error(
-          "ComputerUse helper is missing. Rebuild Comma's native components."
+          "ComputerUse helper is missing. Rebuild Tilde's native components."
         );
       }
       // Permission reads must not claim or replace the connector's control socket.
@@ -283,7 +283,7 @@ export class ConnectorService {
         if (opened.code !== 0) throw commandError("ComputerUse permissions", opened);
         return { ok: true };
       }
-      const directory = await mkdtemp(join(tmpdir(), "comma-permissions-"));
+      const directory = await mkdtemp(join(tmpdir(), "tilde-permissions-"));
       let output: string;
       try {
         const outputPath = join(directory, "status.json");
@@ -601,7 +601,7 @@ export function resolveComputerUseHelperApp() {
   const helper =
     process.platform === "win32"
       ? join("windows", "cua-driver.exe")
-      : join("macos", `${getCommaReleaseConfig().productName} Computer Use.app`);
+      : join("macos", `${getTildeReleaseConfig().productName} Computer Use.app`);
   const native = (root: string) =>
     join(root, "native", process.platform, process.arch, "native", helper);
   if (app.isPackaged) return native(process.resourcesPath);
@@ -613,13 +613,13 @@ export function resolveComputerUseHelperApp() {
 }
 
 function applyConfigStatus(status: ConnectorStatus, config: SalixConnectorFileConfig) {
-  status.mode = config.comma ? "managed" : "static";
-  const server = config.connector.server ?? config.comma?.api_base_url;
+  status.mode = config.tilde ? "managed" : "static";
+  const server = config.connector.server ?? config.tilde?.api_base_url;
   if (server) {
     status.server = server;
   }
-  if (config.comma?.workspace_id) {
-    status.workspaceId = config.comma.workspace_id;
+  if (config.tilde?.workspace_id) {
+    status.workspaceId = config.tilde.workspace_id;
   }
   status.name = config.connector.name;
   status.root = config.connector.root;

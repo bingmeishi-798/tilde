@@ -26,7 +26,7 @@ defmodule SalixIM.Triage.CorrelationTest do
     receipt_ref = "s3://private/receipt/correlation"
 
     winning_input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "events" => [
         %{
           "event_id" => event_id,
@@ -93,7 +93,7 @@ defmodule SalixIM.Triage.CorrelationTest do
 
   defp public_run(created_at) do
     %{
-      "schema" => "comma.triage-run.v2",
+      "schema" => "tilde.triage-run.v2",
       "run_id" => ULID.generate(),
       "bucket" => "bucket://run/scope",
       "generation" => ULID.generate(),
@@ -101,7 +101,7 @@ defmodule SalixIM.Triage.CorrelationTest do
       "created_at" => created_at,
       "status" => "evaluated",
       "input_receipt_refs" => ["receipt://run/r001"],
-      "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+      "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
       "input_snapshot_sha256" => String.duplicate("a", 64),
       "decision" => %{"action" => "silence"},
       "evaluator" => %{}
@@ -113,7 +113,7 @@ defmodule SalixIM.Triage.CorrelationTest do
     assert {:ok, ^run} = CasRecord.create(run_key, run)
 
     replay = %{
-      "schema" => "comma.triage-replay.v1",
+      "schema" => "tilde.triage-replay.v1",
       "run_id" => run["run_id"],
       "ledger_ref" => "ledger://run/authoritative",
       "run_sha256" => run |> Jason.encode!() |> CanonicalJSON.sha256()

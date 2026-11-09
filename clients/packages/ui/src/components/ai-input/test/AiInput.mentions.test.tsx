@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import { AiInput } from "../composer/AiInput";
 import {
   createAiInputRichValue,
@@ -36,7 +36,7 @@ const mentionMenu = (
         {
           id: "task:cnv1_e2e",
           label: "Fix login flow",
-          plainText: "[Fix login flow](comma:task/cnv1_e2e)",
+          plainText: "[Fix login flow](tilde:task/cnv1_e2e)",
         },
       ],
     },
@@ -156,7 +156,7 @@ it("continues arrow-key navigation from the hovered mention", () => {
   expect(second).toHaveAttribute("aria-selected", "true");
 });
 
-it("inserts a Task mention token that submits the comma:task link", () => {
+it("inserts a Task mention token that submits the tilde:task link", () => {
   const onRichSubmit = vi.fn();
   render(<RichPrompt menus={[mentionMenu(vi.fn())]} onRichSubmit={onRichSubmit} />);
   typeIntoRichEditor(editor(), "Check @fix");
@@ -170,7 +170,7 @@ it("inserts a Task mention token that submits the comma:task link", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Submit rich prompt" }));
   const submitted = onRichSubmit.mock.calls[0]![0] as AiInputRichValue;
-  expect(submitted.plainText).toBe("Check [Fix login flow](comma:task/cnv1_e2e) ");
+  expect(submitted.plainText).toBe("Check [Fix login flow](tilde:task/cnv1_e2e) ");
   expect(submitted.tokens.map((token) => token.itemId)).toEqual(["task:cnv1_e2e"]);
 });
 

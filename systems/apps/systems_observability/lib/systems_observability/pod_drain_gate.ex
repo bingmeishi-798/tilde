@@ -2,7 +2,7 @@ defmodule SystemsObservability.PodDrainGate do
   @moduledoc """
   Rejects new non-health HTTP work after the launcher begins pod drain.
 
-  The lifecycle state remains owned by `Comma.PodLifecycle`; this common plug is
+  The lifecycle state remains owned by `Tilde.PodLifecycle`; this common plug is
   only a leaf adapter usable by all three HTTP applications without adding a
   compile-time dependency on the launcher.
   """
@@ -28,7 +28,7 @@ defmodule SystemsObservability.PodDrainGate do
   end
 
   defp accepting_requests? do
-    lifecycle = Module.concat([Comma, PodLifecycle])
+    lifecycle = Module.concat([Tilde, PodLifecycle])
 
     not Code.ensure_loaded?(lifecycle) or
       not function_exported?(lifecycle, :accepting_requests?, 0) or

@@ -26,7 +26,7 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex items-end gap-3">
       {(["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => (
-        <Avatar key={size} size={size} name="Comma DS" />
+        <Avatar key={size} size={size} name="Tilde DS" />
       ))}
     </div>
   ),

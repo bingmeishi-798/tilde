@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import { fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
@@ -37,7 +37,7 @@ const LinkMenuHost = ({
         labels={{
           ariaLabel: "Link menu",
           copyLink: "Copy Link",
-          openInComma: "Open in Comma",
+          openInTilde: "Open in Tilde",
           openInExternalBrowser: "Open in External Browser",
           ...(hasMessage ? { copyMessage: "Copy message" } : {}),
         }}
@@ -51,7 +51,7 @@ const LinkMenuHost = ({
 };
 
 describe("LinkContextMenu", () => {
-  it("renders external, Comma, copy-link, and copy-message actions with a separator", async () => {
+  it("renders external, Tilde, copy-link, and copy-message actions with a separator", async () => {
     const user = userEvent.setup();
     const onAction = vi.fn();
     render(<LinkMenuHost onAction={onAction} />);
@@ -64,7 +64,7 @@ describe("LinkContextMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "Open in External Browser" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Open in Comma" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Open in Tilde" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Copy Link" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument();
     expect(screen.getByRole("separator")).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("LinkContextMenu", () => {
     expect(onAction).toHaveBeenCalledWith("copy-link");
   });
 
-  it("disables Open in Comma when the Comma browser opener is unavailable", async () => {
+  it("disables Open in Tilde when the Tilde browser opener is unavailable", async () => {
     const user = userEvent.setup();
     const onAction = vi.fn();
     const triggerRef = { current: null as HTMLButtonElement | null };
@@ -98,13 +98,13 @@ describe("LinkContextMenu", () => {
             Link
           </button>
           <LinkContextMenu
-            disabledActions={{ openInComma: true }}
+            disabledActions={{ openInTilde: true }}
             isOpen={isOpen}
             labels={{
               ariaLabel: "Link menu",
               copyLink: "Copy Link",
               copyMessage: "Copy message",
-              openInComma: "Open in Comma",
+              openInTilde: "Open in Tilde",
               openInExternalBrowser: "Open in External Browser",
             }}
             onAction={onAction}
@@ -122,7 +122,7 @@ describe("LinkContextMenu", () => {
       target: screen.getByRole("button", { name: "Link" }),
     });
 
-    expect(screen.getByRole("menuitem", { name: "Open in Comma" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "Open in Tilde" })).toHaveAttribute(
       "aria-disabled",
       "true"
     );
@@ -140,7 +140,7 @@ describe("LinkContextMenu", () => {
     // Left out entirely rather than shown permanently disabled.
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "Open in External Browser",
-      "Open in Comma",
+      "Open in Tilde",
       "Copy Link",
     ]);
     expect(screen.getByRole("separator")).toBeInTheDocument();

@@ -18,7 +18,7 @@ export function ChatImageGroupPlaceholder({
     <div
       aria-hidden
       className="chat-panel-image-group"
-      data-comma-image-group-placeholder=""
+      data-tilde-image-group-placeholder=""
     >
       {stackable ? (
         <span className="chat-panel-image-group-toggle">

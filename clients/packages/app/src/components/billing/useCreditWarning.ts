@@ -1,7 +1,7 @@
-import { useCall, useTopic, type CreditWarning } from "@comma/core-client";
+import { useCall, useTopic, type CreditWarning } from "@tilde/core-client";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { messages, type CommaLocale } from "@comma/i18n";
-import { toast } from "@comma/ui/components/toast";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import { toast } from "@tilde/ui/components/toast";
 import {
   openUsageBillingSettings,
   OUT_OF_CREDITS_TOAST_ID,
@@ -66,7 +66,7 @@ export function useCreditWarning(workspaceId: string | undefined, active: boolea
   }, [key, warning, workspaceId]);
 
   const showToast = useCallback(
-    (locale: CommaLocale) => {
+    (locale: TildeLocale) => {
       if (!warning || !workspaceId || !key) return;
       if (presented?.workspace === workspaceId && presented.warning === key) return;
       const shown = { workspace: workspaceId, warning: key };

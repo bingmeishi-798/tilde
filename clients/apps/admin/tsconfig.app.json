@@ -4,10 +4,10 @@
     "tsBuildInfoFile": "../../../node_modules/.tmp/tsconfig.admin.app.tsbuildinfo",
     "types": ["vite/client"],
     "paths": {
-      "@comma/config": ["../../packages/config/src/index.ts"],
-      "@comma/i18n": ["../../packages/i18n/src/index.ts"],
-      "@comma/ui": ["../../packages/ui/src/index.ts"],
-      "@comma/ui/*": ["../../packages/ui/src/*"]
+      "@tilde/config": ["../../packages/config/src/index.ts"],
+      "@tilde/i18n": ["../../packages/i18n/src/index.ts"],
+      "@tilde/ui": ["../../packages/ui/src/index.ts"],
+      "@tilde/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],

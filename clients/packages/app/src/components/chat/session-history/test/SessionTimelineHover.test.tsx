@@ -1,5 +1,5 @@
-import { advance } from "@comma/test-utils/fake-clock";
-import { render, screen } from "@comma/test-utils/render";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { describe, expect, it, vi } from "vitest";

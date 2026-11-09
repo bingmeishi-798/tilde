@@ -1,6 +1,6 @@
 ---
 name: mini-app-builder
-description: Build or change a Comma app (a mini-app) when the user asks for an app, tool, tracker, game or dashboard that people open and use inside Comma. For Routers, which build, publish and manage apps.
+description: Build or change a Tilde app (a mini-app) when the user asks for an app, tool, tracker, game or dashboard that people open and use inside Tilde. For Routers, which build, publish and manage apps.
 ---
 
 # Mini-app builder
@@ -9,7 +9,7 @@ This skill is for the Router. A Worker or a coding agent does not create apps:
 the build Task's coding agent follows the rules in the app's repository
 (`AGENTS.md`), not this skill.
 
-A Comma app is a small web app that runs inside Comma (Mac and web). Its source
+A Tilde app is a small web app that runs inside Tilde (Mac and web). Its source
 is a private GitHub repository in the Workspace's connected GitHub account. A
 coding Task on a sandbox builds it and deploys preview versions into the Task.
 
@@ -23,7 +23,7 @@ a document or a chart is not an app. A public website is a different feature.
 
 1. Call `im_api.internal.apps.create` with `name` (short, in the user's
    language) and an optional `description`. Give `repo` only for an existing
-   repository that already has `comma-app.json`.
+   repository that already has `tilde-app.json`.
 2. Call `im_api.internal.task.create` once, with:
    - `runs_on`: `{kind: "sandbox"}`
    - `repo`: `{owner, name, base_ref: "main"}` from the `apps.create` result
@@ -35,18 +35,18 @@ a document or a chart is not an app. A public website is a different feature.
      service. The template's stack is Node, Vite, TypeScript, React and
      shadcn/ui, and the repository's `AGENTS.md` and `DESIGN.md` say how to
      use it. Name another stack only when the user asks for one.
-   - The look, in `content`: "Use Comma's design system" when the user did not
+   - The look, in `content`: "Use Tilde's design system" when the user did not
      ask for a look. When they did, in words, a screenshot or a style file
      (design tokens, a stylesheet, a brand guide), describe it with the values
      it gives: colors, fonts, type sizes, corner radius, spacing and density.
      Copy the values in; do not count on the Task opening the file.
 3. Tell the user the app is being built in that Task, and give them the `url`
    from the `apps.create` result. Each deploy shows the preview as an app card
-   in the Task. Chats outside Comma, such as Signal and Telegram, do not show
+   in the Task. Chats outside Tilde, such as Signal and Telegram, do not show
    these cards, so the `url` is how the user opens the app from there.
    It runs the latest preview until publication, then the live
    version. It opens only after the first deploy, and only for members of the
-   Workspace, who sign in to Comma.
+   Workspace, who sign in to Tilde.
 
 ## Find an app
 
@@ -69,12 +69,12 @@ owned app:
 ## Publish and manage an app
 
 Use `im_api.internal.apps.*` for the user's requested app actions. Do not send
-users to Comma to click Publish, Share or another app control.
+users to Tilde to click Publish, Share or another app control.
 
 - Read `apps.get {app_id}` first. It returns Versions, capabilities, grants,
   secret names and install settings. Never guess a Version number.
 - Publish with `apps.publish {app_id, version, visibility?}` after the build
-  Task is ready for review. Comma accepts review, opens a missing pull request,
+  Task is ready for review. Tilde accepts review, opens a missing pull request,
   merges the deployed commit and makes the Version live. Report success only
   after this call succeeds. Follow a merge refusal before retrying.
 - Rename or change visibility with `apps.update {app_id, name?, description?, visibility?}`.

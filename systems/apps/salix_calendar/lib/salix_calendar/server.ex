@@ -39,7 +39,7 @@ defmodule SalixCalendar.Server do
   def get_calendar(group_id, calendar_id), do: call(group_id, calendar_id, :get_calendar)
 
   @doc """
-  Commit one Comma-local Event from a source-bound human request.
+  Commit one Tilde-local Event from a source-bound human request.
 
   `owner` is the server-sealed `principal_ref`; the model never supplies it.
   `creation_request_id` is server-derived from the trusted source command, so an
@@ -49,11 +49,11 @@ defmodule SalixCalendar.Server do
       when is_map(proposal) and is_map(owner) and is_binary(creation_request_id),
       do: call(group_id, calendar_id, {:create_local_item, proposal, owner, creation_request_id})
 
-  @doc "Read one Comma-local item by id (read-only; not a source projection)."
+  @doc "Read one Tilde-local item by id (read-only; not a source projection)."
   def get_local_item(group_id, calendar_id, item_id),
     do: LocalStore.get_local_item(group_id, calendar_id, item_id)
 
-  @doc "List Comma-local items owned by `owner` whose start month overlaps [from_ms, to_ms]."
+  @doc "List Tilde-local items owned by `owner` whose start month overlaps [from_ms, to_ms]."
   def list_owner_items(group_id, calendar_id, owner, from_ms, to_ms, opts \\ [])
       when is_map(owner) and is_integer(from_ms) and is_integer(to_ms),
       do: LocalStore.list_for_owner(group_id, calendar_id, owner, from_ms, to_ms, opts)

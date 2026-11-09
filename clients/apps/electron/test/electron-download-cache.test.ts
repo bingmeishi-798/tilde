@@ -12,7 +12,7 @@ const { downloadArtifact } = createRequire(require.resolve("@electron/packager")
 );
 
 it("reuses a verified archive after the runner's temporary disk is replaced", async () => {
-  const host = await mkdtemp(join(tmpdir(), "comma-electron-host-"));
+  const host = await mkdtemp(join(tmpdir(), "tilde-electron-host-"));
   const archive = Buffer.from("downloaded Electron archive fixture");
   const digest = createHash("sha256").update(archive).digest("hex");
   let archiveDownloads = 0;
@@ -30,7 +30,7 @@ it("reuses a verified archive after the runner's temporary disk is replaced", as
   };
   try {
     for (let round = 0; round < 2; round++) {
-      const guest = await mkdtemp(join(tmpdir(), "comma-electron-guest-"));
+      const guest = await mkdtemp(join(tmpdir(), "tilde-electron-guest-"));
       try {
         await downloadArtifact({
           version: "42.4.1",
@@ -62,7 +62,7 @@ it("keeps the default cache outside CI or without the host mount", () => {
   expect(
     electronDownloadCache(
       { CI: "true", RUNNER_NAME: "tokyo 1" },
-      join(tmpdir(), "comma-cache-mount-that-does-not-exist")
+      join(tmpdir(), "tilde-cache-mount-that-does-not-exist")
     )
   ).toBeUndefined();
 });

@@ -2,7 +2,7 @@ import type { BrowserMeeting } from "../browser-sidebar/meeting-presence";
 import type {
   MeetingPresenceMeeting,
   MeetingPresenceState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 import {
   loadNativeAudioCapture,
@@ -128,7 +128,7 @@ export class MeetingPresenceService implements MeetingPresenceProvider {
   #listedAt = 0;
 
   constructor({
-    browserBundleIdentifier = "surf.comma.desktop",
+    browserBundleIdentifier = "local.tilde.desktop",
     readBrowserMeetings = async () => [],
     catalog = MEETING_APPS,
     clock = realMainClock,

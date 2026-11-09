@@ -1,5 +1,5 @@
 {
-  "name": "@comma/app",
+  "name": "@tilde/app",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -14,16 +14,16 @@
     "./styles.css": "./src/styles.css"
   },
   "dependencies": {
-    "@comma/chat-contract": "workspace:*",
-    "@comma/config": "workspace:*",
-    "@comma/core": "workspace:*",
-    "@comma/core-client": "workspace:*",
-    "@comma/i18n": "workspace:*",
-    "@comma/layout-inspector": "workspace:*",
-    "@comma/native-bridge": "workspace:*",
-    "@comma/recommendation-contract": "workspace:*",
-    "@comma/session-contract": "workspace:*",
-    "@comma/ui": "workspace:*",
+    "@tilde/chat-contract": "workspace:*",
+    "@tilde/config": "workspace:*",
+    "@tilde/core": "workspace:*",
+    "@tilde/core-client": "workspace:*",
+    "@tilde/i18n": "workspace:*",
+    "@tilde/layout-inspector": "workspace:*",
+    "@tilde/native-bridge": "workspace:*",
+    "@tilde/recommendation-contract": "workspace:*",
+    "@tilde/session-contract": "workspace:*",
+    "@tilde/ui": "workspace:*",
     "@tanstack/react-router": "^1.170.16",
     "@tanstack/react-virtual": "^3.14.12",
     "dompurify": "^3.4.15",
@@ -33,7 +33,7 @@
     "react": "^19.2.7",
     "react-aria-components": "^1.18.0",
     "zod": "^4.4.3",
-    "@comma/analytics": "workspace:*"
+    "@tilde/analytics": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

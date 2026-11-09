@@ -13,7 +13,7 @@ func TestSubscriptionSealingBindsRecipientAndWorkload(t *testing.T) {
 		t.Fatal(err)
 	}
 	encoded, _ := public.MarshalBinary()
-	fields := []string{"comma.subscription.v1", "tenant", "project", "workload", "instance", "1", "epoch", "pi", "nonce"}
+	fields := []string{"tilde.subscription.v1", "tenant", "project", "workload", "instance", "1", "epoch", "pi", "nonce"}
 	access := json.RawMessage(`{"access_token":"synthetic-access","delivery_revision":1}`)
 	body, _ := json.Marshal(map[string]any{"public_key": encoded, "context": fields, "access": access})
 	var response []byte
@@ -32,7 +32,7 @@ func TestSubscriptionSealingBindsRecipientAndWorkload(t *testing.T) {
 		aad = binary.BigEndian.AppendUint32(aad, uint32(len(field)))
 		aad = append(aad, field...)
 	}
-	receiver, _ := hpke.NewSuite(hpke.KEM_P256_HKDF_SHA256, hpke.KDF_HKDF_SHA256, hpke.AEAD_AES128GCM).NewReceiver(private, []byte("comma.runtime-auth.input.v1"))
+	receiver, _ := hpke.NewSuite(hpke.KEM_P256_HKDF_SHA256, hpke.KDF_HKDF_SHA256, hpke.AEAD_AES128GCM).NewReceiver(private, []byte("tilde.runtime-auth.input.v1"))
 	opener, err := receiver.Setup(envelope.Enc)
 	if err != nil {
 		t.Fatal(err)

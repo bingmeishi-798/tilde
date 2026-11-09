@@ -1,4 +1,4 @@
-import { announcesTasks, type ChatMessage } from "@comma/core/chat";
+import { announcesTasks, type ChatMessage } from "@tilde/core/chat";
 import { createContext, useLayoutEffect, useState } from "react";
 import { MAX_FOCUS_TASK_FEEDS } from "../thread/activity/activityFocus";
 
@@ -14,7 +14,7 @@ import { MAX_FOCUS_TASK_FEEDS } from "../thread/activity/activityFocus";
  * a card; and a later mention of a Task creates nothing. An unavailable chip
  * names no Task the chat can tell is new, so it counts as an earlier one.
  * Only messages that announce Tasks count (`announcesTasks`): an agent's, and
- * a person's Quick Chat, which started its Task. A person's `comma:task`
+ * a person's Quick Chat, which started its Task. A person's `tilde:task`
  * mention is not a creation.
  */
 export function taskAnnouncements(

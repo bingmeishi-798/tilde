@@ -36,13 +36,13 @@ defmodule SalixIM.TelegramRenderingTest do
   end
 
   defmodule Apps do
-    @moduledoc "The Mini App owner: one app of group `g1`, whose Comma URL a message may give."
+    @moduledoc "The Mini App owner: one app of group `g1`, whose Tilde URL a message may give."
     def telegram_buttons("g1", text) do
-      if text =~ "https://app.comma.test/#/apps/ws-1/a1/run",
+      if text =~ "https://app.tilde.test/#/apps/ws-1/a1/run",
         do: [
           %{
             "text" => "▶️ Habits",
-            "web_app" => %{"url" => "https://app.comma.test/task-panel.html?app_id=a1"}
+            "web_app" => %{"url" => "https://app.tilde.test/task-panel.html?app_id=a1"}
           }
         ],
         else: []
@@ -78,7 +78,7 @@ defmodule SalixIM.TelegramRenderingTest do
         "status" => "connected",
         "provider" => "telegram",
         "bot_token" => "token",
-        "managed_by" => "comma_product",
+        "managed_by" => "tilde_product",
         "managed_peer_id" => "123"
       }
     }
@@ -87,13 +87,13 @@ defmodule SalixIM.TelegramRenderingTest do
   test "screenshot Markdown becomes formatted text at the real provider boundary, preserving placement",
        %{connect: connect} do
     source =
-      "**Agent Files（vfs）** and **Default workspace Connector（comma）**\n\n`a_b` [Comma](https://comma.test)"
+      "**Agent Files（vfs）** and **Default workspace Connector（tilde）**\n\n`a_b` [Tilde](https://tilde.test)"
 
     assert {:ok, %{"message_id" => 42}} = send_text(connect, source)
     settle_receive({:sent, "sendMessage", body})
     assert body["text"] =~ "<b>Agent Files（vfs）</b>"
     assert body["text"] =~ "<code>a_b</code>"
-    assert body["text"] =~ ~s(<a href="https://comma.test">Comma</a>)
+    assert body["text"] =~ ~s(<a href="https://tilde.test">Tilde</a>)
     assert body["message_thread_id"] == 7
     assert body["reply_parameters"] == %{"message_id" => 8}
     settle_refute_receive({:sent, _, _}, 20)
@@ -156,13 +156,13 @@ defmodule SalixIM.TelegramRenderingTest do
     settle_refute_receive({:sent, _, _}, 20)
   end
 
-  test "an app's Comma URL in a Comma-managed chat gets a button that opens the app in Telegram",
+  test "an app's Tilde URL in a Tilde-managed chat gets a button that opens the app in Telegram",
        %{
          connect: connect
        } do
     SystemsRuntime.put_env(:salix_im, :mini_apps, Apps)
     connect = Map.put(connect, "group_id", "g1")
-    text = "Your app: https://app.comma.test/#/apps/ws-1/a1/run"
+    text = "Your app: https://app.tilde.test/#/apps/ws-1/a1/run"
 
     assert {:ok, _} = send_text(connect, text)
     settle_receive({:sent, "sendMessage", body})
@@ -172,13 +172,13 @@ defmodule SalixIM.TelegramRenderingTest do
                [
                  %{
                    "text" => "▶️ Habits",
-                   "web_app" => %{"url" => "https://app.comma.test/task-panel.html?app_id=a1"}
+                   "web_app" => %{"url" => "https://app.tilde.test/task-panel.html?app_id=a1"}
                  }
                ]
              ]
            }
 
-    # A message without one, and a bot that Comma does not manage, keep no keyboard.
+    # A message without one, and a bot that Tilde does not manage, keep no keyboard.
     assert {:ok, _} = send_text(connect, "No app here.")
     settle_receive({:sent, "sendMessage", plain})
     refute Map.has_key?(plain, "reply_markup")

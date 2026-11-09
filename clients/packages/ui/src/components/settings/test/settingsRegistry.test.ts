@@ -18,8 +18,8 @@ const registry = createSettingsRegistry({
               items: [
                 {
                   id: "app.launch-at-login",
-                  title: "Launch Comma at login",
-                  description: "Start Comma when signing in.",
+                  title: "Launch Tilde at login",
+                  description: "Start Tilde when signing in.",
                   keywords: ["startup", "boot"],
                 },
               ],
@@ -62,8 +62,8 @@ describe("createSettingsRegistry", () => {
                         details: [
                           { label: "Account", value: "@ada" },
                           {
-                            label: "Comma bot",
-                            value: "@CommaTestBot",
+                            label: "Tilde bot",
+                            value: "@TildeTestBot",
                             actionLabel: "Open in Telegram",
                           },
                         ],

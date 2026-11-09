@@ -56,9 +56,9 @@ open Data
 
 private def missing : Option Term × Term := (none, error "session" "missing_state")
 
-/-- The stored snapshot envelope `{:comma_internal_session, 3, state}` or a bare state. -/
+/-- The stored snapshot envelope `{:tilde_internal_session, 3, state}` or a bare state. -/
 private def unwrapSnapshot : Term → Option Term
-  | .tuple [.atom "comma_internal_session", .integer 3, state] => if state.isMap then some state else none
+  | .tuple [.atom "tilde_internal_session", .integer 3, state] => if state.isMap then some state else none
   | state => if state.isMap && state.has (a "__struct__") then some state else none
 
 /-- Splits the state out of a finished lifecycle result. `{:ok, state}` and a
@@ -210,7 +210,7 @@ def dispatch (resident : Option Term) : Term → Option Term × Term
     | some state =>
       match Session.Lifecycle.persistable state [] with
       | .ok (persistable, _) =>
-        match ETF.encode (.tuple [a "comma_internal_session", i 3, persistable]) with
+        match ETF.encode (.tuple [a "tilde_internal_session", i 3, persistable]) with
         | .ok bytes => (resident, ok (.binary bytes))
         | .error code => (none, error "wire" code)
       | .error _ => (none, error "session" "persist_failed")

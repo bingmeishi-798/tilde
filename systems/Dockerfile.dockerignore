@@ -15,6 +15,16 @@ systems/doc/
 systems/tmp/
 erl_crash.dump
 *.ez
+# The desktop app's packaged output is rebuilt on its own host, never in this image.
+clients/apps/electron/Releases/
+clients/apps/electron/out/
+clients/apps/electron/dist/
+clients/apps/electron/build/
+clients/apps/electron/native/
+clients/apps/electron/.vite/
+clients/apps/electron/.native-cache/
+**/dist/
+**/.vite/
 # The runtime bundle's station build installs pnpm dependencies in the checkout;
 # image stages install their own.
 **/node_modules/

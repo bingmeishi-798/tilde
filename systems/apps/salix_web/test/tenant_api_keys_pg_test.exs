@@ -2,7 +2,7 @@ defmodule SalixWeb.TenantApiKeysPgTest do
   # Exercises the Postgres-backed tenant API keys through Salix.Control.Tenants
   # (docs/storage-search.md). Serving reads Postgres directly;
   # the cutover marker is a readiness/deploy-time fact, not a per-request gate
-  # (Comma.PodLifecycle.ready(:salix) keeps an unmigrated pod out of service).
+  # (Tilde.PodLifecycle.ready(:salix) keeps an unmigrated pod out of service).
   # Serial: shares the node-global Fake bucket and control tables.
   use SystemsClock.Case, async: false
 

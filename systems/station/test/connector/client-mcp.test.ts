@@ -12,7 +12,7 @@ const desktop = {
   configPath: "main-owned.json",
   deviceWorkspaceId: "wsp_owned",
   scope: SCOPE_LOCAL_FILE_READ,
-  env: { COMMA_CLIENT_CONTROL_URL: "http://main.test", COMMA_CLIENT_CONTROL_TOKEN: "main-test-token" },
+  env: { TILDE_CLIENT_CONTROL_URL: "http://main.test", TILDE_CLIENT_CONTROL_TOKEN: "main-test-token" },
 };
 
 const listTools = { jsonrpc: "2.0", id: 7, method: "tools/list", params: {} };

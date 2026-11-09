@@ -8,10 +8,10 @@ export const COMPONENT_NAME = "salix-connect";
 export function currentBuildInfo(overrides: { releaseId?: string } = {}): BuildInfo {
   return {
     component: COMPONENT_NAME,
-    version: process.env.COMMA_STATION_VERSION ?? "dev",
-    release_id: overrides.releaseId ?? process.env.COMMA_STATION_RELEASE_ID ?? "development",
-    commit: process.env.COMMA_STATION_COMMIT ?? "unknown",
-    built_at: process.env.COMMA_STATION_BUILT_AT ?? "unknown",
+    version: process.env.TILDE_STATION_VERSION ?? "dev",
+    release_id: overrides.releaseId ?? process.env.TILDE_STATION_RELEASE_ID ?? "development",
+    commit: process.env.TILDE_STATION_COMMIT ?? "unknown",
+    built_at: process.env.TILDE_STATION_BUILT_AT ?? "unknown",
     goos: goOs(),
     goarch: goArch(),
     go_version: `node ${process.version}`,

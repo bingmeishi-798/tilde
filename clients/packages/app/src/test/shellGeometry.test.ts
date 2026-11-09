@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  commaChatSidebarMinWidth,
-  commaHomeContentMinWidth,
-  commaHomeGreetFoldWidth,
-  commaHomeGreetMaxWidth,
-  commaHomeTasksFoldWidth,
-  commaSidebarRailWidth,
+  tildeChatSidebarMinWidth,
+  tildeHomeContentMinWidth,
+  tildeHomeGreetFoldWidth,
+  tildeHomeGreetMaxWidth,
+  tildeHomeTasksFoldWidth,
+  tildeSidebarRailWidth,
   railFitsFrame,
   resolveHomeRailFolds,
 } from "../components/shellGeometry";
@@ -16,24 +16,24 @@ describe("resolveHomeRailFolds", () => {
   it("folds a rail exactly where its 240px content floor no longer fits", () => {
     expect(resolveHomeRailFolds({ previous: open, routeWidth: 1300 })).toEqual(open);
     expect(
-      resolveHomeRailFolds({ previous: open, routeWidth: commaHomeTasksFoldWidth })
+      resolveHomeRailFolds({ previous: open, routeWidth: tildeHomeTasksFoldWidth })
     ).toEqual(open);
     expect(resolveHomeRailFolds({ previous: open, routeWidth: 900 })).toEqual({
       greet: false,
       tasks: true,
     });
     expect(
-      resolveHomeRailFolds({ previous: open, routeWidth: commaHomeGreetFoldWidth - 1 })
+      resolveHomeRailFolds({ previous: open, routeWidth: tildeHomeGreetFoldWidth - 1 })
     ).toEqual({ greet: true, tasks: true });
   });
 
   it("re-opens a folded rail the moment the route fits it again", () => {
     const folded = { greet: true, tasks: true };
     expect(
-      resolveHomeRailFolds({ previous: folded, routeWidth: commaHomeGreetFoldWidth })
+      resolveHomeRailFolds({ previous: folded, routeWidth: tildeHomeGreetFoldWidth })
     ).toEqual({ greet: false, tasks: true });
     expect(
-      resolveHomeRailFolds({ previous: folded, routeWidth: commaHomeTasksFoldWidth })
+      resolveHomeRailFolds({ previous: folded, routeWidth: tildeHomeTasksFoldWidth })
     ).toEqual(open);
   });
 
@@ -61,11 +61,11 @@ const homeHoldsRail = (frameWidth: number, chatSidebarOpen: boolean) =>
   railFitsFrame({
     chatSidebarOpen,
     frameWidth,
-    primaryContentMinWidth: commaHomeContentMinWidth,
+    primaryContentMinWidth: tildeHomeContentMinWidth,
   });
 
 describe("railFitsFrame", () => {
-  const homeFit = commaSidebarRailWidth + commaHomeContentMinWidth;
+  const homeFit = tildeSidebarRailWidth + tildeHomeContentMinWidth;
 
   it("keeps the rail until the frame is narrower than rail plus route minimum", () => {
     expect(homeHoldsRail(homeFit, false)).toBe(true);
@@ -73,8 +73,8 @@ describe("railFitsFrame", () => {
   });
 
   it("counts an open Chat Sidebar at its minimum width", () => {
-    expect(homeHoldsRail(homeFit + commaChatSidebarMinWidth, true)).toBe(true);
-    expect(homeHoldsRail(homeFit + commaChatSidebarMinWidth - 1, true)).toBe(false);
+    expect(homeHoldsRail(homeFit + tildeChatSidebarMinWidth, true)).toBe(true);
+    expect(homeHoldsRail(homeFit + tildeChatSidebarMinWidth - 1, true)).toBe(false);
   });
 
   it("keeps the rail while the frame is unmeasured", () => {
@@ -82,31 +82,31 @@ describe("railFitsFrame", () => {
   });
 });
 
-describe("commaHomeGreetMaxWidth", () => {
+describe("tildeHomeGreetMaxWidth", () => {
   const tasks = { shut: false, width: 300, clearance: 0 };
 
   it("keeps the chat floor beside open Tasks at its preferred width", () => {
-    expect(commaHomeGreetMaxWidth({ routeWidth: 1440, greetWidth: 300, tasks })).toBe(
+    expect(tildeHomeGreetMaxWidth({ routeWidth: 1440, greetWidth: 300, tasks })).toBe(
       1440 - 441 - 316
     );
   });
 
   it("stops at the current width once Greeting already squeezes Tasks", () => {
-    expect(commaHomeGreetMaxWidth({ routeWidth: 961, greetWidth: 260, tasks })).toBe(
+    expect(tildeHomeGreetMaxWidth({ routeWidth: 961, greetWidth: 260, tasks })).toBe(
       260
     );
   });
 
   it("gives Greeting the route beside shut Tasks, minus its clearance", () => {
     expect(
-      commaHomeGreetMaxWidth({
+      tildeHomeGreetMaxWidth({
         routeWidth: 961,
         greetWidth: 300,
         tasks: { ...tasks, shut: true },
       })
     ).toBe(520);
     expect(
-      commaHomeGreetMaxWidth({
+      tildeHomeGreetMaxWidth({
         routeWidth: 961,
         greetWidth: 300,
         tasks: { ...tasks, shut: true, clearance: 12 },

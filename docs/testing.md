@@ -49,8 +49,8 @@ The test harness enforces this. A connection to another host fails the test that
 - Playwright: Chromium resolves only this machine's names (`scripts/test-network-browser.mjs` in each config's `launchOptions`). A page reaches a host a test routes itself (`page.route`).
 - Subprocesses inherit an offline environment: proxies on a closed local port, and npm, pip, uv, cargo, Go and git offline.
 
-`COMMA_TEST_NETWORK_ALLOW` (comma-separated) adds local test service hosts, such as `postgres,redis` in a container network.
-`COMMA_TEST_NETWORK=report` lets connections through and lists them (`COMMA_TEST_NETWORK_REPORT` names a JSONL file).
+`TILDE_TEST_NETWORK_ALLOW` (comma-separated) adds local test service hosts, such as `postgres,redis` in a container network.
+`TILDE_TEST_NETWORK=report` lets connections through and lists them (`TILDE_TEST_NETWORK_REPORT` names a JSONL file).
 
 A test of an external service on purpose has a live tag (`live_llm`, `live_meet`, `live_semantic_gpu`, `browser_live`). The tag excludes it by default and lets it through the guard. PR CI does not run live tests.
 
@@ -83,20 +83,20 @@ Native browser tests and their `browser_live` tag live in `systems/apps/salix_ag
 ## Computer Use permission identity
 
 Computer Use owns its macOS Accessibility and Screen Recording permissions.
-Packaged Comma installs the signed helper under `~/Library/Application Support/Comma Computer Use/<helper bundle ID>/`.
+Packaged Tilde installs the signed helper under `~/Library/Application Support/Tilde Computer Use/<helper bundle ID>/`.
 Permission checks, authorization, and Connector actions open that app through LaunchServices.
-System Settings shows the flavor-specific Computer Use name. Its permission restart does not restart Comma.
-Comma replaces the copied helper only when shipped code changes.
-Comma permissions do not grant access to this app. Users must authorize Computer Use. The next action restarts it if macOS closed it.
+System Settings shows the flavor-specific Computer Use name. Its permission restart does not restart Tilde.
+Tilde replaces the copied helper only when shipped code changes.
+Tilde permissions do not grant access to this app. Users must authorize Computer Use. The next action restarts it if macOS closed it.
 
 Automated tests cover signature, LaunchServices identity, relaunch, replacement, and failed-copy recovery. They do not grant TCC permissions or show the consent dialog.
 
 To check manually on a fresh macOS test account:
 
-1. Open authorization from packaged Comma.
+1. Open authorization from packaged Tilde.
 2. Grant Accessibility and Screen Recording to the Computer Use app.
 3. Confirm that System Settings names Computer Use for both grants.
-4. Select the system restart action. Confirm that Comma's PID does not change.
+4. Select the system restart action. Confirm that Tilde's PID does not change.
 5. Request a screenshot through the Connector. Confirm that it succeeds.
 
 Do not reset a developer's existing permissions for this check.

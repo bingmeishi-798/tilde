@@ -1,15 +1,18 @@
-import { countTaskLoopRules, taskLoopRuleKey } from "@comma/core/task-loop-filter";
+import { countTaskLoopRules, taskLoopRuleKey } from "@tilde/core/task-loop-filter";
 import { openTaskTarget } from "./openTaskTarget";
 import { NewStationTaskDialog } from "./station/NewStationTaskDialog";
+import { LocalDevelopmentWorkspace } from "./LocalDevelopmentWorkspace";
 import { useTaskLoopRuleFilter } from "./useTaskLoopRuleFilter";
-import { useCall } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useCall } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
 import {
   InfinityIcon,
   MacbookIcon,
   SquareGridCircleIcon,
   TagLabelIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   type TaskStatusBucket,
   TaskWorkspace,
@@ -17,16 +20,16 @@ import {
   type TaskFilterSection,
   type TaskWorkspaceProps,
   type TaskWorkspaceTask,
-} from "@comma/ui/components/task-workspace";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/task-workspace";
+import { toast } from "@tilde/ui/components/toast";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConversationPreparation } from "../chat/prepareConversations";
 import { nativePlatformClipboard } from "../../nativePlatformActions";
-import { useCommaAuth } from "../AuthGate";
+import { useTildeAuth } from "../AuthGate";
 import { isStaleChatSessionError, useChatRegistry } from "../chat/ChatProvider";
 import { resolveWorkspaceChat } from "../chat/useWorkspaceChat";
-import { useCommaUiThemeName } from "../commaUiTheme";
+import { useTildeUiThemeName } from "../tildeUiTheme";
 import { LabelDot } from "./labelColor";
 import { TaskStepCards } from "./taskSteps";
 import {
@@ -53,7 +56,7 @@ export type TaskWorkspacePanelProps = TaskWorkspaceProps;
 export const TaskWorkspacePanel = TaskWorkspace;
 
 /** The Label filter's option for Tasks carrying no label at all. */
-const NO_LABEL_OPTION = "comma:no-label";
+const NO_LABEL_OPTION = "tilde:no-label";
 
 /**
  * Filter-menu edits, tied to the deep link they were made under: a fresh
@@ -84,8 +87,11 @@ function narrowingOnly(
 }
 
 export function TasksRoute() {
-  const isDark = useCommaUiThemeName() === "Dark mode";
-  const auth = useCommaAuth();
+  const bridge = getNativeBridge();
+  const localDevelopment = bridge.platform === "electron" && bridge.os === "windows";
+  const [developmentOpen, setDevelopmentOpen] = useState(false);
+  const isDark = useTildeUiThemeName() === "Dark mode";
+  const auth = useTildeAuth();
   const navigate = useNavigate();
   const {
     activeGroupId,
@@ -99,7 +105,7 @@ export function TasksRoute() {
     tasks,
   } = useWorkspaceTasks({ stationTasks: true });
   const { orders, setBucketOrder } = useTaskOrder(activeGroupId, tasks);
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   // A deep link seeds the filter (the toolbar's Filter icon shows it). An edit
   // in the filter menu replaces it.
@@ -425,7 +431,7 @@ export function TasksRoute() {
     tasks,
   ]);
 
-  // A Task runs in Comma's cloud or a cloud sandbox from any app; only the desktop app also reaches the machines,
+  // A Task runs in Tilde's cloud or a cloud sandbox from any app; only the desktop app also reaches the machines,
   // which the dialog offers when they are online.
   const canCreateTask = !!result?.activeWorkspaceId;
   const [creating, setCreating] = useState(false);
@@ -438,11 +444,11 @@ export function TasksRoute() {
     },
     [navigate]
   );
-  const openCommaHome = useCallback(() => {
+  const openTildeHome = useCallback(() => {
     void navigate({ to: "/" });
   }, [navigate]);
 
-  // Hands a selection to the Comma assistant as mentions in the Home draft. The
+  // Hands a selection to the Tilde assistant as mentions in the Home draft. The
   // Home conversation is one registry channel keyed by group/conversation, so
   // a draft written through a short-lived lease is the one the Home composer
   // shows once we navigate there (the way Drive hands over attachments).
@@ -474,10 +480,9 @@ export function TasksRoute() {
     );
   }, []);
 
-  const locale = useCommaLocale();
-  const askComma = useCallback(
-    async (selected: readonly TaskViewModel[]) => {
-      if (selected.length === 0) return;
+  const locale = useTildeLocale();
+  const openTildeDraft = useCallback(
+    async (updateDraft: (draft: string) => string) => {
       const attempt = registry.beginAttempt();
       try {
         await attempt.run(async (signal) => {
@@ -503,16 +508,14 @@ export function TasksRoute() {
             target.groupId,
             target.conversationId
           );
-          lease.channel.setDraft(
-            taskMentionsDraft(selected, lease.channel.getSnapshot().draft)
-          );
+          lease.channel.setDraft(updateDraft(lease.channel.getSnapshot().draft));
           await navigate({ to: "/" });
         });
       } catch (error) {
         if (!isStaleChatSessionError(error)) {
           toast.error(messages.chat_unavailable(), {
-            id: "comma-tasks-ask-comma-failed",
-            testId: "comma-tasks-ask-comma-failed",
+            id: "tilde-tasks-ask-tilde-failed",
+            testId: "tilde-tasks-ask-tilde-failed",
           });
         }
       } finally {
@@ -521,6 +524,28 @@ export function TasksRoute() {
     },
     [locale, messages, navigate, registry]
   );
+  const askTilde = useCallback(
+    (selected: readonly TaskViewModel[]) => {
+      if (selected.length)
+        return openTildeDraft((draft) => taskMentionsDraft(selected, draft));
+    },
+    [openTildeDraft]
+  );
+
+  if (localDevelopment && developmentOpen)
+    return (
+      <LocalDevelopmentWorkspace
+        bridge={bridge.localDevelopment}
+        onBack={() => setDevelopmentOpen(false)}
+        onAskTilde={(file, diff) =>
+          openTildeDraft((draft) =>
+            [draft, messages.tasks_local_dev_review_prompt({ file }), diff]
+              .filter(Boolean)
+              .join("\n\n")
+          )
+        }
+      />
+    );
 
   // Running cards show their Workers' latest steps.
   return (
@@ -531,19 +556,31 @@ export function TasksRoute() {
         capabilityState="ready"
         codeClipboard={nativePlatformClipboard}
         filterSections={filterSections}
+        extraToolbarAction={
+          localDevelopment ? (
+            <Button
+              className="h-auto py-xs px-md text-xs"
+              hierarchy="secondary-gray"
+              onPress={() => setDevelopmentOpen(true)}
+              size="sm"
+            >
+              {messages.tasks_local_dev_title()}
+            </Button>
+          ) : undefined
+        }
         hasMore={result?.hasMore === true}
         isDark={isDark}
         loadError={taskLoadError ?? taskSyncError}
         loadMoreError={loadMoreState.error}
         loadMorePending={loadMoreState.pending}
         loading={loading}
-        onAskComma={askComma}
-        onChatWithComma={openCommaHome}
+        onAskTilde={askTilde}
+        onChatWithTilde={openTildeHome}
         onLoadMore={loadMore}
         onOpenTask={openTask}
         {...(canCreateTask ? { onCreateTask: () => setCreating(true) } : {})}
         onVisibleTasksChange={prepareVisibleTasks}
-        onRetry={result?.source === "error" ? retryTasks : undefined}
+        onRetry={result?.source === "error" || taskSyncError ? retryTasks : undefined}
         onTaskOrderChange={setBucketOrder}
         renderTaskBadges={renderTaskBadges}
         taskOrder={orders}

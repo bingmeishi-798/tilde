@@ -364,7 +364,7 @@ defmodule BridgeForTeamsWeb.ProjectAgentControllerTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         telemetry_handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn _event, _measurements, metadata, _config ->
           if metadata.method == "DELETE",
             do: SystemsRuntime.Proc.send(test_pid, {:runtime_auth_cancel_http, metadata})

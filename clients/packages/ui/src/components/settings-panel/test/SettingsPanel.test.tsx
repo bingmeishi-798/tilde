@@ -1,15 +1,15 @@
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettingsPanel } from "../SettingsPanel";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 type LoopNode = { label: string; self?: LoopNode };
 const ShowLoop = ({ node }: { node: LoopNode }) => <p>{node.label}</p>;
 
 describe("SettingsPanel", () => {
   afterEach(() => {
-    document.documentElement.removeAttribute("data-comma-reduced-motion");
+    document.documentElement.removeAttribute("data-tilde-reduced-motion");
   });
 
   it("renders sections and setting controls", () => {
@@ -78,13 +78,13 @@ describe("SettingsPanel", () => {
     expect(toggleRoot?.querySelector('[data-slot="toggle-base"]')).toHaveClass(
       "h-5.5",
       "w-9",
-      "[--comma-toggle-thumb-size:18px]"
+      "[--tilde-toggle-thumb-size:18px]"
     );
     expect(toggleRoot?.querySelector('[data-slot="toggle-thumb-motion"]')).toHaveClass(
-      "comma-toggle-thumb-motion"
+      "tilde-toggle-thumb-motion"
     );
     expect(toggleRoot?.querySelector('[data-slot="toggle-thumb"]')).toHaveClass(
-      "comma-toggle-thumb",
+      "tilde-toggle-thumb",
       "size-full"
     );
     expect(toggleRoot?.querySelector('[data-slot="toggle-thumb"]')).not.toHaveClass(
@@ -111,8 +111,8 @@ describe("SettingsPanel", () => {
                   details: [
                     { label: "Telegram account", value: "@ada" },
                     {
-                      label: "Comma bot",
-                      value: "@CommaTestBot",
+                      label: "Tilde bot",
+                      value: "@TildeTestBot",
                       actionLabel: "Open in Telegram",
                       onPress: openBot,
                     },
@@ -152,9 +152,9 @@ describe("SettingsPanel", () => {
       "true"
     );
     const botAction = screen.getByRole("button", {
-      name: "Open in Telegram (@CommaTestBot)",
+      name: "Open in Telegram (@TildeTestBot)",
     });
-    expect(botAction).toHaveTextContent("@CommaTestBot");
+    expect(botAction).toHaveTextContent("@TildeTestBot");
     screen.getByRole("button", { name: "Manage" }).focus();
     await userEvent.tab();
     expect(botAction).toHaveFocus();
@@ -316,7 +316,7 @@ describe("SettingsPanel", () => {
   });
 
   it("scrolls the active setting without animation when reduced motion is enabled", () => {
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
     const scrollIntoView = vi.fn();
     stubProperty(HTMLElement.prototype, "scrollIntoView", {
       configurable: true,

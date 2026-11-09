@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { SearchIcon } from "@comma/ui/components/icons";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { SearchIcon } from "@tilde/ui/components/icons";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useCallback, useEffect, useState } from "react";
 import type {
   BftPluginConnection,

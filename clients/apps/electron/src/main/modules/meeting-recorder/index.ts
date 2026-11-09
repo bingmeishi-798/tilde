@@ -11,7 +11,7 @@ import type {
   MeetingFailure,
   MeetingOps,
   MeetingPreferences,
-} from "@comma/core/utility-protocol";
+} from "@tilde/core/utility-protocol";
 import {
   audioCaptureSelectMicrophoneCapability,
   audioCaptureStartCapability,
@@ -22,7 +22,7 @@ import {
   type MeetingRecorderWindowDrag,
   type MeetingRecorderWindowLayout,
   type SynchronicityMutationResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { AudioCaptureService } from "../audio-capture";
 import { NativeSessionAdmissionError } from "../ipc";
 import type {
@@ -265,7 +265,7 @@ export class MeetingRecorderMain implements MeetingRecorderWindowProvider {
       }
       case "recover":
         if (!deps.resolveRecovery)
-          throw new Error("Open Comma to resolve the previous meeting Task.");
+          throw new Error("Open Tilde to resolve the previous meeting Task.");
         return deps.resolveRecovery(call.input.name);
       case "snapshot": {
         const { lease, sourcePath } = call.input;

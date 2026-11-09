@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type {
   ArchivedTasksValue,
@@ -17,10 +17,10 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
-const list = "/v1/comma/groups/g/conversations";
-const events = "/v1/comma/groups/g/conversations/events";
-const archive = "/v1/comma/groups/g/conversations/t1/archive";
-const unarchive = "/v1/comma/groups/g/conversations/t1/unarchive";
+const list = "/v1/tilde/groups/g/conversations";
+const events = "/v1/tilde/groups/g/conversations/events";
+const archive = "/v1/tilde/groups/g/conversations/t1/archive";
+const unarchive = "/v1/tilde/groups/g/conversations/t1/unarchive";
 
 const task = (id: string, extra: Record<string, unknown> = {}) => ({
   group_id: "g",
@@ -35,7 +35,7 @@ const task = (id: string, extra: Record<string, unknown> = {}) => ({
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
   host.api.on("GET", list, { data: [task("t1")] });
   host.api.onStream(events);
   const core = startTestCore(host);
@@ -75,7 +75,7 @@ describe("archiving a Task", () => {
     expect(statusOf(tasks())).toBe("archived");
     expect(settled).toBe(false);
     // The list still says completed when it reads the Task again; the server's answer has not come.
-    t.api.on("GET", "/v1/comma/groups/g/task-summaries", {
+    t.api.on("GET", "/v1/tilde/groups/g/task-summaries", {
       data: [task("t1", { status: "archived", updated_at: 2 })],
     });
     release();
@@ -84,7 +84,7 @@ describe("archiving a Task", () => {
     expect(statusOf(tasks())).toBe("archived");
     expect(t.api.seen("POST", archive)[0]!.body).toEqual({ expected_updated_at: 1 });
     // The list read the Task again, exactly.
-    expect(t.api.seen("GET", "/v1/comma/groups/g/task-summaries")[0]!.path).toContain(
+    expect(t.api.seen("GET", "/v1/tilde/groups/g/task-summaries")[0]!.path).toContain(
       "ids=t1"
     );
   });
@@ -92,7 +92,7 @@ describe("archiving a Task", () => {
   it("brings it back when the server refuses, and reads it again on a conflict", async () => {
     const t = setup();
     const tasks = t.watch<ProductInboxListResult>({ topic: "tasks", workspace: "wsp" });
-    t.api.on("GET", "/v1/comma/groups/g/task-summaries", { data: [task("t1")] });
+    t.api.on("GET", "/v1/tilde/groups/g/task-summaries", { data: [task("t1")] });
     await t.time.pass(100);
     t.api.on("POST", archive, json(409, { error: "conversation_changed" }));
     const release = t.api.hold("POST", archive);
@@ -107,7 +107,7 @@ describe("archiving a Task", () => {
     expect(await done).toBe("conversation_changed");
     expect(statusOf(tasks())).toBe("completed");
     // The list read the Task again, exactly.
-    expect(t.api.seen("GET", "/v1/comma/groups/g/task-summaries")).toHaveLength(1);
+    expect(t.api.seen("GET", "/v1/tilde/groups/g/task-summaries")).toHaveLength(1);
   });
 
   it("sends one request while one is under way for the same Task", async () => {
@@ -124,7 +124,7 @@ describe("archiving a Task", () => {
 
   it("keeps the server's answer for the Tasks shown from the summary cache", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/groups/g/task-summaries", { data: [] });
+    t.api.on("GET", "/v1/tilde/groups/g/task-summaries", { data: [] });
     const shown = t.watch<TaskSummariesValue>({
       topic: "taskSummaries",
       group: "g",
@@ -133,7 +133,7 @@ describe("archiving a Task", () => {
     });
     t.api.on(
       "POST",
-      "/v1/comma/groups/g/conversations/t9/archive",
+      "/v1/tilde/groups/g/conversations/t9/archive",
       task("t9", { status: "archived", updated_at: 7 })
     );
     await t.client.call("tasks.archive", {
@@ -213,20 +213,20 @@ describe("a member's other changes to a Task", () => {
     await t.time.pass(100);
     t.api.on(
       "PATCH",
-      "/v1/comma/groups/g/conversations/t1",
+      "/v1/tilde/groups/g/conversations/t1",
       task("t1", { title: "New", updated_at: 2 })
     );
     t.api.on(
       "POST",
-      "/v1/comma/groups/g/conversations/t1/accept",
+      "/v1/tilde/groups/g/conversations/t1/accept",
       task("t1", { updated_at: 3 })
     );
     t.api.on(
       "POST",
-      "/v1/comma/groups/g/conversations/t1/cancel",
+      "/v1/tilde/groups/g/conversations/t1/cancel",
       task("t1", { status: "cancelled", updated_at: 4 })
     );
-    t.api.on("GET", "/v1/comma/groups/g/task-summaries", {
+    t.api.on("GET", "/v1/tilde/groups/g/task-summaries", {
       data: [task("t1", { title: "New", status: "cancelled", updated_at: 4 })],
     });
     const ask = async (name: string, params: Record<string, unknown>) => {
@@ -235,18 +235,18 @@ describe("a member's other changes to a Task", () => {
       return done;
     };
     await ask("tasks.rename", { title: "  New  " });
-    expect(t.api.seen("PATCH", "/v1/comma/groups/g/conversations/t1")[0]!.body).toEqual(
+    expect(t.api.seen("PATCH", "/v1/tilde/groups/g/conversations/t1")[0]!.body).toEqual(
       { title: "New" }
     );
     await ask("tasks.accept", { reviewVersion: 7 });
     expect(
-      t.api.seen("POST", "/v1/comma/groups/g/conversations/t1/accept")[0]!.body
+      t.api.seen("POST", "/v1/tilde/groups/g/conversations/t1/accept")[0]!.body
     ).toEqual({
       review_version: 7,
     });
     await ask("tasks.cancel", {});
     expect(
-      t.api.seen("POST", "/v1/comma/groups/g/conversations/t1/cancel")
+      t.api.seen("POST", "/v1/tilde/groups/g/conversations/t1/cancel")
     ).toHaveLength(1);
     expect(tasks()?.items.find((item) => item.conversationId === "t1")).toMatchObject({
       title: "New",
@@ -257,7 +257,7 @@ describe("a member's other changes to a Task", () => {
   it("shows a pin at once and the server's pins once it answered", async () => {
     const t = setup();
     let pins = [] as { conversation: { id: string; group_id: string } }[];
-    t.api.on("GET", "/v1/comma/groups/g/conversation-pins", () =>
+    t.api.on("GET", "/v1/tilde/groups/g/conversation-pins", () =>
       json(200, { data: pins })
     );
     const shown = t.watch<{ status: string; ids: string[] }>({
@@ -266,8 +266,8 @@ describe("a member's other changes to a Task", () => {
     });
     await t.time.pass(100);
     expect(shown()).toEqual({ status: "ready", ids: [] });
-    const release = t.api.hold("PUT", "/v1/comma/groups/g/conversations/t1/pin");
-    t.api.on("PUT", "/v1/comma/groups/g/conversations/t1/pin", () => {
+    const release = t.api.hold("PUT", "/v1/tilde/groups/g/conversations/t1/pin");
+    t.api.on("PUT", "/v1/tilde/groups/g/conversations/t1/pin", () => {
       pins = [{ conversation: { id: "t1", group_id: "g" } }];
       return json(200, { conversation: { id: "t1", group_id: "g" } });
     });

@@ -57,7 +57,7 @@ async function inFrame<T>(name: string, expression: string): Promise<T> {
       if (!frameId) throw new Error(`No frame ${name} on the page.`);
       const created = (await commands.cdpSend("Page.createIsolatedWorld", {
         frameId,
-        worldName: "comma-frame-query",
+        worldName: "tilde-frame-query",
       })) as { executionContextId: number };
       context = created.executionContextId;
       engine ??= commands.frameQueryEngine();
@@ -167,7 +167,7 @@ export class FrameElementLocator {
   /** Runs `body` on the located elements in the frame's isolated world. */
   query<T>(body: string): Promise<T> {
     return this.frame.inFrame(
-      `(() => { const elements = commaFrameQuery.all(${JSON.stringify(this.steps)}); ${body} })()`
+      `(() => { const elements = tildeFrameQuery.all(${JSON.stringify(this.steps)}); ${body} })()`
     );
   }
   count() {
@@ -364,12 +364,12 @@ export class FrameLocator {
   /** The frame's realm's name; until its realm has set up (its document loading), page time moves on. */
   async name() {
     const view = pageWindow() as Window & {
-      commaFrames?: { names(): string[]; nameOf(target: HTMLIFrameElement): string };
+      tildeFrames?: { names(): string[]; nameOf(target: HTMLIFrameElement): string };
     };
     for (let frame = 0; ; frame += 1) {
       try {
-        if (!view.commaFrames) throw new Error("The page has no frames of its world.");
-        return view.commaFrames.nameOf(this.frameElement());
+        if (!view.tildeFrames) throw new Error("The page has no frames of its world.");
+        return view.tildeFrames.nameOf(this.frameElement());
       } catch (error) {
         if (frame >= defaultFrames) throw error;
       }

@@ -10,9 +10,9 @@ Expedia's Rapid API and B2B agent MCP need a partner contract. The open-source
 `expedia-travel-recommendations-mcp` gives recommendations only and needs an
 Expedia API key; use it only if a binding already exists.
 
-## Comma in-app browser (preferred)
+## Tilde in-app browser (preferred)
 
-Expedia rate-limits datacenter clients, so use the Comma in-app browser on
+Expedia rate-limits datacenter clients, so use the Tilde in-app browser on
 `https://www.expedia.com`. If it is not available, try the cloud browser and
 call `browser.request_control` for any challenge.
 1. Choose Stays, Flights, Packages, Cars, or Things to do. Enter places,

@@ -111,7 +111,7 @@ test("X retries a rejected token, connects without a device, updates and uninsta
     expect(tokens).toEqual(["x-test-own-token", "x-test-replacement-token"]);
     await page.getByRole("button", { name: "Uninstall X", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Add to Comma X", exact: true })
+      page.getByRole("button", { name: "Add to Tilde X", exact: true })
     ).toBeVisible();
   } finally {
     await stub.close();
@@ -122,10 +122,10 @@ async function setup(page: Page) {
   const stub = await startChatSmokeStub();
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "plugin-install@comma.local",
-    token: "comma_sess_plugin_install",
+    email: "plugin-install@tilde.local",
+    token: "tilde_sess_plugin_install",
   });
-  await page.route(`**/v1/comma/workspaces/${chatSmokeWorkspace.id}/plugins`, (route) =>
+  await page.route(`**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/plugins`, (route) =>
     route.fulfill({ json: { data: [plugin] } })
   );
   return stub;
@@ -167,8 +167,8 @@ test("an installed account is confirmed in Plugins before personal use", async (
   const stub = await startChatSmokeStub();
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "plugin-confirm@comma.local",
-    token: "comma_sess_plugin_confirm",
+    email: "plugin-confirm@tilde.local",
+    token: "tilde_sess_plugin_confirm",
   });
 
   const slack = {
@@ -183,7 +183,7 @@ test("an installed account is confirmed in Plugins before personal use", async (
 
   try {
     await page.route(
-      `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/plugins`,
+      `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/plugins`,
       (route) => route.fulfill({ json: { data: [slack] } })
     );
     await page.route("**/plugins/slack/personal-sources", (route) =>
@@ -248,8 +248,8 @@ test("personal sources name each product and keep MCP grants beside their MCP", 
   const stub = await startChatSmokeStub();
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "plugin-sources@comma.local",
-    token: "comma_sess_plugin_sources",
+    email: "plugin-sources@tilde.local",
+    token: "tilde_sess_plugin_sources",
   });
 
   const linear = {
@@ -262,7 +262,7 @@ test("personal sources name each product and keep MCP grants beside their MCP", 
 
   try {
     await page.route(
-      `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/plugins`,
+      `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/plugins`,
       (route) => route.fulfill({ json: { data: [linear] } })
     );
     await page.route("**/plugins/linear/personal-sources", (route) =>
@@ -325,8 +325,8 @@ test("a personal source missing a newly required scope asks for a reconnect", as
   const stub = await startChatSmokeStub();
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "plugin-scope@comma.local",
-    token: "comma_sess_plugin_scope",
+    email: "plugin-scope@tilde.local",
+    token: "tilde_sess_plugin_scope",
   });
   const linear = {
     ...plugin,
@@ -338,7 +338,7 @@ test("a personal source missing a newly required scope asks for a reconnect", as
 
   try {
     await page.route(
-      `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/plugins`,
+      `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/plugins`,
       (route) => route.fulfill({ json: { data: [linear] } })
     );
     await page.route("**/plugins/linear/personal-sources", (route) =>
@@ -383,7 +383,7 @@ test("an Outlook integration shows the Outlook logo, not its initial", async ({
 
   try {
     await page.route(
-      `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/plugins`,
+      `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/plugins`,
       (route) =>
         route.fulfill({
           json: {

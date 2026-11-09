@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimeinputs"
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimereuse"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimeinputs"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimereuse"
 )
 
 func TestGenerateValidBundle(t *testing.T) {
@@ -41,7 +41,7 @@ func TestGenerateValidBundle(t *testing.T) {
 		if image.Class != requiredClasses[index] {
 			t.Fatalf("image[%d].class = %q", index, image.Class)
 		}
-		if image.Reference != "comma.local/runtime/"+image.Class+"@"+image.ManifestDigest {
+		if image.Reference != "tilde.local/runtime/"+image.Class+"@"+image.ManifestDigest {
 			t.Fatalf("reference = %q", image.Reference)
 		}
 		if image.InputDigest != inputDigests[image.Class] {

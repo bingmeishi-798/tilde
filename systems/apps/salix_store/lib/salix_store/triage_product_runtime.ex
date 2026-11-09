@@ -1129,7 +1129,7 @@ defmodule SalixStore.TriageProductRuntime do
 
     result =
       %{
-        "schema" => "comma.triage-product-effect-result.v1",
+        "schema" => "tilde.triage-product-effect-result.v1",
         "obligation_id" => claim.obligation_id,
         "claim_token" => claim.claim_token,
         "attempt" => row.attempt,
@@ -1484,7 +1484,7 @@ defmodule SalixStore.TriageProductRuntime do
 
     payload =
       %{
-        "schema" => "comma.triage-context-entry.v1",
+        "schema" => "tilde.triage-context-entry.v1",
         "entry_id" => entry_id,
         "obligation_id" => obligation_id,
         "last_obligation_id" => obligation_id,
@@ -1659,7 +1659,7 @@ defmodule SalixStore.TriageProductRuntime do
          due_ms,
          scheduled_for_ms
        ) do
-    is_map(payload) and payload["schema"] == "comma.triage-context-entry.v1" and
+    is_map(payload) and payload["schema"] == "tilde.triage-context-entry.v1" and
       payload["kind"] == "follow_up" and payload["schedule_id"] == schedule_id and
       payload["authority_generation"] == authority_generation and
       get_in(payload, ["target", "connect_generation"]) == authority_generation and

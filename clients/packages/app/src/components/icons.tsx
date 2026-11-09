@@ -30,7 +30,7 @@ import {
   WindowMaximizeIcon,
   WindowMinimizeIcon,
   WindowRestoreIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import type { ComponentType } from "react";
 
 type CentralAppIcon = ComponentType<{

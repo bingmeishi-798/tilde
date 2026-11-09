@@ -316,7 +316,7 @@ defmodule SalixWeb.CloudVM do
 
         _ ->
           SystemsRuntime.get_env(:salix_web, :platform_vm) ||
-            SystemsRuntime.get_env(:comma_core, :salix_vm)
+            SystemsRuntime.get_env(:tilde_core, :salix_vm)
       end
 
     case config do

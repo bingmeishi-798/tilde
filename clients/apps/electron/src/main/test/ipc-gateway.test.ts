@@ -11,7 +11,7 @@ import {
   sessionStateChangedEvent,
   surfacesChangedEvent,
   type SurfaceList,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   IpcGateway,
   NativeEventBus,
@@ -24,7 +24,7 @@ import {
 } from "../modules/ipc";
 
 const echoContract = defineNativeCommand({
-  channel: "comma:test:echo",
+  channel: "tilde:test:echo",
   id: "test.echo",
   input: z.object({ message: z.string() }),
   output: z.object({ reply: z.string() }),
@@ -215,7 +215,7 @@ describe("IpcGateway", () => {
       expect.objectContaining({
         caller: callerContext,
         capabilityId: "test.echo",
-        channel: "comma:test:echo",
+        channel: "tilde:test:echo",
         kind: "native-command",
         payloadClass: "control",
         status: "ok",
@@ -337,7 +337,7 @@ describe("IpcGateway", () => {
     expect(logger.error).toHaveBeenCalledWith(
       "Native command handler failed.",
       expect.objectContaining({
-        channel: "comma:test:echo",
+        channel: "tilde:test:echo",
         caller: callerContext,
         error: expect.any(Error),
       })
@@ -390,7 +390,7 @@ describe("createRolePermissionPolicy", () => {
     expect(
       policy.allow({
         caller: callerContext,
-        channel: "comma:test:echo",
+        channel: "tilde:test:echo",
         event: {},
         permission: "test.echo",
       })
@@ -398,7 +398,7 @@ describe("createRolePermissionPolicy", () => {
     expect(
       policy.allow({
         caller: { ...callerContext, role: "unknown" },
-        channel: "comma:test:echo",
+        channel: "tilde:test:echo",
         event: {},
         permission: "test.echo",
       })
@@ -419,7 +419,7 @@ describe("NativeEventBus", () => {
 
     bus.emit(surfacesChangedEvent, surfaceList);
 
-    expect(send).toHaveBeenCalledWith("comma:surfaces:changed", surfaceList);
+    expect(send).toHaveBeenCalledWith("tilde:surfaces:changed", surfaceList);
   });
 
   it("records structured native event observations for agent-visible traces", () => {
@@ -437,7 +437,7 @@ describe("NativeEventBus", () => {
 
     expect(observability.record).toHaveBeenCalledWith(
       expect.objectContaining({
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
         deliveryCount: 1,
         eventId: "surfaces.changed",
         kind: "native-event",
@@ -494,7 +494,7 @@ describe("NativeEventBus", () => {
     };
     bus.emit(sessionStateChangedEvent, snapshot);
 
-    expect(allowedSend).toHaveBeenCalledWith("comma:session:state-changed", snapshot);
+    expect(allowedSend).toHaveBeenCalledWith("tilde:session:state-changed", snapshot);
     expect(deniedSend).not.toHaveBeenCalled();
   });
 
@@ -519,7 +519,7 @@ describe("NativeEventBus", () => {
     });
 
     expect(mainSend).not.toHaveBeenCalled();
-    expect(panelSend).toHaveBeenCalledWith("comma:surfaces:changed", surfaceList);
+    expect(panelSend).toHaveBeenCalledWith("tilde:surfaces:changed", surfaceList);
   });
 
   it("skips a destroyed window whose webContents getter is no longer readable", () => {
@@ -547,7 +547,7 @@ describe("NativeEventBus", () => {
     destroyed = true;
 
     expect(() => bus.emit(surfacesChangedEvent, surfaceList)).not.toThrow();
-    expect(survivingSend).toHaveBeenCalledWith("comma:surfaces:changed", surfaceList);
+    expect(survivingSend).toHaveBeenCalledWith("tilde:surfaces:changed", surfaceList);
     expect(destroyedWebContents.send).not.toHaveBeenCalled();
   });
 
@@ -567,12 +567,12 @@ describe("NativeEventBus", () => {
         ...surfaceList,
         windows: [{ id: "bad-window" }],
       } as unknown as SurfaceList)
-    ).toThrow("Invalid payload for comma:surfaces:changed.");
+    ).toThrow("Invalid payload for tilde:surfaces:changed.");
     expect(send).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       "Native event payload validation failed.",
       expect.objectContaining({
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
       })
     );
   });

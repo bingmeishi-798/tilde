@@ -78,7 +78,7 @@ public final class ScreenStreamSession: NSObject, SCStreamOutput, SCStreamDelega
     public var onMeta: (([String: Any]) -> Void)?
 
     private let options: ScreenStreamOptions
-    private let queue = DispatchQueue(label: "CommaComputerUse.ScreenStream")
+    private let queue = DispatchQueue(label: "TildeComputerUse.ScreenStream")
     private let injector = RemoteInputInjector()
     private var stream: SCStream?
     private var encoder: H264Encoder?

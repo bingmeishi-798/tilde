@@ -108,7 +108,7 @@ enum FourCC {
 }
 
 /// Runs AppleScript handlers against one app. The app is opened in the background
-/// when needed, and the call is refused, not prompted, when Comma lacks Automation
+/// when needed, and the call is refused, not prompted, when Tilde lacks Automation
 /// permission for it. NSAppleScript is used from the main thread only.
 final class AppleScriptRunner: @unchecked Sendable {
     @MainActor private var compiled: [String: NSAppleScript] = [:]
@@ -192,7 +192,7 @@ final class AppleScriptRunner: @unchecked Sendable {
         case -1743:
             return ToolFailure(
                 "permission_required",
-                "Comma does not have macOS Automation permission for this app. Ask the user to allow it in Comma > Plugins on this Mac.",
+                "Tilde does not have macOS Automation permission for this app. Ask the user to allow it in Tilde > Plugins on this Mac.",
                 details: ["state": "denied"])
         case -1728, -1719:
             return ToolFailure.notFound(message)

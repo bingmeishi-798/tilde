@@ -9,8 +9,8 @@ import {
   audioCaptureStopCapability,
   type AudioCaptureStartInput,
   type AudioCaptureState,
-} from "@comma/native-bridge";
-import { sessionProductLease } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import { sessionProductLease } from "@tilde/session-contract";
 import { realMainClock, type MainClock } from "../clock";
 import { AudioCaptureService } from "../modules/audio-capture";
 import { frameLevel, WavSink } from "../modules/audio-capture/wav";
@@ -188,13 +188,13 @@ describe("AudioCaptureService", () => {
       recording: {
         channels: 1,
         driveFile: {
-          space: "comma-drive",
-          path: expect.stringMatching(/^recording\/comma-recording-.*\.m4a$/),
+          space: "tilde-drive",
+          path: expect.stringMatching(/^recording\/tilde-recording-.*\.m4a$/),
         },
         durationMs: 10,
         file: {
           mediaType: "audio/mp4",
-          name: expect.stringMatching(/^comma-recording-.*\.m4a$/),
+          name: expect.stringMatching(/^tilde-recording-.*\.m4a$/),
           // The fake encoder preserves PCM bytes for the mix assertions below.
           size: 364,
         },
@@ -205,7 +205,7 @@ describe("AudioCaptureService", () => {
     expect(drive.save).toHaveBeenCalledWith(
       expect.stringContaining(recordingsDir),
       {
-        space: "comma-drive",
+        space: "tilde-drive",
         localRoot: expect.any(String),
       },
       expect.any(Number),
@@ -428,13 +428,15 @@ describe("AudioCaptureService", () => {
     await service.cancel();
   });
 
-  it("opens the macOS system audio privacy pane", async () => {
+  it("opens the system microphone privacy pane", async () => {
     const openExternalUrl = vi.fn(async () => undefined);
     const { service } = createService({ openExternalUrl });
 
     await expect(service.openPermissionSettings()).resolves.toEqual({ opened: true });
     expect(openExternalUrl).toHaveBeenCalledWith(
-      "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"
+      process.platform === "win32"
+        ? "ms-settings:privacy-microphone"
+        : "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"
     );
 
     const failing = createService({
@@ -473,6 +475,28 @@ describe("AudioCaptureService", () => {
     const stored = await driveStoreCopy(recordingsDir);
     expect(stored.readInt16LE(44)).toBe(0);
     expect(stored.readInt16LE(44 + 16 * 2)).toBe(Math.round(-0.25 * 0x7fff));
+    await expect(readdir(recordingsDir)).resolves.toEqual([]);
+  });
+
+  it("keeps a microphone-only recording when the system tap hears nothing", async () => {
+    const microphone = new FakeMicrophone();
+    const { admitted, recordingsDir, service } = createService({ microphone });
+
+    await service.start({ microphone: true, source: { kind: "system" } });
+    await expect(service.state()).resolves.toMatchObject({ microphone: "on" });
+
+    // No tap frames: the machine plays nothing. The microphone still heard
+    // the speaker, so the recording is that track.
+    microphone.emit(new Float32Array(48).fill(-0.4));
+
+    const result = await admitted.stop();
+    expect(result.status).toBe("ready");
+    if (result.status !== "ready") throw new Error("unreachable");
+    expect(result.recording).toMatchObject({ channels: 1, sampleRate: 16_000 });
+    expect(result.recording.file.size).toBe(44 + 16 * 2);
+
+    const stored = await driveStoreCopy(recordingsDir);
+    expect(stored.readInt16LE(44)).toBe(Math.round(-0.4 * 0x7fff));
     await expect(readdir(recordingsDir)).resolves.toEqual([]);
   });
 
@@ -569,6 +593,32 @@ describe("AudioCaptureService", () => {
     await admitted.service.start({ maxDurationMs: 1_000, source: { kind: "system" } });
     nowMs += 1_500;
     native.taps[0]?.emit(new Float32Array(48 * 2 * 10).fill(0.3));
+
+    expect(native.taps[0]?.stopped).toBe(true);
+    expect(published.at(-1)).toMatchObject({
+      capped: true,
+      reason: "The recording reached its length limit.",
+      status: "recording",
+    });
+    await expect(admitted.stop()).resolves.toMatchObject({ status: "ready" });
+  });
+
+  it("stops a microphone-only recording at the length ceiling", async () => {
+    let nowMs = 1_000;
+    const microphone = new FakeMicrophone();
+    const { admitted, native, published } = createService({
+      clock: { ...realMainClock, now: () => nowMs },
+      microphone,
+    });
+
+    await admitted.service.start({
+      microphone: true,
+      maxDurationMs: 1_000,
+      source: { kind: "system" },
+    });
+    nowMs += 1_500;
+    // The system tap delivers nothing; the microphone callback enforces the cap.
+    microphone.emit(new Float32Array(48).fill(0.3));
 
     expect(native.taps[0]?.stopped).toBe(true);
     expect(published.at(-1)).toMatchObject({
@@ -918,7 +968,7 @@ function createService({
   const native = createFakeNative();
   const recordingsDir = join(tempDirectory(), "recordings");
   const published: AudioCaptureState[] = [];
-  const target = { space: "comma-drive", localRoot: join(tempDirectory(), "Drive") };
+  const target = { space: "tilde-drive", localRoot: join(tempDirectory(), "Drive") };
   const drive = {
     target: vi.fn(async () => target),
     open: vi.fn(async () => ({ status: "opened" as const })),
@@ -976,10 +1026,10 @@ function createService({
 function createAdmittedService(service: AudioCaptureService, userId = "user-capture") {
   const authority = new MainCredentialGate({
     authorityInstanceId: `authority-${userId}`,
-    trustedAudience: "https://api.comma.example",
+    trustedAudience: "https://api.tilde.example",
   });
   const signedIn = acceptVerified(authority, {
-    audience: "https://api.comma.example",
+    audience: "https://api.tilde.example",
     email: "capture@example.com",
     expiresAtEpochSeconds: 1_900_000_000,
     sessionId: `session-${userId}`,
@@ -1037,7 +1087,7 @@ async function driveStoreCopy(recordingsDir: string) {
 }
 
 function tempDirectory() {
-  const directory = mkdtempSync(join(tmpdir(), "comma-audio-capture-"));
+  const directory = mkdtempSync(join(tmpdir(), "tilde-audio-capture-"));
   temporaryDirectories.push(directory);
   return directory;
 }

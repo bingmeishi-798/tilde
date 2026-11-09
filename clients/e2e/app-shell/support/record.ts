@@ -1,4 +1,4 @@
-import "@comma/test-utils/browser-commands";
+import "@tilde/test-utils/browser-commands";
 import { commands } from "vitest/browser";
 
 // The execution record of a test, for the determinism proof

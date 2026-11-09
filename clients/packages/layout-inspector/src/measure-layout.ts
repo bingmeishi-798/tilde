@@ -296,7 +296,7 @@ function readUsedGapLengths(
   }
 
   const containingBlock = document.createElement("div");
-  containingBlock.dataset.commaLayoutInspectorUi = "true";
+  containingBlock.dataset.tildeLayoutInspectorUi = "true";
   Object.assign(containingBlock.style, {
     contain: "strict",
     height: `${contentRect.height}px`,

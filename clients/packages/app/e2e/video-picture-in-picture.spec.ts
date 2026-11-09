@@ -4,7 +4,7 @@ import { installBrowserTestSession } from "../../../e2e/helpers/browser-auth";
 import { startChatSmokeStub } from "../../../e2e/p0/chat-stub";
 
 const paragraph =
-  "Comma keeps the recording with the conversation, so the next step can build on it without another upload. ";
+  "Tilde keeps the recording with the conversation, so the next step can build on it without another upload. ";
 
 const text = (value: string) => ({ type: "text" as const, text: value });
 
@@ -54,8 +54,8 @@ const openHomeWithVideo = async (page: Page) => {
   });
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "pip@comma.local",
-    token: "comma_sess_pip",
+    email: "pip@tilde.local",
+    token: "tilde_sess_pip",
   });
   await page.goto("/");
   // The bytes load once the message nears the view; scroll up to it like a
@@ -145,7 +145,7 @@ test("a playing chat video continues in a draggable window that stays until the 
     await expect
       .poll(() => floating.evaluate((element) => element.getAnimations().length))
       .toBe(0);
-    const outlet = (await page.getByTestId("comma-route-outlet").boundingBox())!;
+    const outlet = (await page.getByTestId("tilde-route-outlet").boundingBox())!;
     const start = (await floating.boundingBox())!;
     const grab = { x: start.x + start.width / 2, y: start.y + start.height / 2 };
     await page.mouse.move(grab.x, grab.y);

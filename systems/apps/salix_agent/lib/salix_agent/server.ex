@@ -38,7 +38,7 @@ defmodule SalixAgent.Server do
 
   require Logger
   alias SalixStore.Agent
-  alias CommaLog
+  alias TildeLog
 
   alias SalixAgent.{
     AgentActor,
@@ -235,7 +235,7 @@ defmodule SalixAgent.Server do
   def recovering(:internal, :claim, data) do
     case claim(data) do
       {:ok, owned} ->
-        CommaLog.log("server_claimed", %{
+        TildeLog.log("server_claimed", %{
           agent_id: data.agent_id,
           node_id: data.node_id,
           epoch: owned.epoch
@@ -258,7 +258,7 @@ defmodule SalixAgent.Server do
 
       {:error, reason} ->
         Logger.warning("salix agent #{data.agent_id} could not claim: #{inspect(reason)}")
-        CommaLog.log("server_claim_failed", %{agent_id: data.agent_id, reason: reason})
+        TildeLog.log("server_claim_failed", %{agent_id: data.agent_id, reason: reason})
         log_stale_local_session_work(data, reason)
         # Losing the claim is an expected terminal condition (another node owns
         # the lease), exactly like being fenced mid-cycle. Stop with a
@@ -295,17 +295,17 @@ defmodule SalixAgent.Server do
   def serving(:internal, :process, data), do: run_cycle(data)
 
   def serving(:state_timeout, :retry_deferred_wake, data) do
-    CommaLog.log("server_retry_deferred_wake", %{agent_id: data.agent_id})
+    TildeLog.log("server_retry_deferred_wake", %{agent_id: data.agent_id})
     run_cycle(data)
   end
 
   def serving(:cast, :wake, data) do
-    CommaLog.log("server_wake", %{agent_id: data.agent_id, state: "serving"})
+    TildeLog.log("server_wake", %{agent_id: data.agent_id, state: "serving"})
     run_cycle(%{data | reconciled_wakes: false})
   end
 
   def serving({:call, from}, :wake, data) do
-    CommaLog.log("server_wake", %{agent_id: data.agent_id, state: "serving"})
+    TildeLog.log("server_wake", %{agent_id: data.agent_id, state: "serving"})
 
     {:keep_state, %{data | reconciled_wakes: false},
      [{:reply, from, :ok}, {:next_event, :internal, :process}]}
@@ -330,14 +330,14 @@ defmodule SalixAgent.Server do
   # ---- :parked ----
 
   def parked(:cast, :wake, data) do
-    CommaLog.log("server_wake", %{agent_id: data.agent_id, state: "parked"})
+    TildeLog.log("server_wake", %{agent_id: data.agent_id, state: "parked"})
 
     {:next_state, :serving, %{data | reconciled_wakes: false},
      [{:next_event, :internal, :process}]}
   end
 
   def parked({:call, from}, :wake, data) do
-    CommaLog.log("server_wake", %{agent_id: data.agent_id, state: "parked"})
+    TildeLog.log("server_wake", %{agent_id: data.agent_id, state: "parked"})
 
     {:next_state, :serving, %{data | reconciled_wakes: false},
      [{:reply, from, :ok}, {:next_event, :internal, :process}]}
@@ -358,7 +358,7 @@ defmodule SalixAgent.Server do
       # actually runs.
       renew_and_park(data)
     else
-      CommaLog.log("server_passivating", %{agent_id: data.agent_id, park_ms: data.park_ms})
+      TildeLog.log("server_passivating", %{agent_id: data.agent_id, park_ms: data.park_ms})
       {:next_state, :passivating, data, [{:next_event, :internal, :release}]}
     end
   end
@@ -384,7 +384,7 @@ defmodule SalixAgent.Server do
     # preserved). Lingering session actors keep their own frozen epochs, so
     # they never needed this entry to stamp safely.
     _ = SalixAgent.OwnershipCell.release(data.agent_id, data.owned.epoch)
-    CommaLog.log("server_passivated", %{agent_id: data.agent_id})
+    TildeLog.log("server_passivated", %{agent_id: data.agent_id})
     {:stop, :normal}
   end
 
@@ -413,7 +413,7 @@ defmodule SalixAgent.Server do
     if is_integer(epoch) and epoch > bound do
       {:keep_state_and_data, [{:reply, from, {:refused, epoch}}]}
     else
-      CommaLog.log("server_stopped_superseded", %{
+      TildeLog.log("server_stopped_superseded", %{
         agent_id: data.agent_id,
         epoch: epoch,
         bound: bound
@@ -430,7 +430,7 @@ defmodule SalixAgent.Server do
   defp run_cycle(data), do: SalixStore.ReadScope.run(fn -> do_run_cycle(data) end)
 
   defp do_run_cycle(data) do
-    CommaLog.log("server_cycle_start", %{agent_id: data.agent_id})
+    TildeLog.log("server_cycle_start", %{agent_id: data.agent_id})
 
     case verify_work_owner(data) do
       :ok ->
@@ -481,7 +481,7 @@ defmodule SalixAgent.Server do
 
   defp stop_fenced(data) do
     Logger.info("salix agent #{data.agent_id} fenced; terminating")
-    CommaLog.log("server_fenced", %{agent_id: data.agent_id, during: "cycle"})
+    TildeLog.log("server_fenced", %{agent_id: data.agent_id, during: "cycle"})
     SalixAgent.Loops.Reconciler.release(data.agent_id)
     # Another node owns the agent now. Stopping this Server is not enough:
     # session actors and their in-flight LLM/tool jobs are the concurrent
@@ -494,7 +494,7 @@ defmodule SalixAgent.Server do
     if data.wake_requested do
       {:keep_state, %{data | wake_requested: false}, [{:next_event, :internal, :process}]}
     else
-      CommaLog.log("server_settled", %{
+      TildeLog.log("server_settled", %{
         agent_id: data.agent_id
       })
 
@@ -507,7 +507,7 @@ defmodule SalixAgent.Server do
   end
 
   defp park_passive_claim(%Data{} = data) do
-    CommaLog.log("server_passive_claim_settled", %{agent_id: data.agent_id})
+    TildeLog.log("server_passive_claim_settled", %{agent_id: data.agent_id})
 
     data
     |> Map.put(:startup_mode, :active)
@@ -522,7 +522,7 @@ defmodule SalixAgent.Server do
     else
       delay = min(@deferred_wake_max_ms, @deferred_wake_retry_ms * Integer.pow(2, attempts - 1))
 
-      CommaLog.log("server_wake_deferred", %{
+      TildeLog.log("server_wake_deferred", %{
         agent_id: data.agent_id,
         reason: reason,
         attempt: attempts,
@@ -543,7 +543,7 @@ defmodule SalixAgent.Server do
   # once this lease is gone. (The queue-marker re-home breadcrumb this path
   # used to write retired with its lane, A2 §3.4.)
   defp escalate_deferred_wake(data, reason) do
-    CommaLog.log("server_wake_giveup", %{
+    TildeLog.log("server_wake_giveup", %{
       agent_id: data.agent_id,
       reason: reason,
       target_count: length(data.deferred_wake_targets || [])
@@ -748,7 +748,7 @@ defmodule SalixAgent.Server do
         {:next_state, :parked, state_timeout(data, timeout, :passivate), [:hibernate]}
 
       {:error, :fenced} ->
-        CommaLog.log("server_fenced", %{agent_id: data.agent_id, during: "renew"})
+        TildeLog.log("server_fenced", %{agent_id: data.agent_id, during: "renew"})
         abort_runtime(data, :renew_fenced)
         {:stop, :normal}
 
@@ -759,11 +759,11 @@ defmodule SalixAgent.Server do
             max(data.lease_guard_ms, 0)
 
         if remaining > @renew_retry_ms do
-          CommaLog.log("server_renew_retry", %{agent_id: data.agent_id, reason: reason})
+          TildeLog.log("server_renew_retry", %{agent_id: data.agent_id, reason: reason})
 
           {:next_state, :parked, state_timeout(data, @renew_retry_ms, :passivate), [:hibernate]}
         else
-          CommaLog.log("server_renew_failed", %{agent_id: data.agent_id, reason: reason})
+          TildeLog.log("server_renew_failed", %{agent_id: data.agent_id, reason: reason})
           abort_runtime(data, {:renew_failed, reason})
           {:stop, :normal}
         end
@@ -786,7 +786,7 @@ defmodule SalixAgent.Server do
   defp log_stale_local_session_work(%Data{} = data, {:held_by, holder, _until})
        when is_binary(holder) do
     if holder != data.node_id and SalixAgent.Fleet.session_work_running?(data.agent_id) do
-      CommaLog.log("server_claim_lost_with_local_session_work", %{
+      TildeLog.log("server_claim_lost_with_local_session_work", %{
         agent_id: data.agent_id,
         holder: holder
       })
@@ -824,7 +824,7 @@ defmodule SalixAgent.Server do
   end
 
   defp passivate_expiring_lease(%Data{} = data, boundary) do
-    CommaLog.log("server_lease_guard", %{
+    TildeLog.log("server_lease_guard", %{
       agent_id: data.agent_id,
       boundary: boundary,
       lease_guard_ms: data.lease_guard_ms

@@ -1,6 +1,6 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import type { ChatPanelImageGroupImage } from "@comma/ui/components/chat-panel";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { ChatPanelImageGroupImage } from "@tilde/ui/components/chat-panel";
 import {
   useCallback,
   useContext,
@@ -11,7 +11,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { MediaMenuContext } from "../../../../file-preview/useMediaContextMenu";
-import type { ChatAttachment, ChatImagePreviewRef } from "@comma/core/chat";
+import type { ChatAttachment, ChatImagePreviewRef } from "@tilde/core/chat";
 import {
   useLocalFilePreviews,
   type LocalFilePreviewLoader,
@@ -43,7 +43,7 @@ export function useImagePreviews({
   sourceContext: ThreadFileSource | undefined;
   targets: ImagePreviewTargets;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const call = useCall();
   // Previews that settled without an image for the life of this message:
   // decode errors, loaders that answered "unavailable", and loaders that

@@ -26,8 +26,8 @@ public final class ToolContext: @unchecked Sendable {
 }
 
 public struct FileLocations: Sendable {
-    /// The local folder Comma Drive syncs, which tools address as `/drive/...`. Main
-    /// passes the current one with each call (`_meta` key `comma/driveRoot`), because
+    /// The local folder Tilde Drive syncs, which tools address as `/drive/...`. Main
+    /// passes the current one with each call (`_meta` key `tilde/driveRoot`), because
     /// the user can set Drive up while this server runs.
     public let driveRoot: URL?
 
@@ -35,25 +35,25 @@ public struct FileLocations: Sendable {
         self.driveRoot = driveRoot
     }
 
-    /// `COMMA_DRIVE_ROOT` sets a default Drive folder, for running the server by hand.
+    /// `TILDE_DRIVE_ROOT` sets a default Drive folder, for running the server by hand.
     public static func fromEnvironment(_ environment: [String: String] = ProcessInfo.processInfo.environment)
         -> FileLocations
     {
-        let drive = environment["COMMA_DRIVE_ROOT"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+        let drive = environment["TILDE_DRIVE_ROOT"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
         return FileLocations(driveRoot: drive)
     }
 }
 
-/// `comma/permissions`: every app's permission state, for Comma's Plugins page.
-public enum CommaPermissions: MCP.Method {
-    public static let name = "comma/permissions"
+/// `tilde/permissions`: every app's permission state, for Tilde's Plugins page.
+public enum TildePermissions: MCP.Method {
+    public static let name = "tilde/permissions"
     public typealias Result = Value
 }
 
-/// `comma/requestPermission`: asks macOS for the permissions an app needs when the
+/// `tilde/requestPermission`: asks macOS for the permissions an app needs when the
 /// user turns it on. Only Main sends this, from the user's click.
-public enum CommaRequestPermission: MCP.Method {
-    public static let name = "comma/requestPermission"
+public enum TildeRequestPermission: MCP.Method {
+    public static let name = "tilde/requestPermission"
     public typealias Result = Value
 
     public struct Parameters: Codable, Hashable, Sendable {
@@ -96,21 +96,21 @@ public final class MacAppsService: @unchecked Sendable {
                 parameters.name, parameters.arguments ?? [:],
                 driveRoot: parameters._meta?[Self.driveRootKey]?.stringValue)
         }
-        await server.withMethodHandler(CommaPermissions.self) { [self] _ in
+        await server.withMethodHandler(TildePermissions.self) { [self] _ in
             await permissionReport()
         }
-        await server.withMethodHandler(CommaRequestPermission.self) { [self] parameters in
+        await server.withMethodHandler(TildeRequestPermission.self) { [self] parameters in
             guard let app = MacApp(rawValue: parameters.app) else {
                 throw MCPError.invalidParams("Unknown app: \(parameters.app)")
             }
             return await requestPermissions(for: app)
         }
-        await server.withMethodHandler(CommaAppIcons.self) { _ in
+        await server.withMethodHandler(TildeAppIcons.self) { _ in
             await AppIcons.report()
         }
     }
 
-    public static let driveRootKey = "comma/driveRoot"
+    public static let driveRootKey = "tilde/driveRoot"
 
     public func call(_ name: String, _ arguments: [String: Value], driveRoot: String? = nil) async -> CallTool.Result {
         let context = self.context.with(driveRoot: driveRoot.flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) })

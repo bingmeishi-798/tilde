@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Cursor1Icon, MacbookIcon, MediaExpandIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Cursor1Icon, MacbookIcon, MediaExpandIcon } from "@tilde/ui/components/icons";
 import { useRef, useState } from "react";
 import {
   ScreenStreamStage,
@@ -24,7 +24,7 @@ export function ScreenStreamPanel({
   source: ScreenStreamSource;
   active: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [target, setTarget] = useState<ScreenStreamTarget>("app");
   const [control, setControl] = useState(false);
   const [state, setState] = useState<ScreenStreamState>("connecting");
@@ -37,7 +37,7 @@ export function ScreenStreamPanel({
 
   return (
     <div
-      className="comma-remote-screen-panel"
+      className="tilde-remote-screen-panel"
       data-control={control}
       data-full={full}
       data-state={state}
@@ -53,11 +53,11 @@ export function ScreenStreamPanel({
           target={target}
         />
       ) : null}
-      <div className="comma-remote-screen-name">
-        <span aria-hidden className="comma-remote-screen-dot" />
+      <div className="tilde-remote-screen-name">
+        <span aria-hidden className="tilde-remote-screen-dot" />
         <strong>{title}</strong>
       </div>
-      <div className="comma-remote-screen-actions">
+      <div className="tilde-remote-screen-actions">
         <ScreenStreamAction
           icon={<MacbookIcon aria-hidden />}
           label={messages.remote_screen_desktop()}

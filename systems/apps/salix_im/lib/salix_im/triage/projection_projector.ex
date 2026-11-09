@@ -64,7 +64,7 @@ defmodule SalixIM.Triage.ProjectionProjector do
            namespace_key: namespace_key,
            run_id: run_id,
            payload: %{
-             "schema" => "comma.triage-projection-obligation.v1",
+             "schema" => "tilde.triage-projection-obligation.v1",
              "namespace" => namespace,
              "fence_key" => fence_key,
              "run_id" => run_id,
@@ -96,7 +96,7 @@ defmodule SalixIM.Triage.ProjectionProjector do
   defp authorized_projection(
          namespace,
          fence_key,
-         %{"schema" => "comma.triage-bucket-fence.v2"},
+         %{"schema" => "tilde.triage-bucket-fence.v2"},
          correlations
        ) do
     with {:ok, %AuthorizedProjection{} = projection} <-
@@ -112,7 +112,7 @@ defmodule SalixIM.Triage.ProjectionProjector do
   defp authorized_projection(
          _namespace,
          _fence_key,
-         %{"schema" => "comma.triage-bucket-fence.v1"} = fence,
+         %{"schema" => "tilde.triage-bucket-fence.v1"} = fence,
          []
        ),
        do: {:ok, fence}

@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import { SettingsSliderField } from "@comma/ui/components/settings";
-import { defaultCommaClientAppearancePreferences } from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
-import { commaWindowTransparencyProperty, useCommaAppearance } from "./commaAppearance";
+import { SettingsSliderField } from "@tilde/ui/components/settings";
+import { defaultTildeClientAppearancePreferences } from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { tildeWindowTransparencyProperty, useTildeAppearance } from "./tildeAppearance";
 
 const percent = (value: number) => `${value}%`;
 
@@ -14,20 +14,20 @@ const percent = (value: number) => `${value}%`;
  * is released or arrow keys stop.
  */
 export function WindowTransparencySetting() {
-  const m = useCommaMessages();
-  const { setWindowTransparency, windowTransparency } = useCommaAppearance();
+  const m = useTildeMessages();
+  const { setWindowTransparency, windowTransparency } = useTildeAppearance();
 
   const preview = useCallback((value: number) => {
     const shown = percent(Math.round(Math.min(100, Math.max(0, value))));
     const root = document.documentElement;
-    if (root.style.getPropertyValue(commaWindowTransparencyProperty) !== shown) {
-      root.style.setProperty(commaWindowTransparencyProperty, shown);
+    if (root.style.getPropertyValue(tildeWindowTransparencyProperty) !== shown) {
+      root.style.setProperty(tildeWindowTransparencyProperty, shown);
     }
   }, []);
 
   return (
     <SettingsSliderField
-      defaultValue={defaultCommaClientAppearancePreferences.windowTransparency}
+      defaultValue={defaultTildeClientAppearancePreferences.windowTransparency}
       formatValue={percent}
       keyPageStep={10}
       keyStep={1}

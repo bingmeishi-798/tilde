@@ -1,7 +1,7 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
 import { useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";

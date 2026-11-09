@@ -1,27 +1,27 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import {
   defaultAppPreferences,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   type AppPreferences,
   type ApplicationMenuCommand,
   type NativeStateBridge,
   type OnboardingWindowState,
-} from "@comma/native-bridge";
-import type { SessionProductLease } from "@comma/session-contract";
-import { createScriptedCore, resolvedWorkspace } from "@comma/test-utils/scripted-core";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+} from "@tilde/native-bridge";
+import type { SessionProductLease } from "@tilde/session-contract";
+import { createScriptedCore, resolvedWorkspace } from "@tilde/test-utils/scripted-core";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useApplicationMenu } from "../../application-menu/useApplicationMenu";
-import { CommaAuthContext, type CommaAuthContextValue } from "../../auth-context";
+import { TildeAuthContext, type TildeAuthContextValue } from "../../auth-context";
 import {
-  CommaElectronClientSettingsProvider,
-  CommaWebClientSettingsProvider,
-  readWebCommaClientSettings,
-} from "../../commaClientSettings";
+  TildeElectronClientSettingsProvider,
+  TildeWebClientSettingsProvider,
+  readWebTildeClientSettings,
+} from "../../tildeClientSettings";
 import {
   RouterIdentityProvider,
   useRouterDisplayName,
@@ -49,7 +49,7 @@ vi.mock("../OnboardingExperience", () => ({
 
 const userId = "usr_1";
 const productLease: SessionProductLease = {
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "electron-main",
   generation: 1,
   sessionId: "11111111-1111-4111-8111-111111111111",
@@ -57,7 +57,7 @@ const productLease: SessionProductLease = {
 
 describe("OnboardingHost", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   afterEach(() => {
@@ -86,17 +86,17 @@ describe("OnboardingHost", () => {
 
     render(
       <ProductWindow core={core}>
-        <CommaElectronClientSettingsProvider
+        <TildeElectronClientSettingsProvider
           initialPreferences={preferences.state.current()}
         >
           <OnboardingHost userId={userId} />
-        </CommaElectronClientSettingsProvider>
+        </TildeElectronClientSettingsProvider>
       </ProductWindow>
     );
 
     await waitFor(() => expect(presentWindow).toHaveBeenCalledOnce());
     expect(presentWindow).toHaveBeenCalledWith({ session: productLease });
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Comma"));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Tilde"));
     expect(screen.queryByRole("region", { name: /Onboarding/ })).toBeNull();
 
     // Main opened the window: the menu commands stand down under it.
@@ -139,9 +139,9 @@ describe("OnboardingHost", () => {
 
     render(
       <ProductWindow>
-        <CommaWebClientSettingsProvider initialSettings={clientSettings([])}>
+        <TildeWebClientSettingsProvider initialSettings={clientSettings([])}>
           <OnboardingHost userId={userId} />
-        </CommaWebClientSettingsProvider>
+        </TildeWebClientSettingsProvider>
       </ProductWindow>
     );
     await waitFor(() => expect(presentWindow).toHaveBeenCalledOnce());
@@ -162,11 +162,11 @@ describe("OnboardingHost", () => {
 
     render(
       <ProductWindow>
-        <CommaWebClientSettingsProvider
+        <TildeWebClientSettingsProvider
           initialSettings={clientSettings(["usr_earlier"])}
         >
           <OnboardingHost userId={userId} />
-        </CommaWebClientSettingsProvider>
+        </TildeWebClientSettingsProvider>
       </ProductWindow>
     );
 
@@ -175,7 +175,7 @@ describe("OnboardingHost", () => {
     });
     await user.click(within(overlay).getByRole("button", { name: "Start chatting" }));
     await waitFor(() =>
-      expect(readWebCommaClientSettings().onboardingCompletedUserIds).toEqual([
+      expect(readWebTildeClientSettings().onboardingCompletedUserIds).toEqual([
         "usr_earlier",
         userId,
       ])
@@ -205,9 +205,9 @@ describe("OnboardingHost", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const view = (lease: SessionProductLease) => (
       <ProductWindow lease={lease}>
-        <CommaWebClientSettingsProvider initialSettings={clientSettings([])}>
+        <TildeWebClientSettingsProvider initialSettings={clientSettings([])}>
           <OnboardingHost userId={userId} />
-        </CommaWebClientSettingsProvider>
+        </TildeWebClientSettingsProvider>
       </ProductWindow>
     );
     const { rerender } = render(view(productLease));
@@ -241,18 +241,18 @@ function ProductWindow({
   const auth = {
     productLease: lease,
     userId,
-  } as unknown as CommaAuthContextValue;
+  } as unknown as TildeAuthContextValue;
   return core.wrap(
-    <CommaI18nProvider locale="en">
-      <CommaAuthContext.Provider value={auth}>
+    <TildeI18nProvider locale="en">
+      <TildeAuthContext.Provider value={auth}>
         <RouterIdentityProvider>
           <RouterLabel />
           <SearchMenuCommand />
           <HomeComposer />
           {children}
         </RouterIdentityProvider>
-      </CommaAuthContext.Provider>
-    </CommaI18nProvider>
+      </TildeAuthContext.Provider>
+    </TildeI18nProvider>
   );
 }
 
@@ -344,7 +344,7 @@ function controlledState<Snapshot>(initial: Snapshot) {
 }
 
 function clientSettings(onboardingCompletedUserIds: string[]) {
-  return { ...defaultCommaClientSettings, onboardingCompletedUserIds };
+  return { ...defaultTildeClientSettings, onboardingCompletedUserIds };
 }
 
 function appPreferences(

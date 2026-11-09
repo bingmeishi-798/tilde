@@ -1,15 +1,15 @@
 /**
  * The optional backend. It runs on Cloudflare Workers, reached only through
- * Comma: the frontend calls it with `comma.backend.fetch("/count")`.
+ * Tilde: the frontend calls it with `tilde.backend.fetch("/count")`.
  *
- * To turn it on, add to comma-app.json:
+ * To turn it on, add to tilde-app.json:
  *   "backend": { "entry": "worker/index.ts", "egress": [], "secrets": [] }
  * `npm run build` then builds it to dist-worker/index.js.
  *
  * - Requests arrive as `https://app.invalid/<path>`, with the headers
- *   `x-comma-viewer` (the viewer's ID for this app) and `x-comma-app-version`.
+ *   `x-tilde-viewer` (the viewer's ID for this app) and `x-tilde-app-version`.
  * - `fetch` reaches only https hosts in `backend.egress`.
- * - Each secret in `backend.secrets` is `env.<NAME>`. The app owner sets it in Comma.
+ * - Each secret in `backend.secrets` is `env.<NAME>`. The app owner sets it in Tilde.
  * - `env.STORAGE` keeps data across deploys (see `storage` below).
  */
 
@@ -35,7 +35,7 @@ const storage = (env: Env) => env.STORAGE.get(env.STORAGE.idFromName("app"));
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const viewer = request.headers.get("x-comma-viewer") ?? "anonymous";
+    const viewer = request.headers.get("x-tilde-viewer") ?? "anonymous";
     if (url.pathname === "/count") {
       const key = `count/${viewer}`;
       const stored = await storage(env).fetch(

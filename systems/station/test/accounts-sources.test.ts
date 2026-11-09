@@ -25,7 +25,7 @@ type Json = any;
 /// A desktop connection `id` of Workspace `workspace`, as the desktop app writes it.
 function instance(data: string, id: string, workspace: string) {
   mkdirSync(join(data, "connector", "instances"), { recursive: true });
-  writeFileSync(join(data, "connector", "instances", `${id}.json`), JSON.stringify({ comma: { workspace_id: workspace }, connector: { connector_token: "t" } }));
+  writeFileSync(join(data, "connector", "instances", `${id}.json`), JSON.stringify({ tilde: { workspace_id: workspace }, connector: { connector_token: "t" } }));
 }
 
 const lentBy = (id: string, host: string, runtime = "claude") => ({
@@ -398,10 +398,10 @@ test("the local admin interface: refused without its token; each Workspace's run
 });
 
 test("on Windows the interface is a pipe of the user's own station, named after its data directory", () => {
-  const one = localAdminAddress("C:\\Users\\ann\\AppData\\Roaming\\Comma\\station", "windows");
+  const one = localAdminAddress("C:\\Users\\ann\\AppData\\Roaming\\Tilde\\station", "windows");
   assert.match(one, /^\\\\\.\\pipe\\stillfail-local-admin-[0-9a-f]{24}$/);
-  assert.equal(localAdminAddress("C:\\Users\\ann\\AppData\\Roaming\\Comma\\station", "windows"), one);
-  assert.notEqual(localAdminAddress("C:\\Users\\bob\\AppData\\Roaming\\Comma\\station", "windows"), one);
+  assert.equal(localAdminAddress("C:\\Users\\ann\\AppData\\Roaming\\Tilde\\station", "windows"), one);
+  assert.notEqual(localAdminAddress("C:\\Users\\bob\\AppData\\Roaming\\Tilde\\station", "windows"), one);
   assert.equal(localAdminAddress("/data", "macos"), join("/data", "run", "local-admin.sock"));
 });
 

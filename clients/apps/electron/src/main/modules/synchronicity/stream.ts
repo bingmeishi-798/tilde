@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 
 /**
  * Drive media streams: the renderer plays a node object through a
- * `comma-drive://stream/<token>` URL instead of carrying its bytes over IPC.
+ * `tilde-drive://stream/<token>` URL instead of carrying its bytes over IPC.
  * Opening one pins the object the policy selected; every request after that
  * reads only the byte range the media element asks for, and a path that has
  * since moved to other content answers 409 instead of mixing two objects.
  */
-export const driveStreamScheme = "comma-drive";
+export const driveStreamScheme = "tilde-drive";
 
 /** Open streams kept at once; the oldest is forgotten first. A preview opens one per selected file. */
 const MAX_OPEN_STREAMS = 16;

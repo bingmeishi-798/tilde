@@ -4,7 +4,7 @@ import {
   createSettingsRegistry,
   NotchWidthSetting,
   SettingsDialog,
-} from "@comma/ui/components/settings";
+} from "@tilde/ui/components/settings";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 

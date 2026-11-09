@@ -51,7 +51,7 @@ defmodule SalixIM.Triage.ParticipationDecision do
   def response_format(route) do
     %{
       "type" => "json_schema",
-      "name" => "comma_triage_participation_v1",
+      "name" => "tilde_triage_participation_v1",
       "strict" => true,
       "schema" => %{
         "type" => "object",

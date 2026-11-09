@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { ResizeContainer } from "../ResizeContainer";
 
 describe("ResizeContainer", () => {

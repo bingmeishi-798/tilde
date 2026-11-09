@@ -401,7 +401,7 @@ defmodule SalixStore.OAuthAdaptersTest do
       {:ok, base: start_mock!()}
     end
 
-    test "exchange_code: form body, comma scopes, user metadata fetch" do
+    test "exchange_code: form body, tilde scopes, user metadata fetch" do
       MockProvider.stub("/github/token", %{
         "access_token" => "gho_abc",
         "token_type" => "bearer",

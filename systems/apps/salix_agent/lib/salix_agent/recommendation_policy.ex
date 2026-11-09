@@ -1,5 +1,5 @@
 defmodule SalixAgent.RecommendationPolicy do
-  @moduledoc "Fail-closed authorization for the hidden Comma recommendation agent."
+  @moduledoc "Fail-closed authorization for the hidden Tilde recommendation agent."
 
   @always_allowed ~w(help tool_call.get_result recommendation.begin recommendation.publish recommendation.fail)
 

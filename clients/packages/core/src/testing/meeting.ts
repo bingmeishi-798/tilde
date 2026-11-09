@@ -1,6 +1,6 @@
 // Main's meeting recorder parts as a test scripts them: each command answered by a handler (a value, a failure Main
 // named, or no answer at all), what Main saw told to the core when the test says, and every command the core gave.
-import { HostError } from "@comma/core-kernel";
+import { HostError } from "@tilde/core-kernel";
 import { Deferred, Effect } from "effect";
 import type {
   MeetingAnswer,

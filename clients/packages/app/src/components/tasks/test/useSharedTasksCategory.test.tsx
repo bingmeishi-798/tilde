@@ -1,6 +1,6 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { renderHook } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { renderHook } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import type { ReactNode } from "react";
 import { expect, it } from "vitest";
 import { useSharedTasksCategory } from "../useSharedTasksCategory";

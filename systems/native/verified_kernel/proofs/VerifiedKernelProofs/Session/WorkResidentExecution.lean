@@ -19,7 +19,7 @@ inductive ResidentStep (versions : VersionBytes) : ResidentWorld → ResidentWor
       {state snapshot outcome : Term} {journal rest : List Term}
       (born : Birth before.captured owner session state)
       (persisted : Lifecycle.persistable state journal = .ok (snapshot, rest))
-      (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes)
+      (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes)
       (cas : HotCAS before.store.hot
         (.tuple [a "cas", StorageAddress.key owner session, .binary bytes, nil])
         (.tuple [a "ok", .binary etag, outcome]) after)
@@ -84,8 +84,8 @@ theorem resident_initial_invariant (framing : CodecFraming) (versions : VersionB
 theorem ResidentStep.invariant {framing : CodecFraming} {versions : VersionBytes} {before after : ResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before) (step : ResidentStep versions before after) :
     ResidentInvariant framing versions after ∧ ObjectsExtend before.store.objects after.store.objects ∧
       ∀ key fact, before.store.fact key fact → after.store.fact key fact := by
@@ -158,8 +158,8 @@ theorem ResidentReachable.conservation {framing : CodecFraming} {versions : Vers
     {current : ResidentWorld} {past : List ResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : ResidentReachable versions current past) :
     ResidentInvariant framing versions current ∧
       ∀ earlier ∈ current :: past, ∀ key fact, earlier.store.fact key fact → current.store.fact key fact := by

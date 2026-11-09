@@ -1,5 +1,5 @@
-import type { TaskLoop } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import type { TaskLoop } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   CalendarIcon,
   CircleCheckIcon,
@@ -8,7 +8,7 @@ import {
   EyeIcon,
   InfinityIcon,
   PauseIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   taskLoopLabel,
   taskLoopPausedLabel,
@@ -35,8 +35,8 @@ export function useTaskLoopDetails(loop: TaskLoop): {
   label: string;
   details: TaskLoopDetail[];
 } {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const label = taskLoopLabel(loop, messages);
   if (loop.state === "ended")
     return {

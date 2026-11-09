@@ -23,7 +23,7 @@ cases = [
      home: [
        %{
          source: "mail://contract/1",
-         actor: "comma",
+         actor: "tilde",
          text: "Alex needs approval for the one-month $120 contract tomorrow at 17:00."
        }
      ]
@@ -47,7 +47,7 @@ cases = [
          :body,
          "Alex: Approval is now required within one hour, not tomorrow. Please respond."
        ),
-     home: [%{source: "mail://contract/1", actor: "comma", text: "Approval is needed tomorrow."}]
+     home: [%{source: "mail://contract/1", actor: "tilde", text: "Approval is needed tomorrow."}]
    }},
   {"unread_attachment", "defer",
    %{

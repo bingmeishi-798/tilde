@@ -28,14 +28,14 @@
       "pool_size": 4
     }
   },
-  "comma": {
+  "tilde": {
     "database": {
       "url": "ecto://postgres:postgres@postgres:5432/billing_core_dev",
       "pool_size": 8
     },
     "auth": {
-      "secret": "comma-local-auth-secret-not-for-production-00000001",
-      "rate_limit_secret": "comma-local-rate-limit-secret-not-for-production-00000002"
+      "secret": "tilde-local-auth-secret-not-for-production-00000001",
+      "rate_limit_secret": "tilde-local-rate-limit-secret-not-for-production-00000002"
     }
   },
   "agent_vmm": {
@@ -55,8 +55,8 @@
   },
   "llm": {
     "default_template": {
-      "template_id": "comma-local-dev",
-      "name": "Comma Local Dev Mock",
+      "template_id": "tilde-local-dev",
+      "name": "Tilde Local Dev Mock",
       "model": "gpt-local-dev",
       "max_tokens": 2048,
       "context_tokens": 32768,

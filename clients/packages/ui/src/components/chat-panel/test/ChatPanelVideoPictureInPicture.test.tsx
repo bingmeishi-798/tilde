@@ -1,12 +1,12 @@
 import userEvent from "@testing-library/user-event";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatPanelVideo } from "../ChatPanelMedia";
 import {
   ChatPanelVideoPictureInPictureProvider,
   ChatPanelVideoSurfaceProvider,
 } from "../ChatPanelVideoPictureInPicture";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const poster =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'/%3E";

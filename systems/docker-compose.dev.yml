@@ -1,27 +1,27 @@
-name: comma-systems-dev
+name: tilde-systems-dev
 
-x-comma-runtime: &comma-runtime
-  image: comma-systems-dev:local
+x-tilde-runtime: &tilde-runtime
+  image: tilde-systems-dev:local
   environment:
-    COMMA_SUBSYSTEMS: salix,comma_product
-    COMMA_ENVIRONMENT: local
-    COMMA_SESSION_COOKIE_SECURE: "false"
-    COMMA_GOOGLE_WEB_CLIENT_ID: "${COMMA_GOOGLE_WEB_CLIENT_ID:-}"
-    COMMA_GOOGLE_ELECTRON_CLIENT_ID: "${COMMA_GOOGLE_ELECTRON_CLIENT_ID:-}"
-    COMMA_GOOGLE_ELECTRON_CLIENT_SECRET: "${COMMA_GOOGLE_ELECTRON_CLIENT_SECRET:-}"
-    COMMA_TELEGRAM_ENABLED: "${COMMA_TELEGRAM_ENABLED:-true}"
-    COMMA_TELEGRAM_BOT_TOKEN: "${COMMA_TELEGRAM_BOT_TOKEN:-comma-local-dev-bot-token}"
-    COMMA_TELEGRAM_BOT_USERNAME: "${COMMA_TELEGRAM_BOT_USERNAME:-CommaLocalBot}"
-    COMMA_TELEGRAM_PUBLIC_BASE_URL: "${COMMA_TELEGRAM_PUBLIC_BASE_URL:-http://127.0.0.1:4200}"
-    COMMA_TELEGRAM_WEBHOOK_SECRET: "${COMMA_TELEGRAM_WEBHOOK_SECRET:-comma-local-dev-webhook-secret-0001}"
-    COMMA_TELEGRAM_CLIENT_ID: "${COMMA_TELEGRAM_CLIENT_ID:-}"
-    COMMA_TELEGRAM_CLIENT_SECRET: "${COMMA_TELEGRAM_CLIENT_SECRET:-}"
-    COMMA_TELEGRAM_API_BASE_URL: "${COMMA_TELEGRAM_API_BASE_URL:-http://telegram-mock:43124}"
-    RELEASE_COOKIE: comma-dev-cookie
+    TILDE_SUBSYSTEMS: salix,tilde_product
+    TILDE_ENVIRONMENT: local
+    TILDE_SESSION_COOKIE_SECURE: "false"
+    TILDE_GOOGLE_WEB_CLIENT_ID: "${TILDE_GOOGLE_WEB_CLIENT_ID:-}"
+    TILDE_GOOGLE_ELECTRON_CLIENT_ID: "${TILDE_GOOGLE_ELECTRON_CLIENT_ID:-}"
+    TILDE_GOOGLE_ELECTRON_CLIENT_SECRET: "${TILDE_GOOGLE_ELECTRON_CLIENT_SECRET:-}"
+    TILDE_TELEGRAM_ENABLED: "${TILDE_TELEGRAM_ENABLED:-true}"
+    TILDE_TELEGRAM_BOT_TOKEN: "${TILDE_TELEGRAM_BOT_TOKEN:-tilde-local-dev-bot-token}"
+    TILDE_TELEGRAM_BOT_USERNAME: "${TILDE_TELEGRAM_BOT_USERNAME:-TildeLocalBot}"
+    TILDE_TELEGRAM_PUBLIC_BASE_URL: "${TILDE_TELEGRAM_PUBLIC_BASE_URL:-http://127.0.0.1:4200}"
+    TILDE_TELEGRAM_WEBHOOK_SECRET: "${TILDE_TELEGRAM_WEBHOOK_SECRET:-tilde-local-dev-webhook-secret-0001}"
+    TILDE_TELEGRAM_CLIENT_ID: "${TILDE_TELEGRAM_CLIENT_ID:-}"
+    TILDE_TELEGRAM_CLIENT_SECRET: "${TILDE_TELEGRAM_CLIENT_SECRET:-}"
+    TILDE_TELEGRAM_API_BASE_URL: "${TILDE_TELEGRAM_API_BASE_URL:-http://telegram-mock:43124}"
+    RELEASE_COOKIE: tilde-dev-cookie
     SALIX_SNOWFLAKE_WORKER_ID: "0"
-    COMMA_REDIS_URL: redis://redis:6379/0
-    COMMA_MAIL_HOST: mailpit
-    COMMA_MAIL_PORT: "1025"
+    TILDE_REDIS_URL: redis://redis:6379/0
+    TILDE_MAIL_HOST: mailpit
+    TILDE_MAIL_PORT: "1025"
   volumes:
     - ./config/compose-dev.json:/etc/salix/config.json:ro
 
@@ -36,8 +36,8 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
     ports:
-      - "${COMMA_DEV_MINIO_PORT:-19000}:9000"
-      - "${COMMA_DEV_MINIO_CONSOLE_PORT:-19001}:9001"
+      - "${TILDE_DEV_MINIO_PORT:-19000}:9000"
+      - "${TILDE_DEV_MINIO_CONSOLE_PORT:-19001}:9001"
     volumes:
       - minio-data:/data
     healthcheck:
@@ -61,13 +61,13 @@ services:
         done
         mc mb -p local/salix-dev || true
         mc mb -p local/salix-test || true
-        mc mb -p local/comma-user-avatar-dev || true
+        mc mb -p local/tilde-user-avatar-dev || true
     restart: "no"
 
   redis:
     image: redis:7-alpine
     ports:
-      - "${COMMA_DEV_REDIS_PORT:-6379}:6379"
+      - "${TILDE_DEV_REDIS_PORT:-6379}:6379"
     volumes:
       - redis-data:/data
     healthcheck:
@@ -80,8 +80,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "${COMMA_DEV_SMTP_PORT:-1025}:1025"
-      - "${COMMA_DEV_MAILPIT_PORT:-8025}:8025"
+      - "${TILDE_DEV_SMTP_PORT:-1025}:1025"
+      - "${TILDE_DEV_MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
   postgres:
@@ -91,7 +91,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: billing_core_dev
     ports:
-      - "${COMMA_DEV_POSTGRES_PORT:-15432}:5432"
+      - "${TILDE_DEV_POSTGRES_PORT:-15432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -106,7 +106,7 @@ services:
     environment:
       CLICKHOUSE_SKIP_USER_SETUP: "1"
     ports:
-      - "${COMMA_DEV_CLICKHOUSE_PORT:-18123}:8123"
+      - "${TILDE_DEV_CLICKHOUSE_PORT:-18123}:8123"
     volumes:
       - clickhouse-data:/var/lib/clickhouse
     healthcheck:
@@ -121,7 +121,7 @@ services:
     command: ["node", "--watch", "/app/scripts/local-llm-mock.mjs"]
     environment:
       PORT: "23123"
-      LOG_PATH: /tmp/comma-local-llm-requests.jsonl
+      LOG_PATH: /tmp/tilde-local-llm-requests.jsonl
     volumes:
       # Mount the directory so atomic file replacement during rebase/build does not
       # leave the running container attached to a deleted inode. Node watch reloads
@@ -145,13 +145,13 @@ services:
     command: ["node", "--watch", "/app/scripts/local-telegram-mock.mjs"]
     environment:
       PORT: "43124"
-      TELEGRAM_MOCK_BOT_TOKEN: "${COMMA_TELEGRAM_BOT_TOKEN:-comma-local-dev-bot-token}"
-      TELEGRAM_MOCK_BOT_USERNAME: "${COMMA_TELEGRAM_BOT_USERNAME:-CommaLocalBot}"
-      LOG_PATH: /tmp/comma-local-telegram-requests.jsonl
+      TELEGRAM_MOCK_BOT_TOKEN: "${TILDE_TELEGRAM_BOT_TOKEN:-tilde-local-dev-bot-token}"
+      TELEGRAM_MOCK_BOT_USERNAME: "${TILDE_TELEGRAM_BOT_USERNAME:-TildeLocalBot}"
+      LOG_PATH: /tmp/tilde-local-telegram-requests.jsonl
     volumes:
       - ./scripts:/app/scripts:ro
     ports:
-      - "127.0.0.1:${COMMA_DEV_TELEGRAM_MOCK_PORT:-43124}:43124"
+      - "127.0.0.1:${TILDE_DEV_TELEGRAM_MOCK_PORT:-43124}:43124"
     healthcheck:
       test:
         [
@@ -165,8 +165,8 @@ services:
       retries: 30
     restart: unless-stopped
 
-  comma-migrate:
-    <<: *comma-runtime
+  tilde-migrate:
+    <<: *tilde-runtime
     depends_on:
       minio-init:
         condition: service_completed_successfully
@@ -182,13 +182,13 @@ services:
       - eval
       - |
         case SalixAnalytics.Migrations.migrate() do
-          {:ok, _versions} -> Comma.Release.migrate()
+          {:ok, _versions} -> Tilde.Release.migrate()
           {:error, reason} -> raise "local ClickHouse migration failed: #{inspect(reason)}"
         end
     restart: "no"
 
-  comma:
-    <<: *comma-runtime
+  tilde:
+    <<: *tilde-runtime
     build:
       context: ..
       dockerfile: systems/Dockerfile
@@ -196,9 +196,9 @@ services:
       args:
         # Local compose always compiles the debug capability. It starts off and
         # is toggled at runtime from Settings > Debug.
-        COMMA_LOCAL_RECOMMENDATION_MOCK: "true"
+        TILDE_LOCAL_RECOMMENDATION_MOCK: "true"
     depends_on:
-      comma-migrate:
+      tilde-migrate:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
@@ -209,9 +209,9 @@ services:
       telegram-mock:
         condition: service_healthy
     ports:
-      - "${COMMA_DEV_SALIX_PORT:-4000}:4000"
-      - "${COMMA_DEV_COMMA_PORT:-4200}:4200"
-      - "${COMMA_DEV_TRANSFER_PORT:-4400}:4400"
+      - "${TILDE_DEV_SALIX_PORT:-4000}:4000"
+      - "${TILDE_DEV_TILDE_PORT:-4200}:4200"
+      - "${TILDE_DEV_TRANSFER_PORT:-4400}:4400"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4000/health"]
       interval: 15s

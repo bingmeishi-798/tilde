@@ -101,7 +101,7 @@ defmodule BridgeForTeams.TriageEngineAcceptanceTest do
 
       {:final,
        Jason.encode!(%{
-         "schema" => "comma.triage-product-decision.v2",
+         "schema" => "tilde.triage-product-decision.v2",
          "communication" => %{
            "kind" => "silence",
            "reason" => "no_actionable_request",
@@ -171,7 +171,7 @@ defmodule BridgeForTeams.TriageEngineAcceptanceTest do
 
     event_id = clickhouse_event_id(authority, message_ts_us)
     assert {:ok, receipt} = ProviderReceipts.fetch_slack(authority["connect_id"], event_id)
-    assert receipt["schema"] == "comma.slack-triage-event-receipt.v3"
+    assert receipt["schema"] == "tilde.slack-triage-event-receipt.v3"
     assert receipt["triage_event"]["source_mode"] == "clickhouse_etl"
     assert {:ok, :accepted} = Triage.Runtime.accept_current(server, authority, receipt)
 

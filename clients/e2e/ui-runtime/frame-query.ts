@@ -122,4 +122,4 @@ function all(steps: readonly FrameStep[]): Element[] {
   return found.filter((each): each is Element => each instanceof Element);
 }
 
-(globalThis as { commaFrameQuery?: unknown }).commaFrameQuery = { all };
+(globalThis as { tildeFrameQuery?: unknown }).tildeFrameQuery = { all };

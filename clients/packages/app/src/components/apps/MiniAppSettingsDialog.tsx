@@ -5,21 +5,21 @@ import {
   type MiniAppValue,
   type MiniAppVersion,
   type MiniAppVisibility,
-} from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import {
   SettingsSectionView,
   type SettingsPanelItem,
   type SettingsPanelSection,
-} from "@comma/ui/components/settings-panel";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/settings-panel";
+import { toast } from "@tilde/ui/components/toast";
 import { useState } from "react";
 import { MiniAppLinkField } from "./MiniAppLinkField";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 export type MiniAppSettingsTarget = { workspaceId: string; appId: string };
 
@@ -66,7 +66,7 @@ export function MiniAppSettingsDialog({
   /** After the app was deleted, or removed from this Workspace. */
   onRemoved?: (() => void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { value } = useTopic({ topic: "miniApp", workspace: workspaceId, app: appId });
   const app = value?.status === "ready" ? value.app : null;
   return (
@@ -130,7 +130,7 @@ function AppSettings({
   onClose: () => void;
   onRemoved: (() => void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const owner = app.workspace_id === workspaceId;
   const [secret, setSecret] = useState<{ name: string; value: string }>();

@@ -8,7 +8,7 @@ defmodule SalixAgent.ToolCallProvenance do
   # Modeled in tla/salix/TriageRouterHandoff.tla. A model-authored locator
   # selects one already admitted source; it never creates source authority.
   @task_create "im_api.internal.task.create"
-  @triage_schema "comma.triage-delegation-origin.v1"
+  @triage_schema "tilde.triage-delegation-origin.v1"
 
   def select(call, context) do
     args = value(call, :args) || %{}

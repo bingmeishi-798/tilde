@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import { expect, it, vi } from "vitest";
 import { PdfFilePreview } from "../components/file-preview/PdfFilePreview";
 

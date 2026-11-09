@@ -63,7 +63,7 @@ describe("SynchControlClient", () => {
   let server: grpc.Server | undefined;
 
   beforeEach(async () => {
-    dataDir = await mkdtemp(join(tmpdir(), "comma synch control-"));
+    dataDir = await mkdtemp(join(tmpdir(), "tilde synch control-"));
   });
 
   afterEach(async () => {
@@ -74,17 +74,17 @@ describe("SynchControlClient", () => {
   });
 
   it("selects the daemon's local transport rather than a TCP endpoint", async () => {
-    expect(synchControlEndpoint("/tmp/Comma Node", "darwin")).toBe(
-      "unix:/tmp/Comma Node/control.sock"
+    expect(synchControlEndpoint("/tmp/Tilde Node", "darwin")).toBe(
+      "unix:/tmp/Tilde Node/control.sock"
     );
-    expect(synchControlEndpoint("/tmp/Comma Node", "linux")).toBe(
-      "unix:/tmp/Comma Node/control.sock"
+    expect(synchControlEndpoint("/tmp/Tilde Node", "linux")).toBe(
+      "unix:/tmp/Tilde Node/control.sock"
     );
     // A directory that does not exist yet is hashed as written, like the
     // daemon does before it creates it.
-    expect(synchControlEndpoint("C:\\Comma\\Node", "win32")).toBe(
+    expect(synchControlEndpoint("C:\\Tilde\\Node", "win32")).toBe(
       `unix:\\\\.\\pipe\\synchronicity-${Buffer.from(
-        blake3(Buffer.from("C:\\Comma\\Node"))
+        blake3(Buffer.from("C:\\Tilde\\Node"))
       )
         .toString("hex")
         .slice(0, 16)}`
@@ -127,7 +127,7 @@ describe("SynchControlClient", () => {
             origin: "key:one",
             path: "docs/a.md",
             size: "5",
-            space: "comma-drive",
+            space: "tilde-drive",
             versions: 2,
           },
         });
@@ -138,7 +138,7 @@ describe("SynchControlClient", () => {
         seenMetadata.push(call.metadata);
         call.write({
           heldBytes: "12",
-          id: "comma-drive",
+          id: "tilde-drive",
           sourceKind: "fs",
           sourcePath: "/Drive",
         });
@@ -157,7 +157,7 @@ describe("SynchControlClient", () => {
               origin: "key:own",
               path: "docs/new.md",
               size: "5",
-              space: "comma-drive",
+              space: "tilde-drive",
               versions: 1,
             },
             path: "/source/docs/new.md",
@@ -180,14 +180,14 @@ describe("SynchControlClient", () => {
           origin: "key:one",
           path: "docs/a.md",
           size: "5",
-          space: "comma-drive",
+          space: "tilde-drive",
           versions: 1,
         });
       },
       run(call: TestServerStream) {
         seenMetadata.push(call.metadata);
         runCommands.push(call.request);
-        call.write({ line: "comma-drive  fs  /Drive" });
+        call.write({ line: "tilde-drive  fs  /Drive" });
         call.end();
       },
     });
@@ -201,7 +201,7 @@ describe("SynchControlClient", () => {
       limit: 1,
       policy: "origin=key:one",
       prefix: "docs",
-      space: "comma-drive",
+      space: "tilde-drive",
     });
     expect(listing).toEqual({
       entries: [
@@ -212,7 +212,7 @@ describe("SynchControlClient", () => {
           origin: "key:one",
           path: "docs/a.md",
           size: 5,
-          space: "comma-drive",
+          space: "tilde-drive",
           versions: 2,
         },
       ],
@@ -223,7 +223,7 @@ describe("SynchControlClient", () => {
       limit: "1",
       policy: "origin=key:one",
       prefix: "docs",
-      space: "comma-drive",
+      space: "tilde-drive",
     });
 
     const read: Buffer[] = [];
@@ -231,7 +231,7 @@ describe("SynchControlClient", () => {
       len: 5,
       path: "docs/a.md",
       policy: "origin=key:one",
-      space: "comma-drive",
+      space: "tilde-drive",
       start: 0,
     })) {
       read.push(Buffer.from(chunk));
@@ -242,20 +242,20 @@ describe("SynchControlClient", () => {
       client.resolve({
         path: "docs/a.md",
         policy: "origin=key:one",
-        space: "comma-drive",
+        space: "tilde-drive",
       })
     ).resolves.toMatchObject({ contentRoot: "11".repeat(32), size: 5 });
     await expect(client.listSpaces()).resolves.toEqual([
       {
         graceSecs: 0n,
         heldBytes: 12,
-        id: "comma-drive",
+        id: "tilde-drive",
         sourceKind: "fs",
         sourcePath: "/Drive",
       },
     ]);
     await expect(client.run({ sourceLs: { space: "" } })).resolves.toMatchObject({
-      stdout: "comma-drive  fs  /Drive\n",
+      stdout: "tilde-drive  fs  /Drive\n",
     });
     expect(runCommands).toHaveLength(1);
     expect(runCommands[0]).toMatchObject({ kind: "sourceLs", sourceLs: { space: "" } });
@@ -263,7 +263,7 @@ describe("SynchControlClient", () => {
     await client.put({
       chunks: chunks("abc", "de"),
       path: "docs/new.md",
-      space: "comma-drive",
+      space: "tilde-drive",
     });
     expect(putParts.map((part) => part.part)).toEqual([
       "header",
@@ -271,14 +271,14 @@ describe("SynchControlClient", () => {
       "chunk",
       "commit",
     ]);
-    expect(putParts[0]?.header).toEqual({ path: "docs/new.md", space: "comma-drive" });
+    expect(putParts[0]?.header).toEqual({ path: "docs/new.md", space: "tilde-drive" });
     expect(
       Buffer.concat(
         putParts.flatMap((part) => (part.chunk ? [part.chunk] : []))
       ).toString()
     ).toBe("abcde");
     await expect(
-      client.delete({ path: "docs/a.md", space: "comma-drive" })
+      client.delete({ path: "docs/a.md", space: "tilde-drive" })
     ).resolves.toEqual({ stillPublished: true });
 
     expect(seenMetadata.length).toBeGreaterThan(0);
@@ -322,7 +322,7 @@ describe("SynchControlClient", () => {
       dataDir,
       streamTimeoutMs: 2_000,
     });
-    await expect(client.list({ prefix: "", space: "comma-drive" })).resolves.toEqual({
+    await expect(client.list({ prefix: "", space: "tilde-drive" })).resolves.toEqual({
       entries: [],
       nextCursor: "",
     });
@@ -361,8 +361,8 @@ describe("SynchControlClient", () => {
 
     await expect(
       Promise.all([
-        client.list({ prefix: "", space: "comma-drive" }),
-        client.list({ prefix: "", space: "comma-drive" }),
+        client.list({ prefix: "", space: "tilde-drive" }),
+        client.list({ prefix: "", space: "tilde-drive" }),
       ])
     ).resolves.toEqual([
       { entries: [], nextCursor: "" },
@@ -390,7 +390,7 @@ describe("SynchControlClient", () => {
             );
             return;
           }
-          call.write({ line: "origin: key:comma" });
+          call.write({ line: "origin: key:tilde" });
           call.end();
           return;
         }
@@ -410,7 +410,7 @@ describe("SynchControlClient", () => {
     });
 
     await expect(client.run({ id: {} })).resolves.toMatchObject({
-      stdout: "origin: key:comma\n",
+      stdout: "origin: key:tilde\n",
     });
     expect(idAttempts).toBe(2);
     await expect(client.run({ sourceScan: { space: "" } })).rejects.toThrow(
@@ -443,7 +443,7 @@ describe("SynchControlClient", () => {
       dataDir,
       streamTimeoutMs: 2_000,
     });
-    const first = client.list({ prefix: "", space: "comma-drive" });
+    const first = client.list({ prefix: "", space: "tilde-drive" });
     // The second call reads its token only after the first call failed, closed
     // its channel, and succeeded on a new one.
     const firstSettled = Promise.withResolvers<void>();
@@ -451,7 +451,7 @@ describe("SynchControlClient", () => {
     tokenReads.hold = async () => {
       if (++reads === 1) await firstSettled.promise;
     };
-    const second = client.list({ prefix: "", space: "comma-drive" });
+    const second = client.list({ prefix: "", space: "tilde-drive" });
     await expect(first).resolves.toEqual({ entries: [], nextCursor: "" });
     firstSettled.resolve();
     await expect(second).resolves.toEqual({ entries: [], nextCursor: "" });
@@ -488,7 +488,7 @@ describe("SynchControlClient", () => {
           throw new Error("source failed");
         })(),
         path: "a.txt",
-        space: "comma-drive",
+        space: "tilde-drive",
       })
     ).rejects.toThrow("source failed");
     await received;
@@ -498,39 +498,39 @@ describe("SynchControlClient", () => {
   });
 });
 
-const realSynchBinary = process.env.COMMA_SYNCH_CONTROL_TEST_BINARY ?? "";
+const realSynchBinary = process.env.TILDE_SYNCH_CONTROL_TEST_BINARY ?? "";
 
 describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", () => {
   it("pauses and resumes the default folder through Main and a real daemon", async () => {
-    const directory = await realpath(await mkdtemp(join(tmpdir(), "comma-pause-")));
+    const directory = await realpath(await mkdtemp(join(tmpdir(), "tilde-pause-")));
     const dataDir = join(directory, "node");
-    const root = join(directory, "Comma Drive");
+    const root = join(directory, "Tilde Drive");
     const options = {
       binaryPath: realSynchBinary,
       dataDir,
-      defaultSpace: { id: "comma-drive", root },
+      defaultSpace: { id: "tilde-drive", root },
     };
     let service = new SynchronicityNodeService({
       ...options,
-      binaryPath: process.env.COMMA_SYNCH_UPGRADE_FROM_BINARY || realSynchBinary,
+      binaryPath: process.env.TILDE_SYNCH_UPGRADE_FROM_BINARY || realSynchBinary,
     });
     const control = new SynchControlClient({ dataDir });
     const paths = async () =>
       (
-        await control.list({ space: "comma-drive", prefix: "", limit: 100 })
+        await control.list({ space: "tilde-drive", prefix: "", limit: 100 })
       ).entries.map((entry) => entry.path);
     try {
       await service.start();
       expect((await service.state()).status).toBe("ready");
       await writeFile(join(root, "keep.txt"), "before");
-      await control.run({ sourceScan: { space: "comma-drive" } });
-      await service.setSpaceSettings({ space: "comma-drive", syncEnabled: false });
+      await control.run({ sourceScan: { space: "tilde-drive" } });
+      await service.setSpaceSettings({ space: "tilde-drive", syncEnabled: false });
       await writeFile(join(root, "later.txt"), "while paused");
-      await control.run({ sourceScan: { space: "comma-drive" } });
+      await control.run({ sourceScan: { space: "tilde-drive" } });
       expect(await paths()).toEqual(["keep.txt"]);
       expect(
         await service.adopt({
-          space: "comma-drive",
+          space: "tilde-drive",
           path: "incoming.txt",
           select: "newest",
           automatic: true,
@@ -540,20 +540,20 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
       await writeFile(upload, "explicit upload while paused");
       await expect(
         service.importFile({
-          space: "comma-drive",
+          space: "tilde-drive",
           path: "manual.txt",
           sourcePath: upload,
         })
       ).resolves.toEqual({ status: "done" });
       expect(await paths()).toEqual(["keep.txt", "manual.txt"]);
       await service.write({
-        space: "comma-drive",
+        space: "tilde-drive",
         path: "manual.txt",
         content: Buffer.from("explicit replacement").toString("base64"),
       });
       const uploaded: Buffer[] = [];
       for await (const chunk of control.read({
-        space: "comma-drive",
+        space: "tilde-drive",
         path: "manual.txt",
         start: 0,
       }))
@@ -572,7 +572,7 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
       expect(await realpath(restartedSpace.sourcePath)).toBe(await realpath(root));
       expect(await paths()).toEqual(["keep.txt", "manual.txt"]);
       expect(await readFile(join(root, "later.txt"), "utf8")).toBe("while paused");
-      await service.setSpaceSettings({ space: "comma-drive", syncEnabled: true });
+      await service.setSpaceSettings({ space: "tilde-drive", syncEnabled: true });
       expect(await paths()).toEqual(["keep.txt", "later.txt", "manual.txt"]);
       await writeFile(join(root, "automatic.txt"), "watcher resumed");
       // The resumed watcher publishes the file on its own and says nothing
@@ -595,13 +595,13 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
   it.each(["success", "collision", "rename failure"])(
     "preserves the published tree during a real-daemon migration: %s",
     async (scenario) => {
-      const directory = await realpath(await mkdtemp(join(tmpdir(), "comma-migrate-")));
+      const directory = await realpath(await mkdtemp(join(tmpdir(), "tilde-migrate-")));
       const dataDir = join(directory, "node");
       const legacy = join(directory, "Drive");
       const root =
         scenario === "rename failure"
-          ? join(directory, "missing-parent", "Comma Drive")
-          : join(directory, "Comma Drive");
+          ? join(directory, "missing-parent", "Tilde Drive")
+          : join(directory, "Tilde Drive");
       const run = (args: string[]) =>
         execFileAsync(realSynchBinary, [...args, "--data-dir", dataDir]);
       let daemon: ReturnType<typeof runDaemon> | undefined;
@@ -609,7 +609,7 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
       const service = new SynchronicityNodeService({
         binaryPath: realSynchBinary,
         dataDir,
-        defaultSpace: { id: "comma-drive", legacyRoots: [legacy], root },
+        defaultSpace: { id: "tilde-drive", legacyRoots: [legacy], root },
       });
       try {
         await mkdir(legacy);
@@ -622,23 +622,23 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
         daemon = runDaemon(dataDir);
         await daemon.ready;
         await control.run({
-          sourceAdd: { api: false, path: legacy, space: "comma-drive" },
+          sourceAdd: { api: false, path: legacy, space: "tilde-drive" },
         });
-        await control.run({ sourceScan: { space: "comma-drive" } });
+        await control.run({ sourceScan: { space: "tilde-drive" } });
         await service.start();
         expect((await service.state()).status).toBe("ready");
         const expected = scenario === "success" ? root : legacy;
         expect((await service.state()).localRoot).toBe(expected);
-        await control.run({ sourceScan: { space: "comma-drive" } });
+        await control.run({ sourceScan: { space: "tilde-drive" } });
         const result = await control.list({
-          space: "comma-drive",
+          space: "tilde-drive",
           prefix: "",
           limit: 100,
         });
         expect(result.entries.map((entry) => entry.path)).toEqual(["notes.md"]);
         const bytes: Buffer[] = [];
         for await (const chunk of control.read({
-          space: "comma-drive",
+          space: "tilde-drive",
           path: "notes.md",
           start: 0,
         }))
@@ -657,9 +657,9 @@ describe.skipIf(!realSynchBinary)("SynchControlClient with the pinned daemon", (
   );
 
   it("streams a file larger than the renderer limit and survives token rotation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "comma synch rc-"));
-    const node = join(root, "Comma Node");
-    const source = join(root, "Comma Drive");
+    const root = await mkdtemp(join(tmpdir(), "tilde synch rc-"));
+    const node = join(root, "Tilde Node");
+    const source = join(root, "Tilde Drive");
     await mkdir(source, { recursive: true });
     let client: SynchControlClient | undefined;
     let daemon: ReturnType<typeof runDaemon> | undefined;

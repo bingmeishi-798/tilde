@@ -4,8 +4,8 @@ defmodule Salix.Bindings.AgentDrive do
   resolves to its Drive binding (`Salix.Control.DriveBindings.handle/1`), and
   every operation is one `Salix.Drive.Files` call with it.
 
-  Product-neutral: the binding is a Salix control record, written by Comma's
-  Workspace convergence for a Comma deployment and by an operator in the Salix
+  Product-neutral: the binding is a Salix control record, written by Tilde's
+  Workspace convergence for a Tilde deployment and by an operator in the Salix
   dashboard for a BridgeForTeams one.
   """
 

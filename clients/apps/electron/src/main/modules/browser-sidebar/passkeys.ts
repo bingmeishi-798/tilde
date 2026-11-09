@@ -1,5 +1,5 @@
 import { clockTimeoutSignal, realMainClock, type MainClock } from "../../clock";
-import type { BrowserSidebarPasskeyPrompt } from "@comma/native-bridge";
+import type { BrowserSidebarPasskeyPrompt } from "@tilde/native-bridge";
 import { z } from "zod";
 import {
   WebAuthnError,
@@ -143,7 +143,7 @@ export class BrowserTabPasskeys {
     while (generation === this.#generation && !this.#page.isDestroyed()) {
       let raw: unknown;
       try {
-        raw = await this.#page.execute("globalThis.__commaPasskeys?.next()");
+        raw = await this.#page.execute("globalThis.__tildePasskeys?.next()");
       } catch {
         return;
       }
@@ -262,7 +262,7 @@ export class BrowserTabPasskeys {
     if (generation !== this.#generation || this.#page.isDestroyed()) return;
     await this.#page
       .execute(
-        `globalThis.__commaPasskeys?.settle(${JSON.stringify(event.document)}, ${
+        `globalThis.__tildePasskeys?.settle(${JSON.stringify(event.document)}, ${
           event.id
         }, ${JSON.stringify(outcome)})`
       )

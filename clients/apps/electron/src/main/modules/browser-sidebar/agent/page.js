@@ -1,13 +1,13 @@
 // Page-side helpers of the agent's in-app browser commands (./index.ts). A
 // copy of the cloud browser's systems/apps/salix_agent/priv/browser/page.js:
 // a fix to one belongs in the other. The driver evaluates this file in the
-// "comma-agent" isolated world of a tab, so website scripts cannot see or
+// "tilde-agent" isolated world of a tab, so website scripts cannot see or
 // change it. The world and its ref table live until the document navigates.
 // Every function returns JSON data; errors are reason strings that match the
 // driver's error vocabulary.
 // oxlint-disable -- Written to match the cloud copy, not this repository's lint rules.
 (() => {
-  const S = globalThis.__commaAgent || (globalThis.__commaAgent = {
+  const S = globalThis.__tildeAgent || (globalThis.__tildeAgent = {
     refs: new Map(),
     byEl: new WeakMap(),
     next: 1,

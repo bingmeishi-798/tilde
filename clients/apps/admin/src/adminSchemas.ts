@@ -166,7 +166,7 @@ export const AdminWorkspaceBilling = Schema.Struct({
 
 export const AdminWorkspaceAgentRole = Schema.Literals(["router", "worker"]);
 
-/** What an agent chose: Comma's built-in model, a catalog model, or its runtime's model. */
+/** What an agent chose: Tilde's built-in model, a catalog model, or its runtime's model. */
 export const AdminWorkspaceAgentSelection = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("builtin") }),
   Schema.Struct({
@@ -260,7 +260,7 @@ export const AdminAuditEvent = Schema.Struct({
   action: NonEmpty,
   outcome: Schema.Literals(["started", "succeeded", "failed", "rejected"]),
   actor: Schema.Struct({
-    type: Schema.Literals(["comma_user", "ops"]),
+    type: Schema.Literals(["tilde_user", "ops"]),
     user_id: Schema.NullOr(Schema.String),
     email: Schema.NullOr(Schema.String),
   }),

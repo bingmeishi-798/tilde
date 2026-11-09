@@ -54,7 +54,7 @@ export function advertisement(
   )
     return null;
   return {
-    name: `Comma-${bytes
+    name: `Tilde-${bytes
       .slice(5, 7)
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("")

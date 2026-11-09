@@ -255,7 +255,7 @@ defmodule SalixSignalProto.SealedSender.Certificate do
   # --- issuing (test servers) ------------------------------------------------
 
   @doc """
-  Issues a server certificate signed by `root_private` (32 bytes). Comma uses
+  Issues a server certificate signed by `root_private` (32 bytes). Tilde uses
   it only in test servers; the Signal service issues real certificates.
   """
   @spec issue_server(non_neg_integer(), Keys.ec_public(), <<_::256>>, <<_::512>>) :: binary()

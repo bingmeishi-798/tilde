@@ -2,7 +2,7 @@ defmodule SalixAgent.Tools.DynamicUI do
   @moduledoc "Agent-authored, immutable Conversation UI attachments."
   alias SalixAgent.StorageAuthorization
   @limit 256 * 1024
-  # The data contract of the client card templates (comma.card), generated from
+  # The data contract of the client card templates (tilde.card), generated from
   # clients/packages/chat-contract/src/dynamic-ui/cardContract.ts: a JSON Schema
   # per kind for the data check, and the manual lines that list the same fields.
   @card_contract_path Path.expand("../../../priv/dynamic_ui/card-contract.json", __DIR__)
@@ -13,7 +13,7 @@ defmodule SalixAgent.Tools.DynamicUI do
                   {kind, ExJsonSchema.Schema.resolve(schema)}
                 end)
   @card_manual Enum.join(@card_contract["manual"], "\n")
-  # comma.card sends its data in one Worker message, and the client stops a
+  # tilde.card sends its data in one Worker message, and the client stops a
   # widget whose message passes 32 KiB; this leaves room for the call's id,
   # kind and variant.
   @card_data_limit 31 * 1024
@@ -23,7 +23,7 @@ defmodule SalixAgent.Tools.DynamicUI do
   # The first paragraph is the summary every Worker prompt shows, so it names
   # the card kinds: a Worker that never opens help still knows they exist.
   @description """
-  Show a structured result as a Comma card (#{Enum.join(@card_kinds, ", ")}): the card template supplies the layout and design, the call supplies plain data. Custom HTML covers results that no card kind fits.
+  Show a structured result as a Tilde card (#{Enum.join(@card_kinds, ", ")}): the card template supplies the layout and design, the call supplies plain data. Custom HTML covers results that no card kind fits.
 
   Returns a content block for delivery through the Task result path.
   Widgets can present and filter data, but cannot fetch it or perform business actions.
@@ -43,13 +43,13 @@ defmodule SalixAgent.Tools.DynamicUI do
 
   ## Execution and resources
 
-  JavaScript runs in an isolated Worker through the comma SDK, not in the iframe DOM.
+  JavaScript runs in an isolated Worker through the tilde SDK, not in the iframe DOM.
   No fetch, XMLHttpRequest, WebSocket, filesystem, native bridge, business-tool access, importScripts, inline handlers, nested frames, or navigation.
   HTTPS images, stylesheets, fonts, and Worker-compatible CDN scripts are allowed presentation resources.
   Resource URLs must not contain secrets or private data. External scripts load before the authored script.
   Element, attribute, and SDK signatures are defined in the input schema.
 
-  comma.request proposes a request that the user must send. It cannot execute actions.
+  tilde.request proposes a request that the user must send. It cannot execute actions.
   Countdown displays depend on an existing reminder. Opening a widget must not create or recreate one.
   """
 
@@ -70,7 +70,7 @@ defmodule SalixAgent.Tools.DynamicUI do
         "html" => %{
           "type" => "string",
           "description" =>
-            "Comma HTML fragment. A card needs one empty element, such as <section id=\"card\"></section>. Elements: section, div, p, span, h2, h3, strong, small, label, button, input, select, option, ul, li, table, thead, tbody, tr, th, td, br, progress, comma-chart, comma-icon, img, link, script, a. Attributes: id, title, aria-label, for, type (button/text/number/range/checkbox), value, min, max, step, checked, disabled, selected, hidden, src (img/script, HTTPS), alt (img), href (link/a, HTTPS), rel (link, stylesheet). name (clock/check/info/sun/moon/cloud/partly-cloudy/rain/snow/train for comma-icon). class tokens: stack, row, grid, muted, metric, card, widget-grid, span-2, widget-head, widget-title, widget-meta, widget-body, widget-footer, hero, unit, sub, divider, list-item, grow, badge, primary, success, danger, icon-lg, icon-hero, tone-warm, tone-cool, feature, compact-grid, motion-enter, motion-stagger, spread, align-end, strip. External stylesheet class names are also allowed. HTTPS resource URLs only; no inline style or event handlers."
+            "Tilde HTML fragment. A card needs one empty element, such as <section id=\"card\"></section>. Elements: section, div, p, span, h2, h3, strong, small, label, button, input, select, option, ul, li, table, thead, tbody, tr, th, td, br, progress, tilde-chart, tilde-icon, img, link, script, a. Attributes: id, title, aria-label, for, type (button/text/number/range/checkbox), value, min, max, step, checked, disabled, selected, hidden, src (img/script, HTTPS), alt (img), href (link/a, HTTPS), rel (link, stylesheet). name (clock/check/info/sun/moon/cloud/partly-cloudy/rain/snow/train for tilde-icon). class tokens: stack, row, grid, muted, metric, card, widget-grid, span-2, widget-head, widget-title, widget-meta, widget-body, widget-footer, hero, unit, sub, divider, list-item, grow, badge, primary, success, danger, icon-lg, icon-hero, tone-warm, tone-cool, feature, compact-grid, motion-enter, motion-stagger, spread, align-end, strip. External stylesheet class names are also allowed. HTTPS resource URLs only; no inline style or event handlers."
         },
         # A static widget passes an empty script, as the manual and the
         # correction below advise. The shared required-param check treats ""
@@ -79,7 +79,7 @@ defmodule SalixAgent.Tools.DynamicUI do
           "type" => "string",
           "minLength" => 0,
           "description" =>
-            "Worker JS SDK: comma.card(id,kind,data,variant?) renders a Comma card template from plain data into an empty element (kinds and fields in help); comma.data and comma.state are initial JSON; comma.on(id, event, fn) handles click/input/change with {value,checked}; comma.text(id,plainText) (never HTML or table containers), comma.value(id,value), comma.visible(id,bool), comma.save(json), comma.request(text), comma.every(milliseconds,fn), comma.chart(id,{labels,values,type}), comma.onState(fn). Charts have at most 64 finite values and type bar or line. Date.now() is available. No DOM or connection APIs. Declare HTTPS dependencies with script src in html. All handlers must finish within one second."
+            "Worker JS SDK: tilde.card(id,kind,data,variant?) renders a Tilde card template from plain data into an empty element (kinds and fields in help); tilde.data and tilde.state are initial JSON; tilde.on(id, event, fn) handles click/input/change with {value,checked}; tilde.text(id,plainText) (never HTML or table containers), tilde.value(id,value), tilde.visible(id,bool), tilde.save(json), tilde.request(text), tilde.every(milliseconds,fn), tilde.chart(id,{labels,values,type}), tilde.onState(fn). Charts have at most 64 finite values and type bar or line. Date.now() is available. No DOM or connection APIs. Declare HTTPS dependencies with script src in html. All handlers must finish within one second."
         },
         "data" => %{
           "type" => "object",
@@ -123,7 +123,7 @@ defmodule SalixAgent.Tools.DynamicUI do
 
     cond do
       not is_binary(args["html"]) or String.trim(args["html"] || "") == "" ->
-        {:error, "html", "HTML is required", "Supply a Comma HTML fragment"}
+        {:error, "html", "HTML is required", "Supply a Tilde HTML fragment"}
 
       not is_binary(args["script"]) or not is_map(args["data"]) ->
         {:error, "script", "script must be a string and data must be an object",
@@ -148,7 +148,7 @@ defmodule SalixAgent.Tools.DynamicUI do
         args["script"]
       ) ->
         {:error, "script", "Network and new execution contexts are unavailable",
-         "Fetch data with authorized tools first. Use comma.request for refreshes"}
+         "Fetch data with authorized tools first. Use tilde.request for refreshes"}
 
       true ->
         with {:ok, tree} <- Floki.parse_fragment(args["html"]),
@@ -159,24 +159,24 @@ defmodule SalixAgent.Tools.DynamicUI do
           {:ok, payload}
         else
           {:error, :text_target, id} ->
-            {:error, "script", "comma.text cannot update table structure at #{id}",
-             "Author the layout in html. Update a text element inside each item with comma.text, and filter items with comma.visible"}
+            {:error, "script", "tilde.text cannot update table structure at #{id}",
+             "Author the layout in html. Update a text element inside each item with tilde.text, and filter items with tilde.visible"}
 
           {:error, :card_kind, kind} ->
-            {:error, "script", "comma.card has no #{kind} template",
+            {:error, "script", "tilde.card has no #{kind} template",
              "Use one of: #{Enum.join(@card_kinds, ", ")}"}
 
           {:error, :card_target, id} ->
-            {:error, "script", "comma.card target #{id} is not in html",
+            {:error, "script", "tilde.card target #{id} is not in html",
              "Author an empty element with that id, such as <section id=\"#{id}\"></section>"}
 
           {:error, :card_data, id, kind, problem} ->
-            {:error, "data", "comma.card #{id} (#{kind}) data: #{problem}",
+            {:error, "data", "tilde.card #{id} (#{kind}) data: #{problem}",
              "Pass the #{kind} fields the manual lists. Numbers are JSON numbers without units. Leave out values you do not know"}
 
           {:error, reason} ->
             {:error, "html", reason,
-             "Use controlled Comma elements, attributes and class tokens from the tool schema"}
+             "Use controlled Tilde elements, attributes and class tokens from the tool schema"}
         end
     end
   end
@@ -191,7 +191,7 @@ defmodule SalixAgent.Tools.DynamicUI do
       |> Floki.attribute("id")
       |> MapSet.new()
 
-    case Regex.scan(~r/\bcomma\.text\s*\(\s*["']([a-zA-Z][\w-]{0,63})["']/, script,
+    case Regex.scan(~r/\btilde\.text\s*\(\s*["']([a-zA-Z][\w-]{0,63})["']/, script,
            capture: :all_but_first
          )
          |> Enum.find(fn [id] -> MapSet.member?(structural_ids, id) end) do
@@ -201,7 +201,7 @@ defmodule SalixAgent.Tools.DynamicUI do
   end
 
   # The kind and target checks are early authoring feedback; the runtime checks
-  # every resolved target. Data passed as comma.data or a key path under it, the
+  # every resolved target. Data passed as tilde.data or a key path under it, the
   # form the manual teaches, is checked against the card contract here, so the
   # Worker repairs it before a reader sees the card. Data the script builds is
   # checked by the runtime when the card renders.
@@ -209,7 +209,7 @@ defmodule SalixAgent.Tools.DynamicUI do
     ids = tree |> Floki.find("[id]") |> Floki.attribute("id") |> MapSet.new()
 
     Regex.scan(
-      ~r/\bcomma\.card\s*\(\s*["']([^"']{0,64})["']\s*,\s*["']([^"']{0,40})["'](?:\s*,\s*(comma\.data(?:\.[A-Za-z_$][\w$]*)*)\s*(?=[,)]))?/,
+      ~r/\btilde\.card\s*\(\s*["']([^"']{0,64})["']\s*,\s*["']([^"']{0,40})["'](?:\s*,\s*(tilde\.data(?:\.[A-Za-z_$][\w$]*)*)\s*(?=[,)]))?/,
       script,
       capture: :all_but_first
     )
@@ -494,7 +494,7 @@ defmodule SalixAgent.Tools.DynamicUI do
   end
 
   defp validate_charts(tree) do
-    if length(Floki.find(tree, "comma-chart")) <= 8,
+    if length(Floki.find(tree, "tilde-chart")) <= 8,
       do: :ok,
       else: {:error, "A UI supports at most eight charts"}
   end
@@ -507,17 +507,17 @@ defmodule SalixAgent.Tools.DynamicUI do
 
       ## Cards
 
-      A card presents any result that fits a kind below. Comma renders it natively: layout,
+      A card presents any result that fits a kind below. Tilde renders it natively: layout,
       type, color, icons, theme and narrow widths come from the template, the same in every
       widget. A requested list or table describes the information; the card that fits shows it.
       The help example is a complete call. Its core:
         html: <section id="card"></section>
-        script: comma.card('card', 'place', comma.data.place);
-      Each card fills one empty element, and a widget can hold several cards. Comma picks a
+        script: tilde.card('card', 'place', tilde.data.place);
+      Each card fills one empty element, and a widget can hold several cards. Tilde picks a
       layout that the data can fill and keeps it stable for this widget. A variant is passed
-      only when the user asks for that presentation; Comma ignores one the data cannot fill.
-      Other SDK calls leave a card's element alone. To replace a card, call comma.card again
-      with the same id. ui.create checks data passed as comma.data or comma.data.<key> against
+      only when the user asks for that presentation; Tilde ignores one the data cannot fill.
+      Other SDK calls leave a card's element alone. To replace a card, call tilde.card again
+      with the same id. ui.create checks data passed as tilde.data or tilde.data.<key> against
       the fields below and names each mismatch. Repair it once. Data built in the script is
       checked only when the card renders.
 
@@ -537,9 +537,9 @@ defmodule SalixAgent.Tools.DynamicUI do
         first filter starts selected, so every keyed item lists its key. A list of 6 rows or
         fewer shows them all, without filters unless the user asks.
       - A running countdown sets endsAt to an absolute ISO deadline and counts down by itself,
-        without comma.every. remainingSeconds is a static duration for a paused timer, with
+        without tilde.every. remainingSeconds is a static duration for a paused timer, with
         paused set to true. daysLeft is a static event-day display.
-      - Checklist progress stays on this device, without comma.save.
+      - Checklist progress stays on this device, without tilde.save.
       A card uses 20 to 270 of the 500 nodes, and a feed of more than 12 items up to 390,
       so such a feed takes a widget of its own.
 
@@ -550,7 +550,7 @@ defmodule SalixAgent.Tools.DynamicUI do
       ## Custom HTML
 
       Custom HTML covers a result that no card kind fits. It is composed from the elements,
-      attributes and class tokens in the input schema on the Comma theme; inline styles are
+      attributes and class tokens in the input schema on the Tilde theme; inline styles are
       unavailable.
       - One shell: <section class="card"> with widget-head (widget-title and an optional
         widget-meta), widget-body for the content, and widget-footer only for actions. A card
@@ -560,17 +560,17 @@ defmodule SalixAgent.Tools.DynamicUI do
         carries its own label. Icons: clock, check, info, sun, moon, cloud, partly-cloudy,
         rain, snow, train, each with an aria-label. Images have meaningful alt text, or empty
         alt when decorative.
-      - Repeated items are authored in html with stable IDs. comma.text fills their leaf text
-        as plain text and comma.visible filters them. comma.value updates existing controls.
+      - Repeated items are authored in html with stable IDs. tilde.text fills their leaf text
+        as plain text and tilde.visible filters them. tilde.value updates existing controls.
         No dynamic HTML insertion is available.
       - Whole-item navigation wraps the item in a href with a real HTTPS source or detail URL,
         which opens in the App sidebar, and holds no other controls. A labeled button does
-        local UI work or proposes a follow-up through comma.request; no button reports a
+        local UI work or proposes a follow-up through tilde.request; no button reports a
         business operation as done. Controls have keyboard focus and a 44px hit area.
       - Widgets have no entrance animations, expand/collapse controls or media playback.
       - A chart uses already fetched labels and values:
-          html: <comma-chart id="trend" aria-label="Temperature trend"></comma-chart>
-          script: comma.chart('trend',{labels:comma.data.labels,values:comma.data.values,type:'line'});
+          html: <tilde-chart id="trend" aria-label="Temperature trend"></tilde-chart>
+          script: tilde.chart('trend',{labels:tilde.data.labels,values:tilde.data.values,type:'line'});
 
       ## Facts and liveness
 
@@ -584,13 +584,13 @@ defmodule SalixAgent.Tools.DynamicUI do
 
       ## SDK budgets
 
-      HTML, script and data together <= 256 KiB. One comma.card call's data <= 31 KiB.
+      HTML, script and data together <= 256 KiB. One tilde.card call's data <= 31 KiB.
       State <= 32 KiB.
       Use <= 500 nodes, depth <= 20, <= 8 charts and <= 60 updates per second.
-      The comma calls made in one run of the script, one handler or one tick are one update.
-      comma.every intervals must be >= 1000 ms. comma.save replaces the local JSON state.
-      comma.onState(fn) receives state changes from another open copy on this device.
-      Render received state without calling comma.save again. Save only user changes.
+      The tilde calls made in one run of the script, one handler or one tick are one update.
+      tilde.every intervals must be >= 1000 ms. tilde.save replaces the local JSON state.
+      tilde.onState(fn) receives state changes from another open copy on this device.
+      Render received state without calling tilde.save again. Save only user changes.
       Keep IDs unique. External stylesheet classes are supported.
       """
   end
@@ -599,7 +599,7 @@ defmodule SalixAgent.Tools.DynamicUI do
   def example_params do
     %{
       "html" => ~s(<section id="card"></section>),
-      "script" => "comma.card('card', 'place', comma.data.place);",
+      "script" => "tilde.card('card', 'place', tilde.data.place);",
       "data" => %{
         "place" => %{
           "title" => "Cafés near Jing'an Temple",
@@ -633,7 +633,7 @@ defmodule SalixAgent.Tools.DynamicUI do
     }
   end
 
-  @tags ~w(section div p span h2 h3 strong small label button input select option ul li table thead tbody tr th td br progress comma-chart comma-icon img link script a)
+  @tags ~w(section div p span h2 h3 strong small label button input select option ul li table thead tbody tr th td br progress tilde-chart tilde-icon img link script a)
   @attributes ~w(id title aria-label for type value min max step checked disabled selected hidden class name src href alt rel)
 
   defp validate_nodes(nodes, depth, state) do
@@ -678,7 +678,7 @@ defmodule SalixAgent.Tools.DynamicUI do
       id && (not Regex.match?(~r/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/, id) or MapSet.member?(ids, id)) ->
         {:error, "Invalid or duplicate element id"}
 
-      tag == "comma-icon" and
+      tag == "tilde-icon" and
           attrs["name"] not in ~w(clock check info sun moon cloud partly-cloudy rain snow train) ->
         {:error, "Unsupported icon name"}
 

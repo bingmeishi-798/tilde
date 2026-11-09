@@ -13,7 +13,7 @@ theorem current_read_physical_preserves {framing : CodecFraming} {objects : Obje
     (started : SessionDomain.dispatch none (.tuple [i 1, a "session_read", i 1, a "start",
       .tuple [.binary agent, .binary session]]) = (some pending, response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (trace : LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",

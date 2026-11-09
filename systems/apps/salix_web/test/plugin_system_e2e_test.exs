@@ -171,7 +171,7 @@ defmodule SalixWeb.PluginSystemE2ETest do
                  SalixAgent.SessionToolExecution.execute(agent, session, :internal, [], tool, %{})
 
         if enabled do
-          # This Salix-only Group has no Comma Workspace. Passing disclosure
+          # This Salix-only Group has no Tilde Workspace. Passing disclosure
           # must still reach, and fail, the product authorization boundary.
           assert result.error_class == expected
         else

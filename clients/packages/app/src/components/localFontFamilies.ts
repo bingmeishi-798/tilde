@@ -1,4 +1,4 @@
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useCallback, useEffect, useState } from "react";
 
 // Local Font Access, a browser's own list: one entry per face, seconds to

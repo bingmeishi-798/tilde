@@ -63,7 +63,7 @@ describe("layout inspector live edits", () => {
     const target = document.createElement("div");
     target.className = "flex min-h-0 flex-1 flex-col gap-xl";
     target.setAttribute(
-      "data-comma-source",
+      "data-tilde-source",
       "clients/packages/ui/src/components/left-sidebar/LeftSidebar.tsx:907:7"
     );
     sidebar.append(firstSection, target);
@@ -124,7 +124,7 @@ describe("layout inspector live edits", () => {
     const element = document.createElement("div");
     element.className = "flex min-h-0 flex-1 flex-col gap-xl";
     element.setAttribute(
-      "data-comma-source",
+      "data-tilde-source",
       "clients/packages/ui/src/components/left-sidebar/LeftSidebar.tsx:907:7"
     );
     sidebar.append(sibling, element);

@@ -99,7 +99,7 @@ export function DraggableRecorder({
   return (
     <div
       ref={root}
-      className="comma-draggable-recorder"
+      className="tilde-draggable-recorder"
       data-placement={placement}
       data-contained={containment ? true : undefined}
       data-dragging={dragging || undefined}

@@ -9,7 +9,7 @@ const callbackTime = Date.UTC(2026, 0, 15, 12);
 let output: string;
 let startTokenDance: typeof import("./fixtures/tokendance-loopback").startTokenDance;
 test.beforeAll(async () => {
-  output = await mkdtemp(join(tmpdir(), "comma-authorization-return-"));
+  output = await mkdtemp(join(tmpdir(), "tilde-authorization-return-"));
   // Bundle with the app's JSX runtime, not Playwright's component-test JSX.
   await build({
     configFile: false,
@@ -37,20 +37,20 @@ test.afterAll(async () => {
   await rm(output, { recursive: true, force: true });
 });
 // Exercise the real temporary listener and callback document in a browser.
-// The client core runs the sign-in; the Comma API and TokenDance's key
+// The client core runs the sign-in; the Tilde API and TokenDance's key
 // exchange are isolated so this never authorizes or charges an account.
-test("an accepted callback returns to Comma and closes its browser tab after 1.5 seconds", async ({
+test("an accepted callback returns to Tilde and closes its browser tab after 1.5 seconds", async ({
   page,
 }) => {
   // The callback pages' timers run on the context's clock, held still so only
   // the test moves it.
   await page.clock.install({ time: callbackTime });
   await page.clock.pauseAt(callbackTime);
-  const flow = startTokenDance("comma-dev://authorization/return");
+  const flow = startTokenDance("tilde-dev://authorization/return");
   try {
     const authorization = new URL(await flow.opened);
-    expect(authorization.searchParams.get("app_url")).toBe("app://comma-dev");
-    expect(authorization.searchParams.get("key_name")).toBe("Comma Dev");
+    expect(authorization.searchParams.get("app_url")).toBe("app://tilde-dev");
+    expect(authorization.searchParams.get("key_name")).toBe("Tilde Dev");
     const callback = new URL(authorization.searchParams.get("callback_url")!);
     callback.searchParams.set("code", "isolated-code");
     await page.goto("about:blank");
@@ -61,7 +61,7 @@ test("an accepted callback returns to Comma and closes its browser tab after 1.5
     wrongState.searchParams.set("state", "unrelated");
     await popup.goto(wrongState.href);
     await expect(
-      popup.getByRole("heading", { name: "Start again from Comma" })
+      popup.getByRole("heading", { name: "Start again from Tilde" })
     ).toBeVisible();
     await page.clock.runFor(1700);
     expect(popup.isClosed()).toBe(false);
@@ -69,9 +69,9 @@ test("an accepted callback returns to Comma and closes its browser tab after 1.5
 
     const closed = popup.waitForEvent("close");
     await popup.goto(callback.href);
-    await expect(popup.getByRole("link", { name: "Return to Comma" })).toHaveAttribute(
+    await expect(popup.getByRole("link", { name: "Return to Tilde" })).toHaveAttribute(
       "href",
-      "comma-dev://authorization/return"
+      "tilde-dev://authorization/return"
     );
     expect(flow.returns()).toBe(1);
     await page.clock.runFor(1499);

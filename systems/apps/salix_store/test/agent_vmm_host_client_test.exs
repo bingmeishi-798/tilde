@@ -51,7 +51,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
 
       case SystemsRuntime.get_env(:salix_store, :agent_vmm_host_client_test_result) do
         :stream_stale -> {:error, :stale_session}
-        _ -> {:ok, %{"reference" => elem(List.keyfind(headers, "x-comma-image-reference", 0), 1)}}
+        _ -> {:ok, %{"reference" => elem(List.keyfind(headers, "x-tilde-image-reference", 0), 1)}}
       end
     end
   end
@@ -218,7 +218,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
              AgentVMMHostClient.build_workload(
                %{
                  "dockerfile_path" => "Dockerfile",
-                 "image" => "comma/test:latest",
+                 "image" => "tilde/test:latest",
                  "context_base64" => "Y29udGV4dA==",
                  "request_id" => "build-request-1"
                },
@@ -233,10 +233,10 @@ defmodule SalixStore.AgentVMMHostClientTest do
 
     image = %{
       "class" => "station",
-      "reference" => "comma.local/runtime/station@" <> manifest_digest,
+      "reference" => "tilde.local/runtime/station@" <> manifest_digest,
       "platform" => "linux/arm64",
       "archiveUrl" =>
-        "https://comma-release.afk.surf/runtime-bundles/sha256/#{String.duplicate("a", 64)}.oci.tar",
+        "https://tilde-release.tilde.local/runtime-bundles/sha256/#{String.duplicate("a", 64)}.oci.tar",
       "archiveSize" => byte_size("oci-archive"),
       "archiveSha256" => String.duplicate("a", 64),
       "manifestDigest" => manifest_digest
@@ -250,12 +250,12 @@ defmodule SalixStore.AgentVMMHostClientTest do
     settle_receive({:host_import_request, import_url, import_headers})
     assert String.ends_with?(import_url, "/compute.image.import")
     assert {"content-length", "0"} in import_headers
-    assert {"x-comma-archive-size", Integer.to_string(byte_size("oci-archive"))} in import_headers
-    assert {"x-comma-archive-url", image["archiveUrl"]} in import_headers
-    assert {"x-comma-image-reference", image["reference"]} in import_headers
+    assert {"x-tilde-archive-size", Integer.to_string(byte_size("oci-archive"))} in import_headers
+    assert {"x-tilde-archive-url", image["archiveUrl"]} in import_headers
+    assert {"x-tilde-image-reference", image["reference"]} in import_headers
 
-    assert {"x-comma-import-request-id", request_id} =
-             Enum.find(import_headers, &match?({"x-comma-import-request-id", _}, &1))
+    assert {"x-tilde-import-request-id", request_id} =
+             Enum.find(import_headers, &match?({"x-tilde-import-request-id", _}, &1))
 
     assert byte_size(request_id) == 63
 
@@ -281,7 +281,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
 
     assert {:error, :invalid_image_import} =
              AgentVMMHostClient.import_workload_image(
-               %{image | "reference" => "comma.local/runtime/station:mutable"},
+               %{image | "reference" => "tilde.local/runtime/station:mutable"},
                workload.id
              )
 
@@ -290,7 +290,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
                %{
                  image
                  | "class" => "external",
-                   "reference" => "comma.local/runtime/external@" <> manifest_digest
+                   "reference" => "tilde.local/runtime/external@" <> manifest_digest
                },
                workload.id
              )
@@ -359,8 +359,8 @@ defmodule SalixStore.AgentVMMHostClientTest do
     settle_receive({:host_import_request, renewed_import_url, renewed_headers})
     assert String.contains?(renewed_import_url, "/allocation/1/4/compute.image.import")
 
-    assert {"x-comma-import-request-id", ^request_id} =
-             Enum.find(renewed_headers, &match?({"x-comma-import-request-id", _}, &1))
+    assert {"x-tilde-import-request-id", ^request_id} =
+             Enum.find(renewed_headers, &match?({"x-tilde-import-request-id", _}, &1))
 
     Repo.update_all(AgentVMM.Session, set: [gateway_instance_id: "salix-vmm-gateway-1"])
 
@@ -375,7 +375,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
     SystemsRuntime.put_env(
       :salix_store,
       :agent_vmm_gateway_url_template,
-      "https://{instance_id}.salix-vmm-gateway-headless.comma.svc.cluster.local:8443"
+      "https://{instance_id}.salix-vmm-gateway-headless.tilde.svc.cluster.local:8443"
     )
 
     assert {:ok, _} =
@@ -388,7 +388,7 @@ defmodule SalixStore.AgentVMMHostClientTest do
     settle_receive({:host_request, routed_url, _})
 
     assert routed_url ==
-             "https://salix-vmm-gateway-1.salix-vmm-gateway-headless.comma.svc.cluster.local:8443/v1/sessions/registration/allocation/1/4/compute.workspace.stat"
+             "https://salix-vmm-gateway-1.salix-vmm-gateway-headless.tilde.svc.cluster.local:8443/v1/sessions/registration/allocation/1/4/compute.workspace.stat"
 
     revision_before_stale = Repo.get!(Compute.Allocation, allocation.id).revision
 

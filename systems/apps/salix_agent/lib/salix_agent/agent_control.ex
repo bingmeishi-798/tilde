@@ -628,7 +628,7 @@ defmodule SalixAgent.AgentControl do
 
   defp configuration_owner(record) do
     with {:ok, group} <- GroupContext.get(record["group_id"], record["tenant_id"]) do
-      if get_in(group, ["billing_owner", "surface"]) == "comma",
+      if get_in(group, ["billing_owner", "surface"]) == "tilde",
         do: :ok,
         else: {:error, :agent_configuration_transfer_required}
     end

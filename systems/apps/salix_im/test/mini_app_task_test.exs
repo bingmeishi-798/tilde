@@ -17,7 +17,7 @@ defmodule SalixIM.MiniAppTaskTest do
   @app_id "6f1c2a0e-6c43-4a8e-9a55-2b8f0f1d3c11"
 
   defmodule Apps do
-    @moduledoc "The Mini App owner: one app, `ann/comma-app-x7k2q9`; what it was asked to create."
+    @moduledoc "The Mini App owner: one app, `ann/tilde-app-x7k2q9`; what it was asked to create."
     @behaviour SalixIM.MiniApps
 
     @impl true
@@ -35,8 +35,8 @@ defmodule SalixIM.MiniAppTaskTest do
           {:ok,
            %{
              "app_id" => "app-new",
-             "repo" => %{"owner" => "ann", "name" => "comma-app-new"},
-             "url" => "https://app.comma.test/#/apps/ws-1/app-new/run"
+             "repo" => %{"owner" => "ann", "name" => "tilde-app-new"},
+             "url" => "https://app.tilde.test/#/apps/ws-1/app-new/run"
            }}
       end
     end
@@ -52,8 +52,8 @@ defmodule SalixIM.MiniAppTaskTest do
       do: %{
         "app_id" => "6f1c2a0e-6c43-4a8e-9a55-2b8f0f1d3c11",
         "name" => "Habits",
-        "repo" => %{"owner" => "ann", "name" => "comma-app-x7k2q9"},
-        "url" => "https://app.comma.test/#/apps/ws-1/6f1c2a0e-6c43-4a8e-9a55-2b8f0f1d3c11/run",
+        "repo" => %{"owner" => "ann", "name" => "tilde-app-x7k2q9"},
+        "url" => "https://app.tilde.test/#/apps/ws-1/6f1c2a0e-6c43-4a8e-9a55-2b8f0f1d3c11/run",
         "latest_version" => 1,
         "live_version" => nil
       }
@@ -63,7 +63,7 @@ defmodule SalixIM.MiniAppTaskTest do
 
     @impl true
     def repo(_group_id, "6f1c2a0e-6c43-4a8e-9a55-2b8f0f1d3c11"),
-      do: {:ok, %{"owner" => "ann", "name" => "comma-app-x7k2q9"}}
+      do: {:ok, %{"owner" => "ann", "name" => "tilde-app-x7k2q9"}}
 
     def repo(_group_id, _app_id), do: {:error, :not_found}
   end
@@ -195,13 +195,13 @@ defmodule SalixIM.MiniAppTaskTest do
                  ctx,
                  build(%{"kind" => "sandbox"}, %{
                    "owner" => "Ann",
-                   "name" => "Comma-App-X7K2Q9",
+                   "name" => "Tilde-App-X7K2Q9",
                    "base_ref" => "main"
                  })
                )
 
       assert placement.mini_app == %{"app_id" => @app_id}
-      assert placement.repo["name"] == "Comma-App-X7K2Q9"
+      assert placement.repo["name"] == "Tilde-App-X7K2Q9"
 
       attrs = TaskPlacement.placement_attrs(%{"content" => "Build it"}, placement)
       assert attrs["mini_app"] == %{"app_id" => @app_id}
@@ -216,7 +216,7 @@ defmodule SalixIM.MiniAppTaskTest do
 
     test "a build elsewhere than a sandbox, on another repository, or of an unknown app is refused",
          ctx do
-      app_repo = %{"owner" => "ann", "name" => "comma-app-x7k2q9"}
+      app_repo = %{"owner" => "ann", "name" => "tilde-app-x7k2q9"}
 
       for {params, reason} <- [
             {Map.delete(build(nil, nil), "repo") |> Map.delete("runs_on"),
@@ -246,7 +246,7 @@ defmodule SalixIM.MiniAppTaskTest do
   test "a build Task keeps its app next to its repository, and its sandbox's station start names it",
        ctx do
     command = "Build a habit tracker."
-    repo = %{"owner" => "ann", "name" => "comma-app-x7k2q9", "base_ref" => "main"}
+    repo = %{"owner" => "ann", "name" => "tilde-app-x7k2q9", "base_ref" => "main"}
 
     attrs = %{
       "content" => command,
@@ -286,11 +286,11 @@ defmodule SalixIM.MiniAppTaskTest do
 
     assert {:ok, conversation} = Conversations.get_group_conversation(ctx.group_id, task)
     assert conversation["mini_app"] == %{"app_id" => @app_id}
-    assert conversation["repo"]["name"] == "comma-app-x7k2q9"
+    assert conversation["repo"]["name"] == "tilde-app-x7k2q9"
 
     assert_received {:sandbox, %{start: start}}
     assert start["mini_app"] == %{"app_id" => @app_id}
-    assert start["repo"]["name"] == "comma-app-x7k2q9"
+    assert start["repo"]["name"] == "tilde-app-x7k2q9"
 
     # A Message of the Worker that shows a deployed Version.
     assert {:ok, %{"participants" => participants}} =
@@ -380,8 +380,8 @@ defmodule SalixIM.MiniAppTaskTest do
       assert {:ok,
               %{
                 "app_id" => "app-new",
-                "repo" => %{"owner" => "ann", "name" => "comma-app-new"},
-                "url" => "https://app.comma.test/#/apps/ws-1/app-new/run"
+                "repo" => %{"owner" => "ann", "name" => "tilde-app-new"},
+                "url" => "https://app.tilde.test/#/apps/ws-1/app-new/run"
               }} =
                call(ctx, "router", %{
                  "name" => " Habit tracker ",

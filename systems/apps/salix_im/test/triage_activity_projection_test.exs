@@ -59,7 +59,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
 
           :v1 ->
             review_artifact()
-            |> Map.put("schema", "comma.triage-review-artifact.v1")
+            |> Map.put("schema", "tilde.triage-review-artifact.v1")
             |> seed_prior_run()
 
           :extra_key ->
@@ -92,7 +92,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
 
     run =
       %{
-        "schema" => "comma.triage-run.v2",
+        "schema" => "tilde.triage-run.v2",
         "run_id" => run_id,
         "bucket" => "bucket://run/scope",
         "generation" => ULID.generate(),
@@ -100,7 +100,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
         "created_at" => created_at,
         "status" => "evaluated",
         "decision" => %{"action" => "reply", "text" => "the spec is in the thread"},
-        "evaluator" => %{"schema" => "comma.triage-model-proof.v1"},
+        "evaluator" => %{"schema" => "tilde.triage-model-proof.v1"},
         "review_artifact" => artifact,
         "review_artifact_sha256" => sha256(hashed)
       }
@@ -112,7 +112,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
              )
 
     replay = %{
-      "schema" => "comma.triage-replay.v1",
+      "schema" => "tilde.triage-replay.v1",
       "run_id" => run_id,
       "ledger_ref" => "ledger://run/authoritative",
       "run_sha256" => sha256(run)
@@ -125,7 +125,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
              )
 
     entry = %{
-      "schema" => "comma.triage-activity-index-entry.v1",
+      "schema" => "tilde.triage-activity-index-entry.v1",
       "identity_scope_sha256" => identity_scope_sha256(),
       "identity_revision_sha256" => String.duplicate("a", 64),
       "run_id" => run_id,
@@ -148,7 +148,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
 
   defp review_artifact do
     artifact = %{
-      "schema" => "comma.triage-review-artifact.v2",
+      "schema" => "tilde.triage-review-artifact.v2",
       "delivery_mode" => "review",
       "target" => %{
         "provider" => "slack",
@@ -174,7 +174,7 @@ defmodule SalixIM.Triage.ActivityProjectionTest do
 
   defp identity_scope_sha256 do
     sha256(%{
-      "schema" => "comma.triage-activity-scope.v1",
+      "schema" => "tilde.triage-activity-scope.v1",
       "tenant_id" => "tenant-current",
       "group_id" => "group-current",
       "project_id" => "project-current",

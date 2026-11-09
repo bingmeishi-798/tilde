@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
-import type { RecommendationEnvelope } from "@comma/recommendation-contract";
-import { GlobeIcon } from "@comma/ui/components/icons";
-import { HomeTasks } from "@comma/ui/components/home-tasks";
-import { RightSidebar } from "@comma/ui/components/right-sidebar";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
+import type { RecommendationEnvelope } from "@tilde/recommendation-contract";
+import { GlobeIcon } from "@tilde/ui/components/icons";
+import { HomeTasks } from "@tilde/ui/components/home-tasks";
+import { RightSidebar } from "@tilde/ui/components/right-sidebar";
 import {
   useCallback,
   useEffect,
@@ -19,10 +19,10 @@ import { HomeRail } from "./RouteScreens";
 import { HomeLayout, HomeRailFoldProvider, HomeRailFolds } from "./home/HomeRailFolds";
 import { HomeRailCollapseHandle } from "./home/HomeRailHandle";
 import {
-  commaHomeGreetPreferredMinWidth,
-  commaHomeRailFoldsOpen,
-  commaHomeTasksPreferredWidth,
-  type CommaHomeRailName,
+  tildeHomeGreetPreferredMinWidth,
+  tildeHomeRailFoldsOpen,
+  tildeHomeTasksPreferredWidth,
+  type TildeHomeRailName,
 } from "./shellGeometry";
 
 const noop = () => undefined;
@@ -66,8 +66,8 @@ const envelope = {
       {
         kind: "inline-link",
         link: {
-          href: "https://linear.app/comma/issue/COMMA-143",
-          label: "COMMA-143",
+          href: "https://linear.app/tilde/issue/TILDE-143",
+          label: "TILDE-143",
           sourceId: "linear",
         },
       },
@@ -78,7 +78,7 @@ const envelope = {
       {
         kind: "inline-link",
         link: {
-          href: "https://github.com/AFK-surf/Comma/pull/884",
+          href: "https://github.com/AFK-surf/Tilde/pull/884",
           label: "PR #884",
           sourceId: "github",
         },
@@ -121,17 +121,17 @@ type HomeLayoutStoryProps = {
 function HomeLayoutStory({ frameWidth, sidebarWidth }: HomeLayoutStoryProps) {
   const [width, setWidth] = useState(sidebarWidth);
   const [railWidths, setRailWidths] = useState({
-    greet: commaHomeGreetPreferredMinWidth,
-    tasks: commaHomeTasksPreferredWidth,
+    greet: tildeHomeGreetPreferredMinWidth,
+    tasks: tildeHomeTasksPreferredWidth,
   });
-  const setRailWidth = useCallback((rail: CommaHomeRailName, next: number) => {
+  const setRailWidth = useCallback((rail: TildeHomeRailName, next: number) => {
     setRailWidths((current) =>
       current[rail] === next ? current : { ...current, [rail]: next }
     );
   }, []);
-  const [folds, setFolds] = useState(commaHomeRailFoldsOpen);
-  const [collapsed, setCollapsed] = useState(commaHomeRailFoldsOpen);
-  const toggleCollapsed = useCallback((rail: CommaHomeRailName) => {
+  const [folds, setFolds] = useState(tildeHomeRailFoldsOpen);
+  const [collapsed, setCollapsed] = useState(tildeHomeRailFoldsOpen);
+  const toggleCollapsed = useCallback((rail: TildeHomeRailName) => {
     setCollapsed((previous) => ({ ...previous, [rail]: !previous[rail] }));
   }, []);
   const [taskStatus, setTaskStatus] = useState<VisibleTaskStatusBucket>("in_progress");
@@ -150,7 +150,7 @@ function HomeLayoutStory({ frameWidth, sidebarWidth }: HomeLayoutStoryProps) {
   useEffect(() => {
     const route = routeRef.current;
     const chat = chatRef.current;
-    const sidebar = frameRef.current?.querySelector<HTMLElement>(".comma-chat-sidebar");
+    const sidebar = frameRef.current?.querySelector<HTMLElement>(".tilde-chat-sidebar");
     if (!route || !chat || !sidebar || typeof ResizeObserver === "undefined") {
       return undefined;
     }
@@ -162,11 +162,11 @@ function HomeLayoutStory({ frameWidth, sidebarWidth }: HomeLayoutStoryProps) {
         home: Math.round(route.getBoundingClientRect().width),
         sidebar: Math.round(sidebar.getBoundingClientRect().width),
         greet: Math.round(
-          route.querySelector(".comma-home-greet-rail")?.getBoundingClientRect()
+          route.querySelector(".tilde-home-greet-rail")?.getBoundingClientRect()
             .width ?? 0
         ),
         tasks: Math.round(
-          route.querySelector(".comma-home-tasks-rail")?.getBoundingClientRect()
+          route.querySelector(".tilde-home-tasks-rail")?.getBoundingClientRect()
             .width ?? 0
         ),
       });
@@ -188,27 +188,27 @@ function HomeLayoutStory({ frameWidth, sidebarWidth }: HomeLayoutStoryProps) {
     [collapsed, folds, toggleCollapsed, railWidths, setRailWidth]
   );
   const frameStyle = {
-    "--comma-primary-content-min-width": "425px",
+    "--tilde-primary-content-min-width": "425px",
     blockSize: 760,
     inlineSize: frameWidth,
   } as CSSProperties;
 
   return (
     <div
-      className="comma-content relative flex min-h-0 min-w-0 overflow-clip rounded-2xl border-[0.5px] border-primary bg-main-panel-bg shadow-sm"
+      className="tilde-content relative flex min-h-0 min-w-0 overflow-clip rounded-2xl border-[0.5px] border-primary bg-main-panel-bg shadow-sm"
       ref={frameRef}
       style={frameStyle}
     >
-      <div className="comma-route-outlet relative flex min-h-0 min-w-0 flex-1">
+      <div className="tilde-route-outlet relative flex min-h-0 min-w-0 flex-1">
         <section
-          aria-label="Comma assistant"
-          className="comma-chat-route flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
+          aria-label="Tilde assistant"
+          className="tilde-chat-route flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
           data-variant="home"
           ref={routeRef}
         >
-          <header className="comma-chat-header flex h-11 shrink-0 items-center gap-sm px-lg">
-            <h1 className="comma-chat-title m-0 text-sm font-medium text-primary">
-              Comma assistant
+          <header className="tilde-chat-header flex h-11 shrink-0 items-center gap-sm px-lg">
+            <h1 className="tilde-chat-title m-0 text-sm font-medium text-primary">
+              Tilde assistant
             </h1>
           </header>
           <HomeRailFolds
@@ -235,7 +235,7 @@ function HomeLayoutStory({ frameWidth, sidebarWidth }: HomeLayoutStoryProps) {
                 label="Greet"
                 name="greet"
               />
-              <div className="comma-home-chat" ref={chatRef}>
+              <div className="tilde-home-chat" ref={chatRef}>
                 <ChatColumnPlaceholder
                   readout={readout}
                   requestedSidebarWidth={width}

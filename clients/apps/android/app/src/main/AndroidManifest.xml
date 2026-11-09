@@ -14,11 +14,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Finding and setting up a Comma device from Settings › Devices; asked when adding one. -->
+    <!-- Finding and setting up a Tilde device from Settings › Devices; asked when adding one. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-    <application android:name=".CommaApplication" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
+    <application android:name=".TildeApplication" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name"
         android:supportsRtl="true" android:theme="@style/Theme.Chat"
         android:localeConfig="@xml/locales_config">
@@ -42,10 +42,10 @@
         </provider>
         <activity android:name=".media.viewer.ImageViewerActivity" android:exported="false"
             android:label="@string/media_viewer_title"
-            android:theme="@style/Theme.Comma.MediaViewer" />
+            android:theme="@style/Theme.Tilde.MediaViewer" />
         <activity android:name=".media.video.VideoPlayerActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
-            android:theme="@style/Theme.Comma.VideoPlayer" />
+            android:theme="@style/Theme.Tilde.VideoPlayer" />
         <!-- Opens downloaded attachments in other apps, one read grant per file. -->
         <provider android:name=".media.file.MediaFileProvider"
             android:authorities="${applicationId}.media.files"
@@ -55,7 +55,7 @@
         <activity android:name=".tasks.pages.TaskDetailActivity" android:exported="false"
             android:theme="@style/Theme.Chat.Tasks" />
         <activity android:name=".settings.SettingsActivity" android:exported="false"
-            android:windowSoftInputMode="adjustNothing" android:theme="@style/Theme.Comma.Settings" />
+            android:windowSoftInputMode="adjustNothing" android:theme="@style/Theme.Tilde.Settings" />
         <service android:name=".notify.ReplyReceiverService" android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service android:name=".voice.CallService" android:exported="false"
@@ -64,6 +64,6 @@
         <service android:name=".chat.math.MathLayoutService" android:exported="false"
             android:isolatedProcess="true" android:process=":math" />
         <activity android:name=".auth.AuthActivity" android:exported="false"
-            android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Comma.Auth" />
+            android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Tilde.Auth" />
     </application>
 </manifest>

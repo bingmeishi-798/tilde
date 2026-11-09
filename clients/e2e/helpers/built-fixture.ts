@@ -14,7 +14,7 @@ export async function createBuiltFixtureServer(
   config: InlineConfig & { root: string }
 ): Promise<BuiltFixtureServer> {
   const root = await realpath(config.root);
-  const outDir = await realpath(await mkdtemp(join(tmpdir(), "comma-built-fixture-")));
+  const outDir = await realpath(await mkdtemp(join(tmpdir(), "tilde-built-fixture-")));
   let server: PreviewServer | undefined;
   try {
     await build({

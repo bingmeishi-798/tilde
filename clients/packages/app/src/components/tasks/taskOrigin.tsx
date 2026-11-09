@@ -1,13 +1,13 @@
-import { commaProductMarkPathData } from "@comma/config";
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { useTildeMessages } from "@tilde/i18n/react";
 import {
   SignalProviderMark,
   SlackProviderLogo,
   TelegramProviderLogo,
-} from "@comma/ui/components/provider-brand-logos";
-import { WechatBrandIcon } from "@comma/ui/components/icons";
+} from "@tilde/ui/components/provider-brand-logos";
+import { WechatBrandIcon } from "@tilde/ui/components/icons";
+import { TildeProductMark } from "../TildeProductMark";
 
-/** Where a Task was asked for: a chat provider, or Comma itself. */
+/** Where a Task was asked for: a chat provider, or Tilde itself. */
 export const TASK_ORIGIN_KEYS = [
   "slack",
   "telegram",
@@ -15,17 +15,17 @@ export const TASK_ORIGIN_KEYS = [
   "lark",
   "wechat",
   "signal",
-  "comma",
+  "tilde",
 ] as const;
 export type TaskOriginKey = (typeof TASK_ORIGIN_KEYS)[number];
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 export function taskOriginKey(origin: string | undefined): TaskOriginKey | undefined {
   return TASK_ORIGIN_KEYS.find((key) => key === origin);
 }
 
-export function taskOriginLabel(messages: CommaMessages, key: TaskOriginKey): string {
+export function taskOriginLabel(messages: TildeMessages, key: TaskOriginKey): string {
   switch (key) {
     case "slack":
       return messages.task_panel_origin_slack();
@@ -40,16 +40,8 @@ export function taskOriginLabel(messages: CommaMessages, key: TaskOriginKey): st
     case "signal":
       return messages.task_panel_origin_signal();
     default:
-      return messages.task_panel_origin_comma();
+      return messages.task_panel_origin_tilde();
   }
-}
-
-function CommaMark({ className }: { className: string }) {
-  return (
-    <svg aria-hidden className={className} fill="currentColor" viewBox="0 0 20 20">
-      <path d={commaProductMarkPathData} />
-    </svg>
-  );
 }
 
 /** The brand mark for an origin, coloured where the provider's artwork is. */
@@ -66,11 +58,11 @@ export function TaskOriginIcon({
     case "telegram":
       return <TelegramProviderLogo className={className} />;
     case "wechat":
-      return <WechatBrandIcon className={`${className} comma-task-origin-wechat`} />;
+      return <WechatBrandIcon className={`${className} tilde-task-origin-wechat`} />;
     case "signal":
       return <SignalProviderMark className={className} />;
-    case "comma":
-      return <CommaMark className={`${className} text-primary`} />;
+    case "tilde":
+      return <TildeProductMark className={`${className} text-primary`} />;
     default:
       return null;
   }

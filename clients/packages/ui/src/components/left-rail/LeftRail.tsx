@@ -11,7 +11,7 @@ import { cx, definedProps } from "../utils";
 
 /**
  * Rendered width of the icon rail. The product shell publishes it as
- * `--comma-sidebar-rail-width` so the layout slot and the shell's width math
+ * `--tilde-sidebar-rail-width` so the layout slot and the shell's width math
  * read one value.
  */
 export const LEFT_RAIL_WIDTH = 68;

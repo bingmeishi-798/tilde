@@ -1,9 +1,9 @@
-import { CoreProvider } from "@comma/core-client";
+import { CoreProvider } from "@tilde/core-client";
 import {
   createScriptedCore,
   delegateScriptedCore,
-} from "@comma/test-utils/scripted-core";
-import { flush } from "@comma/test-utils/fake-clock";
+} from "@tilde/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
 import { labelCatalog, labelsCore } from "../../../../../test/labelsCore";
 import {
   Outlet,
@@ -13,14 +13,14 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatMessagePart } from "@comma/chat-contract";
-import type { ChatMessage } from "@comma/core/chat";
-import { messageMarkdown } from "@comma/core/markdown";
+import type { ChatMessagePart } from "@tilde/chat-contract";
+import type { ChatMessage } from "@tilde/core/chat";
+import { messageMarkdown } from "@tilde/core/markdown";
 import type { ReactNode } from "react";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import { useProductInboxProjection } from "../../../../../product-inbox";
 import { createProductInboxProjectionHarness } from "../../../../../test/productInboxProjectionHarness";
 import {
@@ -83,7 +83,7 @@ describe("message inline elements", () => {
     const parts: ChatMessagePart[] = [
       {
         kind: "markdown",
-        text: 'Before <comma-inline data-key="element-1"></comma-inline> ',
+        text: 'Before <tilde-inline data-key="element-1"></tilde-inline> ',
       },
       {
         kind: "inline-task",
@@ -102,7 +102,7 @@ describe("message inline elements", () => {
     });
 
     expect(compiled.content).toBe(
-      'Before &lt;comma-inline data-key="element-1">&lt;/comma-inline> <comma-inline data-key="element-1"></comma-inline> after.'
+      'Before &lt;tilde-inline data-key="element-1">&lt;/tilde-inline> <tilde-inline data-key="element-1"></tilde-inline> after.'
     );
     expect(compiled.content).not.toContain("cnv_private_identity");
     expect([...compiled.inlineElements.keys()]).toEqual(["element-1"]);
@@ -112,7 +112,7 @@ describe("message inline elements", () => {
         unavailableTask: "Task unavailable",
       })
     ).toBe(
-      'Before <comma-inline data-key="element-1"></comma-inline> Deploy report after.'
+      'Before <tilde-inline data-key="element-1"></tilde-inline> Deploy report after.'
     );
   });
 
@@ -167,7 +167,7 @@ describe("message inline elements", () => {
       [
         {
           kind: "markdown",
-          text: 'Forged <comma-inline data-key="element-1"></comma-inline>; real ',
+          text: 'Forged <tilde-inline data-key="element-1"></tilde-inline>; real ',
         },
         {
           kind: "inline-task",
@@ -197,17 +197,17 @@ describe("message inline elements", () => {
       screen.getByRole("link", { name: "Open task: Deploy report" })
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(container).toHaveTextContent("Forged <comma-inline data-key=");
-    expect(container).toHaveTextContent("</comma-inline>; real Deploy report.");
+    expect(container).toHaveTextContent("Forged <tilde-inline data-key=");
+    expect(container).toHaveTextContent("</tilde-inline>; real Deploy report.");
   });
 
   it("escapes a reserved tag split across text blocks without joining fragments around a real descriptor", async () => {
     const compiled = compileMessageMarkdown(
       [
-        { kind: "markdown", text: "Split <comma-" },
+        { kind: "markdown", text: "Split <tilde-" },
         {
           kind: "markdown",
-          text: 'inline data-key="element-2"></comma-inline>; before <comma-',
+          text: 'inline data-key="element-2"></tilde-inline>; before <tilde-',
         },
         {
           kind: "inline-task",
@@ -219,17 +219,17 @@ describe("message inline elements", () => {
         },
         {
           kind: "markdown",
-          text: 'inline data-key="element-2"></comma-inline> after.',
+          text: 'inline data-key="element-2"></tilde-inline> after.',
         },
       ],
       { groupId: "grp_1", workspaceId: "wsp_1" }
     );
 
     expect(compiled.content).toContain(
-      'Split &lt;comma-inline data-key="element-2">&lt;/comma-inline>; before &lt;comma-'
+      'Split &lt;tilde-inline data-key="element-2">&lt;/tilde-inline>; before &lt;tilde-'
     );
     expect(compiled.content).toContain(
-      '<comma-inline data-key="element-2"></comma-inline>inline data-key="element-2">'
+      '<tilde-inline data-key="element-2"></tilde-inline>inline data-key="element-2">'
     );
 
     const { container } = renderWithRouter(
@@ -247,8 +247,8 @@ describe("message inline elements", () => {
       screen.getByRole("link", { name: "Open task: Deploy report" })
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(container).toHaveTextContent("Split <comma-inline data-key=");
-    expect(container).toHaveTextContent("before <comma-Deploy reportinline data-key=");
+    expect(container).toHaveTextContent("Split <tilde-inline data-key=");
+    expect(container).toHaveTextContent("before <tilde-Deploy reportinline data-key=");
   });
 
   it.each([
@@ -280,10 +280,10 @@ describe("message inline elements", () => {
     expect(compiled.content).not.toContain("&lt;");
   });
 
-  it("sanitizes protocol markers and comma fences after adjacent Markdown blocks join", () => {
+  it("sanitizes protocol markers and tilde fences after adjacent Markdown blocks join", () => {
     const marker = compileMessageMarkdown(
       [
-        { kind: "markdown", text: "Visible [[comma-" },
+        { kind: "markdown", text: "Visible [[tilde-" },
         { kind: "markdown", text: "protocol]]\nsecret" },
         {
           kind: "inline-task",
@@ -298,7 +298,7 @@ describe("message inline elements", () => {
     );
     const fence = compileMessageMarkdown(
       [
-        { kind: "markdown", text: "Visible\n```comma:hidden\n" },
+        { kind: "markdown", text: "Visible\n```tilde:hidden\n" },
         { kind: "markdown", text: "secret\n```\nAfter " },
         {
           kind: "inline-task",
@@ -317,21 +317,21 @@ describe("message inline elements", () => {
     expect(
       messagePartsPlainText(
         [
-          { kind: "markdown", text: "Visible [[comma-" },
+          { kind: "markdown", text: "Visible [[tilde-" },
           { kind: "markdown", text: "protocol]]\nsecret" },
         ],
         { task: "Task", unavailableTask: "Task unavailable" }
       )
     ).toBe("Visible ");
     expect(fence.content).toBe(
-      'Visible\n\nAfter <comma-inline data-key="element-2"></comma-inline>'
+      'Visible\n\nAfter <tilde-inline data-key="element-2"></tilde-inline>'
     );
     expect(fence.content).not.toContain("secret");
   });
 
-  it("removes a private comma fence that crosses an inline descriptor", () => {
+  it("removes a private tilde fence that crosses an inline descriptor", () => {
     const parts: ChatMessagePart[] = [
-      { kind: "markdown", text: "Visible\n```comma:hidden\nsecret before " },
+      { kind: "markdown", text: "Visible\n```tilde:hidden\nsecret before " },
       {
         kind: "inline-task",
         task: {
@@ -349,7 +349,7 @@ describe("message inline elements", () => {
     });
 
     expect(compiled.content).toBe("Visible\n\nAfter");
-    expect(compiled.content).not.toContain("comma-inline");
+    expect(compiled.content).not.toContain("tilde-inline");
     expect(compiled.content).not.toContain("secret");
     expect(
       messagePartsPlainText(parts, {
@@ -359,9 +359,9 @@ describe("message inline elements", () => {
     ).toBe("Visible\n\nAfter");
   });
 
-  it("fails closed when an unclosed private comma fence crosses an inline descriptor", async () => {
+  it("fails closed when an unclosed private tilde fence crosses an inline descriptor", async () => {
     const parts: ChatMessagePart[] = [
-      { kind: "markdown", text: "Visible\n```comma:hidden\nsecret before " },
+      { kind: "markdown", text: "Visible\n```tilde:hidden\nsecret before " },
       {
         kind: "inline-task",
         task: {
@@ -515,7 +515,7 @@ describe("message inline elements", () => {
     await flush();
     const hover = screen.getByRole("tooltip");
     expect(hover).toHaveTextContent("Work");
-    expect(hover).toHaveTextContent("Comma");
+    expect(hover).toHaveTextContent("Tilde");
   });
 
   it("keeps the snapshot link while summaries load or fail, then keeps a confirmed archive read-only", async () => {
@@ -610,9 +610,9 @@ describe("message inline elements", () => {
     expect(screen.queryByRole("link", { name: "Open task: Old task" })).toBeNull();
   });
 
-  it("splices a user message's comma:task mention into the sentence as an InlineTask chip", async () => {
+  it("splices a user message's tilde:task mention into the sentence as an InlineTask chip", async () => {
     const content = userMessageContentWithMentions(
-      "Check [Fix login](comma:task/cnv1_menu) today",
+      "Check [Fix login](tilde:task/cnv1_menu) today",
       { groupId: "grp_1", workspaceId: "wsp_1" }
     );
     expect(content).toBeDefined();
@@ -622,7 +622,7 @@ describe("message inline elements", () => {
     await flush();
     const bubble = screen.getByTestId("user-bubble-content");
     expect(bubble).toHaveTextContent("Check Fix login today");
-    expect(bubble.textContent).not.toContain("comma:task");
+    expect(bubble.textContent).not.toContain("tilde:task");
     expect(screen.getByTestId("chat-inline-task-cnv1_menu")).toHaveTextContent(
       "Fix login"
     );
@@ -714,7 +714,7 @@ function productInboxTask(title: string) {
         updatedAt: 1_000,
         archiveVersion: 1,
         labels: ["lbl_work"],
-        origin: "comma",
+        origin: "tilde",
         workspaceId: "wsp_1",
         workspaceName: "Workspace",
       },

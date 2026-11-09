@@ -53,7 +53,7 @@ defmodule BridgeForTeams.ProjectIMConnects do
   `{:ok, %{"manifest" => map, "redirect_url" => url, "events_url" => url,
   "interactions_url" => url}}` — the URLs are sourced from Salix so the
   deployment's public base URL is authoritative. `app_name` sets the app's
-  display name (defaults to "Comma").
+  display name (defaults to "Tilde").
   """
   @spec slack_manifest(String.t()) :: {:ok, map()} | {:error, term()}
   def slack_manifest(app_name \\ "") do
@@ -942,7 +942,7 @@ defmodule BridgeForTeams.ProjectIMConnects do
 
   defp payload(_org, _project, "slack", credentials) do
     %{
-      "app_name" => nonblank(credentials["app_name"], "Comma"),
+      "app_name" => nonblank(credentials["app_name"], "Tilde"),
       "app_id" => credentials["app_id"],
       "client_id" => credentials["client_id"],
       "client_secret" => credentials["client_secret"],

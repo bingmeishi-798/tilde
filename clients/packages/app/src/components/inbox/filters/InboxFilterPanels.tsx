@@ -1,7 +1,7 @@
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { FilterOptionsPanel } from "@comma/ui/components/task-workspace";
-import { Menu, MenuItem } from "@comma/ui/components/menu";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { FilterOptionsPanel } from "@tilde/ui/components/task-workspace";
+import { Menu, MenuItem } from "@tilde/ui/components/menu";
 import { useState } from "react";
 
 export interface InboxWorkspaceSelector {
@@ -12,8 +12,8 @@ export interface InboxWorkspaceSelector {
 
 /** The "{n} notifications" count beside every Inbox filter option. */
 export function InboxNotificationCount({ count }: { count: number }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   return (
     <span className="tabular-nums">
       {messages.inbox_filter_notification_count({
@@ -31,8 +31,8 @@ export function InboxWorkspaceFilterPanel({
 }: {
   workspaceSelector: InboxWorkspaceSelector;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const workspaces = workspaceSelector.workspaces.filter((workspace) =>

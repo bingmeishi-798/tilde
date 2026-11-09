@@ -14,7 +14,7 @@ import { closeElectronTestApp } from "./close-electron-test-app";
 
 const electronAppDir = resolve(process.cwd(), "apps/electron");
 const electronMain = resolve(electronAppDir, ".vite/build/main.js");
-const TOKEN = "comma_sess_e2e_app_window";
+const TOKEN = "tilde_sess_e2e_app_window";
 const EMAIL = "app-window-e2e@example.com";
 
 /** An uncompressed ustar archive of one file: the bundle format. */
@@ -50,7 +50,7 @@ test(
   "Open in window opens the app on its panel's place, and the panel takes it back when the window closes",
   { tag: "@mac" },
   async () => {
-    const userDataDir = await mkdtemp(join(tmpdir(), "comma-app-window-e2e-"));
+    const userDataDir = await mkdtemp(join(tmpdir(), "tilde-app-window-e2e-"));
     recordElectronOnboardingCompleted(userDataDir, [`e2e-user:${EMAIL}`]);
     const bundle = tar(
       "index.html",
@@ -100,7 +100,7 @@ test(
         },
       ],
       extraRoutes: (request, url, res) => {
-        if (url.pathname === `/v1/comma/apps/${miniApp.id}/open`) {
+        if (url.pathname === `/v1/tilde/apps/${miniApp.id}/open`) {
           request.resume();
           res.writeHead(200, { "content-type": "application/json" });
           res.end(
@@ -129,9 +129,9 @@ test(
       env: {
         ...env,
         NODE_ENV: "test",
-        COMMA_API_BASE_URL: stub.baseUrl,
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: TOKEN,
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: EMAIL,
+        TILDE_API_BASE_URL: stub.baseUrl,
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: TOKEN,
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: EMAIL,
       },
     });
     try {

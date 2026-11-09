@@ -116,7 +116,7 @@ describe("card content", () => {
       title: "News",
       items: [
         ...Array.from({ length: 6 }, (_, i) => ({
-          source: "Comma",
+          source: "Tilde",
           title: `Update ${i}`,
         })),
         {},
@@ -241,10 +241,10 @@ describe("card content", () => {
   it("shows each feed item's status and leaves out a time it does not have", () => {
     const items = [
       {
-        source: "Comma #2076",
+        source: "Tilde #2076",
         title: "Composer typing independent of conversation",
         status: { label: "Clean", tone: "success" },
-        href: "https://github.com/AFK-surf/Comma/pull/2076",
+        href: "https://github.com/AFK-surf/Tilde/pull/2076",
       },
       {
         source: "commaboard #2240",
@@ -258,7 +258,7 @@ describe("card content", () => {
     const [clean, blocked] = [...target.querySelectorAll("li")];
 
     expect(clean!.querySelector("a")?.href).toBe(items[0]!.href);
-    expect(clean!.textContent).toContain("CleanComma #2076");
+    expect(clean!.textContent).toContain("CleanTilde #2076");
     expect(clean!.textContent).not.toContain("·");
     expect(blocked!.textContent).toContain("3 failed checks · review required");
     expect(blocked!.textContent).toContain("Blockedcommaboard #2240 · 2h");

@@ -1,11 +1,11 @@
-import { baseLocale, messages as commaMessages, type CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useCall, useTopic, type CoreClient } from "@comma/core-client";
-import type { WorkspaceChat, WorkspaceChatValue } from "@comma/core/contract";
-import type { ChatWorkspaceResolution } from "@comma/chat-contract";
-import type { SessionProductLease } from "@comma/session-contract";
+import { baseLocale, messages as tildeMessages, type TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useCall, useTopic, type CoreClient } from "@tilde/core-client";
+import type { WorkspaceChat, WorkspaceChatValue } from "@tilde/core/contract";
+import type { ChatWorkspaceResolution } from "@tilde/chat-contract";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { useCallback, useEffect, useMemo } from "react";
-import type { CommaConversation } from "@comma/core/api-schemas";
+import type { TildeConversation } from "@tilde/core/api-schemas";
 import { useSelectWorkspace } from "../activeWorkspace";
 
 export type WorkspaceChatResolution =
@@ -13,7 +13,7 @@ export type WorkspaceChatResolution =
       status: "ready";
       groupId: string;
       workspaceId: string;
-      conversation: CommaConversation;
+      conversation: TildeConversation;
     }
   | {
       status: "provisioning";
@@ -39,7 +39,7 @@ export type WorkspaceChatState =
     };
 
 /**
- * The account's chat with Comma as the client core resolves it (`workspaceChat`): it waits out a workspace still being
+ * The account's chat with Tilde as the client core resolves it (`workspaceChat`): it waits out a workspace still being
  * made and shows the chat this device found before until the server confirms it. With `routeWorkspaceId` (and not
  * `nativeDefault`), that workspace's chat.
  */
@@ -57,7 +57,7 @@ export function useWorkspaceChat({
   nativeDefault?: boolean | undefined;
   routeWorkspaceId?: string | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const selectWorkspace = useSelectWorkspace();
   const workspace = nativeDefault ? undefined : routeWorkspaceId;
@@ -111,7 +111,7 @@ function workspaceChatState(
 function workspaceConversation(
   chat: WorkspaceChat,
   defaultTitle: string
-): CommaConversation {
+): TildeConversation {
   return {
     ...(chat.createdAt === undefined ? {} : { created_at: chat.createdAt }),
     group_id: chat.groupId,
@@ -127,7 +127,7 @@ function workspaceConversation(
 export async function resolveWorkspaceChat({
   locale = baseLocale,
   core,
-  defaultTitle = commaMessages.chat_default_title({}, { locale }),
+  defaultTitle = tildeMessages.chat_default_title({}, { locale }),
   exactWorkspace = false,
   session,
   signal,
@@ -140,7 +140,7 @@ export async function resolveWorkspaceChat({
   core: CoreClient;
   defaultTitle?: string;
   exactWorkspace?: boolean | undefined;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   session?: SessionProductLease | undefined;
   signal?: AbortSignal;
   workspaceId?: string | undefined;

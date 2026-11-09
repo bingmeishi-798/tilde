@@ -1,9 +1,9 @@
-html[data-comma-window-role="side-chat"],
-body[data-comma-window-role="side-chat"] {
+html[data-tilde-window-role="side-chat"],
+body[data-tilde-window-role="side-chat"] {
   background: transparent;
 }
 
-html[data-comma-window-role="side-chat"] #root {
+html[data-tilde-window-role="side-chat"] #root {
   position: relative;
   display: block;
   /* The host hangs 9px below the window (its bottom: -9px). Hidden overflow
@@ -13,20 +13,20 @@ html[data-comma-window-role="side-chat"] #root {
   background: transparent;
 }
 
-.comma-side-chat-host {
-  --comma-side-chat-motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --comma-side-chat-response-enter-duration: 160ms;
-  --comma-side-chat-surface-border: rgb(224 227 230 / 92%);
-  --comma-side-chat-surface-bg: rgb(252 252 255 / 96%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
-  --comma-side-chat-secondary-text: rgb(0 0 0 / 46%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 88%);
-  --comma-side-chat-assistant-bg: rgb(255 255 255 / 88%);
-  --comma-side-chat-assistant-text: rgb(15 18 20 / 94%);
-  --comma-side-chat-composer-border: rgb(224 227 230 / 96%);
-  --comma-side-chat-tool-bg: rgb(245 247 250 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
+.tilde-side-chat-host {
+  --tilde-side-chat-motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tilde-side-chat-response-enter-duration: 160ms;
+  --tilde-side-chat-surface-border: rgb(224 227 230 / 92%);
+  --tilde-side-chat-surface-bg: rgb(252 252 255 / 96%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
+  --tilde-side-chat-secondary-text: rgb(0 0 0 / 46%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 88%);
+  --tilde-side-chat-assistant-bg: rgb(255 255 255 / 88%);
+  --tilde-side-chat-assistant-text: rgb(15 18 20 / 94%);
+  --tilde-side-chat-composer-border: rgb(224 227 230 / 96%);
+  --tilde-side-chat-tool-bg: rgb(245 247 250 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
   position: absolute;
   bottom: -9px;
   left: 5px;
@@ -43,7 +43,7 @@ html[data-comma-window-role="side-chat"] #root {
   -webkit-app-region: no-drag;
 }
 
-.comma-side-chat-panel {
+.tilde-side-chat-panel {
   position: relative;
   display: flex;
   height: 100%;
@@ -54,14 +54,14 @@ html[data-comma-window-role="side-chat"] #root {
   padding: 18px;
 }
 
-.comma-side-chat-conversation {
+.tilde-side-chat-conversation {
   position: relative;
   display: flex;
   min-height: 0;
   flex: 1;
 }
 
-.comma-side-chat-messages {
+.tilde-side-chat-messages {
   display: flex;
   min-height: 0;
   width: 100%;
@@ -71,38 +71,38 @@ html[data-comma-window-role="side-chat"] #root {
     transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.comma-side-chat-conversation[data-content-mode="cards"] .comma-side-chat-messages {
+.tilde-side-chat-conversation[data-content-mode="cards"] .tilde-side-chat-messages {
   pointer-events: none;
   opacity: 0;
   filter: blur(12px);
   transform: scale(0.82) translateY(14px);
 }
 
-.comma-chat-route[data-variant="side-chat"] {
+.tilde-chat-route[data-variant="side-chat"] {
   background: transparent;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-column,
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer-frame {
-  --comma-chat-avatar-gutter: 0px;
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-column,
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer-frame {
+  --tilde-chat-avatar-gutter: 0px;
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-message-assistant[data-actor-role]:not(
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-message-assistant[data-actor-role]:not(
     [data-router-identity-hidden="true"]
   ) {
   /* Router bubbles remain flush; replies with identity chrome need its gutter. */
-  --comma-chat-avatar-gutter: calc(24px + var(--spacing-md));
+  --tilde-chat-avatar-gutter: calc(24px + var(--spacing-md));
 
-  margin-inline-start: var(--comma-chat-avatar-gutter);
+  margin-inline-start: var(--tilde-chat-avatar-gutter);
   max-width: min(
     calc(500px + 28px + var(--spacing-md)),
-    calc(100% - var(--comma-chat-avatar-gutter))
+    calc(100% - var(--tilde-chat-avatar-gutter))
   );
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-thread {
-  --comma-chat-thread-top-inset: var(--spacing-2xl);
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-thread {
+  --tilde-chat-thread-top-inset: var(--spacing-2xl);
 
   /* The chat scroll viewport is a size container. This thread and the column
      add no inline padding inside it, so its 100cqi is the column's width: the
@@ -115,36 +115,36 @@ html[data-comma-window-role="side-chat"] #root {
 /* The thread marks its own empty-card state. Finding the card with `:has()`
    from the zone made every chat restyle its whole transcript whenever a node
    was added or removed inside it. */
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-thread-zone[data-empty-card="true"],
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-thread-zone[data-empty-card="true"]
-  .comma-scroll-area,
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-thread-zone[data-empty-card="true"]
-  .comma-scroll-area__viewport {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-thread-zone[data-empty-card="true"],
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-thread-zone[data-empty-card="true"]
+  .tilde-scroll-area,
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-thread-zone[data-empty-card="true"]
+  .tilde-scroll-area__viewport {
   overflow: visible;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-column {
-  --comma-chat-message-gap: 10px;
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-column {
+  --tilde-chat-message-gap: 10px;
   max-width: 100%;
   justify-content: flex-end;
-  gap: var(--comma-chat-message-gap);
+  gap: var(--tilde-chat-message-gap);
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-side-chat-turn {
-  --comma-chat-turn-row-gap: 10px;
+.tilde-chat-route[data-variant="side-chat"] .tilde-side-chat-turn {
+  --tilde-chat-turn-row-gap: 10px;
   min-width: 0;
-  row-gap: var(--comma-chat-turn-row-gap);
+  row-gap: var(--tilde-chat-turn-row-gap);
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-column:not([data-empty-card="true"]) {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-column:not([data-empty-card="true"]) {
   padding-block: 24px 10px;
 }
 
-.comma-side-chat-empty-card {
+.tilde-side-chat-empty-card {
   display: flex;
   width: 100%;
   height: 88px;
@@ -152,14 +152,14 @@ html[data-comma-window-role="side-chat"] #root {
   flex: none;
   align-items: center;
   gap: 12px;
-  border: 0.5px solid var(--comma-side-chat-surface-border);
+  border: 0.5px solid var(--tilde-side-chat-surface-border);
   border-radius: 12px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
   padding: 14px 16px;
 }
 
-.comma-side-chat-empty-mark {
+.tilde-side-chat-empty-mark {
   display: inline-flex;
   width: 34px;
   height: 34px;
@@ -171,119 +171,119 @@ html[data-comma-window-role="side-chat"] #root {
   color: #205bff;
 }
 
-.comma-side-chat-empty-mark--brand {
+.tilde-side-chat-empty-mark--brand {
   overflow: hidden;
   border-radius: 9px;
   background: transparent;
 }
 
-.comma-side-chat-empty-mark--brand img {
+.tilde-side-chat-empty-mark--brand img {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.comma-side-chat-empty-exit-layer {
+.tilde-side-chat-empty-exit-layer {
   position: absolute;
   right: 0;
   bottom: 0;
-  left: var(--comma-chat-avatar-gutter);
+  left: var(--tilde-chat-avatar-gutter);
   z-index: 1;
   pointer-events: none;
 }
 
-.comma-side-chat-empty-card[data-exiting="true"] {
-  animation: comma-side-chat-empty-send-out 140ms var(--comma-side-chat-motion-ease-out)
+.tilde-side-chat-empty-card[data-exiting="true"] {
+  animation: tilde-side-chat-empty-send-out 140ms var(--tilde-side-chat-motion-ease-out)
     both;
   transform-origin: bottom;
 }
 
-.comma-side-chat-message-slot {
+.tilde-side-chat-message-slot {
   width: 100%;
 }
 
-.comma-side-chat-message-slot-inner {
+.tilde-side-chat-message-slot-inner {
   min-height: 0;
   /* Include the avatar gutter without clipping bubble tails below the row. */
-  margin-inline-start: calc(-1 * var(--comma-chat-avatar-gutter));
-  padding-inline-start: var(--comma-chat-avatar-gutter);
+  margin-inline-start: calc(-1 * var(--tilde-chat-avatar-gutter));
+  padding-inline-start: var(--tilde-chat-avatar-gutter);
   overflow: visible;
 }
 
-.comma-side-chat-assistant-entry {
+.tilde-side-chat-assistant-entry {
   transform-origin: left bottom;
   /* Release opacity after entry so reply-chain feedback can fade the row. */
-  animation: comma-side-chat-assistant-enter
-    var(--comma-side-chat-response-enter-duration)
-    var(--comma-side-chat-motion-ease-out) backwards;
+  animation: tilde-side-chat-assistant-enter
+    var(--tilde-side-chat-response-enter-duration)
+    var(--tilde-side-chat-motion-ease-out) backwards;
 }
 
-.comma-side-chat-assistant-slot {
+.tilde-side-chat-assistant-slot {
   width: 100%;
 }
 
-.comma-side-chat-assistant-slot-inner {
+.tilde-side-chat-assistant-slot-inner {
   min-height: 0;
   overflow: visible;
 }
 
-.comma-side-chat-empty-copy {
+.tilde-side-chat-empty-copy {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
 
-.comma-side-chat-empty-copy h2,
-.comma-side-chat-empty-copy p {
+.tilde-side-chat-empty-copy h2,
+.tilde-side-chat-empty-copy p {
   margin: 0;
 }
 
-.comma-side-chat-empty-copy h2 {
+.tilde-side-chat-empty-copy h2 {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.25rem;
 }
 
-.comma-side-chat-empty-copy p {
-  color: var(--comma-side-chat-secondary-text);
+.tilde-side-chat-empty-copy p {
+  color: var(--tilde-side-chat-secondary-text);
   font-size: 0.78125rem;
   font-weight: 500;
   line-height: 1.125rem;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-user-bubble-slot {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-user-bubble-slot {
   /* Same containment as the default variant: the cap resolves against the
      full-width user row container, not the shrink-to-fit flex-end chain. */
   max-width: calc(100cqi - 42px);
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-user-bubble {
-  --comma-chat-user-bubble-background: var(--comma-side-chat-user-bg);
-  --comma-chat-user-bubble-padding-block: 10px;
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-user-bubble {
+  --tilde-chat-user-bubble-background: var(--tilde-side-chat-user-bg);
+  --tilde-chat-user-bubble-padding-block: 10px;
 
   max-width: 100%;
   border-radius: 20px;
-  background: var(--comma-chat-user-bubble-background);
+  background: var(--tilde-chat-user-bubble-background);
   padding-inline: 13px;
-  color: var(--comma-chat-user-bubble-foreground, white);
+  color: var(--tilde-chat-user-bubble-foreground, white);
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-message-assistant {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-message-assistant {
   width: 100%;
   max-width: 100%;
   align-self: flex-start;
   background: transparent;
   padding: 0;
-  color: var(--comma-side-chat-assistant-text);
+  color: var(--tilde-side-chat-assistant-text);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
 
 /* One reply keeps its document/selection identity; only its parsed blocks
    own bubble surfaces. Code and tables retain their shared scroll controls. */
-.comma-chat-route[data-variant="side-chat"] .markdown-stream-bubble {
-  --comma-chat-tail-filter: saturate(180%);
+.tilde-chat-route[data-variant="side-chat"] .markdown-stream-bubble {
+  --tilde-chat-tail-filter: saturate(180%);
   backdrop-filter: saturate(180%);
   width: fit-content;
   min-width: 50px;
@@ -291,201 +291,201 @@ html[data-comma-window-role="side-chat"] #root {
      the reply thread's own column (app styles.css). */
   max-width: min(100%, calc(100cqi - 42px));
   border-radius: 20px;
-  background: var(--comma-side-chat-assistant-bg);
+  background: var(--tilde-side-chat-assistant-bg);
   padding: 10px 13px;
-  color: var(--comma-side-chat-assistant-text);
+  color: var(--tilde-side-chat-assistant-text);
   overflow-wrap: anywhere;
 }
 
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble:is([data-kind="code_block"], [data-kind="table"]) {
   width: 100%;
   padding: 0;
 }
 
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble-block
   + .markdown-stream-bubble-block {
   margin-top: var(--spacing-lg);
 }
 
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble-block
   + .markdown-stream-bubble-block[data-node-type="heading"] {
   margin-top: var(--spacing-2xl);
 }
 
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble-block
   + .markdown-stream-bubble-block[data-node-type="thematic_break"],
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble-block[data-node-type="thematic_break"]
   + .markdown-stream-bubble-block {
   margin-top: var(--spacing-4xl);
 }
 
-.comma-chat-route[data-variant="side-chat"]
+.tilde-chat-route[data-variant="side-chat"]
   .markdown-stream-bubble
   > .markdown-stream-bubble-block
   > .markdown-stream-surface {
   border-radius: 20px;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-assistant-source-label {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-assistant-source-label {
   margin-bottom: 6px;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-block-extras {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-block-extras {
   max-width: min(100%, calc(100cqi - 42px));
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-assistant-response-body
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-assistant-response-body
   > .markdown-stream:empty
-  + .comma-chat-block-extras {
+  + .tilde-chat-block-extras {
   margin-top: 0;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-message-actions {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-message-actions {
   min-height: 20px;
   margin-top: 4px;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-message-action-button {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-message-action-button {
   width: 22px;
   height: 22px;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-ref-card {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-ref-card {
   width: min(280px, 100%);
-  background: var(--comma-side-chat-assistant-bg);
+  background: var(--tilde-side-chat-assistant-bg);
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-activity-slot {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-activity-slot {
   min-height: 32px;
   height: auto;
   padding: 0;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-activity-line {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-activity-line {
   max-width: 100%;
   font-size: 0.75rem;
   line-height: 1.125rem;
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-activity-slot[data-presentation="tool-call"] {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-activity-slot[data-presentation="tool-call"] {
   width: fit-content;
   max-width: calc(100% - 42px);
   border-radius: 20px;
-  background: var(--comma-side-chat-assistant-bg);
+  background: var(--tilde-side-chat-assistant-bg);
   padding: 10px 13px;
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-activity-slot[data-presentation="tool-call"]
-  .comma-chat-activity-line {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-activity-slot[data-presentation="tool-call"]
+  .tilde-chat-activity-line {
   min-width: 0;
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-chat-activity-slot[data-presentation="tool-call"]
-  .comma-ai-activity-text-summary {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-activity-slot[data-presentation="tool-call"]
+  .tilde-ai-activity-text-summary {
   overflow: visible;
   text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer-zone {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer-zone {
   padding: 8px 0 0;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer-frame {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer-frame {
   max-width: 100%;
 }
 
 /* AiInput owns composer geometry in both chat surfaces. Only the floating
    surface treatment belongs to Side Chat. */
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer {
-  border-color: var(--comma-side-chat-composer-border);
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer {
+  border-color: var(--tilde-side-chat-composer-border);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
 }
 
 /* Side Chat's native window height math is px-based (setContentSize). Pin the
-   composer's type grid in px — like the [data-comma-icon] 16px rule — so the
+   composer's type grid in px — like the [data-tilde-icon] 16px rule — so the
    root font preference cannot desync renderer and native heights. Values
    mirror text-md (15px) on the 20px line grid at the default root size. */
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer textarea,
-.comma-chat-route[data-variant="side-chat"] .comma-chat-composer .ai-input-rich-editor {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer textarea,
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-composer .ai-input-rich-editor {
   font-size: 15px;
   line-height: 20px;
 }
 
-.comma-chat-route[data-variant="side-chat"] .comma-chat-route-state,
-.comma-chat-route[data-variant="side-chat"] .comma-chat-terminal-state {
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-route-state,
+.tilde-chat-route[data-variant="side-chat"] .tilde-chat-terminal-state {
   min-height: 0;
   padding: 18px;
 }
 
-.comma-side-chat-cards {
+.tilde-side-chat-cards {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   gap: 9px;
   min-height: 0;
-  animation: comma-side-chat-card-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: tilde-side-chat-card-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.comma-side-chat-cards-deck {
+.tilde-side-chat-cards-deck {
   display: flex;
   min-height: 0;
   flex: 1;
 }
 
-.comma-side-chat-cards-column {
+.tilde-side-chat-cards-column {
   position: relative;
   display: flex;
   width: 100%;
   min-height: 0;
   flex: 1;
-  animation: comma-side-chat-column-switch 240ms ease-in-out both;
+  animation: tilde-side-chat-column-switch 240ms ease-in-out both;
 }
 
-.comma-side-chat-cards-scroll,
-.comma-side-chat-task-detail-scroll {
+.tilde-side-chat-cards-scroll,
+.tilde-side-chat-task-detail-scroll {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.comma-side-chat-cards-list {
+.tilde-side-chat-cards-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 2px 1px;
 }
 
-.comma-side-chat-task-card-button {
+.tilde-side-chat-task-card-button {
   width: 100%;
   border: 0;
   background: transparent;
   padding: 0;
   color: inherit;
   text-align: left;
-  animation: comma-side-chat-task-card-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--comma-side-chat-card-index, 0) * 45ms);
+  animation: tilde-side-chat-task-card-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--tilde-side-chat-card-index, 0) * 45ms);
 }
 
-.comma-side-chat-task-card-button:focus-visible {
+.tilde-side-chat-task-card-button:focus-visible {
   border-radius: 12px;
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
 }
 
-.comma-side-chat-cards-refreshing {
+.tilde-side-chat-cards-refreshing {
   position: absolute;
   z-index: 1;
   top: 6px;
@@ -495,15 +495,15 @@ html[data-comma-window-role="side-chat"] #root {
   align-self: center;
   gap: 5px;
   border-radius: 999px;
-  background: var(--comma-side-chat-tool-bg);
+  background: var(--tilde-side-chat-tool-bg);
   padding: 4px 9px;
   pointer-events: none;
   transform: translateX(-50%);
-  color: var(--comma-side-chat-secondary-text);
+  color: var(--tilde-side-chat-secondary-text);
   font-size: 0.6875rem;
 }
 
-.comma-side-chat-cards-state {
+.tilde-side-chat-cards-state {
   display: flex;
   width: 100%;
   min-height: 140px;
@@ -512,15 +512,15 @@ html[data-comma-window-role="side-chat"] #root {
   justify-content: center;
   flex-direction: column;
   gap: 9px;
-  border: 0.5px solid var(--comma-side-chat-surface-border);
+  border: 0.5px solid var(--tilde-side-chat-surface-border);
   border-radius: 12px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
   padding: 18px;
   text-align: center;
 }
 
-.comma-side-chat-cards-state-icon {
+.tilde-side-chat-cards-state-icon {
   display: inline-flex;
   width: 34px;
   height: 34px;
@@ -531,19 +531,19 @@ html[data-comma-window-role="side-chat"] #root {
   color: #205bff;
 }
 
-.comma-side-chat-cards-state strong {
+.tilde-side-chat-cards-state strong {
   font-size: 0.84375rem;
   line-height: 1.25rem;
 }
 
-.comma-side-chat-cards-state > span:not(.comma-side-chat-cards-state-icon) {
+.tilde-side-chat-cards-state > span:not(.tilde-side-chat-cards-state-icon) {
   max-width: 278px;
-  color: var(--comma-side-chat-secondary-text);
+  color: var(--tilde-side-chat-secondary-text);
   font-size: 0.75rem;
   line-height: 1.0625rem;
 }
 
-.comma-side-chat-cards-state button {
+.tilde-side-chat-cards-state button {
   border: 0;
   background: transparent;
   padding: 2px 7px;
@@ -552,61 +552,61 @@ html[data-comma-window-role="side-chat"] #root {
   font-weight: 600;
 }
 
-.comma-side-chat-cards-tabs {
+.tilde-side-chat-cards-tabs {
   display: flex;
   /* Same 36px content row and border as compact AiInput. */
   height: calc(36px + 2px);
   flex: none;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--comma-side-chat-composer-border);
+  border: 1px solid var(--tilde-side-chat-composer-border);
   border-radius: 999px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
   padding-inline: 8px;
 }
 
 /* Auto margin consumes only spare viewport space; long lists keep their
    natural scroll extent and their content measurement remains unchanged. */
-.comma-side-chat-cards-scroll > .comma-scroll-area__viewport {
+.tilde-side-chat-cards-scroll > .tilde-scroll-area__viewport {
   display: flex;
   flex-direction: column;
 }
 
-.comma-side-chat-cards-scroll
-  > .comma-scroll-area__viewport
-  > .comma-scroll-area__content {
+.tilde-side-chat-cards-scroll
+  > .tilde-scroll-area__viewport
+  > .tilde-scroll-area__content {
   flex: none;
   margin-top: auto;
 }
 
-.comma-side-chat-task-detail {
+.tilde-side-chat-task-detail {
   display: flex;
   width: 100%;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  border: 0.5px solid var(--comma-side-chat-surface-border);
+  border: 0.5px solid var(--tilde-side-chat-surface-border);
   border-radius: 12px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
-  animation: comma-side-chat-column-switch 240ms ease-in-out both;
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
+  animation: tilde-side-chat-column-switch 240ms ease-in-out both;
 }
 
-.comma-side-chat-task-detail > header {
+.tilde-side-chat-task-detail > header {
   display: flex;
   height: 40px;
   flex: none;
   align-items: center;
   gap: 8px;
-  border-bottom: 0.5px solid var(--comma-side-chat-surface-border);
+  border-bottom: 0.5px solid var(--tilde-side-chat-surface-border);
   padding: 0 10px;
-  color: var(--comma-side-chat-secondary-text);
+  color: var(--tilde-side-chat-secondary-text);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
-.comma-side-chat-task-detail > header button {
+.tilde-side-chat-task-detail > header button {
   display: inline-flex;
   width: 26px;
   height: 26px;
@@ -618,24 +618,24 @@ html[data-comma-window-role="side-chat"] #root {
   color: var(--color-text-primary);
 }
 
-.comma-side-chat-task-detail > header button:hover {
-  background: var(--comma-side-chat-tool-bg-hover);
+.tilde-side-chat-task-detail > header button:hover {
+  background: var(--tilde-side-chat-tool-bg-hover);
 }
 
-.comma-side-chat-task-detail-content {
+.tilde-side-chat-task-detail-content {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
 }
 
-.comma-side-chat-task-detail-title {
+.tilde-side-chat-task-detail-title {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
 
-.comma-side-chat-task-detail-title > span {
+.tilde-side-chat-task-detail-title > span {
   display: inline-flex;
   width: 18px;
   height: 20px;
@@ -643,36 +643,36 @@ html[data-comma-window-role="side-chat"] #root {
   align-items: center;
 }
 
-.comma-side-chat-task-detail-title h2,
-.comma-side-chat-task-detail-content p {
+.tilde-side-chat-task-detail-title h2,
+.tilde-side-chat-task-detail-content p {
   margin: 0;
 }
 
-.comma-side-chat-task-detail-title h2 {
+.tilde-side-chat-task-detail-title h2 {
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: var(--text-sm--line-height);
 }
 
-.comma-side-chat-task-detail-content p {
+.tilde-side-chat-task-detail-content p {
   color: var(--color-text-secondary);
   font-size: 0.8125rem;
   line-height: 1.1875rem;
 }
 
-.comma-side-chat-task-detail-content .comma-side-chat-task-detail-activity {
+.tilde-side-chat-task-detail-content .tilde-side-chat-task-detail-activity {
   border-radius: 6px;
-  background: var(--comma-side-chat-tool-bg);
+  background: var(--tilde-side-chat-tool-bg);
   padding: 7px 9px;
   font-size: 0.75rem;
 }
 
-.comma-side-chat-task-detail-content time {
+.tilde-side-chat-task-detail-content time {
   color: var(--color-text-tertiary);
   font-size: 0.75rem;
 }
 
-.comma-side-chat-status {
+.tilde-side-chat-status {
   display: flex;
   min-height: 0;
   min-width: 0;
@@ -680,16 +680,16 @@ html[data-comma-window-role="side-chat"] #root {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 0.5px solid var(--comma-side-chat-surface-border);
+  border: 0.5px solid var(--tilde-side-chat-surface-border);
   border-radius: 12px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
   margin: 18px;
   padding: 22px;
   text-align: center;
 }
 
-.comma-side-chat-status-content {
+.tilde-side-chat-status-content {
   display: flex;
   min-width: 0;
   max-width: 100%;
@@ -699,21 +699,21 @@ html[data-comma-window-role="side-chat"] #root {
   gap: 7px;
 }
 
-.comma-side-chat-fallback .comma-side-chat-status {
+.tilde-side-chat-fallback .tilde-side-chat-status {
   margin: 0;
   padding: 12px 16px;
 }
 
-.comma-side-chat-fallback .comma-side-chat-status-content {
+.tilde-side-chat-fallback .tilde-side-chat-status-content {
   gap: 4px;
 }
 
-.comma-side-chat-status strong {
+.tilde-side-chat-status strong {
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
 
-.comma-side-chat-status p {
+.tilde-side-chat-status p {
   max-width: 280px;
   margin: 0;
   color: var(--color-text-tertiary);
@@ -721,7 +721,7 @@ html[data-comma-window-role="side-chat"] #root {
   line-height: 1.0625rem;
 }
 
-.comma-side-chat-sign-in-button {
+.tilde-side-chat-sign-in-button {
   margin-top: 2px;
   cursor: pointer;
   font-size: 0.8125rem;
@@ -729,7 +729,7 @@ html[data-comma-window-role="side-chat"] #root {
   line-height: 1.125rem;
 }
 
-@keyframes comma-side-chat-card-in {
+@keyframes tilde-side-chat-card-in {
   from {
     opacity: 0;
     transform: scale(0.88) translateY(14px);
@@ -741,7 +741,7 @@ html[data-comma-window-role="side-chat"] #root {
   }
 }
 
-@keyframes comma-side-chat-empty-send-out {
+@keyframes tilde-side-chat-empty-send-out {
   from {
     opacity: 1;
     transform: none;
@@ -753,7 +753,7 @@ html[data-comma-window-role="side-chat"] #root {
   }
 }
 
-@keyframes comma-side-chat-assistant-enter {
+@keyframes tilde-side-chat-assistant-enter {
   from {
     opacity: 0.58;
     transform: translateY(2px);
@@ -765,7 +765,7 @@ html[data-comma-window-role="side-chat"] #root {
   }
 }
 
-@keyframes comma-side-chat-column-switch {
+@keyframes tilde-side-chat-column-switch {
   from {
     opacity: 0;
     filter: blur(10px);
@@ -777,7 +777,7 @@ html[data-comma-window-role="side-chat"] #root {
   }
 }
 
-@keyframes comma-side-chat-task-card-enter {
+@keyframes tilde-side-chat-task-card-enter {
   from {
     opacity: 0;
     transform: translateY(30px) scale(0.94);
@@ -790,117 +790,117 @@ html[data-comma-window-role="side-chat"] #root {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-side-chat-empty-card[data-exiting="true"],
-  .comma-side-chat-assistant-entry,
-  .comma-side-chat-cards,
-  .comma-side-chat-cards-column,
-  .comma-side-chat-task-card-button,
-  .comma-side-chat-task-detail {
+  .tilde-side-chat-empty-card[data-exiting="true"],
+  .tilde-side-chat-assistant-entry,
+  .tilde-side-chat-cards,
+  .tilde-side-chat-cards-column,
+  .tilde-side-chat-task-card-button,
+  .tilde-side-chat-task-detail {
     animation-duration: 1ms;
     animation-delay: 0ms;
   }
 }
 
-.comma-side-chat-host[data-theme="Light mode"] {
-  --comma-side-chat-surface-border: rgb(224 227 230 / 92%);
-  --comma-side-chat-surface-bg: rgb(252 252 255 / 96%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
-  --comma-side-chat-secondary-text: rgb(0 0 0 / 46%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 88%);
-  --comma-side-chat-assistant-bg: rgb(255 255 255 / 88%);
-  --comma-side-chat-assistant-text: rgb(15 18 20 / 94%);
-  --comma-side-chat-composer-border: rgb(224 227 230 / 96%);
-  --comma-side-chat-tool-bg: rgb(245 247 250 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
+.tilde-side-chat-host[data-theme="Light mode"] {
+  --tilde-side-chat-surface-border: rgb(224 227 230 / 92%);
+  --tilde-side-chat-surface-bg: rgb(252 252 255 / 96%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
+  --tilde-side-chat-secondary-text: rgb(0 0 0 / 46%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 88%);
+  --tilde-side-chat-assistant-bg: rgb(255 255 255 / 88%);
+  --tilde-side-chat-assistant-text: rgb(15 18 20 / 94%);
+  --tilde-side-chat-composer-border: rgb(224 227 230 / 96%);
+  --tilde-side-chat-tool-bg: rgb(245 247 250 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
 }
 
-.comma-side-chat-host[data-theme="Dark mode"] {
-  --comma-side-chat-surface-border: rgb(255 255 255 / 10%);
-  --comma-side-chat-surface-bg: rgb(26 26 28 / 94%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
-  --comma-side-chat-secondary-text: rgb(255 255 255 / 56%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 92%);
-  --comma-side-chat-assistant-bg: rgb(0 0 0 / 78%);
-  --comma-side-chat-assistant-text: rgb(255 255 255 / 92%);
-  --comma-side-chat-composer-border: rgb(255 255 255 / 12%);
-  --comma-side-chat-tool-bg: rgb(38 38 41 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
+.tilde-side-chat-host[data-theme="Dark mode"] {
+  --tilde-side-chat-surface-border: rgb(255 255 255 / 10%);
+  --tilde-side-chat-surface-bg: rgb(26 26 28 / 94%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
+  --tilde-side-chat-secondary-text: rgb(255 255 255 / 56%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 92%);
+  --tilde-side-chat-assistant-bg: rgb(0 0 0 / 78%);
+  --tilde-side-chat-assistant-text: rgb(255 255 255 / 92%);
+  --tilde-side-chat-composer-border: rgb(255 255 255 / 12%);
+  --tilde-side-chat-tool-bg: rgb(38 38 41 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
 }
 
 @media (prefers-color-scheme: dark) {
-  .comma-side-chat-host:not([data-theme="Light mode"]) {
-    --comma-side-chat-surface-border: rgb(255 255 255 / 10%);
-    --comma-side-chat-surface-bg: rgb(26 26 28 / 94%);
-    --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
-    --comma-side-chat-secondary-text: rgb(255 255 255 / 56%);
-    --comma-side-chat-user-bg: rgb(32 91 255 / 92%);
-    --comma-side-chat-assistant-bg: rgb(0 0 0 / 78%);
-    --comma-side-chat-assistant-text: rgb(255 255 255 / 92%);
-    --comma-side-chat-composer-border: rgb(255 255 255 / 12%);
-    --comma-side-chat-tool-bg: rgb(38 38 41 / 94%);
-    --comma-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
-    --comma-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
+  .tilde-side-chat-host:not([data-theme="Light mode"]) {
+    --tilde-side-chat-surface-border: rgb(255 255 255 / 10%);
+    --tilde-side-chat-surface-bg: rgb(26 26 28 / 94%);
+    --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
+    --tilde-side-chat-secondary-text: rgb(255 255 255 / 56%);
+    --tilde-side-chat-user-bg: rgb(32 91 255 / 92%);
+    --tilde-side-chat-assistant-bg: rgb(0 0 0 / 78%);
+    --tilde-side-chat-assistant-text: rgb(255 255 255 / 92%);
+    --tilde-side-chat-composer-border: rgb(255 255 255 / 12%);
+    --tilde-side-chat-tool-bg: rgb(38 38 41 / 94%);
+    --tilde-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
+    --tilde-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
   }
 }
 
 /* Embedded previews inherit an explicit product theme from their host. This is
    intentionally declared after the system fallback so Storybook's toolbar
    wins over the machine color scheme without changing Electron's fallback. */
-[data-theme="Light mode"] .comma-side-chat-host:not([data-theme]) {
-  --comma-side-chat-surface-border: rgb(224 227 230 / 92%);
-  --comma-side-chat-surface-bg: rgb(252 252 255 / 96%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
-  --comma-side-chat-secondary-text: rgb(0 0 0 / 46%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 88%);
-  --comma-side-chat-assistant-bg: rgb(255 255 255 / 88%);
-  --comma-side-chat-assistant-text: rgb(15 18 20 / 94%);
-  --comma-side-chat-composer-border: rgb(224 227 230 / 96%);
-  --comma-side-chat-tool-bg: rgb(245 247 250 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
+[data-theme="Light mode"] .tilde-side-chat-host:not([data-theme]) {
+  --tilde-side-chat-surface-border: rgb(224 227 230 / 92%);
+  --tilde-side-chat-surface-bg: rgb(252 252 255 / 96%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
+  --tilde-side-chat-secondary-text: rgb(0 0 0 / 46%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 88%);
+  --tilde-side-chat-assistant-bg: rgb(255 255 255 / 88%);
+  --tilde-side-chat-assistant-text: rgb(15 18 20 / 94%);
+  --tilde-side-chat-composer-border: rgb(224 227 230 / 96%);
+  --tilde-side-chat-tool-bg: rgb(245 247 250 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
 }
 
-[data-theme="Dark mode"] .comma-side-chat-host:not([data-theme]) {
-  --comma-side-chat-surface-border: rgb(255 255 255 / 10%);
-  --comma-side-chat-surface-bg: rgb(26 26 28 / 94%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
-  --comma-side-chat-secondary-text: rgb(255 255 255 / 56%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 92%);
-  --comma-side-chat-assistant-bg: rgb(0 0 0 / 78%);
-  --comma-side-chat-assistant-text: rgb(255 255 255 / 92%);
-  --comma-side-chat-composer-border: rgb(255 255 255 / 12%);
-  --comma-side-chat-tool-bg: rgb(38 38 41 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
+[data-theme="Dark mode"] .tilde-side-chat-host:not([data-theme]) {
+  --tilde-side-chat-surface-border: rgb(255 255 255 / 10%);
+  --tilde-side-chat-surface-bg: rgb(26 26 28 / 94%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
+  --tilde-side-chat-secondary-text: rgb(255 255 255 / 56%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 92%);
+  --tilde-side-chat-assistant-bg: rgb(0 0 0 / 78%);
+  --tilde-side-chat-assistant-text: rgb(255 255 255 / 92%);
+  --tilde-side-chat-composer-border: rgb(255 255 255 / 12%);
+  --tilde-side-chat-tool-bg: rgb(38 38 41 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
 }
 
-html[data-comma-window-role="side-chat-test"],
-body[data-comma-window-role="side-chat-test"] {
+html[data-tilde-window-role="side-chat-test"],
+body[data-tilde-window-role="side-chat-test"] {
   margin: 0;
   overflow: hidden;
   background: transparent !important;
 }
 
-html[data-comma-window-role="side-chat-test"] #root {
+html[data-tilde-window-role="side-chat-test"] #root {
   width: 100vw;
   height: 100vh;
   background: transparent !important;
 }
 
-.comma-side-chat-test-window {
-  --comma-side-chat-surface-border: rgb(224 227 230 / 92%);
-  --comma-side-chat-surface-bg: rgb(252 252 255 / 96%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
-  --comma-side-chat-secondary-text: rgb(0 0 0 / 46%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 88%);
-  --comma-side-chat-assistant-bg: rgb(255 255 255 / 88%);
-  --comma-side-chat-assistant-text: rgb(15 18 20 / 94%);
-  --comma-side-chat-composer-border: rgb(224 227 230 / 96%);
-  --comma-side-chat-tool-bg: rgb(245 247 250 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
+.tilde-side-chat-test-window {
+  --tilde-side-chat-surface-border: rgb(224 227 230 / 92%);
+  --tilde-side-chat-surface-bg: rgb(252 252 255 / 96%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 8%);
+  --tilde-side-chat-secondary-text: rgb(0 0 0 / 46%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 88%);
+  --tilde-side-chat-assistant-bg: rgb(255 255 255 / 88%);
+  --tilde-side-chat-assistant-text: rgb(15 18 20 / 94%);
+  --tilde-side-chat-composer-border: rgb(224 227 230 / 96%);
+  --tilde-side-chat-tool-bg: rgb(245 247 250 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(238 241 246 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(247 248 251 / 96%);
   --dialog-background: rgb(252 252 255);
   --dialog-border: rgb(0 0 0 / 10%);
   --dialog-divider: rgb(0 0 0 / 8%);
@@ -920,18 +920,18 @@ html[data-comma-window-role="side-chat-test"] #root {
   user-select: none;
 }
 
-.comma-side-chat-test-window[data-theme="Dark mode"] {
-  --comma-side-chat-surface-border: rgb(255 255 255 / 10%);
-  --comma-side-chat-surface-bg: rgb(26 26 28 / 94%);
-  --comma-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
-  --comma-side-chat-secondary-text: rgb(255 255 255 / 56%);
-  --comma-side-chat-user-bg: rgb(32 91 255 / 92%);
-  --comma-side-chat-assistant-bg: rgb(0 0 0 / 78%);
-  --comma-side-chat-assistant-text: rgb(255 255 255 / 92%);
-  --comma-side-chat-composer-border: rgb(255 255 255 / 12%);
-  --comma-side-chat-tool-bg: rgb(38 38 41 / 94%);
-  --comma-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
-  --comma-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
+.tilde-side-chat-test-window[data-theme="Dark mode"] {
+  --tilde-side-chat-surface-border: rgb(255 255 255 / 10%);
+  --tilde-side-chat-surface-bg: rgb(26 26 28 / 94%);
+  --tilde-side-chat-surface-shadow: 0 3px 16px rgb(0 0 0 / 28%);
+  --tilde-side-chat-secondary-text: rgb(255 255 255 / 56%);
+  --tilde-side-chat-user-bg: rgb(32 91 255 / 92%);
+  --tilde-side-chat-assistant-bg: rgb(0 0 0 / 78%);
+  --tilde-side-chat-assistant-text: rgb(255 255 255 / 92%);
+  --tilde-side-chat-composer-border: rgb(255 255 255 / 12%);
+  --tilde-side-chat-tool-bg: rgb(38 38 41 / 94%);
+  --tilde-side-chat-tool-bg-hover: rgb(46 46 50 / 98%);
+  --tilde-side-chat-planned-input-bg: rgb(34 34 37 / 96%);
   --dialog-background: rgb(26 26 28);
   --dialog-border: rgb(255 255 255 / 16%);
   --dialog-divider: rgb(255 255 255 / 11%);
@@ -940,11 +940,11 @@ html[data-comma-window-role="side-chat-test"] #root {
   --dim-opacity: 0.56;
 }
 
-.comma-side-chat-test-window[data-expanded="true"] {
+.tilde-side-chat-test-window[data-expanded="true"] {
   background: rgb(0 0 0 / var(--dim-opacity));
 }
 
-.comma-side-chat-test-shell {
+.tilde-side-chat-test-shell {
   position: absolute;
   top: var(--source-y);
   left: var(--source-x);
@@ -973,7 +973,7 @@ html[data-comma-window-role="side-chat-test"] #root {
     box-shadow 420ms ease;
 }
 
-.comma-side-chat-test-window[data-expanded="true"] .comma-side-chat-test-shell {
+.tilde-side-chat-test-window[data-expanded="true"] .tilde-side-chat-test-shell {
   top: 50%;
   left: 50%;
   width: clamp(340px, 28vw, 420px);
@@ -986,12 +986,12 @@ html[data-comma-window-role="side-chat-test"] #root {
 
 /* Task windows lay out at their final size once. Only composited properties
    move: transcript measurement must not run on every entrance/exit frame. */
-.comma-side-chat-test-window[data-window-content="task-chat"] {
+.tilde-side-chat-test-window[data-window-content="task-chat"] {
   background: transparent;
   transition: none;
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"]::before {
+.tilde-side-chat-test-window[data-window-content="task-chat"]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1001,12 +1001,12 @@ html[data-comma-window-role="side-chat-test"] #root {
     var(--motion-easing-smooth-out);
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"][data-expanded="true"]::before {
+.tilde-side-chat-test-window[data-window-content="task-chat"][data-expanded="true"]::before {
   opacity: 1;
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window[data-window-content="task-chat"]
+  .tilde-side-chat-test-shell {
   top: 50%;
   left: 50%;
   width: min(560px, calc(100vw - 80px));
@@ -1021,18 +1021,18 @@ html[data-comma-window-role="side-chat-test"] #root {
     opacity var(--motion-duration-dialog-enter) var(--motion-easing-smooth-out);
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"][data-expanded="true"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window[data-window-content="task-chat"][data-expanded="true"]
+  .tilde-side-chat-test-shell {
   transform: translate(calc(-50% + var(--task-chat-offset, 0px)), -50%);
   opacity: 1;
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window[data-window-content="task-chat"]
+  .tilde-side-chat-test-shell {
   z-index: 2;
 }
 
-.comma-side-chat-task-sidebar {
+.tilde-side-chat-task-sidebar {
   position: absolute;
   z-index: 1;
   top: 50%;
@@ -1046,14 +1046,14 @@ html[data-comma-window-role="side-chat-test"] #root {
     opacity var(--motion-duration-dialog-enter) var(--motion-easing-smooth-out);
 }
 
-[data-sidebar-open="true"][data-expanded="true"] > .comma-side-chat-task-sidebar {
+[data-sidebar-open="true"][data-expanded="true"] > .tilde-side-chat-task-sidebar {
   transform: translate(var(--task-sidebar-x), -50%);
   opacity: 1;
   pointer-events: auto;
 }
 
-.comma-side-chat-task-sidebar .comma-chat-sidebar {
-  width: var(--comma-right-sidebar-rendered-width);
+.tilde-side-chat-task-sidebar .tilde-chat-sidebar {
+  width: var(--tilde-right-sidebar-rendered-width);
   height: 100%;
   overflow: visible;
   transition: none;
@@ -1061,56 +1061,56 @@ html[data-comma-window-role="side-chat-test"] #root {
   box-shadow: 0 20px 38px rgb(0 0 0 / 24%);
 }
 
-.comma-side-chat-task-sidebar .comma-chat-sidebar-surface {
+.tilde-side-chat-task-sidebar .tilde-chat-sidebar-surface {
   border: 0.5px solid var(--dialog-border);
   border-radius: inherit;
 }
 
-.comma-side-chat-task-sidebar .comma-chat-sidebar-header {
+.tilde-side-chat-task-sidebar .tilde-chat-sidebar-header {
   border-radius: 20px 20px 0 0;
 }
 
-.comma-side-chat-task-sidebar .comma-chat-sidebar-surface > :last-child {
+.tilde-side-chat-task-sidebar .tilde-chat-sidebar-surface > :last-child {
   border-radius: 0 0 20px 20px;
   overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-side-chat-task-sidebar {
+  .tilde-side-chat-task-sidebar {
     transition-property: opacity;
   }
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="closing"]
-  .comma-side-chat-test-shell,
-.comma-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="closing"]::before {
+.tilde-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="closing"]
+  .tilde-side-chat-test-shell,
+.tilde-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="closing"]::before {
   transition-duration: var(--motion-duration-dialog-exit);
 }
 
 /* Hydrate at final geometry without stacking two dim layers or exposing a
    second shell underneath the first-paint entrance. */
-html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root {
+html[data-tilde-window-role="side-chat-test"]:has(#tilde-task-window-boot) #root {
   visibility: hidden;
 }
 
-.comma-task-window-boot {
+.tilde-task-window-boot {
   z-index: var(--z-index-modal-overlay);
   pointer-events: none;
 }
 
 /* The source shell is opaque on its first visible frame. Only its own
    transform moves; the sibling backdrop never inherits that transform. */
-.comma-side-chat-test-window.comma-task-window-boot[data-window-content="task-chat"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window.tilde-task-window-boot[data-window-content="task-chat"]
+  .tilde-side-chat-test-shell {
   opacity: 1;
 }
 
-.comma-side-chat-test-window.comma-task-window-boot[data-expanded="false"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window.tilde-task-window-boot[data-expanded="false"]
+  .tilde-side-chat-test-shell {
   transition: none;
 }
 
-.comma-task-window-placeholder {
+.tilde-task-window-placeholder {
   width: 40%;
   height: 12px;
   margin: 22px;
@@ -1119,19 +1119,19 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-side-chat-test-window[data-window-content="task-chat"]
-    .comma-side-chat-test-shell {
+  .tilde-side-chat-test-window[data-window-content="task-chat"]
+    .tilde-side-chat-test-shell {
     transform: translate(-50%, -50%);
     transition-property: opacity;
   }
 }
 
-.comma-side-chat-test-window[data-theme="Dark mode"][data-expanded="true"]
-  .comma-side-chat-test-shell {
+.tilde-side-chat-test-window[data-theme="Dark mode"][data-expanded="true"]
+  .tilde-side-chat-test-shell {
   box-shadow: 0 20px 38px rgb(0 0 0 / 42%);
 }
 
-.comma-side-chat-test-content {
+.tilde-side-chat-test-content {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1144,20 +1144,20 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   transition: opacity 140ms ease-out;
 }
 
-.comma-side-chat-test-window[data-content-visible="true"]
-  .comma-side-chat-test-content {
+.tilde-side-chat-test-window[data-content-visible="true"]
+  .tilde-side-chat-test-content {
   opacity: 1;
   pointer-events: auto;
 }
 
-.comma-side-chat-task-window-content {
+.tilde-side-chat-task-window-content {
   width: 100%;
   height: 100%;
   gap: 0;
   padding: 0;
 }
 
-.comma-side-chat-task-window-layout {
+.tilde-side-chat-task-window-layout {
   display: flex;
   width: 100%;
   height: 100%;
@@ -1165,7 +1165,7 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   min-width: 0;
 }
 
-.comma-side-chat-task-window-chat {
+.tilde-side-chat-task-window-chat {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -1175,17 +1175,17 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   background: var(--color-bg-primary);
 }
 
-.comma-side-chat-task-window-header {
+.tilde-side-chat-task-window-header {
   display: flex;
   height: 48px;
   flex: none;
   align-items: center;
   gap: 12px;
-  border-bottom: 0.5px solid var(--comma-side-chat-surface-border);
+  border-bottom: 0.5px solid var(--tilde-side-chat-surface-border);
   padding: 0 16px 0 20px;
 }
 
-.comma-side-chat-task-window-header h1 {
+.tilde-side-chat-task-window-header h1 {
   min-width: 0;
   flex: 1;
   overflow: hidden;
@@ -1197,7 +1197,7 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   white-space: nowrap;
 }
 
-.comma-side-chat-task-window-header button {
+.tilde-side-chat-task-window-header button {
   display: grid;
   width: 28px;
   height: 28px;
@@ -1211,11 +1211,11 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   line-height: 1;
 }
 
-.comma-side-chat-task-window-header button:hover {
-  background: var(--comma-side-chat-tool-bg-hover);
+.tilde-side-chat-task-window-header button:hover {
+  background: var(--tilde-side-chat-tool-bg-hover);
 }
 
-.comma-side-chat-task-window-state {
+.tilde-side-chat-task-window-state {
   display: grid;
   width: 100%;
   height: 100%;
@@ -1225,40 +1225,40 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   text-align: center;
 }
 
-.comma-side-chat-task-window-chat > .comma-chat-route[data-variant="side-chat"] {
+.tilde-side-chat-task-window-chat > .tilde-chat-route[data-variant="side-chat"] {
   min-height: 0;
   flex: 1;
   padding: 0 18px 18px;
 }
 
-.comma-side-chat-task-window-chat
-  > .comma-chat-route[data-variant="side-chat"]
-  .comma-chat-composer {
+.tilde-side-chat-task-window-chat
+  > .tilde-chat-route[data-variant="side-chat"]
+  .tilde-chat-composer {
   border-color: var(--dialog-border);
   background: var(--color-bg-secondary);
 }
 
-.comma-side-chat-test-header {
+.tilde-side-chat-test-header {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 26px;
 }
 
-.comma-side-chat-test-header h1 {
+.tilde-side-chat-test-header h1 {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.25rem;
 }
 
-.comma-side-chat-test-title-icon {
+.tilde-side-chat-test-title-icon {
   width: 15px;
   height: 15px;
   color: var(--primary-color);
 }
 
-.comma-side-chat-test-close {
+.tilde-side-chat-test-close {
   display: grid;
   width: 26px;
   height: 26px;
@@ -1272,21 +1272,21 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   place-items: center;
 }
 
-.comma-side-chat-test-close:hover {
+.tilde-side-chat-test-close:hover {
   background: color-mix(in srgb, var(--dialog-primary) 8%, transparent);
 }
 
-.comma-side-chat-test-close svg {
+.tilde-side-chat-test-close svg {
   width: 14px;
   height: 14px;
 }
 
-.comma-side-chat-test-divider {
+.tilde-side-chat-test-divider {
   height: 1px;
   background: var(--dialog-divider);
 }
 
-.comma-side-chat-test-metrics {
+.tilde-side-chat-test-metrics {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1295,7 +1295,7 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   margin: 0;
 }
 
-.comma-side-chat-test-metric-row {
+.tilde-side-chat-test-metric-row {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -1304,11 +1304,11 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   line-height: 1rem;
 }
 
-.comma-side-chat-test-metric-row dt {
+.tilde-side-chat-test-metric-row dt {
   color: var(--dialog-secondary);
 }
 
-.comma-side-chat-test-metric-row dd {
+.tilde-side-chat-test-metric-row dd {
   margin: 0 0 0 auto;
   overflow: hidden;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -1318,14 +1318,14 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   white-space: nowrap;
 }
 
-.comma-side-chat-test-status {
+.tilde-side-chat-test-status {
   flex: 1;
   margin: 0;
   font-size: 0.8125rem;
   color: var(--dialog-secondary);
 }
 
-.comma-side-chat-test-refresh {
+.tilde-side-chat-test-refresh {
   align-self: flex-start;
   padding: 8px 12px;
   font-size: 0.78125rem;
@@ -1338,12 +1338,12 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   border-radius: 999px;
 }
 
-.comma-side-chat-test-refresh:hover {
+.tilde-side-chat-test-refresh:hover {
   background: rgb(76 217 207 / 100%);
 }
 
 @media (prefers-color-scheme: dark) {
-  .comma-side-chat-test-window:not([data-theme]) {
+  .tilde-side-chat-test-window:not([data-theme]) {
     --dialog-background: rgb(26 26 28);
     --dialog-border: rgb(255 255 255 / 16%);
     --dialog-divider: rgb(255 255 255 / 11%);
@@ -1352,16 +1352,16 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
     --dim-opacity: 0.56;
   }
 
-  .comma-side-chat-test-window:not([data-theme])[data-expanded="true"]
-    .comma-side-chat-test-shell {
+  .tilde-side-chat-test-window:not([data-theme])[data-expanded="true"]
+    .tilde-side-chat-test-shell {
     box-shadow: 0 20px 38px rgb(0 0 0 / 42%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-side-chat-test-window,
-  .comma-side-chat-test-shell,
-  .comma-side-chat-test-content {
+  .tilde-side-chat-test-window,
+  .tilde-side-chat-test-shell,
+  .tilde-side-chat-test-content {
     transition-duration: 1ms;
   }
 }
@@ -1386,11 +1386,11 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   background: linear-gradient(135deg, rgb(255 255 255 / 4%), rgb(5 18 45 / 10%));
   content: "";
 }
-.side-chat-story-desktop > .comma-side-chat-host {
+.side-chat-story-desktop > .tilde-side-chat-host {
   z-index: 2;
   transition: transform 220ms cubic-bezier(0.33, 1, 0.67, 1);
 }
-.side-chat-story-desktop > .comma-side-chat-host[data-story-visible="false"] {
+.side-chat-story-desktop > .tilde-side-chat-host[data-story-visible="false"] {
   pointer-events: none;
   transform: translateX(-539px);
 }
@@ -1445,16 +1445,16 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
 }
 .side-chat-story-assistant {
   align-self: flex-start;
-  background: var(--comma-side-chat-assistant-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
-  color: var(--comma-side-chat-assistant-text);
+  background: var(--tilde-side-chat-assistant-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
+  color: var(--tilde-side-chat-assistant-text);
 }
 .side-chat-story-user {
   align-self: flex-end;
-  background: var(--comma-side-chat-user-bg);
+  background: var(--tilde-side-chat-user-bg);
   color: white;
 }
-.comma-side-chat-input {
+.tilde-side-chat-input {
   display: grid;
   width: 100%;
   min-height: 36px;
@@ -1462,29 +1462,29 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   grid-template-columns: minmax(0, 1fr) 28px;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--comma-side-chat-composer-border);
+  border: 1px solid var(--tilde-side-chat-composer-border);
   border-radius: 18px;
-  background: var(--comma-side-chat-surface-bg);
-  box-shadow: var(--comma-side-chat-surface-shadow);
+  background: var(--tilde-side-chat-surface-bg);
+  box-shadow: var(--tilde-side-chat-surface-shadow);
   padding: 3px 3px 3px 12px;
   transition:
     border-radius 160ms cubic-bezier(0.23, 1, 0.32, 1),
     padding 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.comma-side-chat-input[data-multiline="true"] {
+.tilde-side-chat-input[data-multiline="true"] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 28px;
   align-items: end;
   gap: 6px;
   padding: 10px 3px 3px 12px;
 }
-.comma-side-chat-input[data-multiline="true"] button {
+.tilde-side-chat-input[data-multiline="true"] button {
   justify-self: end;
 }
-.comma-side-chat-input:focus-within {
-  border-color: color-mix(in srgb, #205bff 48%, var(--comma-side-chat-composer-border));
+.tilde-side-chat-input:focus-within {
+  border-color: color-mix(in srgb, #205bff 48%, var(--tilde-side-chat-composer-border));
 }
-.comma-side-chat-input textarea {
+.tilde-side-chat-input textarea {
   width: 100%;
   min-width: 0;
   height: 20px;
@@ -1495,19 +1495,19 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
   outline: 0;
   background: transparent;
   padding: 0;
-  color: var(--comma-side-chat-assistant-text);
+  color: var(--tilde-side-chat-assistant-text);
   font-size: var(--text-md);
   line-height: 1.25rem;
   transition: height 160ms cubic-bezier(0.23, 1, 0.32, 1);
   scrollbar-width: none;
 }
-.comma-side-chat-input textarea::-webkit-scrollbar {
+.tilde-side-chat-input textarea::-webkit-scrollbar {
   display: none;
 }
-.comma-side-chat-input textarea::placeholder {
-  color: var(--comma-side-chat-secondary-text);
+.tilde-side-chat-input textarea::placeholder {
+  color: var(--tilde-side-chat-secondary-text);
 }
-.comma-side-chat-input button {
+.tilde-side-chat-input button {
   display: inline-flex;
   width: 28px;
   height: 28px;
@@ -1522,13 +1522,13 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
     opacity 140ms ease,
     transform 140ms ease;
 }
-.comma-side-chat-input button:active {
+.tilde-side-chat-input button:active {
   transform: scale(0.94);
 }
-.comma-side-chat-input button:disabled {
+.tilde-side-chat-input button:disabled {
   opacity: 0.42;
 }
-.side-chat-story-fallback .comma-side-chat-status {
+.side-chat-story-fallback .tilde-side-chat-status {
   margin: 0;
 }
 .side-chat-story-link {
@@ -1539,39 +1539,39 @@ html[data-comma-window-role="side-chat-test"]:has(#comma-task-window-boot) #root
 
 /* Centering moves both shells during resize. Apply pointer geometry immediately,
    including the final pointer-up render; only open/close changes animate. */
-.comma-side-chat-test-window:has(.comma-chat-sidebar[data-resizing="true"])
-  .comma-side-chat-test-shell,
-.comma-side-chat-test-window:has(.comma-chat-sidebar[data-resizing="true"])
-  .comma-side-chat-task-sidebar {
+.tilde-side-chat-test-window:has(.tilde-chat-sidebar[data-resizing="true"])
+  .tilde-side-chat-test-shell,
+.tilde-side-chat-test-window:has(.tilde-chat-sidebar[data-resizing="true"])
+  .tilde-side-chat-task-sidebar {
   transition: none;
 }
 
-.comma-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="open"][data-sidebar-moving="false"]
-  > .comma-side-chat-test-shell,
-.comma-side-chat-test-window[data-sidebar-moving="false"]
-  > .comma-side-chat-task-sidebar {
+.tilde-side-chat-test-window[data-window-content="task-chat"][data-transition-phase="open"][data-sidebar-moving="false"]
+  > .tilde-side-chat-test-shell,
+.tilde-side-chat-test-window[data-sidebar-moving="false"]
+  > .tilde-side-chat-task-sidebar {
   transition: none;
 }
 
-.comma-side-chat-task-sidebar .comma-chat-sidebar-browser-viewport {
+.tilde-side-chat-task-sidebar .tilde-chat-sidebar-browser-viewport {
   border-radius: 0 0 20px 20px;
   overflow: hidden;
 }
 
-.comma-chat-route[data-variant="side-chat"]
-  .comma-side-chat-turn[data-continues-role="true"] {
+.tilde-chat-route[data-variant="side-chat"]
+  .tilde-side-chat-turn[data-continues-role="true"] {
   margin-block-start: calc(
-    var(--comma-chat-consecutive-message-gap) - var(--comma-chat-message-gap)
+    var(--tilde-chat-consecutive-message-gap) - var(--tilde-chat-message-gap)
   );
 }
 
 /* Each slot names its row's role (SideChatTurns): a `:has()` anchor on every
    slot would be re-checked for each node inserted anywhere inside it. */
-.comma-side-chat-message-slot[data-role="user"]
-  + .comma-side-chat-message-slot[data-role="user"],
-.comma-side-chat-message-slot[data-role="assistant"]
-  + .comma-side-chat-message-slot[data-role="assistant"] {
+.tilde-side-chat-message-slot[data-role="user"]
+  + .tilde-side-chat-message-slot[data-role="user"],
+.tilde-side-chat-message-slot[data-role="assistant"]
+  + .tilde-side-chat-message-slot[data-role="assistant"] {
   margin-block-start: calc(
-    var(--comma-chat-consecutive-message-gap) - var(--comma-chat-turn-row-gap)
+    var(--tilde-chat-consecutive-message-gap) - var(--tilde-chat-turn-row-gap)
   );
 }

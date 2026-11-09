@@ -6,12 +6,12 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Puts the whole app into `dist/index.html`: one inline module script and
- * inline styles. Comma runs an app in a sandbox without network, from one
+ * inline styles. Tilde runs an app in a sandbox without network, from one
  * module script, so the build must not split code into chunks.
  */
 function singleFile(): Plugin {
   return {
-    name: "comma-single-file",
+    name: "tilde-single-file",
     enforce: "post",
     generateBundle(_options, bundle) {
       const html = Object.values(bundle).find(

@@ -24,17 +24,17 @@ const accessLevels = {
 /** The sandbox row as the desktop app's compute environment renders it on the card. */
 const sandbox = (state: "off" | "settingUp" | "failed" | "ready") => (
   <section className="compute-node-summary" aria-label="Sandbox">
-    <div className="comma-device__agent">
-      <span className="comma-device__agent-mark" aria-hidden="true">
+    <div className="tilde-device__agent">
+      <span className="tilde-device__agent-mark" aria-hidden="true">
         <CubeIcon className="size-4" />
       </span>
-      <span className="comma-device__agent-identity">
-        <span className="comma-device__agent-name">Sandbox</span>
+      <span className="tilde-device__agent-identity">
+        <span className="tilde-device__agent-name">Sandbox</span>
         {state === "settingUp" && (
           <DeviceSettingsStatus pending>Install components · 1/3</DeviceSettingsStatus>
         )}
         {state === "failed" && (
-          <span className="comma-device__agent-status" data-attention="true">
+          <span className="tilde-device__agent-status" data-attention="true">
             The workspace service could not be reached.
           </span>
         )}
@@ -125,7 +125,7 @@ function Page({ stage }: { stage: Stage }) {
     connected: true,
     status: "Connected",
     metadata: [
-      ["Source", "Comma Dev"],
+      ["Source", "Tilde Dev"],
       ["Chip", "Apple M2 Max"],
       ["Memory", "64 GB"],
       ["System", "macOS 15.5"],
@@ -192,7 +192,7 @@ function Page({ stage }: { stage: Stage }) {
       <DeviceSettings
         title="Devices"
         addLabel="Add device"
-        guidedLabel="Ask Comma to help"
+        guidedLabel="Ask Tilde to help"
         localLabel="This device"
         loadingLabel="Loading"
         emptyLabel="No computers"

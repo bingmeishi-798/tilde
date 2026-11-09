@@ -8,12 +8,12 @@
 //
 // Bounds: one list read in flight per page shown; probes two at a time, at most 50 queued per visit, each given up after
 // 35 s; one timer for the next readiness expiry. Changes are one request each, then one read.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Fiber, Option, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { deviceSchema } from "./comma/schemas.ts";
+import { deviceSchema } from "./tilde/schemas.ts";
 import { enrollmentSchema } from "./stations/control.ts";
 import type {
   Device,
@@ -22,12 +22,12 @@ import type {
   ScreenStreamIceServer,
   ShownDevice,
 } from "./contract.ts";
-import type { ChatDeviceSetupOffer } from "@comma/chat-contract";
+import type { ChatDeviceSetupOffer } from "@tilde/chat-contract";
 import { deviceSetupOfferValue } from "./chat/model/inlineElementContract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
 
-export const isCommaDevice = (source: string | undefined | null): boolean =>
+export const isTildeDevice = (source: string | undefined | null): boolean =>
   ["t-circle", "m5stack-sticks3", "waveshare-amoled-1-32", "esp32-devkit"].includes(
     source ?? ""
   );
@@ -38,9 +38,9 @@ const KEPT = 50;
 const PROBE_TIMEOUT_MS = 35_000;
 const AGENTS = new Set(["codex", "claude", "pi", "kimi"]);
 
-const devicesPath = (ws: string) => route`/v1/comma/workspaces/${ws}/devices`;
+const devicesPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/devices`;
 const devicePath = (ws: string, id: string) =>
-  route`/v1/comma/workspaces/${ws}/devices/${id}`;
+  route`/v1/tilde/workspaces/${ws}/devices/${id}`;
 // A row this client cannot read is left out rather than failing the page, as the server skips a device it cannot project.
 const pageSchema = z.object({
   devices: z.array(z.unknown()).transform((rows) =>
@@ -220,7 +220,7 @@ export class Devices {
         run: (p) =>
           this.#send(
             "POST",
-            route`/v1/comma/workspaces/${params.string(p, "workspace")}/stations/enrollments`,
+            route`/v1/tilde/workspaces/${params.string(p, "workspace")}/stations/enrollments`,
             enrollmentSchema,
             {}
           ).pipe(
@@ -351,7 +351,7 @@ export class Devices {
         },
       },
       /**
-       * A Comma device this phone found nearby, told to the workspace: answers whether the server offers to set it up
+       * A Tilde device this phone found nearby, told to the workspace: answers whether the server offers to set it up
        * (or already did, or has it connected).
        */
       "devices.reportNearby": {
@@ -362,7 +362,7 @@ export class Devices {
           const { reporter, request, device } = input.data;
           return this.#send(
             "POST",
-            route`/v1/comma/workspaces/${workspace}/nearby-devices`,
+            route`/v1/tilde/workspaces/${workspace}/nearby-devices`,
             z.object({
               devices: z.array(z.object({ short_id: z.string(), outcome: z.string() })),
             }),
@@ -435,7 +435,7 @@ export class Devices {
         ctx.api.request(
           account,
           method,
-          route`/v1/comma/workspaces/${workspace}/nearby-devices/offers/${offer}`,
+          route`/v1/tilde/workspaces/${workspace}/nearby-devices/offers/${offer}`,
           z.object({ offer: z.unknown() }),
           body
         )
@@ -757,7 +757,7 @@ export class Devices {
     const now = this.#ctx.now();
     const show = (device: Device): ShownDevice => ({
       ...device,
-      isCommaDevice: isCommaDevice(device.system_info?.client_source),
+      isTildeDevice: isTildeDevice(device.system_info?.client_source),
       device_runtimes: device.device_runtimes.map((runtime) => ({
         ...runtime,
         fresh:

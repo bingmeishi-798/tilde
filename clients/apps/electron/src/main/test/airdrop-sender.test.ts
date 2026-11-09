@@ -13,8 +13,8 @@ import {
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SynchronicityState } from "@comma/native-bridge";
-import { testEpoch } from "@comma/test-utils/test-clock";
+import type { SynchronicityState } from "@tilde/native-bridge";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 import { spawnAirDropHelper } from "../modules/airdrop/helper-process";
 import { AirDropSender } from "../modules/airdrop/sender";
 import { resolveAirDropVfsPath } from "../modules/airdrop/vfs-source";
@@ -34,7 +34,7 @@ afterEach(async () => {
   );
 });
 async function root() {
-  const path = await mkdtemp(join(tmpdir(), "comma-airdrop-send-"));
+  const path = await mkdtemp(join(tmpdir(), "tilde-airdrop-send-"));
   roots.push(path);
   return path;
 }
@@ -110,7 +110,7 @@ async function fixture(
   await writeFile(binaryPath, "");
   const helper = fakeAirDropHelper((run) => {
     if (run.args.includes("--native-identity"))
-      throw new Error("Comma sends anonymously");
+      throw new Error("Tilde sends anonymously");
     (run.args[0] === "find" ? findBody : sendBody)(run, directory);
   });
   const auth = session();
@@ -133,8 +133,8 @@ function driveResolver(driveRoot: string) {
       state: async () =>
         ({
           status: "ready",
-          defaultSpace: "comma-drive",
-          spaces: [{ id: "comma-drive", sourcePath: driveRoot }],
+          defaultSpace: "tilde-drive",
+          spaces: [{ id: "tilde-drive", sourcePath: driveRoot }],
         }) as SynchronicityState,
     })
   );
@@ -459,14 +459,14 @@ else{emit({type:'progress',message:'Waiting for receiver'});process.stdin.resume
   });
 });
 
-const helperBinary = process.env.COMMA_AIRDROP_TEST_BINARY;
+const helperBinary = process.env.TILDE_AIRDROP_TEST_BINARY;
 describe.skipIf(!helperBinary || process.platform !== "darwin")(
   "AirDrop outbound integration",
   () => {
     it("discovers a real receiver, delivers a batch, reports refusal, and cancels a pending offer", async () => {
       const directory = await root();
       // No other receiver on the network has this run's name.
-      const name = `Comma outbound test ${hostname()} ${process.pid}`;
+      const name = `Tilde outbound test ${hostname()} ${process.pid}`;
       const destination = join(directory, "received");
       const receiver = spawn(helperBinary!, [
         "receive",
@@ -520,8 +520,8 @@ describe.skipIf(!helperBinary || process.platform !== "darwin")(
               state: async () =>
                 ({
                   status: "ready",
-                  defaultSpace: "comma-drive",
-                  spaces: [{ id: "comma-drive", sourcePath: directory }],
+                  defaultSpace: "tilde-drive",
+                  spaces: [{ id: "tilde-drive", sourcePath: directory }],
                 }) as SynchronicityState,
             }),
         });
@@ -536,7 +536,7 @@ describe.skipIf(!helperBinary || process.platform !== "darwin")(
         // Bonjour identities: the anonymous helper never returns system: IDs.
         expect(peer!.id).not.toMatch(/^system:/u);
         const path = join(directory, "真实发送文件.txt");
-        await writeFile(path, "Comma outbound file bytes 你好");
+        await writeFile(path, "Tilde outbound file bytes 你好");
         const second = join(directory, "报告.pdf");
         await writeFile(second, "Second file of the same request");
         const delivery = sender.send({
@@ -551,13 +551,13 @@ describe.skipIf(!helperBinary || process.platform !== "darwin")(
         // One request carried both files to the receiver's directory.
         expect(offerCount).toBe(1);
         expect(await readFile(join(destination, "真实发送文件.txt"), "utf8")).toBe(
-          "Comma outbound file bytes 你好"
+          "Tilde outbound file bytes 你好"
         );
         expect(await readFile(join(destination, "报告.pdf"), "utf8")).toBe(
           "Second file of the same request"
         );
         expect(sender.status().active).toBeUndefined();
-        expect(await readFile(path, "utf8")).toBe("Comma outbound file bytes 你好");
+        expect(await readFile(path, "utf8")).toBe("Tilde outbound file bytes 你好");
         accept = false;
         const refused = sender.send({
           requestId: requestId(2),

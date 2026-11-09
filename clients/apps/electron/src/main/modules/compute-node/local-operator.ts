@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import type {
   LocalComputeOverview,
   LocalComputeDisposalResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import { ComputeNodeCommandError, runCommand } from "./command";
 
@@ -156,7 +156,7 @@ export class LocalComputeOperator {
         }),
         signature: z.string().min(1),
       })
-      .parse(await this.command("comma-recovery-proof", challenge));
+      .parse(await this.command("tilde-recovery-proof", challenge));
     const revision = Number(result.identity.rootKeyRevision);
     if (!Number.isSafeInteger(revision) || revision <= 0)
       throw new Error("Host root revision is unavailable.");

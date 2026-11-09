@@ -1,5 +1,5 @@
 // The settled Tasks the reader cleared out of the chat Task panel (`chatTaskDismissed` marks) are the account's: the
-// server keeps them (`/v1/comma/me/task-panel-dismissals`), so every device and client hides the same rows. Each one
+// server keeps them (`/v1/tilde/me/task-panel-dismissals`), so every device and client hides the same rows. Each one
 // records the run the reader acknowledged (when it started, `run_started_at`; 0 for a Task from before the server kept
 // it); the panel hides a settled Task only until it runs again, so its next result shows without any device lifting
 // the mark. A rename, a label or a review acceptance starts no run. The account
@@ -21,7 +21,7 @@ import { Effect, Option } from "effect";
 import { z } from "zod";
 import type { Ctx } from "./ctx.ts";
 
-const PATH = "/v1/comma/me/task-panel-dismissals";
+const PATH = "/v1/tilde/me/task-panel-dismissals";
 const HANDED_OVER = "marks:chatTaskDismissed:handedOver";
 /** The dismissals the server has not taken yet, oldest first, as `[id, revision]`. */
 const WAITING = "marks:chatTaskDismissed:waiting";

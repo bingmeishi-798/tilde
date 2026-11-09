@@ -1,12 +1,12 @@
 FROM rust:1.96-bookworm AS iroh-build
 WORKDIR /src/iroh
-COPY Comma/systems/gateway/salix-vmm-gateway/iroh/Cargo.toml Comma/systems/gateway/salix-vmm-gateway/iroh/Cargo.lock ./
-COPY Comma/systems/gateway/salix-vmm-gateway/iroh/src/ ./src/
+COPY Tilde/systems/gateway/salix-vmm-gateway/iroh/Cargo.toml Tilde/systems/gateway/salix-vmm-gateway/iroh/Cargo.lock ./
+COPY Tilde/systems/gateway/salix-vmm-gateway/iroh/src/ ./src/
 RUN cargo build --release --locked
 
 FROM golang:1.26.10-alpine AS build
-WORKDIR /src/Comma/systems/gateway/salix-vmm-gateway
-COPY Comma/systems/gateway/salix-vmm-gateway/*.go Comma/systems/gateway/salix-vmm-gateway/go.mod Comma/systems/gateway/salix-vmm-gateway/go.sum ./
+WORKDIR /src/Tilde/systems/gateway/salix-vmm-gateway
+COPY Tilde/systems/gateway/salix-vmm-gateway/*.go Tilde/systems/gateway/salix-vmm-gateway/go.mod Tilde/systems/gateway/salix-vmm-gateway/go.sum ./
 COPY agent-vmm /src/agent-vmm
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/salix-vmm-gateway .
 

@@ -1,7 +1,7 @@
 defmodule SalixIM.Ports.TaskPanelDismissals do
   @moduledoc """
   The Task Panel Dismissals of a User, as Salix IM reaches their owner
-  (`Comma.TaskPanelDismissals`, in the product). Salix cannot depend on the
+  (`Tilde.TaskPanelDismissals`, in the product). Salix cannot depend on the
   product, so the product sets the module that implements this behaviour at
   start (`config :salix_im, :task_panel_dismissals`). Without it, `dismiss/2`
   answers `{:error, :task_panel_unavailable}`.

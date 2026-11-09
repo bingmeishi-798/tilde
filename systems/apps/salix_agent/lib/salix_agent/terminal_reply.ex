@@ -1,6 +1,6 @@
 defmodule SalixAgent.TerminalReply do
   @moduledoc """
-  Source-bound replies for IM and Comma, plus optional Slack channel welcomes.
+  Source-bound replies for IM and Tilde, plus optional Slack channel welcomes.
   Ordinary replies can accompany an explicit end_turn decision. Existing
   terminal records and interactive-card settlement retain their result-commit semantics.
   A welcome attempt settles on success or refusal without acknowledging later

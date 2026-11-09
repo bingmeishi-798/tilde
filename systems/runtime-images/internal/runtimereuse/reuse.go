@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimeinputs"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimeinputs"
 )
 
 type approvedManifest struct {

@@ -1,15 +1,15 @@
-// The desktop voice call's `comma.voice.v1` socket (docs/messaging-voice.md#websocket-voice-api). The core runs the
+// The desktop voice call's `tilde.voice.v1` socket (docs/messaging-voice.md#websocket-voice-api). The core runs the
 // call (packages/core/src/voice-call.ts) and gives this socket its voice key: the key stays in Main, and only the
 // socket's text messages go back to the core. The call's audio goes between the socket and the main window, in the
 // order Salix sent it: frames, the marks it asks to hear back once played, and a clear when the caller interrupts.
 import type {
   VoiceCallSocketEvent,
   VoiceCallSocketOp,
-} from "@comma/core/utility-protocol";
-import type { VoiceCallAudio } from "@comma/native-bridge";
+} from "@tilde/core/utility-protocol";
+import type { VoiceCallAudio } from "@tilde/native-bridge";
 import { WebSocket } from "ws";
 
-const SUBPROTOCOL = "comma.voice.v1";
+const SUBPROTOCOL = "tilde.voice.v1";
 /** Salix's own limit on a frame (text or audio). */
 const MAX_FRAME_BYTES = 16 * 1024;
 

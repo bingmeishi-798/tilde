@@ -4,9 +4,9 @@ import type { SecureSessionInput } from "./secure-store";
 const startupSessionExpiresAtEpochSeconds = 4_102_444_800;
 
 interface ElectronStartupSessionEnv {
-  COMMA_ELECTRON_STARTUP_SESSION_EMAIL?: string | undefined;
-  COMMA_ELECTRON_STARTUP_SESSION_FILE?: string | undefined;
-  COMMA_ELECTRON_STARTUP_SESSION_TOKEN?: string | undefined;
+  TILDE_ELECTRON_STARTUP_SESSION_EMAIL?: string | undefined;
+  TILDE_ELECTRON_STARTUP_SESSION_FILE?: string | undefined;
+  TILDE_ELECTRON_STARTUP_SESSION_TOKEN?: string | undefined;
 }
 
 interface ElectronStartupSessionFile {
@@ -39,10 +39,10 @@ export function resolveElectronStartupSession({
   fileExists?: (path: string) => boolean;
   readFile?: (path: string, encoding: "utf8") => string;
 }): SecureSessionInput | undefined {
-  const explicitFilePath = env.COMMA_ELECTRON_STARTUP_SESSION_FILE?.trim();
+  const explicitFilePath = env.TILDE_ELECTRON_STARTUP_SESSION_FILE?.trim();
   const filePath = explicitFilePath || defaultFilePath;
-  const token = env.COMMA_ELECTRON_STARTUP_SESSION_TOKEN?.trim();
-  delete env.COMMA_ELECTRON_STARTUP_SESSION_TOKEN;
+  const token = env.TILDE_ELECTRON_STARTUP_SESSION_TOKEN?.trim();
+  delete env.TILDE_ELECTRON_STARTUP_SESSION_TOKEN;
 
   if (isPackaged) return undefined;
 
@@ -50,7 +50,7 @@ export function resolveElectronStartupSession({
     const config = parseStartupSessionFile(filePath, readFile(filePath, "utf8"));
     if (canonicalAudience(config.apiBaseUrl) !== canonicalAudience(apiBaseUrl)) {
       throw new Error(
-        `Comma development Session file ${filePath} targets ${config.apiBaseUrl}, ` +
+        `Tilde development Session file ${filePath} targets ${config.apiBaseUrl}, ` +
           `but this client targets ${apiBaseUrl}.`
       );
     }
@@ -60,8 +60,8 @@ export function resolveElectronStartupSession({
   if (!token) return undefined;
 
   const email =
-    env.COMMA_ELECTRON_STARTUP_SESSION_EMAIL?.trim().toLowerCase() ||
-    "comma-local@example.com";
+    env.TILDE_ELECTRON_STARTUP_SESSION_EMAIL?.trim().toLowerCase() ||
+    "tilde-local@example.com";
   return startupSessionInput(apiBaseUrl, email, token);
 }
 
@@ -73,7 +73,7 @@ function parseStartupSessionFile(
   try {
     value = JSON.parse(source);
   } catch (error) {
-    throw new Error(`Comma development Session file ${filePath} is not valid JSON.`, {
+    throw new Error(`Tilde development Session file ${filePath} is not valid JSON.`, {
       cause: error,
     });
   }
@@ -90,7 +90,7 @@ function parseStartupSessionFile(
     !(value as Partial<ElectronStartupSessionFile>).sessionToken?.trim()
   ) {
     throw new Error(
-      `Comma development Session file ${filePath} must contain version, apiBaseUrl, email, and sessionToken.`
+      `Tilde development Session file ${filePath} must contain version, apiBaseUrl, email, and sessionToken.`
     );
   }
 

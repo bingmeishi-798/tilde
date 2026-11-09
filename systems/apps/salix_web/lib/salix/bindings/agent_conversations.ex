@@ -321,7 +321,7 @@ defmodule Salix.Bindings.AgentConversations do
   defp cloud_vm_device_id(scope), do: SalixStore.RuntimeIds.cloud_vm_device_id(scope.group_id)
 
   # A device that reports no `tasks` capability runs the old connector
-  # (`salix-connect`), which runs no Task: its user installs the Comma station
+  # (`salix-connect`), which runs no Task: its user installs the Tilde station
   # (`device_needs_station`); an older `tasks` is a station to update
   # (`station_outdated`). See `SalixStore.StationReadiness`.
   #

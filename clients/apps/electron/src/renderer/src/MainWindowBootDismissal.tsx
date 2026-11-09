@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { useSessionHostController, useSessionLifecycleSnapshot } from "@comma/app";
+import { useSessionHostController, useSessionLifecycleSnapshot } from "@tilde/app";
 import { dismissMainWindowBoot } from "./mainWindowBoot";
 
 // The boot covers startup until Session truth is known. Remove it in the commit

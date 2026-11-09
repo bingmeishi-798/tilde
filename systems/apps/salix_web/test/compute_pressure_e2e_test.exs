@@ -5,7 +5,7 @@ defmodule SalixWeb.ComputePressureE2ETest do
   alias SalixStore.{AgentVMM, AgentVMMHostClient, Compute, Repo}
 
   @moduletag timeout: 1_200_000
-  @moduletag skip: System.get_env("COMMA_VMM_PRESSURE_E2E") != "1"
+  @moduletag skip: System.get_env("TILDE_VMM_PRESSURE_E2E") != "1"
 
   test "six isolated runtimes remain warm until real host pressure" do
     previous_level = Logger.level()
@@ -15,7 +15,7 @@ defmodule SalixWeb.ComputePressureE2ETest do
     root =
       Path.join(
         System.tmp_dir!(),
-        "comma-pressure-#{SystemsRuntime.Proc.unique_integer([:positive])}"
+        "tilde-pressure-#{SystemsRuntime.Proc.unique_integer([:positive])}"
       )
 
     File.mkdir_p!(root)
@@ -46,7 +46,7 @@ defmodule SalixWeb.ComputePressureE2ETest do
           "-days",
           "1",
           "-subj",
-          "/CN=Comma pressure fixture CA",
+          "/CN=Tilde pressure fixture CA",
           "-addext",
           "basicConstraints=critical,CA:TRUE",
           "-keyout",
@@ -106,14 +106,14 @@ defmodule SalixWeb.ComputePressureE2ETest do
     remote_port = free_port()
     internal_port = free_port()
     secret = Base.url_encode64(SystemsRuntime.Proc.random_bytes(32))
-    image = System.fetch_env!("COMMA_VMM_PRESSURE_IMAGE") |> File.read!() |> Jason.decode!()
+    image = System.fetch_env!("TILDE_VMM_PRESSURE_IMAGE") |> File.read!() |> Jason.decode!()
 
     images =
       for class <- ~w(meeting shell station),
           do:
             Map.merge(image, %{
               "class" => class,
-              "reference" => "comma.local/runtime/#{class}@#{image["manifestDigest"]}"
+              "reference" => "tilde.local/runtime/#{class}@#{image["manifestDigest"]}"
             })
 
     File.write!(
@@ -203,7 +203,7 @@ defmodule SalixWeb.ComputePressureE2ETest do
       cert_file: cert,
       key_file: key,
       image: image,
-      archive_path: System.fetch_env!("COMMA_VMM_PRESSURE_ARCHIVE"),
+      archive_path: System.fetch_env!("TILDE_VMM_PRESSURE_ARCHIVE"),
       registrations: Enum.map(registrations, &elem(&1, 1))
     }
 
@@ -212,8 +212,8 @@ defmodule SalixWeb.ComputePressureE2ETest do
 
     gateway =
       launch(
-        System.fetch_env!("COMMA_VMM_PRESSURE_GATEWAY"),
-        "TestCommaVMMPressureGatewayE2E",
+        System.fetch_env!("TILDE_VMM_PRESSURE_GATEWAY"),
+        "TestTildeVMMPressureGatewayE2E",
         config_path,
         root,
         "gateway"
@@ -223,8 +223,8 @@ defmodule SalixWeb.ComputePressureE2ETest do
 
     host =
       launch(
-        System.fetch_env!("COMMA_VMM_PRESSURE_HOST"),
-        "TestCommaPressureBridgeE2E",
+        System.fetch_env!("TILDE_VMM_PRESSURE_HOST"),
+        "TestTildePressureBridgeE2E",
         config_path,
         root,
         "host"
@@ -523,10 +523,10 @@ defmodule SalixWeb.ComputePressureE2ETest do
 
       result =
         System.cmd(binary, ["-test.run=^#{test}$", "-test.v", "-test.timeout=16m"],
-          env: [{"COMMA_VMM_E2E_CONFIG", config}],
+          env: [{"TILDE_VMM_E2E_CONFIG", config}],
           cd:
             if(name == "host",
-              do: System.fetch_env!("COMMA_VMM_SOURCE") <> "/test/e2e",
+              do: System.fetch_env!("TILDE_VMM_SOURCE") <> "/test/e2e",
               else: File.cwd!()
             ),
           into: output,

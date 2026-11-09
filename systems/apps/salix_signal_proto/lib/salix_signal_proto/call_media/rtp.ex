@@ -5,7 +5,7 @@ defmodule SalixSignalProto.CallMedia.Rtp do
 
   `decode/1` accepts the full RTP header grammar: CSRCs, a header extension
   of any profile (a Signal client may put the transport-wide sequence number,
-  ID 1, on audio) and padding. `encode/1` writes what Comma sends: no CSRCs, no
+  ID 1, on audio) and padding. `encode/1` writes what Tilde sends: no CSRCs, no
   extension and no padding unless the packet struct carries them.
 
   `header_size/1` gives the length of the part that SRTP authenticates but

@@ -1203,7 +1203,7 @@ func TestComponentBuildInfoRequiresStableReleaseIdentity(t *testing.T) {
 func TestProvisionerCapabilitiesProjectAgentVMMRelease(t *testing.T) {
 	root := t.TempDir()
 	helper := filepath.Join(root, "agent-vmm-lifecycle")
-	writeExecutable(t, helper, "#!/bin/sh\nprintf '{\"component\":\"agent-vmm-host\",\"version\":\"comma-release-1\",\"release_id\":\"comma-release-1\"}\\n'\n")
+	writeExecutable(t, helper, "#!/bin/sh\nprintf '{\"component\":\"agent-vmm-host\",\"version\":\"tilde-release-1\",\"release_id\":\"tilde-release-1\"}\\n'\n")
 	digest := strings.Repeat("c", 64)
 	config := map[string]any{
 		"paths": map[string]any{"host_runtime_lifecycle": helper},
@@ -1212,13 +1212,13 @@ func TestProvisionerCapabilitiesProjectAgentVMMRelease(t *testing.T) {
 		},
 	}
 	capabilities := provisionerCapabilities(config)
-	if got := mapValue(capabilities, "component_versions")["agent-vmm-host"]; got != "comma-release-1" {
+	if got := mapValue(capabilities, "component_versions")["agent-vmm-host"]; got != "tilde-release-1" {
 		t.Fatalf("Agent VMM version = %v", got)
 	}
 	if got := mapValue(capabilities, "component_digests")["agent-vmm-host"]; got != digest {
 		t.Fatalf("Agent VMM digest = %v", got)
 	}
-	if got := mapValue(mapValue(capabilities, "component_releases"), "agent-vmm-host")["release_id"]; got != "comma-release-1" {
+	if got := mapValue(mapValue(capabilities, "component_releases"), "agent-vmm-host")["release_id"]; got != "tilde-release-1" {
 		t.Fatalf("Agent VMM release = %v", got)
 	}
 }

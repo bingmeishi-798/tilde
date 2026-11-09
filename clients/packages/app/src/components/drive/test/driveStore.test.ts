@@ -1,4 +1,4 @@
-import type { DriveValue } from "@comma/core/contract";
+import type { DriveValue } from "@tilde/core/contract";
 import { describe, expect, it } from "vitest";
 import { splitDriveFileName } from "../DriveFileName";
 import {
@@ -39,7 +39,7 @@ const drive = (files: DriveValue["files"] = [remote]): DriveValue => ({
   devices: [{ current: true, id: "this-mac", label: "This Mac" }],
   files,
   spaces: [
-    { id: "comma-system-files", name: "", remote: true },
+    { id: "tilde-system-files", name: "", remote: true },
     { id: "space-a", name: "A" },
   ],
   originDeviceId: "this-mac",
@@ -62,9 +62,9 @@ describe("DriveStore", () => {
     expect(store.getSnapshot().selectedSpaceId).toBe("space-a");
     // The core leaves System Files unnamed; the reader sees its name.
     expect(store.getSnapshot().spaces[0]!.name).toBe("System Files");
-    store.selectSpace("comma-system-files");
+    store.selectSpace("tilde-system-files");
     store.setCore(drive([]));
-    expect(store.getSnapshot().selectedSpaceId).toBe("comma-system-files");
+    expect(store.getSnapshot().selectedSpaceId).toBe("tilde-system-files");
     store.selectSpace("space-gone");
     expect(store.getSnapshot().selectedSpaceId).toBe("space-a");
   });
@@ -73,7 +73,7 @@ describe("DriveStore", () => {
     const store = storeOf();
     const before = store.getSnapshot();
 
-    store.selectSpace("comma-system-files");
+    store.selectSpace("tilde-system-files");
 
     const after = store.getSnapshot();
     expect(after).not.toBe(before);

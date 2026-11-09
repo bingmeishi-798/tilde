@@ -388,14 +388,14 @@ defmodule SalixIM.Triage.ClickHousePatrolTest do
     event_id = event_id(authority, 1_787_019_001_000_001)
     key = Keys.ctl_im_slack_event_receipt(authority["connect_id"], event_id)
     assert {:ok, receipt} = CasRecord.get(key)
-    assert receipt["schema"] == "comma.slack-triage-event-receipt.v3"
+    assert receipt["schema"] == "tilde.slack-triage-event-receipt.v3"
     assert receipt["event_id"] == event_id
     assert receipt["triage_event"]["source_mode"] == "clickhouse_etl"
     assert ProviderReceipts.verify_slack_triage_receipt(authority, receipt) == :ok
     assert Bucketing.validate_receipt(receipt) == :ok
 
     assert receipt["triage_event"]["endpoint_provenance"] == %{
-             "schema" => "comma.slack-clickhouse-etl-provenance.v1",
+             "schema" => "tilde.slack-clickhouse-etl-provenance.v1",
              "table" => "slack_messages",
              "message_ts_us" => 1_787_019_001_000_001,
              "observed_version" => 3_574_038_002_000_002,
@@ -620,7 +620,7 @@ defmodule SalixIM.Triage.ClickHousePatrolTest do
     channels = [
       %{
         "id" => "C_ALERTS",
-        "name" => "comma-app-alerts",
+        "name" => "tilde-app-alerts",
         "is_private" => false,
         "is_archived" => false,
         "is_shared" => false

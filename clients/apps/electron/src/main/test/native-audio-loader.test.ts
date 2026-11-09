@@ -53,7 +53,7 @@ function meetingDetection(loadNative: () => Promise<NativeAudioCapture | undefin
 }
 
 async function fakeSdkFile(body: string) {
-  const directory = await mkdtemp(join(tmpdir(), "comma-native-audio-worker-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-native-audio-worker-"));
   const path = join(directory, "sdk.cjs");
   await writeFile(path, body);
   return { directory, path };

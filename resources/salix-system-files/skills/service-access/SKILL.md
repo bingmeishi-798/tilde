@@ -1,6 +1,6 @@
 ---
 name: service-access
-description: "Shared access procedure for third-party consumer services such as ride-hailing, maps, food delivery, shopping, travel, reservations, media, and payments. Covers official MCP, Composio, web.http_request, the cloud browser (browser.*), the Comma in-app browser, and purchase safety."
+description: "Shared access procedure for third-party consumer services such as ride-hailing, maps, food delivery, shopping, travel, reservations, media, and payments. Covers official MCP, Composio, web.http_request, the cloud browser (browser.*), the Tilde in-app browser, and purchase safety."
 ---
 
 # Service Access
@@ -118,29 +118,29 @@ Browser work follows the Router's routing rules for Tasks.
    confirmation pages, or when a page has no useful text (canvas, maps).
 8. Login, SMS code, QR scan, captcha, face check, or payment password: fill in
    what the user gives you. Otherwise call `browser.request_control` and ask
-   the user to finish that step in Comma.
+   the user to finish that step in Tilde.
 9. `browser.close` when finished. Logins stay saved for the Group.
 
 The cloud browser runs from a datacenter outside China. If a site blocks the
 region, repeats a slider captcha, or reports unusual traffic, stop retrying
 and use the in-app browser.
 
-## 3. Comma in-app browser
+## 3. Tilde in-app browser
 
-This browser runs in the user's Comma desktop app, from the user's own network.
+This browser runs in the user's Tilde desktop app, from the user's own network.
 Use it for sites that block the cloud browser or need the user's own device.
 
-1. Resolve the initiating Message's client device and its Comma environment
+1. Resolve the initiating Message's client device and its Tilde environment
    with `device.list` and `device.get`. Run the commands below with `env.exec`.
-2. Run `comma describe in-app-browser` to confirm the live schema.
-3. `comma call in-app-browser open-tab --json '{"url":"https://..."}'`
+2. Run `tilde describe in-app-browser` to confirm the live schema.
+3. `tilde call in-app-browser open-tab --json '{"url":"https://..."}'`
    returns a `tabId`. `list-targets` lists open tabs.
 4. The commands follow the cloud browser (section 2), with camelCase fields
    and without `new_tabs`: a popup opens in its own window.
    `navigate`, `click`, `fill`, `press`, `scroll`, `select` and `wait` return
    a receipt: the page URL, title and a viewport snapshot with refs such as
    `[e12]`. `snapshot` reads more (`scope`, `ref`, `interactiveOnly`). For
-   example: `comma call in-app-browser click --json
+   example: `tilde call in-app-browser click --json
    '{"tabId":"...","target":"role=button[name=\"Sign in\"]"}'`.
 5. Send known steps as one `actions` call: `{"tabId":"...","steps":[{"op":
    "fill","ref":"e3","text":"milk"},{"op":"press","key":"Enter"}]}`. Each
@@ -153,9 +153,9 @@ Use it for sites that block the cloud browser or need the user's own device.
    the user needs it. `send-cdp-command` sends one raw CDP command when the
    commands above cannot do the step.
 8. When the page shows a login form, log in with the credentials that the
-   user gives you, or ask the user to log in inside the Comma browser tab.
+   user gives you, or ask the user to log in inside the Tilde browser tab.
 
-If Comma reports that permission is required, ask the user to turn on Allow
+If Tilde reports that permission is required, ask the user to turn on Allow
 operations in Settings > Devices.
 
 ## Orders, bookings, and payments

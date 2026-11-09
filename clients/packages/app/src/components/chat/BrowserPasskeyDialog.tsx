@@ -1,8 +1,8 @@
 import { QRCodeCanvas } from "qrcode.react";
-import type { BrowserSidebarPasskeyPrompt } from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import type { BrowserSidebarPasskeyPrompt } from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 
 /**
  * The passkey dialog of a browser tab. The page asked for a passkey that a
@@ -17,7 +17,7 @@ export function BrowserPasskeyDialog({
   onDismiss: () => void;
   prompt: BrowserSidebarPasskeyPrompt;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const failed = prompt.phase === "failed";
   const title = failed
     ? m.browser_passkey_failed_title()

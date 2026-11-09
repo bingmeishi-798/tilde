@@ -3,7 +3,7 @@
 // world (../app-shell/support/world.ts) is a realm too: its URL names it, and
 // the world reaches it on its own port, beside the messages it exchanges with
 // the page.
-import { testEpoch } from "@comma/test-utils/test-epoch";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
 import {
   createTestUiRuntime,
   installTestUiHost,
@@ -23,9 +23,9 @@ import {
 // A module the worker imports on demand (clients/vitest.config.ts,
 // `trackDynamicImports`): leaf IO of a realm, nothing to any other worker.
 const imports = globalThis as {
-  commaTrackImport?: <T>(loading: Promise<T>) => Promise<T>;
+  tildeTrackImport?: <T>(loading: Promise<T>) => Promise<T>;
 };
-imports.commaTrackImport = (loading) => loading;
+imports.tildeTrackImport = (loading) => loading;
 
 const parameters = new URLSearchParams(self.location.hash.slice(1));
 if (parameters.has(workerRealmParameter)) {
@@ -59,7 +59,7 @@ if (parameters.has(workerRealmParameter)) {
       `fetch ${input instanceof Request ? input.url : String(input)}`,
       () => hostFetch(input, init).then(wholly)
     );
-  imports.commaTrackImport = (loading) => runtime.load.work("import", () => loading);
+  imports.tildeTrackImport = (loading) => runtime.load.work("import", () => loading);
   const outside: string[] = [];
   routePlatform(runtime, (what) => outside.push(what));
   const post = realm.route(
@@ -68,7 +68,7 @@ if (parameters.has(workerRealmParameter)) {
     (message) => {
       if (!("call" in message)) return;
       const answer = (reply: Omit<WorldReply, "reply">) =>
-        post({ commaWorld: { reply: message.call, ...reply } });
+        post({ tildeWorld: { reply: message.call, ...reply } });
       let done: Promise<Omit<WorldReply, "reply">>;
       if (message.op === "settle")
         done = realm.control.settle(message.now).then((report) => {
@@ -90,5 +90,5 @@ if (parameters.has(workerRealmParameter)) {
       done.then(answer, (error: unknown) => answer({ error: String(error) }));
     }
   );
-  post({ commaWorld: { ready: true } });
+  post({ tildeWorld: { ready: true } });
 }

@@ -1,15 +1,15 @@
-import type { AgentRequest } from "@comma/core-client";
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import type { AgentRequest } from "@tilde/core-client";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ArrowUpRightIcon,
   ClockIcon,
   LoadingCircleIcon,
   ReloadIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { uiClock } from "@comma/ui/clock";
+} from "@tilde/ui/components/icons";
+import { uiClock } from "@tilde/ui/clock";
 import { memo, useEffect, useId, useState } from "react";
 import { openNativePlatformExternalUrl } from "../../../nativePlatformActions";
 import { PluginBrandArtwork } from "../../plugins/PluginBrandArtwork";
@@ -75,7 +75,7 @@ export const AgentRequestCard = memo(function AgentRequestCard({
   groupId: string;
   conversationId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const titleId = useId();
   const name = providerName(request.oauth.provider);
@@ -173,7 +173,7 @@ export const AgentRequestCard = memo(function AgentRequestCard({
         titleId={titleId}
       />
       {account || request.oauth.scopes.length > 0 ? (
-        <dl className="comma-agent-card-detail">
+        <dl className="tilde-agent-card-detail">
           {account ? (
             <>
               <dt>{messages.agent_request_account()}</dt>
@@ -188,7 +188,7 @@ export const AgentRequestCard = memo(function AgentRequestCard({
           ) : null}
         </dl>
       ) : null}
-      <output className="comma-agent-card-note">
+      <output className="tilde-agent-card-note">
         {declineFailed
           ? messages.agent_request_decline_failed()
           : opened
@@ -221,7 +221,7 @@ export const AgentRequestCard = memo(function AgentRequestCard({
         }
         lead={
           opened ? (
-            <output className="comma-agent-card-status">
+            <output className="tilde-agent-card-status">
               <LoadingCircleIcon
                 aria-hidden="true"
                 className="motion-safe:animate-spin"
@@ -230,7 +230,7 @@ export const AgentRequestCard = memo(function AgentRequestCard({
             </output>
           ) : seconds !== null ? (
             <span
-              className="comma-agent-card-time"
+              className="tilde-agent-card-time"
               data-soon={soon ? "" : undefined}
               role="timer"
             >

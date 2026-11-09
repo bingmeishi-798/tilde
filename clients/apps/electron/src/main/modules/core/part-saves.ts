@@ -1,4 +1,4 @@
-import type { FilesSaveDownloadResult } from "@comma/native-bridge";
+import type { FilesSaveDownloadResult } from "@tilde/native-bridge";
 
 /** A save into Downloads that takes a file's chunks as they come (`CoreDesktopHost.saveDownloadStream`). */
 type SaveStream = (input: {

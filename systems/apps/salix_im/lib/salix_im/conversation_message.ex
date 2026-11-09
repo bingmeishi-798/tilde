@@ -27,9 +27,9 @@ defmodule SalixIM.ConversationMessage do
   @local_file_allowed_keys ~w(type local_file_ref display_name size media_type)
   # A whole line that is only one inline Task marker is never renderable: the
   # clients build inline Task chips from structured `conversation_ref` blocks
-  # and from user-authored `[title](comma:task/<id>)` links, so a raw marker line
+  # and from user-authored `[title](tilde:task/<id>)` links, so a raw marker line
   # reaches the reader as literal text.
-  @agent_text_marker_pattern ~r/^\{comma:(?:task|conversation)\/([A-Za-z0-9][A-Za-z0-9._-]*)\}$/u
+  @agent_text_marker_pattern ~r/^\{tilde:(?:task|conversation)\/([A-Za-z0-9][A-Za-z0-9._-]*)\}$/u
   @agent_text_marker_enforcement_key :agent_text_marker_enforcement
 
   @spec validate(map()) :: {:ok, map()} | {:error, term()}
@@ -171,7 +171,7 @@ defmodule SalixIM.ConversationMessage do
 
   @doc """
   Rejects an agent-authored Message whose text carries a whole-line inline Task
-  marker (`{comma:task/<id>}` or `{comma:conversation/<id>}`).
+  marker (`{tilde:task/<id>}` or `{tilde:conversation/<id>}`).
 
   Clients render an inline Task chip only from a structured `conversation_ref`
   block, so a raw marker line is shown to the reader as unparsed placeholder
@@ -789,7 +789,7 @@ defmodule SalixIM.ConversationMessage do
 
   defp agent_text_marker_kind(marker) do
     marker
-    |> String.trim_leading("{comma:")
+    |> String.trim_leading("{tilde:")
     |> String.split("/", parts: 2)
     |> hd()
   end

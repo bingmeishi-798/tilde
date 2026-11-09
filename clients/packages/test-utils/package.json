@@ -1,5 +1,5 @@
 {
-  "name": "@comma/test-utils",
+  "name": "@tilde/test-utils",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -42,12 +42,12 @@
     }
   },
   "dependencies": {
-    "@comma/chat-contract": "workspace:*",
-    "@comma/core": "workspace:*",
-    "@comma/core-client": "workspace:*",
-    "@comma/core-kernel": "workspace:*",
-    "@comma/i18n": "workspace:*",
-    "@comma/native-bridge": "workspace:*",
+    "@tilde/chat-contract": "workspace:*",
+    "@tilde/core": "workspace:*",
+    "@tilde/core-client": "workspace:*",
+    "@tilde/core-kernel": "workspace:*",
+    "@tilde/i18n": "workspace:*",
+    "@tilde/native-bridge": "workspace:*",
     "@testing-library/react": "^16.3.2",
     "react-aria": "^3.49.0",
     "sonner": "^2.0.8",

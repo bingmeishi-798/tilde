@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getCommaConfig, parseMiniAppRunLink } from "../src/index";
+import { getTildeConfig, parseMiniAppRunLink } from "../src/index";
 
 describe("App run addresses", () => {
   it.each([
-    "https://app.comma.surf",
-    "https://app-staging.comma.surf",
+    "http://127.0.0.1:8080",
+    "http://127.0.0.1:8080",
     "http://localhost",
-    getCommaConfig("dev").webBaseUrl,
+    getTildeConfig("dev").webBaseUrl,
     "https://preview.example.test",
   ])("preserves the workspace and App at %s", (origin) => {
     expect(
@@ -22,13 +22,13 @@ describe("App run addresses", () => {
   });
   it.each([
     "https://evil.test/#/apps/w/a/run",
-    "https://app.comma.surf.evil.test/#/apps/w/a/run",
-    "https://user@app.comma.surf/#/apps/w/a/run",
-    "https://app.comma.surf/apps/w/a/run",
-    "https://app.comma.surf/other#/apps/w/a/run",
-    "https://app.comma.surf/#https://evil.test/apps/w/a/run",
-    "https://app.comma.surf/#/apps/w/a/window",
-    "https://app.comma.surf/#/apps/w/a/runner",
+    "http://127.0.0.1:8080.evil.test/#/apps/w/a/run",
+    "https://user@app.localhost/#/apps/w/a/run",
+    "http://127.0.0.1:8080/apps/w/a/run",
+    "http://127.0.0.1:8080/other#/apps/w/a/run",
+    "http://127.0.0.1:8080/#https://evil.test/apps/w/a/run",
+    "http://127.0.0.1:8080/#/apps/w/a/window",
+    "http://127.0.0.1:8080/#/apps/w/a/runner",
     "not a URL",
   ])("leaves ordinary URLs alone: %s", (url) => {
     expect(parseMiniAppRunLink(url)).toBeUndefined();
@@ -40,7 +40,7 @@ describe("App run addresses", () => {
     "/apps/w/%ZZ/run",
     "/apps/w/a%2Fb/run",
   ])("reports an invalid App address: %s", (route) => {
-    expect(parseMiniAppRunLink(`https://app.comma.surf/#${route}`)).toEqual({
+    expect(parseMiniAppRunLink(`http://127.0.0.1:8080/#${route}`)).toEqual({
       kind: "invalid",
     });
   });

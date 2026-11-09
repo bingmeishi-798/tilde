@@ -20,7 +20,7 @@ theorem candidate_current_facts {framing : CodecFraming} {objects : Objects} {ow
       (a "encode") nil = (some saved, request))
     (cas : HotCAS before request result after) :
     key = StorageAddress.key owner session ∧ ∃ etag snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, cursor.etag] ∧ after.current key etag snapshot ∧
       PhysicalHistory framing objects owner session snapshot sealed ∧
       (∀ item, ValueSemantics.Represented cursor.working sealed item →

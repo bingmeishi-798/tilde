@@ -1,4 +1,4 @@
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
@@ -9,7 +9,7 @@ export type MiniAppOpenTarget = {
   version?: number | undefined;
 };
 
-/** The hash route that runs an app as the whole of its own window (`AppWindowRoute`), outside Comma's shell. */
+/** The hash route that runs an app as the whole of its own window (`AppWindowRoute`), outside Tilde's shell. */
 export function miniAppWindowRoute({
   appId,
   workspaceId,

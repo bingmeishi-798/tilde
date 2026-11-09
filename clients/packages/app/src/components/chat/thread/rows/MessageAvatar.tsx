@@ -1,10 +1,10 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { SparklesIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { SparklesIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import { useContext } from "react";
-import { CommaProductMark } from "../../../CommaProductMark";
+import { TildeProductMark } from "../../../TildeProductMark";
 import { UserAvatar } from "../../../UserAvatar";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { WorkerModelMark } from "../activity/WorkerModelMark";
 import { ThreadUserAvatarContext, ThreadWorkerVendorContext } from "../threadContexts";
 
@@ -18,13 +18,13 @@ export function MessageAvatar({
 }: {
   actorRole?: ChatMessage["actorRole"];
   createdBy?: string | undefined;
-  /** Comma's own runtime wrote it, so it wears the Router's Comma mark. */
+  /** Tilde's own runtime wrote it, so it wears the Router's Tilde mark. */
   system?: boolean;
   user?: boolean;
   preview?: boolean;
   unavailable?: boolean;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const profile = useContext(ThreadUserAvatarContext);
   // The Router's user_chat log calls its user "current"; Tasks store the ID.
   const userProfile =
@@ -35,14 +35,14 @@ export function MessageAvatar({
       ? profile
       : undefined;
   const workerVendor = useContext(ThreadWorkerVendorContext);
-  const commaMark = actorRole === "router" || system;
+  const tildeMark = actorRole === "router" || system;
   const className = cx(
-    "comma-chat-assistant-source-avatar",
-    commaMark && "comma-chat-assistant-router-mark",
-    user && "comma-chat-user-source-avatar",
-    preview && "comma-chat-reply-preview-avatar"
+    "tilde-chat-assistant-source-avatar",
+    tildeMark && "tilde-chat-assistant-router-mark",
+    user && "tilde-chat-user-source-avatar",
+    preview && "tilde-chat-reply-preview-avatar"
   );
-  // A runtime message is Comma's even when it carries a Worker role.
+  // A runtime message is Tilde's even when it carries a Worker role.
   if (actorRole === "worker" && !system && !unavailable)
     return <WorkerModelMark className={className} vendor={workerVendor} />;
   return (
@@ -57,8 +57,8 @@ export function MessageAvatar({
           email={userProfile?.email ?? ""}
           size="xs"
         />
-      ) : commaMark ? (
-        <CommaProductMark viewBox="2 2 16 16" />
+      ) : tildeMark ? (
+        <TildeProductMark viewBox="1.5 1.5 17 17" />
       ) : (
         <SparklesIcon />
       )}

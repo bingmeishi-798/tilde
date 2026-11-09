@@ -2,7 +2,7 @@
 // Main-only descriptor calls require its exact session lease. Main owns local installation and recovery.
 // The Linux command call uses the current member session and returns an authorized shell command.
 // Salix creates the initial Shell after readiness commits. Requests have a 10-second Clock bound.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -14,7 +14,7 @@ import {
   computeLocalWorkloadsSchema,
   computeRecoveredBindingSchema,
   computeRecoveryChallengeSchema,
-} from "./comma/api-schemas.ts";
+} from "./tilde/api-schemas.ts";
 import type {
   ComputeNodeAuthorizationValue,
   ComputeNodeOperationValue,
@@ -115,7 +115,7 @@ export class ComputeNodeOperations {
                 ctx.api.request(
                   account,
                   "POST",
-                  route`/v1/comma/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-commands`,
+                  route`/v1/tilde/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-commands`,
                   z.object({ command: z.string(), expires_at: z.string().datetime() }),
                   {},
                   COMPUTE_NODE_TIMEOUT_MS,
@@ -138,7 +138,7 @@ export class ComputeNodeOperations {
             );
             return this.#authorization(
               input.lease,
-              route`/v1/comma/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-operations`,
+              route`/v1/tilde/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-operations`,
               [["idempotency-key", input.requestId]]
             );
           }),
@@ -211,7 +211,7 @@ export class ComputeNodeOperations {
             return this.#json(
               input.lease,
               "GET",
-              route`/v1/comma/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-operations/requests/${input.requestId}`,
+              route`/v1/tilde/workspaces/${input.workspaceId}/compute-nodes/agent-vmm/install-operations/requests/${input.requestId}`,
               z.object({
                 // Unknown fields (such as registration_revocation_reason) are ignored.
                 operation: z.object({
@@ -428,10 +428,10 @@ export class ComputeNodeOperations {
 type Target = { workspaceId: string; operationId: string };
 
 const operationPath = (operation: Target) =>
-  route`/v1/comma/workspaces/${operation.workspaceId}/compute-nodes/agent-vmm/install-operations/${operation.operationId}`;
+  route`/v1/tilde/workspaces/${operation.workspaceId}/compute-nodes/agent-vmm/install-operations/${operation.operationId}`;
 
 const agentVmmPath = (workspaceId: string, rest: string) =>
-  `${route`/v1/comma/workspaces/${workspaceId}/compute-nodes/agent-vmm`}/${rest}`;
+  `${route`/v1/tilde/workspaces/${workspaceId}/compute-nodes/agent-vmm`}/${rest}`;
 
 const identityChanged = () =>
   new CoreError("bad_response", "Compute node authorization identity mismatch.");

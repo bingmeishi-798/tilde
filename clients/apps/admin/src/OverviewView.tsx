@@ -1,6 +1,6 @@
-import { messages } from "@comma/i18n";
-import { Button } from "@comma/ui/components/Button";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { messages } from "@tilde/i18n";
+import { Button } from "@tilde/ui/components/Button";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { DateTime } from "effect";
 import type { ReactNode } from "react";
 import type { AdminAuditEvent, AdminUserStats } from "./adminApi";

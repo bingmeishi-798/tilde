@@ -4,7 +4,7 @@
 //
 // Bounds: per shown conversation (one per window that shows it with a participant): one read in flight, one every 10 s.
 // Each stops as soon as no window shows it.
-import { CoreError, type Topic, type Value, topicKey } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value, topicKey } from "@tilde/core-kernel";
 import { Duration, Effect, Option, Queue, Result } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -120,7 +120,7 @@ export class SessionBrowsers {
         .request(
           account.value,
           "GET",
-          `${route`/v1/comma/workspaces/${String(topic.workspace)}/browsers`}?${query}`,
+          `${route`/v1/tilde/workspaces/${String(topic.workspace)}/browsers`}?${query}`,
           browsersSchema,
           undefined,
           TIMEOUT_MS

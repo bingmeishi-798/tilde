@@ -12,7 +12,7 @@ describe("Drive's network label", () => {
   });
 
   it("labels a device name with no ASCII letters by a fallback stem", () => {
-    expect(enrollmentLabel("工作电脑", nk)).toBe("comma-desktop-ybndrfg8ejkm");
+    expect(enrollmentLabel("工作电脑", nk)).toBe("tilde-desktop-ybndrfg8ejkm");
     expect(enrollmentLabel("x".repeat(80), nk)).toHaveLength(63);
   });
 });

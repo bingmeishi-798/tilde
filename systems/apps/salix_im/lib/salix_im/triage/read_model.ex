@@ -51,7 +51,7 @@ defmodule SalixIM.Triage.ReadModel do
     * `get_bucket/2` — `{:error, :not_found}` when nothing is stored at that
       exact raw key (or the key lies outside the namespace),
       `{:error, :invalid_triage_bucket}` when the record is not a valid
-      `comma.triage-durable-bucket.v1`, `{:error, :unavailable}` on a storage
+      `tilde.triage-durable-bucket.v1`, `{:error, :unavailable}` on a storage
       fault.
     * `list_receipts_page/1` — passes the `ProviderReceipts` taxonomy through
       unchanged.
@@ -1611,7 +1611,7 @@ defmodule SalixIM.Triage.ReadModel do
   defp valid_processing_summary?(summary, scope, generation, archived?) do
     terminal = summary["terminal"]
 
-    summary["schema"] in ["comma.triage-bucket-fence.v1", "comma.triage-bucket-fence.v2"] and
+    summary["schema"] in ["tilde.triage-bucket-fence.v1", "tilde.triage-bucket-fence.v2"] and
       summary["bucket_scope"] == scope and summary["generation"] == generation and
       ULID.valid?(generation) and ULID.valid?(summary["run_id"]) and
       positive_timestamp?(summary["created_at"]) and positive_timestamp?(summary["deadline_at"]) and
@@ -1684,7 +1684,7 @@ defmodule SalixIM.Triage.ReadModel do
     receipt_refs = ledger_receipt_refs(fence)
 
     bucket =
-      if fence["schema"] == "comma.triage-bucket-fence.v2",
+      if fence["schema"] == "tilde.triage-bucket-fence.v2",
         do: fence["public_bucket_ref"],
         else: fence["bucket_scope"]
 
@@ -1786,9 +1786,9 @@ defmodule SalixIM.Triage.ReadModel do
   defp evidence_ref(_prefix, _digest), do: nil
 
   defp ledger_receipt_refs(%{
-         "schema" => "comma.triage-bucket-fence.v2",
+         "schema" => "tilde.triage-bucket-fence.v2",
          "input_snapshot" => %{
-           "schema" => "comma.triage-model-input.v3",
+           "schema" => "tilde.triage-model-input.v3",
            "snapshot" => %{"receipt_refs" => receipt_refs}
          }
        }),
@@ -1798,7 +1798,7 @@ defmodule SalixIM.Triage.ReadModel do
          "schema" => schema,
          "input_snapshot" => %{"receipt_refs" => receipt_refs}
        })
-       when schema in ["comma.triage-bucket-fence.v1", "comma.triage-bucket-fence.v2"],
+       when schema in ["tilde.triage-bucket-fence.v1", "tilde.triage-bucket-fence.v2"],
        do: receipt_refs
 
   defp ledger_receipt_refs(_fence), do: nil
@@ -1808,7 +1808,7 @@ defmodule SalixIM.Triage.ReadModel do
          scope,
          sealed,
          %{
-           "schema" => "comma.triage-bucket-fence.v2"
+           "schema" => "tilde.triage-bucket-fence.v2"
          } = fence
        ) do
     with true <- RunFence.valid_record?(fence),
@@ -1834,7 +1834,7 @@ defmodule SalixIM.Triage.ReadModel do
          scope,
          sealed,
          %{
-           "schema" => "comma.triage-bucket-fence.v1"
+           "schema" => "tilde.triage-bucket-fence.v1"
          } = fence
        ) do
     terminal = fence["terminal"]
@@ -1873,7 +1873,7 @@ defmodule SalixIM.Triage.ReadModel do
   defp matching_fence_key(_namespace, _fence), do: nil
 
   defp valid_legacy_fence_input?(%{"schema" => schema} = input, receipt_refs)
-       when schema in ["comma.triage-input-snapshot.v1", "comma.triage-model-input.v1"] and
+       when schema in ["tilde.triage-input-snapshot.v1", "tilde.triage-model-input.v1"] and
               is_list(receipt_refs) do
     input["receipt_refs"] == receipt_refs and is_list(input["events"])
   end

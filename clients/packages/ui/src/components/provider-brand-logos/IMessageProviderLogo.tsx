@@ -1,7 +1,7 @@
 import type { ProviderBrandLogoProps } from "./ProviderBrandLogos";
 
 // A plain speech bubble on Messages green (#34C759, Apple's system green), drawn
-// for Comma rather than copied from Apple artwork.
+// for Tilde rather than copied from Apple artwork.
 export function IMessageProviderLogo(props: ProviderBrandLogoProps) {
   return (
     <svg

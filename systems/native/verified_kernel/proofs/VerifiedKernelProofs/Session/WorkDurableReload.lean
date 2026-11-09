@@ -13,7 +13,7 @@ theorem decoded_load_invariants {resident : Option Term} {snapshot decodedState 
     (catalogRead : snapshot.get (a "segment_catalog") = list catalog)
     (through : snapshot.get (a "archived_through") = i watermark)
     (valid : ∀ value ∈ catalog, validSegment value = true)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (reload : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

@@ -8,7 +8,7 @@ import type { Tool } from "./mcp.ts";
 type Json = any;
 
 export const APP_DEPLOY_DESCRIPTION =
-  "Deploy the Mini App this Task builds as a new preview Version. Build it first, as the repository's AGENTS.md says (dist/ with index.html; dist-worker/index.js when comma-app.json names a backend). This commits what is not committed, pushes the session branch, packs dist/, the backend, comma-app.json and the source, and sends them to Comma, which checks them and shows the preview in the Task. Returns the Version, or what to fix. Report app_id and version to the Router, which can publish with internal.apps.publish after this Task is ready for review.";
+  "Deploy the Mini App this Task builds as a new preview Version. Build it first, as the repository's AGENTS.md says (dist/ with index.html; dist-worker/index.js when tilde-app.json names a backend). This commits what is not committed, pushes the session branch, packs dist/, the backend, tilde-app.json and the source, and sends them to Tilde, which checks them and shows the preview in the Task. Returns the Version, or what to fix. Report app_id and version to the Router, which can publish with internal.apps.publish after this Task is ready for review.";
 export const APP_LOGS_DESCRIPTION =
   "Read the recent backend log lines of the Mini App this Task builds (the last 200 lines of the last 15 minutes): errors its backend threw or logged. Of the latest Version, or of `version`.";
 
@@ -53,6 +53,6 @@ function deployed(answer: Json): string {
     throw new Error(`The deploy was refused; fix these and deploy again:\n${errors.map((e) => `- ${e}`).join("\n")}`);
   }
   if (typeof answer?.error === "string") throw new Error(`The deploy failed (${answer.error})${typeof answer.message === "string" ? `: ${answer.message}` : ""}`);
-  if (typeof answer?.version !== "number") throw new Error("Comma answered the deploy without a Version");
+  if (typeof answer?.version !== "number") throw new Error("Tilde answered the deploy without a Version");
   return JSON.stringify({ app_id: answer.app_id, version: answer.version, state: answer.state, name: answer.name, summary: answer.summary }, null, 2);
 }

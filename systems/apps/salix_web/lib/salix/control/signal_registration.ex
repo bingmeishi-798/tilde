@@ -19,7 +19,7 @@ defmodule Salix.Control.SignalRegistration do
   returned. A failed step returns `{:error, reason, flow}`; `message/1`
   turns the reason into a short operator instruction.
 
-  One number has at most one account per environment that Comma works on.
+  One number has at most one account per environment that Tilde works on.
   An `active` account refuses a new registration: registering again would
   sign out its running device (CRS-02 §3.5). A `registering` account left
   by a failed registration is resumed with its stored keys
@@ -287,7 +287,7 @@ defmodule Salix.Control.SignalRegistration do
     do: "The number has a registration lock. Register it again after the lock expires."
 
   def message(:second_factor_required),
-    do: "The existing account on this number needs a second factor that Comma cannot give."
+    do: "The existing account on this number needs a second factor that Tilde cannot give."
 
   def message(:device_transfer_available),
     do: "The service offers a device transfer for this number. Try again later."
@@ -296,7 +296,7 @@ defmodule Salix.Control.SignalRegistration do
     do: "The service refused the request as invalid. Start over with a new session."
 
   def message(:client_deprecated),
-    do: "The service requires a newer Signal client. Update Comma before you register."
+    do: "The service requires a newer Signal client. Update Tilde before you register."
 
   def message(:kem_unsupported),
     do: "This node cannot make Signal keys: it needs OpenSSL 3.5. Use a production node."

@@ -126,7 +126,7 @@ private final class Dictation {
     private var connected = false
     private var connectWaiter: CheckedContinuation<Void, Never>?
 
-    init(draft: String = "", ticket: DictationTicket? = DictationTicket(url: "wss://comma.test/v1/comma/dictation", ticket: "t")) {
+    init(draft: String = "", ticket: DictationTicket? = DictationTicket(url: "wss://tilde.test/v1/tilde/dictation", ticket: "t")) {
         source = LiveDictation(
             draft: draft,
             ticket: { ticket },

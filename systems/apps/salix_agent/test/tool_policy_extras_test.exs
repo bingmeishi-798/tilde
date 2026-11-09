@@ -97,7 +97,7 @@ defmodule SalixAgent.ToolPolicyExtrasTest do
           "name" => "internal.task.create",
           "roles" => ["router"],
           "safety" => "write",
-          "description" => "Create a durable internal Comma Task.",
+          "description" => "Create a durable internal Tilde Task.",
           "input_schema" => %{
             "type" => "object",
             "additionalProperties" => false,
@@ -138,7 +138,7 @@ defmodule SalixAgent.ToolPolicyExtrasTest do
           "roles" => ["router"],
           "runtimes" => ["internal", "script"],
           "safety" => "read",
-          "description" => "List internal Comma task resources.",
+          "description" => "List internal Tilde task resources.",
           "input_schema" => %{
             "type" => "object",
             "additionalProperties" => false,
@@ -153,14 +153,14 @@ defmodule SalixAgent.ToolPolicyExtrasTest do
         %{
           "name" => "internal.search_conversations",
           "safety" => "read",
-          "description" => "Search visible internal Comma conversations.",
+          "description" => "Search visible internal Tilde conversations.",
           "parameters" => %{"query" => "Search query."},
           "required_params" => ["query"]
         },
         %{
           "name" => "internal.read_conversation",
           "safety" => "read",
-          "description" => "Read one visible internal Comma conversation.",
+          "description" => "Read one visible internal Tilde conversation.",
           "parameters" => %{
             "conversation_id" => "Conversation id.",
             "query" => "Question to answer from the conversation."

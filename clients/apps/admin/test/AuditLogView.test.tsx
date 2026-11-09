@@ -1,4 +1,4 @@
-import { act, screen, within } from "@comma/test-utils/render";
+import { act, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { AdminApiShape, AdminAuditEvent, AdminPage } from "../src/adminApi";
@@ -10,7 +10,7 @@ const newest: AdminAuditEvent = {
   id: "audit_newest",
   action: "revoke_user_session",
   outcome: "succeeded",
-  actor: { type: "comma_user", user_id: "usr_admin", email: "owner@example.com" },
+  actor: { type: "tilde_user", user_id: "usr_admin", email: "owner@example.com" },
   target: { type: "session", id: "sess_web" },
   reason: "Remove a stale browser Session",
   error_code: null,
@@ -22,7 +22,7 @@ const older: AdminAuditEvent = {
   id: "audit_older",
   action: "create_user",
   outcome: "rejected",
-  actor: { type: "comma_user", user_id: "usr_admin", email: "owner@example.com" },
+  actor: { type: "tilde_user", user_id: "usr_admin", email: "owner@example.com" },
   target: { type: "user", id: "target@example.com" },
   reason: "Request did not pass validation",
   error_code: "invalid_confirmation",

@@ -16,14 +16,14 @@ import {
 } from "@tanstack/react-router";
 import { isSettingsPath } from "./productShellPaths";
 
-export type CommaSettingsOverlayValue = {
+export type TildeSettingsOverlayValue = {
   /** The settings modal is showing over the current surface. */
   open: boolean;
   openSettings: () => void;
   closeSettings: () => void;
 };
 
-const CommaSettingsOverlayContext = createContext<CommaSettingsOverlayValue>({
+const TildeSettingsOverlayContext = createContext<TildeSettingsOverlayValue>({
   open: false,
   openSettings: () => {},
   closeSettings: () => {},
@@ -35,7 +35,7 @@ const CommaSettingsOverlayContext = createContext<CommaSettingsOverlayValue>({
  * location so a deep link still lands on it; closing that one navigates back
  * to where the user came from, or Home when there is nothing to go back to.
  */
-export function CommaSettingsOverlayProvider({ children }: { children: ReactNode }) {
+export function TildeSettingsOverlayProvider({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const canGoBack = useCanGoBack();
   const navigate = useNavigate();
@@ -60,18 +60,18 @@ export function CommaSettingsOverlayProvider({ children }: { children: ReactNode
     }
     void navigate({ to: "/" });
   }, [canGoBack, navigate, routed, router.history]);
-  const value = useMemo<CommaSettingsOverlayValue>(
+  const value = useMemo<TildeSettingsOverlayValue>(
     () => ({ closeSettings, open: requested || routed, openSettings }),
     [closeSettings, openSettings, requested, routed]
   );
 
   return (
-    <CommaSettingsOverlayContext.Provider value={value}>
+    <TildeSettingsOverlayContext.Provider value={value}>
       {children}
-    </CommaSettingsOverlayContext.Provider>
+    </TildeSettingsOverlayContext.Provider>
   );
 }
 
-export function useCommaSettingsOverlay() {
-  return useContext(CommaSettingsOverlayContext);
+export function useTildeSettingsOverlay() {
+  return useContext(TildeSettingsOverlayContext);
 }

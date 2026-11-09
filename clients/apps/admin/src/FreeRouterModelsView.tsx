@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { XIcon } from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { XIcon } from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import {
@@ -19,7 +19,7 @@ import {
   freeRouterModelsChanged,
   type FreeRouterModelsModel,
 } from "./FreeRouterModelsModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** The Free Router models page: edit the list, then save it after review. */
 export function FreeRouterModelsView({ model }: { model: FreeRouterModelsModel }) {

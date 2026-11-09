@@ -16,7 +16,7 @@ defmodule SalixSignal.RouterIngressTest do
   alias SalixStore.{CasRecord, Ids, Keys}
 
   @alice "00000000-0000-4000-8000-000000000081"
-  @comma "00000000-0000-4000-8000-000000000082"
+  @tilde "00000000-0000-4000-8000-000000000082"
 
   setup_all do
     %{chain: FakeChat.chain()}
@@ -33,7 +33,7 @@ defmodule SalixSignal.RouterIngressTest do
 
     {:ok, service} = MockService.start_link()
     alice = SignalAccount.new(service, @alice)
-    comma = SignalAccount.new(service, @comma, store: :postgres)
+    tilde = SignalAccount.new(service, @tilde, store: :postgres)
 
     opts = [
       handler: IMHandler,
@@ -44,7 +44,7 @@ defmodule SalixSignal.RouterIngressTest do
         backoff: [base_ms: 10, max_ms: 40]
       ],
       transport: %{
-        identified: MockService.transport(service, {:identified, @comma, 1}),
+        identified: MockService.transport(service, {:identified, @tilde, 1}),
         unidentified: MockService.transport(service, :unidentified)
       },
       pipeline: [trust_roots: [MockService.trust_root(service)], known_server_certificates: %{}],
@@ -52,10 +52,10 @@ defmodule SalixSignal.RouterIngressTest do
       delivery_retry_ms: 50
     ]
 
-    {:ok, pid} = Accounts.start_local(comma.account_id, opts)
+    {:ok, pid} = Accounts.start_local(tilde.account_id, opts)
 
     on_exit(fn ->
-      Accounts.stop_local(comma.account_id)
+      Accounts.stop_local(tilde.account_id)
       SalixAgent.TestSupport.stop_all_agents()
     end)
 
@@ -78,7 +78,7 @@ defmodule SalixSignal.RouterIngressTest do
       )
 
     %{
-      id: comma.account_id,
+      id: tilde.account_id,
       pid: pid,
       socket: socket,
       service: service,
@@ -90,7 +90,7 @@ defmodule SalixSignal.RouterIngressTest do
 
   test "a bound peer's message after its claim reaches the Router Conversation", ctx do
     {:ok, claim} =
-      SalixIM.SignalConnects.start_claim(ctx.tenant, ctx.group_id, ctx.id, "comma_user:u1")
+      SalixIM.SignalConnects.start_claim(ctx.tenant, ctx.group_id, ctx.id, "tilde_user:u1")
 
     alice = send_text(ctx, ctx.alice, claim["command"], 10)
 
@@ -125,15 +125,15 @@ defmodule SalixSignal.RouterIngressTest do
   end
 
   defp send_text(ctx, account, text, first_request_id) do
-    {{:ok, _info}, account} = SignalAccount.run(account, &Pipeline.send_text(&1, @comma, text))
+    {{:ok, _info}, account} = SignalAccount.run(account, &Pipeline.send_text(&1, @tilde, text))
 
     ctx.service
-    |> MockService.queued(@comma, 1)
+    |> MockService.queued(@tilde, 1)
     |> Enum.with_index(first_request_id)
     |> Enum.each(fn {{guid, bytes}, request_id} ->
       request = %Frame.Request{verb: "PUT", path: "/api/v1/message", id: request_id, body: bytes}
       SystemsRuntime.Proc.send(ctx.socket, {:send, Frame.encode_request(request)})
-      MockService.ack(ctx.service, @comma, 1, guid)
+      MockService.ack(ctx.service, @tilde, 1, guid)
     end)
 
     account

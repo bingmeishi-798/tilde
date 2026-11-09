@@ -1,5 +1,5 @@
-import { renderHook, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { renderHook, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { expect, it } from "vitest";
 import { useAgentRequests } from "../useAgentRequests";
 

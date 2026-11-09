@@ -1,9 +1,9 @@
-// Builds the optional backend: `backend.entry` of comma-app.json to one ES
+// Builds the optional backend: `backend.entry` of tilde-app.json to one ES
 // module, dist-worker/index.js. Without a backend, removes dist-worker/.
 import { readFile, rm } from "node:fs/promises";
 import { build } from "esbuild";
 
-const manifest = JSON.parse(await readFile("comma-app.json", "utf8"));
+const manifest = JSON.parse(await readFile("tilde-app.json", "utf8"));
 await rm("dist-worker", { recursive: true, force: true });
 const entry = manifest.backend?.entry;
 if (entry) {

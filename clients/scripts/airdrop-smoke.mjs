@@ -37,8 +37,8 @@ execFileSync(
     stdio: "inherit",
     env: {
       ...process.env,
-      COMMA_AIRDROP_TEST_BINARY: binary,
-      ...(existsSync(archive) ? { COMMA_OPENDROPKIT_TEST_ARCHIVE: archive } : {}),
+      TILDE_AIRDROP_TEST_BINARY: binary,
+      ...(existsSync(archive) ? { TILDE_OPENDROPKIT_TEST_ARCHIVE: archive } : {}),
     },
   }
 );

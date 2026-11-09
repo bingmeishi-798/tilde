@@ -24,7 +24,7 @@ Copy the file with `env.copy` when the user needs it in chat.
 ## Browse and search
 
 Open `https://www.douyin.com` or `https://www.douyin.com/search/<q>` in the
-Comma in-app browser. The user logs in with the Douyin app QR code if the
+Tilde in-app browser. The user logs in with the Douyin app QR code if the
 page asks.
 
 Download only content the user has the right to save. Comments, likes, and

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMockComma } from "../mock";
+import { createMockTilde } from "../mock";
 
 describe("web search in local apps", () => {
   it("uses supplied results and checks the grant and query", async () => {
@@ -7,7 +7,7 @@ describe("web search in local apps", () => {
       { title: "Example", url: "https://example.test", text: "An excerpt" },
     ];
     const queries: string[] = [];
-    const comma = createMockComma({
+    const tilde = createMockTilde({
       capabilities: ["web.search"],
       grants: [],
       webSearch: (query) => {
@@ -15,16 +15,16 @@ describe("web search in local apps", () => {
         return results;
       },
     });
-    expect(comma.supports("web.search")).toBe(true);
-    await expect(comma.web.search("Example")).rejects.toMatchObject({
+    expect(tilde.supports("web.search")).toBe(true);
+    await expect(tilde.web.search("Example")).rejects.toMatchObject({
       code: "not_granted",
     });
-    comma.mock.setGrants(["web.search"]);
-    await expect(comma.web.search(" ")).rejects.toMatchObject({ code: "invalid" });
-    expect(await comma.web.search(" Example ")).toEqual(results);
+    tilde.mock.setGrants(["web.search"]);
+    await expect(tilde.web.search(" ")).rejects.toMatchObject({ code: "invalid" });
+    expect(await tilde.web.search(" Example ")).toEqual(results);
     expect(queries).toEqual(["Example"]);
-    expect(await createMockComma().web.search("Example")).toEqual([]);
-    const guest = createMockComma({
+    expect(await createMockTilde().web.search("Example")).toEqual([]);
+    const guest = createMockTilde({
       viewer: { id: "guest", name: "Guest", avatarUrl: null, guest: true },
       grants: [],
     });

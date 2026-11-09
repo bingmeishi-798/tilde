@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cx } from "./utils";
 import { LoadingCircleIcon } from "./icons";
-import { CommaLogoAnimation } from "./comma-mascot/CommaLogoAnimation";
+import { TildeLogoAnimation } from "./tilde-mascot/TildeLogoAnimation";
 
 export function PageLoading({
   label,
@@ -26,7 +26,7 @@ export function PageLoading({
         />
       ) : (
         <span className="size-8 shrink-0 text-disabled">
-          <CommaLogoAnimation style={{ color: "inherit" }} aria-hidden="true" />
+          <TildeLogoAnimation style={{ color: "inherit" }} aria-hidden="true" />
         </span>
       )}
     </output>

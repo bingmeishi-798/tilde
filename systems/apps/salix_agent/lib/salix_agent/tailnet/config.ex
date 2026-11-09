@@ -7,13 +7,13 @@ defmodule SalixAgent.Tailnet.Config do
   One JSON record per Group at `SalixStore.Keys.ctl_group_tailnet_config/1`,
   changed only by compare-and-swap. Every change that affects the node
   increments `generation`; an owner that sees a new generation applies it.
-  The settings come from the Comma app, the BFT dashboard, the Salix
+  The settings come from the Tilde app, the BFT dashboard, the Salix
   dashboard or the Group's router Agent; `updated_by` records which.
   """
 
   alias SalixStore.{CasRecord, Keys}
 
-  @default_tags ["tag:comma-agent"]
+  @default_tags ["tag:tilde-agent"]
   @max_tags 8
   @tag ~r/\Atag:[A-Za-z][A-Za-z0-9-]{0,62}\z/
   @max_tailnet_bytes 253

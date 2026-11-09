@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ChatPanelAudio, ChatPanelVideo } from "@comma/ui/components/chat-panel";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ChatPanelAudio, ChatPanelVideo } from "@tilde/ui/components/chat-panel";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import { useEffect, useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import { FilePreviewLoading } from "./FilePreviewLoading";
@@ -48,8 +48,8 @@ export function filePreviewKind(name: string, mime = ""): PreviewKind {
   return "unknown";
 }
 
-// An HTML attachment is an opaque document, not another Comma page. Its text
-// cannot request remote/relative resources, execute scripts, or navigate Comma.
+// An HTML attachment is an opaque document, not another Tilde page. Its text
+// cannot request remote/relative resources, execute scripts, or navigate Tilde.
 const htmlPreviewCsp =
   "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
 
@@ -91,7 +91,7 @@ function TextPreview({
   kind: "markdown" | "html" | "text";
   onOpenBrowser: (url: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [text, setText] = useState<string>();
   useEffect(() => {
     let current = true;
@@ -223,7 +223,7 @@ function LoadedFilePreview({
   blob: Blob;
   onOpenBrowser: (url: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const url = useDriveObjectUrl(blob);
   const kind = filePreviewKind(fileName, mimeType || blob.type);
   if (kind === "pdf") return <PdfFilePreview blob={blob} />;

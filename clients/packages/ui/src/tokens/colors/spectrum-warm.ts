@@ -1,5 +1,5 @@
 /**
- * Warm spectrum palettes (indigo → yellow) — Comma Design System.
+ * Warm spectrum palettes (indigo → yellow) — Tilde Design System.
  * Source: Figma "Colors" page (node 1023:36350).
  */
 export const indigo = {

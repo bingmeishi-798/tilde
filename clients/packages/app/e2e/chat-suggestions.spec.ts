@@ -23,8 +23,8 @@ test("settled reply suggests a draft that Tab accepts before sending", async ({
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-chat-suggestions@comma.local",
-      token: "comma_sess_chat_suggestions",
+      email: "tilde-chat-suggestions@tilde.local",
+      token: "tilde_sess_chat_suggestions",
     });
     await page.goto("/");
 
@@ -65,7 +65,7 @@ test("settled reply suggests a draft that Tab accepts before sending", async ({
     // Editing interrupts the visual copy without waiting for the wave to finish.
     // The caret stays at the end and the accepted prompt remains editable.
     await prompt.pressSequentially(" 请先给我预览。");
-    await expect(page.locator(".comma-suggestion-acceptance")).toHaveCount(0);
+    await expect(page.locator(".tilde-suggestion-acceptance")).toHaveCount(0);
     await prompt.press("Enter");
     await stub.waitForMessageBodies(sentBeforeAccept + 1);
     expect(stub.messageBodies).toHaveLength(sentBeforeAccept + 1);
@@ -94,16 +94,16 @@ for (const text of ["界".repeat(12), "n".repeat(12), "👩🏽‍💻".repeat(1
       );
       await installBrowserTestSession(page, {
         apiBaseUrl: stub.baseUrl,
-        email: "comma-compact@comma.local",
-        token: "comma_sess_compact",
+        email: "tilde-compact@tilde.local",
+        token: "tilde_sess_compact",
       });
       await page.goto("/");
       // Home declares a 393px chat minimum; use that real layout floor.
       await page.addStyleTag({
         content:
-          ".comma-home-chat { width: 393px !important; min-width: 393px !important; max-width: 393px !important; }",
+          ".tilde-home-chat { width: 393px !important; min-width: 393px !important; max-width: 393px !important; }",
       });
-      const composer = page.locator(".comma-chat-composer");
+      const composer = page.locator(".tilde-chat-composer");
       const prompt = composer.getByRole("textbox", { name: "AI prompt" });
       await prompt.fill("Summarize");
       await composer.getByRole("button", { name: "Send" }).click();
@@ -136,11 +136,11 @@ test("capsule sends its own suggestion without consuming an existing draft", asy
     );
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-capsules@comma.local",
-      token: "comma_sess_capsules",
+      email: "tilde-capsules@tilde.local",
+      token: "tilde_sess_capsules",
     });
     await page.goto("/");
-    const composer = page.locator(".comma-chat-composer");
+    const composer = page.locator(".tilde-chat-composer");
     const prompt = composer.getByRole("textbox", { name: "AI prompt" });
     await prompt.fill("Summarize this meeting");
     await composer.getByRole("button", { name: "Send" }).click();
@@ -176,15 +176,15 @@ test("suggestion arrival and Tab preserve a half-typed draft and staged attachme
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-chat-suggestions-draft@comma.local",
-      token: "comma_sess_chat_suggestions_draft",
+      email: "tilde-chat-suggestions-draft@tilde.local",
+      token: "tilde_sess_chat_suggestions_draft",
     });
     await page.goto("/");
 
     const content = page.getByRole("region", { name: "Content" });
     const composer = page
-      .getByTestId("comma-route-outlet")
-      .locator(".comma-chat-composer");
+      .getByTestId("tilde-route-outlet")
+      .locator(".tilde-chat-composer");
     const prompt = composer.getByRole("textbox", { name: "AI prompt" });
     await prompt.fill("刚才3点那个会议的会议纪要发一下");
     await content.getByRole("button", { name: "Send" }).click();
@@ -228,7 +228,7 @@ test("suggestion arrival and Tab preserve a half-typed draft and staged attachme
 });
 
 /**
- * COMMA-274: the suggestions are model-written, so the language the interface is in
+ * TILDE-274: the suggestions are model-written, so the language the interface is in
  * has to reach the generator as a request parameter. Nothing else proves the
  * locale survives the whole path — the hook reads it from the i18n context and
  * the API client puts it on the query string, and a browser locale is the only
@@ -258,8 +258,8 @@ test.describe("suggestion generation carries the interface language", () => {
           });
           await installBrowserTestSession(page, {
             apiBaseUrl: stub.baseUrl,
-            email: `comma-chat-suggestions-${expected}@comma.local`,
-            token: `comma_sess_chat_suggestions_${expected.replace("-", "_")}`,
+            email: `tilde-chat-suggestions-${expected}@tilde.local`,
+            token: `tilde_sess_chat_suggestions_${expected.replace("-", "_")}`,
           });
           await page.goto("/");
 
@@ -267,19 +267,19 @@ test.describe("suggestion generation carries the interface language", () => {
 
           // Every accessible name in the shell is itself localized, so this
           // test drives the composer through test ids instead.
-          const content = page.getByTestId("comma-route-outlet");
+          const content = page.getByTestId("tilde-route-outlet");
           await content
-            .locator(".comma-chat-composer [role=textbox]")
+            .locator(".tilde-chat-composer [role=textbox]")
             .fill("刚才3点那个会议的会议纪要发一下");
           await content
-            .locator(".comma-chat-composer")
+            .locator(".tilde-chat-composer")
             .getByRole("button", { name: /^(Send|发送)$/ })
             .click();
           await stub.waitForDraft();
           stub.completeStreamingReply();
 
           await expect(
-            content.locator(".comma-chat-composer [role=textbox]")
+            content.locator(".tilde-chat-composer [role=textbox]")
           ).toHaveAttribute("data-placeholder", suggestions[0]!.prompt);
           expect(requestedLocales).toEqual([expected]);
         } finally {
@@ -327,13 +327,13 @@ for (const scenario of [
       );
       await installBrowserTestSession(page, {
         apiBaseUrl: stub.baseUrl,
-        email: "comma-chat-motion@comma.local",
-        token: "comma_sess_chat_motion",
+        email: "tilde-chat-motion@tilde.local",
+        token: "tilde_sess_chat_motion",
       });
       await page.goto("/");
       const composer = page
-        .getByTestId("comma-route-outlet")
-        .locator(".comma-chat-composer");
+        .getByTestId("tilde-route-outlet")
+        .locator(".tilde-chat-composer");
       const prompt = composer.getByRole("textbox", { name: "AI prompt" });
       await prompt.fill("检查这份修改");
       await composer.getByRole("button", { name: "Send" }).click();
@@ -372,7 +372,7 @@ for (const scenario of [
             for (const node of record.addedNodes) {
               if (
                 node instanceof HTMLElement &&
-                node.classList.contains("comma-suggestion-acceptance")
+                node.classList.contains("tilde-suggestion-acceptance")
               ) {
                 seen.copy = true;
                 check(node.getAnimations({ subtree: true }));
@@ -394,13 +394,13 @@ for (const scenario of [
       await expect(prompt).toHaveText(text);
       await expect(prompt).toBeFocused();
       if (copied) {
-        const visual = page.locator(".comma-suggestion-acceptance");
+        const visual = page.locator(".tilde-suggestion-acceptance");
         await expect(visual).toBeVisible();
         // The decorative copy never enters the editable or accessible message.
         await expect(visual).toHaveAttribute("aria-hidden", "true");
         const sample = await prompt.evaluate((editor) => {
           const overlay = document.querySelector<HTMLElement>(
-            ".comma-suggestion-acceptance"
+            ".tilde-suggestion-acceptance"
           )!;
           // The wave is one animation per glyph property plus the overlay's
           // shift. Seek them together on the page's timeline.
@@ -533,7 +533,7 @@ for (const scenario of [
         }
         await expect(visual).toHaveCount(0);
       } else {
-        await expect(page.locator(".comma-suggestion-acceptance")).toHaveCount(0);
+        await expect(page.locator(".tilde-suggestion-acceptance")).toHaveCount(0);
         if (scenario !== "reduced") {
           await page.evaluate(
             () =>
@@ -550,7 +550,7 @@ for (const scenario of [
               const end = Number(animation.effect?.getComputedTiming().endTime);
               if (
                 Number.isFinite(end) &&
-                (animation as CSSAnimation).animationName !== "comma-suggestion-shimmer"
+                (animation as CSSAnimation).animationName !== "tilde-suggestion-shimmer"
               )
                 animation.finish();
             }

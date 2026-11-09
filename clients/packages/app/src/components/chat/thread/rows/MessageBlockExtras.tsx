@@ -3,7 +3,7 @@ import type {
   ChatImagePreviewRef,
   ChatMessage,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { MessageAttachments } from "../attachments/MessageAttachments";
 import { ConversationRefCard } from "./ConversationRefCard";
 
@@ -47,7 +47,7 @@ export function MessageBlockExtras({
 
   return (
     <div
-      className="comma-chat-block-extras"
+      className="tilde-chat-block-extras"
       data-placement={placement === "leading" ? "leading" : undefined}
     >
       {showRefs

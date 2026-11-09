@@ -14,7 +14,7 @@
 // a phase nothing would end. The publishing, fencing and re-probes are the state machine it shares with Electron's
 // lifecycle (lifecycle.ts); what is here is the Cookie's part.
 //
-// Coordination. One core runs per origin (the worker holding the `comma-core` Web Lock), so the core is the one
+// Coordination. One core runs per origin (the worker holding the `tilde-core` Web Lock), so the core is the one
 // writer of the session for every tab: a tab's page is one of its UIs, and all of them see one snapshot. What the
 // adapter kept in localStorage — the Cookie authority, its generation, the record's revision, the operation in flight
 // with its deadline, the recovery ticket — the core keeps in the host's device storage (`storageGet`/`storageSet`),
@@ -30,7 +30,7 @@
 // Every page of the origin (the app, the Telegram Task panel) is a UI of this core. A page of an older build still open
 // across an update runs the page adapter this replaced, which shares the Cookie: against it the core keeps what works
 // in a worker. Every change of the Cookie happens under the same Web Lock the adapter took
-// (`comma.session-lifecycle.v1:<origin>`), and each change is announced on the same BroadcastChannel with the same
+// (`tilde.session-lifecycle.v1:<origin>`), and each change is announced on the same BroadcastChannel with the same
 // hint; a hint from another context makes the core check the session with the server (a peer reconcile). The
 // adapter's localStorage record is not kept: a worker cannot reach localStorage, and the record is no authority — each
 // probe names the session its writer expects, and the server answers 409 (another session), 401 (none) or the
@@ -52,8 +52,8 @@ import {
   type SignedInSessionSnapshot,
   type SignedOutSessionSnapshot,
   type TerminalSessionSnapshot,
-} from "@comma/session-contract";
-import { fromUtf8, HostError, utf8 } from "@comma/core-kernel";
+} from "@tilde/session-contract";
+import { fromUtf8, HostError, utf8 } from "@tilde/core-kernel";
 import { Effect, type Fiber, Result } from "effect";
 import type { z } from "zod";
 import type {
@@ -291,7 +291,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           this.publishTransient("authenticating");
           const response = yield* this.#request(
             "POST",
-            "/v1/comma/auth/telegram-miniapp",
+            "/v1/tilde/auth/telegram-miniapp",
             "unknown",
             {
               init_data: input.initData,
@@ -400,7 +400,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           this.publishTransient("authenticating");
           const response = yield* this.#request(
             "POST",
-            "/v1/comma/auth/email/login",
+            "/v1/tilde/auth/email/login",
             "none",
             {
               email: input.email.trim(),
@@ -459,7 +459,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
       body: { challenge_id: input.challengeId, code: input.code },
       kind: "verify_email_login",
       operation: "verify_email_login",
-      path: "/v1/comma/auth/email/verify",
+      path: "/v1/tilde/auth/email/verify",
       schema: sessionProjection,
       unauthorizedCode: "invalid_challenge",
       settle: (projection) => ({ kind: "signed_in", projection }),
@@ -494,7 +494,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           this.publishTransient("authenticating");
           const response = yield* this.#request(
             "POST",
-            "/v1/comma/auth/google/attempt",
+            "/v1/tilde/auth/google/attempt",
             "none",
             {
               platform: "web",
@@ -548,7 +548,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
       },
       kind: "complete_google_login",
       operation: "sign_in_with_google",
-      path: "/v1/comma/auth/google",
+      path: "/v1/tilde/auth/google",
       schema: googleCompletion,
       unauthorizedCode: "unknown",
       settle: (value) =>
@@ -571,7 +571,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
       body: { challenge_id: input.challengeId, code: input.code },
       kind: "verify_google_link",
       operation: "verify_google_link",
-      path: "/v1/comma/auth/google/link/verify",
+      path: "/v1/tilde/auth/google/link/verify",
       schema: sessionProjection,
       unauthorizedCode: "invalid_challenge",
       settle: (projection) => ({ kind: "signed_in", projection }),
@@ -581,7 +581,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
 
   /** Whether the server offers guest sessions. Any failure reads as off. */
   guestAvailability(): Effect.Effect<boolean> {
-    return this.#request("GET", "/v1/comma/auth/guest", "none").pipe(
+    return this.#request("GET", "/v1/tilde/auth/guest", "none").pipe(
       Effect.map((response) => {
         if (!response?.ok) return false;
         return parsed(response, guestAvailabilityRemoteSchema)?.enabled === true;
@@ -624,7 +624,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
             });
             const response = yield* this.#request(
               "POST",
-              "/v1/comma/auth/guest",
+              "/v1/tilde/auth/guest",
               "none",
               {
                 ...clientMetadata(this.#ports.userAgent),
@@ -722,7 +722,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           );
           const response = yield* this.#request(
             "POST",
-            "/v1/comma/auth/guest/handoff",
+            "/v1/tilde/auth/guest/handoff",
             expectedSessionId,
             {}
           );
@@ -830,7 +830,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           });
           const response = yield* this.#request(
             "POST",
-            "/v1/comma/auth/logout",
+            "/v1/tilde/auth/logout",
             expectedSessionId,
             {}
           );
@@ -910,7 +910,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
           this.publishTransient("invalidating");
           const response = yield* this.#request(
             "GET",
-            "/v1/comma/auth/session",
+            "/v1/tilde/auth/session",
             lease.sessionId
           );
           if (!response) {
@@ -1131,7 +1131,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
       });
       const response = yield* this.#request(
         "GET",
-        "/v1/comma/auth/session",
+        "/v1/tilde/auth/session",
         expectedHeader
       );
       if (!response) {
@@ -1269,7 +1269,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
       const expectation = record.ticket.expectation;
       const expected =
         expectation.kind === "unknown_rebind" ? "unknown" : expectation.sessionId;
-      const response = yield* this.#request("GET", "/v1/comma/auth/session", expected);
+      const response = yield* this.#request("GET", "/v1/tilde/auth/session", expected);
       if (!response) {
         this.#adopt(yield* this.#settleRecoveryFailure(record, "network_unavailable"));
         if (this.isCurrentEpoch(epoch))
@@ -1693,7 +1693,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
     | { ok: false; code: SessionOperationErrorCodeFor<"start_guest_session"> }
   > {
     return Effect.gen({ self: this }, function* () {
-      const response = yield* this.#request("GET", "/v1/comma/auth/guest", "none");
+      const response = yield* this.#request("GET", "/v1/tilde/auth/guest", "none");
       if (!response)
         return { ok: false as const, code: "network_unavailable" as const };
       if (!response.ok)
@@ -1761,7 +1761,7 @@ export class WebSessionLifecycle extends SessionLifecycle {
         // Cookie transport: the server reads and clears the claim Cookie.
         const response = yield* this.#request(
           "POST",
-          "/v1/comma/guest-imports",
+          "/v1/tilde/guest-imports",
           lease.sessionId,
           {}
         );

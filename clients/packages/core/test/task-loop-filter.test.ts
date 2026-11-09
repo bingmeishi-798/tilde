@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaskLoop } from "../src/contract.ts";
-import { taskLoop } from "../src/comma/task-loop.ts";
+import { taskLoop } from "../src/tilde/task-loop.ts";
 import {
   countTaskLoopRules,
   readTaskLoopRule,

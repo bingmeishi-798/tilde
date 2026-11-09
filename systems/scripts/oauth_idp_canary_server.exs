@@ -1,5 +1,5 @@
 # Canary server for the OAuth IdP end-to-end test (docs/identity-security.md
-# §11.2 PR 10). Boots the real comma_web HTTP surface with the IdP enabled,
+# §11.2 PR 10). Boots the real tilde_web HTTP surface with the IdP enabled,
 # provisions a signing key, a user session, and a confidential client whose
 # redirect URI comes from CANARY_REDIRECT_URI, then prints one ready line of
 # JSON and blocks until stdin closes. Driven by
@@ -15,16 +15,16 @@ redirect_uri = System.get_env("CANARY_REDIRECT_URI") || "http://127.0.0.1:8765/c
 # The IdP surface, off by default everywhere, is enabled for this process
 # only; generous budgets keep the limiter out of the canary's way (its
 # fail-closed behavior is covered by the PR 9 suites).
-Application.put_env(:comma_web, :oauth_idp_enabled, true)
+Application.put_env(:tilde_web, :oauth_idp_enabled, true)
 
-Application.put_env(:comma_core, :oauth_idp_rate_limit,
+Application.put_env(:tilde_core, :oauth_idp_rate_limit,
   token: [burst: 10_000, rate: 1000.0],
   authorize: [burst: 10_000, rate: 1000.0]
 )
 
-Application.put_env(:comma_core, :oauth_idp, kek: :crypto.hash(:sha256, "oauth-idp-canary-kek"))
+Application.put_env(:tilde_core, :oauth_idp, kek: :crypto.hash(:sha256, "oauth-idp-canary-kek"))
 
-{:ok, {_ip, port}} = ThousandIsland.listener_info(CommaWeb.HTTPServer)
+{:ok, {_ip, port}} = ThousandIsland.listener_info(TildeWeb.HTTPServer)
 base_url = "http://127.0.0.1:#{port}"
 
 # The issuer is read from config on every request, so pointing it at the
@@ -39,27 +39,27 @@ Application.put_env(:boruta, Boruta.Oauth, Keyword.put(boruta_config, :issuer, b
 # database (other clients' scopes, an existing signing key) depends on.
 created_signing_key? =
   try do
-    _ = Comma.OauthIdp.SigningKeys.signing_key!()
+    _ = Tilde.OauthIdp.SigningKeys.signing_key!()
     false
   rescue
     _missing ->
-      Comma.OauthIdp.SigningKeys.provision_initial!()
+      Tilde.OauthIdp.SigningKeys.provision_initial!()
       true
   end
 
 # No oauth_scopes rows are created: the v1 scope set is served from code by
-# Comma.OauthIdp.Scopes, so the canary exercises the same unseeded state a
+# Tilde.OauthIdp.Scopes, so the canary exercises the same unseeded state a
 # fresh deployment has. Seeding here would hide an invalid_scope regression.
 
-{:ok, user} = Comma.Accounts.get_or_create_user_by_email("oauth-idp-canary@example.com")
-{:ok, session} = Comma.Accounts.create_session(user["id"])
+{:ok, user} = Tilde.Accounts.get_or_create_user_by_email("oauth-idp-canary@example.com")
+{:ok, session} = Tilde.Accounts.create_session(user["id"])
 
 # Reuse an earlier canary client when the local DB already has one with the
 # same redirect URI, so repeated runs do not creep toward the client cap.
 import Ecto.Query, only: [from: 2]
 
 existing =
-  Comma.Repo.one(
+  Tilde.Repo.one(
     from(client in Boruta.Ecto.Client,
       where: client.name == "oauth-idp-canary",
       order_by: [desc: client.inserted_at],
@@ -74,7 +74,7 @@ client =
         %{"id" => id, "client_secret" => secret}
       else
         {:ok, created} =
-          Comma.OauthIdp.ClientAdmin.create(%{
+          Tilde.OauthIdp.ClientAdmin.create(%{
             "name" => "oauth-idp-canary",
             "redirect_uris" => [redirect_uri],
             "confidential" => true
@@ -85,7 +85,7 @@ client =
 
     nil ->
       {:ok, created} =
-        Comma.OauthIdp.ClientAdmin.create(%{
+        Tilde.OauthIdp.ClientAdmin.create(%{
           "name" => "oauth-idp-canary",
           "redirect_uris" => [redirect_uri],
           "confidential" => true
@@ -100,7 +100,7 @@ ready = %{
   client_id: client["id"],
   client_secret: client["client_secret"],
   redirect_uri: redirect_uri,
-  cookie_name: CommaWeb.SessionCookie.cookie_name(),
+  cookie_name: TildeWeb.SessionCookie.cookie_name(),
   session_token: session["token"],
   user_id: user["id"],
   user_email: user["email"]
@@ -119,19 +119,19 @@ _ = IO.read(:stdio, :eof)
 # above stay idempotent for exactly that case.
 {:ok, client_uuid} = Ecto.UUID.dump(client["id"])
 
-Ecto.Adapters.SQL.query!(Comma.Repo, "DELETE FROM oauth_tokens WHERE client_id = $1", [client_uuid])
+Ecto.Adapters.SQL.query!(Tilde.Repo, "DELETE FROM oauth_tokens WHERE client_id = $1", [client_uuid])
 
 Ecto.Adapters.SQL.query!(
-  Comma.Repo,
-  "DELETE FROM comma_oauth_authorize_requests WHERE client_id = $1",
+  Tilde.Repo,
+  "DELETE FROM tilde_oauth_authorize_requests WHERE client_id = $1",
   [client_uuid]
 )
 
-Ecto.Adapters.SQL.query!(Comma.Repo, "DELETE FROM oauth_clients WHERE id = $1", [client_uuid])
+Ecto.Adapters.SQL.query!(Tilde.Repo, "DELETE FROM oauth_clients WHERE id = $1", [client_uuid])
 
 if created_signing_key? do
-  Ecto.Adapters.SQL.query!(Comma.Repo, "DELETE FROM comma_oauth_signing_keys", [])
+  Ecto.Adapters.SQL.query!(Tilde.Repo, "DELETE FROM tilde_oauth_signing_keys", [])
 end
 
 {:ok, session_uuid} = Ecto.UUID.dump(session["id"])
-Ecto.Adapters.SQL.query!(Comma.Repo, "DELETE FROM comma_auth_sessions WHERE id = $1", [session_uuid])
+Ecto.Adapters.SQL.query!(Tilde.Repo, "DELETE FROM tilde_auth_sessions WHERE id = $1", [session_uuid])

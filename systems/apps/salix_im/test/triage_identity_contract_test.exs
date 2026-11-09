@@ -156,7 +156,7 @@ defmodule SalixIM.TriageIdentityContractTest do
   defp identity_context do
     identity = %{
       "source_ref" => "bft://projects/project-atlas/agents/agent-router",
-      "principal_ref" => "comma-agent://agt1_atlas_router",
+      "principal_ref" => "tilde-agent://agt1_atlas_router",
       "agent_id" => "agt1_atlas_router",
       "role" => "router",
       "display_name" => "BFT",
@@ -166,7 +166,7 @@ defmodule SalixIM.TriageIdentityContractTest do
     {:ok, identity_revision} = IdentityContract.identity_revision_sha256(identity)
 
     %{
-      "schema" => "comma.triage-identity-context.v1",
+      "schema" => "tilde.triage-identity-context.v1",
       "source_mode" => "callback",
       "self_agent" => Map.put(identity, "identity_revision_sha256", identity_revision),
       "self_endpoint" => %{
@@ -179,16 +179,16 @@ defmodule SalixIM.TriageIdentityContractTest do
         "bot_user_id" => "U_BFT",
         "bot_id" => "B_BFT",
         "display_aliases" => ["BFT"],
-        "represents_principal_ref" => "comma-agent://agt1_atlas_router",
+        "represents_principal_ref" => "tilde-agent://agt1_atlas_router",
         "revision_sha256" => String.duplicate("b", 64),
         "revision_status" => "exact"
       },
       "observed_principals" => [],
       "mention_evidence" => [],
-      "principal_refs" => ["comma-agent://agt1_atlas_router"],
+      "principal_refs" => ["tilde-agent://agt1_atlas_router"],
       "remember_forbidden_source_refs" => [
         "bft://projects/project-atlas/agents/agent-router",
-        "comma-agent://agt1_atlas_router",
+        "tilde-agent://agt1_atlas_router",
         "slack-endpoint://T_ATLAS/connect-atlas@generation-7"
       ],
       "source_refs" => [

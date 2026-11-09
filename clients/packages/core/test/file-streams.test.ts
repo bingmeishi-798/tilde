@@ -1,5 +1,5 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
-import { HostError } from "@comma/core-kernel";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
+import { HostError } from "@tilde/core-kernel";
 import { describe, expect, it } from "vitest";
 import type { FileSource, FileStreamValue } from "../src/contract.ts";
 import { FakeDesktop } from "../src/testing/fake-desktop.ts";
@@ -12,7 +12,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const attachmentPath = "/v1/comma/groups/g/conversations/c/messages/m/attachments/2";
+const attachmentPath = "/v1/tilde/groups/g/conversations/c/messages/m/attachments/2";
 const attachment: FileSource = {
   source: "attachment",
   group: "g",
@@ -22,7 +22,7 @@ const attachment: FileSource = {
 };
 /** A file other than an attachment: Main reads it through the API under the session. */
 const avatar: FileSource = { source: "avatar", revision: "r1" };
-const avatarPath = "/v1/comma/me/avatar/r1";
+const avatarPath = "/v1/tilde/me/avatar/r1";
 const evicted = 61_000;
 
 /** The session Main reads the stream `url` under, for a stream read through the API. */
@@ -65,11 +65,11 @@ describe("a file a media element plays in ranges", () => {
     const again = t.watch(avatar);
     await t.time.pass(100);
 
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/1" });
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/1" });
     expect(again.value()).toEqual(shown.value());
     expect([...t.desktop.streams]).toEqual([
       [
-        "comma-file://stream/1",
+        "tilde-file://stream/1",
         {
           path: avatarPath,
           type: "video/mp4",
@@ -81,7 +81,7 @@ describe("a file a media element plays in ranges", () => {
     shown.drop();
     again.drop();
     await t.time.pass(evicted);
-    expect(t.desktop.closedStreams).toEqual(["comma-file://stream/1"]);
+    expect(t.desktop.closedStreams).toEqual(["tilde-file://stream/1"]);
     expect(t.desktop.streams.size).toBe(0);
   });
 
@@ -122,19 +122,19 @@ describe("a file a media element plays in ranges", () => {
     });
     const shown = t.watch(attachment);
     await t.time.pass(100);
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/1" });
-    expect(t.desktop.streams.get("comma-file://stream/1")).toEqual({
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/1" });
+    expect(t.desktop.streams.get("tilde-file://stream/1")).toEqual({
       url: "https://blobs.example.test/b/clip?X-Amz-Signature=s1",
       type: "video/mp4",
     });
 
     await t.time.pass(3_630_000 - 60_000);
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/2" });
-    expect(t.desktop.streams.get("comma-file://stream/2")).toEqual({
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/2" });
+    expect(t.desktop.streams.get("tilde-file://stream/2")).toEqual({
       url: "https://blobs.example.test/b/clip?X-Amz-Signature=s2",
       type: "video/mp4",
     });
-    expect(t.desktop.closedStreams).toEqual(["comma-file://stream/1"]);
+    expect(t.desktop.closedStreams).toEqual(["tilde-file://stream/1"]);
   });
 
   it("reads any other file whole where the host cannot stream", async () => {
@@ -175,21 +175,21 @@ describe("a file a media element plays in ranges", () => {
     const t = setup();
     const shown = t.watch(avatar);
     await t.time.pass(100);
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/1" });
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/1" });
 
     t.core.observeSession(signedIn("user-1", { generation: 2 }));
     // The URL it shows stays until the new one is open.
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/1" });
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/1" });
     await t.time.pass(100);
-    expect(t.desktop.closedStreams).toEqual(["comma-file://stream/1"]);
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/2" });
-    expect(leaseOf(t, "comma-file://stream/2")?.generation).toBe(2);
+    expect(t.desktop.closedStreams).toEqual(["tilde-file://stream/1"]);
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/2" });
+    expect(leaseOf(t, "tilde-file://stream/2")?.generation).toBe(2);
 
     // The same lease again changes nothing.
     t.core.observeSession(signedIn("user-1", { generation: 2 }));
     await t.time.pass(100);
-    expect(t.desktop.closedStreams).toEqual(["comma-file://stream/1"]);
-    expect(shown.value().url).toBe("comma-file://stream/2");
+    expect(t.desktop.closedStreams).toEqual(["tilde-file://stream/1"]);
+    expect(shown.value().url).toBe("tilde-file://stream/2");
   });
 
   it("fails when Main cannot open it", async () => {
@@ -207,15 +207,15 @@ describe("a file a media element plays in ranges", () => {
 
     t.core.observeSession(signedIn("user-2", { generation: 2 }));
     await t.time.pass(100);
-    expect(t.desktop.closedStreams).toEqual(["comma-file://stream/1"]);
-    expect(shown.value()).toEqual({ status: "ready", url: "comma-file://stream/2" });
-    expect(leaseOf(t, "comma-file://stream/2")?.sessionId).toBe("session-user-2");
+    expect(t.desktop.closedStreams).toEqual(["tilde-file://stream/1"]);
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/2" });
+    expect(leaseOf(t, "tilde-file://stream/2")?.sessionId).toBe("session-user-2");
 
     t.core.observeSession(signedOut(3));
     await t.time.pass(100);
     expect(t.desktop.closedStreams).toEqual([
-      "comma-file://stream/1",
-      "comma-file://stream/2",
+      "tilde-file://stream/1",
+      "tilde-file://stream/2",
     ]);
     expect(shown.value()).toEqual({ status: "failed", url: null });
   });

@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog, type DialogAction } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog, type DialogAction } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import {
   DeviceSettingsRow,
   DeviceSetupHelp,
   DeviceSetupStatus,
   deviceSettingsButtonClassName,
-} from "@comma/ui/components/settings";
+} from "@tilde/ui/components/settings";
 
-/** The Add dialog's way to set up a Comma device over Bluetooth, where this app can. */
-export function AddCommaDeviceOption({ onSetUp }: { onSetUp: () => void }) {
-  const m = useCommaMessages();
+/** The Add dialog's way to set up a Tilde device over Bluetooth, where this app can. */
+export function AddTildeDeviceOption({ onSetUp }: { onSetUp: () => void }) {
+  const m = useTildeMessages();
   const { value } = useTopic({ topic: "deviceSetup" });
   if (!value?.supported) return null;
   return (
     <div className="flex flex-col gap-sm">
       <p className="m-0 text-sm text-secondary">{m.devices_add_scan_description()}</p>
       <Button hierarchy="secondary-gray" onPress={onSetUp}>
-        {m.devices_add_comma()}
+        {m.devices_add_tilde()}
       </Button>
     </div>
   );
@@ -31,7 +31,7 @@ export function AddCommaDeviceOption({ onSetUp }: { onSetUp: () => void }) {
 const validName = (name: string) =>
   name.trim().length > 0 && new TextEncoder().encode(name.trim()).length <= 63;
 
-/** Bluetooth setup of one Comma device: it starts when shown and is cancelled when closed. */
+/** Bluetooth setup of one Tilde device: it starts when shown and is cancelled when closed. */
 export function AddDevice({
   workspace,
   onClose,
@@ -39,7 +39,7 @@ export function AddDevice({
   workspace: string;
   onClose: () => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const { value } = useTopic({ topic: "deviceSetup" });
   const [network, setNetwork] = useState("");
@@ -148,7 +148,7 @@ export function AddDevice({
       {...(state?.step === "scanning"
         ? { description: m.devices_add_scan_description() }
         : {})}
-      className="comma-device-setup"
+      className="tilde-device-setup"
       showCloseButton
       onOpenChange={(isOpen) => {
         if (!isOpen) close();
@@ -179,10 +179,10 @@ export function AddDevice({
               />
               {state.devices.length > 0 && (
                 <div className="flex flex-col gap-sm">
-                  <p className="comma-device-setup-list__title">
+                  <p className="tilde-device-setup-list__title">
                     {m.devices_add_found()}
                   </p>
-                  <div className="comma-device-setup-list">
+                  <div className="tilde-device-setup-list">
                     {state.devices.map((device) => (
                       <DeviceSettingsRow
                         key={device.id}
@@ -247,7 +247,7 @@ export function AddDevice({
               {state.scanning && <p>{m.devices_add_wifi_scanning()}</p>}
               {selectedNetwork ? (
                 <>
-                  <div className="comma-device-setup-list">
+                  <div className="tilde-device-setup-list">
                     <DeviceSettingsRow
                       title={selectedNetwork.ssid}
                       description={
@@ -288,7 +288,7 @@ export function AddDevice({
                 </>
               ) : (
                 !!state.networks?.length && (
-                  <div className="comma-device-setup-list">
+                  <div className="tilde-device-setup-list">
                     {state.networks.map((ap) => (
                       <DeviceSettingsRow
                         key={ap.ssid}

@@ -2,7 +2,7 @@ import Foundation
 
 /// Main → QuickChatHost, one JSON object per stdin line.
 public enum HostCommand: Decodable, Equatable, Sendable {
-    /// The interface text in Comma's language, and the modifier whose double tap
+    /// The interface text in Tilde's language, and the modifier whose double tap
     /// opens Quick Chat (nil: a global shortcut Main holds opens it). Sent
     /// first, and again when either changes.
     case configure(QuickChatStrings, tap: TapModifier?)
@@ -61,7 +61,7 @@ public enum TapModifier: String, Decodable, Equatable, Sendable {
     case alt, control, meta, shift
 }
 
-/// Where live dictation's socket is (`/v1/comma/dictation`), and the one-use ticket that opens it.
+/// Where live dictation's socket is (`/v1/tilde/dictation`), and the one-use ticket that opens it.
 public struct DictationTicket: Equatable, Sendable {
     public var url: String
     public var ticket: String
@@ -107,7 +107,7 @@ public struct QuickChatStrings: Codable, Equatable, Sendable {
         close: "Close",
         send: "Send",
         preparing: "Preparing speech recognition…",
-        microphoneDenied: "Allow Comma to use the microphone in System Settings.",
+        microphoneDenied: "Allow Tilde to use the microphone in System Settings.",
         speechUnavailable: "Speech recognition is unavailable.",
         sendFailed: "Couldn’t send. Try again from the Notch.",
         resume: "Press ⌘ to continue"

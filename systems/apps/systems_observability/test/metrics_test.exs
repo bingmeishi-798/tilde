@@ -18,9 +18,9 @@ defmodule SystemsObservability.MetricsTest do
     hostile = "/users/550e8400-e29b-41d4-a716-446655440000?token=secret"
 
     SystemsRuntime.Telemetry.execute(
-      [:comma_system, :http, :stop],
+      [:tilde_system, :http, :stop],
       %{duration: System.convert_time_unit(1, :millisecond, :native)},
-      %{endpoint: :comma_product_api, route: hostile, method: :get, status: 200}
+      %{endpoint: :tilde_product_api, route: hostile, method: :get, status: 200}
     )
 
     scrape = SystemsObservability.HistogramReporter.scrape(name)
@@ -36,14 +36,14 @@ defmodule SystemsObservability.MetricsTest do
     refute Enum.any?(core_metrics, &match?(%Telemetry.Metrics.Distribution{}, &1))
 
     SystemsRuntime.Telemetry.execute(
-      [:comma_system, :http, :stop],
+      [:tilde_system, :http, :stop],
       %{duration: System.convert_time_unit(2, :millisecond, :native)},
-      %{endpoint: :comma_product_api, route: "/health", method: :get, status: 204}
+      %{endpoint: :tilde_product_api, route: "/health", method: :get, status: 204}
     )
 
     scrape = SystemsObservability.scrape()
-    assert scrape =~ "comma_system_http_requests_total"
-    assert scrape =~ "comma_system_http_duration_seconds_bucket"
+    assert scrape =~ "tilde_system_http_requests_total"
+    assert scrape =~ "tilde_system_http_duration_seconds_bucket"
   end
 
   test "runtime probe labels pass the finite domain allowlist" do

@@ -3,23 +3,23 @@ import {
   createSettingsRegistry,
   SettingsDialog,
   type SettingsCategoryDefinition,
-} from "@comma/ui/components/settings";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/ui/components/settings";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { AppSettingsRoute } from "../components/AppSettingsRoute";
 import {
-  CommaAuthContext,
-  type CommaAuthContextValue,
+  TildeAuthContext,
+  type TildeAuthContextValue,
 } from "../components/auth-context";
-import { CommaAppearanceProvider } from "../components/commaAppearance";
+import { TildeAppearanceProvider } from "../components/tildeAppearance";
 import {
-  CommaClientSettingsI18nProvider,
-  CommaWebClientSettingsProvider,
-} from "../components/commaClientSettings";
+  TildeClientSettingsI18nProvider,
+  TildeWebClientSettingsProvider,
+} from "../components/tildeClientSettings";
 import { RouterIdentityProvider } from "../components/router-identity/RouterIdentityProvider";
-import { CommaAppShortcutsProvider } from "../components/shortcuts/commaAppShortcuts";
+import { TildeAppShortcutsProvider } from "../components/shortcuts/tildeAppShortcuts";
 
 /** A signed-in web session (Settings reads through the core, not this API). */
-export function settingsAuth(): CommaAuthContextValue {
+export function settingsAuth(): TildeAuthContextValue {
   const session = new AbortController();
   const sessionTransport = {
     applyHeaders: () => undefined,
@@ -49,26 +49,26 @@ export function WebSettings({
   auth = settingsAuth(),
   core: given,
 }: {
-  auth?: CommaAuthContextValue;
+  auth?: TildeAuthContextValue;
   core?: { wrap: (ui: ReactNode) => ReactNode };
 }) {
   const [core] = useState<{ wrap: (ui: ReactNode) => ReactNode }>(
     () => given ?? createScriptedCore()
   );
   return core.wrap(
-    <CommaWebClientSettingsProvider>
-      <CommaClientSettingsI18nProvider>
-        <CommaAuthContext.Provider value={auth}>
+    <TildeWebClientSettingsProvider>
+      <TildeClientSettingsI18nProvider>
+        <TildeAuthContext.Provider value={auth}>
           <RouterIdentityProvider>
-            <CommaAppearanceProvider>
-              <CommaAppShortcutsProvider>
+            <TildeAppearanceProvider>
+              <TildeAppShortcutsProvider>
                 <AppSettingsRoute />
-              </CommaAppShortcutsProvider>
-            </CommaAppearanceProvider>
+              </TildeAppShortcutsProvider>
+            </TildeAppearanceProvider>
           </RouterIdentityProvider>
-        </CommaAuthContext.Provider>
-      </CommaClientSettingsI18nProvider>
-    </CommaWebClientSettingsProvider>
+        </TildeAuthContext.Provider>
+      </TildeClientSettingsI18nProvider>
+    </TildeWebClientSettingsProvider>
   );
 }
 

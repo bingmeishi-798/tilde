@@ -1,5 +1,5 @@
 {
-  "name": "@comma/chat-contract",
+  "name": "@tilde/chat-contract",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -17,7 +17,7 @@
     "generate:card-contract": "node --experimental-strip-types ./scripts/generate-card-contract.mjs"
   },
   "dependencies": {
-    "@comma/miniapp-sdk": "workspace:*",
+    "@tilde/miniapp-sdk": "workspace:*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

@@ -6,15 +6,15 @@
 //
 // Bounds: one read in flight; one save at a time, in the order asked (each one request); the bytes of an avatar are
 // held while its upload waits or runs.
-import { CoreError, Priority, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Semaphore } from "effect";
-import { profileSchema } from "./comma/schemas.ts";
+import { profileSchema } from "./tilde/schemas.ts";
 import type { FileBytes, Profile, ProfileValue } from "./contract.ts";
 import { API_LANE, type Ctx, Live } from "./ctx.ts";
 import type { Account } from "./account.ts";
 
 const DOC = "profile";
-const PATH = "/v1/comma/me/profile";
+const PATH = "/v1/tilde/me/profile";
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
 /** The name the profile gives an avatar on its way up; the server's revisions never have it. */
 const PENDING_AVATAR = "pending-";
@@ -121,7 +121,7 @@ export class Profiles {
             value: { revision: `${PENDING_AVATAR}${change}`, bytes, type },
           };
           return this.#save(change, (account) =>
-            ctx.api.upload(account, "PUT", "/v1/comma/me/avatar", profileSchema, {
+            ctx.api.upload(account, "PUT", "/v1/tilde/me/avatar", profileSchema, {
               field: "avatar",
               name,
               type,
@@ -135,7 +135,7 @@ export class Profiles {
           const change = ++this.#changes;
           this.#avatar = { change, value: null };
           return this.#save(change, (account) =>
-            ctx.api.request(account, "DELETE", "/v1/comma/me/avatar", profileSchema)
+            ctx.api.request(account, "DELETE", "/v1/tilde/me/avatar", profileSchema)
           );
         },
       },

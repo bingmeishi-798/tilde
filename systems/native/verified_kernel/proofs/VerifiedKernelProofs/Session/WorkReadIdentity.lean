@@ -7,7 +7,7 @@ set_option Elab.async false
 theorem PhysicalHistory.normalized_identity_physical {framing : CodecFraming} {objects : Objects}
     {owner session bytes source : ByteArray} {snapshot decodedState loaded : Term} {sealed journal rest : List Term}
     (history : PhysicalHistory framing objects owner session snapshot sealed)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (normalized : Lifecycle.normalize decodedState journal = .ok (loaded, rest))
     (present : IdentityPresent (loaded.get (a "input_dedupe")) (.binary source)) :
@@ -36,7 +36,7 @@ theorem read_duplicate_physical {framing : CodecFraming} {objects : Objects} {st
       .tuple [.binary agent, .binary session]]) =
       (some pending, SessionDomain.ReadRevision.response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (loaded : SessionDomain.ReadRevision.LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",

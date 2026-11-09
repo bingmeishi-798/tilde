@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -27,7 +27,7 @@ export function DriveFolderNameDialog({
   /** Rename only: the local folder follows the name, and the sheet says so. */
   synced?: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [name, setName] = useState(
     mode.kind === "rename" ? mode.currentName : messages.drive_new_folder_default_name()
   );

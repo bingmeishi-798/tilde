@@ -4,14 +4,14 @@
 // private delivery records answers nothing: they cannot say its transcript is empty.
 //
 // Bounds: one read per call, at most 24 messages; the caller bounds how many it asks for at a time.
-import type { CoreError } from "@comma/core-kernel";
+import type { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "../api.ts";
 import {
-  commaConversationSchema,
-  type CommaConversation,
-} from "../comma/api-schemas.ts";
+  tildeConversationSchema,
+  type TildeConversation,
+} from "../tilde/api-schemas.ts";
 import type { Ctx } from "../ctx.ts";
 import {
   normalizeServerMessages,
@@ -26,7 +26,7 @@ export const prepareInputSchema = z.object({ groupId: id, conversationId: id });
 
 /** A conversation's canonical fields (without its messages) and its last messages, as a window shows them. */
 export type PreparedConversation = {
-  conversation: CommaConversation;
+  conversation: TildeConversation;
   messages: ChatMessage[];
 };
 
@@ -39,8 +39,8 @@ export function readPreparedConversation(
     const conversation = yield* ctx.api.request(
       account,
       "GET",
-      `${route`/v1/comma/groups/${input.groupId}/conversations/${input.conversationId}`}?message_limit=${MESSAGE_LIMIT}`,
-      commaConversationSchema
+      `${route`/v1/tilde/groups/${input.groupId}/conversations/${input.conversationId}`}?message_limit=${MESSAGE_LIMIT}`,
+      tildeConversationSchema
     );
     const raw = conversation.messages ?? [];
     const messages = transcriptMessages(

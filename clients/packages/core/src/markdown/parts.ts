@@ -8,7 +8,7 @@ import {
   type MarkdownDocumentNodes,
 } from "./document.ts";
 
-const RESERVED_INLINE_TAG = /<(?=\/?comma-inline(?:[\s/>]))/gi;
+const RESERVED_INLINE_TAG = /<(?=\/?tilde-inline(?:[\s/>]))/gi;
 const INLINE_SENTINEL = "\u0000";
 const INLINE_SENTINEL_PATTERN = new RegExp(
   `${INLINE_SENTINEL}([0-9a-z]+)${INLINE_SENTINEL}`,
@@ -16,7 +16,7 @@ const INLINE_SENTINEL_PATTERN = new RegExp(
 );
 
 export type PartsDocument = {
-  /** The document as Markdown, an element as its `<comma-inline>` tag. */
+  /** The document as Markdown, an element as its `<tilde-inline>` tag. */
   content: string;
   fragments: MarkdownDocumentFragment[];
   /** The elements the document kept (one a sanitizer dropped is not), by key: the index of their part. */
@@ -69,7 +69,7 @@ export function partsDocument<Part>(
         key: replacement.key,
         type: replacement.block ? "block" : "inline",
       });
-      content += `<comma-inline data-key="${replacement.key}"></comma-inline>`;
+      content += `<tilde-inline data-key="${replacement.key}"></tilde-inline>`;
       elements.set(replacement.key, replacement.index);
     }
     offset = match.index + match[0].length;
@@ -93,7 +93,7 @@ export function escapeReservedInlineTags(text: string) {
   const possibleReservedTag = escaped.slice(danglingTagStart + 1).toLowerCase();
   if (
     possibleReservedTag.length === 0 ||
-    !["comma-inline", "/comma-inline"].some((tag) =>
+    !["tilde-inline", "/tilde-inline"].some((tag) =>
       tag.startsWith(possibleReservedTag)
     )
   ) {

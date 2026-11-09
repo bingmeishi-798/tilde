@@ -416,7 +416,7 @@ defmodule SalixIM.FeishuChecks do
   # signature/decrypt 401 between a plain-mode signature failure and an encrypted
   # callback failure. The latter keeps the historical `:encrypted_unsupported`
   # reason for old deployments and setup guidance; current runtimes support the
-  # official random-IV envelope (RFC §6.2 / former COMMA-27 dependency).
+  # official random-IV envelope (RFC §6.2 / former TILDE-27 dependency).
   @spec classify_failure(non_neg_integer(), map() | binary() | nil, boolean()) :: atom()
   def classify_failure(status, body, encrypted?)
 

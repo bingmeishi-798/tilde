@@ -1,4 +1,4 @@
-import { render, waitFor } from "@comma/test-utils/render";
+import { render, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { TaskSummaryViewModel } from "../../task-workspace";
@@ -59,7 +59,7 @@ describe("HomeTasks", () => {
       />
     );
 
-    expect(getByText("Thinking")).toHaveClass("comma-shiny-text");
+    expect(getByText("Thinking")).toHaveClass("tilde-shiny-text");
 
     // The line is the progress report, so a task that stopped making progress
     // drops it rather than freezing its last activity under the title.
@@ -166,19 +166,19 @@ describe("HomeTasks", () => {
     };
     const { container, rerender } = render(<HomeTasks {...props} tasks={[]} />);
 
-    expect(container.querySelector(".comma-home-tasks-footer")).toBeNull();
+    expect(container.querySelector(".tilde-home-tasks-footer")).toBeNull();
     expect(container.querySelector("status-indicator")).toBeNull();
 
     rerender(<HomeTasks {...props} tasks={[tasks[0]!]} />);
     await waitFor(() => {
       expect(container.querySelector("status-indicator")).not.toBeNull();
     });
-    expect(container.querySelector(".comma-home-tasks-footer")).not.toBeNull();
+    expect(container.querySelector(".tilde-home-tasks-footer")).not.toBeNull();
     expect(container.querySelector('[data-role="current"]')).toBeNull();
     expect(container).toHaveTextContent("No tasks in this status");
 
     rerender(<HomeTasks {...props} tasks={[]} />);
-    expect(container.querySelector(".comma-home-tasks-footer")).toBeNull();
+    expect(container.querySelector(".tilde-home-tasks-footer")).toBeNull();
     expect(container.querySelector("status-indicator")).toBeNull();
   });
 
@@ -399,7 +399,7 @@ describe("HomeTasks", () => {
     const fresh = [...container.querySelectorAll<HTMLElement>('[data-state="new"]')];
     expect(fresh).toHaveLength(3);
     expect(
-      fresh.map((item) => item.style.getPropertyValue("--comma-home-tasks-new-index"))
+      fresh.map((item) => item.style.getPropertyValue("--tilde-home-tasks-new-index"))
     ).toEqual(["0", "1", "2"]);
 
     await waitFor(

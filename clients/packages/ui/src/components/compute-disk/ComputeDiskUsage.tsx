@@ -69,7 +69,7 @@ export function ComputeDiskUsage({
   const width = (bytes: bigint) =>
     `${Number((bytes * 1_000_000n) / capacity) / 10_000}%`;
   return (
-    <div className="comma-compute-disk">
+    <div className="tilde-compute-disk">
       <p>
         {labels.summary(
           formatComputeBytes(usedBytes),
@@ -77,7 +77,7 @@ export function ComputeDiskUsage({
         )}
       </p>
       <fieldset
-        className="comma-compute-disk__bar"
+        className="tilde-compute-disk__bar"
         aria-label={labels.summary(
           formatComputeBytes(usedBytes),
           formatComputeBytes(capacityBytes)
@@ -88,18 +88,18 @@ export function ComputeDiskUsage({
             type="button"
             key={row.key}
             aria-label={`${row.label}: ${formatComputeBytes(row.bytes)}`}
-            className={`comma-compute-disk__segment comma-compute-disk__segment--${colorIndex(row.key)}`}
+            className={`tilde-compute-disk__segment tilde-compute-disk__segment--${colorIndex(row.key)}`}
             style={{ width: width(BigInt(row.bytes)) }}
             onClick={() => onSelect(row.key)}
           />
         ))}
-        <span className="comma-compute-disk__other" style={{ width: width(other) }} />
+        <span className="tilde-compute-disk__other" style={{ width: width(other) }} />
         <span
-          className="comma-compute-disk__remaining"
+          className="tilde-compute-disk__remaining"
           style={{ width: width(capacity - used) }}
         />
       </fieldset>
-      <div className="comma-compute-disk__legend">
+      <div className="tilde-compute-disk__legend">
         {known.map((row) => (
           <span key={row.key}>
             {row.label}: {formatComputeBytes(row.bytes)}

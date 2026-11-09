@@ -1,11 +1,11 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { Button } from "@comma/ui/components/Button";
-import { CubeIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { NativeSurfaceSuppressor } from "@comma/ui/components/native-surface/NativeSurfaceSuppressor";
-import { PageLoading } from "@comma/ui/components/PageLoading";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
+import { CubeIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { NativeSurfaceSuppressor } from "@tilde/ui/components/native-surface/NativeSurfaceSuppressor";
+import { PageLoading } from "@tilde/ui/components/PageLoading";
 import {
   PluginDetail,
   PluginDetailSection,
@@ -13,13 +13,13 @@ import {
   SkillFileSource,
   type PluginDetailCopy,
   type SkillFileView,
-} from "@comma/ui/components/plugins";
-import { spacing } from "@comma/ui/tokens";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/plugins";
+import { spacing } from "@tilde/ui/tokens";
+import { toast } from "@tilde/ui/components/toast";
 import { useEffect, useRef, useState } from "react";
-import { useCall } from "@comma/core-client";
-import type { CommaSkill } from "@comma/core/api-schemas";
-import { useCommaUiThemeName } from "../commaUiTheme";
+import { useCall } from "@tilde/core-client";
+import type { TildeSkill } from "@tilde/core/api-schemas";
+import { useTildeUiThemeName } from "../tildeUiTheme";
 import { nativePlatformClipboard } from "../../nativePlatformActions";
 import { revealLabel, saveFileAndShow } from "../../runtime-files/fileDownloads";
 import { portableSkillMarkdown, skillMarkdownBody } from "./skillMarkdown";
@@ -48,14 +48,14 @@ export function SkillDetailPage({
   copy: PluginDetailCopy;
   onBack: () => void;
   onTryInChat: () => void;
-  skill: CommaSkill;
+  skill: TildeSkill;
   workspaceId: string;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const call = useCall();
   const bridge = getNativeBridge();
-  const isDark = useCommaUiThemeName() === "Dark mode";
+  const isDark = useTildeUiThemeName() === "Dark mode";
   const [state, setState] = useState<SkillContentState>({ status: "loading" });
   // The Downloads copy made by Open / Reveal, reused for this skill's page.
   const downloadRef = useRef<string | undefined>(undefined);
@@ -140,7 +140,7 @@ export function SkillDetailPage({
 
   return (
     <PluginDetail
-      className="comma-plugins-route"
+      className="tilde-plugins-route"
       copy={{ ...copy, backLabel: messages.plugins_skills_back() }}
       headerActions={
         <MenuTrigger>

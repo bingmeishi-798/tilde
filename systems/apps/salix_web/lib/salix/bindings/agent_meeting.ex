@@ -4,7 +4,7 @@ defmodule Salix.Bindings.AgentMeeting do
   @behaviour SalixAgent.Meetings
 
   alias SalixIM.{Conversations, ProviderConnects}
-  alias SalixMeet.{CommaProvider, ProviderDispatcher}
+  alias SalixMeet.{TildeProvider, ProviderDispatcher}
 
   @impl true
   def join(group_id, params, tool_context) do
@@ -14,7 +14,7 @@ defmodule Salix.Bindings.AgentMeeting do
     end
   end
 
-  defp join_source(group_id, %{"provider" => "comma"} = source, params, tool_context) do
+  defp join_source(group_id, %{"provider" => "tilde"} = source, params, tool_context) do
     with {:ok, group} <- SalixIM.GroupDirectory.get_group(group_id) do
       source
       |> Map.merge(%{
@@ -22,7 +22,7 @@ defmodule Salix.Bindings.AgentMeeting do
         "group_id" => group_id,
         "agent_id" => tool_context["agent_id"]
       })
-      |> CommaProvider.join_from_router(params)
+      |> TildeProvider.join_from_router(params)
     end
   end
 
@@ -149,7 +149,7 @@ defmodule Salix.Bindings.AgentMeeting do
       do:
         {:ok,
          %{
-           "provider" => "comma",
+           "provider" => "tilde",
            "conversation_id" => conversation_id,
            "message_id" => id,
            "user_id" => message["user_id"],

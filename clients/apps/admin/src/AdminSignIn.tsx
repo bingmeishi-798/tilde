@@ -1,10 +1,10 @@
 // The screens shown before the dashboard: sign-in (an emailed code, or Google's own button), and the session status
 // screens. They show the auth state (auth.ts) and run its commands.
-import { commaLogoUrl, getActiveCommaConfig } from "@comma/config";
-import { messages } from "@comma/i18n";
-import { Button } from "@comma/ui/components/Button";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { Text } from "@comma/ui/components/Text";
+import { tildeLogoUrl, getActiveTildeConfig } from "@tilde/config";
+import { messages } from "@tilde/i18n";
+import { Button } from "@tilde/ui/components/Button";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { Text } from "@tilde/ui/components/Text";
 import { useCallback, type FormEvent } from "react";
 import { useAdminCommand, useAdminService } from "./adminRuntime";
 import {
@@ -162,9 +162,9 @@ function AdminSignIn({ login }: { login: LoginState }) {
       <div className="app-login-container">
         <img
           className="app-login-logo"
-          src={commaLogoUrl}
+          src={tildeLogoUrl}
           alt={messages.auth_logo_alt({
-            productName: getActiveCommaConfig().productName,
+            productName: getActiveTildeConfig().productName,
           })}
         />
 

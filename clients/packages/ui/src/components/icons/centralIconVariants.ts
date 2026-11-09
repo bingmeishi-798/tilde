@@ -65,7 +65,7 @@ export const filledMediaIconVariant: CentralIconVariant = {
  * A few glyphs that the stroke-2 package ships as a pre-outlined fill, or draws
  * at an odd width (2.05556, 1.995), are a real 1.5 stroke in the stroke-1.5
  * package. Taken from there, the shared stroke rule (styles.css) draws them at
- * `--comma-icon-stroke-width` like every other icon. Glyphs that both packages
+ * `--tilde-icon-stroke-width` like every other icon. Glyphs that both packages
  * ship as a fill come from the stroke-2 package: a fill scales with the icon,
  * and its stroke-2 weight is the nearer one to the token at 16-20px.
  */

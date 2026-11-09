@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
+import localGroupSelectors from "../../vite/tilde-tailwind";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,8 +31,8 @@ test.beforeAll(async () => {
     plugins: [react(), tailwindcss({ optimize: false }), localGroupSelectors()],
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
-        "@comma/ui": resolve(clientsRoot, "packages/ui/src"),
+        "@tilde/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
+        "@tilde/ui": resolve(clientsRoot, "packages/ui/src"),
       },
     },
     root: resolve(currentDir, "fixtures/chat-panel-media"),

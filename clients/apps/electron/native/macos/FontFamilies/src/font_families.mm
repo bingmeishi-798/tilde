@@ -53,7 +53,7 @@ napi_value FamilyNames(napi_env env, napi_callback_info) {
   napi_create_promise(env, &query->deferred, &promise);
 
   napi_value resource_name = nullptr;
-  napi_create_string_utf8(env, "comma_font_families", NAPI_AUTO_LENGTH, &resource_name);
+  napi_create_string_utf8(env, "tilde_font_families", NAPI_AUTO_LENGTH, &resource_name);
   napi_create_async_work(env, nullptr, resource_name, ReadFamilyNames, ResolveFamilyNames,
                          query, &query->work);
   napi_queue_async_work(env, query->work);

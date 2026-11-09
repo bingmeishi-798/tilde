@@ -65,8 +65,8 @@ defmodule SalixAgent.PlatformModelsTest do
 
     # Members see the name only.
     assert {:ok, public} = ModelChoice.public(ref, c.tenant)
-    assert public["name"] == "Comma"
-    assert public["provider"] == "comma"
+    assert public["name"] == "Tilde"
+    assert public["provider"] == "tilde"
     refute inspect(public) =~ "gpt-6-sol"
     refute inspect(public) =~ "gateway.example.test"
 
@@ -128,7 +128,12 @@ defmodule SalixAgent.PlatformModelsTest do
 
     assert {:ok, record} = PlatformModels.record("router")
     config = record["provider_config"]
-    assert config["default_headers"] == %{"user-agent" => "bridge-unbox-test/1.0.0"}
+
+    assert config["default_headers"] == %{
+             "user-agent" => "bridge-unbox-test/1.0.0",
+             "x-opencode-session" => "tilde-platform-router"
+           }
+
     assert config["protocol"] == "anthropic"
     assert config["base_url"] =~ "lmhub.lmhub.svc.cluster.local"
   end

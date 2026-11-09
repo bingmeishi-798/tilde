@@ -535,7 +535,7 @@ defmodule SalixMeet.FeishuProvider do
   defp meeting_id(connect, ref, meet_url) do
     digest =
       Crypto.hex([
-        "comma30-feishu-meeting-v1",
+        "tilde30-feishu-meeting-v1",
         <<0>>,
         trim(connect["tenant_id"]),
         <<0>>,

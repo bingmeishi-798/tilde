@@ -1,14 +1,14 @@
 /* eslint-disable unicorn/require-post-message-target-origin -- TestPort models MessagePort, which has no target origin. */
-import { CoreError } from "@comma/core-client";
+import { CoreError } from "@tilde/core-client";
 import {
   act,
   render as baseRender,
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { stubProperty } from "@comma/test-utils/stub-property";
+} from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MiniAppFrame, MiniAppFrameKeeper } from "../MiniAppFrame";
@@ -97,13 +97,13 @@ function ready(frame: HTMLIFrameElement, source: MessageEventSource | null) {
     _target: string,
     ports?: TestPort[]
   ) => {
-    if (data.type !== "comma-app:init") return;
+    if (data.type !== "tilde-app:init") return;
     init = data.init;
     port = ports?.[0];
   }) as typeof window.postMessage);
   act(() =>
     window.dispatchEvent(
-      new MessageEvent("message", { source, data: { type: "comma-app:ready" } })
+      new MessageEvent("message", { source, data: { type: "tilde-app:ready" } })
     )
   );
   return { port: () => port, init: () => init };

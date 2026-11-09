@@ -98,7 +98,7 @@ function windowsComputerUse() {
 test("TestWindowsSessionShowsTheBrandCursor", async () => {
   const { cu, calls } = windowsComputerUse();
   assert.equal((await run(cu.call("start", {}))).ok, true);
-  assert.deepEqual(calls.find(([name]) => name === "start_session")![1], { cursor_theme: { theme_id: "comma.brand" } });
+  assert.deepEqual(calls.find(([name]) => name === "start_session")![1], { cursor_theme: { theme_id: "tilde.brand" } });
 });
 
 test("TestWindowsGetAppStateReadsTheAppsWindowWithItsScreenshot", async () => {

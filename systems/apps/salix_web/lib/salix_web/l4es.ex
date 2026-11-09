@@ -1,18 +1,18 @@
 defmodule SalixWeb.L4ES do
   @moduledoc """
   The L4ES sandbox service, as the coding sandboxes use it
-  (`SalixWeb.CodingSandboxes`): create, read, stop and delete sandboxes of a Comma
-  Workspace's L4ES workspace, and set its members (`comma:<id>`), through its API with a workspace
-  assertion that Comma signs (l4h-sandbox DESIGN.md §28).
+  (`SalixWeb.CodingSandboxes`): create, read, stop and delete sandboxes of a Tilde
+  Workspace's L4ES workspace, and set its members (`tilde:<id>`), through its API with a workspace
+  assertion that Tilde signs (l4h-sandbox DESIGN.md §28).
 
   Configuration (`config :salix_web, :l4es`): `url` (the L4ES public URL,
   which is also the assertions' audience), `image_manifest` (the manifest of
   the release's own sandbox image, `ensure_image/1`), else `image` (an
-  operator image, default `comma-coding`), `size` (an operator size name, or
+  operator image, default `tilde-coding`), `size` (an operator size name, or
   nil for L4ES's default), `max_sandboxes` (a Workspace's live sandboxes,
   default 5) and `req_options` (tests). Without `url` the service is off.
 
-  A Comma admin may override `max_sandboxes` for one Workspace: the tenant
+  A Tilde admin may override `max_sandboxes` for one Workspace: the tenant
   config `coding_sandboxes` (`max_sandboxes`, `sandbox_limit/1`). The
   override, else the configured default, is the limit that new sandboxes
   are checked against and that the assertions carry (`max_sandboxes/1`).
@@ -44,7 +44,7 @@ defmodule SalixWeb.L4ES do
           url when is_binary(url) and url != "" ->
             %{
               url: String.trim_trailing(url, "/"),
-              image: Keyword.get(config, :image) || "comma-coding",
+              image: Keyword.get(config, :image) || "tilde-coding",
               image_manifest: present(Keyword.get(config, :image_manifest)),
               size: Keyword.get(config, :size),
               max_sandboxes: Keyword.get(config, :max_sandboxes) || 5,
@@ -62,11 +62,11 @@ defmodule SalixWeb.L4ES do
 
   def enabled?, do: not is_nil(config()) and not is_nil(signer())
 
-  @doc "The L4ES workspace of Comma Workspace `workspace_id`, as the API names it."
-  def workspace_ref(workspace_id), do: "comma:" <> workspace_id
+  @doc "The L4ES workspace of Tilde Workspace `workspace_id`, as the API names it."
+  def workspace_ref(workspace_id), do: "tilde:" <> workspace_id
 
   @doc """
-  An assertion for Salix in Comma Workspace `workspace_id`: `use: api`, with
+  An assertion for Salix in Tilde Workspace `workspace_id`: `use: api`, with
   the Workspace's sandbox limit.
   """
   def assertion(workspace_id) do
@@ -140,12 +140,12 @@ defmodule SalixWeb.L4ES do
   end
 
   @doc """
-  The image a sandbox of Comma Workspace `workspace_id` gets. With an
+  The image a sandbox of Tilde Workspace `workspace_id` gets. With an
   `image_manifest` (`{"rootfs_sha256", "verity"}`, published by the Coding sandbox
   image workflow next to the image: `<base>/inputs/<hash>.json` names
   `<base>/<rootfs_sha256>`), the workspace's custom image of that file,
-  added if it has none (`comma-<sha prefix>`), after the workspace's older
-  `comma-` images are removed: L4ES keeps at most 5 a workspace, and a
+  added if it has none (`tilde-<sha prefix>`), after the workspace's older
+  `tilde-` images are removed: L4ES keeps at most 5 a workspace, and a
   sandbox keeps the image it has until it starts again with this one. L4ES
   checks the file against its sha256, and boots it verified by its
   dm-verity descriptor (`verity`), with the initramfs of its node's
@@ -181,7 +181,7 @@ defmodule SalixWeb.L4ES do
 
         nil ->
           concurrently(
-            for %{"name" => "comma-" <> _ = old} <- images,
+            for %{"name" => "tilde-" <> _ = old} <- images,
                 do: fn -> remove_image(workspace_id, old) end
           )
 
@@ -258,7 +258,7 @@ defmodule SalixWeb.L4ES do
         receive_timeout: @timeout_ms,
         pool_timeout: @timeout_ms,
         connect_options: [timeout: @timeout_ms],
-        headers: [{"user-agent", "Comma"}]
+        headers: [{"user-agent", "Tilde"}]
       ]
       |> Keyword.merge(config_value(:req_options) || [])
       |> Req.request()
@@ -269,7 +269,7 @@ defmodule SalixWeb.L4ES do
                {:ok, verity} <- verity(body["verity"]) do
             {:ok,
              %{
-               name: "comma-" <> String.slice(sha, 0, 12),
+               name: "tilde-" <> String.slice(sha, 0, 12),
                url: base <> "/" <> sha,
                sha256: sha,
                verity: verity
@@ -290,11 +290,11 @@ defmodule SalixWeb.L4ES do
   end
 
   @doc """
-  Makes Comma Workspace `workspace_id`'s L4ES workspace have exactly the
-  members `members` (`%{subject, email}`: Comma users, by user id), as a
+  Makes Tilde Workspace `workspace_id`'s L4ES workspace have exactly the
+  members `members` (`%{subject, email}`: Tilde users, by user id), as a
   member makes any workspace's (l4h-sandbox DESIGN.md §28.3): those
   missing are added, those no longer named removed. A member signed in to
-  L4ES with Comma then finds the workspace and its sandboxes' terminals.
+  L4ES with Tilde then finds the workspace and its sandboxes' terminals.
   """
   def set_members(workspace_id, members) when is_list(members) do
     key = {:members, workspace_id, :erlang.phash2(Enum.sort_by(members, & &1.subject))}
@@ -310,7 +310,7 @@ defmodule SalixWeb.L4ES do
 
   defp sync_members(workspace_id, members) do
     with {:ok, current} <- members(workspace_id) do
-      have = MapSet.new(for %{"provider" => "comma", "subject" => s} <- current, do: s)
+      have = MapSet.new(for %{"provider" => "tilde", "subject" => s} <- current, do: s)
       want = MapSet.new(members, & &1.subject)
 
       added =
@@ -474,7 +474,7 @@ defmodule SalixWeb.L4ES do
         receive_timeout: @timeout_ms,
         pool_timeout: @timeout_ms,
         connect_options: [timeout: @timeout_ms],
-        headers: [{"user-agent", "Comma"}]
+        headers: [{"user-agent", "Tilde"}]
       ]
       |> then(fn opts -> if body, do: Keyword.put(opts, :json, body), else: opts end)
       |> Keyword.merge(config.req_options)

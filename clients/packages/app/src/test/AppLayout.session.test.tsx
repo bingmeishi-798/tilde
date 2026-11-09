@@ -1,12 +1,12 @@
 import userEvent from "@testing-library/user-event";
-import type { DevicesValue, TopicValues } from "@comma/core/contract";
-import { initializeCommaI18n, type CommaLocale } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { flush } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { projectionToChannelState } from "@comma/core/chat";
+import type { DevicesValue, TopicValues } from "@tilde/core/contract";
+import { initializeTildeI18n, type TildeLocale } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { projectionToChannelState } from "@tilde/core/chat";
 import {
   Outlet,
   RouterProvider,
@@ -19,17 +19,17 @@ import {
 import { useLayoutEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CommaAuthenticatedLayout,
-  CommaProductLayout,
+  TildeAuthenticatedLayout,
+  TildeProductLayout,
   settingsRouteComponentForBuildFlavor,
 } from "../components/AppLayout";
-import { useCommaAuth } from "../components/AuthGate";
+import { useTildeAuth } from "../components/AuthGate";
 import {
   isHomePath,
   isSettingsPath,
   showsProductRouteOutlet,
 } from "../components/productShellPaths";
-import { COMMA_SURFACE_PAUSED_ATTRIBUTE } from "../components/commaSurfacePause";
+import { TILDE_SURFACE_PAUSED_ATTRIBUTE } from "../components/tildeSurfacePause";
 import { AppSettingsRoute } from "../components/AppSettingsRoute";
 import {
   ChatConsumerBoundary,
@@ -39,11 +39,11 @@ import {
 import { useConversation } from "../components/chat/conversation/useConversation";
 import { useComposerDraft } from "../components/chat/composer/conversationDraft";
 import { ChatSidebarProvider } from "../components/chat-sidebar/ChatSidebarContext";
-import { CommaAppearanceProvider } from "../components/commaAppearance";
-import { CommaWebClientSettingsProvider } from "../components/commaClientSettings";
+import { TildeAppearanceProvider } from "../components/tildeAppearance";
+import { TildeWebClientSettingsProvider } from "../components/tildeClientSettings";
 import { RecommendationMockDebugSettingsRoute } from "../devtools/recommendation-mock/RecommendationMockDebugSettingsRoute";
-import { CommaAppShortcutsProvider } from "../components/shortcuts/commaAppShortcuts";
-import { CommaSessionHostProvider } from "../session/react";
+import { TildeAppShortcutsProvider } from "../components/shortcuts/tildeAppShortcuts";
+import { TildeSessionHostProvider } from "../session/react";
 import {
   createTestSessionHostController,
   publishTestSessionSnapshot,
@@ -200,21 +200,21 @@ function user() {
 function renderSessionApp(
   controller: ReturnType<typeof createTestSessionHostController>,
   router: ReturnType<typeof createSessionRouter>,
-  locale?: CommaLocale
+  locale?: TildeLocale
 ) {
   return render(
     core.wrap(
-      <CommaWebClientSettingsProvider>
-        <CommaSessionHostProvider controller={controller}>
-          <CommaAppearanceProvider>
-            <CommaAppShortcutsProvider>
-              <CommaI18nProvider {...(locale ? { locale } : {})}>
+      <TildeWebClientSettingsProvider>
+        <TildeSessionHostProvider controller={controller}>
+          <TildeAppearanceProvider>
+            <TildeAppShortcutsProvider>
+              <TildeI18nProvider {...(locale ? { locale } : {})}>
                 <RouterProvider router={router} />
-              </CommaI18nProvider>
-            </CommaAppShortcutsProvider>
-          </CommaAppearanceProvider>
-        </CommaSessionHostProvider>
-      </CommaWebClientSettingsProvider>
+              </TildeI18nProvider>
+            </TildeAppShortcutsProvider>
+          </TildeAppearanceProvider>
+        </TildeSessionHostProvider>
+      </TildeWebClientSettingsProvider>
     )
   );
 }
@@ -228,7 +228,7 @@ describe("authenticated session layout", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("selects the recommendation Debug wrapper only for dev builds", () => {
@@ -359,7 +359,7 @@ describe("authenticated session layout", () => {
     expect(keepAliveHost).not.toBeNull();
     expect(keepAliveHost).toHaveStyle({ visibility: "hidden" });
     expect(keepAliveHost).not.toHaveAttribute("hidden");
-    expect(keepAliveHost).toHaveAttribute(COMMA_SURFACE_PAUSED_ATTRIBUTE, "true");
+    expect(keepAliveHost).toHaveAttribute(TILDE_SURFACE_PAUSED_ATTRIBUTE, "true");
     expect(screen.queryByTestId("chat-empty")).toBeNull();
     expect(screen.queryByRole("button", { name: "Do anything" })).toBeNull();
     expect(routeErrors).toEqual([]);
@@ -393,7 +393,7 @@ describe("authenticated session layout", () => {
     const pausedHome = home.closest("[inert]");
     expect(pausedHome).not.toBeNull();
     expect(pausedHome).toHaveStyle({ visibility: "hidden" });
-    expect(pausedHome).toHaveAttribute(COMMA_SURFACE_PAUSED_ATTRIBUTE, "true");
+    expect(pausedHome).toHaveAttribute(TILDE_SURFACE_PAUSED_ATTRIBUTE, "true");
     expect(screen.queryByTestId("chat-empty")).toBeNull();
     expect(screen.queryByRole("button", { name: "Do anything" })).toBeNull();
     expect(routeErrors).toEqual([]);
@@ -500,12 +500,12 @@ describe("authenticated session layout", () => {
     const router = createSessionRouter(
       (error) => routeErrors.push(error.message),
       "/",
-      CommaProductLayout
+      TildeProductLayout
     );
     renderSessionApp(controller, router);
     await flush();
     const original = screen.getByTestId("home-responsive-layout");
-    const route = original.closest(".comma-chat-route")!.parentElement!;
+    const route = original.closest(".tilde-chat-route")!.parentElement!;
     Object.defineProperty(route, "clientWidth", { value: 961 });
     act(() => deliverResize(route));
     expect(screen.getByTestId("home-tasks-rail")).toHaveAttribute(
@@ -517,7 +517,7 @@ describe("authenticated session layout", () => {
     await flush();
     const replacement = screen.getByTestId("home-responsive-layout");
     expect(replacement).not.toBe(original);
-    const replacementRoute = replacement.closest(".comma-chat-route")!.parentElement!;
+    const replacementRoute = replacement.closest(".tilde-chat-route")!.parentElement!;
     Object.defineProperty(replacementRoute, "clientWidth", { value: 961 });
     act(() => deliverResize(replacementRoute));
     const greeting = screen.getByTestId("home-greet-rail");
@@ -525,7 +525,7 @@ describe("authenticated session layout", () => {
     // A preview does not commit the preference to React until pointer release.
     // Its live geometry must reach the observer attached to the new Home tree.
     act(() => {
-      replacement.style.setProperty("--comma-home-greet-preferred", "260px");
+      replacement.style.setProperty("--tilde-home-greet-preferred", "260px");
       deliverResize(greeting);
     });
     expect(screen.getByTestId("home-tasks-rail")).toHaveAttribute(
@@ -533,7 +533,7 @@ describe("authenticated session layout", () => {
       "false"
     );
     act(() => {
-      replacement.style.setProperty("--comma-home-greet-preferred", "320px");
+      replacement.style.setProperty("--tilde-home-greet-preferred", "320px");
       deliverResize(greeting);
     });
     expect(screen.getByTestId("home-tasks-rail")).toHaveAttribute(
@@ -547,7 +547,7 @@ describe("authenticated session layout", () => {
     await act(() => controller.lifecycle.reconcile({ reason: "manual_retry" }));
     await flush();
     const pausedHome = screen.getByTestId("home-responsive-layout");
-    const pausedRoute = pausedHome.closest(".comma-chat-route")!.parentElement!;
+    const pausedRoute = pausedHome.closest(".tilde-chat-route")!.parentElement!;
     Object.defineProperty(pausedRoute, "clientWidth", { value: 1400 });
     await act(() => router.navigate({ to: "/" }));
     expect(screen.getByTestId("home-tasks-rail")).toHaveAttribute(
@@ -634,7 +634,7 @@ function createSessionRouter(
   productLayout = TestProductLayout
 ) {
   const rootRoute = createRootRoute({
-    component: CommaAuthenticatedLayout,
+    component: TildeAuthenticatedLayout,
   });
   const shellRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -671,7 +671,7 @@ function createSessionRouter(
   });
 }
 
-// Mirrors `CommaContent` in AppLayout.tsx with a history probe in Home's slot:
+// Mirrors `TildeContent` in AppLayout.tsx with a history probe in Home's slot:
 // one keyed chat-consumer boundary holds the retained Home surface and the
 // product Outlet, and the Settings surface renders beside that boundary —
 // never inert, keyed by the signed-in account — so a same-session generation
@@ -701,14 +701,14 @@ function TestProductLayout() {
     <ChatSidebarProvider>
       <div
         className="relative flex min-h-0 min-w-0 flex-1"
-        data-testid="comma-route-outlet"
+        data-testid="tilde-route-outlet"
       >
         <ChatConsumerBoundary>
           {homeMounted ? (
             <div
               aria-hidden={homeVisible ? undefined : true}
               className="absolute inset-0"
-              data-comma-surface-paused={homeVisible ? undefined : "true"}
+              data-tilde-surface-paused={homeVisible ? undefined : "true"}
               inert={homeVisible ? undefined : true}
               style={
                 homeVisible
@@ -730,7 +730,7 @@ function TestProductLayout() {
 // The signed-in account without the product-lease generation, as AppLayout
 // keys it.
 function useProductAccountKey() {
-  const { productLease } = useCommaAuth();
+  const { productLease } = useTildeAuth();
   return JSON.stringify([
     productLease.audience,
     productLease.authorityInstanceId,

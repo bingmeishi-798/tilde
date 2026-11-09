@@ -15,7 +15,7 @@ import {
   type Confirmation,
   type Failures,
 } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export type FleetState =
   | { readonly status: "idle" }

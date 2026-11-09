@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getNativeBridge, type HostMaintenanceState } from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
+import { getNativeBridge, type HostMaintenanceState } from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
 
 /** `clear` deletes the local data; `reinstall_reset` reinstalls on empty data. */
 type MaintenanceAction =
@@ -17,7 +17,7 @@ export function useHostMaintenanceCategory(
   updateRequired = false
 ) {
   const bridge = getNativeBridge();
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const available = bridge.platform === "electron";
   const [state, setState] = useState<HostMaintenanceState>();
   const [readingError, setReadingError] = useState(false);

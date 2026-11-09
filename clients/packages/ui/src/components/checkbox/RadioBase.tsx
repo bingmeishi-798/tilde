@@ -7,7 +7,7 @@ export type RadioBaseProps = {
 };
 
 /**
- * Comma radio as the checkbox's sibling (`CheckboxBase`): the same 16px control on the panel fill with the darker
+ * Tilde radio as the checkbox's sibling (`CheckboxBase`): the same 16px control on the panel fill with the darker
  * menu border and the xs shadow, round, and filled brand-solid with a white dot when selected. Visual only: the
  * native input beside it carries the state, focus and keyboard.
  */

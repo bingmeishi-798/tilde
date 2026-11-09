@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chatAttachmentUploadMaxBytes } from "@comma/chat-contract";
+import { chatAttachmentUploadMaxBytes } from "@tilde/chat-contract";
 import type { AttachmentUploadInput } from "../chat/runtime.ts";
 
 /**
@@ -53,7 +53,7 @@ export function createDarwinImageTranscoder({
   if (platform !== "darwin") return undefined;
 
   return async (file: AttachmentUploadInput, signal: AbortSignal) => {
-    const workDir = await mkdtemp(join(tempRoot, "comma-image-transcode-"));
+    const workDir = await mkdtemp(join(tempRoot, "tilde-image-transcode-"));
     try {
       const source = join(workDir, "source");
       const encoded = join(workDir, "encoded.jpg");

@@ -193,7 +193,7 @@ defmodule Salix.Bindings.MeetingSummaryTest do
 
   describe "summarize/1" do
     test "falls back to the current agent/default template and its token budget" do
-      prev_template = SystemsRuntime.get_env(:comma_core, :default_agent_template)
+      prev_template = SystemsRuntime.get_env(:tilde_core, :default_agent_template)
       prev_summary_template = SystemsRuntime.get_env(:salix_web, :meeting_summary_template)
       prev_skip_metering = SystemsRuntime.get_env(:salix_web, :meeting_summary_skip_metering)
 
@@ -208,9 +208,9 @@ defmodule Salix.Bindings.MeetingSummaryTest do
         SystemsRuntime.PersistentTerm.erase({MockSummaryProvider, :test_pid})
 
         if is_nil(prev_template) do
-          SystemsRuntime.delete_env(:comma_core, :default_agent_template)
+          SystemsRuntime.delete_env(:tilde_core, :default_agent_template)
         else
-          SystemsRuntime.put_env(:comma_core, :default_agent_template, prev_template)
+          SystemsRuntime.put_env(:tilde_core, :default_agent_template, prev_template)
         end
 
         restore_env(:salix_web, :meeting_summary_template, prev_summary_template)
@@ -234,7 +234,7 @@ defmodule Salix.Bindings.MeetingSummaryTest do
 
       SystemsRuntime.put_env(:salix_web, :meeting_summary_skip_metering, true)
 
-      SystemsRuntime.put_env(:comma_core, :default_agent_template, %{
+      SystemsRuntime.put_env(:tilde_core, :default_agent_template, %{
         "model" => "mock-model",
         "max_tokens" => 65_536,
         "provider_config" => %{

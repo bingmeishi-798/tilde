@@ -1,13 +1,13 @@
-import { uiClock } from "@comma/ui/clock";
-// Throwaway UI: five fictional scenarios in Comma Home, with three presentation
+import { uiClock } from "@tilde/ui/clock";
+// Throwaway UI: five fictional scenarios in Tilde Home, with three presentation
 // variants selected by ?variant=A|B|C. No provider, model, or product mutations.
-// Visual thesis: Comma's warm neutral Home, quiet typography, one useful message.
+// Visual thesis: Tilde's warm neutral Home, quiet typography, one useful message.
 // Content: scenario controls, existing Home composition, observable result.
 // Interaction: message entrance, card settlement, source drawer reveal.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ScrollArea } from "../../../../ui/src/components/scroll-area/ScrollArea";
-import { CommaMascot } from "../../../../ui/src/components/comma-mascot/CommaMascot";
+import { TildeMascot } from "../../../../ui/src/components/tilde-mascot/TildeMascot";
 import {
   HomeIcon,
   ListChecksIcon,
@@ -75,7 +75,7 @@ const scenes: Record<SceneId, Scene> = {
     draft:
       "林澈你好，\n\n收到排期调整，周五上线可以，合作范围和费用按原约定执行。请按这个时间安排，谢谢。\n\nTaylor",
     task: "起草 Nimbus 排期确认回复",
-    note: "新事件 → 一条主动消息；点击起草后，才出现 Comma Task。",
+    note: "新事件 → 一条主动消息；点击起草后，才出现 Tilde Task。",
   },
   bill: {
     label: "账单到期",
@@ -450,7 +450,7 @@ function App() {
           <div className="task-empty">
             <ListChecksIcon />
             <p>暂时没有进行中的任务</p>
-            <small>把需要做的事交给 Comma</small>
+            <small>把需要做的事交给 Tilde</small>
           </div>
         )}
       </aside>
@@ -458,7 +458,7 @@ function App() {
   }
   function renderChat({ inline = false }: { inline?: boolean }) {
     return (
-      <section className={`chat ${inline ? "wide-chat" : ""}`} aria-label="Comma 聊天">
+      <section className={`chat ${inline ? "wide-chat" : ""}`} aria-label="Tilde 聊天">
         <ScrollArea
           ref={chatViewport}
           className="chat-scroll"
@@ -478,17 +478,17 @@ function App() {
             {!quiet && (
               <div className="new-divider">
                 <span />
-                {advanced ? "到约定的复查时间了" : "Comma 有一件事想提醒你"}
+                {advanced ? "到约定的复查时间了" : "Tilde 有一件事想提醒你"}
                 <span />
               </div>
             )}
             {!quiet && (
               <div className="assistant-message enter" key={`${sceneId}-${advanced}`}>
                 <div className="message-author">
-                  <span className="comma-avatar">
-                    <CommaMascot />
+                  <span className="tilde-avatar">
+                    <TildeMascot />
                   </span>
-                  <strong>Comma</strong>
+                  <strong>Tilde</strong>
                   <time>{timestamp}</time>
                   <span className="trigger-label">{scene.kicker}</span>
                 </div>
@@ -532,8 +532,8 @@ function App() {
                       : scene.primary}
                 </div>
                 <div className="result-answer">
-                  <span className="comma-avatar mini">
-                    <CommaMascot />
+                  <span className="tilde-avatar mini">
+                    <TildeMascot />
                   </span>
                   <div>
                     {phase === "done" ? (
@@ -595,8 +595,8 @@ function App() {
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            aria-label="回复 Comma"
-            placeholder="回复 Comma，或告诉我下一步…"
+            aria-label="回复 Tilde"
+            placeholder="回复 Tilde，或告诉我下一步…"
             rows={2}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
@@ -643,8 +643,8 @@ function App() {
       <div className="product-frame">
         <aside className="app-nav">
           <div className="brand">
-            <CommaMascot />
-            <span>comma</span>
+            <TildeMascot />
+            <span>tilde</span>
           </div>
           <button
             className="workspace"
@@ -698,7 +698,7 @@ function App() {
         </aside>
         <main className={`home-surface variant-${variant}`}>
           <header className="home-header">
-            <span>Comma assistant</span>
+            <span>Tilde assistant</span>
             <div className="home-meta">
               <span className="live-dot" />
               Home
@@ -728,7 +728,7 @@ function App() {
                 scrollbarVisibility="hover"
               >
                 <div className="ambient-heading">
-                  <CommaMascot />
+                  <TildeMascot />
                   <span>{greeting}</span>
                 </div>
                 <p>
@@ -779,8 +779,8 @@ function App() {
                 </div>
               ) : (
                 <button className="chat-dock" onClick={() => setExpanded(true)}>
-                  <CommaMascot />
-                  <span>和 Comma 聊聊</span>
+                  <TildeMascot />
+                  <span>和 Tilde 聊聊</span>
                   <ArrowUpIcon />
                 </button>
               )}
@@ -874,7 +874,7 @@ function App() {
             <ScrollArea className="drawer-scroll" edgeEffect="none">
               <div className="drawer-content">
                 <div className="drawer-eyebrow">
-                  {drawer === "source" ? "GMAIL" : "COMMA TASK"}
+                  {drawer === "source" ? "GMAIL" : "TILDE TASK"}
                 </div>
                 <h2>
                   {drawer === "source"
@@ -941,7 +941,7 @@ function App() {
                   </>
                 ) : (
                   <p>
-                    收到提醒不自动创建任务。选择“帮我起草”等操作后，再由 Comma
+                    收到提醒不自动创建任务。选择“帮我起草”等操作后，再由 Tilde
                     承接工作。
                   </p>
                 )}

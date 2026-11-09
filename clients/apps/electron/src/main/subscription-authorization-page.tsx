@@ -1,6 +1,6 @@
 import { authorizationReturnScript } from "./authorization-return";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CommaMark } from "../../../../packages/ui/src/components/login/BrandMarks";
+import { TildeMark } from "../../../../packages/ui/src/components/login/BrandMarks";
 import { fontFamily } from "../../../../packages/ui/src/tokens/typography";
 import {
   text,
@@ -14,27 +14,27 @@ import { semanticDark } from "../../../../packages/ui/src/tokens/colors/semantic
 const copy = {
   received: {
     label: "Authorization received",
-    title: "Return to Comma",
+    title: "Return to Tilde",
     description:
-      "Return to Comma to check that your subscription account is connected.",
-    detail: "You can close this tab. Comma will finish the connection in the app.",
+      "Return to Tilde to check that your subscription account is connected.",
+    detail: "You can close this tab. Tilde will finish the connection in the app.",
   },
   denied: {
     label: "Authorization not completed",
     title: "Let’s try that again",
-    description: "Return to Comma and start the connection again when you are ready.",
+    description: "Return to Tilde and start the connection again when you are ready.",
     detail: "You can close this tab.",
   },
   invalid: {
     label: "Link unavailable",
-    title: "Start again from Comma",
+    title: "Start again from Tilde",
     description: "This authorization link is invalid or no longer available.",
-    detail: "Return to Subscribe proxy in Comma to connect your account.",
+    detail: "Return to Subscribe proxy in Tilde to connect your account.",
   },
   notFound: {
     label: "Page not found",
-    title: "Looking for Comma?",
-    description: "Return to Comma to continue connecting your subscription account.",
+    title: "Looking for Tilde?",
+    description: "Return to Tilde to continue connecting your subscription account.",
     detail: "You can close this tab.",
   },
 } as const;
@@ -52,8 +52,8 @@ export function subscriptionAuthorizationPage(
           ...copy[state],
           description:
             state === "received"
-              ? "Return to Comma to choose a TokenDance model."
-              : "Return to Models in Comma and start the connection again.",
+              ? "Return to Tilde to choose a TokenDance model."
+              : "Return to Models in Tilde and start the connection again.",
           detail: "You can close this tab.",
         }
       : copy[state];
@@ -66,7 +66,7 @@ export function subscriptionAuthorizationPage(
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="color-scheme" content="light dark" />
           <meta name="referrer" content="no-referrer" />
-          <title>{`${content.label} · Comma`}</title>
+          <title>{`${content.label} · Tilde`}</title>
           <style>{`
           :root { color-scheme: light dark; --page: ${background.secondary}; --surface: ${background.primary}; --text: ${text.primary}; --muted: ${text.tertiary}; --line: ${border.secondary}; --brand: ${brand[500]}; }
           * { box-sizing: border-box; }
@@ -91,8 +91,8 @@ export function subscriptionAuthorizationPage(
         <body data-auto-close={state === "received" || state === "denied"}>
           <main>
             <div className="brand">
-              <CommaMark />
-              <span>Comma</span>
+              <TildeMark />
+              <span>Tilde</span>
             </div>
             <section className="panel" aria-labelledby="title">
               <p className="label">
@@ -102,12 +102,12 @@ export function subscriptionAuthorizationPage(
               <h1 id="title">{content.title}</h1>
               <p className="description">{content.description}</p>
               {returnUrl && (
-                <a id="comma-return" className="return" href={returnUrl}>
-                  Return to Comma
+                <a id="tilde-return" className="return" href={returnUrl}>
+                  Return to Tilde
                 </a>
               )}
               <div className="next">
-                <strong>In the Comma app</strong>Settings ·{" "}
+                <strong>In the Tilde app</strong>Settings ·{" "}
                 {source === "byok" ? "Models" : "Subscribe proxy"}
               </div>
             </section>

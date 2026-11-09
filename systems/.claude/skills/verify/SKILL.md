@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify requested Comma/BridgeForTeams behavior against a local development stack. Use for running-app validation, not customer onboarding or shared-environment authentication.
+description: Verify requested Tilde/BridgeForTeams behavior against a local development stack. Use for running-app validation, not customer onboarding or shared-environment authentication.
 ---
 
 # Verify changes against the running dev stack
@@ -15,12 +15,12 @@ owned by another task without coordinating with its owner.
 For the native local stack only, from `systems/`:
 
 ```bash
-elixir --sname comma --cookie comma-dev-cookie -S mix run --no-halt   # run in background
+elixir --sname tilde --cookie tilde-dev-cookie -S mix run --no-halt   # run in background
 ```
 
 Check the selected endpoint until it is ready or the startup budget expires. Use
 two minutes when the stack has no documented budget, then report the startup error.
-Default ports: **4101 = BridgeForTeams dashboard**, 4000 = Salix/Comma web
+Default ports: **4101 = BridgeForTeams dashboard**, 4000 = Salix/Tilde web
 (`/dash/login`), plus 4200 and 4400. The server runs the code compiled at boot.
 **Restart it after you edit code.**
 
@@ -44,14 +44,14 @@ Do not treat fixture setup or direct erpc calls as proof of product authorizatio
 ## Poking the live node
 
 For authorized local fixture setup or inspection, run
-`elixir --sname x_$RANDOM --cookie comma-dev-cookie script.exs`
-with `:erpc.call(:"comma@<hostname>", Mod, :fun, [args])`. Useful calls:
+`elixir --sname x_$RANDOM --cookie tilde-dev-cookie script.exs`
+with `:erpc.call(:"tilde@<hostname>", Mod, :fun, [args])`. Useful calls:
 `Accounts.get_user_by_email/1`, `Memberships.put_org_member/3`,
 `UserOnboardings.ensure_onboarding/1` and `complete/1` (users must be onboarded, or
 dashboard pages redirect to `/onboarding`), `Conversations.list_project_conversation_messages/3`.
 Use script files, not `elixir -e` one-liners. Quoting and match errors in
 one-liners fail silently.
-Standard dev tenants: Tilde project, test-1, board-demo (`demo@comma.local`, project demo-swarm).
+Standard dev tenants: Tilde project, test-1, board-demo (`demo@tilde.local`, project demo-swarm).
 
 ## Gotchas
 

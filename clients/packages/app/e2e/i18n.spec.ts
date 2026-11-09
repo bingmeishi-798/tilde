@@ -4,7 +4,7 @@ import { installBrowserTestSession } from "../../../e2e/helpers/browser-auth";
 const session = {
   apiBaseUrl: "http://127.0.0.1:65535",
   email: "i18n-e2e@example.com",
-  token: "comma_sess_i18n_e2e",
+  token: "tilde_sess_i18n_e2e",
 };
 
 test.describe("client locale resolution", () => {
@@ -29,7 +29,7 @@ test.describe("client locale resolution", () => {
       await expect(
         page.getByRole("button", { exact: true, name: "设置" })
       ).toBeVisible();
-      await expect(page.getByTestId("comma-window-bar-search")).toHaveText(
+      await expect(page.getByTestId("tilde-window-bar-search")).toHaveText(
         /^按 .+ 搜索$/
       );
       const home = page.getByTestId("home-responsive-layout");
@@ -40,7 +40,7 @@ test.describe("client locale resolution", () => {
       );
       await expect(home.getByTestId("chat-empty")).toBeVisible();
       // Home has no route header: its identity lives on the region.
-      await expect(page.getByRole("region", { name: "Comma 助手" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Tilde 助手" })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
       await expect(page.getByRole("group", { name: "AI 输入" })).toBeVisible();
       await expect(home.getByTestId("home-tasks-rail")).toHaveAttribute(

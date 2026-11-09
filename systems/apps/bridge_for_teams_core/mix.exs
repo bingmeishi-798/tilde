@@ -41,8 +41,8 @@ defmodule BridgeForTeamsCore.MixProject do
       # Test the product-owned knowledge adapter through SalixAgent's exact
       # runtime context seam without making the production core start Agent.
       {:salix_agent, in_umbrella: true, only: :test, runtime: false},
-      # Shared JSONL diagnostic logger (CommaLog), unified across subsystems.
-      {:comma_log, in_umbrella: true},
+      # Shared JSONL diagnostic logger (TildeLog), unified across subsystems.
+      {:tilde_log, in_umbrella: true},
       {:ecto_sql, "~> 3.12"},
       {:postgrex, "~> 0.19"},
       {:jason, "~> 1.4"},

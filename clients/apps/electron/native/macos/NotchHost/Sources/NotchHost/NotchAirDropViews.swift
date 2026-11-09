@@ -2,12 +2,12 @@ import AppKit
 import SwiftUI
 
 /// One AirDrop transfer as the Notch draws it, with its preview decoded once.
-struct CommaNotchAirDropPresentation {
-    let transfer: CommaNotchScenePayloadAirDropTransfer
+struct TildeNotchAirDropPresentation {
+    let transfer: TildeNotchScenePayloadAirDropTransfer
     /// The received image, which takes the status icon's place once added.
     let preview: NSImage?
 
-    init(_ transfer: CommaNotchScenePayloadAirDropTransfer) {
+    init(_ transfer: TildeNotchScenePayloadAirDropTransfer) {
         self.transfer = transfer
         preview = transfer.preview.flatMap { Data(base64Encoded: $0) }.flatMap(NSImage.init(data:))
     }
@@ -34,12 +34,12 @@ private enum NotchAirDropMetrics {
 }
 
 /// Compact: the toast's status icon and title; the image once it was added.
-struct CommaNotchAirDropLeadingSlotView: View {
+struct TildeNotchAirDropLeadingSlotView: View {
     private static let visualSize: CGFloat = 20
     private static let spacing: CGFloat = 8
     private static let fontSize: CGFloat = 12
 
-    let presentation: CommaNotchAirDropPresentation
+    let presentation: TildeNotchAirDropPresentation
     let availableWidth: CGFloat
 
     /// The slot's width for a title: at least `minimum`, and wide enough for a
@@ -55,7 +55,7 @@ struct CommaNotchAirDropLeadingSlotView: View {
 
     var body: some View {
         HStack(spacing: Self.spacing) {
-            CommaNotchAirDropVisual(presentation: presentation, iconSize: 15, cornerRadius: 5)
+            TildeNotchAirDropVisual(presentation: presentation, iconSize: 15, cornerRadius: 5)
                 .frame(width: Self.visualSize, height: Self.visualSize)
             Text(presentation.transfer.title)
                 .font(.system(size: Self.fontSize, weight: .semibold, design: .rounded))
@@ -68,13 +68,13 @@ struct CommaNotchAirDropLeadingSlotView: View {
 }
 
 /// Expanded: the toast's status row and the offer's decision.
-struct CommaNotchAirDropExpandedView: View {
-    let presentation: CommaNotchAirDropPresentation
+struct TildeNotchAirDropExpandedView: View {
+    let presentation: TildeNotchAirDropPresentation
     let onDecide: (Bool) -> Void
 
     var body: some View {
         HStack(spacing: 10) {
-            CommaNotchAirDropVisual(presentation: presentation, iconSize: 20, cornerRadius: 10)
+            TildeNotchAirDropVisual(presentation: presentation, iconSize: 20, cornerRadius: 10)
                 .frame(
                     width: NotchAirDropMetrics.visualSize,
                     height: NotchAirDropMetrics.visualSize
@@ -97,8 +97,8 @@ struct CommaNotchAirDropExpandedView: View {
             if let accept = presentation.transfer.acceptLabel,
                let decline = presentation.transfer.declineLabel
             {
-                CommaNotchAirDropButton(title: decline, emphasized: false) { onDecide(false) }
-                CommaNotchAirDropButton(title: accept, emphasized: true) { onDecide(true) }
+                TildeNotchAirDropButton(title: decline, emphasized: false) { onDecide(false) }
+                TildeNotchAirDropButton(title: accept, emphasized: true) { onDecide(true) }
             }
         }
         .padding(NotchAirDropMetrics.cardPadding)
@@ -125,8 +125,8 @@ struct CommaNotchAirDropExpandedView: View {
 }
 
 /// The status icon until the upload succeeds, then the received image.
-private struct CommaNotchAirDropVisual: View {
-    let presentation: CommaNotchAirDropPresentation
+private struct TildeNotchAirDropVisual: View {
+    let presentation: TildeNotchAirDropPresentation
     let iconSize: CGFloat
     let cornerRadius: CGFloat
 
@@ -141,24 +141,24 @@ private struct CommaNotchAirDropVisual: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         } else {
-            CommaNotchAirDropStatusIcon(transfer: presentation.transfer, size: iconSize)
+            TildeNotchAirDropStatusIcon(transfer: presentation.transfer, size: iconSize)
         }
     }
 }
 
 /// The toast's status icon for each phase.
-private struct CommaNotchAirDropStatusIcon: View {
-    let transfer: CommaNotchScenePayloadAirDropTransfer
+private struct TildeNotchAirDropStatusIcon: View {
+    let transfer: TildeNotchScenePayloadAirDropTransfer
     let size: CGFloat
 
     var body: some View {
         switch transfer.phase {
         case .offer:
-            CommaNotchAirDropGlyph()
+            TildeNotchAirDropGlyph()
                 .frame(width: size, height: size)
                 .foregroundStyle(.white.opacity(0.9))
         case .receiving:
-            CommaNotchAirDropProgressRing(fraction: transfer.progress)
+            TildeNotchAirDropProgressRing(fraction: transfer.progress)
                 .frame(width: size, height: size)
         case .completed:
             Image(systemName: "checkmark.circle.fill")
@@ -174,7 +174,7 @@ private struct CommaNotchAirDropStatusIcon: View {
 
 /// Central Icons' `IconAirdrop` (24pt grid, 2pt round strokes): a center dot
 /// inside two arcs that open toward the bottom.
-private struct CommaNotchAirDropGlyph: View {
+private struct TildeNotchAirDropGlyph: View {
     var body: some View {
         GeometryReader { proxy in
             let unit = min(proxy.size.width, proxy.size.height) / 24
@@ -200,7 +200,7 @@ private struct CommaNotchAirDropGlyph: View {
 
 /// Byte progress arrives about once a second and the ring eases between
 /// readings; without a known size it spins like the toast's loading icon.
-private struct CommaNotchAirDropProgressRing: View {
+private struct TildeNotchAirDropProgressRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let fraction: Double?
     @State private var spinning = false
@@ -229,7 +229,7 @@ private struct CommaNotchAirDropProgressRing: View {
     }
 }
 
-private struct CommaNotchAirDropButton: View {
+private struct TildeNotchAirDropButton: View {
     let title: String
     let emphasized: Bool
     let action: () -> Void

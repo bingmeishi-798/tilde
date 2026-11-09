@@ -352,7 +352,7 @@ Theorems state the external contracts they need as explicit hypotheses:
 faithful call arguments, resource identity, response association, storage observations, and public confirmation reporting.
 Lean state transitions and their work-preservation results are proof obligations, not external assumptions.
 The proof does not inspect external source code or certify that external implementations satisfy these contracts.
-It does not claim a complete Actor-to-product refinement. The open composition is [issue #1799](https://github.com/AFK-surf/Comma/issues/1799).
+It does not claim a complete Actor-to-product refinement. The open composition is outside this model's scope.
 
 `WorkLeanBoundary.NativeProductRun.refinement` combines the two product safety properties over one finite storage history.
 `InputOccurrence.conserved` connects each declared input to a Lean submission and landed CAS, then derives its generated record and current backing.
@@ -461,7 +461,7 @@ mix test test/snapshot_encoding_test.exs --include activation_latency
 Run the actual actor reproduction from `systems`:
 
 ```sh
-export SALIX_TEST_DB_PORT=55471 COMMA_TEST_DB_PORT=55471 \
+export SALIX_TEST_DB_PORT=55471 TILDE_TEST_DB_PORT=55471 \
 BILLING_TEST_DB_PORT=55471 BRIDGE_TEST_DB_PORT=55471 \
 ALERT_ROUTER_TEST_DB_PORT=55471
 MIX_ENV=test mix ecto.create --quiet
@@ -710,7 +710,7 @@ cc -O2 -c profile/sha256.c -I"$(lean --print-prefix)/include" -o profile/sha256.
 lake build profile && .lake/build/bin/profile path/to/snapshot.etf
 ```
 
-The snapshot is the plain ETF `SalixAgent.InternalSession.persist/1` returns (or its `{:comma_internal_session, 3, state}` envelope).
+The snapshot is the plain ETF `SalixAgent.InternalSession.persist/1` returns (or its `{:tilde_internal_session, 3, state}` envelope).
 
 Run `lake env lean --run scripts/bench-tool-history.lean` to compare Chat Completions projection time for distinct and reused tool-call IDs.
 These are interpreter microbenchmarks, not native NIF or end-to-end latency.

@@ -1,7 +1,7 @@
 defmodule SalixAgent.ModelDiscovery do
   @moduledoc "Bounded, read-only discovery of a user's provider models."
 
-  @protocols ~w(responses chat_completions anthropic)
+  @protocols ~w(responses chat_completions anthropic audio_transcriptions)
   @body_limit 2_000_000
 
   def discover(%{"account_pool" => pool} = attrs, tenant)
@@ -113,6 +113,10 @@ defmodule SalixAgent.ModelDiscovery do
         is_binary(key) -> [{"authorization", "Bearer " <> key}]
         true -> []
       end
+
+    # OpenCode-style gateways reject a request without a session id
+    # (HTTP 400 missing session header). Discovery is a single read.
+    headers = headers ++ [{"x-opencode-session", "tilde-model-discovery"}]
 
     params =
       if anthropic,

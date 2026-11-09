@@ -8,7 +8,7 @@ import {
   statusMenuClientFrameSchema,
   type StatusMenuHostFrame,
   type StatusMenuRow,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { app } from "electron";
 import log from "electron-log/main";
 import { realMainClock } from "./clock";
@@ -39,7 +39,7 @@ interface NativeStatusMenuServiceOptions {
 export const STATUS_MENU_STOP_TIMEOUT_MS = 2_000;
 
 /**
- * The macOS menu-bar item, drawn by the menu-bar helper (`CommaMenuBarHost`),
+ * The macOS menu-bar item, drawn by the menu-bar helper (`TildeMenuBarHost`),
  * whose main thread is otherwise idle, so hovering the menu never waits on Main.
  *
  * The helper starts with the first menu, gets each new menu, and stops when
@@ -181,7 +181,7 @@ export class NativeStatusMenuService {
 }
 
 const MENU_BAR_HOST_RELATIVE_EXECUTABLE_PATH =
-  "native/macos/CommaMenuBarHost.app/Contents/MacOS/CommaMenuBarHost";
+  "native/macos/TildeMenuBarHost.app/Contents/MacOS/TildeMenuBarHost";
 /** The helper gets no credential or session: only what AppKit and the locale need. */
 const MENU_BAR_HOST_ENVIRONMENT_KEYS = ["LANG", "LC_ALL", "LC_CTYPE", "PATH"] as const;
 

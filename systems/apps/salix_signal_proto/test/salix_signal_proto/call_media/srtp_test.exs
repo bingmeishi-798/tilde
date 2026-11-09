@@ -37,7 +37,7 @@ defmodule SalixSignalProto.CallMedia.SrtpTest do
       {:ok, cases: v["cases"], ctx: ctx}
     end
 
-    test "Comma protects every packet exactly as libsrtp does", %{cases: cases, ctx: ctx} do
+    test "Tilde protects every packet exactly as libsrtp does", %{cases: cases, ctx: ctx} do
       Enum.reduce(cases, ctx, fn c, ctx ->
         plain = Vectors.hex!(c["plain"])
         expected = Vectors.hex!(c["protected"])
@@ -53,7 +53,7 @@ defmodule SalixSignalProto.CallMedia.SrtpTest do
       end)
     end
 
-    test "Comma opens libsrtp output across the wrap and rejects replays", %{
+    test "Tilde opens libsrtp output across the wrap and rejects replays", %{
       cases: cases,
       ctx: ctx
     } do

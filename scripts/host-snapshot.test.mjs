@@ -23,7 +23,7 @@ test("the guests of a host share snapshots through its store", async () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "host snapshot-")));
   try {
     const shared = join(root, "cache");
-    const store = join(shared, "comma-snapshots");
+    const store = join(shared, "tilde-snapshots");
     mkdirSync(store, { recursive: true });
     const job = async (name, inputs) => {
       const home = join(root, name, "home");

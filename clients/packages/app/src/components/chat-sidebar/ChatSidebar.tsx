@@ -1,9 +1,9 @@
 import { openMiniAppRunLink } from "../../miniAppRunLink";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import { useApplicationMenu } from "../application-menu/useApplicationMenu";
 import { useTaskSummary } from "../tasks/useTaskArchive";
 import { openUrlInExternalBrowser } from "../chat/thread/inline/linkActions";
-import { Button } from "@comma/ui/components/Button";
+import { Button } from "@tilde/ui/components/Button";
 import {
   BranchIcon,
   ConsoleSimpleIcon,
@@ -13,30 +13,30 @@ import {
   MacbookIcon,
   SquareGridCircleIcon,
   WindowAppIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { DeviceScreenPanel } from "../remote-screen/DeviceScreenPanel";
 import { SidebarMiniApp } from "../apps/SidebarMiniApp";
 import { miniAppWindowRoute, useMiniAppWindows } from "../apps/miniAppOpen";
-import { taskStatusBucket, taskStatusIcon } from "@comma/ui/components/task-workspace";
+import { taskStatusBucket, taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import {
   RightSidebar,
   RightSidebarBrowserToolbar,
   RightSidebarToolbarButton,
   type RightSidebarTab,
-} from "@comma/ui/components/right-sidebar";
-import { appKeybindingKeycaps } from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/right-sidebar";
+import { appKeybindingKeycaps } from "@tilde/ui/components/settings-shortcut";
 import {
   claimToastObstructionRight,
   releaseToastObstructionRight,
   toast,
-} from "@comma/ui/components/toast";
-import { useNativeSurfaceSuppressed } from "@comma/ui/components/native-surface/nativeSurfaceSuppression";
-import { useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/ui/components/toast";
+import { useNativeSurfaceSuppressed } from "@tilde/ui/components/native-surface/nativeSurfaceSuppression";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   type BrowserSidebarInspectResult,
   type BrowserSidebarState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useNavigate } from "@tanstack/react-router";
 import {
   useCallback,
@@ -48,7 +48,7 @@ import {
   type CSSProperties,
 } from "react";
 import { flushSync } from "react-dom";
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { ShellIconButton } from "../ShellIconButton";
 import {
   BrowserImportDialog,
@@ -56,15 +56,15 @@ import {
   dismissBrowserImportOffer,
 } from "../chat/BrowserImportDialog";
 import { BrowserPasskeyDialog } from "../chat/BrowserPasskeyDialog";
-import { commaChatSidebarMaxWidth, commaChatSidebarMinWidth } from "../shellGeometry";
-import { useOptionalAppShortcutBinding } from "../shortcuts/commaAppShortcuts";
+import { tildeChatSidebarMaxWidth, tildeChatSidebarMinWidth } from "../shellGeometry";
+import { useOptionalAppShortcutBinding } from "../shortcuts/tildeAppShortcuts";
 import {
   ConversationView,
   type ConversationViewActions,
 } from "../chat/conversation/ConversationView";
 import { type TasksFilterLink, useOpenTasksFilter } from "../tasks/taskChips";
-import type { ChatConversationFile } from "@comma/chat-contract";
-import type { AttachmentUploadInput, ChatConversationRef } from "@comma/core/chat";
+import type { ChatConversationFile } from "@tilde/chat-contract";
+import type { AttachmentUploadInput, ChatConversationRef } from "@tilde/core/chat";
 import { useChatRegistry } from "../chat/ChatProvider";
 import { useConversation } from "../chat/conversation/useConversation";
 import { useWorkspaceSkills } from "../chat/useWorkspaceSkills";
@@ -94,7 +94,7 @@ import {
   sessionParticipantName,
 } from "../chat/session-history/SessionHistory";
 import { useRouterDisplayName } from "../router-identity/RouterIdentityProvider";
-import { useCommaClientSettings } from "../commaClientSettings";
+import { useTildeClientSettings } from "../tildeClientSettings";
 import { needsDesktopApp, requestDesktopApp } from "../DesktopAppPrompt";
 
 const nativeBrowserUnavailable =
@@ -142,7 +142,7 @@ export function ChatSidebar({
         primaryContentMinWidth === undefined
           ? undefined
           : ({
-              "--comma-primary-content-min-width": `${primaryContentMinWidth}px`,
+              "--tilde-primary-content-min-width": `${primaryContentMinWidth}px`,
             } as CSSProperties)
       }
       onOpenChat={(target) => {
@@ -160,7 +160,7 @@ export function ChatSidebar({
 export function ChatSidebarSurface({
   hostClampsRenderedWidth = false,
   maxWidth,
-  minWidth = commaChatSidebarMinWidth,
+  minWidth = tildeChatSidebarMinWidth,
   resizeEdge = "left",
   resizeHandleAppearance = "divider",
   resizeWidthMultiplier = 1,
@@ -184,9 +184,9 @@ export function ChatSidebarSurface({
   onOpenTasksFilter?: ((filter: TasksFilterLink) => void) | undefined;
 }) {
   const registry = useChatRegistry();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const routerName = useRouterDisplayName();
-  const { settings } = useCommaClientSettings();
+  const { settings } = useTildeClientSettings();
   const {
     activeHost,
     activeSession,
@@ -225,7 +225,7 @@ export function ChatSidebarSurface({
   // (and stealing clicks from under) the overlay.
   const nativeSurfaceSuppressed = useNativeSurfaceSuppressed();
   const { setWidth, width } = useChatSidebarWidth();
-  const resolvedMaxWidth = Math.max(minWidth, maxWidth ?? commaChatSidebarMaxWidth);
+  const resolvedMaxWidth = Math.max(minWidth, maxWidth ?? tildeChatSidebarMaxWidth);
   const handleWidthChange = useCallback(
     (nextWidth: number) => setWidth(Math.min(nextWidth, resolvedMaxWidth)),
     [resolvedMaxWidth, setWidth]
@@ -782,7 +782,7 @@ export function ChatSidebarToggle() {
 
   return (
     <ShellIconButton
-      className="comma-chat-sidebar-toggle"
+      className="tilde-chat-sidebar-toggle"
       expanded={isOpen}
       icon="column-wide-add"
       label="New tab"
@@ -800,7 +800,7 @@ function ChatSidebarEmptyState({
 }: {
   onCreateBrowserTab: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <div
@@ -909,7 +909,7 @@ function ChatSidebarConversation({
   return (
     <div
       aria-label={target.title ? `Chat: ${target.title}` : "Child chat"}
-      className="comma-chat-sidebar-chat"
+      className="tilde-chat-sidebar-chat"
       data-testid={`chat-sidebar-conversation-${target.conversationId}`}
       id="chat-sidebar-chat-panel"
       role="tabpanel"
@@ -921,7 +921,7 @@ function ChatSidebarConversation({
         conversationId={target.conversationId}
         draftSource={conversation.draftSource}
         onOpenConversationRef={onOpenConversationRef}
-        onOpenInCommaBrowser={onOpenBrowser}
+        onOpenInTildeBrowser={onOpenBrowser}
         onOpenTasksFilter={onOpenTasksFilter}
         skills={skills}
         state={conversation.state}
@@ -993,7 +993,7 @@ function BrowserNewTabPanel({
   return (
     <section
       aria-label="Browser"
-      className="comma-chat-sidebar-browser"
+      className="tilde-chat-sidebar-browser"
       id={`chat-sidebar-browser-panel-${page.id}`}
       role="tabpanel"
     >
@@ -1010,7 +1010,7 @@ function BrowserNewTabPanel({
         onForward={() => undefined}
         onReload={() => undefined}
       />
-      <div className="comma-chat-sidebar-browser-unavailable">
+      <div className="tilde-chat-sidebar-browser-unavailable">
         <p>Search or enter a URL to open a page.</p>
       </div>
     </section>
@@ -1050,7 +1050,7 @@ function BrowserSidebarPanel({
   visible: boolean;
 }) {
   const bridge = getNativeBridge();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [unavailableReason, setUnavailableReason] = useState<string | undefined>(
     bridge.platform === "electron" ? undefined : nativeBrowserUnavailable
   );
@@ -1246,7 +1246,7 @@ function BrowserSidebarPanel({
   return (
     <section
       aria-label="Browser"
-      className="comma-chat-sidebar-browser"
+      className="tilde-chat-sidebar-browser"
       data-visible={visible ? "true" : "false"}
       hidden={!visible}
       id={`chat-sidebar-browser-panel-${page.id}`}
@@ -1589,9 +1589,9 @@ function NativeBrowserViewport({
     if (rect.width < 1 || rect.height < 1) return undefined;
     // Read the live DOM width, including an uncommitted drag preview. Do not
     // capture shared width here: that used to reinstall observers every frame.
-    const sidebar = element.closest<HTMLElement>(".comma-chat-sidebar");
+    const sidebar = element.closest<HTMLElement>(".tilde-chat-sidebar");
     const liveWidth = Number.parseFloat(
-      sidebar?.style.getPropertyValue("--comma-chat-sidebar-width") ?? ""
+      sidebar?.style.getPropertyValue("--tilde-chat-sidebar-width") ?? ""
     );
     const width = Math.min(
       rect.width,
@@ -2079,8 +2079,8 @@ function NativeBrowserViewport({
       typeof ResizeObserver === "undefined"
         ? undefined
         : new ResizeObserver(scheduleSync);
-    const sidebar = element.closest(".comma-chat-sidebar");
-    const surface = sidebar?.querySelector(":scope > .comma-chat-sidebar-surface");
+    const sidebar = element.closest(".tilde-chat-sidebar");
+    const surface = sidebar?.querySelector(":scope > .tilde-chat-sidebar-surface");
     // The surface slides in by transform, which moves the view's box without
     // resizing it: place the native view again once the slide ends.
     const syncAfterSidebarTransition = (event: Event) => {
@@ -2123,7 +2123,7 @@ function NativeBrowserViewport({
   return (
     <div
       aria-label="Browser content"
-      className="comma-chat-sidebar-browser-viewport"
+      className="tilde-chat-sidebar-browser-viewport"
       ref={elementRef}
     >
       {suppressionSnapshotUrl ? (
@@ -2132,7 +2132,7 @@ function NativeBrowserViewport({
         // any other page content.
         <img
           alt=""
-          className="comma-chat-sidebar-browser-snapshot"
+          className="tilde-chat-sidebar-browser-snapshot"
           ref={suppressionSnapshotRef}
           src={suppressionSnapshotUrl}
         />
@@ -2150,9 +2150,9 @@ function BrowserUnavailable({
   reason: string;
   url: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
-    <div className="comma-chat-sidebar-browser-unavailable">
+    <div className="tilde-chat-sidebar-browser-unavailable">
       <p>{reason}</p>
       {needsDesktopApp() ? (
         <Button
@@ -2209,7 +2209,7 @@ function SidebarTaskIcon({ target }: { target: ChatSidebarConversationTarget }) 
   const task = useTaskSummary(target.groupId, target.conversationId);
   return (
     <span
-      className="comma-inline-task-icon"
+      className="tilde-inline-task-icon"
       data-task-status={task?.status ?? "unknown"}
     >
       {taskStatusIcon(taskStatusBucket(task?.status ?? "unknown"))}

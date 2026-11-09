@@ -11,7 +11,7 @@ defmodule SalixAnalytics.EventArchiveClickHouseTest do
 
   Opt in with `mix test --include clickhouse` against a live server:
 
-      docker run -d --rm --name comma-clickhouse-test -p 8123:8123 \\
+      docker run -d --rm --name tilde-clickhouse-test -p 8123:8123 \\
         -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:24.8
   """
 

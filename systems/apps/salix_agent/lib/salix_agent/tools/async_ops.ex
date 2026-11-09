@@ -75,7 +75,7 @@ defmodule SalixAgent.Tools.AsyncOps do
        @visible_request_opts},
       {"location.request",
        "Ask for location when precise coordinates are needed; for city-level weather, ask for the city instead. " <>
-         "Location requests are unavailable in Comma Telegram. Ask for a city in a text reply instead. " <>
+         "Location requests are unavailable in Tilde Telegram. Ask for a city in a text reply instead. " <>
          "In the internal host app, creates a location request with an auto-wait for the user's response.",
        &__MODULE__.request_location/2, @user_interaction_auto_wait_seconds,
        @visible_request_opts},

@@ -101,7 +101,7 @@ export const Icons: Story = {
   play: async ({ canvasElement }) => {
     const documentElement = canvasElement.ownerDocument.documentElement;
     const originalFontSize = documentElement.style.fontSize;
-    const originalPreference = documentElement.getAttribute("data-comma-font-size");
+    const originalPreference = documentElement.getAttribute("data-tilde-font-size");
     const preferences = [
       { name: "small", rootFontSize: 14.4 },
       { name: "default", rootFontSize: 16 },
@@ -111,7 +111,7 @@ export const Icons: Story = {
 
     try {
       for (const preference of preferences) {
-        documentElement.setAttribute("data-comma-font-size", preference.name);
+        documentElement.setAttribute("data-tilde-font-size", preference.name);
         documentElement.style.fontSize = `${preference.rootFontSize}px`;
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -119,8 +119,8 @@ export const Icons: Story = {
           const button = canvasElement.querySelector<HTMLElement>(
             `[data-icon-slot-size="${size}"]`
           );
-          const slot = button?.querySelector<HTMLElement>(".comma-icon-slot");
-          const icon = slot?.querySelector<SVGElement>("svg[data-comma-icon]");
+          const slot = button?.querySelector<HTMLElement>(".tilde-icon-slot");
+          const icon = slot?.querySelector<SVGElement>("svg[data-tilde-icon]");
 
           await expect(button).not.toBeNull();
           await expect(slot).not.toBeNull();
@@ -138,9 +138,9 @@ export const Icons: Story = {
     } finally {
       documentElement.style.fontSize = originalFontSize;
       if (originalPreference === null) {
-        documentElement.removeAttribute("data-comma-font-size");
+        documentElement.removeAttribute("data-tilde-font-size");
       } else {
-        documentElement.setAttribute("data-comma-font-size", originalPreference);
+        documentElement.setAttribute("data-tilde-font-size", originalPreference);
       }
     }
   },

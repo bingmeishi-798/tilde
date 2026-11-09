@@ -545,7 +545,7 @@ defmodule SalixAgent.Tailnet.Owner do
   defp cleared_body(_state, status) when is_map(status),
     do: %{"state" => nil, "approved" => false, "status" => Map.put(status, "auth_url", nil)}
 
-  # A DNS label: "comma-" and the Group's own part of its id.
+  # A DNS label: "tilde-" and the Group's own part of its id.
   @doc false
   def hostname(group_id) do
     suffix =
@@ -556,7 +556,7 @@ defmodule SalixAgent.Tailnet.Owner do
       |> String.replace(~r/[^a-z0-9-]/, "")
       |> String.slice(-16, 16)
 
-    "comma-" <> suffix
+    "tilde-" <> suffix
   end
 
   defp now, do: SystemsClock.monotonic_time(:millisecond)

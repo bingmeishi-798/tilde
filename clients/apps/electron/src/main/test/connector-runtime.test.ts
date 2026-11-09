@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { testEpoch } from "@comma/test-utils/test-clock";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 import { MainCredentialGate } from "../modules/session/main-credential-gate";
 import type { MainSessionTransportAuthority } from "../modules/session/main-session-transport";
 import {
@@ -44,14 +44,14 @@ function removal(path: string) {
   return removed.promise;
 }
 
-const AUDIENCE = "https://comma.test";
+const AUDIENCE = "https://tilde.test";
 /** The delay of the runtime's status polls, which tells them from its other timers. */
 const POLL_MS = 10;
 
 let tempDir = "";
 
 beforeEach(async () => {
-  tempDir = await mkdtemp(join(tmpdir(), "comma-connector-runtime-"));
+  tempDir = await mkdtemp(join(tmpdir(), "tilde-connector-runtime-"));
   await writeFile(join(tempDir, "synch"), "#!/bin/sh\n", { mode: 0o755 });
 });
 
@@ -60,7 +60,7 @@ afterEach(async () => {
 });
 
 interface InstanceFile {
-  comma: { workspace_id: string };
+  tilde: { workspace_id: string };
   connector: {
     connector_token: string;
     device: boolean;
@@ -92,7 +92,7 @@ function createSessionHarness() {
       token,
       userId: "usr_1",
     });
-  signIn("sess_1", "comma_sess_token_1");
+  signIn("sess_1", "tilde_sess_token_1");
   const session: MainSessionTransportAuthority = {
     authority,
     reportUnauthorized: vi.fn(async () => undefined),
@@ -132,7 +132,7 @@ function createTokenEndpoint({
       typeof input === "string" || input instanceof URL ? String(input) : input.url
     );
     const match = url.pathname.match(
-      /^\/v1\/comma\/workspaces\/([^/]+)\/connector-token$/
+      /^\/v1\/tilde\/workspaces\/([^/]+)\/connector-token$/
     );
     if (!match) {
       return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
@@ -149,7 +149,7 @@ function createTokenEndpoint({
       });
     }
     requests.push({
-      session: new Headers(init?.headers).get("x-comma-test-session"),
+      session: new Headers(init?.headers).get("x-tilde-test-session"),
       body,
       workspaceId,
     });
@@ -171,7 +171,7 @@ function createTokenEndpoint({
     minted += 1;
     return new Response(
       JSON.stringify({
-        alias: "comma",
+        alias: "tilde",
         device_id:
           typeof body.stable_device_id === "string"
             ? body.stable_device_id
@@ -277,7 +277,7 @@ function createRuntimeHarness(
   const isPoll = (timer: Timer) => timer.ms === POLL_MS;
   const runtime = new WorkspaceConnectorRuntimeService({
     ...(options.clientControl ? { clientControl: options.clientControl } : {}),
-    computerUseHelperApp: join(tempDir, "Comma Computer Use.app"),
+    computerUseHelperApp: join(tempDir, "Tilde Computer Use.app"),
     connectorFileRoot: join(tempDir, "home"),
     connectorsRootDir: join(tempDir, "connectors"),
     core: mainCoreRequests(
@@ -290,8 +290,8 @@ function createRuntimeHarness(
       ? { onScopeStateChanged: options.onScopeStateChanged }
       : {}),
     readyTimeoutMs: options.readyTimeoutMs ?? 2_000,
-    runtimeNamespace: "@comma-staging",
-    runtimeRoot: join(tempDir, "@comma-staging"),
+    runtimeNamespace: "@tilde-staging",
+    runtimeRoot: join(tempDir, "@tilde-staging"),
     session,
     // Its deadlines read the test's clock; status polls (`poll`), mint retries and the credential watch (`renewal`)
     // run when the test runs them.
@@ -319,7 +319,7 @@ function createRuntimeHarness(
       const config =
         text === undefined ? undefined : (JSON.parse(text) as InstanceFile);
       if (
-        config?.comma.workspace_id === workspaceId &&
+        config?.tilde.workspace_id === workspaceId &&
         (!token || config.connector.connector_token === token)
       ) {
         found = { path, config };
@@ -393,20 +393,20 @@ describe("WorkspaceConnectorRuntimeService", () => {
       workspace_id: "wsp_alpha",
     });
     expect(config.electron).toMatchObject({
-      computer_use_helper_app: join(tempDir, "Comma Computer Use.app"),
+      computer_use_helper_app: join(tempDir, "Tilde Computer Use.app"),
       env: {
-        COMMA_CLIENT_CONTROL_TOKEN: "control",
-        COMMA_CLIENT_CONTROL_URL: "http://127.0.0.1:9/control",
+        TILDE_CLIENT_CONTROL_TOKEN: "control",
+        TILDE_CLIENT_CONTROL_URL: "http://127.0.0.1:9/control",
         SYNCH_DATA_DIR: join(tempDir, "synchronicity"),
       },
       local_file_index_root: join(tempDir, "local-file-index"),
-      runtime_namespace: "@comma-staging",
+      runtime_namespace: "@tilde-staging",
     });
-    // The agents' `comma` is the station's own command; `synch` the app's.
+    // The agents' `tilde` is the station's own command; `synch` the app's.
     await expect(
-      readFile(join(config.electron.bin_dir, "comma"), "utf8")
+      readFile(join(config.electron.bin_dir, "tilde"), "utf8")
     ).resolves.toContain(
-      `'${join(tempDir, "station", "stillfail-station")}' comma-client`
+      `'${join(tempDir, "station", "stillfail-station")}' tilde-client`
     );
     await expect(
       readFile(join(config.electron.bin_dir, "synch"), "utf8")
@@ -438,7 +438,7 @@ describe("WorkspaceConnectorRuntimeService", () => {
     control = { endpoint: "http://127.0.0.1:9/control", token: "control" };
     retry.run();
     const { config } = await harness.instance("wsp_alpha");
-    expect(config.electron.env.COMMA_CLIENT_CONTROL_TOKEN).toBe("control");
+    expect(config.electron.env.TILDE_CLIENT_CONTROL_TOKEN).toBe("control");
     await harness.runtime.close();
   });
 
@@ -664,7 +664,7 @@ describe("WorkspaceConnectorRuntimeService", () => {
     await harness.poll();
     await first;
 
-    harness.signIn("sess_2", "comma_sess_token_2");
+    harness.signIn("sess_2", "tilde_sess_token_2");
     const second = harness.runtime.registrationTarget("wsp_alpha");
     await harness.instance("wsp_alpha", "salix_tok_2");
     expect(harness.endpoint.requests.at(-1)).toMatchObject({
@@ -705,7 +705,7 @@ describe("WorkspaceConnectorRuntimeService", () => {
     await writeFile(
       leftover,
       JSON.stringify({
-        comma: { workspace_id: "wsp_old" },
+        tilde: { workspace_id: "wsp_old" },
         connector: { connector_token: "salix_tok_old", server: "wss://salix.test" },
       })
     );
@@ -770,7 +770,7 @@ describe("WorkspaceConnectorRuntimeService", () => {
 
   it("copies the station enrollment command the server gives", async () => {
     const command =
-      "curl -fsSL https://comma.test/stations/install.sh | sh -s -- tok.secret";
+      "curl -fsSL https://tilde.test/stations/install.sh | sh -s -- tok.secret";
     const harness = createRuntimeHarness({
       installResponse: { kind: "station", install_command: command, expires_at: 1 },
     });

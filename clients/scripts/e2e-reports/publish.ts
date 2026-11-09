@@ -411,7 +411,7 @@ export function buildGithubMetadata({
   env?: NodeJS.ProcessEnv;
   event?: JsonRecord;
 }): GithubMetadata {
-  const repository = env.GITHUB_REPOSITORY ?? "AFK-surf/Comma";
+  const repository = env.GITHUB_REPOSITORY ?? "AFK-surf/Tilde";
   const runId = env.GITHUB_RUN_ID ?? "local";
   const runAttempt = env.GITHUB_RUN_ATTEMPT ?? "1";
   const serverUrl = env.GITHUB_SERVER_URL ?? "https://github.com";
@@ -1071,14 +1071,14 @@ export async function main(
 ): ReturnType<typeof publishToR2> {
   const args = parseArgs(argv);
   const target = args.target;
-  const status = mapOutcomeToStatus(args.status ?? env.COMMA_E2E_REPORT_STATUS);
+  const status = mapOutcomeToStatus(args.status ?? env.TILDE_E2E_REPORT_STATUS);
 
   if (!target) throw new Error("--target is required");
 
   const finishedAt = new Date().toISOString();
   const summary = await buildSummary(args["json-report"], status);
   const startedAt =
-    env.COMMA_E2E_REPORT_STARTED_AT ??
+    env.TILDE_E2E_REPORT_STARTED_AT ??
     new Date(new Date(finishedAt).getTime() - summary.durationMs).toISOString();
   const collectOptions: { target: string; reportDir?: string; resultsDir?: string } = {
     target,

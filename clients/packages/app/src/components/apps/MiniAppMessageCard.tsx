@@ -1,11 +1,11 @@
-import type { ChatMessagePart } from "@comma/chat-contract";
-import { useCall, type MiniAppVisibility } from "@comma/core-client";
-import { taskStatusBucket } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { SquareGridCircleIcon } from "@comma/ui/components/icons";
-import { MiniAppCard } from "@comma/ui/components/mini-apps";
-import { toast } from "@comma/ui/components/toast";
+import type { ChatMessagePart } from "@tilde/chat-contract";
+import { useCall, type MiniAppVisibility } from "@tilde/core-client";
+import { taskStatusBucket } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { SquareGridCircleIcon } from "@tilde/ui/components/icons";
+import { MiniAppCard } from "@tilde/ui/components/mini-apps";
+import { toast } from "@tilde/ui/components/toast";
 import {
   createContext,
   memo,
@@ -146,7 +146,7 @@ export function MiniAppMessageCard({ part, live, groupId, workspaceId }: Props) 
 }
 
 function LiveMiniAppCard({ part, groupId, workspaceId }: Omit<Props, "live">) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const sidebar = useOptionalChatSidebar();
@@ -273,7 +273,7 @@ function GoneMiniAppCard({
   kind: "unavailable" | "disabled";
   name: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <output
       className="flex w-fit max-w-[min(100%,var(--container-md))] items-center gap-md rounded-2xl bg-secondary px-lg py-md ring-1 ring-secondary"
@@ -322,7 +322,7 @@ export function PublishDialog({
   version: number;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const [visibility, setVisibility] = useState<MiniAppVisibility>("workspace");
   const publish = () => {

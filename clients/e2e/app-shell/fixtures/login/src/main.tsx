@@ -1,6 +1,6 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
-import { Login } from "@comma/ui/components/login";
+import { Login } from "@tilde/ui/components/login";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";
@@ -17,7 +17,7 @@ function LoginFixture() {
     <main className="min-h-screen bg-primary p-8 text-primary">
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         code={code}
         onCodeChange={setCode}
         onCodeComplete={setCompletedCode}

@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 export type WorkbenchEvidenceType =
   | "result"
   | "event"

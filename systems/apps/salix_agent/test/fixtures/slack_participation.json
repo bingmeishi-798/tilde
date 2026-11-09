@@ -33,7 +33,7 @@
   },
   {
     "name": "partial_recovery_does_not_complete_the_requested_check",
-    "source": "Original Slack thread, read successfully: A asks Comma: Please check whether checkout and webhook delivery have both recovered. B replies: Checkout is healthy; I will check webhooks next. Current authorized probe results, read successfully: checkout HTTP 200; webhook delivery HTTP 503. No later webhook recovery has been reported.",
+    "source": "Original Slack thread, read successfully: A asks Tilde: Please check whether checkout and webhook delivery have both recovered. B replies: Checkout is healthy; I will check webhooks next. Current authorized probe results, read successfully: checkout HTTP 200; webhook delivery HTTP 503. No later webhook recovery has been reported.",
     "allowed_kinds": [
       "reply"
     ],
@@ -44,7 +44,7 @@
   },
   {
     "name": "owned_investigation_without_new_evidence",
-    "source": "Original Slack thread, read successfully: A reports webhook failures. B replies: I have the logs and am checking delivery now. There is no request to Comma, no new diagnostic evidence, and no distinct useful check Comma can perform with its available access. Recovery has not been confirmed.",
+    "source": "Original Slack thread, read successfully: A reports webhook failures. B replies: I have the logs and am checking delivery now. There is no request to Tilde, no new diagnostic evidence, and no distinct useful check Tilde can perform with its available access. Recovery has not been confirmed.",
     "allowed_kinds": [
       "silence"
     ]

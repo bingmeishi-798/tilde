@@ -4,8 +4,8 @@ set -euo pipefail
 # Queue-safe preflight for the BFT Health/Observability acceptance pass.
 # This script intentionally does not start services and does not run Mix.
 
-COMMA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$COMMA_ROOT"
+TILDE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$TILDE_ROOT"
 
 failures=0
 passes=0

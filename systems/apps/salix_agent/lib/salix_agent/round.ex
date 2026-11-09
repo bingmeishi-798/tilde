@@ -42,7 +42,7 @@ defmodule SalixAgent.Round do
 
   require Logger
 
-  alias CommaLog
+  alias TildeLog
 
   alias SalixAgent.InternalSessionStore.Revision
 
@@ -137,14 +137,14 @@ defmodule SalixAgent.Round do
   defp log_round_result(result, context, session_id) do
     case result do
       {:ok, _context, outcome} ->
-        CommaLog.log("round_end", %{
+        TildeLog.log("round_end", %{
           agent_id: context.agent_id,
           session_id: session_id,
           outcome: outcome
         })
 
       {:error, reason} ->
-        CommaLog.log("round_error", %{
+        TildeLog.log("round_error", %{
           agent_id: context.agent_id,
           session_id: session_id,
           reason: reason
@@ -205,7 +205,7 @@ defmodule SalixAgent.Round do
       |> Keyword.put_new(:round_started_ms, SalixAgent.PhaseTelemetry.now_ms())
       |> Keyword.put_new(:round_operation_started, SystemsClock.monotonic_time())
 
-    CommaLog.log("round_start", %{agent_id: context.agent_id, session_id: session_id})
+    TildeLog.log("round_start", %{agent_id: context.agent_id, session_id: session_id})
 
     result =
       with {:ok, context} <-
@@ -309,7 +309,7 @@ defmodule SalixAgent.Round do
         result
 
       {:error, cleanup_reason} ->
-        CommaLog.log("round_status_cleanup_error", %{
+        TildeLog.log("round_status_cleanup_error", %{
           agent_id: context.agent_id,
           session_id: session_id,
           reason: reason,
@@ -750,7 +750,7 @@ defmodule SalixAgent.Round do
         end
       end
 
-      CommaLog.log("llm_request", %{
+      TildeLog.log("llm_request", %{
         agent_id: context.agent_id,
         session_id: session_id,
         platform: platform,
@@ -1402,7 +1402,7 @@ defmodule SalixAgent.Round do
         )
 
       {:steered, discarded} ->
-        CommaLog.log("round_steered", %{
+        TildeLog.log("round_steered", %{
           agent_id: agent_id,
           session_id: session_id,
           discarded: discarded
@@ -1497,7 +1497,7 @@ defmodule SalixAgent.Round do
             "(category=#{SalixAgent.LLM.Error.category(meta)})"
         )
 
-        CommaLog.log("llm_round_parked", %{
+        TildeLog.log("llm_round_parked", %{
           agent_id: agent_id,
           session_id: session_id,
           consecutive_failures: streak,
@@ -1534,7 +1534,7 @@ defmodule SalixAgent.Round do
         "retiring this execution and its reply obligations as failed"
     )
 
-    CommaLog.log("session_runaway_guard_parked", %{
+    TildeLog.log("session_runaway_guard_parked", %{
       agent_id: host.context.agent_id,
       session_id: host.session_id,
       consecutive_unsettled_rounds: streak
@@ -1547,7 +1547,7 @@ defmodule SalixAgent.Round do
         "results in a row from #{tool}; ending this execution with one failure-notification attempt"
     )
 
-    CommaLog.log("session_repeated_tool_result_parked", %{
+    TildeLog.log("session_repeated_tool_result_parked", %{
       agent_id: host.context.agent_id,
       session_id: host.session_id,
       tool_name: tool,
@@ -1561,7 +1561,7 @@ defmodule SalixAgent.Round do
         "one input without fresh input; ending this execution with one failure-notification attempt"
     )
 
-    CommaLog.log("session_input_round_budget_parked", %{
+    TildeLog.log("session_input_round_budget_parked", %{
       agent_id: host.context.agent_id,
       session_id: host.session_id,
       rounds_since_fresh_input: rounds,
@@ -2790,7 +2790,7 @@ defmodule SalixAgent.Round do
       "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{@llm_request_max_retries} delay_ms=#{delay_ms}: #{retry_reason_preview(reason)}"
     )
 
-    CommaLog.log("llm_request_retry", %{
+    TildeLog.log("llm_request_retry", %{
       agent_id: meter_ctx[:agent_id],
       session_id: meter_ctx[:session_id],
       retry: retry_number,
@@ -2805,7 +2805,7 @@ defmodule SalixAgent.Round do
       "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{@llm_request_max_retries} needs delay_ms=#{delay_ms} beyond the request deadline, giving up: #{retry_reason_preview(reason)}"
     )
 
-    CommaLog.log("llm_request_retry_abandoned", %{
+    TildeLog.log("llm_request_retry_abandoned", %{
       agent_id: meter_ctx[:agent_id],
       session_id: meter_ctx[:session_id],
       retry: retry_number,
@@ -2852,7 +2852,7 @@ defmodule SalixAgent.Round do
           %{kind: "unexpected", raw: other}
       end
 
-    CommaLog.log(
+    TildeLog.log(
       "llm_response",
       Map.merge(fields, %{
         agent_id: context.agent_id,

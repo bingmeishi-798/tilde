@@ -237,7 +237,7 @@ defmodule SalixIM.TriageRouterHandoffBoundaryTest do
       "source_message_id" => ref,
       "agent_group_id" => scope.group_id,
       "triage_delegation" => %{
-        "schema" => "comma.triage-delegation-origin.v1",
+        "schema" => "tilde.triage-delegation-origin.v1",
         "namespace_key" => TriageKeys.namespace_key(namespace),
         "obligation_id" => obligation,
         "index" => 0,
@@ -346,7 +346,7 @@ defmodule SalixIM.TriageRouterHandoffBoundaryTest do
           %{
             "task" => "Inspect source",
             "source_refs" => ["source-A"],
-            "worker_ref" => "comma-agent://" <> worker_id
+            "worker_ref" => "tilde-agent://" <> worker_id
           }
         ]
       })
@@ -522,7 +522,7 @@ defmodule SalixIM.TriageRouterHandoffBoundaryTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,
@@ -542,7 +542,7 @@ defmodule SalixIM.TriageRouterHandoffBoundaryTest do
         obligation,
         Map.merge(
           %{
-            "schema" => "comma.triage-product-obligation.v1",
+            "schema" => "tilde.triage-product-obligation.v1",
             "obligation_id" => obligation,
             "namespace" => namespace,
             "fence_key" => "handoff-fence://#{run_id}",

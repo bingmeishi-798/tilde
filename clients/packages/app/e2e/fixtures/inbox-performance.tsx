@@ -8,15 +8,15 @@ import {
   RouterProvider,
   useParams,
 } from "@tanstack/react-router";
-import { initializeCommaI18n } from "@comma/i18n";
-import type { ProductInboxItem } from "@comma/core-client";
+import { initializeTildeI18n } from "@tilde/i18n";
+import type { ProductInboxItem } from "@tilde/core-client";
 import { InboxView } from "../../src/components/inbox/InboxView";
-import { CoreProvider } from "@comma/core-client";
+import { CoreProvider } from "@tilde/core-client";
 import { useMarkTaskReviewSeen } from "../../src/components/tasks/taskReviewAttention";
 import { marksCore } from "./marksCore";
 import { InboxPaginationFixture } from "./inbox-pagination";
 import "../../src/styles.css";
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 declare global {
   interface Window {
     inboxStress: {

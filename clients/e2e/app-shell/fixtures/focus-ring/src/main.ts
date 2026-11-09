@@ -1,4 +1,4 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
 declare global {
   interface Window {

@@ -1,4 +1,4 @@
-import type { ChatCommandReceipt, ChatLeasedSendInput } from "@comma/chat-contract";
+import type { ChatCommandReceipt, ChatLeasedSendInput } from "@tilde/chat-contract";
 import { Effect } from "effect";
 import { ChatError } from "../../api";
 import type { ChatEntries } from "../entries/ChatEntries";

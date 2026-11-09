@@ -64,7 +64,7 @@ const tailnetSection = (extra: Record<string, unknown> = {}) => ({
   addresses: [],
   key_expiry: null,
   error: null,
-  settings: { tags: ["tag:comma-agent"], accept_routes: false, expected_tailnet: null },
+  settings: { tags: ["tag:tilde-agent"], accept_routes: false, expected_tailnet: null },
   ...extra,
 });
 
@@ -254,7 +254,7 @@ test("connects an org Feishu app, then runs the checks Health records", async ({
             "Initial calendar sync has not completed yet.",
             {
               next_retry_at: "2026-08-01T10:00:00Z",
-              watched_calendars: ["Comma Event"],
+              watched_calendars: ["Tilde Event"],
             }
           ),
         ])
@@ -279,7 +279,7 @@ test("connects an org Feishu app, then runs the checks Health records", async ({
     results.getByText("Reason: calendar initial sync pending")
   ).toBeVisible();
   await results.getByText("Evidence").last().click();
-  await expect(results.getByText("Comma Event")).toBeVisible();
+  await expect(results.getByText("Tilde Event")).toBeVisible();
 
   expect(writes(requests)).toEqual([
     {
@@ -912,7 +912,7 @@ test("Signal shows a one-time code once and disconnects a chat after confirming"
         status: 201,
         body: {
           ok: true,
-          data: { claim: { number: "+15550100", command: "comma connect K7QD-M2XP" } },
+          data: { claim: { number: "+15550100", command: "tilde connect K7QD-M2XP" } },
         },
       };
     if (request.method === "DELETE" && request.path === `${api}/signal/bindings/sb-1`)
@@ -922,10 +922,10 @@ test("Signal shows a one-time code once and disconnects a chat after confirming"
   const signal = section(page, "Signal");
   await signal.getByRole("button", { name: "New code" }).click();
   await expect(signal.getByLabel("Signal message", { exact: true })).toHaveText(
-    "comma connect K7QD-M2XP"
+    "tilde connect K7QD-M2XP"
   );
   await signal.getByRole("button", { name: "Done" }).click();
-  await expect(signal.getByText("comma connect K7QD-M2XP")).toHaveCount(0);
+  await expect(signal.getByText("tilde connect K7QD-M2XP")).toHaveCount(0);
 
   await signal.getByRole("button", { name: "Disconnect Support rota" }).click();
   await page
@@ -1039,7 +1039,7 @@ test("Tailscale gives the admin a login link and disconnects after confirming", 
     state: "needs_login",
     login_url: "https://login.tailscale.com/a/abc123",
     settings: {
-      tags: ["tag:comma-agent", "tag:ops"],
+      tags: ["tag:tilde-agent", "tag:ops"],
       accept_routes: true,
       expected_tailnet: "acme.com",
     },
@@ -1063,7 +1063,7 @@ test("Tailscale gives the admin a login link and disconnects after confirming", 
   await tailscale.getByRole("button", { name: "Connect" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Tailscale settings" });
-  await dialog.getByRole("textbox", { name: "Tags" }).fill("tag:comma-agent, tag:ops");
+  await dialog.getByRole("textbox", { name: "Tags" }).fill("tag:tilde-agent, tag:ops");
   await dialog
     .getByRole("textbox", { name: "Tailnet name (optional)" })
     .fill("acme.com");
@@ -1079,7 +1079,7 @@ test("Tailscale gives the admin a login link and disconnects after confirming", 
     "https://login.tailscale.com/a/abc123"
   );
   expect(writes(requests)[0]?.body).toEqual({
-    tags: ["tag:comma-agent", "tag:ops"],
+    tags: ["tag:tilde-agent", "tag:ops"],
     accept_routes: true,
     expected_tailnet: "acme.com",
   });

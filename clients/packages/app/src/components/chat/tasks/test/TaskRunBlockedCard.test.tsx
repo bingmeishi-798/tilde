@@ -1,9 +1,9 @@
-import type { ChatMessage } from "@comma/core/chat";
-import type { DevicesValue, ModelsValue } from "@comma/core/contract";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { flush } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, within } from "@comma/test-utils/render";
+import type { ChatMessage } from "@tilde/core/chat";
+import type { DevicesValue, ModelsValue } from "@tilde/core/contract";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { TaskRunBlockedCard } from "../TaskRunBlockedCard";
@@ -55,11 +55,11 @@ const scripted = () =>
 function show(taskRun: TaskRunSwitch | undefined) {
   render(
     scripted().wrap(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <TaskRunSwitchContext.Provider value={taskRun}>
           <TaskRunBlockedCard message={blocked} />
         </TaskRunSwitchContext.Provider>
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     )
   );
 }

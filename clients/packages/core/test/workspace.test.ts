@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ResolvedWorkspace } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const LIST = "/v1/comma/workspaces";
+const LIST = "/v1/tilde/workspaces";
 const ws = (id: string) => ({ id, group_id: `grp_${id}`, name: id });
 
 function setup(host = new FakeHost()) {

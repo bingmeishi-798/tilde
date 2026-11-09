@@ -18,7 +18,7 @@ decrypts each advert with the key of its own QR code and ignores all others
   `unsupported` or `pending`.
 
 The first scan creates the `CBCentralManager`. Creating it shows the macOS
-Bluetooth prompt for Comma. Use `NSBluetoothAlwaysUsageDescription` in
+Bluetooth prompt for Tilde. Use `NSBluetoothAlwaysUsageDescription` in
 `forge.config.ts` for the prompt text. `authorization()` reads the decision
 without asking for it.
 
@@ -42,5 +42,5 @@ signal aborts.
 
 `pnpm build:native` builds the addon with the rest of the native tree.
 `pnpm build:native:cable-scanner` builds only this addon. The binary goes to
-`dist/native/macos/comma-cable-scanner.node`. Forge packages it outside ASAR
+`dist/native/macos/tilde-cable-scanner.node`. Forge packages it outside ASAR
 through the existing `dist/native` extra resource.

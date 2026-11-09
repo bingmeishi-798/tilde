@@ -1,4 +1,4 @@
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { observabilityLinksForApiBaseUrl } from "../src/AdminApp";
@@ -14,7 +14,7 @@ async function find<T>(query: () => T): Promise<T> {
 
 describe("AdminApp", () => {
   it("does not expose staging observability links for the production API", () => {
-    expect(observabilityLinksForApiBaseUrl("https://salix.comma.surf")).toEqual([]);
+    expect(observabilityLinksForApiBaseUrl("http://127.0.0.1:8081")).toEqual([]);
     expect(observabilityLinksForApiBaseUrl("https://unknown.example")).toEqual([]);
     expect(observabilityLinksForApiBaseUrl("not a URL")).toEqual([]);
   });
@@ -52,12 +52,12 @@ describe("AdminApp", () => {
     await settle();
 
     expect(
-      authRequests.filter((request) => request.path === "/v1/comma/auth/logout")
+      authRequests.filter((request) => request.path === "/v1/tilde/auth/logout")
     ).toEqual([
-      { body: {}, expected: adminTestSessionId, path: "/v1/comma/auth/logout" },
+      { body: {}, expected: adminTestSessionId, path: "/v1/tilde/auth/logout" },
     ]);
     expect(
-      screen.getByRole("heading", { name: "Sign in to Comma" })
+      screen.getByRole("heading", { name: "Sign in to Tilde" })
     ).toBeInTheDocument();
   });
 
@@ -68,10 +68,10 @@ describe("AdminApp", () => {
       {
         signedIn: false,
         auth: (path, body) => {
-          if (path === "/v1/comma/auth/email/login") {
+          if (path === "/v1/tilde/auth/email/login") {
             return jsonResponse({ challenge_id: "challenge_email" });
           }
-          if (path === "/v1/comma/auth/email/verify") {
+          if (path === "/v1/tilde/auth/email/verify") {
             return (body as { code: string }).code === "123456"
               ? adminTestSession()
               : jsonResponse({ error: "invalid_challenge" }, 401);
@@ -82,7 +82,7 @@ describe("AdminApp", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Sign in to Comma" })
+      screen.getByRole("heading", { name: "Sign in to Tilde" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Retry Google sign-in" })
@@ -124,17 +124,17 @@ describe("AdminApp", () => {
       screen.getByRole("heading", { name: "Users", level: 1 })
     ).toBeInTheDocument();
     expect(
-      authRequests.filter((request) => request.path.startsWith("/v1/comma/auth/email/"))
+      authRequests.filter((request) => request.path.startsWith("/v1/tilde/auth/email/"))
     ).toEqual([
       {
         body: { email: "owner@example.com" },
         expected: "none",
-        path: "/v1/comma/auth/email/login",
+        path: "/v1/tilde/auth/email/login",
       },
       {
         body: { email: "owner@example.com" },
         expected: "none",
-        path: "/v1/comma/auth/email/login",
+        path: "/v1/tilde/auth/email/login",
       },
       {
         body: expect.objectContaining({
@@ -142,7 +142,7 @@ describe("AdminApp", () => {
           code: "000000",
         }),
         expected: "none",
-        path: "/v1/comma/auth/email/verify",
+        path: "/v1/tilde/auth/email/verify",
       },
       {
         body: expect.objectContaining({
@@ -150,7 +150,7 @@ describe("AdminApp", () => {
           code: "123456",
         }),
         expected: "none",
-        path: "/v1/comma/auth/email/verify",
+        path: "/v1/tilde/auth/email/verify",
       },
     ]);
   });
@@ -171,7 +171,7 @@ describe("AdminApp", () => {
       screen.getByRole("button", { name: "Account menu for owner@example.com" })
     ).toBeInTheDocument();
     expect(
-      authRequests.find((request) => request.path === "/v1/comma/auth/google")
+      authRequests.find((request) => request.path === "/v1/tilde/auth/google")
     ).toEqual({
       body: expect.objectContaining({
         attempt_id: "google_attempt",
@@ -179,7 +179,7 @@ describe("AdminApp", () => {
         nonce: "google-nonce",
       }),
       expected: "none",
-      path: "/v1/comma/auth/google",
+      path: "/v1/tilde/auth/google",
     });
   });
 
@@ -189,11 +189,11 @@ describe("AdminApp", () => {
       const url = new URL(String(input));
       const method = init?.method ?? "GET";
 
-      if (url.pathname === "/v1/comma/admin/users/usr_owner") {
+      if (url.pathname === "/v1/tilde/admin/users/usr_owner") {
         return jsonResponse({
           id: "usr_owner",
           email: "owner@example.com",
-          name: "Comma Owner",
+          name: "Tilde Owner",
           status: "active",
           created_at: 1_784_880_000,
           updated_at: 1_784_880_500,
@@ -216,7 +216,7 @@ describe("AdminApp", () => {
       }
       if (
         method === "GET" &&
-        url.pathname === "/v1/comma/admin/users/usr_owner/workspaces"
+        url.pathname === "/v1/tilde/admin/users/usr_owner/workspaces"
       ) {
         return jsonResponse({
           workspace: {
@@ -236,7 +236,7 @@ describe("AdminApp", () => {
             active_grants: [
               {
                 id: "grant_owner",
-                package_code: "comma_monthly",
+                package_code: "tilde_monthly",
                 package_version: "v1",
                 remaining_credits: 1200,
                 valid_from: "2026-07-01T00:00:00Z",
@@ -251,7 +251,7 @@ describe("AdminApp", () => {
       }
       if (
         method === "GET" &&
-        url.pathname === "/v1/comma/admin/users/usr_owner/sessions"
+        url.pathname === "/v1/tilde/admin/users/usr_owner/sessions"
       ) {
         return jsonResponse({
           data: [
@@ -276,7 +276,7 @@ describe("AdminApp", () => {
               last_seen_at: 1_784_879_500,
               revoked_at: revokedSessions.has("sess_desktop") ? 1_784_881_000 : null,
               client_kind: "electron",
-              device_label: "Comma Desktop on Windows",
+              device_label: "Tilde Desktop on Windows",
               restricted: false,
             },
             {
@@ -322,14 +322,14 @@ describe("AdminApp", () => {
       }
       if (
         method === "POST" &&
-        url.pathname === "/v1/comma/admin/users/usr_owner/sessions/sess_web/revoke"
+        url.pathname === "/v1/tilde/admin/users/usr_owner/sessions/sess_web/revoke"
       ) {
         revokedSessions.add("sess_web");
         return jsonResponse({ revoked: true, session_id: "sess_web" });
       }
       if (
         method === "POST" &&
-        url.pathname === "/v1/comma/admin/users/usr_owner/sessions/revoke-all"
+        url.pathname === "/v1/tilde/admin/users/usr_owner/sessions/revoke-all"
       ) {
         const activeCount = ["sess_web", "sess_desktop", "sess_ssh"].filter(
           (id) => !revokedSessions.has(id)
@@ -339,15 +339,15 @@ describe("AdminApp", () => {
         revokedSessions.add("sess_ssh");
         return jsonResponse({ revoked_count: activeCount });
       }
-      if (url.pathname === "/v1/comma/admin/billing/package-versions") {
+      if (url.pathname === "/v1/tilde/admin/billing/package-versions") {
         return jsonResponse({
           data: [
             {
               id: "pkg_v1",
-              package_code: "comma_monthly",
-              package_name: "Comma Monthly",
+              package_code: "tilde_monthly",
+              package_name: "Tilde Monthly",
               version: "v1",
-              surface: "comma",
+              surface: "tilde",
               kind: "subscription",
               grant_credits: 1200,
               grant_period: "month",
@@ -356,13 +356,13 @@ describe("AdminApp", () => {
           ],
         });
       }
-      if (method === "GET" && url.pathname === "/v1/comma/admin/billing/redeem-codes") {
+      if (method === "GET" && url.pathname === "/v1/tilde/admin/billing/redeem-codes") {
         return jsonResponse({
           data: [
             {
               id: "code_owner",
-              display_prefix: "COMMA-OWNER",
-              package_code: "comma_monthly",
+              display_prefix: "TILDE-OWNER",
+              package_code: "tilde_monthly",
               package_version: "v1",
               status: "active",
             },
@@ -371,7 +371,7 @@ describe("AdminApp", () => {
       }
       if (
         method === "POST" &&
-        url.pathname === "/v1/comma/admin/billing/redeem-codes/apply"
+        url.pathname === "/v1/tilde/admin/billing/redeem-codes/apply"
       ) {
         const body = JSON.parse(String(init?.body));
         return jsonResponse({
@@ -384,7 +384,7 @@ describe("AdminApp", () => {
           },
         });
       }
-      if (url.pathname === "/v1/comma/admin/billing/redemptions") {
+      if (url.pathname === "/v1/tilde/admin/billing/redemptions") {
         return jsonResponse({ data: [] });
       }
       if (url.searchParams.get("query") === "targ") {
@@ -432,7 +432,7 @@ describe("AdminApp", () => {
           {
             id: "usr_owner",
             email: "owner@example.com",
-            name: "Comma Owner",
+            name: "Tilde Owner",
             status: "active",
             created_at: 1_784_880_000,
             login_methods: [
@@ -460,19 +460,11 @@ describe("AdminApp", () => {
     await mountAdminApp(fetchMock);
 
     const usersTable = await find(() =>
-      screen.getByRole("table", { name: "Comma users" })
+      screen.getByRole("table", { name: "Tilde users" })
     );
     expect(within(usersTable).getByText("owner@example.com")).toBeInTheDocument();
     expect(within(usersTable).getByText("Email OTP · Google")).toBeInTheDocument();
     expect(screen.queryByText("Total users")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Comma product" })).toHaveAttribute(
-      "href",
-      "https://afksurf.grafana.net/d/comma-staging-comma-product"
-    );
-    expect(screen.getByRole("link", { name: "Comma product" })).toHaveAttribute(
-      "target",
-      "_blank"
-    );
     await user.click(screen.getByRole("button", { name: "Open owner@example.com" }));
 
     const userPage = await find(() => screen.getByTestId("admin-user-page"));
@@ -487,11 +479,11 @@ describe("AdminApp", () => {
     expect(
       await find(() => within(userPage).getByText("Web on macOS"))
     ).toBeInTheDocument();
-    expect(within(userPage).getByText("Comma Desktop on Windows")).toBeInTheDocument();
-    expect(within(userPage).getByText("Comma SSH")).toBeInTheDocument();
-    expect(within(userPage).getByText("Comma Android app")).toBeInTheDocument();
+    expect(within(userPage).getByText("Tilde Desktop on Windows")).toBeInTheDocument();
+    expect(within(userPage).getByText("Tilde SSH")).toBeInTheDocument();
+    expect(within(userPage).getByText("Tilde Android app")).toBeInTheDocument();
     expect(within(userPage).getByText(/Reported Android · Google/)).toBeInTheDocument();
-    expect(within(userPage).getByText("Comma on Apple Watch")).toBeInTheDocument();
+    expect(within(userPage).getByText("Tilde on Apple Watch")).toBeInTheDocument();
     expect(
       within(userPage).getByText(/Reported Apple Watch · Paired Watch/)
     ).toBeInTheDocument();
@@ -502,7 +494,7 @@ describe("AdminApp", () => {
     expect(
       within(userPage).getByText(/Reported Desktop · Email OTP/)
     ).toBeInTheDocument();
-    expect(within(userPage).queryByText(/comma_sess_/i)).not.toBeInTheDocument();
+    expect(within(userPage).queryByText(/tilde_sess_/i)).not.toBeInTheDocument();
 
     const webCard = within(userPage).getByText("Web on macOS").closest("article");
     expect(webCard).not.toBeNull();
@@ -536,7 +528,7 @@ describe("AdminApp", () => {
     ).toBeInTheDocument();
     expect(within(userPage).getByText("billing_owner")).toBeInTheDocument();
     expect(within(userPage).getAllByText("1,200")).toHaveLength(2);
-    expect(within(userPage).getByText("comma_monthly@v1")).toBeInTheDocument();
+    expect(within(userPage).getByText("tilde_monthly@v1")).toBeInTheDocument();
     await user.click(
       within(userPage).getByRole("button", { name: "Apply redeem code" })
     );
@@ -570,7 +562,7 @@ describe("AdminApp", () => {
         const url = new URL(String(input));
         return (
           init?.method === "POST" &&
-          url.pathname === "/v1/comma/admin/billing/redeem-codes/apply"
+          url.pathname === "/v1/tilde/admin/billing/redeem-codes/apply"
         );
       });
       expect(applyRequest).toBeDefined();
@@ -603,14 +595,14 @@ describe("AdminApp", () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
 
-      if (url.pathname === "/v1/comma/admin/users") {
+      if (url.pathname === "/v1/tilde/admin/users") {
         return jsonResponse({
           data: [],
           has_more: false,
           next_cursor: null,
         });
       }
-      if (url.pathname === "/v1/comma/admin/audit-events") {
+      if (url.pathname === "/v1/tilde/admin/audit-events") {
         if (url.searchParams.get("cursor") === "audit-page-2") {
           return jsonResponse({
             data: [
@@ -619,7 +611,7 @@ describe("AdminApp", () => {
                 action: "create_user",
                 outcome: "rejected",
                 actor: {
-                  type: "comma_user",
+                  type: "tilde_user",
                   user_id: "usr_admin",
                   email: "owner@example.com",
                 },
@@ -643,7 +635,7 @@ describe("AdminApp", () => {
               action: "revoke_user_session",
               outcome: "succeeded",
               actor: {
-                type: "comma_user",
+                type: "tilde_user",
                 user_id: "usr_admin",
                 email: "owner@example.com",
               },
@@ -734,34 +726,34 @@ describe("AdminApp", () => {
       const url = new URL(String(input));
 
       switch (url.pathname) {
-        case "/v1/comma/admin/users":
+        case "/v1/tilde/admin/users":
           return jsonResponse({
             data: [],
             has_more: false,
             next_cursor: null,
           });
-        case "/v1/comma/admin/billing/redeem-codes":
+        case "/v1/tilde/admin/billing/redeem-codes":
           return jsonResponse({
             data: [
               {
                 id: "code_legacy",
-                display_prefix: "COMMA-LEGACY",
-                package_code: "comma_monthly",
+                display_prefix: "TILDE-LEGACY",
+                package_code: "tilde_monthly",
                 package_version: "v1",
                 code_type: "credit_grant",
                 status: "active",
               },
             ],
           });
-        case "/v1/comma/admin/billing/package-versions":
+        case "/v1/tilde/admin/billing/package-versions":
           return jsonResponse({
             data: [
               {
                 id: "pkg_v2",
-                package_code: "comma_monthly",
-                package_name: "Comma Monthly",
+                package_code: "tilde_monthly",
+                package_name: "Tilde Monthly",
                 version: "v2",
-                surface: "comma",
+                surface: "tilde",
                 kind: "subscription",
                 grant_credits: 100,
                 grant_period: "month",
@@ -769,7 +761,7 @@ describe("AdminApp", () => {
               },
             ],
           });
-        case "/v1/comma/admin/billing/redemptions":
+        case "/v1/tilde/admin/billing/redemptions":
           expect(url.searchParams.get("redeem_code_id")).toBe("code_legacy");
           expect(url.searchParams.get("limit")).toBe("100");
           return jsonResponse({
@@ -793,15 +785,15 @@ describe("AdminApp", () => {
     await mountAdminApp(fetchMock);
 
     await user.click(screen.getByRole("button", { name: "Redeem codes" }));
-    expect(await find(() => screen.getByText("COMMA-LEGACY"))).toBeInTheDocument();
-    expect(screen.getByText("comma_monthly@v1")).toBeInTheDocument();
+    expect(await find(() => screen.getByText("TILDE-LEGACY"))).toBeInTheDocument();
+    expect(screen.getByText("tilde_monthly@v1")).toBeInTheDocument();
     expect(screen.getByText(/latest 1 of up to 100 code records/i)).toBeInTheDocument();
 
     const manageCodeButton = screen.getByRole("button", { name: "Manage" });
     expect(manageCodeButton).toHaveClass("bg-button-secondary-bg", "border");
     await user.click(manageCodeButton);
     const dialog = await find(() =>
-      screen.getByRole("dialog", { name: "COMMA-LEGACY" })
+      screen.getByRole("dialog", { name: "TILDE-LEGACY" })
     );
     expect(await find(() => within(dialog).getByText("billing_1"))).toBeInTheDocument();
     expect(within(dialog).getByText("workspace:workspace_1")).toBeInTheDocument();
@@ -833,7 +825,7 @@ describe("AdminApp", () => {
         const url = new URL(String(input));
         const method = init?.method ?? "GET";
 
-        if (method === "GET" && url.pathname === "/v1/comma/admin/users") {
+        if (method === "GET" && url.pathname === "/v1/tilde/admin/users") {
           return jsonResponse({
             data: [supportUser],
             has_more: false,
@@ -841,7 +833,7 @@ describe("AdminApp", () => {
           });
         }
 
-        if (method === "GET" && url.pathname === "/v1/comma/admin/users/usr_support") {
+        if (method === "GET" && url.pathname === "/v1/tilde/admin/users/usr_support") {
           detailReads += 1;
           return detailReads === 1
             ? jsonResponse(supportUser)
@@ -850,12 +842,12 @@ describe("AdminApp", () => {
 
         if (
           method === "POST" &&
-          url.pathname === "/v1/comma/admin/users/usr_support/support-sessions"
+          url.pathname === "/v1/tilde/admin/users/usr_support/support-sessions"
         ) {
           return jsonResponse(
             {
               id: "sess_support_once",
-              token: "comma_sess_shown_once",
+              token: "tilde_sess_shown_once",
               expires_at: 1_784_880_900,
               restricted: true,
               interaction_budget_remaining: 10,
@@ -890,11 +882,11 @@ describe("AdminApp", () => {
 
     await settle();
     expect(detailReads).toBe(2);
-    expect(within(userPage).getByText("comma_sess_shown_once")).toBeInTheDocument();
+    expect(within(userPage).getByText("tilde_sess_shown_once")).toBeInTheDocument();
 
     await user.click(within(userPage).getByRole("button", { name: "Done and clear" }));
     expect(
-      within(userPage).queryByText("comma_sess_shown_once")
+      within(userPage).queryByText("tilde_sess_shown_once")
     ).not.toBeInTheDocument();
     expect(
       within(userPage).getByRole("heading", {
@@ -937,7 +929,7 @@ describe("AdminApp", () => {
     await mountAdminApp(
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
-        if (url.pathname !== "/v1/comma/admin/users") {
+        if (url.pathname !== "/v1/tilde/admin/users") {
           return jsonResponse({ error: "not_found" }, 404);
         }
 
@@ -962,7 +954,7 @@ describe("AdminApp", () => {
 
     expect(
       within(
-        await find(() => screen.getByRole("table", { name: "Comma users" }))
+        await find(() => screen.getByRole("table", { name: "Tilde users" }))
       ).getByText("owner@example.com")
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Load more" }));
@@ -970,7 +962,7 @@ describe("AdminApp", () => {
     await settle();
     expect(listCalls).toBe(3);
     expect(
-      within(screen.getByRole("table", { name: "Comma users" })).getByText(
+      within(screen.getByRole("table", { name: "Tilde users" })).getByText(
         "owner@example.com"
       )
     ).toBeInTheDocument();

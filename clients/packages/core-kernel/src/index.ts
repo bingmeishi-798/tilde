@@ -1,4 +1,4 @@
-// The domain-free base of a client core; the Comma client core
+// The domain-free base of a client core; the Tilde client core
 // (packages/core) is built on it: the runner its fibers run on, its topics and their keyed deltas, the scheduler
 // its sync runs on, the `doing` of calls under way, the protocol to its UIs and its single-writer SQLite. The UI's side
 // (`./client`) and the web's worker relay (`./web-worker`) use no Effect.

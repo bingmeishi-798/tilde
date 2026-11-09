@@ -91,7 +91,7 @@ function fulfillApi(route: Route, body: unknown) {
     headers: {
       "access-control-allow-origin": origin,
       "access-control-allow-credentials": "true",
-      "access-control-allow-headers": "content-type,x-comma-session-transport",
+      "access-control-allow-headers": "content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,OPTIONS",
       "content-type": "application/json",
     },
@@ -104,12 +104,12 @@ async function installSession(page: Page) {
   await installBrowserTestSession(page, {
     apiBaseUrl,
     email: "private@example.com",
-    token: "comma_sess_private",
+    token: "tilde_sess_private",
     userId: "analytics-user",
   });
   // The session helper serves the profile from a reachable backend only. This
   // backend is the page's routes, so the profile route goes last and wins.
-  await page.route(`${apiBaseUrl}/v1/comma/me/profile`, (route) =>
+  await page.route(`${apiBaseUrl}/v1/tilde/me/profile`, (route) =>
     fulfillApi(route, privateProfile)
   );
 }
@@ -186,7 +186,7 @@ for (const deferInitialPageview of [false, true]) {
       "workspace-private",
       "group-private",
       "conversation-private",
-      "comma_sess_private",
+      "tilde_sess_private",
     ]) {
       expect(payload).not.toContain(privateValue);
     }
@@ -206,7 +206,7 @@ test("real SDK exceptions are redacted, readiness is emitted once, and a fatal R
   await installSession(page);
   await page.goto("/#/settings");
   await expect
-    .poll(() => events.filter(({ event }) => event === "comma_client_ready").length)
+    .poll(() => events.filter(({ event }) => event === "tilde_client_ready").length)
     .toBe(1);
   await page.evaluate(async (fixtureUrl) => {
     const { crashRenderer } = await import(fixtureUrl);
@@ -222,7 +222,7 @@ test("real SDK exceptions are redacted, readiness is emitted once, and a fatal R
     distinct_id: "analytics-user",
   });
   expect(JSON.stringify(exception)).not.toContain("private");
-  expect(JSON.stringify(exception)).not.toContain("comma_sess_secret");
+  expect(JSON.stringify(exception)).not.toContain("tilde_sess_secret");
   expect(exception.properties.$exception_list).toMatchObject([
     {
       type: "TypeError",
@@ -232,7 +232,7 @@ test("real SDK exceptions are redacted, readiness is emitted once, and a fatal R
           {
             platform: "web:javascript",
             function: "redacted",
-            filename: "comma://assets/index-abc123.js",
+            filename: "tilde://assets/index-abc123.js",
             lineno: 42,
             colno: 7,
           },
@@ -265,10 +265,10 @@ test("visible replies reach PostHog with the committed message ID and no convers
   }, "/assets/reply-fixture.js");
   await expect
     .poll(
-      () => events.filter(({ event }) => event === "comma_reply_first_visible").length
+      () => events.filter(({ event }) => event === "tilde_reply_first_visible").length
     )
     .toBe(1);
-  const reply = events.find(({ event }) => event === "comma_reply_first_visible")!;
+  const reply = events.find(({ event }) => event === "tilde_reply_first_visible")!;
   expect(reply.properties).toMatchObject({
     distinct_id: "analytics-user",
     source_message_id: "msg1_1234567890123456789",
@@ -292,19 +292,19 @@ test("desktop launch observation survives SDK resets without counting renderer r
   };
   await page.goto("/launch.html");
   await start("new_profile", "first-main-launch");
-  await waitForEvents("comma_desktop_launched", 1);
+  await waitForEvents("tilde_desktop_launched", 1);
   await page.reload();
   await start("new_profile", "first-main-launch");
-  await waitForEvents("comma_client_opened", 2);
+  await waitForEvents("tilde_client_opened", 2);
   expect(
-    events.filter((event) => event.event === "comma_desktop_launched")
+    events.filter((event) => event.event === "tilde_desktop_launched")
   ).toHaveLength(1);
   await page.reload();
   await start("version_changed", "second-main-launch");
-  await waitForEvents("comma_desktop_launched", 2);
+  await waitForEvents("tilde_desktop_launched", 2);
   expect(
     events
-      .filter((event) => event.event === "comma_desktop_launched")
+      .filter((event) => event.event === "tilde_desktop_launched")
       .map((event) => event.properties.launch_kind)
   ).toEqual(["new_profile", "version_changed"]);
   expect(JSON.stringify(events)).not.toContain("main-launch");

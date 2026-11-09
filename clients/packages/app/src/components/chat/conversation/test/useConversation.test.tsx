@@ -1,10 +1,10 @@
-import { act, render } from "@comma/test-utils/render";
+import { act, render } from "@tilde/test-utils/render";
 import { useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   idleConversationChannelState,
   type ConversationChannelState,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   useComposerDraft,
   type ComposerDraftSource,

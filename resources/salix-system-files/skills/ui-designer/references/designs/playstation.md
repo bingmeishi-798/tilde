@@ -265,7 +265,7 @@ PlayStation treats whitespace like a luxury brand treats store lighting — as a
 ### Border Radius Scale
 
 - **2px** — cookie banner buttons and small admin UI
-- **3px** — form inputs, tab panels (tighter than everything else — a deliberate "functional UI" comma)
+- **3px** — form inputs, tab panels (tighter than everything else — a deliberate "functional UI" tilde)
 - **6px** — compact buttons and inline images
 - **12px** — standard game cover images and content images
 - **13px** — certain figure wrappers (a 1px offset from 12px for nesting)

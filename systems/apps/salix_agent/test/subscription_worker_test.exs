@@ -463,7 +463,7 @@ defmodule SalixAgent.SubscriptionWorkerTest do
 
     log =
       ExUnit.CaptureLog.capture_log(
-        [level: :info, format: {CommaLog.Formatter, :format}, metadata: :all],
+        [level: :info, format: {TildeLog.Formatter, :format}, metadata: :all],
         fn ->
           SalixAgent.SubscriptionLog.context(
             [

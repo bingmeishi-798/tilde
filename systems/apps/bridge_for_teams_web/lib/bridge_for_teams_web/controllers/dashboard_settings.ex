@@ -76,7 +76,7 @@ defmodule BridgeForTeamsWeb.DashboardSettings do
     "slack" => {"Slack", "https://api.slack.com/apps"},
     "x" => {"X", "https://console.x.com"}
   }
-  @oauth_app_name "Comma Bridge for Teams"
+  @oauth_app_name "Tilde Bridge for Teams"
   @linear_oauth_app_create_url "https://linear.app/settings/api/applications/new"
   @slack_app_create_url "https://api.slack.com/apps"
   @github_app_create_url "https://github.com/settings/apps/new"
@@ -983,8 +983,8 @@ defmodule BridgeForTeamsWeb.DashboardSettings do
   defp linear_oauth_app_create_url do
     query =
       URI.encode_query(%{
-        "developer.name" => "Comma",
-        "display.description" => "Connect Linear to Comma Bridge for Teams agents.",
+        "developer.name" => "Tilde",
+        "display.description" => "Connect Linear to Tilde Bridge for Teams agents.",
         "distribution" => "private",
         "oauth.client_name" => @oauth_app_name,
         "oauth.client_uri" => MacMiniRelease.api_base_url(),
@@ -999,7 +999,7 @@ defmodule BridgeForTeamsWeb.DashboardSettings do
     manifest = %{
       "display_information" => %{
         "background_color" => "#1D1C1D",
-        "description" => "Connect Slack to Comma Bridge for Teams.",
+        "description" => "Connect Slack to Tilde Bridge for Teams.",
         "name" => @oauth_app_name
       },
       "oauth_config" => %{
@@ -1021,7 +1021,7 @@ defmodule BridgeForTeamsWeb.DashboardSettings do
     query =
       URI.encode_query([
         {"name", @oauth_app_name},
-        {"description", "Connect OAuth providers to Comma Bridge for Teams agents."},
+        {"description", "Connect OAuth providers to Tilde Bridge for Teams agents."},
         {"url", MacMiniRelease.api_base_url()},
         {"callback_urls[]", salix_oauth_callback_url("github")},
         {"request_oauth_on_install", "true"},

@@ -216,7 +216,7 @@ defmodule SalixAgent.Migrations.PlatformModels do
           not is_binary(llm["base_url"]) or not String.starts_with?(llm["base_url"], "http") ->
             {:skip, :no_endpoint}
 
-          llm["protocol"] not in ~w(responses chat_completions anthropic) ->
+          llm["protocol"] not in ~w(responses chat_completions anthropic audio_transcriptions) ->
             {:skip, {:unknown_protocol, llm["protocol"]}}
 
           not is_binary(key) or key == "" ->

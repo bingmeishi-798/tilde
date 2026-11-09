@@ -4,9 +4,9 @@ import {
   type ComputePanelDetail,
 } from "./useLocalComputeCategory";
 import { useEffect, useRef, useState } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import type { ComputeNodeExpectedBinding } from "@comma/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import type { ComputeNodeExpectedBinding } from "@tilde/native-bridge";
 import { useActiveWorkspaceId } from "./activeWorkspace";
 import { useComputeNode } from "./useComputeNode";
 import { computeNodeCard, type ComputeCardActionId } from "./computeNodeCard";
@@ -16,13 +16,13 @@ import {
 } from "./useComputeWorkloadsSection";
 
 export function useComputeSettingsController(
-  /** Whether this app reaches the Comma cloud (a local-only login entry does not). */
+  /** Whether this app reaches the Tilde cloud (a local-only login entry does not). */
   hasCloud: boolean,
   visible: boolean,
   /** The devices list, which names a workload's device. */
   devices?: ComputeWorkloadDevices
 ) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const node = useComputeNode();
   const workspaceId = useActiveWorkspaceId();
   const [detail, setDetail] = useState<ComputePanelDetail | undefined>(

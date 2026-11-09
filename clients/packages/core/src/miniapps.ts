@@ -22,7 +22,7 @@ import {
   type ClientId,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Effect, Result } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -43,7 +43,7 @@ import {
   miniAppSchema,
   miniAppSecretsSchema,
   miniAppSearchSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   MiniApp,
   MiniAppBundle,
@@ -123,10 +123,10 @@ const BUNDLE_TIMEOUT_MS = 60_000;
 const ICON_CACHE_ENTRIES = 64;
 /** At most 160 KiB each (the server's limit), so the kept covers stay under about 10 MB. */
 const COVER_CACHE_ENTRIES = 48;
-/** The only paths an app's `icon_url` and `cover_url` name (CommaCore.MiniApps): a read of anything else is refused. */
-const ICON_PATH = /^\/v1\/comma\/apps\/[A-Za-z0-9_-]{1,128}\/icon\?v=[1-9][0-9]{0,9}$/;
+/** The only paths an app's `icon_url` and `cover_url` name (TildeCore.MiniApps): a read of anything else is refused. */
+const ICON_PATH = /^\/v1\/tilde\/apps\/[A-Za-z0-9_-]{1,128}\/icon\?v=[1-9][0-9]{0,9}$/;
 const COVER_PATH =
-  /^\/v1\/comma\/apps\/[A-Za-z0-9_-]{1,128}\/cover\?v=[1-9][0-9]{0,9}$/;
+  /^\/v1\/tilde\/apps\/[A-Za-z0-9_-]{1,128}\/cover\?v=[1-9][0-9]{0,9}$/;
 
 type ImageRead = { kind: "icon" | "cover"; url: string; via: MiniAppVia };
 
@@ -174,7 +174,7 @@ type Session = {
   version: number;
   digest: string;
   via: MiniAppVia;
-  /** The Version a Task's card previews (`x-comma-app-version` on every runtime request); the server's choice where not given. */
+  /** The Version a Task's card previews (`x-tilde-app-version` on every runtime request); the server's choice where not given. */
   pinned: number | undefined;
   platform: MiniAppPlatform;
   guest: boolean;
@@ -232,10 +232,10 @@ const visibilityOf = (raw: unknown): MiniAppVisibility | undefined => {
   return v;
 };
 
-const appsPath = (workspace: string) => route`/v1/comma/workspaces/${workspace}/apps`;
+const appsPath = (workspace: string) => route`/v1/tilde/workspaces/${workspace}/apps`;
 const appPath = (workspace: string, app: string) =>
-  route`/v1/comma/workspaces/${workspace}/apps/${app}`;
-const runtimePath = (app: string) => route`/v1/comma/apps/${app}`;
+  route`/v1/tilde/workspaces/${workspace}/apps/${app}`;
+const runtimePath = (app: string) => route`/v1/tilde/apps/${app}`;
 
 /** The app's error for a refusal the server or the core answered. */
 export function miniAppErrorCode(error: CoreError): MiniAppErrorCode {
@@ -759,7 +759,7 @@ export class MiniApps {
           Effect.suspend(() =>
             this.#send(
               "GET",
-              route`/v1/comma/apps/links/${requiredString(p, "token", 512)}`,
+              route`/v1/tilde/apps/links/${requiredString(p, "token", 512)}`,
               miniAppLinkResolveSchema
             ).pipe(Effect.map((r) => ({ app: r.app as MiniApp, version: r.version })))
           ),
@@ -1051,12 +1051,12 @@ export class MiniApps {
   #viaHeader(via: MiniAppVia, pinned?: number): [string, string][] {
     return [
       [
-        "x-comma-app-via",
+        "x-tilde-app-via",
         "workspace" in via ? `workspace/${via.workspace}` : `link/${via.token}`,
       ],
       ...(pinned === undefined
         ? []
-        : [["x-comma-app-version", String(pinned)] as [string, string]]),
+        : [["x-tilde-app-version", String(pinned)] as [string, string]]),
     ];
   }
 
@@ -1156,7 +1156,7 @@ export class MiniApps {
     const path =
       "workspace" in session.via
         ? `${appPath(session.via.workspace, session.app.id)}/versions/${session.version}/bundle`
-        : `${route`/v1/comma/apps/links/${session.via.token}`}/bundle`;
+        : `${route`/v1/tilde/apps/links/${session.via.token}`}/bundle`;
     const ctx = this.#ctx;
     return ctx.session.account().pipe(
       Effect.flatMap((account) =>
@@ -1676,7 +1676,7 @@ export class MiniApps {
       return Effect.succeed(fail("invalid", "body is at most 1 MiB"));
     const headers: [string, string][] = [
       ...this.#viaHeader(session.via, session.pinned),
-      ["x-comma-app-method", method],
+      ["x-tilde-app-method", method],
     ];
     const type = Object.entries(record(args.headers)).find(
       ([name]) => name.toLowerCase() === "content-type"
@@ -1693,7 +1693,7 @@ export class MiniApps {
         const contentType = response.headers.find(
           ([name]) => name.toLowerCase() === "content-type"
         )?.[1];
-        // Comma's own refusals; any other answer is the backend's.
+        // Tilde's own refusals; any other answer is the backend's.
         if ([402, 403, 429, 503].includes(response.status)) {
           let code: unknown;
           try {

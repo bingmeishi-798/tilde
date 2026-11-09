@@ -1,7 +1,7 @@
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { useTildeMessages } from "@tilde/i18n/react";
 import { toolWorkLabel, type ToolWork } from "./toolWorkCopy";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 const toolWork = new Map<string, ToolWork>([
   ["fs.read_file", "filesRead"],
@@ -177,7 +177,7 @@ const quietFamilies = ["recommendation.", "migration."];
 // a page read, the name of a file read.
 const targetCopy: ReadonlyMap<
   string,
-  (messages: CommaMessages, target: string) => string
+  (messages: TildeMessages, target: string) => string
 > = new Map([
   [
     "web.search",
@@ -211,7 +211,7 @@ function toolWorkFor(toolName: string): ToolWork | undefined {
  * so the caller shows its generic line.
  */
 export function toolActivityLabel(
-  messages: CommaMessages,
+  messages: TildeMessages,
   toolName: string | undefined,
   status: "running" | "failed",
   target?: string | undefined

@@ -13,7 +13,7 @@ import type {
   AudioCaptureMicrophones,
   AudioCaptureRecording,
   AudioCaptureSelectMicrophoneInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "../../clock";
 import { getCurrentNativeSessionAdmission } from "../session/native-session-admission";
 import {
@@ -384,6 +384,7 @@ export class AudioCaptureService implements AudioCaptureProvider {
       summary = await capture.sink?.finalize();
     } catch {
       await rm(capture.path, { force: true });
+      await rm(capture.micPath, { force: true }).catch(() => undefined);
       this.#publish({ reason: "The recording could not be written.", status: "idle" });
       return { status: "unavailable" };
     }
@@ -394,6 +395,21 @@ export class AudioCaptureService implements AudioCaptureProvider {
       } catch (error) {
         // The system track is still a valid recording on its own.
         this.#publish({ reason: `Microphone mix failed: ${describeError(error)}` });
+      }
+    } else if (
+      (!summary || summary.byteLength === 0) &&
+      micSummary &&
+      micSummary.byteLength > 0
+    ) {
+      // A quiet system tap is not an empty recording when the microphone
+      // heard the speaker: the composer records a voice message on a machine
+      // that is playing nothing.
+      try {
+        await rm(capture.path, { force: true });
+        await rename(capture.micPath, capture.path);
+        summary = micSummary;
+      } catch {
+        summary = undefined;
       }
     }
     await rm(capture.micPath, { force: true }).catch(() => undefined);
@@ -409,7 +425,7 @@ export class AudioCaptureService implements AudioCaptureProvider {
       encodedPath = await this.#encoder.encode(capture.path);
     } catch {
       const reason =
-        "The recording could not be compressed. The WAV is retained in Comma's local recordings folder on this device.";
+        "The recording could not be compressed. The WAV is retained in the local recordings folder on this device.";
       this.#publish({ reason, status: "idle" });
       return { reason, status: "unavailable" };
     }
@@ -455,7 +471,7 @@ export class AudioCaptureService implements AudioCaptureProvider {
       };
     } catch {
       const reason =
-        "The recording could not be saved to Drive. The WAV and M4A are retained in Comma's local recordings folder on this device.";
+        "The recording could not be saved to Drive. The WAV and M4A are retained in the local recordings folder on this device.";
       // Failure retains the completed file without retrying Put.
       this.#publish({ reason, status: "idle" });
       return { reason, status: "unavailable" };
@@ -630,6 +646,7 @@ export class AudioCaptureService implements AudioCaptureProvider {
             frameLevel(frames),
             capture.micLevel * LEVEL_RELEASE
           );
+          this.#checkLimit(capture);
         },
       });
       // Stop/cancel may have won while the helper was opening. Never revive it.
@@ -716,15 +733,26 @@ export class AudioCaptureService implements AudioCaptureProvider {
       this.#permission = "suspected_denied";
       this.#publish({});
     }
-    if (elapsedMs >= capture.maxDurationMs || sink.byteLength >= MAX_RECORDING_BYTES) {
-      this.#capTap(capture, "The recording reached its length limit.");
-      return;
-    }
+    if (this.#checkLimit(capture)) return;
 
     const nowMs = this.#clock.now();
     if (nowMs - this.#levelPublishedAtMs < LEVEL_PUBLISH_INTERVAL_MS) return;
     this.#levelPublishedAtMs = nowMs;
     this.#publish({});
+  }
+
+  /**
+   * Both tracks end at the ceiling. The microphone can be the only track
+   * delivering frames (a quiet system tap), so its callback checks too.
+   */
+  #checkLimit(capture: ActiveCapture) {
+    const elapsedMs = this.#clock.now() - capture.startedAtMs - capture.pausedTotalMs;
+    const bytes = (capture.sink?.byteLength ?? 0) + (capture.micSink?.byteLength ?? 0);
+    if (elapsedMs >= capture.maxDurationMs || bytes >= MAX_RECORDING_BYTES) {
+      this.#capTap(capture, "The recording reached its length limit.");
+      return true;
+    }
+    return false;
   }
 
   /** Stops the tap but keeps the session open so `stop` can still claim it. */
@@ -789,7 +817,9 @@ export class AudioCaptureService implements AudioCaptureProvider {
       available: this.#available ?? false,
       capped: capture?.capped ?? false,
       channels: capture ? 1 : 0,
-      durationMs: capture?.sink?.durationMs ?? 0,
+      durationMs: capture
+        ? Math.max(capture.sink?.durationMs ?? 0, capture.micSink?.durationMs ?? 0)
+        : 0,
       level:
         this.#status === "recording"
           ? Math.max(this.#level, capture?.micLevel ?? 0)
@@ -802,7 +832,8 @@ export class AudioCaptureService implements AudioCaptureProvider {
       permission: this.#permission,
       ...(this.#reason ? { reason: this.#reason } : {}),
       revision: this.#revision,
-      sampleRate: capture?.sink?.outputSampleRate ?? 0,
+      sampleRate:
+        capture?.sink?.outputSampleRate ?? capture?.micSink?.outputSampleRate ?? 0,
       ...(capture ? { source: capture.source } : {}),
       status: this.#status,
     };
@@ -826,7 +857,7 @@ function recordingFileName(startedAtMs: number) {
     .toISOString()
     .replace(/[:.]/g, "-")
     .replace(/Z$/, "");
-  return `comma-recording-${stamp}-${randomUUID()}.wav`;
+  return `tilde-recording-${stamp}-${randomUUID()}.wav`;
 }
 
 function startFailureReason(error: unknown) {

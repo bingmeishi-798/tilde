@@ -15,7 +15,7 @@ defmodule SalixSignal.Account.Registration do
      pre-keys with `SalixSignal.Account.PreKeyService.maintain/5` using
      `credentials/2`.
 
-  A registration can need several calls (CRS-02 §3.4). Comma always sends
+  A registration can need several calls (CRS-02 §3.4). Tilde always sends
   `skipDeviceTransfer: true`, so 409 does not occur for its requests. A 423
   means the number has an active registration lock; the error carries the
   remaining lock time and the SVR2 credentials of the lock.

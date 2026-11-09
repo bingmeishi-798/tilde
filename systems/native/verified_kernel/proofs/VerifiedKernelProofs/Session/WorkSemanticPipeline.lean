@@ -51,12 +51,12 @@ theorem persist_load_preserves {s snapshot decodedState loaded : Term} {bytes : 
     (persisted : Lifecycle.persistable s [] = .ok (snapshot, rest))
     (exported : SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some s, .tuple [i 1, a "ok", .binary bytes]))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : Equivalent snapshot decodedState)
     (reload : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
       (some loaded, .tuple [i 1, a "ok", .tuple [a "done"]])) :
-    ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+    ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       QueueReady loaded ∧ loaded.get (a "storage_format") = i 3 ∧
       ∀ sealed item, Represented s sealed item → Represented loaded sealed item := by
   obtain ⟨encodedState, after, actualPersisted, encoded⟩ := persist_dispatch_snapshot exported

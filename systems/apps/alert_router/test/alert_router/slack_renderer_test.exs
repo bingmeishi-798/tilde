@@ -246,10 +246,10 @@ defmodule AlertRouter.SlackRendererTest do
       payload =
         gcp_payload()
         |> put_in(["incident", "policy_user_labels"], %{
-          "comma_policy_id" => policy,
-          "comma_priority" => String.downcase(priority),
-          "comma_domain" => "availability",
-          "managed_by" => "comma_alerting",
+          "tilde_policy_id" => policy,
+          "tilde_priority" => String.downcase(priority),
+          "tilde_domain" => "availability",
+          "managed_by" => "tilde_alerting",
           "service" => "salix_agent"
         })
 

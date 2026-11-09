@@ -24,7 +24,7 @@ defmodule SalixWeb.OAuthCallbackPage do
   @mcp_brands %{"posthog.com" => "posthog"}
 
   @svgs (for name <-
-               ["comma", "arrow", "failed", "mcp" | Map.keys(@providers)] ++
+               ["tilde", "arrow", "failed", "mcp" | Map.keys(@providers)] ++
                  Map.values(@mcp_brands),
              into: %{} do
            path = Path.join(@asset_dir, name <> ".svg")
@@ -111,15 +111,15 @@ defmodule SalixWeb.OAuthCallbackPage do
   end
 
   defp logos({:mcp, nil}, link),
-    do: tile("comma") <> @svgs[link] <> tile("mcp")
+    do: tile("tilde") <> @svgs[link] <> tile("mcp")
 
   defp logos({:mcp, brand}, link),
-    do: tile("comma") <> @svgs[link] <> tile(brand)
+    do: tile("tilde") <> @svgs[link] <> tile(brand)
 
   defp logos(key, link) when is_map_key(@providers, key),
-    do: tile("comma") <> @svgs[link] <> tile(key)
+    do: tile("tilde") <> @svgs[link] <> tile(key)
 
-  defp logos(_key, _link), do: tile("comma")
+  defp logos(_key, _link), do: tile("tilde")
 
   defp tile("mcp"),
     do: ~s(<div class="tile tile-mcp" role="img" aria-label="MCP">) <> @svgs["mcp"] <> "</div>"

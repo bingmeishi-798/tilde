@@ -22,7 +22,7 @@ test(
   "compute node resumes acknowledged enrollment and re-enables an existing Shell across restart",
   { tag: "@mac" },
   async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-compute-node-e2e-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-compute-node-e2e-"));
     const userDataPath = join(directory, "user-data");
     const runtimeDirectory = join(directory, "runtime");
     const lifecycle = defaultAgentVMMHostLifecyclePath(directory);
@@ -38,23 +38,23 @@ test(
     const authorizationKeys: string[] = [];
     let loseAuthorizationResponse = true;
     const sessionStub = await startSessionProjectionStub({
-      email: "compute-node@comma.local",
+      email: "compute-node@tilde.local",
       handleRequest: (request, response, path) => {
         productRequests.push(`${request.method ?? "UNKNOWN"} ${path}`);
         // The client core reads Compute for a workspace of the account's list.
-        if (request.method === "GET" && path === "/v1/comma/workspaces") {
+        if (request.method === "GET" && path === "/v1/tilde/workspaces") {
           respondJson(response, { data: [workspace] });
           return true;
         }
         // The window's Home opens the account's chat on start: an empty one, so
         // no "Chat is temporarily unavailable" toast offers a Retry of its own.
-        if (request.method === "POST" && path === "/v1/comma/me/bootstrap") {
+        if (request.method === "POST" && path === "/v1/tilde/me/bootstrap") {
           respondJson(response, { status: "ready", workspace });
           return true;
         }
         if (
           request.method === "POST" &&
-          path === `/v1/comma/groups/${workspace.group_id}/assistant-chat`
+          path === `/v1/tilde/groups/${workspace.group_id}/assistant-chat`
         ) {
           respondJson(response, {
             id: "conv_compute_node_e2e",
@@ -68,14 +68,14 @@ test(
         }
         if (
           request.method === "GET" &&
-          path === `/v1/comma/workspaces/${workspaceId}/compute`
+          path === `/v1/tilde/workspaces/${workspaceId}/compute`
         ) {
           respondJson(response, { can_manage: true, environments: [], workloads: [] });
           return true;
         }
         const requestedWorkspace =
           path.match(/workspaces\/([^/]+)\/compute-nodes/)?.[1] ?? workspaceId;
-        const operationPath = `/v1/comma/workspaces/${requestedWorkspace}/compute-nodes/agent-vmm/install-operations`;
+        const operationPath = `/v1/tilde/workspaces/${requestedWorkspace}/compute-nodes/agent-vmm/install-operations`;
         if (
           request.method === "POST" &&
           (path === operationPath || path === `${operationPath}/${operationId}/retry`)
@@ -99,7 +99,7 @@ test(
           respondJson(response, {
             descriptor: {
               exchange_url:
-                "https://api.comma.test/v1/compute/agent-vmm/install-operations/exchange",
+                "https://api.tilde.test/v1/compute/agent-vmm/install-operations/exchange",
               expires_at: "2099-01-01T00:00:00Z",
               one_time_secret: "vmmi_e2e",
               operation_id: operationId,
@@ -179,14 +179,14 @@ test(
         env: {
           ...hostEnv,
           HOME: directory,
-          COMMA_API_BASE_URL: sessionStub.baseUrl,
+          TILDE_API_BASE_URL: sessionStub.baseUrl,
           ...(seedSession
             ? {
-                COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "compute-node@comma.local",
-                COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "comma_sess_compute_node_e2e",
+                TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "compute-node@tilde.local",
+                TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "tilde_sess_compute_node_e2e",
               }
             : {}),
-          COMMA_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
+          TILDE_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
           NODE_ENV: "test",
         },
       });
@@ -202,7 +202,7 @@ test(
       // lost is asked again under the same idempotency key, and the install
       // that failed after registering resumes the same operation.
       await expect
-        .poll(() => page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        .poll(() => page.evaluate(() => window.tildeNative!.computeNode.state.get()))
         .toMatchObject({ status: "ready", observationFresh: true });
       expect(authorizationKeys).toHaveLength(2);
       expect(authorizationKeys[1]).toBe(authorizationKeys[0]);
@@ -255,7 +255,7 @@ test(
           );
       const beforeCheck = await nativeMutations();
       const observedAt = async () =>
-        (await page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        (await page.evaluate(() => window.tildeNative!.computeNode.state.get()))
           .observedAt;
       const observedBeforeCheck = await observedAt();
       // The only manual status check is in the collapsed diagnostics of Local settings.
@@ -271,26 +271,26 @@ test(
       app = await launch(false);
       page = await openComputeNode(app);
       await expect
-        .poll(() => page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        .poll(() => page.evaluate(() => window.tildeNative!.computeNode.state.get()))
         .toMatchObject({ status: "ready", observationFresh: true });
       const enables = productRequests.filter((request) =>
         request.endsWith("/enable")
       ).length;
       await page.evaluate(async (id) => {
-        const state = await window.commaNative!.computeNode.state.get();
-        await window.commaNative!.computeNode.drain({
+        const state = await window.tildeNative!.computeNode.state.get();
+        await window.tildeNative!.computeNode.drain({
           workspaceId: state.bindingWorkspaceId!,
           installationId: state.bindingInstallationId ?? null,
           confirmationId: state.confirmationId,
           bindingRevision: state.bindingRevision!,
         });
-        await window.commaNative!.computeNode.configure({
+        await window.tildeNative!.computeNode.configure({
           desiredEnabled: true,
           workspaceId: id,
         });
       }, workspaceId);
       await expect
-        .poll(() => page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        .poll(() => page.evaluate(() => window.tildeNative!.computeNode.state.get()))
         .toMatchObject({ status: "ready" });
       expect(
         productRequests.filter((request) => request.endsWith("/enable"))
@@ -323,14 +323,14 @@ test(
         );
         // Another window replaces the binding while this confirmation remains open.
         await page.evaluate(async (id) => {
-          const state = await window.commaNative!.computeNode.state.get();
-          await window.commaNative!.computeNode.remove({
+          const state = await window.tildeNative!.computeNode.state.get();
+          await window.tildeNative!.computeNode.remove({
             workspaceId: state.bindingWorkspaceId!,
             installationId: state.bindingInstallationId ?? null,
             confirmationId: state.confirmationId,
             bindingRevision: state.bindingRevision!,
           });
-          await window.commaNative!.computeNode.configure({
+          await window.tildeNative!.computeNode.configure({
             desiredEnabled: true,
             workspaceId: id,
           });
@@ -343,7 +343,7 @@ test(
         ).toHaveCount(0);
         await expect
           .poll(async () =>
-            page.evaluate(() => window.commaNative!.computeNode.state.get())
+            page.evaluate(() => window.tildeNative!.computeNode.state.get())
           )
           .toMatchObject({
             desiredEnabled: true,
@@ -394,8 +394,8 @@ test(
         "utf8"
       );
       await page.evaluate(async () => {
-        const state = await window.commaNative!.computeNode.state.get();
-        await window.commaNative!.computeNode.configure({
+        const state = await window.tildeNative!.computeNode.state.get();
+        await window.tildeNative!.computeNode.configure({
           desiredEnabled: true,
           workspaceId: state.bindingWorkspaceId!,
         });
@@ -422,13 +422,13 @@ test(
         .getByRole("button", { name: "Remove compute node", exact: true })
         .click();
       await expect
-        .poll(() => page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        .poll(() => page.evaluate(() => window.tildeNative!.computeNode.state.get()))
         .toMatchObject({ status: "removed" });
       expect(revocations()).toHaveLength(revocationsBeforeConfirmation + 1);
       operationId = "vmm_install_after_reset_e2e";
       await page.getByRole("button", { name: "Enable this Mac", exact: true }).click();
       await expect
-        .poll(() => page.evaluate(() => window.commaNative!.computeNode.state.get()))
+        .poll(() => page.evaluate(() => window.tildeNative!.computeNode.state.get()))
         .toMatchObject({ status: "ready", bindingInstallationId: operationId });
     } finally {
       await closeElectronTestApp(app).catch(() => {});
@@ -439,7 +439,7 @@ test(
 );
 
 test("signed-out desktop can inspect local resources without cloud authority", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "comma-local-resources-e2e-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-local-resources-e2e-"));
   const lifecycle = defaultAgentVMMHostLifecyclePath(directory);
   const collectedAt = new Date().toISOString();
   await mkdir(resolve(lifecycle, ".."), { recursive: true });
@@ -468,8 +468,8 @@ esac
     env: {
       ...hostEnv,
       HOME: directory,
-      COMMA_API_BASE_URL: "http://127.0.0.1:65535",
-      COMMA_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
+      TILDE_API_BASE_URL: "http://127.0.0.1:65535",
+      TILDE_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
       NODE_ENV: "test",
     },
   });
@@ -479,7 +479,7 @@ esac
       page.getByRole("button", { name: "Manage local resources", exact: true })
     ).toBeVisible();
     expect(
-      await page.evaluate(() => window.commaNative!.session.state.get())
+      await page.evaluate(() => window.tildeNative!.session.state.get())
     ).toMatchObject({ phase: "signed_out" });
     await page
       .getByRole("button", { name: "Manage local resources", exact: true })

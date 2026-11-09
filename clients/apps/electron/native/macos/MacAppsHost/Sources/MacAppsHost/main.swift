@@ -2,7 +2,7 @@ import Foundation
 import MCP
 import MacApps
 
-// An MCP server on stdin and stdout for Comma's Main, which starts it and is its
+// An MCP server on stdin and stdout for Tilde's Main, which starts it and is its
 // only client. It exits when Main closes stdin.
 
 let usage = "usage: MacAppsHost [serve]\n"
@@ -11,7 +11,7 @@ switch CommandLine.arguments.dropFirst().first ?? "serve" {
 case "serve":
     Task.detached {
         let server = Server(
-            name: "comma-mac-apps",
+            name: "tilde-mac-apps",
             version: "1.0.0",
             title: "Mac apps",
             capabilities: .init(tools: .init(listChanged: false))

@@ -3,7 +3,7 @@ import { PassThrough } from "node:stream";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MacAppsEngine } from "../modules/mac-apps/engine";
-import type { MacAppId } from "@comma/native-bridge";
+import type { MacAppId } from "@tilde/native-bridge";
 import { MacAppsService, type MacAppsEngineClient } from "../modules/mac-apps";
 
 const tools = [
@@ -31,16 +31,16 @@ function fakeEngine(permissions: Record<string, unknown[]> = {}) {
   const engine: MacAppsEngineClient = {
     initialize: async () => ({
       protocolVersion: "2025-06-18",
-      serverInfo: { name: "comma-mac-apps", version: "1.0.0" },
+      serverInfo: { name: "tilde-mac-apps", version: "1.0.0" },
       capabilities: { tools: {} },
     }),
     request: async (method, params) => {
       calls.push({ method, params });
       const p = params as Record<string, unknown>;
       if (method === "tools/list") return { tools };
-      if (method === "comma/permissions")
+      if (method === "tilde/permissions")
         return { apps: Object.keys(permissions).map(report) };
-      if (method === "comma/requestPermission") return report(String(p.app));
+      if (method === "tilde/requestPermission") return report(String(p.app));
       return {
         content: [],
         structuredContent: { name: p.name, arguments: p.arguments, meta: p["_meta"] },
@@ -62,7 +62,7 @@ function service(engine: MacAppsEngineClient, enabled: MacAppId[]) {
         switches = [...apps];
       },
     },
-    driveRoot: async () => "/Users/someone/Comma Drive",
+    driveRoot: async () => "/Users/someone/Tilde Drive",
   });
   let nextId = 1;
   const rpc = (method: string, params: unknown = {}) =>
@@ -84,7 +84,7 @@ describe("Mac apps MCP server in Main", () => {
         ?.result
     ).toMatchObject({
       protocolVersion: "2025-03-26",
-      serverInfo: { name: "comma-mac-apps" },
+      serverInfo: { name: "tilde-mac-apps" },
     });
     expect(
       await macApps.handleMcp({ jsonrpc: "2.0", method: "notifications/initialized" })
@@ -109,17 +109,17 @@ describe("Mac apps MCP server in Main", () => {
     const run = await rpc("tools/call", {
       name: "calendar_list_events",
       arguments: { start: "2026-10-12", end: "2026-10-13" },
-      _meta: { "comma/driveRoot": "/etc" },
+      _meta: { "tilde/driveRoot": "/etc" },
     });
     expect((run!.result as { structuredContent: unknown }).structuredContent).toEqual({
       name: "calendar_list_events",
       arguments: { start: "2026-10-12", end: "2026-10-13" },
-      meta: { "comma/driveRoot": "/Users/someone/Comma Drive" },
+      meta: { "tilde/driveRoot": "/Users/someone/Tilde Drive" },
     });
 
     // Permission requests come only from the user's switch, not from MCP clients.
     expect(
-      (await rpc("comma/requestPermission", { app: "calendar" }))?.error
+      (await rpc("tilde/requestPermission", { app: "calendar" }))?.error
     ).toMatchObject({
       code: -32601,
     });
@@ -158,7 +158,7 @@ describe("Mac apps MCP server in Main", () => {
     expect(switches()).toEqual([]);
   });
 
-  it("sees a Screen Recording grant made in System Settings without restarting Comma", async () => {
+  it("sees a Screen Recording grant made in System Settings without restarting Tilde", async () => {
     // Main's clock (realMainClock) on the test's fake time.
     vi.useFakeTimers();
     // macOS reads Screen Recording into a process when it starts: only a server
@@ -168,7 +168,7 @@ describe("Mac apps MCP server in Main", () => {
     const engine: MacAppsEngineClient = {
       initialize: async () => ({
         protocolVersion: "2025-06-18",
-        serverInfo: { name: "comma-mac-apps", version: "1.0.0" },
+        serverInfo: { name: "tilde-mac-apps", version: "1.0.0" },
         capabilities: { tools: {} },
       }),
       request: async (method) => {
@@ -185,7 +185,7 @@ describe("Mac apps MCP server in Main", () => {
         };
         if (method === "tools/list")
           return { tools: [{ name: "vision_recognize_screen_text" }] };
-        if (method === "comma/permissions") return { apps: [report] };
+        if (method === "tilde/permissions") return { apps: [report] };
         return report;
       },
       stop: async () => undefined,
@@ -204,7 +204,7 @@ describe("Mac apps MCP server in Main", () => {
     grantedAfterRestart = restarts;
     vi.advanceTimersByTime(30_000);
 
-    // Back in Comma, the window's focus reads the state from a new server.
+    // Back in Tilde, the window's focus reads the state from a new server.
     const state = await macApps.state();
     expect(
       state.status === "ready" && state.apps.find((app) => app.id === "vision")
@@ -253,7 +253,7 @@ function calendarEngine(answer: unknown) {
   const engine: MacAppsEngineClient = {
     initialize: async () => ({
       protocolVersion: "2025-06-18",
-      serverInfo: { name: "comma-mac-apps", version: "1.0.0" },
+      serverInfo: { name: "tilde-mac-apps", version: "1.0.0" },
       capabilities: { tools: {} },
     }),
     request: async (_method, params) => {
@@ -435,7 +435,7 @@ describe("Mac app cards", () => {
     const engine: MacAppsEngineClient = {
       initialize: async () => ({
         protocolVersion: "2025-06-18",
-        serverInfo: { name: "comma-mac-apps", version: "1.0.0" },
+        serverInfo: { name: "tilde-mac-apps", version: "1.0.0" },
         capabilities: { tools: {} },
       }),
       request: async (method) =>

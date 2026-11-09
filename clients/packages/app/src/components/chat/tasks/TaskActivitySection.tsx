@@ -2,9 +2,9 @@ import type {
   ChatTaskActivity,
   ChatTaskActivityEntry,
   ChatTaskActivityGroup,
-} from "@comma/chat-contract";
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/chat-contract";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   ChatBubbleIcon,
   CircleCheckFilledIcon,
@@ -12,7 +12,7 @@ import {
   InfinityIcon,
   LoaderIcon,
   MoreHorizontalIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { memo, useEffect, useId, useState, type ReactNode } from "react";
 import { normalizeUnixTimestampMs } from "../../search/normalizeUnixTimestampMs";
 import { useTimeLabel } from "../../tasks/useTimeLabel";
@@ -46,8 +46,8 @@ export const TaskActivitySection = memo(function TaskActivitySection({
   onRevealStep?: ((messageId: string) => void) | undefined;
   working?: boolean | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const time = useTimeLabel();
   const entriesId = useId();
   const [allGroups, setAllGroups] = useState(false);
@@ -76,7 +76,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
     return (
       <>
         <time
-          className="comma-task-activity-time"
+          className="tilde-task-activity-time"
           dateTime={new Date(ms).toISOString()}
         >
           {time(ms, date)}
@@ -88,7 +88,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
     const ref = key === focusKey ? focusOnMount : undefined;
     return onRevealStep && messageId ? (
       <button
-        className="comma-task-activity-row"
+        className="tilde-task-activity-row"
         data-no-press-feedback
         onClick={() => onRevealStep(messageId)}
         ref={ref}
@@ -98,7 +98,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
       </button>
     ) : (
       <div
-        className="comma-task-activity-row"
+        className="tilde-task-activity-row"
         ref={ref}
         {...(ref ? { tabIndex: -1 } : {})}
       >
@@ -114,19 +114,19 @@ export const TaskActivitySection = memo(function TaskActivitySection({
         : request.text;
 
   const entryItem = (entry: ChatTaskActivityEntry, key: string) => (
-    <li className="comma-task-activity-item" data-testid="task-activity-step" key={key}>
+    <li className="tilde-task-activity-item" data-testid="task-activity-step" key={key}>
       {row(
         entry.messageId,
         <>
           <span
             aria-hidden
-            className="comma-task-activity-icon comma-icon-slot"
+            className="tilde-task-activity-icon tilde-icon-slot"
             data-done="true"
           >
             <CircleCheckFilledIcon />
           </span>
-          <span className="comma-task-activity-text">
-            <span className="comma-task-activity-title">{entry.title}</span>
+          <span className="tilde-task-activity-text">
+            <span className="tilde-task-activity-title">{entry.title}</span>
             {when(entry.at)}
           </span>
         </>,
@@ -145,11 +145,11 @@ export const TaskActivitySection = memo(function TaskActivitySection({
     // The request row comes first, so it names the day before its milestones.
     const content = request ? (
       <>
-        <span aria-hidden className="comma-task-activity-icon comma-icon-slot">
+        <span aria-hidden className="tilde-task-activity-icon tilde-icon-slot">
           {requestIcon(request.kind)}
         </span>
-        <span className="comma-task-activity-text" data-kind="request">
-          <span className="comma-task-activity-title">{requestLabel(request)}</span>
+        <span className="tilde-task-activity-text" data-kind="request">
+          <span className="tilde-task-activity-title">{requestLabel(request)}</span>
           {when(request.at)}
         </span>
       </>
@@ -159,7 +159,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
         <button
           {...(collapsed ? {} : { "aria-controls": listId })}
           aria-expanded={!collapsed}
-          className="comma-task-activity-row"
+          className="tilde-task-activity-row"
           data-no-press-feedback
           data-testid="task-activity-request"
           onClick={() =>
@@ -180,7 +180,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
     if (collapsed)
       return (
         <li
-          className="comma-task-activity-group"
+          className="tilde-task-activity-group"
           data-testid="task-activity-group"
           key={key}
         >
@@ -193,7 +193,7 @@ export const TaskActivitySection = memo(function TaskActivitySection({
       ? [
           ...fold.head.map((entry, at) => entryItem(entry, entryKey(at))),
           foldRow(
-            "comma-task-activity-item",
+            "tilde-task-activity-item",
             "task-activity-more-steps",
             messages.task_activity_more_steps(counted(fold.hidden)),
             () => {
@@ -208,20 +208,20 @@ export const TaskActivitySection = memo(function TaskActivitySection({
       : group.entries.map((entry, at) => entryItem(entry, entryKey(at)));
     return (
       <li
-        className="comma-task-activity-group"
+        className="tilde-task-activity-group"
         data-testid="task-activity-group"
         key={key}
       >
         {head}
-        <ol className="comma-task-activity-entries" id={listId}>
+        <ol className="tilde-task-activity-entries" id={listId}>
           {entries}
           {live ? (
-            <li className="comma-task-activity-item" data-live="true">
-              <div className="comma-task-activity-row">
-                <span aria-hidden className="comma-task-activity-icon comma-icon-slot">
+            <li className="tilde-task-activity-item" data-live="true">
+              <div className="tilde-task-activity-row">
+                <span aria-hidden className="tilde-task-activity-icon tilde-icon-slot">
                   <LoaderIcon />
                 </span>
-                <span className="comma-task-activity-text">
+                <span className="tilde-task-activity-text">
                   {messages.task_activity_working()}
                 </span>
               </div>
@@ -235,19 +235,19 @@ export const TaskActivitySection = memo(function TaskActivitySection({
   const { earlier, groups } = activity;
   const earlierRow =
     earlier === "reading" ? (
-      <li className="comma-task-activity-group" data-testid="task-activity-earlier">
-        <div className="comma-task-activity-row">
-          <span aria-hidden className="comma-task-activity-icon comma-icon-slot">
+      <li className="tilde-task-activity-group" data-testid="task-activity-earlier">
+        <div className="tilde-task-activity-row">
+          <span aria-hidden className="tilde-task-activity-icon tilde-icon-slot">
             <LoaderIcon />
           </span>
-          <span className="comma-task-activity-text">
+          <span className="tilde-task-activity-text">
             {messages.task_activity_reading_earlier()}
           </span>
         </div>
       </li>
     ) : earlier === "unread" && onReadEarlier ? (
       foldRow(
-        "comma-task-activity-group",
+        "tilde-task-activity-group",
         "task-activity-earlier",
         messages.task_activity_read_earlier(),
         onReadEarlier
@@ -257,19 +257,19 @@ export const TaskActivitySection = memo(function TaskActivitySection({
   const lastIndex = groups.length - 1;
   const tailStart = groups.length - (fold?.tail.length ?? 0);
   return (
-    <section className="comma-task-panel-section" data-testid="task-panel-activity">
-      <h2 className="comma-task-panel-heading">{messages.task_panel_activity()}</h2>
-      <ol className="comma-task-activity">
+    <section className="tilde-task-panel-section" data-testid="task-panel-activity">
+      <h2 className="tilde-task-panel-heading">{messages.task_panel_activity()}</h2>
+      <ol className="tilde-task-activity">
         {earlierRow}
         {fold
           ? [
               ...fold.head.map((group, at) => groupItem(group, at, false)),
               foldRow(
-                "comma-task-activity-group",
+                "tilde-task-activity-group",
                 "task-activity-more-groups",
                 <>
                   {messages.task_activity_earlier_groups(counted(fold.hidden))}
-                  <span className="comma-task-activity-time">
+                  <span className="tilde-task-activity-time">
                     {messages.task_activity_steps(
                       counted(
                         groups
@@ -329,15 +329,15 @@ function foldRow(
   return (
     <li className={className} data-fold="true" data-testid={testId} key="fold">
       <button
-        className="comma-task-activity-row"
+        className="tilde-task-activity-row"
         data-no-press-feedback
         onClick={onPress}
         type="button"
       >
-        <span aria-hidden className="comma-task-activity-icon comma-icon-slot">
+        <span aria-hidden className="tilde-task-activity-icon tilde-icon-slot">
           <MoreHorizontalIcon />
         </span>
-        <span className="comma-task-activity-text">{label}</span>
+        <span className="tilde-task-activity-text">{label}</span>
       </button>
     </li>
   );

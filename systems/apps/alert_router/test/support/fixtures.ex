@@ -19,10 +19,10 @@ defmodule AlertRouter.TestFixtures do
         "url" =>
           "https://console.cloud.google.com/monitoring/alerting/alerts/0.incident-123?project=#{project}",
         "policy_user_labels" => %{
-          "comma_policy_id" => "im_ingress_5xx",
-          "comma_priority" => "p2",
-          "comma_domain" => "availability",
-          "managed_by" => "comma_alerting",
+          "tilde_policy_id" => "im_ingress_5xx",
+          "tilde_priority" => "p2",
+          "tilde_domain" => "availability",
+          "managed_by" => "tilde_alerting",
           "policy_version" => "v1"
         }
       }
@@ -53,18 +53,18 @@ defmodule AlertRouter.TestFixtures do
           "fingerprint" => "grafana-fingerprint-123",
           "startsAt" => "2026-04-25T14:00:00Z",
           "endsAt" => if(resolved?, do: "2026-04-25T14:15:00Z", else: "0001-01-01T00:00:00Z"),
-          "generatorURL" => "https://afksurf.grafana.net/alerting/grafana/comma-stg-llm-error/view",
+          "generatorURL" => "https://afksurf.grafana.net/alerting/grafana/tilde-stg-llm-error/view",
           "dashboardURL" =>
-            "https://afksurf.grafana.net/d/comma-staging-salix-runtime/salix-runtime",
+            "https://afksurf.grafana.net/d/tilde-staging-salix-runtime/salix-runtime",
           "values" => %{"reducer" => 0.13, "C" => 1},
           "labels" => %{
             "environment" => "staging",
             "priority" => "P2",
-            "team" => "comma",
+            "team" => "tilde",
             "source" => "grafana"
           },
           "annotations" => %{
-            "policy_id" => "comma_grafana:stg_llm_logical_error"
+            "policy_id" => "tilde_grafana:stg_llm_logical_error"
           }
         }
       ]
@@ -79,18 +79,18 @@ defmodule AlertRouter.TestFixtures do
   def github_actions_payload(conclusion \\ "failure") do
     %{
       "action" => "completed",
-      "repository" => %{"full_name" => "AFK-surf/Comma"},
+      "repository" => %{"full_name" => "AFK-surf/Tilde"},
       "workflow_run" => %{
         "id" => 33_753_005_884,
         "run_attempt" => 2,
-        "name" => "Comma Deployment",
+        "name" => "Tilde Deployment",
         "event" => "workflow_dispatch",
         "head_branch" => "main",
         "conclusion" => conclusion,
         "created_at" => "2026-09-03T09:55:00Z",
         "run_started_at" => "2026-09-03T09:56:00Z",
         "updated_at" => "2026-09-03T10:03:00Z",
-        "html_url" => "https://github.com/AFK-surf/Comma/actions/runs/33753005884"
+        "html_url" => "https://github.com/AFK-surf/Tilde/actions/runs/33753005884"
       }
     }
   end

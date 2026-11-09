@@ -5,7 +5,7 @@ import { join, win32 } from "node:path";
 /** Default local folder and the previous install path. */
 export function defaultLocalRoots(home: string) {
   return {
-    localRoot: join(home, "Comma Drive"),
+    localRoot: join(home, "Tilde Drive"),
     legacyLocalRoots: [join(home, "Drive")],
   };
 }

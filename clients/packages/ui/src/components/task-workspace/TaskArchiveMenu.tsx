@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, MenuTrigger } from "react-aria-components";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { ArchiveIcon, MoreHorizontalIcon } from "../icons";
 import { Menu, MenuItem, MenuPopover } from "../menu";
 import { cx } from "../utils";
@@ -103,7 +103,7 @@ export function TaskArchiveMenu({
         <span
           className={
             overlay === "task-card"
-              ? "comma-task-card-action"
+              ? "tilde-task-card-action"
               : "absolute right-0.5 top-0.5"
           }
         >
@@ -129,7 +129,7 @@ function ArchiveMenuTrigger({
   pending: boolean;
   setOpen: (open: boolean) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // Lists render a trigger per Task; the menu mounts with its first opening
   // and stays mounted so it can animate out.
   const [opened, setOpened] = useState(open);

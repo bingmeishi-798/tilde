@@ -1,11 +1,11 @@
 // What the page tells the client core about itself: coming back (focus, online, back from the back/forward cache)
 // makes the core check the session; a guest import the old session adapter noted is handed to the core once.
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { waitFor } from "@comma/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { waitFor } from "@tilde/test-utils/render";
 import { afterEach, describe, expect, it } from "vitest";
 import { wirePageToCore } from "../src/connect-core";
 
-const marker = "comma.guestImportPending.v1:https://api.example";
+const marker = "tilde.guestImportPending.v1:https://api.example";
 
 function page(answer: (name: string) => unknown = () => true) {
   const calls: [string, unknown][] = [];

@@ -18,8 +18,8 @@ test("reconnect keeps an observed reply visible through its first snapshot and l
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "reconnect@comma.local",
-      token: "comma_reconnect_presentation",
+      email: "reconnect@tilde.local",
+      token: "tilde_reconnect_presentation",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });

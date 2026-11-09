@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
-import type { ChatAssistantDraft, ChatMessage } from "@comma/core/chat";
+import type { ChatAssistantDraft, ChatMessage } from "@tilde/core/chat";
 import {
   conversationWindowUnits,
   visibleConversationTurns,
@@ -7,7 +7,7 @@ import {
 } from "./conversationTurnWindow";
 import { useConversationTurnWindow } from "./useConversationTurnWindow";
 import type { useStickToBottom } from "../scroll/useStickToBottom";
-import { conversationMessageTurnKey as messageTurnKey } from "@comma/core/chat";
+import { conversationMessageTurnKey as messageTurnKey } from "@tilde/core/chat";
 import {
   appendAssistantDraft,
   assistantDraftTurnIndex,

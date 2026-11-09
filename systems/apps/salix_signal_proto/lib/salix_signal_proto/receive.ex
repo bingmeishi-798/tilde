@@ -41,7 +41,7 @@ defmodule SalixSignalProto.Receive do
   | `:trusted?` | optional trust policy, see `SalixSignalProto.Session` (default: trust every key) |
   | `:sender_key` | optional `(sender_address, message, group_id) -> {:ok, plaintext, update} | {:error, reason}` for sender-key messages (CRS-09); without it a sender-key message fails with `:no_sender_key_state` |
   | `:ratchet_private` | optional 32 bytes, the new ratchet key if a message starts a DH ratchet step |
-  | `:sender_allowed?` | optional `(sender_uuid -> boolean)`; checked once the sender is known and before any 1:1 or sender-key decryption. A refused sender's envelope is a `:drop` with reason `:sender_cooling` (the receiver's failure budget; Comma's rule, not a Signal fact) |
+  | `:sender_allowed?` | optional `(sender_uuid -> boolean)`; checked once the sender is known and before any 1:1 or sender-key decryption. A refused sender's envelope is a `:drop` with reason `:sender_cooling` (the receiver's failure budget; Tilde's rule, not a Signal fact) |
   """
 
   alias SalixSignalProto.Address

@@ -1,10 +1,10 @@
-import { messages, type CommaLocale } from "@comma/i18n";
+import { messages, type TildeLocale } from "@tilde/i18n";
 import {
   fileDownloadMaxBytes,
   getNativeBridge,
   type FilesSaveDownloadResult,
-} from "@comma/native-bridge";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/native-bridge";
+import { toast } from "@tilde/ui/components/toast";
 
 export function canCopyFile() {
   const bridge = getNativeBridge();
@@ -27,7 +27,7 @@ const streamedCopies = new WeakMap<object, SavedCopy>();
  */
 export async function copySavedFile(
   save: () => Promise<SavedCopy | null>,
-  locale: CommaLocale,
+  locale: TildeLocale,
   signal: AbortSignal
 ) {
   signal.throwIfAborted();
@@ -48,7 +48,7 @@ export async function copySavedFile(
 export async function copyFile(
   blob: Blob,
   fileName: string,
-  locale: CommaLocale,
+  locale: TildeLocale,
   signal: AbortSignal
 ) {
   const bridge = getNativeBridge();
@@ -80,7 +80,7 @@ export async function copyFile(
 /** Puts a saved file on the clipboard; `forget` drops it from its cache when it is gone. */
 async function copyDownloadToClipboard(
   saved: SavedCopy,
-  locale: CommaLocale,
+  locale: TildeLocale,
   signal: AbortSignal,
   forget: () => void
 ) {

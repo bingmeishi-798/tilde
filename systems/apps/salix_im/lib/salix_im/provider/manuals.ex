@@ -85,7 +85,7 @@ defmodule SalixIM.Provider.Manuals do
     %{
       "provider" => "internal",
       "overview" =>
-        "Internal Comma conversation APIs operate on group conversations visible to the current agent.",
+        "Internal Tilde conversation APIs operate on group conversations visible to the current agent.",
       "workflow" => [
         "Use internal.list_conversation_participants to get public participant handles for a conversation.",
         "Routers use internal.add_agent_participant to add a known group-local Agent to an existing conversation.",
@@ -93,7 +93,7 @@ defmodule SalixIM.Provider.Manuals do
         "When an external participant status includes device_id and device/runtime diagnosis is needed, use device.get with that device_id.",
         "Report participant activity, device connection, and runtime availability as separate status domains. Status queries do not probe, rebind, retry, wake, or repair anything.",
         "Use internal.send_message when you need to send a visible message to the conversation.",
-        "Task labeling is a Router responsibility. Select matching existing ids from the catalog in internal.task.create and pass label_ids with the initial Task. Use internal.label.assign only to change an existing Task. Existing-label assignment needs no approval and preserves labels already on the Task. A name alone never decides; skip labels without an applicable description and leave the Task unchanged if none match. Prefer reusing existing labels. If a useful classification is missing, request one or more new labels together through internal.label.propose op=create, payload {conversation_id, labels: [{name, color?, description}, ...]}. A single Task can justify a new label; explain its reusable meaning and why existing labels are insufficient. The server creates and adds them to the target Task on approval. Catalog create/update/delete and explicit full replacement proposals obey the Group approval_policy: ask waits for human confirmation, auto executes immediately even with Comma closed. Always follow returned status and application_status; never claim a pending or conflicted change applied.",
+        "Task labeling is a Router responsibility. Select matching existing ids from the catalog in internal.task.create and pass label_ids with the initial Task. Use internal.label.assign only to change an existing Task. Existing-label assignment needs no approval and preserves labels already on the Task. A name alone never decides; skip labels without an applicable description and leave the Task unchanged if none match. Prefer reusing existing labels. If a useful classification is missing, request one or more new labels together through internal.label.propose op=create, payload {conversation_id, labels: [{name, color?, description}, ...]}. A single Task can justify a new label; explain its reusable meaning and why existing labels are insufficient. The server creates and adds them to the target Task on approval. Catalog create/update/delete and explicit full replacement proposals obey the Group approval_policy: ask waits for human confirmation, auto executes immediately even with Tilde closed. Always follow returned status and application_status; never claim a pending or conflicted change applied.",
         "Routers use internal.update_conversation for Conversation lifecycle, or whenever no visible Message is needed. Workers publish ordinary result Messages. Task status never changes from ordinary Message metadata. For a product-assigned Triage investigation, internal.triage.complete submits the decision to the product owner, which settles Task status after delivery. Workers still cannot set status directly.",
         "When the user asks in their own words to rename a Task, the Router renames it itself: find the Task with internal.search or internal.task.list unless its conversation_id is already known, then set only title with internal.update_conversation, or with internal.update_conversation_titles for several Tasks in one request. Use the title the user gave verbatim; write one in the user's language only when they describe it instead. If several Tasks could match, ask which one. Never create a replacement Task, and never ask the Worker to rename it. Report the committed title, or the error without claiming the rename."
       ],
@@ -242,7 +242,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "write",
           "roles" => ["router"],
           "description" =>
-            "Create one distinct durable Task. Put its objective and context in content. Omit agent_id and model for the configured defaults. Always give runs_on: {kind: sandbox} with repo for code changes to a GitHub repository; its terminal_url, also in internal.task.list, opens the sandbox's terminal for a Workspace member signed in to it with Comma, so give it to a user who asks to work in the sandbox. Give {kind: default} for the configured place, or another place for an explicit machine choice. Continue, clarify or correct existing work in its exact Task instead of creating another. A new Task has no other Conversation history, so content must be self-contained. A plain one-shot Task may be completed by its Router after verified delivery, with no remaining work or human decision. For work that repeats, pass loop once. Do not use schedule for new work or create a separate Schedule or Loop for the Router. The server binds source provenance and request identity. A pending or uncertain result does not authorize a replacement Task. Reports arrive as Messages in the returned Task. For a Slack source, use the task_reply_source supplied with Task messages when returning results. Do not invent or overwrite it. Select existing label_ids from the supplied catalog. A human Slack, Feishu, Lark or QQ source receives a Task card automatically. Read task_card.status and do not publish again when it is queued. If publication failed, call the source provider's post_task_card for the returned conversation_id. Propose missing labels together through internal.label.propose after creation. Label approval does not block the work.",
+            "Create one distinct durable Task. Put its objective and context in content. Omit agent_id and model for the configured defaults. Always give runs_on: {kind: sandbox} with repo for code changes to a GitHub repository; its terminal_url, also in internal.task.list, opens the sandbox's terminal for a Workspace member signed in to it with Tilde, so give it to a user who asks to work in the sandbox. Give {kind: default} for the configured place, or another place for an explicit machine choice. Continue, clarify or correct existing work in its exact Task instead of creating another. A new Task has no other Conversation history, so content must be self-contained. A plain one-shot Task may be completed by its Router after verified delivery, with no remaining work or human decision. For work that repeats, pass loop once. Do not use schedule for new work or create a separate Schedule or Loop for the Router. The server binds source provenance and request identity. A pending or uncertain result does not authorize a replacement Task. Reports arrive as Messages in the returned Task. For a Slack source, use the task_reply_source supplied with Task messages when returning results. Do not invent or overwrite it. Select existing label_ids from the supplied catalog. A human Slack, Feishu, Lark or QQ source receives a Task card automatically. Read task_card.status and do not publish again when it is queued. If publication failed, call the source provider's post_task_card for the returned conversation_id. Propose missing labels together through internal.label.propose after creation. Label approval does not block the work.",
           "required_params" => ["content", "runs_on"],
           "example_params" => %{
             "connect_id" => "internal",
@@ -264,7 +264,7 @@ defmodule SalixIM.Provider.Manuals do
                 "type" => "array",
                 "maxItems" => 20,
                 "description" =>
-                  "Optional explicit IM execution scope for an ordinary Task from the current personal Comma Workspace owner's request. Each item fixes api, connect_id and all non-payload params, including optional routing fields; the Worker may supply only the operation's task_payload_params. Use only operations marked as delegatable by their manual. Shared groups and scheduled Tasks are not supported. Omit when no external IM write is needed.",
+                  "Optional explicit IM execution scope for an ordinary Task from the current personal Tilde Workspace owner's request. Each item fixes api, connect_id and all non-payload params, including optional routing fields; the Worker may supply only the operation's task_payload_params. Use only operations marked as delegatable by their manual. Shared groups and scheduled Tasks are not supported. Omit when no external IM write is needed.",
                 "items" => %{
                   "type" => "object",
                   "additionalProperties" => false,
@@ -380,7 +380,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "write",
           "roles" => ["router"],
           "description" =>
-            "Create a Comma app (a mini-app) for the user's Workspace, with its private GitHub repository in the Workspace's connected GitHub account. Without repo, the repository is made from the Comma app template. Give repo only for an existing repository that already has comma-app.json. Then build the app with one internal.task.create call: runs_on {kind: sandbox}, repo {owner, name, base_ref: \"main\"} from this result, mini_app {app_id} and a content that describes the app. Give the user this result's url: it opens the app in Comma. Read the mini-app-builder skill first. Without a connected GitHub account the app is not made: ask the user to connect GitHub in Settings > Plugins.",
+            "Create a Tilde app (a mini-app) for the user's Workspace, with its private GitHub repository in the Workspace's connected GitHub account. Without repo, the repository is made from the Tilde app template. Give repo only for an existing repository that already has tilde-app.json. Then build the app with one internal.task.create call: runs_on {kind: sandbox}, repo {owner, name, base_ref: \"main\"} from this result, mini_app {app_id} and a content that describes the app. Give the user this result's url: it opens the app in Tilde. Read the mini-app-builder skill first. Without a connected GitHub account the app is not made: ask the user to connect GitHub in Settings > Plugins.",
           "required_params" => ["name"],
           "example_params" => %{
             "connect_id" => "internal",
@@ -395,7 +395,7 @@ defmodule SalixIM.Provider.Manuals do
                 "minLength" => 1,
                 "maxLength" => 60,
                 "description" =>
-                  "Short app name in the user's language, shown in Comma's Apps list."
+                  "Short app name in the user's language, shown in Tilde's Apps list."
               },
               "description" => %{
                 "type" => "string",
@@ -407,7 +407,7 @@ defmodule SalixIM.Provider.Manuals do
                 "additionalProperties" => false,
                 "required" => ["owner", "name"],
                 "description" =>
-                  "Optional existing GitHub repository that has comma-app.json. Omit it to make a new repository from the template.",
+                  "Optional existing GitHub repository that has tilde-app.json. Omit it to make a new repository from the template.",
                 "properties" => %{
                   "owner" => %{"type" => "string", "minLength" => 1, "maxLength" => 100},
                   "name" => %{"type" => "string", "minLength" => 1, "maxLength" => 100}
@@ -420,7 +420,7 @@ defmodule SalixIM.Provider.Manuals do
             "app_id" => "The new app's id. Pass it as mini_app {app_id} to internal.task.create.",
             "repo" => "{owner, name} of the app's GitHub repository. Pass it as the Task's repo.",
             "url" =>
-              "The Comma page that runs the app for the Workspace's members: the latest preview until publication, then the live version. Give it to the user, also in Signal, Telegram and other chats where the Task's app cards do not show."
+              "The Tilde page that runs the app for the Workspace's members: the latest preview until publication, then the live version. Give it to the user, also in Signal, Telegram and other chats where the Task's app cards do not show."
           }
         },
         %{
@@ -428,7 +428,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "read",
           "roles" => ["router"],
           "description" =>
-            "List the Workspace's shared and installed Comma apps, newest change first, at most 50. Member-private apps stay private. Use it when the user asks for an app's link, or names an app to change, and you do not have its app_id and url. To edit an owned app, pass its app_id and repo to internal.task.create. Remix an installed app before editing its source.",
+            "List the Workspace's shared and installed Tilde apps, newest change first, at most 50. Member-private apps stay private. Use it when the user asks for an app's link, or names an app to change, and you do not have its app_id and url. To edit an owned app, pass its app_id and repo to internal.task.create. Remix an installed app before editing its source.",
           "required_params" => [],
           "example_params" => %{"connect_id" => "internal"},
           "input_schema" => %{
@@ -438,7 +438,7 @@ defmodule SalixIM.Provider.Manuals do
           },
           "returns" => %{
             "apps" =>
-              "Each app includes {app_id, name, description, repo {owner, name}, url, visibility, status, live_version, latest_version, installed, install, capabilities, grants, secrets}. url opens the app in Comma for the Workspace's members; it runs only when latest_version is set. live_version is null until publication. status disabled means the app runs for nobody.",
+              "Each app includes {app_id, name, description, repo {owner, name}, url, visibility, status, live_version, latest_version, installed, install, capabilities, grants, secrets}. url opens the app in Tilde for the Workspace's members; it runs only when latest_version is set. live_version is null until publication. status disabled means the app runs for nobody.",
             "has_more" => "True when the Workspace has more apps than this list shows."
           }
         },
@@ -447,7 +447,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "read",
           "roles" => ["router"],
           "description" =>
-            "Read a shared or installed Comma app by app_id, including its URL, repository, Versions, capabilities, grants and secret names. Owner apps include up to 50 Versions. Use the Version number to publish or roll back. Use it before you give the user an app's url, or to check that a build Task deployed a preview.",
+            "Read a shared or installed Tilde app by app_id, including its URL, repository, Versions, capabilities, grants and secret names. Owner apps include up to 50 Versions. Use the Version number to publish or roll back. Use it before you give the user an app's url, or to check that a build Task deployed a preview.",
           "required_params" => ["app_id"],
           "example_params" => %{
             "connect_id" => "internal",
@@ -464,7 +464,7 @@ defmodule SalixIM.Provider.Manuals do
           "returns" => %{
             "app_id" => "The app's id.",
             "url" =>
-              "The Comma page that runs the app for the Workspace's members. It runs only when latest_version is set.",
+              "The Tilde page that runs the app for the Workspace's members. It runs only when latest_version is set.",
             "repo" => "{owner, name} of the app's GitHub repository.",
             "live_version" => "The published version, or null before publication.",
             "latest_version" => "The newest deployed version, or null before the first deploy.",
@@ -522,7 +522,7 @@ defmodule SalixIM.Provider.Manuals do
                         "type" => "array",
                         "maxItems" => 16,
                         "description" =>
-                          "Allowed full ref globs for writes, such as refs/heads/comma/*. Reads remain repository-wide. Omit for unrestricted refs. An empty list blocks all pushes.",
+                          "Allowed full ref globs for writes, such as refs/heads/tilde/*. Reads remain repository-wide. Omit for unrestricted refs. An empty list blocks all pushes.",
                         "items" => %{"type" => "string", "maxLength" => 255}
                       },
                       "user" => %{"type" => "boolean", "default" => false},
@@ -559,7 +559,7 @@ defmodule SalixIM.Provider.Manuals do
           "roles" => ["router"],
           "runtimes" => ["internal", "script"],
           "description" =>
-            "List one ordinary bounded page of the authenticated group's internal IM conversation and Task resources. Results are newest first and are not filtered by title or Conversation kind. A coding Task includes terminal_url when available. It opens the sandbox terminal for a Workspace member signed in with Comma. Give this URL to a user who asks to work in the sandbox. A Loop Task carries loop: its cadence, its status, runs so far (runs), the time of the last run, its limits and, once it ended, why (ended). Only an active Loop runs: pending means its Worker has not created the Loop yet, so never tell the user it runs.",
+            "List one ordinary bounded page of the authenticated group's internal IM conversation and Task resources. Results are newest first and are not filtered by title or Conversation kind. A coding Task includes terminal_url when available. It opens the sandbox terminal for a Workspace member signed in with Tilde. Give this URL to a user who asks to work in the sandbox. A Loop Task carries loop: its cadence, its status, runs so far (runs), the time of the last run, its limits and, once it ended, why (ended). Only an active Loop runs: pending means its Worker has not created the Loop yet, so never tell the user it runs.",
           "required_params" => [],
           "parameters" => %{
             "limit" => "Optional page size, default 200, max 1000.",
@@ -619,7 +619,7 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "internal.search_conversations",
           "safety" => "read",
           "description" =>
-            "Search existing internal Comma group conversations by title and visible message content.",
+            "Search existing internal Tilde group conversations by title and visible message content.",
           "required_params" => ["query"],
           "parameters" => %{
             "query" => "Search query.",
@@ -630,10 +630,10 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "internal.read_conversation",
           "safety" => "read",
           "description" =>
-            "Read an internal Comma group conversation visible to the current agent. For an agent_task, task_lifecycle reports its plain mode and current status for status reporting and formal lifecycle decisions; it is not Message-delivery targeting authority. Agent-authored VFS attachments in the returned window are shared zero-copy into this Agent's VFS and returned with reader-local paths.",
+            "Read an internal Tilde group conversation visible to the current agent. For an agent_task, task_lifecycle reports its plain mode and current status for status reporting and formal lifecycle decisions; it is not Message-delivery targeting authority. Agent-authored VFS attachments in the returned window are shared zero-copy into this Agent's VFS and returned with reader-local paths.",
           "required_params" => ["conversation_id", "query"],
           "parameters" => %{
-            "conversation_id" => "Internal Comma group conversation ID.",
+            "conversation_id" => "Internal Tilde group conversation ID.",
             "query" => "Required query describing what to extract.",
             "message_id" =>
               "Optional exact Conversation Message ID. Use this to read a known result instead of scanning a message window.",
@@ -652,10 +652,10 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "internal.list_conversation_participants",
           "safety" => "read",
           "description" =>
-            "List the public participants in an internal Comma group conversation.",
+            "List the public participants in an internal Tilde group conversation.",
           "required_params" => ["conversation_id"],
           "parameters" => %{
-            "conversation_id" => "Internal Comma group conversation ID."
+            "conversation_id" => "Internal Tilde group conversation ID."
           },
           "returns" => %{
             "conversation_id" => "The conversation ID that was queried.",
@@ -668,7 +668,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "write",
           "roles" => ["router"],
           "description" =>
-            "Add one ordinary group-local Agent to an existing internal Comma conversation. Use a known agent_id; call agent.list only when the id is unknown. New Agent memberships never subscribe to lifecycle-status delivery, so notification_filter.statuses must be none. The canonical Conversation owner applies participant defaults and returns an existing persisted membership unchanged and idempotently.",
+            "Add one ordinary group-local Agent to an existing internal Tilde conversation. Use a known agent_id; call agent.list only when the id is unknown. New Agent memberships never subscribe to lifecycle-status delivery, so notification_filter.statuses must be none. The canonical Conversation owner applies participant defaults and returns an existing persisted membership unchanged and idempotently.",
           "required_params" => ["conversation_id", "agent_id"],
           "example_params" => %{
             "connect_id" => "internal",
@@ -713,7 +713,7 @@ defmodule SalixIM.Provider.Manuals do
             "Return what one conversation participant is currently doing. Pass a participant_id from the conversation participant list.",
           "required_params" => ["conversation_id", "participant_id"],
           "parameters" => %{
-            "conversation_id" => "Internal Comma group conversation ID.",
+            "conversation_id" => "Internal Tilde group conversation ID.",
             "participant_id" =>
               "Participant ID returned by internal.list_conversation_participants."
           },
@@ -881,7 +881,7 @@ defmodule SalixIM.Provider.Manuals do
           "safety" => "write",
           "roles" => ["router"],
           "description" =>
-            "Request a catalog change or an explicit replacement of a Task's labels. For normal matching existing labels, use internal.label.assign immediately without asking. op=create accepts payload {conversation_id?, labels: [{name, color?, description}, ...]} with 1 to 16 new labels; include the target Task id when classifying a Task so approval creates and adds all new labels, preserving its existing labels. Prefer existing rules before proposing new labels, but a single Task can justify a useful new classification. op=update accepts {label_id, name?, color?, description?}; op=delete accepts {label_id}; op=apply accepts {conversation_id, label_ids} and explicitly replaces that Task's labels on approval. Each new label needs a nonblank description under 200 characters explaining when to add it and when to skip it. Never blank an existing description. Write descriptions and summary in the user's language; summary explains why this request is useful now. Duplicate catalog or pending names are refused. Under approval_policy=ask, the user confirms or rejects in the source chat or Settings › Labels. Under auto, the server executes without another confirmation, including when Comma is closed. Read status and application_status: pending means wait; approved plus applied means the Task was labeled; approved plus conflict or pending means catalog changes committed but Task assignment was not confirmed. Report that result accurately, never silently overwrite a later manual edit, and do not re-propose a pending request.",
+            "Request a catalog change or an explicit replacement of a Task's labels. For normal matching existing labels, use internal.label.assign immediately without asking. op=create accepts payload {conversation_id?, labels: [{name, color?, description}, ...]} with 1 to 16 new labels; include the target Task id when classifying a Task so approval creates and adds all new labels, preserving its existing labels. Prefer existing rules before proposing new labels, but a single Task can justify a useful new classification. op=update accepts {label_id, name?, color?, description?}; op=delete accepts {label_id}; op=apply accepts {conversation_id, label_ids} and explicitly replaces that Task's labels on approval. Each new label needs a nonblank description under 200 characters explaining when to add it and when to skip it. Never blank an existing description. Write descriptions and summary in the user's language; summary explains why this request is useful now. Duplicate catalog or pending names are refused. Under approval_policy=ask, the user confirms or rejects in the source chat or Settings › Labels. Under auto, the server executes without another confirmation, including when Tilde is closed. Read status and application_status: pending means wait; approved plus applied means the Task was labeled; approved plus conflict or pending means catalog changes committed but Task assignment was not confirmed. Report that result accurately, never silently overwrite a later manual edit, and do not re-propose a pending request.",
           "required_params" => ["op", "payload"],
           "example_params" => %{
             "connect_id" => "internal",
@@ -959,10 +959,10 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "internal.send_message",
           "safety" => "write",
           "description" =>
-            "Send one visible message to an internal Comma group conversation. Continue existing work by sending the complete follow-up to the exact Task instead of creating a replacement. Task Messages never change Task lifecycle. Routers use internal.update_conversation for Conversation status. Supply mentions only for an intentionally targeted Message. For a single visible reply, call this API once; the system supplies a stable idempotency key for the tool call. Only pass request_id when intentionally retrying the exact same visible reply, and do not copy request IDs from incoming messages. A Worker records each key step it finishes as a milestone: {\"type\":\"milestone\",\"title\":\"Wrote the invite for Bob\"}. The app lists a Task's milestones as its Activity. Write one short line in the user's language that names an outcome: one milestone per item for a few items, one per batch for many (about eight per request at most), never one per tool call or for reporting back, and none for a Loop run that changed nothing. Send milestones in the same response as other tool calls or in the report, never in a response of their own. A Message may carry several. A Message with only milestones notifies no Participant; one with text reaches the Router, so add text only to report results.",
+            "Send one visible message to an internal Tilde group conversation. Continue existing work by sending the complete follow-up to the exact Task instead of creating a replacement. Task Messages never change Task lifecycle. Routers use internal.update_conversation for Conversation status. Supply mentions only for an intentionally targeted Message. For a single visible reply, call this API once; the system supplies a stable idempotency key for the tool call. Only pass request_id when intentionally retrying the exact same visible reply, and do not copy request IDs from incoming messages. A Worker records each key step it finishes as a milestone: {\"type\":\"milestone\",\"title\":\"Wrote the invite for Bob\"}. The app lists a Task's milestones as its Activity. Write one short line in the user's language that names an outcome: one milestone per item for a few items, one per batch for many (about eight per request at most), never one per tool call or for reporting back, and none for a Loop run that changed nothing. Send milestones in the same response as other tool calls or in the report, never in a response of their own. A Message may carry several. A Message with only milestones notifies no Participant; one with text reaches the Router, so add text only to report results.",
           "required_params" => ["conversation_id", "content"],
           "parameters" => %{
-            "conversation_id" => "Required internal Comma group conversation ID.",
+            "conversation_id" => "Required internal Tilde group conversation ID.",
             "reply_to_message_id" =>
               "Omit to reference the current accepted source Message when it belongs to this conversation. Supply a canonical message_id to select another target. The author can be a user, Router, or Worker. Set null for an independent update. This records a reply relationship and does not select delivery targets. Never use a source_message_id or request_id here.",
             "delivery_filter" =>
@@ -974,11 +974,11 @@ defmodule SalixIM.Provider.Manuals do
             "content" => %{
               "type" => "array",
               "description" =>
-                "Canonical Comma IM content blocks in visible sentence order. For interactive Comma UI, send the dynamic_ui block returned by ui.create unchanged, using the reader-local path from Task delivery. Only one dynamic_ui block is allowed per message. Include its summary as text for external providers. For updates, set reply_to_message_id to the previous card in this same Conversation. Use text blocks for visible prose and normal URLs. Whenever that prose semantically mentions a concrete Task whose unique conversation_id is known from trusted source context, a successful tool result, or a validated structured reference, replace each mention at that position with {\"type\":\"conversation_ref\",\"conversation_id\":\"cnv1_...\",\"kind\":\"agent_task\",\"presentation\":\"inline\"}; this includes the current Task, new Tasks, progress/completion, comparisons, and repeated mentions. Do not emit a ref for generic, quoted, code-example, ambiguous, or unresolved Task names, and never put raw IDs in text. Inline refs are committed rich blocks, not plain-text or draft marker syntax. To send an agent VFS file to conversation participants, include {\"type\":\"file\",\"path\":\"/path/in/workspace/report.pdf\",\"file_name\":\"report.pdf\",\"title\":\"optional display title\"}. To send an image read from VFS, include {\"type\":\"image\",\"file_ref\":{\"environment_id\":\"vfs\",\"path\":\"/path/image.png\"},\"file_name\":\"image.png\"}. file_name is the saved filename and must keep its extension; title is only shown to people. Workspace files are only delivered externally when referenced by one of these file/image blocks. To ask the user to choose, include one question block: {\"type\":\"question\",\"prompt\":\"...\",\"choices\":[{\"label\":\"...\",\"description\":\"optional consequence\",\"reply\":\"optional sentence sent for the user\",\"recommended\":true}],\"multi_select\":false,\"allow_other\":true}. It offers 2 to 6 choices, at most one recommended and listed first. The app shows it as a card; the user's answer is a new message that replies to it. Do not repeat the choices in text.",
+                "Canonical Tilde IM content blocks in visible sentence order. For interactive Tilde UI, send the dynamic_ui block returned by ui.create unchanged, using the reader-local path from Task delivery. Only one dynamic_ui block is allowed per message. Include its summary as text for external providers. For updates, set reply_to_message_id to the previous card in this same Conversation. Use text blocks for visible prose and normal URLs. Whenever that prose semantically mentions a concrete Task whose unique conversation_id is known from trusted source context, a successful tool result, or a validated structured reference, replace each mention at that position with {\"type\":\"conversation_ref\",\"conversation_id\":\"cnv1_...\",\"kind\":\"agent_task\",\"presentation\":\"inline\"}; this includes the current Task, new Tasks, progress/completion, comparisons, and repeated mentions. Do not emit a ref for generic, quoted, code-example, ambiguous, or unresolved Task names, and never put raw IDs in text. Inline refs are committed rich blocks, not plain-text or draft marker syntax. To send an agent VFS file to conversation participants, include {\"type\":\"file\",\"path\":\"/path/in/workspace/report.pdf\",\"file_name\":\"report.pdf\",\"title\":\"optional display title\"}. To send an image read from VFS, include {\"type\":\"image\",\"file_ref\":{\"environment_id\":\"vfs\",\"path\":\"/path/image.png\"},\"file_name\":\"image.png\"}. file_name is the saved filename and must keep its extension; title is only shown to people. Workspace files are only delivered externally when referenced by one of these file/image blocks. To ask the user to choose, include one question block: {\"type\":\"question\",\"prompt\":\"...\",\"choices\":[{\"label\":\"...\",\"description\":\"optional consequence\",\"reply\":\"optional sentence sent for the user\",\"recommended\":true}],\"multi_select\":false,\"allow_other\":true}. It offers 2 to 6 choices, at most one recommended and listed first. The app shows it as a card; the user's answer is a new message that replies to it. Do not repeat the choices in text.",
               "items" => %{
                 "type" => "object",
                 "description" =>
-                  "One ordered canonical Comma content block. Block types remain extensible. The provider validates the stricter conversation_ref + agent_task + presentation=inline contract when inline Task presentation is requested.",
+                  "One ordered canonical Tilde content block. Block types remain extensible. The provider validates the stricter conversation_ref + agent_task + presentation=inline contract when inline Task presentation is requested.",
                 "required" => ["type"]
               },
               "example" => [
@@ -1224,7 +1224,7 @@ defmodule SalixIM.Provider.Manuals do
     %{
       "provider" => "imessage",
       "overview" =>
-        "Reply through Comma's iMessage identity to this connection's bound private chat.",
+        "Reply through Tilde's iMessage identity to this connection's bound private chat.",
       "source_context_mapping" => %{
         "connect_id" => "Use as the top-level connect_id argument.",
         "chat_id" => "Use as chat_id inside params.",
@@ -1237,7 +1237,7 @@ defmodule SalixIM.Provider.Manuals do
         "Use connect_id and chat_id from the source context. This connection cannot address other chats or enumerate private messages.",
         "Send one plain-text answer with imessage.send_message. Images use imessage.send_image with an agent workspace path. " <>
           imessage_send_outcome_manual() <>
-          " No SMS, groups or arbitrary files. Comma shows the typing indicator; do not send status messages.",
+          " No SMS, groups or arbitrary files. Tilde shows the typing indicator; do not send status messages.",
         "Use ordinary text or image answers. Native inline replies and tapbacks are not advertised by this integration. " <>
           "If reply_fallback=ordinary_message appears, the text or image was sent without an inline reply. Do not send it again.",
         "When the reply target is not supplied, do not infer it from recent messages. " <>
@@ -1293,7 +1293,7 @@ defmodule SalixIM.Provider.Manuals do
         "Answer each delegated request with voice.say. Write short, plain spoken sentences: no Markdown, lists, tables, links or code. Say the answer once; the voice model speaks it.",
         "For work that takes time, send one short voice.note so the voice model can tell the caller you are working, then send the answer with voice.say.",
         "Use voice.hang_up only when the caller asks to end the call or the conversation is complete.",
-        "If an operation returns voice_call_ended, or a voice.call_ended source arrives, the caller is gone. Do not use voice operations for that call. Record anything important in the Comma conversation instead."
+        "If an operation returns voice_call_ended, or a voice.call_ended source arrives, the caller is gone. Do not use voice operations for that call. Record anything important in the Tilde conversation instead."
       ],
       "apis" => [
         %{
@@ -1338,7 +1338,7 @@ defmodule SalixIM.Provider.Manuals do
   end
 
   # Contract: docs/messaging-voice.md. Every operation addresses a chat that
-  # is bound to the connect; the binding names the Comma Signal account.
+  # is bound to the connect; the binding names the Tilde Signal account.
   defp qq_manual do
     chat_id =
       "Optional chat_id: group:<group_openid> or c2c:<user_openid>. Defaults to the chat of the current QQ source."
@@ -1542,7 +1542,7 @@ defmodule SalixIM.Provider.Manuals do
     %{
       "provider" => "signal",
       "overview" =>
-        "Reply in Signal chats bound to this Comma group: private chats with bound people and bound Signal groups. You can only address bound chats. Signal voice calls from bound people arrive as voice sources, not here.",
+        "Reply in Signal chats bound to this Tilde group: private chats with bound people and bound Signal groups. You can only address bound chats. Signal voice calls from bound people arrive as voice sources, not here.",
       "source_context_mapping" => %{
         "connect_id" => "Use as the top-level connect_id argument.",
         "chat_id" =>
@@ -1556,8 +1556,8 @@ defmodule SalixIM.Provider.Manuals do
         "To quote the source message, pass quote_timestamp=message_id and quote_author=from_user_id.",
         "Use signal.react to acknowledge without text. It targets the current source message unless you name another.",
         "signal.edit_message and signal.delete_message change only messages you sent; use the timestamp that signal.send_message returned.",
-        "Join a Signal group only when a bound person asks and gives an invite link. The joined group is bound to this Comma group.",
-        "Membership changes need Comma to be a group admin. Make them only on an explicit request.",
+        "Join a Signal group only when a bound person asks and gives an invite link. The joined group is bound to this Tilde group.",
+        "Membership changes need Tilde to be a group admin. Make them only on an explicit request.",
         "On signal_rate_limited, wait before sending again. Do not repeat a message that returned a timestamp."
       ],
       "apis" => [
@@ -1620,7 +1620,7 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "signal.join_group",
           "safety" => "write",
           "description" =>
-            "Join a Signal group from an invite link and bind it to this Comma group. Returns joined, or requested when an admin must approve.",
+            "Join a Signal group from an invite link and bind it to this Tilde group. Returns joined, or requested when an admin must approve.",
           "required_params" => ["invite_url"],
           "parameters" => %{"invite_url" => "A https://signal.group/# invite link."}
         },
@@ -1681,7 +1681,7 @@ defmodule SalixIM.Provider.Manuals do
           "name" => "telegram.open_task_topic",
           "safety" => "write",
           "description" =>
-            "Open a private Telegram topic for an existing Router-owned Task. Comma-managed chats only. The bot must have private topics enabled. Future messages in this topic continue the same Task. Topic closure does not cancel the Task. Repeated calls reuse the topic. If creation is uncertain, do not create another Task or topic. Continue in Comma and ask the operator to check Telegram.",
+            "Open a private Telegram topic for an existing Router-owned Task. Tilde-managed chats only. The bot must have private topics enabled. Future messages in this topic continue the same Task. Topic closure does not cancel the Task. Repeated calls reuse the topic. If creation is uncertain, do not create another Task or topic. Continue in Tilde and ask the operator to check Telegram.",
           "required_params" => ["chat_id", "conversation_id"],
           "parameters" => %{
             "chat_id" => "The linked Telegram private chat ID.",
@@ -1718,7 +1718,7 @@ defmodule SalixIM.Provider.Manuals do
           "required_params" => ["chat_id", "text"],
           "parameters" => %{
             "chat_id" =>
-              "Required Telegram chat id. Comma-managed connects allow only their linked direct message.",
+              "Required Telegram chat id. Tilde-managed connects allow only their linked direct message.",
             "text" =>
               "Required short confirmation text, maximum 4096 UTF-16 units after rendering.",
             "text_format" => "Optional: markdown (default) or plain.",
@@ -1807,7 +1807,7 @@ defmodule SalixIM.Provider.Manuals do
         "Find Feishu content yourself; never ask a person to paste a link. The app and every person who signed in for the Agent Swarm (feishu.list_accounts) each see their own documents, wiki, meetings, AI meeting notes and Minutes, feishu.search_docs (documents and wiki pages by keyword), feishu.list_drive_files (a cloud space) and feishu.search_meetings run as the app and then as each signed-in person unless you name one account (account=app for the app alone); feishu.list_wiki_spaces, feishu.list_wiki_nodes and feishu.list_minutes run as the app, so call them again with each signed-in account to see what that person sees. Read what you found with the same account: documents and wiki pages with feishu.fetch_doc, a meeting with feishu.get_meeting and then its notes with feishu.get_note and feishu.fetch_doc, a recording with feishu.get_minute. A person sees far more than the app. When the person who asks has no signed-in account (or theirs expired) and the app finds nothing, let them sign in from the chat: call oauth.request_authorization with provider feishu, an alias such as feishu-<their name> (an expired account's own alias to renew it) and a reason, send the returned authorization_url in the chat the request came from (like any answer), and continue once the authorization completes. Swarm admins can also add accounts on the swarm's Connections page.",
         "The runtime publishes the native Task card after im_api.internal.task.create for a human Feishu source. Do not publish again when task_card.status is queued. If publication failed, use feishu.post_task_card with the returned Task conversation_id, the source chat_id and the source message to reply to. The card is a projection; it does not bind the thread to the Task.",
         "To edit or delete a previous bot reply, first obtain that reply's message_id from the successful send/reply result or history and verify its normalized sender is this app. Never use the current inbound human message_id for update/delete; those operations are bot-owned only.",
-        "Keep ordinary proactive Feishu reminders owned by the current Router/session. Use schedule.create with run_at for one itinerary/reminder time, cron plus timezone for calendar recurrence, or interval_minutes for duration recurrence. Put the exact im_api.feishu.send_text call, connect_id, receive_id=chat_id, text, and structured mention parameters in the schedule prompt. Resolve named people through chat members or the visible directory first and pass mentions=[{user_id,name}]; use mention_all=true only when the chat permits the bot to @all. A reminder's delegated worker computes content and must return the result to the Router. For an ordinary personal Comma Task with an explicit execution_requests grant, the Worker can instead call its granted feishu.send_text operation at the fixed recipient; all provider and IFC checks still apply.",
+        "Keep ordinary proactive Feishu reminders owned by the current Router/session. Use schedule.create with run_at for one itinerary/reminder time, cron plus timezone for calendar recurrence, or interval_minutes for duration recurrence. Put the exact im_api.feishu.send_text call, connect_id, receive_id=chat_id, text, and structured mention parameters in the schedule prompt. Resolve named people through chat members or the visible directory first and pass mentions=[{user_id,name}]; use mention_all=true only when the chat permits the bot to @all. A reminder's delegated worker computes content and must return the result to the Router. For an ordinary personal Tilde Task with an explicit execution_requests grant, the Worker can instead call its granted feishu.send_text operation at the fixed recipient; all provider and IFC checks still apply.",
         FeishuCalendarContract.instruction(),
         "Google Calendar is the source of truth for meeting time and invitations. Calendar start notifications are a separate optional operator configuration: never claim one will be sent just because event creation succeeded. Create a schedule.create reminder for a Calendar meeting only when the user explicitly asks for a separate reminder; avoid duplicating a configured Calendar notification. schedule.create remains the normal path for non-Calendar reminders.",
         "Manual Google Meet entry is provider-handled: in a group it requires a real Feishu bot mention entity, not textual @name. The user may include exactly one meet.google.com URL or reply in the Calendar notification topic with '入会'; the provider reads at most the latest 50 messages in that known topic and never scans the whole group."

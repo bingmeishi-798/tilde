@@ -49,7 +49,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
   alias SalixStore.CasRecord
 
   @scenario_ids ~w(silence reply fast_path human_answered durable_decision alert_ongoing)
-  @product_decision_schemas ~w(comma.triage-product-decision.v1 comma.triage-product-decision.v2)
+  @product_decision_schemas ~w(tilde.triage-product-decision.v1 tilde.triage-product-decision.v2)
 
   @doc "The six scenarios, in the order the acceptance drives run them."
   def scenario_ids, do: @scenario_ids
@@ -58,7 +58,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
   def require_live_model!(model, expected_model) do
     unless is_binary(expected_model) and expected_model != "" and model == expected_model do
       raise ArgumentError,
-            "set COMMA_TRIAGE_EXPECTED_MODEL to the selected product profile's COMMA_TRIAGE_LIVE_MODEL before live acceptance"
+            "set TILDE_TRIAGE_EXPECTED_MODEL to the selected product profile's TILDE_TRIAGE_LIVE_MODEL before live acceptance"
     end
 
     :ok
@@ -122,7 +122,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
   end
 
   def live_provider do
-    if System.get_env("COMMA_TRIAGE_TRACE_TOOL_CALLS") == "1",
+    if System.get_env("TILDE_TRIAGE_TRACE_TOOL_CALLS") == "1",
       do: BridgeForTeams.TriageObservedLiveProvider,
       else: SalixLlm.Provider
   end
@@ -589,7 +589,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
     ## Invariants that hold for every round, whatever the model decided.
 
     assert run["authoritative"] == true
-    assert run["input_snapshot"]["schema"] == "comma.triage-model-input.v3"
+    assert run["input_snapshot"]["schema"] == "tilde.triage-model-input.v3"
 
     scope = Bucketing.scope_key(hd(receipts))
     assert scope == Fixture.scope(authority, "__channel__")
@@ -699,7 +699,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
   def proof_checks(
         %{
           "status" => "evaluated",
-          "evaluator" => %{"schema" => "comma.triage-worker-assignment.v1"} = proof
+          "evaluator" => %{"schema" => "tilde.triage-worker-assignment.v1"} = proof
         } = run,
         expected_tool
       ) do
@@ -728,7 +728,7 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
     [
       {"run_fence.valid_model_proof?", RunFence.valid_model_proof?(proof)},
       {"schema",
-       proof["schema"] in ~w(comma.triage-model-proof.v1 comma.triage-model-proof.v2 comma.triage-model-proof.v3)},
+       proof["schema"] in ~w(tilde.triage-model-proof.v1 tilde.triage-model-proof.v2 tilde.triage-model-proof.v3)},
       {"provider_sha256", proof["provider_sha256"] == CanonicalJSON.sha256(proof["provider"])},
       {"model_sha256", proof["model_sha256"] == CanonicalJSON.sha256(proof["model"])},
       {"provider_payload_sha256", proof["provider_payload_sha256"] == payload_sha256},
@@ -753,14 +753,14 @@ defmodule BridgeForTeams.TriageEngineLiveHarness do
 
   def proof_checks(_run, _expected_tool), do: [{"unexpected_status", false}]
 
-  defp expected_request_count(%{"schema" => "comma.triage-worker-assignment.v1"}, nil), do: 0
+  defp expected_request_count(%{"schema" => "tilde.triage-worker-assignment.v1"}, nil), do: 0
 
-  defp expected_request_count(%{"schema" => "comma.triage-model-proof.v3"}, expected_tool),
+  defp expected_request_count(%{"schema" => "tilde.triage-model-proof.v3"}, expected_tool),
     do: if(expected_tool, do: 3, else: 2)
 
   defp expected_request_count(_proof, expected_tool), do: if(expected_tool, do: 2, else: 1)
 
-  defp exact_read_exchange?(%{"schema" => "comma.triage-model-proof.v3"} = proof, nil),
+  defp exact_read_exchange?(%{"schema" => "tilde.triage-model-proof.v3"} = proof, nil),
     do:
       proof["tool_receipts"] == [] and proof["tool_names"] == [] and proof["tool_call_count"] == 0
 

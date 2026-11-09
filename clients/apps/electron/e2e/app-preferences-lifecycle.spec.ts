@@ -2,7 +2,7 @@ import { type ElectronApplication, type Locator } from "@playwright/test";
 import { electron, expect, test } from "./electron-test";
 import { closeElectronWindow, quitElectronApp } from "./electron-operations";
 import { closeElectronTestApp } from "./close-electron-test-app";
-import type { AppPreferences } from "@comma/native-bridge";
+import type { AppPreferences } from "@tilde/native-bridge";
 import { spawn } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,7 +18,7 @@ import { startSessionProjectionStub } from "../../../e2e/helpers/session-fixture
 const electronAppDir = resolve(process.cwd(), "apps/electron");
 const electronMain = resolve(electronAppDir, ".vite/build/main.js");
 const PREFERENCES_E2E_EMAIL = "app-preferences-e2e@example.com";
-const PREFERENCES_E2E_TOKEN = "comma_sess_app_preferences_e2e";
+const PREFERENCES_E2E_TOKEN = "tilde_sess_app_preferences_e2e";
 let sessionStub: Awaited<ReturnType<typeof startSessionProjectionStub>>;
 
 /** The app's one window; an app with any other number fails the test. */
@@ -44,7 +44,7 @@ test.describe("app preferences lifecycle", () => {
   });
 
   test.beforeEach(async () => {
-    testDirectory = await mkdtemp(join(tmpdir(), "comma-preferences-lifecycle-e2e-"));
+    testDirectory = await mkdtemp(join(tmpdir(), "tilde-preferences-lifecycle-e2e-"));
   });
 
   test.afterEach(async () => {
@@ -71,9 +71,9 @@ test.describe("app preferences lifecycle", () => {
         cwd: electronAppDir,
         env: {
           ...signedInElectronEnv(userDataPath),
-          COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
-          COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH: blockedMarkerFilePath,
-          COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH: releaseFilePath,
+          TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
+          TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH: blockedMarkerFilePath,
+          TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH: releaseFilePath,
           NODE_ENV: "test",
         },
       });
@@ -104,7 +104,7 @@ test.describe("app preferences lifecycle", () => {
 
   // Windows and Linux need the installed tray to outlive their last window;
   // otherwise the enabled preference disappears together with Main and cannot
-  // reopen Comma. A later operating-system launch must also reach the retained
+  // reopen Tilde. A later operating-system launch must also reach the retained
   // single-instance owner and restore its primary window. The OS fixture drives
   // the production quit decision while the macOS CI runner still executes the
   // real Electron/Tray lifecycle.
@@ -119,10 +119,10 @@ test.describe("app preferences lifecycle", () => {
       args: electronLaunchArgs(enabledUserDataPath),
       cwd: electronAppDir,
       env: signedInElectronEnv(enabledUserDataPath, {
-        COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
-        COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
+        TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
+        TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
           openMainBlockedMarkerFilePath,
-        COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
+        TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
           openMainReleaseFilePath,
       }),
     });
@@ -179,7 +179,7 @@ test.describe("app preferences lifecycle", () => {
         {
           cwd: electronAppDir,
           env: persistedSessionElectronEnv(enabledUserDataPath, {
-            COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
+            TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
           }),
           stdio: ["ignore", "pipe", "pipe"],
         }
@@ -250,7 +250,7 @@ test.describe("app preferences lifecycle", () => {
       args: electronLaunchArgs(disabledUserDataPath),
       cwd: electronAppDir,
       env: signedInElectronEnv(disabledUserDataPath, {
-        COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
+        TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
       }),
     });
     let disabledAppClosed = false;
@@ -280,15 +280,15 @@ test.describe("app preferences lifecycle", () => {
       const updateAckBlockedMarkerFilePath = join(testDirectory, "update-ack-blocked");
       const updateAckReleaseFilePath = join(testDirectory, "update-ack-release");
       const envOverrides = {
-        COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH:
+        TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH:
           updateAckBlockedMarkerFilePath,
-        COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH:
+        TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH:
           updateAckReleaseFilePath,
-        COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
+        TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
           dockBlockedMarkerFilePath,
-        COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: dockReleaseFilePath,
-        COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: menuHiddenMarkerFilePath,
-        COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+        TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: dockReleaseFilePath,
+        TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: menuHiddenMarkerFilePath,
+        TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
       };
       const env = signedInElectronEnv(userDataPath, envOverrides);
       const app = await electron.launch({
@@ -302,11 +302,11 @@ test.describe("app preferences lifecycle", () => {
         await mainWindow.evaluate(() =>
           (
             window as unknown as {
-              commaNative: {
+              tildeNative: {
                 windows: { create(input: { route: string }): Promise<unknown> };
               };
             }
-          ).commaNative.windows.create({ route: "/settings" })
+          ).tildeNative.windows.create({ route: "/settings" })
         );
         // Select the requested product window by its frozen identity instead
         // of racing the first generic Playwright `window` event.
@@ -388,22 +388,22 @@ test.describe("app preferences lifecycle", () => {
           () =>
             (
               window as unknown as {
-                commaNative?: { self?: { windowId: string } };
+                tildeNative?: { self?: { windowId: string } };
               }
-            ).commaNative?.self?.windowId
+            ).tildeNative?.self?.windowId
         );
         expect(secondWindowId).toMatch(/^win_dynamic_/);
         await mainWindow.evaluate(
           (windowId) =>
             (
               window as unknown as {
-                commaNative: {
+                tildeNative: {
                   windows: {
                     close(input: { windowId: string }): Promise<unknown>;
                   };
                 };
               }
-            ).commaNative.windows.close({ windowId }),
+            ).tildeNative.windows.close({ windowId }),
           secondWindowId!
         );
         await expect.poll(() => secondWindow.isClosed()).toBe(true);
@@ -466,12 +466,12 @@ test.describe("app preferences lifecycle", () => {
         "utf8"
       );
       const env = signedInElectronEnv(userDataPath, {
-        COMMA_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH:
+        TILDE_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH:
           drainStartedMarkerFilePath,
-        COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
+        TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
           dockBlockedMarkerFilePath,
-        COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: dockReleaseFilePath,
-        COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+        TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: dockReleaseFilePath,
+        TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
       });
       const app = await electron.launch({
         args: electronLaunchArgs(userDataPath),
@@ -507,7 +507,7 @@ test.describe("app preferences lifecycle", () => {
           args: electronLaunchArgs(userDataPath),
           cwd: electronAppDir,
           env: persistedSessionElectronEnv(userDataPath, {
-            COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+            TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
           }),
         });
         try {
@@ -535,7 +535,7 @@ function signedInElectronEnv(
 ) {
   recordElectronOnboardingCompleted(userDataPath, [sessionStub.userId]);
   return electronEnv(userDataPath, {
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: PREFERENCES_E2E_TOKEN,
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: PREFERENCES_E2E_TOKEN,
     ...overrides,
   });
 }
@@ -549,14 +549,14 @@ function persistedSessionElectronEnv(
 
 function electronEnv(userDataPath: string, overrides: Record<string, string>) {
   const {
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: _sessionToken,
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: _sessionToken,
     ELECTRON_RUN_AS_NODE: _electronRunAsNode,
     ...env
   } = process.env;
   return {
     ...env,
-    COMMA_API_BASE_URL: sessionStub.baseUrl,
-    COMMA_ELECTRON_STARTUP_SESSION_EMAIL: PREFERENCES_E2E_EMAIL,
+    TILDE_API_BASE_URL: sessionStub.baseUrl,
+    TILDE_ELECTRON_STARTUP_SESSION_EMAIL: PREFERENCES_E2E_EMAIL,
     NODE_ENV: "test",
     ...overrides,
   };
@@ -587,13 +587,13 @@ function readRendererPreferences(page: Awaited<ReturnType<typeof openAppSettings
   return page.evaluate(() =>
     (
       window as unknown as {
-        commaNative: {
+        tildeNative: {
           appPreferences: {
             state: { get(): Promise<AppPreferences> };
           };
         };
       }
-    ).commaNative.appPreferences.state.get()
+    ).tildeNative.appPreferences.state.get()
   );
 }
 

@@ -32,7 +32,7 @@ public final class ForegroundModeRuntime: ModeRuntime {
         observer = ObserverManager()
     }
 
-    static let diagnostics = Logger(subsystem: "surf.comma.computer-use", category: "foreground")
+    static let diagnostics = Logger(subsystem: "local.tilde.computer-use", category: "foreground")
 
     public func activate(payload: SessionControl) async throws {
         if let foreground = payload.foreground {

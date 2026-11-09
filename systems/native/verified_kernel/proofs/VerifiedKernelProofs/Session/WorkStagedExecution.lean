@@ -215,8 +215,8 @@ theorem Staging.landed {framing : CodecFraming} {objects nextObjects : Objects}
     (write : WriteSubmission next.candidate continuation)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (readLineage : readStore.lineage framing objects) (currentLineage : before.lineage framing objects)
     (readVersioned : readStore.versioned versions) (currentVersioned : before.versioned versions)
     (cas : HotCAS before

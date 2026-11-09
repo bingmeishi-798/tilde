@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
 export const notificationAuthorizationAddonFileName =
-  "comma-notification-authorization.node";
+  "tilde-notification-authorization.node";
 
 /**
  * macOS `UNAuthorizationStatus` by name, plus `unavailable` for a process that
@@ -68,7 +68,7 @@ function isNativeAddon(value: unknown): value is NativeNotificationAuthorization
 
 export function notificationAuthorizationCandidateBinaryPaths({
   cwd = process.cwd(),
-  environmentPath = process.env.COMMA_NOTIFICATION_AUTHORIZATION_PATH,
+  environmentPath = process.env.TILDE_NOTIFICATION_AUTHORIZATION_PATH,
   explicitPath,
   isPackaged = false,
   resourcesPath = (process as NodeJS.Process & { resourcesPath?: string })
@@ -81,7 +81,7 @@ export function notificationAuthorizationCandidateBinaryPaths({
   resourcesPath?: string;
 } = {}) {
   // Explicit/test and environment overrides are exclusive, as for the Side
-  // Chat backdrop: an operator pointing Comma at one binary must not have a
+  // Chat backdrop: an operator pointing Tilde at one binary must not have a
   // different addon quietly answer for it.
   if (explicitPath) return [explicitPath];
   if (!isPackaged && environmentPath) return [environmentPath];
@@ -101,20 +101,20 @@ export function notificationAuthorizationCandidateBinaryPaths({
       notificationAuthorizationAddonFileName
     ),
     ...["Debug", "Release"].flatMap((configuration) => [
-      resolve(cwd, gypOutput, configuration, "comma_notification_authorization.node"),
+      resolve(cwd, gypOutput, configuration, "tilde_notification_authorization.node"),
       resolve(
         cwd,
         "apps/electron",
         gypOutput,
         configuration,
-        "comma_notification_authorization.node"
+        "tilde_notification_authorization.node"
       ),
       resolve(
         cwd,
         "clients/apps/electron",
         gypOutput,
         configuration,
-        "comma_notification_authorization.node"
+        "tilde_notification_authorization.node"
       ),
     ]),
   ];
@@ -147,7 +147,7 @@ export function loadNotificationAuthorizationAddon(
   // absolute synthetic filename is sufficient as createRequire's resolution
   // base in both the source-test and bundled runtimes.
   const require = createRequire(
-    resolve(process.cwd(), "comma-notification-authorization-loader.cjs")
+    resolve(process.cwd(), "tilde-notification-authorization-loader.cjs")
   );
   const candidates = notificationAuthorizationCandidateBinaryPaths({
     ...(options.binaryPath !== undefined ? { explicitPath: options.binaryPath } : {}),

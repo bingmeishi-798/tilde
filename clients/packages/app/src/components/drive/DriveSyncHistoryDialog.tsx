@@ -1,14 +1,14 @@
-import { formatDate } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { cx } from "@comma/ui/components/utils";
-import { Dialog } from "@comma/ui/components/dialog";
+import { formatDate } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { cx } from "@tilde/ui/components/utils";
+import { Dialog } from "@tilde/ui/components/dialog";
 import {
   FileIcon,
   Folder1Icon,
   InboxIcon,
   ReloadIcon,
   XIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { ShellIconButtonControl } from "../ShellIconButton";
@@ -32,8 +32,8 @@ const columnWidth = {
 } as const;
 
 function DriveSyncHistoryRow({ entry }: { entry: DriveSyncHistoryEntry }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const operation =
     entry.kind === "folder"
       ? entry.operation === "added"
@@ -142,7 +142,7 @@ export function DriveSyncHistoryDialog({
   onClose: () => void;
   onRetryFailures: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [tab, setTab] = useState<HistoryTab>("history");
   // A retried conflict leaves the failures tab but stays in the full log.
   const failures = entries.filter(
@@ -166,7 +166,7 @@ export function DriveSyncHistoryDialog({
         aria-label={messages.common_close()}
         className="absolute top-lg right-lg"
         data-testid="drive-sync-history-close"
-        icon={<XIcon className="comma-input-icon" />}
+        icon={<XIcon className="tilde-input-icon" />}
         onPress={onClose}
       />
       <div

@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskSharesValue, TaskShareValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -13,11 +13,11 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
-const share = "/v1/comma/groups/g/conversations/t1/share";
-const shares = "/v1/comma/groups/g/task-shares";
+const share = "/v1/tilde/groups/g/conversations/t1/share";
+const shares = "/v1/tilde/groups/g/task-shares";
 
 const link = (
-  url = "https://comma.test/s/one",
+  url = "https://tilde.test/s/one",
   extra: Record<string, unknown> = {}
 ) => ({
   url,
@@ -36,7 +36,7 @@ const entry = (id: string) => ({
     status: "completed",
     title: `Task ${id}`,
   },
-  url: `https://comma.test/s/${id}`,
+  url: `https://tilde.test/s/${id}`,
   created_at: 1,
   shared_at: 1_700_000_000,
   message_count: 2,
@@ -45,7 +45,7 @@ const entry = (id: string) => ({
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
   const core = startTestCore(host);
   const client = new CoreClient(inProcessOpener(core, host), {
     schedule: () => undefined,
@@ -79,17 +79,17 @@ describe("a Task's public link", () => {
     const published = (await t.client.call("taskShare.publish", params)) as {
       url: string;
     };
-    expect(published.url).toBe("https://comma.test/s/one");
+    expect(published.url).toBe("https://tilde.test/s/one");
     await t.time.pass(100);
     expect(shown()).toMatchObject({
       status: "ready",
-      share: { url: "https://comma.test/s/one" },
+      share: { url: "https://tilde.test/s/one" },
     });
 
-    t.api.on("POST", `${share}/reset`, link("https://comma.test/s/two"));
+    t.api.on("POST", `${share}/reset`, link("https://tilde.test/s/two"));
     await t.client.call("taskShare.reset", params);
     await t.time.pass(100);
-    expect(shown()).toMatchObject({ share: { url: "https://comma.test/s/two" } });
+    expect(shown()).toMatchObject({ share: { url: "https://tilde.test/s/two" } });
 
     t.api.on("DELETE", share, { revoked: true });
     await t.client.call("taskShare.revoke", params);
@@ -106,7 +106,7 @@ describe("a Task's public link", () => {
     await t.time.pass(100);
     expect(again()).toMatchObject({
       status: "ready",
-      share: { url: "https://comma.test/s/one" },
+      share: { url: "https://tilde.test/s/one" },
     });
     expect(t.api.seen("GET", share)).toHaveLength(2);
   });
@@ -122,7 +122,7 @@ describe("a Task's public link", () => {
     await t.time.pass(100);
     expect(shown()).toMatchObject({
       status: "ready",
-      share: { url: "https://comma.test/s/one" },
+      share: { url: "https://tilde.test/s/one" },
     });
   });
 
@@ -137,7 +137,7 @@ describe("a Task's public link", () => {
     });
     expect(shown()).toMatchObject({
       status: "ready",
-      share: { url: "https://comma.test/s/one" },
+      share: { url: "https://tilde.test/s/one" },
     });
   });
 });

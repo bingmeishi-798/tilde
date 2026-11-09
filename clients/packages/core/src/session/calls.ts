@@ -12,8 +12,8 @@ import {
   sessionSignOutInputSchema,
   sessionVerifyLoginInputSchema,
   type SessionOperationName,
-} from "@comma/session-contract";
-import { CoreError, type Call, type Kernel } from "@comma/core-kernel";
+} from "@tilde/session-contract";
+import { CoreError, type Call, type Kernel } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Session } from "../session.ts";

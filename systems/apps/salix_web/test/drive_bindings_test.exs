@@ -75,7 +75,7 @@ defmodule Salix.Control.DriveBindingsTest do
              "api_key_configured" => true,
              "org_slug" => "acme",
              "network" => "default",
-             "space" => "comma-drive",
+             "space" => "tilde-drive",
              "source" => "manual"
            } = view
 
@@ -107,7 +107,7 @@ defmodule Salix.Control.DriveBindingsTest do
     assert handle.group_id == group_id
     assert handle.org_slug == "acme"
     assert handle.network == "default"
-    assert handle.space == "comma-drive"
+    assert handle.space == "tilde-drive"
     assert handle.token == "synch_x"
     refute inspect(handle) =~ "synch_x"
 
@@ -150,11 +150,11 @@ defmodule Salix.Control.DriveBindingsTest do
   } do
     assert {:ok, %{"retired_key_ids" => ["key-1"]}} =
              DriveBindings.put(group_id, %{
-               "org_slug" => "comma-abc",
+               "org_slug" => "tilde-abc",
                "api_key" => "synch_new",
                "api_key_id" => "key-2",
                "retired_key_ids" => [" key-1 ", "", "key-1", nil],
-               "source" => "comma"
+               "source" => "tilde"
              })
 
     assert {:ok, %{"retired_key_ids" => ["key-1"]}} = DriveBindings.stored(group_id)

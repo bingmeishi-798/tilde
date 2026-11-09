@@ -2,7 +2,7 @@
 // what each tick asks for. The core keeps its time on its Clock.
 //
 // Bounds: per device, while the page is shown, one tick every 5 s; it stops as soon as no window shows it.
-import type { Scoped } from "@comma/core-kernel";
+import type { Scoped } from "@tilde/core-kernel";
 import { Duration, Effect } from "effect";
 import type { Ctx } from "./ctx.ts";
 

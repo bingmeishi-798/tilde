@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimeinputs"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimeinputs"
 )
 
 func main() {
 	var root string
 	var output string
-	flag.StringVar(&root, "root", "", "Comma repository root")
+	flag.StringVar(&root, "root", "", "Tilde repository root")
 	flag.StringVar(&output, "output", "", "output input-digest manifest path")
 	flag.Parse()
 

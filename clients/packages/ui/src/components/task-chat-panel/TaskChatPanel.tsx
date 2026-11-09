@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   useCallback,
   useLayoutEffect,
@@ -26,7 +26,7 @@ const toolbarButton =
 const stickToEndThreshold = 24;
 
 /**
- * Figma Comma App 439:7675 — Tasks detail chat that opens beside the board.
+ * Figma Tilde App 439:7675 — Tasks detail chat that opens beside the board.
  * The owning feature supplies data and actions; this component owns the exact
  * right-panel structure, scrolling, toolbar, and composer placement.
  */
@@ -39,7 +39,7 @@ export const TaskChatPanel = ({
   onCopyLink,
   onExpand,
 }: TaskChatPanelProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stickToEndRef = useRef(true);
   const scrollToEndIfNeeded = useCallback(() => {

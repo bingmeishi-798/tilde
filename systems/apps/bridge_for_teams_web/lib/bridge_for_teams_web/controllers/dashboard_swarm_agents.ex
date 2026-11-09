@@ -108,7 +108,7 @@ defmodule BridgeForTeamsWeb.DashboardSwarmAgents do
 
   @doc """
   The stations a Task can run on, for the place picker of swarm Settings: the
-  swarm's devices (a device whose Comma station takes no Tasks is listed but
+  swarm's devices (a device whose Tilde station takes no Tasks is listed but
   not selectable) and its Cloud VM, each with the models its station runs per
   runtime.
   """

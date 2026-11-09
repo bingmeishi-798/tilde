@@ -14,17 +14,17 @@ func expectDecodeFailure<Value: Decodable>(
     }
 }
 
-let menu = CommaStatusMenuHostFrame.show(
+let menu = TildeStatusMenuHostFrame.show(
     requestId: "request-1",
     closeId: nil,
-    iconPath: "/resources/CommaTemplate.png",
+    iconPath: "/resources/TildeTemplate.png",
     openId: nil,
     rows: [
-        CommaStatusMenuShowRow(id: "open-comma", kind: .item, shortcut: "⌥ Space", title: "Open Comma"),
-        CommaStatusMenuShowRow(kind: .separator),
-        CommaStatusMenuShowRow(detail: "40% · resets in 2h", fraction: 0.4, kind: .meter, title: "5-hour", tone: .normal),
+        TildeStatusMenuShowRow(id: "open-tilde", kind: .item, shortcut: "⌥ Space", title: "Open Tilde"),
+        TildeStatusMenuShowRow(kind: .separator),
+        TildeStatusMenuShowRow(detail: "40% · resets in 2h", fraction: 0.4, kind: .meter, title: "5-hour", tone: .normal),
     ],
-    toolTip: "Comma is running",
+    toolTip: "Tilde is running",
     width: 260
 )
 let menuData = try encoder.encode(menu)
@@ -32,17 +32,17 @@ let menuObject = try JSONSerialization.jsonObject(with: menuData) as? [String: A
 precondition(menuObject?["kind"] as? String == "status-menu.show")
 precondition(menuObject?["protocolVersion"] as? Int == 3)
 precondition(menuObject?["closeId"] == nil)
-let decodedMenu = try decoder.decode(CommaStatusMenuHostFrame.self, from: menuData)
+let decodedMenu = try decoder.decode(TildeStatusMenuHostFrame.self, from: menuData)
 precondition(decodedMenu == menu)
 
 let select = try decoder.decode(
-    CommaStatusMenuClientFrame.self,
-    from: Data(#"{"id":"open-comma","kind":"status-menu.select","protocolVersion":3,"requestId":"select-1"}"#.utf8)
+    TildeStatusMenuClientFrame.self,
+    from: Data(#"{"id":"open-tilde","kind":"status-menu.select","protocolVersion":3,"requestId":"select-1"}"#.utf8)
 )
-precondition(select == .select(requestId: "select-1", id: "open-comma"))
+precondition(select == .select(requestId: "select-1", id: "open-tilde"))
 
 let additiveFrame = try decoder.decode(
-    CommaStatusMenuHostFrame.self,
+    TildeStatusMenuHostFrame.self,
     from: Data(#"{"kind":"status-menu.hide","protocolVersion":3,"requestId":"request-additive","unexpected":true}"#.utf8)
 )
 let additiveRoundTripObject = try JSONSerialization.jsonObject(
@@ -50,53 +50,53 @@ let additiveRoundTripObject = try JSONSerialization.jsonObject(
 ) as? [String: Any]
 precondition(additiveRoundTripObject?["unexpected"] == nil)
 
-let protocolError = CommaStatusMenuClientFrame.protocolError(
+let protocolError = TildeStatusMenuClientFrame.protocolError(
     error: "Unsupported protocol version",
     frameKind: "status-menu.hide",
     receivedProtocolVersion: 2
 )
 let decodedProtocolError = try decoder.decode(
-    CommaStatusMenuClientFrame.self,
+    TildeStatusMenuClientFrame.self,
     from: try encoder.encode(protocolError)
 )
 precondition(decodedProtocolError == protocolError)
 
 do {
     _ = try decoder.decode(
-        CommaStatusMenuHostFrame.self,
+        TildeStatusMenuHostFrame.self,
         from: Data(#"{"kind":"status-menu.hide","protocolVersion":1,"requestId":"request-2"}"#.utf8)
     )
     fatalError("version mismatch unexpectedly decoded")
 } catch DecodingError.dataCorrupted {
-    // Expected: CommaChatProtocolVersion only admits the generated current version.
+    // Expected: TildeChatProtocolVersion only admits the generated current version.
 }
 
 expectDecodeFailure(
-    CommaStatusMenuHostFrame.self,
+    TildeStatusMenuHostFrame.self,
     json: #"{"kind":"status-menu.hide","protocolVersion":3,"requestId":""}"#,
     label: "empty requestId"
 )
 expectDecodeFailure(
-    CommaStatusMenuClientFrame.self,
+    TildeStatusMenuClientFrame.self,
     json: #"{"error":"Unsupported protocol version","expectedProtocolVersion":3,"frameKind":null,"kind":"status-menu.protocol-error","protocolVersion":3}"#,
     label: "explicit null optional field"
 )
 expectDecodeFailure(
-    CommaStatusMenuHostFrame.self,
-    json: #"{"iconPath":"/icon.png","kind":"status-menu.show","protocolVersion":3,"requestId":"narrow","rows":[],"toolTip":"Comma","width":119}"#,
+    TildeStatusMenuHostFrame.self,
+    json: #"{"iconPath":"/icon.png","kind":"status-menu.show","protocolVersion":3,"requestId":"narrow","rows":[],"toolTip":"Tilde","width":119}"#,
     label: "menu narrower than its minimum"
 )
 
-let invalidCommand = CommaStatusMenuHostFrame.hide(requestId: "")
+let invalidCommand = TildeStatusMenuHostFrame.hide(requestId: "")
 if (try? encoder.encode(invalidCommand)) != nil {
     fatalError("invalid generated frame unexpectedly encoded")
 }
 
-let notch = CommaNotchScenePayload(
+let notch = TildeNotchScenePayload(
     detail: "Generated contract",
     hasActivity: true,
     tasks: [
-        CommaNotchScenePayloadTask(
+        TildeNotchScenePayloadTask(
             conversationId: "conversation-1",
             groupId: "group-1",
             id: "task-1",
@@ -107,10 +107,10 @@ let notch = CommaNotchScenePayload(
             workspaceId: "workspace-1"
         ),
     ],
-    title: "Comma"
+    title: "Tilde"
 )
 let notchData = try encoder.encode(notch)
-let decodedNotch = try decoder.decode(CommaNotchScenePayload.self, from: notchData)
+let decodedNotch = try decoder.decode(TildeNotchScenePayload.self, from: notchData)
 precondition(decodedNotch == notch)
 
 print("native partner Codable round-trip passed")

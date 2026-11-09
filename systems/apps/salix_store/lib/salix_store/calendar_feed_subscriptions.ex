@@ -3,12 +3,12 @@ defmodule SalixStore.CalendarFeedSubscriptions do
   Transactional Postgres storage for private iCal feed bearer credentials.
 
   A row owns one bearer secret granting an exact `principal_ref` subject a
-  read-only view of one Comma Calendar. Only a domain-separated digest of the
+  read-only view of one Tilde Calendar. Only a domain-separated digest of the
   secret is stored; the plaintext secret is returned once at issuance and never
   again. Issuance rejects a second active subscription for the same
   `{tenant, group, calendar, subject}`; rotation replaces the digest; revocation
   is explicit and checked on every authentication. The row carries no foreign
-  key to Comma/BFT user tables or to object-stored Calendar records.
+  key to Tilde/BFT user tables or to object-stored Calendar records.
   """
 
   import Ecto.Query
@@ -16,7 +16,7 @@ defmodule SalixStore.CalendarFeedSubscriptions do
   alias Ecto.Changeset
   alias SalixStore.{Ids, Repo}
 
-  @digest_domain "comma-calendar-feed/v1"
+  @digest_domain "tilde-calendar-feed/v1"
   @secret_bytes 32
   @token_digest_index :calendar_feed_subscriptions_token_digest_index
   @active_subject_index :calendar_feed_subscriptions_active_subject_idx

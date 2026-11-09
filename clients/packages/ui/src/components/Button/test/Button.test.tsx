@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
-import { Button } from "@comma/ui/components/Button";
+import { render, screen } from "@tilde/test-utils/render";
+import { Button } from "@tilde/ui/components/Button";
 import { describe, expect, it, vi } from "vitest";
 
 describe("Button", () => {

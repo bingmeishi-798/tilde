@@ -1,12 +1,12 @@
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { initializeCommaI18n } from "@comma/i18n";
-import type { NativeStateBridge, OnboardingWindowState } from "@comma/native-bridge";
-import { createScriptedCore, resolvedWorkspace } from "@comma/test-utils/scripted-core";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import type { NativeStateBridge, OnboardingWindowState } from "@tilde/native-bridge";
+import { createScriptedCore, resolvedWorkspace } from "@tilde/test-utils/scripted-core";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatParticipantStatus } from "@tilde/core/chat";
 import { ParticipantStatusSlot } from "../../chat/thread/activity/ActivityLine";
 import {
   RouterIdentityProvider,
@@ -80,7 +80,7 @@ function renderIdentity(name: () => string | undefined, rename = "Atlas") {
   });
   const view = render(
     core.wrap(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <RouterIdentityProvider>
           <RenameButton name={rename} />
           <SettingsRenameButton name="Mira" />
@@ -89,7 +89,7 @@ function renderIdentity(name: () => string | undefined, rename = "Atlas") {
             participantStatuses={taskParticipants}
           />
         </RouterIdentityProvider>
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     )
   );
   return { view, reads, calls, core };
@@ -97,7 +97,7 @@ function renderIdentity(name: () => string | undefined, rename = "Atlas") {
 
 describe("RouterIdentityProvider", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
   afterEach(() => {
     localStorage.clear();
@@ -147,7 +147,7 @@ describe("RouterIdentityProvider", () => {
     // The initial read waits; the rename goes ahead without it.
     const { core } = renderIdentity(() => undefined);
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Comma and 2 workers are thinking"
+      "Tilde and 2 workers are thinking"
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Rename" }));
@@ -177,7 +177,7 @@ describe("RouterIdentityProvider", () => {
     onboardingWindow.publish({ open: true });
     routerName = "Atlas";
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Comma and 2 workers are thinking"
+      "Tilde and 2 workers are thinking"
     );
 
     onboardingWindow.publish({ open: false });

@@ -44,7 +44,7 @@ const said = (thread: OnboardingThread) =>
         }`
   );
 /** Runs the conversation's own steps until it waits for the user. */
-function play(thread: OnboardingThread, speaker = "Comma") {
+function play(thread: OnboardingThread, speaker = "Tilde") {
   let current = thread;
   for (let step = nextOnboardingStep(current, timing); step; ) {
     const at = step.at;
@@ -75,7 +75,7 @@ function play(thread: OnboardingThread, speaker = "Comma") {
 
 describe("onboarding thread", () => {
   it("greets once the intro is over, asks for each item in turn, answers each reply, and closes on the welcome page", () => {
-    const intro = initialOnboardingThread({ at: 0, items: mac, speaker: "Comma" });
+    const intro = initialOnboardingThread({ at: 0, items: mac, speaker: "Tilde" });
     // Nothing is said while the intro plays.
     expect(intro.phase).toBe("intro");
     expect(nextOnboardingStep(intro, timing)).toBeUndefined();
@@ -91,10 +91,10 @@ describe("onboarding thread", () => {
     const asked = play(greeting);
     expect(asked.card).toBe("apps");
     expect(said(asked)).toEqual([
-      "Comma:greeting0",
-      "Comma:greeting1",
-      "Comma:greeting2",
-      "Comma:question:apps",
+      "Tilde:greeting0",
+      "Tilde:greeting1",
+      "Tilde:greeting2",
+      "Tilde:question:apps",
     ]);
     // The lines are sent a stagger apart; the card waits for its question to land.
     expect(asked.messages.map((message) => message.sentAt)).toEqual([
@@ -111,10 +111,10 @@ describe("onboarding thread", () => {
     );
     expect(said(connected).slice(4)).toEqual([
       "user:apps",
-      "Comma:bridge:apps0",
-      "Comma:question:name",
+      "Tilde:bridge:apps0",
+      "Tilde:question:name",
     ]);
-    // The reply follows the card's leave; Comma answers a beat after it lands.
+    // The reply follows the card's leave; Tilde answers a beat after it lands.
     expect(connected.messages[4]!.sentAt).toBe(20_200);
     expect(connected.messages[5]!.sentAt).toBe(20_200 + 900 + 1000);
     expect(connected.results.apps).toEqual({ item: "apps", connected: ["GitHub"] });
@@ -157,7 +157,7 @@ describe("onboarding thread", () => {
       }),
       "Atlas"
     );
-    // Before the welcome page, Comma reminds the user what is still off.
+    // Before the welcome page, Tilde reminds the user what is still off.
     expect(done.phase).toBe("welcome");
     expect(said(done).slice(11)).toEqual([
       "user:permissions",
@@ -166,7 +166,7 @@ describe("onboarding thread", () => {
     ]);
   });
 
-  it("puts the Open Comma shortcut between the last answer and the welcome page where it is offered", () => {
+  it("puts the Open Tilde shortcut between the last answer and the welcome page where it is offered", () => {
     const permissionsSkipped = {
       type: "finish",
       at: 1000,
@@ -204,7 +204,7 @@ describe("onboarding thread", () => {
       step: { type: "shortcut" },
     });
     expect(nextOnboardingStep(waiting, timing)).toBeUndefined();
-    // Comma has nothing left to say there.
+    // Tilde has nothing left to say there.
     expect(run(waiting, { type: "hurry", at: 1, speaker: "Atlas" })).toBe(waiting);
 
     // Every key pressed: the welcome page follows a beat later, and the keys
@@ -221,11 +221,11 @@ describe("onboarding thread", () => {
     expect(run(waiting, { type: "welcome", at: 70_000 }).phase).toBe("welcome");
   });
 
-  it("offers the Open Comma shortcut only until the conversation is over", () => {
+  it("offers the Open Tilde shortcut only until the conversation is over", () => {
     const thread = initialOnboardingThread({
       at: 0,
       items: mac,
-      speaker: "Comma",
+      speaker: "Tilde",
       start: "greeting",
     });
     expect(thread.shortcut).toBeUndefined();
@@ -244,7 +244,7 @@ describe("onboarding thread", () => {
   it("goes to the welcome page from anywhere, and lands what is in flight", () => {
     // From the intro, before anything was said.
     const skipped = run(
-      initialOnboardingThread({ at: 0, items: mac, speaker: "Comma" }),
+      initialOnboardingThread({ at: 0, items: mac, speaker: "Tilde" }),
       {
         type: "welcome",
         at: 100,
@@ -256,7 +256,7 @@ describe("onboarding thread", () => {
     const greeting = initialOnboardingThread({
       at: 0,
       items: mac,
-      speaker: "Comma",
+      speaker: "Tilde",
       start: "greeting",
     });
     const talking = run(greeting, {
@@ -264,7 +264,7 @@ describe("onboarding thread", () => {
       at: 400,
       line: { kind: "greeting", index: 0 },
       source,
-      speaker: "Comma",
+      speaker: "Tilde",
     });
     expect(talking.messages[0]!.landedAt).toBeUndefined();
 
@@ -279,26 +279,26 @@ describe("onboarding thread", () => {
         type: "say",
         at: 600,
         line: { kind: "greeting", index: 1 },
-        speaker: "Comma",
+        speaker: "Tilde",
       }).messages
     ).toHaveLength(1);
   });
 
-  it("hurries through what Comma has left to say, up to the next card", () => {
+  it("hurries through what Tilde has left to say, up to the next card", () => {
     const greeting = initialOnboardingThread({
       at: 0,
       items: mac,
-      speaker: "Comma",
+      speaker: "Tilde",
       start: "greeting",
     });
 
-    const hurried = run(greeting, { type: "hurry", at: 100, speaker: "Comma" });
+    const hurried = run(greeting, { type: "hurry", at: 100, speaker: "Tilde" });
 
     expect(said(hurried)).toEqual([
-      "Comma:greeting0",
-      "Comma:greeting1",
-      "Comma:greeting2",
-      "Comma:question:apps",
+      "Tilde:greeting0",
+      "Tilde:greeting1",
+      "Tilde:greeting2",
+      "Tilde:question:apps",
     ]);
     expect(hurried.messages.every((message) => message.landedAt === 100)).toBe(true);
     expect(nextOnboardingStep(hurried, timing)).toEqual({
@@ -312,16 +312,16 @@ describe("onboarding thread", () => {
       at: 0,
       items: mac,
       results: { name: { item: "name", name: "Atlas", named: true } },
-      speaker: "Comma",
+      speaker: "Tilde",
       start: "permissions",
     });
 
     expect(thread.card).toBe("permissions");
     expect(said(thread).slice(3)).toEqual([
-      "Comma:question:apps",
+      "Tilde:question:apps",
       "user:apps",
-      "Comma:bridge:apps0",
-      "Comma:question:name",
+      "Tilde:bridge:apps0",
+      "Tilde:question:name",
       "user:name",
       "Atlas:bridge:name0",
       "Atlas:bridge:name1",
@@ -330,16 +330,16 @@ describe("onboarding thread", () => {
     // An item passed without a result was skipped.
     expect(thread.results.apps).toEqual({ item: "apps", connected: [] });
 
-    // At the Open Comma shortcut, every item is answered and the recap said.
+    // At the Open Tilde shortcut, every item is answered and the recap said.
     const shortcut = initialOnboardingThread({
       at: 0,
       items: mac,
-      speaker: "Comma",
+      speaker: "Tilde",
       start: "shortcut",
     });
     expect(shortcut.phase).toBe("shortcut");
     expect(said(shortcut).at(-1)).toBe(
-      "Comma:recap:apps,accessibility,screenRecording,notifications"
+      "Tilde:recap:apps,accessibility,screenRecording,notifications"
     );
   });
 });
@@ -389,11 +389,11 @@ describe("onboardingMissing", () => {
 });
 
 describe("onboardingLightDepth", () => {
-  it("deepens the light one even step per finished item, the Open Comma shortcut and the welcome page deepest", () => {
+  it("deepens the light one even step per finished item, the Open Tilde shortcut and the welcome page deepest", () => {
     for (const items of [mac, onboardingItemsFor({ permissions: false })]) {
       const at = (start: OnboardingStart) =>
         onboardingLightDepth(
-          initialOnboardingThread({ at: 0, items, speaker: "Comma", start })
+          initialOnboardingThread({ at: 0, items, speaker: "Tilde", start })
         );
       const passed = items.map((item) => at(`after-${item}`));
       // A card up is not a step yet; each item answered, done or skipped, is.
@@ -408,8 +408,8 @@ describe("onboardingLightDepth", () => {
     }
   });
 
-  it("changes only between flights: it calms after the greeting and steps deeper once Comma has answered", () => {
-    let thread = run(initialOnboardingThread({ at: 0, items: mac, speaker: "Comma" }), {
+  it("changes only between flights: it calms after the greeting and steps deeper once Tilde has answered", () => {
+    let thread = run(initialOnboardingThread({ at: 0, items: mac, speaker: "Tilde" }), {
       type: "begin",
       at: 0,
     });
@@ -419,7 +419,7 @@ describe("onboardingLightDepth", () => {
         at: index * 2500,
         line: { kind: "greeting", index },
         source,
-        speaker: "Comma",
+        speaker: "Tilde",
       });
       expect(onboardingMessageInFlight(thread)).toBe(true);
       expect(onboardingGreetingLanded(thread)).toBe(false);
@@ -443,10 +443,10 @@ describe("onboardingLightDepth", () => {
       at: 22_100,
       line: { kind: "bridge", result, index: 0 },
       source,
-      speaker: "Comma",
+      speaker: "Tilde",
     });
     expect(onboardingLightDepth(answering)).toBe(0);
-    // ...Comma's answer landing does, in the beat before its next line.
+    // ...Tilde's answer landing does, in the beat before its next line.
     const answered = run(answering, { type: "landed", id: 5, at: 23_000 });
     expect(onboardingMessageInFlight(answered)).toBe(false);
     expect(onboardingLightDepth(answered)).toBe(1 / 4);

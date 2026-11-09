@@ -1,8 +1,8 @@
 import { useRef, useState, useSyncExternalStore } from "react";
-import type { CallFn } from "@comma/core-client";
-import type { DriveValue } from "@comma/core/contract";
+import type { CallFn } from "@tilde/core-client";
+import type { DriveValue } from "@tilde/core/contract";
 import { createRoot } from "react-dom/client";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import { DriveFileList } from "../../src/components/drive/DriveFileList";
 import { DriveStore, type DriveFile } from "../../src/components/drive/driveStore";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../../src/components/drive/useDriveFileReveal";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 
 declare global {
   interface Window {

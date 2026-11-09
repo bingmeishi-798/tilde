@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { qqMenuScopes, type BftQqMenuItem } from "./api";
 import type {
@@ -1429,7 +1429,7 @@ function SlackDialog({
           error={write.fields.app_name}
           label={t.appName}
           onChange={(app_name) => set({ app_name })}
-          placeholder="Comma"
+          placeholder="Tilde"
           value={draft.app_name}
         />
         <TextField
@@ -1712,7 +1712,7 @@ const tailnetTones: Record<string, Tone> = {
   disabled: "neutral",
 };
 
-/** Tags as typed in one field: comma- or space-separated. */
+/** Tags as typed in one field: tilde- or space-separated. */
 export function tailnetTags(text: string) {
   return text
     .split(/[\s,]+/)
@@ -1882,7 +1882,7 @@ function TailnetDialog({
   const api = useApi();
   const write = useWrite();
   const [tags, setTags] = useState(
-    (tailnet.enabled ? tailnet.settings.tags : ["tag:comma-agent"]).join(", ")
+    (tailnet.enabled ? tailnet.settings.tags : ["tag:tilde-agent"]).join(", ")
   );
   const [expected, setExpected] = useState(tailnet.settings.expected_tailnet ?? "");
   const [acceptRoutes, setAcceptRoutes] = useState(tailnet.settings.accept_routes);

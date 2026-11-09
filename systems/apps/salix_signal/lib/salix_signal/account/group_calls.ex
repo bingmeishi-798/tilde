@@ -12,7 +12,7 @@ defmodule SalixSignal.Account.GroupCalls do
       ciphertexts from the stored group state (section 9.4).
 
   The own-account message goes to every device of this account except the
-  sending one (CRS-07 §3.1). A Comma account is a primary device without
+  sending one (CRS-07 §3.1). A Tilde account is a primary device without
   linked devices, so that list is normally empty, and an empty list is not
   a valid send (CRS-07 §3.2, 422); nothing is sent then.
   """

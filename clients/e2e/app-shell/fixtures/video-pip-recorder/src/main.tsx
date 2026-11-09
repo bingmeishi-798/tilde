@@ -1,14 +1,14 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
 import {
   ChatPanelVideo,
   ChatPanelVideoPictureInPictureProvider,
-} from "@comma/ui/components/chat-panel";
+} from "@tilde/ui/components/chat-panel";
 import {
   DraggableRecorder,
   MeetingRecordingBlock,
-} from "@comma/ui/components/meeting-recorder";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/meeting-recorder";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -23,7 +23,7 @@ const idle = () => undefined;
 
 /**
  * The app shell around a chat video and a live recording: a rail, then the
- * content surface (its own stacking context, like `.comma-content`) holding the
+ * content surface (its own stacking context, like `.tilde-content`) holding the
  * route area and the recorder. Stop ends the recording like the host does.
  */
 function VideoPictureInPictureRecorderFixture() {

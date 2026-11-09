@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { Button } from "../../Button";
 import { Dialog } from "../Dialog";
 import { DialogPanel } from "../DialogPanel";
@@ -187,7 +187,7 @@ describe("Dialog", () => {
 
     expect(cancelKey).toHaveTextContent("ESC");
     expect(cancelKey).toHaveClass("bg-quaternary");
-    expect(saveKey?.querySelector("svg")).toHaveAttribute("data-comma-icon");
+    expect(saveKey?.querySelector("svg")).toHaveAttribute("data-tilde-icon");
     expect(saveKey).toHaveClass("bg-dialog-shortcut-on-primary-bg");
   });
 

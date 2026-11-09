@@ -9,7 +9,7 @@ defmodule Mix.Tasks.Salix.ConversationSearch.Rebuild do
       mix salix.conversation_search.rebuild --begin --generation rollout-2026-08-31-a
       mix salix.conversation_search.rebuild --writer-barrier \
         --generation rollout-2026-08-31-a \
-        --authority "release-owner:comma-rollout-123"
+        --authority "release-owner:tilde-rollout-123"
       mix salix.conversation_search.rebuild --mark-ready --generation rollout-2026-08-31-a
       mix salix.conversation_search.rebuild --gc --generation rollout-2026-08-24-a \
         --batch-size 100 --max-batches 1

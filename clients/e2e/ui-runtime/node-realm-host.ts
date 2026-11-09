@@ -56,9 +56,9 @@ export function nodeRealmCommands({
       const source = path.resolve(root, entry);
       if (path.relative(root, source).startsWith(".."))
         throw new Error(`A realm's entry is a file of the project: ${entry}`);
-      const outDir = mkdtempSync(path.join(tmpdir(), "comma-node-realm-"));
+      const outDir = mkdtempSync(path.join(tmpdir(), "tilde-node-realm-"));
       outDirs.push(outDir);
-      const virtual = "\0comma-node-realm";
+      const virtual = "\0tilde-node-realm";
       file = build({
         configFile: false,
         root,
@@ -66,8 +66,8 @@ export function nodeRealmCommands({
         resolve: { alias },
         plugins: [
           {
-            name: "comma-node-realm-entry",
-            resolveId: (id) => (id === "comma-node-realm" ? virtual : undefined),
+            name: "tilde-node-realm-entry",
+            resolveId: (id) => (id === "tilde-node-realm" ? virtual : undefined),
             // The realm's runtime first: the entry's modules find the routed
             // host functions.
             load: (id) =>
@@ -87,7 +87,7 @@ export function nodeRealmCommands({
           emptyOutDir: true,
           minify: false,
           rollupOptions: {
-            input: { realm: "comma-node-realm" },
+            input: { realm: "tilde-node-realm" },
             output: { format: "esm", entryFileNames: "[name].mjs" },
           },
         },
@@ -153,7 +153,7 @@ export function nodeRealmCommands({
       });
     },
     /** How this run treats the records of the web app's specs: "record" writes them, "check" compares a whole run with them, "" plays them. */
-    worldRecordMode: () => process.env.COMMA_WORLD_RECORDS ?? "",
+    worldRecordMode: () => process.env.TILDE_WORLD_RECORDS ?? "",
     /** The record `file` (a path in e2e/app-shell/records), or null when there is none. */
     worldRecordRead: async (_ctx, file: string) => {
       const { readFile } = await import("node:fs/promises");

@@ -1,4 +1,4 @@
-module github.com/comma/salix-account-proxy
+module github.com/tilde/salix-account-proxy
 
 go 1.26.9
 

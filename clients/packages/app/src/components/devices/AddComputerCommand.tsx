@@ -1,8 +1,8 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { CopyIcon } from "@comma/ui/components/icons";
-import { toast } from "@comma/ui/components/toast";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { CopyIcon } from "@tilde/ui/components/icons";
+import { toast } from "@tilde/ui/components/toast";
 import { useEffect, useState } from "react";
 import { copyTextToClipboard } from "../chat/thread/inline/linkActions";
 
@@ -11,7 +11,7 @@ import { copyTextToClipboard } from "../chat/thread/inline/linkActions";
  * when it is shown, with a copy button.
  */
 export function AddComputerCommand({ workspace }: { workspace: string }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const [enrollment, setEnrollment] = useState<{
     command: string;
@@ -53,7 +53,7 @@ export function DeviceInstallCommand({
   enrollment: { command: string; expiresAt: number };
   description: string;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const copy = () =>
     void copyTextToClipboard(enrollment.command).then(
       () => toast.success(m.common_copied(), { id: "copy-feedback" }),

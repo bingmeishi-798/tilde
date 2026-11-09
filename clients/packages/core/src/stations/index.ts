@@ -1,12 +1,12 @@
-// Stations: the machines a Comma workspace enrolled, reached from this device directly. The control plane says who
+// Stations: the machines a Tilde workspace enrolled, reached from this device directly. The control plane says who
 // the account is to them and in which workspaces (`stationsHome`, read once while shown), which stations each
-// workspace has and whether each is connected to Comma (`stations`, kept current by the workspace's station events),
+// workspace has and whether each is connected to Tilde (`stations`, kept current by the workspace's station events),
 // and signs the member credential a station takes. The station itself is reached over this device's own endpoint on
-// the mesh (`comma/mesh/1`, host.ts `StationMeshPorts`): one connection per station, which the `stations` topic keeps
+// the mesh (`tilde/mesh/1`, host.ts `StationMeshPorts`): one connection per station, which the `stations` topic keeps
 // open while it is shown (on a host that stays on, always.ts keeps it whether shown or not) and opens again after it
 // went (1 s, 5 s, then every 30 s); while it is open, its row says how it runs (direct, an iroh relay or Salix), as the
 // endpoint tells each change. An endpoint that can be reached through Salix, the relay of last resort, also
-// keeps a socket to Comma's client relay for each shown workspace with stations, opened with a single-use ticket and
+// keeps a socket to Tilde's client relay for each shown workspace with stations, opened with a single-use ticket and
 // again after it went (Salix closes it after an hour).
 //
 // Bounds: one control-plane read of the account per showing; per shown workspace one list read, one event stream and
@@ -25,7 +25,7 @@ import {
   type Scoped,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Deferred, Effect, Exit, Result, Scope, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";

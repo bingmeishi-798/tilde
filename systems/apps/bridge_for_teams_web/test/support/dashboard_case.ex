@@ -55,7 +55,7 @@ defmodule BridgeForTeamsWeb.DashboardCase do
 
   @doc """
   Creates a real session for `user` and stores its opaque token in the signed
-  dashboard session cookie (the same `comma_session` key the
+  dashboard session cookie (the same `tilde_session` key the
   `fetch_current_user` plug reads).
 
   Also marks the user's first-run onboarding completed so the first-run gate

@@ -1,4 +1,4 @@
-// The account pool: which of a station's profiles a session runs on, as systems/profiles pool.rs decides it for Comma's
+// The account pool: which of a station's profiles a session runs on, as systems/profiles pool.rs decides it for Tilde's
 // AccountPool too (the order is told there). A session keeps its profile while it is usable (its runtime's cache is that
 // account's); its transcripts are shared by all, so when it is not, another takes it on.
 // Also the reasoning levels a model offers (shapes reasoning.rs), which the pool's accounts decide.
@@ -46,7 +46,7 @@ export const serves = (profile: Profile, model: string | null | undefined): bool
 
 /// `strict` (a chat started by hand): the model must be enabled on a profile. Otherwise (a connect's binding, set up
 /// before models were enabled) profiles with it enabled are preferred, and without any the bound ones still serve. Of
-/// those, the Profiles' pool (systems/profiles pool.rs, Comma's too) decides; when nothing healthy serves it, still one
+/// those, the Profiles' pool (systems/profiles pool.rs, Tilde's too) decides; when nothing healthy serves it, still one
 /// that has it enabled, so the failure shows in the session.
 export function pickProfile(candidates: Profile[], model: string | null | undefined, signals: PoolSignals, strict: boolean): Profile {
   if (candidates.length === 0) throw new Error("no profile to run on");

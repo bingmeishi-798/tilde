@@ -335,7 +335,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "comma-profiles"
+name = "tilde-profiles"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -3249,7 +3249,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
- "comma-profiles",
+ "tilde-profiles",
  "fdeflate",
  "flate2",
  "futures-core",

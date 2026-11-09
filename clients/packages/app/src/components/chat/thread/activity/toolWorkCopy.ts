@@ -1,6 +1,6 @@
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { useTildeMessages } from "@tilde/i18n/react";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 /**
  * The kinds of work behind the tools an agent calls, as [running, failed]
@@ -96,14 +96,14 @@ const workCopy = {
   wait: ["chat_tool_wait"],
 } as const satisfies Record<
   string,
-  readonly [keyof CommaMessages] | readonly [keyof CommaMessages, keyof CommaMessages]
+  readonly [keyof TildeMessages] | readonly [keyof TildeMessages, keyof TildeMessages]
 >;
 
 export type ToolWork = keyof typeof workCopy;
 
 /** A kind of work in the reader's language, while it runs or once it failed. */
 export function toolWorkLabel(
-  messages: CommaMessages,
+  messages: TildeMessages,
   work: ToolWork,
   status: "running" | "failed"
 ): string | undefined {

@@ -1,28 +1,28 @@
-# Comma Systems
+# Tilde Systems
 
-The backend of [Comma](../README.md) is one Elixir/Mix umbrella with one
-release, `mix release comma`. The release holds several **subsystems**. Each
+The backend of [Tilde](../README.md) is one Elixir/Mix umbrella with one
+release, `mix release tilde`. The release holds several **subsystems**. Each
 subsystem is a set of OTP apps under [`apps/`](apps).
 
-| Subsystem          | `COMMA_SUBSYSTEMS` name | What                                                                                    |
+| Subsystem          | `TILDE_SUBSYSTEMS` name | What                                                                                    |
 | ------------------ | ----------------------- | --------------------------------------------------------------------------------------- |
 | **Salix**          | `salix`                 | The distributed, multi-tenant multi-agent runtime with optional remote VM environments |
-| **Comma product**  | `comma_product`         | Comma product backend and API. It drives Salix through the `Comma.Salix.*` boundary     |
+| **Tilde product**  | `tilde_product`         | Tilde product backend and API. It drives Salix through the `Tilde.Salix.*` boundary     |
 | **BridgeForTeams** | `bridge_for_teams`      | Teams backend and dashboard. It shares the Salix runtime                                |
-| **Alert Router**   | `alert_router`          | Comma notification router                                                               |
+| **Alert Router**   | `alert_router`          | Tilde notification router                                                               |
 
-`Comma`'s `@subsystems` map in [`apps/comma/lib/comma.ex`](apps/comma/lib/comma.ex)
+`Tilde`'s `@subsystems` map in [`apps/tilde/lib/tilde.ex`](apps/tilde/lib/tilde.ex)
 lists the apps of each subsystem.
 
 ### Selecting subsystems per node
 
-A pod runs only the subsystems in `COMMA_SUBSYSTEMS` (comma-separated). When it
+A pod runs only the subsystems in `TILDE_SUBSYSTEMS` (comma-separated). When it
 is unset, the pod runs all subsystems:
 
 ```sh
-COMMA_SUBSYSTEMS=salix bin/comma start
-COMMA_SUBSYSTEMS=comma_product,salix bin/comma start
-COMMA_SUBSYSTEMS=bridge_for_teams,salix bin/comma start
+TILDE_SUBSYSTEMS=salix bin/tilde start
+TILDE_SUBSYSTEMS=tilde_product,salix bin/tilde start
+TILDE_SUBSYSTEMS=bridge_for_teams,salix bin/tilde start
 ```
 
 An unknown subsystem name stops startup. The selection applies only to the
@@ -41,7 +41,7 @@ See the [storage boundary](../docs/storage-search.md), the
 
 Production Salix requires object storage with conditional writes, PostgreSQL
 through `salix.database.url`, and Redis through `REDIS_URL` or
-`COMMA_REDIS_URL`. Production startup fails when the database or Redis
+`TILDE_REDIS_URL`. Production startup fails when the database or Redis
 configuration is missing. PostgreSQL migrations and control-data cutover
 readiness must complete before Salix serves. See [`DEPLOYMENT.md`](DEPLOYMENT.md)
 for storage conditionals (including `storage.atomic_operations` for GCS) and
@@ -59,7 +59,7 @@ make dev-backend
 
 This starts MinIO, Postgres, ClickHouse, Redis, Mailpit, and the deterministic
 LLM. It compiles the source-mounted backend, runs local migrations, and seeds
-the developer account and Group. It returns when the Salix and Comma APIs are
+the developer account and Group. It returns when the Salix and Tilde APIs are
 healthy. Build output and service data stay in Docker volumes, so a restart
 compiles only changed source.
 
@@ -86,19 +86,19 @@ When the backend is ready, these checks must succeed:
 
 ```sh
 curl http://127.0.0.1:4000/health   # Salix API
-curl http://127.0.0.1:4200/health   # Comma product API
+curl http://127.0.0.1:4200/health   # Tilde product API
 nc -vz 127.0.0.1 4400               # transfer server
 ```
 
-The development-only bootstrap runs the Comma schema cutover on an empty local
-database. It requires `MIX_ENV=dev`, `COMMA_ENVIRONMENT=local`, the local
+The development-only bootstrap runs the Tilde schema cutover on an empty local
+database. It requires `MIX_ENV=dev`, `TILDE_ENVIRONMENT=local`, the local
 database name, and empty product tables. It fails closed for populated or
-remote data. Release containers use the one-shot `comma-migrate` service.
+remote data. Release containers use the one-shot `tilde-migrate` service.
 
 | Service              | Local address                                       |
 | -------------------- | --------------------------------------------------- |
 | Salix API/dashboard  | `http://127.0.0.1:4000`                             |
-| Comma product API    | `http://127.0.0.1:4200`                             |
+| Tilde product API    | `http://127.0.0.1:4200`                             |
 | Salix transfer       | `127.0.0.1:4400`                                    |
 | Mailpit inbox / SMTP | `http://127.0.0.1:8025` / `127.0.0.1:1025`          |
 | MinIO API / console  | `http://127.0.0.1:19000` / `http://127.0.0.1:19001` |
@@ -107,7 +107,7 @@ remote data. Release containers use the one-shot `comma-migrate` service.
 
 #### Run isolated Salix-only sandboxes in parallel
 
-For Salix work without the Comma product, each worktree can run its own
+For Salix work without the Tilde product, each worktree can run its own
 Compose project. Only Salix HTTP and transfer are published to the host:
 
 ```sh
@@ -158,18 +158,18 @@ mix salix.prompt.dump --agent-prompt "Additional diagnostic instructions"
 In an OTP release:
 
 ```sh
-bin/comma eval 'SalixAgent.Release.dump_system_prompt()'
+bin/tilde eval 'SalixAgent.Release.dump_system_prompt()'
 ```
 
 #### Local seed data
 
 The Dev Container seeds before it becomes healthy. `make dev-systems-seed` is
-an idempotent rerun. It creates or reuses `comma-local@example.com`, its default
+an idempotent rerun. It creates or reuses `tilde-local@example.com`, its default
 Workspace, the Salix Group Router and Worker, a local credit grant, and the user
 Chat. It prints the Workspace ID and an API session token for local tools.
 
 `make dev-electron` stores that Session in the ignored
-`.local/comma-dev-session.json` and signs the unpackaged client in. Web, and
+`.local/tilde-dev-session.json` and signs the unpackaged client in. Web, and
 Electron started with `pnpm --dir clients dev:electron`, use the real
 passwordless login. Request a code for that email and read it in Mailpit.
 
@@ -177,17 +177,17 @@ To issue one more credit grant, advance the generation. Repeating a generation
 issues nothing:
 
 ```sh
-COMMA_LOCAL_CREDIT_GRANT_GENERATION=2 make dev-systems-seed
+TILDE_LOCAL_CREDIT_GRANT_GENERATION=2 make dev-systems-seed
 ```
 
 The seed command mutates users, sessions, workspaces, billing grants, and Chat
-data. It rejects a non-loopback `COMMA_LOCAL_API_BASE_URL`. Only an intentional
+data. It rejects a non-loopback `TILDE_LOCAL_API_BASE_URL`. Only an intentional
 remote-data operation may set
-`COMMA_LOCAL_DEV_SEED_ALLOW_NON_LOOPBACK=I_UNDERSTAND_THIS_MUTATES_REMOTE_DATA`.
+`TILDE_LOCAL_DEV_SEED_ALLOW_NON_LOOPBACK=I_UNDERSTAND_THIS_MUTATES_REMOTE_DATA`.
 Never set it for local development.
 
 Local builds compile the recommendation mock with
-`COMMA_LOCAL_RECOMMENDATION_MOCK=true`. It starts disabled. Toggle it in
+`TILDE_LOCAL_RECOMMENDATION_MOCK=true`. It starts disabled. Toggle it in
 **Settings > Debug**. Production builds omit the mock. Connections created
 while the mock is on must be reconnected to a real provider.
 
@@ -215,8 +215,8 @@ per environment:
 | Runtime     | Google Cloud boundary                             | OAuth client | Authorized JavaScript origins    |
 | ----------- | ------------------------------------------------- | ------------ | -------------------------------- |
 | Local Web   | Development/testing project                       | Web: Dev     | `http://127.0.0.1:5174`          |
-| Staging Web | Development/testing project, or dedicated staging | Web: Staging | `https://app-staging.comma.surf` |
-| Production  | Production/publishing project                     | Web: Prod    | `https://app.comma.surf`         |
+| Staging Web | Development/testing project, or dedicated staging | Web: Staging | `http://127.0.0.1:8080` |
+| Production  | Production/publishing project                     | Web: Prod    | `http://127.0.0.1:8080`         |
 
 Production must be in a separate Google project from development and testing.
 Never add localhost or staging origins to the production OAuth client. Origins
@@ -230,19 +230,19 @@ To run the Web canary, add the Google account as a test user while the
 development project is in Testing:
 
 ```sh
-COMMA_GOOGLE_WEB_CLIENT_ID="YOUR_DEV_WEB_CLIENT_ID" make dev
+TILDE_GOOGLE_WEB_CLIENT_ID="YOUR_DEV_WEB_CLIENT_ID" make dev
 ```
 
 Electron needs a separate **Desktop app** client for non-production and for
 production:
 
 ```sh
-COMMA_GOOGLE_ELECTRON_CLIENT_ID="YOUR_DEV_DESKTOP_CLIENT_ID" \
-COMMA_GOOGLE_ELECTRON_CLIENT_SECRET="YOUR_DEV_DESKTOP_CLIENT_SECRET" \
+TILDE_GOOGLE_ELECTRON_CLIENT_ID="YOUR_DEV_DESKTOP_CLIENT_ID" \
+TILDE_GOOGLE_ELECTRON_CLIENT_SECRET="YOUR_DEV_DESKTOP_CLIENT_SECRET" \
 make dev-electron
 ```
 
-The Comma backend exchanges the Desktop authorization code. The Desktop client
+The Tilde backend exchanges the Desktop authorization code. The Desktop client
 secret stays in server configuration and is never bundled into Electron.
 Restart the backend after you change the client ID or secret. See Google's
 [GIS Web client setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
@@ -253,7 +253,7 @@ and [production OAuth policy](https://developers.google.com/identity/protocols/o
 The default local LLM is deterministic. It needs no provider key:
 
 - Send an ordinary Chat message. The reply contains `LOCAL_CHAT_OK`.
-- Send `LOCAL_CREATE_TASK`. A Task card appears, opens by its public Comma
+- Send `LOCAL_CREATE_TASK`. A Task card appears, opens by its public Tilde
   conversation ID, and reaches `completed` with `LOCAL_TASK_DONE`.
 
 #### Use a real LLM locally
@@ -276,8 +276,8 @@ an OpenAI-compatible Responses endpoint:
 
 ```json
 {
-  "template_id": "comma-local-dev",
-  "name": "Comma Local Dev Real LLM",
+  "template_id": "tilde-local-dev",
+  "name": "Tilde Local Dev Real LLM",
   "model": "YOUR_MODEL",
   "provider": "openai",
   "max_tokens": 2048,
@@ -285,19 +285,19 @@ an OpenAI-compatible Responses endpoint:
   "provider_config": {
     "protocol": "responses",
     "base_url": "YOUR_APPROVED_PROVIDER_BASE_URL",
-    "api_key_env": "COMMA_REAL_LLM_API_KEY"
+    "api_key_env": "TILDE_REAL_LLM_API_KEY"
   }
 }
 ```
 
-Put the credential in `.local/comma-real-llm.env` and restrict it:
+Put the credential in `.local/tilde-real-llm.env` and restrict it:
 
 ```dotenv
-COMMA_REAL_LLM_API_KEY=YOUR_LOCAL_PROVIDER_KEY
+TILDE_REAL_LLM_API_KEY=YOUR_LOCAL_PROVIDER_KEY
 ```
 
 ```sh
-chmod 600 .local/comma-real-llm.env
+chmod 600 .local/tilde-real-llm.env
 make dev-real-llm
 # or: make dev-electron-real-llm
 ```
@@ -306,7 +306,7 @@ make dev-real-llm
 files. It holds no credentials.
 
 The local data volume keeps the journaled Template. If the checkout was seeded
-with the mock, the mounted JSON does not replace the existing `comma-local-dev`
+with the mock, the mounted JSON does not replace the existing `tilde-local-dev`
 Template. Reset the local volumes before you switch providers:
 
 ```sh
@@ -320,7 +320,7 @@ make dev-real-llm
 This deletes only local Compose data. If replies still contain
 `LOCAL_CHAT_OK`, the mock Template is still in the volume. If the provider
 returns `401`, check that `api_key_env` matches the variable name in
-`.local/comma-real-llm.env`. Do not print the rendered Compose configuration,
+`.local/tilde-real-llm.env`. Do not print the rendered Compose configuration,
 because it expands `env_file` secrets.
 
 #### Client processes and local data
@@ -330,7 +330,7 @@ stops the client and leaves the backend running. Web uses port `5174` and
 Electron Forge uses `5173`. When the backend already runs, use
 `pnpm --dir clients dev:web` and `pnpm --dir clients dev:electron`.
 
-With several worktrees open, quit other `Comma Dev` Electron processes before an
+With several worktrees open, quit other `Tilde Dev` Electron processes before an
 Electron smoke. macOS can keep an older build under the same name and app-data
 location.
 
@@ -344,7 +344,7 @@ docker compose \
 make dev-systems-up
 ```
 
-The default Compose scope is `salix,comma_product`. This stack does not fake
+The default Compose scope is `salix,tilde_product`. This stack does not fake
 the BridgeForTeams dashboard or real external providers. For BFT Dashboard
 work, see [Bridge For Teams](../docs/bridge-for-teams/design.md). For the Agent
 configuration handoff after migrations, see
@@ -376,7 +376,7 @@ use another config file.
 
 The platform VM configuration is `ctl/vm/default_config.json`, managed from
 the Salix dashboard or `/v1/admin/vm/default-config`. When it is absent, Salix
-uses the top-level `vm` section of the config JSON. Comma workspaces use the
+uses the top-level `vm` section of the config JSON. Tilde workspaces use the
 platform configuration. A BridgeForTeams tenant with its own VM config keeps
 it, unless an operator sets `vm.config_source` to `"platform"`. A tenant with
 no VM config uses the platform configuration. Sprites is retired.
@@ -384,19 +384,19 @@ no VM config uses the platform configuration. Sprites is retired.
 Call the API:
 
 ```sh
-curl -X POST localhost:4000/v1/comma/admin/users \
+curl -X POST localhost:4000/v1/tilde/admin/users \
   -H 'authorization: Bearer test-token' \
   -H 'content-type: application/json' \
   -d '{"email":"demo@example.com"}'
 ```
 
 This uses the deployment bearer. Human admins use
-[Comma Admin Web](../docs/identity-security.md). Its commands require a
+[Tilde Admin Web](../docs/identity-security.md). Its commands require a
 server-derived Admin actor, a reason, target-bound confirmation, idempotency,
 and durable redacted audit evidence.
 
-New Comma Workspaces default to `vm.enabled: true`. Explicit
-`vm.enabled: false` is kept. In Comma Admin, **Users → Workspace & billing →
+New Tilde Workspaces default to `vm.enabled: true`. Explicit
+`vm.enabled: false` is kept. In Tilde Admin, **Users → Workspace & billing →
 Cloud VM** sets the value for a ready Workspace. A change requires an audited
 reason and target-bound confirmation, and queues the Workspace convergence job.
 Configuration sync is not VM readiness. Salix removes the shared VM only when
@@ -417,13 +417,13 @@ mix run --no-halt -- --log-file salix.jsonl
 ```
 
 Each agent step becomes one JSON object per line. Credential-looking fields are
-redacted. The logger is `CommaLog` (app `comma_log`), shared by all subsystems.
+redacted. The logger is `TildeLog` (app `tilde_log`), shared by all subsystems.
 
 ### Salix emergency agent recovery
 
 `SalixAgent.force_recover/2` is a break-glass IEx API for an internal-runtime
 agent that is stuck in a running or queued state. Run it from a trusted shell
-on a prod Salix/Comma release node:
+on a prod Salix/Tilde release node:
 
 ```elixir
 SalixAgent.force_recover("agent_...",
@@ -471,9 +471,9 @@ create the organization and their owner account. The name and slug are bound to
 the code. Codes are stored only as hashes and cannot be reused.
 
 For staging smoke tests, use the manual GitHub Actions workflow
-`Comma Staging Bootstrap Invite` from the trusted `main` ref. It needs no local
+`Tilde Staging Bootstrap Invite` from the trusted `main` ref. It needs no local
 GKE credentials. Inputs are `org_name`, `org_slug`, `note`, and `ttl_seconds`.
-Download the one-day `comma-staging-bootstrap-invite-*` artifact and open its
+Download the one-day `tilde-staging-bootstrap-invite-*` artifact and open its
 `signup_url` in the staging dashboard. Treat the artifact as a short-lived
 secret.
 
@@ -658,7 +658,7 @@ preparation and history pages of the Dashboard.
 The system plugin `lark` (`Salix.Control.Plugins`) holds the Swarm's Lark
 connect (`lark-im`) and `im_api.lark.*`. It adds the Lark hosted MCP server
 `https://mcp.larksuite.com/mcp` (target `remote:lark`, tools `mcp.lark.*`). It
-is on by default in BridgeForTeams. Comma does not list it.
+is on by default in BridgeForTeams. Tilde does not list it.
 
 - The MCP connection `lark-native` uses native MCP OAuth
   (`Salix.Control.RemoteMCPOAuth`). A Swarm admin selects **Connect** on the
@@ -766,7 +766,7 @@ CI is in `.github/workflows/systems-ci.yml`.
 
 ### Production
 
-`mix release comma` builds the release. `Dockerfile` builds the deployable
+`mix release tilde` builds the release. `Dockerfile` builds the deployable
 image. Configuration comes from the environment through `config/runtime.exs`.
 See [`DEPLOYMENT.md`](DEPLOYMENT.md).
 

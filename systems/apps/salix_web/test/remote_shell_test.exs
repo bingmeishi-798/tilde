@@ -121,7 +121,7 @@ defmodule Salix.RemoteShellTest do
       base_url: "http://127.0.0.1:#{port}",
       org_slug: "org-a",
       network: "default",
-      space: "comma-drive",
+      space: "tilde-drive",
       token: token
     }
 
@@ -355,7 +355,7 @@ defmodule Salix.RemoteShellTest do
     token =
       Phoenix.Token.sign(
         :crypto.hash(:sha256, handle.token),
-        "comma-temporary-shell-v1",
+        "tilde-temporary-shell-v1",
         {handle.group_id, {"router", "session"},
          {handle.base_url, handle.org_slug, handle.network},
          %{device | expires: SystemsClock.system_time(:second) - 1}}

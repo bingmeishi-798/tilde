@@ -1,19 +1,19 @@
-import type { DriveValue } from "@comma/core/contract";
-import { useCall } from "@comma/core-client";
-import { render, screen, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { toast } from "@comma/ui/components/toast";
+import type { DriveValue } from "@tilde/core/contract";
+import { useCall } from "@tilde/core-client";
+import { render, screen, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { toast } from "@tilde/ui/components/toast";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DriveStore, useDriveSnapshot, type DriveFile } from "../driveStore";
 import { useDriveFileReveal, type DriveRevealSearch } from "../useDriveFileReveal";
 
-const space = { id: "comma-drive", name: "Drive" };
+const space = { id: "tilde-drive", name: "Drive" };
 const file: DriveFile = {
   contentsHash: "recording",
   deviceId: "this-mac",
   folderPath: "recording",
-  id: "synch:comma-drive:recording/take.wav",
+  id: "synch:tilde-drive:recording/take.wav",
   modifiedAt: 0,
   name: "take.wav",
   sizeBytes: 30_000_000,

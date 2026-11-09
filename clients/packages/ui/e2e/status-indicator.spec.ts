@@ -11,7 +11,7 @@ test("status indicator snaps Shadow DOM motion with reduced motion", async ({
 
   const preview = page.locator("#storybook-preview-iframe").contentFrame();
   await expect(preview.locator("html")).toHaveAttribute(
-    "data-comma-reduced-motion",
+    "data-tilde-reduced-motion",
     "true"
   );
 
@@ -22,7 +22,7 @@ test("status indicator snaps Shadow DOM motion with reduced motion", async ({
     const root = element.shadowRoot;
     const items = root?.querySelectorAll<HTMLElement>('[role="radio"]');
     const reducedStyle = root?.querySelector<HTMLStyleElement>(
-      "style[data-comma-reduced-motion]"
+      "style[data-tilde-reduced-motion]"
     );
     const first = items?.[0];
     const last = items?.[3];

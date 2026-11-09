@@ -1,5 +1,5 @@
-import { uiClock } from "@comma/ui/clock";
-import { motionDuration } from "@comma/ui/tokens";
+import { uiClock } from "@tilde/ui/clock";
+import { motionDuration } from "@tilde/ui/tokens";
 import { useEffect, useState } from "react";
 
 type Swap<T> = { from: T; to: T };

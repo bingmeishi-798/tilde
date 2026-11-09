@@ -1,7 +1,7 @@
 defmodule BridgeForTeamsWeb.Dashboard.Auth do
   @moduledoc """
   Dashboard authentication (design §7): the signed session cookie carries the
-  opaque `BridgeForTeams.Auth` session token under `:comma_session`. This module
+  opaque `BridgeForTeams.Auth` session token under `:tilde_session`. This module
   provides the `fetch_current_user/2` plug (the `:browser` pipeline), which
   resolves the token via `BridgeForTeams.Auth.Sessions`/`Accounts` and assigns
   `:current_user`, and `require_authenticated/2`, which redirects anonymous
@@ -16,7 +16,7 @@ defmodule BridgeForTeamsWeb.Dashboard.Auth do
   alias BridgeForTeams.Auth.Sessions
   alias BridgeForTeams.Accounts
 
-  @session_token_key "comma_session"
+  @session_token_key "tilde_session"
 
   # ---- Plug (browser pipeline) ----
 

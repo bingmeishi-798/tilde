@@ -423,7 +423,7 @@ defmodule SalixStore.Convergence do
   end
 
   defp fail_page(impl, keys, stats, reason) do
-    CommaLog.log("store_convergence_page_failed", %{
+    TildeLog.log("store_convergence_page_failed", %{
       name: impl.name(),
       keys: length(keys),
       reason: inspect(reason)
@@ -444,7 +444,7 @@ defmodule SalixStore.Convergence do
         bump(stats, :skipped)
 
       {:error, reason} ->
-        CommaLog.log("store_convergence_record_failed", %{
+        TildeLog.log("store_convergence_record_failed", %{
           name: impl.name(),
           key: key,
           reason: inspect(reason)
@@ -455,7 +455,7 @@ defmodule SalixStore.Convergence do
       # A malformed callback result (e.g. the legacy :ok) counts as a
       # failed record — visible in telemetry, never a Worker crash.
       other ->
-        CommaLog.log("store_convergence_record_invalid_result", %{
+        TildeLog.log("store_convergence_record_invalid_result", %{
           name: impl.name(),
           key: key,
           result: inspect(other)
@@ -552,7 +552,7 @@ defmodule SalixStore.Convergence do
   defp emit(impl, outcome, stats, started) do
     duration_ms = SystemsClock.monotonic_time(:millisecond) - started
 
-    CommaLog.log(
+    TildeLog.log(
       "store_convergence",
       stats
       |> Map.put(:name, impl.name())

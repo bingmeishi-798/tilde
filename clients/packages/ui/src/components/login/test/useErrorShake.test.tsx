@@ -1,8 +1,8 @@
 import { useRef } from "react";
-import { act, render } from "@comma/test-utils/render";
+import { act, render } from "@tilde/test-utils/render";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  commaReducedMotionAttribute,
+  tildeReducedMotionAttribute,
   motionLoginCodeError,
 } from "../../../tokens/motion";
 import { isErrorShakeResting, sampleErrorShake, useErrorShake } from "../useErrorShake";
@@ -85,7 +85,7 @@ describe("useErrorShake", () => {
 
   afterEach(async () => {
     await act(async () => {
-      document.documentElement.removeAttribute(commaReducedMotionAttribute);
+      document.documentElement.removeAttribute(tildeReducedMotionAttribute);
       await Promise.resolve();
     });
     vi.restoreAllMocks();
@@ -156,7 +156,7 @@ describe("useErrorShake", () => {
   });
 
   it("leaves cells still when reduced motion is enabled", () => {
-    document.documentElement.setAttribute(commaReducedMotionAttribute, "true");
+    document.documentElement.setAttribute(tildeReducedMotionAttribute, "true");
     render(<Probe active />);
 
     flushFrame(16);

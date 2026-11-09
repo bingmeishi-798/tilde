@@ -1,5 +1,5 @@
 import { createRequire, syncBuiltinESMExports } from "node:module";
-import { dirname, isAbsolute, resolve } from "node:path";
+import { dirname, isAbsolute, resolve, sep } from "node:path";
 import { standIn } from "./io-guard";
 import { namingTemporaryFiles } from "./seeded-random";
 
@@ -139,7 +139,13 @@ export function keepTemporaryFilesInMemory() {
             : undefined;
     return (
       text !== undefined &&
-      roots.some((root) => text === root || text.startsWith(`${root}/`))
+      roots.some(
+        (root) =>
+          text === root ||
+          // Windows joins with `\`; a URL pathname and mixed inputs use `/`.
+          text.startsWith(`${root}${sep}`) ||
+          text.startsWith(`${root}/`)
+      )
     );
   };
 

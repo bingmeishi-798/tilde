@@ -1,6 +1,6 @@
-import { useTopic } from "@comma/core-client";
-import { messages } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTopic } from "@tilde/core-client";
+import { messages } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
 import type {
   DriveDevice,
   DriveFile as CoreDriveFile,
@@ -11,8 +11,9 @@ import type {
   DriveTransfer,
   DriveValue,
   DriveVersionPolicy,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import { useEffect, useSyncExternalStore } from "react";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 
 export type {
   DriveDevice,
@@ -35,8 +36,14 @@ export type DriveFile = CoreDriveFile & {
   thumbnail?: Blob;
 };
 
-/** The space Comma serves with the workspace's System Files (the core's). */
-export const driveSystemSpaceId = "comma-system-files";
+/** The space Tilde serves with the workspace's System Files (the core's). */
+export const driveSystemSpaceId = "tilde-system-files";
+
+export interface DriveUploadProgress {
+  total: number;
+  settled: number;
+  uploaded: number;
+}
 
 export interface DriveSnapshot {
   devices: readonly DriveDevice[];
@@ -45,6 +52,7 @@ export interface DriveSnapshot {
   selectedSpaceId: string;
   spaces: readonly DriveSpace[];
   transfers: readonly DriveTransfer[];
+  uploadProgress: DriveUploadProgress | undefined;
   localSyncEnabled: boolean;
   localSyncRoot: string;
   syncHistory: readonly DriveSyncHistoryEntry[];
@@ -83,9 +91,9 @@ export const driveFileWritable = (
 export const driveVersionCount = (file: CoreDriveFile) =>
   file.versions?.length ?? file.versionCount ?? 1;
 
-/** `~/Drive` → `~/Comma Spaces`: where spaces other devices publish are checked out here. */
+/** `~/Drive` → `~/Tilde Spaces`: where spaces other devices publish are checked out here. */
 export const driveSpacesRoot = (localRoot: string) =>
-  `${localRoot.replace(/[/\\][^/\\]+$/, "")}/Comma Spaces`;
+  `${localRoot.replace(/[/\\][^/\\]+$/, "")}/Tilde Spaces`;
 
 /** The file's path inside its space. */
 export const drivePath = (file: Pick<CoreDriveFile, "folderPath" | "name">) =>
@@ -93,13 +101,15 @@ export const drivePath = (file: Pick<CoreDriveFile, "folderPath" | "name">) =>
 
 /**
  * What this window holds of Drive beside the core's `drive`: the space it
- * shows and the bytes it read. Everything else — spaces, files, devices,
- * sync, transfers — is the core's, the same on every window.
+ * shows, the bytes it read, and progress through the files it picked.
+ * The core owns the individual transfer records.
  */
 export class DriveStore {
   #listeners = new Set<() => void>();
   #core: DriveValue = emptyValue;
   #selected = "";
+  #uploadProgress: DriveUploadProgress | undefined;
+  #cancelProgressCommit: CancelUiTimer | undefined;
   /** Read bytes and small images by file content, least recently kept first. */
   #blobs = new Map<string, Blob>();
   #thumbnails = new Map<string, Blob>();
@@ -151,6 +161,7 @@ export class DriveStore {
       selectedSpaceId,
       spaces,
       transfers: core.transfers,
+      uploadProgress: this.#uploadProgress,
       localSyncEnabled: core.localSyncEnabled,
       localSyncRoot: core.localSyncRoot,
       syncHistory: core.syncHistory,
@@ -179,6 +190,45 @@ export class DriveStore {
   selectSpace(spaceId: string) {
     if (this.#selected === spaceId) return;
     this.#selected = spaceId;
+    this.#commit();
+  }
+
+  beginUploadBatch(total: number) {
+    const current = this.#uploadProgress;
+    this.#uploadProgress =
+      current && current.settled < current.total
+        ? { ...current, total: current.total + total }
+        : { total, settled: 0, uploaded: 0 };
+    this.#commit();
+    let remaining = total;
+    const advance = (settled: number, uploaded: number) => {
+      if (settled === 0) return;
+      remaining -= settled;
+      const progress = this.#uploadProgress!;
+      this.#uploadProgress = {
+        total: progress.total,
+        settled: progress.settled + settled,
+        uploaded: progress.uploaded + uploaded,
+      };
+      if (this.#uploadProgress.settled === progress.total) {
+        this.#cancelProgressCommit?.();
+        this.#cancelProgressCommit = undefined;
+        this.#commit();
+      } else {
+        // One pending update per window, regardless of folder size or concurrent picks.
+        this.#cancelProgressCommit ??= uiClock.after(100, () => {
+          this.#cancelProgressCommit = undefined;
+          this.#commit();
+        });
+      }
+    };
+    return { advance, finish: () => advance(remaining, 0) };
+  }
+
+  clearFinishedUploadBatch() {
+    const progress = this.#uploadProgress;
+    if (!progress || progress.settled < progress.total) return;
+    this.#uploadProgress = undefined;
     this.#commit();
   }
 
@@ -225,7 +275,7 @@ export function resetDriveStoreForTest() {
 /** The window's Drive while it is shown: the core's `drive` (read while shown), with this window's own state. */
 export function useDriveSnapshot(store: DriveStore, shown = true): DriveSnapshot {
   const { value } = useTopic(shown ? { topic: "drive" } : null);
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   useEffect(() => {
     if (value) store.setCore(value);
   }, [store, value]);

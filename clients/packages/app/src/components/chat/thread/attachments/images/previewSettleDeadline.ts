@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 
 /**
  * How long a requested image preview may stay unresolved before the message

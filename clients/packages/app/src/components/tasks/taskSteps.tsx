@@ -1,7 +1,7 @@
 import {
   TaskProgressContext,
   type TaskProgressSource,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 const NO_STEPS: ReadonlyMap<string, string> = new Map();

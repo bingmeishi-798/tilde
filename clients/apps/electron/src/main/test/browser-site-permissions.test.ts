@@ -92,7 +92,7 @@ function harness(filePath?: string) {
 
 describe("website microphone and camera permissions", () => {
   it("asks before allowing and persists independent choices for the exact origin", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "comma-site-permissions-"));
+    const dir = mkdtempSync(join(tmpdir(), "tilde-site-permissions-"));
     roots.push(dir);
     const path = join(dir, "permissions.json");
     const h = harness(path);

@@ -1,7 +1,7 @@
-name: comma
+name: tilde
 
-x-comma: &comma
-  image: comma-selfhost:local
+x-tilde: &tilde
+  image: tilde-selfhost:local
   build:
     context: .
     dockerfile: systems/Dockerfile
@@ -9,20 +9,20 @@ x-comma: &comma
     args:
       # Package downloads cross a slow link on some hosts; raise the retry
       # budget and, where it helps, point the builder at a nearer mirror.
-      NPM_REGISTRY: ${COMMA_NPM_REGISTRY:-https://registry.npmjs.org/}
-      PNPM_FETCH_RETRIES: ${COMMA_PNPM_FETCH_RETRIES:-6}
-      DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
-      RUSTUP_DIST_SERVER: ${COMMA_RUSTUP_DIST_SERVER:-}
-      GOPROXY: ${COMMA_GOPROXY:-}
-      VERIFIED_KERNEL_PREBUILT: ${COMMA_VERIFIED_KERNEL_PREBUILT:-0}
-  environment: &comma-env
-    COMMA_SUBSYSTEMS: salix,comma_product,bridge_for_teams
-    COMMA_ENVIRONMENT: selfhost
-    COMMA_PUBLIC_URL: ${COMMA_PUBLIC_URL:-http://localhost:8080}
-    COMMA_REDIS_URL: redis://redis:6379/0
+      NPM_REGISTRY: ${TILDE_NPM_REGISTRY:-https://registry.npmjs.org/}
+      PNPM_FETCH_RETRIES: ${TILDE_PNPM_FETCH_RETRIES:-6}
+      DEBIAN_MIRROR: ${TILDE_DEBIAN_MIRROR:-}
+      RUSTUP_DIST_SERVER: ${TILDE_RUSTUP_DIST_SERVER:-}
+      GOPROXY: ${TILDE_GOPROXY:-}
+      VERIFIED_KERNEL_PREBUILT: ${TILDE_VERIFIED_KERNEL_PREBUILT:-0}
+  environment: &tilde-env
+    TILDE_SUBSYSTEMS: salix,tilde_product,bridge_for_teams
+    TILDE_ENVIRONMENT: selfhost
+    TILDE_PUBLIC_URL: ${TILDE_PUBLIC_URL:-http://localhost:8080}
+    TILDE_REDIS_URL: redis://redis:6379/0
     SALIX_CONFIG_PATH: /config/config.json
     SALIX_SNOWFLAKE_WORKER_ID: "0"
-    COMMA_PROFILE_AVATAR_BUCKET: comma-avatars
+    TILDE_PROFILE_AVATAR_BUCKET: tilde-avatars
   entrypoint: ["/bin/sh", "/selfhost/entrypoint.sh"]
   volumes:
     - config:/config:ro
@@ -37,8 +37,11 @@ services:
       - path: .env
         required: false
     environment:
-      COMMA_PUBLIC_URL: ${COMMA_PUBLIC_URL:-http://localhost:8080}
-      COMMA_BFT_URL: ${COMMA_BFT_URL:-http://localhost:4101}
+      TILDE_PUBLIC_URL: ${TILDE_PUBLIC_URL:-http://localhost:8080}
+      TILDE_BFT_URL: ${TILDE_BFT_URL:-http://localhost:4101}
+      TILDE_SHERPA_ASR_URL: ${TILDE_SHERPA_ASR_URL:-ws://asr:8000/v1/stream}
+      TILDE_SHERPA_ASR_LANGUAGE: ${TILDE_SHERPA_ASR_LANGUAGE:-zh-en}
+      TILDE_SHERPA_ASR_ENABLED: ${TILDE_SHERPA_ASR_ENABLED:-true}
     volumes:
       - config:/config
       - ./selfhost/configure.py:/configure.py:ro
@@ -47,8 +50,8 @@ services:
   postgres:
     image: postgres:16-bookworm
     environment:
-      POSTGRES_USER: comma
-      POSTGRES_DB: comma
+      POSTGRES_USER: tilde
+      POSTGRES_DB: tilde
       POSTGRES_PASSWORD_FILE: /config/postgres-password
     volumes:
       - postgres:/var/lib/postgresql/data
@@ -57,7 +60,7 @@ services:
       configure:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U comma -d comma"]
+      test: ["CMD-SHELL", "pg_isready -U tilde -d tilde"]
       interval: 3s
       timeout: 3s
       retries: 30
@@ -76,19 +79,19 @@ services:
     restart: unless-stopped
 
   minio:
-    image: comma-selfhost-minio:local
+    image: tilde-selfhost-minio:local
     build:
       context: selfhost
       dockerfile: Storage.Dockerfile
       target: minio
       args:
-        DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
-        GOPROXY: ${COMMA_GOPROXY:-https://goproxy.cn,direct}
+        DEBIAN_MIRROR: ${TILDE_DEBIAN_MIRROR:-}
+        GOPROXY: ${TILDE_GOPROXY:-https://goproxy.cn,direct}
     entrypoint:
       [
         "/bin/sh",
         "-c",
-        "export MINIO_ROOT_USER=comma MINIO_ROOT_PASSWORD=$$(cat /config/storage-password); exec minio server /data",
+        "export MINIO_ROOT_USER=tilde MINIO_ROOT_PASSWORD=$$(cat /config/storage-password); exec minio server /data",
       ]
     volumes:
       - objects:/data
@@ -104,17 +107,17 @@ services:
     restart: unless-stopped
 
   buckets:
-    image: comma-selfhost-mc:local
+    image: tilde-selfhost-mc:local
     build:
       context: selfhost
       dockerfile: Storage.Dockerfile
       target: mc
       args:
-        DEBIAN_MIRROR: ${COMMA_DEBIAN_MIRROR:-}
-        GOPROXY: ${COMMA_GOPROXY:-https://goproxy.cn,direct}
+        DEBIAN_MIRROR: ${TILDE_DEBIAN_MIRROR:-}
+        GOPROXY: ${TILDE_GOPROXY:-https://goproxy.cn,direct}
     entrypoint: ["/bin/sh", "-ec"]
     command:
-      - 'mc alias set local http://minio:9000 comma "$$(cat /config/storage-password)"; mc mb --ignore-existing local/comma local/comma-avatars'
+      - 'mc alias set local http://minio:9000 tilde "$$(cat /config/storage-password)"; mc mb --ignore-existing local/tilde local/tilde-avatars'
     volumes:
       - config:/config:ro
     depends_on:
@@ -138,12 +141,12 @@ services:
   mailpit:
     image: axllent/mailpit:v1.27
     ports:
-      - "127.0.0.1:${COMMA_MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${TILDE_MAILPIT_PORT:-8025}:8025"
     restart: unless-stopped
 
   migrate:
-    <<: *comma
-    command: ["eval", "Comma.FreshInstall.run()"]
+    <<: *tilde
+    command: ["eval", "Tilde.FreshInstall.run()"]
     depends_on:
       buckets:
         condition: service_completed_successfully
@@ -155,15 +158,15 @@ services:
         condition: service_healthy
     restart: "no"
 
-  comma:
-    <<: *comma
+  tilde:
+    <<: *tilde
     command: ["start"]
     depends_on:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "127.0.0.1:${COMMA_SALIX_PORT:-4000}:4000"
-      - "127.0.0.1:${COMMA_BFT_PORT:-4101}:4101"
+      - "127.0.0.1:${TILDE_SALIX_PORT:-4000}:4000"
+      - "127.0.0.1:${TILDE_BFT_PORT:-4101}:4101"
     healthcheck:
       test:
         [
@@ -177,19 +180,63 @@ services:
     restart: unless-stopped
     stop_grace_period: 90s
 
+  # Local speech recognition for Tilde's dictation and recording transcripts.
+  # It speaks OpenAI's audio-transcriptions shape and serves live dictation over
+  # /v1/stream with sherpa-onnx; the platform transcription tier points at
+  # http://asr:8000/v1.
+  asr:
+    build:
+      context: .
+      dockerfile: selfhost/Asr.Dockerfile
+      args:
+        PIP_INDEX_URL: ${TILDE_ASR_PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    image: tilde-asr:local
+    environment:
+      TILDE_ASR_MODEL: ${TILDE_ASR_MODEL:-Systran/faster-whisper-small}
+      TILDE_ASR_MODELS: ${TILDE_ASR_MODELS:-tiny,small,medium}
+      TILDE_ASR_MAX_MODELS: ${TILDE_ASR_MAX_MODELS:-2}
+      TILDE_ASR_PRELOAD: ${TILDE_ASR_PRELOAD:-${TILDE_ASR_MODEL:-Systran/faster-whisper-small}}
+      TILDE_ASR_COMPUTE_TYPE: ${TILDE_ASR_COMPUTE_TYPE:-int8}
+      TILDE_ASR_CPU_THREADS: ${TILDE_ASR_CPU_THREADS:-8}
+      TILDE_ASR_BEAM_SIZE: ${TILDE_ASR_BEAM_SIZE:-1}
+      TILDE_SHERPA_ASR_ENABLED: ${TILDE_SHERPA_ASR_ENABLED:-true}
+      TILDE_SHERPA_MODEL: ${TILDE_SHERPA_MODEL:-csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20}
+      TILDE_SHERPA_MODEL_DIR: ${TILDE_SHERPA_MODEL_DIR:-/models/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20}
+      TILDE_SHERPA_CPU_THREADS: ${TILDE_SHERPA_CPU_THREADS:-4}
+      TILDE_SHERPA_PRELOAD: ${TILDE_SHERPA_PRELOAD:-true}
+      HF_ENDPOINT: ${TILDE_ASR_HF_ENDPOINT:-https://hf-mirror.com}
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - asr-cache:/models
+    ports:
+      - "127.0.0.1:${TILDE_ASR_PORT:-8090}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import json,urllib.request,sys; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)); sys.exit(0 if not d.get('streamingConfigured') or d.get('streaming') else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 900s
+      retries: 30
+    restart: unless-stopped
+
   web:
     build:
       context: .
       dockerfile: selfhost/Web.Dockerfile
       args:
-        COMMA_API_BASE_URL: ${COMMA_API_URL:-http://localhost:8081}
-        NPM_REGISTRY: ${COMMA_NPM_REGISTRY:-https://registry.npmjs.org/}
+        TILDE_API_BASE_URL: ${TILDE_API_URL:-http://localhost:8081}
+        NPM_REGISTRY: ${TILDE_NPM_REGISTRY:-https://registry.npmjs.org/}
     ports:
-      - "${COMMA_BIND_ADDRESS:-127.0.0.1}:${COMMA_HTTP_PORT:-8080}:8080"
-      - "${COMMA_BIND_ADDRESS:-127.0.0.1}:${COMMA_API_PORT:-8081}:8081"
-      - "${COMMA_BIND_ADDRESS:-127.0.0.1}:${COMMA_ADMIN_PORT:-8082}:8082"
+      - "${TILDE_BIND_ADDRESS:-127.0.0.1}:${TILDE_HTTP_PORT:-8080}:8080"
+      - "${TILDE_BIND_ADDRESS:-127.0.0.1}:${TILDE_API_PORT:-8081}:8081"
+      - "${TILDE_BIND_ADDRESS:-127.0.0.1}:${TILDE_ADMIN_PORT:-8082}:8082"
     depends_on:
-      comma:
+      tilde:
         condition: service_healthy
     restart: unless-stopped
 
@@ -199,3 +246,4 @@ volumes:
   objects:
   clickhouse:
   redis:
+  asr-cache:

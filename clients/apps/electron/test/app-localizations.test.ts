@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("keepAppLocalizations", () => {
   it("leaves no localization empty, and keeps what one already holds", () => {
-    const resources = mkdtempSync(join(tmpdir(), "comma-app-localizations-"));
+    const resources = mkdtempSync(join(tmpdir(), "tilde-app-localizations-"));
     roots.push(resources);
     for (const locale of ["de", "zh_CN", "fr"])
       mkdirSync(join(resources, `${locale}.lproj`));

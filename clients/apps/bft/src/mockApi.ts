@@ -1098,7 +1098,7 @@ function devicesData(slug: string, projectId: string) {
             tasks: null,
             required_tasks: 2,
             message:
-              "This device runs the old connector, which cannot take tasks. Install the Comma desktop app on it (it includes the station), or install the station with the command from Add station in Comma.",
+              "This device runs the old connector, which cannot take tasks. Install the Tilde desktop app on it (it includes the station), or install the station with the command from Add station in Tilde.",
           },
         },
       ].filter((device) => !state.removed.has(device.id))
@@ -2214,7 +2214,7 @@ function connectionsData(slug: string, projectId: string) {
     composio: support ? { notion: "ca_notion" } : {},
     tailnet: {
       state: support ? "running" : "disabled",
-      tags: ["tag:comma-agent"],
+      tags: ["tag:tilde-agent"],
       accept_routes: false,
       expected_tailnet: support ? "acme.com" : null,
     },
@@ -2389,7 +2389,7 @@ function mockTailnet(tailnet: {
     login_url:
       tailnet.state === "needs_login" ? "https://login.tailscale.com/a/mock0123" : null,
     tailnet: running ? "acme.com" : null,
-    node_name: running ? "comma-support.tail1234.ts.net" : null,
+    node_name: running ? "tilde-support.tail1234.ts.net" : null,
     login_name: null,
     node_tags: running ? tailnet.tags : [],
     addresses: running ? ["100.101.102.103", "fd7a:115c:a1e0::1"] : [],
@@ -2436,7 +2436,7 @@ function connectionsReply(
   if (!state) return notFound();
   if (method === "GET" && rest === "") return ok(data);
   if (method === "GET" && rest === "/slack/manifest")
-    return ok({ manifest: mockManifest(url.searchParams.get("app_name") ?? "Comma") });
+    return ok({ manifest: mockManifest(url.searchParams.get("app_name") ?? "Tilde") });
   if (data.project.role !== "admin")
     return failure(
       403,
@@ -2682,7 +2682,7 @@ function connectionsReply(
   }
   if (section === "signal" && id === "claims")
     return ok(
-      { claim: { number: "+15550100", command: "comma connect K7QD-M2XP" } },
+      { claim: { number: "+15550100", command: "tilde connect K7QD-M2XP" } },
       201
     );
   if (section === "signal" && id === "bindings") {
@@ -4265,7 +4265,7 @@ function swarmPageReply(
                 "onboarding-checklist",
               ].map((site, index) => ({
                 name: site,
-                url: `https://${site}-b3k${index}q.sites.comma.surf`,
+                url: `https://${site}-b3k${index}q.sites.localhost`,
                 agent_name: index % 2 ? "Help center writer" : "Front desk",
                 agent_href: `/orgs/${slug}/projects/${projectId}/agents/agt_front`,
               })),

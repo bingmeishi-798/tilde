@@ -51,9 +51,9 @@ export function TaskProgressText({ children: text, className }: TaskProgressText
     if (line && !fades(line)) drop();
   }, [drop, leaving?.key]);
   // Each line truncates itself, so a shimmer on the line fills its ellipsis too.
-  const lineClassName = cx("comma-task-progress-line min-w-0 truncate", className);
+  const lineClassName = cx("tilde-task-progress-line min-w-0 truncate", className);
   return (
-    <span className="comma-task-progress-text" data-slot="task-progress-text">
+    <span className="tilde-task-progress-text" data-slot="task-progress-text">
       {leaving ? (
         <span
           aria-hidden

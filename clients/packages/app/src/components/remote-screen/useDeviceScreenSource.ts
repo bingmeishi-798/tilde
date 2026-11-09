@@ -1,4 +1,4 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { useMemo } from "react";
 import type { ScreenStreamSource } from "./ScreenStreamStage";
 

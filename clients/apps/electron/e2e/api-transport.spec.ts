@@ -8,7 +8,7 @@ import { startElectronTestServer } from "./electron-test-server";
 import { closeElectronTestApp } from "./close-electron-test-app";
 
 test("six HTTP/1 event streams leave transcriptions and ordinary API requests usable", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "comma-api-transport-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-api-transport-"));
   let app: ElectronApplication | undefined;
   let activeStreams = 0;
   let streamsClosed!: () => void;
@@ -28,7 +28,7 @@ test("six HTTP/1 event streams leave transcriptions and ordinary API requests us
       authorization: request.headers.authorization,
       cookie: request.headers.cookie,
     });
-    if (request.url!.startsWith("/v1/comma/events/")) {
+    if (request.url!.startsWith("/v1/tilde/events/")) {
       activeStreams++;
       response.once("close", () => {
         activeStreams--;

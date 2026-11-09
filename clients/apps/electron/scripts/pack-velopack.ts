@@ -15,23 +15,23 @@ const packageJson = JSON.parse(
 
 const releaseConfig = getPackableReleaseConfig();
 const appName = releaseConfig.productName;
-const packId = process.env.COMMA_PACK_ID ?? releaseConfig.packId;
-const packTitle = process.env.COMMA_PACK_TITLE ?? releaseConfig.productName;
-const packVersion = process.env.COMMA_PACK_VERSION ?? packageJson.version ?? "0.0.0";
+const packId = process.env.TILDE_PACK_ID ?? releaseConfig.packId;
+const packTitle = process.env.TILDE_PACK_TITLE ?? releaseConfig.productName;
+const packVersion = process.env.TILDE_PACK_VERSION ?? packageJson.version ?? "0.0.0";
 const outputDir = resolve(
   appDir,
-  process.env.COMMA_RELEASES_DIR ?? "Releases",
+  process.env.TILDE_RELEASES_DIR ?? "Releases",
   releaseConfig.releaseChannel
 );
-const forgePlatform = process.env.COMMA_FORGE_PLATFORM ?? platform;
-const forgeArch = process.env.COMMA_FORGE_ARCH ?? arch;
+const forgePlatform = process.env.TILDE_FORGE_PLATFORM ?? platform;
+const forgeArch = process.env.TILDE_FORGE_ARCH ?? arch;
+const forgeOutDir = resolve(appDir, process.env.TILDE_FORGE_OUT_DIR ?? "out");
 const forgePackageDir = resolve(
-  appDir,
-  "out",
+  forgeOutDir,
   `${appName}-${forgePlatform}-${forgeArch}`
 );
 const mainExe =
-  process.env.COMMA_MAIN_EXE ??
+  process.env.TILDE_MAIN_EXE ??
   (forgePlatform === "win32"
     ? `${releaseConfig.executableName}.exe`
     : forgePlatform === "darwin"
@@ -76,8 +76,8 @@ function listOutEntries() {
 }
 
 function resolvePackDir() {
-  if (process.env.COMMA_PACK_DIR) {
-    return resolve(appDir, process.env.COMMA_PACK_DIR);
+  if (process.env.TILDE_PACK_DIR) {
+    return resolve(appDir, process.env.TILDE_PACK_DIR);
   }
 
   if (forgePlatform !== "darwin") {
@@ -143,14 +143,14 @@ if (mainExe) {
   args.push("--mainExe", mainExe);
 }
 
-if (forgePlatform === "darwin" && process.env.COMMA_MACOS_SIGN === "1") {
-  const signIdentity = process.env.COMMA_MACOS_SIGN_IDENTITY;
-  const keychain = process.env.COMMA_MACOS_KEYCHAIN;
-  const notaryProfile = process.env.COMMA_MACOS_NOTARY_PROFILE;
+if (forgePlatform === "darwin" && process.env.TILDE_MACOS_SIGN === "1") {
+  const signIdentity = process.env.TILDE_MACOS_SIGN_IDENTITY;
+  const keychain = process.env.TILDE_MACOS_KEYCHAIN;
+  const notaryProfile = process.env.TILDE_MACOS_NOTARY_PROFILE;
 
   if (!signIdentity || !keychain || !notaryProfile) {
     throw new Error(
-      "COMMA_MACOS_SIGN=1 requires COMMA_MACOS_SIGN_IDENTITY, COMMA_MACOS_KEYCHAIN, and COMMA_MACOS_NOTARY_PROFILE."
+      "TILDE_MACOS_SIGN=1 requires TILDE_MACOS_SIGN_IDENTITY, TILDE_MACOS_KEYCHAIN, and TILDE_MACOS_NOTARY_PROFILE."
     );
   }
 
@@ -161,7 +161,7 @@ if (forgePlatform === "darwin" && process.env.COMMA_MACOS_SIGN === "1") {
     resolve(appDir, "build/entitlements.mac.entitlements"),
     "--signDisableDeep",
     "true",
-    // Comma distributes macOS first-install builds as DMGs, not Velopack PKGs.
+    // Tilde distributes macOS first-install builds as DMGs, not Velopack PKGs.
     "--noInst",
     "true",
     "--keychain",
@@ -170,8 +170,8 @@ if (forgePlatform === "darwin" && process.env.COMMA_MACOS_SIGN === "1") {
     notaryProfile
   );
 
-  if (process.env.COMMA_MACOS_INSTALL_SIGN_IDENTITY) {
-    args.push("--signInstallIdentity", process.env.COMMA_MACOS_INSTALL_SIGN_IDENTITY);
+  if (process.env.TILDE_MACOS_INSTALL_SIGN_IDENTITY) {
+    args.push("--signInstallIdentity", process.env.TILDE_MACOS_INSTALL_SIGN_IDENTITY);
   }
 }
 

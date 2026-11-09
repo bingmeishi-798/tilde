@@ -3,7 +3,7 @@
 // world hands it over, and tells the world what it sent and when its next
 // work is due. The world's side of it is ../app-shell/support/world.ts.
 
-import type { RealmReport, SentMessage } from "@comma/test-utils/world/world";
+import type { RealmReport, SentMessage } from "@tilde/test-utils/world/world";
 import type { TestUiRuntime } from "../../packages/ui/src/runtime/test/testing";
 
 /** What the world asks of a realm; `deliver` and `settle` as in `Realm`. */
@@ -75,7 +75,7 @@ export type WorldReply = { reply: number; report?: RealmReport; error?: string }
 export type WorldReady = { ready: true };
 export type WorldMessage = WorldCall | WorldReply | WorldReady;
 export const worldMessage = (data: unknown) =>
-  (data as { commaWorld?: WorldMessage } | null | undefined)?.commaWorld;
+  (data as { tildeWorld?: WorldMessage } | null | undefined)?.tildeWorld;
 
 export function createRealm(
   runtime: TestUiRuntime,

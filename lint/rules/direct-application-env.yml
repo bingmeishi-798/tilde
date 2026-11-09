@@ -29,4 +29,4 @@ ignores:
   - systems/apps/systems_clock/**
   - systems/apps/systems_sim/**
   - systems/apps/systems_observability/**
-  - systems/apps/comma_log/**
+  - systems/apps/tilde_log/**

@@ -1,4 +1,4 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { useCallback, useEffect, useState } from "react";
 import { useActiveWorkspace } from "../activeWorkspace";
 

@@ -1,4 +1,4 @@
-import { useCall, useTopic, type ProactiveValue } from "@comma/core-client";
+import { useCall, useTopic, type ProactiveValue } from "@tilde/core-client";
 import { useState } from "react";
 import { useWorkspacePreference } from "../activeWorkspace";
 

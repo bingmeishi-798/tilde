@@ -4,7 +4,7 @@ defmodule SalixStore.SchedulesReadiness do
 
   Mirrors `SalixStore.TenantConfigsReadiness`: the bounded check starts after
   `SalixStore.Repo` and stays false until the `schedules_v1` marker exists.
-  Kubernetes keeps the pod out of service (via `Comma.PodLifecycle.ready(:salix)`)
+  Kubernetes keeps the pod out of service (via `Tilde.PodLifecycle.ready(:salix)`)
   until it is true, so the schedule sweeper and request handlers read Postgres
   directly and never re-check the marker.
   """

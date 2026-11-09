@@ -14,8 +14,8 @@ defmodule Mix.Tasks.Salix.Schedules.PauseArchived do
   Deployed pods ship an OTP release without Mix — run the same sweep there
   through the release entry:
 
-      bin/comma eval 'Comma.Release.pause_archived_agent_schedules()'
-      bin/comma eval 'Comma.Release.pause_archived_agent_schedules(dry_run: true)'
+      bin/tilde eval 'Tilde.Release.pause_archived_agent_schedules()'
+      bin/tilde eval 'Tilde.Release.pause_archived_agent_schedules(dry_run: true)'
   """
 
   use Mix.Task

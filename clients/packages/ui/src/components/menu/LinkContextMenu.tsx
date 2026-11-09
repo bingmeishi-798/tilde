@@ -6,14 +6,14 @@ import { menuCompactClasses } from "./styles";
 
 export type LinkContextMenuAction =
   | "open-external-browser"
-  | "open-in-comma"
+  | "open-in-tilde"
   | "copy-link"
   | "copy-message";
 
 export interface LinkContextMenuLabels {
   ariaLabel: string;
   openInExternalBrowser: string;
-  openInComma: string;
+  openInTilde: string;
   copyLink: string;
   /**
    * Omit on a surface that has no message behind the link — the item is then
@@ -23,7 +23,7 @@ export interface LinkContextMenuLabels {
 }
 
 export interface LinkContextMenuDisabledActions {
-  openInComma?: boolean;
+  openInTilde?: boolean;
   copyMessage?: boolean;
 }
 
@@ -71,10 +71,10 @@ export const LinkContextMenu = memo(function LinkContextMenu({
       >
         <MenuItem id="open-external-browser">{labels.openInExternalBrowser}</MenuItem>
         <MenuItem
-          id="open-in-comma"
-          {...definedProps({ isDisabled: disabledActions?.openInComma })}
+          id="open-in-tilde"
+          {...definedProps({ isDisabled: disabledActions?.openInTilde })}
         >
-          {labels.openInComma}
+          {labels.openInTilde}
         </MenuItem>
         <MenuSeparator />
         <MenuItem id="copy-link">{labels.copyLink}</MenuItem>

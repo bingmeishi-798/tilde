@@ -18,7 +18,7 @@ defmodule SalixIM.Triage.ProductObligation do
   alias SalixIM.Triage.ProductDecision
   alias SalixIM.Triage.RunFence.AuthorizedProductEffects
 
-  @schema "comma.triage-product-obligation.v1"
+  @schema "tilde.triage-product-obligation.v1"
   @required_authority ~w(connect_id connect_generation workspace_id channel_id thread_ts)
   @required_identity ~w(project_id project_salix_group_id agent_id salix_agent_id)
   @source_actor_kinds ~w(agent human system unknown)
@@ -121,7 +121,7 @@ defmodule SalixIM.Triage.ProductObligation do
 
   defp put_ordinary_worker_assignment(obligation, fence) do
     if get_in(fence, ["terminal", "evaluator", "schema"]) ==
-         "comma.triage-worker-assignment.v1" and ordinary_assignment_shape?(obligation),
+         "tilde.triage-worker-assignment.v1" and ordinary_assignment_shape?(obligation),
        do: Map.put(obligation, "ordinary_worker_assignment", true),
        else: obligation
   end
@@ -139,7 +139,7 @@ defmodule SalixIM.Triage.ProductObligation do
       Map.get(obligation, "recheck_event_ids", []) == [] and
       not Map.has_key?(obligation, "reaction_authority") and
       match?(
-        [%{"worker_ref" => "comma-agent://" <> worker}] when worker != "",
+        [%{"worker_ref" => "tilde-agent://" <> worker}] when worker != "",
         obligation["delegations"]
       )
   end

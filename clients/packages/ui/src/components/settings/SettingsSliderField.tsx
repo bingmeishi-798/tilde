@@ -442,7 +442,7 @@ export const SettingsSliderField = ({
 
   return (
     <div
-      className={cx("comma-settings-slider-field", className)}
+      className={cx("tilde-settings-slider-field", className)}
       data-disabled={disabled ? "true" : undefined}
       data-slot="settings-slider-field"
       ref={rootRef}
@@ -460,7 +460,7 @@ export const SettingsSliderField = ({
         aria-valuemin={min}
         aria-valuenow={spokenValue}
         aria-valuetext={valueText(spokenValue)}
-        className="comma-settings-slider-field__field"
+        className="tilde-settings-slider-field__field"
         onBlur={flushKeyCommit}
         onKeyDown={handleKeyDown}
         onLostPointerCapture={endDrag}
@@ -472,23 +472,23 @@ export const SettingsSliderField = ({
         role="slider"
         tabIndex={disabled ? -1 : 0}
       >
-        <span aria-hidden="true" className="comma-settings-slider-field__track">
-          <span className="comma-settings-slider-field__fill" ref={fillRef} />
-          <span className="comma-settings-slider-field__detent" />
+        <span aria-hidden="true" className="tilde-settings-slider-field__track">
+          <span className="tilde-settings-slider-field__fill" ref={fillRef} />
+          <span className="tilde-settings-slider-field__detent" />
         </span>
-        <span aria-hidden="true" className="comma-settings-slider-field__label">
+        <span aria-hidden="true" className="tilde-settings-slider-field__label">
           {label}
         </span>
         <span
           aria-hidden="true"
-          className="comma-settings-slider-field__readout"
+          className="tilde-settings-slider-field__readout"
           ref={readoutRef}
         />
       </div>
       <Tooltip content={resetLabel}>
         <Button
           aria-label={resetLabel}
-          className="comma-settings-slider-field__reset"
+          className="tilde-settings-slider-field__reset"
           disabled={!resettable}
           hierarchy="secondary-gray"
           iconLeading={<ResetIcon />}

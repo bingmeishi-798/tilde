@@ -19,7 +19,7 @@ describe("AdminApi", () => {
     };
     const fetchMock = vi.fn(async () => jsonResponse(result));
     const api = createAdminApi({
-      baseUrl: "https://comma.test",
+      baseUrl: "https://tilde.test",
       fetch: fetchMock,
       sessionTransport: sessionTransport(),
     });
@@ -32,7 +32,7 @@ describe("AdminApi", () => {
       })
     ).resolves.toEqual(result);
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://comma.test/v1/comma/admin/users/usr_one/workspaces/wsp_one/vm",
+      "https://tilde.test/v1/tilde/admin/users/usr_one/workspaces/wsp_one/vm",
       expect.objectContaining({
         method: "PUT",
         body: JSON.stringify({
@@ -99,13 +99,13 @@ describe("AdminApi", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://127.0.0.1:4200/v1/comma/admin/users?cursor=opaque-page-1&email=person%40example.com&limit=50",
+      "http://127.0.0.1:4200/v1/tilde/admin/users?cursor=opaque-page-1&email=person%40example.com&limit=50",
       expect.objectContaining({
         credentials: "include",
         headers: expect.objectContaining({
-          "x-comma-expected-auth-session-id": "11111111-1111-4111-8111-111111111111",
-          "x-comma-session-lifecycle-version": "1",
-          "x-comma-session-transport": "cookie",
+          "x-tilde-expected-auth-session-id": "11111111-1111-4111-8111-111111111111",
+          "x-tilde-session-lifecycle-version": "1",
+          "x-tilde-session-transport": "cookie",
         }),
         method: "GET",
       })
@@ -121,7 +121,7 @@ describe("AdminApi", () => {
             action: "update_user",
             outcome: "succeeded",
             actor: {
-              type: "comma_user",
+              type: "tilde_user",
               user_id: "usr_admin",
               email: "owner@example.com",
             },
@@ -156,7 +156,7 @@ describe("AdminApi", () => {
       nextCursor: "audit-page-2",
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://salix.example/v1/comma/admin/audit-events?cursor=audit-page-1&limit=50",
+      "https://salix.example/v1/tilde/admin/audit-events?cursor=audit-page-1&limit=50",
       expect.objectContaining({ credentials: "include", method: "GET" })
     );
 
@@ -170,7 +170,7 @@ describe("AdminApi", () => {
               action: "update_user",
               outcome: "succeeded",
               actor: {
-                type: "comma_user",
+                type: "tilde_user",
                 user_id: "usr_admin",
                 email: "owner@example.com",
               },
@@ -199,9 +199,9 @@ describe("AdminApi", () => {
       const url = new URL(String(input));
 
       switch (url.pathname) {
-        case "/v1/comma/admin/users/usr_1":
+        case "/v1/tilde/admin/users/usr_1":
           return jsonResponse({ id: "usr_1", email: "owner@example.com" });
-        case "/v1/comma/admin/users/usr_1/workspaces":
+        case "/v1/tilde/admin/users/usr_1/workspaces":
           return jsonResponse({
             workspace: {
               id: "workspace_1",
@@ -220,7 +220,7 @@ describe("AdminApi", () => {
               active_grants: [
                 {
                   id: "grant_1",
-                  package_code: "comma_monthly",
+                  package_code: "tilde_monthly",
                   package_version: "v1",
                   remaining_credits: 1200,
                   valid_from: "2026-07-01T00:00:00Z",
@@ -232,15 +232,15 @@ describe("AdminApi", () => {
               has_more: false,
             },
           });
-        case "/v1/comma/admin/billing/package-versions":
+        case "/v1/tilde/admin/billing/package-versions":
           return jsonResponse({
             data: [
               {
                 id: "pkg_v1",
-                package_code: "comma_monthly",
-                package_name: "Comma Monthly",
+                package_code: "tilde_monthly",
+                package_name: "Tilde Monthly",
                 version: "v1",
-                surface: "comma",
+                surface: "tilde",
                 kind: "subscription",
                 grant_credits: 100,
                 grant_period: "month",
@@ -248,19 +248,19 @@ describe("AdminApi", () => {
               },
             ],
           });
-        case "/v1/comma/admin/billing/redeem-codes":
+        case "/v1/tilde/admin/billing/redeem-codes":
           return jsonResponse({
             data: [
               {
                 id: "code_1",
-                display_prefix: "COMMA-TEAM",
-                package_code: "comma_monthly",
+                display_prefix: "TILDE-TEAM",
+                package_code: "tilde_monthly",
                 package_version: "v1",
                 status: "active",
               },
             ],
           });
-        case "/v1/comma/admin/billing/redemptions":
+        case "/v1/tilde/admin/billing/redemptions":
           return jsonResponse({
             data: [
               {
@@ -293,11 +293,11 @@ describe("AdminApi", () => {
     ).resolves.toHaveLength(1);
 
     expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
-      "https://salix.example/v1/comma/admin/users/usr_1",
-      "https://salix.example/v1/comma/admin/users/usr_1/workspaces",
-      "https://salix.example/v1/comma/admin/billing/package-versions?surface=comma",
-      "https://salix.example/v1/comma/admin/billing/redeem-codes?limit=100",
-      "https://salix.example/v1/comma/admin/billing/redemptions?redeem_code_id=code_1&limit=100",
+      "https://salix.example/v1/tilde/admin/users/usr_1",
+      "https://salix.example/v1/tilde/admin/users/usr_1/workspaces",
+      "https://salix.example/v1/tilde/admin/billing/package-versions?surface=tilde",
+      "https://salix.example/v1/tilde/admin/billing/redeem-codes?limit=100",
+      "https://salix.example/v1/tilde/admin/billing/redemptions?redeem_code_id=code_1&limit=100",
     ]);
   });
 
@@ -357,9 +357,9 @@ describe("AdminApi", () => {
       requests.push({ body, method, path: url.pathname });
 
       switch (`${method} ${url.pathname}`) {
-        case "GET /v1/comma/admin/oauth-clients":
+        case "GET /v1/tilde/admin/oauth-clients":
           return jsonResponse({ data: [client] });
-        case "POST /v1/comma/admin/oauth-clients":
+        case "POST /v1/tilde/admin/oauth-clients":
           return jsonResponse({
             ...client,
             id: "oauth_created",
@@ -368,11 +368,11 @@ describe("AdminApi", () => {
             redirect_uris: body.redirect_uris,
             ...(body.confidential ? { client_secret: "created-once" } : {}),
           });
-        case "POST /v1/comma/admin/oauth-clients/oauth_sync/rotate-secret":
+        case "POST /v1/tilde/admin/oauth-clients/oauth_sync/rotate-secret":
           return jsonResponse({ ...client, client_secret: "rotated-once" });
-        case "POST /v1/comma/admin/oauth-clients/oauth_sync/disable":
+        case "POST /v1/tilde/admin/oauth-clients/oauth_sync/disable":
           return jsonResponse({ ...client, disabled_at: "2026-09-03T09:00:00Z" });
-        case "POST /v1/comma/admin/oauth-clients/oauth_sync/enable":
+        case "POST /v1/tilde/admin/oauth-clients/oauth_sync/enable":
           return jsonResponse(client);
         default:
           return jsonResponse({ error: "not_found" }, 404);
@@ -425,7 +425,7 @@ describe("AdminApi", () => {
     });
 
     expect(requests).toEqual([
-      { body: {}, method: "GET", path: "/v1/comma/admin/oauth-clients" },
+      { body: {}, method: "GET", path: "/v1/tilde/admin/oauth-clients" },
       {
         body: {
           confirmation: "confirmation",
@@ -436,7 +436,7 @@ describe("AdminApi", () => {
           redirect_uris: ["https://sync.example.com/auth/callback/oidc"],
         },
         method: "POST",
-        path: "/v1/comma/admin/oauth-clients",
+        path: "/v1/tilde/admin/oauth-clients",
       },
       {
         body: {
@@ -448,7 +448,7 @@ describe("AdminApi", () => {
           redirect_uris: ["http://127.0.0.1:4812/callback"],
         },
         method: "POST",
-        path: "/v1/comma/admin/oauth-clients",
+        path: "/v1/tilde/admin/oauth-clients",
       },
       {
         body: {
@@ -457,7 +457,7 @@ describe("AdminApi", () => {
           reason: "Approved integration lifecycle change",
         },
         method: "POST",
-        path: "/v1/comma/admin/oauth-clients/oauth_sync/rotate-secret",
+        path: "/v1/tilde/admin/oauth-clients/oauth_sync/rotate-secret",
       },
       {
         body: {
@@ -466,7 +466,7 @@ describe("AdminApi", () => {
           reason: "Approved integration lifecycle change",
         },
         method: "POST",
-        path: "/v1/comma/admin/oauth-clients/oauth_sync/disable",
+        path: "/v1/tilde/admin/oauth-clients/oauth_sync/disable",
       },
       {
         body: {
@@ -475,7 +475,7 @@ describe("AdminApi", () => {
           reason: "Approved integration lifecycle change",
         },
         method: "POST",
-        path: "/v1/comma/admin/oauth-clients/oauth_sync/enable",
+        path: "/v1/tilde/admin/oauth-clients/oauth_sync/enable",
       },
     ]);
   });
@@ -501,7 +501,7 @@ describe("AdminApi", () => {
         });
       }
 
-      expect(url.pathname).toBe("/v1/comma/admin/users/usr_1/workspaces/agent-models");
+      expect(url.pathname).toBe("/v1/tilde/admin/users/usr_1/workspaces/agent-models");
       return jsonResponse({
         workspace_id: "workspace_1",
         agents: {
@@ -585,7 +585,7 @@ describe("AdminApi", () => {
     });
 
     expect(fetchMock).toHaveBeenLastCalledWith(
-      "https://salix.example/v1/comma/admin/users/usr_1/workspaces/agent-models/worker",
+      "https://salix.example/v1/tilde/admin/users/usr_1/workspaces/agent-models/worker",
       expect.objectContaining({
         body: JSON.stringify({
           confirmation: "workspace-agent-model:usr_1:worker:catalog:gpt-5.6-terra",
@@ -641,7 +641,7 @@ describe("AdminApi", () => {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
 
       switch (`${init?.method} ${url.pathname}`) {
-        case "POST /v1/comma/admin/users":
+        case "POST /v1/tilde/admin/users":
           return jsonResponse({
             id: "usr_created",
             email: body.email,
@@ -652,26 +652,26 @@ describe("AdminApi", () => {
               source: "explicit_allow",
             },
           });
-        case "POST /v1/comma/admin/users/usr_created/support-sessions":
+        case "POST /v1/tilde/admin/users/usr_created/support-sessions":
           return jsonResponse({
             id: "session_created",
-            token: "comma_sess_one_time",
+            token: "tilde_sess_one_time",
             expires_at: 4_102_444_800,
             restricted: true,
             interaction_budget_remaining: body.budget,
             tool_allowlist: body.tool_allowlist,
           });
-        case "POST /v1/comma/admin/billing/redeem-codes":
+        case "POST /v1/tilde/admin/billing/redeem-codes":
           return jsonResponse({
             admin_command_id: "must-not-reach-browser-projection",
             id: "code_created",
-            code: "COMMA-ONE-TIME",
-            display_prefix: "COMMA-ONE",
+            code: "TILDE-ONE-TIME",
+            display_prefix: "TILDE-ONE",
             package_code: body.package_code,
             package_version: body.package_version,
             status: "active",
           });
-        case "POST /v1/comma/admin/billing/redeem-codes/apply":
+        case "POST /v1/tilde/admin/billing/redeem-codes/apply":
           return jsonResponse({
             idempotent: false,
             redemption: {
@@ -681,7 +681,7 @@ describe("AdminApi", () => {
               status: "applied",
             },
           });
-        case "POST /v1/comma/admin/users/usr_created/workspace-credits":
+        case "POST /v1/tilde/admin/users/usr_created/workspace-credits":
           return jsonResponse({
             manual_grant: {
               id: "manual_grant_created",
@@ -689,11 +689,11 @@ describe("AdminApi", () => {
               package_code: body.package_code,
               package_version: body.package_version,
               source_type: "manual_adjustment",
-              source_id: "comma_admin:workspace_1",
+              source_id: "tilde_admin:workspace_1",
               source_event_id: "audit_1",
               operator_snapshot: {
                 id: "usr_admin",
-                type: "comma_admin_user",
+                type: "tilde_admin_user",
                 reason: body.reason,
               },
               valid_from: "2026-07-28T08:00:00Z",
@@ -738,10 +738,10 @@ describe("AdminApi", () => {
       toolAllowlist: ["echo"],
     });
     const creation = await api.createRedeemCode({
-      confirmation: "create-redeem-code:comma_monthly:v1",
+      confirmation: "create-redeem-code:tilde_monthly:v1",
       idempotencyKey: "create-code:12345678",
       maxRedemptions: 10,
-      packageCode: "comma_monthly",
+      packageCode: "tilde_monthly",
       packageVersion: "v1",
       perAccountLimit: 1,
       reason: "Issue approved support credit",
@@ -749,7 +749,7 @@ describe("AdminApi", () => {
     expect(creation).toMatchObject({
       kind: "created",
       record: {
-        code: "COMMA-ONE-TIME",
+        code: "TILDE-ONE-TIME",
         id: "code_created",
       },
     });
@@ -764,10 +764,10 @@ describe("AdminApi", () => {
       reason: "Apply approved support credit",
     });
     await api.issueUserWorkspaceCredits("usr_created", {
-      confirmation: "issue-workspace-credits:workspace_1:comma_support:2026-07",
+      confirmation: "issue-workspace-credits:workspace_1:tilde_support:2026-07",
       expiresAt: "2099-08-01T00:00:00Z",
       idempotencyKey: "issue-credits:12345678",
-      packageCode: "comma_support",
+      packageCode: "tilde_support",
       packageVersion: "2026-07",
       reason: "Issue approved support credit",
     });
@@ -804,10 +804,10 @@ describe("AdminApi", () => {
       },
       {
         body: {
-          confirmation: "create-redeem-code:comma_monthly:v1",
+          confirmation: "create-redeem-code:tilde_monthly:v1",
           idempotency_key: "create-code:12345678",
           max_redemptions: 10,
-          package_code: "comma_monthly",
+          package_code: "tilde_monthly",
           package_version: "v1",
           per_account_limit: 1,
           reason: "Issue approved support credit",
@@ -828,10 +828,10 @@ describe("AdminApi", () => {
       },
       {
         body: {
-          confirmation: "issue-workspace-credits:workspace_1:comma_support:2026-07",
+          confirmation: "issue-workspace-credits:workspace_1:tilde_support:2026-07",
           expires_at: "2099-08-01T00:00:00Z",
           idempotency_key: "issue-credits:12345678",
-          package_code: "comma_support",
+          package_code: "tilde_support",
           package_version: "2026-07",
           reason: "Issue approved support credit",
         },
@@ -875,7 +875,7 @@ describe("AdminApi", () => {
     for (const request of requests) {
       expect(request.headers).toMatchObject({
         "content-type": "application/json",
-        "x-comma-session-transport": "cookie",
+        "x-tilde-session-transport": "cookie",
       });
     }
   });
@@ -886,8 +886,8 @@ describe("AdminApi", () => {
       fetch: vi.fn(async () =>
         jsonResponse({
           id: "code_recovered",
-          display_prefix: "COMMA-RECO",
-          package_code: "comma_monthly",
+          display_prefix: "TILDE-RECO",
+          package_code: "tilde_monthly",
           package_version: "v1",
           status: "active",
         })
@@ -897,9 +897,9 @@ describe("AdminApi", () => {
 
     await expect(
       api.createRedeemCode({
-        confirmation: "create-redeem-code:comma_monthly:v1",
+        confirmation: "create-redeem-code:tilde_monthly:v1",
         idempotencyKey: "create-code:recovered",
-        packageCode: "comma_monthly",
+        packageCode: "tilde_monthly",
         packageVersion: "v1",
         reason: "Recover an earlier command",
       })
@@ -907,8 +907,8 @@ describe("AdminApi", () => {
       kind: "recovered_redacted",
       record: {
         id: "code_recovered",
-        display_prefix: "COMMA-RECO",
-        package_code: "comma_monthly",
+        display_prefix: "TILDE-RECO",
+        package_code: "tilde_monthly",
         package_version: "v1",
         status: "active",
       },
@@ -983,9 +983,9 @@ describe("AdminApi", () => {
     });
 
     expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([
-      "https://salix.example/v1/comma/admin/users/usr_1/sessions?cursor=session-page-1&limit=50",
-      "https://salix.example/v1/comma/admin/users/usr_1/sessions/session_1/revoke",
-      "https://salix.example/v1/comma/admin/users/usr_1/sessions/revoke-all",
+      "https://salix.example/v1/tilde/admin/users/usr_1/sessions?cursor=session-page-1&limit=50",
+      "https://salix.example/v1/tilde/admin/users/usr_1/sessions/session_1/revoke",
+      "https://salix.example/v1/tilde/admin/users/usr_1/sessions/revoke-all",
     ]);
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({
       confirmation: "revoke-session:session_1",
@@ -1014,7 +1014,7 @@ describe("AdminApi", () => {
               client_kind: "web",
               device_label: "Web browser",
               restricted: false,
-              token: "comma_sess_must_not_cross",
+              token: "tilde_sess_must_not_cross",
             },
           ],
           has_more: false,

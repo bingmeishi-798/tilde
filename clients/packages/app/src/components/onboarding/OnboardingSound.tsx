@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { MediaVolumeControl } from "@comma/ui/components/chat-panel";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { motionDuration } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { MediaVolumeControl } from "@tilde/ui/components/chat-panel";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { motionDuration } from "@tilde/ui/tokens";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import clickSoundUrl from "./assets/onboarding-click.webm";
 import introSoundUrl from "./assets/onboarding-intro.webm";
@@ -200,12 +200,12 @@ export function OnboardingSoundControl({
   alone: boolean;
   sound: OnboardingSound;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const still = useStillPointerSince(alone);
   return (
     <MediaVolumeControl
-      buttonClassName="comma-onboarding-corner-button"
-      className="comma-onboarding-volume"
+      buttonClassName="tilde-onboarding-corner-button"
+      className="tilde-onboarding-volume"
       labels={{
         muted: messages.onboarding_sound_muted(),
         mute: messages.onboarding_sound_mute(),
@@ -217,7 +217,7 @@ export function OnboardingSoundControl({
       onToggleMuted={sound.toggleMuted}
       onVolumeChange={sound.setVolume}
       placement="bottom"
-      popoverClassName="comma-onboarding-volume__popover"
+      popoverClassName="tilde-onboarding-volume__popover"
       tone="dark"
       tooltipDisabled={still}
       volume={sound.volume}

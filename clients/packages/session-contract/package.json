@@ -1,5 +1,5 @@
 {
-  "name": "@comma/session-contract",
+  "name": "@tilde/session-contract",
   "private": true,
   "version": "0.0.1",
   "type": "module",

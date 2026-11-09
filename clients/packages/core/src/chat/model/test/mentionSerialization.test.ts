@@ -9,9 +9,9 @@ import {
 } from "../mentionSerialization";
 
 describe("model mentions", () => {
-  it("travel as a comma:model link and show as the model's name", () => {
+  it("travel as a tilde:model link and show as the model's name", () => {
     const text = `${modelMentionPlainText("GPT 5.5", "gpt-5.5")} Draft the notes`;
-    expect(text).toBe("[GPT 5.5](comma:model/gpt-5.5) Draft the notes");
+    expect(text).toBe("[GPT 5.5](tilde:model/gpt-5.5) Draft the notes");
     expect([...modelMentionMatches(text)]).toEqual([
       {
         modelId: "gpt-5.5",
@@ -25,7 +25,7 @@ describe("model mentions", () => {
     expect(modelMentionsAsWords("no mention")).toBe("no mention");
 
     const effortful = modelMentionPlainText("GPT 5.5 · high", "gpt-5.5", "high");
-    expect(effortful).toBe("[GPT 5.5 · high](comma:model/gpt-5.5?effort=high)");
+    expect(effortful).toBe("[GPT 5.5 · high](tilde:model/gpt-5.5?effort=high)");
     expect([...modelMentionMatches(`${effortful} go`)]).toMatchObject([
       { modelId: "gpt-5.5", effort: "high", name: "GPT 5.5 · high" },
     ]);
@@ -34,15 +34,15 @@ describe("model mentions", () => {
 });
 
 describe("taskMentionPlainText", () => {
-  it("serializes a task mention as a comma:task link", () => {
+  it("serializes a task mention as a tilde:task link", () => {
     expect(taskMentionPlainText("Fix login flow", "cnv1_abc")).toBe(
-      "[Fix login flow](comma:task/cnv1_abc)"
+      "[Fix login flow](tilde:task/cnv1_abc)"
     );
   });
 
   it("keeps the link parseable when the title carries brackets and newlines", () => {
     const plainText = taskMentionPlainText("Fix [auth]\nlogin", "cnv1_abc");
-    expect(plainText).toBe("[Fix (auth) login](comma:task/cnv1_abc)");
+    expect(plainText).toBe("[Fix (auth) login](tilde:task/cnv1_abc)");
     const parts = splitUserTaskMentionParts(plainText);
     expect(parts).toEqual([
       {
@@ -58,7 +58,7 @@ describe("taskMentionPlainText", () => {
 
   it("falls back to the conversation id when the title is empty", () => {
     expect(taskMentionPlainText("   ", "cnv1_abc")).toBe(
-      "[cnv1_abc](comma:task/cnv1_abc)"
+      "[cnv1_abc](tilde:task/cnv1_abc)"
     );
   });
 });
@@ -79,7 +79,7 @@ describe("splitUserTaskMentionParts", () => {
 
   it("splits surrounding prose into markdown parts around the chip", () => {
     expect(
-      splitUserTaskMentionParts("Check [Fix login](comma:task/cnv1_a) before EOD")
+      splitUserTaskMentionParts("Check [Fix login](tilde:task/cnv1_a) before EOD")
     ).toEqual([
       { kind: "markdown", text: "Check " },
       {
@@ -92,12 +92,12 @@ describe("splitUserTaskMentionParts", () => {
 
   it("handles multiple mentions in one message", () => {
     const parts = splitUserTaskMentionParts(
-      "[A](comma:task/cnv1_a) then [B](comma:task/cnv1_b)"
+      "[A](tilde:task/cnv1_a) then [B](tilde:task/cnv1_b)"
     );
     expect(parts?.filter((part) => part.kind === "inline-task")).toHaveLength(2);
   });
 
   it("ignores malformed ids instead of producing broken chips", () => {
-    expect(splitUserTaskMentionParts("[x](comma:task/)")).toBeUndefined();
+    expect(splitUserTaskMentionParts("[x](tilde:task/)")).toBeUndefined();
   });
 });

@@ -32,7 +32,7 @@ defmodule SalixSignalProto.Session.Spqr do
 
   A receiving chain accepts an index at most 25000 above the highest index
   used, and keeps skipped keys for 2000 indices. CRS-04 §5.4 lifts the
-  forward limit for sessions between devices of one account; Comma keeps it
+  forward limit for sessions between devices of one account; Tilde keeps it
   (see `SalixSignalProto.Session.State`).
   """
 
@@ -232,7 +232,7 @@ defmodule SalixSignalProto.Session.Spqr do
     end
   end
 
-  # Epoch 1 with index 0 gives no key (CRS-04b §7.3, Comma decision D1).
+  # Epoch 1 with index 0 gives no key (CRS-04b §7.3, Tilde decision D1).
   defp receive_key(state, _chain_epoch, %Message{epoch: 1, index: 0}), do: {:ok, nil, state}
 
   defp receive_key(state, chain_epoch, %Message{index: index}) do

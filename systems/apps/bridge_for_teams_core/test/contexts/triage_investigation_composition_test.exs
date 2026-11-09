@@ -46,21 +46,21 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
   Slack context corpus and generic web runbook. The original Triage input and
   VFS snapshot do not contain those supplemental facts. This is a new context
   scenario, not a relabeling of the earlier sparse-evidence comparison.
-  COMMA_TRIAGE_INVESTIGATION_CASE selects positive (default), sparse, wrong_session,
+  TILDE_TRIAGE_INVESTIGATION_CASE selects positive (default), sparse, wrong_session,
   or release_observation. The release case uses its existing release specialty;
   its source names a starting artifact, not the final diagnosis or an Agent ID.
-  COMMA_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC=release_source_locator is a separately
+  TILDE_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC=release_source_locator is a separately
   labeled test-only intervention: add only the original read locator to actual
   Worker model inputs. It does not change Router inputs, canonical Task content,
   tools, source data or production code, and is not product acceptance. Router
   prose is still stochastic, so this is not an identical-input causal comparison.
 
   Run only in an isolated test process/store with
-  --only triage_investigation_composition. ALL COMMA_TRIAGE_LIVE_{MODEL,PROVIDER,
+  --only triage_investigation_composition. ALL TILDE_TRIAGE_LIVE_{MODEL,PROVIDER,
   PROTOCOL,BASE_URL,API_KEY_ENV,MAX_TOKENS,REASONING_EFFORT,CONTEXT_TOKENS,
   SUPPORTS_IMAGES} and
-  COMMA_TRIAGE_EXPECTED_MODEL must be explicit for Router/Triage. Separately,
-  ALL COMMA_TRIAGE_WORKER_{MODEL,EXPECTED_MODEL,PROVIDER,PROTOCOL,BASE_URL,
+  TILDE_TRIAGE_EXPECTED_MODEL must be explicit for Router/Triage. Separately,
+  ALL TILDE_TRIAGE_WORKER_{MODEL,EXPECTED_MODEL,PROVIDER,PROTOCOL,BASE_URL,
   API_KEY_ENV,MAX_TOKENS,REASONING_EFFORT,CONTEXT_TOKENS,SUPPORTS_IMAGES} must be present.
   SUPPORTS_IMAGES must explicitly match each selected model (true or false).
   An explicitly empty REASONING_EFFORT means unset for either role; it does not
@@ -115,17 +115,17 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
           system,
           "Assign this frozen Slack batch to exactly one existing project Worker."
         ) or
-          String.contains?(system, "You are Comma's collaboration triage assistant.") or
+          String.contains?(system, "You are Tilde's collaboration triage assistant.") or
             String.contains?(
               system,
               "Apply the participation policy to the immutable JSON context."
             ) ->
           :triage
 
-        String.contains?(system, "You are a Worker in one Comma workspace") ->
+        String.contains?(system, "You are a Worker in one Tilde workspace") ->
           :worker
 
-        String.contains?(system, "You are the Router of one Comma workspace") ->
+        String.contains?(system, "You are the Router of one Tilde workspace") ->
           :router
 
         true ->
@@ -160,7 +160,7 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
     end
 
     defp read_role!(role, get_env) do
-      prefix = if role == :router, do: "COMMA_TRIAGE_LIVE_", else: "COMMA_TRIAGE_WORKER_"
+      prefix = if role == :router, do: "TILDE_TRIAGE_LIVE_", else: "TILDE_TRIAGE_WORKER_"
 
       required = fn name ->
         case get_env.(name) do
@@ -178,10 +178,10 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
       model = required.(prefix <> "MODEL")
 
       if role == :router do
-        :ok = Harness.require_live_model!(model, required.("COMMA_TRIAGE_EXPECTED_MODEL"))
+        :ok = Harness.require_live_model!(model, required.("TILDE_TRIAGE_EXPECTED_MODEL"))
       else
         assert model == required.(prefix <> "EXPECTED_MODEL"),
-               "COMMA_TRIAGE_WORKER_EXPECTED_MODEL must match COMMA_TRIAGE_WORKER_MODEL"
+               "TILDE_TRIAGE_WORKER_EXPECTED_MODEL must match TILDE_TRIAGE_WORKER_MODEL"
       end
 
       key_env = required.(prefix <> "API_KEY_ENV")
@@ -488,7 +488,7 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
 
           encoded =
             Enum.reduce(
-              ~w(COMMA_TRIAGE_LIVE_API_KEY_ENV COMMA_TRIAGE_WORKER_API_KEY_ENV),
+              ~w(TILDE_TRIAGE_LIVE_API_KEY_ENV TILDE_TRIAGE_WORKER_API_KEY_ENV),
               encoded,
               fn env_name, text ->
                 with key_env when is_binary(key_env) <- System.get_env(env_name),
@@ -916,7 +916,7 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
 
     worker_source_locator =
       worker_source_locator!(
-        System.get_env("COMMA_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC"),
+        System.get_env("TILDE_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC"),
         scenario,
         authority
       )
@@ -1498,7 +1498,7 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
     for request <- captured.slack do
       assert request.method in ["chat.postMessage", "chat.update"]
       assert request.params["channel"] == authority["approved_channel_id"]
-      assert get_in(request.params, ["metadata", "event_type"]) == "comma_task_card_projection"
+      assert get_in(request.params, ["metadata", "event_type"]) == "tilde_task_card_projection"
       assert get_in(request.params, ["metadata", "event_payload", "conversation_id"]) == task_id
 
       assert get_in(request.params, ["metadata", "event_payload", "connect_id"]) ==
@@ -1713,7 +1713,7 @@ defmodule BridgeForTeams.TriageInvestigationCompositionTest do
   end
 
   @doc false
-  def investigation_scenario!(value \\ System.get_env("COMMA_TRIAGE_INVESTIGATION_CASE")) do
+  def investigation_scenario!(value \\ System.get_env("TILDE_TRIAGE_INVESTIGATION_CASE")) do
     case value do
       nil -> :positive
       "positive" -> :positive
@@ -2598,7 +2598,7 @@ defmodule BridgeForTeams.TriageInvestigationToolSurfaceTest do
       provider: "openai",
       protocol: "responses",
       base_url: "http://127.0.0.1:9/v1",
-      api_key_env: "COMMA_TRIAGE_DISCLOSURE_UNUSED_KEY",
+      api_key_env: "TILDE_TRIAGE_DISCLOSURE_UNUSED_KEY",
       max_tokens: 1_000,
       context_tokens: 200_000,
       supports_images: true
@@ -3066,7 +3066,7 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
   end
 
   test "an explicitly selected Worker effort is preserved without changing Router settings" do
-    env = Map.put(profile_env(), "COMMA_TRIAGE_WORKER_REASONING_EFFORT", "max")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_WORKER_REASONING_EFFORT", "max")
     profiles = RoleProfiles.read!(&Map.get(env, &1))
 
     assert profiles.worker.reasoning_effort == "max"
@@ -3079,7 +3079,7 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
     assert profiles.router.supports_images == false
     assert profiles.worker.supports_images == true
 
-    env = Map.put(profile_env(), "COMMA_TRIAGE_WORKER_SUPPORTS_IMAGES", "auto")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_WORKER_SUPPORTS_IMAGES", "auto")
 
     assert_raise ExUnit.AssertionError, ~r/SUPPORTS_IMAGES/, fn ->
       RoleProfiles.read!(&Map.get(env, &1))
@@ -3089,7 +3089,7 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
   test "every Worker field is required even when the complete Router profile exists" do
     env = profile_env()
 
-    for field <- Map.keys(env), String.starts_with?(field, "COMMA_TRIAGE_WORKER_") do
+    for field <- Map.keys(env), String.starts_with?(field, "TILDE_TRIAGE_WORKER_") do
       incomplete = Map.delete(env, field)
 
       error =
@@ -3102,27 +3102,27 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
   end
 
   test "expected models remain role-specific and Router effort can be explicitly unset" do
-    env = Map.put(profile_env(), "COMMA_TRIAGE_WORKER_EXPECTED_MODEL", "router-model")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_WORKER_EXPECTED_MODEL", "router-model")
 
-    assert_raise ExUnit.AssertionError, ~r/COMMA_TRIAGE_WORKER_EXPECTED_MODEL/, fn ->
+    assert_raise ExUnit.AssertionError, ~r/TILDE_TRIAGE_WORKER_EXPECTED_MODEL/, fn ->
       RoleProfiles.read!(&Map.get(env, &1))
     end
 
-    env = Map.put(profile_env(), "COMMA_TRIAGE_EXPECTED_MODEL", "worker-model")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_EXPECTED_MODEL", "worker-model")
 
-    assert_raise ArgumentError, ~r/COMMA_TRIAGE_EXPECTED_MODEL/, fn ->
+    assert_raise ArgumentError, ~r/TILDE_TRIAGE_EXPECTED_MODEL/, fn ->
       RoleProfiles.read!(&Map.get(env, &1))
     end
 
-    env = Map.put(profile_env(), "COMMA_TRIAGE_LIVE_REASONING_EFFORT", "")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_LIVE_REASONING_EFFORT", "")
 
     profiles = RoleProfiles.read!(&Map.get(env, &1))
     refute Map.has_key?(profiles.router, :reasoning_effort)
     assert RoleProfiles.triage_metadata(profiles.router).reasoning_effort == "medium"
 
-    missing = Map.delete(env, "COMMA_TRIAGE_LIVE_REASONING_EFFORT")
+    missing = Map.delete(env, "TILDE_TRIAGE_LIVE_REASONING_EFFORT")
 
-    assert_raise ExUnit.AssertionError, ~r/COMMA_TRIAGE_LIVE_REASONING_EFFORT/, fn ->
+    assert_raise ExUnit.AssertionError, ~r/TILDE_TRIAGE_LIVE_REASONING_EFFORT/, fn ->
       RoleProfiles.read!(&Map.get(missing, &1))
     end
   end
@@ -3154,11 +3154,11 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
   end
 
   test "Triage keeps the Router profile but applies its existing product budget separately" do
-    env = Map.put(profile_env(), "COMMA_TRIAGE_LIVE_REASONING_EFFORT", "high")
+    env = Map.put(profile_env(), "TILDE_TRIAGE_LIVE_REASONING_EFFORT", "high")
     profiles = RoleProfiles.read!(&Map.get(env, &1))
     router = RoleProfiles.safe_metadata(profiles.router)
 
-    assert RoleProfiles.request_role("You are Comma's collaboration triage assistant.") == :triage
+    assert RoleProfiles.request_role("You are Tilde's collaboration triage assistant.") == :triage
 
     assert RoleProfiles.request_role(
              "Apply the participation policy to the immutable JSON context."
@@ -3168,8 +3168,8 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
              "Assign this frozen Slack batch to exactly one existing project Worker."
            ) == :triage
 
-    assert RoleProfiles.request_role("You are the Router of one Comma workspace") == :router
-    assert RoleProfiles.request_role("You are a Worker in one Comma workspace") == :worker
+    assert RoleProfiles.request_role("You are the Router of one Tilde workspace") == :router
+    assert RoleProfiles.request_role("You are a Worker in one Tilde workspace") == :worker
     assert RoleProfiles.request_role("A quality observer, not a product actor") == :other
 
     assert RoleProfiles.triage_metadata(profiles.router) ==
@@ -3532,27 +3532,27 @@ defmodule BridgeForTeams.TriageInvestigationObservationTest do
 
   defp profile_env do
     %{
-      "COMMA_TRIAGE_LIVE_MODEL" => "router-model",
-      "COMMA_TRIAGE_EXPECTED_MODEL" => "router-model",
-      "COMMA_TRIAGE_LIVE_PROVIDER" => "router-provider",
-      "COMMA_TRIAGE_LIVE_PROTOCOL" => "",
-      "COMMA_TRIAGE_LIVE_BASE_URL" => "https://router.invalid/v1",
-      "COMMA_TRIAGE_LIVE_API_KEY_ENV" => "FIXTURE_ROUTER_KEY",
-      "COMMA_TRIAGE_LIVE_MAX_TOKENS" => "65536",
-      "COMMA_TRIAGE_LIVE_CONTEXT_TOKENS" => "200000",
-      "COMMA_TRIAGE_LIVE_REASONING_EFFORT" => "medium",
-      "COMMA_TRIAGE_LIVE_SUPPORTS_IMAGES" => "false",
+      "TILDE_TRIAGE_LIVE_MODEL" => "router-model",
+      "TILDE_TRIAGE_EXPECTED_MODEL" => "router-model",
+      "TILDE_TRIAGE_LIVE_PROVIDER" => "router-provider",
+      "TILDE_TRIAGE_LIVE_PROTOCOL" => "",
+      "TILDE_TRIAGE_LIVE_BASE_URL" => "https://router.invalid/v1",
+      "TILDE_TRIAGE_LIVE_API_KEY_ENV" => "FIXTURE_ROUTER_KEY",
+      "TILDE_TRIAGE_LIVE_MAX_TOKENS" => "65536",
+      "TILDE_TRIAGE_LIVE_CONTEXT_TOKENS" => "200000",
+      "TILDE_TRIAGE_LIVE_REASONING_EFFORT" => "medium",
+      "TILDE_TRIAGE_LIVE_SUPPORTS_IMAGES" => "false",
       "FIXTURE_ROUTER_KEY" => "not-a-real-router-key",
-      "COMMA_TRIAGE_WORKER_MODEL" => "worker-model",
-      "COMMA_TRIAGE_WORKER_EXPECTED_MODEL" => "worker-model",
-      "COMMA_TRIAGE_WORKER_PROVIDER" => "worker-provider",
-      "COMMA_TRIAGE_WORKER_PROTOCOL" => "responses",
-      "COMMA_TRIAGE_WORKER_BASE_URL" => "https://worker.invalid/v1",
-      "COMMA_TRIAGE_WORKER_API_KEY_ENV" => "FIXTURE_WORKER_KEY",
-      "COMMA_TRIAGE_WORKER_MAX_TOKENS" => "65536",
-      "COMMA_TRIAGE_WORKER_CONTEXT_TOKENS" => "200000",
-      "COMMA_TRIAGE_WORKER_REASONING_EFFORT" => "",
-      "COMMA_TRIAGE_WORKER_SUPPORTS_IMAGES" => "true",
+      "TILDE_TRIAGE_WORKER_MODEL" => "worker-model",
+      "TILDE_TRIAGE_WORKER_EXPECTED_MODEL" => "worker-model",
+      "TILDE_TRIAGE_WORKER_PROVIDER" => "worker-provider",
+      "TILDE_TRIAGE_WORKER_PROTOCOL" => "responses",
+      "TILDE_TRIAGE_WORKER_BASE_URL" => "https://worker.invalid/v1",
+      "TILDE_TRIAGE_WORKER_API_KEY_ENV" => "FIXTURE_WORKER_KEY",
+      "TILDE_TRIAGE_WORKER_MAX_TOKENS" => "65536",
+      "TILDE_TRIAGE_WORKER_CONTEXT_TOKENS" => "200000",
+      "TILDE_TRIAGE_WORKER_REASONING_EFFORT" => "",
+      "TILDE_TRIAGE_WORKER_SUPPORTS_IMAGES" => "true",
       "FIXTURE_WORKER_KEY" => "not-a-real-worker-key"
     }
   end

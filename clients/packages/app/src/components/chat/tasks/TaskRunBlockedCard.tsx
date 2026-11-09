@@ -1,8 +1,8 @@
-import type { ChatMessage } from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { CircleXIcon } from "@comma/ui/components/icons";
+import type { ChatMessage } from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { CircleXIcon } from "@tilde/ui/components/icons";
 import { useContext } from "react";
 import { useTaskRunChoice } from "./TaskRunDialog";
 import { TaskRunSwitchContext, type TaskRunSwitch } from "./taskRunSwitch";
@@ -13,7 +13,7 @@ import { TaskRunSwitchContext, type TaskRunSwitch } from "./taskRunSwitch";
  * speaks again, the card keeps only what happened.
  */
 export function TaskRunBlockedCard({ message }: { message: ChatMessage }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const taskRun = useContext(TaskRunSwitchContext);
   const standing =
     taskRun !== undefined && taskRun.blockedMessageId === message.messageId;
@@ -21,18 +21,18 @@ export function TaskRunBlockedCard({ message }: { message: ChatMessage }) {
   const why = (message.runBlockedError ?? message.text).trim();
   return (
     <div
-      className="comma-chat-notice-card comma-task-run-blocked"
+      className="tilde-chat-notice-card tilde-task-run-blocked"
       data-message-id={message.messageId}
       data-standing={standing ? "true" : "false"}
       data-testid="task-run-blocked"
       role={standing ? "alert" : undefined}
     >
-      <CircleXIcon aria-hidden className="comma-chat-notice-card-icon" />
-      <div className="comma-chat-notice-card-content">
-        <span className="comma-chat-notice-card-copy">
+      <CircleXIcon aria-hidden className="tilde-chat-notice-card-icon" />
+      <div className="tilde-chat-notice-card-content">
+        <span className="tilde-chat-notice-card-copy">
           {messages.task_run_blocked_title()}
         </span>
-        <span className="comma-chat-notice-card-detail">{why}</span>
+        <span className="tilde-chat-notice-card-detail">{why}</span>
         {standing ? <TaskRunBlockedChoice taskRun={taskRun} /> : null}
       </div>
     </div>
@@ -41,15 +41,15 @@ export function TaskRunBlockedCard({ message }: { message: ChatMessage }) {
 
 /** Where the Task runs now, and the model to run it on instead, switched in place. */
 function TaskRunBlockedChoice({ taskRun }: { taskRun: TaskRunSwitch }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { busy, chosen, error, items, loading, picked, setChosen, switchRun } =
     useTaskRunChoice(taskRun.workspaceId, taskRun.switchRun);
   return (
     <div
-      className="comma-task-run-blocked-choice"
+      className="tilde-task-run-blocked-choice"
       data-testid="task-run-blocked-choice"
     >
-      <div className="comma-task-run-blocked-controls">
+      <div className="tilde-task-run-blocked-controls">
         <Dropdown
           ariaLabel={messages.task_run_model()}
           className="min-w-0 flex-1"

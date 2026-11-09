@@ -989,9 +989,9 @@ defmodule SalixWeb.Dashboard.GroupLive.Show do
   defp voice_session_example(group_id, key) do
     urls = Salix.Control.VoiceNumbers.voice_urls(group_id)
 
-    "export COMMA_VOICE_API_KEY=#{key}\n" <>
-      "curl -H \"Authorization: Bearer $COMMA_VOICE_API_KEY\" #{urls["readiness_url"]}\n" <>
-      "# Sessions: #{urls["sessions_url"]} (subprotocol comma.voice.v1)"
+    "export TILDE_VOICE_API_KEY=#{key}\n" <>
+      "curl -H \"Authorization: Bearer $TILDE_VOICE_API_KEY\" #{urls["readiness_url"]}\n" <>
+      "# Sessions: #{urls["sessions_url"]} (subprotocol tilde.voice.v1)"
   end
 
   defp voice_pin_state(number) do
@@ -1390,7 +1390,7 @@ defmodule SalixWeb.Dashboard.GroupLive.Show do
         <.card>
           <:title>Drive binding</:title>
           <:actions>
-            <.badge :if={@drive_binding["source"] == "comma"} color="brand">comma</.badge>
+            <.badge :if={@drive_binding["source"] == "tilde"} color="brand">tilde</.badge>
             <.badge color={if @drive_binding["configured"], do: "green", else: "neutral"}>
               {if @drive_binding["configured"], do: "configured", else: "not configured"}
             </.badge>
@@ -1400,22 +1400,22 @@ defmodule SalixWeb.Dashboard.GroupLive.Show do
             <code>/drive/...</code>, and the org API key (member role) they reach it with.
             The key is write-only and never shown back.
           </p>
-          <p :if={@drive_binding["source"] == "comma"} class="text-xs text-neutral-500">
-            Comma created this binding for its Workspace. Saving here makes it an operator-managed
-            binding; Comma will not replace it afterwards.
+          <p :if={@drive_binding["source"] == "tilde"} class="text-xs text-neutral-500">
+            Tilde created this binding for its Workspace. Saving here makes it an operator-managed
+            binding; Tilde will not replace it afterwards.
           </p>
           <p
-            :if={@drive_binding["retired_key_ids"] != [] and @drive_binding["source"] == "comma"}
+            :if={@drive_binding["retired_key_ids"] != [] and @drive_binding["source"] == "tilde"}
             class="text-xs text-amber-700"
           >
-            Earlier keys not yet confirmed revoked on the control plane; Comma retries on its next
+            Earlier keys not yet confirmed revoked on the control plane; Tilde retries on its next
             convergence, and saving here stops that: {Enum.join(@drive_binding["retired_key_ids"], ", ")}
           </p>
           <p
-            :if={@drive_binding["retired_key_ids"] != [] and @drive_binding["source"] != "comma"}
+            :if={@drive_binding["retired_key_ids"] != [] and @drive_binding["source"] != "tilde"}
             class="text-xs text-amber-700"
           >
-            Earlier keys not confirmed revoked on the control plane. Comma does not retry keys of an
+            Earlier keys not confirmed revoked on the control plane. Tilde does not retry keys of an
             operator-managed binding: revoke them in the Synchronicity dashboard (Settings → API keys):
             {Enum.join(@drive_binding["retired_key_ids"], ", ")}
           </p>
@@ -1426,7 +1426,7 @@ defmodule SalixWeb.Dashboard.GroupLive.Show do
           <form id="drive-binding-form" phx-submit="drive-save" class="space-y-3">
             <.input name="org_slug" label="Org slug" value={@drive_binding["org_slug"]} placeholder="acme" />
             <.input name="network" label="Network" value={@drive_binding["network"]} placeholder="default" />
-            <.input name="space" label="Space" value={@drive_binding["space"]} placeholder="comma-drive" />
+            <.input name="space" label="Space" value={@drive_binding["space"]} placeholder="tilde-drive" />
             <.input
               type="password"
               name="api_key"
@@ -1883,7 +1883,7 @@ defmodule SalixWeb.Dashboard.GroupLive.Show do
         <.card>
           <:title>Create voice API key</:title>
           <p class="mb-3 text-xs text-neutral-500">
-            A voice API key opens live voice sessions (<code>comma.voice.v1</code>) with this group's
+            A voice API key opens live voice sessions (<code>tilde.voice.v1</code>) with this group's
             Router and nothing else. Sessions spend model time.
           </p>
           <form id="voice-key-form" phx-submit="create-voice-key" class="flex flex-wrap items-end gap-2">

@@ -1,12 +1,12 @@
-import type { CommaChannel } from "@comma/config";
+import type { TildeChannel } from "@tilde/config";
 
-declare const COMMA_DEFINED_DISPLAY_VERSION: string | undefined;
+declare const TILDE_DEFINED_DISPLAY_VERSION: string | undefined;
 
 const stableVersionPattern = /^\d+\.\d+\.\d+$/u;
 const stagingReleaseVersionPattern = /^\d+\.\d+\.\d+-staging\.[1-9]\d*$/u;
 
 export interface ElectronDisplayVersionInput {
-  flavor: CommaChannel;
+  flavor: TildeChannel;
   packageVersion: string;
   releaseVersion?: string | undefined;
 }
@@ -64,15 +64,15 @@ export function getElectronDisplayVersion(
   input: Omit<ElectronDisplayVersionInput, "releaseVersion">
 ) {
   const embeddedVersion =
-    typeof COMMA_DEFINED_DISPLAY_VERSION === "undefined"
+    typeof TILDE_DEFINED_DISPLAY_VERSION === "undefined"
       ? undefined
-      : COMMA_DEFINED_DISPLAY_VERSION.trim();
+      : TILDE_DEFINED_DISPLAY_VERSION.trim();
 
   return (
     embeddedVersion ||
     resolveElectronDisplayVersion({
       ...input,
-      releaseVersion: process.env.COMMA_PACK_VERSION,
+      releaseVersion: process.env.TILDE_PACK_VERSION,
     })
   );
 }

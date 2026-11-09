@@ -76,7 +76,7 @@ defmodule Salix.Bindings.CalendarFeedIssuanceTest do
   test "returns a usable link for the model to send, on any source provider", ctx do
     # No provider connect is seeded: issuance owns no destination, so the
     # requester's source transport cannot gate getting the link.
-    for namespace <- ["slack_user", "feishu_user", "telegram_user", "comma_user"] do
+    for namespace <- ["slack_user", "feishu_user", "telegram_user", "tilde_user"] do
       principal = Map.put(ctx.principal, "namespace", namespace)
 
       assert {:ok, _item} =

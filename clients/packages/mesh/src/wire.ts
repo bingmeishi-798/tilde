@@ -1,4 +1,4 @@
-// The mesh protocol, `comma/mesh/1`, on one QUIC connection between a client (an app's core) and a peer that serves
+// The mesh protocol, `tilde/mesh/1`, on one QUIC connection between a client (an app's core) and a peer that serves
 // requests (a station). Every frame is a 4-byte big-endian length and that many bytes of UTF-8 JSON.
 //
 // The first bidirectional stream the client opens is the control stream. The client sends `hello` with its credential;
@@ -9,7 +9,7 @@
 // finishes its side. The server answers on the same stream: a `response` frame, then the body's bytes until it finishes;
 // or one `error` frame. Either side may reset or stop the stream to give it up (code `cancelled`).
 
-export const MESH_ALPN = "comma/mesh/1";
+export const MESH_ALPN = "tilde/mesh/1";
 
 /** The largest frame either side accepts. */
 export const MAX_FRAME_BYTES = 64 * 1024;

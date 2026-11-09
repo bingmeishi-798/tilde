@@ -1,13 +1,13 @@
 import {
   defaultAppPreferences,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   type AppPreferences,
   type AppPreferencesPatch,
   type OnboardingWindowState,
-} from "@comma/native-bridge";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { settle } from "@comma/test-utils/settle";
+import { settle } from "@tilde/test-utils/settle";
 import {
   MainWindowOnboardingHold,
   OnboardingWindowPresenter,
@@ -139,7 +139,7 @@ describe("MainWindowOnboardingHold", () => {
       expect(hideMainWindow).toHaveBeenCalledTimes(1);
       expect(hold.held).toBe(true);
 
-      // Asking for Comma brings the onboarding forward, however late.
+      // Asking for Tilde brings the onboarding forward, however late.
       vi.advanceTimersByTime(20_000);
       expect(hold.openRequested()).toBe(true);
       expect(bringOnboardingForward).toHaveBeenCalledTimes(1);
@@ -229,7 +229,7 @@ describe("OnboardingWindowPresenter", () => {
     expect(window.focused).toBe(true);
   });
 
-  it("moves back above the main window when Comma is activated onto it", async () => {
+  it("moves back above the main window when Tilde is activated onto it", async () => {
     const harness = createHarness();
     await harness.presenter.presentWindow();
     const window = harness.window();
@@ -361,7 +361,7 @@ describe("OnboardingWindowPresenter", () => {
     expect(window.clicks).toBe("all");
   });
 
-  it("sits above the Dock only while Comma is the active app", async () => {
+  it("sits above the Dock only while Tilde is the active app", async () => {
     const harness = createHarness();
     await harness.presenter.presentWindow();
     const window = harness.window();
@@ -383,7 +383,7 @@ describe("OnboardingWindowPresenter", () => {
     expect(window.setAlwaysOnTop).toHaveBeenCalledTimes(3);
   });
 
-  it("presented while another app is active, rises above the Dock once Comma is", async () => {
+  it("presented while another app is active, rises above the Dock once Tilde is", async () => {
     const harness = createHarness({ appActive: false });
     await harness.presenter.presentWindow();
     const window = harness.window();
@@ -435,7 +435,7 @@ describe("OnboardingWindowPresenter", () => {
     expect(harness.published.slice(4)).toEqual([{ open: true }]);
   });
 
-  it("closes without recording or moving focus when Comma quits", async () => {
+  it("closes without recording or moving focus when Tilde quits", async () => {
     const harness = createHarness();
     await harness.presenter.presentWindow();
     const window = harness.window();
@@ -466,7 +466,7 @@ function createHarness({
   const readPreferences = (): AppPreferences => ({
     ...defaultAppPreferences,
     clientSettings: {
-      ...defaultCommaClientSettings,
+      ...defaultTildeClientSettings,
       onboardingCompletedUserIds: completed,
     },
   });
@@ -655,7 +655,7 @@ function signedIn(userId: string, generation: number) {
     principal: { email: `${userId}@example.com`, userId },
     revision: generation,
     session: {
-      audience: "https://api.comma.test",
+      audience: "https://api.tilde.test",
       expiresAtEpochSeconds: 2_000_000_000,
       sessionId: "11111111-1111-4111-8111-111111111111",
     },

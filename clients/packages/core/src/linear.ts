@@ -1,4 +1,4 @@
-// Linear in Settings › Channels: a workspace's link (its person's Linear account in one organization where Comma is
+// Linear in Settings › Channels: a workspace's link (its person's Linear account in one organization where Tilde is
 // installed as an agent), the connect under way (the UI opens the address this answers; the core then reads the link
 // every 1.5 s until a new one shows) and its settings. What is under way is the core's, not a page's: leaving
 // Channels does not stop a connect, and coming back shows it.
@@ -6,7 +6,7 @@
 // Bounds, per workspace whose topic is live: one change at a time; a connect reads the link at most 200 times (about
 // 5 minutes), one read at a time, without the Worker list until it lands, and stops when it lands, is cancelled, the
 // account changes or 3 reads in a row fail. Kept in memory only.
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, type Fiber } from "effect";
 import { route } from "./api.ts";
 import {
@@ -14,7 +14,7 @@ import {
   linearDisconnectSchema,
   linearIntegrationSchema,
   linearMemberSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { LinearIntegration, LinearMember, LinearValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 
@@ -24,7 +24,7 @@ const MAX_FAILED_CHECKS = 3;
 const POLICIES = new Set(["unchanged", "in_review", "done"]);
 
 const linearPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/linear`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/linear`;
 
 type State = {
   state: LinearIntegration | null;
@@ -45,7 +45,7 @@ const params = {
   },
 };
 
-/** Whether `next` shows a link the connect made: one where there was none, or a changed one, with Comma installed. */
+/** Whether `next` shows a link the connect made: one where there was none, or a changed one, with Tilde installed. */
 function linked(next: LinearIntegration, before: LinearMember | null): boolean {
   const member = next.member;
   if (!member || !next.installation || next.installation.revoked) return false;
@@ -302,7 +302,7 @@ export class Linear {
     });
   }
 
-  /** Removes this workspace's link, or with `organization` Comma from the organization (the installer only). */
+  /** Removes this workspace's link, or with `organization` Tilde from the organization (the installer only). */
   #disconnect(
     workspace: string,
     organization: boolean

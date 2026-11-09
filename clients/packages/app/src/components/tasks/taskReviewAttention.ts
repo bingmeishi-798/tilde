@@ -14,7 +14,7 @@ import {
  * re-arms it by itself when a task later re-enters review (any lifecycle
  * change bumps `updatedAt` past the old mark).
  */
-const LEGACY_STORAGE_KEY = "comma.taskReviewSeen";
+const LEGACY_STORAGE_KEY = "tilde.taskReviewSeen";
 
 export type TaskReviewSeenMarks = RevisionMarks;
 

@@ -1,5 +1,5 @@
 /**
- * Task workspace layout tokens — Comma App.
+ * Task workspace layout tokens — Tilde App.
  * Keep overlay dimensions semantic so the component and Storybook stay aligned.
  */
 export const taskWorkspaceLayout = {

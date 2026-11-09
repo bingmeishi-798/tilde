@@ -1,4 +1,4 @@
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 
 export class SessionOperationDisplayError extends Error {
   constructor(
@@ -14,7 +14,7 @@ export class SessionOperationDisplayError extends Error {
 export function sessionOperationDisplayError(
   code: string,
   unsupportedMessage: string,
-  locale: CommaLocale = baseLocale,
+  locale: TildeLocale = baseLocale,
   retryAfterMs?: number
 ): SessionOperationDisplayError {
   let message: string;

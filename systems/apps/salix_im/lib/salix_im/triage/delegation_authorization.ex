@@ -15,7 +15,7 @@ defmodule SalixIM.Triage.DelegationAuthorization do
   alias SalixIM.Triage.SlackEffectAdapter.Freshness
   alias SalixStore.TriageProductRuntime
 
-  @schema "comma.triage-delegation-origin.v1"
+  @schema "tilde.triage-delegation-origin.v1"
 
   # Generic callers cannot retarget the product-owned source subsequently
   # projected to Worker read context. Modeled by TriageRouterHandoff.tla.

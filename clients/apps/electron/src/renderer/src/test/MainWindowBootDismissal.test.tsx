@@ -1,12 +1,12 @@
-import type { CoreClient } from "@comma/core-client";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
-import { act, render, screen } from "@comma/test-utils/render";
+import type { CoreClient } from "@tilde/core-client";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
+import { act, render, screen } from "@tilde/test-utils/render";
 import { afterEach, expect, it, vi } from "vitest";
 import {
-  CommaAuthGate,
-  CommaSessionHostProvider,
+  TildeAuthGate,
+  TildeSessionHostProvider,
   createCoreSessionHostController,
-} from "@comma/app";
+} from "@tilde/app";
 import { MainWindowBootDismissal } from "../MainWindowBootDismissal";
 import { dismissMainWindowBoot, showMainWindowBoot } from "../mainWindowBoot";
 
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 it("keeps the main window boot until the core answers with session truth", async () => {
-  vi.stubGlobal("commaNative", { self: { role: "main-window", windowId: "win_main" } });
+  vi.stubGlobal("tildeNative", { self: { role: "main-window", windowId: "win_main" } });
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   showMainWindowBoot();
   let answer!: (snapshot: SessionLifecycleSnapshot) => void;
@@ -34,15 +34,15 @@ it("keeps the main window boot until the core answers with session truth", async
   });
 
   render(
-    <CommaSessionHostProvider controller={controller}>
+    <TildeSessionHostProvider controller={controller}>
       <MainWindowBootDismissal />
-      <CommaAuthGate signedOutFallback={<p>Signed out</p>}>
+      <TildeAuthGate signedOutFallback={<p>Signed out</p>}>
         <p>Product</p>
-      </CommaAuthGate>
-    </CommaSessionHostProvider>
+      </TildeAuthGate>
+    </TildeSessionHostProvider>
   );
 
-  expect(document.getElementById("comma-main-window-boot")).not.toBeNull();
+  expect(document.getElementById("tilde-main-window-boot")).not.toBeNull();
   act(() =>
     answer({
       authority: { authorityInstanceId: "main-authority", kind: "electron_main" },
@@ -57,6 +57,6 @@ it("keeps the main window boot until the core answers with session truth", async
     })
   );
   expect(await screen.findByText("Signed out")).toBeVisible();
-  expect(document.getElementById("comma-main-window-boot")).toBeNull();
+  expect(document.getElementById("tilde-main-window-boot")).toBeNull();
   controller.dispose?.();
 });

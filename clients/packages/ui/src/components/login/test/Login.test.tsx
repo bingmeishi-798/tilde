@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { motionDuration } from "../../../tokens/motion";
@@ -8,7 +8,7 @@ import { Login, type LoginCopy } from "../Login";
 const localizedCopy: LoginCopy = {
   regionLabel: "登录",
   email: {
-    title: "欢迎使用 Comma",
+    title: "欢迎使用 Tilde",
     subtitle: "随时随地与智能体协作",
     googleAction: "使用 Google 登录",
     appleAction: "使用 Apple 登录",
@@ -36,7 +36,7 @@ function RetryableErrorLogin() {
   return (
     <Login
       mode="verification"
-      email="person@comma.ai"
+      email="person@tilde.ai"
       defaultCode="1ED3F1"
       {...(error ? { errorMessage: error, onRetry: () => setError(undefined) } : {})}
     />
@@ -54,7 +54,7 @@ describe("Login", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Welcome to Comma" })
+      screen.getByRole("heading", { name: "Welcome to Tilde" })
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveAttribute(
       "placeholder",
@@ -119,11 +119,11 @@ describe("Login", () => {
       />
     );
 
-    await user.type(screen.getByRole("textbox", { name: "Email" }), "person@comma.ai");
+    await user.type(screen.getByRole("textbox", { name: "Email" }), "person@tilde.ai");
     await user.click(screen.getByRole("button", { name: "Continue with email" }));
 
-    expect(onEmailChange).toHaveBeenLastCalledWith("person@comma.ai");
-    expect(onContinueWithEmail).toHaveBeenCalledWith("person@comma.ai");
+    expect(onEmailChange).toHaveBeenLastCalledWith("person@tilde.ai");
+    expect(onContinueWithEmail).toHaveBeenCalledWith("person@tilde.ai");
   });
 
   it("rejects malformed emails with an inline validation message", async () => {
@@ -147,10 +147,10 @@ describe("Login", () => {
     ).not.toBeInTheDocument();
 
     await user.clear(input);
-    await user.type(input, "person@comma.ai");
+    await user.type(input, "person@tilde.ai");
     await user.click(screen.getByRole("button", { name: "Continue with email" }));
 
-    expect(onContinueWithEmail).toHaveBeenCalledWith("person@comma.ai");
+    expect(onContinueWithEmail).toHaveBeenCalledWith("person@tilde.ai");
   });
 
   it("updates a visible validation message when localized copy changes", async () => {
@@ -183,7 +183,7 @@ describe("Login", () => {
     const { container } = render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         resendSeconds={60}
         onResend={() => undefined}
       />
@@ -192,7 +192,7 @@ describe("Login", () => {
     expect(
       screen.getByRole("heading", { name: "Check your email" })
     ).toBeInTheDocument();
-    expect(screen.getByText("Enter the code sent to person@comma.ai")).toBeVisible();
+    expect(screen.getByText("Enter the code sent to person@tilde.ai")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Verification code" })).toHaveValue("");
     expect(container.querySelectorAll("[data-login-code-cell]")).toHaveLength(6);
     expect(screen.getByText("Resend in 60s")).toBeInTheDocument();
@@ -200,7 +200,7 @@ describe("Login", () => {
 
   it("only renders resend recovery when a resend handler exists", () => {
     const { rerender } = render(
-      <Login mode="verification" email="person@comma.ai" resendSeconds={0} />
+      <Login mode="verification" email="person@tilde.ai" resendSeconds={0} />
     );
 
     expect(screen.queryByText("Didn’t receive the code?")).not.toBeInTheDocument();
@@ -209,7 +209,7 @@ describe("Login", () => {
     rerender(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         resendSeconds={0}
         onResend={() => undefined}
       />
@@ -231,7 +231,7 @@ describe("Login", () => {
     );
 
     expect(screen.getByRole("region", { name: "登录" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "欢迎使用 Comma" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "欢迎使用 Tilde" })).toBeVisible();
     expect(screen.getByRole("button", { name: "使用 Google 登录" })).toBeEnabled();
     const emailInput = screen.getByRole("textbox", { name: "邮箱" });
     expect(emailInput).toHaveAttribute("placeholder", "你的邮箱地址");
@@ -244,14 +244,14 @@ describe("Login", () => {
       <Login
         copy={localizedCopy}
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         resendSeconds={60}
         onResend={() => undefined}
       />
     );
 
     expect(screen.getByRole("heading", { name: "查看你的邮箱" })).toBeVisible();
-    expect(screen.getByText("请输入发送至 person@comma.ai 的验证码")).toBeVisible();
+    expect(screen.getByText("请输入发送至 person@tilde.ai 的验证码")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "验证码" })).toBeEnabled();
     expect(screen.getByText("60 秒后可重新发送")).toBeVisible();
     expect(screen.getByRole("button", { name: "使用其他邮箱" })).toBeEnabled();
@@ -264,7 +264,7 @@ describe("Login", () => {
     const { container } = render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         onCodeChange={onCodeChange}
         onCodeComplete={onCodeComplete}
       />
@@ -288,7 +288,7 @@ describe("Login", () => {
   });
 
   it("shows a caret in the active cell only while the code input is focused", () => {
-    const { container } = render(<Login mode="verification" email="person@comma.ai" />);
+    const { container } = render(<Login mode="verification" email="person@tilde.ai" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
     });
@@ -318,7 +318,7 @@ describe("Login", () => {
 
   it("styles empty, filled, and active verification cells", () => {
     const { container } = render(
-      <Login mode="verification" email="person@comma.ai" defaultCode="1E" />
+      <Login mode="verification" email="person@tilde.ai" defaultCode="1E" />
     );
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
@@ -370,7 +370,7 @@ describe("Login", () => {
 
   it("moves the whole-cell selection with the arrow keys and replaces the selected character", () => {
     const { container } = render(
-      <Login mode="verification" email="person@comma.ai" defaultCode="12345" />
+      <Login mode="verification" email="person@tilde.ai" defaultCode="12345" />
     );
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
@@ -422,7 +422,7 @@ describe("Login", () => {
 
   it("ignores invalid printable input while a filled cell is selected", async () => {
     const user = userEvent.setup();
-    render(<Login mode="verification" email="person@comma.ai" defaultCode="12345" />);
+    render(<Login mode="verification" email="person@tilde.ai" defaultCode="12345" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
     });
@@ -447,7 +447,7 @@ describe("Login", () => {
 
   it("hides the caret while the code input is disabled", () => {
     const { container, rerender } = render(
-      <Login mode="verification" email="person@comma.ai" />
+      <Login mode="verification" email="person@tilde.ai" />
     );
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
@@ -456,13 +456,13 @@ describe("Login", () => {
     fireEvent.focus(input);
     expect(container.querySelector("[data-login-code-caret]")).toBeInTheDocument();
 
-    rerender(<Login mode="verification" email="person@comma.ai" disabled />);
+    rerender(<Login mode="verification" email="person@tilde.ai" disabled />);
 
     expect(container.querySelector("[data-login-code-caret]")).toBeNull();
   });
 
   it("presses and releases only the cell receiving a typed character", () => {
-    const { container } = render(<Login mode="verification" email="person@comma.ai" />);
+    const { container } = render(<Login mode="verification" email="person@tilde.ai" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
     });
@@ -511,7 +511,7 @@ describe("Login", () => {
 
   it("ignores non-entry keys and only blocks new characters at the full input end", () => {
     const { container } = render(
-      <Login mode="verification" email="person@comma.ai" defaultCode="123456" />
+      <Login mode="verification" email="person@tilde.ai" defaultCode="123456" />
     );
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
@@ -536,7 +536,7 @@ describe("Login", () => {
 
   it("releases a pressed code cell when verification becomes disabled", () => {
     const { container, rerender } = render(
-      <Login mode="verification" email="person@comma.ai" />
+      <Login mode="verification" email="person@tilde.ai" />
     );
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
@@ -548,7 +548,7 @@ describe("Login", () => {
     fireEvent.keyDown(input, { key: "1" });
     expect(firstCell).toHaveAttribute("data-pressed", "true");
 
-    rerender(<Login mode="verification" email="person@comma.ai" disabled />);
+    rerender(<Login mode="verification" email="person@tilde.ai" disabled />);
 
     expect(firstCell).toHaveAttribute("data-pressed", "false");
   });
@@ -561,7 +561,7 @@ describe("Login", () => {
     const { container } = render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         onCodeChange={onCodeChange}
         onCodeComplete={onCodeComplete}
       />
@@ -589,7 +589,7 @@ describe("Login", () => {
     render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         onCodeChange={onCodeChange}
         onCodeComplete={onCodeComplete}
       />
@@ -617,7 +617,7 @@ describe("Login", () => {
   });
 
   it("pops newly filled cells when a code is pasted", () => {
-    const { container } = render(<Login mode="verification" email="person@comma.ai" />);
+    const { container } = render(<Login mode="verification" email="person@tilde.ai" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
     });
@@ -641,7 +641,7 @@ describe("Login", () => {
   });
 
   it("clears pasted-cell pops after a deletion interrupts the feedback window", () => {
-    const { container } = render(<Login mode="verification" email="person@comma.ai" />);
+    const { container } = render(<Login mode="verification" email="person@tilde.ai" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Verification code",
     });
@@ -710,7 +710,7 @@ describe("Login", () => {
     const { container, rerender } = render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         defaultCode="1ED3F1"
         onRetry={onRetry}
         onUseDifferentEmail={onUseDifferentEmail}
@@ -723,7 +723,7 @@ describe("Login", () => {
     rerender(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         defaultCode="1ED3F1"
         errorMessage="Please enter a valid verification code"
         onRetry={onRetry}
@@ -760,7 +760,7 @@ describe("Login", () => {
     render(
       <Login
         mode="verification"
-        email="person@comma.ai"
+        email="person@tilde.ai"
         disabled
         onCodeChange={onCodeChange}
         onCodeComplete={onCodeComplete}
@@ -787,7 +787,7 @@ describe("Login", () => {
     expect(container.querySelectorAll("[data-stage-state]")).toHaveLength(1);
     expect(container.querySelector('[data-stage-state="enter"]')).toBeInTheDocument();
 
-    rerender(<Login mode="verification" email="person@comma.ai" />);
+    rerender(<Login mode="verification" email="person@tilde.ai" />);
 
     const ghost = container.querySelector('[data-stage-state="exit"]');
     expect(container.querySelectorAll("[data-stage-state]")).toHaveLength(2);
@@ -811,7 +811,7 @@ describe("Login", () => {
       <Login mode="email" onContinueWithGoogle={() => undefined} />
     );
 
-    rerender(<Login mode="verification" email="person@comma.ai" />);
+    rerender(<Login mode="verification" email="person@tilde.ai" />);
     rerender(<Login mode="email" onContinueWithGoogle={() => undefined} />);
 
     const stages = container.querySelectorAll("[data-stage-state]");
@@ -819,6 +819,6 @@ describe("Login", () => {
     expect(container.querySelector('[data-stage-state="exit"]')).toHaveTextContent(
       "Check your email"
     );
-    expect(screen.getByRole("heading", { name: "Welcome to Comma" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Welcome to Tilde" })).toBeVisible();
   });
 });

@@ -206,7 +206,7 @@ defmodule SalixIM.Triage.FollowUpReceiverTest do
     }
 
     payload = %{
-      "schema" => "comma.triage-context-entry.v1",
+      "schema" => "tilde.triage-context-entry.v1",
       "entry_id" => entry_id,
       "kind" => "follow_up",
       "schedule_id" => schedule_id,

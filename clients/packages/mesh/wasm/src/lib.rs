@@ -1,7 +1,7 @@
 //! The client core's iroh in the browser (clients/packages/core/src/hosts/web-mesh.ts): an endpoint on the relays
 //! alone (a browser has no UDP), its connections to stations and their streams, and Salix as the relay of last resort
-//! (the station's salix.rs; the page's WebSocket carries the packets, as @comma/mesh's salix-relay.ts does for the
-//! desktop). It answers as the station's addon does to Node (systems/station/native/mesh, @comma/mesh's
+//! (the station's salix.rs; the page's WebSocket carries the packets, as @tilde/mesh's salix-relay.ts does for the
+//! desktop). It answers as the station's addon does to Node (systems/station/native/mesh, @tilde/mesh's
 //! station-native.ts `NativeEndpoint`), so the same mesh runs over either.
 //!
 //! Every method that waits answers a Promise: each takes what it needs out of `self` first, as wasm-bindgen's futures

@@ -2,7 +2,7 @@ defmodule SalixSignal.Account.AccountTest do
   # Layer C4 against a fake chat service written from CRS-02 and CRS-03 §9:
   # verification with an operator-solved captcha, registration, pre-key
   # publication and rotation, attributes and usernames. A peer then starts a
-  # session from the published bundle and Comma decrypts it with its stored
+  # session from the published bundle and Tilde decrypts it with its stored
   # keys, which checks that the published keys and the local store agree.
   use SystemsClock.Case, async: true
 
@@ -102,7 +102,7 @@ defmodule SalixSignal.Account.AccountTest do
 
     refute_received {:persisted, _, _}
 
-    # A peer fetches the ACI bundle and starts a session; Comma decrypts it
+    # A peer fetches the ACI bundle and starts a session; Tilde decrypts it
     # with its stored pre-keys and deletes the used one-time keys.
     {:ok, %{status: 200} = response} =
       Transport.request(t, "GET", "/v2/keys/#{account.aci}/1", [])
@@ -123,7 +123,7 @@ defmodule SalixSignal.Account.AccountTest do
     }
 
     {:ok, record} = Session.process_bundle(nil, bundle, peer_ctx)
-    {:ok, {3, message}, _} = Session.encrypt(record, "hi Comma", peer_ctx)
+    {:ok, {3, message}, _} = Session.encrypt(record, "hi Tilde", peer_ctx)
 
     my_ctx = %{
       identity: stores.aci.identity,
@@ -133,7 +133,7 @@ defmodule SalixSignal.Account.AccountTest do
       trusted?: trust
     }
 
-    assert {:ok, "hi Comma", _record, effects} =
+    assert {:ok, "hi Tilde", _record, effects} =
              Session.decrypt_pre_key(nil, message, my_ctx, Store.pre_key_lookup(stores.aci))
 
     used = Store.apply_effects(stores.aci, effects)
@@ -143,7 +143,7 @@ defmodule SalixSignal.Account.AccountTest do
 
   # CRS-03 §9.2, §9.5 and §10.1: an upload replaces the one-time keys on the
   # service, and the service hands each one-time key out once. An upload
-  # whose outcome Comma did not record can have reached the service, and peers
+  # whose outcome Tilde did not record can have reached the service, and peers
   # can have taken keys from it, so a retry must not publish those keys again.
   test "a retried upload does not hand a used one-time key to a second peer", %{transport: t} do
     {{:ok, account}, secrets} = register(t)
@@ -192,14 +192,14 @@ defmodule SalixSignal.Account.AccountTest do
       Session.decrypt_pre_key(nil, message, ctx, Store.pre_key_lookup(store))
     end
 
-    # A peer takes a bundle from the uploaded batch; Comma decrypts its first
+    # A peer takes a bundle from the uploaded batch; Tilde decrypts its first
     # message and deletes the one-time keys it used.
     {peer1, message1} = first_message.(1)
     assert {:ok, "hi from 1", _, effects} = decrypt.(pending, peer1, message1)
     pending = Store.apply_effects(pending, effects)
 
     # The next pass sends the pending upload again. A second peer must still
-    # get keys that Comma can use.
+    # get keys that Tilde can use.
     assert {:ok, store} = PreKeyService.maintain(device, :aci, pending, @now + 1, fn _ -> :ok end)
     {peer2, message2} = first_message.(2)
     assert {:ok, "hi from 2", _, _} = decrypt.(store, peer2, message2)
@@ -224,9 +224,9 @@ defmodule SalixSignal.Account.AccountTest do
     FakeAccountService.update(fake, &%{&1 | taken_hashes: taken})
 
     entropy = SystemsRuntime.Proc.random_bytes(32)
-    assert {:ok, claimed} = Usernames.claim(device, "CommaBot", link_entropy: entropy)
+    assert {:ok, claimed} = Usernames.claim(device, "TildeBot", link_entropy: entropy)
     assert [_, discriminator] = String.split(claimed.username, ".")
-    assert String.starts_with?(claimed.username, "CommaBot.") and byte_size(discriminator) == 3
+    assert String.starts_with?(claimed.username, "TildeBot.") and byte_size(discriminator) == 3
     assert Username.hash(claimed.username) == {:ok, claimed.hash}
 
     assert Usernames.lookup(t, claimed.hash) == {:ok, account.aci}
@@ -235,7 +235,7 @@ defmodule SalixSignal.Account.AccountTest do
     assert {:ok, encrypted} = Usernames.lookup_link(t, claimed.link_handle)
     assert Username.decrypt_link(entropy, encrypted) == {:ok, claimed.username}
 
-    assert Usernames.claim(device, "1comma") == {:error, :username_rule_1b}
+    assert Usernames.claim(device, "1tilde") == {:error, :username_rule_1b}
     assert Usernames.claim(device, "commabot", attempts: 1) == {:error, :taken}
   end
 end

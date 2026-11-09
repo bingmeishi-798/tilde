@@ -1,4 +1,4 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import "../../../../../packages/app/src/styles.css";
 
 import { StrictMode } from "react";
@@ -7,9 +7,9 @@ import type {
   ChatImagePreviewRef,
   ChatMessage,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { ConversationThread } from "../../../../../packages/app/src/components/chat/thread/ConversationThread";
-import { CommaUiThemeProvider } from "../../../../../packages/app/src/components/commaUiTheme";
+import { TildeUiThemeProvider } from "../../../../../packages/app/src/components/tildeUiTheme";
 
 declare global {
   interface Window {
@@ -146,7 +146,7 @@ const messages: ChatMessage[] = [
 
 function ChatImageGroupLayoutFixture() {
   return (
-    <CommaUiThemeProvider theme="Light mode">
+    <TildeUiThemeProvider theme="Light mode">
       <main
         style={{
           background: "var(--color-bg-primary)",
@@ -156,7 +156,7 @@ function ChatImageGroupLayoutFixture() {
         }}
       >
         <section
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-testid="chat-image-group-layout-fixture"
           data-variant="route"
           style={{
@@ -180,7 +180,7 @@ function ChatImageGroupLayoutFixture() {
           />
         </section>
       </main>
-    </CommaUiThemeProvider>
+    </TildeUiThemeProvider>
   );
 }
 

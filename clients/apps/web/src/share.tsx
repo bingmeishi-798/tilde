@@ -1,32 +1,32 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  CommaClientSettingsI18nProvider,
-  CommaWebClientSettingsProvider,
+  TildeClientSettingsI18nProvider,
+  TildeWebClientSettingsProvider,
   PublicTaskShareApp,
   createPublicShareClient,
   defaultApiBaseUrl,
-  readWebCommaClientSettings,
+  readWebTildeClientSettings,
   shareTokenFromPath,
-} from "@comma/app/task-share";
-import { initializeCommaI18n, resolveLocalePreference } from "@comma/i18n";
-import "@comma/app/styles.css";
+} from "@tilde/app/task-share";
+import { initializeTildeI18n, resolveLocalePreference } from "@tilde/i18n";
+import "@tilde/app/styles.css";
 
-// A public share page holds no Comma session. The link token is its only authority.
+// A public share page holds no Tilde session. The link token is its only authority.
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element was not found.");
 
-const initialSettings = readWebCommaClientSettings();
-initializeCommaI18n([resolveLocalePreference(initialSettings.localePreference)]);
+const initialSettings = readWebTildeClientSettings();
+initializeTildeI18n([resolveLocalePreference(initialSettings.localePreference)]);
 const token = shareTokenFromPath(location.pathname) ?? "";
 const client = createPublicShareClient(defaultApiBaseUrl(), token);
 
 createRoot(root).render(
   <StrictMode>
-    <CommaWebClientSettingsProvider initialSettings={initialSettings}>
-      <CommaClientSettingsI18nProvider>
+    <TildeWebClientSettingsProvider initialSettings={initialSettings}>
+      <TildeClientSettingsI18nProvider>
         <PublicTaskShareApp client={client} />
-      </CommaClientSettingsI18nProvider>
-    </CommaWebClientSettingsProvider>
+      </TildeClientSettingsI18nProvider>
+    </TildeWebClientSettingsProvider>
   </StrictMode>
 );

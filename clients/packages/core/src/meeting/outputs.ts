@@ -6,7 +6,7 @@
 // One job: read the Task, save what is new (each save checkpointed in the journal), and wait for the Task to change
 // (one Task-list stream the server keeps open up to 30 s) before reading it again; it ends once all three are saved,
 // fails when the Task settled without them, and gives up after 30 minutes. The lane (tasks.ts) runs two jobs at a time.
-import { CoreError, fromUtf8 } from "@comma/core-kernel";
+import { CoreError, fromUtf8 } from "@tilde/core-kernel";
 import { Cause, Duration, Effect, Exit } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";
@@ -107,12 +107,12 @@ export function archiveMeetingOutputs(
     const account = yield* ctx.session.account();
     if (`${account.lease.audience}:${account.userId}` !== job.account)
       return yield* Effect.fail(new CoreError("signed_out", "Another account."));
-    const events = `${route`/v1/comma/groups/${job.groupId}/conversations/events`}?wait=${STREAM_WAIT_MS}&conversation_id=${encodeURIComponent(job.taskId)}`;
+    const events = `${route`/v1/tilde/groups/${job.groupId}/conversations/events`}?wait=${STREAM_WAIT_MS}&conversation_id=${encodeURIComponent(job.taskId)}`;
     for (;;) {
       const snapshot = yield* ctx.api.request(
         account,
         "GET",
-        route`/v1/comma/groups/${job.groupId}/conversations/${job.taskId}`,
+        route`/v1/tilde/groups/${job.groupId}/conversations/${job.taskId}`,
         conversationSchema
       );
       yield* saveOutputs(ctx, ports, account, job, snapshot, checkpoint);
@@ -175,7 +175,7 @@ function saveOutputs(
         const response = yield* ctx.api.raw(
           account,
           "GET",
-          route`/v1/comma/groups/${job.groupId}/conversations/${job.taskId}/messages/${message.message_id}/attachments/${String(index)}`,
+          route`/v1/tilde/groups/${job.groupId}/conversations/${job.taskId}/messages/${message.message_id}/attachments/${String(index)}`,
           { timeoutMs: ATTACHMENT_MS }
         );
         if (response.body.length > MAX_BYTES)
@@ -222,7 +222,7 @@ function nameTask(
     ctx.api.request(
       account,
       "PATCH",
-      route`/v1/comma/groups/${job.groupId}/conversations/${job.taskId}`,
+      route`/v1/tilde/groups/${job.groupId}/conversations/${job.taskId}`,
       z.unknown(),
       { title }
     )

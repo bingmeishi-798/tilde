@@ -1,11 +1,11 @@
 import { app, net } from "electron";
 import { writeSync } from "node:fs";
-import { sessionPresenceExpectationHeader } from "@comma/session-contract";
+import { sessionPresenceExpectationHeader } from "@tilde/session-contract";
 import {
-  proxyCommaApiRequest,
+  proxyTildeApiRequest,
   registerAppProtocol,
   registerPrivilegedSchemes,
-  type CommaApiCredentialAuthority,
+  type TildeApiCredentialAuthority,
 } from "../../src/main/protocol";
 import { MAIN_SHUTDOWN_COMPLETE_LINE } from "../../src/main/e2e-shutdown-report";
 
@@ -23,7 +23,7 @@ function fixture(origin: string) {
     token: "fixture-main-bearer",
     signal: leaseController.signal,
   };
-  const authority: CommaApiCredentialAuthority = {
+  const authority: TildeApiCredentialAuthority = {
     acquireProductCredential: () => lease,
     isCurrentProductCredential: (candidate) =>
       candidate === lease && !leaseController.signal.aborted,
@@ -59,14 +59,14 @@ function fixture(origin: string) {
     const input = { ...init, headers };
     return viaProtocol
       ? net.fetch(url.toString(), input)
-      : proxyCommaApiRequest(new Request(url, input), url, authority);
+      : proxyTildeApiRequest(new Request(url, input), url, authority);
   };
   return {
     async open() {
       await Promise.all(
         Array.from({ length: 6 }, async (_, index) => {
           const controller = new AbortController();
-          const response = await request(`/v1/comma/events/${index}`, index % 2 === 0, {
+          const response = await request(`/v1/tilde/events/${index}`, index % 2 === 0, {
             headers: { accept: "text/event-stream" },
             signal: controller.signal,
           });
@@ -80,7 +80,7 @@ function fixture(origin: string) {
       return Promise.all(
         [false, true].map(async (viaProtocol) => {
           const response = await request(
-            "/v1/comma/me/recordings/transcribe",
+            "/v1/tilde/me/recordings/transcribe",
             viaProtocol,
             {
               method: "POST",
@@ -95,7 +95,7 @@ function fixture(origin: string) {
       );
     },
     async read() {
-      const response = await request("/v1/comma/workspaces", true, {
+      const response = await request("/v1/tilde/workspaces", true, {
         signal: AbortSignal.timeout(10_000),
       });
       return response.json();

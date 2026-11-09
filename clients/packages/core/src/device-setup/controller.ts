@@ -1,9 +1,9 @@
-import { CoreError, type Scoped } from "@comma/core-kernel";
+import { CoreError, type Scoped } from "@tilde/core-kernel";
 import { Effect, Option, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
-import { deviceSchema } from "../comma/schemas.ts";
+import { deviceSchema } from "../tilde/schemas.ts";
 import type { registerConnectorCredentials } from "../connector-credentials.ts";
 import type { Ctx } from "../ctx.ts";
 import {
@@ -62,7 +62,7 @@ type Session = Owner & {
   pages: WifiPages;
 };
 const path = (workspace: string, device: string) =>
-  route`/v1/comma/workspaces/${workspace}/devices/${device}`;
+  route`/v1/tilde/workspaces/${workspace}/devices/${device}`;
 
 /** One setup per app. Only its projection is public. Native records are indexed by audience, account and workspace. */
 export class DeviceSetup {
@@ -421,7 +421,7 @@ export class DeviceSetup {
     }
     if (e.type === "found" && e.peripheral) {
       const advert = advertisement(e.manufacturer ?? []);
-      if (advert || e.name?.startsWith("Comma-"))
+      if (advert || e.name?.startsWith("Tilde-"))
         this.send(s, {
           type: "found",
           device: {

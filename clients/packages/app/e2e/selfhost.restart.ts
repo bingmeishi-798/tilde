@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test.use({ storageState: process.env.COMMA_SELFHOST_STATE_PATH });
+test.use({ storageState: process.env.TILDE_SELFHOST_STATE_PATH });
 
 test("reinitialization preserves the session, chat history, and completed task", async ({
   page,
 }) => {
-  expect(process.env.COMMA_SELFHOST_STATE_PATH).toBeTruthy();
+  expect(process.env.TILDE_SELFHOST_STATE_PATH).toBeTruthy();
   await page.goto("/#/tasks");
   await expect(page.getByRole("complementary", { name: "App sidebar" })).toBeVisible();
   await page

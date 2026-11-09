@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
 import { mainCoreRequests } from "../../test-support/main-core-requests";
 import { AccountComputeNodeService } from "../modules/compute-node/account-service";
-import type { ComputeNodeState } from "@comma/native-bridge";
-import { signedInSessionSnapshotSchema } from "@comma/session-contract";
+import type { ComputeNodeState } from "@tilde/native-bridge";
+import { signedInSessionSnapshotSchema } from "@tilde/session-contract";
 import {
   ComputeNodeAuthorizationNotFoundError,
   ComputeNodeCloudRefusalError,
@@ -238,7 +238,7 @@ describe("ComputeNodeService", () => {
   let tempDir: string;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "comma-compute-node-"));
+    tempDir = await mkdtemp(join(tmpdir(), "tilde-compute-node-"));
   });
 
   afterEach(async () => {
@@ -436,7 +436,7 @@ describe("ComputeNodeService", () => {
   });
 
   it("finds the original unexchanged request after response loss and a new Session, then closes it without local mutation", async () => {
-    const audience = "https://api.comma.example";
+    const audience = "https://api.tilde.example";
     const session = {
       state: () => ({
         phase: "signed_in",
@@ -730,7 +730,7 @@ describe("ComputeNodeService", () => {
   it.each([false, true])(
     "after a reset, never replays a consumed install: replaces its lost registration, or finishes exact removal (enrollment interrupted: %s)",
     async (interrupted) => {
-      const directory = await mkdtemp(join(tmpdir(), "comma-reset-binding-"));
+      const directory = await mkdtemp(join(tmpdir(), "tilde-reset-binding-"));
       const runtime = new FakeRuntime();
       runtime.provisioned = true;
       const policyDirectory = join(directory, "maintenance");
@@ -870,7 +870,7 @@ describe("ComputeNodeService", () => {
   ] as const)(
     "fences %s across an awaited maintenance gate (return to A: %s)",
     async (action, returnToA) => {
-      const directory = await mkdtemp(join(tmpdir(), "comma-maintenance-session-"));
+      const directory = await mkdtemp(join(tmpdir(), "tilde-maintenance-session-"));
       const runtime = new FakeRuntime();
       const authorize = vi.fn(async () => testInstallAuthorization.authorize());
       const maintenance = new LocalHostMaintenance(
@@ -1330,7 +1330,7 @@ describe("ComputeNodeService", () => {
       })
     );
     const adapter = new AgentVMMCommandAdapter("/unused/lifecycle", run);
-    await expect(adapter.observe("comma-registration")).resolves.toMatchObject({
+    await expect(adapter.observe("tilde-registration")).resolves.toMatchObject({
       host: "ready",
       connector: "stopped",
     });
@@ -1339,7 +1339,7 @@ describe("ComputeNodeService", () => {
       "--service-type",
       "agent",
       "--registration-id",
-      "comma-registration",
+      "tilde-registration",
     ]);
   });
 
@@ -1360,7 +1360,7 @@ describe("ComputeNodeService", () => {
   });
 
   it("keeps failed cloud setup on the same request and marks the connection step failed", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-cloud-failure-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-cloud-failure-"));
     const runtime = new FakeRuntime();
     runtime.observation.host = "ready";
     const authorize = vi.fn(async () => {
@@ -1399,7 +1399,7 @@ describe("ComputeNodeService", () => {
   });
 
   it("reports local enrollment failure after components are installed without leaking native details", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-enrollment-failure-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-enrollment-failure-"));
     const runtime = new FakeRuntime();
     runtime.observation.host = "ready";
     runtime.install = async () => {
@@ -1437,7 +1437,7 @@ describe("ComputeNodeService", () => {
   });
 
   it("reads exact Native retry exhaustion after restart and never resumes a terminal install", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-terminal-install-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-terminal-install-"));
     const filePath = join(directory, "intent.json");
     await writeFile(
       filePath,
@@ -2234,7 +2234,7 @@ describe("ComputeNodeService", () => {
         authority: { authorityInstanceId: "authority-1" },
         generation: 1,
         session: {
-          audience: "https://api.comma.example",
+          audience: "https://api.tilde.example",
           sessionId: "session-1",
         },
       }),
@@ -2365,7 +2365,7 @@ const signedInSession = () =>
       phase: "signed_in",
       authority: { authorityInstanceId: "authority-1" },
       generation: 1,
-      session: { audience: "https://api.comma.example", sessionId: "session-1" },
+      session: { audience: "https://api.tilde.example", sessionId: "session-1" },
     }),
   }) as never;
 
@@ -2391,7 +2391,7 @@ describe("ComputeNodeInstallAuthorization", () => {
       requestId: "request-1",
       workspaceId: "workspace-1",
       lease: {
-        audience: "https://api.comma.example",
+        audience: "https://api.tilde.example",
         authorityInstanceId: "authority-1",
         generation: 1,
         sessionId: "session-1",
@@ -2469,7 +2469,7 @@ describe("ComputeNodeInstallAuthorization", () => {
       owner.inspect({ operationId: "vmm-install-1", workspaceId: "workspace-1" })
     ).resolves.toMatchObject({ status: "ready", workActivity: "unknown" });
     expect(String(vi.mocked(fetcher).mock.calls[0]![0])).toBe(
-      "https://api.comma.example/v1/comma/workspaces/workspace-1/compute-nodes/agent-vmm/install-operations/vmm-install-1"
+      "https://api.tilde.example/v1/tilde/workspaces/workspace-1/compute-nodes/agent-vmm/install-operations/vmm-install-1"
     );
   });
 
@@ -2505,7 +2505,7 @@ describe("ComputeNodeService expired material handoff", () => {
   let filePath: string;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "comma-handoff-expired-"));
+    tempDir = await mkdtemp(join(tmpdir(), "tilde-handoff-expired-"));
     filePath = join(tempDir, "intent.json");
   });
 
@@ -2796,7 +2796,7 @@ describe("ComputeNodeService lost local registration", () => {
   let filePath: string;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "comma-registration-lost-"));
+    tempDir = await mkdtemp(join(tmpdir(), "tilde-registration-lost-"));
     filePath = join(tempDir, "intent.json");
   });
 
@@ -3268,7 +3268,7 @@ describe("ComputeNodeService automatic continuation", () => {
   let filePath: string;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "comma-continuation-"));
+    tempDir = await mkdtemp(join(tmpdir(), "tilde-continuation-"));
     filePath = join(tempDir, "intent.json");
   });
 
@@ -3502,7 +3502,7 @@ describe("ComputeNodeService automatic continuation", () => {
     expect(newer.state().bindingInstallationId).toBe("vmm_install_test");
     await expect(
       newer.configure({ desiredEnabled: true, workspaceId: "workspace" })
-    ).rejects.toThrow("newer Comma");
+    ).rejects.toThrow("newer Tilde");
     expect(await readFile(filePath, "utf8")).toBe(before);
     expect(armed()).toHaveLength(0);
     exitProcess();

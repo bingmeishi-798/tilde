@@ -19,11 +19,11 @@ test(
     try {
       useApi(apiStub.server);
       await signIn({
-        email: "toast-native-surface@comma.local",
+        email: "toast-native-surface@tilde.local",
         userId: apiStub.userId,
       });
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer
         .getByRole("textbox", { name: "AI prompt" })
         .fill("Open the browser sidebar");
@@ -50,7 +50,7 @@ test(
             '[data-testid="browser-error"]'
           );
           const view = document.querySelector<HTMLElement>(
-            ".comma-chat-sidebar-browser-viewport"
+            ".tilde-chat-sidebar-browser-viewport"
           );
           // At the 500px supported shell width, the app rail/sidebar clamps can
           // re-render between Electron committing window.innerWidth and React
@@ -64,7 +64,7 @@ test(
             claim:
               document
                 .querySelector<HTMLElement>('[data-slot="toast-host"]')
-                ?.style.getPropertyValue("--comma-toast-obstruction-right") ?? "",
+                ?.style.getPropertyValue("--tilde-toast-obstruction-right") ?? "",
             hasNativeViewport: Boolean(view),
             hasToast: Boolean(card),
             innerWidth: window.innerWidth,
@@ -114,7 +114,7 @@ test(
       // Sonner swaps to a full-width row below 601px and stops honouring the
       // stack's right offset there, so the desktop measurement above proves
       // nothing about narrow windows. Checked at the breakpoint itself and again
-      // at the 500px main window Comma supports. The stack settles at the same 24px
+      // at the 500px main window Tilde supports. The stack settles at the same 24px
       // it keeps from the window's own edges; the assertion stays on "not
       // covered", which is the contract and cannot flake mid-resize.
       for (const width of [600, 500]) {

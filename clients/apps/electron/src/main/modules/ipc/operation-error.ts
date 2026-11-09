@@ -10,6 +10,8 @@ export class NativeOperationError extends Error {
       | "COMPUTE_CONNECTION_FAILED"
       | "COMPUTE_RECOVERY_UNVERIFIED"
       | "LOCAL_STATION_UNAVAILABLE"
+      | "LOCAL_DEVELOPMENT_NO_COMMITS"
+      | "LOCAL_DEVELOPMENT_BASE_MISSING"
       | "LOCAL_STATION_CONFLICT" = "OPERATION_FAILED",
     options?: ErrorOptions
   ) {

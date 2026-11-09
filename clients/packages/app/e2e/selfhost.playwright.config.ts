@@ -1,14 +1,14 @@
 import { defineConfig } from "@playwright/test";
 import { browserNetworkArgs } from "../../../../scripts/test-network-browser.mjs";
 
-const baseURL = process.env.COMMA_SELFHOST_URL || "http://localhost:8080";
+const baseURL = process.env.TILDE_SELFHOST_URL || "http://localhost:8080";
 
 export default defineConfig({
   // Test startup must not invoke Git or request repository credentials.
   captureGitInfo: { commit: false, diff: false },
   testDir: ".",
   testMatch:
-    process.env.COMMA_SELFHOST_RESTART === "true"
+    process.env.TILDE_SELFHOST_RESTART === "true"
       ? "selfhost.restart.ts"
       : "selfhost.smoke.ts",
   outputDir: "../test-results/selfhost",

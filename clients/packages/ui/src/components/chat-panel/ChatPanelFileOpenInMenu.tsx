@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, MenuTrigger } from "react-aria-components";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { ChevronDownSmallIcon, FileTextIcon } from "../icons";
 import {
   Menu,
@@ -45,7 +45,7 @@ export const ChatPanelFileOpenInMenu = ({
   /** Only the active preview preloads its first application; message cards stay lazy. */
   presentation?: "menu" | "split";
 }) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const feedbackId = useId();
   const applicationDescriptionId = useId();
   const [open, setOpen] = useState(false);

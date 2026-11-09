@@ -185,7 +185,7 @@ export function HoverPanel({
             {...overlayProps}
             aria-label={label}
             className={cx(
-              "comma-hover-panel z-50 m-0 rounded-xl border-[0.5px] border-primary bg-popup-primary p-0 text-primary shadow-lg outline-none",
+              "tilde-hover-panel z-50 m-0 rounded-xl border-[0.5px] border-primary bg-popup-primary p-0 text-primary shadow-lg outline-none",
               className
             )}
             data-placement={actualPlacement ?? undefined}

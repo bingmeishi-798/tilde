@@ -57,7 +57,7 @@ export function CreatedSecretPanel({
   return (
     <section
       aria-label={label}
-      className="comma-created-secret"
+      className="tilde-created-secret"
       data-testid={testIds?.root}
     >
       <div className="flex items-center gap-sm">
@@ -67,11 +67,11 @@ export function CreatedSecretPanel({
         <span className="text-sm font-medium">{name}</span>
       </div>
       <p className="m-0 text-sm text-tertiary">{description}</p>
-      <code className="comma-created-secret__value" data-testid={testIds?.secret}>
+      <code className="tilde-created-secret__value" data-testid={testIds?.secret}>
         {secret}
       </code>
       {example ? (
-        <pre className="comma-created-secret__example" data-testid={testIds?.example}>
+        <pre className="tilde-created-secret__example" data-testid={testIds?.example}>
           {example}
         </pre>
       ) : null}

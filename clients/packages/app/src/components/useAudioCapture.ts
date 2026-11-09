@@ -4,9 +4,9 @@ import {
   type AudioCaptureStopResult,
   type AudioCaptureSource,
   type AudioCaptureState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { CommaAuthContext } from "./auth-context";
+import { TildeAuthContext } from "./auth-context";
 
 const SYSTEM_AUDIO: AudioCaptureSource = { kind: "system" };
 
@@ -20,8 +20,8 @@ const SYSTEM_AUDIO: AudioCaptureSource = { kind: "system" };
 export function useAudioCapture({ enabled = true }: { enabled?: boolean } = {}) {
   const bridge = getNativeBridge();
   // Composer also renders in signed-out shells and in tests without
-  // CommaAuthGate. A product lease is required to begin and claim a recording.
-  const productLease = useContext(CommaAuthContext)?.productLease;
+  // TildeAuthGate. A product lease is required to begin and claim a recording.
+  const productLease = useContext(TildeAuthContext)?.productLease;
   // Surfaces that never show the voice control (threads) pass
   // `enabled: false` so they neither subscribe nor trip that window's
   // permission allowlist.

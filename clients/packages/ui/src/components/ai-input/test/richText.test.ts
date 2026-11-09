@@ -48,8 +48,8 @@ describe("AI input rich-text helpers", () => {
       query: "cod",
       registration: { id: "plugins" },
     });
-    expect(findAiInputMenuMatch("https://comma.ai", registrations)).toBeNull();
-    expect(findAiInputMenuMatch("email@comma.ai", registrations)).toBeNull();
+    expect(findAiInputMenuMatch("https://tilde.ai", registrations)).toBeNull();
+    expect(findAiInputMenuMatch("email@tilde.ai", registrations)).toBeNull();
     expect(findAiInputMenuMatch("/code review", registrations)).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe("AI input rich-text helpers", () => {
       registration: { id: "plugins" },
     });
     // The boundary rule still applies to the fullwidth forms.
-    expect(findAiInputMenuMatch("邮箱＠comma.ai", registrations)).toBeNull();
+    expect(findAiInputMenuMatch("邮箱＠tilde.ai", registrations)).toBeNull();
     // The context reports the canonical trigger, not the typed alias.
     let seenTrigger: string | undefined;
     findAiInputMenuMatch("＠", [

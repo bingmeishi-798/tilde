@@ -38,7 +38,7 @@ defmodule BillingCore.Metering.PendingChargeSweepTest do
     e = %{
       billing_account_id: account_id,
       source_key: "september-replay",
-      surface: "comma",
+      surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: account_id,
       resource_kind: "llm",
@@ -208,8 +208,8 @@ defmodule BillingCore.Metering.PendingChargeSweepTest do
       BillingCore.Accounts.ensure_account(%{
         repo: @repo,
         billing_account_id: account_id,
-        surface: "comma",
-        required_surface: "comma",
+        surface: "tilde",
+        required_surface: "tilde",
         product_owner_type: "workspace",
         product_owner_id: account_id
       })
@@ -240,7 +240,7 @@ defmodule BillingCore.Metering.PendingChargeSweepTest do
       "component" => "runtime",
       "meter_unit" => "token",
       "quantity" => 10,
-      "surface" => "comma",
+      "surface" => "tilde",
       "product_owner_type" => "workspace",
       "product_owner_id" => account_id,
       "metered_at" => DateTime.to_iso8601(metered_at)

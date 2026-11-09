@@ -1,6 +1,6 @@
 defmodule SalixCalendar.LocalStore do
   @moduledoc """
-  Read-only projection of Comma-local items for owner-scoped Feed reads.
+  Read-only projection of Tilde-local items for owner-scoped Feed reads.
 
   Reads are bounded by owner/month markers and never scan the whole group
   Calendar. Markers are not authorization authority: every result revalidates the

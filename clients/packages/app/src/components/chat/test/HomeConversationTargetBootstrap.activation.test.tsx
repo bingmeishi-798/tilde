@@ -1,6 +1,6 @@
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, waitFor } from "@comma/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, waitFor } from "@tilde/test-utils/render";
 import {
   Outlet,
   RouterProvider,

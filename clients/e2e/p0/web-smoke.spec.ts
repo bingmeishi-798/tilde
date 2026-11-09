@@ -13,13 +13,13 @@ import {
 
 const testSession = {
   apiBaseUrl: "http://127.0.0.1:65535",
-  email: "smoke@comma.local",
+  email: "smoke@tilde.local",
   token: "p0-smoke-session-token",
 };
 
 test.use({ locale: "en-US" });
 
-test("web app renders the authenticated Comma shell controls", async ({ page }) => {
+test("web app renders the authenticated Tilde shell controls", async ({ page }) => {
   await installBrowserTestSession(page, testSession);
 
   await page.goto("/");
@@ -30,7 +30,7 @@ test("web app renders the authenticated Comma shell controls", async ({ page }) 
   await expect(page.getByRole("button", { name: "Voice input" })).toBeEnabled();
 
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-  await expect(page.getByTestId("comma-window-bar")).toBeVisible();
+  await expect(page.getByTestId("tilde-window-bar")).toBeVisible();
   await expect(
     page.getByRole("button", { exact: true, name: "Settings" })
   ).toBeVisible();
@@ -38,10 +38,10 @@ test("web app renders the authenticated Comma shell controls", async ({ page }) 
   // Search is the window bar's pill (and its chord): a palette over the
   // current route, never a location.
   const currentUrl = page.url();
-  await page.getByTestId("comma-window-bar-search").click();
+  await page.getByTestId("tilde-window-bar-search").click();
 
-  await expect(page.getByRole("dialog", { name: "Search Comma" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Search Comma" })).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Search Tilde" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Search Tilde" })).toBeFocused();
   expect(page.url()).toBe(currentUrl);
 });
 
@@ -128,7 +128,7 @@ test("web app opens Chat and completes a conversation against a /v1 stub", async
     await expect(textbox).toHaveAttribute("data-empty", "true");
 
     await expect(content.getByText("请总结周会")).toBeVisible();
-    await expect(content.getByText("[[comma-protocol]]")).toHaveCount(0);
+    await expect(content.getByText("[[tilde-protocol]]")).toHaveCount(0);
     await expect(content.getByText("Attached files in your workspace:")).toHaveCount(0);
     await expect(
       content.getByTestId("chat-attachment-pill-msg-user-smoke-0")
@@ -171,12 +171,12 @@ test("web app opens Chat and completes a conversation against a /v1 stub", async
       )
     );
     await expect(
-      content.getByTestId("comma-route-outlet").getByTestId("task-conversation-status")
+      content.getByTestId("tilde-route-outlet").getByTestId("task-conversation-status")
     ).toHaveText("Done");
     await expect(content.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
     expect(
       stub.authCookies.some((cookie) =>
-        cookie?.includes(`comma_session=${testSession.token}`)
+        cookie?.includes(`tilde_session=${testSession.token}`)
       )
     ).toBe(true);
   } finally {
@@ -184,7 +184,7 @@ test("web app opens Chat and completes a conversation against a /v1 stub", async
   }
 });
 
-test("Comma Center sends through its single assistant conversation and keeps history", async ({
+test("Tilde Center sends through its single assistant conversation and keeps history", async ({
   page,
 }) => {
   const stub = await startChatSmokeStub();
@@ -197,21 +197,21 @@ test("Comma Center sends through its single assistant conversation and keeps his
 
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     const textbox = composer.getByRole("textbox", { name: "AI prompt" });
 
     await expect(composer).toBeVisible();
-    await textbox.fill("Comma Center smoke");
+    await textbox.fill("Tilde Center smoke");
     const send = composer.getByRole("button", { name: "Send" });
     await expect(send).toBeEnabled();
     await send.click();
 
-    await expect(content.getByText("Comma Center smoke")).toBeVisible();
+    await expect(content.getByText("Tilde Center smoke")).toBeVisible();
     await expect(content.getByText(chatSmokeAssistantReply)).toBeVisible();
     await expect(page).toHaveURL(/#\/$|\/$/);
     expect(stub.chatMessageBodies).toEqual([
       expect.objectContaining({
-        message: { text: "Comma Center smoke", type: "text" },
+        message: { text: "Tilde Center smoke", type: "text" },
       }),
     ]);
 
@@ -233,7 +233,7 @@ test("Comma Center sends through its single assistant conversation and keeps his
     await expect(chatSidebar.getByRole("textbox", { name: "AI prompt" })).toBeVisible();
 
     await page.reload();
-    await expect(content.getByText("Comma Center smoke")).toBeVisible();
+    await expect(content.getByText("Tilde Center smoke")).toBeVisible();
     await expect(content.getByText(chatSmokeAssistantReply)).toBeVisible();
   } finally {
     await stub.close();

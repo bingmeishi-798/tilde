@@ -206,10 +206,10 @@ test("a Linux runner restores and saves path snapshots through its gateway", asy
     assert.deepEqual(
       [...objects.keys()].filter((key) => key.includes("/mix/")).sort(),
       [
-        `comma-cache/${process.platform === "darwin" ? "Darwin" : "Linux"}-${(
+        `tilde-cache/${process.platform === "darwin" ? "Darwin" : "Linux"}-${(
           await run("uname", ["-m"])
         ).stdout.trim()}/mix/mix-abc-3.tar`,
-        `comma-cache/${process.platform === "darwin" ? "Darwin" : "Linux"}-${(
+        `tilde-cache/${process.platform === "darwin" ? "Darwin" : "Linux"}-${(
           await run("uname", ["-m"])
         ).stdout.trim()}/mix/mix-abc-4.tar`,
       ],

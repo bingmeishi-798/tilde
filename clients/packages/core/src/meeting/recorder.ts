@@ -11,8 +11,8 @@
 //
 // Bounds: one meeting offered or recorded at a time, one step at a time, one timer per capture (the meeting's 5 s ending
 // grace), no polling; the Task lane's bounds are tasks.ts's.
-import { CoreError, type Scoped, type Value } from "@comma/core-kernel";
-import type { CommaLocale } from "@comma/i18n";
+import { CoreError, type Scoped, type Value } from "@tilde/core-kernel";
+import type { TildeLocale } from "@tilde/i18n";
 import {
   Cause,
   Deferred,
@@ -197,7 +197,7 @@ export class MeetingRecorder {
   #answers: [Reply, Exit.Exit<MeetingRecorderValue, CoreError>][] = [];
 
   /** `locale`: the language a new meeting's Task is named in. */
-  constructor(ctx: Ctx, ports: MeetingPorts, locale: () => CommaLocale) {
+  constructor(ctx: Ctx, ports: MeetingPorts, locale: () => TildeLocale) {
     this.#ctx = ctx;
     this.#ports = ports;
     this.#scope = ctx.runner.child();

@@ -315,7 +315,7 @@ defmodule SalixStore.Composio do
 
   The session enables only `toolkit` and disables the remote workbench and
   connection-management helpers. Native proxy calls still run through
-  Composio's bearer authority; Comma never reads or stores the provider token.
+  Composio's bearer authority; Tilde never reads or stores the provider token.
   """
   def create_proxy_session(
         settings,

@@ -165,13 +165,13 @@ const mentionMenuRegistration = (
               id: "task:cnv1_done",
               label: "Translate this sentence",
               icon: taskStatusIcon("done"),
-              plainText: "[Translate this sentence](comma:task/cnv1_done)",
+              plainText: "[Translate this sentence](tilde:task/cnv1_done)",
             },
             {
               id: "task:cnv1_running",
               label: "Summarize the Q3 report",
               icon: taskStatusIcon("in_progress"),
-              plainText: "[Summarize the Q3 report](comma:task/cnv1_running)",
+              plainText: "[Summarize the Q3 report](tilde:task/cnv1_running)",
             },
           ],
     },
@@ -183,10 +183,10 @@ const mentionMenuRegistration = (
         ? []
         : [
             {
-              id: "routine:comma-151",
-              label: "Comma-151",
+              id: "routine:tilde-151",
+              label: "Tilde-151",
               icon: <LinearProviderLogo />,
-              plainText: "[Comma-151](https://linear.app/comma/issue/COMMA-151)",
+              plainText: "[Tilde-151](https://linear.app/tilde/issue/TILDE-151)",
             },
             {
               id: "routine:q3-plan",
@@ -239,7 +239,7 @@ const longMentionMenuRegistration: AiInputMenuRegistration = {
         id: `task:cnv1_${index}`,
         label: `Task ${index + 1} — follow up on thread`,
         icon: taskStatusIcon(index % 3 === 0 ? "done" : "in_progress"),
-        plainText: `[Task ${index + 1}](comma:task/cnv1_${index})`,
+        plainText: `[Task ${index + 1}](tilde:task/cnv1_${index})`,
       })),
     },
   ],
@@ -565,7 +565,7 @@ export const MentionMenu: Story = {
     expect(canvas.getByText("Routines")).toBeVisible();
     expect(canvas.getByText("Plugins")).toBeVisible();
     expect(canvas.getByRole("option", { name: "Add files or folders" })).toBeVisible();
-    expect(canvas.getByRole("option", { name: "Comma-151" })).toBeVisible();
+    expect(canvas.getByRole("option", { name: "Tilde-151" })).toBeVisible();
     expect(canvas.getByRole("option", { name: "GitHub" })).toBeVisible();
   },
 };
@@ -870,7 +870,7 @@ export const TextEditContextMenu: Story = {
   name: "Text edit context menu",
   render: () => {
     const [value, setValue] = useState<AiInputRichValue>(() =>
-      createAiInputRichValue([{ type: "text", text: "Hello world from Comma" }])
+      createAiInputRichValue([{ type: "text", text: "Hello world from Tilde" }])
     );
     return (
       <ComposerPreview>

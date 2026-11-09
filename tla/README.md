@@ -15,7 +15,7 @@ history.
 | [Billing](billing/README.md)                             | Unpaid/duplicate grants, ACK before journal commit, stale subscription event overwrite                                                                         | SQL transaction/row-lock assumptions and current provider reads; no delivery liveness         |
 | [Signing-key rotation](oauth_idp_key_rotation/README.md) | New signing key used before compliant verifier caches can contain it                                                                                           | Routine rotation with bounded cache age; no emergency-rotation or operator-progress guarantee |
 
-This is a selected set of bounded checks, not a composed proof of Comma.
+This is a selected set of bounded checks, not a composed proof of Tilde.
 
 IFC authorization and consent use the [Lean system model](../docs/verification.md), not TLA+.
 

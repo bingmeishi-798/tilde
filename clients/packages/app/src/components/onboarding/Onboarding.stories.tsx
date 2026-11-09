@@ -1,13 +1,13 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { installUiClock } from "@comma/ui/clock";
-import { createVirtualUiClock, type VirtualUiClock } from "@comma/ui/clock/virtual";
-import { Button } from "@comma/ui/components/Button";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { installUiClock } from "@tilde/ui/clock";
+import { createVirtualUiClock, type VirtualUiClock } from "@tilde/ui/clock/virtual";
+import { Button } from "@tilde/ui/components/Button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import "../../styles.css";
-import { defaultOpenCommaShortcut } from "@comma/native-bridge";
+import { defaultOpenTildeShortcut } from "@tilde/native-bridge";
 import { OnboardingOverlay, type OnboardingPermissionsSlot } from "./OnboardingOverlay";
 import { introLeaveMs, introTiming } from "./onboardingMotion";
 import type {
@@ -210,7 +210,7 @@ type OnboardingStoryArgs = {
   skipped: boolean;
   /** The macOS app: a third exchange, "Let me work on this Mac". */
   mac: boolean;
-  /** The macOS app's Open Comma shortcut, which comes before the welcome page. */
+  /** The macOS app's Open Tilde shortcut, which comes before the welcome page. */
   shortcuts: boolean;
   macState: StoryMac;
   workspace: OnboardingWorkspace["status"];
@@ -298,7 +298,7 @@ function OnboardingStory(args: OnboardingStoryArgs) {
               : undefined
           }
           routerName={routerName}
-          openShortcut={args.shortcuts ? defaultOpenCommaShortcut : undefined}
+          openShortcut={args.shortcuts ? defaultOpenTildeShortcut : undefined}
           workspace={workspace}
         />
       ) : (
@@ -326,14 +326,14 @@ function OnboardingStory(args: OnboardingStoryArgs) {
 function ChineseMessages({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     setReady(true);
     return () => {
-      initializeCommaI18n(["en"]);
+      initializeTildeI18n(["en"]);
     };
   }, []);
   return ready ? (
-    <CommaI18nProvider locale="zh-CN">{children}</CommaI18nProvider>
+    <TildeI18nProvider locale="zh-CN">{children}</TildeI18nProvider>
   ) : null;
 }
 
@@ -394,7 +394,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Comma's first line, once the intro has welcomed the user. */
+/** Tilde's first line, once the intro has welcomed the user. */
 const storyGreeting =
   "I’m your Router. Tell me what needs doing, and I’ll split it into Tasks and hand them to Workers that work at the same time.";
 
@@ -404,7 +404,7 @@ const onboardingOf = (canvasElement: HTMLElement) =>
 
 /**
  * The whole flow in the product window, as the product starts it: the screen dims, the
- * Comma mark welcomes the user, and Start begins the conversation. It replays
+ * Tilde mark welcomes the user, and Start begins the conversation. It replays
  * once it exits.
  */
 export const Intro: Story = {
@@ -419,18 +419,18 @@ export const Intro: Story = {
     );
     await waitFor(() => expect(start).toHaveFocus(), { timeout: 3000 });
     await waitFor(() =>
-      expect(canvas.getByRole("heading", { name: "Welcome to Comma" })).toBeVisible()
+      expect(canvas.getByRole("heading", { name: "Welcome to Tilde" })).toBeVisible()
     );
     await waitFor(() => expect(start).toBeVisible());
     await userEvent.click(start);
-    // The mark moves up to head the conversation, and Comma starts talking.
+    // The mark moves up to head the conversation, and Tilde starts talking.
     await canvas.findByText(
       storyGreeting,
-      { selector: ".comma-chat-user-bubble-content" },
+      { selector: ".tilde-chat-user-bubble-content" },
       { timeout: 4000 }
     );
     await expect(
-      canvas.queryByRole("heading", { name: "Welcome to Comma" })
+      canvas.queryByRole("heading", { name: "Welcome to Tilde" })
     ).toBeNull();
   },
 };
@@ -466,7 +466,7 @@ export const IntroAutoStart: Story = {
       expect(canvas.queryByRole("button", { name: "Start" })).toBeNull()
     );
     await expect(
-      canvas.queryByRole("heading", { name: "Welcome to Comma" })
+      canvas.queryByRole("heading", { name: "Welcome to Tilde" })
     ).toBeNull();
   },
 };
@@ -477,7 +477,7 @@ export const Greeting: Story = { args: { start: "greeting" } };
 /** The macOS app's greeting: three things to do. */
 export const GreetingMac: Story = { args: { mac: true, start: "greeting" } };
 
-/** Comma asks for the apps; GitHub was connected before, so the primary continues. */
+/** Tilde asks for the apps; GitHub was connected before, so the primary continues. */
 export const Apps: Story = { args: { start: "apps" } };
 
 export const AppsNothingConnected: Story = {
@@ -500,7 +500,7 @@ export const AppsLoadFailed: Story = { args: { catalog: "failed", start: "apps" 
 /** Forty apps: the list scrolls inside the card, which stays on screen. */
 export const AppsLongCatalog: Story = { args: { catalog: "long", start: "apps" } };
 
-/** The user's reply (GitHub connected) and Comma's answer, before the next question. */
+/** The user's reply (GitHub connected) and Tilde's answer, before the next question. */
 export const AfterApps: Story = { args: { start: "after-apps" } };
 
 export const AfterAppsSkipped: Story = { args: { skipped: true, start: "after-apps" } };
@@ -553,7 +553,7 @@ export const NameSaveFailed: Story = {
   },
 };
 
-/** Named "Atlas": the reply is the name, and Comma now speaks as Atlas. */
+/** Named "Atlas": the reply is the name, and Tilde now speaks as Atlas. */
 export const AfterName: Story = {
   args: { mac: true, routerName: "Atlas", start: "after-name" },
 };
@@ -585,7 +585,7 @@ export const PermissionsNotificationsRefused: Story = {
   args: { mac: true, macState: "refused", routerName: "Atlas", start: "permissions" },
 };
 
-/** Two of three allowed; the welcome page follows Comma's answer. */
+/** Two of three allowed; the welcome page follows Tilde's answer. */
 export const AfterPermissions: Story = {
   args: {
     mac: true,
@@ -596,7 +596,7 @@ export const AfterPermissions: Story = {
 };
 
 /**
- * After Comma's last answer a white light sweeps up the screen, clearing the
+ * After Tilde's last answer a white light sweeps up the screen, clearing the
  * conversation, and the welcome page follows it.
  */
 export const OutroSweep: Story = {
@@ -625,11 +625,11 @@ export const OutroSweep: Story = {
 };
 
 /**
- * The macOS app's last step: the conversation steps back for the Open Comma
- * shortcut. Press Option and Comma: the keys turn green, the step says so,
+ * The macOS app's last step: the conversation steps back for the Open Tilde
+ * shortcut. Press Option and Tilde: the keys turn green, the step says so,
  * and a beat later the welcome page follows.
  */
-export const OpenCommaShortcut: Story = {
+export const OpenTildeShortcut: Story = {
   args: {
     mac: true,
     macState: "allowed",
@@ -640,37 +640,37 @@ export const OpenCommaShortcut: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = onboardingOf(canvasElement);
-    const step = await canvas.findByRole("group", { name: "Try Option + Comma" });
+    const step = await canvas.findByRole("group", { name: "Try Option + Tilde" });
     await waitFor(() => expect(step).toHaveFocus(), { timeout: 3000 });
   },
 };
 
 /** Any other key says which two to press, under the keys. */
-export const OpenCommaShortcutWrongKey: Story = {
-  args: { ...OpenCommaShortcut.args },
+export const OpenTildeShortcutWrongKey: Story = {
+  args: { ...OpenTildeShortcut.args },
   play: async ({ canvasElement }) => {
     const canvas = onboardingOf(canvasElement);
-    const step = await canvas.findByRole("group", { name: "Try Option + Comma" });
+    const step = await canvas.findByRole("group", { name: "Try Option + Tilde" });
     await waitFor(() => expect(step).toHaveFocus(), { timeout: 3000 });
     await userEvent.keyboard("y");
     await expect(within(step).getByRole("status")).toHaveTextContent(
-      "That’s not it. Press Option and Comma together."
+      "That’s not it. Press Option and Tilde together."
     );
   },
 };
 
 /** Both keys down: the keys turn green and the step says so. */
-export const OpenCommaShortcutPressed: Story = {
-  args: { ...OpenCommaShortcut.args },
+export const OpenTildeShortcutPressed: Story = {
+  args: { ...OpenTildeShortcut.args },
   play: async ({ canvasElement }) => {
     const canvas = onboardingOf(canvasElement);
-    const step = await canvas.findByRole("group", { name: "Try Option + Comma" });
+    const step = await canvas.findByRole("group", { name: "Try Option + Tilde" });
     await waitFor(() => expect(step).toHaveFocus(), { timeout: 3000 });
-    // By its physical key: user-event's own key map has no comma.
-    await userEvent.keyboard("{Alt>}[Comma]{/Alt}");
+    // By its physical key: user-event's own key map has no tilde.
+    await userEvent.keyboard("{Alt>}[Tilde]{/Alt}");
     await waitFor(() =>
       expect(within(step).getByRole("status")).toHaveTextContent(
-        "You’ve got it. Press it anytime to bring up Comma."
+        "You’ve got it. Press it anytime to bring up Tilde."
       )
     );
     // The success title fades in over the shortcut title.
@@ -680,18 +680,18 @@ export const OpenCommaShortcutPressed: Story = {
   },
 };
 
-export const OpenCommaShortcutChinese: Story = {
-  args: { ...OpenCommaShortcut.args, locale: "zh-CN", routerName: "小逗" },
+export const OpenTildeShortcutChinese: Story = {
+  args: { ...OpenTildeShortcut.args, locale: "zh-CN", routerName: "小逗" },
 };
 
-export const OpenCommaShortcutDark: Story = {
-  args: { ...OpenCommaShortcut.args },
+export const OpenTildeShortcutDark: Story = {
+  args: { ...OpenTildeShortcut.args },
   globals: { theme: "dark" },
 };
 
 /** Reduced motion: a key presses flat where it stands; nothing shakes. */
-export const OpenCommaShortcutReducedMotion: Story = {
-  args: { ...OpenCommaShortcut.args },
+export const OpenTildeShortcutReducedMotion: Story = {
+  args: { ...OpenTildeShortcut.args },
   globals: { motionPreference: "reduced" },
 };
 
@@ -728,7 +728,7 @@ export const CloseFromIntro: Story = {
         ).toBeVisible(),
       { timeout: 4000 }
     );
-    await expect(canvas.queryByRole("heading", { name: "Comma is ready." })).toBeNull();
+    await expect(canvas.queryByRole("heading", { name: "Tilde is ready." })).toBeNull();
   },
 };
 

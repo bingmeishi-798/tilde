@@ -11,7 +11,7 @@ import {
 describe("from-source native addons", () => {
   let appDir: string;
   beforeEach(() => {
-    appDir = mkdtempSync(join(tmpdir(), "comma-dev-native-addons-"));
+    appDir = mkdtempSync(join(tmpdir(), "tilde-dev-native-addons-"));
   });
   afterEach(() => {
     rmSync(appDir, { force: true, recursive: true });
@@ -71,10 +71,10 @@ describe("from-source native addons", () => {
     ).toEqual([]);
   });
 
-  it("leaves an explicit COMMA_SKIP_NATIVE_BUILD=1 run alone", () => {
+  it("leaves an explicit TILDE_SKIP_NATIVE_BUILD=1 run alone", () => {
     const missing = ensureDevNativeAddons({
       appDir,
-      env: { COMMA_SKIP_NATIVE_BUILD: "1" },
+      env: { TILDE_SKIP_NATIVE_BUILD: "1" },
       build: () => {
         throw new Error("must not build");
       },

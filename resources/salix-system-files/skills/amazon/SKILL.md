@@ -10,9 +10,9 @@ Amazon has no consumer ordering API. The Creators API (replaced PA-API) returns
 catalog data for approved Associates only. SP-API and the Ads MCP are for
 sellers and advertisers.
 
-## Comma in-app browser (preferred)
+## Tilde in-app browser (preferred)
 
-Amazon challenges datacenter browsers and AI agents, so use the Comma in-app
+Amazon challenges datacenter browsers and AI agents, so use the Tilde in-app
 browser with the user's own login.
 1. Open `https://www.amazon.com` (or the user's country site, for example
    amazon.co.jp) and search with `/s?k=<query>`.

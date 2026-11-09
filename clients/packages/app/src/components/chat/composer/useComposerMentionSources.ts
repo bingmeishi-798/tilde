@@ -11,14 +11,14 @@ import { useCallback, useMemo, useState } from "react";
 import {
   taskStatusBucket,
   type TaskStatusBucket,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import type {
   RecommendationDocumentPart,
   RecommendationEnvelope,
   RecommendationSource,
-} from "@comma/recommendation-contract";
-import { useCall, useTopic, useTopicSelect } from "@comma/core-client";
-import type { MentionTask } from "@comma/core/contract";
+} from "@tilde/recommendation-contract";
+import { useCall, useTopic, useTopicSelect } from "@tilde/core-client";
+import type { MentionTask } from "@tilde/core/contract";
 import { useOnboardingAhead } from "../../onboarding/useOnboardingAhead";
 
 /**
@@ -230,15 +230,23 @@ export function driveMentionSections(
 function useDriveMentionSource(enabled: boolean): ComposerMentionSources["drive"] {
   const store = getDriveStore();
   const call = useCall();
-  // With this device's node, the core searches its index; without one (the web), the Drive the core reads for it.
-  const node = driveNodeAvailable();
-  const catalog = useDriveCatalogMentions(store, enabled && node);
-  // The web reads Drive once the "@" menu first opens, not for every composer shown.
+  // The Drive is read once the "@" menu first opens, not for every composer shown.
   const [asked, setAsked] = useState(false);
-  const onMenuQueryChange = useCallback((query: string | null) => {
-    if (query !== null) setAsked(true);
-  }, []);
-  const snapshot = useDriveSnapshot(store, enabled && !node && asked);
+  // A desktop whose instance runs no local node (a personal deployment) reads the
+  // same hosted Drive as the web; only a listed node has an index to search.
+  const snapshot = useDriveSnapshot(store, enabled && asked);
+  const node = driveNodeAvailable() && snapshot.node.status !== "off";
+  const catalog = useDriveCatalogMentions(store, enabled && node);
+  const catalogQuery = catalog.onMenuQueryChange;
+  const onMenuQueryChange = useCallback(
+    (query: string | null) => {
+      if (query !== null) setAsked(true);
+      // The core's status may name the node only after the first query; the
+      // search it enables must still get that query.
+      catalogQuery?.(query);
+    },
+    [catalogQuery]
+  );
   return useMemo(
     () =>
       node

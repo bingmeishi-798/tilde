@@ -40,7 +40,7 @@ defmodule SalixStore.MixProject do
 
   defp deps do
     [
-      {:comma_log, in_umbrella: true},
+      {:tilde_log, in_umbrella: true},
       {:systems_observability, in_umbrella: true},
       {:systems_clock, in_umbrella: true},
       {:systems_runtime, in_umbrella: true},

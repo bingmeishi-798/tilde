@@ -84,7 +84,7 @@ defmodule SalixSignalProto.Group.StateTest do
 
     wire = %Wire.Group{
       public_key: Params.public_params(group),
-      title: State.encrypt_attribute(group, :title, "  Comma team \n"),
+      title: State.encrypt_attribute(group, :title, "  Tilde team \n"),
       description: State.encrypt_attribute(group, :description, "notes"),
       disappearing_timer: State.encrypt_attribute(group, :disappearing_timer, 3600),
       access_control: %Wire.AccessControl{attributes: 3, join_by_link: 1},
@@ -107,7 +107,7 @@ defmodule SalixSignalProto.Group.StateTest do
     {:ok, state} = State.decrypt(group, Protobuf.encode(wire))
 
     assert state.revision == 4
-    assert state.title == "Comma team"
+    assert state.title == "Tilde team"
     assert state.description == "notes"
     assert state.disappearing_timer == 3600
     assert state.access == %{attributes: 3, membership: 2, join_by_link: 1, member_labels: 2}

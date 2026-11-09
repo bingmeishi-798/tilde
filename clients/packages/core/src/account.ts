@@ -1,8 +1,8 @@
 // What the core keeps for one signed-in account: its database (one per account and API audience, deleted when the
-// account signs out of this device), in which what the Comma API gave is kept as it gave it (`doc`: a resource by
+// account signs out of this device), in which what the Tilde API gave is kept as it gave it (`doc`: a resource by
 // name, its JSON and when it was read). Nothing of one account is used for another: a session that changes to
 // another account closes this one, and what was under way for it finds it closed.
-import { migrate, SqlError, transaction, type Sql } from "@comma/core-kernel";
+import { migrate, SqlError, transaction, type Sql } from "@tilde/core-kernel";
 import type { SessionLease } from "./host.ts";
 
 /** The schema, step by step (`PRAGMA user_version`). */
@@ -16,7 +16,7 @@ const STEPS: ((sql: Sql) => void)[] = [
   // What the core keeps of the stations it reaches directly (stations/*). Each row keeps what the control plane or the
   // station gave as JSON (`json`, passed through as it came: a field added needs no migration), beside the columns it
   // is found and sorted by.
-  // - `station`: a workspace's stations as its list gave them (`GET /v1/comma/workspaces/:ws/stations`), `ord` their
+  // - `station`: a workspace's stations as its list gave them (`GET /v1/tilde/workspaces/:ws/stations`), `ord` their
   //   place in it; `meta` `stations.listed:<ws>` says the list was read (an empty one is not one never read).
   // - `station_cred`: the member credential for a workspace's stations (`POST .../station-credential`: credential,
   //   issued_at, expires_at, relay_urls), issued for this device's endpoint `device`; `expires_at` in unix seconds.

@@ -704,8 +704,8 @@ defmodule SalixAgent.IFC.Destination do
 
   defp tool("meeting.submit_summary", args, ctx) do
     case SalixAgent.MeetingSummaryScope.origin(ctx, args) do
-      # A Meeting from a Comma chat publishes its notes into that Conversation.
-      %{"provider" => "comma", "provider_context" => context} ->
+      # A Meeting from a Tilde chat publishes its notes into that Conversation.
+      %{"provider" => "tilde", "provider_context" => context} ->
         {:egress, %{"kind" => "conversation", "conversation_id" => context["conversation_id"]}}
 
       %{"provider" => provider, "provider_context" => context} ->

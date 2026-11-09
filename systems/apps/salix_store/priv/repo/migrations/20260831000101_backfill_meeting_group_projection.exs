@@ -35,7 +35,7 @@ defmodule SalixStore.Repo.Migrations.BackfillMeetingGroupProjection do
           raise "meeting group projection online backfill failed: #{inspect(reason)}"
       end
     after
-      # In the cold `Comma.Release.migrate/0` carrier, with_repo owns the Repo
+      # In the cold `Tilde.Release.migrate/0` carrier, with_repo owns the Repo
       # that was already alive when SalixStore.Application started. The app
       # therefore does not supervise that Repo, and with_repo stops it after
       # this migration. Restore the pre-migration application state so the

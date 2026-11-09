@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "CommaCore",
+    name: "TildeCore",
     platforms: [.iOS(.v18), .watchOS(.v11), .macOS(.v14)],
-    products: [.library(name: "CommaCore", targets: ["CommaCore"])],
+    products: [.library(name: "TildeCore", targets: ["TildeCore"])],
     targets: [
-        .target(name: "CommaCore"),
-        .testTarget(name: "CommaCoreTests", dependencies: ["CommaCore"])
+        .target(name: "TildeCore"),
+        .testTarget(name: "TildeCoreTests", dependencies: ["TildeCore"])
     ]
 )

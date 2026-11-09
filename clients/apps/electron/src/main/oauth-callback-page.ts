@@ -1,12 +1,12 @@
-import type { CommaLocale } from "@comma/i18n";
+import type { TildeLocale } from "@tilde/i18n";
 import arrowSvg from "./assets/oauth-callback/arrow.svg?raw";
-import commaSvg from "./assets/oauth-callback/comma.svg?raw";
+import tildeSvg from "./assets/oauth-callback/tilde.svg?raw";
 import failedSvg from "./assets/oauth-callback/failed.svg?raw";
 import googleSvg from "./assets/oauth-callback/google.svg?raw";
 
 // Mirrors the Salix authorization callback page (SalixWeb.OAuthCallbackPage,
 // Figma `P0HbtMUd3lTy0FcGn0ojxT` node `1618:14595`) so every browser hand-off
-// back to Comma looks the same. The SVGs are copies of its Figma exports.
+// back to Tilde looks the same. The SVGs are copies of its Figma exports.
 const style =
   "html,body{margin:0;height:100%;background:#fcfcfd;" +
   'font-family:"Inter Variable",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;' +
@@ -28,8 +28,8 @@ export type OAuthCallbackPageState = "success" | "failed" | "plain";
 
 /**
  * Renders the Google sign-in loopback page. `success` and `failed` show the
- * Comma ⇄ Google logos with an arrow or failure mark; `plain` shows only the
- * Comma logo for requests that are not part of a sign-in.
+ * Tilde ⇄ Google logos with an arrow or failure mark; `plain` shows only the
+ * Tilde logo for requests that are not part of a sign-in.
  */
 export function renderOAuthCallbackPage({
   body,
@@ -39,13 +39,13 @@ export function renderOAuthCallbackPage({
 }: {
   body?: string | undefined;
   heading: string;
-  locale: CommaLocale;
+  locale: TildeLocale;
   state: OAuthCallbackPageState;
 }) {
   const logos =
     state === "plain"
-      ? tile(commaSvg)
-      : tile(commaSvg) + (state === "success" ? arrowSvg : failedSvg) + tile(googleSvg);
+      ? tile(tildeSvg)
+      : tile(tildeSvg) + (state === "success" ? arrowSvg : failedSvg) + tile(googleSvg);
 
   return (
     `<!doctype html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8">` +

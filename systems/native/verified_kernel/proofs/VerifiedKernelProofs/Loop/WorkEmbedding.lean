@@ -376,8 +376,8 @@ theorem loop_commit_resident_step {versions : VersionBytes} {state machine event
 theorem loop_commit_run {framing : CodecFraming} {versions : VersionBytes}
     {codec : SnapshotCodec}
     {roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded])}
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded])}
     {before : ResidentWorld} {past : List ResidentWorld} {prior : ResidentReachable versions before past}
     {receipts : List ProductReceipt} {labels : List ProductLabel}
     {state machine event machine' opts mode hwm : Term}

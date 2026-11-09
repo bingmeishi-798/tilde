@@ -14,7 +14,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/comma/salix-tailcat-gateway/internal/testpeer"
+	"github.com/tilde/salix-tailcat-gateway/internal/testpeer"
 	"github.com/tailscale/tailcat"
 	"tailscale.com/types/key"
 )

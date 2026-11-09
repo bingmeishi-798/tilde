@@ -3,7 +3,7 @@ defmodule Salix.RemoteShell.Registration do
 
   @moduledoc "One invitation for automatic public-key submission and session-owned registration."
   alias Salix.RemoteShell.Registrations
-  @salt "comma-temporary-shell-registration-v1"
+  @salt "tilde-temporary-shell-registration-v1"
 
   def prepare(handle, scope, controller, seconds) do
     id = Base.url_encode64(SystemsRuntime.Proc.random_bytes(24), padding: false)

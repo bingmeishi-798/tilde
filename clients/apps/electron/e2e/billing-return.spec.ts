@@ -8,11 +8,11 @@ const BILLING_E2E_EMAIL = "billing-return-e2e@example.com";
 const WORKSPACE_ID = "billing-return-workspace";
 
 const proPlan = {
-  plan_key: "comma_pro_plus_v1",
-  package_code: "comma_pro_plus",
+  plan_key: "tilde_pro_plus_v1",
+  package_code: "tilde_pro_plus",
   package_version: "v1",
   mode: "subscription",
-  name: "Comma Pro Plus",
+  name: "Tilde Pro Plus",
   currency: "usd",
   amount_minor: 8_000,
   grant_credits: 80_000_000,
@@ -30,11 +30,11 @@ test.describe("billing return", () => {
       email: BILLING_E2E_EMAIL,
       handleRequest: (request, response, path) => {
         if (request.method !== "GET") return false;
-        if (path === "/v1/comma/billing/plans") {
+        if (path === "/v1/tilde/billing/plans") {
           writeJson(response, { data: [proPlan] });
           return true;
         }
-        if (path === "/v1/comma/workspaces") {
+        if (path === "/v1/tilde/workspaces") {
           writeJson(response, {
             data: [
               { id: WORKSPACE_ID, group_id: "billing-return-group", name: "Personal" },
@@ -42,7 +42,7 @@ test.describe("billing return", () => {
           });
           return true;
         }
-        if (path === `/v1/comma/workspaces/${WORKSPACE_ID}/billing/summary`) {
+        if (path === `/v1/tilde/workspaces/${WORKSPACE_ID}/billing/summary`) {
           writeJson(response, {
             billing_account_id: "billing-return-account",
             current_credits: subscribed ? 80_000_000 : 0,
@@ -97,7 +97,7 @@ test.describe("billing return", () => {
         await app.evaluate(({ app: electronApp }) => {
           electronApp.emit("second-instance", {}, [
             process.execPath,
-            "comma-dev://billing/return?status=success",
+            "tilde-dev://billing/return?status=success",
           ]);
         });
 

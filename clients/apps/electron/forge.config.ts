@@ -12,16 +12,17 @@ import { notificationSoundPath } from "./scripts/dev-electron-bundle";
 import { appLocalizationsHook } from "./scripts/app-localizations";
 import { electronDownloadCache } from "./scripts/electron-download-cache";
 import { chromiumLocalesHook, trimVelopackNatives } from "./scripts/package-trim";
-import { getCommaReleaseConfig } from "./src/release-config";
+import { getTildeReleaseConfig } from "./src/release-config";
 
 const require = createRequire(import.meta.url);
-const releaseConfig = getCommaReleaseConfig();
-const electronCacheRoot = electronDownloadCache();
+const releaseConfig = getTildeReleaseConfig();
+const electronCacheRoot =
+  process.env.TILDE_ELECTRON_BUILD_CACHE || electronDownloadCache();
 if (electronCacheRoot) {
-  console.info(`Electron persistent download cache: ${electronCacheRoot}`);
+  console.info(`Electron download cache: ${electronCacheRoot}`);
 }
 const forgeOutDir =
-  process.env.COMMA_FORGE_OUT_DIR ?? resolve(import.meta.dirname, "out");
+  process.env.TILDE_FORGE_OUT_DIR ?? resolve(import.meta.dirname, "out");
 const packagedRuntimeDependencies = ["velopack", "@neon-rs/load"];
 /**
  * `@recappi/sdk` resolves its prebuilt binary from a per-triple sibling
@@ -79,8 +80,9 @@ const channelIconBasePath = resolve(
 );
 const channelIconPngPath = `${channelIconBasePath}.png`;
 const statusTrayIconPaths = [
-  resolve(import.meta.dirname, "build/icons/tray/CommaTemplate.png"),
-  resolve(import.meta.dirname, "build/icons/tray/CommaTemplate@2x.png"),
+  resolve(import.meta.dirname, "build/icons/tray/TildeTemplate.png"),
+  resolve(import.meta.dirname, "build/icons/tray/TildeTemplate@2x.png"),
+  resolve(import.meta.dirname, "build/icons/tray/TildeTray.png"),
 ];
 
 function toError(error: unknown) {
@@ -94,8 +96,8 @@ const config: ForgeConfig = {
     ...(electronCacheRoot ? { download: { cacheRoot: electronCacheRoot } } : {}),
     name: releaseConfig.productName,
     executableName: releaseConfig.executableName,
-    ...(process.env.COMMA_ELECTRON_ZIP_DIR
-      ? { electronZipDir: process.env.COMMA_ELECTRON_ZIP_DIR }
+    ...(process.env.TILDE_ELECTRON_ZIP_DIR
+      ? { electronZipDir: process.env.TILDE_ELECTRON_ZIP_DIR }
       : {}),
     // Window, tray and file icons. macOS .icns assets are not part of this
     // checkout: it builds for Windows and Linux only.

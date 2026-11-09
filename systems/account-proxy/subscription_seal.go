@@ -32,7 +32,7 @@ func sealSubscription(body json.RawMessage, emit emitter) error {
 	if err != nil {
 		return invalid
 	}
-	sender, err := hpke.NewSuite(hpke.KEM_P256_HKDF_SHA256, hpke.KDF_HKDF_SHA256, hpke.AEAD_AES128GCM).NewSender(public, []byte("comma.runtime-auth.input.v1"))
+	sender, err := hpke.NewSuite(hpke.KEM_P256_HKDF_SHA256, hpke.KDF_HKDF_SHA256, hpke.AEAD_AES128GCM).NewSender(public, []byte("tilde.runtime-auth.input.v1"))
 	if err != nil {
 		return invalid
 	}

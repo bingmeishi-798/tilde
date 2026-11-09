@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { useApplicationMenu } from "../../application-menu/useApplicationMenu";
 import {
   AiInput,
@@ -8,19 +8,19 @@ import {
   type AiInputMenuItem,
   type AiInputMenuRegistration,
   type AiInputSize,
-} from "@comma/ui/components/ai-input";
+} from "@tilde/ui/components/ai-input";
 import {
   CubeIcon,
   FileTextIcon,
   GlobeIcon,
   PaperclipIcon,
-} from "@comma/ui/components/icons";
-import { isImeKeyEvent } from "@comma/ui/components/utils";
-import { resolveProviderBrandLogo } from "@comma/ui/components/provider-brand-logos";
-import { taskNeutralIcon, taskStatusIcon } from "@comma/ui/components/task-workspace";
-import { toast } from "@comma/ui/components/toast";
-import { formatRelativeDate } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/ui/components/icons";
+import { isImeKeyEvent } from "@tilde/ui/components/utils";
+import { resolveProviderBrandLogo } from "@tilde/ui/components/provider-brand-logos";
+import { taskNeutralIcon, taskStatusIcon } from "@tilde/ui/components/task-workspace";
+import { toast } from "@tilde/ui/components/toast";
+import { formatRelativeDate } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   memo,
   useCallback,
@@ -34,8 +34,8 @@ import {
   type ReactNode,
 } from "react";
 import { nativePlatformClipboard } from "../../../nativePlatformActions";
-import type { CommaSkill } from "@comma/core/api-schemas";
-import type { RecommendationSource } from "@comma/recommendation-contract";
+import type { TildeSkill } from "@tilde/core/api-schemas";
+import type { RecommendationSource } from "@tilde/recommendation-contract";
 import { animateSuggestionAcceptance } from "../suggestions/suggestionAcceptanceMotion";
 import { chatQuoteLabel, type ChatDraftQuote } from "./draftQuotes";
 import {
@@ -53,17 +53,17 @@ import {
   linkMentionPlainText,
   modelMentionPlainText,
   taskMentionPlainText,
-} from "@comma/core/chat";
-import { ModelVendorIcon } from "@comma/ui/components/model-icons/ModelVendorIcon";
+} from "@tilde/core/chat";
+import { ModelVendorIcon } from "@tilde/ui/components/model-icons/ModelVendorIcon";
 import { MENTION_MENU_ID, projectMentionTokens } from "./mentionProjection";
 import { attachmentMeta, useFileIntake, useUploadFailureToast } from "./fileIntake";
-import { draftUploadPreviewRef, isGroupImagePreviewPath } from "@comma/core/chat";
+import { draftUploadPreviewRef, isGroupImagePreviewPath } from "@tilde/core/chat";
 import type {
   AttachmentUploadInput,
   ChatImagePreviewRef,
   DraftAttachment,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { useRecordingFileActions } from "../../useRecordingFileActions";
 import { useAudioCapture } from "../../useAudioCapture";
 import { needsDesktopApp, requestDesktopApp } from "../../DesktopAppPrompt";
@@ -253,7 +253,7 @@ export const Composer = memo(function Composer({
   sendLabel?: string;
   showVoiceButton?: boolean;
   size?: AiInputSize;
-  skills?: CommaSkill[];
+  skills?: TildeSkill[];
   /** Only the group Router chat currently accepts Salix control commands. */
   controlCommandsEnabled?: boolean;
   submitDisabled: boolean;
@@ -263,8 +263,8 @@ export const Composer = memo(function Composer({
   toolbarLeading?: ReactNode;
   variant?: "default" | "compact";
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const draft = useComposerDraft(draftSource);
   const driveRetryLabel = messages.common_retry();
   const audioCapture = useAudioCapture({ enabled: showVoiceButton });
@@ -962,14 +962,14 @@ export const Composer = memo(function Composer({
   return (
     <div
       ref={shellRef}
-      className="comma-chat-composer-shell"
+      className="tilde-chat-composer-shell"
       data-compact-multiline={compactExpanded ? "true" : undefined}
     >
       {fileInput}
       <AiInput
         attachLabel={messages.chat_add_attachment()}
         attachments={aiAttachments}
-        className="comma-chat-composer"
+        className="tilde-chat-composer"
         clipboard={nativePlatformClipboard}
         disabled={disabled}
         menuRegistrations={menuRegistrations}

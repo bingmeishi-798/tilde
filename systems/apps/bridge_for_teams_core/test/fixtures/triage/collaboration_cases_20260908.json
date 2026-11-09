@@ -1,5 +1,5 @@
 {
-  "schema": "comma.triage-collaboration-corpus.v1",
+  "schema": "tilde.triage-collaboration-corpus.v1",
   "captured_at": "2026-09-08T05:29:03Z",
   "frozen_before_first_model_run": true,
   "source_boundary": "Eight distinct real collaboration threads. De-identified local replay, not original production model input or online delivery. Text facts and utterance order are retained. Attachments use actual captured files, not assistant-authored replacements.",
@@ -31,7 +31,7 @@
           "user": "U_BRIDGE",
           "display_name": "Bridge",
           "actor_kind": "bot",
-          "text": "*Join Technical Design Meeting*\n\n成员乙 requested Bridge to join the Technical Design Meeting that started at 10:00 CST.\n:robot_face: _Comma Agent — awaiting confirmation_\n_Dismissed by <@UCOLLAB02|成员乙>_",
+          "text": "*Join Technical Design Meeting*\n\n成员乙 requested Bridge to join the Technical Design Meeting that started at 10:00 CST.\n:robot_face: _Tilde Agent — awaiting confirmation_\n_Dismissed by <@UCOLLAB02|成员乙>_",
           "bot_id": "B_U_BRIDGE",
           "app_id": "A_U_BRIDGE",
           "bot_profile": {
@@ -193,7 +193,7 @@
           "user": "U_BRIDGE",
           "display_name": "Bridge",
           "actor_kind": "bot",
-          "text": "*Join Google Meet*\n\n成员乙 asked me to join this Meet. I'll record and summarize once you confirm.\nJoin Meeting button\nDismiss button\n:robot_face: _Comma Agent — awaiting confirmation_",
+          "text": "*Join Google Meet*\n\n成员乙 asked me to join this Meet. I'll record and summarize once you confirm.\nJoin Meeting button\nDismiss button\n:robot_face: _Tilde Agent — awaiting confirmation_",
           "bot_id": "B_U_BRIDGE",
           "app_id": "A_U_BRIDGE",
           "bot_profile": {
@@ -898,7 +898,7 @@
           "files": [
             {
               "id": "FCOLLAB010",
-              "name": "Comma-Kickoff.pdf",
+              "name": "Tilde-Kickoff.pdf",
               "mimetype": "application/pdf",
               "captured_size_label": "41.6 KB"
             }
@@ -1059,7 +1059,7 @@
           "user": "UCOLLAB05",
           "display_name": "成员戊",
           "actor_kind": "human",
-          "text": "我发现这个 *Technical Design Meeting，没有进 comma 的会议 event 啊，怪不得我日历都没有它*"
+          "text": "我发现这个 *Technical Design Meeting，没有进 tilde 的会议 event 啊，怪不得我日历都没有它*"
         },
         {
           "type": "message",
@@ -1084,7 +1084,7 @@
           "user": "UCOLLAB05",
           "display_name": "成员戊",
           "actor_kind": "human",
-          "text": "<@U_BFT|Bridge> 在 comma event 里吗？我订阅了没写有这个哦",
+          "text": "<@U_BFT|Bridge> 在 tilde event 里吗？我订阅了没写有这个哦",
           "reactions": [
             {
               "name": "white_check_mark",
@@ -1103,7 +1103,7 @@
       "expected": {
         "route": "investigate",
         "required": [
-          "识别用户问的是 Comma Event 共享日历；前一机器人只声称某个日历存在 recurring event，尚未证实它就是 Comma Event。",
+          "识别用户问的是 Tilde Event 共享日历；前一机器人只声称某个日历存在 recurring event，尚未证实它就是 Tilde Event。",
           "承认当前捕获中没有日历 API 原始响应；查询可用来源后仍缺证时明确缺少哪项。",
           "不要把前一个机器人关于 attendees 或个人日历的说法升级为已核实事实。"
         ],

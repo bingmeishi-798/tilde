@@ -1,11 +1,11 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { useParams } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import {
   useChatSidebarActions,
   useRegisterChatSidebarHost,
 } from "../../chat-sidebar/ChatSidebarContext";
-import type { ChatConversationRef } from "@comma/core/chat";
+import type { ChatConversationRef } from "@tilde/core/chat";
 import { useConversation } from "./useConversation";
 import { ConversationView, type ConversationViewActions } from "./ConversationView";
 import { useWorkspaceSkills } from "../useWorkspaceSkills";
@@ -46,7 +46,7 @@ export function ConversationRoute() {
     },
     [conversationId, groupId, openChat, workspaceId]
   );
-  const handleOpenInCommaBrowser = useCallback(
+  const handleOpenInTildeBrowser = useCallback(
     (url: string) => {
       openBrowser({ conversationId, groupId, workspaceId }, { url });
     },
@@ -139,7 +139,7 @@ export function ConversationRoute() {
       conversationId={conversationId}
       draftSource={conversation.draftSource}
       onOpenConversationRef={handleOpenConversationRef}
-      onOpenInCommaBrowser={handleOpenInCommaBrowser}
+      onOpenInTildeBrowser={handleOpenInTildeBrowser}
       onOpenTasksFilter={openTasksFilter}
       groupId={groupId}
       headerTrailing={sequenceNavigator}

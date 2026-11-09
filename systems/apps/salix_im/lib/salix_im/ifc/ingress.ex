@@ -92,7 +92,7 @@ defmodule SalixIM.IFC.Ingress do
   def enabled?(_group), do: false
 
   @doc """
-  The `ifc` block for one internal Comma Conversation message.
+  The `ifc` block for one internal Tilde Conversation message.
 
   A Task conversation is its own audience (`task`), an ordinary Conversation
   is `conversation`; both name the same atom the destination resolver
@@ -151,7 +151,7 @@ defmodule SalixIM.IFC.Ingress do
 
   def scope_atoms(_scope, _scope_id), do: nil
 
-  @doc "The audience atom of one internal Comma Conversation, by kind."
+  @doc "The audience atom of one internal Tilde Conversation, by kind."
   @spec conversation_atom(term(), String.t()) :: String.t() | nil
   def conversation_atom(kind, conversation_id) do
     atom =
@@ -433,7 +433,7 @@ defmodule SalixIM.IFC.Ingress do
     principal =
       cond do
         connect != "" and subject != "" -> {:provider_user, connect, subject}
-        subject != "" -> {:comma_user, subject}
+        subject != "" -> {:tilde_user, subject}
         true -> nil
       end
 

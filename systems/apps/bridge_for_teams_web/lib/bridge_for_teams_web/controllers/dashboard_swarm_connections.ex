@@ -339,7 +339,7 @@ defmodule BridgeForTeamsWeb.DashboardSwarmConnections do
   # in the workspace without typing.
   defp default_slack_app_name(project) do
     case text(project.name) do
-      nil -> "Comma"
+      nil -> "Tilde"
       name -> name
     end
   end

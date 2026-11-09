@@ -14,7 +14,7 @@ defmodule SalixIM.ProviderTest do
     @moduledoc "Coding Tasks' terminal links, as the product gives them: the one Task's."
     def terminal_urls(_group, ids) do
       task = SystemsRuntime.get_env(:salix_im, :terminal_link_task)
-      if task in ids, do: %{task => "https://l4es.test/t/comma:g/t-code-g1"}, else: %{}
+      if task in ids, do: %{task => "https://l4es.test/t/tilde:g/t-code-g1"}, else: %{}
     end
   end
 
@@ -412,8 +412,8 @@ defmodule SalixIM.ProviderTest do
             "result" => %{
               "id" => 900,
               "is_bot" => true,
-              "first_name" => "Comma",
-              "username" => "comma_product_bot"
+              "first_name" => "Tilde",
+              "username" => "tilde_product_bot"
             }
           })
 
@@ -4776,7 +4776,7 @@ defmodule SalixIM.ProviderTest do
           "70.100000"
         )
 
-      assert {:ok, %{"schema" => "comma.slack-thread-route-owner.v4", "owner" => "task"}} =
+      assert {:ok, %{"schema" => "tilde.slack-thread-route-owner.v4", "owner" => "task"}} =
                SalixStore.CasRecord.get(route_key)
 
       assert {:ok, %{"participants" => participants}} =
@@ -5461,7 +5461,7 @@ defmodule SalixIM.ProviderTest do
       assert initial["title"] == "Build the launch report"
       assert initial["status"] == "in_progress"
 
-      assert slack_task_card_details(initial) == "Model: Comma"
+      assert slack_task_card_details(initial) == "Model: Tilde"
       refute Map.has_key?(initial, "output")
 
       participant = task_card_participant!(group_id, conversation_id)
@@ -5507,7 +5507,7 @@ defmodule SalixIM.ProviderTest do
                    card = slack_task_card_from_request(request)
 
                    card["status"] == "in_progress" and
-                     slack_task_card_details(card) == "Model: Comma" and
+                     slack_task_card_details(card) == "Model: Tilde" and
                      slack_task_card_output(card) == "Drafted the data section."
                end
              end)
@@ -5537,7 +5537,7 @@ defmodule SalixIM.ProviderTest do
                card["status"] == "complete" and
                  slack_task_card_output(card) == "The launch report is ready." and
                  slack_task_card_details(card) ==
-                   "Model: Comma\n\nWorker: Drafted the data section."
+                   "Model: Tilde\n\nWorker: Drafted the data section."
              end)
 
       assert {:ok, %{"status" => "completed"}} =
@@ -5572,7 +5572,7 @@ defmodule SalixIM.ProviderTest do
 
                    reopened["status"] == "in_progress" and
                      slack_task_card_details(reopened) ==
-                       "Model: Comma\n\nWorker: Drafted the data section.\n\nWorker: The launch report is ready." and
+                       "Model: Tilde\n\nWorker: Drafted the data section.\n\nWorker: The launch report is ready." and
                      slack_task_card_output(reopened) == "Add an executive summary."
                end
              end)
@@ -5665,7 +5665,7 @@ defmodule SalixIM.ProviderTest do
                  conversation_id,
                  worker_id,
                  %{
-                   "content" => "Private worker evidence must not leave Comma.",
+                   "content" => "Private worker evidence must not leave Tilde.",
                    "client_request_id" => "task-card-filtered-progress-before-publication",
                    "delivery_filter" => %{"participant_ids" => []}
                  }
@@ -5696,7 +5696,7 @@ defmodule SalixIM.ProviderTest do
       assert eventually(fn -> length(MockSlack.requests("chat.postMessage")) == 1 end, 1200)
       card = MockSlack.last_request("chat.postMessage") |> slack_task_card_from_request()
       assert card["status"] == "in_progress"
-      assert slack_task_card_details(card) == "Model: Comma"
+      assert slack_task_card_details(card) == "Model: Tilde"
       refute Map.has_key?(card, "output")
     end
 
@@ -7354,7 +7354,7 @@ defmodule SalixIM.ProviderTest do
     end
   end
 
-  describe "Comma-managed Telegram direct messages" do
+  describe "Tilde-managed Telegram direct messages" do
     setup %{tenant: tenant, group_id: group_id} do
       SalixIM.Provider.Feishu.API.reset_token_cache()
       start_supervised!(MockProviderRuntime)
@@ -7367,11 +7367,11 @@ defmodule SalixIM.ProviderTest do
                SalixIM.ProviderConnects.ensure_managed_telegram_im_connect(
                  tenant,
                  group_id,
-                 %{"bot_token" => "comma-managed-token", "telegram_user_id" => "42001"}
+                 %{"bot_token" => "tilde-managed-token", "telegram_user_id" => "42001"}
                )
 
       # This provider-level suite exercises already-published bindings. The
-      # Comma API integration suite owns commit-before-activation coverage.
+      # Tilde API integration suite owns commit-before-activation coverage.
       :ok =
         SalixIM.ProviderConnects.activate_managed_telegram_im_connect(
           tenant,
@@ -7386,13 +7386,13 @@ defmodule SalixIM.ProviderTest do
       agent_id: agent_id,
       telegram_connect_id: connect_id
     } do
-      assert {:error, "Telegram chat_id is outside this Comma-managed direct message"} =
+      assert {:error, "Telegram chat_id is outside this Tilde-managed direct message"} =
                call(agent_id, "telegram", "telegram.send_message", connect_id, %{
                  "chat_id" => "99999",
                  "text" => "must not leak"
                })
 
-      assert {:error, "unsupported Telegram API for a Comma-managed direct message"} =
+      assert {:error, "unsupported Telegram API for a Tilde-managed direct message"} =
                call(agent_id, "telegram", "telegram.list_users", connect_id, %{})
 
       assert {:ok, %{"message_id" => 78}} =
@@ -9223,7 +9223,7 @@ defmodule SalixIM.ProviderTest do
       assert initial["config"]["update_multi"] == true
       assert get_in(initial, ["header", "title", "content"]) == "Build the launch report"
       assert feishu_card_status(initial) == "Work in progress"
-      assert feishu_card_text(initial) == ["Model: Comma"]
+      assert feishu_card_text(initial) == ["Model: Tilde"]
 
       assert eventually(fn ->
                feishu_task_card_participant!(group_id, conversation_id)["payload"][
@@ -9251,7 +9251,7 @@ defmodule SalixIM.ProviderTest do
                    card = Jason.decode!(params["content"])
 
                    feishu_card_text(card) == [
-                     "Model: Comma",
+                     "Model: Tilde",
                      "Drafted **the data** section. &#60;at id=all&#62;&#60;/at&#62;"
                    ]
 
@@ -10154,7 +10154,7 @@ defmodule SalixIM.ProviderTest do
 
       assert String.starts_with?(
                attrs["client_request_id"],
-               "comma-user-chat-task:#{agent_id}:#{conversation_id}:#{message_id}:"
+               "tilde-user-chat-task:#{agent_id}:#{conversation_id}:#{message_id}:"
              )
 
       assert byte_size(String.split(attrs["client_request_id"], ":") |> List.last()) == 43
@@ -10503,7 +10503,7 @@ defmodule SalixIM.ProviderTest do
       by_id = Map.new(tasks, &{&1["task_id"], &1})
 
       assert by_id[coding["conversation_id"]]["terminal_url"] ==
-               "https://l4es.test/t/comma:g/t-code-g1"
+               "https://l4es.test/t/tilde:g/t-code-g1"
 
       refute Map.has_key?(by_id[plain["conversation_id"]], "terminal_url")
     end
@@ -13485,7 +13485,7 @@ defmodule SalixIM.ProviderTest do
       "bot_token" => "xoxb-onboarding",
       "bot_id" => "B-onboarding",
       "bot_user_id" => "Ubot",
-      "bot_username" => "comma-onboarding-bot",
+      "bot_username" => "tilde-onboarding-bot",
       "workspace_id" => "T-onboarding",
       "workspace_name" => "Onboarding Workspace",
       "enterprise_id" => "E-onboarding",
@@ -13497,7 +13497,7 @@ defmodule SalixIM.ProviderTest do
 
     assert completed["workspace_id"] == "T-onboarding"
     assert completed["bot_id"] == "B-onboarding"
-    assert completed["bot_username"] == "comma-onboarding-bot"
+    assert completed["bot_username"] == "tilde-onboarding-bot"
 
     {:ok, session_id} = SalixIM.ProviderConnects.agent_group_router_session_id(agent_id, group_id)
     assert {:error, :not_found} = SalixAgent.TestSupport.SessionData.read(agent_id, session_id)
@@ -13514,7 +13514,7 @@ defmodule SalixIM.ProviderTest do
     test "Slack bot identity backfill #{name}", %{tenant: tenant, group_id: group_id} do
       bot_id = "B-#{@suffix}"
       bot_user_id = "Ubot-#{@suffix}"
-      bot_username = "comma-#{@suffix}-bot"
+      bot_username = "tilde-#{@suffix}-bot"
       bot_token = "xoxb-#{@suffix}"
 
       attrs =
@@ -13613,15 +13613,15 @@ defmodule SalixIM.ProviderTest do
         fn rec ->
           Map.merge(rec, %{
             "bot_id" => "B-channel-created",
-            "bot_username" => "comma-channel-bot"
+            "bot_username" => "tilde-channel-bot"
           })
         end
       )
 
     recipient_identity = %{
       "provider" => "slack",
-      "display_name" => "comma-channel-bot",
-      "username" => "comma-channel-bot",
+      "display_name" => "tilde-channel-bot",
+      "username" => "tilde-channel-bot",
       "user_id" => "Ubot",
       "bot_id" => "B-channel-created",
       "app_id" => "A1"
@@ -13851,21 +13851,21 @@ defmodule SalixIM.ProviderTest do
     connect =
       seed_connect(group_id, Ids.new_connect_id(), "slack", %{
         "tenant_id" => tenant,
-        "app_name" => "Comma Slack Recipient",
+        "app_name" => "Tilde Slack Recipient",
         "app_id" => "A1",
         "signing_secret" => secret,
         "workspace_id" => "T1",
         "bot_token" => "xoxb-slack-identity-secret",
         "bot_id" => "B-recipient",
         "bot_user_id" => "Ubot",
-        "bot_username" => "comma_recipient_bot",
+        "bot_username" => "tilde_recipient_bot",
         "oauth_completed_at" => 1
       })
 
     recipient_identity = %{
       "provider" => "slack",
-      "display_name" => "Comma Slack Recipient",
-      "username" => "comma_recipient_bot",
+      "display_name" => "Tilde Slack Recipient",
+      "username" => "tilde_recipient_bot",
       "user_id" => "Ubot",
       "bot_id" => "B-recipient",
       "app_id" => "A1"
@@ -14240,22 +14240,22 @@ defmodule SalixIM.ProviderTest do
     connect =
       seed_connect(group_id, Ids.new_connect_id(), "slack", %{
         "tenant_id" => tenant,
-        "app_name" => "Comma Worker Recipient",
+        "app_name" => "Tilde Worker Recipient",
         "app_id" => "A1",
         "signing_secret" => secret,
         "workspace_id" => "T1",
         "bot_token" => "xoxb-worker-identity-secret",
         "bot_id" => "B-worker-recipient",
         "bot_user_id" => "Ubot",
-        "bot_username" => "comma_worker_recipient_bot",
+        "bot_username" => "tilde_worker_recipient_bot",
         "oauth_completed_at" => 1,
         "inbound_agent_id" => worker["agent_id"]
       })
 
     recipient_identity = %{
       "provider" => "slack",
-      "display_name" => "Comma Worker Recipient",
-      "username" => "comma_worker_recipient_bot",
+      "display_name" => "Tilde Worker Recipient",
+      "username" => "tilde_worker_recipient_bot",
       "user_id" => "Ubot",
       "bot_id" => "B-worker-recipient",
       "app_id" => "A1"
@@ -15745,7 +15745,7 @@ defmodule SalixIM.ProviderTest do
             "body" => %{
               "content" =>
                 Jason.encode!(%{
-                  "text" => "WiFi 密码是 Comma-2026；公司地址是上海市徐汇区 100 号"
+                  "text" => "WiFi 密码是 Tilde-2026；公司地址是上海市徐汇区 100 号"
                 })
             }
           }
@@ -15783,7 +15783,7 @@ defmodule SalixIM.ProviderTest do
                "chat_id" => "oc_history",
                "chat_type" => "group",
                "reply_in_thread" => true,
-               "text" => "WiFi 密码是 Comma-2026；公司地址是上海市徐汇区 100 号"
+               "text" => "WiFi 密码是 Tilde-2026；公司地址是上海市徐汇区 100 号"
              }
            }
          }
@@ -15833,7 +15833,7 @@ defmodule SalixIM.ProviderTest do
     assert reply.params["msg_type"] == "post"
 
     assert SalixIM.Provider.Feishu.Message.text(reply.params) ==
-             "WiFi 密码是 Comma-2026；公司地址是上海市徐汇区 100 号"
+             "WiFi 密码是 Tilde-2026；公司地址是上海市徐汇区 100 号"
 
     {:ok, session_id} = SalixIM.ProviderConnects.agent_group_router_session_id(agent_id, group_id)
 
@@ -15842,7 +15842,7 @@ defmodule SalixIM.ProviderTest do
                {:ok, session} ->
                  content = tool_terminal_content(session.messages, "thread-history")
 
-                 is_binary(content) and String.contains?(content, "Comma-2026") and
+                 is_binary(content) and String.contains?(content, "Tilde-2026") and
                    String.contains?(content, "上海市徐汇区 100 号")
 
                _ ->

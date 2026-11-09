@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { Dialog, DialogTrigger, Modal, ModalOverlay } from "react-aria-components";
 import { createRoot } from "react-dom/client";
-import { AiInput } from "@comma/ui/components/ai-input";
-import { Button } from "@comma/ui/components/Button";
-import { OverlayPortalProvider } from "@comma/ui/components/portal";
-import { Dropdown } from "@comma/ui/components/dropdown";
+import { AiInput } from "@tilde/ui/components/ai-input";
+import { Button } from "@tilde/ui/components/Button";
+import { OverlayPortalProvider } from "@tilde/ui/components/portal";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import {
   Menu,
   MenuItem,
@@ -13,12 +13,12 @@ import {
   SubmenuTrigger,
   CopyContextMenu,
   useTextEditContextMenuState,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import { InlineTextEditor } from "../../src/components/tasks/InlineTextEditor";
 import { InboxActionsMenu } from "../../src/components/inbox/InboxActionsMenu";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import "../../src/styles.css";
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 const navigationItems = Array.from({ length: 72 }, (_, index) => ({
   id: `file-${index}`,
   label: `File ${index}`,

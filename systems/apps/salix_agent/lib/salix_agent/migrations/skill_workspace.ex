@@ -36,7 +36,7 @@ defmodule SalixAgent.Migrations.SkillWorkspace do
 
     with {:ok, agent_ids} <- list_agent_ids() do
       stats = Enum.reduce(agent_ids, zero_counts(), &reduce_agent/2)
-      CommaLog.log("migrate_skill_workspace", stats)
+      TildeLog.log("migrate_skill_workspace", stats)
       finish_run(stats)
     end
   end
@@ -83,7 +83,7 @@ defmodule SalixAgent.Migrations.SkillWorkspace do
           {:cont, {:ok, [root | cleanup], failed}}
 
         {:error, reason} ->
-          CommaLog.log("migrate_skill_workspace_root_failed", %{
+          TildeLog.log("migrate_skill_workspace_root_failed", %{
             agent_id: agent_id,
             root: root,
             reason: inspect(reason)
@@ -500,7 +500,7 @@ defmodule SalixAgent.Migrations.SkillWorkspace do
         %{acc | skipped: acc.skipped + 1}
 
       {:error, reason} ->
-        CommaLog.log("migrate_skill_workspace_agent_failed", %{
+        TildeLog.log("migrate_skill_workspace_agent_failed", %{
           agent_id: agent_id,
           reason: inspect(reason)
         })

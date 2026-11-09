@@ -12,7 +12,7 @@ describe("notification authorization addon candidate paths", () => {
   const cwd = "/untrusted/development-checkout";
   const environmentPath = "/untrusted/environment/authorization.node";
   const explicitPath = "/trusted/explicit/authorization.node";
-  const resourcesPath = "/Applications/Comma.app/Contents/Resources";
+  const resourcesPath = "/Applications/Tilde.app/Contents/Resources";
   const packagedResourcePath = resolve(
     resourcesPath,
     "native/macos",
@@ -68,7 +68,7 @@ describe("notification authorization addon candidate paths", () => {
     expect(candidates).toContain(
       resolve(
         cwd,
-        "clients/apps/electron/native/macos/NotificationAuthorization/build/Release/comma_notification_authorization.node"
+        "clients/apps/electron/native/macos/NotificationAuthorization/build/Release/tilde_notification_authorization.node"
       )
     );
   });

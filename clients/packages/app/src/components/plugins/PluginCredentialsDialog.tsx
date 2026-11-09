@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
 import { useState } from "react";
-import type { Plugin as CommaPlugin } from "@comma/core-client";
+import type { Plugin as TildePlugin } from "@tilde/core-client";
 import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 
 export function PluginCredentialsDialog({
@@ -13,14 +13,14 @@ export function PluginCredentialsDialog({
   onClose,
   onSubmit,
 }: {
-  plugin: CommaPlugin;
-  configuration: NonNullable<CommaPlugin["credentialSetup"]>;
+  plugin: TildePlugin;
+  configuration: NonNullable<TildePlugin["credentialSetup"]>;
   pending: boolean;
   error?: string;
   onClose(): void;
   onSubmit(values: Record<string, string>): void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [value, setValue] = useState("");
   const trimmed = value.trim();
   const valid = trimmed.length > 0 && trimmed.length <= 4096 && !/\s/.test(trimmed);

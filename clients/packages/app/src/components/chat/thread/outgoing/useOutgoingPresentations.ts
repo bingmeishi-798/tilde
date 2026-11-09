@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import {
   resolveOutgoingPresentations,
   type ChatOutgoingLaunch,

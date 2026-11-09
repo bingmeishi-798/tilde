@@ -839,7 +839,7 @@ defmodule BridgeForTeams.SourcedContext.Acquisition do
 
   defp manifest(run, objects, receipts, normalization_revision) do
     %{
-      "schema" => "comma.sourced-context-snapshot-manifest.v1",
+      "schema" => "tilde.sourced-context-snapshot-manifest.v1",
       "run_id" => run.id,
       "workspace_id" => run.source_workspace_id,
       "connect_generation" => run.connect_generation,

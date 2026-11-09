@@ -3,7 +3,7 @@ import {
   type OnboardingPluginConnection,
   type OnboardingPluginList,
   type OnboardingPluginRow,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import { useCallback } from "react";
 import { usePluginInstall } from "../plugins/pluginInstall";
 import type { OnboardingWorkspace } from "./useOnboardingWorkspace";

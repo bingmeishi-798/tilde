@@ -8,7 +8,7 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import { getMenuPointerOffsets } from "../../menu";
 import { MicrophoneFilledIcon } from "../../icons";
 import { OverlayPortalProvider } from "../../portal";
@@ -27,7 +27,7 @@ import {
   AI_INPUT_TEXTAREA_MIN_HEIGHT_PX,
 } from "../styles";
 import type { AiInputAttachment, AiInputProps } from "../types";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const imageSource = (hue: number) =>
   `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='40'%3E%3Crect width='30' height='40' fill='hsl(${hue} 60%25 60%25)'/%3E%3C/svg%3E`;
@@ -585,7 +585,7 @@ describe("AiInput", () => {
     expect(
       screen
         .getByRole("button", { name: "Voice input" })
-        .querySelector("svg[data-comma-icon]")?.innerHTML
+        .querySelector("svg[data-tilde-icon]")?.innerHTML
     ).toBe(iconSvgMarkup(<MicrophoneFilledIcon />));
     expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled();
 

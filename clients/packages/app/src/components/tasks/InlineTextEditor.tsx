@@ -1,5 +1,5 @@
-import { MenuPopover } from "@comma/ui/components/menu";
-import { uiClock } from "@comma/ui/clock";
+import { MenuPopover } from "@tilde/ui/components/menu";
+import { uiClock } from "@tilde/ui/clock";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   Button as AriaButton,
@@ -114,7 +114,7 @@ export function InlineTextEditor({
     <DialogTrigger isOpen={open} onOpenChange={finish}>
       <AriaButton
         ref={triggerRef}
-        className={`comma-inline-editor-trigger ${value ? "text-primary" : "text-quaternary"} ${className}`}
+        className={`tilde-inline-editor-trigger ${value ? "text-primary" : "text-quaternary"} ${className}`}
         data-editing={open ? "true" : undefined}
         isDisabled={disabled}
       >
@@ -122,20 +122,20 @@ export function InlineTextEditor({
       </AriaButton>
       <MenuPopover
         animation="in-place"
-        className="comma-inline-editor-popover"
+        className="tilde-inline-editor-popover"
         selectionAlign={{ items: [{}], selectedIndex: 0, size: "sm", triggerRef }}
         {...(width ? { style: { minWidth: width } } : {})}
       >
         <AriaDialog aria-label={label} className="outline-none">
           <AriaTextField
             aria-label={label}
-            className="comma-inline-editor-row"
+            className="tilde-inline-editor-row"
             onChange={setDraft}
             value={draft}
           >
             <Input
               ref={inputRef}
-              className="comma-inline-field-input"
+              className="tilde-inline-field-input"
               data-testid="inline-text-editor"
               onKeyDown={onKeyDown}
               placeholder={placeholder}

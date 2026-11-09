@@ -3,19 +3,19 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadFileApplicationsAddon } from "../native/macos/FileApplications";
-import { filesListOpenApplicationsResultSchema } from "@comma/native-bridge";
+import { filesListOpenApplicationsResultSchema } from "@tilde/native-bridge";
 import { DownloadsService } from "../src/main/modules/files/downloads";
 
 // Run against the built AppKit addon and real Launch Services, not the sandbox's
-// empty association registry: COMMA_NATIVE_FILE_APPLICATIONS_SMOKE=1 vitest run ...
+// empty association registry: TILDE_NATIVE_FILE_APPLICATIONS_SMOKE=1 vitest run ...
 describe.skipIf(
   process.platform !== "darwin" ||
-    process.env.COMMA_NATIVE_FILE_APPLICATIONS_SMOKE !== "1"
+    process.env.TILDE_NATIVE_FILE_APPLICATIONS_SMOKE !== "1"
 )("real AppKit file associations", () => {
   const addon = loadFileApplicationsAddon({
     binaryPath: resolve(
       process.cwd(),
-      "apps/electron/dist/native/macos/comma-file-applications.node"
+      "apps/electron/dist/native/macos/tilde-file-applications.node"
     ),
   });
 
@@ -47,7 +47,7 @@ describe.skipIf(
   });
 
   it("keeps OS paths inside Main and queries handlers for the actual saved file", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-file-applications-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-file-applications-"));
     const service = new DownloadsService({
       applications: addon,
       openPath: async () => "",

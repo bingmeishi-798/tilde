@@ -2,8 +2,8 @@ import {
   getNativeBridge,
   type MeetingRecorderWindowDrag,
   type MeetingRecorderWindowLayout,
-} from "@comma/native-bridge";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+} from "@tilde/native-bridge";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   useCallback,
   useLayoutEffect,
@@ -30,7 +30,7 @@ const point = (
   screenY: event.screenY,
   reducedMotion:
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    document.documentElement.dataset.commaReducedMotion === "true",
+    document.documentElement.dataset.tildeReducedMotion === "true",
 });
 
 /** Native bounds change at transition boundaries, never on every animation frame. */
@@ -89,7 +89,7 @@ export function useNativeRecorderWindow(
     let layoutKey = "";
     const sample = () => {
       if (!painted || disposed) return;
-      const motion = element.querySelector<HTMLElement>(".comma-recorder-motion");
+      const motion = element.querySelector<HTMLElement>(".tilde-recorder-motion");
       const card = element.querySelector<HTMLElement>('[data-slot="meeting-recorder"]');
       if (!motion || !card) return;
       if (!["recording", "paused"].includes(card.dataset.phase ?? "")) {
@@ -103,7 +103,7 @@ export function useNativeRecorderWindow(
       const targetWidth = Number.parseFloat(
         style.getPropertyValue("--meeting-recorder-width")
       );
-      const notice = card.querySelector(".comma-recorder-notice");
+      const notice = card.querySelector(".tilde-recorder-notice");
       const live =
         !notice && ["recording", "paused"].includes(card.dataset.phase ?? "");
       const liveHeight = live ? 56 : bounds.height;
@@ -140,7 +140,7 @@ export function useNativeRecorderWindow(
       }
       let width = Math.ceil(envelope.width + padding * 2);
       let height = Math.ceil(envelope.height + padding * 2);
-      const popover = document.querySelector<HTMLElement>(".comma-recorder-menu");
+      const popover = document.querySelector<HTMLElement>(".tilde-recorder-menu");
       if (popover !== observedMenu) {
         if (observedMenu) observer.unobserve(observedMenu);
         observedMenu = popover;

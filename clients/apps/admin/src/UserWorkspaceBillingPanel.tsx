@@ -1,6 +1,6 @@
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
-import { ModelIcon } from "@comma/ui/components/model-icons/ModelIcon";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
+import { ModelIcon } from "@tilde/ui/components/model-icons/ModelIcon";
 import type { AdminWorkspaceBilling } from "./adminApi";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
@@ -38,7 +38,7 @@ import {
 import { WorkspaceCloudVmSection } from "./WorkspaceCloudVmSection";
 import { WorkspaceSandboxLimitSection } from "./WorkspaceSandboxLimitSection";
 import { WorkspaceSignalSection } from "./WorkspaceSignalSection";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** A User's default Workspace: its identifiers, credits, agent models, Cloud VM and Signal number. */
 export function UserWorkspaceBillingPanel({

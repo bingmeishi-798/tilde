@@ -54,7 +54,7 @@ defmodule AlertRouter.PostHogTest do
     assert Jason.decode!(body) == %{"disposition" => "duplicate"}
     assert [incident] = Repo.all(Incident)
     assert incident.priority == "P1"
-    assert incident.summary == "Comma Google 登录失败"
+    assert incident.summary == "Tilde Google 登录失败"
     assert [record] = Repo.all(EventRecord)
     rendered = AlertRouter.Slack.Renderer.root(incident, 1, lifecycle_events: [record])
     assert Jason.encode!(rendered) =~ "P1"

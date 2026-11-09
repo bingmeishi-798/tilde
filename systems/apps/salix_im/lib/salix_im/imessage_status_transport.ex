@@ -1,6 +1,6 @@
 defmodule SalixIM.IMessageStatusTransport do
   @moduledoc """
-  Native iMessage typing indicator for a Comma-managed Photon private chat,
+  Native iMessage typing indicator for a Tilde-managed Photon private chat,
   through `POST /spaces/{spaceId}/typing` (`SalixIM.PhotonIMessage.set_typing/3`).
   It is presentation only, not an agent tool or message egress.
 
@@ -63,7 +63,7 @@ defmodule SalixIM.IMessageStatusTransport do
       %{
         component: "salix_im",
         operation: "private_chat_status",
-        surface: "comma",
+        surface: "tilde",
         outcome: outcome
       }
     )

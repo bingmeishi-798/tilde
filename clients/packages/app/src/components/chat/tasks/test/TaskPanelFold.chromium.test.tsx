@@ -1,8 +1,8 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import { initializeCommaI18n } from "@comma/i18n";
-import { render } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { render } from "@tilde/test-utils/render";
 import {
   startTransition,
   useLayoutEffect,
@@ -15,7 +15,7 @@ import { TaskPanelBody, useTaskPanelFold } from "../TaskPanelFold";
 import type { TaskDetailsPopoverProps } from "../TaskDetailsPopover";
 
 beforeEach(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
   // Long enough that a transition the body starts is still running when the
   // test reads it, however slowly the runner's frames come.
   document.documentElement.style.setProperty("--motion-duration-panel-enter", "10s");
@@ -63,7 +63,7 @@ function TaskHost({ width }: { width: number }) {
  */
 const nextReveal = (body: HTMLElement) =>
   new Promise<void>((resolve) => {
-    const inner = body.querySelector<HTMLElement>(".comma-task-panel-inner")!;
+    const inner = body.querySelector<HTMLElement>(".tilde-task-panel-inner")!;
     const onRun = (event: TransitionEvent) => {
       if (event.target !== inner || event.propertyName !== "opacity") return;
       inner.removeEventListener("transitionrun", onRun);
@@ -86,7 +86,7 @@ it("mounts a narrow Task folded, with the thread at full width from the first fr
   // than the breakpoint.
   const view = render(<TaskHost width={600} />);
   const body = view.getByTestId("task-conversation-body");
-  const thread = view.container.querySelector<HTMLElement>(".comma-chat-main")!;
+  const thread = view.container.querySelector<HTMLElement>(".tilde-chat-main")!;
 
   expect(body.dataset.panelOpen).toBe("false");
   // Measuring laid the body out with the open default; folding from it must
@@ -98,7 +98,7 @@ it("mounts a narrow Task folded, with the thread at full width from the first fr
 it("lands a later fold in one layout, with no track transition", async () => {
   const view = render(<TaskHost width={600} />);
   const body = view.getByTestId("task-conversation-body");
-  const thread = view.container.querySelector<HTMLElement>(".comma-chat-main")!;
+  const thread = view.container.querySelector<HTMLElement>(".tilde-chat-main")!;
   expect(body.dataset.panelOpen).toBe("false");
 
   // A sidebar drag or window resize widens the host past the breakpoint. The

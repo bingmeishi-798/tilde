@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ApiResponse } from "../src/host.ts";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const PATH = "/v1/comma/me/recordings/transcribe";
+const PATH = "/v1/tilde/me/recordings/transcribe";
 const result = {
   transcript: "[00:01] Speaker: 会议开始。",
   duration_seconds: 840,

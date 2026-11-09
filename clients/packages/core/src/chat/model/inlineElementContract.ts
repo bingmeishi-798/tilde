@@ -1,4 +1,4 @@
-import { taskStatusBucket } from "@comma/i18n";
+import { taskStatusBucket } from "@tilde/i18n";
 import type {
   ChatDeviceSetupOffer,
   ChatInlineMessagePart,
@@ -8,7 +8,7 @@ import type {
   ChatQuestionChoice,
   ChatQuestionPart,
   ChatQuestionState,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type { SalixContentBlock } from "../api";
 
 type InlineElementPlainTextLabels = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMockComma } from "../mock";
+import { createMockTilde } from "../mock";
 import type { MiniAppDecisionRequest, MiniAppDecisionResult } from "../sdk";
 
 describe("decision calls in local apps", () => {
@@ -13,7 +13,7 @@ describe("decision calls in local apps", () => {
       answers: { relevant: { type: "noul", probability_bp: 9000 } },
     };
     const calls: MiniAppDecisionRequest[] = [];
-    const comma = createMockComma({
+    const tilde = createMockTilde({
       capabilities: ["ai.chat"],
       grants: [],
       aiDecide: (args) => {
@@ -21,29 +21,29 @@ describe("decision calls in local apps", () => {
         return answer;
       },
     });
-    expect(comma.supports("ai.decide")).toBe(true);
-    await expect(comma.ai.decide(request)).rejects.toMatchObject({
+    expect(tilde.supports("ai.decide")).toBe(true);
+    await expect(tilde.ai.decide(request)).rejects.toMatchObject({
       code: "not_granted",
     });
     expect(calls).toEqual([]);
-    comma.mock.setGrants(["ai.chat"]);
-    expect(await comma.ai.decide(request)).toEqual(answer);
-    expect(await comma.ai.chat([{ role: "user", content: "Hello" }])).toEqual({
+    tilde.mock.setGrants(["ai.chat"]);
+    expect(await tilde.ai.decide(request)).toEqual(answer);
+    expect(await tilde.ai.chat([{ role: "user", content: "Hello" }])).toEqual({
       role: "assistant",
       content: "Mock reply to: Hello",
     });
     expect(calls).toEqual([request]);
-    comma.mock.setGrants([]);
-    await expect(comma.ai.decide(request)).rejects.toMatchObject({
+    tilde.mock.setGrants([]);
+    await expect(tilde.ai.decide(request)).rejects.toMatchObject({
       code: "not_granted",
     });
     await expect(
-      comma.ai.chat([{ role: "user", content: "Hello" }])
+      tilde.ai.chat([{ role: "user", content: "Hello" }])
     ).rejects.toMatchObject({ code: "not_granted" });
-    await expect(createMockComma().ai.decide(request)).rejects.toMatchObject({
+    await expect(createMockTilde().ai.decide(request)).rejects.toMatchObject({
       code: "unavailable",
     });
-    const guest = createMockComma({
+    const guest = createMockTilde({
       viewer: { id: "guest", name: "Guest", avatarUrl: null, guest: true },
       aiDecide: () => {
         throw new Error("Guests must not reach the model.");

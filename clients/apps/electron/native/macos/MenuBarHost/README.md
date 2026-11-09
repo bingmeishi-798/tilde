@@ -1,6 +1,6 @@
-# Comma Menu-Bar Host
+# Tilde Menu-Bar Host
 
-This bundled macOS helper (`CommaMenuBarHost.app`) shows the Comma item in the
+This bundled macOS helper (`TildeMenuBarHost.app`) shows the Tilde item in the
 menu bar and its menu. It holds no credential, session, workspace or chat data.
 AppKit tracks a menu on the main thread of its owner process. The main thread of
 this helper is idle, so hovering the menu does not wait for Electron Main.
@@ -12,17 +12,17 @@ macOS keeps the item's place in the menu bar and its Menu Bar setting by that id
 Build it through the Electron package:
 
 ```sh
-pnpm --dir clients --filter @comma/electron build:native
+pnpm --dir clients --filter @tilde/electron build:native
 # The menu-bar helper only:
-pnpm --dir clients --filter @comma/electron build:native:menu-bar
+pnpm --dir clients --filter @tilde/electron build:native:menu-bar
 ```
 
 ## Runtime contract
 
 Electron Main (`NativeStatusMenuService`) starts the helper with only `LANG`,
 `LC_ALL`, `LC_CTYPE` and `PATH`. The helper reads generated, newline-delimited
-frames on stdin (`CommaStatusMenuHostFrame`) and writes generated frames on
-stdout (`CommaStatusMenuClientFrame`). Diagnostics go to stderr.
+frames on stdin (`TildeStatusMenuHostFrame`) and writes generated frames on
+stdout (`TildeStatusMenuClientFrame`). Diagnostics go to stderr.
 
 - Main to the helper: `status-menu.show` and `status-menu.hide`.
 - The helper to Main: `status-menu.ready` once it reads, `status-menu.select`
@@ -72,6 +72,6 @@ cwd candidates are development-only.
 Run the real-process regression:
 
 ```sh
-pnpm --dir clients --filter @comma/electron build:native:menu-bar
+pnpm --dir clients --filter @tilde/electron build:native:menu-bar
 pnpm --dir clients exec vitest run apps/electron/test/native-build.test.ts -t "menu-bar helper"
 ```

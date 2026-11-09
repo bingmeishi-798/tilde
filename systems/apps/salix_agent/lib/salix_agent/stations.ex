@@ -3,10 +3,10 @@ defmodule SalixAgent.Stations do
   Port to still.fail stations enrolled in the agent's workspace.
 
   A station is a user machine that runs still.fail's station service and is
-  enrolled in a Comma workspace (the Station concept in
+  enrolled in a Tilde workspace (the Station concept in
   `docs/architecture/DOMAIN_CONCEPTS.md`). Salix reaches its device tools
-  through the Comma station gateway (`systems/gateway/comma-station-gateway`),
-  which speaks the `comma/tools/1` iroh protocol. Agent tools address a station as a device
+  through the Tilde station gateway (`systems/gateway/tilde-station-gateway`),
+  which speaks the `tilde/tools/1` iroh protocol. Agent tools address a station as a device
   target with `device_id` `"station:<station id>"`; see
   `SalixAgent.Stations.Env` and `SalixAgent.Tools.Stations`.
 

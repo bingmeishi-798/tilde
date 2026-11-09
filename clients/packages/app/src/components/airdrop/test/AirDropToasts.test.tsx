@@ -1,9 +1,9 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import type { AirDropState, AirDropTransfer } from "@comma/native-bridge";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { Toaster } from "@comma/ui/components/toast";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import type { AirDropState, AirDropTransfer } from "@tilde/native-bridge";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { Toaster } from "@tilde/ui/components/toast";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AirDropToasts } from "../AirDropToasts";
@@ -39,10 +39,10 @@ function mountWithState(initial: AirDropState, windowId = "win_main") {
     return () => undefined;
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <Toaster />
       <AirDropToasts />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   return {
     bridge,
@@ -52,7 +52,7 @@ function mountWithState(initial: AirDropState, windowId = "win_main") {
 
 describe("AirDropToasts", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("asks in the destination window, then shows what arrived", async () => {
@@ -158,7 +158,7 @@ describe("AirDropToasts", () => {
     expect(within(strip).getByText("design-assets.zip")).toBeVisible();
 
     // Main keeps the result while the pointer is on it.
-    const card = screen.getByTestId(`comma-airdrop-${requestId}`);
+    const card = screen.getByTestId(`tilde-airdrop-${requestId}`);
     await userEvent.hover(card);
     expect(bridge.airDrop.act).toHaveBeenLastCalledWith({ action: "hold", requestId });
     await userEvent.unhover(card);

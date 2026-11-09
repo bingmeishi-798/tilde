@@ -66,7 +66,7 @@ defmodule Salix.Bindings.AgentAudioTranscriber do
 
   @doc """
   The words of one live dictation segment, 16 kHz mono s16le PCM, as
-  dictation: what `CommaWeb.DictationSocket` sends as the segment's final words.
+  dictation: what `TildeWeb.DictationSocket` sends as the segment's final words.
 
   On short audio the model can answer with a whole made-up request (a second
   of speech gave four sentences about Notion and Slack): words more than
@@ -85,6 +85,10 @@ defmodule Salix.Bindings.AgentAudioTranscriber do
         error
     end
   end
+
+  @doc "Whether the platform transcription tier names a usable ASR model."
+  @spec configured?() :: boolean()
+  def configured?, do: match?({:ok, _llm}, asr_config())
 
   # About 3 for each Han, kana or Hangul character, which says a syllable or
   # more, and 1 for any other letter, digit or mark. Dictation measured 15 to 19
@@ -159,7 +163,7 @@ defmodule Salix.Bindings.AgentAudioTranscriber do
   end
 
   # Quick Chat's words: a request to an assistant, often Chinese with English
-  # product names. The names are Comma's and its integrations' (the Quick Chat
+  # product names. The names are Tilde's and its integrations' (the Quick Chat
   # helper corrects the same ones in its on-device text).
   defp asr_prompt(:dictation) do
     "Transcribe this dictation verbatim as plain text with punctuation. The " <>
@@ -169,7 +173,7 @@ defmodule Salix.Bindings.AgentAudioTranscriber do
       "spoken in, including English words inside Chinese sentences, and write " <>
       "Mandarin in simplified Chinese characters, with one space between Chinese " <>
       "and English words or numbers. Spell these names as written " <>
-      "here: Comma, Feishu, Figma, GitHub, Gmail, Google Calendar, Google Drive, " <>
+      "here: Tilde, Feishu, Figma, GitHub, Gmail, Google Calendar, Google Drive, " <>
       "Google Workspace, Linear, Microsoft Outlook, Notion, Slack. If there is " <>
       "no speech, return an empty string. Do not add commentary, quotes or " <>
       "markdown fences."

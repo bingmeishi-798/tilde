@@ -45,10 +45,10 @@ defmodule SalixCalendar.LocalItemTest do
     assert item["origin"]["kind"] == "local"
     assert item["owner_principal_ref"] == ctx.owner
     assert item["object"]["@type"] == "Event"
-    assert item["object"]["uid"] == "urn:comma:calendar-item:#{item["calendar_item_id"]}"
+    assert item["object"]["uid"] == "urn:tilde:calendar-item:#{item["calendar_item_id"]}"
     assert item["object"]["timeZone"] == "Asia/Tokyo"
     assert item["object"]["privacy"] == "private"
-    assert item["object"]["participants"]["p1"]["x-comma-resolution"] == "unresolved"
+    assert item["object"]["participants"]["p1"]["x-tilde-resolution"] == "unresolved"
     assert item["object"]["participants"]["p1"]["name"] == "XX"
     refute Map.has_key?(item["object"]["participants"]["p1"], "principal_ref")
 

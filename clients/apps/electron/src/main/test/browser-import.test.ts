@@ -150,7 +150,7 @@ function testPlatform(
 
 const roots: string[] = [];
 async function newRoot() {
-  const root = await mkdtemp(join(tmpdir(), "comma-browser-import-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-browser-import-"));
   roots.push(root);
   return root;
 }
@@ -163,7 +163,7 @@ afterEach(async () => {
 });
 
 describe("browser cookie import", () => {
-  it("lists the profiles of a browser with its app icon, and marks one macOS will not let Comma read", async () => {
+  it("lists the profiles of a browser with its app icon, and marks one macOS will not let Tilde read", async () => {
     const root = await newRoot();
     await writeChromeProfile(root, []);
     const icon = "data:image/png;base64,iVBORw0KGgo=";

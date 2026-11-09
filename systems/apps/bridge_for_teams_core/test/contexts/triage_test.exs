@@ -182,7 +182,7 @@ defmodule BridgeForTeams.TriageTest do
 
   defp receipt(connect_id),
     do: %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => connect_id,
       "event_id" => "ev-#{connect_id}",
       "created_at" => 10,

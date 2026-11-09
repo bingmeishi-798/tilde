@@ -40,6 +40,6 @@ The tool waits for a host-app response. On success it returns structured locatio
 ## Rules
 
 - Call `location.request` only when the answer needs precise coordinates. For a city-level answer, such as the weather, ask the user for the city in a text reply.
-- `location.request` is not available in Comma Telegram. Ask for the city in a text reply there.
+- `location.request` is not available in Tilde Telegram. Ask for the city in a text reply there.
 - Do not ask the user to paste coordinates unless `location.request` is unavailable or fails.
 - Use the returned structured latitude, longitude, and accuracy fields directly.

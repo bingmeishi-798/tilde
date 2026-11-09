@@ -13,7 +13,7 @@ type PeerConnection = {
   onClose: (listener: () => void) => void;
 };
 type PeerWindow = Window & {
-  commaNative: {
+  tildeNative: {
     windows: {
       close: (input: { windowId: string }) => Promise<unknown>;
       create: (input: { route: string }) => Promise<unknown>;
@@ -29,8 +29,8 @@ type PeerWindow = Window & {
       ) => void;
     };
   };
-  commaPeerResult?: string;
-  commaPeerClosed?: boolean;
+  tildePeerResult?: string;
+  tildePeerClosed?: boolean;
 };
 
 test.describe("renderer peer channel", () => {
@@ -42,7 +42,7 @@ test.describe("renderer peer channel", () => {
         // A opens a second product window B (S3).
         const windowB = await openedWindow(app, () =>
           windowA.evaluate(() =>
-            (window as unknown as PeerWindow).commaNative.windows.create({
+            (window as unknown as PeerWindow).tildeNative.windows.create({
               route: "/",
             })
           )
@@ -51,7 +51,7 @@ test.describe("renderer peer channel", () => {
         // B exposes a localApi and registers the incoming connection BEFORE A
         // connects, so the broker has a listener to hand the port to.
         await windowB.evaluate(() => {
-          (window as unknown as PeerWindow).commaNative.peers.onConnection(() => {}, {
+          (window as unknown as PeerWindow).tildeNative.peers.onConnection(() => {}, {
             localApi: { echo: (value: string) => `echo:${value}` },
           });
         });
@@ -60,20 +60,20 @@ test.describe("renderer peer channel", () => {
         // disconnect via onClose.
         await windowA.evaluate(async () => {
           const w = window as unknown as PeerWindow;
-          const connection = await w.commaNative.peers.connect({
+          const connection = await w.tildeNative.peers.connect({
             target: { windowId: "win_dynamic_1" },
             localApi: {},
           });
-          w.commaPeerResult = await connection.remote.echo("hi");
+          w.tildePeerResult = await connection.remote.echo("hi");
           connection.onClose(() => {
-            w.commaPeerClosed = true;
+            w.tildePeerClosed = true;
           });
         });
 
         // The RPC round-trip resolved against B's localApi (frames bypass main).
         expect(
           await windowA.evaluate(
-            () => (window as unknown as PeerWindow).commaPeerResult
+            () => (window as unknown as PeerWindow).tildePeerResult
           )
         ).toBe("echo:hi");
 
@@ -81,7 +81,7 @@ test.describe("renderer peer channel", () => {
         // only tears down a renderer target and is not the product BrowserWindow
         // lifecycle this scenario is intended to prove.
         await windowA.evaluate(() =>
-          (window as unknown as PeerWindow).commaNative.windows.close({
+          (window as unknown as PeerWindow).tildeNative.windows.close({
             windowId: "win_dynamic_1",
           })
         );
@@ -89,7 +89,7 @@ test.describe("renderer peer channel", () => {
         await expect
           .poll(() =>
             windowA.evaluate(
-              () => (window as unknown as PeerWindow).commaPeerClosed === true
+              () => (window as unknown as PeerWindow).tildePeerClosed === true
             )
           )
           .toBe(true);

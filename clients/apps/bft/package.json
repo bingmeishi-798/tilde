@@ -1,5 +1,5 @@
 {
-  "name": "@comma/bft",
+  "name": "@tilde/bft",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -11,7 +11,7 @@
     "test:e2e": "playwright test --config playwright.config.ts"
   },
   "dependencies": {
-    "@comma/ui": "workspace:*",
+    "@tilde/ui": "workspace:*",
     "@vitejs/plugin-react": "^6.0.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

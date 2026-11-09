@@ -6,7 +6,7 @@ import {
   paintContextSelectionHighlight,
   snapshotLiveTextSelection,
 } from "../preserveTextSelection";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const selectText = (element: HTMLElement, endOffset: number) => {
   const textNode = element.firstChild;

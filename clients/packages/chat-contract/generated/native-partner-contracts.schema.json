@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "CommaNotchScenePayload": {
+    "TildeNotchScenePayload": {
       "properties": {
         "airDrop": {
           "properties": {
@@ -136,7 +136,7 @@
       },
       "type": "object"
     },
-    "CommaStatusMenuClientFrame": {
+    "TildeStatusMenuClientFrame": {
       "oneOf": [
         {
           "properties": {
@@ -234,7 +234,7 @@
         }
       ]
     },
-    "CommaStatusMenuHostFrame": {
+    "TildeStatusMenuHostFrame": {
       "oneOf": [
         {
           "properties": {
@@ -349,38 +349,38 @@
       ]
     }
   },
-  "$id": "https://comma.afk.surf/schemas/native-partner-contracts-v3.schema.json",
+  "$id": "https://tilde.local/schemas/native-partner-contracts-v3.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "anyOf": [
     {
-      "$ref": "#/$defs/CommaNotchScenePayload"
+      "$ref": "#/$defs/TildeNotchScenePayload"
     },
     {
-      "$ref": "#/$defs/CommaStatusMenuClientFrame"
+      "$ref": "#/$defs/TildeStatusMenuClientFrame"
     },
     {
-      "$ref": "#/$defs/CommaStatusMenuHostFrame"
+      "$ref": "#/$defs/TildeStatusMenuHostFrame"
     }
   ],
-  "title": "Comma native partner contracts",
-  "x-comma-native-protocols": [
+  "title": "Tilde native partner contracts",
+  "x-tilde-native-protocols": [
     {
       "direction": "main-to-native",
       "id": "notch.scene-payload",
-      "schema": "#/$defs/CommaNotchScenePayload",
-      "swiftType": "CommaNotchScenePayload"
+      "schema": "#/$defs/TildeNotchScenePayload",
+      "swiftType": "TildeNotchScenePayload"
     },
     {
       "direction": "native-to-main",
       "id": "status-menu.client-frame",
-      "schema": "#/$defs/CommaStatusMenuClientFrame",
-      "swiftType": "CommaStatusMenuClientFrame"
+      "schema": "#/$defs/TildeStatusMenuClientFrame",
+      "swiftType": "TildeStatusMenuClientFrame"
     },
     {
       "direction": "main-to-native",
       "id": "status-menu.host-frame",
-      "schema": "#/$defs/CommaStatusMenuHostFrame",
-      "swiftType": "CommaStatusMenuHostFrame"
+      "schema": "#/$defs/TildeStatusMenuHostFrame",
+      "swiftType": "TildeStatusMenuHostFrame"
     }
   ]
 }

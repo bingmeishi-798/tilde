@@ -49,7 +49,7 @@ defmodule SalixAgent.Migrations.SplitRuntimeState do
 
     with {:ok, agent_ids} <- list_agent_ids() do
       agent_stats = Enum.reduce(agent_ids, zero_counts(), &reduce_agent/2)
-      CommaLog.log("migrate_split_runtime_state", agent_stats)
+      TildeLog.log("migrate_split_runtime_state", agent_stats)
 
       if agent_stats.failed == 0,
         do: {:ok, agent_stats},
@@ -68,7 +68,7 @@ defmodule SalixAgent.Migrations.SplitRuntimeState do
         %{acc | skipped: acc.skipped + 1}
 
       {:error, reason} ->
-        CommaLog.log("migrate_split_runtime_state_agent_failed", %{
+        TildeLog.log("migrate_split_runtime_state_agent_failed", %{
           agent_id: agent_id,
           reason: inspect(reason)
         })
@@ -127,7 +127,7 @@ defmodule SalixAgent.Migrations.SplitRuntimeState do
         # means the session was already pruned; skip it rather than wedge the
         # whole agent (and keep the surviving sessions + the bot alive).
         {:error, :not_found} ->
-          CommaLog.log("migrate_split_runtime_state_session_missing", %{
+          TildeLog.log("migrate_split_runtime_state_session_missing", %{
             agent_id: agent_id,
             session_id: session_id
           })

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { browserNetworkArgs } from "../../../scripts/test-network-browser.mjs";
 
-const baseURL = process.env.COMMA_BFT_PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4176";
+const baseURL = process.env.TILDE_BFT_PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4176";
 
 // Browser tests for the BFT dashboard SPA. The API is stubbed per test with
 // page.route, so the real client (fetch, zod parsing, routing) runs unchanged.

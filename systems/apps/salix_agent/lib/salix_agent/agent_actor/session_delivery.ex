@@ -217,7 +217,7 @@ defmodule SalixAgent.AgentActor.SessionDelivery do
         :ok
 
       {:ok, :retired} ->
-        CommaLog.log("absorb_internal_control_ignored", %{
+        TildeLog.log("absorb_internal_control_ignored", %{
           agent_id: agent_id,
           kind: control_kind,
           runtime: "retired"

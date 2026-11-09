@@ -44,7 +44,7 @@ def principalValidFuel : Nat → Term → Bool
     match value with
     | .atom "system" => true
     | .tuple [.atom "provider_user", .binary _, .binary _] => true
-    | .tuple [.atom "comma_user", .binary _] | .tuple [.atom "agent", .binary _] => true
+    | .tuple [.atom "tilde_user", .binary _] | .tuple [.atom "agent", .binary _] => true
     | .tuple [.atom "schedule", .binary _, creator] | .tuple [.atom "api_key", .binary _, creator] =>
       principalValidFuel n creator
     | _ => false

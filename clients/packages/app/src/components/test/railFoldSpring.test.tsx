@@ -7,8 +7,8 @@ import type { RailFoldPhase } from "../railFoldSpring";
 // run's loop must not wait on another run's clock.
 async function progressAt(ms: number, frameMs: number) {
   vi.resetModules();
-  const { installUiClock } = await import("@comma/ui/clock");
-  const { createVirtualUiClock } = await import("@comma/ui/clock/virtual");
+  const { installUiClock } = await import("@tilde/ui/clock");
+  const { createVirtualUiClock } = await import("@tilde/ui/clock/virtual");
   const { useRailFoldSpring } = await import("../railFoldSpring");
   const log: { progress: number; phase: RailFoldPhase }[] = [];
   function Fold({ shut }: { shut: boolean }) {

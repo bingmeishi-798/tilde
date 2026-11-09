@@ -153,7 +153,7 @@ test("packaged electron app opens after build", async ({
   browserName: _browserName,
 }, testInfo) => {
   const port = await getFreePort();
-  const userDataDir = await mkdtemp(join(tmpdir(), "comma-electron-packaged-"));
+  const userDataDir = await mkdtemp(join(tmpdir(), "tilde-electron-packaged-"));
   const launchTarget = findPackagedExecutable();
   const appProcess = spawn(
     launchTarget.executable,

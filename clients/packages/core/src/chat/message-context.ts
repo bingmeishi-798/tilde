@@ -3,15 +3,15 @@
 // a window shows them.
 //
 // Bounds: one read per call; the server bounds the page.
-import type { CoreError } from "@comma/core-kernel";
+import type { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "../api.ts";
 import {
-  commaConversationKindSchema,
-  commaPageSchema,
+  tildeConversationKindSchema,
+  tildePageSchema,
   salixMessageSchema,
-} from "../comma/api-schemas.ts";
+} from "../tilde/api-schemas.ts";
 import type { Ctx } from "../ctx.ts";
 import {
   normalizeServerMessages,
@@ -25,7 +25,7 @@ export const messageContextInputSchema = z.object({
   groupId: id,
   conversationId: id,
   messageId: id,
-  conversationKind: commaConversationKindSchema,
+  conversationKind: tildeConversationKindSchema,
 });
 
 export function readMessageContext(
@@ -37,8 +37,8 @@ export function readMessageContext(
     const page = yield* ctx.api.request(
       account,
       "GET",
-      route`/v1/comma/groups/${input.groupId}/conversations/${input.conversationId}/messages/${input.messageId}/context`,
-      commaPageSchema(salixMessageSchema)
+      route`/v1/tilde/groups/${input.groupId}/conversations/${input.conversationId}/messages/${input.messageId}/context`,
+      tildePageSchema(salixMessageSchema)
     );
     return transcriptMessages(
       normalizeServerMessages(

@@ -60,7 +60,7 @@ defmodule BillingTelemetry do
   end
 
   defp normalize_surface(value) when value in [:bridge, "bridge", :bft, "bft"], do: "bft"
-  defp normalize_surface(value) when value in [:comma, "comma"], do: "comma"
+  defp normalize_surface(value) when value in [:tilde, "tilde"], do: "tilde"
   defp normalize_surface(value) when value in [:salix, "salix"], do: "salix"
   defp normalize_surface(value) when value in [:system, "system"], do: "system"
   defp normalize_surface(_value), do: "other"

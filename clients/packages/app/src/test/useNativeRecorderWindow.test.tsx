@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { act, render } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { act, render } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { afterEach, expect, it, vi } from "vitest";
 import { useNativeRecorderWindow } from "../components/useNativeRecorderWindow";
 
@@ -22,7 +22,7 @@ it("keeps the expanded native envelope while the card hovers in and out", async 
     return (
       <div ref={root}>
         <div
-          className="comma-recorder-motion"
+          className="tilde-recorder-motion"
           data-compact={compact || undefined}
           style={
             {

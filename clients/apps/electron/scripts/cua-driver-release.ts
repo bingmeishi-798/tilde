@@ -39,10 +39,10 @@ export const cuaDriverArchives: Record<string, { archive: string; sha256: string
 /**
  * The agent cursor in the brand blue (brand-500, #1040F2), as a theme the
  * driver loads (native/windows/cua-driver). It is Cua's default cursor built
- * by its build_default_theme.py with that fill and the id `comma.brand`, then
+ * by its build_default_theme.py with that fill and the id `tilde.brand`, then
  * compiled by this version's `cua-cursor-theme.exe build`.
  */
-export const cuaCursorTheme = "comma.brand.cua-theme";
+export const cuaCursorTheme = "tilde.brand.cua-theme";
 
 /** The driver and the helpers it starts beside itself (UI Automation worker, cursor theme). */
 export const cuaDriverExecutables = [
@@ -95,7 +95,7 @@ export async function fetchCuaDriver({
     );
   }
 
-  const extractDir = mkdtempSync(join(tmpdir(), "comma-cua-driver-"));
+  const extractDir = mkdtempSync(join(tmpdir(), "tilde-cua-driver-"));
   try {
     // System32's bsdtar reads the .zip; a Git Bash's GNU tar first on PATH would read `C:` as a host.
     const tar =

@@ -36,12 +36,12 @@ defmodule SalixIM.Triage.ActivityProjection do
              raw_bundle
            ),
          summary = %{
-           "schema" => "comma.triage-activity-summary.v1",
+           "schema" => "tilde.triage-activity-summary.v1",
            "as_of_ms" => fence["created_at"],
            "items" => [Map.fetch!(target, "summary")]
          },
          authorization = %{
-           "schema" => "comma.triage-history-read-authorization.v1",
+           "schema" => "tilde.triage-history-read-authorization.v1",
            "tool_name" => "triage_run.get",
            "agent_id" => get_in(raw_bundle, ["product_identity", "salix_agent_id"]),
            "session_id" => run_id,
@@ -117,7 +117,7 @@ defmodule SalixIM.Triage.ActivityProjection do
 
   defp exact_review_artifact?(artifact, sha256) when is_map(artifact) and is_binary(sha256) do
     with true <- Enum.sort(Map.keys(artifact)) == Enum.sort(@review_artifact_keys),
-         "comma.triage-review-artifact.v2" <- artifact["schema"],
+         "tilde.triage-review-artifact.v2" <- artifact["schema"],
          {:ok, bytes} <- CanonicalJSON.encode(artifact),
          true <- CanonicalJSON.sha256(bytes) == sha256,
          %{"status" => "review_only_not_sent"} <- artifact["readback"],
@@ -146,7 +146,7 @@ defmodule SalixIM.Triage.ActivityProjection do
 
       result =
         %{
-          "schema" => "comma.triage-run-history-result.v1",
+          "schema" => "tilde.triage-run-history-result.v1",
           "run_ref" => run_ref,
           "lifecycle_state" => summary["lifecycle_state"],
           "review_state" => summary["review_state"],
@@ -189,7 +189,7 @@ defmodule SalixIM.Triage.ActivityProjection do
       summary = identity_history_summary(run_ref, lifecycle, revision_relation)
 
       result = %{
-        "schema" => "comma.triage-run-history-result.v1",
+        "schema" => "tilde.triage-run-history-result.v1",
         "run_ref" => run_ref,
         "lifecycle_state" => summary["lifecycle_state"],
         "review_state" => summary["review_state"],
@@ -344,7 +344,7 @@ defmodule SalixIM.Triage.ActivityProjection do
       exact_map_keys?(
         event,
         ~w(schema event_id run_id run_sha256 proposal_sha256 event_type causal_event_id receipt observed_at_ms)
-      ) and event["schema"] == "comma.triage-lifecycle-event.v1" and
+      ) and event["schema"] == "tilde.triage-lifecycle-event.v1" and
         ULID.valid?(event["event_id"]) and event["run_id"] == prior_run["run_id"] and
         event["run_sha256"] == sha256(prior_run) and
         event["proposal_sha256"] == sha256(prior_run["decision"]) and
@@ -356,7 +356,7 @@ defmodule SalixIM.Triage.ActivityProjection do
             event["event_id"]
           ) and
         exact_map_keys?(receipt, ~w(schema status reviewer_ref reviewed_at_ms)) and
-        receipt["schema"] == "comma.triage-review-receipt.v1" and
+        receipt["schema"] == "tilde.triage-review-receipt.v1" and
         nonempty?(receipt["reviewer_ref"]) and
         positive_integer?(receipt["reviewed_at_ms"]) and
         event["observed_at_ms"] == receipt["reviewed_at_ms"]
@@ -379,7 +379,7 @@ defmodule SalixIM.Triage.ActivityProjection do
         exact_map_keys?(
           receipt,
           ~w(schema status successor_proposal_ref successor_proposal_sha256 superseded_at_ms)
-        ) and receipt["schema"] == "comma.triage-supersession-receipt.v1" and
+        ) and receipt["schema"] == "tilde.triage-supersession-receipt.v1" and
         receipt["status"] == "superseded" and
         receipt["successor_proposal_ref"] == "triage-proposal://current/p002" and
         valid_sha256?(receipt["successor_proposal_sha256"]) and
@@ -413,7 +413,7 @@ defmodule SalixIM.Triage.ActivityProjection do
     exact_map_keys?(
       event,
       ~w(schema event_id run_id run_sha256 proposal_sha256 event_type causal_event_id receipt observed_at_ms)
-    ) and event["schema"] == "comma.triage-lifecycle-event.v1" and
+    ) and event["schema"] == "tilde.triage-lifecycle-event.v1" and
       ULID.valid?(event["event_id"]) and event["run_id"] == prior_run["run_id"] and
       event["run_sha256"] == sha256(prior_run) and
       event["proposal_sha256"] == sha256(prior_run["decision"]) and
@@ -436,12 +436,12 @@ defmodule SalixIM.Triage.ActivityProjection do
     exact_map_keys?(
       authorization,
       ~w(schema tool_name agent_id session_id tenant_id group_id role runtime_kind history_summary history_targets)
-    ) and authorization["schema"] == "comma.triage-history-read-authorization.v1" and
+    ) and authorization["schema"] == "tilde.triage-history-read-authorization.v1" and
       authorization["tool_name"] == "triage_run.get" and
       authorization["runtime_kind"] == "internal" and
       Enum.all?(~w(agent_id session_id tenant_id group_id role), &nonempty?(authorization[&1])) and
       match?(
-        %{"schema" => "comma.triage-activity-summary.v1", "items" => [_]},
+        %{"schema" => "tilde.triage-activity-summary.v1", "items" => [_]},
         authorization["history_summary"]
       ) and
       match?([%{"run_ref" => "triage-run://current/r001"}], authorization["history_targets"])

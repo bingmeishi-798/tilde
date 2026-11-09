@@ -12,7 +12,7 @@ import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components
 import { uiClock, type CancelUiTimer } from "../../clock";
 import { commandPaletteLayout, motionDuration, spacing } from "../../tokens";
 import { XIcon } from "../icons";
-import { CommaLogoAnimation } from "../comma-mascot/CommaLogoAnimation";
+import { TildeLogoAnimation } from "../tilde-mascot/TildeLogoAnimation";
 import { NativeSurfaceSuppressor } from "../native-surface/NativeSurfaceSuppressor";
 import { ScrollArea } from "../scroll-area";
 import { cx, definedProps } from "../utils";
@@ -100,12 +100,12 @@ const defaultFooterHints: readonly CommandPaletteFooterHint[] = [
 ];
 
 const overlayClassName =
-  "comma-command-palette-overlay fixed inset-0 z-[var(--z-index-modal-overlay)] flex items-center justify-center p-xl outline-none @max-[480px]/comma-window:p-md";
+  "tilde-command-palette-overlay fixed inset-0 z-[var(--z-index-modal-overlay)] flex items-center justify-center p-xl outline-none @max-[480px]/tilde-window:p-md";
 
-const modalClassName = "comma-command-palette-modal flex outline-none";
+const modalClassName = "tilde-command-palette-modal flex outline-none";
 
 const dialogClassName =
-  "comma-command-palette-dialog flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border-[length:var(--border-width-0-5)] " +
+  "tilde-command-palette-dialog flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border-[length:var(--border-width-0-5)] " +
   "border-primary bg-main-panel-bg text-primary shadow-3xl outline-none";
 
 const previewViewportQuery = `(min-width: ${commandPaletteLayout.previewMinViewportWidth}px)`;
@@ -165,7 +165,7 @@ const CommandPaletteItemView = <TValue extends string>({
     {item.icon ? (
       <span
         aria-hidden="true"
-        className="comma-icon-slot mt-xxs flex size-2xl shrink-0 items-center justify-center text-fg-tertiary transition-colors duration-[50ms] group-data-[selected=true]:text-fg-secondary motion-reduce:transition-none [&_svg]:size-full"
+        className="tilde-icon-slot mt-xxs flex size-2xl shrink-0 items-center justify-center text-fg-tertiary transition-colors duration-[50ms] group-data-[selected=true]:text-fg-secondary motion-reduce:transition-none [&_svg]:size-full"
         data-slot="command-palette-item-icon"
       >
         {item.icon}
@@ -197,7 +197,7 @@ const CommandPaletteItemView = <TValue extends string>({
     </span>
     {item.meta ? (
       <span
-        className="shrink-0 whitespace-nowrap text-sm font-regular text-quaternary @max-[384px]/comma-window:hidden"
+        className="shrink-0 whitespace-nowrap text-sm font-regular text-quaternary @max-[384px]/tilde-window:hidden"
         data-slot="command-palette-item-meta"
       >
         {item.meta}
@@ -500,7 +500,7 @@ export function CommandPalette<TValue extends string = string>({
               />
               <button
                 aria-label={closeLabel}
-                className="comma-icon-slot inline-flex size-2xl shrink-0 items-center justify-center rounded-sm text-fg-tertiary outline-none [--button-press-scale:var(--motion-scale-tactile-pressed)] hover:bg-sidebar-bg-item hover:text-secondary focus-visible:shadow-focus-gray-shadow-xs [&_svg]:size-full"
+                className="tilde-icon-slot inline-flex size-2xl shrink-0 items-center justify-center rounded-sm text-fg-tertiary outline-none [--button-press-scale:var(--motion-scale-tactile-pressed)] hover:bg-sidebar-bg-item hover:text-secondary focus-visible:shadow-focus-gray-shadow-xs [&_svg]:size-full"
                 data-slot="command-palette-close"
                 onClick={() => handleOpenChange(false)}
                 onKeyDown={(event) => {
@@ -520,10 +520,10 @@ export function CommandPalette<TValue extends string = string>({
             >
               <div
                 className={cx(
-                  "comma-command-palette-content h-full min-h-0",
+                  "tilde-command-palette-content h-full min-h-0",
                   (hasScrollableResults || showPreview) &&
-                    "comma-command-palette-content--inset",
-                  showPreview && "comma-command-palette-content--split"
+                    "tilde-command-palette-content--inset",
+                  showPreview && "tilde-command-palette-content--split"
                 )}
                 data-has-preview={showPreview ? "true" : "false"}
                 data-slot="command-palette-content"
@@ -535,7 +535,7 @@ export function CommandPalette<TValue extends string = string>({
                     label={loadingLabel}
                     {...definedProps({ progress: loadingProgress })}
                   >
-                    <CommaLogoAnimation
+                    <TildeLogoAnimation
                       style={{ color: "inherit" }}
                       aria-hidden="true"
                     />
@@ -599,7 +599,7 @@ export function CommandPalette<TValue extends string = string>({
 
                 {showPreview ? (
                   <div
-                    className="comma-command-palette-preview min-h-0 min-w-0"
+                    className="tilde-command-palette-preview min-h-0 min-w-0"
                     data-slot="command-palette-preview"
                     {...definedProps({
                       "aria-label": previewLabel,

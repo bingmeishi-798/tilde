@@ -51,7 +51,7 @@ defmodule SalixIM.Triage.WorkerSelection do
            get_in(context, ["slack_context", "decision_target"]) do
       {:ok,
        %{
-         "schema" => "comma.triage-product-decision.v2",
+         "schema" => "tilde.triage-product-decision.v2",
          "communication" => pending_communication(),
          "companion_reaction" => nil,
          "context_candidates" => [],
@@ -110,7 +110,7 @@ defmodule SalixIM.Triage.WorkerSelection do
 
         {:ok, selected} ->
           case Map.fetch(by_alias, selected) do
-            {:ok, "comma-agent://" <> worker_id = ref} when worker_id != "" ->
+            {:ok, "tilde-agent://" <> worker_id = ref} when worker_id != "" ->
               if ref in available,
                 do: {:cont, {:ok, [Map.put(delegation, "worker_ref", ref) | acc]}},
                 else: {:halt, {:error, :invalid_investigation_worker}}

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Button } from "@comma/ui/components/Button";
-import { SettingsDialog, createSettingsRegistry } from "@comma/ui/components/settings";
-import { useCommaMessages } from "@comma/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { SettingsDialog, createSettingsRegistry } from "@tilde/ui/components/settings";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useComputeSettingsController } from "./useComputeSettingsController";
 import { ComputeSettingsView } from "./ComputeSettingsView";
 
 export function LocalComputeLoginEntry() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [open, setOpen] = useState(false);
   const controller = useComputeSettingsController(false, open);
   const local = controller.local;

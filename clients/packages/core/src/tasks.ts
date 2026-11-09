@@ -11,8 +11,8 @@
 //
 // A list asked with `hosted` takes in the Tasks the workspace's stations host (station-tasks.ts keeps them, while such
 // a list is shown), each among the others by its last change: one list, whichever kept a Task.
-import { taskStatusBucket, taskStatusFailed } from "@comma/i18n";
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { taskStatusBucket, taskStatusFailed } from "@tilde/i18n";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
@@ -21,8 +21,8 @@ import {
   taskListEventSchema,
   taskPageSchema,
   type TaskConversation,
-} from "./comma/schemas.ts";
-import { taskLoop } from "./comma/task-loop.ts";
+} from "./tilde/schemas.ts";
+import { taskLoop } from "./tilde/task-loop.ts";
 import type {
   ProductInboxItem,
   ProductInboxListResult,
@@ -380,7 +380,7 @@ export class Tasks {
   }
 
   /**
-   * Brings over, once per account, the Tasks the host kept before the core (Electron's `comma.sqlite`), for the
+   * Brings over, once per account, the Tasks the host kept before the core (Electron's `tilde.sqlite`), for the
    * workspaces the core has not read itself: the list shows offline on the first start after the update too.
    */
   #importLegacy(): Effect.Effect<void> {
@@ -493,7 +493,7 @@ export class Tasks {
         this.#invalidate();
         return;
       }
-      const path = `${route`/v1/comma/groups/${workspace.group_id}/conversations`}?archive=include&limit=${LIMIT}`;
+      const path = `${route`/v1/tilde/groups/${workspace.group_id}/conversations`}?archive=include&limit=${LIMIT}`;
       const page = yield* this.#get(
         account,
         path,
@@ -503,7 +503,7 @@ export class Tasks {
       if (conversations.length > 0) {
         const exact = yield* this.#get(
           account,
-          `${route`/v1/comma/groups/${workspace.group_id}/task-summaries`}?ids=${encodeURIComponent(conversations.join(","))}`,
+          `${route`/v1/tilde/groups/${workspace.group_id}/task-summaries`}?ids=${encodeURIComponent(conversations.join(","))}`,
           taskPageSchema(taskConversationSchema)
         );
         const ids = new Set(conversations);
@@ -604,7 +604,7 @@ export class Tasks {
       const kept = account.doc<Kept>(doc(wanted))?.value;
       const cursor = kept?.pages.at(-1)?.nextCursor;
       if (!workspace || !kept || !cursor) return;
-      const path = `${route`/v1/comma/groups/${workspace.group_id}/conversations`}?archive=include&limit=${LIMIT}&cursor=${encodeURIComponent(cursor)}`;
+      const path = `${route`/v1/tilde/groups/${workspace.group_id}/conversations`}?archive=include&limit=${LIMIT}&cursor=${encodeURIComponent(cursor)}`;
       const page = yield* ctx.api.request(
         account,
         "GET",
@@ -657,13 +657,12 @@ export class Tasks {
     state.streaming = workspace.group_id;
     const ctx = this.#ctx;
     // `with=station_tasks`: the stream also says when the group's stations changed their Tasks (station-tasks.ts).
-    const path = `${route`/v1/comma/groups/${workspace.group_id}/conversations/events`}?with=station_tasks`;
+    const path = `${route`/v1/tilde/groups/${workspace.group_id}/conversations/events`}?with=station_tasks`;
     let lastVersion: string | undefined;
     let backoff = 0;
     const once = Effect.scoped(
       Effect.gen({ self: this }, function* () {
         const body = yield* ctx.api.stream(account, path);
-        backoff = 0;
         yield* readEvents(body, (value) =>
           Effect.gen({ self: this }, function* () {
             const event = taskListEventSchema.safeParse(value);
@@ -690,6 +689,7 @@ export class Tasks {
               this.#refresh(account, workspace.id, Priority.shown, [])
             );
             if (Result.isFailure(read)) return yield* Effect.fail(read.failure);
+            backoff = 0;
           })
         );
       })

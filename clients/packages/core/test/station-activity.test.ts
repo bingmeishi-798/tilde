@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type {
   StationChatsValue,
@@ -28,16 +28,16 @@ function setup() {
   host.stationMesh = stations.ports;
   const seconds = () => Math.floor(time.now() / 1000);
   host.api
-    .on("GET", "/v1/comma/stations/me", {
+    .on("GET", "/v1/tilde/stations/me", {
       user: { id: "user-1", email: ME, name: "Ada" },
       workspaces: [{ id: WS, name: "Main", role: "owner" }],
       relay_urls: [],
     })
-    .on("GET", `/v1/comma/workspaces/${WS}/stations`, {
+    .on("GET", `/v1/tilde/workspaces/${WS}/stations`, {
       stations: [{ id: "st_a", name: "Studio", version: "1", online: true }],
     })
-    .onStream(`/v1/comma/workspaces/${WS}/stations/events`)
-    .on("POST", `/v1/comma/workspaces/${WS}/station-credential`, (request) =>
+    .onStream(`/v1/tilde/workspaces/${WS}/stations/events`)
+    .on("POST", `/v1/tilde/workspaces/${WS}/station-credential`, (request) =>
       json(200, {
         credential: fakeCredential({
           ws: WS,

@@ -1,8 +1,8 @@
 const CHAT_MESSAGE_ARTICLE_SELECTOR = [
   'article[data-slot="chat-assistant-output"]',
-  "article.comma-chat-message-assistant",
+  "article.tilde-chat-message-assistant",
   'article[data-slot="chat-user-output"]',
-  "article.comma-chat-message-user",
+  "article.tilde-chat-message-user",
 ].join(", ");
 /**
  * Trailing furniture inside a message article. It is real text in the DOM but
@@ -10,21 +10,21 @@ const CHAT_MESSAGE_ARTICLE_SELECTOR = [
  * it.
  */
 const CHAT_MESSAGE_CHROME_SELECTOR = [
-  ".comma-chat-block-extras",
-  ".comma-chat-message-actions",
-  ".comma-chat-failed-row",
-  ".comma-chat-user-bubble-toggle-row",
+  ".tilde-chat-block-extras",
+  ".tilde-chat-message-actions",
+  ".tilde-chat-failed-row",
+  ".tilde-chat-user-bubble-toggle-row",
 ].join(", ");
 const CHAT_MESSAGE_INTERACTIVE_SELECTOR = [
-  ".comma-inline-task",
+  ".tilde-inline-task",
   "a[href]",
   "button",
   "input",
   "select",
   "textarea",
   '[contenteditable="true"]',
-  ".comma-chat-message-actions",
-  ".comma-chat-block-extras",
+  ".tilde-chat-message-actions",
+  ".tilde-chat-block-extras",
 ].join(", ");
 
 function eventTargetElement(target: EventTarget | null): Element | null {
@@ -233,7 +233,7 @@ export function resolveChatSelectionQuote(root: Element): ChatSelectionQuote | n
 function isUserMessageArticle(article: HTMLElement) {
   return (
     article.dataset.slot === "chat-user-output" ||
-    article.classList.contains("comma-chat-message-user")
+    article.classList.contains("tilde-chat-message-user")
   );
 }
 

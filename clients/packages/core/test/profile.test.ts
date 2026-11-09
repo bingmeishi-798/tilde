@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ProfileValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,7 +12,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const PATH = "/v1/comma/me/profile";
+const PATH = "/v1/tilde/me/profile";
 const ada = {
   id: "usr_ada",
   email: "ada@example.com",
@@ -97,7 +97,7 @@ describe("the account's profile", () => {
 
   it("sends an avatar as multipart form data", async () => {
     const t = setup();
-    t.api.on("PUT", "/v1/comma/me/avatar", { ...ada, avatar_id: "avt_1" });
+    t.api.on("PUT", "/v1/tilde/me/avatar", { ...ada, avatar_id: "avt_1" });
     const shown = t.watch({ topic: "profile" });
     const saved = t.client.call("profile.uploadAvatar", {
       bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
@@ -108,7 +108,7 @@ describe("the account's profile", () => {
     expect(await saved).toMatchObject({ avatar_id: "avt_1" });
     await t.time.pass(100);
     expect(shown().profile).toMatchObject({ avatar_id: "avt_1" });
-    const sent = t.api.seen("PUT", "/v1/comma/me/avatar")[0]!;
+    const sent = t.api.seen("PUT", "/v1/tilde/me/avatar")[0]!;
     const type = sent.headers!.find(([k]) => k === "content-type")![1];
     const boundary = /boundary=(.+)$/.exec(type)![1]!;
     const text = new TextDecoder("latin1").decode(sent.body as Uint8Array);
@@ -185,10 +185,10 @@ describe("a change to the profile", () => {
   it("shows a new avatar from its bytes while it uploads, then the saved one", async () => {
     const t = setup();
     t.api.on("GET", PATH, ada);
-    t.api.on("PUT", "/v1/comma/me/avatar", { ...ada, avatar_id: "avt_1" });
+    t.api.on("PUT", "/v1/tilde/me/avatar", { ...ada, avatar_id: "avt_1" });
     const shown = t.watch({ topic: "profile" });
     await t.time.pass(100);
-    const release = t.api.hold("PUT", "/v1/comma/me/avatar");
+    const release = t.api.hold("PUT", "/v1/tilde/me/avatar");
     const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
     const saved = t.client.call("profile.uploadAvatar", { bytes, type: "image/png" });
     await t.time.pass(100);
@@ -197,7 +197,7 @@ describe("a change to the profile", () => {
     const read = t.client.call("files.read", { source: "avatar", revision });
     await t.time.pass(100);
     expect(await read).toEqual({ bytes, type: "image/png" });
-    expect(t.api.seen("GET", `/v1/comma/me/avatar/${revision}`)).toHaveLength(0);
+    expect(t.api.seen("GET", `/v1/tilde/me/avatar/${revision}`)).toHaveLength(0);
     release();
     await t.time.pass(100);
     await saved;
@@ -208,17 +208,17 @@ describe("a change to the profile", () => {
     const lateFails = expect(late).rejects.toMatchObject({ code: "not_found" });
     await t.time.pass(100);
     await lateFails;
-    expect(t.api.seen("GET", `/v1/comma/me/avatar/${revision}`)).toHaveLength(0);
+    expect(t.api.seen("GET", `/v1/tilde/me/avatar/${revision}`)).toHaveLength(0);
   });
 
   it("puts the saved avatar back when an upload or a removal is refused", async () => {
     const t = setup();
     t.api.on("GET", PATH, { ...ada, avatar_id: "avt_1" });
-    t.api.on("PUT", "/v1/comma/me/avatar", json(413, { error: "too_large" }));
-    t.api.on("DELETE", "/v1/comma/me/avatar", json(500, { error: "unavailable" }));
+    t.api.on("PUT", "/v1/tilde/me/avatar", json(413, { error: "too_large" }));
+    t.api.on("DELETE", "/v1/tilde/me/avatar", json(500, { error: "unavailable" }));
     const shown = t.watch({ topic: "profile" });
     await t.time.pass(100);
-    const release = t.api.hold("DELETE", "/v1/comma/me/avatar");
+    const release = t.api.hold("DELETE", "/v1/tilde/me/avatar");
     const removed = t.client.call("profile.removeAvatar", {});
     const removalFails = expect(removed).rejects.toMatchObject({ status: 500 });
     await t.time.pass(100);
@@ -243,7 +243,7 @@ describe("the account's avatar", () => {
   it("is removed, and every surface shows the saved profile", async () => {
     const t = setup();
     t.api.on("GET", PATH, { ...ada, avatar_id: "avt_1" });
-    t.api.on("DELETE", "/v1/comma/me/avatar", ada);
+    t.api.on("DELETE", "/v1/tilde/me/avatar", ada);
     const shown = t.watch({ topic: "profile" });
     await t.time.pass(100);
     const removed = t.client.call("profile.removeAvatar", {});

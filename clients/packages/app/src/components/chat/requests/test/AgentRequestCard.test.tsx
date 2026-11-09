@@ -1,6 +1,6 @@
-import type { AgentRequest } from "@comma/core-client";
-import { act, render, screen, within } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { AgentRequest } from "@tilde/core-client";
+import { act, render, screen, within } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRequestCard } from "../AgentRequestCard";

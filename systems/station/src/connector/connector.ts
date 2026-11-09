@@ -39,14 +39,14 @@ import { makeWebSocketWriter } from "./websocket-writer.ts";
 import { Sockets as SocketsService } from "./sockets.ts";
 import { RuntimeInventory } from "./runtime-inventory.ts";
 import { MAX_RUNTIME_TARGETS, type RuntimeTarget, discoverAgentRuntimeTargets, runtimeObservation } from "./runtime-discovery.ts";
-import { COMMA_CLIENT_CONTROL_TOKEN_ENV, COMMA_CLIENT_CONTROL_URL_ENV, ClientControl, liveClientControl } from "./comma-client-cli.ts";
+import { TILDE_CLIENT_CONTROL_TOKEN_ENV, TILDE_CLIENT_CONTROL_URL_ENV, ClientControl, liveClientControl } from "./tilde-client-cli.ts";
 
 export type { Message } from "./message.ts";
 export type { Session } from "./session.ts";
 export { MAX_CONCURRENT_STREAM_WRITES, MAX_PENDING_WRITE_STREAMS, CONNECTION_DRAIN_TIMEOUT } from "./session.ts";
 export { MAX_FILE_BYTES } from "./fs-methods.ts";
 export { recoverableRequest, requestFingerprint } from "./request-operations.ts";
-export { ClientControl } from "./comma-client-cli.ts";
+export { ClientControl } from "./tilde-client-cli.ts";
 
 export const REQUEST_EXECUTION_SLOP_MS = 5_000;
 export const WEBSOCKET_WRITE_TIMEOUT = Duration.seconds(20);
@@ -167,7 +167,7 @@ export type StationRelay = {
 
 /** A packet through Salix in a binary frame: kind 1, the peer's 32-byte endpoint id, the packet. */
 export const RELAY_FRAME = 1;
-export const relayChallengeMessage = (runId: string, challenge: string) => Buffer.from(`comma-salix-relay-v1:${runId}:${challenge}`);
+export const relayChallengeMessage = (runId: string, challenge: string) => Buffer.from(`tilde-salix-relay-v1:${runId}:${challenge}`);
 
 export function makeConnector(input: Partial<ConnectorConfig> = {}, services?: Layer.Layer<any>, station: StationParts = {}) {
   const cfg: ConnectorConfig = { ...defaultConfig(), ...input };
@@ -882,19 +882,19 @@ export function makeConnector(input: Partial<ConnectorConfig> = {}, services?: L
       if (message === null || typeof message !== "object" || Array.isArray(message)) {
         return yield* Effect.fail(new Error("message must be a JSON-RPC object"));
       }
-      const endpoint = (cfg.env[COMMA_CLIENT_CONTROL_URL_ENV] ?? "").trim().replace(/\/+$/, "");
-      const token = cfg.env[COMMA_CLIENT_CONTROL_TOKEN_ENV] ?? "";
-      if (!endpoint || !token) return yield* Effect.fail(new Error("the Comma app is not running on this device"));
+      const endpoint = (cfg.env[TILDE_CLIENT_CONTROL_URL_ENV] ?? "").trim().replace(/\/+$/, "");
+      const token = cfg.env[TILDE_CLIENT_CONTROL_TOKEN_ENV] ?? "";
+      if (!endpoint || !token) return yield* Effect.fail(new Error("the Tilde app is not running on this device"));
       const provided = yield* Effect.serviceOption(ClientControl);
       const control = provided._tag === "Some" ? provided.value : yield* Effect.provide(Effect.service(ClientControl), liveClientControl(endpoint));
-      if (!control.mcp) return yield* Effect.fail(new Error("the Comma app does not serve MCP"));
+      if (!control.mcp) return yield* Effect.fail(new Error("the Tilde app does not serve MCP"));
       // A tool call that got no answer may still have been made (a message sent, an event created): the error says so,
       // and the request to Main is aborted.
       const reply = yield* control.mcp(token, server, message).pipe(
         Effect.timeoutOrElse({
           duration: CLIENT_MCP_TIMEOUT,
           orElse: () =>
-            Effect.fail(new Error(`the Comma app did not answer in ${Duration.toSeconds(CLIENT_MCP_TIMEOUT)} seconds; a change it was making may or may not have been made`)),
+            Effect.fail(new Error(`the Tilde app did not answer in ${Duration.toSeconds(CLIENT_MCP_TIMEOUT)} seconds; a change it was making may or may not have been made`)),
         }),
       );
       return { message: reply };
@@ -1422,7 +1422,7 @@ const permissionRequired = (target: RuntimeTarget): Record<string, unknown> => (
   ready: false,
   status: "unavailable",
   readiness_issue: "permission_required",
-  readiness_message: "Set Access to Full in Comma Settings > Devices to use this agent.",
+  readiness_message: "Set Access to Full in Tilde Settings > Devices to use this agent.",
 });
 
 /** A standalone device's access from before the computer's value: "" (operations allowed) or local_file_read; null when none was stored. */

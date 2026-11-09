@@ -8,7 +8,7 @@ defmodule SystemsObservability.DomainRuntimeMetricsTest do
       SystemsObservability.Metrics.enabled_metrics([
         :alert_router,
         :bridge_for_teams,
-        :comma_product,
+        :tilde_product,
         :salix
       ])
 
@@ -71,18 +71,18 @@ defmodule SystemsObservability.DomainRuntimeMetricsTest do
   end
 
   test "profile avatar metrics classify the local S3 adapter" do
-    previous = Application.get_env(:comma_core, :profile_avatar)
-    Application.put_env(:comma_core, :profile_avatar, adapter: Comma.ProfileAvatar.Storage.S3)
+    previous = Application.get_env(:tilde_core, :profile_avatar)
+    Application.put_env(:tilde_core, :profile_avatar, adapter: Tilde.ProfileAvatar.Storage.S3)
 
     on_exit(fn ->
       if previous == nil do
-        Application.delete_env(:comma_core, :profile_avatar)
+        Application.delete_env(:tilde_core, :profile_avatar)
       else
-        Application.put_env(:comma_core, :profile_avatar, previous)
+        Application.put_env(:tilde_core, :profile_avatar, previous)
       end
     end)
 
-    CommaProduct.Telemetry.emit_operation(
+    TildeProduct.Telemetry.emit_operation(
       :profile_avatar_put_finish,
       :ok,
       System.convert_time_unit(10, :millisecond, :native)
@@ -91,7 +91,7 @@ defmodule SystemsObservability.DomainRuntimeMetricsTest do
     scrape = TelemetryMetricsPrometheus.Core.scrape(@reporter)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="profile_avatar_put_finish",outcome="ok",provider="s3"} 1)
+             ~s(tilde_product_operations_total{operation="profile_avatar_put_finish",outcome="ok",provider="s3"} 1)
   end
 
   test "native Triage phase and recovery signals reach the shared scrape" do
@@ -223,21 +223,21 @@ defmodule SystemsObservability.DomainRuntimeMetricsTest do
     BridgeForTeams.Telemetry.emit_operation(:sso, "ok", duration)
     BridgeForTeams.Telemetry.emit_operation(:sso, "error", duration, %{provider: "lark"})
 
-    CommaProduct.Telemetry.emit_backlog_retry(:comma_external)
-    CommaProduct.Telemetry.emit_backlog_terminal_failure(:comma_external)
-    CommaProduct.Telemetry.emit_backlog_sample(:comma_external, 3, 12.5)
+    TildeProduct.Telemetry.emit_backlog_retry(:tilde_external)
+    TildeProduct.Telemetry.emit_backlog_terminal_failure(:tilde_external)
+    TildeProduct.Telemetry.emit_backlog_sample(:tilde_external, 3, 12.5)
 
-    CommaProduct.Telemetry.emit_admin_command("create_user", :ok, duration)
-    CommaProduct.Telemetry.emit_operation(:profile_avatar_put_start, :ok, duration)
-    CommaProduct.Telemetry.emit_operation(:profile_avatar_put_finish, :timeout, duration)
-    CommaProduct.Telemetry.emit_operation(:profile_avatar_put_cancel, :ok, duration)
-    CommaProduct.Telemetry.emit_operation(:profile_avatar_get, :not_found, duration)
-    CommaProduct.Telemetry.emit_operation(:synchronicity_provision, :ok, duration)
-    CommaProduct.Telemetry.emit_operation(:synchronicity_enroll, :conflict, duration)
-    CommaProduct.Telemetry.emit_operation(:google_desktop_exchange, :unavailable, duration)
+    TildeProduct.Telemetry.emit_admin_command("create_user", :ok, duration)
+    TildeProduct.Telemetry.emit_operation(:profile_avatar_put_start, :ok, duration)
+    TildeProduct.Telemetry.emit_operation(:profile_avatar_put_finish, :timeout, duration)
+    TildeProduct.Telemetry.emit_operation(:profile_avatar_put_cancel, :ok, duration)
+    TildeProduct.Telemetry.emit_operation(:profile_avatar_get, :not_found, duration)
+    TildeProduct.Telemetry.emit_operation(:synchronicity_provision, :ok, duration)
+    TildeProduct.Telemetry.emit_operation(:synchronicity_enroll, :conflict, duration)
+    TildeProduct.Telemetry.emit_operation(:google_desktop_exchange, :unavailable, duration)
 
     Salix.Telemetry.emit_vm_transition(
-      %{surface: "comma", provider: "cloudflare"},
+      %{surface: "tilde", provider: "cloudflare"},
       "pending",
       "ready"
     )
@@ -377,49 +377,49 @@ defmodule SystemsObservability.DomainRuntimeMetricsTest do
     assert scrape =~ "bft_operations_duration_seconds_bucket"
 
     assert scrape =~
-             ~s(comma_product_backlog_retries_total{queue="comma_external"} 1)
+             ~s(tilde_product_backlog_retries_total{queue="tilde_external"} 1)
 
     assert scrape =~
-             ~s(comma_product_backlog_terminal_failures_total{queue="comma_external"} 1)
+             ~s(tilde_product_backlog_terminal_failures_total{queue="tilde_external"} 1)
 
     assert scrape =~
-             ~s(comma_product_backlog_depth{queue="comma_external"} 3)
+             ~s(tilde_product_backlog_depth{queue="tilde_external"} 3)
 
     assert scrape =~
-             ~s(comma_product_backlog_oldest_age_seconds{queue="comma_external"} 12.5)
+             ~s(tilde_product_backlog_oldest_age_seconds{queue="tilde_external"} 12.5)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="admin_create_user",outcome="ok",provider="other"} 1)
+             ~s(tilde_product_operations_total{operation="admin_create_user",outcome="ok",provider="other"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_duration_seconds_bucket{operation="admin_create_user",outcome="ok",provider="other",le="+Inf"} 1)
+             ~s(tilde_product_operations_duration_seconds_bucket{operation="admin_create_user",outcome="ok",provider="other",le="+Inf"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="profile_avatar_put_start",outcome="ok",provider="gcs"} 1)
+             ~s(tilde_product_operations_total{operation="profile_avatar_put_start",outcome="ok",provider="gcs"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="profile_avatar_put_finish",outcome="timeout",provider="gcs"} 1)
+             ~s(tilde_product_operations_total{operation="profile_avatar_put_finish",outcome="timeout",provider="gcs"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="profile_avatar_put_cancel",outcome="ok",provider="gcs"} 1)
+             ~s(tilde_product_operations_total{operation="profile_avatar_put_cancel",outcome="ok",provider="gcs"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="profile_avatar_get",outcome="not_found",provider="gcs"} 1)
+             ~s(tilde_product_operations_total{operation="profile_avatar_get",outcome="not_found",provider="gcs"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="google_desktop_exchange",outcome="unavailable",provider="google"} 1)
+             ~s(tilde_product_operations_total{operation="google_desktop_exchange",outcome="unavailable",provider="google"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_duration_seconds_bucket{operation="profile_avatar_put_finish",outcome="timeout",provider="gcs",le="+Inf"} 1)
+             ~s(tilde_product_operations_duration_seconds_bucket{operation="profile_avatar_put_finish",outcome="timeout",provider="gcs",le="+Inf"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="synchronicity_provision",outcome="ok",provider="synchronicity"} 1)
+             ~s(tilde_product_operations_total{operation="synchronicity_provision",outcome="ok",provider="synchronicity"} 1)
 
     assert scrape =~
-             ~s(comma_product_operations_total{operation="synchronicity_enroll",outcome="conflict",provider="synchronicity"} 1)
+             ~s(tilde_product_operations_total{operation="synchronicity_enroll",outcome="conflict",provider="synchronicity"} 1)
 
     assert scrape =~
-             ~s(salix_vm_transitions_total{provider="cloudflare",state="ready",surface="comma"} 1)
+             ~s(salix_vm_transitions_total{provider="cloudflare",state="ready",surface="tilde"} 1)
 
     assert scrape =~
              ~s(salix_dependency_jobs_total{kind="llm",outcome="timeout"} 1)

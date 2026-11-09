@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { createTelegramMockServer } from "./local-telegram-mock.mjs";
 
-describe("Comma local Telegram mock", () => {
+describe("Tilde local Telegram mock", () => {
   let baseUrl;
   let server;
 
   before(async () => {
     server = createTelegramMockServer({
       botToken: "test-bot-token",
-      botUsername: "CommaTestBot",
+      botUsername: "TildeTestBot",
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
@@ -30,12 +30,12 @@ describe("Comma local Telegram mock", () => {
     assert.equal(unauthorized.status, 401);
 
     const me = await fetch(`${baseUrl}/bottest-bot-token/getMe`);
-    assert.deepEqual((await me.json()).result.username, "CommaTestBot");
+    assert.deepEqual((await me.json()).result.username, "TildeTestBot");
 
     const setWebhook = await telegram("test-bot-token", "setWebhook", {
       allowed_updates: ["message"],
       secret_token: "do-not-return-this-secret",
-      url: "http://127.0.0.1:4200/v1/comma/integrations/telegram/webhook",
+      url: "http://127.0.0.1:4200/v1/tilde/integrations/telegram/webhook",
     });
     assert.equal((await setWebhook.json()).result, true);
 

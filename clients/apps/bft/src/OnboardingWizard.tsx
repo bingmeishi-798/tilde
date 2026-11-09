@@ -1,6 +1,6 @@
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import {
   BftUnauthenticatedError,

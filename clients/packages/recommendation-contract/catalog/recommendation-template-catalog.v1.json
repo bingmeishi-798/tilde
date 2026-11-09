@@ -31,7 +31,7 @@
       "required": ["kind", "text"],
       "constraints": {
         "maxCharacters": 1200,
-        "reservedCommaInlineTagsAreEscaped": true
+        "reservedTildeInlineTagsAreEscaped": true
       }
     }
   },
@@ -44,9 +44,9 @@
       "required": ["type=open_task_form", "label", "prompt", "requiresConfirmation"],
       "shape": "flat object; type is a required string field, never an object wrapper; no additional fields"
     },
-    "send_to_comma": {
+    "send_to_tilde": {
       "required": [
-        "type=send_to_comma",
+        "type=send_to_tilde",
         "label",
         "exactly one of prompt or promptId",
         "requiresConfirmation=true"

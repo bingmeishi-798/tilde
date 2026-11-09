@@ -1,4 +1,4 @@
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
 import { useEffect, useRef, useState } from "react";
 import type {
   BftAuditEntry,

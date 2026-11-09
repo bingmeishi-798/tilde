@@ -32,7 +32,7 @@ defmodule SalixIM.TelegramTaskTopicsTest do
           "getMe" ->
             %{
               "id" => 900,
-              "username" => "comma_test_bot",
+              "username" => "tilde_test_bot",
               "is_bot" => true,
               "has_topics_enabled" => SystemsRuntime.get_env(:salix_im, :topic_test_enabled, true)
             }

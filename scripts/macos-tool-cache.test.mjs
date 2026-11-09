@@ -24,7 +24,7 @@ const selector = fileURLToPath(
 );
 
 test("runner-native Go paths and Playwright downloads survive guest replacement", () => {
-  const root = mkdtempSync(join(tmpdir(), "comma tools-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde tools-"));
   try {
     const shared = join(root, "My Shared Files", "cache");
     mkdirSync(shared, { recursive: true });
@@ -92,7 +92,7 @@ test("runner-native Go paths and Playwright downloads survive guest replacement"
       "setup-go must reach shared storage through the runner-provided root",
     );
     const backup = readdirSync(first.tools).find((name) =>
-      name.startsWith("comma-go-backup."),
+      name.startsWith("tilde-go-backup."),
     );
     assert.equal(
       readFileSync(
@@ -163,7 +163,7 @@ test("runner-native Go paths and Playwright downloads survive guest replacement"
 });
 
 test("a fresh guest copies only the image Go versions shared storage lacks", () => {
-  const root = mkdtempSync(join(tmpdir(), "comma go-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde go-"));
   try {
     const shared = join(root, "cache");
     mkdirSync(shared, { recursive: true });
@@ -255,7 +255,7 @@ test("runners on one LAN share tool caches through the Synchronicity gateway", a
     }
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const root = mkdtempSync(join(tmpdir(), "comma synch-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde synch-"));
   try {
     const action = fileURLToPath(
       new URL("../.github/actions/setup-macos-cache/", import.meta.url),
@@ -309,7 +309,7 @@ test("runners on one LAN share tool caches through the Synchronicity gateway", a
     const goCache = (host) =>
       join(
         host.shared,
-        "comma-toolchains",
+        "tilde-toolchains",
         Buffer.from(`${host.name} 1`).toString("hex"),
         "tools",
         "go",
@@ -343,7 +343,7 @@ test("runners on one LAN share tool caches through the Synchronicity gateway", a
     const store = (host) =>
       join(
         host.shared,
-        "comma-toolchains",
+        "tilde-toolchains",
         Buffer.from(`${host.name} 1`).toString("hex"),
         "pnpm-store",
       );
@@ -714,9 +714,9 @@ const installer = fileURLToPath(
 );
 
 test("a guest restores main's install and installs only what its lockfile changes", () => {
-  const root = mkdtempSync(join(tmpdir(), "comma modules-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde modules-"));
   try {
-    const cache = join(root, "shared", "comma-node-modules");
+    const cache = join(root, "shared", "tilde-node-modules");
     // pnpm stand-in: an install records "installed", or "updated" over a tree
     // restored from another lockfile; a restored tree of the same lockfile
     // only runs prepare, which records whether the dependencies were there.
@@ -749,7 +749,7 @@ test("a guest restores main's install and installs only what its lockfile change
         env: {
           ...process.env,
           PATH: `${bin}:${process.env.PATH}`,
-          COMMA_NODE_MODULES_CACHE: cache,
+          TILDE_NODE_MODULES_CACHE: cache,
           RUNNER_OS: "macOS",
           SYNCH_CACHE_SHARED_DIRECTORY: join(root, "isolated shared"),
           INSTALL_LOG: log,
@@ -806,7 +806,7 @@ test("a guest restores main's install and installs only what its lockfile change
 });
 
 test("a guest takes the npm mirror its LAN names, or its synch gateway's host, when it answers", async () => {
-  const root = mkdtempSync(join(tmpdir(), "comma mirror-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde mirror-"));
   // The mirror runs in its own process: the selector below blocks this one.
   const server = spawn(
     process.execPath,

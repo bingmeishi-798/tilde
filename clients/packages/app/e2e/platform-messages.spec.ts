@@ -17,7 +17,7 @@ test("Home retains platform colors, hover source icons, and reply relationships 
   const stub = await startChatSmokeStub({
     workspaceTranscript: [
       {
-        message_id: "comma-user",
+        message_id: "tilde-user",
         actor_type: "user",
         kind: "message",
         created_at: 1_720_000_000,
@@ -89,8 +89,8 @@ test("Home retains platform colors, hover source icons, and reply relationships 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "platform-chat@comma.local",
-      token: "comma_platform_chat",
+      email: "platform-chat@tilde.local",
+      token: "tilde_platform_chat",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
@@ -110,7 +110,7 @@ test("Home retains platform colors, hover source icons, and reply relationships 
         await expect(message).toHaveCount(1);
         await expect(message).toContainText(body!);
         if (platform) {
-          const bubble = message.locator(".comma-chat-user-bubble");
+          const bubble = message.locator(".tilde-chat-user-bubble");
           const actions = message.getByTestId(`chat-message-actions-${id}`);
           const badge = actions.getByTitle(platform, { exact: true });
           const copy = actions.getByRole("button", { name: "Copy message" });
@@ -144,7 +144,7 @@ test("Home retains platform colors, hover source icons, and reply relationships 
         }
       }
       await expect(
-        content.locator('[data-message-id="comma-user"] [data-platform]')
+        content.locator('[data-message-id="tilde-user"] [data-platform]')
       ).toHaveCount(0);
       await expect(
         content.locator('article[data-message-id="wechat-reply"]')
@@ -165,7 +165,7 @@ test("Home retains platform colors, hover source icons, and reply relationships 
       "今晚的餐厅订好了吗？"
     );
     await content
-      .locator('[data-message-id="wechat-user"] .comma-chat-user-bubble')
+      .locator('[data-message-id="wechat-user"] .tilde-chat-user-bubble')
       .hover();
     await page.screenshot({
       path: info.outputPath("home-platform-messages-light.png"),
@@ -173,7 +173,7 @@ test("Home retains platform colors, hover source icons, and reply relationships 
     await page.reload();
     await assertMessages();
     await page
-      .locator(".comma-sidebar-body")
+      .locator(".tilde-sidebar-body")
       .getByRole("button", { name: "Settings", exact: true })
       .click();
     await page.getByRole("button", { name: "Appearance", exact: true }).click();
@@ -241,8 +241,8 @@ test("Home shows platform media sends as file cards, never as math", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "platform-media@comma.local",
-      token: "comma_platform_media",
+      email: "platform-media@tilde.local",
+      token: "tilde_platform_media",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });

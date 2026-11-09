@@ -1,4 +1,4 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import {
   act,
   fireEvent,
@@ -6,11 +6,11 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import { StrictMode, type ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CreditWarningToast } from "../CreditWarningToast";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 
 afterEach(() => {
   act(() => toast.dismissAll());
@@ -90,7 +90,7 @@ it("shows the out-of-credits toast when the core says no credits remain", async 
   const t = setup({ percent: 0, threshold: 0 });
   render(t.show(<CreditWarningToast workspaceId="workspace" active />));
   const spent = await screen.findByTestId("out-of-credits");
-  expect(spent).toHaveTextContent("Out of Comma credits");
+  expect(spent).toHaveTextContent("Out of Tilde credits");
   expect(within(spent).getByRole("button", { name: "Add credits" })).toBeVisible();
   fireEvent.click(dismissButton());
   await waitFor(() =>

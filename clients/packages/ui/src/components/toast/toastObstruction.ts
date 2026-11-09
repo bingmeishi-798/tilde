@@ -16,7 +16,7 @@
  * whole-document style recalc per frame (measured ~30ms in the dev client).
  * Written on the toast host and the transfer panel, it invalidates only them.
  */
-export const toastObstructionRightProperty = "--comma-toast-obstruction-right";
+export const toastObstructionRightProperty = "--tilde-toast-obstruction-right";
 
 const claims = new Map<string, number>();
 const targets = new Set<HTMLElement>();
@@ -38,7 +38,7 @@ const publish = () => {
 
 /**
  * Makes `target` read the live obstruction through
- * `var(--comma-toast-obstruction-right, 0px)`. Returns the unregister function.
+ * `var(--tilde-toast-obstruction-right, 0px)`. Returns the unregister function.
  */
 export const registerToastObstructionTarget = (target: HTMLElement) => {
   targets.add(target);

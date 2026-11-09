@@ -7,7 +7,7 @@ activation: per-message
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 Pinduoduo has no consumer API, and it has strong anti-bot checks. Use the H5
-site in the Comma in-app browser, not the cloud browser.
+site in the Tilde in-app browser, not the cloud browser.
 
 ## Flow on `https://mobile.yangkeduo.com`
 

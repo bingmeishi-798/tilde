@@ -84,7 +84,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
              accounts,
              entry["calendar_selections"] || calendars
            ),
-         {:ok, comma_calendar, calendar_sources} <-
+         {:ok, tilde_calendar, calendar_sources} <-
            ensure_calendar_sources(group_id, calendar_selection.pairs),
          {:ok, channel_id} <- resolve_selected_channel(connect, entry, channel) do
       {:ok,
@@ -96,7 +96,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
            "group_id" => group_id,
            "connect_id" => trim(connect_id),
            "workspace_id" => trim(connect["workspace_id"]),
-           "calendar_id" => comma_calendar["calendar_id"],
+           "calendar_id" => tilde_calendar["calendar_id"],
            "calendars" => calendar_sources,
            "calendar_writeback" => entry["calendar_writeback"] == true,
            "channel_id" => channel_id
@@ -137,7 +137,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
          {:ok, accounts} <- active_accounts(settings, group_id),
          {:ok, calendar_selection} <-
            resolve_calendars(settings, group_id, accounts, calendars),
-         {:ok, comma_calendar, calendar_sources} <-
+         {:ok, tilde_calendar, calendar_sources} <-
            ensure_calendar_sources(group_id, calendar_selection.pairs),
          {:ok, create_pair} <-
            calendar_pair_for_selector(
@@ -153,7 +153,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
          "group_id" => group_id,
          "connect_id" => trim(connect_id),
          "chat_id" => chat_id,
-         "calendar_id" => comma_calendar["calendar_id"],
+         "calendar_id" => tilde_calendar["calendar_id"],
          "calendars" => calendar_sources,
          "create_calendar" => Map.put(create_pair, "name", create_calendar),
          "mentions" => mentions
@@ -190,7 +190,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
          {:ok, accounts} <- active_accounts(settings, group_id),
          {:ok, calendar_selection} <-
            resolve_calendars(settings, group_id, accounts, calendars),
-         {:ok, comma_calendar, calendar_sources} <-
+         {:ok, tilde_calendar, calendar_sources} <-
            ensure_calendar_sources(group_id, calendar_selection.pairs),
          {:ok, create_pair} <-
            calendar_pair_for_selector(
@@ -206,7 +206,7 @@ defmodule Salix.Bindings.MeetingEnrollment do
          "group_id" => group_id,
          "connect_id" => trim(connect_id),
          "chat_id" => chat_id,
-         "calendar_id" => comma_calendar["calendar_id"],
+         "calendar_id" => tilde_calendar["calendar_id"],
          "calendars" => calendar_sources,
          "create_calendar" => Map.put(create_pair, "name", create_calendar),
          "mentions" => mentions

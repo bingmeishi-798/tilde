@@ -1124,7 +1124,7 @@ defmodule SalixIM.ProviderConnects do
             "tenant_id" => tenant_id,
             "group_id" => group_id,
             "provider" => "slack",
-            "app_name" => nonblank(attrs["app_name"], "Comma"),
+            "app_name" => nonblank(attrs["app_name"], "Tilde"),
             "app_id" => trim(attrs["app_id"]),
             "slack_commands" => %{
               "app_id" => trim(attrs["app_id"]),
@@ -1245,7 +1245,7 @@ defmodule SalixIM.ProviderConnects do
   end
 
   @doc """
-  Prepares a disabled Comma iMessage DM route; uses CommaTelegramBinding.tla's prepare transition.
+  Prepares a disabled Tilde iMessage DM route; uses TildeTelegramBinding.tla's prepare transition.
   A Photon route also records the assigned line's Photon User as its sender.
   """
   def ensure_managed_imessage_im_connect(tenant_id, group_id, %{"transport" => "photon"} = attrs) do
@@ -1260,7 +1260,7 @@ defmodule SalixIM.ProviderConnects do
         ["sender_handle", "chat_guid", "agent_user_id"],
         fn rec ->
           Map.merge(rec, %{
-            "managed_by" => "comma_product",
+            "managed_by" => "tilde_product",
             "managed_peer_id" => trim(attrs["sender_handle"]),
             "managed_chat_id" => trim(attrs["chat_guid"]),
             "relay_id" => photon.relay_id(),
@@ -1289,7 +1289,7 @@ defmodule SalixIM.ProviderConnects do
         ["sender_handle", "chat_guid"],
         fn rec ->
           Map.merge(rec, %{
-            "managed_by" => "comma_product",
+            "managed_by" => "tilde_product",
             "managed_peer_id" => trim(attrs["sender_handle"]),
             "managed_chat_id" => trim(attrs["chat_guid"]),
             "relay_id" => relay.relay_id(),
@@ -1306,10 +1306,10 @@ defmodule SalixIM.ProviderConnects do
     end
   end
 
-  @doc "Comma coordinator only, after the authoritative binding has committed."
+  @doc "Tilde coordinator only, after the authoritative binding has committed."
   def activate_managed_imessage_im_connect(tenant_id, group_id, connect_id) do
     with {:ok, rec} <- get_active_or_disabled_connect(group_id, connect_id),
-         true <- rec["managed_by"] == "comma_product" and rec["provider"] == "imessage" do
+         true <- rec["managed_by"] == "tilde_product" and rec["provider"] == "imessage" do
       set_im_connect_disabled(tenant_id, group_id, connect_id, false)
     else
       false -> {:error, :not_found}
@@ -1318,13 +1318,13 @@ defmodule SalixIM.ProviderConnects do
   end
 
   @doc """
-  Prepares a fresh, disabled Comma product Telegram connect for one Group.
+  Prepares a fresh, disabled Tilde product Telegram connect for one Group.
 
   The bot token is shared product configuration, while `managed_peer_id` is the
-  only Telegram DM this Group may address. Comma activates it only AFTER its
+  only Telegram DM this Group may address. Tilde activates it only AFTER its
   binding transaction commits. A failed/ambiguous prepare cannot grant send
   authority. Ids and peers are immutable; deletion is terminal, including when
-  a delayed activation CAS races deletion. Modeled in CommaTelegramBinding.tla.
+  a delayed activation CAS races deletion. Modeled in TildeTelegramBinding.tla.
   These connects are excluded from ProviderRuntime polling.
   """
   def ensure_managed_telegram_im_connect(tenant_id, group_id, attrs) when is_map(attrs) do
@@ -1339,7 +1339,7 @@ defmodule SalixIM.ProviderConnects do
         |> Map.put("bot_user_id", trim(bot["id"]))
         |> Map.put("bot_username", trim(bot["username"]))
         |> Map.put("bot_display_name", trim(bot["first_name"]))
-        |> Map.put("managed_by", "comma_product")
+        |> Map.put("managed_by", "tilde_product")
         |> Map.put("managed_peer_id", telegram_user_id)
         |> Map.put("runtime_mode", "webhook")
         |> Map.put("status", "connected")
@@ -1362,10 +1362,10 @@ defmodule SalixIM.ProviderConnects do
     end
   end
 
-  @doc "Comma lifecycle coordinator only; the binding must already be committed."
+  @doc "Tilde lifecycle coordinator only; the binding must already be committed."
   def activate_managed_telegram_im_connect(tenant_id, group_id, connect_id) do
     with {:ok, rec} <- get_active_or_disabled_connect(group_id, connect_id),
-         true <- rec["managed_by"] == "comma_product" and rec["provider"] == "telegram" do
+         true <- rec["managed_by"] == "tilde_product" and rec["provider"] == "telegram" do
       set_im_connect_disabled(tenant_id, group_id, connect_id, false)
     else
       false -> {:error, :not_found}
@@ -1769,14 +1769,14 @@ defmodule SalixIM.ProviderConnects do
 
   defp reject_managed_telegram_mutation(group_id, connect_id) do
     case get_active_or_disabled_connect(group_id, connect_id) do
-      {:ok, %{"managed_by" => "comma_product", "provider" => "wechat"}} ->
-        {:error, {:bad_request, "Manage this WeChat connection in Comma Settings"}}
+      {:ok, %{"managed_by" => "tilde_product", "provider" => "wechat"}} ->
+        {:error, {:bad_request, "Manage this WeChat connection in Tilde Settings"}}
 
-      {:ok, %{"managed_by" => "comma_product", "provider" => "imessage"}} ->
-        {:error, {:bad_request, "Manage this iMessage connection in Comma Settings"}}
+      {:ok, %{"managed_by" => "tilde_product", "provider" => "imessage"}} ->
+        {:error, {:bad_request, "Manage this iMessage connection in Tilde Settings"}}
 
-      {:ok, %{"managed_by" => "comma_product", "provider" => "telegram"}} ->
-        {:error, {:bad_request, "Manage this Telegram connection in Comma Settings"}}
+      {:ok, %{"managed_by" => "tilde_product", "provider" => "telegram"}} ->
+        {:error, {:bad_request, "Manage this Telegram connection in Tilde Settings"}}
 
       {:ok, _connect} ->
         :ok
@@ -3703,7 +3703,7 @@ defmodule SalixIM.ProviderConnects do
   defp legacy_slack_triage_generation(rec) do
     case rec["triage_activation_generation"] do
       activation when is_binary(activation) ->
-        ULID.derive("comma.slack-triage-legacy-authority.v1", [
+        ULID.derive("tilde.slack-triage-legacy-authority.v1", [
           rec["connect_generation"],
           activation
         ])

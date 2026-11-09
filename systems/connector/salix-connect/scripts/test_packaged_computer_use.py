@@ -73,12 +73,12 @@ def peer_pid(path):
 
 
 def test_standalone_application(root, packaged_app):
-    nested = root / "Comma.app/Contents/Resources/Comma Computer Use.app"
+    nested = root / "Tilde.app/Contents/Resources/Tilde Computer Use.app"
     shutil.copytree(packaged_app, nested, symlinks=True)
     # Isolate the installed app and TCC identity from developer and release
     # apps, and from other runs on this host: the name of the temporary
     # directory is unique to this run. Bundle identifiers allow no underscore.
-    identifier = "surf.comma.test.isolation." + root.name.replace("_", "-")
+    identifier = "local.tilde.test.isolation." + root.name.replace("_", "-")
     info_path = nested / "Contents/Info.plist"
     with info_path.open("rb") as source:
         info = plistlib.load(source)
@@ -86,7 +86,7 @@ def test_standalone_application(root, packaged_app):
     with info_path.open("wb") as output:
         plistlib.dump(info, output)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(nested)], check=True)
-    executable = nested / "Contents/MacOS/CommaComputerUseDaemon"
+    executable = nested / "Contents/MacOS/TildeComputerUseDaemon"
     installed = Path(subprocess.check_output([str(executable), "--prepare-app"], text=True).strip())
     assert installed.name == nested.name and installed.parent.name == identifier, installed
     assert not any(parent.suffix == ".app" for parent in installed.parents), installed
@@ -100,11 +100,11 @@ def test_standalone_application(root, packaged_app):
             # With -W, open exits when the instance it launched quits.
             launcher = subprocess.Popen([
                 "open", "-n", "-g", "-W", "--stdout", str(output_path), "--stderr", str(output_path),
-                "--env", f"COMMA_COMPUTER_USE_AUTH_TOKEN={token}",
-                "--env", f"COMMA_COMPUTER_USE_SOCKET_PATH={path}", str(installed),
+                "--env", f"TILDE_COMPUTER_USE_AUTH_TOKEN={token}",
+                "--env", f"TILDE_COMPUTER_USE_SOCKET_PATH={path}", str(installed),
             ])
             assert wait_for_socket(path, launcher), output_path.read_text()
-            assert request(path, token, control="hello")["message"] == "comma-computer-use-daemon"
+            assert request(path, token, control="hello")["message"] == "tilde-computer-use-daemon"
             # LaunchServices must register the independent app, including after
             # relaunch. Look up the instance that answered, by its pid: a lookup
             # by bundle id can return the previous instance's record while
@@ -132,18 +132,18 @@ def test_standalone_application(root, packaged_app):
 def test_restart_during_shutdown(root, app):
     path = root / "restart.sock"
     token = "restart-during-shutdown"
-    environment = dict(os.environ, COMMA_COMPUTER_USE_AUTH_TOKEN=token,
-                       COMMA_COMPUTER_USE_SOCKET_PATH=str(path))
+    environment = dict(os.environ, TILDE_COMPUTER_USE_AUTH_TOKEN=token,
+                       TILDE_COMPUTER_USE_SOCKET_PATH=str(path))
     processes = []
 
     with (root / "restart.log").open("w+") as log:
         def launch():
             process = subprocess.Popen(
-                [str(app / "Contents/MacOS/CommaComputerUseDaemon")],
+                [str(app / "Contents/MacOS/TildeComputerUseDaemon")],
                 env=environment, stdout=log, stderr=log)
             processes.append(process)
             assert wait_for_socket(path, process), f"helper exited: {process.returncode}"
-            assert request(path, token, control="hello")["message"] == "comma-computer-use-daemon"
+            assert request(path, token, control="hello")["message"] == "tilde-computer-use-daemon"
             return process
 
         try:
@@ -159,7 +159,7 @@ def test_restart_during_shutdown(root, app):
             assert old.wait() == 0
             assert replacement.poll() is None, "replacement helper exited"
             assert path.exists(), "old helper removed the replacement socket"
-            assert request(path, token, control="hello")["message"] == "comma-computer-use-daemon"
+            assert request(path, token, control="hello")["message"] == "tilde-computer-use-daemon"
             request(path, token, control="shutdown")
             assert replacement.wait() == 0
             assert not path.exists(), "replacement helper left its socket after shutdown"
@@ -209,7 +209,7 @@ let package = Package(
     with (fixture / "Contents/Info.plist").open("wb") as info:
         plistlib.dump({
             "CFBundleExecutable": executable.name,
-            "CFBundleIdentifier": "surf.comma.test.permission-panel",
+            "CFBundleIdentifier": "local.tilde.test.permission-panel",
             "CFBundlePackageType": "APPL",
         }, info)
     shutil.copytree(app / "Contents/Resources/PermissionFlow_PermissionFlow.bundle",
@@ -231,27 +231,27 @@ def main():
     build = args.build_directory.resolve()
     assert build.is_dir(), f"Expected build directory: {build}"
     # /tmp keeps the Unix socket below sockaddr_un's 104-byte path limit.
-    with tempfile.TemporaryDirectory(prefix="comma-packaged-", dir="/tmp") as directory:
+    with tempfile.TemporaryDirectory(prefix="tilde-packaged-", dir="/tmp") as directory:
         root = Path(directory)
-        app = root / "Comma Computer Use.app"
+        app = root / "Tilde Computer Use.app"
         shutil.copytree(args.app, app, symlinks=True)
         subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
         test_restart_during_shutdown(root, app)
         test_standalone_application(root, app)
         token = "relocated-helper"
         path = root / "daemon.sock"
-        environment = dict(os.environ, COMMA_COMPUTER_USE_AUTH_TOKEN=token,
-                           COMMA_COMPUTER_USE_SOCKET_PATH=str(path))
+        environment = dict(os.environ, TILDE_COMPUTER_USE_AUTH_TOKEN=token,
+                           TILDE_COMPUTER_USE_SOCKET_PATH=str(path))
         profile = f"(version 1)(allow default)(deny file-read* (subpath {json.dumps(str(build))}))"
         test_drag_panel(root, app, build, profile)
         with (root / "daemon.log").open("w+") as log:
             process = subprocess.Popen([
                 "/usr/bin/sandbox-exec", "-p", profile,
-                str(app / "Contents/MacOS/CommaComputerUseDaemon"),
+                str(app / "Contents/MacOS/TildeComputerUseDaemon"),
             ], env=environment, stdout=log, stderr=log)
             try:
                 assert wait_for_socket(path, process), f"helper exited: {process.returncode}"
-                assert request(path, token, control="hello")["message"] == "comma-computer-use-daemon"
+                assert request(path, token, control="hello")["message"] == "tilde-computer-use-daemon"
                 request(path, token, control="open-permission-flow")
                 for mode in ("foreground", "background"):
                     response = request(path, token, action={"start": {"mode": mode}})

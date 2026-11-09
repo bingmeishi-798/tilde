@@ -85,7 +85,7 @@ defmodule SalixStore.Codec do
   boundary: older readers must reject it rather than discard a frozen legacy
   archive prefix while rewriting the snapshot. It is not an identity check.
   """
-  def encode_session_snapshot(state), do: encode_zstd_etf({:comma_internal_session, 3, state})
+  def encode_session_snapshot(state), do: encode_zstd_etf({:tilde_internal_session, 3, state})
 
   @doc """
   The ETF bytes inside a stored session snapshot, without decoding them into a
@@ -121,7 +121,7 @@ defmodule SalixStore.Codec do
     etf |> :zstd.compress(%{compressionLevel: 3}) |> IO.iodata_to_binary()
   end
 
-  defp unwrap_session({:comma_internal_session, 3, state}), do: state
+  defp unwrap_session({:tilde_internal_session, 3, state}), do: state
   defp unwrap_session(other), do: other
 
   # OTP 28+ owns the zstd implementation and its scheduling. The repository

@@ -34,7 +34,7 @@ defmodule BillingCommerce.SubscriptionCheckout do
 
   defp new_pending(repo, account_id, attrs) do
     key =
-      "comma:subscription-checkout:" <>
+      "tilde:subscription-checkout:" <>
         Base.url_encode64(SystemsRuntime.Proc.random_bytes(24), padding: false)
 
     request =

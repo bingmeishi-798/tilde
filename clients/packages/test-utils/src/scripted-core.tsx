@@ -1,6 +1,6 @@
-import { CoreClient, CoreProvider } from "@comma/core-client";
-import { TOPIC_SPECS } from "@comma/core/contract";
-import { diffKeyed, type Spec } from "@comma/core-kernel";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
+import { TOPIC_SPECS } from "@tilde/core/contract";
+import { diffKeyed, type Spec } from "@tilde/core-kernel";
 import type { ReactNode } from "react";
 
 type Topic = Parameters<CoreClient["subscribe"]>[0];

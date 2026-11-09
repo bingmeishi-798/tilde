@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   defaultAppPreferences,
-  defaultCommaClientSettings,
-  retiredCommaClientSettings,
+  defaultTildeClientSettings,
+  retiredTildeClientSettings,
   type KeepAwakeWhenLidClosedStatus,
   type SystemNotificationsStatus,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { AppPreferencesService } from "../app-preferences";
 import type { LaunchAtLoginReadback } from "../launch-at-login";
 
@@ -28,7 +28,7 @@ describe("AppPreferencesService", () => {
       meetingHideRecorder: _hide,
       meetingSmartSummary: _summary,
       ...legacy
-    } = defaultCommaClientSettings;
+    } = defaultTildeClientSettings;
     const service = await AppPreferencesService.open({
       filePath,
       platform: createPlatform(),
@@ -55,25 +55,25 @@ describe("AppPreferencesService", () => {
     });
     await reopened.close();
   });
-  it("moves an Open Comma shortcut still at the old Option-Space default to Option-Comma, once", async () => {
+  it("moves an Open Tilde shortcut still at the old Option-Space default to Option-Tilde, once", async () => {
     const optionSpace = {
       key: "space",
       modifiers: { alt: true, control: false, meta: false, shift: false },
     } as const;
-    const optionComma = { ...optionSpace, key: "comma" } as const;
+    const optionTilde = { ...optionSpace, key: "tilde" } as const;
     const controlK = {
       key: "k",
       modifiers: { alt: false, control: true, meta: false, shift: false },
     } as const;
     // Written by a release before the change: every default saved, no revision.
     const { revision: _revision, ...legacyPreferences } = defaultAppPreferences;
-    const legacyFile = async (openCommaShortcut: unknown, extra = {}) => {
+    const legacyFile = async (openTildeShortcut: unknown, extra = {}) => {
       const filePath = await temporaryPreferencesPath();
       await writeFile(
         filePath,
         JSON.stringify({
           ...legacyPreferences,
-          clientSettings: { ...defaultCommaClientSettings, openCommaShortcut },
+          clientSettings: { ...defaultTildeClientSettings, openTildeShortcut },
           ...extra,
         })
       );
@@ -81,29 +81,29 @@ describe("AppPreferencesService", () => {
     };
 
     const untouched = await legacyFile(optionSpace);
-    const platform = { ...createPlatform(), setOpenCommaShortcut: vi.fn() };
+    const platform = { ...createPlatform(), setOpenTildeShortcut: vi.fn() };
     const service = await AppPreferencesService.open({ filePath: untouched, platform });
-    expect(platform.setOpenCommaShortcut).toHaveBeenLastCalledWith(optionComma);
-    expect(service.state().clientSettings?.openCommaShortcut).toEqual(optionComma);
+    expect(platform.setOpenTildeShortcut).toHaveBeenLastCalledWith(optionTilde);
+    expect(service.state().clientSettings?.openTildeShortcut).toEqual(optionTilde);
     expect(JSON.parse(await readFile(untouched, "utf8"))).toMatchObject({
-      clientSettings: { openCommaShortcut: optionComma },
+      clientSettings: { openTildeShortcut: optionTilde },
       defaultsRevision: 1,
     });
     // Option-Space chosen again afterwards stays.
-    await service.update({ clientSettings: { openCommaShortcut: optionSpace } });
+    await service.update({ clientSettings: { openTildeShortcut: optionSpace } });
     await service.close();
     const reopened = await AppPreferencesService.open({
       filePath: untouched,
       platform,
     });
-    expect(reopened.state().clientSettings?.openCommaShortcut).toEqual(optionSpace);
+    expect(reopened.state().clientSettings?.openTildeShortcut).toEqual(optionSpace);
     await reopened.close();
 
     // A shortcut the user chose, or cleared, before the change stays.
     for (const chosen of [controlK, null]) {
       const filePath = await legacyFile(chosen);
       const kept = await AppPreferencesService.open({ filePath, platform });
-      expect(kept.state().clientSettings?.openCommaShortcut).toEqual(chosen);
+      expect(kept.state().clientSettings?.openTildeShortcut).toEqual(chosen);
       await kept.close();
     }
   });
@@ -116,7 +116,7 @@ describe("AppPreferencesService", () => {
       JSON.stringify({
         ...preferences,
         clientSettings: {
-          ...defaultCommaClientSettings,
+          ...defaultTildeClientSettings,
           appShortcutOverrides: { "go-stations": null },
           localePreference: "zh-CN",
           sessionHistoryEnabled: true,
@@ -155,7 +155,7 @@ describe("AppPreferencesService", () => {
 
     const persisted = JSON.parse(await readFile(filePath, "utf8"));
     expect(persisted).toMatchObject({
-      clientSettings: { ...retiredCommaClientSettings, sessionHistoryEnabled: true },
+      clientSettings: { ...retiredTildeClientSettings, sessionHistoryEnabled: true },
       sideChatEnabled: false,
     });
     const reopened = await AppPreferencesService.open({
@@ -167,49 +167,49 @@ describe("AppPreferencesService", () => {
     await reopened.close();
   });
 
-  it("registers Open Comma by default, persists clearing, and restores after a failed edit", async () => {
+  it("registers Open Tilde by default, persists clearing, and restores after a failed edit", async () => {
     const filePath = await temporaryPreferencesPath();
-    const platform = { ...createPlatform(), setOpenCommaShortcut: vi.fn() };
+    const platform = { ...createPlatform(), setOpenTildeShortcut: vi.fn() };
     const service = await AppPreferencesService.open({ filePath, platform });
-    expect(platform.setOpenCommaShortcut).toHaveBeenLastCalledWith(
-      defaultCommaClientSettings.openCommaShortcut
+    expect(platform.setOpenTildeShortcut).toHaveBeenLastCalledWith(
+      defaultTildeClientSettings.openTildeShortcut
     );
-    expect(service.state().openCommaShortcutStatus).toBe("registered");
+    expect(service.state().openTildeShortcutStatus).toBe("registered");
     platform.setShowInDock.mockImplementationOnce(() => {
       throw new Error("Dock failed");
     });
     await expect(
-      service.update({ clientSettings: { openCommaShortcut: null }, showInDock: false })
+      service.update({ clientSettings: { openTildeShortcut: null }, showInDock: false })
     ).rejects.toThrow("Dock failed");
-    expect(platform.setOpenCommaShortcut).toHaveBeenLastCalledWith(
-      defaultCommaClientSettings.openCommaShortcut
+    expect(platform.setOpenTildeShortcut).toHaveBeenLastCalledWith(
+      defaultTildeClientSettings.openTildeShortcut
     );
-    expect(service.state().openCommaShortcutStatus).toBe("registered");
-    await service.update({ clientSettings: { openCommaShortcut: null } });
+    expect(service.state().openTildeShortcutStatus).toBe("registered");
+    await service.update({ clientSettings: { openTildeShortcut: null } });
     await service.close();
     const reopened = await AppPreferencesService.open({ filePath, platform });
-    expect(platform.setOpenCommaShortcut).toHaveBeenLastCalledWith(null);
-    expect(reopened.state().clientSettings?.openCommaShortcut).toBeNull();
-    expect(reopened.state().openCommaShortcutStatus).toBe("unset");
+    expect(platform.setOpenTildeShortcut).toHaveBeenLastCalledWith(null);
+    expect(reopened.state().clientSettings?.openTildeShortcut).toBeNull();
+    expect(reopened.state().openTildeShortcutStatus).toBe("unset");
     await reopened.close();
   });
 
-  it("keeps Comma available after a startup shortcut conflict and permits an explicit retry", async () => {
+  it("keeps Tilde available after a startup shortcut conflict and permits an explicit retry", async () => {
     const filePath = await temporaryPreferencesPath();
     const platform = {
       ...createPlatform(),
-      setOpenCommaShortcut: vi.fn().mockImplementationOnce(() => {
+      setOpenTildeShortcut: vi.fn().mockImplementationOnce(() => {
         throw new Error("Occupied");
       }),
     };
     const service = await AppPreferencesService.open({ filePath, platform });
-    expect(service.state().openCommaShortcutStatus).toBe("unavailable");
+    expect(service.state().openTildeShortcutStatus).toBe("unavailable");
     await service.update({
       clientSettings: {
-        openCommaShortcut: defaultCommaClientSettings.openCommaShortcut,
+        openTildeShortcut: defaultTildeClientSettings.openTildeShortcut,
       },
     });
-    expect(service.state().openCommaShortcutStatus).toBe("registered");
+    expect(service.state().openTildeShortcutStatus).toBe("registered");
     await service.close();
   });
 
@@ -281,7 +281,7 @@ describe("AppPreferencesService", () => {
   it("defaults legacy Session visibility to off and persists explicit opt-in without resetting other settings", async () => {
     const filePath = await temporaryPreferencesPath();
     const { sessionHistoryEnabled: _absent, ...legacySettings } =
-      defaultCommaClientSettings;
+      defaultTildeClientSettings;
     await writeFile(
       filePath,
       JSON.stringify({
@@ -320,7 +320,7 @@ describe("AppPreferencesService", () => {
     const platform = createPlatform();
     const service = await AppPreferencesService.open({ filePath, platform });
     const legacy = {
-      ...structuredClone(defaultCommaClientSettings),
+      ...structuredClone(defaultTildeClientSettings),
       localePreference: "zh-CN" as const,
     };
 
@@ -330,7 +330,7 @@ describe("AppPreferencesService", () => {
     });
     await expect(
       service.initializeClientSettings({
-        ...structuredClone(defaultCommaClientSettings),
+        ...structuredClone(defaultTildeClientSettings),
         localePreference: "en",
       })
     ).resolves.toMatchObject({
@@ -422,7 +422,7 @@ describe("AppPreferencesService", () => {
     expect(reopened.state().keepAwakeWhenLidClosed).toBe(true);
     await reopened.close();
 
-    // A daemon that refuses still lets Comma start, with the setting off.
+    // A daemon that refuses still lets Tilde start, with the setting off.
     const refused = {
       ...createPlatform(),
       setKeepAwakeWhenLidClosed: vi.fn(() => {
@@ -471,7 +471,7 @@ describe("AppPreferencesService", () => {
     expect(daemon.platform.setKeepAwakeWhenLidClosed).toHaveBeenCalledTimes(1);
     expect(onStateChanged).not.toHaveBeenCalled();
 
-    // The user allows Comma in Login Items: the next readback takes the hold.
+    // The user allows Tilde in Login Items: the next readback takes the hold.
     daemon.setStatus("available");
     await expect(service.refreshKeepAwakeWhenLidClosedStatus()).resolves.toMatchObject({
       keepAwakeWhenLidClosed: true,
@@ -511,7 +511,7 @@ describe("AppPreferencesService", () => {
       platform: { ...createPlatform(), ...daemon.platform },
     });
 
-    // At launch Comma neither registers the daemon nor drops the choice.
+    // At launch Tilde neither registers the daemon nor drops the choice.
     expect(daemon.platform.setKeepAwakeWhenLidClosed.mock.calls).toEqual([
       [true, { atLaunch: true }],
     ]);
@@ -1178,7 +1178,7 @@ describe("AppPreferencesService", () => {
     expect(onStateChanged).not.toHaveBeenCalled();
 
     // A preference write carries the readback along and still leaves it out
-    // of the file, which stores only what Comma itself decides.
+    // of the file, which stores only what Tilde itself decides.
     await expect(service.update({ systemNotifications: false })).resolves.toMatchObject(
       {
         revision: 1,
@@ -1272,7 +1272,7 @@ describe("AppPreferencesService", () => {
   });
 
   it("rolls back native changes when persistence fails", async () => {
-    const root = await mkdtemp(join(tmpdir(), "comma-app-preferences-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "tilde-app-preferences-failure-"));
     temporaryDirectories.push(root);
     const platform = createPlatform();
     const service = await AppPreferencesService.open({
@@ -1393,7 +1393,7 @@ function deferred<Value>() {
 }
 
 async function temporaryPreferencesPath() {
-  const root = await mkdtemp(join(tmpdir(), "comma-app-preferences-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-app-preferences-"));
   temporaryDirectories.push(root);
   return join(root, "preferences.json");
 }

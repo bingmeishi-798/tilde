@@ -6,29 +6,30 @@ import {
 } from "./local-auth-smoke-contract.mjs";
 
 const apiBaseUrl = normalizedUrl(
-  process.env.COMMA_LOCAL_AUTH_API_BASE_URL || "http://127.0.0.1:4200"
+  process.env.TILDE_LOCAL_AUTH_API_BASE_URL || "http://127.0.0.1:4200"
 );
 const webBaseUrl = normalizedUrl(
-  process.env.COMMA_LOCAL_AUTH_WEB_BASE_URL || "http://127.0.0.1:5174"
+  process.env.TILDE_LOCAL_AUTH_WEB_BASE_URL || "http://127.0.0.1:5174"
 );
 const mailpitBaseUrl = normalizedUrl(
-  process.env.COMMA_LOCAL_AUTH_MAILPIT_BASE_URL || "http://127.0.0.1:8025"
+  process.env.TILDE_LOCAL_AUTH_MAILPIT_BASE_URL || "http://127.0.0.1:8025"
 );
-const email = `comma-auth-smoke-${Date.now()}@example.com`;
+const email = `tilde-auth-smoke-${Date.now()}@example.com`;
 
-await requireHealthy(`${apiBaseUrl}/health`, "Comma API");
-await requireHealthy(webBaseUrl, "Comma Web");
+await requireHealthy(`${apiBaseUrl}/health`, "Tilde API");
+await requireHealthy(webBaseUrl, "Tilde Web");
 await requireHealthy(`${mailpitBaseUrl}/api/v1/messages`, "Mailpit");
 
 const browser = await chromium.launch({ headless: true });
 let issuedSessionToken;
 
 try {
-  const context = await browser.newContext();
+  // The selectors below name the English UI; the app follows the browser locale.
+  const context = await browser.newContext({ locale: "en-US" });
   const page = await context.newPage();
 
   await page.addInitScript((baseUrl) => {
-    localStorage.setItem("comma.apiBaseUrl", baseUrl);
+    localStorage.setItem("tilde.apiBaseUrl", baseUrl);
   }, apiBaseUrl);
 
   await page.goto(webBaseUrl);
@@ -43,23 +44,23 @@ try {
   assert.equal(await page.getByRole("link", { name: "Admin" }).count(), 0);
 
   const browserStorage = await page.evaluate(() => ({
-    admin: localStorage.getItem("comma.userAdmin"),
-    email: localStorage.getItem("comma.userEmail"),
-    token: localStorage.getItem("comma.sessionToken"),
+    admin: localStorage.getItem("tilde.userAdmin"),
+    email: localStorage.getItem("tilde.userEmail"),
+    token: localStorage.getItem("tilde.sessionToken"),
   }));
   assert.deepEqual(browserStorage, { admin: null, email: null, token: null });
 
   const authCookie = (await context.cookies(apiBaseUrl)).find(
-    (cookie) => cookie.name === "comma_session"
+    (cookie) => cookie.name === "tilde_session"
   );
-  assert.ok(authCookie, "browser login did not set comma_session");
+  assert.ok(authCookie, "browser login did not set tilde_session");
   assert.equal(authCookie.httpOnly, true);
   assert.equal(authCookie.sameSite, "Lax");
   issuedSessionToken = authCookie.value;
 
   const sessionView = await page.evaluate(
     async ({ baseUrl, headers }) => {
-      const response = await fetch(`${baseUrl}/v1/comma/auth/session`, {
+      const response = await fetch(`${baseUrl}/v1/tilde/auth/session`, {
         credentials: "include",
         headers,
       });
@@ -78,7 +79,7 @@ try {
   assert.equal(typeof sessionId, "string");
   assert.ok(sessionId.length > 0, "session view did not return a Session id");
 
-  const firstBootstrap = await browserApi(page, "/v1/comma/me/bootstrap", sessionId, {
+  const firstBootstrap = await browserApi(page, "/v1/tilde/me/bootstrap", sessionId, {
     method: "POST",
   });
   assert.ok(
@@ -94,7 +95,7 @@ try {
 
   const repeatedBootstrap = await browserApi(
     page,
-    "/v1/comma/me/bootstrap",
+    "/v1/tilde/me/bootstrap",
     sessionId,
     {
       method: "POST",
@@ -103,7 +104,7 @@ try {
   assert.equal(repeatedBootstrap.status, 200);
   assert.equal(repeatedBootstrap.body.workspace.id, workspaceId);
 
-  const workspaceList = await browserApi(page, "/v1/comma/workspaces", sessionId);
+  const workspaceList = await browserApi(page, "/v1/tilde/workspaces", sessionId);
   assert.equal(workspaceList.status, 200);
   assert.deepEqual(
     workspaceList.body.data.map((workspace) => workspace.id),
@@ -112,7 +113,7 @@ try {
 
   const workspaceView = await browserApi(
     page,
-    `/v1/comma/workspaces/${workspaceId}`,
+    `/v1/tilde/workspaces/${workspaceId}`,
     sessionId
   );
   assert.equal(workspaceView.status, 200);
@@ -121,14 +122,18 @@ try {
   await page.reload();
   await page.getByRole("complementary", { name: "App sidebar" }).waitFor();
 
+  // Sign out lives in Settings › Profile, not in the sidebar.
+  await page.evaluate(() => {
+    window.location.hash = "#/settings?category=profile";
+  });
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByRole("heading", { name: "Sign in to Comma" }).waitFor();
+  await page.getByRole("heading", { name: "Sign in to Tilde" }).waitFor();
   await assertEventually(async () => {
     const cookies = await context.cookies(apiBaseUrl);
-    return !cookies.some((cookie) => cookie.name === "comma_session");
-  }, "logout did not clear comma_session");
+    return !cookies.some((cookie) => cookie.name === "tilde_session");
+  }, "logout did not clear tilde_session");
 
-  const revokedSession = await fetch(`${apiBaseUrl}/v1/comma/auth/session`, {
+  const revokedSession = await fetch(`${apiBaseUrl}/v1/tilde/auth/session`, {
     headers: bearerSessionHeaders({
       accept: "application/json",
       authorization: `Bearer ${issuedSessionToken}`,
@@ -138,7 +143,7 @@ try {
   issuedSessionToken = undefined;
 
   await page.reload();
-  await page.getByRole("heading", { name: "Sign in to Comma" }).waitFor();
+  await page.getByRole("heading", { name: "Sign in to Tilde" }).waitFor();
 
   process.stdout.write(
     `${JSON.stringify({
@@ -160,7 +165,7 @@ try {
   );
 } finally {
   if (issuedSessionToken) {
-    await fetch(`${apiBaseUrl}/v1/comma/auth/logout`, {
+    await fetch(`${apiBaseUrl}/v1/tilde/auth/logout`, {
       body: "{}",
       headers: bearerSessionHeaders({
         authorization: `Bearer ${issuedSessionToken}`,
@@ -182,7 +187,7 @@ async function waitForMailpitCode(recipient) {
       const mailbox = await response.json();
       const message = mailbox.messages?.find(
         (candidate) =>
-          candidate.Subject === "Your Comma login code" &&
+          candidate.Subject === "Your Tilde login code" &&
           candidate.To?.some((address) => address.Address === recipient)
       );
       const code = message?.Snippet?.match(/\b\d{6}\b/)?.[0];
@@ -198,7 +203,7 @@ async function waitForMailpitCode(recipient) {
   }
 
   throw new Error(
-    `Mailpit did not receive a Comma code for ${recipient}${
+    `Mailpit did not receive a Tilde code for ${recipient}${
       lastError instanceof Error ? `: ${lastError.message}` : ""
     }`
   );
@@ -222,7 +227,7 @@ async function waitForWorkspaceReady(page, workspaceId, expectedSessionId) {
   let latest;
 
   for (let attempt = 0; attempt < 80; attempt += 1) {
-    latest = await browserApi(page, "/v1/comma/me/bootstrap", expectedSessionId, {
+    latest = await browserApi(page, "/v1/tilde/me/bootstrap", expectedSessionId, {
       method: "POST",
     });
 

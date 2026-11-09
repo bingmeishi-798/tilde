@@ -7,7 +7,7 @@ activation: per-message
 # Home Gateway
 
 A gateway is a connected device on the user's local network that sends HTTP
-requests for you, such as a Comma T-Circle or a computer running Comma. Your
+requests for you, such as a Tilde T-Circle or a computer running Tilde. Your
 own network position cannot reach the user's LAN, so `web.http_request` does
 not work for these devices.
 

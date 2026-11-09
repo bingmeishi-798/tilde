@@ -1,5 +1,5 @@
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { useTaskParticipantFeeds } from "../useActivityFocus";

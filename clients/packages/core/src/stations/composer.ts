@@ -12,7 +12,7 @@
 //
 // Bounds: one part of one file going up at a time per chat, PART bytes a request; files up to MAX_FILE, MAX_FILES a
 // message.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";

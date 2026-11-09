@@ -1,7 +1,7 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import { ChatPanelImage, ChatPanelVideo } from "@comma/ui/components/chat-panel";
+import { ChatPanelImage, ChatPanelVideo } from "@tilde/ui/components/chat-panel";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";
@@ -23,26 +23,26 @@ function InlineMediaDemo() {
   const width = Number.parseInt(params.get("bubbleWidth") ?? "640", 10);
   return (
     <main style={{ padding: "24px" }}>
-      <article className="comma-chat-message-assistant" data-testid="demo-message">
-        <div className="comma-chat-assistant-response-body">
+      <article className="tilde-chat-message-assistant" data-testid="demo-message">
+        <div className="tilde-chat-assistant-response-body">
           <p>Here is the run output.</p>
-          <div className="comma-chat-attachments" style={{ width: `${width}px` }}>
-            <div className="comma-chat-inline-images">
+          <div className="tilde-chat-attachments" style={{ width: `${width}px` }}>
+            <div className="tilde-chat-inline-images">
               <ChatPanelImage
                 alt="panorama.png"
-                className="comma-chat-inline-image"
+                className="tilde-chat-inline-image"
                 src={panoramaArtwork}
               />
               <ChatPanelImage
                 alt="poster.png"
-                className="comma-chat-inline-image"
+                className="tilde-chat-inline-image"
                 src={posterArtwork}
               />
             </div>
-            <div className="comma-chat-inline-video-frame">
+            <div className="tilde-chat-inline-video-frame">
               <ChatPanelVideo
                 alt="clip.webm"
-                className="comma-chat-inline-video"
+                className="tilde-chat-inline-video"
                 poster=""
                 previewTitle="clip.webm"
                 src={videoSource}

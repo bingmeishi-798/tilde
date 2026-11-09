@@ -2,23 +2,23 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import {
   appPreferencesSchema,
-  commaClientSettingsSchema,
+  tildeClientSettingsSchema,
   defaultAppPreferences,
-  defaultCommaClientSettings,
-  defaultOpenCommaShortcut,
-  retiredCommaClientSettings,
+  defaultTildeClientSettings,
+  defaultOpenTildeShortcut,
+  retiredTildeClientSettings,
   withoutRetiredAppPreferences,
   type AppPreferences,
   type AppPreferencesPatch,
-  type CommaClientSettings,
+  type TildeClientSettings,
   type KeepAwakeWhenLidClosedStatus,
   type GlobalShortcutBinding,
   type SystemNotificationsStatus,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { LaunchAtLoginReadback } from "./launch-at-login";
 
 export interface AppPreferencesPlatform {
-  setOpenCommaShortcut?(shortcut: GlobalShortcutBinding): void;
+  setOpenTildeShortcut?(shortcut: GlobalShortcutBinding): void;
   /**
    * Holds the global shortcut that opens Quick Chat, or none; throws when the
    * OS refuses it. A double tap is the helper's and holds nothing here.
@@ -38,8 +38,8 @@ export interface AppPreferencesPlatform {
   /** macOS: opens Login Items, where the user allows the sleep guard daemon. */
   openLoginItemsSettings?(): { opened: boolean };
   /**
-   * Asks the OS to let Comma notify and resolves once it has answered. macOS
-   * prompts only while it has not asked the user about Comma yet.
+   * Asks the OS to let Tilde notify and resolves once it has answered. macOS
+   * prompts only while it has not asked the user about Tilde yet.
    */
   authorizeSystemNotifications(): Promise<boolean> | boolean;
   getLaunchAtLogin(): LaunchAtLoginReadback;
@@ -129,21 +129,21 @@ export class AppPreferencesService {
             undefined
         );
       } catch {
-        // A daemon that refuses must not prevent Comma from starting; the
+        // A daemon that refuses must not prevent Tilde from starting; the
         // setting shows off until the user turns it on again.
         service.#preferences.keepAwakeWhenLidClosed = false;
       }
     }
-    if (platform.setOpenCommaShortcut) {
+    if (platform.setOpenTildeShortcut) {
       try {
-        const shortcut = (preferences.clientSettings ?? defaultCommaClientSettings)
-          .openCommaShortcut;
-        platform.setOpenCommaShortcut(shortcut);
-        service.#preferences.openCommaShortcutStatus =
+        const shortcut = (preferences.clientSettings ?? defaultTildeClientSettings)
+          .openTildeShortcut;
+        platform.setOpenTildeShortcut(shortcut);
+        service.#preferences.openTildeShortcutStatus =
           shortcut === null ? "unset" : "registered";
       } catch {
-        // An OS shortcut conflict must not prevent Comma from starting.
-        service.#preferences.openCommaShortcutStatus = "unavailable";
+        // An OS shortcut conflict must not prevent Tilde from starting.
+        service.#preferences.openTildeShortcutStatus = "unavailable";
       }
     }
     return service;
@@ -167,7 +167,7 @@ export class AppPreferencesService {
   }
 
   /**
-   * Reads whether the operating system lets Comma post notifications and
+   * Reads whether the operating system lets Tilde post notifications and
    * publishes the answer. Like the login item this is externally owned truth
    * read back on demand, never persisted, and it only advances the revision
    * when it actually moves.
@@ -182,7 +182,7 @@ export class AppPreferencesService {
 
   /**
    * Reads whether macOS lets the sleep guard daemon run and publishes the
-   * answer. The user allows the daemon in Login Items, outside Comma, so this
+   * answer. The user allows the daemon in Login Items, outside Tilde, so this
    * is where a choice that waited for approval takes effect, and where a
    * revoked approval releases the hold. Like the other readbacks the status
    * is never persisted.
@@ -241,7 +241,7 @@ export class AppPreferencesService {
   }
 
   /**
-   * Asks the OS to let Comma notify, then reads the answer back and publishes
+   * Asks the OS to let Tilde notify, then reads the answer back and publishes
    * it like any other readback change. A prompt waits on the user, so the
    * question stays outside the mutation queue; only the re-read joins it.
    */
@@ -254,8 +254,8 @@ export class AppPreferencesService {
     });
   }
 
-  async initializeClientSettings(settings: CommaClientSettings) {
-    const initialSettings = commaClientSettingsSchema.parse(settings);
+  async initializeClientSettings(settings: TildeClientSettings) {
+    const initialSettings = tildeClientSettingsSchema.parse(settings);
     return this.#enqueue(async () =>
       this.#preferences.clientSettings
         ? this.state()
@@ -360,8 +360,8 @@ export class AppPreferencesService {
       !shouldApplyLaunchAtLogin &&
       !shouldApplyKeepAwake &&
       !(
-        clientSettingsPatch?.openCommaShortcut !== undefined &&
-        previous.openCommaShortcutStatus === "unavailable"
+        clientSettingsPatch?.openTildeShortcut !== undefined &&
+        previous.openTildeShortcutStatus === "unavailable"
       ) &&
       !(
         clientSettingsPatch?.quickChatShortcut !== undefined &&
@@ -374,20 +374,20 @@ export class AppPreferencesService {
     const applied: Array<() => Promise<void>> = [];
     try {
       if (
-        clientSettingsPatch?.openCommaShortcut !== undefined &&
-        this.#platform.setOpenCommaShortcut
+        clientSettingsPatch?.openTildeShortcut !== undefined &&
+        this.#platform.setOpenTildeShortcut
       ) {
-        const oldShortcut = (previous.clientSettings ?? defaultCommaClientSettings)
-          .openCommaShortcut;
-        const newShortcut = (next.clientSettings ?? defaultCommaClientSettings)
-          .openCommaShortcut;
-        this.#platform.setOpenCommaShortcut(newShortcut);
+        const oldShortcut = (previous.clientSettings ?? defaultTildeClientSettings)
+          .openTildeShortcut;
+        const newShortcut = (next.clientSettings ?? defaultTildeClientSettings)
+          .openTildeShortcut;
+        this.#platform.setOpenTildeShortcut(newShortcut);
         applied.push(async () =>
-          this.#platform.setOpenCommaShortcut!(
-            previous.openCommaShortcutStatus === "registered" ? oldShortcut : null
+          this.#platform.setOpenTildeShortcut!(
+            previous.openTildeShortcutStatus === "registered" ? oldShortcut : null
           )
         );
-        next.openCommaShortcutStatus = newShortcut === null ? "unset" : "registered";
+        next.openTildeShortcutStatus = newShortcut === null ? "unset" : "registered";
       }
       if (
         this.#platform.setQuickChatShortcut &&
@@ -497,11 +497,11 @@ export async function readStoredLocalePreference(filePath: string) {
  * The shipped defaults the preferences file has been carried onto, kept in the
  * file beside the preferences and never published. Main moves an older file
  * forward once as it opens it; a new install starts at the current one.
- * - 1: Open Comma moved from Option-Space to Option-Comma.
+ * - 1: Open Tilde moved from Option-Space to Option-Tilde.
  */
 const currentDefaultsRevision = 1;
 
-/** Open Comma's default before revision 1. */
+/** Open Tilde's default before revision 1. */
 const optionSpace = {
   key: "space",
   modifiers: { alt: true, control: false, meta: false, shift: false },
@@ -516,18 +516,18 @@ const optionSpace = {
  */
 function withCurrentDefaults(preferences: AppPreferences): AppPreferences {
   const settings = preferences.clientSettings;
-  const openComma = settings?.openCommaShortcut;
+  const openTilde = settings?.openTildeShortcut;
   const untouched =
-    openComma?.key === optionSpace.key &&
+    openTilde?.key === optionSpace.key &&
     (
       Object.keys(optionSpace.modifiers) as (keyof typeof optionSpace.modifiers)[]
     ).every(
-      (modifier) => openComma.modifiers[modifier] === optionSpace.modifiers[modifier]
+      (modifier) => openTilde.modifiers[modifier] === optionSpace.modifiers[modifier]
     );
   return settings && untouched
     ? {
         ...preferences,
-        clientSettings: { ...settings, openCommaShortcut: defaultOpenCommaShortcut },
+        clientSettings: { ...settings, openTildeShortcut: defaultOpenTildeShortcut },
       }
     : preferences;
 }
@@ -578,7 +578,7 @@ async function writePreferences(filePath: string, preferences: AppPreferences) {
       ? {
           clientSettings: {
             ...preferences.clientSettings,
-            ...retiredCommaClientSettings,
+            ...retiredTildeClientSettings,
           },
         }
       : {}),
@@ -608,7 +608,7 @@ async function writePreferences(filePath: string, preferences: AppPreferences) {
 function samePreferenceValues(left: AppPreferences, right: AppPreferences) {
   return (
     sameClientSettings(left.clientSettings, right.clientSettings) &&
-    left.openCommaShortcutStatus === right.openCommaShortcutStatus &&
+    left.openTildeShortcutStatus === right.openTildeShortcutStatus &&
     left.quickChatShortcutStatus === right.quickChatShortcutStatus &&
     left.quickChatSupported === right.quickChatSupported &&
     left.airDropName === right.airDropName &&
@@ -630,11 +630,11 @@ function samePreferenceValues(left: AppPreferences, right: AppPreferences) {
 }
 
 function mergeClientSettings(
-  current: CommaClientSettings | undefined,
+  current: TildeClientSettings | undefined,
   patch: NonNullable<AppPreferencesPatch["clientSettings"]>
 ) {
-  const base = current ?? defaultCommaClientSettings;
-  return commaClientSettingsSchema.parse({
+  const base = current ?? defaultTildeClientSettings;
+  return tildeClientSettingsSchema.parse({
     ...base,
     ...patch,
     appearance: {
@@ -660,8 +660,8 @@ function sameQuickChatChord(left: AppPreferences, right: AppPreferences) {
 }
 
 function sameClientSettings(
-  left: CommaClientSettings | undefined,
-  right: CommaClientSettings | undefined
+  left: TildeClientSettings | undefined,
+  right: TildeClientSettings | undefined
 ) {
   if (!left || !right) return left === right;
   return JSON.stringify(left) === JSON.stringify(right);

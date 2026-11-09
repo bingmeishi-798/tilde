@@ -18,7 +18,7 @@ defmodule Mix.Tasks.Salix.Prompt.Dump do
 
   Deployed releases expose the same entrypoint through:
 
-      bin/comma eval 'SalixAgent.Release.dump_system_prompt()'
+      bin/tilde eval 'SalixAgent.Release.dump_system_prompt()'
   """
 
   @requirements ["app.config"]

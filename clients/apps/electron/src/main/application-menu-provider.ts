@@ -1,4 +1,4 @@
-import type { ApplicationMenuItems } from "@comma/native-bridge";
+import type { ApplicationMenuItems } from "@tilde/native-bridge";
 
 export type ApplicationMenuPresentation = {
   items: ApplicationMenuItems;

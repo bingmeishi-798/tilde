@@ -6,7 +6,7 @@ import {
   type BrowserImportProfile,
   type BrowserImportProfileRef,
   type BrowserImportSource,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { createDecipheriv, createHash, pbkdf2Sync } from "node:crypto";
 import { mkdtemp, open, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -18,7 +18,7 @@ import { realMainClock, type MainClock } from "../../clock";
  * A Chromium browser keeps its profiles under one data folder and encrypts
  * cookie values with a key that macOS stores as the "<name> Safe Storage"
  * keychain item. Only the owning browser may read that item without asking,
- * so macOS shows the user a keychain prompt for Comma.
+ * so macOS shows the user a keychain prompt for Tilde.
  */
 interface ChromiumBrowser {
   appName: string;
@@ -145,7 +145,7 @@ function text(value: unknown, maxLength: number) {
 
 /**
  * Lists the profiles of every supported browser found on this Mac, the most
- * recently used first. A browser that macOS will not let Comma read is listed
+ * recently used first. A browser that macOS will not let Tilde read is listed
  * last, so the user can see why it cannot be imported.
  */
 export async function listBrowserImportProfiles(
@@ -313,7 +313,7 @@ async function findCookieDatabase({
 async function readCookieRows(databasePath: string, temporaryDirectory: string) {
   // Chromium keeps the live database open. Read a private copy, together with
   // its rollback journal, so SQLite can finish an interrupted write first.
-  const folder = await mkdtemp(join(temporaryDirectory, "comma-cookie-import-"));
+  const folder = await mkdtemp(join(temporaryDirectory, "tilde-cookie-import-"));
   try {
     const copy = join(folder, "Cookies");
     await writeFile(copy, await readFile(databasePath), { mode: 0o600 });
@@ -396,7 +396,7 @@ async function readProfile(
  * each site, the profile that used it most recently provides all of its
  * cookies, so the sign-ins of two accounts of one site are never mixed.
  * Cookies that the sidebar already has stay as they are, so an account the
- * user signed in to in Comma is not replaced; one with the same value, from an
+ * user signed in to in Tilde is not replaced; one with the same value, from an
  * earlier import, counts as unchanged. Partitioned cookies are skipped because
  * Electron cannot store their partition key. The result also counts sites, the
  * unit the user sees: sites that got a cookie, and sites the sidebar kept.

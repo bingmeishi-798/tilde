@@ -119,7 +119,7 @@ const TIMER_FOREGROUND: usize = 2;
 /** The foreground hotkey is given this long to arrive; then the hand-off goes on without it. */
 const FOREGROUND_TIMEOUT_MS: u32 = 500;
 
-/// The interface text in Comma's language (Main's `configure`).
+/// The interface text in Tilde's language (Main's `configure`).
 #[derive(Deserialize, Debug, Clone)]
 #[serde(default, rename_all = "camelCase")]
 struct Strings {
@@ -192,7 +192,7 @@ enum Command {
     #[serde(rename_all = "camelCase")]
     Configure {
         strings: Strings,
-        /// Comma's AppUserModelID, which a failed send's notification is shown as.
+        /// Tilde's AppUserModelID, which a failed send's notification is shown as.
         app_user_model_id: Option<String>,
         /// The modifier whose double tap opens Quick Chat; null when a global shortcut Main holds opens it, missing
         /// for Ctrl.
@@ -338,6 +338,8 @@ struct App {
     next_listening: usize,
     /// The ticket asked of Main: its request, when, and for which listening.
     ticket: Option<(String, f64, usize)>,
+    /// How many times this listening asked for a live dictation ticket and was answered with none or not in time.
+    ticket_tries: u8,
     /// The source whose words are open for editing, the words the editor has from it, and whether they are still
     /// finishing; a send asked meanwhile waits for them.
     editing_source: Option<Listening>,
@@ -416,6 +418,7 @@ fn main() -> Result<()> {
             listening: None,
             next_listening: 0,
             ticket: None,
+            ticket_tries: 0,
             editing_source: None,
             editor_words: String::new(),
             finishing: false,
@@ -520,7 +523,7 @@ fn create_window() -> Result<HWND> {
         let class = WNDCLASSW {
             lpfnWndProc: Some(window_proc),
             hInstance: instance.into(),
-            lpszClassName: w!("CommaQuickChat"),
+            lpszClassName: w!("TildeQuickChat"),
             style: CS_DBLCLKS,
             hCursor: LoadCursorW(None, IDC_ARROW)?,
             ..Default::default()
@@ -530,7 +533,7 @@ fn create_window() -> Result<HWND> {
         // through to the app below until the pointer is over the words or the buttons.
         let hwnd = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT,
-            w!("CommaQuickChat"),
+            w!("TildeQuickChat"),
             w!("Quick Chat"),
             WS_POPUP,
             0,
@@ -801,10 +804,32 @@ impl App {
         self.speech = 0;
         self.active_at = t;
         self.listening = Some(Listening::start(id, after, Arc::new(Poster)));
+        self.ticket_tries = 0;
+        self.ask_ticket(id);
+        self.update_send();
+    }
+
+    /// Asks Main for a live dictation ticket for listening `id`. One try is allowed again after the first fails.
+    fn ask_ticket(&mut self, id: usize) {
         let request_id = random_id();
         write(&serde_json::json!({ "type": "dictationTicket", "requestId": request_id }));
-        self.ticket = Some((request_id, t, id));
-        self.update_send();
+        self.ticket = Some((request_id, now(), id));
+    }
+
+    /// The ticket was not given in time or at all: a listening still waiting for live words asks once more, then
+    /// falls back to clips.
+    fn retry_ticket_or_fall_back(&mut self, id: usize) {
+        let waiting = self.source(id).is_some_and(|source| source.awaiting_live());
+
+        if waiting && self.ticket_tries < 1 {
+            self.ticket_tries += 1;
+            self.ask_ticket(id);
+        } else {
+            self.ticket = None;
+            if let Some(source) = self.source(id) {
+                source.live(LiveEvent::Unavailable);
+            }
+        }
     }
 
     fn on_ticket(&mut self, request_id: String, url: Option<String>, ticket: Option<String>) {
@@ -813,12 +838,21 @@ impl App {
             return;
         }
         let Some((_, _, id)) = self.ticket.take() else { return };
-        let Some(source) = self.source(id) else { return };
-        match (url, ticket) {
-            (Some(url), Some(ticket)) => source.connect(url, ticket, move |event| {
-                post(WM_APP_LIVE, id, Box::into_raw(Box::new(event)) as isize);
-            }),
-            _ => source.live(LiveEvent::Unavailable),
+        let connected = if let Some(source) = self.source(id) {
+            match (url, ticket) {
+                (Some(url), Some(ticket)) => {
+                    source.connect(url, ticket, move |event| {
+                        post(WM_APP_LIVE, id, Box::into_raw(Box::new(event)) as isize);
+                    });
+                    true
+                }
+                _ => false,
+            }
+        } else {
+            false
+        };
+        if !connected {
+            self.retry_ticket_or_fall_back(id);
         }
     }
 
@@ -1015,7 +1049,9 @@ impl App {
             sending.source.stop();
             let text = if server.is_empty() { sending.text.clone() } else { server };
             if text.is_empty() {
+                // Nothing was recognized: the words are gone, but the send must not vanish without a word.
                 self.sends.remove(&sending.request_id);
+                self.fail_send(&sending.request_id);
                 continue;
             }
             self.sends.insert(sending.request_id.clone(), text.clone());
@@ -1156,8 +1192,13 @@ impl App {
                 self.draft = text;
             }
         }
+        self.fail_send(&request_id);
+    }
+
+    /// A send that will not reach Main says so where the overlay still shows it, or as a notification.
+    fn fail_send(&mut self, request_id: &str) {
         let t = now();
-        if self.phase == Phase::Leaving && self.leaving_send.as_deref() == Some(request_id.as_str()) {
+        if self.phase == Phase::Leaving && self.leaving_send.as_deref() == Some(request_id) {
             self.transcript.reset(&self.ink, &self.strings.send_failed, Style::Message, t);
             self.hide_at = Some(t + FAILED_SECONDS);
         } else {
@@ -1488,14 +1529,14 @@ impl App {
                 self.revealing = Some((since, drawn));
             }
         }
-        if let Some((_, asked, id)) = &self.ticket {
-            if t - asked > TICKET_SECONDS {
-                let id = *id;
-                self.ticket = None;
-                if let Some(source) = self.source(id) {
-                    source.live(LiveEvent::Unavailable);
-                }
-            }
+        let ticket_timed_out = self
+            .ticket
+            .as_ref()
+            .filter(|(_, asked, _)| t - asked > TICKET_SECONDS)
+            .map(|(_, _, id)| *id);
+        if let Some(id) = ticket_timed_out {
+            self.ticket = None;
+            self.retry_ticket_or_fall_back(id);
         }
         if let Some(source) = self.listening.as_mut() {
             source.tick(t);
@@ -1601,7 +1642,7 @@ impl App {
     }
 }
 
-/// A notification as Comma, which says something went wrong after Quick Chat closed.
+/// A notification as Tilde, which says something went wrong after Quick Chat closed.
 fn notify(app_user_model_id: Option<&str>, body: &str) {
     use windows::Data::Xml::Dom::XmlDocument;
     use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};

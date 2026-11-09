@@ -46,7 +46,7 @@ defmodule SalixAgent.AttemptTelemetryTest do
     model: "claude-opus-5",
     app_revision: "rev-1",
     actor_type: "user",
-    billing_context: %{"surface" => "comma"}
+    billing_context: %{"surface" => "tilde"}
   }
 
   # Only these characters may ever reach the `reason` column.
@@ -85,7 +85,7 @@ defmodule SalixAgent.AttemptTelemetryTest do
     assert fact.source == "salix_agent.llm_attempt"
     assert fact.source_key == "req-abc:2"
     assert fact.entrypoint == "llm_attempt"
-    assert fact.surface == "comma"
+    assert fact.surface == "tilde"
     assert fact.attempt == 2
     assert fact.max_attempts == 6
     assert fact.outcome == "retry"

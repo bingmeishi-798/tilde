@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { MenuPopover, menuSurfaceClasses } from "@comma/ui/components/menu";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { MenuPopover, menuSurfaceClasses } from "@tilde/ui/components/menu";
 import { useEffect, useState } from "react";
 import {
   ColorArea,
@@ -69,7 +69,7 @@ export function LabelColorPicker({
   label: string;
   onChange: (color: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const custom = isCustomLabelColor(color);
   const [customOpen, setCustomOpen] = useState(custom);
   const [draft, setDraft] = useState<Color>(() =>
@@ -111,7 +111,7 @@ export function LabelColorPicker({
         size="sm"
       />
       <MenuPopover
-        className={`${menuSurfaceClasses} comma-label-picker`}
+        className={`${menuSurfaceClasses} tilde-label-picker`}
         placement="bottom start"
       >
         <AriaDialog
@@ -121,7 +121,7 @@ export function LabelColorPicker({
         >
           <RadioGroup
             aria-label={label}
-            className="comma-label-picker-presets"
+            className="tilde-label-picker-presets"
             onChange={(next) => {
               if (next === "custom") {
                 setCustomOpen(true);
@@ -136,7 +136,7 @@ export function LabelColorPicker({
             {LABEL_PRESET_COLORS.map((preset) => (
               <Radio
                 aria-label={preset}
-                className="comma-label-swatch"
+                className="tilde-label-swatch"
                 data-color={preset}
                 key={preset}
                 value={preset}
@@ -144,10 +144,10 @@ export function LabelColorPicker({
                 {color === preset ? <CheckGlyph /> : null}
               </Radio>
             ))}
-            <span aria-hidden className="comma-label-picker-divider" />
+            <span aria-hidden className="tilde-label-picker-divider" />
             <Radio
               aria-label={messages.settings_labels_custom_color()}
-              className="comma-label-swatch comma-label-swatch-custom"
+              className="tilde-label-swatch tilde-label-swatch-custom"
               data-testid="label-color-custom"
               {...(custom ? { style: { backgroundColor: color } } : {})}
               value="custom"
@@ -158,23 +158,23 @@ export function LabelColorPicker({
           {customOpen ? (
             <ColorPicker onChange={setDraft} value={draft}>
               <div
-                className="comma-label-picker-custom"
+                className="tilde-label-picker-custom"
                 data-testid="label-color-custom-panel"
               >
                 <ColorArea
-                  className="comma-label-area"
+                  className="tilde-label-area"
                   colorSpace="hsb"
                   onChangeEnd={commit}
                   xChannel="saturation"
                   yChannel="brightness"
                 >
-                  <ColorThumb className="comma-label-thumb" />
+                  <ColorThumb className="tilde-label-thumb" />
                 </ColorArea>
-                <div className="comma-label-picker-row">
+                <div className="tilde-label-picker-row">
                   {eyeDropper ? (
                     <button
                       aria-label={messages.settings_labels_eyedropper()}
-                      className="comma-label-eyedropper"
+                      className="tilde-label-eyedropper"
                       onClick={() => void pickFromScreen()}
                       type="button"
                     >
@@ -184,24 +184,24 @@ export function LabelColorPicker({
                   <ColorSlider
                     aria-label={messages.settings_labels_custom_color()}
                     channel="hue"
-                    className="comma-label-hue"
+                    className="tilde-label-hue"
                     onChangeEnd={commit}
                   >
                     <SliderTrack
-                      className="comma-label-hue-track"
+                      className="tilde-label-hue-track"
                       style={({ defaultStyle }) => defaultStyle}
                     >
-                      <ColorThumb className="comma-label-thumb" />
+                      <ColorThumb className="tilde-label-thumb" />
                     </SliderTrack>
                   </ColorSlider>
                   <span
                     aria-hidden
-                    className="comma-label-hex-swatch"
+                    className="tilde-label-hex-swatch"
                     style={{ backgroundColor: draft.toString("hex") }}
                   />
                   <ColorField
                     aria-label={messages.settings_labels_hex()}
-                    className="comma-label-hex"
+                    className="tilde-label-hex"
                     onChange={(next) => {
                       if (!next) return;
                       const parsed = next.toFormat("hsb");
@@ -210,7 +210,7 @@ export function LabelColorPicker({
                     }}
                   >
                     <Input
-                      className="comma-label-hex-input"
+                      className="tilde-label-hex-input"
                       data-testid="label-color-hex"
                     />
                   </ColorField>

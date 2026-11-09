@@ -1,6 +1,6 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
-import { taskSearchResultSchema } from "../src/comma/schemas.ts";
+import { taskSearchResultSchema } from "../src/tilde/schemas.ts";
 import { base64, fromBase64 } from "../src/record.ts";
 import {
   FakeHost,
@@ -11,7 +11,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const search = "/v1/comma/groups/grp-1/conversations/search";
+const search = "/v1/tilde/groups/grp-1/conversations/search";
 const hit = (title: string) => ({
   conversation_id: `cnv-${title}`,
   highlights: [{ start: 0, end: 2 }],
@@ -22,7 +22,7 @@ const hit = (title: string) => ({
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp-1", group_id: "grp-1", name: "Main" }],
   });
   const core = startTestCore(host);
@@ -95,7 +95,7 @@ describe("Task search", () => {
     await t.time.pass(200);
     expect(await second).toMatchObject({ status: "ready" });
     expect(t.api.seen("GET", search)).toHaveLength(2);
-    expect(t.api.seen("GET", "/v1/comma/workspaces")).toHaveLength(1);
+    expect(t.api.seen("GET", "/v1/tilde/workspaces")).toHaveLength(1);
   });
 });
 
@@ -106,7 +106,7 @@ describe("Task search results", () => {
       highlights: [{ start: 2, end: 4 }],
       matched_field: "content",
       snippet: "用 🔎 搜索",
-      title: "Comma Search",
+      title: "Tilde Search",
     });
 
     expect(parsed).toMatchObject({ highlights: [{ start: 2, end: 4 }] });
@@ -118,7 +118,7 @@ describe("Task search results", () => {
         highlights: [{ start: 0, end: 99 }],
         matched_field: "content",
         snippet: "short",
-        title: "Comma Search",
+        title: "Tilde Search",
       })
     ).toThrow();
   });

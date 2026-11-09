@@ -135,7 +135,7 @@ func (c *connector) computerUseToken() (string, error) {
 func (c *connector) computerUseHelperCommand(ctx context.Context, authToken string) (*exec.Cmd, error) {
 	prepareCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	executable := filepath.Join(c.cfg.computerUseHelperApp, "Contents", "MacOS", "CommaComputerUseDaemon")
+	executable := filepath.Join(c.cfg.computerUseHelperApp, "Contents", "MacOS", "TildeComputerUseDaemon")
 	var stderr bytes.Buffer
 	prepare := commandContextWithProcessGroup(prepareCtx, executable, "--prepare-app")
 	prepare.Stderr = &stderr
@@ -155,12 +155,12 @@ func computerUseHelperOpenArgs(helperApp, socketPath, runtimePath, authToken str
 		"-n",
 		"-g",
 		"--env",
-		"COMMA_COMPUTER_USE_SOCKET_PATH=" + socketPath,
+		"TILDE_COMPUTER_USE_SOCKET_PATH=" + socketPath,
 	}
 	if runtimePath != "" {
-		args = append(args, "--env", "COMMA_COMPUTER_USE_RUNTIME_PATH="+runtimePath)
+		args = append(args, "--env", "TILDE_COMPUTER_USE_RUNTIME_PATH="+runtimePath)
 	}
-	return append(args, "--env", "COMMA_COMPUTER_USE_AUTH_TOKEN="+authToken, helperApp)
+	return append(args, "--env", "TILDE_COMPUTER_USE_AUTH_TOKEN="+authToken, helperApp)
 }
 
 func prepareComputerUseSocketPath(socketPath string) error {
@@ -506,7 +506,7 @@ Rules:
 Session:
 - start: args.mode? = "background" (default) or "foreground", args.apps? = [app names]
 - status or permissions-status: inspect permissions and session state
-- open-permission-flow: open CommaComputerUse's guided permission flow
+- open-permission-flow: open TildeComputerUse's guided permission flow
 - end or stop: end the session
 
 Inspection:
@@ -535,7 +535,7 @@ Use action names exactly as shown below. Pass action-specific inputs under args,
 Session:
 - start: args.apps? = [app names], args.display? = display number
 - status or permissions-status: inspect permissions, display metadata, and session state
-- open-permission-flow: open CommaComputerUse's guided permission flow
+- open-permission-flow: open TildeComputerUse's guided permission flow
 - end or stop: end the session and restore hidden apps
 - wait: wait while the user is operating the screen
 

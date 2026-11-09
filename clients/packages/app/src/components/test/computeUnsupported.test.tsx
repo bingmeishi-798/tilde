@@ -1,7 +1,7 @@
-import type { ComputeValue, DevicesValue } from "@comma/core/contract";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, within } from "@comma/test-utils/render";
+import type { ComputeValue, DevicesValue } from "@tilde/core/contract";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, within } from "@tilde/test-utils/render";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -53,7 +53,7 @@ async function openDevices() {
 }
 
 beforeEach(() => {
-  localStorage.setItem("comma.activeWorkspaceId", workspace);
+  localStorage.setItem("tilde.activeWorkspaceId", workspace);
 });
 
 it("shows no compute environment in the desktop app on a computer that cannot host one", async () => {

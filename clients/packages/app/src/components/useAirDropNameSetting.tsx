@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   airDropNameMaxLength,
   defaultAirDropName,
   type AppPreferences,
   type AppPreferencesPatch,
-} from "@comma/native-bridge";
-import { Button } from "@comma/ui/components/Button";
-import { ChevronRightSmallIcon } from "@comma/ui/components/icons";
-import { Dialog } from "@comma/ui/components/dialog";
-import { type SettingsPanelItem } from "@comma/ui/components/settings-panel";
-import { useCommaAuth } from "./auth-context";
+} from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronRightSmallIcon } from "@tilde/ui/components/icons";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { type SettingsPanelItem } from "@tilde/ui/components/settings-panel";
+import { useTildeAuth } from "./auth-context";
 
 /**
- * The name nearby devices see for Comma in AirDrop, and the dialog that
+ * The name nearby devices see for Tilde in AirDrop, and the dialog that
  * renames it. A cleared name, or the default typed back in, follows the
  * account's name again.
  */
@@ -26,8 +26,8 @@ export function useAirDropNameSetting({
   preferences: AppPreferences | null;
   update: (patch: AppPreferencesPatch) => Promise<unknown>;
 }) {
-  const m = useCommaMessages();
-  const auth = useCommaAuth();
+  const m = useTildeMessages();
+  const auth = useTildeAuth();
   const [draft, setDraft] = useState<string>();
   const defaultName = defaultAirDropName({
     email: auth.userEmail,

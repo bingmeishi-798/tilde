@@ -117,7 +117,7 @@ build_archive() {
     --file "${repository_root}/systems/runtime-images/${image_class}/Dockerfile" \
     --platform linux/arm64 \
     --provenance=false \
-    --tag "comma.local/runtime/${image_class}:sha256-${input_digest#sha256:}" \
+    --tag "tilde.local/runtime/${image_class}:sha256-${input_digest#sha256:}" \
     --output "type=oci,dest=${output_dir}/${image_class}.oci.tar" \
     --build-arg "GO_IMAGE=${go_image}" \
     --build-arg "PACKAGE_SNAPSHOT=${package_snapshot}" \

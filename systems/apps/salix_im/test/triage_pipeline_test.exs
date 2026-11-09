@@ -12,7 +12,7 @@ defmodule SalixIM.Triage.PipelineTest do
 
   test "identity run rejects a non-capability authority before invoking ports" do
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "source_mode" => "callback",
       "events" => []
     }

@@ -77,8 +77,8 @@ theorem ByteResidentReachable.conservation {framing : CodecFraming} {versions : 
     {world : ByteResidentWorld} {past : List ByteResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (run : ByteResidentReachable versions world past) :
     ResidentInvariant framing versions world.erase ∧
       ∀ earlier ∈ world :: past, ∀ key fact,

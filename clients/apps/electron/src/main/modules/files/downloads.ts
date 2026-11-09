@@ -9,7 +9,7 @@ import {
   type FilesRevealDownloadResult,
   type FilesSaveDownloadInput,
   type FilesSaveDownloadResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { randomBytes as nodeRandomBytes } from "node:crypto";
 import { mkdir, open, rm, stat } from "node:fs/promises";
 import { extname, join } from "node:path";

@@ -6,11 +6,11 @@
 // read in flight per history, given up after 30 s; one stream per shown history (it ends 1 s after the last view), each connection at most 65 s, and
 // after one ends or fails the next waits 1, 2, 4, 8 then 10 s (the wait starts again at 1 s once a frame arrives).
 // Nothing is polled. Histories are kept only for this run, not on the device.
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Deferred, Effect, Result } from "effect";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { historyFrameSchema, historyPageSchema } from "./comma/schemas.ts";
+import { historyFrameSchema, historyPageSchema } from "./tilde/schemas.ts";
 import type { SessionHistoryRecord, SessionHistoryValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import { readEvents } from "./sse.ts";
@@ -230,7 +230,7 @@ export class History {
     const { group, conversation, participant } = entry.target;
     const query = new URLSearchParams({ limit: mode === "preview" ? "3" : "50" });
     if (before) query.set("before", before);
-    const path = `${route`/v1/comma/groups/${group}/conversations/${conversation}/participants/${participant}/history`}?${query}`;
+    const path = `${route`/v1/tilde/groups/${group}/conversations/${conversation}/participants/${participant}/history`}?${query}`;
     this.#set(entry, { status: "loading", error: null });
     return ctx.api
       .request(account, "GET", path, historyPageSchema, undefined, PAGE_TIMEOUT_MS)
@@ -326,7 +326,7 @@ export class History {
           : "";
         const body = yield* ctx.api.stream(
           account,
-          `${route`/v1/comma/groups/${group}/conversations/${conversation}/participants/${participant}/history/events`}${query}`
+          `${route`/v1/tilde/groups/${group}/conversations/${conversation}/participants/${participant}/history/events`}${query}`
         );
         yield* readEvents(body, (value, event) =>
           Effect.gen({ self: this }, function* () {

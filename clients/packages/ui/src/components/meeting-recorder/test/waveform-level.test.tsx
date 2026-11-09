@@ -1,4 +1,4 @@
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { MeetingRecordingBlock } from "../MeetingRecordingBlock";
 import { meetingWaveformLevel } from "../waveformLevel";

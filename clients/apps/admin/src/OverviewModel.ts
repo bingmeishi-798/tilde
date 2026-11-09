@@ -1,6 +1,6 @@
 // Overview: how many accounts there are and how many signed up lately, how much of today's guest allowance is used,
 // and the latest audited operations. Each part reads on its own, so one failing read leaves the others shown.
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 import { Effect, SubscriptionRef } from "effect";
 import {
   AdminApi,

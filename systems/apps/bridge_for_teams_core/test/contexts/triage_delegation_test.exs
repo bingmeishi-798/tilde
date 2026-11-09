@@ -140,7 +140,7 @@ defmodule BridgeForTeams.TriageDelegationTest do
     refute Map.has_key?(origin, "source_text")
 
     assert origin["triage_delegation"] == %{
-             "schema" => "comma.triage-delegation-origin.v1",
+             "schema" => "tilde.triage-delegation-origin.v1",
              "namespace_key" => claim.namespace_key,
              "obligation_id" => claim.obligation_id,
              "index" => 0,

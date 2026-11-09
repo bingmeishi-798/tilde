@@ -13,10 +13,10 @@ theorem persist_dispatch_snapshot {s : Term} {bytes : ByteArray}
     (h : SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some s, .tuple [i 1, a "ok", .binary bytes])) :
     ∃ snapshot rest, Lifecycle.persistable s [] = .ok (snapshot, rest) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes := by
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes := by
   change (match Lifecycle.persistable s [] with
     | .ok (snapshot, _) =>
-      match ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) with
+      match ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) with
       | .ok encoded => (some s, Term.tuple [i 1, a "ok", .binary encoded])
       | .error code => (none, Term.tuple [i 1, a "error", a "wire", b code])
     | .error _ => (none, Term.tuple [i 1, a "error", a "session", b "persist_failed"])) =
@@ -38,7 +38,7 @@ theorem persist_dispatch_preserves {s : Term} {bytes : ByteArray}
     (ready : QueueReady s)
     (h : SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some s, .tuple [i 1, a "ok", .binary bytes])) :
-    ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+    ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       QueueReady snapshot ∧
       ∀ sealed item, ConcreteRepresented s sealed item → ConcreteRepresented snapshot sealed item := by
   obtain ⟨snapshot, rest, persisted, encoded⟩ := persist_dispatch_snapshot h

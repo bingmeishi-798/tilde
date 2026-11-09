@@ -1,7 +1,7 @@
-// Main's clock in an Electron e2e that moves time itself (`COMMA_ELECTRON_E2E_TEST_CLOCK`, never a release's): it
+// Main's clock in an Electron e2e that moves time itself (`TILDE_ELECTRON_E2E_TEST_CLOCK`, never a release's): it
 // stands still, and `advanceTestClocks` moves it together with the core's test clock, so Main's and the core's
 // timers fall due in one order whatever the machine's speed.
-import { settle } from "@comma/core-kernel/testing";
+import { settle } from "@tilde/core-kernel/testing";
 import type { MainClock } from "./clock";
 import type { CoreClockPosition } from "./modules/core";
 

@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type {
@@ -39,7 +39,7 @@ it("shows that the OAuth IdP is not enabled", async () => {
 
   expect(screen.getByText("OAuth IdP isn’t enabled")).toBeVisible();
   expect(
-    screen.getByText("Enable the Comma OAuth IdP before registering clients.")
+    screen.getByText("Enable the Tilde OAuth IdP before registering clients.")
   ).toBeVisible();
   expect(screen.getByRole("button", { name: "New client" })).toBeDisabled();
 });

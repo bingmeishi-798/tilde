@@ -1,4 +1,4 @@
-import type { MacAppId } from "@comma/native-bridge";
+import type { MacAppId } from "@tilde/native-bridge";
 
 /**
  * The chat cards of a Mac apps tool result: what the call made or found

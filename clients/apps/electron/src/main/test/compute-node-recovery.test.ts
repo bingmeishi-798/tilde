@@ -3,8 +3,8 @@ import { mainCoreRequests } from "../../test-support/main-core-requests";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { signedInSessionSnapshotSchema } from "@comma/session-contract";
-import { testEpoch } from "@comma/test-utils/test-clock";
+import { signedInSessionSnapshotSchema } from "@tilde/session-contract";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountComputeNodeService } from "../modules/compute-node/account-service";
 import { ComputeNodeInstallAuthorization } from "../modules/compute-node/install-authorization";
@@ -31,7 +31,7 @@ const snapshot = (userId: string, generation: number) =>
     },
   });
 async function fixture() {
-  const dir = await mkdtemp(join(tmpdir(), "comma-recovery-"));
+  const dir = await mkdtemp(join(tmpdir(), "tilde-recovery-"));
   let sessionState = snapshot("A", 1);
   const credential = () => ({
     audience: sessionState.session.audience,
@@ -58,7 +58,7 @@ async function fixture() {
     work_activity: "active",
   };
   const challenge = {
-    purpose: "agent-vmm/comma-recovery/1",
+    purpose: "agent-vmm/tilde-recovery/1",
     audience: "https://api.example.test",
     subject: "A",
     session_id: "session-1",

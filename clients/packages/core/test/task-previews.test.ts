@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskPreviewValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../src/testing/index.ts";
 
 const pathOf = (conversation: string) =>
-  `/v1/comma/groups/grp_1/conversations/${conversation}/preview`;
+  `/v1/tilde/groups/grp_1/conversations/${conversation}/preview`;
 const previewOf = (conversation: string, status = "running") => ({
   activity_status: "working",
   freshness: { state: "fresh" },
@@ -111,7 +111,7 @@ describe("a task's preview", () => {
 
   it("keeps the 128 most recently shown, and reads an older one again", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/groups/grp_1/conversations/*", (request) =>
+    t.api.on("GET", "/v1/tilde/groups/grp_1/conversations/*", (request) =>
       json(200, previewOf(request.path.split("/")[6]!, "completed"))
     );
     for (let index = 0; index < 129; index += 1) t.watch(card(`cnv_${index}`, 1));

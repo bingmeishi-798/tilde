@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { SquareGridCircleIcon } from "../icons";
 
 export type MiniAppCardProps = {
@@ -14,7 +14,7 @@ export type MiniAppCardProps = {
  * (`MiniAppChrome` `cover`), with an empty phone screen, then the app's name, its Version and the summary.
  */
 export function MiniAppCard({ name, version, summary }: MiniAppCardProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <div
       className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl bg-primary shadow-xs ring-1 ring-primary"

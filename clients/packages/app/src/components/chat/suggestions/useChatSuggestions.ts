@@ -1,5 +1,5 @@
-import { useTopic } from "@comma/core-client";
-import type { ChatSuggestion } from "@comma/core/contract";
+import { useTopic } from "@tilde/core-client";
+import type { ChatSuggestion } from "@tilde/core/contract";
 import { useCallback, useState } from "react";
 import type { ConversationViewState } from "../composer/conversationDraft";
 

@@ -2,9 +2,9 @@ import type {
   ChatConversationFile,
   ChatTaskRunChoice,
   ManualTaskStatus,
-} from "@comma/chat-contract";
-import type { CoreClient } from "@comma/core-client";
-import type { ChatViewValue } from "@comma/core/contract";
+} from "@tilde/chat-contract";
+import type { CoreClient } from "@tilde/core-client";
+import type { ChatViewValue } from "@tilde/core/contract";
 import {
   idleConversationChannelState,
   isImageAttachment,
@@ -14,10 +14,10 @@ import {
   type ChatImagePreviewRef,
   type ConversationChannelState,
   type DraftAttachment,
-} from "@comma/core/chat";
-import { messages, type CommaLocale } from "@comma/i18n";
-import type { CommaNativeBridge } from "@comma/native-bridge";
-import type { SessionProductLease } from "@comma/session-contract";
+} from "@tilde/core/chat";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import type { TildeNativeBridge } from "@tilde/native-bridge";
+import type { SessionProductLease } from "@tilde/session-contract";
 import type { ChatChannel, ChatSendOptions, QuestionCardAnswer } from "./ChatChannel";
 import { LocalFilePreviews } from "./LocalFilePreviews";
 import { OptimisticDraft } from "./optimisticDraft";
@@ -39,8 +39,8 @@ type Receipt = { revision: number; draftEpoch?: number | undefined };
  */
 export class CoreConversationChannel implements ChatChannel {
   readonly #client: CoreClient;
-  readonly #bridge: CommaNativeBridge;
-  readonly #locale: CommaLocale;
+  readonly #bridge: TildeNativeBridge;
+  readonly #locale: TildeLocale;
   readonly #session: SessionProductLease;
   readonly #topic: {
     topic: "chatView";
@@ -85,7 +85,7 @@ export class CoreConversationChannel implements ChatChannel {
     workspaceId,
   }: {
     client: CoreClient;
-    bridge: CommaNativeBridge;
+    bridge: TildeNativeBridge;
     conversationId: string;
     groupId: string;
     /**
@@ -93,7 +93,7 @@ export class CoreConversationChannel implements ChatChannel {
      * Display only: no draft, attachments or sends.
      */
     initialState?: ConversationChannelState;
-    locale: CommaLocale;
+    locale: TildeLocale;
     session: SessionProductLease;
     workspaceId: string;
   }) {
@@ -201,6 +201,9 @@ export class CoreConversationChannel implements ChatChannel {
       "chatView.send",
       {
         text,
+        ...(options.clientRequestId
+          ? { clientRequestId: options.clientRequestId }
+          : {}),
         ...(options.consumeDraft === false ? { consumeDraft: false } : {}),
         ...(options.replyToMessageId
           ? { replyToMessageId: options.replyToMessageId }

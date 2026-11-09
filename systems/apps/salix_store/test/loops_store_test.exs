@@ -20,7 +20,7 @@ defmodule SalixStore.LoopsStoreTest do
         "elf_sha256" => "deadbeef",
         "elf_path" => "/loops/main.elf",
         "config" => %{"interval_ms" => 1000},
-        "ifc" => %{"creator" => "comma_user|u1"},
+        "ifc" => %{"creator" => "tilde_user|u1"},
         "created_at" => 1_000
       },
       overrides

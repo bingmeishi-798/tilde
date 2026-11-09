@@ -22,7 +22,7 @@ export const FigmaReference: Story = {
       <Tooltip
         defaultOpen
         delay={0}
-        content="Comma assistant"
+        content="Tilde assistant"
         placement="right"
         shortcut={["G", "C"]}
       >
@@ -38,7 +38,7 @@ export const KeyboardShortcut: Story = {
       <Tooltip
         defaultOpen
         delay={0}
-        content="Comma assistant"
+        content="Tilde assistant"
         placement="bottom"
         shortcut={["G", "C"]}
       >
@@ -74,7 +74,7 @@ export const DirectionConventions: Story = {
         <p className="mb-md text-xs font-medium text-tertiary">
           Sidebar tooltips open right
         </p>
-        {["Search", "Inbox", "Comma assistant"].map((label, index) => (
+        {["Search", "Inbox", "Tilde assistant"].map((label, index) => (
           <Tooltip
             content={label}
             key={label}

@@ -4,7 +4,7 @@ defmodule BillingCore.FeeControl do
 
   `authorize/1` is the typed hard availability API. `check_cached/2` remains as
   the migration wrapper for product/runtime callers still passing maps; owner:
-  billing platform, delete when Comma/BFT/Salix have all moved to typed requests.
+  billing platform, delete when Tilde/BFT/Salix have all moved to typed requests.
   """
 
   alias BillingCore.{Credits, State}

@@ -10,11 +10,11 @@ defmodule BridgeForTeamsWeb.DashboardEndpoint do
   use Phoenix.Endpoint, otp_app: :bridge_for_teams_web
 
   # Session cookie for the signed dashboard session (stores the opaque
-  # BridgeForTeams.Auth session token under :comma_session, plus CSRF).
+  # BridgeForTeams.Auth session token under :tilde_session, plus CSRF).
   @session_options [
     store: :cookie,
-    key: "_comma_dashboard_key",
-    signing_salt: "comma4t-dash-cookie",
+    key: "_tilde_dashboard_key",
+    signing_salt: "tilde4t-dash-cookie",
     same_site: "Lax"
   ]
 

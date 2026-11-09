@@ -26,7 +26,7 @@ private def normalizedResponse (state : Term) (prelude : List Term) : Option Ter
   | other => other
 
 private def snapshotState : Term → Option Term
-  | .tuple [.atom "comma_internal_session", .integer 3, state] => if state.isMap then some state else none
+  | .tuple [.atom "tilde_internal_session", .integer 3, state] => if state.isMap then some state else none
   | state => if state.isMap && state.has (a "__struct__") then some state else none
 
 private def loadResponse (bytes : ByteArray) : Option Term × Term :=
@@ -42,7 +42,7 @@ theorem queueReady_isMap {s : Term} (ready : QueueReady s) : s.isMap = true := b
   all_goals cases read
 
 theorem load_dispatch_normalization {resident : Option Term} {s : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (map : s.isMap = true) :
     SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]) =
       normalizedResponse s [] := by
@@ -139,7 +139,7 @@ theorem reload_resume_preserves {s t observation : Term} {prelude : List Term}
       fun _ _ present => normalize_representation ready normalized present⟩
 
 theorem load_dispatch_preserves {resident : Option Term} {s t : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (ready : QueueReady s) (format : s.get (a "storage_format") = i 3)
     (h : SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]) =
       (some t, .tuple [i 1, a "ok", .tuple [a "done"]])) :
@@ -251,7 +251,7 @@ theorem reload_trace_evidence {s : Term} {initial final : Option Term × Term}
     exact reload_resume_evidence _ observation prelude ready
 
 theorem load_trace_preserves {resident : Option Term} {s t : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (ready : QueueReady s) (format : s.get (a "storage_format") = i 3)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

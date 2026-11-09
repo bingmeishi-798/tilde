@@ -145,7 +145,7 @@ export const motionDuration = {
    */
   onboardingDim: 3000,
   /**
-   * The Comma mark arriving in the middle of the dimmed screen. Unhurried: it
+   * The Tilde mark arriving in the middle of the dimmed screen. Unhurried: it
    * is the first thing the onboarding shows.
    */
   onboardingLogoEnter: 900,
@@ -157,22 +157,22 @@ export const motionDuration = {
   onboardingAutoStart: 8000,
   /** The mark moving up from the middle to head the conversation. */
   onboardingLogoTravel: 640,
-  /** From the mark settling at the top to Comma's first line. */
+  /** From the mark settling at the top to Tilde's first line. */
   onboardingFirstLine: 400,
-  /** Gap between one of Comma's bubbles being sent and the next one. */
+  /** Gap between one of Tilde's bubbles being sent and the next one. */
   onboardingBubbleStagger: 2500,
   /**
    * The onboarding thread making room, as a chat does: what is already there
    * glides to where a card arriving or leaving puts it.
    */
   onboardingSettle: 440,
-  /** From the user's reply landing to Comma answering it. */
+  /** From the user's reply landing to Tilde answering it. */
   onboardingReplyBeat: 1000,
-  /** From Comma's last line landing to the light that clears it for the welcome page. */
+  /** From Tilde's last line landing to the light that clears it for the welcome page. */
   onboardingWelcomeBeat: 1200,
   /**
-   * From Comma's last line landing to the conversation stepping back for the
-   * Open Comma shortcut: time to read what Comma said last.
+   * From Tilde's last line landing to the conversation stepping back for the
+   * Open Tilde shortcut: time to read what Tilde said last.
    */
   onboardingShortcutBeat: 3500,
   /**
@@ -323,7 +323,7 @@ export const motionLoop = {
   mascotShake: loopEasing(motionEasing.softInOut, motionDuration.caretBlink * 0.06),
   /** The thinking bubble swelling and settling, 1.8 s each way. */
   thinkingBreathe: loopEasing(motionEasing.spatialMove, 1800),
-  /** The Comma mark's 2 s zoom into the next comma. */
+  /** The Tilde mark's 2 s zoom into the next tilde. */
   logoZoom: loopEasing(motionEasing.spatialMove, 2000),
   /** A shortcut being recorded wiggling, one way per state change. */
   shortcutWiggle: loopEasing(motionEasing.iconSwap, motionDuration.stateChange),
@@ -347,9 +347,9 @@ export const motionScale = {
   loginCodePress: 0.97,
   /** The floating video window grows from, and shrinks back to, its docked corner. */
   pictureInPicture: 0.96,
-  /** An onboarding card popping in under Comma's question, and leaving. */
+  /** An onboarding card popping in under Tilde's question, and leaving. */
   onboardingCard: 0.98,
-  /** The onboarding's Comma mark arriving in the middle of the screen. */
+  /** The onboarding's Tilde mark arriving in the middle of the screen. */
   onboardingLogo: 0.96,
 } as const;
 
@@ -388,7 +388,7 @@ export const motionLoginCodeError = {
 } as const;
 
 /**
- * Comma mascot soft-body return spring. The mesh adds positional constraints,
+ * Tilde mascot soft-body return spring. The mesh adds positional constraints,
  * while this unit-mass spring supplies the organic release and overshoot.
  */
 export const motionMascotElastic = {
@@ -465,15 +465,15 @@ export function afterAnimations(
   };
 }
 
-export const commaReducedMotionAttribute = "data-comma-reduced-motion";
+export const tildeReducedMotionAttribute = "data-tilde-reduced-motion";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-/** Returns whether motion should be reduced by system preference or Comma setting. */
+/** Returns whether motion should be reduced by system preference or Tilde setting. */
 export function isReducedMotionEnabled(): boolean {
   const manuallyReduced =
     typeof document !== "undefined" &&
-    document.documentElement.getAttribute(commaReducedMotionAttribute) === "true";
+    document.documentElement.getAttribute(tildeReducedMotionAttribute) === "true";
   const systemReduced =
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -482,7 +482,7 @@ export function isReducedMotionEnabled(): boolean {
   return manuallyReduced || systemReduced;
 }
 
-/** Subscribes to both the system media query and Comma's root appearance setting. */
+/** Subscribes to both the system media query and Tilde's root appearance setting. */
 export function subscribeToReducedMotion(onChange: () => void): () => void {
   const mediaQuery =
     typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -495,7 +495,7 @@ export function subscribeToReducedMotion(onChange: () => void): () => void {
       ? new MutationObserver(onChange)
       : null;
   observer?.observe(document.documentElement, {
-    attributeFilter: [commaReducedMotionAttribute],
+    attributeFilter: [tildeReducedMotionAttribute],
     attributes: true,
   });
 

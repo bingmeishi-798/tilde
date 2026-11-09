@@ -4,16 +4,17 @@ import type { Readable, Writable } from "node:stream";
 import {
   audioCaptureMicrophonesSchema,
   type AudioCaptureMicrophones,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "../../clock";
 
 /**
  * Microphone intake for Main.
  *
  * Main has no Web Audio, so the microphone is read by a tiny native helper
- * (`MicCaptureHost`, AVAudioEngine with voice processing) that streams raw
- * Int16 mono PCM on stdout and JSON events on stderr. This module owns the
- * process; the capture service only sees Float32 frames.
+ * (`MicCaptureHost`: AVAudioEngine with voice processing on macOS, WASAPI on
+ * Windows) that streams raw Int16 mono PCM on stdout and JSON events on
+ * stderr. This module owns the process; the capture service only sees
+ * Float32 frames.
  */
 export interface MicrophoneSession {
   stop(): Promise<void>;
@@ -55,7 +56,7 @@ const EXIT_MICROPHONE_DENIED = 3;
 
 export class MicrophoneDeniedError extends Error {
   constructor() {
-    super("Microphone access was denied by macOS.");
+    super("Microphone access was denied.");
     this.name = "MicrophoneDeniedError";
   }
 }

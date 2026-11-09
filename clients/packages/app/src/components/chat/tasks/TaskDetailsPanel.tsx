@@ -1,6 +1,6 @@
-import type { ManualTaskStatus } from "@comma/chat-contract";
-import { taskStatusBucketLabel, type TaskStatusBucket } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import type { ManualTaskStatus } from "@tilde/chat-contract";
+import { taskStatusBucketLabel, type TaskStatusBucket } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   CheckIcon,
   CloudIcon,
@@ -10,14 +10,14 @@ import {
   MacbookIcon,
   PhoneDynamicIslandIcon,
   PlusSmallIcon,
-} from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { taskStatusBucket, taskStatusIcon } from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { taskStatusBucket, taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import { Button as AriaButton } from "react-aria-components";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { CommaConversation, CommaTaskLabel } from "@comma/core/api-schemas";
-import type { ChatTaskActivity } from "@comma/chat-contract";
-import type { TaskLoop } from "@comma/core-client";
+import type { TildeConversation, TildeTaskLabel } from "@tilde/core/api-schemas";
+import type { ChatTaskActivity } from "@tilde/chat-contract";
+import type { TaskLoop } from "@tilde/core-client";
 import { LabelDot } from "../../tasks/labelColor";
 import type { TasksFilterLink } from "../../tasks/taskChips";
 import { TaskOriginIcon, taskOriginKey, taskOriginLabel } from "../../tasks/taskOrigin";
@@ -32,7 +32,7 @@ import {
 import { TaskActivitySection } from "./TaskActivitySection";
 import { TaskLoopSection } from "./TaskLoopSection";
 import { useTaskLabelsCatalog } from "./labels/useTaskLabelsCatalog";
-import type { ChatTaskRun } from "@comma/core/chat";
+import type { ChatTaskRun } from "@tilde/core/chat";
 import { WorkerModelMark } from "../thread/activity/WorkerModelMark";
 import { taskRunModel, taskRunPlace } from "./taskRunLabel";
 
@@ -45,7 +45,7 @@ export interface TaskDetailsPanelProps {
   activityWorking?: boolean | undefined;
   /** The Task's facts the panel shows; a Loop Task's Loop comes as `loop`. */
   conversation: Pick<
-    CommaConversation,
+    TildeConversation,
     "client_platform" | "id" | "labels" | "origin" | "status"
   >;
   groupId: string;
@@ -85,7 +85,7 @@ export interface TaskDetailsPanelProps {
    * `column`: the second column of a Task route or the chat sidebar, folded
    * below the host's breakpoint.
    * `popover`: inside the trigger's popover once the column has folded.
-   * `embedded`: the read-only Comma Web panel owns the outer scroll area.
+   * `embedded`: the read-only Tilde Web panel owns the outer scroll area.
    */
   layout?: "column" | "popover" | "embedded";
 }
@@ -153,13 +153,13 @@ export function TaskDetailsPanel({
   statusState = "idle",
   layout = "column",
 }: TaskDetailsPanelProps) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const bucket = taskStatusBucket(conversation.status);
   const origin = taskOriginKey(conversation.origin);
   const runModel = run ? taskRunModel(messages, run.model) : undefined;
   const platform =
-    origin === "comma" ? platformKey(conversation.client_platform) : undefined;
+    origin === "tilde" ? platformKey(conversation.client_platform) : undefined;
   // At most the visible route and sidebar panels read once per membership change.
   // A server-approved new label must become visible without reopening the Task.
   const labelsKey = JSON.stringify([conversation.id, conversation.labels ?? []]);
@@ -173,7 +173,7 @@ export function TaskDetailsPanel({
 
   const appliedIds = useMemo(() => conversation.labels ?? [], [conversation.labels]);
   const catalogById = useMemo(() => {
-    const byId = new Map<string, CommaTaskLabel>();
+    const byId = new Map<string, TildeTaskLabel>();
     for (const label of catalog?.labels ?? []) byId.set(label.id, label);
     return byId;
   }, [catalog]);
@@ -276,7 +276,7 @@ export function TaskDetailsPanel({
   // A status change swaps the pill at once, with no exit or enter motion.
   const statusPill = (
     <>
-      <span aria-hidden className="comma-icon-slot size-5 shrink-0 [&_svg]:size-5">
+      <span aria-hidden className="tilde-icon-slot size-5 shrink-0 [&_svg]:size-5">
         {taskStatusIcon(bucket)}
       </span>
       {taskStatusBucketLabel(bucket, locale)}
@@ -295,25 +295,25 @@ export function TaskDetailsPanel({
       // A folded column is gone for assistive tech too.
       aria-hidden={!open}
       aria-label={messages.task_panel_region()}
-      className="comma-task-panel"
+      className="tilde-task-panel"
       data-layout={layout}
       data-open={open ? "true" : "false"}
       data-testid="task-details-panel"
     >
-      <div className="comma-task-panel-inner">
+      <div className="tilde-task-panel-inner">
         <section
-          className="comma-task-panel-section"
+          className="tilde-task-panel-section"
           data-testid="task-panel-properties"
         >
-          <h2 className="comma-task-panel-heading">
+          <h2 className="tilde-task-panel-heading">
             {messages.task_panel_properties()}
           </h2>
-          <div className="comma-task-panel-row">
+          <div className="tilde-task-panel-row">
             <MenuTrigger>
               <AriaButton
                 isDisabled={!statusMenuEnabled}
                 data-interactive={statusMenuEnabled ? "true" : undefined}
-                className="comma-task-panel-pill"
+                className="tilde-task-panel-pill"
                 data-status-pending={statusState === "pending" ? "true" : undefined}
                 data-status={bucket}
                 data-testid="task-conversation-status"
@@ -352,15 +352,15 @@ export function TaskDetailsPanel({
             </MenuTrigger>
           </div>
           {statusState === "failed" ? (
-            <p className="comma-task-panel-feedback" role="alert">
+            <p className="tilde-task-panel-feedback" role="alert">
               {messages.task_panel_status_failed()}
             </p>
           ) : null}
           {origin ? (
-            <div className="comma-task-panel-row">
+            <div className="tilde-task-panel-row">
               {onOpenTasksFilter ? (
                 <button
-                  className="comma-task-panel-pill"
+                  className="tilde-task-panel-pill"
                   data-interactive="true"
                   data-origin={origin}
                   data-testid="task-panel-origin"
@@ -372,7 +372,7 @@ export function TaskDetailsPanel({
                 </button>
               ) : (
                 <span
-                  className="comma-task-panel-pill"
+                  className="tilde-task-panel-pill"
                   data-origin={origin}
                   data-testid="task-panel-origin"
                 >
@@ -383,9 +383,9 @@ export function TaskDetailsPanel({
             </div>
           ) : null}
           {platform ? (
-            <div className="comma-task-panel-row" data-testid="task-panel-platform">
+            <div className="tilde-task-panel-row" data-testid="task-panel-platform">
               <button
-                className="comma-task-panel-pill"
+                className="tilde-task-panel-pill"
                 type="button"
                 disabled={!onOpenTasksFilter}
                 data-interactive={onOpenTasksFilter ? "true" : undefined}
@@ -400,13 +400,13 @@ export function TaskDetailsPanel({
         </section>
 
         {labeled ? (
-          <section className="comma-task-panel-section" data-testid="task-panel-labels">
-            <h2 className="comma-task-panel-heading">{messages.task_panel_label()}</h2>
-            <div className="comma-task-panel-chips">
+          <section className="tilde-task-panel-section" data-testid="task-panel-labels">
+            <h2 className="tilde-task-panel-heading">{messages.task_panel_label()}</h2>
+            <div className="tilde-task-panel-chips">
               {applied.map((label) =>
                 canPickLabels ? (
                   <button
-                    className="comma-task-label-chip"
+                    className="tilde-task-label-chip"
                     data-interactive="true"
                     data-leaving={leavingLabelIds.has(label.id) ? "true" : undefined}
                     key={label.id}
@@ -418,7 +418,7 @@ export function TaskDetailsPanel({
                   </button>
                 ) : (
                   <span
-                    className="comma-task-label-chip"
+                    className="tilde-task-label-chip"
                     data-leaving={leavingLabelIds.has(label.id) ? "true" : undefined}
                     key={label.id}
                   >
@@ -428,7 +428,7 @@ export function TaskDetailsPanel({
                 )
               )}
               {applied.length === 0 && !canPickLabels ? (
-                <span className="comma-task-panel-empty">
+                <span className="tilde-task-panel-empty">
                   {messages.task_panel_no_labels()}
                 </span>
               ) : null}
@@ -439,7 +439,7 @@ export function TaskDetailsPanel({
                   {...(applied.length > 0
                     ? { "aria-label": messages.task_panel_add_label() }
                     : { "data-labeled": "true" })}
-                  className="comma-task-panel-add-label"
+                  className="tilde-task-panel-add-label"
                   ref={addLabelRef}
                   isDisabled={labelBusy}
                   onPress={(event) => setPickerAnchor(event.target as HTMLElement)}
@@ -464,7 +464,7 @@ export function TaskDetailsPanel({
             ) : null}
             {labelRequestNeedsAttention ? (
               <p
-                className="comma-task-panel-muted"
+                className="tilde-task-panel-muted"
                 data-testid="task-panel-label-pending"
               >
                 {messages.task_panel_label_pending()}
@@ -475,18 +475,18 @@ export function TaskDetailsPanel({
 
         {run ? (
           <section
-            className="comma-task-panel-section"
+            className="tilde-task-panel-section"
             data-testid="task-panel-environment"
           >
-            <h2 className="comma-task-panel-heading">
+            <h2 className="tilde-task-panel-heading">
               {messages.task_panel_environment()}
             </h2>
             {run.place.kind === "sandbox" ? (
               // A coding Task's place is its sandbox: the row says where it stands.
               <CodingSandboxRow place={run.place} />
             ) : (
-              <div className="comma-task-panel-row" data-testid="task-panel-run-place">
-                <span className="comma-task-panel-pill min-w-0">
+              <div className="tilde-task-panel-row" data-testid="task-panel-run-place">
+                <span className="tilde-task-panel-pill min-w-0">
                   {run.place.kind === "station" ? (
                     <MacbookIcon className="size-5 shrink-0 text-quaternary" />
                   ) : (
@@ -497,7 +497,7 @@ export function TaskDetailsPanel({
               </div>
             )}
             {runModel || onSwitchRun ? (
-              <div className="comma-task-panel-row" data-testid="task-panel-run-model">
+              <div className="tilde-task-panel-row" data-testid="task-panel-run-model">
                 {onSwitchRun ? (
                   // The model opens the picker that runs the Task on another one.
                   <button
@@ -506,7 +506,7 @@ export function TaskDetailsPanel({
                         ? `${runModel} · ${messages.task_run_switch()}`
                         : messages.task_run_switch()
                     }
-                    className="comma-task-panel-pill min-w-0"
+                    className="tilde-task-panel-pill min-w-0"
                     data-interactive="true"
                     data-testid="task-panel-run-switch"
                     onClick={onSwitchRun}
@@ -521,7 +521,7 @@ export function TaskDetailsPanel({
                     </span>
                   </button>
                 ) : (
-                  <span className="comma-task-panel-pill min-w-0">
+                  <span className="tilde-task-panel-pill min-w-0">
                     {/* The mark sits in the glyphs' 20px slot at their 16px optical
                         size, so it and its text line up with the row above. */}
                     <span className="flex size-5 shrink-0 items-center justify-center">

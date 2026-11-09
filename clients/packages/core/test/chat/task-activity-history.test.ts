@@ -1,6 +1,6 @@
 // A Task's Activity in a window's view (`chatView`): the history before the transcript it holds is read for the
 // Activity alone, in pages cut to what it reads, back to the Task's first message.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
@@ -12,7 +12,7 @@ import {
   type SeenRequest,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_task";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_task";
 const view = {
   topic: "chatView",
   workspace: "wsp_1",
@@ -83,7 +83,7 @@ async function setup(
       has_older: page.length > 0 && page[0]!.seq > first,
     });
   });
-  host.api.onStream("/v1/comma/groups/grp_1/conversations/events").on("GET", base, {
+  host.api.onStream("/v1/tilde/groups/grp_1/conversations/events").on("GET", base, {
     group_id: "grp_1",
     id: "cnv_task",
     kind: "agent_task",

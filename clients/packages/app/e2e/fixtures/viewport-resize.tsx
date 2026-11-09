@@ -20,15 +20,15 @@ function ResponsiveSurfaces() {
       <Toaster />
       {/* A narrow content container must not replace the window breakpoint. */}
       <div style={{ containerType: "inline-size", width: 280 }}>
-        <div className="comma-settings-route" data-testid="settings">
-          <div className="comma-appearance-options">
+        <div className="tilde-settings-route" data-testid="settings">
+          <div className="tilde-appearance-options">
             <div>Light</div>
             <div>Dark</div>
             <div>System</div>
           </div>
         </div>
-        <div className="comma-settings-page" data-layout="rail">
-          <aside className="comma-settings-sidebar">Settings</aside>
+        <div className="tilde-settings-page" data-layout="rail">
+          <aside className="tilde-settings-sidebar">Settings</aside>
         </div>
         <div className="markstream-react">
           {/* Exercise the vendor class without making Tailwind generate a duplicate. */}
@@ -40,7 +40,7 @@ function ResponsiveSurfaces() {
           </ul>
         </div>
         <div className="html-preview-frame">HTML preview</div>
-        <div className="comma-meeting-recorder" data-phase="recording">
+        <div className="tilde-meeting-recorder" data-phase="recording">
           Recording
         </div>
       </div>

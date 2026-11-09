@@ -1,10 +1,10 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge, type WindowControlAction } from "@comma/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge, type WindowControlAction } from "@tilde/native-bridge";
 import {
   appKeybindingKeycaps,
   formatAppKeybinding,
-} from "@comma/ui/components/settings-shortcut";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/settings-shortcut";
+import { cx } from "@tilde/ui/components/utils";
 import { useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
@@ -14,7 +14,7 @@ import { ShellIconButton } from "./ShellIconButton";
 import { ChatSidebarToggle } from "./chat-sidebar/ChatSidebar";
 import { useCommandPalette } from "./search/CommandPaletteContext";
 import { RecentTasksMenu } from "./sidebar/RecentTasksMenu";
-import { useAppShortcutBinding } from "./shortcuts/commaAppShortcuts";
+import { useAppShortcutBinding } from "./shortcuts/tildeAppShortcuts";
 
 /**
  * The row across the top of the window frame: the native traffic lights'
@@ -24,7 +24,7 @@ import { useAppShortcutBinding } from "./shortcuts/commaAppShortcuts";
  * row itself is the window's drag surface; every control in it opts out.
  */
 export function WindowBar() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { canGoBack, canGoForward, goBack, goForward } = useWindowHistory();
   const backShortcut = useAppShortcutBinding("history-back");
   const forwardShortcut = useAppShortcutBinding("history-forward");
@@ -36,39 +36,39 @@ export function WindowBar() {
   return (
     <div
       className={cx(
-        "comma-window-bar comma-window-titlebar-region grid shrink-0 items-center gap-lg pb-xs pr-lg pt-sm",
+        "tilde-window-bar tilde-window-titlebar-region grid shrink-0 items-center gap-lg pb-xs pr-lg pt-sm",
         hasTrafficLights ? "pl-sm" : "pl-lg"
       )}
       data-guest={guest ? "true" : undefined}
-      data-testid="comma-window-bar"
+      data-testid="tilde-window-bar"
     >
       {/* The flank keeps the lights' 32px row height on every platform, so the
           bar stays 42px tall with or without them. */}
-      <div className="comma-window-bar-leading flex h-8 shrink-0 items-center gap-lg">
+      <div className="tilde-window-bar-leading flex h-8 shrink-0 items-center gap-lg">
         {hasTrafficLights ? (
           // macOS paints the traffic lights into this slot (window-options.ts
           // centres them on the row).
           <div
             aria-hidden="true"
-            className="comma-native-window-controls h-8 w-16 shrink-0"
-            data-testid="comma-native-window-controls"
+            className="tilde-native-window-controls h-8 w-16 shrink-0"
+            data-testid="tilde-native-window-controls"
           />
         ) : null}
-        <div className="comma-window-history flex shrink-0 items-center gap-xs">
+        <div className="tilde-window-history flex shrink-0 items-center gap-xs">
           <ShellIconButton
-            className="comma-icon-press"
+            className="tilde-icon-press"
             disabled={!canGoBack}
             icon="arrow-left"
-            iconClassName="comma-icon-press-back"
+            iconClassName="tilde-icon-press-back"
             label={messages.shell_back()}
             onClick={goBack}
             {...(backShortcut ? { shortcut: appKeybindingKeycaps(backShortcut) } : {})}
           />
           <ShellIconButton
-            className="comma-icon-press"
+            className="tilde-icon-press"
             disabled={!canGoForward}
             icon="arrow-right"
-            iconClassName="comma-icon-press-forward"
+            iconClassName="tilde-icon-press-forward"
             label={messages.shell_forward()}
             onClick={goForward}
             {...(forwardShortcut
@@ -78,7 +78,7 @@ export function WindowBar() {
         </div>
       </div>
       {guest ? <GuestSignUpBanner /> : <WindowBarSearch />}
-      <div className="comma-window-bar-trailing flex shrink-0 items-center justify-end gap-xs">
+      <div className="tilde-window-bar-trailing flex shrink-0 items-center justify-end gap-xs">
         {guest ? null : <RecentTasksMenu />}
         {guest ? null : <ChatSidebarToggle />}
         {/* Windows draws no window buttons of its own (window-options.ts): the
@@ -113,7 +113,7 @@ export function useHasTrafficLights() {
  * screen, which has no window buttons.
  */
 export function WindowButtons() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const bridge = getNativeBridge();
   const [maximized, setMaximized] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
@@ -139,19 +139,19 @@ export function WindowButtons() {
 
   return (
     <div
-      className="comma-window-buttons flex shrink-0 items-center gap-xs"
-      data-testid="comma-window-buttons"
+      className="tilde-window-buttons flex shrink-0 items-center gap-xs"
+      data-testid="tilde-window-buttons"
     >
       <span
         aria-hidden="true"
         className="mx-xs h-4 w-px shrink-0 bg-border-primary"
-        data-testid="comma-window-buttons-divider"
+        data-testid="tilde-window-buttons-divider"
       />
       <ShellIconButton
         icon="window-minimize"
         label={messages.shell_window_minimize()}
         onClick={() => act("minimize")}
-        testId="comma-window-minimize"
+        testId="tilde-window-minimize"
       />
       <ShellIconButton
         icon={maximized ? "window-restore" : "window-maximize"}
@@ -159,13 +159,13 @@ export function WindowButtons() {
           maximized ? messages.shell_window_restore() : messages.shell_window_maximize()
         }
         onClick={() => act("toggleMaximize")}
-        testId="comma-window-maximize"
+        testId="tilde-window-maximize"
       />
       <ShellIconButton
         icon="window-close"
         label={messages.shell_window_close()}
         onClick={() => act("close")}
-        testId="comma-window-close"
+        testId="tilde-window-close"
         tone="danger"
       />
     </div>
@@ -175,7 +175,7 @@ export function WindowButtons() {
 // The hint is the pointer path to the command palette; the palette's own
 // chord (the go-search binding it names) is the keyboard one.
 function WindowBarSearch() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { open: openCommandPalette } = useCommandPalette();
   const searchShortcut = useAppShortcutBinding("go-search");
   const hint = searchShortcut
@@ -183,10 +183,10 @@ function WindowBarSearch() {
     : messages.nav_search();
 
   return (
-    <div className="comma-window-bar-search-slot flex min-w-0 items-center justify-center px-md">
+    <div className="tilde-window-bar-search-slot flex min-w-0 items-center justify-center px-md">
       <AriaButton
-        className="comma-window-bar-search flex w-full min-w-0 max-w-[var(--comma-window-bar-search-max-width)] items-center justify-center rounded-full border-[0.5px] border-primary bg-main-panel-bg px-xs py-xs text-xs font-normal text-placeholder shadow-xs outline-none transition-colors duration-[50ms] hover:text-quaternary focus-visible:shadow-focus-gray"
-        data-testid="comma-window-bar-search"
+        className="tilde-window-bar-search flex w-full min-w-0 max-w-[var(--tilde-window-bar-search-max-width)] items-center justify-center rounded-full border-[0.5px] border-primary bg-main-panel-bg px-xs py-xs text-xs font-normal text-placeholder shadow-xs outline-none transition-colors duration-[50ms] hover:text-quaternary focus-visible:shadow-focus-gray"
+        data-testid="tilde-window-bar-search"
         onPress={openCommandPalette}
       >
         <span className="truncate">{hint}</span>

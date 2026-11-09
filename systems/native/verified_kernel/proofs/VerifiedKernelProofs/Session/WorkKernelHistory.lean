@@ -48,14 +48,14 @@ inductive KernelHistory : Term → List Term → Prop where
       (call : Lifecycle.persistable state journal = .ok (next, rest)) : KernelHistory next sealed
   | reload {state decodedState next : Term} {resident : Option Term} {sealed : List Term} {bytes : ByteArray}
       (before : KernelHistory state sealed)
-      (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+      (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
       (codec : ValueSemantics.Equivalent state decodedState)
       (trace : ReloadTrace
         (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
         (some next, .tuple [i 1, a "ok", .tuple [a "done"]])) : KernelHistory next sealed
   | decode {state next : Term} {sealed : List Term} {bytes : ByteArray}
       (before : KernelHistory state sealed)
-      (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, next]))
+      (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, next]))
       (codec : ValueSemantics.Equivalent state next) : KernelHistory next sealed
   | activity {state next : Term} {sealed : List Term}
       (before : KernelHistory state sealed) (frame : ActivityFrame state next) : KernelHistory next sealed

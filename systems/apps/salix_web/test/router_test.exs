@@ -77,7 +77,7 @@ defmodule SalixWeb.RouterTest do
             "ok" => true,
             "bot_id" => "B-BOT",
             "user_id" => "B-SLACK",
-            "user" => "comma_slack_bot",
+            "user" => "tilde_slack_bot",
             "team_id" => "T-SLACK"
           }
         else
@@ -244,7 +244,7 @@ defmodule SalixWeb.RouterTest do
       MockTrajectoryEvalQueries
     )
 
-    Comma.PodLifecycle.reset_for_test()
+    Tilde.PodLifecycle.reset_for_test()
     SalixCluster.NodeLifecycle.reset()
     start_fake_store()
     SalixAgent.TestSupport.configure_platform_models!()
@@ -267,7 +267,7 @@ defmodule SalixWeb.RouterTest do
       restore_env(:salix_im, :feishu_api_base_url, prev_feishu_api_base)
       restore_env(:salix_web, :trajectory_eval_query_module, prev_eval_query)
       restore_env(:salix_web, :api_token, prev_api_token)
-      Comma.PodLifecycle.reset_for_test()
+      Tilde.PodLifecycle.reset_for_test()
       SalixCluster.NodeLifecycle.reset()
       SalixAgent.SkillProjection.invalidate_cache()
     end)
@@ -917,8 +917,8 @@ defmodule SalixWeb.RouterTest do
              "authorization,content-type"
            ]
 
-    # Comma release uses this non-credentialed preflight contract to prove that
-    # Salix control-plane paths were not captured by CommaWeb Cookie authority.
+    # Tilde release uses this non-credentialed preflight contract to prove that
+    # Salix control-plane paths were not captured by TildeWeb Cookie authority.
     assert Req.Response.get_header(resp, "access-control-allow-credentials") == []
   end
 
@@ -1067,7 +1067,7 @@ defmodule SalixWeb.RouterTest do
     connect =
       treq(:post, "/v1/runtime/agent-groups/#{group_id}/im/providers/slack/connects",
         json: %{
-          app_name: "Comma Slack Test",
+          app_name: "Tilde Slack Test",
           app_id: "A-SLACK",
           client_id: "client-1",
           client_secret: "client-secret-1",
@@ -1114,7 +1114,7 @@ defmodule SalixWeb.RouterTest do
     assert completed["workspace_name"] == "Slack Test"
     assert completed["bot_id"] == "B-BOT"
     assert completed["bot_user_id"] == "B-SLACK"
-    assert completed["bot_username"] == "comma_slack_bot"
+    assert completed["bot_username"] == "tilde_slack_bot"
     refute Map.has_key?(completed, "bot_token")
 
     assert {:ok, stored_connect} =

@@ -1,5 +1,5 @@
-import type { MeetingRecorderValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import type { MeetingRecorderValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import {
   act,
   fireEvent,
@@ -7,14 +7,14 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { toast } from "@tilde/ui/components/toast";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommaAuthContext } from "../components/auth-context";
+import { TildeAuthContext } from "../components/auth-context";
 import { MeetingRecorderHost } from "../components/MeetingRecorderHost";
 import { MeetingRecorderWindowApp } from "../components/MeetingRecorderWindowApp";
-import { createTestCommaAuthValue } from "./productInboxProjectionHarness";
+import { createTestTildeAuthValue } from "./productInboxProjectionHarness";
 
 const navigate = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -35,7 +35,7 @@ const recording = {
   sampleRate: 16000,
   durationMs: 15000,
   file: { name: "meeting.m4a", size: 480044, mediaType: "audio/mp4" as const },
-  driveFile: { space: "comma-drive", path: "recording/2026-09-08/meeting.m4a" },
+  driveFile: { space: "tilde-drive", path: "recording/2026-09-08/meeting.m4a" },
 };
 const capture = {
   available: true,
@@ -86,10 +86,10 @@ function setup(phase: MeetingRecorderValue["phase"] = "detected") {
   const saved = vi.spyOn(toast, "success");
   const view = render(
     core.wrap(
-      <CommaAuthContext.Provider value={createTestCommaAuthValue()}>
+      <TildeAuthContext.Provider value={createTestTildeAuthValue()}>
         <MeetingRecorderHost />
         <MeetingRecorderWindowApp />
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     )
   );
   return { ...view, core, calls, show, saved };

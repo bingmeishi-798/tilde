@@ -17,9 +17,9 @@ include bookable items with links.
 - The CLI is a client of the remote MCP `https://flyai.open.fliggy.com/mcp`.
   Prefer the CLI: the MCP may reject calls without the CLI's signed headers.
 
-## Booking: Comma in-app browser
+## Booking: Tilde in-app browser
 
-Open the result link or `https://m.fliggy.com` in the Comma in-app browser.
+Open the result link or `https://m.fliggy.com` in the Tilde in-app browser.
 The user logs in with the Taobao account (QR or SMS).
 1. Check times, price, and refund and change rules.
 2. Choose real-name passengers or guests from the account.

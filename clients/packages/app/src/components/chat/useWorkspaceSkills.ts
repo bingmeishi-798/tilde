@@ -1,8 +1,8 @@
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import { useCallback, useEffect, useRef } from "react";
-import type { CommaSkill } from "@comma/core/api-schemas";
+import type { TildeSkill } from "@tilde/core/api-schemas";
 
-const none: CommaSkill[] = [];
+const none: TildeSkill[] = [];
 
 /** A workspace's skills, as the core keeps them (an empty list while they load). */
 export function useWorkspaceSkills(workspaceId: string) {
@@ -29,7 +29,7 @@ export function useWorkspaceSkillsState(workspaceId: string) {
   if (!workspaceId) return { status: "ready" as const, skills: none, retry };
   return {
     status: value?.status ?? ("loading" as const),
-    skills: (value?.skills ?? none) as CommaSkill[],
+    skills: (value?.skills ?? none) as TildeSkill[],
     retry,
   };
 }

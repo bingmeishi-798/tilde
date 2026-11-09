@@ -20,7 +20,7 @@ declare global {
       /** The next entry, counted from 0, and where the core parted from the record. */
       state(): { next: number; faults: string[] };
     };
-    commaRandomSeed?: number;
+    tildeRandomSeed?: number;
   }
 }
 
@@ -41,7 +41,7 @@ function passed() {
 }
 skip();
 // The worker draws its randomness from the seed of the page that starts it.
-window.commaRandomSeed = input.seed;
+window.tildeRandomSeed = input.seed;
 const worker = new Worker(input.worker, { name: input.name, type: "module" });
 
 function send() {

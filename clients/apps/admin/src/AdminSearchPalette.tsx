@@ -1,9 +1,9 @@
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 import {
   CommandPalette,
   type CommandPaletteGroup,
   type CommandPaletteItem,
-} from "@comma/ui/components/command-palette";
+} from "@tilde/ui/components/command-palette";
 import { useEffect } from "react";
 import type { AdminLookupResult } from "./adminApi";
 import type { AdminSection } from "./adminNavigation";

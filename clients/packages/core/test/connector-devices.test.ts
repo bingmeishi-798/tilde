@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -8,13 +8,13 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const tokens = "/v1/comma/workspaces/wsp/connector-token";
-const keys = "/v1/comma/workspaces/wsp/voice-api-keys";
-const offer = "/v1/comma/workspaces/wsp/nearby-devices/offers/off_1";
+const tokens = "/v1/tilde/workspaces/wsp/connector-token";
+const keys = "/v1/tilde/workspaces/wsp/voice-api-keys";
+const offer = "/v1/tilde/workspaces/wsp/nearby-devices/offers/off_1";
 
 /** The session `signedIn()` gives the core, as the app names it. */
 const lease = {
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "authority-1",
   generation: 1,
   sessionId: "session-user-1",
@@ -63,7 +63,7 @@ function setup() {
   return { api: host.api, call };
 }
 
-describe("a Comma device's credentials", () => {
+describe("a Tilde device's credentials", () => {
   it("are a Connector token and a voice key named after the device, and its setup offer is told", async () => {
     const t = setup();
     t.api.on("POST", tokens, token);

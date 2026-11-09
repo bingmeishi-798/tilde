@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { screen } from "@comma/test-utils/render";
+import { screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { TestClock } from "effect/testing";
 import { describe, expect, it, vi } from "vitest";
@@ -301,14 +301,14 @@ describe("UserWorkspaceBillingPanel", () => {
           manual_grant: {
             id: "manual_grant_1",
             billing_account_id: "billing_owner",
-            package_code: "comma_support",
+            package_code: "tilde_support",
             package_version: "2026-07",
             source_type: "manual_adjustment",
-            source_id: "comma_admin:wsp_owner",
+            source_id: "tilde_admin:wsp_owner",
             source_event_id: "audit_1",
             operator_snapshot: {
               id: "usr_admin",
-              type: "comma_admin_user",
+              type: "tilde_admin_user",
               reason: "Approved support grant",
             },
             valid_from: "2026-07-28T08:00:00Z",
@@ -332,10 +332,10 @@ describe("UserWorkspaceBillingPanel", () => {
           ok([
             {
               id: "package_v1",
-              package_code: "comma_support",
-              package_name: "Comma Support",
+              package_code: "tilde_support",
+              package_name: "Tilde Support",
               version: "2026-07",
-              surface: "comma",
+              surface: "tilde",
               kind: "one_time",
               grant_credits: 4_000_000,
               grant_period: "current_period",
@@ -376,8 +376,8 @@ describe("UserWorkspaceBillingPanel", () => {
     expect(api.issueUserWorkspaceCredits).toHaveBeenCalledWith(
       "usr_owner",
       expect.objectContaining({
-        confirmation: "issue-workspace-credits:wsp_owner:comma_support:2026-07",
-        packageCode: "comma_support",
+        confirmation: "issue-workspace-credits:wsp_owner:tilde_support:2026-07",
+        packageCode: "tilde_support",
         packageVersion: "2026-07",
         reason: "Approved support grant",
       })

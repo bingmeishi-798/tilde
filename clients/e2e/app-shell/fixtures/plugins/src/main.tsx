@@ -1,4 +1,4 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
 import {
   PluginCatalog,
@@ -7,7 +7,7 @@ import {
   type PluginCategory,
   type PluginDefinition,
   type PluginDetailCopy,
-} from "@comma/ui/components/plugins";
+} from "@tilde/ui/components/plugins";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";
@@ -29,7 +29,7 @@ const linearPlugin = {
   name: "Linear",
   summary: "Plan and track product work",
   icon: <FixtureIcon label="Linear icon" />,
-  description: "Connect issues, projects, and roadmaps to Comma.",
+  description: "Connect issues, projects, and roadmaps to Tilde.",
   mcps: [{ id: "linear-mcp", name: "Linear MCP" }],
   skills: [{ id: "triage-issues", name: "Triage issues" }],
 } satisfies PluginDefinition;
@@ -136,8 +136,8 @@ const zhCatalogCopy = {
 const zhDetailCopy = {
   backLabel: "返回插件列表",
   descriptionLabel: "描述",
-  installLabel: "添加到 Comma",
-  installPluginAriaLabel: (name) => `将 ${name} 添加到 Comma`,
+  installLabel: "添加到 Tilde",
+  installPluginAriaLabel: (name) => `将 ${name} 添加到 Tilde`,
   manageLabel: "管理",
   mcpsLabel: "MCP",
   skillsLabel: "技能",

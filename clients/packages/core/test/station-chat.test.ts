@@ -1,9 +1,9 @@
 // A station's chat as the page of the Task it hosts shows it (`chatView`): its latest page, older pages as asked and
 // new entries as the station says them, what is sent from here through its outbox, how each card stands, files put on
 // the station, and its Activity read back to its brief. What any Task's page does with it is station-conversation's.
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
-import type { ChatQuestionPart } from "@comma/chat-contract";
+import type { ChatQuestionPart } from "@tilde/chat-contract";
 import type { ChatViewValue } from "../src/contract.ts";
 import {
   FakeHost,
@@ -28,20 +28,20 @@ function setup() {
   host.stationMesh = stations.ports;
   const seconds = () => Math.floor(time.now() / 1000);
   host.api
-    .on("GET", "/v1/comma/stations/me", {
+    .on("GET", "/v1/tilde/stations/me", {
       user: { id: "user-1", email: ME, name: "Ada" },
       workspaces: [{ id: WS, name: "Main", role: "owner" }],
       relay_urls: [],
     })
-    .on("GET", "/v1/comma/workspaces", {
+    .on("GET", "/v1/tilde/workspaces", {
       data: [{ id: WS, group_id: GROUP, name: "Main", status: "ready" }],
     })
-    .on("GET", `/v1/comma/groups/${GROUP}/station-tasks`, { tasks: [] })
-    .on("GET", `/v1/comma/workspaces/${WS}/stations`, {
+    .on("GET", `/v1/tilde/groups/${GROUP}/station-tasks`, { tasks: [] })
+    .on("GET", `/v1/tilde/workspaces/${WS}/stations`, {
       stations: [{ id: "st_a", name: "Studio", version: "1", online: true }],
     })
-    .onStream(`/v1/comma/workspaces/${WS}/stations/events`)
-    .on("POST", `/v1/comma/workspaces/${WS}/station-credential`, (request) =>
+    .onStream(`/v1/tilde/workspaces/${WS}/stations/events`)
+    .on("POST", `/v1/tilde/workspaces/${WS}/station-credential`, (request) =>
       json(200, {
         credential: fakeCredential({
           ws: WS,

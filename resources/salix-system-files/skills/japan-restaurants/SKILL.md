@@ -7,7 +7,7 @@ activation: per-message
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 Neither service has a public consumer API. Use the web sites with the cloud
-browser, or the Comma in-app browser if a challenge appears.
+browser, or the Tilde in-app browser if a challenge appears.
 
 ## Tabelog
 

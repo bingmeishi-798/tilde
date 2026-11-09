@@ -95,7 +95,7 @@ end
 
 defmodule Mix.Tasks.Compile.ProfilesNif do
   @moduledoc """
-  Stages the Profiles' logic (systems/profiles/nif) into `priv/native/comma_profiles_nif.so`:
+  Stages the Profiles' logic (systems/profiles/nif) into `priv/native/tilde_profiles_nif.so`:
   `PROFILES_NIF` when set (the release image builds it in its own stage), else
   the station's native parts tool, which takes it prebuilt for its sources'
   key or builds it once on this machine. Nothing is compiled unless the
@@ -105,7 +105,7 @@ defmodule Mix.Tasks.Compile.ProfilesNif do
   @app_dir __DIR__
 
   def run(_args) do
-    output = Path.join(@app_dir, "priv/native/comma_profiles_nif.so")
+    output = Path.join(@app_dir, "priv/native/tilde_profiles_nif.so")
     script = Path.expand("../../station/scripts/native.ts", @app_dir)
 
     source =

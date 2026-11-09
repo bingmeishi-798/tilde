@@ -86,7 +86,7 @@ defmodule SalixVoice.CallActor do
   words without adding facts. Never invent results.\
   """
 
-  @instructions "You are the voice of the Comma assistant on a live call. " <> @rules
+  @instructions "You are the voice of the Tilde assistant on a live call. " <> @rules
   # The newest part of a Router call's transcript the call-end input carries.
   @max_transcript_bytes 12_000
 
@@ -324,7 +324,7 @@ defmodule SalixVoice.CallActor do
   defp stop_profile(state), do: state
 
   defp greeting(language) do
-    "Greet the caller now in #{Profile.language_name(language)}. Introduce yourself as Comma " <>
+    "Greet the caller now in #{Profile.language_name(language)}. Introduce yourself as Tilde " <>
       "and ask how you can help. Then pause and listen."
   end
 
@@ -1031,7 +1031,7 @@ defmodule SalixVoice.CallActor do
         [
           "The caller can no longer hear you. Do not use im_api.voice operations for this call. " <>
             "If something from the call still needs action or an answer, continue it in the " <>
-            "Comma conversation. Otherwise send nothing."
+            "Tilde conversation. Otherwise send nothing."
         ],
       "\n"
     )

@@ -4,14 +4,14 @@
 // reaches the hosts a test routes itself (`page.route`), which never resolve.
 //
 // This machine is `localhost`, `*.localhost`, loopback, the hosts in
-// COMMA_TEST_NETWORK_ALLOW (comma-separated) and `extraHosts`.
-// COMMA_TEST_NETWORK=live or report leaves the browser's resolver alone.
+// TILDE_TEST_NETWORK_ALLOW (comma-separated) and `extraHosts`.
+// TILDE_TEST_NETWORK=live or report leaves the browser's resolver alone.
 
 /** @param {string[]} [extraHosts] */
 export function browserNetworkArgs(extraHosts = []) {
-  const mode = process.env.COMMA_TEST_NETWORK;
+  const mode = process.env.TILDE_TEST_NETWORK;
   if (mode === "live" || mode === "report") return [];
-  const allow = (process.env.COMMA_TEST_NETWORK_ALLOW ?? "")
+  const allow = (process.env.TILDE_TEST_NETWORK_ALLOW ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);

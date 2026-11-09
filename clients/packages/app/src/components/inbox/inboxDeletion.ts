@@ -1,5 +1,5 @@
-import type { ProductInboxItem } from "@comma/core-client";
-import { taskStatusBucket } from "@comma/ui/components/task-workspace";
+import type { ProductInboxItem } from "@tilde/core-client";
+import { taskStatusBucket } from "@tilde/ui/components/task-workspace";
 import { useMemo } from "react";
 import {
   useRevisionMarks,
@@ -23,8 +23,8 @@ import {
  * Mark as unread is a fact of this device: the attention dot stays until the
  * reader opens the row or marks it read.
  */
-const LEGACY_DELETED_KEY = "comma.inboxDeleted";
-const LEGACY_UNREAD_KEY = "comma.inboxUnread";
+const LEGACY_DELETED_KEY = "tilde.inboxDeleted";
+const LEGACY_UNREAD_KEY = "tilde.inboxUnread";
 
 export type InboxDeletedMarks = RevisionMarks;
 export type InboxUnreadMarks = RevisionMarks;

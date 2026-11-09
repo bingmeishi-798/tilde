@@ -1,6 +1,6 @@
 // A window's view of one conversation (`chatView`): the coordinator's projection for that window, as the state a
 // conversation view renders.
-import type { ConversationProjection } from "@comma/chat-contract";
+import type { ConversationProjection } from "@tilde/chat-contract";
 import type { ConversationChannelState } from "./model/conversationChannel.ts";
 
 export function projectionToChannelState(

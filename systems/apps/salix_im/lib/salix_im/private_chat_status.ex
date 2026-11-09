@@ -49,20 +49,20 @@ defmodule SalixIM.PrivateChatStatus do
     end
   end
 
-  # Comma owns the Telegram and WeChat connects it presents. A Signal connect is
+  # Tilde owns the Telegram and WeChat connects it presents. A Signal connect is
   # the Group's own; its peer binding authorizes the surface
   # (`SalixIM.SignalStatusTransport`).
   defp managed_surface?(%{"provider" => "signal"}), do: true
   # The relay transport has no typing indicator; Photon lines do.
   defp managed_surface?(%{"provider" => "imessage"} = connect),
-    do: connect["managed_by"] == "comma_product" and connect["runtime_mode"] == "photon"
+    do: connect["managed_by"] == "tilde_product" and connect["runtime_mode"] == "photon"
 
-  defp managed_surface?(connect), do: connect["managed_by"] == "comma_product"
+  defp managed_surface?(connect), do: connect["managed_by"] == "tilde_product"
 
   # Telegram clears native status when a reply lands. The actor continues to
   # read Session Activity because a reply does not establish completion.
   def provider_reply_sent(agent_id, connect, params) do
-    if enabled?() and connect["managed_by"] == "comma_product" do
+    if enabled?() and connect["managed_by"] == "tilde_product" do
       dispatch(fn ->
         target = %{
           "chat_type" => "private",
@@ -116,7 +116,7 @@ defmodule SalixIM.PrivateChatStatus do
     SystemsRuntime.Telemetry.execute([:salix, :operation, :stop], %{duration: 0}, %{
       component: "salix_im",
       operation: "private_chat_status_start",
-      surface: "comma",
+      surface: "tilde",
       outcome: outcome
     })
   rescue

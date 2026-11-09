@@ -176,7 +176,7 @@ for index <- 0..4 do
     )
 end
 
-# A stable project with two connected Comma stations exercises the real
+# A stable project with two connected Tilde stations exercises the real
 # station-bound Worker create and rebind paths. These records are create-once so repeated seed runs do not
 # grow the registry history that the page now avoids scanning on initial load.
 runtime_project =
@@ -247,7 +247,7 @@ runtime_fixtures =
            now: System.system_time(:millisecond) + :timer.minutes(10)
          ) do
       {:ok, ^env_id, record} ->
-        # A Comma station that takes Tasks and runs Codex.
+        # A Tilde station that takes Tasks and runs Codex.
         {:ok, _} =
           SalixEnv.Registry.update_meta(
             record["connector_run_id"],

@@ -12,7 +12,7 @@ import { closeElectronTestApp } from "./close-electron-test-app";
 const electronAppDir = resolve(process.cwd(), "apps/electron");
 const electronMain = resolve(electronAppDir, ".vite/build/main.js");
 const ONBOARDING_E2E_EMAIL = "onboarding-window-e2e@example.com";
-const ONBOARDING_E2E_TOKEN = "comma_sess_onboarding_window_e2e";
+const ONBOARDING_E2E_TOKEN = "tilde_sess_onboarding_window_e2e";
 const workspace = { group_id: "grp_onboarding", id: "wsp_onboarding", name: "Home" };
 const linear = {
   brand: "linear",
@@ -42,7 +42,7 @@ test.describe("onboarding window", () => {
   });
 
   test.beforeEach(async () => {
-    testDirectory = await mkdtemp(join(tmpdir(), "comma-onboarding-window-e2e-"));
+    testDirectory = await mkdtemp(join(tmpdir(), "tilde-onboarding-window-e2e-"));
   });
 
   test.afterEach(async () => {
@@ -73,7 +73,7 @@ test.describe("onboarding window", () => {
           30_000
         );
         await expect(
-          onboarding.getByRole("dialog", { name: "Welcome to Comma" })
+          onboarding.getByRole("dialog", { name: "Welcome to Tilde" })
         ).toBeVisible();
         // On first launch the onboarding comes before the product: the main
         // window loads hidden and shows only once the onboarding has closed.
@@ -85,15 +85,15 @@ test.describe("onboarding window", () => {
           .poll(() =>
             onboarding.evaluate(() => {
               const audio = document.querySelector<HTMLAudioElement>(
-                ".comma-onboarding audio"
+                ".tilde-onboarding audio"
               );
               return Boolean(audio && !audio.paused);
             })
           )
           .toBe(true);
-        await expect(mainWindow.getByTestId("comma-window-bar-search")).toBeVisible();
+        await expect(mainWindow.getByTestId("tilde-window-bar-search")).toBeVisible();
         await expect(
-          mainWindow.getByRole("dialog", { name: "Welcome to Comma" })
+          mainWindow.getByRole("dialog", { name: "Welcome to Tilde" })
         ).toHaveCount(0);
         // Presenting again brings the open window forward instead of a second one.
         const lease = await signedInLease(mainWindow);
@@ -109,12 +109,12 @@ test.describe("onboarding window", () => {
         await pressSearchShortcut(mainWindow);
         await mainWindow.waitForTimeout(300);
         await expect(
-          mainWindow.getByRole("dialog", { name: "Search Comma" })
+          mainWindow.getByRole("dialog", { name: "Search Tilde" })
         ).toHaveCount(0);
 
         // A transparent sheet over the display that holds the main window, from
         // below its menu bar to its bottom edge, so it covers the Dock. It sits
-        // above the Dock only while Comma is the active app; otherwise it is at
+        // above the Dock only while Tilde is the active app; otherwise it is at
         // the normal level, so the browser and System Settings come in front.
         const placement = await app.evaluate(({ BrowserWindow, screen }) => {
           const windows = BrowserWindow.getAllWindows();
@@ -192,7 +192,7 @@ test.describe("onboarding window", () => {
         await expect(homeComposer(mainWindow)).not.toBeFocused();
         await pressSearchShortcut(mainWindow);
         await expect(
-          mainWindow.getByRole("dialog", { name: "Search Comma" })
+          mainWindow.getByRole("dialog", { name: "Search Tilde" })
         ).toBeVisible();
         await mainWindow.keyboard.press("Escape");
 
@@ -219,13 +219,13 @@ test.describe("onboarding window", () => {
           // Main destroys the window as soon as it answers.
           void (
             globalThis as typeof globalThis & {
-              commaNative: {
+              tildeNative: {
                 onboarding: {
                   closeWindow(input: Record<string, never>): Promise<void>;
                 };
               };
             }
-          ).commaNative.onboarding.closeWindow({});
+          ).tildeNative.onboarding.closeWindow({});
         });
         await expect.poll(() => onboardingWindowCount(app)).toBe(0);
         await expect.poll(() => mainWindowVisible(app)).toBe(true);
@@ -252,18 +252,18 @@ function answerOnboardingRequest(
     response.end(JSON.stringify(body));
     return true;
   };
-  if (request.method === "POST" && path === "/v1/comma/me/bootstrap") {
+  if (request.method === "POST" && path === "/v1/tilde/me/bootstrap") {
     return answer({ status: "ready", workspace });
   }
   if (
     request.method === "GET" &&
-    path === `/v1/comma/workspaces/${workspace.id}/plugins`
+    path === `/v1/tilde/workspaces/${workspace.id}/plugins`
   ) {
     return answer({ data: [linear], next_cursor: null });
   }
   if (
     request.method === "POST" &&
-    path === `/v1/comma/workspaces/${workspace.id}/plugins/linear/install`
+    path === `/v1/tilde/workspaces/${workspace.id}/plugins/linear/install`
   ) {
     return answer({ error: "install_failed" }, 500);
   }
@@ -272,21 +272,21 @@ function answerOnboardingRequest(
 
 function electronEnv() {
   const {
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: _sessionToken,
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: _sessionToken,
     ELECTRON_RUN_AS_NODE: _electronRunAsNode,
     ...env
   } = process.env;
   return {
     ...env,
-    COMMA_API_BASE_URL: sessionStub.baseUrl,
-    COMMA_ELECTRON_STARTUP_SESSION_EMAIL: ONBOARDING_E2E_EMAIL,
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: ONBOARDING_E2E_TOKEN,
+    TILDE_API_BASE_URL: sessionStub.baseUrl,
+    TILDE_ELECTRON_STARTUP_SESSION_EMAIL: ONBOARDING_E2E_EMAIL,
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: ONBOARDING_E2E_TOKEN,
     NODE_ENV: "test",
   };
 }
 
 type RendererNative = typeof globalThis & {
-  commaNative: {
+  tildeNative: {
     appPreferences: {
       update(input: {
         clientSettings: { onboardingCompletedUserIds: string[] };
@@ -315,7 +315,7 @@ async function signedInLease(page: Page) {
       lease = await page.evaluate(async () => {
         const snapshot = await (
           globalThis as RendererNative
-        ).commaNative.session.state.get();
+        ).tildeNative.session.state.get();
         return snapshot.phase === "signed_in" && snapshot.session
           ? {
               audience: snapshot.session.audience,
@@ -336,7 +336,7 @@ async function signedInLease(page: Page) {
 function presentOnboardingWindow(page: Page, session: unknown) {
   return page.evaluate(
     (lease) =>
-      (globalThis as RendererNative).commaNative.onboarding.presentWindow({
+      (globalThis as RendererNative).tildeNative.onboarding.presentWindow({
         session: lease,
       }),
     session

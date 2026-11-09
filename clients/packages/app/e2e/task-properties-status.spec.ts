@@ -44,8 +44,8 @@ test("task details show where the Task runs and its model, not its Worker", asyn
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-worker@comma.local",
-      token: "comma_sess_task_worker",
+      email: "task-worker@tilde.local",
+      token: "tilde_sess_task_worker",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -98,8 +98,8 @@ test("an Agent-only task mounts recent messages and expands upward without movin
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-history@comma.local",
-      token: "comma_sess_task_history",
+      email: "task-history@tilde.local",
+      token: "tilde_sess_task_history",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -112,7 +112,7 @@ test("an Agent-only task mounts recent messages and expands upward without movin
       name: "Conversation thread",
       exact: true,
     });
-    const thread = viewport.locator(".comma-chat-thread");
+    const thread = viewport.locator(".tilde-chat-thread");
     const rows = thread.locator("article[data-message-id]");
     await expect(rows.filter({ hasText: "Task update 95:" })).toHaveCount(1);
     await expect
@@ -165,8 +165,8 @@ test("a failed preparation leaves known properties usable while history loads", 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-card-loading@comma.local",
-      token: "comma_sess_task_card_loading",
+      email: "task-card-loading@tilde.local",
+      token: "tilde_sess_task_card_loading",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -224,8 +224,8 @@ test("Properties keeps the Inbox status when a stale task detail arrives later",
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-properties@comma.local",
-      token: "comma_sess_task_properties",
+      email: "task-properties@tilde.local",
+      token: "tilde_sess_task_properties",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -278,8 +278,8 @@ test("the Inbox row draws the same status glyph as Properties", async ({ page })
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-status-glyph@comma.local",
-      token: "comma_sess_task_status_glyph",
+      email: "task-status-glyph@tilde.local",
+      token: "tilde_sess_task_status_glyph",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -320,8 +320,8 @@ test("Done from the status menu uses the ended task while the next detail read i
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-done@comma.local",
-      token: "comma_sess_task_done",
+      email: "task-done@tilde.local",
+      token: "tilde_sess_task_done",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -355,8 +355,8 @@ test("a Loop Task's Properties state its schedule, and Done ends the Loop with i
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-loop@comma.local",
-      token: "comma_sess_task_loop",
+      email: "task-loop@tilde.local",
+      token: "tilde_sess_task_loop",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -410,8 +410,8 @@ test("a Loop Task opened from a link, in no list the app read, states its schedu
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-loop-link@comma.local",
-      token: "comma_sess_task_loop_link",
+      email: "task-loop-link@tilde.local",
+      token: "tilde_sess_task_loop_link",
     });
     await page.goto(
       `/#/tasks/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -443,8 +443,8 @@ test("revisiting a released task paints its history before the fresh detail arri
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-revisit@comma.local",
-      token: "comma_sess_task_revisit",
+      email: "task-revisit@tilde.local",
+      token: "tilde_sess_task_revisit",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -482,8 +482,8 @@ test("a prepared task shows recent content immediately while the runtime detail 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "prepared-task@comma.local",
-      token: "comma_sess_prepared_task",
+      email: "prepared-task@tilde.local",
+      token: "tilde_sess_prepared_task",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -550,11 +550,11 @@ test("leaving a task during edge transitions releases its detached transcript", 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-memory@comma.local",
-      token: "comma_sess_task_memory",
+      email: "task-memory@tilde.local",
+      token: "tilde_sess_task_memory",
     });
     await page.route(
-      `${stub.baseUrl}/v1/comma/groups/*/conversations/*`,
+      `${stub.baseUrl}/v1/tilde/groups/*/conversations/*`,
       async (route) => {
         if (
           route.request().method() === "GET" &&

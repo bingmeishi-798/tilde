@@ -102,7 +102,7 @@ export type RecommendationQuoteRun = z.infer<typeof recommendationQuoteRunSchema
 export type RecommendationQuoteLine = z.infer<typeof recommendationQuoteLineSchema>;
 
 // The server renders every product's quote in one markup
-// (CommaWeb.RecommendationSourceQuote): one line per source line, "• " before
+// (TildeWeb.RecommendationSourceQuote): one line per source line, "• " before
 // a list item, <https://…|label> links, Slack <@U…|name> and <#C…|name>
 // mentions, and &lt; &gt; &amp; for literal characters. Only these tokens and
 // bare http(s) URLs are read; everything else stays text. Every client shows
@@ -268,8 +268,8 @@ export const recommendationActionSchema = z.discriminatedUnion("type", [
     .object({
       label: z.string().min(1).max(80),
       // Set when the prompt is decoded from a Snapshot prompt: it is the
-      // member's own task title, then its source URL. The composer asks Comma for
-      // help with that task instead of handing the task to Comma.
+      // member's own task title, then its source URL. The composer asks Tilde for
+      // help with that task instead of handing the task to Tilde.
       memberTask: z.literal(true).optional(),
       prompt: z.string().min(1).max(recommendationLimits.payloadBytes),
       requiresConfirmation: z.literal(true),
@@ -278,7 +278,7 @@ export const recommendationActionSchema = z.discriminatedUnion("type", [
       // these fields let the client show the source's mark and open the item.
       sourceId: z.string().min(1).max(128).optional(),
       sourceUrl: z.url().optional(),
-      type: z.literal("send_to_comma"),
+      type: z.literal("send_to_tilde"),
     })
     .strict(),
 ]);
@@ -435,7 +435,7 @@ function expandRecommendationPrompts(
         return z.NEVER;
       }
       used.add(promptId as string);
-      if (object.type === "send_to_comma")
+      if (object.type === "send_to_tilde")
         return {
           ...rest,
           prompt: prompt.text,

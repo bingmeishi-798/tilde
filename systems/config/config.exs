@@ -1,6 +1,6 @@
 import Config
 
-# Comma owns bounded admission and calls the SDK HTTP client from its worker.
+# Tilde owns bounded admission and calls the SDK HTTP client from its worker.
 config :posthog, enable: false, enable_error_tracking: false
 
 # Bundlex would otherwise download prebuilt libsrtp2 and opus while the
@@ -16,29 +16,29 @@ config :bundlex, :disable_precompiled_os_deps, true
 # only after it has been compiled into the release.
 local_recommendation_mock_compiled? =
   config_env() in [:dev, :test] or
-    System.get_env("COMMA_LOCAL_RECOMMENDATION_MOCK") == "true"
+    System.get_env("TILDE_LOCAL_RECOMMENDATION_MOCK") == "true"
 
 config :salix_web,
   local_recommendation_mock_compiled: local_recommendation_mock_compiled?
 
-config :comma_web,
+config :tilde_web,
   local_recommendation_mock_compiled: local_recommendation_mock_compiled?
 
 # OAuth/OIDC IdP (docs/identity-security.md). The Boruta provider is wired to
-# Comma.Repo and the Comma adapters in every environment, but stays inert until
+# Tilde.Repo and the Tilde adapters in every environment, but stays inert until
 # the deployment enables the endpoint flag (runtime.exs); with the flag off no
 # route exists and no Boruta call runs. test.exs overrides the issuer.
-config :comma_web, :oauth_idp_enabled, false
+config :tilde_web, :oauth_idp_enabled, false
 
 config :boruta, Boruta.Oauth,
-  repo: Comma.Repo,
+  repo: Tilde.Repo,
   issuer: "http://127.0.0.1:4200",
   contexts: [
-    resource_owners: Comma.OauthIdp.ResourceOwners,
-    access_tokens: Comma.OauthIdp.HashedAccessTokens,
-    codes: Comma.OauthIdp.HashedCodes,
-    clients: Comma.OauthIdp.Clients,
-    scopes: Comma.OauthIdp.Scopes
+    resource_owners: Tilde.OauthIdp.ResourceOwners,
+    access_tokens: Tilde.OauthIdp.HashedAccessTokens,
+    codes: Tilde.OauthIdp.HashedCodes,
+    clients: Tilde.OauthIdp.Clients,
+    scopes: Tilde.OauthIdp.Scopes
   ]
 
 config :ex_aws, http_client: ExAws.Request.Req
@@ -57,7 +57,7 @@ config :telemetry_poller, :default,
 
 # ====================== Alert Router subsystem ======================
 # A separate deployable with its own logical database on the existing Cloud SQL
-# instance. It intentionally does not depend on Comma product or Salix runtime.
+# instance. It intentionally does not depend on Tilde product or Salix runtime.
 config :alert_router,
   ecto_repos: [AlertRouter.Repo],
   start_repo: true,
@@ -135,13 +135,13 @@ config :mime, :types, %{
   "text/x-log" => ["log"]
 }
 
-# Route the standard Logger through a JSON-line formatter (CommaLog.Formatter) so
-# the whole release emits structured logs in the same shape as the CommaLog
+# Route the standard Logger through a JSON-line formatter (TildeLog.Formatter) so
+# the whole release emits structured logs in the same shape as the TildeLog
 # diagnostic stream. Excluded from :test, where suites assert on the default
 # human-readable log format via capture_log.
 if config_env() != :test do
   config :logger, :default_formatter,
-    format: {CommaLog.Formatter, :format},
+    format: {TildeLog.Formatter, :format},
     metadata: :all
 end
 
@@ -196,59 +196,59 @@ config :salix_im,
     SalixMeet.PreparationAuthority
   ]
 
-config :comma_core,
-  pubsub_server: CommaWeb.PubSub,
-  recommendation_runtime_mod: CommaWeb.RecommendationRuntime,
-  ecto_repos: [Comma.Repo],
+config :tilde_core,
+  pubsub_server: TildeWeb.PubSub,
+  recommendation_runtime_mod: TildeWeb.RecommendationRuntime,
+  ecto_repos: [Tilde.Repo],
   start_repo: true
 
-config :comma_core, Comma.Repo,
+config :tilde_core, Tilde.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "127.0.0.1",
-  database: "comma_core_dev",
+  database: "tilde_core_dev",
   migration_primary_key: [name: :id, type: :binary_id],
-  telemetry_prefix: [:comma, :repo],
+  telemetry_prefix: [:tilde, :repo],
   pool_size: 8
 
 operation_claim_timeout_ms = 300_000
 
-# Queue concurrency is per Comma node: 4 external operations, 8 Routine
+# Queue concurrency is per Tilde node: 4 external operations, 8 Routine
 # generations, and 2 Routine control jobs. Model waits do not hold DB leases
-# or consume control slots. Oban shares Comma.Repo's pool rather than owning another
+# or consume control slots. Oban shares Tilde.Repo's pool rather than owning another
 # connection pool. The Postgres peer elects plugin leadership only; durable
 # correctness is owned by operation generation fences, never by Oban uniqueness.
 # Lifeline and the domain claim use the same recovery window. That keeps a
 # Pod-killed `executing` job and its operation on one clock. Routine jobs use
 # their separate eight-minute deadline before orphan recovery.
-config :comma_core, Oban,
-  name: Comma.Oban,
-  repo: Comma.Repo,
+config :tilde_core, Oban,
+  name: Tilde.Oban,
+  repo: Tilde.Repo,
   peer: {Oban.Peers.Postgres, []},
   queues: [
-    comma_external: 4,
-    comma_analytics: 1,
-    comma_recommendations: 8,
-    comma_recommendation_control: 2,
-    comma_notifications: 4
+    tilde_external: 4,
+    tilde_analytics: 1,
+    tilde_recommendations: 8,
+    tilde_recommendation_control: 2,
+    tilde_notifications: 4
   ],
   plugins: [
-    {Comma.ObanPlugins.OperationLifeline, rescue_after: operation_claim_timeout_ms, limit: 1_000},
+    {Tilde.ObanPlugins.OperationLifeline, rescue_after: operation_claim_timeout_ms, limit: 1_000},
     {Oban.Plugins.Pruner, max_age: 86_400},
     {Oban.Plugins.Cron,
      crontab: [
-       {"*/5 * * * *", Comma.Workers.ProfileAvatarCleanup},
-       {"17 * * * *", Comma.Workers.MemberSourceItemRetention},
-       {"41 * * * *", Comma.Workers.MiniAppCleanup},
-       {"* * * * *", Comma.Analytics.ProfileSweep}
+       {"*/5 * * * *", Tilde.Workers.ProfileAvatarCleanup},
+       {"17 * * * *", Tilde.Workers.MemberSourceItemRetention},
+       {"41 * * * *", Tilde.Workers.MiniAppCleanup},
+       {"* * * * *", Tilde.Analytics.ProfileSweep}
      ]}
   ],
   shutdown_grace_period: 30_000
 
-config :comma_core, :start_oban, true
-config :comma_core, :chat_suggestions, true
-config :comma_core, :operation_claim_timeout_ms, operation_claim_timeout_ms
-config :comma_core, :profile_avatar, adapter: Comma.ProfileAvatar.Storage.GCS, bucket: nil
+config :tilde_core, :start_oban, true
+config :tilde_core, :chat_suggestions, true
+config :tilde_core, :operation_claim_timeout_ms, operation_claim_timeout_ms
+config :tilde_core, :profile_avatar, adapter: Tilde.ProfileAvatar.Storage.GCS, bucket: nil
 
 config :bridge_for_teams_core,
   rate_limit_redis_url: "redis://127.0.0.1:6379/0"
@@ -261,31 +261,31 @@ config :salix_web,
 config :salix_web,
   router_inbox_rate_limits: [key_per_minute: 60, group_per_minute: 600]
 
-config :comma_core, :auth,
-  challenge_store: Comma.AuthChallengeStore.Redis,
+config :tilde_core, :auth,
+  challenge_store: Tilde.AuthChallengeStore.Redis,
   email_delivery:
-    if(config_env() == :prod, do: Comma.EmailDelivery.Postmark, else: Comma.EmailDelivery.SMTP),
-  secret: if(config_env() == :prod, do: nil, else: "comma-dev-auth-secret"),
-  rate_limit_secret: if(config_env() == :prod, do: nil, else: "comma-dev-rate-limit-secret"),
+    if(config_env() == :prod, do: Tilde.EmailDelivery.Postmark, else: Tilde.EmailDelivery.SMTP),
+  secret: if(config_env() == :prod, do: nil, else: "tilde-dev-auth-secret"),
+  rate_limit_secret: if(config_env() == :prod, do: nil, else: "tilde-dev-rate-limit-secret"),
   redis_url: if(config_env() == :prod, do: nil, else: "redis://127.0.0.1:6379/0"),
   challenge_ttl_seconds: 900,
   max_attempts: 5,
   session_ttl_seconds: 30 * 24 * 60 * 60,
   auto_create_users: true
 
-config :comma_core, :google_auth,
-  adapter: Comma.Auth.GoogleAdapter.Oidcc,
+config :tilde_core, :google_auth,
+  adapter: Tilde.Auth.GoogleAdapter.Oidcc,
   issuer: "https://accounts.google.com",
   attempt_ttl_seconds: 300
 
-config :comma_core, :mail,
+config :tilde_core, :mail,
   host: "localhost",
   port: 1025,
   username: "",
   password: "",
-  from: "no-reply@comma.local"
+  from: "no-reply@tilde.local"
 
-config :comma_web,
+config :tilde_web,
   port: 4200,
   web_cookie_origin: "http://127.0.0.1:5174",
   admin_cookie_origin: "http://127.0.0.1:4175",
@@ -299,11 +299,11 @@ config :comma_web,
   ],
   session_cookie: [secure: config_env() == :prod]
 
-config :comma_web, :telegram,
+config :tilde_web, :telegram,
   enabled: false,
   oidc_enabled: false,
-  bot_adapter: CommaWeb.TelegramBot.Req,
-  oidc_adapter: CommaWeb.TelegramOIDC.Oidcc
+  bot_adapter: TildeWeb.TelegramBot.Req,
+  oidc_adapter: TildeWeb.TelegramOIDC.Oidcc
 
 config :billing_core,
   repo: BillingCore.Repo
@@ -315,7 +315,7 @@ config :billing_commerce,
 
 config :billing_stripe,
   repo: BillingCore.Repo,
-  comma_plans: []
+  tilde_plans: []
 
 config :billing_core, BillingCore.Repo,
   username: "postgres",
@@ -531,7 +531,7 @@ config :esbuild,
 # at activation (SalixAgent.LlmResolver, wired to SalixWeb.LlmResolver).
 config :salix_agent,
   llm: SalixLlm.Provider,
-  recommendation_adapter_mod: CommaWeb.RecommendationRuntime,
+  recommendation_adapter_mod: TildeWeb.RecommendationRuntime,
   project_knowledge_provider_mod: BridgeForTeams.ProjectKnowledge.AgentProvider,
   project_knowledge_provider_timeout_ms: 250
 
@@ -557,7 +557,7 @@ config :salix_agent, composio_store_mod: Salix.Bindings.AgentComposioStore
 config :salix_agent, plugin_store_mod: Salix.Bindings.AgentPluginStore
 # Durable Task primitives used by the internal IM owner.
 config :salix_im, task_create_mod: Salix.Bindings.AgentConversations
-config :salix_im, task_execution_owner_mod: CommaWeb.TaskExecutionOwner
+config :salix_im, task_execution_owner_mod: TildeWeb.TaskExecutionOwner
 config :salix_im, task_schedule_mod: Salix.Bindings.AgentConversations
 # Signal product integration (docs/messaging-voice.md): the Signal provider
 # reaches accounts through this port, and every account hands its inbound
@@ -668,7 +668,7 @@ if File.exists?(Path.expand("#{config_env()}.exs", __DIR__)) do
   import_config "#{config_env()}.exs"
 end
 
-# Comma owns Router identity and the database policy. Other surfaces are unchanged.
-config :billing_core, llm_billing_policy: Comma.Billing.RouterModels
+# Tilde owns Router identity and the database policy. Other surfaces are unchanged.
+config :billing_core, llm_billing_policy: Tilde.Billing.RouterModels
 
-config :salix_agent, compute_access_mod: Comma.ComputeAgentAccess
+config :salix_agent, compute_access_mod: Tilde.ComputeAgentAccess

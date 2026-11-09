@@ -1,5 +1,5 @@
-import type { AgentRequest } from "@comma/core-client";
-import { useTopic } from "@comma/core-client";
+import type { AgentRequest } from "@tilde/core-client";
+import { useTopic } from "@tilde/core-client";
 import { createContext, memo, useContext, useMemo } from "react";
 import type { AnchoredTail } from "../thread/turns/useAnchoredTails";
 import { AgentRequestCard } from "./AgentRequestCard";

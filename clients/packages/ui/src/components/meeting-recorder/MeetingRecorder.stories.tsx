@@ -161,7 +161,7 @@ export const Saved: Story = {
   args: {
     phase: "saved",
     durationMs: 2_712_000,
-    fileName: "comma-recording-2026-08-26T21-38-46.wav",
+    fileName: "tilde-recording-2026-08-26T21-38-46.wav",
   },
 };
 
@@ -218,7 +218,7 @@ export const SavedActions: Story = {
   args: {
     phase: "saved",
     durationMs: 2_712_000,
-    fileName: "comma-recording-2026-08-26T21-38-46.wav",
+    fileName: "tilde-recording-2026-08-26T21-38-46.wav",
   },
   render: (args) => <SavedActionsDemo {...args} />,
 };
@@ -238,7 +238,7 @@ export const SavedLongFileName: Story = {
   args: {
     ...Saved.args,
     fileName:
-      "comma-recording-2026-09-08-产品设计评审-会议纪要与下季度发布计划-abcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxy.wav",
+      "tilde-recording-2026-09-08-产品设计评审-会议纪要与下季度发布计划-abcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxy.wav",
   },
 };
 
@@ -318,7 +318,7 @@ const InteractiveDemo = ({
   return (
     <div className="relative h-screen w-full bg-primary">
       <div className="flex h-11 items-center border-b border-primary bg-secondary px-xl">
-        <span className="text-mini text-tertiary">Comma — window titlebar</span>
+        <span className="text-mini text-tertiary">Tilde — window titlebar</span>
       </div>
       <div className="flex gap-xl p-xl">
         <div className="h-[70vh] w-[220px] rounded-xl bg-secondary" />
@@ -363,7 +363,7 @@ const InteractiveDemo = ({
             appName={appName}
             appIconUrl={zoomIcon}
             durationMs={durationMs}
-            fileName="comma-recording-2026-08-26T21-38-46.wav"
+            fileName="tilde-recording-2026-08-26T21-38-46.wav"
             microphone={device === null ? "off" : "on"}
             {...(device ? { microphoneDeviceId: device } : {})}
             microphoneDevices={meta.args.microphoneDevices}

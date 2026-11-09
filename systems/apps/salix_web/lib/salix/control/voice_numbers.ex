@@ -1,7 +1,7 @@
 defmodule Salix.Control.VoiceNumbers do
   @moduledoc """
   Caller numbers, PINs and readiness of a Group's voice connect
-  (docs/messaging-voice.md), for the Salix control API, the Comma settings API
+  (docs/messaging-voice.md), for the Salix control API, the Tilde settings API
   and the Salix dashboard.
 
   A caller number is bound after an SMS code sent by Twilio Verify is
@@ -211,7 +211,7 @@ defmodule Salix.Control.VoiceNumbers do
 
   @doc """
   Public voice API URLs of a Group: `"readiness_url"` (HTTPS) and
-  `"sessions_url"` (the `comma.voice.v1` WebSocket).
+  `"sessions_url"` (the `tilde.voice.v1` WebSocket).
   """
   @spec voice_urls(String.t()) :: map()
   def voice_urls(group_id) do
@@ -281,7 +281,7 @@ defmodule Salix.Control.VoiceNumbers do
   defp voice_name(value) when is_binary(value), do: value |> String.trim() |> String.slice(0, 64)
   defp voice_name(_value), do: ""
 
-  defp provider_voice_name(""), do: "Comma custom voice"
+  defp provider_voice_name(""), do: "Tilde custom voice"
   defp provider_voice_name(name), do: name
 
   defp custom_voice_id(group_id, tenant_id) do

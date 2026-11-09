@@ -6,7 +6,7 @@ defmodule BillingStripe.PortalTest do
     previous_api = SystemsRuntime.get_env(:billing_stripe, :stripe_api)
     previous_configuration = SystemsRuntime.get_env(:billing_stripe, :portal_configuration_id)
 
-    SystemsRuntime.put_env(:billing_stripe, :portal_configuration_id, "bpc_comma_staging")
+    SystemsRuntime.put_env(:billing_stripe, :portal_configuration_id, "bpc_tilde_staging")
     SystemsRuntime.put_env(:billing_stripe, :secret_key, "sk_test_secret")
     SystemsRuntime.put_env(:billing_stripe, :stripe_api, BillingStripe.TestAPI)
 
@@ -29,11 +29,11 @@ defmodule BillingStripe.PortalTest do
              BillingStripe.create_customer_portal(%{
                billing_account_id: "ba_1",
                customer_id: "cus_1",
-               return_url: "https://comma.test/billing",
+               return_url: "https://tilde.test/billing",
                idempotency_key: "manage_1"
              })
 
-    assert [{:portal, %{configuration: "bpc_comma_staging"}, _}] =
+    assert [{:portal, %{configuration: "bpc_tilde_staging"}, _}] =
              Agent.get(BillingStripe.TestAPI.Recorder, & &1)
   end
 
@@ -44,7 +44,7 @@ defmodule BillingStripe.PortalTest do
              BillingStripe.create_customer_portal(%{
                billing_account_id: "ba_1",
                customer_id: "cus_1",
-               return_url: "https://comma.test/billing"
+               return_url: "https://tilde.test/billing"
              })
   end
 

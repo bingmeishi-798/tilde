@@ -19,7 +19,7 @@ const ID = Buffer.from(PUBLIC.export({ format: "jwk" }).x!, "base64url").toStrin
   "hex"
 );
 const PEER = "ab".repeat(32);
-const URL = "wss://api.example.test/v1/comma/station-relay";
+const URL = "wss://api.example.test/v1/tilde/station-relay";
 
 /** An endpoint bound with `salixRelay`: the test hands over what it sends, and sees what came for it. */
 function endpoint() {
@@ -57,7 +57,7 @@ type Socket = {
   next(): Promise<string | Uint8Array>;
 };
 
-/** Sockets the relay opens, each driven by the test as Comma would. */
+/** Sockets the relay opens, each driven by the test as Tilde would. */
 function sockets() {
   const opened: Socket[] = [];
   const open: OpenRelaySocket = (url, on) => {
@@ -91,7 +91,7 @@ const frame = (peer: string, text: string) =>
     Buffer.concat([Buffer.from([1]), Buffer.from(peer, "hex"), Buffer.from(text)])
   );
 
-/** Answers the socket's challenge and registration as Comma does; what it signed in the register frame. */
+/** Answers the socket's challenge and registration as Tilde does; what it signed in the register frame. */
 async function register(socket: Socket, ticketId: string, challenge: string) {
   const said = socket.next();
   socket.on.message(JSON.stringify({ type: "challenge", challenge }));
@@ -105,7 +105,7 @@ async function register(socket: Socket, ticketId: string, challenge: string) {
     sent,
     proves: verify(
       null,
-      Buffer.from(`comma-salix-relay-v1:${ticketId}:${challenge}`),
+      Buffer.from(`tilde-salix-relay-v1:${ticketId}:${challenge}`),
       PUBLIC,
       Buffer.from(sent.signature, "base64")
     ),

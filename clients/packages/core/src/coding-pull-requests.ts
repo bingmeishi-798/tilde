@@ -14,7 +14,7 @@
 // its next read); one status read in flight per Task; while watched and settling, one read per 30 s per Task, whatever
 // the number of surfaces showing it. A read is two to five GitHub calls with the Group's token (GitHub allows 5 000 an
 // hour).
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Duration, Effect } from "effect";
 import type { CodingPullRequest, CodingPullRequestValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";

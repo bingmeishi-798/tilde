@@ -51,29 +51,29 @@ export const OnboardingLightField = memo(function OnboardingLightField({
   return (
     <div
       aria-hidden="true"
-      className="comma-onboarding-light-field"
+      className="tilde-onboarding-light-field"
       data-dock={dock?.side}
       data-holding={holding || undefined}
       data-intensity={intensity}
       style={style}
     >
       {presentation === "overlay" ? (
-        <div className="comma-onboarding-light-field__blur" />
+        <div className="tilde-onboarding-light-field__blur" />
       ) : null}
-      <div className="comma-onboarding-light-field__veil" />
+      <div className="tilde-onboarding-light-field__veil" />
       {presentation === "overlay" ? (
-        <div className="comma-onboarding-light-field__cover" />
+        <div className="tilde-onboarding-light-field__cover" />
       ) : null}
-      <div className="comma-onboarding-light-field__deep" />
-      <div className="comma-onboarding-light-field__night" />
-      <div className="comma-onboarding-light-field__glow">
-        <span className="comma-onboarding-light-field__bloom" data-bloom="horizon" />
-        <span className="comma-onboarding-light-field__bloom" data-bloom="left" />
-        <span className="comma-onboarding-light-field__bloom" data-bloom="right" />
+      <div className="tilde-onboarding-light-field__deep" />
+      <div className="tilde-onboarding-light-field__night" />
+      <div className="tilde-onboarding-light-field__glow">
+        <span className="tilde-onboarding-light-field__bloom" data-bloom="horizon" />
+        <span className="tilde-onboarding-light-field__bloom" data-bloom="left" />
+        <span className="tilde-onboarding-light-field__bloom" data-bloom="right" />
       </div>
       {dock ? (
-        <div className="comma-onboarding-light-field__floor">
-          <span className="comma-onboarding-light-field__floor-deep" />
+        <div className="tilde-onboarding-light-field__floor">
+          <span className="tilde-onboarding-light-field__floor-deep" />
         </div>
       ) : null}
     </div>
@@ -82,7 +82,7 @@ export const OnboardingLightField = memo(function OnboardingLightField({
 
 /**
  * Where the Dock sits under the onboarding window, from the display's work
- * area. The window covers the Dock and stays above it while Comma is active;
+ * area. The window covers the Dock and stays above it while Tilde is active;
  * the light covers the Dock's band there. None over the product, or when the
  * Dock hides itself.
  */

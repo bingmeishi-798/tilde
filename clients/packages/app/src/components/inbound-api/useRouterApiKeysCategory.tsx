@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCall, useTopic, type RouterKeyCreated } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { useCall, useTopic, type RouterKeyCreated } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { useWorkspacePreference } from "../activeWorkspace";
 import { RouterApiKeysPage, type RouterApiKeyDraft } from "./RouterApiKeysSettings";
 
@@ -15,8 +15,8 @@ import { RouterApiKeysPage, type RouterApiKeyDraft } from "./RouterApiKeysSettin
  * panel or leaves the category.
  */
 export function useRouterApiKeysCategory(enabled: boolean): SettingsCategoryDefinition {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   // The active workspace, as the Models category resolves it: the remembered
   // choice, else the first workspace the API lists.

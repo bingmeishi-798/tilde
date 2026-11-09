@@ -4,7 +4,7 @@ import {
   sessionExpectation,
   sessionPresenceExpectationHeader,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { existsSync } from "node:fs";
@@ -31,7 +31,7 @@ const computerUseHelperExecutable = resolve(
   "dist/native",
   process.platform,
   process.arch,
-  `native/macos/${computerUseAppName}.app/Contents/MacOS/CommaComputerUseDaemon`
+  `native/macos/${computerUseAppName}.app/Contents/MacOS/TildeComputerUseDaemon`
 );
 const computerUseResourceBundles = [
   "ComputerUseHost_CUShared.bundle",
@@ -58,9 +58,9 @@ function electronTestEnv() {
 function electronChatEnv(baseUrl: string) {
   return {
     ...electronTestEnv(),
-    COMMA_API_BASE_URL: baseUrl,
-    COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "smoke@comma.local",
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "p0-smoke-session-token",
+    TILDE_API_BASE_URL: baseUrl,
+    TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "smoke@tilde.local",
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "p0-smoke-session-token",
   };
 }
 
@@ -98,7 +98,7 @@ test("electron app boots with an isolated native bridge", async ({
     await expect(
       appWindow.evaluate(() => {
         const rendererWindow = window as Window & {
-          commaNative?: unknown;
+          tildeNative?: unknown;
           require?: unknown;
           process?: unknown;
         };
@@ -106,13 +106,13 @@ test("electron app boots with an isolated native bridge", async ({
         return {
           hasRenderedRoot:
             (document.getElementById("root")?.childElementCount ?? 0) > 0,
-          hasCommaNative: typeof rendererWindow.commaNative === "object",
+          hasTildeNative: typeof rendererWindow.tildeNative === "object",
           connectorStatusType:
-            typeof rendererWindow.commaNative === "object" &&
-            rendererWindow.commaNative !== null &&
-            "connector" in rendererWindow.commaNative
+            typeof rendererWindow.tildeNative === "object" &&
+            rendererWindow.tildeNative !== null &&
+            "connector" in rendererWindow.tildeNative
               ? typeof (
-                  rendererWindow.commaNative as {
+                  rendererWindow.tildeNative as {
                     connector?: { status?: unknown };
                   }
                 ).connector?.status
@@ -123,7 +123,7 @@ test("electron app boots with an isolated native bridge", async ({
       })
     ).resolves.toEqual({
       hasRenderedRoot: true,
-      hasCommaNative: true,
+      hasTildeNative: true,
       connectorStatusType: "function",
       requireType: "undefined",
       processType: "undefined",
@@ -161,7 +161,7 @@ test("electron routes one Chat send through the Main-owned /v1 proxy", async ({
   const stub = await startChatSmokeStub({
     additionalInboxConversations: [chatSmokeWorkspaceChat],
   });
-  const userDataDir = await mkdtemp(join(tmpdir(), "comma-chat-smoke-"));
+  const userDataDir = await mkdtemp(join(tmpdir(), "tilde-chat-smoke-"));
   recordElectronOnboardingCompleted(userDataDir, [stub.userId]);
   const app = await electron.launch({
     args: [electronMain, "--lang=en-US", `--user-data-dir=${userDataDir}`],
@@ -237,9 +237,9 @@ test("electron routes one Chat send through the Main-owned /v1 proxy", async ({
     ).toBe(true);
     const rendererAssetsFetches = await appWindow.evaluate(() => {
       const windowWithRecorder = window as Window & {
-        commaSmokeAssetsFetches?: AssetsFetchRecord[];
+        tildeSmokeAssetsFetches?: AssetsFetchRecord[];
       };
-      return windowWithRecorder.commaSmokeAssetsFetches ?? [];
+      return windowWithRecorder.tildeSmokeAssetsFetches ?? [];
     });
     // The core sends this Chat's requests through Main; the window sends none itself.
     expect(rendererAssetsFetches).toEqual([]);
@@ -266,7 +266,7 @@ test("electron assets proxy streams SSE chunks incrementally", async ({
   browserName: _browserName,
 }, testInfo) => {
   const stub = await startStreamingFlushStub();
-  const userDataDir = await mkdtemp(join(tmpdir(), "comma-assets-stream-"));
+  const userDataDir = await mkdtemp(join(tmpdir(), "tilde-assets-stream-"));
   recordElectronOnboardingCompleted(userDataDir, [stub.userId]);
   const app = await electron.launch({
     args: [electronMain, "--lang=en-US", `--user-data-dir=${userDataDir}`],
@@ -287,13 +287,13 @@ test("electron assets proxy streams SSE chunks incrementally", async ({
 
     const lifecycle = (await appWindow.evaluate(async () => {
       const scope = window as unknown as {
-        commaNative?: {
+        tildeNative?: {
           session?: {
             state?: { get?: () => Promise<unknown> };
           };
         };
       };
-      return scope.commaNative?.session?.state?.get?.();
+      return scope.tildeNative?.session?.state?.get?.();
     })) as SessionLifecycleSnapshot | undefined;
     if (!lifecycle || lifecycle.phase !== "signed_in") {
       throw new Error("streaming flush probe requires a signed-in Main session");
@@ -373,17 +373,17 @@ type AssetsFetchRecord = {
 
 function installAssetsFetchRecorder() {
   const windowWithRecorder = window as Window & {
-    commaSmokeAssetsFetchRecorderInstalled?: boolean;
-    commaSmokeAssetsFetches?: AssetsFetchRecord[];
+    tildeSmokeAssetsFetchRecorderInstalled?: boolean;
+    tildeSmokeAssetsFetches?: AssetsFetchRecord[];
   };
-  if (windowWithRecorder.commaSmokeAssetsFetchRecorderInstalled) {
+  if (windowWithRecorder.tildeSmokeAssetsFetchRecorderInstalled) {
     return;
   }
 
   const fetches: AssetsFetchRecord[] = [];
   const originalFetch = window.fetch.bind(window);
-  windowWithRecorder.commaSmokeAssetsFetchRecorderInstalled = true;
-  windowWithRecorder.commaSmokeAssetsFetches = fetches;
+  windowWithRecorder.tildeSmokeAssetsFetchRecorderInstalled = true;
+  windowWithRecorder.tildeSmokeAssetsFetches = fetches;
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const requestUrl =
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -407,7 +407,7 @@ function installAssetsFetchRecorder() {
 }
 
 function startStreamingFlushStub() {
-  const session = createE2eSessionProjection({ email: "smoke@comma.local" });
+  const session = createE2eSessionProjection({ email: "smoke@tilde.local" });
   const probeAuthorizations: (string | undefined)[] = [];
   const server = createServer((req, res) => {
     res.setHeader("access-control-allow-origin", "*");
@@ -418,13 +418,13 @@ function startStreamingFlushStub() {
       return;
     }
 
-    if (req.method === "GET" && req.url === "/v1/comma/workspaces") {
+    if (req.method === "GET" && req.url === "/v1/tilde/workspaces") {
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({ data: [] }));
       return;
     }
 
-    if (req.method === "GET" && req.url === "/v1/comma/auth/session") {
+    if (req.method === "GET" && req.url === "/v1/tilde/auth/session") {
       res.writeHead(200, {
         "cache-control": "no-store",
         "content-type": "application/json",

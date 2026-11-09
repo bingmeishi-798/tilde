@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { plainTextWithLinks } from "../plainTextLinks";
 
@@ -43,7 +43,7 @@ describe("plainTextWithLinks", () => {
       },
       {
         name: "accepts explicit HTTP(S) only",
-        text: "javascript:alert(1) data:text/html,hello file:///tmp/a ftp://example.com mailto:a@example.com www.example.com comma:task/cnv1_test",
+        text: "javascript:alert(1) data:text/html,hello file:///tmp/a ftp://example.com mailto:a@example.com www.example.com tilde:task/cnv1_test",
         hrefs: [],
       },
       {

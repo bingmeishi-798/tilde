@@ -1,5 +1,5 @@
 {
-  "name": "@comma/core-client",
+  "name": "@tilde/core-client",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -7,8 +7,8 @@
     ".": "./src/index.tsx"
   },
   "dependencies": {
-    "@comma/core": "workspace:*",
-    "@comma/core-kernel": "workspace:*",
+    "@tilde/core": "workspace:*",
+    "@tilde/core-kernel": "workspace:*",
     "react": "^19.2.7"
   }
 }

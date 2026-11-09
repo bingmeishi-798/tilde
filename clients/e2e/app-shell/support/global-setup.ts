@@ -22,11 +22,11 @@ export default async function setup(project: TestProject) {
   project.provide("browserServerPort", Number(project.config.browser.api.port));
   // The tests' pages load from one build of their entry and fixtures
   // (vitest.config.ts, appShellPagesBuild).
-  const pages = process.env.COMMA_APP_SHELL_PAGES === "dev" ? "dev" : "built";
+  const pages = process.env.TILDE_APP_SHELL_PAGES === "dev" ? "dev" : "built";
   // Runs that start together (CI shards) share one build made before them
   // (../pages.vite.config.ts); a run that finds none builds its own.
   const prebuilt =
-    process.env.COMMA_APP_SHELL_PAGES === "prebuilt" &&
+    process.env.TILDE_APP_SHELL_PAGES === "prebuilt" &&
     existsSync(resolve(appShellPagesDir, "runtime-child.js"));
   if (pages === "built" && !prebuilt) await build(appShellPagesBuild());
   project.provide("appShellPages", pages);

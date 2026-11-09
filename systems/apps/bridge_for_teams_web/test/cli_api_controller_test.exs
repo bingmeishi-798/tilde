@@ -99,7 +99,7 @@ defmodule BridgeForTeamsWeb.CLIControllerTest do
         "message_id" => "msg-worker",
         "actor_type" => "agent",
         "participant_id" => "worker",
-        "content" => [%{"type" => "text", "text" => "pwd=/tmp/comma"}],
+        "content" => [%{"type" => "text", "text" => "pwd=/tmp/tilde"}],
         "created_at" => 1_782_000_002
       }
     ]
@@ -368,7 +368,7 @@ defmodule BridgeForTeamsWeb.CLIControllerTest do
         {:ok,
          %{
            "readiness" => "ACTIVE",
-           "watched_calendars" => ["Comma Event"],
+           "watched_calendars" => ["Tilde Event"],
            "channel" => "#meeting-prep",
            "channel_id" => "C-MEETING-PREP",
            "internal_router_agent_id" => "agt-private-policy-router",
@@ -1327,7 +1327,7 @@ defmodule BridgeForTeamsWeb.CLIControllerTest do
     assert data["checks"]["gates"] |> hd() |> Map.fetch!("status") == "ok"
 
     assert data["checks"]["gates"] |> hd() |> get_in(["evidence", "watched_calendars"]) == [
-             "Comma Event"
+             "Tilde Event"
            ]
 
     assert data["calendar"]["health"] == "ok"

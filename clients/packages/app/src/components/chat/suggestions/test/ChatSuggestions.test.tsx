@@ -6,24 +6,24 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { initializeCommaI18n, type CommaLocale } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { initializeTildeI18n, type TildeLocale } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import { useMemo, useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ChatSuggestion } from "@comma/core/contract";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { ChatSuggestion } from "@tilde/core/contract";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import {
   ConversationView,
   type ConversationViewActions,
 } from "../../conversation/ConversationView";
 import { fixedDraftSource } from "../../composer/conversationDraft";
-import type { ChatMessage, ConversationChannelState } from "@comma/core/chat";
+import type { ChatMessage, ConversationChannelState } from "@tilde/core/chat";
 
 describe("chat follow-up placeholder", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("asks the core for the settled turn's suggestions and shows the first prompt as a placeholder", async () => {
@@ -60,7 +60,7 @@ describe("chat follow-up placeholder", () => {
     expect(core.asked).toHaveLength(1);
   });
 
-  // COMMA-274: the suggestions are model-written, so the language they were generated
+  // TILDE-274: the suggestions are model-written, so the language they were generated
   // in outlives a language switch unless the locale is part of what is asked.
   it("asks again in the new interface language and shows only its answer", async () => {
     const core = scriptedCore((topic) =>
@@ -284,16 +284,16 @@ function renderConversation({
 }: {
   actions?: ConversationViewActions;
   core: ReturnType<typeof scriptedCore>;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   state: ConversationChannelState;
   variant?: "home" | "rail" | "route";
 }) {
   let setViewState: ((next: ConversationChannelState) => void) | undefined;
-  let setViewLocale: ((next: CommaLocale) => void) | undefined;
+  let setViewLocale: ((next: TildeLocale) => void) | undefined;
 
   function RouteComponent() {
     const [viewState, setState] = useState(initialState);
-    const [viewLocale, setLocale] = useState<CommaLocale>(initialLocale);
+    const [viewLocale, setLocale] = useState<TildeLocale>(initialLocale);
     const draftSource = useMemo(
       () => fixedDraftSource(viewState.draft),
       [viewState.draft]
@@ -301,7 +301,7 @@ function renderConversation({
     setViewState = setState;
     setViewLocale = setLocale;
     return (
-      <CommaI18nProvider locale={viewLocale}>
+      <TildeI18nProvider locale={viewLocale}>
         <ConversationView
           actions={actions}
           draftSource={draftSource}
@@ -310,7 +310,7 @@ function renderConversation({
           variant={variant}
           workspaceId="wsp_1"
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
   }
 
@@ -341,7 +341,7 @@ function renderConversation({
 
   return {
     ...render(core.wrap(<RouterProvider router={router} />)),
-    setLocale: (next: CommaLocale) => {
+    setLocale: (next: TildeLocale) => {
       if (!setViewLocale) throw new Error("Conversation route did not render.");
       setViewLocale(next);
     },

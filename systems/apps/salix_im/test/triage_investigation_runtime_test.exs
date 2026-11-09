@@ -1287,7 +1287,7 @@ defmodule SalixIM.TriageInvestigationRuntimeTest do
         %{
           "task" => "Inspect source",
           "source_refs" => ["source-A"],
-          "worker_ref" => "comma-agent://" <> worker["agent_id"]
+          "worker_ref" => "tilde-agent://" <> worker["agent_id"]
         }
       ]
     }
@@ -1444,7 +1444,7 @@ defmodule SalixIM.TriageInvestigationRuntimeTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,
@@ -1464,7 +1464,7 @@ defmodule SalixIM.TriageInvestigationRuntimeTest do
         obligation,
         Map.merge(
           %{
-            "schema" => "comma.triage-product-obligation.v1",
+            "schema" => "tilde.triage-product-obligation.v1",
             "obligation_id" => obligation,
             "namespace" => namespace,
             "fence_key" => "handoff-fence://#{run_id}",

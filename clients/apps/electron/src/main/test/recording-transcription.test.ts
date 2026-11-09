@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AudioCaptureRecording } from "@comma/native-bridge";
+import type { AudioCaptureRecording } from "@tilde/native-bridge";
 import type { DriveRecordingStore } from "../modules/audio-capture/drive-recordings";
 import {
   RecordingTranscriptionService,
@@ -30,7 +30,7 @@ const result = {
 };
 
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), "comma-asr-test-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-asr-test-"));
   directories.push(directory);
   const path = join(directory, "meeting.m4a");
   await writeFile(path, "fixture audio");

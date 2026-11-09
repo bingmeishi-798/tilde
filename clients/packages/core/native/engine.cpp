@@ -23,21 +23,21 @@
 
 namespace jsi = facebook::jsi;
 
-#if defined(COMMA_MESH)
-// The phones' iroh (clients/packages/mesh/native, linked in where the app's build defines COMMA_MESH): the core's
+#if defined(TILDE_MESH)
+// The phones' iroh (clients/packages/mesh/native, linked in where the app's build defines TILDE_MESH): the core's
 // `mesh.*` operations go to it, not to the app, and its answers come back as the app's do.
 extern "C" {
-typedef void (*comma_mesh_complete)(void*, uint64_t, const uint8_t*, size_t, const uint8_t*, size_t, const uint8_t*, size_t,
+typedef void (*tilde_mesh_complete)(void*, uint64_t, const uint8_t*, size_t, const uint8_t*, size_t, const uint8_t*, size_t,
                                     uint8_t);
-void* comma_mesh_start(comma_mesh_complete complete, void* ctx);
-void comma_mesh_call(const void* mesh, uint64_t id, const char* op, const uint8_t* json, size_t json_len,
+void* tilde_mesh_start(tilde_mesh_complete complete, void* ctx);
+void tilde_mesh_call(const void* mesh, uint64_t id, const char* op, const uint8_t* json, size_t json_len,
                      const uint8_t* bytes, size_t bytes_len, uint8_t has_bytes);
-void comma_mesh_abort(const void* mesh, uint64_t id);
-void comma_mesh_stop(void* mesh);
+void tilde_mesh_abort(const void* mesh, uint64_t id);
+void tilde_mesh_stop(void* mesh);
 }
 #endif
 
-namespace comma {
+namespace tilde {
 
 namespace {
 
@@ -97,7 +97,7 @@ struct Engine::State {
   bool stopping = false;
   bool dead = false;
 
-#if defined(COMMA_MESH)
+#if defined(TILDE_MESH)
   /// What the mesh's threads answer through: it outlives this core (an answer coming as the core goes finds none).
   struct MeshLink {
     std::mutex mutex;
@@ -128,7 +128,7 @@ struct Engine::State {
   void meshCall(uint64_t id, const std::string& op, const std::string& json, const std::string* bytes) {
     if (!mesh) {
       meshLink = new MeshLink{{}, this};
-      mesh = comma_mesh_start(&State::meshAnswered, meshLink);
+      mesh = tilde_mesh_start(&State::meshAnswered, meshLink);
     }
     if (!mesh) {
       answer(id, std::nullopt, std::string("the mesh did not start"), std::nullopt);
@@ -138,7 +138,7 @@ struct Engine::State {
       std::lock_guard<std::mutex> lock(mutex);
       meshCalls.insert(id);
     }
-    comma_mesh_call(mesh, id, op.c_str(), reinterpret_cast<const uint8_t*>(json.data()), json.size(),
+    tilde_mesh_call(mesh, id, op.c_str(), reinterpret_cast<const uint8_t*>(json.data()), json.size(),
                     bytes ? reinterpret_cast<const uint8_t*>(bytes->data()) : nullptr, bytes ? bytes->size() : 0,
                     bytes ? 1 : 0);
   }
@@ -152,7 +152,7 @@ struct Engine::State {
       std::lock_guard<std::mutex> lock(mutex);
       if (meshCalls.erase(id) == 0) return false;
     }
-    comma_mesh_abort(mesh, id);
+    tilde_mesh_abort(mesh, id);
     return true;
   }
 
@@ -162,12 +162,12 @@ struct Engine::State {
       std::lock_guard<std::mutex> lock(meshLink->mutex);
       meshLink->state = nullptr;
     }
-    comma_mesh_stop(mesh);
+    tilde_mesh_stop(mesh);
     mesh = nullptr;
   }
 #endif
 
-  static jsi::Object core(jsi::Runtime& rt) { return rt.global().getPropertyAsObject(rt, "commaCore"); }
+  static jsi::Object core(jsi::Runtime& rt) { return rt.global().getPropertyAsObject(rt, "tildeCore"); }
 
   static jsi::Object arrayBuffer(jsi::Runtime& rt, const void* data, size_t size) {
     jsi::Object buffer = rt.global().getPropertyAsFunction(rt, "ArrayBuffer").callAsConstructor(rt, double(size)).asObject(rt);
@@ -215,7 +215,7 @@ struct Engine::State {
         jsi::ArrayBuffer b = a[3].asObject(rt).getArrayBuffer(rt);
         bytes.emplace(reinterpret_cast<const char*>(b.data(rt)), b.size(rt));
       }
-#if defined(COMMA_MESH)
+#if defined(TILDE_MESH)
       if (op.rfind("mesh.", 0) == 0) {
         meshCall(id, op, json, bytes ? &*bytes : nullptr);
         return jsi::Value::undefined();
@@ -262,10 +262,10 @@ struct Engine::State {
       host.log(int(a[0].asNumber()), a[1].asString(rt).utf8(rt));
       return jsi::Value::undefined();
     });
-#if defined(COMMA_MESH)
+#if defined(TILDE_MESH)
     native.setProperty(rt, "mesh", true);
 #endif
-    rt.global().setProperty(rt, "commaNative", native);
+    rt.global().setProperty(rt, "tildeNative", native);
   }
 };
 
@@ -273,7 +273,7 @@ Engine::Engine(EngineHost& host, std::string script, std::string url, std::strin
     : state_(std::make_unique<State>(host, std::move(script), std::move(url), std::move(config))) {}
 
 Engine::~Engine() {
-#if defined(COMMA_MESH)
+#if defined(TILDE_MESH)
   state_->stopMesh();
 #endif
 }
@@ -356,7 +356,7 @@ void Engine::run() {
     if (s.dead) continue;
     try {
       if (task) task(*rt);
-      else rt->global().getPropertyAsFunction(*rt, "commaTimer").call(*rt, jsi::Value(double(timer)));
+      else rt->global().getPropertyAsFunction(*rt, "tildeTimer").call(*rt, jsi::Value(double(timer)));
       rt->drainMicrotasks();
     } catch (const std::exception& e) {
       s.fatal(e.what());
@@ -365,4 +365,4 @@ void Engine::run() {
   rt.reset();
 }
 
-}  // namespace comma
+}  // namespace tilde

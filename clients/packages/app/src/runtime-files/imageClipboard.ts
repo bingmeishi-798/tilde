@@ -1,4 +1,4 @@
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 
 /** The clipboard takes PNG; anything else is redrawn through a canvas first. */
 export async function copyImageBlob(blob: Blob) {

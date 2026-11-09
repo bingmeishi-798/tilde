@@ -39,7 +39,7 @@ defmodule SalixWeb.SignalTest do
     {:ok, tenant_id: tenant_id, tenant_key: tenant_key, group_id: group["group_id"]}
   end
 
-  # A registered account with Comma-chosen identifiers; removed after the test.
+  # A registered account with Tilde-chosen identifiers; removed after the test.
   defp account!(scope, state \\ :active) do
     n = SystemsRuntime.Proc.uniform(9_999_999)
     aci = "00000000-0000-4000-8000-" <> String.pad_leading(Integer.to_string(n), 12, "0")
@@ -151,7 +151,7 @@ defmodule SalixWeb.SignalTest do
     assert Req.Response.get_header(response, "cache-control") == ["no-store"]
     claim = response.body["claim"]
     assert claim["number"] == platform.number
-    assert claim["command"] =~ ~r/\Acomma connect \S{4}-\S{4}\z/
+    assert claim["command"] =~ ~r/\Atilde connect \S{4}-\S{4}\z/
 
     # The status shows the pending claim, never its code.
     status = req_as(ctx.tenant_key, :get, base).body
@@ -216,11 +216,11 @@ defmodule SalixWeb.SignalTest do
     assert html =~ "No connected Signal chats"
 
     html = render_click(element(view, "#signal-start-claim"))
-    assert html =~ "comma connect "
+    assert html =~ "tilde connect "
     assert html =~ platform.number
 
     html = render_click(element(view, "button[phx-click=dismiss-signal-claim]"))
-    refute html =~ "comma connect "
+    refute html =~ "tilde connect "
     assert html =~ "Pending codes"
 
     {:ok, view, _html} = live(conn, "/dash/tenants/#{ctx.tenant_id}")

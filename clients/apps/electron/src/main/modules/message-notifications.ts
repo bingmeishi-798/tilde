@@ -1,14 +1,14 @@
 // Main's part of message notifications: the system banners and the app icon's badge. The client core says which
 // messages get a banner and words it (`chatAppended`: title, body, reply placeholder); Main shows them while the
-// person is away from Comma and its notification settings allow, and acts on a banner's click and reply.
-import type { ChatTarget } from "@comma/chat-contract";
-import type { ChatAppendedValue } from "@comma/core/contract";
+// person is away from Tilde and its notification settings allow, and acts on a banner's click and reply.
+import type { ChatTarget } from "@tilde/chat-contract";
+import type { ChatAppendedValue } from "@tilde/core/contract";
 
 export interface MessageNotificationShowInput {
   body: string;
   onClick: () => void;
   onReply: (text: string) => void;
-  /** Whether the banner carries Comma's sound; the OS switch still applies. */
+  /** Whether the banner carries Tilde's sound; the OS switch still applies. */
   playSound: boolean;
   replyPlaceholder: string;
   title: string;
@@ -19,7 +19,7 @@ export interface MessageNotificationsPlatform {
   dismissAll(): void;
   isAppFocused(): boolean;
   isSupported(): boolean;
-  /** Fires whenever a Comma window comes to the foreground; returns the unsubscribe. */
+  /** Fires whenever a Tilde window comes to the foreground; returns the unsubscribe. */
   onAppFocused(listener: () => void): () => void;
   /**
    * Shows the count on the app icon; zero clears it. The OS applies the
@@ -48,12 +48,12 @@ export class MessageNotificationsService {
   readonly #onDeliveryRefused: () => void;
   readonly #sendReply: (target: ChatTarget, text: string) => Promise<void>;
   readonly #log: { warn: (message: string) => void };
-  // Router messages delivered since the user was last in Comma.
+  // Router messages delivered since the user was last in Tilde.
   #unseenCount = 0;
   // The OS keeps the icon's badge across launches, so one a previous run left
-  // is cleared on the first return to Comma even with nothing counted here.
+  // is cleared on the first return to Tilde even with nothing counted here.
   #badgeMayBeStale = true;
-  // Counts returns to Comma, so a delivery that settles after one is not
+  // Counts returns to Tilde, so a delivery that settles after one is not
   // added to a badge the user has already cleared.
   #focusGeneration = 0;
 

@@ -120,7 +120,7 @@ func sealComputeSubscriptionTest(t *testing.T, c *connector, request message, ac
 	if err != nil {
 		t.Fatal(err)
 	}
-	fields := []string{"comma.subscription.v1", c.cfg.computeRuntimeTenantID, c.cfg.computeRuntimeProjectID, c.cfg.computeRuntimeWorkloadID, c.cfg.computeRuntimeInstanceID, strconv.Itoa(c.cfg.computeRuntimeGeneration), c.cfg.computeRuntimeEpoch, c.cfg.computeRuntimeProvider, stringParam(request.Params, "nonce")}
+	fields := []string{"tilde.subscription.v1", c.cfg.computeRuntimeTenantID, c.cfg.computeRuntimeProjectID, c.cfg.computeRuntimeWorkloadID, c.cfg.computeRuntimeInstanceID, strconv.Itoa(c.cfg.computeRuntimeGeneration), c.cfg.computeRuntimeEpoch, c.cfg.computeRuntimeProvider, stringParam(request.Params, "nonce")}
 	var aad []byte
 	for _, value := range fields {
 		aad = binary.BigEndian.AppendUint32(aad, uint32(len(value)))

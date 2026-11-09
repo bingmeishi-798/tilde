@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { browserInspectionComposerConsolePrefix } from "@comma/native-bridge";
-import { CrossLargeIcon } from "@comma/ui/components/icons";
-import { useCommaMessages } from "@comma/i18n/react";
+import { browserInspectionComposerConsolePrefix } from "@tilde/native-bridge";
+import { CrossLargeIcon } from "@tilde/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
-import { CommaAppearanceProvider } from "../commaAppearance";
+import { TildeAppearanceProvider } from "../tildeAppearance";
 import { Composer } from "../chat/composer/Composer";
 import { fixedDraftSource } from "../chat/composer/conversationDraft";
 
@@ -12,14 +12,14 @@ type BrowserInspectionComposerMessage =
   | { type: "cancel" }
   | { message: string; type: "submit" };
 
-const browserInspectionDraftStorageKey = "comma-browser-inspection-composer-draft";
+const browserInspectionDraftStorageKey = "tilde-browser-inspection-composer-draft";
 
 function emit(message: BrowserInspectionComposerMessage) {
   console.info(`${browserInspectionComposerConsolePrefix}${JSON.stringify(message)}`);
 }
 
 export function BrowserInspectionComposer() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [draft, setDraftState] = useState(
     () => sessionStorage.getItem(browserInspectionDraftStorageKey) ?? ""
   );
@@ -35,8 +35,8 @@ export function BrowserInspectionComposer() {
   }, []);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.commaWindowRole = "browser-inspection-composer";
-    document.body.dataset.commaWindowRole = "browser-inspection-composer";
+    document.documentElement.dataset.tildeWindowRole = "browser-inspection-composer";
+    document.body.dataset.tildeWindowRole = "browser-inspection-composer";
     const cancel = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setDraft("");
@@ -50,11 +50,11 @@ export function BrowserInspectionComposer() {
       containerRef.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus();
     };
     window.addEventListener("keydown", cancel);
-    window.addEventListener("comma-browser-inspection-composer-activate", activate);
+    window.addEventListener("tilde-browser-inspection-composer-activate", activate);
     return () => {
       window.removeEventListener("keydown", cancel);
       window.removeEventListener(
-        "comma-browser-inspection-composer-activate",
+        "tilde-browser-inspection-composer-activate",
         activate
       );
     };
@@ -76,8 +76,8 @@ export function BrowserInspectionComposer() {
   }, []);
 
   return (
-    <CommaAppearanceProvider>
-      <div className="comma-browser-inspection-composer-surface" ref={containerRef}>
+    <TildeAppearanceProvider>
+      <div className="tilde-browser-inspection-composer-surface" ref={containerRef}>
         <Composer
           draftSource={draftSource}
           onDraftChange={setDraft}
@@ -102,6 +102,6 @@ export function BrowserInspectionComposer() {
           variant="compact"
         />
       </div>
-    </CommaAppearanceProvider>
+    </TildeAppearanceProvider>
   );
 }

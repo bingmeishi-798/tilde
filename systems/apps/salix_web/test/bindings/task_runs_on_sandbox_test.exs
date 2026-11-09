@@ -81,7 +81,7 @@ defmodule Salix.Bindings.TaskRunsOnSandboxTest do
           tenant_id: scope.tenant_id,
           group_id: scope.group_id,
           conversation_id: c,
-          workspace: "comma:" <> scope.group_id,
+          workspace: "tilde:" <> scope.group_id,
           repo: %{"owner" => "acme", "name" => "api"}
         })
     end
@@ -178,7 +178,7 @@ defmodule Salix.Bindings.TaskRunsOnSandboxTest do
           tenant_id: scope.tenant_id,
           group_id: scope.group_id,
           conversation_id: c,
-          workspace: "comma:" <> scope.group_id
+          workspace: "tilde:" <> scope.group_id
         })
     end
 

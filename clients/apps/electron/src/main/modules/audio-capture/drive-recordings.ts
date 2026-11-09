@@ -5,7 +5,7 @@ import {
   type AudioCaptureDriveFile,
   type AudioCaptureOpenSavedResult,
   type AudioCaptureRecording,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { SynchronicityProvider } from "../synchronicity";
 import { resolveLocalDriveTarget } from "../synchronicity/local-path";
 

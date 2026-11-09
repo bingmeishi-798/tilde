@@ -215,7 +215,7 @@ export class AirDropSender {
         this.#spawn(active, [
           "send",
           "--name",
-          "Comma",
+          "Tilde",
           "--to",
           input.peerId,
           ...files.flatMap((file) => ["--file", file]),

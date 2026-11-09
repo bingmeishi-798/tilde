@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type {
   BillingGrant,
@@ -20,8 +20,8 @@ import { base64, fromBase64 } from "../src/record.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "ws-1";
-const plansPath = "/v1/comma/billing/plans";
-const summaryPath = (ws = WS) => `/v1/comma/workspaces/${ws}/billing/summary`;
+const plansPath = "/v1/tilde/billing/plans";
+const summaryPath = (ws = WS) => `/v1/tilde/workspaces/${ws}/billing/summary`;
 const plan = {
   plan_key: "monthly",
   package_code: "monthly",
@@ -34,7 +34,7 @@ const plan = {
 };
 const back = { apiBase: "http://127.0.0.1:4200/", environment: "dev" };
 const returnPage = (status: string) =>
-  `http://127.0.0.1:4200/v1/comma/billing/stripe/checkout/return?environment=dev&status=${status}`;
+  `http://127.0.0.1:4200/v1/tilde/billing/stripe/checkout/return?environment=dev&status=${status}`;
 
 function summary(remaining: number, id = "grant-1"): BillingSummary {
   return {
@@ -57,7 +57,7 @@ function summary(remaining: number, id = "grant-1"): BillingSummary {
 }
 
 function setup(host = new FakeHost()) {
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [
       { id: WS, group_id: "g-1", name: "Mine", status: "ready" },
       { id: "ws-2", group_id: "g-2", name: "Team", status: "ready" },
@@ -133,7 +133,7 @@ describe("the plan's usage, as the menu-bar item shows it", () => {
           remaining_credits: 250,
           valid_from: "2026-08-01T00:00:00Z",
           expires_at: null,
-          source_type: "comma_signup",
+          source_type: "tilde_signup",
           source_id: null,
         },
       ],
@@ -169,7 +169,7 @@ describe("the plan's usage, as the menu-bar item shows it", () => {
       usedPercent: 75,
       otherCredits: 0,
     });
-    expect(usage(grant("signup", 500, 500, "comma_signup"))).toBeNull();
+    expect(usage(grant("signup", 500, 500, "tilde_signup"))).toBeNull();
     // An older server does not send what a grant was issued with: the menu shows the balance.
     expect(
       usage({ ...grant("cycle", 1000, 250), original_credits: undefined })
@@ -365,7 +365,7 @@ describe("the usage and billing page", () => {
     const again = setup(host);
     host.api.on("GET", summaryPath("ws-2"), offline());
     host.api.on("GET", plansPath, offline());
-    host.api.on("GET", "/v1/comma/workspaces", offline());
+    host.api.on("GET", "/v1/tilde/workspaces", offline());
     const cached = again.watch<BillingValue>({ topic: "billing", prefer: "ws-2" });
     await again.time.pass(100);
     expect(cached()).toMatchObject({
@@ -391,7 +391,7 @@ describe("the usage and billing page", () => {
     const t = setup();
     t.api.on("GET", summaryPath(), summary(1000));
     const reads = () =>
-      ["/v1/comma/workspaces", plansPath, summaryPath()].map(
+      ["/v1/tilde/workspaces", plansPath, summaryPath()].map(
         (path) => t.api.seen("GET", path).length
       );
     // The page starts the topic, and its entry asks again while that read runs.
@@ -417,12 +417,12 @@ describe("the usage and billing page", () => {
 
   it("sends Stripe back to the API's return page for this environment", async () => {
     const t = setup();
-    t.api.on("POST", `/v1/comma/workspaces/${WS}/billing/checkout`, {
+    t.api.on("POST", `/v1/tilde/workspaces/${WS}/billing/checkout`, {
       id: "cs_1",
       provider: "stripe",
       url: "https://checkout.stripe.com/c/pay/cs_1",
     });
-    t.api.on("POST", `/v1/comma/workspaces/${WS}/billing/portal`, {
+    t.api.on("POST", `/v1/tilde/workspaces/${WS}/billing/portal`, {
       id: "bps_1",
       provider: "stripe",
       url: "https://billing.stripe.com/p/session/1",
@@ -437,14 +437,14 @@ describe("the usage and billing page", () => {
     expect(await checkout).toEqual({ url: "https://checkout.stripe.com/c/pay/cs_1" });
     expect(await portal).toEqual({ url: "https://billing.stripe.com/p/session/1" });
     expect(
-      t.api.seen("POST", `/v1/comma/workspaces/${WS}/billing/checkout`)[0]!.body
+      t.api.seen("POST", `/v1/tilde/workspaces/${WS}/billing/checkout`)[0]!.body
     ).toMatchObject({
       plan_key: "monthly",
       success_url: returnPage("success"),
       cancel_url: returnPage("cancel"),
     });
     expect(
-      t.api.seen("POST", `/v1/comma/workspaces/${WS}/billing/portal`)[0]!.body
+      t.api.seen("POST", `/v1/tilde/workspaces/${WS}/billing/portal`)[0]!.body
     ).toMatchObject({
       return_url: returnPage("portal"),
     });
@@ -463,10 +463,10 @@ describe("the usage and billing page", () => {
     };
     t.api.on(
       "POST",
-      `/v1/comma/workspaces/${WS}/billing/subscription/preview`,
+      `/v1/tilde/workspaces/${WS}/billing/subscription/preview`,
       preview
     );
-    t.api.on("POST", `/v1/comma/workspaces/${WS}/billing/subscription/change`, {
+    t.api.on("POST", `/v1/tilde/workspaces/${WS}/billing/subscription/change`, {
       id: "change-1",
       provider: "stripe",
       effect: "payment_required",
@@ -489,7 +489,7 @@ describe("the usage and billing page", () => {
     await t.time.pass(100);
     expect(await changed).toEqual({ url: "https://checkout.stripe.com/pay/upgrade" });
     expect(
-      t.api.seen("POST", `/v1/comma/workspaces/${WS}/billing/subscription/change`)[0]!
+      t.api.seen("POST", `/v1/tilde/workspaces/${WS}/billing/subscription/change`)[0]!
         .body
     ).toEqual({
       plan_key: "pro",
@@ -504,7 +504,7 @@ describe("the usage and billing page", () => {
 
   it("refuses a redeem with the server's code, and reads the balance after one that worked", async () => {
     const t = setup();
-    const redeemPath = `/v1/comma/workspaces/${WS}/billing/redeem`;
+    const redeemPath = `/v1/tilde/workspaces/${WS}/billing/redeem`;
     t.api.on("GET", summaryPath(), summary(1000));
     t.api.on("POST", redeemPath, json(404, { error: "redeem_code_not_found" }));
     const refused = expect(

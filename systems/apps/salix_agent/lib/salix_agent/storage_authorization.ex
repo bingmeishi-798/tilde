@@ -11,7 +11,7 @@ defmodule SalixAgent.StorageAuthorization do
                           "site_doc_write",
                           "site_doc_delete"
                         ])
-  # Comma Drive mutations (`SalixAgent.DriveMount`) are effects outside Salix
+  # Tilde Drive mutations (`SalixAgent.DriveMount`) are effects outside Salix
   # storage, but they answer to the same availability guard: a Workspace this
   # guard has closed writes nothing on the agent's behalf anywhere.
   @drive_event_types MapSet.new(["drive_write", "drive_delete"])

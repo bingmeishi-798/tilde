@@ -10,7 +10,7 @@ defmodule SalixMeet.ProviderDispatcher do
   state remain shared.
   """
 
-  alias SalixMeet.{CommaProvider, FeishuProvider, LarkProvider, SlackProvider, Store}
+  alias SalixMeet.{TildeProvider, FeishuProvider, LarkProvider, SlackProvider, Store}
 
   @spec handle_event(map(), map()) :: {:ok, :handled} | :ignored | {:error, term()}
   def handle_event(connect, envelope) when is_map(connect) and is_map(envelope) do
@@ -42,7 +42,7 @@ defmodule SalixMeet.ProviderDispatcher do
         "slack" -> SlackProvider.publish(meeting_agent, payload)
         "feishu" -> FeishuProvider.publish(meeting_agent, payload)
         "lark" -> LarkProvider.publish(meeting_agent, payload)
-        "comma" -> CommaProvider.publish(meeting_agent, payload)
+        "tilde" -> TildeProvider.publish(meeting_agent, payload)
         provider -> {:error, {:unsupported_meeting_provider, provider}}
       end
     else
@@ -58,7 +58,7 @@ defmodule SalixMeet.ProviderDispatcher do
       "feishu" -> FeishuProvider.notify_status(meeting_id, state, event)
       "lark" -> LarkProvider.notify_status(meeting_id, state, event)
       "slack" -> SlackProvider.notify_status(meeting_id, state, event)
-      "comma" -> CommaProvider.notify_status(meeting_id, state, event)
+      "tilde" -> TildeProvider.notify_status(meeting_id, state, event)
       _ -> :ok
     end
   end

@@ -10,7 +10,7 @@ defmodule BillingStripe.SubscriptionCheckoutTest do
 
     attrs = %{
       billing_account_id: "ba_checkout_test",
-      surface: "comma",
+      surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: "workspace_checkout_test",
       provider_price_id: "price_one"

@@ -1,12 +1,12 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
+import { cx } from "@tilde/ui/components/utils";
 import { memo, useContext, useMemo, type Ref } from "react";
 import {
   fromMarkdownTree,
   isCodeBlockOnly,
   type MarkdownTree,
-} from "@comma/core/markdown";
+} from "@tilde/core/markdown";
 import { nativePlatformClipboard } from "../../../../../nativePlatformActions";
 import { useRouterDisplayName } from "../../../../router-identity/RouterIdentityProvider";
 import type {
@@ -15,7 +15,7 @@ import type {
   ChatImagePreviewRef,
   ChatMessage,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { WidgetPresence, useWidgetPresence } from "../../../dynamic-ui/widgetPresence";
 import { messagePartsPlainText } from "../../inline/MessageInlineElements";
 import { normalizeMessageTimestamp } from "../../layout/messageTimestamp";
@@ -72,7 +72,7 @@ export const AssistantResponseRow = memo(function AssistantResponseRow({
   streamId: string;
   workspaceId: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const routerName = useRouterDisplayName();
   const relationshipId = message?.messageId ?? draft?.draftId;
   const streaming = Boolean(draft && !message);
@@ -108,7 +108,7 @@ export const AssistantResponseRow = memo(function AssistantResponseRow({
     : false;
   const sourceLabel =
     !hideRouterIdentity && actorRole && groupFirst !== false ? (
-      <div className="comma-chat-assistant-source-label">{actorSourceLabel}</div>
+      <div className="tilde-chat-assistant-source-label">{actorSourceLabel}</div>
     ) : null;
   const replyPreview =
     replyPreviewTargetId && relationshipId ? (
@@ -164,8 +164,8 @@ export const AssistantResponseRow = memo(function AssistantResponseRow({
     <article
       ref={articleRef}
       className={cx(
-        "comma-chat-message-assistant",
-        streaming && "comma-chat-message-assistant--draft"
+        "tilde-chat-message-assistant",
+        streaming && "tilde-chat-message-assistant--draft"
       )}
       data-message-id={relationshipId}
       data-reply-animation-key={streamId}
@@ -190,7 +190,7 @@ export const AssistantResponseRow = memo(function AssistantResponseRow({
       ) : null}
       {replyPreview}
       <div
-        className="comma-chat-assistant-response-body"
+        className="tilde-chat-assistant-response-body"
         data-source-label={sourceLabel ? true : undefined}
         data-widget={holdsWidget || undefined}
       >

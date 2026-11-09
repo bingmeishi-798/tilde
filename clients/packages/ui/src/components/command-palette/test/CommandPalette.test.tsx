@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandPaletteLayout, motionDuration } from "../../../tokens";
@@ -10,7 +10,7 @@ import {
   CommandPaletteHighlight,
   type CommandPaletteGroup,
 } from "../CommandPalette";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 type TestValue = "archive-task" | "open-settings";
 
@@ -62,7 +62,7 @@ describe("CommandPalette", () => {
       <CommandPalette
         emptyTitle="No results found"
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={vi.fn()}
         onQueryChange={vi.fn()}
         onSelect={onSelect}
@@ -73,7 +73,7 @@ describe("CommandPalette", () => {
       />
     );
 
-    expect(screen.getByRole("dialog", { name: "Search Comma" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Search Tilde" })).toBeVisible();
     expect(screen.getByRole("region", { name: "Task preview" })).toHaveTextContent(
       "Task conversation"
     );
@@ -107,7 +107,7 @@ describe("CommandPalette", () => {
     render(
       <CommandPalette
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={vi.fn()}
         onQueryChange={vi.fn()}
         onSelect={vi.fn()}
@@ -140,7 +140,7 @@ describe("CommandPalette", () => {
     render(
       <CommandPalette<TestValue>
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={vi.fn()}
         onQueryChange={vi.fn()}
         onSelect={onSelect}
@@ -149,7 +149,7 @@ describe("CommandPalette", () => {
       />
     );
 
-    const input = screen.getByRole("combobox", { name: "Search Comma" });
+    const input = screen.getByRole("combobox", { name: "Search Tilde" });
     expect(input).toHaveClass("outline-none", "text-sm");
     expect(input).not.toHaveClass("leading-5");
     expect(input).not.toHaveClass("tracking-[-0.14px]");
@@ -165,7 +165,7 @@ describe("CommandPalette", () => {
 
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledWith(settingsItem);
-    expect(screen.getByRole("dialog", { name: "Search Comma" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Search Tilde" })).toBeInTheDocument();
   });
 
   it("keeps selection immediate while pointer-owned preview work waits for intent", async () => {
@@ -181,7 +181,7 @@ describe("CommandPalette", () => {
         <CommandPalette<TestValue>
           activeValue={activeValue}
           groups={groups}
-          label="Search Comma"
+          label="Search Tilde"
           onActiveValueChange={(value, source) => {
             onActiveValueChange(value, source);
             setActiveValue(value);
@@ -209,7 +209,7 @@ describe("CommandPalette", () => {
     };
     render(<SourceHarness />);
 
-    const input = screen.getByRole("combobox", { name: "Search Comma" });
+    const input = screen.getByRole("combobox", { name: "Search Tilde" });
     await waitFor(() => {
       expect(
         screen.getByRole("option", { name: /Archive finished task/ })
@@ -304,7 +304,7 @@ describe("CommandPalette", () => {
         <CommandPalette<TestValue>
           activeValue={activeValue}
           groups={groups}
-          label="Search Comma"
+          label="Search Tilde"
           onActiveValueChange={(value, source) => {
             setActiveValue(value);
             if (source !== "pointer") setPreviewValue(value);
@@ -354,7 +354,7 @@ describe("CommandPalette", () => {
       <CommandPalette<TestValue>
         activeValue="open-settings"
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onActiveValueChange={vi.fn()}
         onOpenChange={vi.fn()}
         onQueryChange={vi.fn()}
@@ -380,7 +380,7 @@ describe("CommandPalette", () => {
       <CommandPalette
         closeLabel="Close command palette"
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={onOpenChange}
         onQueryChange={onQueryChange}
         onSelect={vi.fn()}
@@ -389,7 +389,7 @@ describe("CommandPalette", () => {
       />
     );
 
-    const input = screen.getByRole("combobox", { name: "Search Comma" });
+    const input = screen.getByRole("combobox", { name: "Search Tilde" });
     await user.type(input, "x");
     expect(onQueryChange).toHaveBeenCalledWith("gox");
     expect(input).toHaveValue("go");
@@ -406,7 +406,7 @@ describe("CommandPalette", () => {
       <CommandPalette
         closeLabel="Close command palette"
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={onOpenChange}
         onQueryChange={vi.fn()}
         onSelect={onSelect}
@@ -440,7 +440,7 @@ describe("CommandPalette", () => {
     render(
       <CommandPalette
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onOpenChange={vi.fn()}
         onQueryChange={vi.fn()}
         onSelect={vi.fn()}
@@ -449,7 +449,7 @@ describe("CommandPalette", () => {
       />
     );
 
-    screen.getByRole("combobox", { name: "Search Comma" }).focus();
+    screen.getByRole("combobox", { name: "Search Tilde" }).focus();
     await user.keyboard("{Control>}k{/Control}");
     window.removeEventListener("keydown", listener);
 
@@ -459,7 +459,7 @@ describe("CommandPalette", () => {
   it("shows mutually exclusive loading and empty states", () => {
     const props = {
       groups: [],
-      label: "Search Comma",
+      label: "Search Tilde",
       onOpenChange: vi.fn(),
       onQueryChange: vi.fn(),
       onSelect: vi.fn(),

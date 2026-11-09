@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import { createBftApi } from "./api";
 import { App } from "./App";
 import { ApiContext } from "./resource";

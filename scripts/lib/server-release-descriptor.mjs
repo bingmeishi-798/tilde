@@ -13,8 +13,8 @@ export const ARTIFACT_TARGETS = Object.freeze([
   { component: "salix-connect", platform: "darwin-arm64", artifact: "salix-connect" },
   { component: "agent-vmm-host", platform: "darwin-arm64", artifact: "Agent-VMM-Host.zip" },
   { component: "agent-vmm-host", platform: "linux-arm64", artifact: "Agent-VMM-Host.tar.gz" },
-  { component: "computer-use-helper", platform: "darwin-amd64", artifact: "comma-computer-use.tar.gz" },
-  { component: "computer-use-helper", platform: "darwin-arm64", artifact: "comma-computer-use.tar.gz" },
+  { component: "computer-use-helper", platform: "darwin-amd64", artifact: "tilde-computer-use.tar.gz" },
+  { component: "computer-use-helper", platform: "darwin-arm64", artifact: "tilde-computer-use.tar.gz" },
 ]);
 
 const TARGET_BY_KEY = new Map(

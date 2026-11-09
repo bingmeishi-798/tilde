@@ -12,13 +12,13 @@
 //
 // Bounds: one archive request per Task in flight; a list read per page asked, the newest one's answer kept; each other
 // change is one request, then one read of the Task; one pins read per change or surface shown (at most 100 pins).
-import { taskStatusBucket } from "@comma/i18n";
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { taskStatusBucket } from "@tilde/i18n";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { taskPageSchema, taskSummarySchema } from "./comma/schemas.ts";
+import { taskPageSchema, taskSummarySchema } from "./tilde/schemas.ts";
 import type {
   ArchivedTasksValue,
   TaskPinsValue,
@@ -91,7 +91,7 @@ export class TasksArchive {
   /** The Tasks with an archive or unarchive in flight. */
   readonly #changing = new Set<string>();
   #accountKey: string | null = null;
-  /** Tasks Comma's server does not keep: changed where they are kept. */
+  /** Tasks Tilde's server does not keep: changed where they are kept. */
   hosted: HostedTasks | undefined;
 
   constructor(
@@ -236,7 +236,7 @@ export class TasksArchive {
             });
             this.#pinsChanged(group);
           }
-          const path = `${route`/v1/comma/groups/${group}/conversations/${conversation}`}/pin`;
+          const path = `${route`/v1/tilde/groups/${group}/conversations/${conversation}`}/pin`;
           return ctx.session.account().pipe(
             Effect.flatMap((account) =>
               ctx.api.request(
@@ -320,7 +320,7 @@ export class TasksArchive {
           ctx.api.request(
             account,
             "POST",
-            `${route`/v1/comma/groups/${group}/conversations/${conversation}`}/${action}`,
+            `${route`/v1/tilde/groups/${group}/conversations/${conversation}`}/${action}`,
             taskSummarySchema,
             { expected_updated_at: version }
           )
@@ -364,7 +364,7 @@ export class TasksArchive {
         ctx.api.request(
           account,
           method,
-          `${route`/v1/comma/groups/${group}/conversations/${conversation}`}${tail}`,
+          `${route`/v1/tilde/groups/${group}/conversations/${conversation}`}${tail}`,
           taskSummarySchema,
           body
         )
@@ -407,7 +407,7 @@ export class TasksArchive {
         ctx.api.request(
           account,
           "GET",
-          route`/v1/comma/groups/${group}/conversation-pins`,
+          route`/v1/tilde/groups/${group}/conversation-pins`,
           pinsSchema
         )
       ),
@@ -488,7 +488,7 @@ export class TasksArchive {
         .request(
           account.value,
           "GET",
-          `${route`/v1/comma/groups/${workspace.group_id}/conversations`}?${query}`,
+          `${route`/v1/tilde/groups/${workspace.group_id}/conversations`}?${query}`,
           taskPageSchema(taskSummarySchema)
         )
         .pipe(Effect.result);

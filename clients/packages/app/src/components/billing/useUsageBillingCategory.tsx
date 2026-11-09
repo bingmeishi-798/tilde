@@ -1,20 +1,20 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import type { ReactNode } from "react";
-import { getActiveCommaConfig } from "@comma/config";
+import { getActiveTildeConfig } from "@tilde/config";
 import {
   useCall,
   useTopic,
   type BillingChangePreview,
   type BillingPlan,
   type BillingReturn,
-} from "@comma/core-client";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { formatDate } from "@comma/i18n";
-import { useCommaI18n, useCommaMessages } from "@comma/i18n/react";
-import { Badge } from "@comma/ui/components/Badge";
-import { Dialog } from "@comma/ui/components/dialog";
-import type { SettingsCategoryDefinition } from "@comma/ui/components/settings";
-import type { SettingsPanelItem } from "@comma/ui/components/settings-panel";
+} from "@tilde/core-client";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { formatDate } from "@tilde/i18n";
+import { useTildeI18n, useTildeMessages } from "@tilde/i18n/react";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Dialog } from "@tilde/ui/components/dialog";
+import type { SettingsCategoryDefinition } from "@tilde/ui/components/settings";
+import type { SettingsPanelItem } from "@tilde/ui/components/settings-panel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   openNativePlatformExternalUrl,
@@ -36,7 +36,7 @@ import {
 
 /** Where Stripe sends the person back to. */
 function billingReturn(): BillingReturn {
-  const config = getActiveCommaConfig();
+  const config = getActiveTildeConfig();
   return { apiBase: config.apiBaseUrl, environment: config.channel };
 }
 
@@ -49,8 +49,8 @@ function billingReturn(): BillingReturn {
  * open; the rows are what it says, and each action is one of its calls.
  */
 export function useUsageBillingCategory(enabled: boolean): SettingsCategoryDefinition {
-  const m = useCommaMessages();
-  const { locale } = useCommaI18n();
+  const m = useTildeMessages();
+  const { locale } = useTildeI18n();
   const zh = locale === "zh-CN";
   const call = useCall();
   const prefer = useWorkspacePreference();

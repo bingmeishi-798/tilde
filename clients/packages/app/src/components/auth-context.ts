@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
-import type { SessionProductLease } from "@comma/session-contract";
-import type { CommaApiSessionTransport } from "../session/controller";
+import type { SessionProductLease } from "@tilde/session-contract";
+import type { TildeApiSessionTransport } from "../session/controller";
 
-export type CommaAuthContextValue = {
+export type TildeAuthContextValue = {
   apiBaseUrl: string;
   avatarRevision?: string;
   authenticated: boolean;
@@ -18,26 +18,26 @@ export type CommaAuthContextValue = {
   isGuest?: boolean;
   productLease: SessionProductLease;
   sessionSignal: AbortSignal;
-  sessionTransport: CommaApiSessionTransport;
+  sessionTransport: TildeApiSessionTransport;
   signOut: () => void;
   userId?: string;
   userDisplayName?: string;
   userEmail: string;
 };
 
-export const CommaAuthContext = createContext<CommaAuthContextValue | undefined>(
+export const TildeAuthContext = createContext<TildeAuthContextValue | undefined>(
   undefined
 );
 
-export function useCommaAuth() {
-  const value = useContext(CommaAuthContext);
+export function useTildeAuth() {
+  const value = useContext(TildeAuthContext);
   if (!value) {
-    throw new Error("useCommaAuth must be used inside CommaAuthGate.");
+    throw new Error("useTildeAuth must be used inside TildeAuthGate.");
   }
   return value;
 }
 
-/** True inside a guest Session; false outside CommaAuthGate. */
+/** True inside a guest Session; false outside TildeAuthGate. */
 export function useIsGuestSession() {
-  return useContext(CommaAuthContext)?.isGuest === true;
+  return useContext(TildeAuthContext)?.isGuest === true;
 }

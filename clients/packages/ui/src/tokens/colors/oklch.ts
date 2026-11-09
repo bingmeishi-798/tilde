@@ -1,12 +1,12 @@
 /**
- * Minimal, dependency-free sRGB -> OKLCH conversion and the Comma theme remap.
+ * Minimal, dependency-free sRGB -> OKLCH conversion and the Tilde theme remap.
  *
- * OKLCH is a 3D color. Comma shares one (L, C, H) control point across the
+ * OKLCH is a 3D color. Tilde shares one (L, C, H) control point across the
  * token family, the same net as https://oklch.com:
  *
- *   `--comma-theme-h`  hue of the sample
- *   `--comma-theme-c`  peak chroma *gain* (C a midtone would receive)
- *   `--comma-theme-l`  sample lightness; 0.5 is identity for tokens
+ *   `--tilde-theme-h`  hue of the sample
+ *   `--tilde-theme-c`  peak chroma *gain* (C a midtone would receive)
+ *   `--tilde-theme-l`  sample lightness; 0.5 is identity for tokens
  *
  * Each token keeps its own origin lightness `l` from the Figma hex, then:
  *
@@ -19,47 +19,47 @@
  */
 
 /** Peak chroma at L=0.5. Custom chroma sliders map 0–100 onto this range. */
-export const commaThemeChromaGainMax = 0.16;
+export const tildeThemeChromaGainMax = 0.16;
 
 /** Sample lightness that leaves every token L unchanged. */
-export const commaThemeLightnessNeutral = 0.5;
+export const tildeThemeLightnessNeutral = 0.5;
 
 /**
- * Product range for `--comma-theme-l`. The token transform is an unbounded
+ * Product range for `--tilde-theme-l`. The token transform is an unbounded
  * lever over 0..1; these endpoints keep primary ≥ 4.5:1 and tertiary copy
  * readable at both Light and Dark custom schemes.
  */
-export const commaThemeLightnessMin = 0.36;
-export const commaThemeLightnessMax = 0.64;
+export const tildeThemeLightnessMin = 0.36;
+export const tildeThemeLightnessMax = 0.64;
 
-export const clampCommaThemeLightness = (lightness: number) =>
-  Math.min(commaThemeLightnessMax, Math.max(commaThemeLightnessMin, lightness));
+export const clampTildeThemeLightness = (lightness: number) =>
+  Math.min(tildeThemeLightnessMax, Math.max(tildeThemeLightnessMin, lightness));
 
 /** Map a clamped sample L onto the pad's 0..1 lightness axis. */
-export const commaThemeLightnessToPad = (lightness: number) =>
-  (clampCommaThemeLightness(lightness) - commaThemeLightnessMin) /
-  (commaThemeLightnessMax - commaThemeLightnessMin);
+export const tildeThemeLightnessToPad = (lightness: number) =>
+  (clampTildeThemeLightness(lightness) - tildeThemeLightnessMin) /
+  (tildeThemeLightnessMax - tildeThemeLightnessMin);
 
 /** Map a pad unit 0..1 onto the product L range. */
-export const commaThemePadToLightness = (unit: number) =>
-  commaThemeLightnessMin +
-  Math.min(1, Math.max(0, unit)) * (commaThemeLightnessMax - commaThemeLightnessMin);
+export const tildeThemePadToLightness = (unit: number) =>
+  tildeThemeLightnessMin +
+  Math.min(1, Math.max(0, unit)) * (tildeThemeLightnessMax - tildeThemeLightnessMin);
 
 /**
  * Chroma channel for retinted neutrals. `l` is the origin token lightness
  * from CSS relative color syntax — not a custom property.
  */
-export const commaThemeChromaCssExpr = "calc(var(--comma-theme-c) * 4 * l * (1 - l))";
+export const tildeThemeChromaCssExpr = "calc(var(--tilde-theme-c) * 4 * l * (1 - l))";
 
 /**
  * Lightness channel for retinted neutrals. Same envelope as chroma, so a
  * custom L of 0.5 is a no-op and black/white barely move. Theme L is clamped
  * in the expression so endpoints cannot collapse semantic contrast.
  */
-export const commaThemeLightnessCssExpr = `calc(clamp(0, l + (clamp(${commaThemeLightnessMin}, var(--comma-theme-l), ${commaThemeLightnessMax}) - 0.5) * 4 * l * (1 - l), 1))`;
+export const tildeThemeLightnessCssExpr = `calc(clamp(0, l + (clamp(${tildeThemeLightnessMin}, var(--tilde-theme-l), ${tildeThemeLightnessMax}) - 0.5) * 4 * l * (1 - l), 1))`;
 
 export const oklchNeutralCss = (hex: string) =>
-  `oklch(from ${hex} ${commaThemeLightnessCssExpr} ${commaThemeChromaCssExpr} var(--comma-theme-h))`;
+  `oklch(from ${hex} ${tildeThemeLightnessCssExpr} ${tildeThemeChromaCssExpr} var(--tilde-theme-h))`;
 
 /** 4L(1 − L): 0 at the poles, 1 at mid gray. */
 export const oklchChromaEnvelope = (lightness: number) =>
@@ -69,7 +69,7 @@ export const oklchChromaEnvelope = (lightness: number) =>
 export const oklchShiftedLightness = (originL: number, themeL: number) => {
   const next =
     originL +
-    (clampCommaThemeLightness(themeL) - commaThemeLightnessNeutral) *
+    (clampTildeThemeLightness(themeL) - tildeThemeLightnessNeutral) *
       oklchChromaEnvelope(originL);
   return Math.min(1, Math.max(0, next));
 };

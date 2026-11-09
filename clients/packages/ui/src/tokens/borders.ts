@@ -1,5 +1,5 @@
 /**
- * Border width tokens — Comma Design System.
+ * Border width tokens — Tilde Design System.
  * Source: Figma component strokes (e.g. Toast shell uses border-primary at 0.5px).
  *
  * Note: CSS custom property names cannot contain `.` — use `0-5`, not `0.5`.

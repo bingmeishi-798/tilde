@@ -1,6 +1,6 @@
 ---
 name: inbound-api
-description: Wire an external system up to post messages to you through an inbound API key. Use when a user wants an alerting system, CI pipeline, cron job, form backend, or another product to send you messages, asks how something outside Comma can reach you, or asks to stop or replace such an integration.
+description: Wire an external system up to post messages to you through an inbound API key. Use when a user wants an alerting system, CI pipeline, cron job, form backend, or another product to send you messages, asks how something outside Tilde can reach you, or asks to stop or replace such an integration.
 ---
 
 # Inbound API

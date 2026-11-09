@@ -14,8 +14,8 @@ defmodule SalixIM.Triage.ProductDecision do
   internal data, grants no authority, and is optional for retained decisions.
   """
 
-  @schema "comma.triage-product-decision.v2"
-  @legacy_schema "comma.triage-product-decision.v1"
+  @schema "tilde.triage-product-decision.v2"
+  @legacy_schema "tilde.triage-product-decision.v1"
   @silence_reasons ~w(
     worker_pending
     no_actionable_request

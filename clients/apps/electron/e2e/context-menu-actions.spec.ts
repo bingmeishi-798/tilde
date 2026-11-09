@@ -34,9 +34,9 @@ function electronEnv(baseUrl: string) {
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...env } = process.env;
   return {
     ...env,
-    COMMA_API_BASE_URL: baseUrl,
-    COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "context-menu@comma.local",
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "context-menu-session-token",
+    TILDE_API_BASE_URL: baseUrl,
+    TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "context-menu@tilde.local",
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "context-menu-session-token",
     NODE_ENV: "test",
   };
 }
@@ -54,7 +54,7 @@ test(
     try {
       sharedElectron.useApi(apiStub.server);
       await sharedElectron.signIn({
-        email: "context-menu@comma.local",
+        email: "context-menu@tilde.local",
         userId: apiStub.userId,
       });
       await appWindow.getByRole("link", { name: "Inbox", exact: true }).click();
@@ -172,7 +172,7 @@ test(
       ).toBeVisible();
       await expect
         .poll(() =>
-          appWindow.evaluate(() => CSS.highlights.has("comma-context-selection"))
+          appWindow.evaluate(() => CSS.highlights.has("tilde-context-selection"))
         )
         .toBe(true);
       await appWindow.getByRole("menuitem", { name: "Copy", exact: true }).click();
@@ -277,11 +277,11 @@ function readOsClipboard(app: ElectronApplication) {
 }
 
 test(
-  "application menu navigates Comma and reflects shortcut and sidebar state",
+  "application menu navigates Tilde and reflects shortcut and sidebar state",
   { tag: "@mac" },
   async () => {
     const apiStub = await startChatSmokeStub();
-    const userDataDir = await mkdtemp(join(tmpdir(), "comma-application-menu-e2e-"));
+    const userDataDir = await mkdtemp(join(tmpdir(), "tilde-application-menu-e2e-"));
     recordElectronOnboardingCompleted(userDataDir, [apiStub.userId]);
     const app = await electron.launch({
       args: [electronMain, "--lang=en-US", `--user-data-dir=${userDataDir}`],
@@ -318,7 +318,7 @@ test(
           .map((entry) => entry.label),
         userData: electronApp.getPath("userData"),
       }));
-      expect(applicationIdentity.name).toMatch(/^Comma(?: Staging| Dev)?$/);
+      expect(applicationIdentity.name).toMatch(/^Tilde(?: Staging| Dev)?$/);
       expect(await realpath(applicationIdentity.userData)).toBe(
         await realpath(userDataDir)
       );
@@ -346,7 +346,7 @@ test(
       );
       await click("go-inbox");
       await expect(page).toHaveURL(/#\/inbox/);
-      await click("go-comma-assistant");
+      await click("go-tilde-assistant");
       await expect(page).toHaveURL(/#\/$/);
       expect(
         await app.evaluate(
@@ -367,7 +367,7 @@ test(
         .poll(async () => (await item("toggle-left-sidebar"))?.checked)
         .toBe(before);
       await page.evaluate(() =>
-        window.commaNative!.appPreferences.update({
+        window.tildeNative!.appPreferences.update({
           clientSettings: {
             appShortcutOverrides: {
               "go-search": {

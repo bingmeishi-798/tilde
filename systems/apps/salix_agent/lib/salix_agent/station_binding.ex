@@ -5,7 +5,7 @@ defmodule SalixAgent.StationBinding do
 
   The Agent record field `station_binding` holds:
 
-    * `runs_on`: `%{"kind" => "station", "device_id" => id}` (a user's Comma
+    * `runs_on`: `%{"kind" => "station", "device_id" => id}` (a user's Tilde
       station, or a VMM Workload's station by its device id),
       `%{"kind" => "cloud_vm"}` (the Group's Cloud VM, on the Agent VMM Host
       of the Group's Project where it has one) or `%{"kind" => "sandbox"}`

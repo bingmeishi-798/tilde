@@ -2,7 +2,7 @@
 // effective instructions, which the Workspace owner may replace. The page asks; nothing is kept here. The server decides what is visible and writable.
 //
 // Bounds: each call is one request; a listing page holds at most 500 files.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { z } from "zod";
 import { route } from "./api.ts";
@@ -12,10 +12,10 @@ import {
   systemFileSchema,
   systemFilesPageSchema,
   systemFileWrittenSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { Ctx } from "./ctx.ts";
 
-const base = (group: string) => route`/v1/comma/groups/${group}/system-files`;
+const base = (group: string) => route`/v1/tilde/groups/${group}/system-files`;
 
 function text(raw: unknown, name: string, max: number): string {
   const v = (raw as Record<string, unknown> | null)?.[name];

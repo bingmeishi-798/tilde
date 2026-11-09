@@ -15,14 +15,14 @@ const {
 test("readConfig loads required workflow inputs with the default ttl", () => {
   assert.deepEqual(
     readConfig({
-      ORG_NAME: "Comma Smoke",
-      ORG_SLUG: "comma-smoke",
+      ORG_NAME: "Tilde Smoke",
+      ORG_SLUG: "tilde-smoke",
       NOTE: "manual smoke",
       BRIDGE_PUBLIC_BASE_URL: "https://teams-staging.bridge.surf/",
     }),
     {
-      orgName: "Comma Smoke",
-      orgSlug: "comma-smoke",
+      orgName: "Tilde Smoke",
+      orgSlug: "tilde-smoke",
       note: "manual smoke",
       ttlSeconds: DEFAULT_TTL_SECONDS,
       baseUrl: "https://teams-staging.bridge.surf",
@@ -34,7 +34,7 @@ test("readConfig requires org identity and an https dashboard base URL", () => {
   assert.throws(
     () =>
       readConfig({
-        ORG_SLUG: "comma-smoke",
+        ORG_SLUG: "tilde-smoke",
         BRIDGE_PUBLIC_BASE_URL: "https://teams-staging.bridge.surf",
       }),
     /ORG_NAME/,
@@ -42,8 +42,8 @@ test("readConfig requires org identity and an https dashboard base URL", () => {
   assert.throws(
     () =>
       readConfig({
-        ORG_NAME: "Comma Smoke",
-        ORG_SLUG: "comma-smoke",
+        ORG_NAME: "Tilde Smoke",
+        ORG_SLUG: "tilde-smoke",
         BRIDGE_PUBLIC_BASE_URL: "http://teams-staging.bridge.surf",
       }),
     /https/,
@@ -68,20 +68,20 @@ test("normalizeBaseUrl removes trailing slashes", () => {
 
 test("buildExpression escapes invite inputs and emits machine-readable lines", () => {
   const expression = buildExpression({
-    orgName: 'Comma "Smoke"',
-    orgSlug: "comma-smoke",
+    orgName: 'Tilde "Smoke"',
+    orgSlug: "tilde-smoke",
     note: "line one\nline two",
     ttlSeconds: 86400,
     baseUrl: "https://teams-staging.bridge.surf",
   });
 
-  assert.match(expression, /org_name: "Comma \\"Smoke\\""/);
+  assert.match(expression, /org_name: "Tilde \\"Smoke\\""/);
   assert.match(expression, /note: "line one\\nline two"/);
   assert.match(expression, /ttl_seconds: 86400/);
   assert.match(
     expression,
     /BridgeForTeams\.OrgCreationInvites\.create_invite_code/,
   );
-  assert.match(expression, /COMMA_STAGING_SIGNUP_URL=/);
+  assert.match(expression, /TILDE_STAGING_SIGNUP_URL=/);
   assert.match(expression, /URI\.encode_www_form\(code\)/);
 });

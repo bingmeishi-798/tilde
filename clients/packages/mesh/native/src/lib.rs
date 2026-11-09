@@ -18,7 +18,7 @@
 //!   mesh.read {id} → bytes, or {end}; mesh.write {id} + bytes; mesh.finish {id}; mesh.reset {id, code}
 //!   mesh.carry {id, url, ticket} → {id} once Salix registered the endpoint on that socket; mesh.carried {id} → {}
 //!     once it closed; mesh.uncarry {id}
-//! `comma_mesh_abort` gives an operation up: it is never answered.
+//! `tilde_mesh_abort` gives an operation up: it is never answered.
 
 mod carry;
 #[path = "../../../../../systems/station/native/mesh/src/salix.rs"]
@@ -95,7 +95,7 @@ struct Inner {
     ctx: Ctx,
     handles: Mutex<HashMap<u64, Handle>>,
     next: AtomicU64,
-    /// The operations under way, by id: what `comma_mesh_abort` stops.
+    /// The operations under way, by id: what `tilde_mesh_abort` stops.
     running: Mutex<HashMap<u64, tokio::task::AbortHandle>>,
 }
 
@@ -407,7 +407,7 @@ impl Inner {
 
 impl Mesh {
     pub fn start(complete: Complete, ctx: *mut c_void) -> std::io::Result<Mesh> {
-        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).thread_name("comma-mesh").enable_all().build()?;
+        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).thread_name("tilde-mesh").enable_all().build()?;
         let inner = Arc::new(Inner { complete, ctx: Ctx(ctx), handles: Mutex::default(), next: AtomicU64::new(1), running: Mutex::default() });
         Ok(Mesh { runtime, inner })
     }
@@ -447,9 +447,9 @@ impl Mesh {
 /// Starts the mesh. Null when it cannot (no threads for it).
 ///
 /// # Safety
-/// `complete` may be called with `ctx` from any thread until `comma_mesh_stop`.
+/// `complete` may be called with `ctx` from any thread until `tilde_mesh_stop`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn comma_mesh_start(complete: Complete, ctx: *mut c_void) -> *mut Mesh {
+pub unsafe extern "C" fn tilde_mesh_start(complete: Complete, ctx: *mut c_void) -> *mut Mesh {
     match Mesh::start(complete, ctx) {
         Ok(mesh) => Box::into_raw(Box::new(mesh)),
         Err(_) => std::ptr::null_mut(),
@@ -459,10 +459,10 @@ pub unsafe extern "C" fn comma_mesh_start(complete: Complete, ctx: *mut c_void) 
 /// Starts operation `id`.
 ///
 /// # Safety
-/// `mesh` is from `comma_mesh_start`; `op` NUL-terminated; `json`/`bytes` valid for their lengths (`bytes` read only
+/// `mesh` is from `tilde_mesh_start`; `op` NUL-terminated; `json`/`bytes` valid for their lengths (`bytes` read only
 /// when `has_bytes`).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn comma_mesh_call(mesh: *const Mesh, id: u64, op: *const c_char, json: *const u8, json_len: usize, bytes: *const u8, bytes_len: usize, has_bytes: u8) {
+pub unsafe extern "C" fn tilde_mesh_call(mesh: *const Mesh, id: u64, op: *const c_char, json: *const u8, json_len: usize, bytes: *const u8, bytes_len: usize, has_bytes: u8) {
     // SAFETY: as documented.
     let (mesh, op, json) = unsafe { (&*mesh, CStr::from_ptr(op).to_string_lossy().into_owned(), std::slice::from_raw_parts(json, json_len)) };
     let bytes = (has_bytes != 0).then(|| if bytes_len == 0 { Vec::new() } else { unsafe { std::slice::from_raw_parts(bytes, bytes_len) }.to_vec() });
@@ -472,9 +472,9 @@ pub unsafe extern "C" fn comma_mesh_call(mesh: *const Mesh, id: u64, op: *const 
 /// Gives operation `id` up: it is never answered.
 ///
 /// # Safety
-/// `mesh` is from `comma_mesh_start`.
+/// `mesh` is from `tilde_mesh_start`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn comma_mesh_abort(mesh: *const Mesh, id: u64) {
+pub unsafe extern "C" fn tilde_mesh_abort(mesh: *const Mesh, id: u64) {
     // SAFETY: as documented.
     unsafe { &*mesh }.abort(id);
 }
@@ -482,11 +482,11 @@ pub unsafe extern "C" fn comma_mesh_abort(mesh: *const Mesh, id: u64) {
 /// Stops the mesh: what is under way is dropped, its answers never come.
 ///
 /// # Safety
-/// `mesh` from `comma_mesh_start`, not used after.
+/// `mesh` from `tilde_mesh_start`, not used after.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn comma_mesh_stop(mesh: *mut Mesh) {
+pub unsafe extern "C" fn tilde_mesh_stop(mesh: *mut Mesh) {
     if !mesh.is_null() {
-        // SAFETY: made by `comma_mesh_start`.
+        // SAFETY: made by `tilde_mesh_start`.
         let mesh = unsafe { Box::from_raw(mesh) };
         mesh.runtime.shutdown_background();
     }

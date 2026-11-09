@@ -125,7 +125,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     assert {:error, :identity_fence_denied} =
              Runtime.claim_identity_observation(handle, %{
-               "schema" => "comma.triage-identity-observation-claim.v1",
+               "schema" => "tilde.triage-identity-observation-claim.v1",
                "identity_profile_sha256" => String.duplicate("a", 64),
                "request_selector_sha256" => String.duplicate("b", 64),
                "slack_api_origin_sha256" => String.duplicate("c", 64),
@@ -205,7 +205,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       identity_base_input_sha256: CanonicalJSON.sha256(CanonicalJSON.encode!(input_snapshot)),
       identity_winning_input: winning_input,
       identity_winning_source_anchor: %{
-        "schema" => "comma.triage-winning-source-anchor.v1",
+        "schema" => "tilde.triage-winning-source-anchor.v1",
         "generation" => generation,
         "source_mode" => "historical_thread_reenactment",
         "sealed_events" => winning_input["events"],
@@ -330,7 +330,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
              ~w(agent_id group_id link_targets role runtime_kind schema session_id tenant_id tool_name)
 
     assert authorization == %{
-             "schema" => "comma.triage-read-tool-authorization.v1",
+             "schema" => "tilde.triage-read-tool-authorization.v1",
              "tool_name" => "web.read_pages",
              "agent_id" => "agt1_atlas_router",
              "session_id" => run_id,
@@ -389,7 +389,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       })
 
     receipt = %{
-      "schema" => "comma.triage-read-tool-receipt.v1",
+      "schema" => "tilde.triage-read-tool-receipt.v1",
       "call_id" => "triage-read-call-1",
       "tool_name" => "web.read_pages",
       "canonical_call_bytes" => call_bytes,
@@ -456,7 +456,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     assert {:ok, committed_fence} = CasRecord.get(fence_key)
 
     assert %{
-             "schema" => "comma.triage-read-tool-observation.v1",
+             "schema" => "tilde.triage-read-tool-observation.v1",
              "tool_name" => "web.read_pages",
              "link_ref" => "link://run/l001",
              "source_refs" => ["source://run/s004"],
@@ -649,7 +649,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     assert {:ok,
             %{
-              "schema" => "comma.triage-model-runtime-authorization.v1",
+              "schema" => "tilde.triage-model-runtime-authorization.v1",
               "agent_id" => "agt1_atlas_router",
               "identity_revision_sha256" => identity_revision
             }} = SalixIM.Triage.IdentityFence.model_runtime(handle)
@@ -815,7 +815,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     proof =
       Map.merge(first, %{
-        "schema" => "comma.triage-model-proof.v3",
+        "schema" => "tilde.triage-model-proof.v3",
         "request_count" => 2,
         "provider_payload_bytes" => bytes,
         "provider_payload_sha256" => hash,
@@ -829,7 +829,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       })
 
     decision = %{
-      "schema" => "comma.triage-product-decision.v2",
+      "schema" => "tilde.triage-product-decision.v2",
       "communication" => %{
         "kind" => "reply",
         "text" => "This late result must remain diagnostic.",
@@ -1084,7 +1084,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     v1_with_chain_receipt =
       honest
-      |> Map.put("schema", "comma.triage-identity-transport-result.v1")
+      |> Map.put("schema", "tilde.triage-identity-transport-result.v1")
       |> Map.drop(~w(canonical_page_chain_bytes canonical_page_chain_sha256))
 
     refute RunFence.valid_record?(fence.(v1_with_chain_receipt))
@@ -1112,7 +1112,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "generation" => generation,
       "events" => [%{"event_id" => "answered-event"}],
       "receipt_refs" => [],
@@ -1122,7 +1122,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     fence_key = SalixStore.TriageKeys.ctl_im_triage_bucket_seal(namespace, scope, generation)
 
     fence = %{
-      "schema" => "comma.triage-bucket-fence.v1",
+      "schema" => "tilde.triage-bucket-fence.v1",
       "bucket_scope" => scope,
       "generation" => generation,
       "run_id" => ULID.generate(),
@@ -1145,7 +1145,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     assert terminal["status"] == "skipped_already_answered"
     assert terminal["decision"] == %{"action" => "silence"}
-    assert terminal["evaluator"] == %{"schema" => "comma.triage-answered-skip.v1"}
+    assert terminal["evaluator"] == %{"schema" => "tilde.triage-answered-skip.v1"}
 
     # The gate's terminal is the record the fence CAS stores, so it must pass
     # the closed ledger schema once the fence mints its terminal id.
@@ -1175,7 +1175,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     key = Keys.ctl_im_slack_event_receipt("connect-atlas", event_id)
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => "connect-atlas",
       "event_id" => event_id,
       "connect_generation" => "generation-7",
@@ -1200,7 +1200,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
           "thread_ts" => "1787019000.000001"
         },
         "endpoint_provenance" => %{
-          "schema" => "comma.slack-endpoint-provenance.v1",
+          "schema" => "tilde.slack-endpoint-provenance.v1",
           "captured_at_ms" => created_at,
           "callback_api_app_id" => "A_BFT",
           "fast_path_bot_user_id" => "U_BFT",
@@ -1300,7 +1300,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       identity_base_input_sha256: CanonicalJSON.sha256(CanonicalJSON.encode!(input_snapshot)),
       identity_winning_input: winning_input,
       identity_winning_source_anchor: %{
-        "schema" => "comma.triage-winning-source-anchor.v1",
+        "schema" => "tilde.triage-winning-source-anchor.v1",
         "generation" => generation,
         "source_mode" => "historical_thread_reenactment",
         "sealed_events" => winning_input["events"],
@@ -1383,7 +1383,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
         "source_refs" => []
       },
       "evaluator" => %{
-        "schema" => "comma.triage-model-proof.v1",
+        "schema" => "tilde.triage-model-proof.v1",
         "provider" => provider,
         "model" => model,
         "provider_sha256" => CanonicalJSON.sha256(provider),
@@ -1455,7 +1455,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     observation = %{
-      "schema" => "comma.triage-identity-observation.v1",
+      "schema" => "tilde.triage-identity-observation.v1",
       "state" => "projection_bound",
       "claim" => claim,
       "claimed_at_ms" => now,
@@ -1497,7 +1497,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     agent = %{
       "source_ref" => agent_ref,
-      "principal_ref" => "comma-agent://agt1_atlas_router",
+      "principal_ref" => "tilde-agent://agt1_atlas_router",
       "agent_id" => "agt1_atlas_router",
       "role" => "router",
       "display_name" => "BFT",
@@ -1508,7 +1508,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     {:ok, endpoint_revision} = IdentityContract.endpoint_revision_sha256(connect)
 
     raw_identity = %{
-      "schema" => "comma.triage-identity-context.v1",
+      "schema" => "tilde.triage-identity-context.v1",
       "source_mode" => "historical_thread_reenactment",
       "self_agent" => Map.put(agent, "identity_revision_sha256", identity_revision),
       "self_endpoint" => %{
@@ -1521,7 +1521,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
         "bot_user_id" => "U_BFT",
         "bot_id" => "B_BFT",
         "display_aliases" => ["Zeta", "Alpha"],
-        "represents_principal_ref" => "comma-agent://agt1_atlas_router",
+        "represents_principal_ref" => "tilde-agent://agt1_atlas_router",
         "revision_sha256" => endpoint_revision,
         "revision_status" => "exact"
       },
@@ -1573,7 +1573,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     source_observation = production_source_observation()
 
     raw_bundle = %{
-      "schema" => "comma.triage-private-source-bundle.v3",
+      "schema" => "tilde.triage-private-source-bundle.v3",
       "sealed_events" => [production_sealed_event(endpoint_revision)],
       "slack_page" => %{
         "messages" => [
@@ -1606,7 +1606,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       end)
 
     alias_map = %{
-      "principals" => %{"comma-agent://agt1_atlas_router" => "principal://run/self"},
+      "principals" => %{"tilde-agent://agt1_atlas_router" => "principal://run/self"},
       "provider_principals" => %{"U_BFT" => "principal://run/self"},
       "participants" => %{"U_TAYLOR" => "participant://run/u001"},
       "sources" => source_aliases,
@@ -1647,7 +1647,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     endpoint_source = sources[endpoint_ref]
 
     %{
-      "schema" => "comma.triage-identity-model-context.v1",
+      "schema" => "tilde.triage-identity-model-context.v1",
       "source_mode" => "historical_thread_reenactment",
       "self_agent" => %{
         "principal_ref" => "principal://run/self",
@@ -1741,7 +1741,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     {:ok, classified_bytes} = CanonicalJSON.encode(classified)
 
     claim = %{
-      "schema" => "comma.triage-identity-observation-claim.v1",
+      "schema" => "tilde.triage-identity-observation-claim.v1",
       "identity_profile_sha256" => CanonicalJSON.sha256(profile_bytes),
       "request_selector_sha256" => CanonicalJSON.sha256(selector_bytes),
       "slack_api_origin_sha256" => @origin_sha256,
@@ -1749,7 +1749,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     }
 
     receipt = %{
-      "schema" => "comma.slack-read-receipt.v1",
+      "schema" => "tilde.slack-read-receipt.v1",
       "operation" => "conversations.replies",
       "method" => "GET",
       "request_selector_sha256" => claim["request_selector_sha256"],
@@ -1767,7 +1767,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     }
 
     transport_result = %{
-      "schema" => "comma.triage-identity-transport-result.v1",
+      "schema" => "tilde.triage-identity-transport-result.v1",
       "kind" => "success",
       "receipt" => receipt,
       "canonical_page_bytes" => page_bytes,
@@ -1777,7 +1777,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     }
 
     winning_source_anchor = %{
-      "schema" => "comma.triage-winning-source-anchor.v1",
+      "schema" => "tilde.triage-winning-source-anchor.v1",
       "generation" => generation,
       "source_mode" => "historical_thread_reenactment",
       "sealed_events" => raw_bundle["sealed_events"],
@@ -1795,14 +1795,14 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     {:ok, policy_bytes} =
       CanonicalJSON.encode(%{
-        "schema" => "comma.triage-identity-projection-policy.v1",
+        "schema" => "tilde.triage-identity-projection-policy.v1",
         "target" => "provider_safe_context"
       })
 
     profile = production_identity_profile(raw_bundle)
 
     %{
-      "schema" => "comma.triage-private-projection-control.v1",
+      "schema" => "tilde.triage-private-projection-control.v1",
       "raw_source_bundle_bytes" => raw_bundle_bytes,
       "raw_source_bundle_sha256" => CanonicalJSON.sha256(raw_bundle_bytes),
       "raw_context_sha256" => CanonicalJSON.sha256(raw_context_bytes),
@@ -1820,7 +1820,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     {:ok, endpoint_revision} = IdentityContract.endpoint_revision_sha256(connect)
 
     %{
-      "schema" => "comma.triage-identity-selector.v1",
+      "schema" => "tilde.triage-identity-selector.v1",
       "provider" => connect["provider"],
       "operation" => "conversations.replies",
       "tenant_id" => connect["tenant_id"],
@@ -1858,7 +1858,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp production_model_input(
          projected_context,
-         snapshot_schema \\ "comma.triage-context-snapshot.v5"
+         snapshot_schema \\ "tilde.triage-context-snapshot.v5"
        ) do
     base =
       valid_base_projection()
@@ -1879,7 +1879,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     {:ok, source_refs_bytes} = CanonicalJSON.encode(source_refs)
 
     %{
-      "schema" => "comma.triage-model-input.v3",
+      "schema" => "tilde.triage-model-input.v3",
       "snapshot" => snapshot,
       "canonical_snapshot_bytes" => snapshot_bytes,
       "canonical_snapshot_sha256" => CanonicalJSON.sha256(snapshot_bytes),
@@ -1893,7 +1893,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     receipt = %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "receipt_ref" => "s3://receipt/production-bound-r001",
       "connect_id" => "connect-atlas",
       "connect_generation" => sealed_event["connect_generation"],
@@ -1915,7 +1915,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
     # An open generation with no receipts carries no deadline of its own.
     %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => ULID.generate(),
       "open_first_at" => nil,
@@ -1930,7 +1930,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp production_winning_input(generation, receipts) do
     %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "generation" => generation,
       "events" => Enum.map(receipts, & &1["triage_event"]),
       "receipt_refs" => Enum.map(receipts, & &1["receipt_ref"]),
@@ -1941,7 +1941,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp production_source_observation do
     %{
-      "schema" => "comma.triage-source-observation.v1",
+      "schema" => "tilde.triage-source-observation.v1",
       "modules" =>
         [
           "Elixir.BridgeForTeams.TriageContext",
@@ -1977,7 +1977,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
         "thread_ts" => "1787019000.000001"
       },
       "endpoint_provenance" => %{
-        "schema" => "comma.slack-endpoint-provenance.v1",
+        "schema" => "tilde.slack-endpoint-provenance.v1",
         "captured_at_ms" => 1_780_000_000_000,
         "callback_api_app_id" => "A_BFT",
         "fast_path_bot_user_id" => "U_BFT",
@@ -2078,7 +2078,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp claimed_observation do
     %{
-      "schema" => "comma.triage-identity-observation.v1",
+      "schema" => "tilde.triage-identity-observation.v1",
       "state" => "claimed",
       "claim" => identity_claim(),
       "claimed_at_ms" => SystemsClock.system_time(:millisecond)
@@ -2101,7 +2101,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp identity_claim do
     %{
-      "schema" => "comma.triage-identity-observation-claim.v1",
+      "schema" => "tilde.triage-identity-observation-claim.v1",
       "identity_profile_sha256" => String.duplicate("a", 64),
       "request_selector_sha256" => String.duplicate("b", 64),
       "slack_api_origin_sha256" => String.duplicate("c", 64),
@@ -2117,21 +2117,21 @@ defmodule SalixIM.TriageIdentityFenceTest do
     page_sha256 = CanonicalJSON.sha256(page_bytes)
 
     {:ok, chain_bytes} =
-      CanonicalJSON.encode(%{"schema" => "comma.slack-read-page-chain.v1", "pages" => [page]})
+      CanonicalJSON.encode(%{"schema" => "tilde.slack-read-page-chain.v1", "pages" => [page]})
 
     chain_sha256 = CanonicalJSON.sha256(chain_bytes)
 
     receipt =
       "success"
       |> slack_read_receipt(page_sha256)
-      |> Map.put("schema", "comma.slack-read-receipt-chain.v1")
+      |> Map.put("schema", "tilde.slack-read-receipt-chain.v1")
       |> Map.put("page_budget", 14)
       |> Map.put("canonical_page_chain_sha256", chain_sha256)
       |> Map.put("rejection", nil)
       |> Map.put("exchanges", [slack_read_receipt("success", page_sha256)])
 
     %{
-      "schema" => "comma.triage-identity-transport-result.v2",
+      "schema" => "tilde.triage-identity-transport-result.v2",
       "kind" => "success",
       "receipt" => receipt,
       "canonical_page_bytes" => page_bytes,
@@ -2147,7 +2147,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     success? = outcome == "success"
 
     %{
-      "schema" => "comma.slack-read-receipt.v1",
+      "schema" => "tilde.slack-read-receipt.v1",
       "operation" => "conversations.replies",
       "method" => "GET",
       "request_selector_sha256" => identity_claim()["request_selector_sha256"],
@@ -2170,7 +2170,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     alias_map_bytes = Jason.encode!(%{})
 
     %{
-      "schema" => "comma.triage-private-projection-control.v1",
+      "schema" => "tilde.triage-private-projection-control.v1",
       "raw_source_bundle_bytes" => raw_bundle_bytes,
       "raw_source_bundle_sha256" => CanonicalJSON.sha256(raw_bundle_bytes),
       "raw_context_sha256" => String.duplicate("1", 64),
@@ -2185,7 +2185,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     %{
-      "schema" => "comma.triage-bucket-fence.v2",
+      "schema" => "tilde.triage-bucket-fence.v2",
       "bucket_scope" => scope,
       "public_bucket_ref" => "bucket://run/scope",
       "generation" => generation,
@@ -2194,7 +2194,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
       "deadline_at" => now + 60_000,
       "input_snapshot" => valid_base_projection(),
       "identity_observation" => %{
-        "schema" => "comma.triage-identity-observation.v1",
+        "schema" => "tilde.triage-identity-observation.v1",
         "state" => "unused"
       },
       "terminal" => nil
@@ -2203,7 +2203,7 @@ defmodule SalixIM.TriageIdentityFenceTest do
 
   defp valid_base_projection do
     %{
-      "schema" => "comma.triage-ledger-input-projection.v2",
+      "schema" => "tilde.triage-ledger-input-projection.v2",
       "source_mode" => "historical_thread_reenactment",
       "event_count" => 1,
       "receipt_count" => 1,

@@ -406,7 +406,7 @@ describe("remote", { concurrency: true }, () => {
     const [a, b] = ends.map((endpoint, i) => {
       const s = station([ids[1 - i]!], i === 0 ? { clock } : {});
       writeState(s.dir, {
-        provider: "comma", origin: "https://api.comma.test", station: endpoint.id(), workspace: first, workspace_name: "Team", name: "S",
+        provider: "tilde", origin: "https://api.tilde.test", station: endpoint.id(), workspace: first, workspace_name: "Team", name: "S",
         relay_url: "", relay_urls: [], grant_keys: { keys: [] }, peers: [], revocations: [],
       });
       const cloud = new Cloud(s.dir);

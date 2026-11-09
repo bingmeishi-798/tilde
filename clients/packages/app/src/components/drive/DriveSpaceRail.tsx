@@ -1,7 +1,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- A space row hosts its own "…" button, so the activatable surface cannot itself be a button element. */
 /* oxlint-disable jsx-a11y/no-autofocus -- A newly opened context menu must receive keyboard focus. */
 /* oxlint-disable jsx-a11y/no-static-element-interactions, jsx-a11y/no-noninteractive-element-interactions -- The rail's empty area only takes a right click, to offer the folder actions; every row inside stays a real button. */
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   CloudOffIcon,
   Folder1Icon,
@@ -11,8 +11,8 @@ import {
   FolderUploadIcon,
   MoreHorizontalIcon,
   TrashCanIcon,
-} from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import {
   getMenuPointerOffsets,
   Menu,
@@ -22,12 +22,12 @@ import {
   menuItemClasses,
   menuSurfaceClasses,
   type MenuPointerOffsets,
-} from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Toggle } from "@comma/ui/components/toggle";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Toggle } from "@tilde/ui/components/toggle";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import { useRef, type RefObject } from "react";
-import { commaDriveSpaceRailWidth } from "../shellGeometry";
+import { tildeDriveSpaceRailWidth } from "../shellGeometry";
 import { useDriveContextMenu } from "./DriveItemMenu";
 import type { DriveSpace } from "./driveStore";
 
@@ -36,6 +36,8 @@ export type DriveSpaceMenuAction = "delete" | "rename";
 
 /** The rail's own menu, from a right click on its empty area: make or bring a folder. */
 function DriveRailMenuPopover({
+  canAddSpace,
+  canUploadFolder,
   isOpen,
   newFolderLabel,
   onAction,
@@ -44,6 +46,8 @@ function DriveRailMenuPopover({
   triggerRef,
   uploadFolderLabel,
 }: {
+  canAddSpace: boolean;
+  canUploadFolder: boolean;
   isOpen: boolean;
   newFolderLabel: string;
   onAction: (action: DriveRailMenuAction) => void;
@@ -70,12 +74,16 @@ function DriveRailMenuPopover({
         onAction={(key) => onAction(key as DriveRailMenuAction)}
         onClose={() => onOpenChange(false)}
       >
-        <MenuItem icon={<FolderAddRightIcon />} id="new-folder">
-          {newFolderLabel}
-        </MenuItem>
-        <MenuItem icon={<FolderUploadIcon />} id="upload-folder">
-          {uploadFolderLabel}
-        </MenuItem>
+        {canAddSpace ? (
+          <MenuItem icon={<FolderAddRightIcon />} id="new-folder">
+            {newFolderLabel}
+          </MenuItem>
+        ) : null}
+        {canUploadFolder ? (
+          <MenuItem icon={<FolderUploadIcon />} id="upload-folder">
+            {uploadFolderLabel}
+          </MenuItem>
+        ) : null}
       </Menu>
     </MenuPopover>
   );
@@ -103,7 +111,7 @@ function DriveSpaceMenuPopover({
   space: DriveSpace;
   triggerRef: RefObject<HTMLElement | null>;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   if (!isOpen) return null;
   return (
     <MenuPopover
@@ -188,7 +196,7 @@ function DriveSpaceRow({
   onSyncedChange: (space: DriveSpace, synced: boolean) => void;
   space: DriveSpace;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const rowRef = useRef<HTMLDivElement | null>(null);
   const menu = useDriveContextMenu();
 
@@ -211,7 +219,7 @@ function DriveSpaceRow({
           if (!rowRef.current) return;
           event.preventDefault();
           event.stopPropagation();
-          // Comma serves this space: nothing to sync, rename or remove.
+          // Tilde serves this space: nothing to sync, rename or remove.
           if (space.remote) return;
           menu.open(
             getMenuPointerOffsets(rowRef.current, event.clientX, event.clientY)
@@ -281,6 +289,8 @@ function DriveSpaceRow({
 }
 
 export function DriveSpaceRail({
+  canAddSpace,
+  canUploadFolder,
   onMenuAction,
   onRailAction,
   onSelect,
@@ -288,6 +298,8 @@ export function DriveSpaceRail({
   selectedSpaceId,
   spaces,
 }: {
+  canAddSpace: boolean;
+  canUploadFolder: boolean;
   onMenuAction: (action: DriveSpaceMenuAction, space: DriveSpace) => void;
   onRailAction: (action: DriveRailMenuAction) => void;
   onSelect: (spaceId: string) => void;
@@ -295,9 +307,10 @@ export function DriveSpaceRail({
   selectedSpaceId: string;
   spaces: readonly DriveSpace[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const railRef = useRef<HTMLElement | null>(null);
   const railMenu = useDriveContextMenu();
+  const hasRailActions = canAddSpace || canUploadFolder;
   return (
     <nav
       aria-label={messages.drive_spaces()}
@@ -306,14 +319,14 @@ export function DriveSpaceRail({
       onContextMenu={(event) => {
         // Rows stop propagation of their own right click; anything that
         // reaches here is the rail's blank space.
-        if (!railRef.current) return;
+        if (!railRef.current || !hasRailActions) return;
         event.preventDefault();
         railMenu.open(
           getMenuPointerOffsets(railRef.current, event.clientX, event.clientY)
         );
       }}
       ref={railRef}
-      style={{ flexBasis: commaDriveSpaceRailWidth, width: commaDriveSpaceRailWidth }}
+      style={{ flexBasis: tildeDriveSpaceRailWidth, width: tildeDriveSpaceRailWidth }}
     >
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-xxs px-md py-lg">
@@ -330,7 +343,9 @@ export function DriveSpaceRail({
         </div>
       </ScrollArea>
       <DriveRailMenuPopover
-        isOpen={railMenu.isOpen}
+        canAddSpace={canAddSpace}
+        canUploadFolder={canUploadFolder}
+        isOpen={railMenu.isOpen && hasRailActions}
         newFolderLabel={messages.drive_rail_menu_new_folder()}
         onAction={onRailAction}
         onOpenChange={railMenu.onOpenChange}

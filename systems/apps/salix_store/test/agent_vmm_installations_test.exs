@@ -68,8 +68,8 @@ defmodule SalixStore.AgentVMMInstallationsTest do
 
     attrs =
       Map.merge(request_attrs(), %{
-        surface: "comma",
-        delivery_target_type: "comma_main_device",
+        surface: "tilde",
+        delivery_target_type: "tilde_main_device",
         delivery_target_id: "old-session",
         authorizing_subject_id: "original-subject",
         authorizing_audience: "https://api.example.test"
@@ -159,8 +159,8 @@ defmodule SalixStore.AgentVMMInstallationsTest do
 
     attrs =
       Map.merge(request_attrs(), %{
-        surface: "comma",
-        delivery_target_type: "comma_main_device",
+        surface: "tilde",
+        delivery_target_type: "tilde_main_device",
         delivery_target_id: "old-session"
       })
 
@@ -187,7 +187,7 @@ defmodule SalixStore.AgentVMMInstallationsTest do
 
     known = [
       authorize: fn -> :ok end,
-      original_subject: fn "comma_main_device", "old-session" -> {:ok, "original-subject"} end,
+      original_subject: fn "tilde_main_device", "old-session" -> {:ok, "original-subject"} end,
       now: now
     ]
 
@@ -1077,7 +1077,7 @@ defmodule SalixStore.AgentVMMInstallationsTest do
 
   test "the fixed purpose proof uses the native canonical wire including UTF-8 bindings" do
     vector =
-      __DIR__ |> Path.join("testdata/comma_recovery_wire.json") |> File.read!() |> Jason.decode!()
+      __DIR__ |> Path.join("testdata/tilde_recovery_wire.json") |> File.read!() |> Jason.decode!()
 
     assert {:ok, wire} = SalixStore.AgentVMMRecovery.wire(vector["challenge"])
     assert wire == vector["wire"]

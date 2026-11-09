@@ -215,7 +215,7 @@ defmodule SalixIM.ConversationDelivery do
     end
   end
 
-  # The Comma product owns the personal binding, the card, and its buttons. This
+  # The Tilde product owns the personal binding, the card, and its buttons. This
   # path only resolves the active connect and maps the adapter's outcome.
   defp deliver_task_status_card(rec) do
     payload = participant_payload(rec)
@@ -239,7 +239,7 @@ defmodule SalixIM.ConversationDelivery do
     end
   end
 
-  # The Comma product owns the Linear installation, its token and the agent
+  # The Tilde product owns the Linear installation, its token and the agent
   # session mapping. This path only hands the record to that adapter and maps
   # its outcome; Linear has no per-message receipt lookup for thoughts.
   defp deliver_linear(rec) do

@@ -16,7 +16,7 @@ var screenStreamDemoPage []byte
 func runScreenStreamDemo(args []string) error {
 	flags := flag.NewFlagSet("screen-stream-demo", flag.ContinueOnError)
 	listen := flags.String("listen", "127.0.0.1:8787", "viewer listen address")
-	helperApp := flags.String("helper-app", defaultComputerUseHelperAppPath(), "Comma Computer Use.app path")
+	helperApp := flags.String("helper-app", defaultComputerUseHelperAppPath(), "Tilde Computer Use.app path")
 	socketPath := flags.String("socket", defaultComputerUseSocketPath(), "computer_use daemon socket path")
 	if err := flags.Parse(args); err != nil {
 		return err

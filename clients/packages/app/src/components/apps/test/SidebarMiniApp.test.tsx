@@ -1,11 +1,11 @@
-import type { SurfaceList } from "@comma/native-bridge";
-import { act, render as baseRender, screen } from "@comma/test-utils/render";
+import type { SurfaceList } from "@tilde/native-bridge";
+import { act, render as baseRender, screen } from "@tilde/test-utils/render";
 import {
   createNativeBridgeMock,
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import {
   createMemoryHistory,

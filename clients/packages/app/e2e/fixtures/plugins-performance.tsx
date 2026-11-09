@@ -1,13 +1,13 @@
 import { useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import {
   PluginCatalog,
   type PluginSkillDefinition,
-} from "@comma/ui/components/plugins";
+} from "@tilde/ui/components/plugins";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 const count = Number(new URLSearchParams(location.search).get("count") ?? 50);
 const skills: PluginSkillDefinition[] = Array.from({ length: count }, (_, index) => ({
   id: `skill-${index}`,

@@ -33,7 +33,7 @@ afterEach(async () => {
   );
 });
 async function root() {
-  const path = await mkdtemp(join(tmpdir(), "comma-airdrop-test-"));
+  const path = await mkdtemp(join(tmpdir(), "tilde-airdrop-test-"));
   roots.push(path);
   return path;
 }
@@ -156,17 +156,17 @@ describe("AirDrop reception", () => {
     expect(await readFile(listing.files[0]!.path, "utf8")).toBe("received bytes");
   });
   it("advertises the resolved name and restarts only for a rename to a new one", async () => {
-    let name = "Ada’s Comma";
+    let name = "Ada’s Tilde";
     const resolveName = vi.fn(async () => name);
     const { service, helper } = await fixture(listening, undefined, resolveName);
     const first = await service.start();
-    expect(first).toMatchObject({ name: "Ada’s Comma", status: "receiving" });
+    expect(first).toMatchObject({ name: "Ada’s Tilde", status: "receiving" });
     // A session republish keeps the running receiver without a profile read,
     // even when the default name would now read differently.
-    name = "Ada Lovelace’s Comma";
+    name = "Ada Lovelace’s Tilde";
     expect((await service.start()).receiverId).toBe(first.receiverId);
     expect(resolveName).toHaveBeenCalledTimes(1);
-    name = "Ada’s Comma";
+    name = "Ada’s Tilde";
     expect((await service.start({ rename: true })).receiverId).toBe(first.receiverId);
 
     name = "Studio Mac";
@@ -175,7 +175,7 @@ describe("AirDrop reception", () => {
     expect(renamed.receiverId).not.toBe(first.receiverId);
     expect(
       helper.processes.map((child) => child.args[child.args.indexOf("--name") + 1])
-    ).toEqual(["Ada’s Comma", "Studio Mac"]);
+    ).toEqual(["Ada’s Tilde", "Studio Mac"]);
     // The rename stopped the first receiver before starting the second.
     expect(helper.processes[0]!.signals).toEqual(["SIGTERM"]);
   });
@@ -310,7 +310,7 @@ describe("AirDrop reception", () => {
   });
 });
 
-const realBinary = process.env.COMMA_AIRDROP_TEST_BINARY;
+const realBinary = process.env.TILDE_AIRDROP_TEST_BINARY;
 describe.skipIf(!realBinary || process.platform !== "darwin")(
   "AirDrop native integration",
   () => {
@@ -392,7 +392,7 @@ describe.skipIf(!realBinary || process.platform !== "darwin")(
       ).rejects.toThrow();
       expect(await readdir(started.directory!)).toEqual([]);
     });
-    it("returns Apple's refusal status on the Comma decision itself", async () => {
+    it("returns Apple's refusal status on the Tilde decision itself", async () => {
       // The helper also refuses an offer nobody answers, after its own
       // approval timeout, with the same status. Main's timers stand still
       // here, so a refusal from Main can only be the decision itself.

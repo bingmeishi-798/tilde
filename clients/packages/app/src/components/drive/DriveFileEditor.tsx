@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useState } from "react";
 import { DriveFileName } from "./DriveFileName";
 
@@ -23,7 +23,7 @@ export function DriveFileEditor({
   onSave: (text: string) => Promise<void>;
   panelId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [text, setText] = useState(initialText);
   const [saving, setSaving] = useState(false);
   const save = () => {

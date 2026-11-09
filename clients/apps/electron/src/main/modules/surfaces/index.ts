@@ -11,7 +11,7 @@ import type {
   WindowMaximized,
   WindowSurface,
   WindowTargetInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 interface WindowLike {
   close(): void;

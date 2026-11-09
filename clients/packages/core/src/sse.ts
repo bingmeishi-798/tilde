@@ -1,6 +1,6 @@
 // Server-sent events as the core reads them: each event's `data` lines joined and parsed as JSON, with its `event`
 // name when it has one. Comments, `id` and `retry` lines are not used by any stream the core reads.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { Pull } from "./host.ts";
 

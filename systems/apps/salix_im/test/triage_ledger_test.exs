@@ -37,7 +37,7 @@ defmodule SalixIM.Triage.LedgerTest do
     assert Map.keys(record) |> Enum.sort() ==
              ~w(authoritative authority_status created_at decision evaluator linked_run_id observation_id schema status)
 
-    assert record["schema"] == "comma.triage-late-result.v1"
+    assert record["schema"] == "tilde.triage-late-result.v1"
     assert record["linked_run_id"] == run_id
     assert record["authoritative"] == false
     assert record["status"] == "failed"
@@ -48,7 +48,7 @@ defmodule SalixIM.Triage.LedgerTest do
     namespace = "triage-ledger-raw-fence-#{SystemsRuntime.Proc.unique_integer([:positive])}"
 
     raw_fence = %{
-      "schema" => "comma.triage-bucket-fence.v2",
+      "schema" => "tilde.triage-bucket-fence.v2",
       "bucket_scope" => "private-scope",
       "public_bucket_ref" => "bucket://run/scope",
       "generation" => SalixStore.ULID.generate(),
@@ -60,7 +60,7 @@ defmodule SalixIM.Triage.LedgerTest do
         "settled_at" => SystemsClock.system_time(:millisecond)
       },
       "input_snapshot" => %{
-        "schema" => "comma.triage-ledger-input-projection.v2",
+        "schema" => "tilde.triage-ledger-input-projection.v2",
         "receipt_refs" => []
       },
       "identity_observation" => nil
@@ -81,7 +81,7 @@ defmodule SalixIM.Triage.LedgerTest do
     identity_scope_sha256 = identity_scope_sha256(bundle)
 
     run = %{
-      "schema" => "comma.triage-run.v2",
+      "schema" => "tilde.triage-run.v2",
       "run_id" => run_id,
       "bucket" => "bucket://run/scope",
       "authoritative" => true,
@@ -95,7 +95,7 @@ defmodule SalixIM.Triage.LedgerTest do
 
     assert {:ok, _replay} =
              CasRecord.create(SalixStore.TriageKeys.ctl_im_triage_replay(namespace, run_id), %{
-               "schema" => "comma.triage-replay.v1",
+               "schema" => "tilde.triage-replay.v1",
                "run_id" => run_id,
                "ledger_ref" => "ledger://run/authoritative",
                "run_sha256" => run_sha256
@@ -116,7 +116,7 @@ defmodule SalixIM.Triage.LedgerTest do
 
     assert {:ok, _entry} =
              CasRecord.create(activity_key, %{
-               "schema" => "comma.triage-activity-index-entry.v1",
+               "schema" => "tilde.triage-activity-index-entry.v1",
                "identity_scope_sha256" => identity_scope_sha256,
                "identity_revision_sha256" => String.duplicate("a", 64),
                "run_id" => run_id,
@@ -180,7 +180,7 @@ defmodule SalixIM.Triage.LedgerTest do
 
   defp identity_scope_sha256(bundle) do
     %{
-      "schema" => "comma.triage-activity-scope.v1",
+      "schema" => "tilde.triage-activity-scope.v1",
       "tenant_id" => get_in(bundle, ["connect_identity", "tenant_id"]),
       "group_id" => get_in(bundle, ["connect_identity", "group_id"]),
       "project_id" => get_in(bundle, ["product_identity", "project_id"]),

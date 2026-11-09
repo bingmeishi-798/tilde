@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../wrangler.worker";
 
-describe("Comma web static worker", () => {
+describe("Tilde web static worker", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("does not expose a second same-origin Comma API ingress", async () => {
+  it("does not expose a second same-origin Tilde API ingress", async () => {
     const fetchMock = vi.fn();
     const assetsFetch = vi.fn(async (_request: Request) => {
       return new Response("static", { status: 200 });
@@ -14,12 +14,12 @@ describe("Comma web static worker", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const response = await worker.fetch(
-      new Request("https://app.comma.surf/v1/comma/auth/email/login?next=1", {
+      new Request("http://127.0.0.1:8080/v1/tilde/auth/email/login?next=1", {
         body: JSON.stringify({ email: "person@example.com" }),
         headers: {
-          authorization: "Bearer comma_sess_test",
-          host: "app.comma.surf",
-          origin: "https://app.comma.surf",
+          authorization: "Bearer tilde_sess_test",
+          host: "app.localhost",
+          origin: "http://127.0.0.1:8080",
         },
         method: "POST",
       }),
@@ -41,7 +41,7 @@ describe("Comma web static worker", () => {
 
   it("continues to serve non-API application assets", async () => {
     const assetsFetch = vi.fn(async () => new Response("app", { status: 200 }));
-    const request = new Request("https://app.comma.surf/settings");
+    const request = new Request("http://127.0.0.1:8080/settings");
 
     const response = await worker.fetch(request, {
       ASSETS: { fetch: assetsFetch },
@@ -64,7 +64,7 @@ describe("Comma web static worker", () => {
     );
 
     const response = await worker.fetch(
-      new Request(`https://app.comma.surf/s/${"a".repeat(43)}`),
+      new Request(`http://127.0.0.1:8080/s/${"a".repeat(43)}`),
       { ASSETS: { fetch: assetsFetch } }
     );
 
@@ -82,7 +82,7 @@ describe("Comma web static worker", () => {
     const assetsFetch = vi.fn();
 
     const response = await worker.fetch(
-      new Request("https://app.comma.surf/app-runtime/"),
+      new Request("http://127.0.0.1:8080/app-runtime/"),
       {
         ASSETS: { fetch: assetsFetch },
       }
@@ -110,7 +110,7 @@ describe("Comma web static worker", () => {
     );
 
     const response = await worker.fetch(
-      new Request(`https://app.comma.surf/a/${"b".repeat(32)}`),
+      new Request(`http://127.0.0.1:8080/a/${"b".repeat(32)}`),
       { ASSETS: { fetch: assetsFetch } }
     );
 
@@ -125,11 +125,8 @@ describe("Comma web static worker", () => {
     const assetsFetch = vi.fn(async () => new Response("app", { status: 200 }));
     const env = { ASSETS: { fetch: assetsFetch } };
 
-    const staging = await worker.fetch(
-      new Request("https://app-staging.comma.surf/"),
-      env
-    );
-    const production = await worker.fetch(new Request("https://app.comma.surf/"), env);
+    const staging = await worker.fetch(new Request("http://localhost:8080/"), env);
+    const production = await worker.fetch(new Request("http://127.0.0.1:8080/"), env);
 
     expect(staging.status).toBe(200);
     expect(await staging.text()).toBe("app");

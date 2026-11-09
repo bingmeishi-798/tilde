@@ -24,7 +24,7 @@ const browserTab: RightSidebarTab = {
   closable: true,
   icon: <GlobeIcon className="size-5" />,
   id: "browser",
-  label: "docs.comma.app/launch",
+  label: "docs.localhost/launch",
   panelId: "storybook-browser-panel",
 };
 
@@ -68,9 +68,9 @@ export const ChatAndBrowser: Story = {
       "aria-selected",
       "true"
     );
-    await userEvent.click(canvas.getByRole("tab", { name: "docs.comma.app/launch" }));
+    await userEvent.click(canvas.getByRole("tab", { name: "docs.localhost/launch" }));
     await expect(
-      canvas.getByRole("tab", { name: "docs.comma.app/launch" })
+      canvas.getByRole("tab", { name: "docs.localhost/launch" })
     ).toHaveAttribute("aria-selected", "true");
 
     const resizeHandle = canvas.getByRole("separator", {
@@ -79,14 +79,14 @@ export const ChatAndBrowser: Story = {
     await userEvent.hover(resizeHandle);
     await expect(
       await within(canvasElement.ownerDocument.body).findByTestId(
-        "comma-chat-sidebar-resize-tooltip"
+        "tilde-chat-sidebar-resize-tooltip"
       )
     ).toHaveTextContent("Drag to resize");
 
     resizeHandle.focus();
     await userEvent.keyboard("{ArrowLeft}");
     await expect(
-      sidebar.style.getPropertyValue("--comma-right-sidebar-rendered-width")
+      sidebar.style.getPropertyValue("--tilde-right-sidebar-rendered-width")
     ).toContain("456px");
     await expect(args.onWidthChange).toHaveBeenLastCalledWith(456);
   },
@@ -132,7 +132,7 @@ export const BrowserToolbarHistory: Story = {
   render: () => (
     <div className="w-[440px]">
       <RightSidebarBrowserToolbar
-        address="docs.comma.app/launch"
+        address="docs.localhost/launch"
         canGoBack
         canGoForward
         loading={false}
@@ -204,7 +204,7 @@ const RightSidebarStoryFrame = ({
     <div className="flex h-[720px] w-[1134px] overflow-hidden rounded-2xl border-[0.5px] border-primary bg-window shadow-sm">
       <main className="flex min-w-0 flex-1 flex-col bg-main-panel-bg">
         <header className="flex h-11 shrink-0 items-center border-b-[0.5px] border-primary px-3">
-          <h1 className="text-sm font-medium text-primary">Comma workspace</h1>
+          <h1 className="text-sm font-medium text-primary">Tilde workspace</h1>
           <button
             aria-controls="storybook-right-sidebar"
             aria-expanded={open}
@@ -288,7 +288,7 @@ const StoryChatPanel = () => (
 );
 
 const StoryBrowserPanel = () => {
-  const [address, setAddress] = useState("docs.comma.app/launch");
+  const [address, setAddress] = useState("docs.localhost/launch");
   const [loading, setLoading] = useState(false);
 
   return (
@@ -312,7 +312,7 @@ const StoryBrowserPanel = () => {
       />
       <div className="flex min-h-0 flex-1 flex-col bg-primary p-3xl">
         <p className="m-0 text-xs font-medium uppercase tracking-wide text-tertiary">
-          Comma documentation
+          Tilde documentation
         </p>
         <h2 className="mb-md mt-lg text-2xl font-medium text-primary">
           Launch checklist

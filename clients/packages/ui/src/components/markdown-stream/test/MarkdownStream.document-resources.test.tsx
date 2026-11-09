@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MarkdownStream, MarkdownStreamLinkDecoratorContext } from "../MarkdownStream";

@@ -89,7 +89,7 @@ let testCertificate: TestCertificate | undefined;
  */
 export function electronTestCertificate(): TestCertificate {
   if (testCertificate) return testCertificate;
-  const directory = mkdtempSync(join(tmpdir(), "comma-electron-test-cert-"));
+  const directory = mkdtempSync(join(tmpdir(), "tilde-electron-test-cert-"));
   try {
     const config = join(directory, "openssl.cnf");
     writeFileSync(
@@ -290,7 +290,7 @@ export const electron = {
         ? {
             env: {
               ...(options.env ?? (process.env as Record<string, string>)),
-              COMMA_ELECTRON_E2E_MAIN_SETUP: JSON.stringify({
+              TILDE_ELECTRON_E2E_MAIN_SETUP: JSON.stringify({
                 beforeApp: main.beforeApp && String(main.beforeApp),
                 whenReady: main.whenReady && String(main.whenReady),
                 arg: main.arg,
@@ -353,7 +353,7 @@ export interface SharedElectronApp {
   readonly userDataDir: string;
   /** Its Downloads folder, given at launch, the same for every test until the app is launched again. A test that downloads removes what it saved. */
   readonly downloadsDir: string;
-  /** Hands the app's Comma API requests to `stub` (the test's stub server) until the test ends. */
+  /** Hands the app's Tilde API requests to `stub` (the test's stub server) until the test ends. */
   useApi(stub: Server): void;
   /**
    * Signs in as `account` with the product's own email sign-in calls to the core, the account's first-run onboarding
@@ -534,7 +534,7 @@ function killProcessGroup(pid: number) {
  */
 async function startWorkerElectron(): Promise<WorkerElectron> {
   const api = await startApiRoute();
-  const root = await mkdtemp(join(await realpath(tmpdir()), "comma-electron-shared-"));
+  const root = await mkdtemp(join(await realpath(tmpdir()), "tilde-electron-shared-"));
   let launches = 0;
   let userDataDir = "";
   let downloadsDir = "";
@@ -555,8 +555,8 @@ async function startWorkerElectron(): Promise<WorkerElectron> {
   const launch = async (hooks: ElectronE2eStartHookEnv) => {
     const {
       ELECTRON_RUN_AS_NODE: _electronRunAsNode,
-      COMMA_ELECTRON_STARTUP_SESSION_EMAIL: _startupEmail,
-      COMMA_ELECTRON_STARTUP_SESSION_TOKEN: _startupToken,
+      TILDE_ELECTRON_STARTUP_SESSION_EMAIL: _startupEmail,
+      TILDE_ELECTRON_STARTUP_SESSION_TOKEN: _startupToken,
       ...env
     } = process.env;
     // A data directory of its own: one a discarded app left is not reused.
@@ -568,7 +568,7 @@ async function startWorkerElectron(): Promise<WorkerElectron> {
       {
         args: [electronMainEntry, "--lang=en-US", `--user-data-dir=${userDataDir}`],
         cwd: electronAppDir,
-        env: { ...env, ...hooks, COMMA_API_BASE_URL: api.baseUrl, NODE_ENV: "test" },
+        env: { ...env, ...hooks, TILDE_API_BASE_URL: api.baseUrl, NODE_ENV: "test" },
         main: {
           arg: downloadsDir,
           beforeApp: ({ app: nativeApp }, path) => nativeApp.setPath("downloads", path),
@@ -587,9 +587,9 @@ async function startWorkerElectron(): Promise<WorkerElectron> {
       (_main, env) =>
         (
           globalThis as unknown as {
-            commaE2eCore: { reset(env: Record<string, string>): Promise<void> };
+            tildeE2eCore: { reset(env: Record<string, string>): Promise<void> };
           }
-        ).commaE2eCore.reset(env),
+        ).tildeE2eCore.reset(env),
       hooks as Record<string, string>
     );
     return { app, mainWindow: await startedMainWindow(app, { reset: true }) };
@@ -653,7 +653,7 @@ async function startWorkerElectron(): Promise<WorkerElectron> {
 }
 
 /** Where Main keeps what `recordMainAsLaunched` read. */
-const mainAsLaunchedKey = "comma.e2e.mainAsLaunched";
+const mainAsLaunchedKey = "tilde.e2e.mainAsLaunched";
 
 /**
  * Records in Main what a test may change there from `app.evaluate` and a reset does not undo, since it does not run
@@ -710,7 +710,7 @@ async function recordMainAsLaunched(app: ElectronApplication) {
 
 /**
  * What differs in Main from what `recordMainAsLaunched` read: a replaced or added function of a module, a path, a
- * global a test added. Main's own test surface (`commaE2e*`) comes with its starts and is not a test's.
+ * global a test added. Main's own test surface (`tildeE2e*`) comes with its starts and is not a test's.
  */
 function changedInMain(app: ElectronApplication): Promise<string[]> {
   return app.evaluate((nativeModules, key) => {
@@ -742,7 +742,7 @@ function changedInMain(app: ElectronApplication): Promise<string[]> {
       )
         changed.push(`app.getPath("${name}")`);
     for (const name of Object.getOwnPropertyNames(globalThis))
-      if (!asLaunched.globals.includes(name) && !name.startsWith("commaE2e"))
+      if (!asLaunched.globals.includes(name) && !name.startsWith("tildeE2e"))
         changed.push(`globalThis.${name}`);
     return [...new Set(changed)];
   }, mainAsLaunchedKey);
@@ -763,8 +763,8 @@ async function startedMainWindow(
   const started = () =>
     app.evaluate(() =>
       (
-        globalThis as unknown as { commaE2eCore: { started(): Promise<void> } }
-      ).commaE2eCore.started()
+        globalThis as unknown as { tildeE2eCore: { started(): Promise<void> } }
+      ).tildeE2eCore.started()
     );
   if (reset) await started();
   const mainWindow = await signedOutMainWindow(app);
@@ -795,9 +795,9 @@ export async function loadedMainWindow(app: ElectronApplication): Promise<Page> 
       const main = await window.evaluate((browserWindow) =>
         (
           globalThis as unknown as {
-            commaE2eCore: { isMainWindow(window: unknown): boolean };
+            tildeE2eCore: { isMainWindow(window: unknown): boolean };
           }
-        ).commaE2eCore.isMainWindow(browserWindow)
+        ).tildeE2eCore.isMainWindow(browserWindow)
       );
       if (!main) continue;
       await pageLoaded(app, page);
@@ -850,7 +850,7 @@ async function sessionPhase(page: Page, phase: string) {
       new Promise<void>((done) => {
         const { session } = (
           window as unknown as {
-            commaNative: {
+            tildeNative: {
               session: {
                 state: {
                   subscribe(listener: (state: { phase: string }) => void): () => void;
@@ -858,7 +858,7 @@ async function sessionPhase(page: Page, phase: string) {
               };
             };
           }
-        ).commaNative;
+        ).tildeNative;
         let stop: (() => void) | undefined;
         let reached = false;
         stop = session.state.subscribe((state) => {
@@ -882,7 +882,7 @@ async function signIn(
   // noted from now on (a refused request can sign out again right after).
   const expected = await mainWindow.evaluate(async (userId) => {
     const scope = window as unknown as {
-      commaNative: {
+      tildeNative: {
         appPreferences: {
           update(patch: {
             clientSettings: { onboardingCompletedUserIds: string[] };
@@ -898,15 +898,15 @@ async function signIn(
           };
         };
       };
-      commaE2eSignedIn?: Promise<void>;
+      tildeE2eSignedIn?: Promise<void>;
     };
-    await scope.commaNative.appPreferences.update({
+    await scope.tildeNative.appPreferences.update({
       clientSettings: { onboardingCompletedUserIds: [userId] },
     });
-    scope.commaE2eSignedIn = new Promise<void>((done) => {
+    scope.tildeE2eSignedIn = new Promise<void>((done) => {
       let reached = false;
       let stop: (() => void) | undefined;
-      stop = scope.commaNative.session.state.subscribe((state) => {
+      stop = scope.tildeNative.session.state.subscribe((state) => {
         if (state.phase !== "signed_in" || reached) return;
         reached = true;
         stop?.();
@@ -914,7 +914,7 @@ async function signIn(
       });
       if (reached) stop();
     });
-    const state = await scope.commaNative.session.state.get();
+    const state = await scope.tildeNative.session.state.get();
     return {
       authorityInstanceId: state.authority.authorityInstanceId,
       generation: state.generation,
@@ -926,9 +926,9 @@ async function signIn(
     async (_main, { email, absence }) => {
       const core = (
         globalThis as unknown as {
-          commaE2eCore: { call(name: string, params: unknown): Promise<unknown> };
+          tildeE2eCore: { call(name: string, params: unknown): Promise<unknown> };
         }
-      ).commaE2eCore;
+      ).tildeE2eCore;
       const requested = (await core.call("session.email.request", {
         email,
         expected: absence,
@@ -948,12 +948,12 @@ async function signIn(
     { email: account.email, absence: expected }
   );
   await mainWindow.evaluate(
-    () => (window as unknown as { commaE2eSignedIn: Promise<void> }).commaE2eSignedIn
+    () => (window as unknown as { tildeE2eSignedIn: Promise<void> }).tildeE2eSignedIn
   );
 }
 
 /**
- * The worker's Comma API address. Each request it takes is handed to the server of the stub the running test routed it
+ * The worker's Tilde API address. Each request it takes is handed to the server of the stub the running test routed it
  * to, which answers it on the app's own connection; it answers 503 while no stub is routed. A new route closes the
  * connections the last one had open (an event stream of the app before its reset).
  */

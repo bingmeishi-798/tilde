@@ -13,7 +13,7 @@ import (
 	"net"
 	"os"
 
-	gateway "github.com/comma/salix-tailcat-gateway"
+	gateway "github.com/tilde/salix-tailcat-gateway"
 )
 
 type config struct {

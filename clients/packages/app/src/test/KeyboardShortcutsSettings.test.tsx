@@ -1,6 +1,6 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { render, screen } from "@comma/test-utils/render";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSettings } from "./settingsHarness";

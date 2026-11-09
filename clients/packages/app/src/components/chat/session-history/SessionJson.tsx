@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 
 export function SessionJson({ value }: { value: unknown }) {
   return (
     <ScrollArea
       orientation="horizontal"
       edgeEffect="none"
-      className="comma-session-json-scroll"
+      className="tilde-session-json-scroll"
       viewportProps={{ tabIndex: 0, "aria-label": "JSON", role: "region" }}
     >
-      <div className="comma-session-json" data-testid="session-json">
+      <div className="tilde-session-json" data-testid="session-json">
         <JsonNode value={value} initialOpen />
       </div>
     </ScrollArea>
@@ -19,30 +19,30 @@ export function SessionJson({ value }: { value: unknown }) {
 function JsonNode({
   value,
   name,
-  comma = false,
+  tilde = false,
   initialOpen = false,
 }: {
   value: unknown;
   name?: string | undefined;
-  comma?: boolean;
+  tilde?: boolean;
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
   const prefix =
     name === undefined ? null : (
       <>
-        <span className="comma-session-json-key">{JSON.stringify(name)}</span>
+        <span className="tilde-session-json-key">{JSON.stringify(name)}</span>
         {": "}
       </>
     );
   if (value === null || typeof value !== "object") {
     return (
-      <div className="comma-session-json-value" data-key={name}>
+      <div className="tilde-session-json-value" data-key={name}>
         {prefix}
         <span data-json-type={value === null ? "null" : typeof value}>
           {JSON.stringify(value)}
         </span>
-        {comma && ","}
+        {tilde && ","}
       </div>
     );
   }
@@ -56,12 +56,12 @@ function JsonNode({
         {prefix}
         {start}
         {end}
-        {comma && ","}
+        {tilde && ","}
       </div>
     );
   return (
     <details
-      className="comma-session-json-node"
+      className="tilde-session-json-node"
       data-key={name}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
@@ -69,23 +69,23 @@ function JsonNode({
       <summary>
         {prefix}
         {open ? start : `${start}…${end} (${children.length})`}
-        {!open && comma && ","}
+        {!open && tilde && ","}
       </summary>
       {open && (
         <>
-          <div className="comma-session-json-children">
+          <div className="tilde-session-json-children">
             {children.map(([key, child], index) => (
               <JsonNode
                 key={key}
                 name={array ? undefined : key}
                 value={child}
-                comma={index < children.length - 1}
+                tilde={index < children.length - 1}
               />
             ))}
           </div>
           <div>
             {end}
-            {comma && ","}
+            {tilde && ","}
           </div>
         </>
       )}

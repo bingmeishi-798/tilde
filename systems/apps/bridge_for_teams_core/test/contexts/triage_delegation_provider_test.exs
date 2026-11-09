@@ -926,7 +926,7 @@ defmodule BridgeForTeams.TriageDelegationProviderTest do
     assert {:ok, :triage} = ThreadRouteOwner.claim_triage(route_scope, identity)
 
     base = %{
-      "schema" => "comma.triage-product-obligation.v1",
+      "schema" => "tilde.triage-product-obligation.v1",
       "namespace" => namespace,
       "fence_key" => "provider-fence://#{run_id}",
       "run_id" => run_id,
@@ -977,7 +977,7 @@ defmodule BridgeForTeams.TriageDelegationProviderTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,

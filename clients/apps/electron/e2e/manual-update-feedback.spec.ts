@@ -7,8 +7,8 @@ type UpdateTestState = typeof globalThis & {
   finishManualUpdate?: () => void;
   finishManualDownload?: () => void;
   appliedUpdates?: UpdateInfo[];
-  /** Main's scripted update feed (`COMMA_ELECTRON_E2E_UPDATE_FEED=scripted`). */
-  commaE2eUpdateFeed?: {
+  /** Main's scripted update feed (`TILDE_ELECTRON_E2E_UPDATE_FEED=scripted`). */
+  tildeE2eUpdateFeed?: {
     script(feed: {
       status(): unknown;
       check(): Promise<UpdateInfo | null>;
@@ -20,10 +20,10 @@ type UpdateTestState = typeof globalThis & {
 
 const release: UpdateInfo = {
   TargetFullRelease: {
-    PackageId: "comma",
+    PackageId: "tilde",
     Version: "0.0.2",
     Type: "Full",
-    FileName: "comma.nupkg",
+    FileName: "tilde.nupkg",
     SHA1: "test",
     SHA256: "test",
     Size: 1,
@@ -40,7 +40,7 @@ const release: UpdateInfo = {
 // download and restart keep the native menu, utility core and renderer connected.
 // app-updates.test.ts owns scheduling; AutomaticUpdates.test.tsx owns automatic offers.
 test.describe(() => {
-  test.use({ sharedElectronEnv: { COMMA_ELECTRON_E2E_UPDATE_FEED: "scripted" } });
+  test.use({ sharedElectronEnv: { TILDE_ELECTRON_E2E_UPDATE_FEED: "scripted" } });
   test(
     "manual update check downloads and applies the offered release through Main",
     { tag: "@shared-app" },
@@ -50,7 +50,7 @@ test.describe(() => {
       try {
         sharedElectron.useApi(apiStub.server);
         await sharedElectron.signIn({
-          email: "update-feedback@comma.local",
+          email: "update-feedback@tilde.local",
           userId: apiStub.userId,
         });
         await expect(
@@ -68,8 +68,8 @@ test.describe(() => {
         await app.evaluate((_, update) => {
           const state = globalThis as UpdateTestState;
           state.appliedUpdates = [];
-          state.commaE2eUpdateFeed!.script({
-            status: () => ({ configured: true, productName: "Comma" }),
+          state.tildeE2eUpdateFeed!.script({
+            status: () => ({ configured: true, productName: "Tilde" }),
             check: () =>
               new Promise<UpdateInfo | null>((resolveCheck) => {
                 state.finishManualUpdate = () => resolveCheck(update);

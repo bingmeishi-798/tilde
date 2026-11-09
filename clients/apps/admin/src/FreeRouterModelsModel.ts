@@ -2,9 +2,9 @@
 import { Effect, FiberHandle, SubscriptionRef } from "effect";
 import { AdminApi, type FreeRouterPolicy } from "./adminApi";
 import { makeConfirmation, makeFailures, type Confirmation } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
-export const updateFreeRouterModelsConfirmation = "update-free-router-models:comma";
+export const updateFreeRouterModelsConfirmation = "update-free-router-models:tilde";
 const maxModels = 100;
 
 export type FreeRouterModel = FreeRouterPolicy["models"][number];

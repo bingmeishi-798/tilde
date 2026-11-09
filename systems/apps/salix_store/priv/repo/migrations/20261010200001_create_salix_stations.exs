@@ -4,8 +4,8 @@ defmodule SalixStore.Repo.Migrations.CreateSalixStations do
   # The station roster Salix keeps as the stations' control plane
   # (`SalixStore.Stations`): the stations of each Group, the keys that sign
   # member credentials, and the credentials taken back, with the semantics of
-  # comma_stations, comma_station_signing_keys and comma_station_revocations.
-  # Expand-only: new tables, which Comma migration 20261010200002 fills.
+  # tilde_stations, tilde_station_signing_keys and tilde_station_revocations.
+  # Expand-only: new tables, which Tilde migration 20261010200002 fills.
   def change do
     # A still.fail station of a Group. The id is the hex Ed25519 public key
     # the station proves on every signed request. `enrolled_by` is the

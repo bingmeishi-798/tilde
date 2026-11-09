@@ -1,6 +1,6 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { act, renderHook } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { describe, expect, it, vi } from "vitest";
 import {
   useDismissedPanelTasks,
@@ -96,7 +96,7 @@ describe("chatTaskPanelDismissals", () => {
 
   it("hands acknowledgements kept in localStorage before the core to it once", async () => {
     window.localStorage.setItem(
-      "comma.chatTaskPanelDismissed",
+      "tilde.chatTaskPanelDismissed",
       JSON.stringify(["cnv-1"])
     );
     const { core } = dismissals();
@@ -104,6 +104,6 @@ describe("chatTaskPanelDismissals", () => {
     expect(core.sentTo("marks.mark")).toEqual([
       { kind: "chatTaskDismissed", ids: ["cnv-1"] },
     ]);
-    expect(window.localStorage.getItem("comma.chatTaskPanelDismissed")).toBeNull();
+    expect(window.localStorage.getItem("tilde.chatTaskPanelDismissed")).toBeNull();
   });
 });

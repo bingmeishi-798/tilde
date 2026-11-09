@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_file_applications",
+      "target_name": "tilde_file_applications",
       "sources": ["src/file_applications.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

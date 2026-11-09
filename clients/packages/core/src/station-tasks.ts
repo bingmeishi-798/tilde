@@ -1,5 +1,5 @@
 // The Tasks a workspace's stations host (chats on each station's own page), as the stations last reported them to
-// Comma (`GET /v1/comma/groups/:group/station-tasks`, Salix's Task index). Comma keeps no Message of them: this is a
+// Tilde (`GET /v1/tilde/groups/:group/station-tasks`, Salix's Task index). Tilde keeps no Message of them: this is a
 // list. The device keeps the last list read (`station_task`), so it shows at once, offline too; while shown the core
 // reads it again, and again whenever the workspace's task stream (tasks.ts, opened with `?with=station_tasks`) says the
 // stations changed their Tasks. A task list asked with `hosted` (tasks.ts) takes them in as its items, and is read for
@@ -8,11 +8,11 @@
 // Bounds: one read per shown workspace in flight, sent again only when the stream says the Tasks changed (conditional:
 // the answer is 304 when nothing did); a failed read is tried again after 1, 2, 4… up to 15 s while shown. The server
 // answers at most 500 Tasks.
-import { CoreError, topicKey, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, topicKey, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Result } from "effect";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { stationTasksSchema } from "./comma/schemas.ts";
+import { stationTasksSchema } from "./tilde/schemas.ts";
 import type {
   ProductInboxItem,
   StationTask,
@@ -60,9 +60,9 @@ export function taskStatusOf(status: string, asking: boolean | null = null): str
 /**
  * What a station-hosted Task cannot take from here, as its list item and its page say (`ProductInboxItem.unsupported`,
  * `ConversationProjection.unsupported`): it runs on stations alone (its own, or another computer's), not inside
- * Comma.
+ * Tilde.
  */
-export const HOSTED_UNSUPPORTED: TaskAction[] = ["comma"];
+export const HOSTED_UNSUPPORTED: TaskAction[] = ["tilde"];
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000];
 
 type Read = { live: boolean; failed: boolean; etag?: string };
@@ -122,7 +122,7 @@ export class StationTasks {
 
   /**
    * A Task's labels as its station answered a change of them: the device's copy shows them now, before the station's
-   * next report reaches Comma.
+   * next report reaches Tilde.
    */
   keepLabels(station: string, thread: string, labels: string[]): void {
     this.#patch(station, thread, { labels });
@@ -285,7 +285,7 @@ export class StationTasks {
       const answer = yield* ctx.api
         .get(
           account,
-          route`/v1/comma/groups/${group}/station-tasks`,
+          route`/v1/tilde/groups/${group}/station-tasks`,
           stationTasksSchema,
           read.etag,
           TIMEOUT_MS

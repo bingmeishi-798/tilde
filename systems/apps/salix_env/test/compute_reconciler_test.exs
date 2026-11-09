@@ -986,8 +986,8 @@ defmodule SalixEnv.ComputeReconcilerTest do
     settle_receive({:compute_host_request, _image_list_url, %{}})
     settle_receive({:compute_host_import_request, import_url, import_headers})
     assert String.ends_with?(import_url, "/compute.image.import")
-    assert {"x-comma-image-reference", fixture.image_reference} in import_headers
-    assert {"x-comma-archive-url", fixture.image["archiveUrl"]} in import_headers
+    assert {"x-tilde-image-reference", fixture.image_reference} in import_headers
+    assert {"x-tilde-archive-url", fixture.image["archiveUrl"]} in import_headers
     settle_receive({:compute_host_request, _image_list_after_import_url, %{}})
 
     assert {:ok, %{outcome: :pending}} =

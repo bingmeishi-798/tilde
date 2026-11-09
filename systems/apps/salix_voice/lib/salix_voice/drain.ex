@@ -6,7 +6,7 @@ defmodule SalixVoice.Drain do
   @moduledoc """
   End this node's calls before the pod stops (docs/messaging-voice.md).
 
-  `Comma.PodLifecycle.pre_stop/1` calls `drain/0` after readiness is withdrawn,
+  `Tilde.PodLifecycle.pre_stop/1` calls `drain/0` after readiness is withdrawn,
   so `SalixVoice.admit/1` already refuses new calls with `:draining`. Each
   local `CallActor` gets `{:voice_drain, from, ref}`: it asks the model to tell
   the caller that the call must end now, waits up to 5 s for the notice, and

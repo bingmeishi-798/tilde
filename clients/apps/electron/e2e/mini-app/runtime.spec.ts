@@ -14,8 +14,8 @@ import { build } from "esbuild";
 import { MAIN_SHUTDOWN_COMPLETE_LINE } from "../../src/main/e2e-shutdown-report";
 import { sharedBuildDir } from "../../../../e2e/helpers/shared-build";
 
-// The Comma app frame in Electron (design AFK-surf/Cue#4070 §7.1, §8): Main's
-// `comma-app` scheme serves the runtime, its network guard and window security
+// The Tilde app frame in Electron (design AFK-surf/Cue#4070 §7.1, §8): Main's
+// `tilde-app` scheme serves the runtime, its network guard and window security
 // hold the frame, and the preload stays in the top frame. What the runtime
 // does inside the frame is e2e/app-shell/mini-app-runtime.chromium.test.ts.
 
@@ -63,12 +63,12 @@ test.beforeAll(async () => {
       const runtime=require('./runtime.cjs');
       const fs=require('node:fs');
       process.on('exit',()=>fs.writeSync(1,${JSON.stringify(`${MAIN_SHUTDOWN_COMPLETE_LINE}\n`)}));
-      const report=(line)=>fs.appendFileSync(process.env.COMMA_APP_FIXTURE_LOG,line+'\\n');
+      const report=(line)=>fs.appendFileSync(process.env.TILDE_APP_FIXTURE_LOG,line+'\\n');
       process.on('unhandledRejection',(error)=>report('startup failed: '+(error&&error.stack||error)));
-      protocol.registerSchemesAsPrivileged([{scheme:'comma-app',privileges:{standard:true,secure:true}}]);
+      protocol.registerSchemesAsPrivileged([{scheme:'tilde-app',privileges:{standard:true,secure:true}}]);
       app.whenReady().then(async()=>{
         report('ready');
-        protocol.handle('comma-app',request=>request.url!==runtime.miniAppRuntimeUrl
+        protocol.handle('tilde-app',request=>request.url!==runtime.miniAppRuntimeUrl
           ?new Response('Not found',{status:404})
           :new Response(runtime.miniAppRuntimeDocument(),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':runtime.miniAppRuntimeCsp,'cache-control':'no-store'}}));
         installSessionSecurity(session.defaultSession);installDynamicUiNetworkSecurity(session.defaultSession);
@@ -83,7 +83,7 @@ test.beforeAll(async () => {
 });
 
 test.beforeEach(async () => {
-  directory = await electronTestDirectory("comma-app-test-");
+  directory = await electronTestDirectory("tilde-app-test-");
   requests = [];
   server = await startElectronTestServer((request, response) => {
     requests.push(`http ${request.url ?? ""}`);
@@ -109,7 +109,7 @@ async function launch() {
     args: [join(built, "main.cjs")],
     env: {
       ...(process.env as Record<string, string>),
-      COMMA_APP_FIXTURE_LOG: join(directory, "fixture.log"),
+      TILDE_APP_FIXTURE_LOG: join(directory, "fixture.log"),
     },
   });
   page = await app.firstWindow().catch(async (error: unknown) => {
@@ -143,7 +143,7 @@ async function mount(script: string) {
       if (
         opened ||
         event.source !== frame.contentWindow ||
-        event.data?.type !== "comma-app:ready"
+        event.data?.type !== "tilde-app:ready"
       )
         return;
       opened = true;
@@ -162,7 +162,7 @@ async function mount(script: string) {
       channel.port1.start();
       frame.contentWindow!.postMessage(
         {
-          type: "comma-app:init",
+          type: "tilde-app:init",
           init: {
             app: { id: "app-1", name: "Test app", version: 1 },
             viewer: null,
@@ -199,7 +199,7 @@ async function mount(script: string) {
     });
     const frame = document.createElement("iframe");
     frame.sandbox.add("allow-scripts", "allow-forms");
-    frame.src = "comma-app://runtime/";
+    frame.src = "tilde-app://runtime/";
     document.body.append(frame);
   }, script);
 }
@@ -215,13 +215,13 @@ test("an app frame has an opaque origin, no native bridge and no network", async
     await deny("https", () => fetch(${JSON.stringify(`${https}/leak`)}, { mode: "no-cors" }));
     await deny("websocket", () => new Promise((resolve, reject) => { const socket = new WebSocket(${JSON.stringify(`${http.replace("http:", "ws:")}/leak`)}); socket.onopen = resolve; socket.onerror = reject; }));
     await deny("image", () => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = reject; image.src = ${JSON.stringify(`${https}/image`)}; }));
-    await deny("scheme", () => fetch("comma-app://runtime/other"));
-    await deny("assets", () => fetch("assets://./v1/comma/workspaces"));
+    await deny("scheme", () => fetch("tilde-app://runtime/other"));
+    await deny("assets", () => fetch("assets://./v1/tilde/workspaces"));
     results.origin = self.origin;
-    results.bridge = typeof window.commaNative;
-    results.preload = typeof window.__commaNativePreload;
+    results.bridge = typeof window.tildeNative;
+    results.preload = typeof window.__tildeNativePreload;
     document.getElementById("out").textContent = "Started";
-    await comma.chat.draft(JSON.stringify(results));
+    await tilde.chat.draft(JSON.stringify(results));
   `);
   // The app's last step: everything it checked is in the draft it proposes.
   const draft = await page.evaluate(
@@ -241,9 +241,9 @@ test("an app frame has an opaque origin, no native bridge and no network", async
   await expect(page.frameLocator("iframe").locator("#out")).toHaveText("Started");
   expect(
     await page.frames()[1]!.evaluate(() => ({
-      bridge: typeof (window as unknown as { commaNative?: unknown }).commaNative,
-      preload: typeof (window as unknown as { __commaNativePreload?: unknown })
-        .__commaNativePreload,
+      bridge: typeof (window as unknown as { tildeNative?: unknown }).tildeNative,
+      preload: typeof (window as unknown as { __tildeNativePreload?: unknown })
+        .__tildeNativePreload,
     }))
   ).toEqual({ bridge: "undefined", preload: "undefined" });
   expect(requests).toEqual([]);
@@ -266,7 +266,7 @@ test("an app frame cannot navigate itself or the window", async () => {
     }
   }, target);
   expect(topNavigation).toBe("blocked");
-  expect(page.frames()[1]!.url()).toBe("comma-app://runtime/");
+  expect(page.frames()[1]!.url()).toBe("tilde-app://runtime/");
   expect(page.url()).toMatch(/^data:/);
   expect(requests).toEqual([]);
 });

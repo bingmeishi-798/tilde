@@ -62,8 +62,8 @@ export function readBrowserSessionFixture(origin: string, cookie: string | undef
   const token = cookie
     ?.split(";")
     .map((part) => part.trim())
-    .find((part) => part.startsWith("comma_session="))
-    ?.slice("comma_session=".length);
+    .find((part) => part.startsWith("tilde_session="))
+    ?.slice("tilde_session=".length);
   return (token && sessions.get(token)) || null;
 }
 
@@ -99,13 +99,13 @@ export function startSessionProjectionStub(identity: E2eSessionIdentity) {
     }
 
     const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
-    if (request.method === "GET" && path === "/v1/comma/auth/session") {
+    if (request.method === "GET" && path === "/v1/tilde/auth/session") {
       writeJson(response, createE2eSessionProjection(identity));
       return;
     }
     // The email sign-in, for an app that starts signed out (an Electron worker's shared app): any code signs in as
     // this identity.
-    if (request.method === "POST" && path === "/v1/comma/auth/email/login") {
+    if (request.method === "POST" && path === "/v1/tilde/auth/email/login") {
       request.resume();
       request.on("end", () =>
         writeJson(response, {
@@ -116,7 +116,7 @@ export function startSessionProjectionStub(identity: E2eSessionIdentity) {
       );
       return;
     }
-    if (request.method === "POST" && path === "/v1/comma/auth/email/verify") {
+    if (request.method === "POST" && path === "/v1/tilde/auth/email/verify") {
       request.resume();
       request.on("end", () =>
         writeJson(response, {
@@ -128,7 +128,7 @@ export function startSessionProjectionStub(identity: E2eSessionIdentity) {
     }
     if (
       request.method === "GET" &&
-      path === "/v1/comma/me/profile" &&
+      path === "/v1/tilde/me/profile" &&
       identity.profile
     ) {
       writeJson(response, accountProfile());
@@ -136,7 +136,7 @@ export function startSessionProjectionStub(identity: E2eSessionIdentity) {
     }
     if (
       request.method === "PATCH" &&
-      path === "/v1/comma/me/profile" &&
+      path === "/v1/tilde/me/profile" &&
       identity.profile
     ) {
       let body = "";
@@ -158,7 +158,7 @@ export function startSessionProjectionStub(identity: E2eSessionIdentity) {
       request.method === "GET" &&
       identity.profile?.avatarId &&
       identity.profile.avatarPngBase64 &&
-      path === `/v1/comma/me/avatar/${encodeURIComponent(identity.profile.avatarId)}`
+      path === `/v1/tilde/me/avatar/${encodeURIComponent(identity.profile.avatarId)}`
     ) {
       response.writeHead(200, {
         "cache-control": "private, max-age=31536000, immutable",
@@ -209,7 +209,7 @@ function setCorsHeaders(request: IncomingMessage, response: ServerResponse) {
     "access-control-allow-headers",
     reflectedCorsRequestHeaders(
       request.headers["access-control-request-headers"],
-      "authorization,content-type,x-comma-session-transport"
+      "authorization,content-type,x-tilde-session-transport"
     )
   );
   response.setHeader(

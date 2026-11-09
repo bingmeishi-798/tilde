@@ -21,7 +21,7 @@ export default mergeConfig(
       },
     ],
     // Use the production build flavor against the test's local API fixture.
-    define: { COMMA_DEFINED_API_BASE_URL: JSON.stringify(apiBaseUrl) },
+    define: { TILDE_DEFINED_API_BASE_URL: JSON.stringify(apiBaseUrl) },
     build: {
       rolldownOptions: {
         preserveEntrySignatures: "strict",

@@ -11,7 +11,7 @@ const replacementFixturePath = fileURLToPath(
 
 vi.mock("electron", () => ({
   app: {
-    getAppPath: vi.fn(() => "/comma"),
+    getAppPath: vi.fn(() => "/tilde"),
     isPackaged: false,
   },
   BrowserWindow: {
@@ -32,9 +32,9 @@ describe("NotchService host boundary", () => {
   it("spawns the native partner with locale/path only and no Main secrets", async () => {
     vi.stubEnv("PATH", "/usr/bin:/bin");
     vi.stubEnv("LANG", "en_US.UTF-8");
-    vi.stubEnv("COMMA_ELECTRON_STARTUP_SESSION_TOKEN", "fixture-bearer-secret");
-    vi.stubEnv("COMMA_SESSION_TOKEN", "main-bearer-secret");
-    vi.stubEnv("COMMA_API_BASE_URL", "https://api.comma.test");
+    vi.stubEnv("TILDE_ELECTRON_STARTUP_SESSION_TOKEN", "fixture-bearer-secret");
+    vi.stubEnv("TILDE_SESSION_TOKEN", "main-bearer-secret");
+    vi.stubEnv("TILDE_API_BASE_URL", "https://api.tilde.test");
     vi.stubEnv("NOTCH_ARBITRARY_SENTINEL", "must-not-cross");
 
     const host = new FakeNotchHost();
@@ -45,7 +45,7 @@ describe("NotchService host boundary", () => {
     const service = new NotchService({
       isSupportedPlatform: () => true,
       pathExists: () => true,
-      resolveHostPath: () => "/comma/NotchHost",
+      resolveHostPath: () => "/tilde/NotchHost",
       spawnHost,
     });
 
@@ -77,9 +77,9 @@ describe("NotchService host boundary", () => {
         ["LANG", "LC_ALL", "LC_CTYPE", "PATH"].includes(key)
       )
     ).toBe(true);
-    expect(host.environment.COMMA_ELECTRON_STARTUP_SESSION_TOKEN).toBeUndefined();
-    expect(host.environment.COMMA_SESSION_TOKEN).toBeUndefined();
-    expect(host.environment.COMMA_API_BASE_URL).toBeUndefined();
+    expect(host.environment.TILDE_ELECTRON_STARTUP_SESSION_TOKEN).toBeUndefined();
+    expect(host.environment.TILDE_SESSION_TOKEN).toBeUndefined();
+    expect(host.environment.TILDE_API_BASE_URL).toBeUndefined();
     expect(host.environment.NOTCH_ARBITRARY_SENTINEL).toBeUndefined();
     expect(JSON.stringify([configure, request])).not.toContain("secret");
 
@@ -191,7 +191,7 @@ describe("NotchService presentation settings", () => {
     const service = new NotchService({
       isSupportedPlatform: () => true,
       pathExists: () => true,
-      resolveHostPath: () => "/comma/NotchHost",
+      resolveHostPath: () => "/tilde/NotchHost",
       spawnHost: () => {
         const host = new FakeNotchHost();
         hosts.push(host);
@@ -228,7 +228,7 @@ describe("NotchService presentation settings", () => {
         method: "configure",
         payload: { compactSideWidth: 200 },
       });
-      // Both writers' scenes come back, without replaying the arrival comma.
+      // Both writers' scenes come back, without replaying the arrival tilde.
       await expect(host.nextRequest()).resolves.toMatchObject({
         method: "update",
         payload: {
@@ -375,7 +375,7 @@ describe("NotchService with Main's own Tasks", () => {
       isSupportedPlatform: () => true,
       locale: "zh-CN",
       pathExists: () => true,
-      resolveHostPath: () => "/comma/NotchHost",
+      resolveHostPath: () => "/tilde/NotchHost",
       spawnHost: () => {
         const host = new FakeNotchHost();
         hosts.push(host);

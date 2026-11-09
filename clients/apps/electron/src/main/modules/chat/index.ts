@@ -10,14 +10,14 @@ import type {
   ChatLeasedAttachLocalFilesInput,
   ChatLeasedTarget,
   ChatTarget,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type {
   ChatAppendedValue,
   ChatCommittedFilesValue,
   ChatIntakeRoom,
   Calls,
-} from "@comma/core/contract";
-import type { CoreClient } from "@comma/core-kernel/client";
+} from "@tilde/core/contract";
+import type { CoreClient } from "@tilde/core-kernel/client";
 
 /** How one attachment intake ended (`chat.intake.settle`). */
 export type ChatAttachmentIntakeOutcome = {
@@ -92,7 +92,7 @@ export class MainChat {
 
   #call<R>(name: string, params: unknown): Promise<R> {
     const client = this.#client();
-    if (!client) return Promise.reject(new Error("The Comma core is not running."));
+    if (!client) return Promise.reject(new Error("The Tilde core is not running."));
     return client.call(name, params) as Promise<R>;
   }
 

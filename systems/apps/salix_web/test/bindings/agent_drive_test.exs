@@ -19,7 +19,7 @@ defmodule Salix.Bindings.AgentDriveTest do
     {:ok, _} = DriveSettings.put_default(%{"base_url" => "http://127.0.0.1:1"})
 
     {:ok, _} =
-      DriveBindings.put(group_id, %{"org_slug" => "comma-abc", "api_key" => "synch_agent-token"})
+      DriveBindings.put(group_id, %{"org_slug" => "tilde-abc", "api_key" => "synch_agent-token"})
 
     previous = SystemsRuntime.get_env(:salix_web, :drive_req_options)
     SystemsRuntime.put_env(:salix_web, :drive_req_options, plug: {Req.Test, Salix.Drive.Files})
@@ -45,7 +45,7 @@ defmodule Salix.Bindings.AgentDriveTest do
       "size" => size,
       "mtime_ns" => 1_756_800_000_000_000_000,
       "versions" => 1,
-      "origin" => "laptop@default.comma-abc.sync.test",
+      "origin" => "laptop@default.tilde-abc.sync.test",
       "root" => "r",
       "all" => []
     }
@@ -54,12 +54,12 @@ defmodule Salix.Bindings.AgentDriveTest do
   test "operations reach the group's org with its key", %{group_id: group_id} do
     Req.Test.stub(Salix.Drive.Files, fn conn ->
       assert get_req_header(conn, "authorization") == ["Bearer synch_agent-token"]
-      assert String.starts_with?(conn.request_path, "/api/orgs/comma-abc/networks/default/browse")
+      assert String.starts_with?(conn.request_path, "/api/orgs/tilde-abc/networks/default/browse")
       params = URI.decode_query(conn.query_string)
-      assert params["space"] == "comma-drive"
+      assert params["space"] == "tilde-drive"
 
       case {conn.method, conn.request_path} do
-        {"GET", "/api/orgs/comma-abc/networks/default/browse/ls"} ->
+        {"GET", "/api/orgs/tilde-abc/networks/default/browse/ls"} ->
           assert params["path"] == "docs"
 
           Req.Test.json(conn, %{
@@ -67,13 +67,13 @@ defmodule Salix.Bindings.AgentDriveTest do
             "cursor" => ""
           })
 
-        {"GET", "/api/orgs/comma-abc/networks/default/browse/file"} ->
+        {"GET", "/api/orgs/tilde-abc/networks/default/browse/file"} ->
           send_resp(conn, 200, "hi")
 
-        {"PUT", "/api/orgs/comma-abc/networks/default/browse/file"} ->
+        {"PUT", "/api/orgs/tilde-abc/networks/default/browse/file"} ->
           Req.Test.json(conn, %{"root" => "r2", "size" => 3, "seq" => 7})
 
-        {"DELETE", "/api/orgs/comma-abc/networks/default/browse/file"} ->
+        {"DELETE", "/api/orgs/tilde-abc/networks/default/browse/file"} ->
           Req.Test.json(conn, %{"withdrawn" => true, "still_published" => false})
       end
     end)

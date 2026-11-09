@@ -1,6 +1,6 @@
 // Main's meeting commands as Effects: Main's answer, or the failure it named (`MeetingPortFailure`), or a HostError
 // when Main did not answer at all.
-import type { HostError } from "@comma/core-kernel";
+import type { HostError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { MeetingOp, MeetingOps, MeetingPorts } from "../host.ts";
 import { MeetingPortFailure } from "./errors.ts";

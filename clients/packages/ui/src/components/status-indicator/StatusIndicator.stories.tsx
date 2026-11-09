@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { HomeTaskCard } from "../home-tasks";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
 import type { TaskSummaryViewModel } from "../task-workspace";
 import { indicatorIdToTaskStatus, taskStatusToIndicatorId } from "./statusMapping";
 import { loadStatusIndicatorElement, StatusIndicator } from "./StatusIndicator";
@@ -30,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Dependency-free Web Component from [zanwei/status-indicator-web-component](https://github.com/zanwei/status-indicator-web-component), themed with Comma Storybook tokens.",
+          "Dependency-free Web Component from [zanwei/status-indicator-web-component](https://github.com/zanwei/status-indicator-web-component), themed with Tilde Storybook tokens.",
       },
     },
   },
@@ -163,7 +163,7 @@ export const WithTasks: Story = {
     docs: {
       description: {
         story:
-          "The indicator bound to task status buckets: `taskStatusToIndicatorId` / `indicatorIdToTaskStatus` map `TaskStatusBucket` values onto the indicator's segment ids, so selecting a segment filters the task cards. This is the binding the Comma home Tasks rail uses.",
+          "The indicator bound to task status buckets: `taskStatusToIndicatorId` / `indicatorIdToTaskStatus` map `TaskStatusBucket` values onto the indicator's segment ids, so selecting a segment filters the task cards. This is the binding the Tilde home Tasks rail uses.",
       },
     },
   },

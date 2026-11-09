@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SynchronicityState } from "@comma/native-bridge";
+import type { SynchronicityState } from "@tilde/native-bridge";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveAirDropVfsPath } from "../modules/airdrop/vfs-source";
 
@@ -21,15 +21,15 @@ afterEach(async () => {
   );
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "comma-airdrop-path-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-airdrop-path-"));
   roots.push(root);
   const localRoot = join(root, "Custom Drive");
   await mkdir(localRoot);
   const state = {
     status: "ready",
-    defaultSpace: "comma-drive",
+    defaultSpace: "tilde-drive",
     localRoot: "/unused-default",
-    spaces: [{ id: "comma-drive", sourcePath: localRoot }],
+    spaces: [{ id: "tilde-drive", sourcePath: localRoot }],
   } as SynchronicityState;
   return { root, localRoot, state, drive: { state: vi.fn(async () => state) } };
 }

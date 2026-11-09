@@ -1,8 +1,8 @@
-import type { DriveFile, DriveSpace, DriveValue } from "@comma/core/contract";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { render, screen, waitFor, within } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { Toaster } from "@comma/ui/components/toast";
+import type { DriveFile, DriveSpace, DriveValue } from "@tilde/core/contract";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { render, screen, waitFor, within } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { Toaster } from "@tilde/ui/components/toast";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resetDriveStoreForTest } from "../driveStore";
@@ -163,6 +163,60 @@ it("sorts by the header, and deletes the selection through the core", async () =
   expect(screen.queryByTestId("drive-selection-bar")).toBeNull();
 });
 
+it("deletes a large folder from its parent and retains the rest after a failed batch", async () => {
+  const drive = deviceDrive();
+  drive.spaces = [{ ...folderA, groupId: "grp_w1", remote: true }];
+  drive.files = Array.from({ length: 2001 }, (_, index) =>
+    file(`large-${index}`, `${index}.txt`, 1, { folderPath: "large/nested" })
+  );
+  const ids = drive.files.map((entry) => entry.id);
+  const first = { files: ids.slice(0, 1000), group: "grp_w1" };
+  const second = { files: ids.slice(1000, 2000), group: "grp_w1" };
+  const last = { files: ids.slice(2000), group: "grp_w1" };
+  const failSecond = Promise.withResolvers<void>();
+  let attempts = 0;
+  const { core, user } = renderDrive(drive, async (name, params) => {
+    if (name === "drive.delete") {
+      const batch = params.files as string[];
+      if (batch.length > 1000) throw new Error("Delete batch too large");
+      if (++attempts === 2) {
+        await failSecond.promise;
+        throw new Error("Delete failed");
+      }
+      const gone = new Set(batch);
+      drive.files = drive.files.filter((entry) => !gone.has(entry.id));
+    }
+    return null;
+  });
+
+  const folder = await screen.findByTestId("drive-folder-large");
+  await user.click(within(folder).getByRole("checkbox"));
+  await user.click(await screen.findByTestId("drive-delete-selected"));
+  const dialog = await screen.findByRole("dialog", { name: "Delete 2001 files?" });
+  expect(within(dialog).getByText("And 1981 more files")).toBeInTheDocument();
+  await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await waitFor(() =>
+    expect(within(dialog).getByRole("status")).toHaveTextContent("1000 of 2001")
+  );
+  expect(within(dialog).getByRole("button", { name: "Delete" })).toBeDisabled();
+  failSecond.resolve();
+  expect(await screen.findByTestId("tilde-drive-delete")).toHaveTextContent(
+    "1000 of 2001 files were confirmed deleted"
+  );
+  expect(core.sentTo("drive.delete")).toEqual([first, second]);
+  expect(screen.getByTestId("drive-selection-bar")).toHaveTextContent("1001 selected");
+
+  await user.click(screen.getByTestId("drive-delete-selected"));
+  await user.click(
+    within(await screen.findByRole("dialog", { name: "Delete 1001 files?" })).getByRole(
+      "button",
+      { name: "Delete" }
+    )
+  );
+  expect(await screen.findByText("Folder is empty")).toBeInTheDocument();
+  expect(core.sentTo("drive.delete")).toEqual([first, second, second, last]);
+});
+
 it("keeps files offline and deletes one from its row menu", async () => {
   const drive = deviceDrive();
   const { core, user } = renderDrive(drive, (name, params) => {
@@ -179,7 +233,7 @@ it("keeps files offline and deletes one from its row menu", async () => {
   });
   await openMenu(user, await screen.findByTestId("drive-file-pdf"));
   expect(await menuItems()).toEqual([
-    "Ask Comma",
+    "Ask Tilde",
     "Download",
     "Keep Offline",
     "Delete",
@@ -208,7 +262,7 @@ it("keeps files offline and deletes one from its row menu", async () => {
   const dialog = await screen.findByRole("dialog", { name: "Delete “Openai.pdf”?" });
   await user.click(within(dialog).getByRole("button", { name: "Delete" }));
   await waitFor(() => expect(screen.queryByTestId("drive-file-pdf")).toBeNull());
-  expect(await screen.findByTestId("comma-drive-delete")).toHaveTextContent(
+  expect(await screen.findByTestId("tilde-drive-delete")).toHaveTextContent(
     "“Openai.pdf” was removed from the space."
   );
 
@@ -217,14 +271,14 @@ it("keeps files offline and deletes one from its row menu", async () => {
   await user.click(within(screen.getByTestId("drive-file-logo")).getByRole("checkbox"));
   await openMenu(user, screen.getByTestId("drive-file-shot"));
   expect(await menuItems()).toEqual([
-    "Ask Comma",
+    "Ask Tilde",
     "Download all",
     "Keep Offline",
     "Delete",
   ]);
   await user.click(screen.getByRole("menuitem", { name: "Keep Offline" }));
   expect(
-    await screen.findByTestId("comma-drive-keep-offline-selection")
+    await screen.findByTestId("tilde-drive-keep-offline-selection")
   ).toHaveTextContent("2 files stay on this");
   expect(core.sentTo("drive.keepOffline")).toEqual([
     { files: ["pdf"], keepOffline: true },
@@ -251,7 +305,7 @@ it("deletes a space only after its name is typed", async () => {
     expect(screen.queryByTestId("drive-space-space-shared")).toBeNull()
   );
   expect(core.sentTo("drive.removeSpace")).toEqual([{ space: "space-shared" }]);
-  expect(await screen.findByTestId("comma-drive-stop-sharing")).toBeInTheDocument();
+  expect(await screen.findByTestId("tilde-drive-stop-sharing")).toBeInTheDocument();
 });
 
 it("adds a folder picked on this device as a space, and shows it", async () => {
@@ -274,7 +328,7 @@ it("adds a folder picked on this device as a space, and shows it", async () => {
     )
   );
   expect(core.sentTo("drive.addSpace")).toEqual([{}]);
-  expect(await screen.findByTestId("comma-drive-space-added")).toHaveTextContent(
+  expect(await screen.findByTestId("tilde-drive-space-added")).toHaveTextContent(
     "/Users/me/Photos"
   );
 });
@@ -311,7 +365,7 @@ it("renames a space and turns its sync on through the core", async () => {
   await user.click(
     within(screen.getByTestId("drive-space-sync-row-space-a")).getByRole("switch")
   );
-  expect(await screen.findByTestId("comma-drive-space-sync-space-a")).toHaveTextContent(
+  expect(await screen.findByTestId("tilde-drive-space-sync-space-a")).toHaveTextContent(
     "1 files copied to this"
   );
   expect(core.sentTo("drive.setSpaceSynced")).toEqual([
@@ -329,7 +383,7 @@ const system = (path: string, writable: boolean, hash?: string): DriveFile => {
     modifiedAt: 1_750_000_000_000,
     name: path.slice(slash + 1),
     sizeBytes: 10,
-    spaceId: "comma-system-files",
+    spaceId: "tilde-system-files",
     system: { kind: "vfs", group: GROUP, path: `/${path}`, hash },
     writable,
     ...(slash === -1 ? {} : { folderPath: path.slice(0, slash) }),
@@ -343,23 +397,23 @@ function webDrive(): DriveValue {
     devices: [],
     localSyncRoot: "",
     spaces: [
-      { id: "comma-drive", name: "Drive", remote: true, writable: false, synced: true },
-      { id: "comma-system-files", name: "", remote: true, writable: false },
+      { id: "tilde-drive", name: "Drive", remote: true, writable: false, synced: true },
+      { id: "tilde-system-files", name: "", remote: true, writable: false },
     ],
     files: [
-      file("comma-drive:a.txt", "a.txt", 3, {
+      file("tilde-drive:a.txt", "a.txt", 3, {
         deviceId: "",
-        spaceId: "comma-drive",
+        spaceId: "tilde-drive",
         writable: false,
       }),
-      file("comma-drive:b.txt", "b.txt", 3, {
+      file("tilde-drive:b.txt", "b.txt", 3, {
         deviceId: "",
-        spaceId: "comma-drive",
+        spaceId: "tilde-drive",
         writable: false,
       }),
-      file("comma-drive:c.txt", "c.txt", 3, {
+      file("tilde-drive:c.txt", "c.txt", 3, {
         deviceId: "",
-        spaceId: "comma-drive",
+        spaceId: "tilde-drive",
         writable: false,
       }),
       system("memory/semantic/user.md", true, "u1"),
@@ -368,6 +422,40 @@ function webDrive(): DriveValue {
   };
 }
 
+it("opens hosted media on desktop without offering unavailable local Drive actions", async () => {
+  const bridge = installNativeBridgeMock({ platform: "electron" });
+  const openStream = vi.spyOn(bridge.synchronicity, "openStream");
+  const drive = webDrive();
+  drive.spaces[0]!.writable = true;
+  drive.files = [
+    file("hosted-audio", "clip.mp3", 4, { deviceId: "", spaceId: "tilde-drive" }),
+  ];
+  const { core, user } = renderDrive(drive, (name) =>
+    name === "drive.read"
+      ? { bytes: new Uint8Array([1, 2, 3, 4]), mediaType: "audio/mpeg" }
+      : null
+  );
+  await screen.findByTestId("drive-file-hosted-audio");
+  render(
+    core.wrap(
+      <DrivePreviewPanel
+        fileId="hosted-audio"
+        onOpenBrowser={() => {}}
+        panelId="audio"
+      />
+    )
+  );
+
+  await waitFor(() =>
+    expect(core.sentTo("drive.read")).toEqual([{ file: "hosted-audio" }])
+  );
+  expect(openStream).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("drive-sync-trigger")).toBeNull();
+  expect(screen.getByTestId("drive-add-files")).toBeEnabled();
+  await openMenu(user, screen.getByTestId("drive-space-rail"));
+  expect(await menuItems()).toEqual(["Upload folder"]);
+});
+
 it("shows the Workspace's Drive read-only on the web, and downloads through the core", async () => {
   installNativeBridgeMock({ platform: "web" });
   vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:drive" }));
@@ -375,36 +463,124 @@ it("shows the Workspace's Drive read-only on the web, and downloads through the 
   const saved = vi.spyOn(HTMLAnchorElement.prototype, "download", "set");
   const { core, user } = renderDrive(webDrive(), (name, params) => {
     if (name !== "drive.download") return null;
-    if (params.file === "comma-drive:b.txt") throw new Error("gone");
+    if (params.file === "tilde-drive:b.txt") throw new Error("gone");
     return {
       transfer: `t-${String(params.file)}`,
       bytes: new TextEncoder().encode("abc"),
       mediaType: "text/plain",
     };
   });
-  await screen.findByTestId("drive-file-comma-drive:a.txt");
+  await screen.findByTestId("drive-file-tilde-drive:a.txt");
   // Nothing is uploaded, synced or removed here.
   expect(screen.getByRole("button", { name: "Add files" })).toBeDisabled();
-  expect(screen.queryByTestId("drive-space-sync-row-comma-drive")).toBeNull();
-  await openMenu(user, screen.getByTestId("drive-file-comma-drive:a.txt"));
-  expect(await menuItems()).toEqual(["Ask Comma", "Download"]);
+  expect(screen.queryByTestId("drive-space-sync-row-tilde-drive")).toBeNull();
+  await openMenu(user, screen.getByTestId("drive-file-tilde-drive:a.txt"));
+  expect(await menuItems()).toEqual(["Ask Tilde", "Download"]);
   await user.keyboard("{Escape}");
 
   await user.click(screen.getByRole("checkbox", { name: "Select all files" }));
   await user.click(await screen.findByTestId("drive-download-selected"));
   await waitFor(() =>
-    expect(screen.getByTestId("comma-drive-download-all")).toHaveTextContent(
+    expect(screen.getByTestId("tilde-drive-download-all")).toHaveTextContent(
       "2 files were downloaded; 1 could not be."
     )
   );
   expect(core.sentTo("drive.download")).toEqual([
-    { file: "comma-drive:a.txt" },
-    { file: "comma-drive:b.txt" },
-    { file: "comma-drive:c.txt" },
+    { file: "tilde-drive:a.txt" },
+    { file: "tilde-drive:b.txt" },
+    { file: "tilde-drive:c.txt" },
   ]);
   // The browser saves the bytes the core handed over.
   expect(saved.mock.calls.map(([name]) => name)).toEqual(["a.txt", "c.txt"]);
   expect(screen.queryByTestId("drive-selection-bar")).toBeNull();
+});
+
+it("sends the System Files upload action to the writable Drive root", async () => {
+  const drive = webDrive();
+  drive.spaces[0]!.writable = true;
+  const { core, user } = renderDrive(drive, (name) =>
+    name === "drive.uploadBytes" ? { uploaded: 1, failed: 0 } : null
+  );
+  await user.click(await screen.findByTestId("drive-space-tilde-system-files"));
+  expect(screen.getByTestId("drive-add-files")).toBeEnabled();
+  const input = document.querySelector<HTMLInputElement>(
+    'input[type="file"]:not([data-testid])'
+  )!;
+  const picked = new File(["x"], "a.txt");
+  Object.defineProperty(picked, "arrayBuffer", {
+    value: async () => new Uint8Array([120]).buffer,
+  });
+  await user.upload(input, picked);
+
+  await waitFor(() =>
+    expect(core.sentTo("drive.uploadBytes")).toEqual([
+      {
+        space: "tilde-drive",
+        files: [{ name: "a.txt", bytes: new Uint8Array([120]) }],
+      },
+    ])
+  );
+  expect(screen.getByTestId("drive-space-tilde-drive")).toHaveAttribute(
+    "data-selected",
+    "true"
+  );
+});
+
+it("keeps batch progress steady while the core rolls its file history", async () => {
+  const drive = webDrive();
+  drive.spaces[0]!.writable = true;
+  drive.transfers = Array.from({ length: 500 }, (_, index) => ({
+    id: `old-${index}`,
+    direction: "upload",
+    fileName: `old-${index}.txt`,
+    status: "success",
+  }));
+  const complete: (() => void)[] = [];
+  const { user } = renderDrive(drive, (name) =>
+    name === "drive.uploadBytes"
+      ? new Promise((resolve) =>
+          complete.push(() => resolve({ uploaded: 1, failed: 0 }))
+        )
+      : null
+  );
+  await screen.findByTestId("drive-file-tilde-drive:a.txt");
+  const input = document.querySelector<HTMLInputElement>(
+    'input[type="file"]:not([data-testid])'
+  )!;
+  const picks = ["a", "b", "c"].map((name) => {
+    const picked = new File([name], `${name}.txt`);
+    Object.defineProperty(picked, "arrayBuffer", {
+      value: async () => new Uint8Array([1]).buffer,
+    });
+    return picked;
+  });
+  await user.upload(input, picks);
+
+  const panel = screen.getByTestId("drive-transfer-panel");
+  const tab = screen.getByTestId("drive-transfer-tab-upload");
+  expect(tab).toHaveTextContent("Upload 0/3");
+  const progress = screen.getByRole("progressbar");
+  // The core caps its history at 500 rows, dropping finished ones as the batch lands.
+  drive.transfers = [
+    { id: "new", direction: "upload", fileName: "a.txt", status: "success" },
+    ...drive.transfers.slice(0, 499),
+  ];
+  complete[0]!();
+  await waitFor(() => expect(tab).toHaveTextContent("Upload 1/3"));
+  expect(screen.getByTestId("drive-transfer-panel")).toBe(panel);
+  expect(screen.getByTestId("drive-transfer-tab-upload")).toBe(tab);
+  expect(screen.getByRole("progressbar")).toBe(progress);
+  expect(screen.queryByTestId("drive-transfer-new")).toBeNull();
+
+  complete[1]!();
+  complete[2]!();
+  await waitFor(() =>
+    expect(screen.getByTestId("drive-transfer-tab-upload")).toHaveTextContent(
+      "Upload 3/3"
+    )
+  );
+  expect(screen.getByTestId("drive-transfer-panel")).toBe(panel);
+  expect(screen.getByTestId("drive-transfer-new")).toBeInTheDocument();
 });
 
 it("stages picked files with Main and has the core upload them; the panel shows the core's transfers", async () => {
@@ -452,7 +628,7 @@ it("stages picked files with Main and has the core upload them; the panel shows 
     ])
   );
   // A file Main could not keep is said at once; it never became a transfer.
-  expect(await screen.findByTestId("comma-drive-upload-failed")).toBeInTheDocument();
+  expect(await screen.findByTestId("tilde-drive-upload-failed")).toBeInTheDocument();
 
   const row = await screen.findByTestId("drive-transfer-t1");
   expect(row).toHaveAttribute("data-status", "error");
@@ -480,21 +656,21 @@ it("deletes a memory file in System Files, and asks again when the Router change
     drive.files = drive.files.filter((entry) => !gone.has(entry.id));
     return null;
   });
-  await user.click(await screen.findByTestId("drive-space-comma-system-files"));
+  await user.click(await screen.findByTestId("drive-space-tilde-system-files"));
   await user.click(await screen.findByTestId("drive-folder-imports"));
   await openMenu(
     user,
     await screen.findByTestId("drive-file-system:imports/REPORT.md")
   );
-  expect(await menuItems()).toEqual(["Ask Comma", "Download"]);
+  expect(await menuItems()).toEqual(["Ask Tilde", "Download"]);
   await user.keyboard("{Escape}");
 
-  await user.click(screen.getByTestId("drive-space-comma-system-files"));
+  await user.click(screen.getByTestId("drive-space-tilde-system-files"));
   await user.click(await screen.findByTestId("drive-folder-memory"));
   await user.click(await screen.findByTestId("drive-folder-semantic"));
   const row = await screen.findByTestId("drive-file-system:memory/semantic/user.md");
   await openMenu(user, row);
-  expect(await menuItems()).toEqual(["Ask Comma", "Download", "Delete"]);
+  expect(await menuItems()).toEqual(["Ask Tilde", "Download", "Delete"]);
   await user.click(screen.getByRole("menuitem", { name: "Delete" }));
   await user.click(
     within(await screen.findByRole("dialog", { name: "Delete “user.md”?" })).getByRole(
@@ -502,7 +678,7 @@ it("deletes a memory file in System Files, and asks again when the Router change
       { name: "Delete" }
     )
   );
-  expect(await screen.findByTestId("comma-drive-delete")).toHaveTextContent(
+  expect(await screen.findByTestId("tilde-drive-delete")).toHaveTextContent(
     "was not deleted"
   );
   expect(
@@ -544,7 +720,7 @@ it("edits a memory file in the preview, and saves over what the Router wrote onc
       });
     return { file: "system:memory/semantic/user.md" };
   });
-  await screen.findByTestId("drive-space-comma-system-files");
+  await screen.findByTestId("drive-space-tilde-system-files");
   render(
     core.wrap(
       <DrivePreviewPanel
@@ -563,7 +739,7 @@ it("edits a memory file in the preview, and saves over what the Router wrote onc
   await user.type(text, "Rewritten.");
   await user.click(screen.getByTestId("drive-file-editor-save"));
   expect(
-    await screen.findByTestId("comma-drive-save-system:memory/semantic/user.md")
+    await screen.findByTestId("tilde-drive-save-system:memory/semantic/user.md")
   ).toHaveTextContent("changed since you opened it");
   expect(screen.getByTestId("drive-file-editor-text")).toHaveValue("Rewritten.");
 
@@ -573,12 +749,12 @@ it("edits a memory file in the preview, and saves over what the Router wrote onc
   await user.click(screen.getByTestId("drive-file-editor-save"));
   await waitFor(() =>
     expect(
-      screen.getByTestId("comma-drive-save-system:memory/semantic/user.md")
+      screen.getByTestId("tilde-drive-save-system:memory/semantic/user.md")
     ).toHaveTextContent("Saved")
   );
   const bytes = new TextEncoder().encode("Rewritten.");
   const write = {
-    space: "comma-system-files",
+    space: "tilde-system-files",
     folderPath: "memory/semantic",
     name: "user.md",
     bytes,

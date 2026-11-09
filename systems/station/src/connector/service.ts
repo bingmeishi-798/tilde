@@ -62,7 +62,7 @@ export function stationPlace(data: string) {
       const id = loadKey(data).id;
       if (place.station !== id) throw new Error("the place names another station");
       if (typeof place.origin !== "string" || !place.origin || typeof place.workspace !== "string" || !place.workspace) throw new Error("the place names no workspace");
-      const next = placedState(place.origin, id, place, "comma");
+      const next = placedState(place.origin, id, place, "tilde");
       const now = readState(data);
       if (now && now.origin === next.origin && now.workspace === next.workspace && now.station === id && !now.removed_at) return;
       writeState(data, next);

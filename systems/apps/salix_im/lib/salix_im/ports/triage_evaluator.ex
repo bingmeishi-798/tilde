@@ -7,7 +7,7 @@ defmodule SalixIM.Ports.TriageEvaluator do
 
   M1 adapters may return opaque evaluator metadata. Native legacy evaluation
   returns proof v1 for a direct request or v2 for one authorized read followed
-  by a final request. Product evaluation returns `comma.triage-model-proof.v3`:
+  by a final request. Product evaluation returns `tilde.triage-model-proof.v3`:
   two requests select and render a contribution; one optional read before
   selection makes three requests. The render phase has no tools.
 

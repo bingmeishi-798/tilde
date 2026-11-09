@@ -53,8 +53,8 @@ audit.
   use a distinct previous-anchor-signed rotation message.
 - Suite unification never means key unification. Device, managed authority,
   registry freshness, PAKE, Iroh and artifact keys remain purpose-separated.
-- Internal mTLS admits the environment's Comma service class through its
-  dedicated client issuer. The reverse Gateway-to-Comma callback uses a separate
+- Internal mTLS admits the environment's Tilde service class through its
+  dedicated client issuer. The reverse Gateway-to-Tilde callback uses a separate
   credential. Workload SAN/SPIFFE admission remains deferred. It cannot replace
   the opposite-direction callback credential.
 - Post-quantum hybrid transport is threat-model driven. It is not a Phase 0–6
@@ -65,7 +65,7 @@ audit.
 Owner decision, 2026-09-30: use Cloud KMS plus existing mTLS. Keep separate
 server and client issuers per environment. Each root directly signs leaves.
 SOFTWARE RSA3072/SHA256 keys stay in KMS. Terraform owns key resources and IAM
-in `gcp-infra`. The `comma-release` tool uses Go `crypto/x509` for certificates
+in `gcp-infra`. The `tilde-release` tool uses Go `crypto/x509` for certificates
 and Smallstep's `cloudkms` library for KMS signing. It needs no separate signing
 binary or CA service.
 
@@ -116,7 +116,7 @@ an intermediate version serving. Production follows staging proof and promotion.
 TLS and protocol choices follow RFC 8446, RFC 9382 and RFC 8439; P-256
 signatures follow FIPS 186-5/SP 800-186.
 
-## Comma installation recovery proof
+## Tilde installation recovery proof
 
 The existing Host root proves possession when the original User logs in with a new Session.
 The independent expected value is the Host identity digest saved during the original installation exchange.
@@ -124,7 +124,7 @@ The installation owner verifies that identity and its P-256 SHA-256 low-S signat
 A cloud workspace owner alone cannot adopt another subject's installation. A root mismatch, revoked registration, or stale challenge fails closed.
 Local disposal also disables this proof for that exact registration. It does not revoke PersonalMesh membership or replace the root.
 
-The purpose is `agent-vmm/comma-recovery/1`. This endpoint cannot sign arbitrary payloads.
+The purpose is `agent-vmm/tilde-recovery/1`. This endpoint cannot sign arbitrary payloads.
 The server stores one 32-byte random nonce, authorization revision, new Session, original subject, and exact installation scope for 120 seconds.
 The canonical wire has newline-delimited purpose, then unpadded base64url UTF-8 values in this order:
 `audience`, `subject`, `session_id`, `tenant_id`, `group_id`, `scope_key`, `environment_id`, `operation_id`, `registration_id`, `nonce`.

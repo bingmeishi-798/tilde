@@ -1,6 +1,6 @@
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import type { ApplicationMenuCommand } from "@comma/native-bridge";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import type { ApplicationMenuCommand } from "@tilde/native-bridge";
 import { expect, it, vi } from "vitest";
 import { useHoldOnboardingOpen } from "../../onboarding/onboardingPresence";
 import {

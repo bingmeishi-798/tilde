@@ -1,4 +1,4 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   ArrowTopBottomIcon,
   BranchIcon,
@@ -8,20 +8,20 @@ import {
   ChevronRightSmallIcon,
   DevicesIcon,
   Filter2Icon,
-} from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import {
   FilterOptionsPanel,
   taskToolbarIconButtonClassName,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuTrigger,
   SubmenuTrigger,
-} from "@comma/ui/components/menu";
-import { motionDuration, spacing } from "@comma/ui/tokens";
+} from "@tilde/ui/components/menu";
+import { motionDuration, spacing } from "@tilde/ui/tokens";
 import { useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { drivePrimaryButton, driveSecondaryButton } from "./driveButtonStyles";
@@ -49,7 +49,7 @@ function DriveFilterPanel({
   selectedId: string;
   testId: string;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const visible = items.filter((item) =>
@@ -115,7 +115,7 @@ function DriveFilterMenu({
   originDeviceId: string;
   versionPolicy: DriveVersionPolicy;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const currentDeviceId = devices.find((device) => device.current)?.id;
   const isFiltered = originDeviceId !== currentDeviceId || versionPolicy !== "newest";
   const originDevice = devices.find((device) => device.id === originDeviceId);
@@ -238,6 +238,7 @@ export function DriveToolbar({
   onUploadFiles,
   onUploadFolder,
   originDeviceId,
+  uploadTargetName,
   versionPolicy,
   writable,
 }: {
@@ -256,10 +257,14 @@ export function DriveToolbar({
   onUploadFiles: () => void;
   onUploadFolder: () => void;
   originDeviceId: string;
+  uploadTargetName?: string | undefined;
   versionPolicy: DriveVersionPolicy;
   writable: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
+  const uploadLabel = uploadTargetName
+    ? messages.drive_toolbar_upload_to({ name: uploadTargetName })
+    : messages.drive_toolbar_add_files();
 
   return (
     <div className={cx("flex min-w-0 items-center justify-between gap-md", className)}>
@@ -303,9 +308,7 @@ export function DriveToolbar({
             data-testid="drive-add-files"
             isDisabled={!writable}
           >
-            <span className="px-xxs whitespace-nowrap">
-              {messages.drive_toolbar_add_files()}
-            </span>
+            <span className="px-xxs whitespace-nowrap">{uploadLabel}</span>
             <ChevronDownSmallIcon
               aria-hidden
               className="size-4 text-button-primary-fg"
@@ -316,7 +319,7 @@ export function DriveToolbar({
             placement="bottom end"
           >
             <Menu
-              aria-label={messages.drive_toolbar_add_files()}
+              aria-label={uploadLabel}
               onAction={(key) => {
                 if (key === "upload-folder") onUploadFolder();
                 else onUploadFiles();

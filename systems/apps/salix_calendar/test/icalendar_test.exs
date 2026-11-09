@@ -27,12 +27,12 @@ defmodule SalixCalendar.ICalendarTest do
   test "emits exactly one VTIMEZONE per TZID with DST observances, and folds/escapes correctly" do
     items = [
       event(
-        "urn:comma:calendar-item:cit1_a",
+        "urn:tilde:calendar-item:cit1_a",
         "Plan, review & ship",
         "2026-07-15T10:00:00",
         "America/Los_Angeles"
       ),
-      event("urn:comma:calendar-item:cit1_b", "与 XX 开会", "2026-09-01T19:00:00", "Asia/Tokyo")
+      event("urn:tilde:calendar-item:cit1_b", "与 XX 开会", "2026-09-01T19:00:00", "Asia/Tokyo")
     ]
 
     assert {:ok, ics} =
@@ -55,10 +55,10 @@ defmodule SalixCalendar.ICalendarTest do
     assert String.contains?(ics, "DTSTART;TZID=America/Los_Angeles:20260715T100000")
     assert String.contains?(ics, "DTSTART;TZID=Asia/Tokyo:20260901T190000")
 
-    # TEXT escaping of comma; private class; stable UID.
+    # TEXT escaping of tilde; private class; stable UID.
     assert String.contains?(ics, "SUMMARY:Plan\\, review & ship")
     assert String.contains?(ics, "CLASS:PRIVATE")
-    assert String.contains?(ics, "UID:urn:comma:calendar-item:cit1_b")
+    assert String.contains?(ics, "UID:urn:tilde:calendar-item:cit1_b")
 
     # Every folded physical line is <= 75 octets.
     assert Enum.all?(String.split(ics, "\r\n"), &(byte_size(&1) <= 75))

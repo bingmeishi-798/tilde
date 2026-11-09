@@ -25,7 +25,7 @@ defmodule SalixMeet.RouterSummaryTest do
        %{
          "version" => 2,
          "transcript" => String.duplicate("会", 16_010),
-         "captions_transcript" => "Comma planning",
+         "captions_transcript" => "Tilde planning",
          "asr_transcript" => "Q planning",
          "duration_seconds" => 660
        }}
@@ -69,7 +69,7 @@ defmodule SalixMeet.RouterSummaryTest do
       "group_id" => "summary-group",
       "meeting_agent_id" => "meeting-agent",
       "title" => "Standup",
-      "captions" => [%{"text" => "Comma planning"}],
+      "captions" => [%{"text" => "Tilde planning"}],
       "artifacts" => %{},
       "delivery" => %{}
     }
@@ -106,7 +106,7 @@ defmodule SalixMeet.RouterSummaryTest do
     assert {:ok, _} = RouterSummary.submit("summary-group", params)
     {:ok, %{"state" => state}, _} = Store.get(c.id)
     assert {:ok, summary} = Delivery.prepare_summary_for_delivery(c.id, state, c.claim)
-    assert summary["title"] == "Comma standup"
+    assert summary["title"] == "Tilde standup"
     assert summary["duration_minutes"] == 11
     {:ok, %{"state" => saved}, _} = Store.get(c.id)
     assert saved["summary"] == summary
@@ -153,7 +153,7 @@ defmodule SalixMeet.RouterSummaryTest do
       "meeting_id" => id,
       "request_id" => request["request_id"],
       "summary" => %{
-        "title" => "Comma standup",
+        "title" => "Tilde standup",
         "attendees" => [],
         "timeline" => [],
         "key_points" => ["Plan"],

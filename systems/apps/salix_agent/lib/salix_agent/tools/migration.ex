@@ -97,7 +97,7 @@ defmodule SalixAgent.Tools.Migration do
       "content" => %{
         "type" => "string",
         "description" =>
-          "Persona and standing instructions to append, written for Comma. At most 20000 bytes."
+          "Persona and standing instructions to append, written for Tilde. At most 20000 bytes."
       },
       "sources" => %{
         "type" => "array",
@@ -464,7 +464,7 @@ defmodule SalixAgent.Tools.Migration do
     unless requested_by_person?(ctx),
       do:
         raise(
-          "only a person writing in Comma can change this Agent's instructions; ask them to request the import there"
+          "only a person writing in Tilde can change this Agent's instructions; ask them to request the import there"
         )
 
     sources = List.wrap(args["sources"]) |> Enum.map(&to_string/1)
@@ -618,12 +618,12 @@ defmodule SalixAgent.Tools.Migration do
   # ---- helpers ----
 
   # Only a person writing in the app may change standing instructions; not a
-  # provider channel member, a schedule, a Loop or another agent. In Comma
+  # provider channel member, a schedule, a Loop or another agent. In Tilde
   # that person is the Workspace owner.
   defp requested_by_person?(ctx) do
     origin = Map.get(ctx, :trusted_origin) || Map.get(ctx, "trusted_origin")
 
-    match?({:comma_user, _}, SalixAgent.IFC.principal(origin)) and
+    match?({:tilde_user, _}, SalixAgent.IFC.principal(origin)) and
       SalixAgent.IFC.human_authored?(origin)
   end
 

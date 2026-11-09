@@ -2,14 +2,14 @@ services:
   # Dev Containers starts every active Compose service. Keep the release-image
   # path available for explicit diagnostics without building or starting it on
   # the source-mode developer path.
-  comma:
+  tilde:
     profiles: [release]
 
-  comma-migrate:
+  tilde-migrate:
     profiles: [release]
 
   devcontainer:
-    image: comma-devcontainer:local
+    image: tilde-devcontainer:local
     build:
       context: ..
       dockerfile: systems/devcontainer/Dockerfile
@@ -17,36 +17,36 @@ services:
     stdin_open: true
     tty: true
     environment:
-      COMMA_SUBSYSTEMS: salix,comma_product
-      COMMA_ENVIRONMENT: local
-      COMMA_SESSION_COOKIE_SECURE: "false"
-      COMMA_GOOGLE_WEB_CLIENT_ID: "${COMMA_GOOGLE_WEB_CLIENT_ID:-}"
-      COMMA_GOOGLE_ELECTRON_CLIENT_ID: "${COMMA_GOOGLE_ELECTRON_CLIENT_ID:-}"
-      COMMA_TELEGRAM_ENABLED: "${COMMA_TELEGRAM_ENABLED:-true}"
-      COMMA_TELEGRAM_BOT_TOKEN: "${COMMA_TELEGRAM_BOT_TOKEN:-comma-local-dev-bot-token}"
-      COMMA_TELEGRAM_BOT_USERNAME: "${COMMA_TELEGRAM_BOT_USERNAME:-CommaLocalBot}"
-      COMMA_TELEGRAM_PUBLIC_BASE_URL: "${COMMA_TELEGRAM_PUBLIC_BASE_URL:-http://127.0.0.1:4200}"
-      COMMA_TELEGRAM_WEBHOOK_SECRET: "${COMMA_TELEGRAM_WEBHOOK_SECRET:-comma-local-dev-webhook-secret-0001}"
-      COMMA_TELEGRAM_CLIENT_ID: "${COMMA_TELEGRAM_CLIENT_ID:-}"
-      COMMA_TELEGRAM_CLIENT_SECRET: "${COMMA_TELEGRAM_CLIENT_SECRET:-}"
-      COMMA_TELEGRAM_API_BASE_URL: "${COMMA_TELEGRAM_API_BASE_URL:-http://telegram-mock:43124}"
-      COMMA_LOCAL_RECOMMENDATION_MOCK: "true"
-      COMMA_REDIS_URL: redis://redis:6379/0
-      COMMA_MAIL_HOST: mailpit
-      COMMA_MAIL_PORT: "1025"
+      TILDE_SUBSYSTEMS: salix,tilde_product
+      TILDE_ENVIRONMENT: local
+      TILDE_SESSION_COOKIE_SECURE: "false"
+      TILDE_GOOGLE_WEB_CLIENT_ID: "${TILDE_GOOGLE_WEB_CLIENT_ID:-}"
+      TILDE_GOOGLE_ELECTRON_CLIENT_ID: "${TILDE_GOOGLE_ELECTRON_CLIENT_ID:-}"
+      TILDE_TELEGRAM_ENABLED: "${TILDE_TELEGRAM_ENABLED:-true}"
+      TILDE_TELEGRAM_BOT_TOKEN: "${TILDE_TELEGRAM_BOT_TOKEN:-tilde-local-dev-bot-token}"
+      TILDE_TELEGRAM_BOT_USERNAME: "${TILDE_TELEGRAM_BOT_USERNAME:-TildeLocalBot}"
+      TILDE_TELEGRAM_PUBLIC_BASE_URL: "${TILDE_TELEGRAM_PUBLIC_BASE_URL:-http://127.0.0.1:4200}"
+      TILDE_TELEGRAM_WEBHOOK_SECRET: "${TILDE_TELEGRAM_WEBHOOK_SECRET:-tilde-local-dev-webhook-secret-0001}"
+      TILDE_TELEGRAM_CLIENT_ID: "${TILDE_TELEGRAM_CLIENT_ID:-}"
+      TILDE_TELEGRAM_CLIENT_SECRET: "${TILDE_TELEGRAM_CLIENT_SECRET:-}"
+      TILDE_TELEGRAM_API_BASE_URL: "${TILDE_TELEGRAM_API_BASE_URL:-http://telegram-mock:43124}"
+      TILDE_LOCAL_RECOMMENDATION_MOCK: "true"
+      TILDE_REDIS_URL: redis://redis:6379/0
+      TILDE_MAIL_HOST: mailpit
+      TILDE_MAIL_PORT: "1025"
       # Test runs may reach these services (docs/testing.md#no-real-network).
-      COMMA_TEST_NETWORK_ALLOW: minio,redis,mailpit,postgres,clickhouse,llm-mock,telegram-mock
-      RELEASE_COOKIE: comma-dev-cookie
+      TILDE_TEST_NETWORK_ALLOW: minio,redis,mailpit,postgres,clickhouse,llm-mock,telegram-mock
+      RELEASE_COOKIE: tilde-dev-cookie
       SALIX_SNOWFLAKE_WORKER_ID: "0"
       SALIX_CONFIG_PATH: /etc/salix/config.json
-      MIX_BUILD_PATH: /var/lib/comma-dev/mix-build
-      MIX_DEPS_PATH: /var/lib/comma-dev/mix-deps
-      HEX_HOME: /var/lib/comma-dev/hex
-      REBAR_CACHE_DIR: /var/lib/comma-dev/rebar
-      CARGO_HOME: /var/lib/comma-dev/cargo-home
-      CARGO_TARGET_DIR: /var/lib/comma-dev/cargo-target
-      STILLFAIL_NATIVE_CACHE: /var/lib/comma-dev/native-cache
-      COMMA_TOOL_CACHE: /var/lib/comma-dev/tool-cache
+      MIX_BUILD_PATH: /var/lib/tilde-dev/mix-build
+      MIX_DEPS_PATH: /var/lib/tilde-dev/mix-deps
+      HEX_HOME: /var/lib/tilde-dev/hex
+      REBAR_CACHE_DIR: /var/lib/tilde-dev/rebar
+      CARGO_HOME: /var/lib/tilde-dev/cargo-home
+      CARGO_TARGET_DIR: /var/lib/tilde-dev/cargo-target
+      STILLFAIL_NATIVE_CACHE: /var/lib/tilde-dev/native-cache
+      TILDE_TOOL_CACHE: /var/lib/tilde-dev/tool-cache
       SYSTEMS_TEST_DB_HOST: postgres
     depends_on:
       minio-init:
@@ -64,46 +64,46 @@ services:
       telegram-mock:
         condition: service_healthy
     ports:
-      - "${COMMA_DEV_SALIX_PORT:-4000}:4000"
-      - "${COMMA_DEV_COMMA_PORT:-4200}:4200"
-      - "${COMMA_DEV_TRANSFER_PORT:-4400}:4400"
+      - "${TILDE_DEV_SALIX_PORT:-4000}:4000"
+      - "${TILDE_DEV_TILDE_PORT:-4200}:4200"
+      - "${TILDE_DEV_TRANSFER_PORT:-4400}:4400"
     volumes:
-      - ..:/workspace/Comma:cached
+      - ..:/workspace/Tilde:cached
       - ./config/compose-dev.json:/etc/salix/config.json:ro
-      - comma-dev-cache:/var/lib/comma-dev
+      - tilde-dev-cache:/var/lib/tilde-dev
       - type: volume
-        source: comma-dev-salix-agent-priv
-        target: /workspace/Comma/systems/apps/salix_agent/priv
+        source: tilde-dev-salix-agent-priv
+        target: /workspace/Tilde/systems/apps/salix_agent/priv
         volume:
           nocopy: true
       - type: bind
         source: ./apps/salix_agent/priv/model_catalog.json
-        target: /workspace/Comma/systems/apps/salix_agent/priv/model_catalog.json
+        target: /workspace/Tilde/systems/apps/salix_agent/priv/model_catalog.json
         read_only: true
       - type: bind
         source: ./apps/salix_agent/priv/dynamic_ui
-        target: /workspace/Comma/systems/apps/salix_agent/priv/dynamic_ui
+        target: /workspace/Tilde/systems/apps/salix_agent/priv/dynamic_ui
         read_only: true
       - type: volume
-        source: comma-dev-verified-kernel-lake
-        target: /workspace/Comma/systems/native/verified_kernel/.lake
+        source: tilde-dev-verified-kernel-lake
+        target: /workspace/Tilde/systems/native/verified_kernel/.lake
         volume:
           nocopy: true
       - type: volume
-        source: comma-dev-verified-kernel-build
-        target: /workspace/Comma/systems/native/verified_kernel/.native
+        source: tilde-dev-verified-kernel-build
+        target: /workspace/Tilde/systems/native/verified_kernel/.native
         volume:
           nocopy: true
       - type: volume
-        source: comma-dev-verified-kernel-priv
-        target: /workspace/Comma/systems/native/verified_kernel/priv
+        source: tilde-dev-verified-kernel-priv
+        target: /workspace/Tilde/systems/native/verified_kernel/priv
         volume:
           nocopy: true
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "test -f /var/lib/comma-dev/seed-ready && curl -fsS http://127.0.0.1:4000/health >/dev/null && curl -fsS http://127.0.0.1:4200/health >/dev/null",
+          "test -f /var/lib/tilde-dev/seed-ready && curl -fsS http://127.0.0.1:4000/health >/dev/null && curl -fsS http://127.0.0.1:4200/health >/dev/null",
         ]
       interval: 2s
       timeout: 3s
@@ -112,8 +112,8 @@ services:
     restart: "no"
 
 volumes:
-  comma-dev-cache:
-  comma-dev-salix-agent-priv:
-  comma-dev-verified-kernel-lake:
-  comma-dev-verified-kernel-build:
-  comma-dev-verified-kernel-priv:
+  tilde-dev-cache:
+  tilde-dev-salix-agent-priv:
+  tilde-dev-verified-kernel-lake:
+  tilde-dev-verified-kernel-build:
+  tilde-dev-verified-kernel-priv:

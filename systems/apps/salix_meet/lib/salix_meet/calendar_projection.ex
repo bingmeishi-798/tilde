@@ -213,7 +213,7 @@ defmodule SalixMeet.CalendarProjection do
   @spec meeting_id(map(), map()) :: String.t()
   def meeting_id(group, event) do
     payload = [
-      "comma-calendar-occurrence-v1",
+      "tilde-calendar-occurrence-v1",
       trim(group["tenant_id"]),
       trim(group["group_id"]),
       event["occurrence_ref"]

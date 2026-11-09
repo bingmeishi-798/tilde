@@ -1,8 +1,8 @@
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ConversationThread } from "../thread/ConversationThread";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 
 const messages: ChatMessage[] = ["first", "second", "third"].map((id, index) => ({
   attachments: [],

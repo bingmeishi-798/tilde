@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 TLA_TOOLS_VERSION="1.7.4"
 TLA_TOOLS_SHA256="936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
-CACHE_DIR="${TLA_CACHE_DIR:-${HOME}/.cache/comma-tla}"
+CACHE_DIR="${TLA_CACHE_DIR:-${HOME}/.cache/tilde-tla}"
 JAR="${TLA_TOOLS_JAR:-${CACHE_DIR}/tla2tools-${TLA_TOOLS_VERSION}.jar}"
 
 if [ ! -f "$JAR" ]; then

@@ -89,12 +89,12 @@ test("Free Router models saves the edited list after review and reloads it", asy
   await expect(saveBar).toHaveCount(0);
   expect(writes.at(-1)).toMatchObject({
     method: "PUT",
-    path: "/v1/comma/admin/billing/free-router-models",
+    path: "/v1/tilde/admin/billing/free-router-models",
     body: {
       models: [{ provider: "openai", sku: "gpt-5.6-luna" }],
       revision: 0,
       reason: "Offer free Router calls",
-      confirmation: "update-free-router-models:comma",
+      confirmation: "update-free-router-models:tilde",
     },
   });
   await page.reload();
@@ -149,11 +149,11 @@ test("Guest mode creates a guest tenant, then enables and persists the policy", 
   await expect(tenant.getByText("tenant_guest_e2e_1")).toBeVisible();
   expect(writes.at(-1)).toMatchObject({
     method: "POST",
-    path: "/v1/comma/admin/guest-mode/tenant",
+    path: "/v1/tilde/admin/guest-mode/tenant",
     body: {
       revision: 0,
       reason: "Start guest trials",
-      confirmation: "create-guest-tenant:comma",
+      confirmation: "create-guest-tenant:tilde",
     },
   });
 
@@ -185,7 +185,7 @@ test("Guest mode creates a guest tenant, then enables and persists the policy", 
   ).toBeVisible();
   expect(writes.at(-1)).toMatchObject({
     method: "PUT",
-    path: "/v1/comma/admin/guest-mode",
+    path: "/v1/tilde/admin/guest-mode",
     body: {
       enabled: true,
       daily_creation_limit: 100,
@@ -194,7 +194,7 @@ test("Guest mode creates a guest tenant, then enables and persists the policy", 
       pow_difficulty: 16,
       revision: 1,
       reason: "Open guest trials",
-      confirmation: "update-guest-policy:comma",
+      confirmation: "update-guest-policy:tilde",
     },
   });
 
@@ -357,7 +357,7 @@ test("the standalone dashboard runs audited User and Billing operations", async 
 
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/Comma Admin/);
+  await expect(page).toHaveTitle(/Tilde Admin/);
   await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
   const accountTrigger = page.getByRole("button", {
@@ -390,12 +390,12 @@ test("the standalone dashboard runs audited User and Billing operations", async 
   await accountTrigger.click();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "Comma product" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Tilde product" })).toHaveAttribute(
     "target",
     "_blank"
   );
   await expect(page.getByRole("region", { name: "Admin summary" })).toHaveCount(0);
-  const usersTable = page.getByRole("table", { name: "Comma users" });
+  const usersTable = page.getByRole("table", { name: "Tilde users" });
   await expect(usersTable).toContainText("owner@example.com");
   await expect(usersTable).toContainText("Email OTP");
   await expect(usersTable).toContainText("Google");
@@ -476,11 +476,11 @@ test("the standalone dashboard runs audited User and Billing operations", async 
   await userPage.getByRole("tab", { name: "Sessions & devices" }).click();
   const sessions = userPage.getByTestId("admin-user-sessions");
   await expect(sessions.getByText("Web on macOS")).toBeVisible();
-  await expect(sessions.getByText("Comma Desktop on Windows")).toBeVisible();
+  await expect(sessions.getByText("Tilde Desktop on Windows")).toBeVisible();
   await expect(sessions.getByText(/Reported Web · Email OTP/)).toBeVisible();
-  await expect(sessions.getByText("Comma SSH", { exact: true })).toBeVisible();
+  await expect(sessions.getByText("Tilde SSH", { exact: true })).toBeVisible();
   await expect(sessions.getByText(/Reported SSH · SSH public key/)).toBeVisible();
-  await expect(sessions.getByText("Comma Android app", { exact: true })).toBeVisible();
+  await expect(sessions.getByText("Tilde Android app", { exact: true })).toBeVisible();
   await expect(sessions.getByText(/Reported Android · Google/)).toBeVisible();
 
   const webSessionCard = sessions
@@ -525,14 +525,14 @@ test("the standalone dashboard runs audited User and Billing operations", async 
     "Investigate a reported account issue",
     "person@example.com"
   );
-  await expect(userPage.getByText("comma_sess_support_e2e")).toBeVisible();
+  await expect(userPage.getByText("tilde_sess_support_e2e")).toBeVisible();
   // The account fails to reload after the command; the one-time token stays shown.
   await expect(
     userPage.getByRole("heading", { name: "Account couldn’t be loaded" })
   ).toBeVisible();
-  expect(await localStorageSnapshot(page)).not.toContain("comma_sess_support_e2e");
+  expect(await localStorageSnapshot(page)).not.toContain("tilde_sess_support_e2e");
   await userPage.getByRole("button", { name: "Done and clear" }).click();
-  await expect(userPage.getByText("comma_sess_support_e2e")).toHaveCount(0);
+  await expect(userPage.getByText("tilde_sess_support_e2e")).toHaveCount(0);
   await userPage.getByRole("button", { name: "Retry" }).click();
   await expect(userPage).toContainText("No default Workspace");
 
@@ -616,7 +616,7 @@ test("the standalone dashboard runs audited User and Billing operations", async 
     .getByRole("region", { name: "Workspace" })
     .getByRole("button", { name: "Refresh", exact: true })
     .click();
-  await expect(userPage).toContainText("comma_monthly@v1");
+  await expect(userPage).toContainText("tilde_monthly@v1");
   await expect(userPage.getByText("1,200")).toHaveCount(2);
 
   await userPage.getByRole("button", { name: "Issue credits" }).click();
@@ -654,7 +654,7 @@ test("the standalone dashboard runs audited User and Billing operations", async 
     "Apply the approved Workspace credit"
   );
 
-  drawer = page.getByRole("dialog", { name: "COMMA-INTERNAL" });
+  drawer = page.getByRole("dialog", { name: "TILDE-INTERNAL" });
   await expect(
     drawer.getByRole("table", { name: "Redemptions for code" })
   ).toContainText("billing_person_e2e");
@@ -669,7 +669,7 @@ test("the standalone dashboard runs audited User and Billing operations", async 
   await drawer.getByRole("button", { name: "Close", exact: true }).click();
 
   await expect(page.getByRole("table", { name: "Redeem codes" })).toContainText(
-    "COMMA-INTERNAL"
+    "TILDE-INTERNAL"
   );
 
   await page.getByRole("button", { name: "New code" }).click();
@@ -682,15 +682,15 @@ test("the standalone dashboard runs audited User and Billing operations", async 
   );
 
   drawer = page.getByRole("dialog", { name: "Code created" });
-  await expect(drawer.getByText("COMMA-NEW-ONE-TIME")).toBeVisible();
-  expect(await localStorageSnapshot(page)).not.toContain("COMMA-NEW-ONE-TIME");
+  await expect(drawer.getByText("TILDE-NEW-ONE-TIME")).toBeVisible();
+  expect(await localStorageSnapshot(page)).not.toContain("TILDE-NEW-ONE-TIME");
   await drawer.getByRole("button", { name: "Done and clear" }).click();
 
   expect(adminRequestHeaders.length).toBeGreaterThan(0);
   for (const headers of adminRequestHeaders) {
-    expect(headers["x-comma-expected-auth-session-id"]).toBe(sessionId);
-    expect(headers["x-comma-session-lifecycle-version"]).toBe("1");
-    expect(headers["x-comma-session-transport"]).toBe("cookie");
+    expect(headers["x-tilde-expected-auth-session-id"]).toBe(sessionId);
+    expect(headers["x-tilde-session-lifecycle-version"]).toBe("1");
+    expect(headers["x-tilde-session-transport"]).toBe("cookie");
     expect(headers.authorization).toBeUndefined();
   }
 
@@ -706,7 +706,7 @@ test("the standalone dashboard runs audited User and Billing operations", async 
   const creditWrite = writes.find((write) => write.path.endsWith("/workspace-credits"));
   expect(creditWrite?.body).toEqual(
     expect.objectContaining({
-      package_code: "comma_monthly",
+      package_code: "tilde_monthly",
       package_version: "v1",
       reason: "Issue the approved direct Workspace credit",
     })
@@ -741,7 +741,7 @@ test("a Workspace without a Worker shows and changes only its Router model", asy
 
   await page.goto("/");
 
-  const usersTable = page.getByRole("table", { name: "Comma users" });
+  const usersTable = page.getByRole("table", { name: "Tilde users" });
   await usersTable.getByRole("button", { name: "Open owner@example.com" }).click();
   const userPage = page.getByTestId("admin-user-page");
   await expect(
@@ -830,7 +830,7 @@ test("the overview shows sign-ups, guest usage and the latest operations", async
   const overview = page.getByTestId("admin-overview");
   await expect(overview).toContainText("Registered accounts");
   await expect(overview).toContainText("100");
-  await expect(overview).toContainText("Not counting 20 team accounts on comma.surf");
+  await expect(overview).toContainText("Not counting 20 team accounts on tilde.local");
   // New in the last 7 days: 8 + 3 + 9 + 5 + 4 + 6 + 7.
   await expect(overview).toContainText("42");
   await expect(overview.getByRole("listitem")).toHaveCount(14);
@@ -871,7 +871,7 @@ test("Billing applies a code to an account found by email, not by typed ids", as
   await drawer.getByLabel("Active code").selectOption("code_e2e");
   await drawer.getByRole("button", { name: "Review command" }).click();
   await confirmCommand(page, "Apply this redeem code?", "Apply the approved credit");
-  await expect(page.getByRole("dialog", { name: "COMMA-INTERNAL" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "TILDE-INTERNAL" })).toBeVisible();
   expect(writes.at(-1)?.body).toMatchObject({
     billing_account_id: "billing_person_e2e",
     product_owner_id: "wsp_person_e2e",
@@ -950,7 +950,7 @@ test("one-time secrets keep their drawers locked until the command settles", asy
 
   await page.goto("/");
 
-  const usersTable = page.getByRole("table", { name: "Comma users" });
+  const usersTable = page.getByRole("table", { name: "Tilde users" });
   await usersTable.getByRole("button", { name: "Open owner@example.com" }).click();
   const userPage = page.getByTestId("admin-user-page");
   await userPage.getByRole("button", { name: "Support session" }).click();
@@ -977,12 +977,12 @@ test("one-time secrets keep their drawers locked until the command settles", asy
   await expect(confirmation).toHaveCount(0);
   await expect(drawer).toHaveCount(0);
   await expect(
-    userPage.getByText("comma_sess_support_e2e", { exact: true })
+    userPage.getByText("tilde_sess_support_e2e", { exact: true })
   ).toHaveCount(1);
-  expect(await localStorageSnapshot(page)).not.toContain("comma_sess_support_e2e");
+  expect(await localStorageSnapshot(page)).not.toContain("tilde_sess_support_e2e");
   await userPage.getByRole("button", { name: "Done and clear" }).click();
   await expect(
-    userPage.getByText("comma_sess_support_e2e", { exact: true })
+    userPage.getByText("tilde_sess_support_e2e", { exact: true })
   ).toHaveCount(0);
 
   await page.getByRole("button", { name: "Redeem codes" }).click();
@@ -1003,11 +1003,11 @@ test("one-time secrets keep their drawers locked until the command settles", asy
   redeemCodeResponse.resolve();
   await expect(confirmation).toHaveCount(0);
   drawer = page.getByRole("dialog", { name: "Code created" });
-  await expect(drawer.getByText("COMMA-NEW-ONE-TIME", { exact: true })).toHaveCount(1);
-  expect(await localStorageSnapshot(page)).not.toContain("COMMA-NEW-ONE-TIME");
+  await expect(drawer.getByText("TILDE-NEW-ONE-TIME", { exact: true })).toHaveCount(1);
+  expect(await localStorageSnapshot(page)).not.toContain("TILDE-NEW-ONE-TIME");
   await drawer.getByRole("button", { name: "Done and clear" }).click();
   await expect(page.getByRole("dialog", { name: "Code created" })).toHaveCount(0);
-  await expect(page.getByText("COMMA-NEW-ONE-TIME", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("TILDE-NEW-ONE-TIME", { exact: true })).toHaveCount(0);
 });
 
 test("a command-scoped disabled 403 keeps the Admin shell available", async ({
@@ -1025,7 +1025,7 @@ test("a command-scoped disabled 403 keeps the Admin shell available", async ({
 
   await page.goto("/");
 
-  const usersTable = page.getByRole("table", { name: "Comma users" });
+  const usersTable = page.getByRole("table", { name: "Tilde users" });
   await usersTable.getByRole("button", { name: "Open owner@example.com" }).click();
   await page
     .getByTestId("admin-user-page")
@@ -1179,14 +1179,14 @@ test("OAuth client lifecycle keeps one-time secrets ephemeral", async ({ page })
   await expect(drawer).toContainText("Active");
 
   const oauthWrites = writes.filter((write) =>
-    write.path.startsWith("/v1/comma/admin/oauth-clients")
+    write.path.startsWith("/v1/tilde/admin/oauth-clients")
   );
   expect(oauthWrites.map((write) => `${write.method} ${write.path}`)).toEqual([
-    "POST /v1/comma/admin/oauth-clients",
-    "POST /v1/comma/admin/oauth-clients",
-    "POST /v1/comma/admin/oauth-clients/oauth_sync_e2e/rotate-secret",
-    "POST /v1/comma/admin/oauth-clients/oauth_sync_e2e/disable",
-    "POST /v1/comma/admin/oauth-clients/oauth_sync_e2e/enable",
+    "POST /v1/tilde/admin/oauth-clients",
+    "POST /v1/tilde/admin/oauth-clients",
+    "POST /v1/tilde/admin/oauth-clients/oauth_sync_e2e/rotate-secret",
+    "POST /v1/tilde/admin/oauth-clients/oauth_sync_e2e/disable",
+    "POST /v1/tilde/admin/oauth-clients/oauth_sync_e2e/enable",
   ]);
   for (const write of oauthWrites) {
     expect(write.body.reason).toEqual(expect.any(String));
@@ -1209,7 +1209,7 @@ test("a signed-out startup asks for the Session once and shows sign-in", async (
     }
     if (
       request.method() === "GET" &&
-      new URL(request.url()).pathname === "/v1/comma/auth/session"
+      new URL(request.url()).pathname === "/v1/tilde/auth/session"
     ) {
       sessionProbeCount += 1;
       await fulfillJson(route, { error: "unauthorized" }, 401, headers);
@@ -1220,8 +1220,8 @@ test("a signed-out startup asks for the Session once and shows sign-in", async (
 
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Sign in to Comma" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Comma can’t continue" })).toHaveCount(
+  await expect(page.getByRole("heading", { name: "Sign in to Tilde" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tilde can’t continue" })).toHaveCount(
     0
   );
   expect(sessionProbeCount).toBe(1);
@@ -1249,24 +1249,24 @@ test("signs in with an emailed code and opens the dashboard", async ({ page }) =
       );
     },
   });
-  await page.route(`${apiBaseUrl}/v1/comma/auth/**`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/auth/**`, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (request.method() === "OPTIONS" || path === "/v1/comma/auth/session") {
+    if (request.method() === "OPTIONS" || path === "/v1/tilde/auth/session") {
       await route.fallback();
       return;
     }
     const headers = corsHeaders(route);
     signIns.push({
       body: request.postDataJSON() as unknown,
-      expected: request.headers()["x-comma-expected-auth-session-id"],
+      expected: request.headers()["x-tilde-expected-auth-session-id"],
       path,
     });
-    if (path === "/v1/comma/auth/email/login") {
+    if (path === "/v1/tilde/auth/email/login") {
       await fulfillJson(route, { challenge_id: "challenge_e2e" }, 200, headers);
       return;
     }
-    if (path === "/v1/comma/auth/email/verify") {
+    if (path === "/v1/tilde/auth/email/verify") {
       signedIn = true;
       await fulfillJson(route, session, 200, headers);
       return;
@@ -1276,7 +1276,7 @@ test("signs in with an emailed code and opens the dashboard", async ({ page }) =
 
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Sign in to Comma" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Tilde" })).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill(adminSessionEmail);
   await page.getByRole("button", { name: "Send code" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -1291,7 +1291,7 @@ test("signs in with an emailed code and opens the dashboard", async ({ page }) =
     {
       body: { email: adminSessionEmail },
       expected: "none",
-      path: "/v1/comma/auth/email/login",
+      path: "/v1/tilde/auth/email/login",
     },
     {
       body: expect.objectContaining({
@@ -1300,7 +1300,7 @@ test("signs in with an emailed code and opens the dashboard", async ({ page }) =
         code: "123456",
       }),
       expected: "none",
-      path: "/v1/comma/auth/email/verify",
+      path: "/v1/tilde/auth/email/verify",
     },
   ]);
 });
@@ -1319,7 +1319,7 @@ test("a product 409 adopts the changed Cookie Session without an error screen", 
     writes: [],
     async sessionProbe(route, headers) {
       const expectedSessionId = route.request().headers()[
-        "x-comma-expected-auth-session-id"
+        "x-tilde-expected-auth-session-id"
       ];
       expectedSessionIds.push(expectedSessionId);
 
@@ -1362,9 +1362,9 @@ test("a product 409 adopts the changed Cookie Session without an error screen", 
   // Another tab moved the shared Cookie: admin reads for the old Session get 409.
   activeSessionId = replacementSessionId;
   const adminSessionIds: Array<string | undefined> = [];
-  await page.route(`${apiBaseUrl}/v1/comma/admin/**`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/admin/**`, async (route) => {
     const expectedSessionId = route.request().headers()[
-      "x-comma-expected-auth-session-id"
+      "x-tilde-expected-auth-session-id"
     ];
     adminSessionIds.push(expectedSessionId);
     if (
@@ -1383,7 +1383,7 @@ test("a product 409 adopts the changed Cookie Session without an error screen", 
   await expect(
     page.getByRole("heading", { name: "Redeem codes", level: 1 })
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Comma can’t continue" })).toHaveCount(
+  await expect(page.getByRole("heading", { name: "Tilde can’t continue" })).toHaveCount(
     0
   );
   expect(adminSessionIds).toContain(originalSessionId);
@@ -1395,7 +1395,7 @@ test("a product 409 adopts the changed Cookie Session without an error screen", 
     })
     .toBe(true);
   await expect.poll(() => adminSessionIds.at(-1)).toBe(replacementSessionId);
-  await expect(page.getByRole("heading", { name: "Comma can’t continue" })).toHaveCount(
+  await expect(page.getByRole("heading", { name: "Tilde can’t continue" })).toHaveCount(
     0
   );
 });
@@ -1503,7 +1503,7 @@ async function installSignedInAdmin(
           method: "google",
         },
       ],
-      name: "Comma Owner",
+      name: "Tilde Owner",
       status: "active",
       updated_at: 1_784_880_500,
     },
@@ -1511,9 +1511,9 @@ async function installSignedInAdmin(
   const codes: CodeRecord[] = [
     {
       code_type: "one_time_package",
-      display_prefix: "COMMA-INTERNAL",
+      display_prefix: "TILDE-INTERNAL",
       id: "code_e2e",
-      package_code: "comma_monthly",
+      package_code: "tilde_monthly",
       package_version: "v1",
       status: "active",
     },
@@ -1535,7 +1535,7 @@ async function installSignedInAdmin(
       action: "update_user",
       outcome: "succeeded",
       actor: {
-        type: "comma_user",
+        type: "tilde_user",
         user_id: "usr_admin_e2e",
         email: "owner@example.com",
       },
@@ -1629,7 +1629,7 @@ async function installSignedInAdmin(
           authenticated_at: 1_784_881_000,
           auth_method: "email_otp",
           client_kind: "electron",
-          device_label: "Comma Desktop on Windows",
+          device_label: "Tilde Desktop on Windows",
           expires_at: 4_102_444_800,
           id: "sess_desktop_e2e",
           last_seen_at: 1_784_881_150,
@@ -1666,20 +1666,20 @@ async function installSignedInAdmin(
   ]);
 
   await page.addInitScript(() => {
-    localStorage.setItem("comma.apiBaseUrl", "https://salix.comma.surf");
-    localStorage.removeItem("comma.sessionToken");
-    localStorage.removeItem("comma.userEmail");
-    localStorage.removeItem("comma.userAdmin");
+    localStorage.setItem("tilde.apiBaseUrl", "http://127.0.0.1:8081");
+    localStorage.removeItem("tilde.sessionToken");
+    localStorage.removeItem("tilde.userEmail");
+    localStorage.removeItem("tilde.userAdmin");
   });
 
   await page.context().addCookies([
     {
       httpOnly: true,
-      name: "comma_session",
+      name: "tilde_session",
       sameSite: "Lax",
       secure: false,
       url: apiBaseUrl,
-      value: "comma_sess_admin_e2e",
+      value: "tilde_sess_admin_e2e",
     },
   ]);
 
@@ -1719,8 +1719,8 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (url.pathname.startsWith("/v1/comma/admin/")) {
-      expect(request.url().startsWith(`${apiBaseUrl}/v1/comma/admin/`)).toBe(true);
+    if (url.pathname.startsWith("/v1/tilde/admin/")) {
+      expect(request.url().startsWith(`${apiBaseUrl}/v1/tilde/admin/`)).toBe(true);
       options.adminRequestHeaders.push(request.headers());
       if (options.forbidden) {
         await fulfillJson(route, { error: "forbidden" }, 403, headers);
@@ -1735,7 +1735,7 @@ async function installSignedInAdmin(
       }
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/auth/session") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/auth/session") {
       if (options.sessionProbe) {
         await options.sessionProbe(route, headers);
         return;
@@ -1758,7 +1758,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/audit-events") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/audit-events") {
       const action = url.searchParams.get("action");
       const actor = url.searchParams.get("actor_email");
       const targetId = url.searchParams.get("target_id");
@@ -1781,7 +1781,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/lookup") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/lookup") {
       const query = (url.searchParams.get("q") ?? "").trim().toLowerCase();
       const data = users
         .filter((user) => user.email.startsWith(query) || user.id === query)
@@ -1794,13 +1794,13 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/stats/users") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/stats/users") {
       await fulfillJson(
         route,
         {
           registered_total: 120,
           registered_team: 20,
-          team_email_domain: "comma.surf",
+          team_email_domain: "tilde.local",
           new_by_day: Array.from({ length: 14 }, (_, index) => ({
             date: `2026-10-${String(index + 1).padStart(2, "0")}`,
             count: [3, 5, 2, 0, 7, 4, 6, 8, 3, 9, 5, 4, 6, 7][index],
@@ -1812,12 +1812,12 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/oauth-clients") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/oauth-clients") {
       await fulfillJson(route, { data: oauthClients }, 200, headers);
       return;
     }
 
-    if (`${method} ${url.pathname}` === "POST /v1/comma/admin/oauth-clients") {
+    if (`${method} ${url.pathname}` === "POST /v1/tilde/admin/oauth-clients") {
       const body = request.postDataJSON() as {
         confidential: boolean;
         name: string;
@@ -1845,7 +1845,7 @@ async function installSignedInAdmin(
     }
 
     const oauthLifecycleMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/oauth-clients\/([^/]+)\/(rotate-secret|disable|enable)$/
+      /^\/v1\/tilde\/admin\/oauth-clients\/([^/]+)\/(rotate-secret|disable|enable)$/
     );
     if (method === "POST" && oauthLifecycleMatch) {
       const client = oauthClients.find((entry) => entry.id === oauthLifecycleMatch[1])!;
@@ -1864,7 +1864,7 @@ async function installSignedInAdmin(
     }
 
     if (
-      `${method} ${url.pathname}` === "GET /v1/comma/admin/compute/agent-vmm/overview"
+      `${method} ${url.pathname}` === "GET /v1/tilde/admin/compute/agent-vmm/overview"
     ) {
       await fulfillJson(
         route,
@@ -1886,7 +1886,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/compute/agent-vmm/nodes") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/compute/agent-vmm/nodes") {
       await fulfillJson(
         route,
         { data: [agentVmmNode(false)], has_more: false, next_cursor: null },
@@ -1898,7 +1898,7 @@ async function installSignedInAdmin(
 
     if (
       `${method} ${url.pathname}` ===
-      "GET /v1/comma/admin/compute/agent-vmm/nodes/registration-e2e"
+      "GET /v1/tilde/admin/compute/agent-vmm/nodes/registration-e2e"
     ) {
       await fulfillJson(route, agentVmmNode(true), 200, headers);
       return;
@@ -1906,7 +1906,7 @@ async function installSignedInAdmin(
 
     if (
       `${method} ${url.pathname}` ===
-      "POST /v1/comma/admin/compute/agent-vmm/commands/create_shell_workload/environment-e2e"
+      "POST /v1/tilde/admin/compute/agent-vmm/commands/create_shell_workload/environment-e2e"
     ) {
       const body = route.request().postDataJSON();
       expect(body.tenant_id).toBe("tenant-e2e");
@@ -1928,7 +1928,7 @@ async function installSignedInAdmin(
 
     if (
       `${method} ${url.pathname}` ===
-      "POST /v1/comma/admin/compute/agent-vmm/commands/disable_agent_vmm_registration/registration-e2e"
+      "POST /v1/tilde/admin/compute/agent-vmm/commands/disable_agent_vmm_registration/registration-e2e"
     ) {
       await fulfillJson(
         route,
@@ -1944,7 +1944,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/users") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/users") {
       const search = url.searchParams.get("query")?.toLowerCase();
       await fulfillJson(
         route,
@@ -1961,7 +1961,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "POST /v1/comma/admin/users") {
+    if (`${method} ${url.pathname}` === "POST /v1/tilde/admin/users") {
       const body = request.postDataJSON() as Record<string, string>;
       const created: UserRecord = {
         admin_access: {
@@ -1995,7 +1995,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    const userMatch = url.pathname.match(/^\/v1\/comma\/admin\/users\/([^/]+)$/);
+    const userMatch = url.pathname.match(/^\/v1\/tilde\/admin\/users\/([^/]+)$/);
     if (userMatch) {
       const user = users.find((entry) => entry.id === userMatch[1]);
       if (!user) {
@@ -2037,7 +2037,7 @@ async function installSignedInAdmin(
     }
 
     const accessMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/admin-access$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/admin-access$/
     );
     if (method === "PUT" && accessMatch) {
       const user = users.find((entry) => entry.id === accessMatch[1])!;
@@ -2052,7 +2052,7 @@ async function installSignedInAdmin(
     }
 
     const sessionListMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/sessions$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/sessions$/
     );
     if (method === "GET" && sessionListMatch) {
       // The server filters and sorts before it pages; the cursor here is an offset.
@@ -2095,7 +2095,7 @@ async function installSignedInAdmin(
     }
 
     const sessionRevokeMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/sessions\/([^/]+)\/revoke$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/sessions\/([^/]+)\/revoke$/
     );
     if (method === "POST" && sessionRevokeMatch) {
       const session = (sessions.get(sessionRevokeMatch[1]!) ?? []).find(
@@ -2111,7 +2111,7 @@ async function installSignedInAdmin(
     }
 
     const sessionRevokeAllMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/sessions\/revoke-all$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/sessions\/revoke-all$/
     );
     if (method === "POST" && sessionRevokeAllMatch) {
       let revokedCount = 0;
@@ -2126,7 +2126,7 @@ async function installSignedInAdmin(
     }
 
     const supportMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/support-sessions$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/support-sessions$/
     );
     if (method === "POST" && supportMatch) {
       const body = request.postDataJSON() as Record<string, unknown>;
@@ -2148,7 +2148,7 @@ async function installSignedInAdmin(
           id: "support_session_e2e",
           interaction_budget_remaining: body.budget,
           restricted: true,
-          token: "comma_sess_support_e2e",
+          token: "tilde_sess_support_e2e",
           tool_allowlist: [],
         },
         201,
@@ -2158,7 +2158,7 @@ async function installSignedInAdmin(
     }
 
     const workspaceMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/workspaces$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/workspaces$/
     );
     if (method === "GET" && workspaceMatch) {
       const userId = workspaceMatch[1]!;
@@ -2199,7 +2199,7 @@ async function installSignedInAdmin(
                 : [
                     {
                       id: "grant_person_e2e",
-                      package_code: "comma_monthly",
+                      package_code: "tilde_monthly",
                       package_version: "v1",
                       remaining_credits: 1200,
                       valid_from: "2026-07-01T00:00:00Z",
@@ -2211,13 +2211,13 @@ async function installSignedInAdmin(
                       ? [
                           {
                             id: "grant_admin_e2e",
-                            package_code: "comma_monthly",
+                            package_code: "tilde_monthly",
                             package_version: "v1",
                             remaining_credits: issuedWorkspaceCredits,
                             valid_from: "2026-07-28T08:00:00Z",
                             expires_at: "2099-08-01T00:00:00Z",
                             source_type: "manual_adjustment",
-                            source_id: "comma_admin:wsp_person_e2e",
+                            source_id: "tilde_admin:wsp_person_e2e",
                           },
                         ]
                       : []),
@@ -2245,7 +2245,7 @@ async function installSignedInAdmin(
     }
 
     const workspaceAgentModelsMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/workspaces\/agent-models$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/workspaces\/agent-models$/
     );
     if (method === "GET" && workspaceAgentModelsMatch) {
       if (!readyWorkspaces.has(workspaceAgentModelsMatch[1]!)) {
@@ -2305,7 +2305,7 @@ async function installSignedInAdmin(
     }
 
     const workspaceAgentModelUpdateMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/workspaces\/agent-models\/(router|worker)$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/workspaces\/agent-models\/(router|worker)$/
     );
     if (method === "PUT" && workspaceAgentModelUpdateMatch) {
       const role = workspaceAgentModelUpdateMatch[2] as "router" | "worker";
@@ -2339,7 +2339,7 @@ async function installSignedInAdmin(
     }
 
     const workspaceCreditsMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/users\/([^/]+)\/workspace-credits$/
+      /^\/v1\/tilde\/admin\/users\/([^/]+)\/workspace-credits$/
     );
     if (method === "POST" && workspaceCreditsMatch) {
       const body = request.postDataJSON() as Record<string, string>;
@@ -2353,11 +2353,11 @@ async function installSignedInAdmin(
             package_code: body.package_code,
             package_version: body.package_version,
             source_type: "manual_adjustment",
-            source_id: "comma_admin:wsp_person_e2e",
+            source_id: "tilde_admin:wsp_person_e2e",
             source_event_id: "audit_admin_grant_e2e",
             operator_snapshot: {
               id: "usr_admin_e2e",
-              type: "comma_admin_user",
+              type: "tilde_admin_user",
               reason: body.reason,
             },
             valid_from: "2026-07-28T08:00:00Z",
@@ -2381,7 +2381,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (url.pathname === "/v1/comma/admin/billing/free-router-models") {
+    if (url.pathname === "/v1/tilde/admin/billing/free-router-models") {
       if (method === "PUT") {
         const body = request.postDataJSON() as typeof freeRouterPolicy;
         if (body.revision !== freeRouterPolicy.revision) {
@@ -2394,7 +2394,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "POST /v1/comma/admin/guest-mode/tenant") {
+    if (`${method} ${url.pathname}` === "POST /v1/tilde/admin/guest-mode/tenant") {
       const body = request.postDataJSON() as { revision: number };
       if (body.revision !== guestPolicy.revision) {
         await fulfillJson(route, { error: "guest_policy_conflict" }, 409, headers);
@@ -2410,7 +2410,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (url.pathname === "/v1/comma/admin/guest-mode") {
+    if (url.pathname === "/v1/tilde/admin/guest-mode") {
       if (method === "PUT") {
         const body = request.postDataJSON() as typeof guestPolicy;
         if (body.revision !== guestPolicy.revision) {
@@ -2435,13 +2435,13 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/billing/redeem-codes") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/billing/redeem-codes") {
       await fulfillJson(route, { data: codes }, 200, headers);
       return;
     }
 
     if (
-      `${method} ${url.pathname}` === "GET /v1/comma/admin/billing/package-versions"
+      `${method} ${url.pathname}` === "GET /v1/tilde/admin/billing/package-versions"
     ) {
       await fulfillJson(
         route,
@@ -2452,10 +2452,10 @@ async function installSignedInAdmin(
               grant_period: "month",
               id: "package_e2e",
               kind: "one_time",
-              package_code: "comma_monthly",
-              package_name: "Comma Monthly",
+              package_code: "tilde_monthly",
+              package_name: "Tilde Monthly",
               status: "active",
-              surface: "comma",
+              surface: "tilde",
               version: "v1",
             },
           ],
@@ -2466,13 +2466,13 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "POST /v1/comma/admin/billing/redeem-codes") {
+    if (`${method} ${url.pathname}` === "POST /v1/tilde/admin/billing/redeem-codes") {
       const body = request.postDataJSON() as Record<string, string>;
       await options.createRedeemCodeGate;
       const created: CodeRecord & { code: string } = {
-        code: "COMMA-NEW-ONE-TIME",
+        code: "TILDE-NEW-ONE-TIME",
         code_type: "one_time_package",
-        display_prefix: "COMMA-NEW",
+        display_prefix: "TILDE-NEW",
         id: "code_new_e2e",
         package_code: body.package_code ?? "",
         package_version: body.package_version ?? "",
@@ -2484,7 +2484,7 @@ async function installSignedInAdmin(
     }
 
     if (
-      `${method} ${url.pathname}` === "POST /v1/comma/admin/billing/redeem-codes/apply"
+      `${method} ${url.pathname}` === "POST /v1/tilde/admin/billing/redeem-codes/apply"
     ) {
       const body = request.postDataJSON() as Record<string, string>;
       const redemption = {
@@ -2503,7 +2503,7 @@ async function installSignedInAdmin(
     }
 
     const disableMatch = url.pathname.match(
-      /^\/v1\/comma\/admin\/billing\/redeem-codes\/([^/]+)\/disable$/
+      /^\/v1\/tilde\/admin\/billing\/redeem-codes\/([^/]+)\/disable$/
     );
     if (method === "POST" && disableMatch) {
       const code = codes.find((entry) => entry.id === disableMatch[1])!;
@@ -2512,7 +2512,7 @@ async function installSignedInAdmin(
       return;
     }
 
-    if (`${method} ${url.pathname}` === "GET /v1/comma/admin/billing/redemptions") {
+    if (`${method} ${url.pathname}` === "GET /v1/tilde/admin/billing/redemptions") {
       const codeId = url.searchParams.get("redeem_code_id") || "";
       await fulfillJson(route, { data: redemptions.get(codeId) ?? [] }, 200, headers);
       return;
@@ -2636,7 +2636,7 @@ function corsHeaders(route: Route) {
     "access-control-allow-credentials": "true",
     "access-control-allow-headers":
       requestHeaders["access-control-request-headers"] ??
-      "content-type,x-comma-expected-auth-session-id,x-comma-session-lifecycle-version,x-comma-session-transport",
+      "content-type,x-tilde-expected-auth-session-id,x-tilde-session-lifecycle-version,x-tilde-session-transport",
     "access-control-allow-methods": "GET,POST,PATCH,PUT,OPTIONS",
     ...(origin ? { "access-control-allow-origin": origin } : {}),
     "cache-control": "no-store",

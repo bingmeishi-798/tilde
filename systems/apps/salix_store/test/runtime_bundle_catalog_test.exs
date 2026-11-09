@@ -19,7 +19,7 @@ defmodule SalixStore.RuntimeBundleCatalogTest do
       assert template.image["platform"] == "linux/arm64"
 
       assert template.image["archiveUrl"] ==
-               "https://comma-release.afk.surf/runtime-bundles/sha256/#{template.image["archiveSha256"]}.oci.tar"
+               "https://tilde-release.tilde.local/runtime-bundles/sha256/#{template.image["archiveSha256"]}.oci.tar"
     end
   end
 
@@ -44,12 +44,12 @@ defmodule SalixStore.RuntimeBundleCatalogTest do
              "class" => "station",
              "platform" => "linux/arm64",
              "manifest_digest" => digest,
-             "reference" => "comma.local/runtime/station@" <> digest,
+             "reference" => "tilde.local/runtime/station@" <> digest,
              "archive_sha256" =>
                "47721ddbed08259663f848ff30b14ca2f844ba8fcc7fb03f8f3074e64a76d4c5",
              "archive_size" => 8,
              "archive_url" =>
-               "https://comma-release.afk.surf/runtime-bundles/sha256/47721ddbed08259663f848ff30b14ca2f844ba8fcc7fb03f8f3074e64a76d4c5.oci.tar"
+               "https://tilde-release.tilde.local/runtime-bundles/sha256/47721ddbed08259663f848ff30b14ca2f844ba8fcc7fb03f8f3074e64a76d4c5.oci.tar"
            }
 
     assert materialized.spec["egress_mode"] == "public_internet"

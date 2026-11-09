@@ -13,8 +13,8 @@ defmodule BridgeForTeamsWeb.ServerReleaseDescriptorTest do
     {"salix-connect", "darwin-arm64", "salix-connect"},
     {"agent-vmm-host", "darwin-arm64", "Agent-VMM-Host.zip"},
     {"agent-vmm-host", "linux-arm64", "Agent-VMM-Host.tar.gz"},
-    {"computer-use-helper", "darwin-amd64", "comma-computer-use.tar.gz"},
-    {"computer-use-helper", "darwin-arm64", "comma-computer-use.tar.gz"}
+    {"computer-use-helper", "darwin-amd64", "tilde-computer-use.tar.gz"},
+    {"computer-use-helper", "darwin-arm64", "tilde-computer-use.tar.gz"}
   ]
   @build_id String.duplicate("a", 40)
 
@@ -38,7 +38,7 @@ defmodule BridgeForTeamsWeb.ServerReleaseDescriptorTest do
              ServerReleaseDescriptor.target("computer-use-helper", "darwin-arm64", root)
 
     assert helper.source =~
-             "/releases/#{@build_id}/computer-use-helper/darwin-arm64/comma-computer-use.tar.gz"
+             "/releases/#{@build_id}/computer-use-helper/darwin-arm64/tilde-computer-use.tar.gz"
   end
 
   test "missing Linux delivery does not disable the existing Mac target" do
@@ -84,7 +84,7 @@ defmodule BridgeForTeamsWeb.ServerReleaseDescriptorTest do
     assert %{"computer-use-helper" => %{"artifact_url" => url}} =
              MacMiniRelease.update_targets("darwin-arm64", target)
 
-    assert url =~ "/computer-use-helper/darwin-arm64/comma-computer-use.tar.gz"
+    assert url =~ "/computer-use-helper/darwin-arm64/tilde-computer-use.tar.gz"
   end
 
   test "fails closed on malformed descriptor authority fields" do
@@ -142,7 +142,7 @@ defmodule BridgeForTeamsWeb.ServerReleaseDescriptorTest do
     root =
       Path.join(
         System.tmp_dir!(),
-        "comma-descriptor-#{SystemsRuntime.Proc.unique_integer([:positive])}"
+        "tilde-descriptor-#{SystemsRuntime.Proc.unique_integer([:positive])}"
       )
 
     on_exit(fn -> File.rm_rf!(root) end)
@@ -159,7 +159,7 @@ defmodule BridgeForTeamsWeb.ServerReleaseDescriptorTest do
           "release_id" =>
             if(component == "agent-vmm-host", do: "agent-vmm-release-1", else: @build_id),
           "source" =>
-            "https://comma-release.example/server-install-artifacts/releases/#{@build_id}/#{component}/#{platform}/#{file}",
+            "https://tilde-release.example/server-install-artifacts/releases/#{@build_id}/#{component}/#{platform}/#{file}",
           "sha256" => Base.encode16(:crypto.hash(:sha256, bytes), case: :lower),
           "size" => byte_size(bytes)
         }

@@ -11,7 +11,7 @@ defmodule SalixSignalProto.Group.Change do
     then fetches the full state (section 5.3).
   * `build/2` encodes the actions of a change request (section 7).
 
-  Comma understands change epochs up to 7 (`max_epoch/0`). A change with a
+  Tilde understands change epochs up to 7 (`max_epoch/0`). A change with a
   higher epoch only advances the revision (section 4.6).
   """
 
@@ -25,7 +25,7 @@ defmodule SalixSignalProto.Group.Change do
 
   @max_epoch 7
 
-  @doc "The highest change epoch Comma understands; sent as `maxSupportedChangeEpoch`."
+  @doc "The highest change epoch Tilde understands; sent as `maxSupportedChangeEpoch`."
   def max_epoch, do: @max_epoch
 
   @doc """

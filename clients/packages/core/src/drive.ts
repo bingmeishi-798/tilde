@@ -2,12 +2,12 @@
 // Workspace whose network is not ready yet answers no zone; the node works on its own until then.
 //
 // Bounds: one status read and at most one enrollment per call.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import {
   synchronicityDeviceSchema,
   synchronicityStatusSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { Ctx } from "./ctx.ts";
 
 /**
@@ -21,17 +21,17 @@ export function enrollmentLabel(deviceName: string, nk: string): string {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "")
       .slice(0, 12) || "node";
-  const stem = (deviceName || "comma-desktop")
+  const stem = (deviceName || "tilde-desktop")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   const maxStemLength = 63 - suffix.length - 1;
-  const boundedStem = (stem || "comma-desktop")
+  const boundedStem = (stem || "tilde-desktop")
     .slice(0, maxStemLength)
     .replace(/-+$/g, "");
-  return `${boundedStem || "comma"}-${suffix}`;
+  return `${boundedStem || "tilde"}-${suffix}`;
 }
 
 /** Enrolls a node by its key in the Workspace's network: the zone that names it, or null while the network is not ready. */
@@ -49,7 +49,7 @@ export function enrollNode(
           .request(
             account,
             "GET",
-            "/v1/comma/me/synchronicity/status",
+            "/v1/tilde/me/synchronicity/status",
             synchronicityStatusSchema
           )
           .pipe(
@@ -60,7 +60,7 @@ export function enrollNode(
                     .request(
                       account,
                       "PUT",
-                      "/v1/comma/me/synchronicity/devices/current",
+                      "/v1/tilde/me/synchronicity/devices/current",
                       synchronicityDeviceSchema,
                       { label, nk }
                     )

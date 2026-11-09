@@ -21,7 +21,7 @@ const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 /** A connector as the desktop app starts it for attachments: read-only scope, run nonce, lifeline and shutdown file. */
 function scopedConnector(runNonce: string, cfg: Partial<ConnectorConfig> = {}) {
   return makeConnector({
-    name: "comma-desktop",
+    name: "tilde-desktop",
     parentLifelineFd: 3,
     root: tempDir(),
     runNonce,
@@ -94,7 +94,7 @@ test("TestLocalFileReadScopeAdvertisesMinimalCapabilities", async () => {
   await run(c.close());
 });
 
-test("TestCommaDesktopScopeChangesInPlaceWithoutProbingRuntimes", async () => {
+test("TestTildeDesktopScopeChangesInPlaceWithoutProbingRuntimes", async () => {
   const c = scopedConnector("55555555555555555555555555555555");
   assert.equal(c.currentScope(), SCOPE_LOCAL_FILE_READ);
   await run(c.setCurrentScope(""));

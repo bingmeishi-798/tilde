@@ -1,7 +1,7 @@
-import { ATTACHMENT_ACCEPT, type AttachmentUploadInput } from "@comma/core/chat";
-import { formatNumber, type CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
+import { ATTACHMENT_ACCEPT, type AttachmentUploadInput } from "@tilde/core/chat";
+import { formatNumber, type TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
 import {
   useCallback,
   useEffect,
@@ -174,7 +174,7 @@ export function useUploadFailureToast(
   onRetry: ((id: string) => void) | undefined,
   onRemove: ((id: string) => void) | undefined
 ) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const failedAttachments = attachments.filter(
     (attachment) => attachment.status === "failed"
   );
@@ -250,7 +250,7 @@ export function useUploadFailureToast(
 /** What an attachment's chip says under its name: its upload under way or failed, or its size. */
 export function attachmentMeta(
   attachment: Pick<IntakeUpload, "size" | "status">,
-  locale: CommaLocale,
+  locale: TildeLocale,
   uploadingLabel: string,
   uploadFailedLabel: string
 ) {
@@ -265,7 +265,7 @@ export function attachmentMeta(
   return formatAttachmentSize(attachment.size, locale);
 }
 
-function formatAttachmentSize(size: number | undefined, locale: CommaLocale) {
+function formatAttachmentSize(size: number | undefined, locale: TildeLocale) {
   if (size === undefined || !Number.isFinite(size) || size < 0) {
     return undefined;
   }

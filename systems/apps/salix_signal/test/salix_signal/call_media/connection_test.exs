@@ -1,11 +1,11 @@
 defmodule SalixSignal.CallMedia.ConnectionTest do
   require SystemsRuntime.Proc
 
-  # End to end on one host: a Comma caller connection and a Comma callee
+  # End to end on one host: a Tilde caller connection and a Tilde callee
   # connection run ICE over real UDP sockets, derive their SRTP keys from the
   # exchanged parameters (CRS-13 section 4), and exchange Opus audio and
   # control messages. The callee is the carrier of a real SalixVoice call
-  # with the fake model. This proves Comma agrees with itself end to end; it is
+  # with the fake model. This proves Tilde agrees with itself end to end; it is
   # not interoperability evidence (test levels 6 and 7 are).
   use SystemsClock.Case, async: false
 

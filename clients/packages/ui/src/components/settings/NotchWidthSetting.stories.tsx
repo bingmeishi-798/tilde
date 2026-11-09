@@ -32,7 +32,7 @@ const NotchSettingsStory = ({
             {
               id: "app.dock",
               title: "Show in dock",
-              description: "Keep Comma available in the macOS Dock.",
+              description: "Keep Tilde available in the macOS Dock.",
               control: { type: "toggle", defaultChecked: true },
             },
           ],

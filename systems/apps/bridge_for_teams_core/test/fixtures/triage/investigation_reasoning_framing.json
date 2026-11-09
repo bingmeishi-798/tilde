@@ -1,5 +1,5 @@
 {
-  "schema": "comma.triage-reasoning-probe.v1",
+  "schema": "tilde.triage-reasoning-probe.v1",
   "provenance": "Synthetic local production-path run triage-silent-live-r1; not a real incident or provider wire capture",
   "artifact": {
     "access_token": {

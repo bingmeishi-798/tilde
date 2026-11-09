@@ -1,6 +1,6 @@
 defmodule SalixWeb.VoiceSocket do
   @moduledoc """
-  `comma.voice.v1` session callbacks (docs/messaging-voice.md).
+  `tilde.voice.v1` session callbacks (docs/messaging-voice.md).
 
   VoiceHTTP runs the same callbacks in its streaming request process. Accepted
   uploads replace WebSocket pongs. Both carriers use the same CallActor,

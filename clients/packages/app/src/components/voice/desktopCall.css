@@ -1,6 +1,6 @@
 /* The desktop's call to the Router (DesktopCall.tsx): the phone button at the top right of Home's chat, and the call
    card over the chat from the same corner. */
-.comma-call-anchor {
+.tilde-call-anchor {
   position: relative;
   z-index: 20;
   display: inline-flex;
@@ -8,7 +8,7 @@
   height: 40px;
 }
 
-.comma-call-button {
+.tilde-call-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -23,22 +23,22 @@
   outline: none;
 }
 
-.comma-call-button[data-hovered] {
+.tilde-call-button[data-hovered] {
   background: var(--color-bg-secondary-hover);
   color: var(--color-fg-primary);
 }
 
-.comma-call-button[data-focus-visible] {
+.tilde-call-button[data-focus-visible] {
   box-shadow: var(--shadow-focus-gray);
 }
 
 /* Over everything in the window, at the phone button's corner. */
-.comma-call-float {
+.tilde-call-float {
   position: fixed;
   z-index: 60;
 }
 
-.comma-call-card {
+.tilde-call-card {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
@@ -53,17 +53,17 @@
   user-select: none;
 }
 
-.comma-call-card:active {
+.tilde-call-card:active {
   cursor: grabbing;
 }
 
-.comma-call-card-who {
+.tilde-call-card-who {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
 }
 
-.comma-call-card-avatar {
+.tilde-call-card-avatar {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -75,12 +75,12 @@
   background: var(--color-avatar-bg);
 }
 
-.comma-call-card-avatar > * {
+.tilde-call-card-avatar > * {
   width: 22px;
   height: 22px;
 }
 
-.comma-call-card-name {
+.tilde-call-card-name {
   overflow: hidden;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -88,19 +88,19 @@
   white-space: nowrap;
 }
 
-.comma-call-card-status {
+.tilde-call-card-status {
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-.comma-call-card-actions {
+.tilde-call-card-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-md);
 }
 
-.comma-call-card-mute,
-.comma-call-card-end {
+.tilde-call-card-mute,
+.tilde-call-card-end {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -111,41 +111,41 @@
   outline: none;
 }
 
-.comma-call-card-mute {
+.tilde-call-card-mute {
   background: var(--color-bg-tertiary);
   color: var(--color-fg-primary);
 }
 
-.comma-call-card-mute[data-hovered] {
+.tilde-call-card-mute[data-hovered] {
   background: var(--color-bg-quaternary-hover);
 }
 
-.comma-call-card-mute-on {
+.tilde-call-card-mute-on {
   background: var(--color-bg-primary-solid, var(--color-fg-primary));
   color: var(--color-bg-primary);
 }
 
-.comma-call-card-end {
+.tilde-call-card-end {
   background: var(--color-bg-error-solid);
   color: var(--color-fg-white);
 }
 
-.comma-call-card-end[data-hovered] {
+.tilde-call-card-end[data-hovered] {
   background: var(--color-button-primary-error-bg-hover);
 }
 
-.comma-call-card-mute[data-focus-visible],
-.comma-call-card-end[data-focus-visible] {
+.tilde-call-card-mute[data-focus-visible],
+.tilde-call-card-end[data-focus-visible] {
   box-shadow: var(--shadow-focus-gray);
 }
 
 /* The receiver turned on its side: the phones' hang-up glyph. */
-.comma-call-hang-up-icon {
+.tilde-call-hang-up-icon {
   transform: rotate(135deg);
 }
 
 /* Home's rail icon while a call is up. */
-.comma-sidebar-call-badge {
+.tilde-sidebar-call-badge {
   position: absolute;
   right: -4px;
   bottom: -4px;
@@ -159,7 +159,7 @@
   color: var(--color-fg-white);
 }
 
-.comma-sidebar-call-badge > svg {
+.tilde-sidebar-call-badge > svg {
   width: 9px;
   height: 9px;
 }

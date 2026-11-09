@@ -30,7 +30,7 @@ defmodule SalixStore.GuardETFTest do
           end)
     }
 
-    for term <- [state, {:comma_internal_session, 3, state}],
+    for term <- [state, {:tilde_internal_session, 3, state}],
         wrapper <- [:raw, :compressed, :zstd, :gzip] do
       raw = :erlang.term_to_binary(term, minor_version: 1)
 

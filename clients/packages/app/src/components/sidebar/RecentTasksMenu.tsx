@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { NativeSurfaceSuppressor } from "@comma/ui/components/native-surface/NativeSurfaceSuppressor";
-import { taskStatusIcon } from "@comma/ui/components/task-workspace";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { NativeSurfaceSuppressor } from "@tilde/ui/components/native-surface/NativeSurfaceSuppressor";
+import { taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import { useNavigate } from "@tanstack/react-router";
 import { Collection, Header, MenuSection } from "react-aria-components";
 import { ShellIconButton } from "../ShellIconButton";
@@ -17,7 +17,7 @@ const RECENT_TASK_LIMIT = 10;
  * suppressor swaps that view for a snapshot for as long as the menu is open.
  */
 export function RecentTasksMenu() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const { recent } = useSidebarTasks();
   const tasks = recent.slice(0, RECENT_TASK_LIMIT);
@@ -38,7 +38,7 @@ export function RecentTasksMenu() {
           renderEmptyState={() => (
             <div
               className="mx-sm px-md py-sm text-sm text-quaternary"
-              data-testid="comma-recent-tasks-empty"
+              data-testid="tilde-recent-tasks-empty"
             >
               {messages.shell_recent_tasks_empty()}
             </div>

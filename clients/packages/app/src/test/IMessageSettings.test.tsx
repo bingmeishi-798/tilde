@@ -1,9 +1,9 @@
-import type { IMessageValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
-import { installUiClock } from "@comma/ui/clock";
-import { createVirtualUiClock, type VirtualUiClock } from "@comma/ui/clock/virtual";
+import type { IMessageValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
+import { installUiClock } from "@tilde/ui/clock";
+import { createVirtualUiClock, type VirtualUiClock } from "@tilde/ui/clock/virtual";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { messagesLink } from "../components/imessage/IMessageSettings";
@@ -163,7 +163,7 @@ it("says why a start was refused", async () => {
   await t.user.click(screen.getByRole("button", { name: "Get code" }));
   expect(
     await screen.findByText(
-      "Comma could not use this account. Check the phone number or email and try again."
+      "Tilde could not use this account. Check the phone number or email and try again."
     )
   ).toBeVisible();
 });

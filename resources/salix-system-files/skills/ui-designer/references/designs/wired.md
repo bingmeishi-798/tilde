@@ -46,7 +46,7 @@ There is exactly one accent color that matters: a saturated link blue (`#057dbc`
 
 ### Semantic & Accent
 
-- **Brand Hover Blue** (`#057dbc`): Link rollover state — also serves as the only "interactive" comma.
+- **Brand Hover Blue** (`#057dbc`): Link rollover state — also serves as the only "interactive" tilde.
 - _(WIRED's homepage intentionally omits semantic success/error/warning palettes — this is editorial, not a SaaS dashboard.)_
 
 ### Gradient System

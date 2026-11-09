@@ -9,16 +9,16 @@
 // it has rested 1 s. One feed per group with kept conversations, reconnected after 1, 2, 4, 8 then 15 s; one read per
 // changed conversation at a time (the scheduler's key, background priority), with its validator (a 304 costs nothing).
 // A feed's resync reads again only the group's kept conversations, at most 64.
-import { CoreError, Priority } from "@comma/core-kernel";
+import { CoreError, Priority } from "@tilde/core-kernel";
 import { Effect, Result, type Fiber } from "effect";
 import { z } from "zod";
-import type { ChatTarget } from "@comma/chat-contract";
+import type { ChatTarget } from "@tilde/chat-contract";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
 import {
-  commaConversationSchema,
-  type CommaConversation,
-} from "../comma/api-schemas.ts";
+  tildeConversationSchema,
+  type TildeConversation,
+} from "../tilde/api-schemas.ts";
 import { API_LANE, type Ctx } from "../ctx.ts";
 import { readEvents } from "../sse.ts";
 import type { ChatConversationStore } from "./coordinator/hostContract.ts";
@@ -41,7 +41,7 @@ const KEPT_META = "chatKept";
 
 /** A conversation as the device keeps it. */
 type Kept = {
-  conversation: CommaConversation | undefined;
+  conversation: TildeConversation | undefined;
   serverMessages: ChatMessage[];
   /** The seq ranges of the kept messages that were read whole (`ConversationChannelState.history`). */
   ranges?: [number, number][];
@@ -292,7 +292,7 @@ export class ChatStore implements ChatConversationStore {
       Effect.gen({ self: this }, function* () {
         const body = yield* ctx.api.stream(
           account,
-          `${route`/v1/comma/groups/${group}/conversations/events`}?changes=1`
+          `${route`/v1/tilde/groups/${group}/conversations/events`}?changes=1`
         );
         backoff = 0;
         yield* readEvents(body, (value) =>
@@ -357,7 +357,7 @@ export class ChatStore implements ChatConversationStore {
   #refresh(account: Account, target: ChatTarget): void {
     if (this.#shown(target)) return;
     const ctx = this.#ctx;
-    const path = route`/v1/comma/groups/${target.groupId}/conversations/${target.conversationId}`;
+    const path = route`/v1/tilde/groups/${target.groupId}/conversations/${target.conversationId}`;
     const read = Effect.gen({ self: this }, function* () {
       const was = account.doc<Kept>(docName(target))?.value;
       if (!was) return;
@@ -365,7 +365,7 @@ export class ChatStore implements ChatConversationStore {
         ctx.api.get(
           account,
           `${path}?message_limit=${MAX_MESSAGES}`,
-          commaConversationSchema,
+          tildeConversationSchema,
           was.etag
         )
       );
@@ -411,7 +411,7 @@ export class ChatStore implements ChatConversationStore {
   }
 }
 
-function withoutMessages(conversation: CommaConversation): CommaConversation {
+function withoutMessages(conversation: TildeConversation): TildeConversation {
   return { ...conversation, messages: [] };
 }
 

@@ -10,9 +10,9 @@ Zocdoc has a developer API and an MCP server, but both are for approved
 partners. No public MCP URL exists, so do not invent one. Use one only if
 `mcp.list` already shows a Zocdoc binding.
 
-## Comma in-app browser
+## Tilde in-app browser
 
-zocdoc.com blocks datacenter browsers, so use the Comma in-app browser.
+zocdoc.com blocks datacenter browsers, so use the Tilde in-app browser.
 1. Search `https://www.zocdoc.com` by specialty or visit reason, ZIP code, and
    insurance plan.
 2. Compare providers: in-network status, rating, distance, video or in-person,

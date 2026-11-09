@@ -4,13 +4,13 @@ interface Env {
   };
 }
 
-const commaApiPrefix = "/v1";
+const tildeApiPrefix = "/v1";
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     const pathname = new URL(request.url).pathname;
 
-    if (pathname === commaApiPrefix || pathname.startsWith(`${commaApiPrefix}/`)) {
+    if (pathname === tildeApiPrefix || pathname.startsWith(`${tildeApiPrefix}/`)) {
       return Promise.resolve(
         Response.json(
           { error: "direct_api_origin_required" },

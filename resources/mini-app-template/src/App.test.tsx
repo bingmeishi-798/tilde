@@ -7,15 +7,15 @@ import {
   screen,
 } from "@testing-library/react";
 import { App } from "./App";
-import { createMockComma, type MockComma } from "./comma/mock";
+import { createMockTilde, type MockTilde } from "./tilde/mock";
 
-let mock: MockComma;
+let mock: MockTilde;
 
 beforeEach(() => {
-  mock = createMockComma({
+  mock = createMockTilde({
     viewer: { id: "v1", name: "Ada", avatarUrl: null, guest: false },
   });
-  Object.defineProperty(globalThis, "comma", {
+  Object.defineProperty(globalThis, "tilde", {
     value: mock,
     configurable: true,
   });
@@ -23,7 +23,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  Reflect.deleteProperty(globalThis, "comma");
+  Reflect.deleteProperty(globalThis, "tilde");
 });
 
 // The mock answers with promises only, so settling them is the wait.

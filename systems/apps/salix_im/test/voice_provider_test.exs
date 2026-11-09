@@ -381,7 +381,7 @@ defmodule SalixIM.VoiceProviderTest do
           "from_user_id" => "api_key:gak_v1",
           "api_key_id" => "gak_v1",
           "api_key_name" => "Kiosk",
-          "api_key_principal" => "api_key|gak_v1|comma_user|u1",
+          "api_key_principal" => "api_key|gak_v1|tilde_user|u1",
           "source_actor_type" => "provider_system"
         })
 

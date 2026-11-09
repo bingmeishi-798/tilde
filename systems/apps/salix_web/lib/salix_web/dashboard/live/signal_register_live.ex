@@ -1,6 +1,6 @@
 defmodule SalixWeb.Dashboard.SignalRegisterLive do
   @moduledoc """
-  Operator page that registers a Signal number as a new Comma account
+  Operator page that registers a Signal number as a new Tilde account
   (docs/messaging-voice.md), linked from `/dash/signal`.
 
   The operator enters the number, the Signal environment and the owner (the
@@ -197,7 +197,7 @@ defmodule SalixWeb.Dashboard.SignalRegisterLive do
       <div>
         <h1 class="text-xl font-semibold">Register a Signal number</h1>
         <p class="mt-1 text-sm text-neutral-500">
-          Registers a phone number as a new Signal account that Comma owns. Registration signs out any
+          Registers a phone number as a new Signal account that Tilde owns. Registration signs out any
           other Signal device on the number. Then choose the number as the platform or a tenant number.
         </p>
       </div>

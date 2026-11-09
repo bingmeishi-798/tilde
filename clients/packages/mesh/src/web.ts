@@ -1,4 +1,4 @@
-// The mesh on iroh's browser build (clients/packages/mesh/wasm, `@comma/mesh/web`): an endpoint on the relays alone (a
+// The mesh on iroh's browser build (clients/packages/mesh/wasm, `@tilde/mesh/web`): an endpoint on the relays alone (a
 // browser has no UDP), and Salix as the relay of last resort on the page's WebSocket. It answers as the station's addon
 // does (native-link.ts), and signs with the endpoint's key itself (Salix's proof). The page loads the module; the core
 // binds it when it first reaches a station.

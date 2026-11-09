@@ -19,7 +19,7 @@ function signedIn(
     },
     revision: 1,
     session: {
-      audience: "https://api-a.comma.example",
+      audience: "https://api-a.tilde.example",
       expiresAtEpochSeconds: 1_800_000_000,
       sessionId: "session-a",
     },
@@ -50,7 +50,7 @@ describe("SessionLifecycle reducer", () => {
       revision: 2,
       session: {
         ...current.session,
-        audience: "https://api-b.comma.example",
+        audience: "https://api-b.tilde.example",
         sessionId: "session-b",
       },
     };
@@ -68,7 +68,7 @@ describe("SessionLifecycle reducer", () => {
       generation: 2,
       revision: 2,
       session: {
-        audience: "https://api-b.comma.example",
+        audience: "https://api-b.tilde.example",
         expiresAtEpochSeconds: 1_800_000_100,
         sessionId: "session-b",
       },

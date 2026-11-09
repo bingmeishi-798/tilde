@@ -79,7 +79,7 @@ defmodule SalixAgent.Tools.Browser do
 
   defp description("request_control"),
     do:
-      "Pause browser mutations and ask the user to open Browser in Comma. Human input stays outside tool arguments. Resume after the user returns control."
+      "Pause browser mutations and ask the user to open Browser in Tilde. Human input stays outside tool arguments. Resume after the user returns control."
 
   @step_schema %{
     "type" => "object",

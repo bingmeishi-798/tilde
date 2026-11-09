@@ -61,7 +61,7 @@ defmodule BridgeForTeams.StationMembersTest do
   test "answers :none for a Group of another tenant, an archived Project or a non-BFT user id",
        %{org: org, project: project, users: users} do
     assert StationMembers.role("tnt_other", project.salix_group_id, users.owner.id) == :none
-    assert StationMembers.role(org.salix_tenant_id, project.salix_group_id, "usr_comma") == :none
+    assert StationMembers.role(org.salix_tenant_id, project.salix_group_id, "usr_tilde") == :none
 
     {:ok, _} = Projects.archive_project(project)
     assert role(org, project, users.owner) == :none

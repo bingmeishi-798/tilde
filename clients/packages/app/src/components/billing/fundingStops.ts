@@ -1,11 +1,11 @@
-import { uiClock } from "@comma/ui/clock";
-import { messages, type CommaLocale } from "@comma/i18n";
-import { toast } from "@comma/ui/components/toast";
+import { uiClock } from "@tilde/ui/clock";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import { toast } from "@tilde/ui/components/toast";
 import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 import type {
   ChatParticipantIssueDetail,
   ChatParticipantStatus,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   openFundingSettings,
   openUsageBillingSettings,
@@ -99,7 +99,7 @@ export function fundingBillingUrl(source: string | undefined) {
 /** A reset moment in the reader's words: a time today, else a date and time. */
 export function formatFundingReset(
   resetAt: number,
-  locale?: CommaLocale,
+  locale?: TildeLocale,
   now = uiClock.now()
 ) {
   const when = new Date(resetAt * 1000);
@@ -117,7 +117,7 @@ export type FundingStopAction = { label: string; run: () => void };
 export function fundingStopActions(
   kind: FundingStopKind,
   detail: ChatParticipantIssueDetail | undefined,
-  locale: CommaLocale
+  locale: TildeLocale
 ): FundingStopAction[] {
   if (kind === "credits") {
     return [
@@ -162,7 +162,7 @@ export type StopNotice = {
  */
 export function stopNotice(
   status: ChatParticipantStatus,
-  locale: CommaLocale
+  locale: TildeLocale
 ): StopNotice | undefined {
   if (status.state !== "error") return undefined;
   const detail = status.issueDetail;
@@ -223,7 +223,7 @@ export function stopNotice(
 /** The toast for a participant that stopped for lack of funds. */
 export function showFundingStopToast(
   status: ChatParticipantStatus,
-  locale: CommaLocale
+  locale: TildeLocale
 ) {
   const kind = fundingStopKind(status.issue, status.issueDetail);
   if (kind === undefined) return;

@@ -92,7 +92,7 @@ defmodule SalixAgent.LLM.Error do
 
   @doc """
   The failure of a model call paid by the member's own key or subscription
-  whose provider account has run out. It stops the input like a Comma credit
+  whose provider account has run out. It stops the input like a Tilde credit
   refusal, without retries, and names the provider account as the cause.
   """
   @spec provider_quota(term()) :: term()
@@ -101,7 +101,7 @@ defmodule SalixAgent.LLM.Error do
   @doc """
   The failure of a platform-funded model call whose provider account has run
   out. Retries repeat the refusal, and the member can neither top up the
-  platform's account nor cover it with Comma credits. The input stops the same
+  platform's account nor cover it with Tilde credits. The input stops the same
   way, and the cause is reported as `model_unavailable`: the member can choose
   another model or try again later.
   """

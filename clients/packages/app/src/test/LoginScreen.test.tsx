@@ -1,12 +1,12 @@
 import userEvent from "@testing-library/user-event";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LoginScreen } from "../components/LoginScreen";
 import { sessionOperationDisplayError } from "../session/operation-error-message";
-import { reportCommaGoogleLoginFailure } from "../analytics/client";
-vi.mock("../analytics/client", () => ({ reportCommaGoogleLoginFailure: vi.fn() }));
+import { reportTildeGoogleLoginFailure } from "../analytics/client";
+vi.mock("../analytics/client", () => ({ reportTildeGoogleLoginFailure: vi.fn() }));
 import type {
   SessionAuthenticatorController,
   SessionGuestController,
@@ -66,9 +66,9 @@ function renderLoginScreen(
   guest?: SessionGuestController
 ) {
   return render(
-    <CommaI18nProvider {...(locale ? { locale } : {})}>
+    <TildeI18nProvider {...(locale ? { locale } : {})}>
       <LoginScreen authenticator={authenticator} {...(guest ? { guest } : {})} />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
 }
 
@@ -83,7 +83,7 @@ function createGuestController(enabled: boolean): SessionGuestController {
 
 describe("LoginScreen on hosts with direct Google sign-in (Electron)", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it.each([true, false])(
@@ -493,9 +493,9 @@ describe("LoginScreen on hosts with direct Google sign-in (Electron)", () => {
       attempts[1]!.resolve();
     });
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Comma could not complete sign-in"
+      "Tilde could not complete sign-in"
     );
-    expect(reportCommaGoogleLoginFailure).toHaveBeenCalledWith("provider_unavailable");
+    expect(reportTildeGoogleLoginFailure).toHaveBeenCalledWith("provider_unavailable");
     expect(screen.getByRole("button", { name: "Retry Google sign-in" })).toBeEnabled();
     expect(google).not.toHaveAttribute("aria-disabled", "true");
     fireEvent(window, new Event("blur"));
@@ -587,13 +587,13 @@ describe("LoginScreen on hosts with direct Google sign-in (Electron)", () => {
   });
 
   it("localizes the staged Electron login surface", async () => {
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     const authenticator = createStagedAuthenticator();
     const user = userEvent.setup();
     renderLoginScreen(authenticator, "zh-CN");
 
     expect(screen.getByRole("region", { name: "登录" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "欢迎使用 Comma" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "欢迎使用 Tilde" })).toBeVisible();
     expect(screen.getByRole("button", { name: "使用 Google 登录" })).toBeEnabled();
     const emailInput = screen.getByRole("textbox", { name: "邮箱" });
     expect(emailInput).toHaveAttribute("placeholder", "你的邮箱地址");
@@ -627,7 +627,7 @@ describe("LoginScreen on hosts with direct Google sign-in (Electron)", () => {
     await user.click(screen.getByRole("button", { name: "Use a different email" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome to Comma" })
+      await screen.findByRole("heading", { name: "Welcome to Tilde" })
     ).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(
       "person@example.com"
@@ -679,7 +679,7 @@ describe("LoginScreen on hosts with direct Google sign-in (Electron)", () => {
 
 describe("LoginScreen on browser hosts", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("starts a guest Session from the browser login when enabled", async () => {
@@ -700,10 +700,10 @@ describe("LoginScreen on browser hosts", () => {
     delete authenticator.requestGoogleLogin;
     renderLoginScreen(authenticator);
 
-    expect(screen.getByRole("heading", { name: "Sign in to Comma" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Sign in to Tilde" })).toBeVisible();
     expect(authenticator.mountGoogleControl).toHaveBeenCalledOnce();
     expect(
-      screen.queryByRole("heading", { name: "Welcome to Comma" })
+      screen.queryByRole("heading", { name: "Welcome to Tilde" })
     ).not.toBeInTheDocument();
   });
 });

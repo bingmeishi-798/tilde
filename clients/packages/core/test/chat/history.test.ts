@@ -1,6 +1,6 @@
 // A conversation's history in a window's view (`chatView`): messages by seq, the page before the oldest one read as
 // the window asks, a gap between what was read closed by paging, and what the device keeps of it.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
@@ -13,7 +13,7 @@ import {
   type SeenRequest,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const events = `${base}/events`;
 const view = {
   topic: "chatView",
@@ -79,7 +79,7 @@ function servePages(
 function setup(host = new FakeHost()) {
   host.api
     .onStream(events)
-    .onStream("/v1/comma/groups/grp_1/conversations/events")
+    .onStream("/v1/tilde/groups/grp_1/conversations/events")
     .on("GET", base, {
       group_id: "grp_1",
       id: "cnv_1",
@@ -252,7 +252,7 @@ describe("a conversation's history in a window's view", () => {
     const offer = (status: string, revision: number) => ({
       type: "device_setup_offer",
       offer_id: "off_1",
-      name: "Comma Mini",
+      name: "Tilde Mini",
       model: "mini",
       short_id: "a1b2",
       reporter_device_id: "dev_phone",
@@ -271,7 +271,7 @@ describe("a conversation's history in a window's view", () => {
         offer: {
           expiresAt: 2_000_000_000,
           model: "mini",
-          name: "Comma Mini",
+          name: "Tilde Mini",
           offerId: "off_1",
           reporterDeviceId: "dev_phone",
           revision: 1,

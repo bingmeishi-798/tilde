@@ -1,5 +1,5 @@
 {
-  "schema": "comma.triage-online-case-fixture.v1",
+  "schema": "tilde.triage-online-case-fixture.v1",
   "captured_at": "2026-09-07",
   "derivation": "Captured frozen v8 snapshots, not newly written prompts. Replaced customer/person/endpoint display names only; kept aliases, order, missing fields, conflicting retained facts and actor classification. No raw provider credentials, Slack ids or production run ids.",
   "cases": [
@@ -76,7 +76,7 @@
             "source://run/s002",
             "source://run/s004"
           ],
-          "schema": "comma.triage-identity-model-context.v1",
+          "schema": "tilde.triage-identity-model-context.v1",
           "self_agent": {
             "display_alias": "@self",
             "principal_ref": "principal://run/self",
@@ -103,7 +103,7 @@
         "receipt_refs": [
           "receipt://run/r001"
         ],
-        "schema": "comma.triage-context-snapshot.v8",
+        "schema": "tilde.triage-context-snapshot.v8",
         "slack_context": {
           "decision_target": {
             "link_refs": [
@@ -135,8 +135,8 @@
               "commuting",
               "computer-sleep",
               "cubimal_chick",
-              "comma-zoom",
-              "comma1",
+              "tilde-zoom",
+              "tilde1",
               "doge",
               "dusty_stick",
               "eyes",
@@ -210,8 +210,8 @@
                 "commuting",
                 "computer-sleep",
                 "cubimal_chick",
-                "comma-zoom",
-                "comma1",
+                "tilde-zoom",
+                "tilde1",
                 "doge",
                 "dusty_stick",
                 "fast",
@@ -263,7 +263,7 @@
             "guidance": "Use reactions for lightweight acknowledgement. Prefer a fitting workspace custom emoji when its name or observed use makes the meaning clear; do not guess opaque emoji names.",
             "mode": "project",
             "observed_reactions": [],
-            "schema": "comma.triage-expression-context.v1"
+            "schema": "tilde.triage-expression-context.v1"
           },
           "links": [
             {
@@ -503,7 +503,7 @@
           "referenced_principal_refs": [],
           "topic": "none"
         },
-        "schema": "comma.triage-product-decision.v2"
+        "schema": "tilde.triage-product-decision.v2"
       }
     },
     {
@@ -588,7 +588,7 @@
             "source://run/s002",
             "source://run/s004"
           ],
-          "schema": "comma.triage-identity-model-context.v1",
+          "schema": "tilde.triage-identity-model-context.v1",
           "self_agent": {
             "display_alias": "@self",
             "principal_ref": "principal://run/self",
@@ -615,7 +615,7 @@
         "receipt_refs": [
           "receipt://run/r001"
         ],
-        "schema": "comma.triage-context-snapshot.v8",
+        "schema": "tilde.triage-context-snapshot.v8",
         "slack_context": {
           "decision_target": {
             "link_refs": [],
@@ -645,8 +645,8 @@
               "commuting",
               "computer-sleep",
               "cubimal_chick",
-              "comma-zoom",
-              "comma1",
+              "tilde-zoom",
+              "tilde1",
               "doge",
               "dusty_stick",
               "eyes",
@@ -720,8 +720,8 @@
                 "commuting",
                 "computer-sleep",
                 "cubimal_chick",
-                "comma-zoom",
-                "comma1",
+                "tilde-zoom",
+                "tilde1",
                 "doge",
                 "dusty_stick",
                 "fast",
@@ -773,7 +773,7 @@
             "guidance": "Use reactions for lightweight acknowledgement. Prefer a fitting workspace custom emoji when its name or observed use makes the meaning clear; do not guess opaque emoji names.",
             "mode": "project",
             "observed_reactions": [],
-            "schema": "comma.triage-expression-context.v1"
+            "schema": "tilde.triage-expression-context.v1"
           },
           "links": [],
           "messages": [
@@ -1009,7 +1009,7 @@
           "referenced_principal_refs": [],
           "topic": "none"
         },
-        "schema": "comma.triage-product-decision.v2"
+        "schema": "tilde.triage-product-decision.v2"
       }
     }
   ]

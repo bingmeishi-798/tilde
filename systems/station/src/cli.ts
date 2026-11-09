@@ -17,8 +17,8 @@ export function placedState(origin: string, id: string, body: any, provider: Pro
   const relays = strings(body?.relay_urls);
   const state: CloudState = {
     origin, station: id, workspace: text("workspace"), workspace_name: text("workspace_name"), name: text("name"),
-    // Comma names no relay of its own apart from the list: its first is the station's home.
-    relay_url: text("relay_url") || (provider === "comma" ? (relays[0] ?? "") : ""), relay_urls: relays, grant_keys: body?.grant_keys ?? null, peers: [], revocations: [],
+    // Tilde names no relay of its own apart from the list: its first is the station's home.
+    relay_url: text("relay_url") || (provider === "tilde" ? (relays[0] ?? "") : ""), relay_urls: relays, grant_keys: body?.grant_keys ?? null, peers: [], revocations: [],
   };
   const was = strings(body?.workspace_was).filter((w) => w !== "");
   if (was.length > 0) state.workspace_was = was;

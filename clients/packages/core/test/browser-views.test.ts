@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { BrowserViewValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
 import { base64, fromBase64 } from "../src/record.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const path = "/v1/comma/workspaces/wsp/browsers/agent/session";
+const path = "/v1/tilde/workspaces/wsp/browsers/agent/session";
 const events = `${path}/events`;
 const ref = { workspace: "wsp", agent: "agent", session: "session", viewer: "v1" };
 const view: Topic = { topic: "browserView", ...ref };

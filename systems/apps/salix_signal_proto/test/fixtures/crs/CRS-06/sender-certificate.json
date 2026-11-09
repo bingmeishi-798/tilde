@@ -1,7 +1,7 @@
 {
   "section": "CRS-06",
   "name": "sender-certificate",
-  "description": "Sender certificate parse and validation against one or more trust roots at a validation time (ms). Valid if and only if (a) some trust root verifies the server certificate signature, (b) the server key id is not revoked, (c) the server key verifies the sender certificate signature, and (d) validation_time <= expiration. Signatures are randomized XEdDSA: verify, do not compare. Certificate bodies were encoded from the CRS-06 table and signed with oracle keys; all results are oracle observations. Rejection reasons (fields named reason or error_if_*) are neutral paraphrases of the oracle result, not its text. The two signer-by-reference cases name the built-in production (id 3) and staging (id 2) server certificates and use the matching configured trust root: the reference resolves and the server certificate verifies under the trust root, but Comma holds no private key for those server keys, so the sender signature (made with a Comma key) does not verify and the certificate is invalid. No valid by-reference certificate can be produced without such a key.",
+  "description": "Sender certificate parse and validation against one or more trust roots at a validation time (ms). Valid if and only if (a) some trust root verifies the server certificate signature, (b) the server key id is not revoked, (c) the server key verifies the sender certificate signature, and (d) validation_time <= expiration. Signatures are randomized XEdDSA: verify, do not compare. Certificate bodies were encoded from the CRS-06 table and signed with oracle keys; all results are oracle observations. Rejection reasons (fields named reason or error_if_*) are neutral paraphrases of the oracle result, not its text. The two signer-by-reference cases name the built-in production (id 3) and staging (id 2) server certificates and use the matching configured trust root: the reference resolves and the server certificate verifies under the trust root, but Tilde holds no private key for those server keys, so the sender signature (made with a Tilde key) does not verify and the certificate is invalid. No valid by-reference certificate can be produced without such a key.",
   "pin": "libsignal v0.103.0",
   "cases": [
     {
@@ -150,7 +150,7 @@
       }
     },
     {
-      "label": "signer by reference id 3 (production server certificate), sender signature made with a Comma key",
+      "label": "signer by reference id 3 (production server certificate), sender signature made with a Tilde key",
       "inputs": {
         "trust_roots": [
           "054918d08fbdfa83e00c29f8f8073a22ef35df2bea903aff81af03ccbc45c6e93a"
@@ -168,7 +168,7 @@
       }
     },
     {
-      "label": "signer by reference id 2 (staging server certificate), sender signature made with a Comma key",
+      "label": "signer by reference id 2 (staging server certificate), sender signature made with a Tilde key",
       "inputs": {
         "trust_roots": [
           "058854ead3e3a8fe3a286644cd1b3538be14dfd5797653c9fd7d3d85ae2b12b926"

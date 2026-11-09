@@ -742,7 +742,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmTest do
     } do
       {:ok, connect} =
         ProjectIMConnects.create_project_connect(org.id, project.id, "slack", %{
-          app_name: "Comma",
+          app_name: "Tilde",
           app_id: "A123",
           client_id: "cid",
           client_secret: "fake-client-secret",
@@ -998,7 +998,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmTest do
     end
   end
 
-  # A device of the swarm whose Comma station reports `capabilities`; answers
+  # A device of the swarm whose Tilde station reports `capabilities`; answers
   # its connector run.
   defp connect_station(org, project, device_id, capabilities) do
     {:ok, _transport_id, record} =

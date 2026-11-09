@@ -25,8 +25,8 @@ import {
   type SignedInSessionSnapshot,
   type SignedOutSessionSnapshot,
   type TerminalSessionSnapshot,
-} from "@comma/session-contract";
-import type { Runner } from "@comma/core-kernel";
+} from "@tilde/session-contract";
+import type { Runner } from "@tilde/core-kernel";
 import { Effect, type Fiber } from "effect";
 import type {
   SessionAttempt,
@@ -914,7 +914,7 @@ export abstract class SessionLifecycle<
     return effect.pipe(
       Effect.catchDefect((defect) =>
         Effect.sync(() => {
-          console.error("comma core: the session lifecycle failed", defect);
+          console.error("tilde core: the session lifecycle failed", defect);
           this.unstick(operation);
           return fallback();
         })
@@ -949,7 +949,7 @@ export abstract class SessionLifecycle<
             : operation
       );
     } catch (error) {
-      console.error("comma core: the session snapshot could not be settled", error);
+      console.error("tilde core: the session snapshot could not be settled", error);
     }
   }
 

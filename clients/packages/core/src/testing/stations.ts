@@ -1,16 +1,16 @@
-// Stations for core tests: endpoints in memory (`@comma/mesh/testing`), each served as a station's direct connection
-// is (`comma/mesh/1`), with the admin API parts a test needs. A member credential here is JSON (`fakeCredential`):
+// Stations for core tests: endpoints in memory (`@tilde/mesh/testing`), each served as a station's direct connection
+// is (`tilde/mesh/1`), with the admin API parts a test needs. A member credential here is JSON (`fakeCredential`):
 // the station admits it for its workspace and the device it names, until it expires, as a real station checks the
 // control plane's signed one.
-import { HostError } from "@comma/core-kernel";
+import { HostError } from "@tilde/core-kernel";
 import {
   MESH_ALPN,
   MeshError,
   serveMesh,
   type MeshReply,
   type ServedRequest,
-} from "@comma/mesh";
-import { MemoryMesh } from "@comma/mesh/testing";
+} from "@tilde/mesh";
+import { MemoryMesh } from "@tilde/mesh/testing";
 import { Effect } from "effect";
 import type { StationToolsAccess } from "../contract.ts";
 import type { StationMeshPorts } from "../host.ts";

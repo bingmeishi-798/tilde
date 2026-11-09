@@ -77,10 +77,10 @@ defmodule SystemsObservability.Runtime do
   end
 
   defp enabled_subsystems do
-    Application.get_env(:comma, :enabled_subsystems, [
+    Application.get_env(:tilde, :enabled_subsystems, [
       :alert_router,
       :salix,
-      :comma_product,
+      :tilde_product,
       :bridge_for_teams
     ])
   end

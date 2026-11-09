@@ -51,7 +51,7 @@ defmodule SalixAgent.SessionActivityTest do
              })
              |> SessionActivity.project()
 
-    # A Comma-run Agent's own plan at its limit names that plan and its refill.
+    # A Tilde-run Agent's own plan at its limit names that plan and its refill.
     assert %{
              "issue_detail" => %{
                "source" => "codex",

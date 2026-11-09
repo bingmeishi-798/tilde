@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { nativeMenuBarExecutableCandidatePaths } from "../native-status-menu";
 
 const executableRelativePath =
-  "native/macos/CommaMenuBarHost.app/Contents/MacOS/CommaMenuBarHost";
+  "native/macos/TildeMenuBarHost.app/Contents/MacOS/TildeMenuBarHost";
 
 describe("native menu-bar helper discovery", () => {
   it("resolves Forge's unpackaged .vite/build app path back to electron dist", () => {
@@ -26,10 +26,10 @@ describe("native menu-bar helper discovery", () => {
         appPath: "/tmp/untrusted-app-path",
         cwd: "/tmp/untrusted-cwd",
         isPackaged: true,
-        resourcesPath: "/Applications/Comma.app/Contents/Resources",
+        resourcesPath: "/Applications/Tilde.app/Contents/Resources",
       })
     ).toEqual([
-      join("/Applications/Comma.app/Contents/Resources", executableRelativePath),
+      join("/Applications/Tilde.app/Contents/Resources", executableRelativePath),
     ]);
   });
 });

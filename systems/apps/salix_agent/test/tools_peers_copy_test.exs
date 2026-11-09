@@ -1,6 +1,6 @@
 defmodule SalixAgent.ToolsPeersCopyTest do
   @moduledoc """
-  Cross-agent `env.copy` (Comma peer qualifiers): PULL/PUSH zero-copy VFS→VFS ref
+  Cross-agent `env.copy` (Tilde peer qualifiers): PULL/PUSH zero-copy VFS→VFS ref
   sharing within an agent group, peer↔remote chunked streaming, idempotent peer
   commits, and the qualifier validation/group-scoping error surface. Against the
   Fake S3 backend.

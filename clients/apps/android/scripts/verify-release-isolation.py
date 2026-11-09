@@ -14,7 +14,7 @@ import zipfile
 from internal_build import properties
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = 'Lsurf/comma/android/'
+PREFIX = 'Llocal/tilde/android/'
 COMPOSER_DEMO = PREFIX + 'ui/composer/demo/ComposerDemoActivity;'
 DEVELOPER_PAGE = PREFIX + 'settings/NetworkLogPage;'
 ASR_FIELDS = ('DOUBAO_ASR_API_KEY', 'DOUBAO_ASR_RESOURCE_ID')
@@ -131,11 +131,11 @@ def verify_task_contract(descriptors, mapping_path):
         return
     # A fully devirtualized interface has no DEX definition or mapping. Require proof
     # of its removal and the compiled implementation relationship, not a keep rule.
-    name = 'surf/comma/android/tasks/TaskRepository'
+    name = 'local/tilde/android/tasks/TaskRepository'
     flags, _, _ = verify_removed_class(name, mapping_path)
     assert flags & 0x0200, 'Missing compiled TaskRepository interface'
-    _, actual, interfaces = class_header(compiled_classes(mapping_path) / 'surf/comma/android/tasks/data/ServerTaskRepository.class')
-    assert actual == 'surf/comma/android/tasks/data/ServerTaskRepository' and name in interfaces, 'Server repository lost its task contract'
+    _, actual, interfaces = class_header(compiled_classes(mapping_path) / 'local/tilde/android/tasks/data/ServerTaskRepository.class')
+    assert actual == 'local/tilde/android/tasks/data/ServerTaskRepository' and name in interfaces, 'Server repository lost its task contract'
 
 
 def build_config_values(dump, mapping=None):
@@ -158,7 +158,7 @@ def inspect(apk, dexdump, fixtures, debug, internal=False, allow_internal_asr=Fa
     descriptors = set()
     dumps = []
     dex_bytes = []
-    with tempfile.TemporaryDirectory(prefix='comma-dex-') as directory, zipfile.ZipFile(apk) as archive:
+    with tempfile.TemporaryDirectory(prefix='tilde-dex-') as directory, zipfile.ZipFile(apk) as archive:
         dex_files = [name for name in archive.namelist() if re.fullmatch(r'classes\d*\.dex', name)]
         assert dex_files, f'No DEX in {apk}'
         for name in dex_files:
@@ -250,13 +250,13 @@ def inspect(apk, dexdump, fixtures, debug, internal=False, allow_internal_asr=Fa
                                  check=True, capture_output=True, text=True).stdout
         assert ('application-debuggable' in badging) == debug, 'APK debuggable flag mismatch'
         if internal:
-            assert badging.startswith("package: name='surf.comma.android.staging' "), 'Internal application ID mismatch'
+            assert badging.startswith("package: name='local.tilde.android.staging' "), 'Internal application ID mismatch'
             assert 'profileable' not in manifest, 'Internal APK must not enable profiling'
         # ASR credentials are permitted only in debug or explicitly opted-in internal builds.
         config = build_config_values(''.join(dumps), mapping)
         asr_configured = all(config.get(field) for field in ASR_FIELDS)
         if internal:
-            assert config.get('BACKEND_BASE_URL') == 'https://salix-staging.cue.surf', 'Internal backend mismatch'
+            assert config.get('BACKEND_BASE_URL') == 'http://10.0.2.2:8081', 'Internal backend mismatch'
             assert config.get('BUILD_TYPE') == 'internal', 'Internal build type mismatch'
         allow_asr = debug or (internal and allow_internal_asr)
         if not allow_asr:

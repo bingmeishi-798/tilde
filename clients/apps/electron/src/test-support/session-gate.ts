@@ -5,7 +5,7 @@ import {
   sessionProductLease,
   type SessionLifecycleSnapshot,
   type SessionPresenceExpectation,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import type { SecureSessionActiveCredential } from "../main/modules/session/credential";
 import type { MainCredentialGate } from "../main/modules/session/main-credential-gate";
 

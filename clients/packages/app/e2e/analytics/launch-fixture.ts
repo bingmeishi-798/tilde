@@ -1,5 +1,5 @@
-import type { NativeInfo } from "@comma/native-bridge";
-import { startCommaAnalytics } from "../../src/analytics/client";
+import type { NativeInfo } from "@tilde/native-bridge";
+import { startTildeAnalytics } from "../../src/analytics/client";
 
 export function startLaunch(desktopLaunch: NativeInfo["desktopLaunch"]) {
   const snapshot = {
@@ -13,7 +13,7 @@ export function startLaunch(desktopLaunch: NativeInfo["desktopLaunch"]) {
     principal: null,
     session: null,
   };
-  return startCommaAnalytics({
+  return startTildeAnalytics({
     runtime: "electron",
     desktopLaunch: Promise.resolve(desktopLaunch),
     lifecycle: { getSnapshotSync: () => snapshot, subscribe: () => () => {} },

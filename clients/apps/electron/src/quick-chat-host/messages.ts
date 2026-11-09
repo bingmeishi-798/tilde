@@ -1,9 +1,9 @@
-import type { QuickChatTapModifier } from "@comma/native-bridge";
+import type { QuickChatTapModifier } from "@tilde/native-bridge";
 
 // What Quick Chat's helper and Main say on its stdin and stdout, one JSON object per line: the macOS QuickChatHost's
 // HostWire.swift and the Windows QuickChatHost's main.rs (native/windows/QuickChatHost) speak it.
 
-/** The interface text in Comma's language (Main's `configure`). */
+/** The interface text in Tilde's language (Main's `configure`). */
 export interface QuickChatStrings {
   listening: string;
   close: string;
@@ -20,7 +20,7 @@ export type HostCommand =
   | {
       type: "configure";
       strings: QuickChatStrings;
-      /** Windows: Comma's AppUserModelID, which the helper notifies a failed send as. */
+      /** Windows: Tilde's AppUserModelID, which the helper notifies a failed send as. */
       appUserModelId?: string;
       /**
        * The modifier whose double tap opens Quick Chat and whose tap listens

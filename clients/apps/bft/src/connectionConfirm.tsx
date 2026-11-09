@@ -1,5 +1,5 @@
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
 import { useState } from "react";
 import type { BftConnectionStart } from "./api";
 import { DialogError, writeErrorMessage } from "./dialogs";

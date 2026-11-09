@@ -1,8 +1,8 @@
-import { taskMentionPlainText } from "@comma/core/chat";
+import { taskMentionPlainText } from "@tilde/core/chat";
 
 /**
- * The composer text that names these Tasks for the Comma assistant: one
- * `[title](comma:task/<id>)` mention per Task, space-separated, with a trailing
+ * The composer text that names these Tasks for the Tilde assistant: one
+ * `[title](tilde:task/<id>)` mention per Task, space-separated, with a trailing
  * space so the reader's own words follow straight on.
  */
 export function taskMentionsDraft(

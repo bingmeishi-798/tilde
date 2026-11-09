@@ -1,5 +1,5 @@
 [package]
-name = "comma-profiles-nif"
+name = "tilde-profiles-nif"
 edition = "2024"
 version = "0.1.0"
 publish = false
@@ -9,7 +9,7 @@ description = "The Profiles' logic (systems/profiles) for Salix: SalixAgent.Prof
 crate-type = ["cdylib"]
 
 [dependencies]
-comma-profiles = { path = ".." }
+tilde-profiles = { path = ".." }
 rustler = { version = "=0.34.0", default-features = false, features = ["nif_version_2_15"] }
 serde_json = "1"
 serde = "1"

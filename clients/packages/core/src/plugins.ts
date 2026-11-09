@@ -14,7 +14,7 @@ import {
   type Topic,
   type Value,
   topicKey,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Effect, Fiber, Option } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -27,7 +27,7 @@ import {
   pluginInstallResultSchema,
   pluginPersonalSourcesSchema,
   pluginSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   OnboardingPluginList,
   OnboardingPluginRow,
@@ -59,7 +59,7 @@ const CATALOG_RETRY_MS = 10_000;
 /** The integrations most people reach for first; the rest follow in catalog order. */
 const PREFERRED_ORDER = ["google", "github", "notion", "slack", "linear", "feishu"];
 /** Plugins the Plugins page does not list. */
-// Comma on a Mac lists the Mac apps plugin itself; nowhere else lists it.
+// Tilde on a Mac lists the Mac apps plugin itself; nowhere else lists it.
 const UNLISTED = new Set(["feishu", "lark", "mac-apps"]);
 
 const catalogDoc = (workspace: string) => `plugins:${workspace}`;
@@ -104,7 +104,7 @@ const params = {
       throw CoreError.invalid("one plugin credential is required");
     return parsed.data;
   },
-  /** The Comma desktop app's own device, for a plugin that runs on it (the Mac apps). */
+  /** The Tilde desktop app's own device, for a plugin that runs on it (the Mac apps). */
   deviceId(raw: unknown): string | undefined {
     const value = (raw as { deviceId?: unknown } | null)?.deviceId;
     if (value === undefined) return undefined;
@@ -418,7 +418,7 @@ export class Plugins {
             .request(
               account,
               "GET",
-              route`/v1/comma/workspaces/${workspace}/plugins`,
+              route`/v1/tilde/workspaces/${workspace}/plugins`,
               pageSchema(pluginSchema),
               undefined,
               CATALOG_TIMEOUT_MS
@@ -736,7 +736,7 @@ export class Plugins {
     deviceId?: string
   ): Effect.Effect<InstallAnswer, CoreError> {
     const { api } = this.#ctx;
-    const path = route`/v1/comma/workspaces/${target.workspace}/plugins/${target.plugin}`;
+    const path = route`/v1/tilde/workspaces/${target.workspace}/plugins/${target.plugin}`;
     const verify = state ? { authorization_state: state, verify_only: true } : {};
     if (operation === "reauthorize")
       return api.request(
@@ -950,7 +950,7 @@ export class Plugins {
           ctx.api.request(
             account,
             "POST",
-            route`/v1/comma/workspaces/${target.workspace}/plugins/${target.plugin}/personal-sources/cancel`,
+            route`/v1/tilde/workspaces/${target.workspace}/plugins/${target.plugin}/personal-sources/cancel`,
             cancelledSchema,
             { state }
           )
@@ -973,7 +973,7 @@ export class Plugins {
           .request(
             account,
             "DELETE",
-            route`/v1/comma/workspaces/${target.workspace}/plugins/${target.plugin}`,
+            route`/v1/tilde/workspaces/${target.workspace}/plugins/${target.plugin}`,
             pluginSchema
           )
           .pipe(
@@ -1051,7 +1051,7 @@ export class Plugins {
             .request(
               account,
               "GET",
-              route`/v1/comma/workspaces/${workspace}/plugins/${plugin}/personal-sources`,
+              route`/v1/tilde/workspaces/${workspace}/plugins/${plugin}/personal-sources`,
               pluginPersonalSourcesSchema
             )
             .pipe(
@@ -1108,7 +1108,7 @@ export class Plugins {
           .request(
             account,
             "POST",
-            route`/v1/comma/workspaces/${workspace}/plugins/${plugin}/personal-sources/prepare`,
+            route`/v1/tilde/workspaces/${workspace}/plugins/${plugin}/personal-sources/prepare`,
             pluginAccountConfirmationSchema,
             { toolkit, connection_id: accountId }
           )
@@ -1148,7 +1148,7 @@ export class Plugins {
           .request(
             account,
             "POST",
-            route`/v1/comma/workspaces/${workspace}/plugins/${plugin}/personal-sources/confirm`,
+            route`/v1/tilde/workspaces/${workspace}/plugins/${plugin}/personal-sources/confirm`,
             pluginConfirmedAccountSchema,
             { state: confirmation.state }
           )

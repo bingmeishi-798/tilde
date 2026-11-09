@@ -2,7 +2,7 @@ defmodule SalixSignal.GroupCall.SfuTest do
   require SystemsRuntime.Proc
 
   # The calling-server HTTP client (CRS-14 section 5): TLS trust in the
-  # Signal roots only, redirects (section 5.1), and Comma decision D2 (UDP
+  # Signal roots only, redirects (section 5.1), and Tilde decision D2 (UDP
   # only: a join response without udpAddresses fails the join). The server
   # is a local HTTPS endpoint with a test chain.
   use SystemsClock.Case, async: true

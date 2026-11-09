@@ -4,12 +4,12 @@ import {
   useTopic,
   type VoiceChoice,
   type VoiceKeyCreated,
-} from "@comma/core-client";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { type SettingsCategoryDefinition } from "@comma/ui/components/settings";
-import { type SettingsPanelItem } from "@comma/ui/components/settings-panel";
+} from "@tilde/core-client";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { type SettingsCategoryDefinition } from "@tilde/ui/components/settings";
+import { type SettingsPanelItem } from "@tilde/ui/components/settings-panel";
 import { useWorkspacePreference } from "../activeWorkspace";
 import { useRouterDisplayName } from "../router-identity/RouterIdentityProvider";
 import {
@@ -18,14 +18,14 @@ import {
   type VoiceDialogState,
 } from "./VoiceSettings";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
-function formatDate(ms: number | null | undefined, locale: CommaLocale): string {
+function formatDate(ms: number | null | undefined, locale: TildeLocale): string {
   if (!ms) return "—";
   return new Date(ms).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-function formatTime(ms: number, locale: CommaLocale): string {
+function formatTime(ms: number, locale: TildeLocale): string {
   return new Date(ms).toLocaleTimeString(locale, {
     hour: "numeric",
     minute: "2-digit",
@@ -92,7 +92,7 @@ function voiceChoice(id: string): VoiceChoice | null {
 
 function presetSubtitle(
   name: string,
-  locale: CommaLocale,
+  locale: TildeLocale,
   m: Messages
 ): string | undefined {
   const voice = presetVoices[name];
@@ -142,9 +142,9 @@ export function useVoiceSettingsCategory(
   enabled: boolean,
   calls = false
 ): SettingsCategoryDefinition {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const routerName = useRouterDisplayName();
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const call = useCall();
   const prefer = useWorkspacePreference();
   const { value } = useTopic(
@@ -592,7 +592,7 @@ export function useVoiceSettingsCategory(
       "voice",
       "sms",
       "pin",
-      "comma-voice",
+      "tilde-voice",
       "电话",
       "语音",
       "通话",

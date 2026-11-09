@@ -71,20 +71,20 @@ async function openPlugins(
   return requests;
 }
 
-test("lists organization plugins and the Comma catalog, filtered in place", async ({
+test("lists organization plugins and the Tilde catalog, filtered in place", async ({
   page,
 }) => {
   await openPlugins(page);
 
   const organization = page.getByRole("region", { name: "Organization plugins" });
-  const comma = page.getByRole("region", { name: "From Comma" });
+  const tilde = page.getByRole("region", { name: "From Tilde" });
   await expect(
     organization.getByRole("button", { name: /Knowledge Pack/ })
   ).toBeVisible();
-  await expect(comma.getByRole("button", { name: /Core Search/ })).toBeVisible();
+  await expect(tilde.getByRole("button", { name: /Core Search/ })).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Filter plugins" }).fill("knowledge");
-  await expect(comma.getByText("No plugin matches this filter.")).toBeVisible();
+  await expect(tilde.getByText("No plugin matches this filter.")).toBeVisible();
   await expect(
     organization.getByRole("button", { name: /Knowledge Pack/ })
   ).toBeVisible();

@@ -25,10 +25,10 @@ import (
 // This opt-in process uses the production gateway/control and runtime clients.
 // The extra fixture wiring imports a local test image and supplies the callback
 // network through ForwardTCP, without changing the Guest's egress policy.
-func TestCommaVMMPressureGatewayE2E(t *testing.T) {
-	path := os.Getenv("COMMA_VMM_E2E_CONFIG")
+func TestTildeVMMPressureGatewayE2E(t *testing.T) {
+	path := os.Getenv("TILDE_VMM_E2E_CONFIG")
 	if path == "" {
-		t.Skip("run with Comma's isolated pressure integration fixture")
+		t.Skip("run with Tilde's isolated pressure integration fixture")
 	}
 	var fixture struct {
 		Remote   string `json:"remote_endpoint"`
@@ -101,7 +101,7 @@ func TestCommaVMMPressureGatewayE2E(t *testing.T) {
 	for {
 		select {
 		case <-ctx.Done():
-			t.Fatal("Comma pressure gateway exceeded 15 minutes")
+			t.Fatal("Tilde pressure gateway exceeded 15 minutes")
 		case <-ticker.C:
 		}
 		if _, err := os.Stat(path + ".stop"); err == nil {

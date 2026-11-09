@@ -1,4 +1,4 @@
-import "@comma/test-utils/browser-commands";
+import "@tilde/test-utils/browser-commands";
 import { setUpDeterminism } from "./record";
 import { installTesterClock } from "./tester-clock";
 import { installTesterHarness } from "./tester-harness";

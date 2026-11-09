@@ -159,10 +159,10 @@ def write_host_runtime_archive(
 
 
 def write_computer_use_helper_archive(archive_path: pathlib.Path, daemon: str) -> str:
-    app = "native/macos/Comma Computer Use.app"
+    app = "native/macos/Tilde Computer Use.app"
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
-        executable = root / app / "Contents" / "MacOS" / "CommaComputerUseDaemon"
+        executable = root / app / "Contents" / "MacOS" / "TildeComputerUseDaemon"
         executable.parent.mkdir(parents=True)
         write_executable(executable, daemon)
         with tarfile.open(archive_path, "w:gz") as archive:
@@ -1158,8 +1158,8 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
             artifacts.mkdir()
             env = self.computer_use_helper_install_env(root, artifacts)
             native = root / "install" / "bin" / "native" / "macos"
-            app = native / "Comma Computer Use.app"
-            daemon = app / "Contents" / "MacOS" / "CommaComputerUseDaemon"
+            app = native / "Tilde Computer Use.app"
+            daemon = app / "Contents" / "MacOS" / "TildeComputerUseDaemon"
             config_path = root / "install" / "runner.json"
 
             # A server release without the helper installs everything else.
@@ -1168,7 +1168,7 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
             self.assertIn("Computer Use helper is not part of this server release", proc.stdout)
             self.assertFalse(app.exists())
 
-            archive = artifacts / "comma-computer-use.tar.gz"
+            archive = artifacts / "tilde-computer-use.tar.gz"
             first_sha = write_computer_use_helper_archive(archive, "#!/bin/sh\necho first\n")
             helper_env = {
                 "BFT_COMPUTER_USE_HELPER_URL": archive.as_uri(),
@@ -1201,7 +1201,7 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
             self.assertIn("second", daemon.read_text(encoding="utf-8"))
             self.assertEqual(
                 sorted(path.name for path in native.iterdir()),
-                [".Comma Computer Use.app.lock", "Comma Computer Use.app"],
+                [".Tilde Computer Use.app.lock", "Tilde Computer Use.app"],
             )
             config = json.loads(config_path.read_text(encoding="utf-8"))
             self.assertEqual(config["capabilities"]["component_digests"]["computer-use-helper"], second_sha)
@@ -1213,7 +1213,7 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
             artifacts = root / "artifacts"
             artifacts.mkdir()
             env = self.computer_use_helper_install_env(root, artifacts)
-            archive = artifacts / "comma-computer-use.tar.gz"
+            archive = artifacts / "tilde-computer-use.tar.gz"
             installed_sha = write_computer_use_helper_archive(archive, "#!/bin/sh\necho installed\n")
             proc = self.run_installer(
                 {
@@ -1230,7 +1230,7 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
                 command_dir / "codesign",
                 "#!/bin/sh\n"
                 "for argument in \"$@\"; do\n"
-                "  case \"$argument\" in */.comma-computer-use-*) exit 1 ;; esac\n"
+                "  case \"$argument\" in */.tilde-computer-use-*) exit 1 ;; esac\n"
                 "done\n",
             )
             unsigned_sha = write_computer_use_helper_archive(archive, "#!/bin/sh\necho unsigned\n")
@@ -1247,11 +1247,11 @@ class MacMiniProvisionerInstallTest(unittest.TestCase):
             self.assertIn("Code: computer_use_helper.signature_invalid", proc.stderr)
             self.assertIn("install.computer_use_helper_install_failed", proc.stderr)
             native = root / "install" / "bin" / "native" / "macos"
-            daemon = native / "Comma Computer Use.app" / "Contents" / "MacOS" / "CommaComputerUseDaemon"
+            daemon = native / "Tilde Computer Use.app" / "Contents" / "MacOS" / "TildeComputerUseDaemon"
             self.assertIn("installed", daemon.read_text(encoding="utf-8"))
             self.assertEqual(
                 sorted(path.name for path in native.iterdir()),
-                [".Comma Computer Use.app.lock", "Comma Computer Use.app"],
+                [".Tilde Computer Use.app.lock", "Tilde Computer Use.app"],
             )
 
     def test_missing_runner_sha_identifies_runner_artifact(self) -> None:

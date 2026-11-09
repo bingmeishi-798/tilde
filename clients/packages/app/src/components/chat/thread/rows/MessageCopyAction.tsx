@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { CheckIcon, CopyIcon } from "@comma/ui/components/icons";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { toast } from "@comma/ui/components/toast";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { CheckIcon, CopyIcon } from "@tilde/ui/components/icons";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { toast } from "@tilde/ui/components/toast";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import { memo, useEffect, useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { copyTextToClipboard } from "../inline/linkActions";
@@ -23,7 +23,7 @@ export const MessageCopyAction = memo(function MessageCopyAction({
   messageId: string;
   platform?: string | undefined;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<CancelUiTimer | undefined>(undefined);
 
@@ -65,14 +65,14 @@ export const MessageCopyAction = memo(function MessageCopyAction({
 
   return (
     <div
-      className="comma-chat-message-actions"
+      className="tilde-chat-message-actions"
       data-testid={`chat-message-actions-${messageId}`}
     >
       <MessagePlatformBadge platform={platform} />
       <Tooltip content={messagesApi.common_copy()} placement="bottom">
         <AriaButton
           aria-label={copied ? messagesApi.chat_copied() : ariaLabel}
-          className="comma-chat-message-action-button"
+          className="tilde-chat-message-action-button"
           data-no-press-feedback
           onPress={handleCopy}
           type="button"
@@ -96,7 +96,7 @@ function MessageCopyStateIcon({ copied }: { copied: boolean }) {
         <CopyIcon className="size-4" />
       </span>
       <span
-        className="comma-chat-message-copy-success-icon t-icon inline-flex size-4"
+        className="tilde-chat-message-copy-success-icon t-icon inline-flex size-4"
         data-icon="b"
       >
         <CheckIcon className="size-4 text-fg-success-primary" />

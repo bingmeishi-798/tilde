@@ -30,7 +30,7 @@ defmodule SalixAgent.ArchivedScheduleSweep do
   `SweepRevalidate`).
 
       mix salix.schedules.pause_archived [--dry-run]
-      bin/comma eval 'Comma.Release.pause_archived_agent_schedules()'
+      bin/tilde eval 'Tilde.Release.pause_archived_agent_schedules()'
   """
 
   alias SalixAgent.ArchivedSchedules

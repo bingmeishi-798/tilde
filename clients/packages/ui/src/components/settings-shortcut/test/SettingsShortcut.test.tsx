@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatSettingsShortcut, SettingsShortcut } from "../SettingsShortcut";
@@ -24,9 +24,9 @@ describe("SettingsShortcut", () => {
     vi.spyOn(window.navigator, "platform", "get").mockReturnValue("Win32");
     render(
       <SettingsShortcut
-        ariaLabel="Open Comma"
+        ariaLabel="Open Tilde"
         value={{
-          key: "comma",
+          key: "tilde",
           modifiers: { alt: true, control: false, meta: false, shift: false },
         }}
       />
@@ -38,9 +38,9 @@ describe("SettingsShortcut", () => {
   it("records Option-Space from its physical key code", async () => {
     const onChange = vi.fn();
     render(
-      <SettingsShortcut ariaLabel="Open Comma" value={null} onChange={onChange} />
+      <SettingsShortcut ariaLabel="Open Tilde" value={null} onChange={onChange} />
     );
-    const recorder = screen.getByRole("button", { name: /Open Comma:/ });
+    const recorder = screen.getByRole("button", { name: /Open Tilde:/ });
     await userEvent.click(recorder);
     fireEvent.keyDown(recorder, { code: "Space", key: " ", altKey: true });
     fireEvent.keyUp(recorder, { code: "Space", key: " ", altKey: true });
@@ -51,17 +51,17 @@ describe("SettingsShortcut", () => {
     expect(formatSettingsShortcut(onChange.mock.calls[0]![0])).toBe("Alt + Space");
   });
 
-  it("records Option-Comma from its physical key, whatever character Option types", async () => {
+  it("records Option-Tilde from its physical key, whatever character Option types", async () => {
     const onChange = vi.fn();
     render(
-      <SettingsShortcut ariaLabel="Open Comma" value={null} onChange={onChange} />
+      <SettingsShortcut ariaLabel="Open Tilde" value={null} onChange={onChange} />
     );
-    const recorder = screen.getByRole("button", { name: /Open Comma:/ });
+    const recorder = screen.getByRole("button", { name: /Open Tilde:/ });
     await userEvent.click(recorder);
-    fireEvent.keyDown(recorder, { code: "Comma", key: "≤", altKey: true });
-    fireEvent.keyUp(recorder, { code: "Comma", key: "≤", altKey: true });
+    fireEvent.keyDown(recorder, { code: "Tilde", key: "≤", altKey: true });
+    fireEvent.keyUp(recorder, { code: "Tilde", key: "≤", altKey: true });
     expect(onChange).toHaveBeenCalledWith({
-      key: "comma",
+      key: "tilde",
       modifiers: { alt: true, control: false, meta: false, shift: false },
     });
     expect(formatSettingsShortcut(onChange.mock.calls[0]![0])).toBe("Alt + ,");

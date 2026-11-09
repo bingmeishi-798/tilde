@@ -8,7 +8,7 @@ set_option Elab.async false
 /-- Confirmation facts come from the decoded current object and its actual archive catalog. -/
 def HotStore.fact (store : HotStore) (objects : Objects) (key : Term) (fact : IdentityFact) : Prop :=
   ∃ etag bytes state, HotRead store key bytes etag ∧
-    ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state]) ∧ PhysicalIdentityFact objects state fact
+    ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state]) ∧ PhysicalIdentityFact objects state fact
 
 theorem PhysicalHistory.decode_identity {framing : CodecFraming} {objects : Objects}
     {owner session : ByteArray} {state next : Term} {sealed : List Term} {fact : IdentityFact}

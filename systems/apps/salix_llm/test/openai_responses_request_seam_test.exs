@@ -283,7 +283,7 @@ defmodule SalixLlm.OpenAIResponsesRequestSeamTest do
 
     response_format = %{
       "type" => "json_schema",
-      "name" => "comma_triage_decision_v1",
+      "name" => "tilde_triage_decision_v1",
       "strict" => true,
       "schema" => %{
         "type" => "object",

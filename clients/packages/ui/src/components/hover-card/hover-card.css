@@ -5,11 +5,11 @@
  * same motion language as menus. Exit is faster than enter and skips the
  * blur so dismissal feels immediate.
  */
-.comma-hover-card {
-  --comma-hover-card-origin: top left;
+.tilde-hover-card {
+  --tilde-hover-card-origin: top left;
   opacity: 1;
   transform: scale(1);
-  transform-origin: var(--comma-hover-card-origin);
+  transform-origin: var(--tilde-hover-card-origin);
   filter: blur(0);
   transition:
     opacity var(--motion-duration-hover-card-enter)
@@ -21,35 +21,35 @@
   will-change: opacity, transform, filter;
 }
 
-.comma-hover-card[data-placement="top"] {
-  --comma-hover-card-origin: bottom left;
+.tilde-hover-card[data-placement="top"] {
+  --tilde-hover-card-origin: bottom left;
 }
 
-.comma-hover-card[data-placement="left"] {
-  --comma-hover-card-origin: top right;
+.tilde-hover-card[data-placement="left"] {
+  --tilde-hover-card-origin: top right;
 }
 
-.comma-hover-card[data-entering],
-.comma-hover-card[data-exiting] {
+.tilde-hover-card[data-entering],
+.tilde-hover-card[data-exiting] {
   opacity: 0;
   transform: scale(var(--motion-scale-menu-enter));
   filter: blur(var(--motion-blur-menu-enter));
 }
 
-.comma-hover-card[data-exiting] {
+.tilde-hover-card[data-exiting] {
   filter: blur(0);
   transition-duration: var(--motion-duration-hover-card-exit);
 }
 
 /* Card-to-card handoff: while another card was open, enter and exit both
    skip their animations so adjacent hovers read as one card moving. */
-.comma-hover-card[data-instant="true"] {
+.tilde-hover-card[data-instant="true"] {
   transition-duration: 0ms;
 }
 
 /* HoverPanel enters like a card from the edge facing its trigger. It has no
    exit motion: it closes at once when people move on. */
-.comma-hover-panel {
+.tilde-hover-panel {
   opacity: 1;
   transform: scale(1);
   transform-origin: top left;
@@ -60,33 +60,33 @@
       var(--motion-easing-surface-smooth-out);
 }
 
-.comma-hover-panel[data-placement="top"] {
+.tilde-hover-panel[data-placement="top"] {
   transform-origin: bottom left;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-hover-card,
-  .comma-hover-panel {
+  .tilde-hover-card,
+  .tilde-hover-panel {
     transform: none;
     filter: none;
     transition-property: opacity;
   }
 
-  .comma-hover-card[data-entering],
-  .comma-hover-card[data-exiting] {
+  .tilde-hover-card[data-entering],
+  .tilde-hover-card[data-exiting] {
     transform: none;
     filter: none;
   }
 }
 
 @starting-style {
-  .comma-hover-card[data-bounded="true"]:not([data-instant="true"]) {
+  .tilde-hover-card[data-bounded="true"]:not([data-instant="true"]) {
     opacity: 0;
   }
 }
 
 @starting-style {
-  .comma-hover-panel {
+  .tilde-hover-panel {
     opacity: 0;
     transform: scale(var(--motion-scale-menu-enter));
   }

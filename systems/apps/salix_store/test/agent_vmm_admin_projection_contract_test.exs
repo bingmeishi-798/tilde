@@ -295,7 +295,7 @@ defmodule SalixStore.AgentVMMAdminProjectionContractTest do
       id: "install-#{suffix}",
       tenant_id: tenant_id,
       group_id: "shared-group",
-      surface: "comma",
+      surface: "tilde",
       scope_key: "project-#{suffix}",
       client_request_id: "request-#{suffix}",
       provider: "agent_vmm",

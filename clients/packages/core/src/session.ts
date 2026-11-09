@@ -6,11 +6,11 @@
 // When the session changes to another account, or signs out, what the core kept for the account it had is closed and
 // deleted from this device, and work under way for it finds it closed (its late answers are not kept). A new
 // generation of the same session (Main renewed it) keeps the account.
-import { CoreError, type Runner, type Scoped } from "@comma/core-kernel";
+import { CoreError, type Runner, type Scoped } from "@tilde/core-kernel";
 import {
   sessionLifecycleSnapshotSchema,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { Deferred, Effect, Exit, Result, Scope } from "effect";
 import { Account, accountDbName } from "./account.ts";
 import type { SessionAttempt, SessionEmailCooldown, SessionValue } from "./contract.ts";
@@ -253,7 +253,7 @@ export class Session {
       if (Result.isSuccess(file))
         return new Account(userId, lease, name, file.success, false);
       console.error(
-        "comma core: the account's database did not open; keeping this run's data in memory",
+        "tilde core: the account's database did not open; keeping this run's data in memory",
         file.failure
       );
       return new Account(

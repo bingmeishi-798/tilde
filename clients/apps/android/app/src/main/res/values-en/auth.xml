@@ -1,5 +1,5 @@
 <resources>
-    <string name="auth_welcome_title">Welcome to Comma</string>
+    <string name="auth_welcome_title">Welcome to Tilde</string>
     <string name="auth_welcome_subtitle">Work anywhere with your agents</string>
     <string name="auth_email">Email</string>
     <string name="auth_email_placeholder">Your email address</string>

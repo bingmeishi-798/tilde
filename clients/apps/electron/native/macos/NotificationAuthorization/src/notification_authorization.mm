@@ -60,7 +60,7 @@ napi_value BeginQuery(napi_env env, napi_threadsafe_function *settle) {
   napi_create_promise(env, &query->deferred, &promise);
 
   napi_value resource_name = nullptr;
-  napi_create_string_utf8(env, "comma_notification_authorization", NAPI_AUTO_LENGTH,
+  napi_create_string_utf8(env, "tilde_notification_authorization", NAPI_AUTO_LENGTH,
                           &resource_name);
   napi_create_threadsafe_function(env, nullptr, nullptr, resource_name, 0, 1, nullptr,
                                   nullptr, query, SettleOnJsThread, &query->settle);
@@ -90,7 +90,7 @@ void SettleWithCurrentStatus(UNUserNotificationCenter *center,
 
 // Resolves with the UNAuthorizationStatus name of the current process, which
 // is why this lives in-process: a helper executable would only ever be able
-// to report its own status, not Comma's.
+// to report its own status, not Tilde's.
 napi_value AuthorizationStatus(napi_env env, napi_callback_info) {
   napi_threadsafe_function settle = nullptr;
   napi_value promise = BeginQuery(env, &settle);

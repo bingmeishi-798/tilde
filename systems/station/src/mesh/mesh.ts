@@ -13,7 +13,7 @@ import { Traces } from "./traces.ts";
 import { SubscriptionRef } from "effect";
 import { keepRelays } from "./relays.ts";
 import { ALPN, FORMER_ALPN, serve } from "./serve.ts";
-import { COMMA_ALPN, serveComma } from "./comma.ts";
+import { TILDE_ALPN, serveTilde } from "./tilde.ts";
 import { SalixRelay } from "./salix-relay.ts";
 import { meshPort } from "./native.ts";
 import { followReach } from "./reach.ts";
@@ -39,7 +39,7 @@ export const MeshLive = Layer.effectDiscard(
       // is ready for the handover to go on). Any free port binds beside the old process's.
       if (port !== undefined) yield* Effect.promise(() => agents.previousGone);
       const endpoint = yield* Effect.acquireRelease(
-        Effect.promise(() => native.bind({ secretKey: key.seed, alpns: [ALPN, FORMER_ALPN, PEER_ALPN, TOOLS_ALPN, COMMA_ALPN], relayUrls: cloud.state.relays(), discovery: process.env.STILLFAIL_NO_DISCOVERY !== "1", bindAddr: port === undefined ? undefined : `0.0.0.0:${port}`, salixRelay: true })),
+        Effect.promise(() => native.bind({ secretKey: key.seed, alpns: [ALPN, FORMER_ALPN, PEER_ALPN, TOOLS_ALPN, TILDE_ALPN], relayUrls: cloud.state.relays(), discovery: process.env.STILLFAIL_NO_DISCOVERY !== "1", bindAddr: port === undefined ? undefined : `0.0.0.0:${port}`, salixRelay: true })),
         // iroh closes gracefully, waiting on every connection (the keepers' too): up to ~12 s. A station stopping or
         // handing over doesn't wait that long: a second, then it is gone (clients reconnect, as they do anyway).
         (endpoint) => Effect.ignore(Effect.timeoutOption(Effect.promise(() => endpoint.close()), "1 second")),
@@ -98,7 +98,7 @@ export const MeshLive = Layer.effectDiscard(
         (tools) => Effect.sync(() => tools.close()),
       );
       const gateways = { cloud: cloud.state, tools: device, access: () => accessOf(agents.config.raw()), enabled: () => plane.spec().tools };
-      // The same tools for requests Comma pushes on the presence socket.
+      // The same tools for requests Tilde pushes on the presence socket.
       cloud.state.toolCalls = presenceTools(gateways);
       yield* Effect.addFinalizer(() => Effect.sync(() => (cloud.state.toolCalls = null)));
       for (;;) {
@@ -109,7 +109,7 @@ export const MeshLive = Layer.effectDiscard(
           Effect.tryPromise(() =>
             conn.alpn().equals(PEER_ALPN) ? servePeer(conn, cloud.state, agents.remote)
             : conn.alpn().equals(TOOLS_ALPN) ? serveTools(gateways, conn)
-            : conn.alpn().equals(COMMA_ALPN) ? serveComma(members, conn)
+            : conn.alpn().equals(TILDE_ALPN) ? serveTilde(members, conn)
             : serve(members, conn),
           ).pipe(
             Effect.catch((e) => Effect.sync(() => log.info("mesh", "connection ended", { error: String((e as Error).cause ?? e) }))),

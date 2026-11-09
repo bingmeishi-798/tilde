@@ -1,5 +1,5 @@
 /**
- * Effect tokens — Comma Design System.
+ * Effect tokens — Tilde Design System.
  * Source: Figma "Effect styles" page (node 1030:33573).
  * Values are ready-to-use CSS strings.
  *

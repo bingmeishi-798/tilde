@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -15,7 +15,7 @@ function setup() {
     schedule: () => undefined,
   });
   core.observeSession(signedIn("user-1", { sessionId: "session-1" }));
-  host.api.on("GET", "/v1/comma/auth/session", { session_id: "session-1" });
+  host.api.on("GET", "/v1/tilde/auth/session", { session_id: "session-1" });
   return { host, client, time: host.time!, api: host.api };
 }
 
@@ -24,7 +24,7 @@ const device = {
   environment: "production",
   workspace: "w1",
   group: "g1",
-  bundleId: "surf.comma.ios",
+  bundleId: "local.tilde.ios",
   locale: "en-US",
 };
 
@@ -33,7 +33,7 @@ describe("the iPhone's push registrations", () => {
     const t = setup();
     t.api.on(
       "POST",
-      "/v1/comma/notifications/devices",
+      "/v1/tilde/notifications/devices",
       json(200, { id: "reg-1", status: "active" })
     );
     const registered = t.client.call("notifications.registerDevice", {
@@ -42,12 +42,12 @@ describe("the iPhone's push registrations", () => {
     });
     await t.time.pass(100);
     await expect(registered).resolves.toEqual({ id: "reg-1" });
-    expect(t.api.seen("POST", "/v1/comma/notifications/devices")[0]!.body).toEqual({
+    expect(t.api.seen("POST", "/v1/tilde/notifications/devices")[0]!.body).toEqual({
       token: "apns-token",
       environment: "production",
       workspace_id: "w1",
       group_id: "g1",
-      bundle_id: "surf.comma.ios",
+      bundle_id: "local.tilde.ios",
       locale: "en-US",
     });
   });
@@ -59,13 +59,13 @@ describe("the iPhone's push registrations", () => {
     ).rejects.toMatchObject({ code: "session_changed" });
     await t.time.pass(100);
     await refused;
-    expect(t.api.seen("POST", "/v1/comma/notifications/devices")).toEqual([]);
+    expect(t.api.seen("POST", "/v1/tilde/notifications/devices")).toEqual([]);
   });
 
   it("registers a Live Activity's token, or the push-to-start token when it names no activity", async () => {
     const t = setup();
     for (const path of ["live-activities", "push-to-start"])
-      t.api.on("POST", `/v1/comma/notifications/${path}`, (request) =>
+      t.api.on("POST", `/v1/tilde/notifications/${path}`, (request) =>
         json(200, {
           id: (request.body as { registration_id: string }).registration_id,
           status: "active",
@@ -86,14 +86,14 @@ describe("the iPhone's push registrations", () => {
     await expect(live).resolves.toEqual({ id: "reg-live" });
     await expect(start).resolves.toEqual({ id: "reg-start" });
     expect(
-      t.api.seen("POST", "/v1/comma/notifications/live-activities")[0]!.body
+      t.api.seen("POST", "/v1/tilde/notifications/live-activities")[0]!.body
     ).toMatchObject({
       registration_id: "reg-live",
       activity_id: "activity-1",
       activity_schema: "tasks_v1",
     });
     expect(
-      t.api.seen("POST", "/v1/comma/notifications/push-to-start")[0]!.body
+      t.api.seen("POST", "/v1/tilde/notifications/push-to-start")[0]!.body
     ).toMatchObject({
       registration_id: "reg-start",
       activity_schema: "tasks_v1",
@@ -105,7 +105,7 @@ describe("the iPhone's push registrations", () => {
     const t = setup();
     t.api.on(
       "POST",
-      "/v1/comma/notifications/devices",
+      "/v1/tilde/notifications/devices",
       json(200, { id: "reg-1", status: "pending" })
     );
     const refused = expect(

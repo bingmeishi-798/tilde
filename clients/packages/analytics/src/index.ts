@@ -106,7 +106,7 @@ export function visitSource(): Record<string, string> {
 export function webPersistence(channel: string): Partial<PostHogConfig> {
   return {
     persistence: "localStorage+cookie",
-    persistence_name: `comma_${channel}_web_main-window`,
+    persistence_name: `tilde_${channel}_web_main-window`,
     cross_subdomain_cookie: true,
     cookieWinsOnConflict: true,
     cookie_persisted_properties: attributionKeys,

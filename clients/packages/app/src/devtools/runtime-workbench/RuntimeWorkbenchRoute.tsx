@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { NativeInfo, NativeTransportStatus } from "@comma/native-bridge";
+import type { NativeInfo, NativeTransportStatus } from "@tilde/native-bridge";
 import type { WorkbenchControlDescriptor } from "./control-descriptors";
 import {
   appendEvidence,
@@ -127,7 +127,7 @@ export function RuntimeWorkbenchRoute() {
       setSnapshot(nextSnapshot);
       setEvidence((entries) =>
         appendEvidence(entries, {
-          channel: "comma:surfaces:state",
+          channel: "tilde:surfaces:state",
           input: undefined,
           label: "Runtime snapshot",
           output: nextSnapshot.surfaces ?? {},
@@ -185,14 +185,14 @@ export function RuntimeWorkbenchRoute() {
   );
 
   return (
-    <section className="comma-runtime-workbench" aria-label="Runtime Workbench">
-      <header className="comma-runtime-workbench__title">
+    <section className="tilde-runtime-workbench" aria-label="Runtime Workbench">
+      <header className="tilde-runtime-workbench__title">
         <h1>Runtime Workbench</h1>
         <span className="sub">· dev-workbench window</span>
         <span className="dev">DEV ONLY · excluded from prod</span>
       </header>
 
-      <div className="comma-runtime-workbench__rbar">
+      <div className="tilde-runtime-workbench__rbar">
         <Chip
           dot
           k="runtime"
@@ -207,7 +207,7 @@ export function RuntimeWorkbenchRoute() {
         <Chip dot k="gateway" ok={gatewayReady} v={gatewayReady ? "healthy" : "…"} />
       </div>
 
-      <div className="comma-runtime-workbench__tabs" role="tablist">
+      <div className="tilde-runtime-workbench__tabs" role="tablist">
         {tabs.map((tab) => (
           <button
             aria-selected={tab.id === activeTabId}
@@ -229,7 +229,7 @@ export function RuntimeWorkbenchRoute() {
         ))}
       </div>
 
-      <div className="comma-runtime-workbench__accept">
+      <div className="tilde-runtime-workbench__accept">
         <span className="proves-label">What this proves</span>
         <span
           className="wb-badge"
@@ -241,8 +241,8 @@ export function RuntimeWorkbenchRoute() {
         <p className="prove">{activeTab.proves}</p>
       </div>
 
-      <main className="comma-runtime-workbench__body">
-        <section className="comma-runtime-workbench__control">
+      <main className="tilde-runtime-workbench__body">
+        <section className="tilde-runtime-workbench__control">
           <ObservedFlows flows={activeTab.flows} />
 
           <SurfaceSummary windows={windows} />
@@ -250,20 +250,20 @@ export function RuntimeWorkbenchRoute() {
           <TweakpaneControlPane controls={controls} />
 
           <p className="note">
-            参数面板 = <b>Tweakpane · Comma compact light theme</b>（只有右侧 evidence
+            参数面板 = <b>Tweakpane · Tilde compact light theme</b>（只有右侧 evidence
             wells 保持 dark）。ready 控件读真实 capability；尚未接入的 mutation 控件标{" "}
             <code>needs-capability</code> 且不可交互（Phase B）。
           </p>
         </section>
 
-        <aside className="comma-runtime-workbench__obs" aria-label="Observation">
+        <aside className="tilde-runtime-workbench__obs" aria-label="Observation">
           {showMatrix ? <CommMatrix edges={commEdges} /> : null}
 
-          <p className="comma-runtime-workbench__olabel">
+          <p className="tilde-runtime-workbench__olabel">
             Evidence
             <span className="code">input · channel · result / error envelope</span>
           </p>
-          <div className="comma-runtime-workbench__ev-tabs" role="tablist">
+          <div className="tilde-runtime-workbench__ev-tabs" role="tablist">
             {EVIDENCE_TABS.map((type) => {
               const count = evidence.filter((entry) => entry.type === type).length;
               return (
@@ -294,7 +294,7 @@ export function RuntimeWorkbenchRoute() {
         </aside>
       </main>
 
-      <footer className="comma-runtime-workbench__foot">
+      <footer className="tilde-runtime-workbench__foot">
         <span>
           ● LIVE {counts.ready} = real runtime · ◐ PARTIAL {counts.partial} = partly
           wired
@@ -353,7 +353,7 @@ function SurfaceSummary({
   }
 
   return (
-    <section aria-label="Surfaces" className="comma-runtime-workbench__surfaces">
+    <section aria-label="Surfaces" className="tilde-runtime-workbench__surfaces">
       {windows.map((window) => (
         <dl key={window.id}>
           <dt>id</dt>
@@ -376,8 +376,8 @@ function ObservedFlows({ flows }: { flows: readonly WorkbenchFlowModel[] }) {
   }
 
   return (
-    <section aria-label="Observed flows" className="comma-runtime-workbench__flows">
-      <p className="comma-runtime-workbench__olabel">
+    <section aria-label="Observed flows" className="tilde-runtime-workbench__flows">
+      <p className="tilde-runtime-workbench__olabel">
         Observed Flow
         <span className="code">重点观察 · source → target · traceId</span>
       </p>
@@ -424,7 +424,7 @@ function ObservedFlows({ flows }: { flows: readonly WorkbenchFlowModel[] }) {
 function CommMatrix({ edges }: { edges: readonly CommEdge[] }) {
   return (
     <section aria-label="Communication matrix">
-      <p className="comma-runtime-workbench__olabel">
+      <p className="tilde-runtime-workbench__olabel">
         Comm Matrix
         <span className="code">who → who · transport · registered channels</span>
       </p>

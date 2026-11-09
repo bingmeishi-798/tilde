@@ -10,8 +10,8 @@ import {
 import { iconStrokeWidth } from "../../ui/src/tokens/icons";
 import { parseCssColor, type CssRgbaColor } from "../../../e2e/helpers/css-color";
 import {
-  commaThemeLightnessMax,
-  commaThemeLightnessMin,
+  tildeThemeLightnessMax,
+  tildeThemeLightnessMin,
 } from "../../ui/src/tokens/colors/oklch";
 
 // Web shell layout scenarios that do not run on the test clock yet. The other
@@ -79,13 +79,13 @@ test("committed inline Task opens a sidebar tab and Command-click opens its deta
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "inline-task@comma.local",
-      token: "comma_sess_inline_task",
+      email: "inline-task@tilde.local",
+      token: "tilde_sess_inline_task",
     });
     await page.goto("/");
 
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     await composer.getByRole("textbox", { name: "AI prompt" }).fill("请完成冒烟任务");
     const previewResponse = page.waitForResponse(
       (response) =>
@@ -200,9 +200,9 @@ test("committed inline Task opens a sidebar tab and Command-click opens its deta
     }).toPass();
     await previewResponse;
 
-    const commaCenterUrl = page.url();
+    const tildeCenterUrl = page.url();
     await inlineTask.click();
-    await expect(page).toHaveURL(commaCenterUrl);
+    await expect(page).toHaveURL(tildeCenterUrl);
     const sidebar = content.getByTestId("chat-sidebar");
     await expect(sidebar).toHaveAttribute("data-open", "true");
     await expect(
@@ -245,13 +245,13 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
     await page.setViewportSize({ width: 1_299, height: 1_245 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "chat-turn-anchor@comma.local",
-      token: "comma_sess_chat_turn_anchor",
+      email: "chat-turn-anchor@tilde.local",
+      token: "tilde_sess_chat_turn_anchor",
     });
     await page.goto("/");
 
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     const userText =
       "请仔细分析这个需要跨越多个阶段的长问题，并且确保在窗口变窄、文字重新换行以及回答继续增长时，我刚刚发出的消息仍然能作为这一轮对话的清晰起点；即使内容宽度发生变化，也保持连续消息之间的紧凑间距。";
     await composer.getByRole("textbox", { name: "AI prompt" }).fill(userText);
@@ -259,7 +259,7 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
 
     const latestTurn = content.getByTestId("chat-latest-turn");
     const chatScrollArea = content.locator(
-      '.comma-chat-thread-zone > [data-slot="scroll-area"]'
+      '.tilde-chat-thread-zone > [data-slot="scroll-area"]'
     );
     const chatViewport = chatScrollArea.locator(
       ':scope > [data-slot="scroll-area-viewport"]'
@@ -270,10 +270,10 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
     const previousUserMessage = content.locator(
       '[data-message-id="msg-prior-user-smoke"]'
     );
-    const latestUserMessage = latestTurn.locator(".comma-chat-message-user");
+    const latestUserMessage = latestTurn.locator(".tilde-chat-message-user");
     await expect(previousUserMessage).toHaveCount(1);
     await expect(latestUserMessage).toContainText(userText);
-    await expect(latestTurn.locator(".comma-chat-message-assistant")).toContainText(
+    await expect(latestTurn.locator(".tilde-chat-message-assistant")).toContainText(
       "我会从这里开始回答。"
     );
 
@@ -282,9 +282,9 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
         const viewport = turn
           .closest('[data-slot="scroll-area"]')
           ?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
-        const thread = turn.closest<HTMLElement>(".comma-chat-thread");
-        const innerTurn = turn.querySelector<HTMLElement>(":scope > .comma-chat-turn");
-        const userMessage = turn.querySelector<HTMLElement>(".comma-chat-message-user");
+        const thread = turn.closest<HTMLElement>(".tilde-chat-thread");
+        const innerTurn = turn.querySelector<HTMLElement>(":scope > .tilde-chat-turn");
+        const userMessage = turn.querySelector<HTMLElement>(".tilde-chat-message-user");
         if (!viewport || !thread || !innerTurn || !userMessage) {
           throw new Error("Missing chat turn geometry");
         }
@@ -297,7 +297,7 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
         );
         return {
           anchorDelta: Math.round(userRect.top - viewportRect.top),
-          anchored: turn.classList.contains("comma-chat-latest-turn"),
+          anchored: turn.classList.contains("tilde-chat-latest-turn"),
           meaningfulOverflow: Math.round(
             thread.scrollHeight - reservedHeight - viewport.clientHeight
           ),
@@ -368,7 +368,7 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
       .poll(async () => (await readTurnGeometry()).rawOverflow)
       .toBeGreaterThan(1);
     await expect(verticalScrollbar).toHaveCount(1);
-    await expect(latestTurn).toHaveClass(/comma-chat-latest-turn/);
+    await expect(latestTurn).toHaveClass(/tilde-chat-latest-turn/);
     await expect
       .poll(async () => {
         const geometry = await readTurnGeometry();
@@ -384,7 +384,7 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
     await expect
       .poll(async () => (await readTurnGeometry()).rawOverflow)
       .toBeLessThanOrEqual(1);
-    await expect(latestTurn).not.toHaveClass(/comma-chat-latest-turn/);
+    await expect(latestTurn).not.toHaveClass(/tilde-chat-latest-turn/);
     await expect(verticalScrollbar).toHaveCount(0);
     await expect.poll(async () => (await readTurnGeometry()).scrollTop).toBe(0);
 
@@ -425,7 +425,7 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
     expect(resizedOverflowGeometry.paddingBottom).toBe(48);
 
     await page.addStyleTag({
-      content: ".comma-chat-user-bubble { max-width: 180px !important; }",
+      content: ".tilde-chat-user-bubble { max-width: 180px !important; }",
     });
 
     await expect
@@ -486,11 +486,11 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
     await page.evaluate(() => {
       const samples: { frozen: string | null; width: number }[] = [];
       (
-        window as unknown as { commaChatWidthSamples: typeof samples }
-      ).commaChatWidthSamples = samples;
+        window as unknown as { tildeChatWidthSamples: typeof samples }
+      ).tildeChatWidthSamples = samples;
       const tick = () => {
-        const column = document.querySelector(".comma-chat-column");
-        const scrollArea = column?.closest(".comma-scroll-area");
+        const column = document.querySelector(".tilde-chat-column");
+        const scrollArea = column?.closest(".tilde-scroll-area");
         samples.push({
           frozen: scrollArea?.getAttribute("data-freeze-content-inline-size") ?? null,
           width: Math.round(column?.getBoundingClientRect().width ?? 0),
@@ -505,9 +505,9 @@ test("short chat stays non-scrollable and uses a compact latest turn after overf
       () =>
         (
           window as unknown as {
-            commaChatWidthSamples: { frozen: string | null; width: number }[];
+            tildeChatWidthSamples: { frozen: string | null; width: number }[];
           }
-        ).commaChatWidthSamples
+        ).tildeChatWidthSamples
     );
     expect(widthSamples.length).toBeGreaterThan(5);
     expect(widthSamples.some((sample) => sample.frozen === "true")).toBe(false);
@@ -539,12 +539,12 @@ for (const reducedMotion of [false]) {
       await page.setViewportSize({ width: 861, height: 600 });
       await installBrowserTestSession(page, {
         apiBaseUrl: stub.baseUrl,
-        email: "chat-spacing@comma.local",
-        token: "comma_sess_chat_spacing",
+        email: "chat-spacing@tilde.local",
+        token: "tilde_sess_chat_spacing",
       });
       await page.goto("/");
       const content = page.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer.getByRole("textbox", { name: "AI prompt" }).fill("A new question");
       // Sample from the first paint. The turn's spacing is laid out before
       // the bubble flies, not grown with it.
@@ -563,7 +563,7 @@ for (const reducedMotion of [false]) {
           if (turn) {
             const style = getComputedStyle(turn);
             const bubble = turn.querySelector('[data-outgoing-presentation="flying"]');
-            const slot = bubble?.closest(".comma-chat-user-bubble-slot");
+            const slot = bubble?.closest(".tilde-chat-user-bubble-slot");
             samples.push({
               minHeight: parseFloat(style.minHeight),
               padding: parseFloat(style.paddingBottom),
@@ -611,13 +611,13 @@ for (const reducedMotion of [false]) {
         expect(landing?.landingDelta).toBeLessThanOrEqual(1);
       }
       const viewport = content.locator(
-        '.comma-chat-thread-zone [data-slot="scroll-area-viewport"]'
+        '.tilde-chat-thread-zone [data-slot="scroll-area-viewport"]'
       );
       await viewport.evaluate((element) => {
         element.scrollTop = element.scrollHeight;
       });
       const bottomGap = await latestTurn.evaluate((turn) => {
-        const inner = turn.querySelector(".comma-chat-turn")!;
+        const inner = turn.querySelector(".tilde-chat-turn")!;
         const scrollport = turn.closest('[data-slot="scroll-area-viewport"]')!;
         return (
           scrollport.getBoundingClientRect().bottom -
@@ -640,10 +640,10 @@ test("the window bar's Chat sidebar toggle stays clickable on every product rout
 }) => {
   await installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "hidden-rail@comma.local",
-    token: "comma_sess_hidden_rail",
+    email: "hidden-rail@tilde.local",
+    token: "tilde_sess_hidden_rail",
   });
-  await page.route("http://127.0.0.1:65535/v1/comma/me/bootstrap", async (route) => {
+  await page.route("http://127.0.0.1:65535/v1/tilde/me/bootstrap", async (route) => {
     await route.fulfill({
       body: JSON.stringify({ error: "forbidden" }),
       contentType: "application/json",
@@ -656,7 +656,7 @@ test("the window bar's Chat sidebar toggle stays clickable on every product rout
     await page.goto(route);
 
     const toggle = page
-      .getByTestId("comma-window-bar")
+      .getByTestId("tilde-window-bar")
       .getByRole("button", { name: "New tab" });
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -666,11 +666,11 @@ test("the window bar's Chat sidebar toggle stays clickable on every product rout
       .poll(() =>
         toggle.evaluate((button) => {
           const rect = button.getBoundingClientRect();
-          const bar = button.closest<HTMLElement>('[data-testid="comma-window-bar"]')!;
+          const bar = button.closest<HTMLElement>('[data-testid="tilde-window-bar"]')!;
           const frameRect = document
-            .querySelector<HTMLElement>(".comma-window-frame")!
+            .querySelector<HTMLElement>(".tilde-window-frame")!
             .getBoundingClientRect();
-          const content = document.querySelector<HTMLElement>(".comma-content")!;
+          const content = document.querySelector<HTMLElement>(".tilde-content")!;
           const contentRect = content.getBoundingClientRect();
           return {
             aboveContent: rect.bottom <= contentRect.top,
@@ -700,7 +700,7 @@ test("the window bar's Chat sidebar toggle stays clickable on every product rout
     await expect(sidebar).toHaveAttribute("data-open", "true");
     // The sidebar opens inside the panel, beside the route's own surface.
     expect(
-      await sidebar.evaluate((element) => Boolean(element.closest(".comma-content")))
+      await sidebar.evaluate((element) => Boolean(element.closest(".tilde-content")))
     ).toBe(true);
     await expect(sidebar.getByRole("tab", { name: "New tab" })).toBeVisible();
     await expect(sidebar.getByRole("textbox", { name: "Address" })).toBeVisible();
@@ -731,13 +731,13 @@ test("a window drag folds the Task details column in step with the window", asyn
     await page.setViewportSize({ width: 1280, height: 800 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "window-fold@comma.local",
-      token: "comma_sess_window_fold",
+      email: "window-fold@tilde.local",
+      token: "tilde_sess_window_fold",
     });
     await page.goto(
       `/#/tasks/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
     );
-    const body = page.locator(".comma-chat-body");
+    const body = page.locator(".tilde-chat-body");
     await expect(body).toHaveAttribute("data-panel-open", "true");
     await expect(page.getByText("第 40 条 Worker 记录。").last()).toBeVisible();
     // Showing the details reads the Group's label catalog once.
@@ -747,7 +747,7 @@ test("a window drag folds the Task details column in step with the window", asyn
     const chrome = await page.evaluate(
       () =>
         window.innerWidth -
-        document.querySelector(".comma-chat-route")!.getBoundingClientRect().width
+        document.querySelector(".tilde-chat-route")!.getBoundingClientRect().width
     );
     const wide = Math.ceil(1024 + chrome) + 8;
     const narrow = wide - 16;
@@ -782,7 +782,7 @@ test("a window drag folds the Task details column in step with the window", asyn
         if (sampling) requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
-      (window as Window & { commaTaskPanelSamples?: unknown }).commaTaskPanelSamples = {
+      (window as Window & { tildeTaskPanelSamples?: unknown }).tildeTaskPanelSamples = {
         stop: () => {
           sampling = false;
           return widths;
@@ -800,8 +800,8 @@ test("a window drag folds the Task details column in step with the window", asyn
     }
     const widths = await page.evaluate(() =>
       (
-        window as Window & { commaTaskPanelSamples?: { stop: () => number[] } }
-      ).commaTaskPanelSamples!.stop()
+        window as Window & { tildeTaskPanelSamples?: { stop: () => number[] } }
+      ).tildeTaskPanelSamples!.stop()
     );
     await cdp.send("Tracing.end");
     await tracingDone;
@@ -817,7 +817,7 @@ test("a window drag folds the Task details column in step with the window", asyn
     // an inherited custom property flipped on the body restyled every node of
     // the thread in the frame of each crossing.
     const threadNodes = await page
-      .locator(".comma-chat-main")
+      .locator(".tilde-chat-main")
       .evaluate((main) => main.querySelectorAll("*").length);
     expect(Math.max(...restyled)).toBeLessThan(threadNodes / 4);
     // Width is not a new look at the Task: unfolding reads nothing more.
@@ -854,13 +854,13 @@ test("font size preference scales core conversation typography without changing 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "font-size@comma.local",
-      token: "comma_sess_font_size",
+      email: "font-size@tilde.local",
+      token: "tilde_sess_font_size",
     });
     const conversationUrl = `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`;
     await page.goto(conversationUrl);
 
-    const assistantMessage = page.locator(".comma-chat-message-assistant").first();
+    const assistantMessage = page.locator(".tilde-chat-message-assistant").first();
     await expect(assistantMessage).toBeVisible();
     const defaultFontSize = await assistantMessage.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).fontSize)
@@ -869,11 +869,11 @@ test("font size preference scales core conversation typography without changing 
     await page.goto("/#/settings");
     await expectSettledSettingsModal(page);
     await expect(page.locator("html")).toHaveAttribute(
-      "data-comma-font-size",
+      "data-tilde-font-size",
       "default"
     );
     const computerUseButton = page.getByRole("button", { name: "Computer use" });
-    const mixedStrokeIcon = computerUseButton.locator("svg[data-comma-icon]");
+    const mixedStrokeIcon = computerUseButton.locator("svg[data-tilde-icon]");
     await expect(mixedStrokeIcon).toBeVisible();
     const readMixedStrokeIcon = () =>
       mixedStrokeIcon.evaluate((element) => {
@@ -891,7 +891,7 @@ test("font size preference scales core conversation typography without changing 
           stroke075: readStroke("0.75"),
           stroke2: readStroke("2"),
           globalStroke: Number(
-            getComputedStyle(element).getPropertyValue("--comma-icon-stroke-width")
+            getComputedStyle(element).getPropertyValue("--tilde-icon-stroke-width")
           ),
           scale: getComputedStyle(element).scale,
           width: element.getBoundingClientRect().width,
@@ -929,7 +929,7 @@ test("font size preference scales core conversation typography without changing 
     await page.getByRole("button", { name: "Appearance" }).click();
     await page.getByRole("button", { name: /Select font size/ }).click();
     await page.getByRole("option", { name: "Small" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-comma-font-size", "small");
+    await expect(page.locator("html")).toHaveAttribute("data-tilde-font-size", "small");
     await expect
       .poll(async () => (await readMixedStrokeIcon()).width)
       .toBeCloseTo(defaultIcon.width, 1);
@@ -949,7 +949,7 @@ test("font size preference scales core conversation typography without changing 
 
     await page.getByRole("button", { name: /Select font size/ }).click();
     await page.getByRole("option", { name: "Large" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-comma-font-size", "large");
+    await expect(page.locator("html")).toHaveAttribute("data-tilde-font-size", "large");
     await expect
       .poll(async () => (await readMixedStrokeIcon()).width)
       .toBeCloseTo(defaultIcon.width, 1);
@@ -1042,11 +1042,11 @@ test("font size preference scales core conversation typography without changing 
       page.viewportSize()!.height - dropdownCollisionPadding + 1
     );
     await page.keyboard.press("Enter");
-    await expect(page.locator("html")).toHaveAttribute("data-comma-font-size", "small");
+    await expect(page.locator("html")).toHaveAttribute("data-tilde-font-size", "small");
 
     await fontSizeTrigger.click();
     await page.getByRole("option", { name: "Large" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-comma-font-size", "large");
+    await expect(page.locator("html")).toHaveAttribute("data-tilde-font-size", "large");
     await page.setViewportSize({ width: 1280, height: 800 });
 
     await page.goto(conversationUrl);
@@ -1071,8 +1071,8 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "custom-theme@comma.local",
-      token: "comma_sess_custom_theme",
+      email: "custom-theme@tilde.local",
+      token: "tilde_sess_custom_theme",
     });
     await page.goto("/#/settings");
     await page.getByRole("button", { name: "Appearance" }).click();
@@ -1182,10 +1182,10 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
         attributeOldValue: true,
         attributeFilter: [
           "data-theme",
-          "data-comma-theme",
-          "data-comma-font-size",
-          "data-comma-pointer-cursors",
-          "data-comma-reduced-motion",
+          "data-tilde-theme",
+          "data-tilde-font-size",
+          "data-tilde-pointer-cursors",
+          "data-tilde-reduced-motion",
           "style",
         ],
       });
@@ -1203,7 +1203,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
     await expect(lightness).not.toHaveAttribute("aria-valuenow", lightnessBefore ?? "");
     await expect(lightness).toHaveAttribute(
       "aria-valuenow",
-      String(Math.round(commaThemeLightnessMax * 100))
+      String(Math.round(tildeThemeLightnessMax * 100))
     );
 
     const description = studio.getByText(
@@ -1233,7 +1233,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
     await page.keyboard.press("Home");
     await expect(lightness).toHaveAttribute(
       "aria-valuenow",
-      String(Math.round(commaThemeLightnessMin * 100))
+      String(Math.round(tildeThemeLightnessMin * 100))
     );
     expect(await contrastOfPrimaryTextOnPrimaryBg(page)).toBeGreaterThanOrEqual(4.5);
     expect(await contrastAgainstPaintedBackground(description)).toBeGreaterThanOrEqual(
@@ -1257,7 +1257,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
     const dragThemeWrites = await page.evaluateHandle(() => {
       const root = document.documentElement;
       const read = () =>
-        ["--comma-theme-h", "--comma-theme-c", "--comma-theme-l"]
+        ["--tilde-theme-h", "--tilde-theme-c", "--tilde-theme-l"]
           .map((property) => root.style.getPropertyValue(property))
           .join(" ");
       const state = {
@@ -1291,7 +1291,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
       await page.evaluate(() =>
         Math.round(
           Number.parseFloat(
-            document.documentElement.style.getPropertyValue("--comma-theme-h")
+            document.documentElement.style.getPropertyValue("--tilde-theme-h")
           )
         )
       )
@@ -1305,7 +1305,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
         .filter((record) => {
           if (record.attributeName !== "style") return record.oldValue === null;
           styleProbe.setAttribute("style", record.oldValue ?? "");
-          return ["--comma-theme-h", "--comma-theme-c", "--comma-theme-l"].some(
+          return ["--tilde-theme-h", "--tilde-theme-c", "--tilde-theme-l"].some(
             (property) => !styleProbe.style.getPropertyValue(property)
           );
         })
@@ -1319,7 +1319,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
     await expect(page.locator("html")).toHaveAttribute("data-theme", "Dark mode");
     const stored = await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem("comma.client-settings") ?? "null")?.appearance
+        JSON.parse(localStorage.getItem("tilde.client-settings") ?? "null")?.appearance
     );
     expect(stored).toMatchObject({
       theme: "custom",
@@ -1344,7 +1344,7 @@ test("Appearance Custom theme is edited from Settings and restored after reload"
     ).toBeVisible();
     const restored = await page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem("comma.client-settings") ?? "null")?.appearance
+        JSON.parse(localStorage.getItem("tilde.client-settings") ?? "null")?.appearance
     );
     expect(restored).toMatchObject({
       theme: "custom",

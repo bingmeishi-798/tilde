@@ -75,10 +75,10 @@ defmodule SalixStore.PostmarkTest do
   defp restore(key, value), do: SystemsRuntime.put_env(:salix_store, key, value)
 
   test "posts one message with the caller's From and all recipients joined" do
-    assert :ok = Postmark.send_email("login@comma.test", ["a@x.com", "b@y.com"], "Hi", "Body")
+    assert :ok = Postmark.send_email("login@tilde.test", ["a@x.com", "b@y.com"], "Hi", "Body")
 
     assert [%{body: body, token: "store-token"}] = MockPostmark.requests()
-    assert body["From"] == "login@comma.test"
+    assert body["From"] == "login@tilde.test"
     assert body["To"] == "a@x.com,b@y.com"
     assert body["Subject"] == "Hi"
     assert body["TextBody"] == "Body"

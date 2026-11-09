@@ -1,5 +1,5 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,21 +8,21 @@ import { isCustomLabelColor } from "../labelColor";
 
 function renderPicker(color: string, onChange = vi.fn()) {
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <LabelColorPicker
         color={color}
         disabled={false}
         label="Label color"
         onChange={onChange}
       />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   return onChange;
 }
 
 describe("LabelColorPicker", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("commits a preset from the swatch row and marks the current one", async () => {

@@ -1,4 +1,4 @@
-// The device tools (contract v1 §8, `comma/tools/1`): what a control plane's gateway may do on this machine for its
+// The device tools (contract v1 §8, `tilde/tools/1`): what a control plane's gateway may do on this machine for its
 // agents — run a command, read and write files, keep processes, see which runtimes are here, and start and drive the
 // station's own chats. Each op is an Effect; what it refuses is a ToolError with a stable code. How far the gateway
 // may go is the computer's one access value (src/device/access.ts: `tools.access` in config.json, off | read | full),

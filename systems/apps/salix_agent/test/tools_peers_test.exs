@@ -48,13 +48,13 @@ defmodule SalixAgent.ToolsPeersTest do
            "persistence_scope" => "connector root files restore; processes do not"
          },
          %{
-           "environment_id" => "comma-disabled",
-           "alias" => "comma-client",
-           "name" => "Comma Client",
+           "environment_id" => "tilde-disabled",
+           "alias" => "tilde-client",
+           "name" => "Tilde Client",
            "status" => "permission_required",
            "requires_permission" => true,
            "permission_message" =>
-             "Comma Full Access is off. Ask the user to enable Full Access in Comma Settings > General, then retry."
+             "Tilde Full Access is off. Ask the user to enable Full Access in Tilde Settings > General, then retry."
          }
        ]}
     end
@@ -123,13 +123,13 @@ defmodule SalixAgent.ToolsPeersTest do
 
     def exec(
           _agent_id,
-          %{device_id: "device-laptop", environment_id: "comma-disabled"},
+          %{device_id: "device-laptop", environment_id: "tilde-disabled"},
           _cmd,
           _opts
         ) do
       {:error,
        {:permission_required,
-        "Comma Full Access is off. Ask the user to enable Full Access in Comma Settings > General, then retry."}}
+        "Tilde Full Access is off. Ask the user to enable Full Access in Tilde Settings > General, then retry."}}
     end
 
     def exec(_agent_id, _env, _cmd, _opts), do: {:error, :no_environment}

@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import { useId } from "react";
@@ -13,7 +13,7 @@ import {
   workspaceCloudVmFailed,
   type WorkspaceCloudVmModel,
 } from "./WorkspaceCloudVmModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** The Workspace's Cloud VM setting: switching it asks for a reason, then saves. */
 export function WorkspaceCloudVmSection({ model }: { model: WorkspaceCloudVmModel }) {

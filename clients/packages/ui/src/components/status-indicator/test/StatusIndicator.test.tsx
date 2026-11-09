@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -65,10 +65,10 @@ async function renderShortcutHarness() {
 describe("StatusIndicator Storybook integration", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.documentElement.removeAttribute("data-comma-reduced-motion");
+    document.documentElement.removeAttribute("data-tilde-reduced-motion");
   });
 
-  it("renders the Comma statuses with Iconists Central Icons and Storybook tokens", async () => {
+  it("renders the Tilde statuses with Iconists Central Icons and Storybook tokens", async () => {
     const { container } = await renderLoaded(
       <StatusIndicatorPreview value="in-progress" />
     );
@@ -134,7 +134,7 @@ describe("StatusIndicator Storybook integration", () => {
     expect(indicator?.shadowRoot?.activeElement).toBeNull();
   });
 
-  it("snaps Shadow DOM motion to its final state when Comma reduces motion", async () => {
+  it("snaps Shadow DOM motion to its final state when Tilde reduces motion", async () => {
     const { container } = await renderLoaded(
       <StatusIndicatorPreview value="in-progress" />
     );
@@ -146,11 +146,11 @@ describe("StatusIndicator Storybook integration", () => {
       ).toHaveLength(4);
     });
     const indicator = container.querySelector<HTMLElement>("status-indicator");
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
 
     await waitFor(() => {
       expect(
-        indicator?.shadowRoot?.querySelector("style[data-comma-reduced-motion]")
+        indicator?.shadowRoot?.querySelector("style[data-tilde-reduced-motion]")
       ).toHaveTextContent(".glyph--spin svg");
     });
 
@@ -170,8 +170,8 @@ describe("StatusIndicator Storybook integration", () => {
     expect(items?.[0]?.style.width).not.toBe(selectedWidth);
   });
 
-  it("snaps a controlled value update when Comma reduces motion", async () => {
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+  it("snaps a controlled value update when Tilde reduces motion", async () => {
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
     const { container, rerender } = await renderLoaded(
       <StatusIndicatorPreview value="in-progress" />
     );
@@ -181,7 +181,7 @@ describe("StatusIndicator Storybook integration", () => {
         lazyIndicator?.shadowRoot?.querySelectorAll('[role="radio"]')
       ).toHaveLength(4);
       expect(
-        lazyIndicator?.shadowRoot?.querySelector("style[data-comma-reduced-motion]")
+        lazyIndicator?.shadowRoot?.querySelector("style[data-tilde-reduced-motion]")
       ).toBeInTheDocument();
     });
     const indicator = container.querySelector<HTMLElement>("status-indicator");

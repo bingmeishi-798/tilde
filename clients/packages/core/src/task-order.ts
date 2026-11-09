@@ -8,13 +8,13 @@
 // person placed do not move back) and fails the drop's call, so the UI says it was not saved.
 //
 // Bounds: one read per showing; per bucket one write in flight and one waiting.
-import { visibleTaskStatusBuckets } from "@comma/i18n";
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { visibleTaskStatusBuckets } from "@tilde/i18n";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Deferred, Effect, Option, Result } from "effect";
-import type { Watch } from "@comma/core-kernel";
+import type { Watch } from "@tilde/core-kernel";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { taskOrderSchema } from "./comma/schemas.ts";
+import { taskOrderSchema } from "./tilde/schemas.ts";
 import type { ProductInboxListResult, TaskOrderValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -26,7 +26,7 @@ type Lane = { waiting: Write | undefined };
 const doc = (group: string) => `taskOrder:${group}`;
 /** The list in focus: the Tasks the arrangement puts in order. */
 const FOCUSED: Topic = { topic: "tasks", workspace: "" };
-const orderPath = (group: string) => route`/v1/comma/groups/${group}/task-order`;
+const orderPath = (group: string) => route`/v1/tilde/groups/${group}/task-order`;
 
 const string = (raw: unknown, name: string, max = 256): string => {
   const v = (raw as Record<string, unknown> | null)?.[name];

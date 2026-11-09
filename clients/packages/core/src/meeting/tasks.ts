@@ -19,8 +19,8 @@ import {
   type HostError,
   type Scoped,
   utf8,
-} from "@comma/core-kernel";
-import { type CommaLocale, formatDate, messages } from "@comma/i18n";
+} from "@tilde/core-kernel";
+import { type TildeLocale, formatDate, messages } from "@tilde/i18n";
 import {
   Cause,
   DateTime,
@@ -37,7 +37,7 @@ import {
 import { z } from "zod";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
-import { workspaceBootstrapSchema } from "../comma/schemas.ts";
+import { workspaceBootstrapSchema } from "../tilde/schemas.ts";
 import type { MeetingTaskReference } from "../contract.ts";
 import type { Ctx } from "../ctx.ts";
 import type {
@@ -235,13 +235,13 @@ function closedWithoutAudio(entry: Entry): boolean {
 
 /**
  * A new meeting's Task title: when the meeting started, after its platform's name. Another browser's name is no
- * meeting's platform (only Comma's browser knows its page's), so that title has the time alone. The summary's
+ * meeting's platform (only Tilde's browser knows its page's), so that title has the time alone. The summary's
  * heading replaces it (outputs.ts).
  */
 function meetingTitle(
   meeting: MeetingPresenceMeeting,
   startedAt: number,
-  locale: CommaLocale
+  locale: TildeLocale
 ): string {
   const time = formatDate(startedAt, locale, {
     month: "short",
@@ -281,7 +281,7 @@ export class MeetingTasks {
   readonly #ctx: Ctx;
   readonly #ports: MeetingPorts;
   readonly #publish: (key: string, state: MeetingTaskState) => void;
-  readonly #locale: () => CommaLocale;
+  readonly #locale: () => TildeLocale;
   readonly #scope: Scoped;
   readonly #commands = Effect.runSync(Queue.unbounded<Command>());
   // The lane's own: only its fiber reads or writes these.
@@ -297,7 +297,7 @@ export class MeetingTasks {
     ctx: Ctx,
     ports: MeetingPorts,
     publish: (key: string, state: MeetingTaskState) => void,
-    locale: () => CommaLocale
+    locale: () => TildeLocale
   ) {
     this.#ctx = ctx;
     this.#ports = ports;
@@ -867,7 +867,7 @@ export class MeetingTasks {
         const bootstrap = yield* ctx.api.request(
           account,
           "POST",
-          route`/v1/comma/me/bootstrap`,
+          route`/v1/tilde/me/bootstrap`,
           workspaceBootstrapSchema,
           {}
         );
@@ -884,7 +884,7 @@ export class MeetingTasks {
         entry.receipt = yield* ctx.api.request(
           account,
           "POST",
-          route`/v1/comma/groups/${workspace.group_id}/meeting-tasks`,
+          route`/v1/tilde/groups/${workspace.group_id}/meeting-tasks`,
           meetingTaskReceiptSchema,
           entry.entry
         );
@@ -941,7 +941,7 @@ export class MeetingTasks {
         entry.receipt = yield* ctx.api.request(
           account,
           "POST",
-          route`/v1/comma/groups/${workspace.group_id}/meeting-tasks/${id}`,
+          route`/v1/tilde/groups/${workspace.group_id}/meeting-tasks/${id}`,
           meetingTaskReceiptSchema,
           command
         );

@@ -11,8 +11,8 @@ theorem Reachable.duplicate_durable {framing : CodecFraming} {versions : Version
     {entry born checkpoint saved confirmed args : Term} {observations : List Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : Reachable versions current past) (earlier : observed ∈ current :: past)
     (read : ReadCall observed.hot)
     (sourceValue : RoundQuery.atomFirst entry "source_message_id" = .binary source)
@@ -34,8 +34,8 @@ theorem Reachable.input_confirmation_durable {framing : CodecFraming} {versions 
     {result confirmed : Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : Reachable versions before beforePast) (readEarlier : observed ∈ before :: beforePast)
     (call : ReadInputSubmission observed.hot)
     (cas : HotCAS before.hot call.request result after)

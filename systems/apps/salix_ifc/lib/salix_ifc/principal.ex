@@ -10,7 +10,7 @@ defmodule SalixIFC.Principal do
   through the kernel.
 
       {:provider_user, connect, user_id}   a Slack, Feishu, Telegram, … user (including Slack bot users)
-      {:comma_user, id}                      a Comma product user (internal Conversations)
+      {:tilde_user, id}                      a Tilde product user (internal Conversations)
       {:agent, agent_id}
       {:schedule, schedule_id, creator}    acts with its creator's authority
       {:api_key, key_id, creator}          an inbound API key, acting with its creator's authority
@@ -22,7 +22,7 @@ defmodule SalixIFC.Principal do
 
   @type t ::
           {:provider_user, binary, binary}
-          | {:comma_user, binary}
+          | {:tilde_user, binary}
           | {:agent, binary}
           | {:schedule, binary, t}
           | {:api_key, binary, t}
@@ -30,7 +30,7 @@ defmodule SalixIFC.Principal do
 
   @type key ::
           {:provider_user, binary, binary}
-          | {:comma_user, binary}
+          | {:tilde_user, binary}
           | {:agent, binary}
           | :system
 

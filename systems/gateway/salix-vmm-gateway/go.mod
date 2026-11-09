@@ -1,4 +1,4 @@
-module github.com/AFK-surf/Comma/systems/gateway/salix-vmm-gateway
+module github.com/AFK-surf/Tilde/systems/gateway/salix-vmm-gateway
 
 go 1.26.3
 
@@ -16,5 +16,5 @@ require (
 )
 
 // Local cross-repository development source. CI resolves agent-vmm main once
-// per build and uses that checkout; generated wire types are never copied into Comma.
+// per build and uses that checkout; generated wire types are never copied into Tilde.
 replace github.com/AFK-surf/agent-vmm => ../../../../agent-vmm

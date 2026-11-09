@@ -5,11 +5,11 @@ import type {
   QuotaMeter,
   ResolvedWorkspace,
   ShownProfile,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import {
   sameSessionProductLease,
   type SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 
 /** One of the person's own plans the menu shows: its 5-hour and weekly windows. */
 export interface StatusTrayAccountUsage {
@@ -23,13 +23,13 @@ export interface StatusTrayAccountUsage {
   meters: QuotaMeter[];
 }
 
-/** What the menu-bar menu shows of usage: Comma's credits, and the person's own plans. */
+/** What the menu-bar menu shows of usage: Tilde's credits, and the person's own plans. */
 export interface StatusTrayUsageSnapshot {
-  comma:
+  tilde:
     | { status: "loading" | "unavailable" }
     | {
         status: "ready";
-        /** The subscription's plan name ("Comma Pro"), or null without one. */
+        /** The subscription's plan name ("Tilde Pro"), or null without one. */
         plan: string | null;
         usage: PlanUsage | null;
         credits: number;
@@ -237,7 +237,7 @@ export class StatusTrayUsage {
 
 function emptySnapshot(): StatusTrayUsageSnapshot {
   return {
-    comma: { status: "loading" },
+    tilde: { status: "loading" },
     accounts: [],
     refresh: { state: "idle", updatedAt: null },
   };
@@ -264,7 +264,7 @@ function usageSnapshot(
     ...profiles.map((profile) => Date.parse(profile.quota?.observed_at ?? "")),
   ].filter((time): time is number => typeof time === "number" && Number.isFinite(time));
   return {
-    comma:
+    tilde:
       billing.status === "ready"
         ? {
             status: "ready",

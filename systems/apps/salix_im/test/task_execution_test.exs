@@ -13,7 +13,7 @@ defmodule SalixIM.TaskExecutionTest do
         else: {:error, :not_owner}
     end
 
-    def conversation_members(group, conversation, "comma_user|" <> user = principal) do
+    def conversation_members(group, conversation, "tilde_user|" <> user = principal) do
       with {:ok, rec} <- SalixIM.GroupDirectory.get_group(group),
            {:ok, ^conversation} <- SalixIM.ConversationIds.group_router(rec),
            :ok <- authorize_owner(group, user),
@@ -23,7 +23,7 @@ defmodule SalixIM.TaskExecutionTest do
 
     def conversation_members(_, _, _), do: nil
 
-    def direct_members(group, connect, [peer], "comma_user|" <> user = principal) do
+    def direct_members(group, connect, [peer], "tilde_user|" <> user = principal) do
       if authorize_owner(group, user) == :ok and
            SystemsRuntime.get_env(:salix_im, :task_execution_test_link) == {connect, peer},
          do: [principal]
@@ -270,7 +270,7 @@ defmodule SalixIM.TaskExecutionTest do
         "status" => "connected",
         "bot_token" => "test-token",
         "bot_user_id" => "bot1",
-        "managed_by" => "comma_product",
+        "managed_by" => "tilde_product",
         "managed_peer_id" => "123"
       })
 
@@ -292,7 +292,7 @@ defmodule SalixIM.TaskExecutionTest do
     assert Enum.all?(apis, &(&1["safety"] == "read"))
   end
 
-  test "Comma owner request creates a Task whose Worker discovers and removes the exact Telegram keyboard",
+  test "Tilde owner request creates a Task whose Worker discovers and removes the exact Telegram keyboard",
        f do
     {task, context} = create_task(f)
     assert {:ok, connects} = Provider.list_connects(f.worker, context)
@@ -318,7 +318,7 @@ defmodule SalixIM.TaskExecutionTest do
     assert get_in(record, ["source_refs", "task_execution", "requester_id"]) == f.user
   end
 
-  test "IFC enforce checks the real Comma request, the delegated operation and the Worker report",
+  test "IFC enforce checks the real Tilde request, the delegated operation and the Worker report",
        f do
     {:ok, _} =
       CasRecord.update(Keys.ctl_group(f.group), &Map.put(&1, "ifc", %{"mode" => "enforce"}))

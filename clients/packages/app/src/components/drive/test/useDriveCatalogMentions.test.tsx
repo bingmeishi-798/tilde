@@ -1,6 +1,6 @@
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import type { DriveSearchValue } from "@comma/core-client";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import type { DriveSearchValue } from "@tilde/core-client";
 import { describe, expect, it } from "vitest";
 import { DriveStore } from "../driveStore";
 import { useDriveCatalogMentions } from "../useDriveCatalogMentions";

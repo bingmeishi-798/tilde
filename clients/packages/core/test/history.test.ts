@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { SessionHistoryValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const base = "/v1/comma/groups/g/conversations/c/participants/p/history";
+const base = "/v1/tilde/groups/g/conversations/c/participants/p/history";
 const events = `${base}/events`;
 const target = { group: "g", conversation: "c", participant: "p" };
 const topic: Topic = { topic: "history", ...target };

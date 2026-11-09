@@ -86,7 +86,7 @@ defmodule SalixSignalProto.GroupCallTest do
     for {vector, index} <-
           Enum.with_index(Vectors.load!("crs/CRS-14/frame-encryption.json")["cases"]) do
       @vector vector
-      test "case #{index}: Comma writes the frame and a receiver of the ratchet-0 key opens it" do
+      test "case #{index}: Tilde writes the frame and a receiver of the ratchet-0 key opens it" do
         input = hex_map(@vector["inputs"])
         out = hex_map(@vector["outputs"])
         counter = input["ratchet_counter"]

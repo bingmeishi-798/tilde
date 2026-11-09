@@ -1,16 +1,16 @@
-import type { AppUpdateValue } from "@comma/core-client";
-import type { CommaLocale } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import type { ApplicationMenuCommand } from "@comma/native-bridge";
-import { flush } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import type { AppUpdateValue } from "@tilde/core-client";
+import type { TildeLocale } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import type { ApplicationMenuCommand } from "@tilde/native-bridge";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AutomaticUpdates } from "../components/AutomaticUpdates";
-import { CommaSessionHostProvider } from "../session/react";
+import { TildeSessionHostProvider } from "../session/react";
 import {
   createTestSessionHostController,
   publishTestSessionSnapshot,
@@ -21,7 +21,7 @@ import {
 const nothing: AppUpdateValue = { downloading: false, ready: null };
 const ready: AppUpdateValue = {
   downloading: false,
-  ready: { productName: "Comma Staging", version: "0.0.2-staging.abc123" },
+  ready: { productName: "Tilde Staging", version: "0.0.2-staging.abc123" },
 };
 
 /** The core as this window sees it: the `appUpdate` topic, and what each call answers. */
@@ -57,19 +57,19 @@ function renderAutomaticUpdates(
     locale = "en",
     controller = createTestSessionHostController({ initial: signedInSessionSnapshot }),
   }: {
-    locale?: CommaLocale;
+    locale?: TildeLocale;
     controller?: ReturnType<typeof createTestSessionHostController>;
   } = {}
 ) {
   render(
     core.wrap(
       <StrictMode>
-        <CommaSessionHostProvider controller={controller}>
-          <CommaI18nProvider locale={locale}>
+        <TildeSessionHostProvider controller={controller}>
+          <TildeI18nProvider locale={locale}>
             <AutomaticUpdates />
             <Toaster />
-          </CommaI18nProvider>
-        </CommaSessionHostProvider>
+          </TildeI18nProvider>
+        </TildeSessionHostProvider>
       </StrictMode>
     )
   );
@@ -155,7 +155,7 @@ describe("AutomaticUpdates", () => {
     expect(await screen.findByText("Update ready")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Comma Staging 0.0.2-staging.abc123 has been downloaded. Restart to finish installing."
+        "Tilde Staging 0.0.2-staging.abc123 has been downloaded. Restart to finish installing."
       )
     ).toBeInTheDocument();
 
@@ -174,7 +174,7 @@ describe("AutomaticUpdates", () => {
     expect(await screen.findByText("更新已就绪")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Comma Staging 0.0.2-staging.abc123 已下载。重启后即可完成安装。"
+        "Tilde Staging 0.0.2-staging.abc123 已下载。重启后即可完成安装。"
       )
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "立即重启" })).toBeInTheDocument();

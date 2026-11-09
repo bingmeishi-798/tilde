@@ -1,6 +1,6 @@
 defmodule BridgeForTeams.Release do
   @moduledoc """
-  Release-time DB tasks (design §8): `bin/comma eval "BridgeForTeams.Release.migrate()"`.
+  Release-time DB tasks (design §8): `bin/tilde eval "BridgeForTeams.Release.migrate()"`.
   No Mix at runtime — loads the app and runs migrations directly.
   """
   @app :bridge_for_teams_core

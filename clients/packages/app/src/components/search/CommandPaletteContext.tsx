@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { useIsGuestSession } from "../auth-context";
 import { ChatConsumerBoundary } from "../chat/ChatProvider";
 import type { AppShortcutId } from "../shortcuts/appShortcutRegistry";

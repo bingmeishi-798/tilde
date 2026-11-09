@@ -40,7 +40,7 @@ A milestone opens the Agent's first shown Message from its own on, which shows t
 A group's first row hides or shows its milestones. A row names the day only when it differs from the row above.
 The Activity reads the Task's whole history. A client that holds only the latest transcript reads the rest for the Activity alone, through transcript pages with `view=activity`: each Message keeps its identity, sequence, time, sender, metadata and milestones, a request keeps its first 500 characters, and any other shown content becomes one empty text block.
 A long Activity shows its first group and its latest two groups. A long group shows its first two and its latest three milestones. A fold row stands for the rest until pressed.
-Implementation: [contract](../../systems/apps/salix_im/lib/salix_im/conversation_milestone.ex), [Activity pages](../../systems/apps/comma_core/lib/comma/task_activity_messages.ex), [client projection](../../clients/packages/core/src/chat/model/taskActivity.ts).
+Implementation: [contract](../../systems/apps/salix_im/lib/salix_im/conversation_milestone.ex), [Activity pages](../../systems/apps/tilde_core/lib/tilde/task_activity_messages.ex), [client projection](../../clients/packages/core/src/chat/model/taskActivity.ts).
 
 A station-hosted Task keeps its milestones on its station, with the same limits.
 An agent records them with the station tool `chat_post` (`milestones`). The station keeps them on the post's entry.
@@ -61,12 +61,12 @@ Participants are delivery targets, not senders. Never persist the in-memory `par
 ParticipantActor owns provider delivery, retry, recovery, and participant runtime status.
 All Agent Participants use the log admission path below. Do not create a global dispatcher that bypasses these owners.
 
-Comma keeps its fixed Router `user_chat` binding. Setup adds missing Router Participants there. It never creates a replacement Conversation or binding.
+Tilde keeps its fixed Router `user_chat` binding. Setup adds missing Router Participants there. It never creates a replacement Conversation or binding.
 Repeated setup reuses active User membership and unchanged Agent activation fields.
 Active Agent sources keep subscription start and cursor, also with unread Messages.
 Router authority checks read current records before and after reconciliation.
 Unadmitted inputs stay in the log. Five-second consumer retries and log recovery cover lost hints and owner restarts.
-BFT and Comma can project canonical IDs, but own no second execution history.
+BFT and Tilde can project canonical IDs, but own no second execution history.
 
 Conditional writes keep CAS fences. The Group owner's Router address hint grants no authority.
 
@@ -90,7 +90,7 @@ Home shows external inputs and successful explicit replies. Only user inputs sho
 `platform_message` carries provider, role, and content. Inputs use checked sender text and attachment names, never Agent prompts.
 The owner links WeChat replies only to checked Home source Messages.
 Media captions, names, and types grant no access to private runtime paths or provider URLs.
-Badges and reply links survive native transport and reload. External messages do not settle pending Comma replies and do not notify.
+Badges and reply links survive native transport and reload. External messages do not settle pending Tilde replies and do not notify.
 
 Never erase history when a stream ends or create a new identity to hide a read failure.
 `events?changes=1` resyncs, then names each Conversation change the session sees.
@@ -98,11 +98,11 @@ Never erase history when a stream ends or create a new identity to hide a read f
 Resident internal Sessions project only committed revisions. Busy resident owners return bounded errors.
 Bound status queries and SSE recovery. Stale events cannot overwrite newer snapshots or another Conversation's state.
 Status hints use current activation sources and the structured wait, with no scan or extra RPC. Hints carry no source IDs or wait reasons.
-Sources from one `wechat`, `telegram`, or `signal` channel give `working_provider`. Comma shows its capsule.
+Sources from one `wechat`, `telegram`, or `signal` channel give `working_provider`. Tilde shows its capsule.
 Only Loop sources give `loop_wake: true`. Home keeps that Participant active with no activity bubble.
 Other Conversations with input give `working_conversation_ids`, at most eight.
 A wait on a running tool call gives `wait_tool`, the canonical tool name. Another wait gives `waiting: true`. Both give `wait_started_at` (ms).
-Comma shows these only on Home. Agent tools omit them.
+Tilde shows these only on Home. Agent tools omit them.
 See [Storage](../storage-search.md) for archive errors and [Tasks](tasks-background-execution.md) for Task state.
 
 ## Provider ingress and egress
@@ -121,7 +121,7 @@ Reset copies internal Session frontiers. A retired Router Session has no interna
 Chat shows `platform_message` when present, never provider prompt envelopes or delivery control events. Search omits internal delivery records.
 Public Message appends cannot supply owner-only input fields.
 After a successful explicit send, the dispatcher attempts a `provider.message` record through that owner, with no delivery targets or Agent input.
-A send to the owner's Comma-managed Telegram or WeChat chat is recorded only when the turn answers a message from that chat.
+A send to the owner's Tilde-managed Telegram or WeChat chat is recorded only when the turn answers a message from that chat.
 The record deduplicates by tool call or provider receipt.
 History writes use 64 shared projection slots. Failure or saturation can omit history, but never fails or repeats a successful platform send.
 Provider Participants consume the same log. There is no second delivery queue, outbox, or durable wakeup marker.

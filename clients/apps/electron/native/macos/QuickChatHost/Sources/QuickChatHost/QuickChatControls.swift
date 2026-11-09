@@ -1,7 +1,7 @@
 import AppKit
 
 /// Quick Chat's two buttons under the words: close and send. Their panel
-/// takes clicks but never the keyboard and never activates Comma, so the app
+/// takes clicks but never the keyboard and never activates Tilde, so the app
 /// in front stays in front and Return and Esc keep working.
 @MainActor
 final class QuickChatControls {

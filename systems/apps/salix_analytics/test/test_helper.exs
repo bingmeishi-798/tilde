@@ -6,7 +6,7 @@
 # CI then finds. One has already happened — a `SELECT * REPLACE(...)` whose
 # alias shadowed a same-level WHERE behaved differently on 24.8 and 26.8, and
 # the 24.8 run passed a migration that resurrected deleted messages.
-#   docker run -d --rm --name comma-clickhouse-test -p 8123:8123 \
+#   docker run -d --rm --name tilde-clickhouse-test -p 8123:8123 \
 #     -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:latest
 #
 # Existing local debt: `typed_usage_test.exs` may fail when run by itself if Req

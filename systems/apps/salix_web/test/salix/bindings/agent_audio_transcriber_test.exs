@@ -125,7 +125,7 @@ defmodule Salix.Bindings.AgentAudioTranscriberTest do
     assert {:error, :asr_words_exceed_audio} = dictate(pcm, made_up)
 
     assert {:error, :asr_words_exceed_audio} =
-             dictate(pcm, "帮我把 Comma 那个群里的消息转发到 Slack 的通知频道里面去。")
+             dictate(pcm, "帮我把 Tilde 那个群里的消息转发到 Slack 的通知频道里面去。")
 
     assert {:ok, "好的，谢谢"} = dictate(pcm, "好的，谢谢")
   end

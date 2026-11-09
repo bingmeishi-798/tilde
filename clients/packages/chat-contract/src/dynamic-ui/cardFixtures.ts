@@ -12,7 +12,7 @@ import type {
   TrendData,
 } from "./cardTypes";
 
-/** Representative facts an Agent would pass to `comma.card`. Used by stories and tests. */
+/** Representative facts an Agent would pass to `tilde.card`. Used by stories and tests. */
 
 export const forecastFixture: ForecastData = {
   title: "杭州 · 未来 7 天",
@@ -297,7 +297,7 @@ export const trendFixture: TrendData = {
 
 export const barTrendFixture: TrendData = {
   title: "近 14 天 API 调用量",
-  source: "Comma 控制台",
+  source: "Tilde 控制台",
   observedAt: "2026-09-22T09:00:00Z",
   value: "1.38 万",
   delta: { value: "21% 较日均", direction: "up", good: true },
@@ -689,7 +689,7 @@ export const newsFixture: FeedData = {
 
 /** A day's pull requests from a channel: a status list longer than news rows hold. */
 export const pullRequestsFixture: FeedData = {
-  title: "#comma-app 今天提到的 PR",
+  title: "#tilde-app 今天提到的 PR",
   meta: "10 月 22 日",
   source: "Slack · GitHub",
   observedAt: "2026-10-22T11:05:00Z",
@@ -709,7 +709,7 @@ export const pullRequestsFixture: FeedData = {
     },
     {
       source: "zzj3720",
-      title: "#3931 feat(accounts): let a user delete their own Comma account",
+      title: "#3931 feat(accounts): let a user delete their own Tilde account",
       at: "2026-10-22T09:00:00Z",
       status: { label: "草稿", tone: "neutral" },
       href: "https://github.com/AFK-surf/Cue/pull/3931",
@@ -726,7 +726,7 @@ export const pullRequestsFixture: FeedData = {
     {
       source: "zzj3720",
       title:
-        "#3866 feat(tasks): New task runs in Comma's cloud when no machine is reached",
+        "#3866 feat(tasks): New task runs in Tilde's cloud when no machine is reached",
       at: "2026-10-21T16:23:00Z",
       status: { label: "已合并", tone: "brand" },
       href: "https://github.com/AFK-surf/Cue/pull/3866",
@@ -782,7 +782,7 @@ export const pullRequestsFixture: FeedData = {
     },
     {
       source: "alex",
-      title: "#3884 fix(chat): call Home chat Comma, not Bridge chat",
+      title: "#3884 fix(chat): call Home chat Tilde, not Bridge chat",
       at: "2026-10-21T18:40:00Z",
       status: { label: "已合并", tone: "brand" },
       href: "https://github.com/AFK-surf/Cue/pull/3884",
@@ -808,7 +808,7 @@ export const pullRequestsFixture: FeedData = {
     },
     {
       source: "example-user",
-      title: "#3343 feat(chat): mark messages sent from other Comma apps",
+      title: "#3343 feat(chat): mark messages sent from other Tilde apps",
       at: "2026-10-21T20:30:00Z",
       status: { label: "已合并", tone: "brand" },
       href: "https://github.com/AFK-surf/Cue/pull/3343",
@@ -893,7 +893,7 @@ export const breakTimerFixture: TimerData = {
 
 export const eventCountdownFixture: TimerData = {
   title: "倒数日",
-  label: "距 Comma 2.0 发布",
+  label: "距 Tilde 2.0 发布",
   daysLeft: 12,
   date: "10 月 5 日 周日",
   elapsedRatio: 0.71,

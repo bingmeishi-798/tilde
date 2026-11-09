@@ -1,5 +1,5 @@
-import { useCall, useTopic } from "@comma/core-client";
-import type { SessionBrowserBinding } from "@comma/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import type { SessionBrowserBinding } from "@tilde/core/contract";
 import { useEffect, useState } from "react";
 
 /**

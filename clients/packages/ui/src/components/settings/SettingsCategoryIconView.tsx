@@ -32,7 +32,7 @@ export interface SettingsCategoryIconViewProps {
 /** Central Icons has no Tailscale glyph; its brand mark sits in the glyph slot. */
 const TailscaleIcon = ({ className }: IconProps) => (
   <TailscaleProviderLogo
-    data-comma-icon=""
+    data-tilde-icon=""
     {...(className !== undefined ? { className } : {})}
   />
 );

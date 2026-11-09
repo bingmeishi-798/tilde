@@ -20,8 +20,8 @@ export function analyticsBuildDefines(packageDir: string) {
     readFileSync(resolve(packageDir, "package.json"), "utf8")
   );
   return {
-    COMMA_DEFINED_APP_VERSION: JSON.stringify(version),
-    COMMA_DEFINED_BUILD_SHA: JSON.stringify(
+    TILDE_DEFINED_APP_VERSION: JSON.stringify(version),
+    TILDE_DEFINED_BUILD_SHA: JSON.stringify(
       /^[a-f0-9]{40}$/i.test(sha) ? sha : "unknown"
     ),
   };

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CallFn } from "@comma/core-client";
-import type { CommaConversation } from "@comma/core/api-schemas";
+import type { CallFn } from "@tilde/core-client";
+import type { TildeConversation } from "@tilde/core/api-schemas";
 import type { ChatContextValue } from "../ChatProvider";
 import { ConversationPreparation } from "../prepareConversations";
 
-type Prepared = { conversation: CommaConversation; messages: [] } | null;
+type Prepared = { conversation: TildeConversation; messages: [] } | null;
 const session = { audience: "https://api.test", sessionId: "session-1" };
 
 function fixture() {
@@ -57,8 +57,8 @@ const conversation = {
   title: "Task",
   updated_at: 1,
   messages: [],
-} satisfies CommaConversation;
-const prepared = (read: CommaConversation): Prepared => ({
+} satisfies TildeConversation;
+const prepared = (read: TildeConversation): Prepared => ({
   conversation: read,
   messages: [],
 });

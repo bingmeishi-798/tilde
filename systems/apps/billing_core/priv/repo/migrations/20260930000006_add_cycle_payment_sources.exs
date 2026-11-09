@@ -7,42 +7,42 @@ defmodule BillingCore.Repo.Migrations.AddCyclePaymentSources do
     end
 
     execute("""
-    CREATE FUNCTION pg_temp.comma_billing_object(input jsonb) RETURNS jsonb
+    CREATE FUNCTION pg_temp.tilde_billing_object(input jsonb) RETURNS jsonb
     LANGUAGE plpgsql AS $$
     DECLARE item jsonb; result jsonb := '{}'::jsonb;
     BEGIN
       CASE jsonb_typeof(input)
-        WHEN 'string' THEN RETURN pg_temp.comma_billing_object((input #>> '{}')::jsonb);
+        WHEN 'string' THEN RETURN pg_temp.tilde_billing_object((input #>> '{}')::jsonb);
         WHEN 'array' THEN
           FOR item IN SELECT value FROM jsonb_array_elements(input) LOOP
-            result := result || pg_temp.comma_billing_object(item);
+            result := result || pg_temp.tilde_billing_object(item);
           END LOOP;
           RETURN result || jsonb_build_object('_legacy_updates', input);
         WHEN 'object' THEN RETURN input;
-        ELSE RAISE EXCEPTION 'invalid_comma_billing_metadata';
+        ELSE RAISE EXCEPTION 'invalid_tilde_billing_metadata';
       END CASE;
     END $$;
     """)
 
     for {table, column, condition} <- [
-          {"billing_packages", "metadata", "surface = 'comma'"},
-          {"billing_package_versions", "usage_policy", "surface = 'comma'"},
+          {"billing_packages", "metadata", "surface = 'tilde'"},
+          {"billing_package_versions", "usage_policy", "surface = 'tilde'"},
           {"billing_provider_prices", "metadata",
-           "package_code IN (SELECT code FROM billing_packages WHERE surface = 'comma')"},
-          {"billing_provider_customers", "metadata", "surface = 'comma'"},
-          {"billing_subscriptions", "source_metadata", "surface = 'comma'"},
-          {"billing_one_time_purchases", "source_metadata", "surface = 'comma'"},
+           "package_code IN (SELECT code FROM billing_packages WHERE surface = 'tilde')"},
+          {"billing_provider_customers", "metadata", "surface = 'tilde'"},
+          {"billing_subscriptions", "source_metadata", "surface = 'tilde'"},
+          {"billing_one_time_purchases", "source_metadata", "surface = 'tilde'"},
           {"credit_grants", "package_snapshot",
-           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"},
+           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"},
           {"credit_grants", "policy_snapshot",
-           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"},
+           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"},
           {"credit_grant_events", "snapshot",
-           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"},
+           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"},
           {"credit_grants", "metadata",
-           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"}
+           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"}
         ] do
       execute(
-        "UPDATE #{table} SET #{column} = pg_temp.comma_billing_object(#{column}) WHERE #{condition} AND jsonb_typeof(#{column}) <> 'object'"
+        "UPDATE #{table} SET #{column} = pg_temp.tilde_billing_object(#{column}) WHERE #{condition} AND jsonb_typeof(#{column}) <> 'object'"
       )
     end
 

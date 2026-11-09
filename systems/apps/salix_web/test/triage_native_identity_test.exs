@@ -369,7 +369,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
   defmodule ScriptedProvider do
     def complete(messages, [], opts) do
       participation? =
-        get_in(opts, ["response_format", "name"]) == "comma_triage_participation_v1"
+        get_in(opts, ["response_format", "name"]) == "tilde_triage_participation_v1"
 
       if SystemsRuntime.Proc.is_process(opts["test_pid"]) and not participation? do
         SystemsRuntime.Proc.send(opts["test_pid"], {:triage_messages, messages})
@@ -530,7 +530,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
       {:reply,
        {:ok,
         %{
-          "schema" => "comma.triage-model-runtime-authorization.v1",
+          "schema" => "tilde.triage-model-runtime-authorization.v1",
           "agent_id" => "agent-template-bound",
           "identity_revision_sha256" => String.duplicate("a", 64)
         }}, owner}
@@ -788,7 +788,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
            "source_refs" => ["meeting://invented/fact"],
            "identity_interpretation" => %{
              "topic" => "self_identity",
-             "referenced_principal_refs" => ["comma-agent://agt1_atlas_router"]
+             "referenced_principal_refs" => ["tilde-agent://agt1_atlas_router"]
            }
          }},
         {"remember over an identity-specific source",
@@ -811,7 +811,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
       "source_refs" => ["bft://projects/project-atlas/agents/agent-router"],
       "identity_interpretation" => %{
         "topic" => "self_identity",
-        "referenced_principal_refs" => ["comma-agent://agt1_atlas_router"]
+        "referenced_principal_refs" => ["tilde-agent://agt1_atlas_router"]
       }
     }
 
@@ -823,7 +823,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
 
   test "scheduled recheck retains one reply-or-silence outcome plus independent context candidates" do
     provider_decision = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "我会在这个线程里继续确认 owner。",
@@ -876,7 +876,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
     settle_receive(
       {:triage_response_format,
        %{
-         "name" => "comma_triage_product_decision_v2",
+         "name" => "tilde_triage_product_decision_v2",
          "schema" => schema
        }}
     )
@@ -902,7 +902,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
 
   test "periodic patrol system-routes explicit recipients while retaining project context" do
     provider_proposal = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "I will take this request.",
@@ -974,7 +974,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
 
   test "periodic patrol does not inherit the directed CH agent bypass" do
     provider_proposal = %{
-      "schema" => "comma.triage-product-decision.v2",
+      "schema" => "tilde.triage-product-decision.v2",
       "communication" => %{
         "kind" => "reply",
         "text" => "I will take this request.",
@@ -1323,7 +1323,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
   test "fixed intake assignment preserves source authority and cannot publish model output" do
     input = phase_model_input()
     assert {:ok, decision} = SalixIM.Triage.WorkerSelection.assignment(input)
-    metadata = %{"schema" => "comma.triage-worker-assignment.v1"}
+    metadata = %{"schema" => "tilde.triage-worker-assignment.v1"}
 
     assert {:ok, ^decision, proof} =
              Pipeline.validate_model_result(input, decision, metadata, :unused)
@@ -1390,7 +1390,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
     cases = [
       phase_product_decision("reply", true),
       phase_product_decision("silence", false),
-      put_in(decision, ["delegations", Access.at(0), "worker_ref"], "comma-agent://invented")
+      put_in(decision, ["delegations", Access.at(0), "worker_ref"], "tilde-agent://invented")
       | Enum.map(["silence", 1, [], nil], &Map.put(decision, "communication", &1))
     ]
 
@@ -1405,7 +1405,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
 
   defp phase_model_input do
     input =
-      clickhouse_product_model_input_v3() |> Map.put("schema", "comma.triage-model-input.v2")
+      clickhouse_product_model_input_v3() |> Map.put("schema", "tilde.triage-model-input.v2")
 
     memory = %{
       "facts" => [
@@ -1455,7 +1455,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
         else: SalixIM.Triage.WorkerSelection.pending_communication()
 
     %{
-      "schema" => "comma.triage-product-decision.v2",
+      "schema" => "tilde.triage-product-decision.v2",
       "communication" => communication,
       "companion_reaction" => nil,
       "context_candidates" => [],
@@ -1523,12 +1523,12 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
     identity_context = identity_context()
 
     snapshot = %{
-      "schema" => "comma.triage-context-snapshot.v2",
+      "schema" => "tilde.triage-context-snapshot.v2",
       "identity_context" => identity_context
     }
 
     %{
-      "schema" => "comma.triage-model-input.v2",
+      "schema" => "tilde.triage-model-input.v2",
       "snapshot" => snapshot,
       "canonical_snapshot_bytes" => SalixIM.Triage.CanonicalJSON.encode!(snapshot),
       "source_refs" => identity_context["source_refs"]
@@ -1539,12 +1539,12 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
     identity_context = projected_identity_context()
 
     snapshot = %{
-      "schema" => "comma.triage-context-snapshot.v5",
+      "schema" => "tilde.triage-context-snapshot.v5",
       "identity_context" => identity_context
     }
 
     %{
-      "schema" => "comma.triage-model-input.v3",
+      "schema" => "tilde.triage-model-input.v3",
       "snapshot" => snapshot,
       "canonical_snapshot_bytes" => SalixIM.Triage.CanonicalJSON.encode!(snapshot),
       "source_refs" => identity_context["source_refs"]
@@ -1642,7 +1642,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
 
   defp projected_identity_context do
     %{
-      "schema" => "comma.triage-identity-model-context.v1",
+      "schema" => "tilde.triage-identity-model-context.v1",
       "source_mode" => "historical_thread_reenactment",
       "self_agent" => %{
         "principal_ref" => "principal://run/self",
@@ -1930,7 +1930,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
       triage_read_once: true,
       tool_name: "triage_run.get",
       history_summary: %{
-        "schema" => "comma.triage-activity-summary.v1",
+        "schema" => "tilde.triage-activity-summary.v1",
         "as_of_ms" => 1,
         "items" => [summary_item]
       },
@@ -1974,7 +1974,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
   defp identity_context do
     identity = %{
       "source_ref" => "bft://projects/project-atlas/agents/agent-router",
-      "principal_ref" => "comma-agent://agt1_atlas_router",
+      "principal_ref" => "tilde-agent://agt1_atlas_router",
       "agent_id" => "agt1_atlas_router",
       "role" => "router",
       "display_name" => "BFT",
@@ -1984,7 +1984,7 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
     {:ok, identity_revision} = IdentityContract.identity_revision_sha256(identity)
 
     %{
-      "schema" => "comma.triage-identity-context.v1",
+      "schema" => "tilde.triage-identity-context.v1",
       "source_mode" => "callback",
       "self_agent" => Map.put(identity, "identity_revision_sha256", identity_revision),
       "self_endpoint" => %{
@@ -1997,16 +1997,16 @@ defmodule Salix.Bindings.TriageNativeIdentityTest do
         "bot_user_id" => "U_BFT",
         "bot_id" => "B_BFT",
         "display_aliases" => ["BFT"],
-        "represents_principal_ref" => "comma-agent://agt1_atlas_router",
+        "represents_principal_ref" => "tilde-agent://agt1_atlas_router",
         "revision_sha256" => String.duplicate("b", 64),
         "revision_status" => "exact"
       },
       "observed_principals" => [],
       "mention_evidence" => [],
-      "principal_refs" => ["comma-agent://agt1_atlas_router"],
+      "principal_refs" => ["tilde-agent://agt1_atlas_router"],
       "remember_forbidden_source_refs" => [
         "bft://projects/project-atlas/agents/agent-router",
-        "comma-agent://agt1_atlas_router",
+        "tilde-agent://agt1_atlas_router",
         "slack-endpoint://T_ATLAS/connect-atlas@generation-7"
       ],
       "source_refs" => [

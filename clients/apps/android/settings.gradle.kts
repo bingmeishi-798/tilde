@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "comma"
+rootProject.name = "tilde"
 include(":app")
 include(":scroll")
 include(":core")

@@ -194,7 +194,7 @@ async function checkInner(o: CheckOptions, lang: Lang): Promise<ProfileCheck> {
     const token = machineToken ?? tokenOf(o.home);
     const models = token === undefined ? null : await claudeModels(urls, token);
     const detail = [t("station.profile.signedIn"), typeof status.email === "string" ? status.email : "", typeof status.subscriptionType === "string" ? status.subscriptionType : ""].filter((s) => s !== "");
-    return check("ok", detail.join(t("station.list.comma")), models);
+    return check("ok", detail.join(t("station.list.tilde")), models);
   }
   if (o.kind === "subscription" && o.runtime === "codex") {
     if (o.machine) linkCodexAuth(o.home, o.env);

@@ -6,12 +6,12 @@
 // on its own for a session that ends (the server delivers only to open sessions).
 //
 // Bounds: each call is one request.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { taskConversationSchema } from "./comma/schemas.ts";
+import { taskConversationSchema } from "./tilde/schemas.ts";
 import type {
   NotificationRegistration,
   RouterUnread,
@@ -92,7 +92,7 @@ export class Notifications {
             api.request(
               account,
               "POST",
-              "/v1/comma/notifications/devices",
+              "/v1/tilde/notifications/devices",
               registrationSchema,
               body
             )
@@ -106,7 +106,7 @@ export class Notifications {
               api.request(
                 account,
                 "DELETE",
-                "/v1/comma/notifications/devices",
+                "/v1/tilde/notifications/devices",
                 z.unknown()
               )
             ),
@@ -123,8 +123,8 @@ export class Notifications {
             ...(activity ? { activity_id: activity } : {}),
           };
           const path = activity
-            ? "/v1/comma/notifications/live-activities"
-            : "/v1/comma/notifications/push-to-start";
+            ? "/v1/tilde/notifications/live-activities"
+            : "/v1/tilde/notifications/push-to-start";
           return this.#for(params.string(p, "session"), (account) =>
             api.request(account, "POST", path, registrationSchema, body)
           ).pipe(Effect.flatMap(active));
@@ -142,7 +142,7 @@ export class Notifications {
               api.request(
                 account,
                 "DELETE",
-                `${route`/v1/comma/notifications/registrations/${id}`}${query}`,
+                `${route`/v1/tilde/notifications/registrations/${id}`}${query}`,
                 z.unknown()
               )
             ),
@@ -158,7 +158,7 @@ export class Notifications {
               api.request(
                 account,
                 "GET",
-                route`/v1/comma/groups/${group}/task-activity`,
+                route`/v1/tilde/groups/${group}/task-activity`,
                 activitySchema
               )
             ),
@@ -192,7 +192,7 @@ export class Notifications {
               api.request(
                 account,
                 "GET",
-                route`/v1/comma/groups/${group}/router-notifications`,
+                route`/v1/tilde/groups/${group}/router-notifications`,
                 routerUnreadSchema
               )
             ),
@@ -209,7 +209,7 @@ export class Notifications {
               api.request(
                 account,
                 "POST",
-                route`/v1/comma/groups/${group}/router-notifications/read`,
+                route`/v1/tilde/groups/${group}/router-notifications/read`,
                 routerUnreadSchema,
                 { message_id: message }
               )

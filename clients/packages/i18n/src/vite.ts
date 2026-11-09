@@ -11,7 +11,7 @@ import {
 const watches = (config: UserConfig, { command }: ConfigEnv) =>
   command === "serve" || Boolean(config.build?.watch);
 
-export function commaI18nVitePlugin(): Plugin[] {
+export function tildeI18nVitePlugin(): Plugin[] {
   const paraglide = paraglideVitePlugin({
     project: fileURLToPath(new URL("../project.inlang", import.meta.url)),
     outdir: fileURLToPath(new URL("./paraglide", import.meta.url)),
@@ -25,7 +25,7 @@ export function commaI18nVitePlugin(): Plugin[] {
     // (../scripts/compiled-catalogs.mjs). Paraglide's plugin compiles on
     // every start, which each build of a CI job paid for again.
     {
-      name: "comma-i18n-compiled-catalogs",
+      name: "tilde-i18n-compiled-catalogs",
       enforce: "pre",
       apply: (config, env) => !watches(config, env),
       async buildStart() {

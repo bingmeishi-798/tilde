@@ -48,7 +48,7 @@ defmodule SalixIFCPropertyTest do
   defp gen_base_principal do
     one_of([
       gen_provider_user(),
-      constant({:comma_user, "cu"}),
+      constant({:tilde_user, "cu"}),
       constant({:agent, "ag"}),
       constant(:system)
     ])

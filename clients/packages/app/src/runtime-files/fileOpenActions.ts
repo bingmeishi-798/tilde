@@ -1,12 +1,12 @@
-import { messages, type CommaLocale } from "@comma/i18n";
+import { messages, type TildeLocale } from "@tilde/i18n";
 import {
   fileDownloadMaxBytes,
   getNativeBridge,
-  type CommaNativeBridge,
+  type TildeNativeBridge,
   type FilesSaveDownloadResult,
-} from "@comma/native-bridge";
-import type { CallFn } from "@comma/core-client";
-import type { ChatPanelFileOpenInAction } from "@comma/ui/components/chat-panel";
+} from "@tilde/native-bridge";
+import type { CallFn } from "@tilde/core-client";
+import type { ChatPanelFileOpenInAction } from "@tilde/ui/components/chat-panel";
 import type { ChatRegistryAttempt } from "../components/chat/ChatProvider";
 import {
   conversationFileSourceKey,
@@ -33,8 +33,8 @@ export function createFileOpenInAction({
 }: {
   call: CallFn;
   source: ConversationFileSource;
-  bridge?: Pick<CommaNativeBridge, "files" | "os" | "platform">;
-  locale: CommaLocale;
+  bridge?: Pick<TildeNativeBridge, "files" | "os" | "platform">;
+  locale: TildeLocale;
   beginAttempt: () => Attempt;
 }): ChatPanelFileOpenInAction | undefined {
   return createResolvedFileOpenInAction({
@@ -68,8 +68,8 @@ export function createResolvedFileOpenInAction({
   owner: object;
   sourceKey: string;
   fileName: string;
-  bridge: Pick<CommaNativeBridge, "files" | "os" | "platform">;
-  locale: CommaLocale;
+  bridge: Pick<TildeNativeBridge, "files" | "os" | "platform">;
+  locale: TildeLocale;
   beginAttempt: () => Attempt;
 } & (
   | { resolveBytes: (signal: AbortSignal) => Promise<Blob> }

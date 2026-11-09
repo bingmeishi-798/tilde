@@ -8,11 +8,11 @@ defmodule BillingStripe.Ownership do
     surfaces = Enum.uniq(local ++ Enum.reject([metadata["surface"]], &is_nil/1))
 
     cond do
-      "comma" in surfaces and Enum.any?(surfaces, &(&1 != "comma")) ->
+      "tilde" in surfaces and Enum.any?(surfaces, &(&1 != "tilde")) ->
         {:error, :stripe_event_owner_conflict}
 
-      surfaces == ["comma"] ->
-        {:ok, :comma}
+      surfaces == ["tilde"] ->
+        {:ok, :tilde}
 
       surfaces != [] ->
         {:ok, :foreign}
@@ -65,7 +65,7 @@ defmodule BillingStripe.Ownership do
       surface = get_in(intent, ["metadata", "surface"])
 
       cond do
-        surface == "comma" -> {:ok, :comma}
+        surface == "tilde" -> {:ok, :tilde}
         is_binary(surface) -> {:ok, :foreign}
         true -> payment_owner(pi)
       end
@@ -119,7 +119,7 @@ defmodule BillingStripe.Ownership do
             case {sessions["has_more"], sessions["data"] || []} do
               {false, [session]} ->
                 case get_in(session, ["metadata", "surface"]) do
-                  "comma" -> {:ok, :comma}
+                  "tilde" -> {:ok, :tilde}
                   surface when is_binary(surface) -> {:ok, :foreign}
                   _ -> provider_owner("checkout.session.completed", session)
                 end
@@ -140,7 +140,7 @@ defmodule BillingStripe.Ownership do
       invoice ->
         with {:ok, object} <- api().retrieve_invoice(invoice, %{}, opts()) do
           case BillingStripe.Events.billing_metadata(object)["surface"] do
-            "comma" -> {:ok, :comma}
+            "tilde" -> {:ok, :tilde}
             surface when is_binary(surface) -> {:ok, :foreign}
             _ -> object_catalog_owner(object)
           end
@@ -166,15 +166,15 @@ defmodule BillingStripe.Ownership do
 
                   owner =
                     cond do
-                      surface == "comma" ->
-                        :comma
+                      surface == "tilde" ->
+                        :tilde
 
                       is_binary(surface) ->
                         :foreign
 
                       is_binary(key) and
-                          (String.starts_with?(key, "comma_") or String.starts_with?(key, "cue_")) ->
-                        :comma
+                          (String.starts_with?(key, "tilde_") or String.starts_with?(key, "cue_")) ->
+                        :tilde
 
                       is_binary(key) and key != "" ->
                         :foreign
@@ -192,15 +192,15 @@ defmodule BillingStripe.Ownership do
         end)
 
       case owners do
-        {:ok, [:comma | _] = values} ->
-          if Enum.all?(values, &(&1 == :comma)),
-            do: {:ok, :comma},
+        {:ok, [:tilde | _] = values} ->
+          if Enum.all?(values, &(&1 == :tilde)),
+            do: {:ok, :tilde},
             else: {:error, :stripe_event_owner_conflict}
 
         {:ok, values} when values != [] ->
           cond do
             Enum.all?(values, &(&1 == :foreign)) -> {:ok, :foreign}
-            :comma in values -> {:error, :stripe_event_owner_conflict}
+            :tilde in values -> {:error, :stripe_event_owner_conflict}
             true -> {:error, :stripe_event_ownership_unknown}
           end
 

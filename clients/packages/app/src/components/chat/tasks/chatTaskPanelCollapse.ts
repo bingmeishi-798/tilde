@@ -9,8 +9,8 @@ import { useSyncExternalStore } from "react";
  * per account, since how much room the transcript gets is a property of the
  * screen in front of the reader. Safe to lose: the panel merely opens again.
  */
-const COLLAPSE_STORAGE_KEY = "comma.chatTaskPanelCollapsed";
-const COLLAPSE_CHANGED_EVENT = "comma:chat-task-panel-collapse-changed";
+const COLLAPSE_STORAGE_KEY = "tilde.chatTaskPanelCollapsed";
+const COLLAPSE_CHANGED_EVENT = "tilde:chat-task-panel-collapse-changed";
 
 /** The choice made while storage refused it, keyed to what storage held then. */
 let volatile: { collapsed: boolean; raw: string | null } | undefined;

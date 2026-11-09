@@ -1,5 +1,5 @@
-import type { VoiceCallSocketEvent } from "@comma/core/utility-protocol";
-import type { VoiceCallAudio } from "@comma/native-bridge";
+import type { VoiceCallSocketEvent } from "@tilde/core/utility-protocol";
+import type { VoiceCallAudio } from "@tilde/native-bridge";
 import { expect, it } from "vitest";
 import { VoiceCallSocket, type VoiceSocketLike } from "../modules/voice-call";
 

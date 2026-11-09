@@ -5,7 +5,7 @@ defmodule SalixAgent.Stations.Env do
   A target whose `device_id` is `"station:<id>"` is a still.fail station, not a
   connector device. `env.exec`, `env.process_list`, `env.process_write`,
   `env.process_tail` and `env.copy` route here instead of
-  `SalixAgent.EnvDispatch` and become `comma/tools/1` ops (contract §8):
+  `SalixAgent.EnvDispatch` and become `tilde/tools/1` ops (contract §8):
 
     * exec → `exec {command, cwd, env, timeout_ms}`
     * process list/write/tail → `process.list`, `process.write

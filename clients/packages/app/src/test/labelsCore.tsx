@@ -1,6 +1,6 @@
-import type { TaskLabelCatalog, TaskLabelsValue } from "@comma/core/contract";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act } from "@comma/test-utils/render";
+import type { TaskLabelCatalog, TaskLabelsValue } from "@tilde/core/contract";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act } from "@tilde/test-utils/render";
 import type { ReactNode } from "react";
 
 /** A Group's catalog as the core keeps it (after the server's JSON is read): the fields a test leaves out are empty. */

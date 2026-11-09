@@ -1,9 +1,9 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import type { SessionHistoryRecord, SessionHistoryValue } from "@comma/core-client";
-import { render } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { SessionHistoryRecord, SessionHistoryValue } from "@tilde/core-client";
+import { render } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ParticipantStatusSlot } from "../ActivityLine";
@@ -176,15 +176,15 @@ it("opens a row's step log beside the card and keeps it open on the way in", asy
   // The sweep covers only the words, not the whole line.
   const sweep = row
     .element()
-    .querySelector<HTMLElement>(".comma-chat-activity-step-words > [data-shimmer]")!;
+    .querySelector<HTMLElement>(".tilde-chat-activity-step-words > [data-shimmer]")!;
   expect(sweep.getAnimations({ subtree: true }).length).toBeGreaterThan(0);
   expect(sweep.getBoundingClientRect().width).toBeLessThan(
-    sweep.closest(".comma-chat-activity-step-text")!.getBoundingClientRect().width
+    sweep.closest(".tilde-chat-activity-step-text")!.getBoundingClientRect().width
   );
 
   const log = row
     .element()
-    .parentElement!.querySelector<HTMLElement>(".comma-chat-activity-log")!;
+    .parentElement!.querySelector<HTMLElement>(".tilde-chat-activity-log")!;
   expect(getComputedStyle(log).visibility).toBe("hidden");
   await userEvent.hover(row);
   await vi.waitFor(() => expect(getComputedStyle(log).opacity).toBe("1"));
@@ -201,7 +201,7 @@ it("opens a row's step log beside the card and keeps it open on the way in", asy
 
   // Beside the card, level with its bottom, growing up as the card does.
   const cardBox = card.element().getBoundingClientRect();
-  const frame = log.querySelector(".comma-chat-activity-log-frame")!;
+  const frame = log.querySelector(".tilde-chat-activity-log-frame")!;
   const steps = frame.getBoundingClientRect();
   expect(steps.left).toBeGreaterThan(cardBox.right);
   expect(Math.abs(steps.bottom - cardBox.bottom)).toBeLessThan(2);
@@ -245,10 +245,10 @@ it("scrolls before the window's top and follows the newest step", async () => {
   await userEvent.hover(row);
   const log = row
     .element()
-    .parentElement!.querySelector<HTMLElement>(".comma-chat-activity-log")!;
+    .parentElement!.querySelector<HTMLElement>(".tilde-chat-activity-log")!;
   await vi.waitFor(() => expect(getComputedStyle(log).opacity).toBe("1"));
 
-  const frame = log.querySelector<HTMLElement>(".comma-chat-activity-log-frame")!;
+  const frame = log.querySelector<HTMLElement>(".tilde-chat-activity-log-frame")!;
   await vi.waitFor(() => {
     // It stops short of the window's top and scrolls instead.
     expect(frame.getBoundingClientRect().top).toBeGreaterThanOrEqual(15);
@@ -261,7 +261,7 @@ it("scrolls before the window's top and follows the newest step", async () => {
 
   // A wrapped step keeps to its two lines; nothing of a third shows.
   for (const words of log.querySelectorAll<HTMLElement>(
-    ".comma-chat-activity-step-words"
+    ".tilde-chat-activity-step-words"
   )) {
     expect(words.getBoundingClientRect().height).toBeLessThanOrEqual(36);
   }
@@ -293,7 +293,7 @@ it("keeps the step in progress in one steady last row through the gaps between s
   await userEvent.hover(row);
   const log = row
     .element()
-    .parentElement!.querySelector<HTMLElement>(".comma-chat-activity-log")!;
+    .parentElement!.querySelector<HTMLElement>(".tilde-chat-activity-log")!;
   const last = () => log.querySelector<HTMLElement>("li:last-child")!;
   await vi.waitFor(() => expect(last().textContent).toContain("Thinking"));
   const slot = last();

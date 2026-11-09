@@ -4,10 +4,10 @@ import { writeSync } from "node:fs";
  * The stdout line an Electron Main under test prints once its own shutdown has
  * finished. `closeElectronTestApp` waits for it.
  */
-export const MAIN_SHUTDOWN_COMPLETE_LINE = "comma-e2e: main shutdown complete";
+export const MAIN_SHUTDOWN_COMPLETE_LINE = "tilde-e2e: main shutdown complete";
 
 /** The stderr line an Electron Main under test prints, before its stack, when it exits on an uncaught exception. */
-export const MAIN_UNCAUGHT_EXCEPTION_LINE = "comma-e2e: uncaught exception in main";
+export const MAIN_UNCAUGHT_EXCEPTION_LINE = "tilde-e2e: uncaught exception in main";
 
 /** Exit code of a Main under test that ended on an uncaught exception. */
 export const MAIN_UNCAUGHT_EXCEPTION_EXIT_CODE = 70;

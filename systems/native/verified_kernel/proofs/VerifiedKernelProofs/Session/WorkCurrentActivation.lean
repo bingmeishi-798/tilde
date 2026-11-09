@@ -17,7 +17,7 @@ theorem activation_current_facts {framing : CodecFraming} {objects : Objects} {o
     (fence : WriteSubmission staged continuation)
     (cas : HotCAS before (.tuple [a "cas", fence.requestedKey, fence.requestedBytes, fence.requestedBase]) result after) :
     fence.key = StorageAddress.key owner session ∧ ∃ etag snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       (.tuple [a "cas", fence.requestedKey, fence.requestedBytes, fence.requestedBase] : Term) =
         .tuple [a "cas", fence.key, .binary bytes, context.candidate.etag] ∧
       after.current fence.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧
@@ -47,7 +47,7 @@ theorem activation_return_current_facts {framing : CodecFraming} {objects : Obje
     returned = a "ok" ∧ returnedCheckpoint = nil ∧ fence.key = StorageAddress.key owner session ∧
     ∃ etag snapshot bytes,
       savedReturn = (Revision.Cursor.committed fence.stamped etag).pack ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       after.current fence.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧
       ∀ item, PhysicalIdentityFact objects context.candidate.working (.work item) →
         PhysicalIdentityFact objects snapshot (.work item) := by

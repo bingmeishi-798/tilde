@@ -1,4 +1,4 @@
-import { useTopic, type OnboardingWorkspace } from "@comma/core-client";
+import { useTopic, type OnboardingWorkspace } from "@tilde/core-client";
 import { useEffect } from "react";
 import { useSelectWorkspace } from "../activeWorkspace";
 

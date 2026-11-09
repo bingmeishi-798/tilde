@@ -71,7 +71,7 @@ defmodule SalixIM.Triage.Pipeline do
   @spec validate_input(map()) :: :ok | {:error, term()}
   def validate_input(
         %{
-          "schema" => "comma.triage-input-snapshot.v1",
+          "schema" => "tilde.triage-input-snapshot.v1",
           "events" => events
         } = input
       ) do
@@ -88,7 +88,7 @@ defmodule SalixIM.Triage.Pipeline do
 
   def validate_input(
         %{
-          "schema" => "comma.triage-input-snapshot.v2",
+          "schema" => "tilde.triage-input-snapshot.v2",
           "events" => events
         } = input
       ) do
@@ -209,7 +209,7 @@ defmodule SalixIM.Triage.Pipeline do
       (exact_map_keys?(terminal, ~w(status decision evaluator settled_at)) and
          terminal["status"] == "skipped_already_answered" and
          terminal["decision"] == %{"action" => "silence"} and
-         terminal["evaluator"] == %{"schema" => "comma.triage-answered-skip.v1"} and
+         terminal["evaluator"] == %{"schema" => "tilde.triage-answered-skip.v1"} and
          is_integer(terminal["settled_at"]) and terminal["settled_at"] > 0)
   end
 
@@ -220,7 +220,7 @@ defmodule SalixIM.Triage.Pipeline do
 
   def validate_context_port(
         %{
-          "schema" => "comma.triage-input-snapshot.v2",
+          "schema" => "tilde.triage-input-snapshot.v2",
           "source_mode" => source_mode
         },
         {module, opts}
@@ -261,7 +261,7 @@ defmodule SalixIM.Triage.Pipeline do
   def validate_context_port(_input, _context_port), do: :ok
 
   def authorize_model(
-        %{"schema" => "comma.triage-model-input.v3"},
+        %{"schema" => "tilde.triage-model-input.v3"},
         %IdentityFenceHandle{} = handle
       ) do
     case IdentityFence.authorize_model(handle) do
@@ -270,7 +270,7 @@ defmodule SalixIM.Triage.Pipeline do
     end
   end
 
-  def authorize_model(%{"schema" => "comma.triage-model-input.v3"}, _authority),
+  def authorize_model(%{"schema" => "tilde.triage-model-input.v3"}, _authority),
     do: {:error, :identity_projection_invalid}
 
   def authorize_model(_model_input, _authority), do: :ok
@@ -349,7 +349,7 @@ defmodule SalixIM.Triage.Pipeline do
     slack? = SalixIM.Triage.SlackPermalink.slack_url?(link_target["resolved_url"])
 
     authorization = %{
-      "schema" => "comma.triage-read-tool-authorization.v1",
+      "schema" => "tilde.triage-read-tool-authorization.v1",
       "tool_name" => if(slack?, do: "triage.slack_read_permalink", else: "web.read_pages"),
       "agent_id" => product["salix_agent_id"],
       "session_id" => run_id,
@@ -418,7 +418,7 @@ defmodule SalixIM.Triage.Pipeline do
        )
        when tool_name in @link_read_tools do
     %{
-      "schema" => "comma.triage-read-tool-observation.v1",
+      "schema" => "tilde.triage-read-tool-observation.v1",
       "tool_name" => tool_name,
       "link_ref" => link_target["link_ref"],
       "source_refs" => link_target["source_refs"],
@@ -432,7 +432,7 @@ defmodule SalixIM.Triage.Pipeline do
          receipt
        ) do
     %{
-      "schema" => "comma.triage-history-read-observation.v1",
+      "schema" => "tilde.triage-history-read-observation.v1",
       "tool_name" => "triage_run.get",
       "run_ref" => target["run_ref"],
       "receipt" => receipt,
@@ -450,7 +450,7 @@ defmodule SalixIM.Triage.Pipeline do
     result_bytes = receipt["canonical_result_bytes"]
 
     with true <- exact_read_tool_receipt_shape?(receipt),
-         "comma.triage-read-tool-receipt.v1" <- receipt["schema"],
+         "tilde.triage-read-tool-receipt.v1" <- receipt["schema"],
          true <- nonempty?(receipt["call_id"]),
          ^tool_name <- receipt["tool_name"],
          true <- is_binary(call_bytes),
@@ -481,7 +481,7 @@ defmodule SalixIM.Triage.Pipeline do
     result_bytes = receipt["canonical_result_bytes"]
 
     with true <- exact_read_tool_receipt_shape?(receipt),
-         "comma.triage-read-tool-receipt.v1" <- receipt["schema"],
+         "tilde.triage-read-tool-receipt.v1" <- receipt["schema"],
          true <- nonempty?(receipt["call_id"]),
          "triage_run.get" <- receipt["tool_name"],
          true <- is_binary(call_bytes),
@@ -543,7 +543,7 @@ defmodule SalixIM.Triage.Pipeline do
   @spec run_identity(map(), term(), term(), :slack | :none | nil, IdentityFenceHandle.t()) ::
           {:ok, map(), map()} | {:terminal, map()} | {:error, term()}
   def run_identity(
-        %{"schema" => "comma.triage-input-snapshot.v2"} = input,
+        %{"schema" => "tilde.triage-input-snapshot.v2"} = input,
         context_port,
         evaluator_port,
         review_projection,
@@ -588,7 +588,7 @@ defmodule SalixIM.Triage.Pipeline do
   @spec run_compatibility(map(), term(), term(), :slack | :none | nil, term()) ::
           {:ok, map(), map()} | {:terminal, map()} | {:error, term()}
   def run_compatibility(
-        %{"schema" => "comma.triage-input-snapshot.v2"} = input,
+        %{"schema" => "tilde.triage-input-snapshot.v2"} = input,
         _context_port,
         _evaluator_port,
         _review_projection,
@@ -601,7 +601,7 @@ defmodule SalixIM.Triage.Pipeline do
   end
 
   def run_compatibility(
-        %{"schema" => "comma.triage-input-snapshot.v1"} = input,
+        %{"schema" => "tilde.triage-input-snapshot.v1"} = input,
         nil,
         evaluator_port,
         _review_projection,
@@ -613,7 +613,7 @@ defmodule SalixIM.Triage.Pipeline do
   end
 
   def run_compatibility(
-        %{"schema" => "comma.triage-input-snapshot.v1"} = input,
+        %{"schema" => "tilde.triage-input-snapshot.v1"} = input,
         context_port,
         evaluator_port,
         review_projection,
@@ -642,7 +642,7 @@ defmodule SalixIM.Triage.Pipeline do
          %{
            "status" => "skipped_already_answered",
            "decision" => %{"action" => "silence"},
-           "evaluator" => %{"schema" => "comma.triage-answered-skip.v1"},
+           "evaluator" => %{"schema" => "tilde.triage-answered-skip.v1"},
            "settled_at" => SystemsClock.system_time(:millisecond)
          }}
 
@@ -666,16 +666,16 @@ defmodule SalixIM.Triage.Pipeline do
   defp input_contract(events) do
     case IdentityContract.classify_event_provenance(events) do
       {:ok, :legacy} ->
-        {"comma.triage-input-snapshot.v1", nil, nil}
+        {"tilde.triage-input-snapshot.v1", nil, nil}
 
       {:ok, :identity_enabled} ->
         case SourceMode.resolve(events) do
-          {:ok, source_mode} -> {"comma.triage-input-snapshot.v2", nil, source_mode}
-          {:error, reason} -> {"comma.triage-input-snapshot.v2", reason, nil}
+          {:ok, source_mode} -> {"tilde.triage-input-snapshot.v2", nil, source_mode}
+          {:error, reason} -> {"tilde.triage-input-snapshot.v2", reason, nil}
         end
 
       {:error, reason} ->
-        {"comma.triage-input-snapshot.v2", reason, nil}
+        {"tilde.triage-input-snapshot.v2", reason, nil}
     end
   end
 
@@ -714,7 +714,7 @@ defmodule SalixIM.Triage.Pipeline do
   defp evaluate(%{"snapshot" => snapshot} = input, evaluator_port) do
     if WorkerSelection.intake?(snapshot) do
       with {:ok, decision} <- WorkerSelection.assignment(input) do
-        {:ok, decision, %{"schema" => "comma.triage-worker-assignment.v1"}}
+        {:ok, decision, %{"schema" => "tilde.triage-worker-assignment.v1"}}
       end
     else
       evaluate_provider(input, evaluator_port)
@@ -744,7 +744,7 @@ defmodule SalixIM.Triage.Pipeline do
   def validate_model_result(
         input,
         decision,
-        %{"schema" => "comma.triage-worker-assignment.v1"} = metadata,
+        %{"schema" => "tilde.triage-worker-assignment.v1"} = metadata,
         authority
       )
       when map_size(metadata) == 1 do
@@ -767,7 +767,7 @@ defmodule SalixIM.Triage.Pipeline do
         input,
         decision,
         %{
-          "schema" => "comma.triage-model-proof.v1",
+          "schema" => "tilde.triage-model-proof.v1",
           "provider" => provider,
           "model" => model,
           "prompt_bytes" => prompt_bytes,
@@ -805,7 +805,7 @@ defmodule SalixIM.Triage.Pipeline do
          {:decision_sources, :ok} <-
            {:decision_sources, validate_decision_sources(decision, input["source_refs"])} do
       proof = %{
-        "schema" => "comma.triage-model-proof.v1",
+        "schema" => "tilde.triage-model-proof.v1",
         "provider" => provider,
         "model" => model,
         "provider_sha256" => CanonicalJSON.sha256(provider),
@@ -866,7 +866,7 @@ defmodule SalixIM.Triage.Pipeline do
         input,
         decision,
         %{
-          "schema" => "comma.triage-model-proof.v2",
+          "schema" => "tilde.triage-model-proof.v2",
           "provider" => provider,
           "model" => model,
           "prompt_bytes" => prompt_bytes,
@@ -912,7 +912,7 @@ defmodule SalixIM.Triage.Pipeline do
          :ok <- validate_identity_decision(input, decision, decision_authority),
          :ok <- validate_decision_sources(decision, input["source_refs"]) do
       proof = %{
-        "schema" => "comma.triage-model-proof.v2",
+        "schema" => "tilde.triage-model-proof.v2",
         "provider" => provider,
         "model" => model,
         "provider_sha256" => CanonicalJSON.sha256(provider),
@@ -961,7 +961,7 @@ defmodule SalixIM.Triage.Pipeline do
   def validate_model_result(
         input,
         decision,
-        %{"schema" => "comma.triage-model-proof.v3"} = raw_proof,
+        %{"schema" => "tilde.triage-model-proof.v3"} = raw_proof,
         decision_authority
       ) do
     base_keys =
@@ -975,7 +975,7 @@ defmodule SalixIM.Triage.Pipeline do
     final_request =
       raw_proof
       |> Map.take(base_keys)
-      |> Map.put("schema", "comma.triage-model-proof.v1")
+      |> Map.put("schema", "tilde.triage-model-proof.v1")
       |> Map.put("request_count", 1)
 
     with true <- exact_map_keys?(raw_proof, base_keys ++ phase_keys),
@@ -1027,7 +1027,7 @@ defmodule SalixIM.Triage.Pipeline do
          %{"schema" => schema} = decision,
          allowed_refs
        )
-       when schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] and
+       when schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] and
               is_list(allowed_refs) do
     refs = ProductDecision.source_refs(decision)
 
@@ -1063,7 +1063,7 @@ defmodule SalixIM.Triage.Pipeline do
 
   defp validate_identity_decision(
          %{
-           "schema" => "comma.triage-model-input.v2",
+           "schema" => "tilde.triage-model-input.v2",
            "snapshot" => %{"identity_context" => identity_context}
          },
          decision,
@@ -1072,14 +1072,14 @@ defmodule SalixIM.Triage.Pipeline do
        do: IdentityContract.validate_decision(decision, identity_context)
 
   defp validate_identity_decision(
-         %{"schema" => "comma.triage-model-input.v3"},
+         %{"schema" => "tilde.triage-model-input.v3"},
          decision,
          %IdentityFenceHandle{} = handle
        ),
        do: IdentityFence.validate_model_decision(handle, decision)
 
   defp validate_identity_decision(
-         %{"schema" => "comma.triage-model-input.v1"},
+         %{"schema" => "tilde.triage-model-input.v1"},
          _decision,
          _decision_authority
        ),
@@ -1128,7 +1128,7 @@ defmodule SalixIM.Triage.Pipeline do
   end
 
   defp freeze_identity_model_input(
-         %{"schema" => "comma.triage-input-snapshot.v2"} = input,
+         %{"schema" => "tilde.triage-input-snapshot.v2"} = input,
          frozen,
          private_projection,
          opts
@@ -1164,7 +1164,7 @@ defmodule SalixIM.Triage.Pipeline do
            {:source_refs_encoding, CanonicalJSON.encode(source_refs)} do
       {:ok,
        %{
-         "schema" => "comma.triage-model-input.v3",
+         "schema" => "tilde.triage-model-input.v3",
          "snapshot" => snapshot,
          "canonical_snapshot_bytes" => snapshot_bytes,
          "canonical_snapshot_sha256" => CanonicalJSON.sha256(snapshot_bytes),
@@ -1242,25 +1242,25 @@ defmodule SalixIM.Triage.Pipeline do
        )
        when is_map(expression_context) do
     case Jason.decode(raw_bundle_bytes) do
-      {:ok, %{"schema" => "comma.triage-private-source-bundle.v7"}} ->
-        "comma.triage-context-snapshot.v9"
+      {:ok, %{"schema" => "tilde.triage-private-source-bundle.v7"}} ->
+        "tilde.triage-context-snapshot.v9"
 
-      {:ok, %{"schema" => "comma.triage-private-source-bundle.v8"}} ->
-        "comma.triage-context-snapshot.v10"
+      {:ok, %{"schema" => "tilde.triage-private-source-bundle.v8"}} ->
+        "tilde.triage-context-snapshot.v10"
 
-      {:ok, %{"schema" => "comma.triage-private-source-bundle.v6"}} ->
-        "comma.triage-context-snapshot.v8"
+      {:ok, %{"schema" => "tilde.triage-private-source-bundle.v6"}} ->
+        "tilde.triage-context-snapshot.v8"
 
-      {:ok, %{"schema" => "comma.triage-private-source-bundle.v5"}} ->
-        "comma.triage-context-snapshot.v7"
+      {:ok, %{"schema" => "tilde.triage-private-source-bundle.v5"}} ->
+        "tilde.triage-context-snapshot.v7"
 
       _other ->
-        "comma.triage-context-snapshot.v6"
+        "tilde.triage-context-snapshot.v6"
     end
   end
 
   defp identity_context_snapshot_schema(_frozen, _private_projection),
-    do: "comma.triage-context-snapshot.v5"
+    do: "tilde.triage-context-snapshot.v5"
 
   defp call_context(mod, input, opts) do
     apply(mod, :freeze, [input, opts])
@@ -1290,7 +1290,7 @@ defmodule SalixIM.Triage.Pipeline do
            "team_project_memory" => team_project_memory,
            "answered_recheck" => %{"answered" => answered} = recheck
          } = frozen,
-         %{"schema" => "comma.triage-input-snapshot.v1"}
+         %{"schema" => "tilde.triage-input-snapshot.v1"}
        )
        when is_map(slack_context) and is_map(team_project_memory) and is_boolean(answered) and
               is_map(recheck),
@@ -1304,7 +1304,7 @@ defmodule SalixIM.Triage.Pipeline do
            "answered_recheck" => %{"answered" => answered} = recheck,
            "identity_context" => identity_context
          },
-         %{"schema" => "comma.triage-input-snapshot.v2"}
+         %{"schema" => "tilde.triage-input-snapshot.v2"}
        )
        when is_map(slack_context) and is_map(team_project_memory) and is_boolean(answered) and
               is_map(recheck) and is_map(identity_context),
@@ -1324,7 +1324,7 @@ defmodule SalixIM.Triage.Pipeline do
       "answered_recheck" => frozen["answered_recheck"]
     }
 
-    if input["schema"] == "comma.triage-input-snapshot.v2" do
+    if input["schema"] == "tilde.triage-input-snapshot.v2" do
       Map.put(snapshot, "identity_context", frozen["identity_context"])
     else
       snapshot
@@ -1353,15 +1353,15 @@ defmodule SalixIM.Triage.Pipeline do
 
   defp do_collect_source_refs(_value, refs), do: refs
 
-  defp model_input_schema(%{"schema" => "comma.triage-input-snapshot.v2"}),
-    do: "comma.triage-model-input.v2"
+  defp model_input_schema(%{"schema" => "tilde.triage-input-snapshot.v2"}),
+    do: "tilde.triage-model-input.v2"
 
-  defp model_input_schema(_input), do: "comma.triage-model-input.v1"
+  defp model_input_schema(_input), do: "tilde.triage-model-input.v1"
 
-  defp context_snapshot_schema(%{"schema" => "comma.triage-input-snapshot.v2"}),
-    do: "comma.triage-context-snapshot.v2"
+  defp context_snapshot_schema(%{"schema" => "tilde.triage-input-snapshot.v2"}),
+    do: "tilde.triage-context-snapshot.v2"
 
-  defp context_snapshot_schema(_input), do: "comma.triage-context-snapshot.v1"
+  defp context_snapshot_schema(_input), do: "tilde.triage-context-snapshot.v1"
 
   defp normalize_port({mod, opts}) when is_atom(mod) and is_list(opts), do: {mod, opts}
   defp normalize_port(mod) when is_atom(mod), do: {mod, []}

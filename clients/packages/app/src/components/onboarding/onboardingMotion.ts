@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import {
   motionDistance,
   motionDuration,
@@ -6,7 +6,7 @@ import {
   motionMessageSend,
   motionScale,
   type MessageSendMotionConfig,
-} from "@comma/ui/tokens";
+} from "@tilde/ui/tokens";
 
 /**
  * The chat's send motion, a step quicker. The onboarding's composer sits at
@@ -178,11 +178,11 @@ export function playPartsEnter(
   });
 }
 
-/** How long the conversation takes to step back for the Open Comma shortcut. */
+/** How long the conversation takes to step back for the Open Tilde shortcut. */
 export const threadRecedeMs = motionDuration.onboardingSettle;
 
 /**
- * The conversation steps back for the Open Comma shortcut: it settles a
+ * The conversation steps back for the Open Tilde shortcut: it settles a
  * little smaller and higher as it fades, out of the way of what comes next.
  * Reduced motion fades it where it stands.
  */
@@ -271,7 +271,7 @@ export function playIntroPartsEnter(
 }
 
 /**
- * The Comma mark arriving in the middle of the dimmed screen: an unhurried
+ * The Tilde mark arriving in the middle of the dimmed screen: an unhurried
  * rise into place as it fades in; reduced motion fades it in where it stands.
  */
 export function playLogoEnter(logo: HTMLElement, reducedMotion: boolean) {

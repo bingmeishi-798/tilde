@@ -12,7 +12,7 @@ protocol DictationConnection: AnyObject {
     func cancel()
 }
 
-/// Live dictation over `CommaWeb.DictationSocket`, opened with a ticket from Main.
+/// Live dictation over `TildeWeb.DictationSocket`, opened with a ticket from Main.
 @MainActor
 final class DictationSocket: DictationConnection {
     let events: AsyncStream<DictationEvent>

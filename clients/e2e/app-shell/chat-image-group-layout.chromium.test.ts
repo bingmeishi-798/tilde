@@ -52,7 +52,7 @@ test("a loaded deck retains its images and expanded layout across viewport re-en
 }) => {
   const { fixture, viewport } = await openThread(page);
   const deck = fixture.locator('[data-message-id="m1"]');
-  const deckPlaceholder = deck.locator("[data-comma-image-group-placeholder]");
+  const deckPlaceholder = deck.locator("[data-tilde-image-group-placeholder]");
   await resolveAllPreviews(page);
   await expect(deck.locator('img[alt="photo-1.png"]')).toBeVisible();
 

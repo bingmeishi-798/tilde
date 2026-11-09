@@ -3,15 +3,15 @@
 // each edit answers the new list, which replaces the shown one. Kept in memory only.
 //
 // Bounds: one read per page shown; each change is one request.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import { route } from "./api.ts";
-import { condensedWorkspaceSchema } from "./comma/schemas.ts";
+import { condensedWorkspaceSchema } from "./tilde/schemas.ts";
 import type { CondensedWorkspace, CondensedWorkspaceValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
 
-const path = (group: string) => route`/v1/comma/groups/${group}/condensed-workspace`;
+const path = (group: string) => route`/v1/tilde/groups/${group}/condensed-workspace`;
 
 type Operation =
   | { op: "add"; text: string }

@@ -1,17 +1,17 @@
-import { uiClock } from "@comma/ui/clock";
-import { messages, type CommaLocale } from "@comma/i18n";
+import { uiClock } from "@tilde/ui/clock";
+import { messages, type TildeLocale } from "@tilde/i18n";
 import {
   fileDownloadMaxBytes,
   getNativeBridge,
-  type CommaNativeBridge,
+  type TildeNativeBridge,
   type FilesSaveDownloadResult,
-} from "@comma/native-bridge";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/native-bridge";
+import { toast } from "@tilde/ui/components/toast";
 import {
   type ChatPanelMediaDownloadCapability,
   type ChatPanelMediaDownloadResult,
-} from "@comma/ui/components/chat-panel";
-import { CoreError } from "@comma/core-client";
+} from "@tilde/ui/components/chat-panel";
+import { CoreError } from "@tilde/core-client";
 
 /**
  * The client's single download path.
@@ -55,11 +55,11 @@ export interface FileDownloadRequest {
   parts?: ResolveFileBytes | undefined;
 }
 
-type FileDownloadBridge = Pick<CommaNativeBridge, "files" | "os" | "platform">;
+type FileDownloadBridge = Pick<TildeNativeBridge, "files" | "os" | "platform">;
 
 export interface FileDownloadOptions {
   bridge?: FileDownloadBridge;
-  locale: CommaLocale;
+  locale: TildeLocale;
 }
 
 /**
@@ -110,7 +110,7 @@ const retrievalError = (error: unknown): DownloadError => {
 
 const showRetrievalFailed = (
   fileName: string,
-  locale: CommaLocale,
+  locale: TildeLocale,
   error: DownloadError
 ) => {
   const description = {
@@ -136,14 +136,14 @@ const showRetrievalFailed = (
  * wording from the same bridge field.
  */
 export const revealLabel = (
-  os: CommaNativeBridge["os"],
-  locale: CommaLocale
+  os: TildeNativeBridge["os"],
+  locale: TildeLocale
 ): string =>
   os === "macos"
     ? messages.file_download_reveal_in_finder(undefined, { locale })
     : messages.file_download_show_in_folder(undefined, { locale });
 
-const showDownloadFailed = (fileName: string, locale: CommaLocale) => {
+const showDownloadFailed = (fileName: string, locale: TildeLocale) => {
   toast.error(messages.file_download_failed_title(undefined, { locale }), {
     description: messages.file_download_failed_description({ fileName }, { locale }),
     id: FILE_DOWNLOAD_TOAST_ID,
@@ -151,7 +151,7 @@ const showDownloadFailed = (fileName: string, locale: CommaLocale) => {
   });
 };
 
-const showRevealFailed = (fileName: string, locale: CommaLocale) => {
+const showRevealFailed = (fileName: string, locale: TildeLocale) => {
   toast.error(messages.file_download_missing_title(undefined, { locale }), {
     description: messages.file_download_missing_description({ fileName }, { locale }),
     id: FILE_DOWNLOAD_TOAST_ID,
@@ -159,7 +159,7 @@ const showRevealFailed = (fileName: string, locale: CommaLocale) => {
   });
 };
 
-const showOpenFailed = (fileName: string, locale: CommaLocale) => {
+const showOpenFailed = (fileName: string, locale: TildeLocale) => {
   toast.error(messages.file_download_open_failed_title(undefined, { locale }), {
     description: messages.file_download_open_failed_description(
       { fileName },
@@ -176,7 +176,7 @@ const showSavedInDownloads = ({
   saved,
 }: {
   bridge: FileDownloadBridge;
-  locale: CommaLocale;
+  locale: TildeLocale;
   saved: Extract<FilesSaveDownloadResult, { status: "saved" }>;
 }) => {
   toast.success(messages.file_download_complete_title(undefined, { locale }), {
@@ -266,7 +266,7 @@ const startLinkedBrowserDownload = (url: string) => {
     browserDownloadFrames.shift()!.remove();
 };
 
-const showStartedThroughBrowser = (fileName: string, locale: CommaLocale) => {
+const showStartedThroughBrowser = (fileName: string, locale: TildeLocale) => {
   toast(messages.file_download_started_title(undefined, { locale }), {
     description: messages.file_download_started_browser_description(
       { fileName },

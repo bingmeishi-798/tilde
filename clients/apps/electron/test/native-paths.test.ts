@@ -19,7 +19,7 @@ import {
 
 describe("native release paths", () => {
   const appDir = resolve("/repo/clients/apps/electron");
-  const appBundle = resolve("/tmp/Comma.app");
+  const appBundle = resolve("/tmp/Tilde.app");
 
   it("uses the same relative ComputerUse helper path before and after packaging", () => {
     const distHelper = computerUseDistAppPath(appDir, "darwin", "arm64");
@@ -48,23 +48,23 @@ describe("native release paths", () => {
       resolve(appBundle, "Contents/Resources/native/macos/QuickChatHost")
     );
     expect(menuBarHostDistAppPath(appDir)).toBe(
-      resolve(appDir, "dist/native/macos/CommaMenuBarHost.app")
+      resolve(appDir, "dist/native/macos/TildeMenuBarHost.app")
     );
     expect(menuBarHostExecutablePath(appDir)).toBe(
       resolve(
         appDir,
-        "dist/native/macos/CommaMenuBarHost.app/Contents/MacOS/CommaMenuBarHost"
+        "dist/native/macos/TildeMenuBarHost.app/Contents/MacOS/TildeMenuBarHost"
       )
     );
     expect(packagedMenuBarHostAppPath(appBundle)).toBe(
-      resolve(appBundle, "Contents/Resources/native/macos/CommaMenuBarHost.app")
+      resolve(appBundle, "Contents/Resources/native/macos/TildeMenuBarHost.app")
     );
   });
 
   // macOS keeps the menu-bar item's place and its Menu Bar setting by this id.
   it("keeps the menu-bar helper's earlier bundle identity", () => {
-    expect(menuBarHostBundleId("surf.comma.desktop.staging")).toBe(
-      "surf.comma.desktop.staging.side-chat"
+    expect(menuBarHostBundleId("local.tilde.desktop.staging")).toBe(
+      "local.tilde.desktop.staging.side-chat"
     );
   });
 

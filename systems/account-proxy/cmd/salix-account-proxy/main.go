@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	proxy "github.com/comma/salix-account-proxy"
+	proxy "github.com/tilde/salix-account-proxy"
 	logrus "github.com/sirupsen/logrus"
 	"log"
 	"os"

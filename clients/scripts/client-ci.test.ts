@@ -31,7 +31,7 @@ describe("client CI CLI", () => {
   it("routes helper changes to native checks without browser or Electron suites", () => {
     const root = "systems/connector/salix-connect/";
     const inputs = [
-      `${root}native/macos/ComputerUseHost/Sources/CommaComputerUseDaemon/PermissionAuthWindow.swift`,
+      `${root}native/macos/ComputerUseHost/Sources/TildeComputerUseDaemon/PermissionAuthWindow.swift`,
       `${root}native/macos/ComputerUseHost/Tests/CUTests/PermissionAuthorizationTests.swift`,
       `${root}native/macos/patches/permission-flow-display-name.patch`,
       `${root}scripts/package-computer-use-helper.sh`,
@@ -68,7 +68,7 @@ describe("client CI CLI", () => {
       "clients/apps/admin/src/App.tsx",
       "clients/apps/bft/src/index.tsx",
       "clients/apps/apple/project.yml",
-      "clients/packages/apple-core/Sources/CommaCore/Router.swift",
+      "clients/packages/apple-core/Sources/TildeCore/Router.swift",
       "clients/packages/app/README.md",
       "website/src/index.tsx",
       "docs/testing.md",
@@ -205,8 +205,8 @@ describe("client CI CLI", () => {
   it("selects Apple source and build configuration changes", () => {
     const inputs = [
       "clients/apps/apple/project.yml",
-      "clients/packages/apple-core/Sources/CommaCore/Router.swift",
-      "clients/packages/apple-core/Tests/CommaCoreTests/RouterTests.swift",
+      "clients/packages/apple-core/Sources/TildeCore/Router.swift",
+      "clients/packages/apple-core/Tests/TildeCoreTests/RouterTests.swift",
       ".github/workflows/ios-testflight.yml",
       ".github/workflows/client-checks.yml",
       ".github/actions/setup-apple-build/action.yml",
@@ -261,7 +261,7 @@ describe("client CI CLI", () => {
 
   it("runs only the Android checks for Android project changes", () => {
     const inputs = [
-      "clients/apps/android/app/src/main/java/surf/comma/android/MainActivity.kt",
+      "clients/apps/android/app/src/main/java/local/tilde/android/MainActivity.kt",
       "clients/apps/android/app/build.gradle.kts",
       "clients/apps/android/version.properties",
       ".github/workflows/client-checks.yml",
@@ -334,7 +334,7 @@ describe("client CI CLI", () => {
     // The site reads only the analytics package, the design tokens and the
     // TypeScript settings of the clients.
     expect(
-      websiteChanged(["clients/packages/app/src/components/CommaProductMark.tsx"])
+      websiteChanged(["clients/packages/app/src/components/TildeProductMark.tsx"])
     ).toBe(false);
     expect(websiteChanged(["clients/packages/core/src/tasks.ts"])).toBe(false);
     expect(websiteChanged(["clients/packages/ui/src/styles/theme.css"])).toBe(true);

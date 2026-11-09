@@ -8,17 +8,17 @@ import {
   chatAttachmentUploadMaxBytes,
   chatAttachmentDownloadMaxFileNameBytes,
   chatImagePreviewMaxBytes,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import {
   indeterminateSessionSnapshotSchema,
   sessionLifecycleSnapshotSchema,
   sessionProductLeaseSchema,
   signedOutSessionSnapshotSchema,
   type SessionAdmissionFailure,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 
-export type CommaPlatform = "web" | "electron";
-export type CommaOperatingSystem = "macos" | "windows" | "linux" | "unknown";
+export type TildePlatform = "web" | "electron";
+export type TildeOperatingSystem = "macos" | "windows" | "linux" | "unknown";
 
 export type NativeSessionAdmission = "lifecycle" | "required" | "local_only";
 
@@ -160,7 +160,9 @@ export type NativeBridgeError =
         /** This Mac's station did not answer in time (or at all): read again. */
         | "LOCAL_STATION_UNAVAILABLE"
         /** The station refused the change for its current state (409): read again. */
-        | "LOCAL_STATION_CONFLICT";
+        | "LOCAL_STATION_CONFLICT"
+        | "LOCAL_DEVELOPMENT_NO_COMMITS"
+        | "LOCAL_DEVELOPMENT_BASE_MISSING";
       message: string;
     }
   | {
@@ -404,8 +406,8 @@ export interface NativeInfo {
         eventId: string;
       }
     | undefined;
-  os: CommaOperatingSystem;
-  platform: CommaPlatform;
+  os: TildeOperatingSystem;
+  platform: TildePlatform;
 }
 
 export interface NotchStatus {
@@ -447,7 +449,7 @@ export const airDropTransferPhaseSchema = z.enum([
 export type AirDropTransferPhase = z.infer<typeof airDropTransferPhaseSchema>;
 
 // Main projects at most one AirDrop transfer into the Notch, ahead of tasks,
-// while no Comma window showing its toast has focus. Main localizes the copy.
+// while no Tilde window showing its toast has focus. Main localizes the copy.
 export const notchAirDropTransferSchema = z.object({
   /** Present only while the offer waits for a decision. */
   acceptLabel: z.string().max(64).optional(),
@@ -495,7 +497,7 @@ const notchSideWidthSchema = z
   .min(notchSideWidthRange.min)
   .max(notchSideWidthRange.max);
 
-/** The longest name nearby devices see for Comma in AirDrop, like a profile name. */
+/** The longest name nearby devices see for Tilde in AirDrop, like a profile name. */
 export const airDropNameMaxLength = 64;
 const airDropNameSchema = z
   .string()
@@ -503,10 +505,10 @@ const airDropNameSchema = z
   .min(1)
   .max(airDropNameMaxLength)
   .regex(/^\P{Cc}+$/u);
-const airDropNameSuffix = "’s Comma";
+const airDropNameSuffix = "’s Tilde";
 
 /**
- * The AirDrop name Comma has until the user picks one, such as “Ada’s Comma”.
+ * The AirDrop name Tilde has until the user picks one, such as “Ada’s Tilde”.
  * It is English in every locale, the way nearby devices show a device name.
  */
 export function defaultAirDropName({
@@ -524,7 +526,7 @@ export function defaultAirDropName({
     if (head.length + character.length > room) break;
     head += character;
   }
-  return head ? `${head.trimEnd()}${airDropNameSuffix}` : "Comma";
+  return head ? `${head.trimEnd()}${airDropNameSuffix}` : "Tilde";
 }
 
 // What Main writes to NotchHost: the renderer scene plus Main-owned AirDrop
@@ -554,19 +556,19 @@ export const nativePartnerProtocolRegistry = [
     direction: "main-to-native",
     id: "notch.scene-payload",
     schema: notchHostScenePayloadSchema,
-    swiftType: "CommaNotchScenePayload",
+    swiftType: "TildeNotchScenePayload",
   }),
   defineNativePartnerProtocol({
     direction: "main-to-native",
     id: "status-menu.host-frame",
     schema: statusMenuHostFrameSchema,
-    swiftType: "CommaStatusMenuHostFrame",
+    swiftType: "TildeStatusMenuHostFrame",
   }),
   defineNativePartnerProtocol({
     direction: "native-to-main",
     id: "status-menu.client-frame",
     schema: statusMenuClientFrameSchema,
-    swiftType: "CommaStatusMenuClientFrame",
+    swiftType: "TildeStatusMenuClientFrame",
   }),
 ] as const;
 
@@ -690,7 +692,7 @@ export interface BrowserSidebarInspectInput {
 }
 
 export const browserInspectionComposerConsolePrefix =
-  "COMMA_BROWSER_INSPECTION_COMPOSER:";
+  "TILDE_BROWSER_INSPECTION_COMPOSER:";
 
 export interface BrowserSidebarInspectedElement {
   attributes: Record<string, string>;
@@ -822,10 +824,10 @@ export type NativePeerConnectionSide = Extract<
   { kind: "connected" }
 >["side"];
 
-export const nativePeerPortChannel = "comma:peers:port";
+export const nativePeerPortChannel = "tilde:peers:port";
 
 /** Where Main delivers a window's end of a core channel (`core.open`), and says it closed. */
-export const nativeCorePortChannel = "comma:core:port";
+export const nativeCorePortChannel = "tilde:core:port";
 
 export const nativeCorePortMessageSchema = z.discriminatedUnion("kind", [
   z.object({ channelId: z.string().min(1), kind: z.literal("connected") }),
@@ -865,10 +867,10 @@ export const appLaunchAtLoginStatusSchema = z.enum([
 ]);
 export type AppLaunchAtLoginStatus = z.output<typeof appLaunchAtLoginStatusSchema>;
 
-// Whether the operating system lets Comma post notifications at all. Main reads
+// Whether the operating system lets Tilde post notifications at all. Main reads
 // this back from the platform (macOS notification authorization, notification
 // support elsewhere); it is never persisted and the renderer never writes it.
-// `undetermined`: macOS has not asked the user about Comma yet. It asks on the
+// `undetermined`: macOS has not asked the user about Tilde yet. It asks on the
 // first banner, or when asked to through the request capability below.
 // `unknown`: macOS could not be asked (no authorization reader, or the read
 // failed); Electron decides when a banner is posted, so it reads like
@@ -885,10 +887,10 @@ export type SystemNotificationsStatus = z.output<
   typeof systemNotificationsStatusSchema
 >;
 
-// macOS: whether Comma's sleep guard daemon may run. The user allows it once in
+// macOS: whether Tilde's sleep guard daemon may run. The user allows it once in
 // System Settings › General › Login Items. Main reads this back from the
 // system; it is never persisted and the renderer never writes it.
-// `not-registered`: Comma has not asked yet. Turning the setting on registers
+// `not-registered`: Tilde has not asked yet. Turning the setting on registers
 // the daemon, and macOS then waits for the user's approval.
 // `requires-approval`: the user has not allowed the daemon yet, or turned it
 // off in Login Items.
@@ -903,8 +905,8 @@ export type KeepAwakeWhenLidClosedStatus = z.output<
   typeof keepAwakeWhenLidClosedStatusSchema
 >;
 
-export const commaClientLocalePreferenceSchema = z.enum(["system", "en", "zh-CN"]);
-export const commaClientThemePreferenceSchema = z.enum([
+export const tildeClientLocalePreferenceSchema = z.enum(["system", "en", "zh-CN"]);
+export const tildeClientThemePreferenceSchema = z.enum([
   "default",
   "light",
   "dark",
@@ -912,53 +914,53 @@ export const commaClientThemePreferenceSchema = z.enum([
   "signal-dark",
   "custom",
 ]);
-export const commaClientFontSizePreferenceSchema = z.enum([
+export const tildeClientFontSizePreferenceSchema = z.enum([
   "small",
   "default",
   "large",
 ]);
-// An installed font family by name. Null keeps Comma's own typeface.
-export const commaClientFontFamilyPreferenceSchema = z
+// An installed font family by name. Null keeps Tilde's own typeface.
+export const tildeClientFontFamilyPreferenceSchema = z
   .string()
   .min(1)
   .max(256)
   .nullable();
 // The macOS window ground: whether it shows the frosted material, and how
 // much of the material shows through the window color (0 opaque, 100 clear).
-export const commaClientWindowTranslucencyPreferenceSchema = z.boolean();
-export const commaClientWindowTransparencyPreferenceSchema = z
+export const tildeClientWindowTranslucencyPreferenceSchema = z.boolean();
+export const tildeClientWindowTransparencyPreferenceSchema = z
   .number()
   .int()
   .min(0)
   .max(100);
-export const commaClientCustomSchemePreferenceSchema = z.enum([
+export const tildeClientCustomSchemePreferenceSchema = z.enum([
   "system",
   "light",
   "dark",
 ]);
-export const commaClientAppearancePreferencesSchema = z
+export const tildeClientAppearancePreferencesSchema = z
   .object({
     customChroma: z.number().finite().min(0).max(0.16),
     customHue: z.number().finite().min(0).max(360),
     customLightness: z.number().finite().min(0.36).max(0.64),
-    customScheme: commaClientCustomSchemePreferenceSchema,
+    customScheme: tildeClientCustomSchemePreferenceSchema,
     // Settings saved before the font choice shipped have no family.
-    fontFamily: commaClientFontFamilyPreferenceSchema.default(null),
-    fontSize: commaClientFontSizePreferenceSchema,
+    fontFamily: tildeClientFontFamilyPreferenceSchema.default(null),
+    fontSize: tildeClientFontSizePreferenceSchema,
     pointerCursors: z.boolean(),
     reducedMotion: z.boolean(),
-    theme: commaClientThemePreferenceSchema,
+    theme: tildeClientThemePreferenceSchema,
     // Settings saved before the window ground choice shipped are translucent.
-    windowTranslucency: commaClientWindowTranslucencyPreferenceSchema.default(true),
-    windowTransparency: commaClientWindowTransparencyPreferenceSchema.default(50),
+    windowTranslucency: tildeClientWindowTranslucencyPreferenceSchema.default(true),
+    windowTransparency: tildeClientWindowTransparencyPreferenceSchema.default(50),
   })
   .strict();
-export type CommaClientAppearancePreferences = z.output<
-  typeof commaClientAppearancePreferencesSchema
+export type TildeClientAppearancePreferences = z.output<
+  typeof tildeClientAppearancePreferencesSchema
 >;
 
-export const defaultCommaClientAppearancePreferences =
-  commaClientAppearancePreferencesSchema.parse({
+export const defaultTildeClientAppearancePreferences =
+  tildeClientAppearancePreferencesSchema.parse({
     customChroma: 0.025416203507169444,
     customHue: 263,
     customLightness: 0.5,
@@ -972,9 +974,9 @@ export const defaultCommaClientAppearancePreferences =
     windowTransparency: 50,
   });
 
-export const commaClientAppShortcutIds = [
+export const tildeClientAppShortcutIds = [
   "go-settings",
-  "go-comma-assistant",
+  "go-tilde-assistant",
   "go-search",
   "go-inbox",
   "go-drive",
@@ -985,10 +987,10 @@ export const commaClientAppShortcutIds = [
   "history-forward",
   "toggle-right-sidebar",
 ] as const;
-export const commaClientAppShortcutIdSchema = z.enum(commaClientAppShortcutIds);
-export type CommaClientAppShortcutId = z.output<typeof commaClientAppShortcutIdSchema>;
+export const tildeClientAppShortcutIdSchema = z.enum(tildeClientAppShortcutIds);
+export type TildeClientAppShortcutId = z.output<typeof tildeClientAppShortcutIdSchema>;
 
-const commaClientAppKeyCodeSchema = z.enum([
+const tildeClientAppKeyCodeSchema = z.enum([
   "KeyA",
   "KeyB",
   "KeyC",
@@ -1025,11 +1027,11 @@ const commaClientAppKeyCodeSchema = z.enum([
   "Digit7",
   "Digit8",
   "Digit9",
-  "Comma",
+  "Tilde",
   "BracketLeft",
   "BracketRight",
 ]);
-const commaClientAppKeyModifiersSchema = z
+const tildeClientAppKeyModifiersSchema = z
   .object({
     alt: z.boolean(),
     control: z.boolean(),
@@ -1037,14 +1039,14 @@ const commaClientAppKeyModifiersSchema = z
     shift: z.boolean(),
   })
   .strict();
-export const commaClientAppKeybindingSchema = z.discriminatedUnion("kind", [
+export const tildeClientAppKeybindingSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("chord"),
       stroke: z
         .object({
-          code: commaClientAppKeyCodeSchema,
-          modifiers: commaClientAppKeyModifiersSchema,
+          code: tildeClientAppKeyCodeSchema,
+          modifiers: tildeClientAppKeyModifiersSchema,
         })
         .strict(),
     })
@@ -1066,39 +1068,39 @@ export const commaClientAppKeybindingSchema = z.discriminatedUnion("kind", [
     ),
   z
     .object({
-      codes: z.array(commaClientAppKeyCodeSchema).min(2).max(3),
+      codes: z.array(tildeClientAppKeyCodeSchema).min(2).max(3),
       kind: z.literal("sequence"),
     })
     .strict(),
 ]);
-export type CommaClientAppKeybinding = z.output<typeof commaClientAppKeybindingSchema>;
+export type TildeClientAppKeybinding = z.output<typeof tildeClientAppKeybindingSchema>;
 
-export const commaClientAppShortcutOverridesSchema = z
+export const tildeClientAppShortcutOverridesSchema = z
   .object({
-    "go-settings": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-comma-assistant": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-search": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-inbox": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-drive": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-tasks": commaClientAppKeybindingSchema.nullable().optional(),
-    "go-plugins": commaClientAppKeybindingSchema.nullable().optional(),
-    "toggle-left-sidebar": commaClientAppKeybindingSchema.nullable().optional(),
-    "history-back": commaClientAppKeybindingSchema.nullable().optional(),
-    "history-forward": commaClientAppKeybindingSchema.nullable().optional(),
-    "toggle-right-sidebar": commaClientAppKeybindingSchema.nullable().optional(),
+    "go-settings": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-tilde-assistant": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-search": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-inbox": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-drive": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-tasks": tildeClientAppKeybindingSchema.nullable().optional(),
+    "go-plugins": tildeClientAppKeybindingSchema.nullable().optional(),
+    "toggle-left-sidebar": tildeClientAppKeybindingSchema.nullable().optional(),
+    "history-back": tildeClientAppKeybindingSchema.nullable().optional(),
+    "history-forward": tildeClientAppKeybindingSchema.nullable().optional(),
+    "toggle-right-sidebar": tildeClientAppKeybindingSchema.nullable().optional(),
   })
   .strict();
-export type CommaClientAppShortcutOverrides = z.output<
-  typeof commaClientAppShortcutOverridesSchema
+export type TildeClientAppShortcutOverrides = z.output<
+  typeof tildeClientAppShortcutOverridesSchema
 >;
 
 /** A global shortcut: a physical key and at least one modifier. */
 export const globalShortcutSchema = z.object({
-  // Keys identify KeyboardEvent.code positions (KeyA/Digit1/Space/Comma),
+  // Keys identify KeyboardEvent.code positions (KeyA/Digit1/Space/Tilde),
   // not layout-dependent KeyboardEvent.key characters.
   key: z.enum([
     "space",
-    "comma",
+    "tilde",
     "a",
     "b",
     "c",
@@ -1153,8 +1155,8 @@ export type GlobalShortcut = z.infer<typeof globalShortcutSchema>;
 export const globalShortcutBindingSchema = globalShortcutSchema.nullable();
 export type GlobalShortcutBinding = z.infer<typeof globalShortcutBindingSchema>;
 
-export const defaultOpenCommaShortcut: GlobalShortcut = {
-  key: "comma",
+export const defaultOpenTildeShortcut: GlobalShortcut = {
+  key: "tilde",
   modifiers: { alt: true, control: false, meta: false, shift: false },
 };
 
@@ -1201,7 +1203,7 @@ export const quickChatShortcutKeys = (
       .map((modifier) => names[modifier]),
     shortcut.key === "space"
       ? "Space"
-      : shortcut.key === "comma"
+      : shortcut.key === "tilde"
         ? ","
         : shortcut.key.toUpperCase(),
   ];
@@ -1218,7 +1220,7 @@ export const quickChatShortcutText = (
  * settings keep carrying them so such a build, after a rollback, still parses
  * the file instead of resetting every setting; reads drop them before parsing.
  */
-export const retiredCommaClientSettings = {
+export const retiredTildeClientSettings = {
   sideChatAppearance: "auto",
   sideChatShortcut: {
     key: "z",
@@ -1227,14 +1229,14 @@ export const retiredCommaClientSettings = {
 } as const;
 
 /**
- * Stored client settings without the keys of `retiredCommaClientSettings` and the shortcut of the retired Stations
+ * Stored client settings without the keys of `retiredTildeClientSettings` and the shortcut of the retired Stations
  * view (`go-stations`), which the strict schema refuses.
  */
-export function withoutRetiredCommaClientSettings(stored: unknown): unknown {
+export function withoutRetiredTildeClientSettings(stored: unknown): unknown {
   if (stored === null || typeof stored !== "object" || Array.isArray(stored))
     return stored;
   const settings: Record<string, unknown> = { ...stored };
-  for (const key of Object.keys(retiredCommaClientSettings)) delete settings[key];
+  for (const key of Object.keys(retiredTildeClientSettings)) delete settings[key];
   const overrides = settings.appShortcutOverrides;
   if (
     overrides !== null &&
@@ -1263,15 +1265,15 @@ export function withoutRetiredAppPreferences(
   if (!("clientSettings" in preferences)) return preferences;
   return {
     ...preferences,
-    clientSettings: withoutRetiredCommaClientSettings(preferences.clientSettings),
+    clientSettings: withoutRetiredTildeClientSettings(preferences.clientSettings),
   };
 }
 
-export const commaClientSettingsSchema = z
+export const tildeClientSettingsSchema = z
   .object({
-    appShortcutOverrides: commaClientAppShortcutOverridesSchema,
-    appearance: commaClientAppearancePreferencesSchema,
-    localePreference: commaClientLocalePreferenceSchema,
+    appShortcutOverrides: tildeClientAppShortcutOverridesSchema,
+    appearance: tildeClientAppearancePreferencesSchema,
+    localePreference: tildeClientLocalePreferenceSchema,
     sessionHistoryEnabled: z.boolean().default(false),
     // Shows the screen an Agent drives through computer use, live.
     computerUseScreenEnabled: z.boolean().default(false),
@@ -1282,7 +1284,7 @@ export const commaClientSettingsSchema = z
     meetingStartRecording: z.enum(["reminder", "auto"]).default("reminder"),
     meetingHideRecorder: z.boolean().default(false),
     meetingSmartSummary: z.boolean().default(true),
-    openCommaShortcut: globalShortcutBindingSchema.default(defaultOpenCommaShortcut),
+    openTildeShortcut: globalShortcutBindingSchema.default(defaultOpenTildeShortcut),
     // Null: the platform's own, a double tap of ⌘ (Ctrl on Windows).
     quickChatShortcut: quickChatShortcutSchema.nullable().default(null),
     // Icon-rail item ids in the reader's order. Stored loosely: an id the
@@ -1298,22 +1300,22 @@ export const commaClientSettingsSchema = z
     routerProfileNoticeSeen: z.boolean().default(false),
   })
   .strict();
-export const commaClientSettingsPatchSchema = z
+export const tildeClientSettingsPatchSchema = z
   .object({
-    appShortcutOverrides: commaClientAppShortcutOverridesSchema.optional(),
+    appShortcutOverrides: tildeClientAppShortcutOverridesSchema.optional(),
     // Zod applies a default inside partial(), which would reset the saved
     // family and window ground on every patch that changes another
     // appearance field.
-    appearance: commaClientAppearancePreferencesSchema
+    appearance: tildeClientAppearancePreferencesSchema
       .extend({
-        fontFamily: commaClientFontFamilyPreferenceSchema,
-        windowTranslucency: commaClientWindowTranslucencyPreferenceSchema,
-        windowTransparency: commaClientWindowTransparencyPreferenceSchema,
+        fontFamily: tildeClientFontFamilyPreferenceSchema,
+        windowTranslucency: tildeClientWindowTranslucencyPreferenceSchema,
+        windowTransparency: tildeClientWindowTransparencyPreferenceSchema,
       })
       .partial()
       .strict()
       .optional(),
-    localePreference: commaClientLocalePreferenceSchema.optional(),
+    localePreference: tildeClientLocalePreferenceSchema.optional(),
     sessionHistoryEnabled: z.boolean().optional(),
     computerUseScreenEnabled: z.boolean().optional(),
     condensedWorkspaceSettingsVisible: z.boolean().optional(),
@@ -1321,7 +1323,7 @@ export const commaClientSettingsPatchSchema = z
     meetingStartRecording: z.enum(["reminder", "auto"]).optional(),
     meetingHideRecorder: z.boolean().optional(),
     meetingSmartSummary: z.boolean().optional(),
-    openCommaShortcut: globalShortcutBindingSchema.optional(),
+    openTildeShortcut: globalShortcutBindingSchema.optional(),
     quickChatShortcut: quickChatShortcutSchema.nullable().optional(),
     sidebarNavOrder: z.array(z.string()).optional(),
     onboardingCompletedUserIds: z.array(z.string()).optional(),
@@ -1331,12 +1333,12 @@ export const commaClientSettingsPatchSchema = z
   .refine((patch) => Object.keys(patch).length > 0, {
     message: "At least one client setting must be provided.",
   });
-export type CommaClientSettings = z.output<typeof commaClientSettingsSchema>;
-export type CommaClientSettingsPatch = z.output<typeof commaClientSettingsPatchSchema>;
+export type TildeClientSettings = z.output<typeof tildeClientSettingsSchema>;
+export type TildeClientSettingsPatch = z.output<typeof tildeClientSettingsPatchSchema>;
 
-export const defaultCommaClientSettings = commaClientSettingsSchema.parse({
+export const defaultTildeClientSettings = tildeClientSettingsSchema.parse({
   appShortcutOverrides: {},
-  appearance: defaultCommaClientAppearancePreferences,
+  appearance: defaultTildeClientAppearancePreferences,
   localePreference: "system",
 });
 
@@ -1345,7 +1347,7 @@ const mutableAppPreferencesSchema = z
   .object({
     /** macOS: the name nearby devices see; null means `defaultAirDropName`. */
     airDropName: airDropNameSchema.nullable(),
-    clientSettings: commaClientSettingsSchema.optional(),
+    clientSettings: tildeClientSettingsSchema.optional(),
     /** macOS: whether the sleep guard daemon keeps the Mac awake with the lid closed. */
     keepAwakeWhenLidClosed: z.boolean(),
     launchAtLogin: z.boolean(),
@@ -1353,11 +1355,11 @@ const mutableAppPreferencesSchema = z
     notchSideWidth: notchSideWidthSchema,
     notificationSound: z.boolean(),
     notifyRouterMessages: z.boolean(),
-    /** macOS: whether nearby devices can see Comma as an AirDrop receiver. */
+    /** macOS: whether nearby devices can see Tilde as an AirDrop receiver. */
     showInAirDrop: z.boolean(),
     showInDock: z.boolean(),
     showInMenuBar: z.boolean(),
-    /** macOS: whether Comma shows running Tasks and AirDrop around the notch. */
+    /** macOS: whether Tilde shows running Tasks and AirDrop around the notch. */
     showInNotch: z.boolean(),
     /** Whether Quick Chat's shortcut (`clientSettings.quickChatShortcut`) or the menu-bar item opens it. */
     quickChatEnabled: z.boolean(),
@@ -1365,7 +1367,7 @@ const mutableAppPreferencesSchema = z
   })
   .strict();
 export const appPreferencesSchema = mutableAppPreferencesSchema.extend({
-  openCommaShortcutStatus: z.enum(["registered", "unset", "unavailable"]).optional(),
+  openTildeShortcutStatus: z.enum(["registered", "unset", "unavailable"]).optional(),
   /** A global-shortcut Quick Chat shortcut that the OS refused; a double tap needs no registration. */
   quickChatShortcutStatus: z.enum(["registered", "unset", "unavailable"]).optional(),
   /** This machine can run Quick Chat, which Settings offers. Never saved. */
@@ -1389,7 +1391,7 @@ export const appPreferencesSchema = mutableAppPreferencesSchema.extend({
 });
 export const appPreferencesPatchSchema = mutableAppPreferencesSchema
   .partial()
-  .extend({ clientSettings: commaClientSettingsPatchSchema.optional() })
+  .extend({ clientSettings: tildeClientSettingsPatchSchema.optional() })
   .strict()
   .refine((patch) => Object.keys(patch).length > 0, {
     message: "At least one application preference must be provided.",
@@ -1442,8 +1444,8 @@ export const defaultAppPreferences = appPreferencesSchema.parse({
   systemNotifications: true,
 });
 
-export const commaResolvedThemeSchema = z.enum(["light", "dark"]);
-export type CommaResolvedTheme = z.output<typeof commaResolvedThemeSchema>;
+export const tildeResolvedThemeSchema = z.enum(["light", "dark"]);
+export type TildeResolvedTheme = z.output<typeof tildeResolvedThemeSchema>;
 
 export const notchStatusSchema = z.object({
   available: z.boolean(),
@@ -1785,7 +1787,7 @@ export const nativeInfoCapability = defineNativeCapability({
     method: "info",
     namespace: "native",
   },
-  channel: "comma:native:info",
+  channel: "tilde:native:info",
   handler: {
     exportName: "NativeInfoProvider",
     member: "info",
@@ -1832,7 +1834,7 @@ const unavailableComputerUseResult = {
 
 export const computerUsePermissionsCapability = defineNativeCapability({
   bridge: { namespace: "computerUse", method: "getPermissions" },
-  channel: "comma:computer-use:permissions",
+  channel: "tilde:computer-use:permissions",
   handler: {
     module: "../../../apps/electron/src/main/connector",
     exportName: "ComputerUsePermissionProvider",
@@ -1852,7 +1854,7 @@ export const computerUsePermissionsCapability = defineNativeCapability({
 
 export const computerUsePermissionFlowCapability = defineNativeCapability({
   bridge: { namespace: "computerUse", method: "openPermissionFlow" },
-  channel: "comma:computer-use:open-permission-flow",
+  channel: "tilde:computer-use:open-permission-flow",
   handler: {
     module: "../../../apps/electron/src/main/connector",
     exportName: "ComputerUsePermissionProvider",
@@ -1872,7 +1874,7 @@ export const computerUsePermissionFlowCapability = defineNativeCapability({
 
 export const appPreferencesCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "appPreferences" },
-  channel: "comma:app-preferences:state",
+  channel: "tilde:app-preferences:state",
   handler: {
     exportName: "AppPreferencesProvider",
     member: "state",
@@ -1891,7 +1893,7 @@ export const appPreferencesCapability = defineNativeCapability({
 });
 
 export const appPreferencesChangedEvent = defineNativeEvent({
-  channel: "comma:app-preferences:changed",
+  channel: "tilde:app-preferences:changed",
   id: "appPreferences.state.changed",
   mock: defaultAppPreferences,
   payload: appPreferencesSchema,
@@ -1908,7 +1910,7 @@ export const appPreferencesStateLeaf = defineNativeState({
 
 export const appPreferencesUpdateCapability = defineNativeCapability({
   bridge: { method: "update", namespace: "appPreferences" },
-  channel: "comma:app-preferences:update",
+  channel: "tilde:app-preferences:update",
   handler: {
     exportName: "AppPreferencesProvider",
     member: "update",
@@ -1928,7 +1930,7 @@ export const appPreferencesUpdateCapability = defineNativeCapability({
 
 export const appPreferencesInitializeClientSettingsCapability = defineNativeCapability({
   bridge: { method: "initializeClientSettings", namespace: "appPreferences" },
-  channel: "comma:app-preferences:initialize-client-settings",
+  channel: "tilde:app-preferences:initialize-client-settings",
   handler: {
     exportName: "AppPreferencesProvider",
     member: "initializeClientSettings",
@@ -1936,7 +1938,7 @@ export const appPreferencesInitializeClientSettingsCapability = defineNativeCapa
     provider: "appPreferences",
   },
   id: "appPreferences.initializeClientSettings",
-  input: commaClientSettingsSchema,
+  input: tildeClientSettingsSchema,
   mock: defaultAppPreferences,
   output: appPreferencesSchema,
   permission: "app-preferences.write",
@@ -1952,7 +1954,7 @@ const appPreferencesOpenSettingsResultSchema = z
 
 export const appPreferencesOpenNotificationSettingsCapability = defineNativeCapability({
   bridge: { method: "openNotificationSettings", namespace: "appPreferences" },
-  channel: "comma:app-preferences:open-notification-settings",
+  channel: "tilde:app-preferences:open-notification-settings",
   handler: {
     exportName: "AppPreferencesProvider",
     member: "openNotificationSettings",
@@ -1970,11 +1972,11 @@ export const appPreferencesOpenNotificationSettingsCapability = defineNativeCapa
   webFallback: { opened: false },
 });
 
-// macOS: opens Login Items, where the user allows Comma's sleep guard daemon
+// macOS: opens Login Items, where the user allows Tilde's sleep guard daemon
 // once. Main then reads the approval back through the preferences state.
 export const appPreferencesOpenLoginItemsSettingsCapability = defineNativeCapability({
   bridge: { method: "openLoginItemsSettings", namespace: "appPreferences" },
-  channel: "comma:app-preferences:open-login-items-settings",
+  channel: "tilde:app-preferences:open-login-items-settings",
   handler: {
     exportName: "AppPreferencesProvider",
     member: "openLoginItemsSettings",
@@ -1992,15 +1994,15 @@ export const appPreferencesOpenLoginItemsSettingsCapability = defineNativeCapabi
   webFallback: { opened: false },
 });
 
-// Asks the OS to let Comma notify: macOS shows its prompt while it has not asked
-// the user about Comma yet, and answers a decided status from its record. Main
+// Asks the OS to let Tilde notify: macOS shows its prompt while it has not asked
+// the user about Tilde yet, and answers a decided status from its record. Main
 // then reads the status back, publishes it through the preferences state, and
 // resolves with it. The same authority as opening the Notifications pane: the
 // OS owns the decision either way.
 export const appPreferencesRequestNotificationAuthorizationCapability =
   defineNativeCapability({
     bridge: { method: "requestNotificationAuthorization", namespace: "appPreferences" },
-    channel: "comma:app-preferences:request-notification-authorization",
+    channel: "tilde:app-preferences:request-notification-authorization",
     handler: {
       exportName: "AppPreferencesProvider",
       member: "requestNotificationAuthorization",
@@ -2014,7 +2016,7 @@ export const appPreferencesRequestNotificationAuthorizationCapability =
     permission: "app-preferences.settings",
     sessionAdmission: "local_only",
     sessionAdmissionRationale:
-      "Asks the operating system to let Comma post notifications. No Session state is involved.",
+      "Asks the operating system to let Tilde post notifications. No Session state is involved.",
     webFallback: "unsupported",
   });
 
@@ -2032,7 +2034,7 @@ const unavailableConnectorRuntimeScopeSnapshot =
 
 export const connectorRuntimeStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "connectorRuntime" },
-  channel: "comma:connector-runtime:state",
+  channel: "tilde:connector-runtime:state",
   handler: {
     exportName: "ConnectorRuntimeProvider",
     member: "state",
@@ -2051,7 +2053,7 @@ export const connectorRuntimeStateCapability = defineNativeCapability({
 });
 
 export const connectorRuntimeStateChangedEvent = defineNativeEvent({
-  channel: "comma:connector-runtime:state-changed",
+  channel: "tilde:connector-runtime:state-changed",
   id: "connectorRuntime.state.changed",
   mock: unavailableConnectorRuntimeScopeSnapshot,
   payload: connectorRuntimeScopeSnapshotSchema,
@@ -2068,7 +2070,7 @@ export const connectorRuntimeStateLeaf = defineNativeState({
 
 export const connectorRuntimeScopeCapability = defineNativeCapability({
   bridge: { method: "scope", namespace: "connectorRuntime" },
-  channel: "comma:connector-runtime:scope",
+  channel: "tilde:connector-runtime:scope",
   handler: {
     exportName: "ConnectorRuntimeProvider",
     member: "scope",
@@ -2178,7 +2180,7 @@ const unavailableMacApps = macAppsSnapshotSchema.parse({
 
 export const macAppsStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "macApps" },
-  channel: "comma:mac-apps:state",
+  channel: "tilde:mac-apps:state",
   handler: {
     exportName: "MacAppsProvider",
     member: "state",
@@ -2197,7 +2199,7 @@ export const macAppsStateCapability = defineNativeCapability({
 });
 
 export const macAppsStateChangedEvent = defineNativeEvent({
-  channel: "comma:mac-apps:state-changed",
+  channel: "tilde:mac-apps:state-changed",
   id: "macApps.state.changed",
   mock: unavailableMacApps,
   payload: macAppsSnapshotSchema,
@@ -2221,7 +2223,7 @@ export const macAppsSetEnabledResultSchema = z
 
 export const macAppsSetEnabledCapability = defineNativeCapability({
   bridge: { method: "setEnabled", namespace: "macApps" },
-  channel: "comma:mac-apps:set-enabled",
+  channel: "tilde:mac-apps:set-enabled",
   handler: {
     exportName: "MacAppsProvider",
     member: "setEnabled",
@@ -2241,7 +2243,7 @@ export const macAppsSetEnabledCapability = defineNativeCapability({
 
 export const macAppsOpenPrivacySettingsCapability = defineNativeCapability({
   bridge: { method: "openPrivacySettings", namespace: "macApps" },
-  channel: "comma:mac-apps:open-privacy-settings",
+  channel: "tilde:mac-apps:open-privacy-settings",
   handler: {
     exportName: "MacAppsProvider",
     member: "openPrivacySettings",
@@ -2273,7 +2275,7 @@ export type MacAppItemTarget = z.output<typeof macAppItemTargetSchema>;
 
 export const macAppsOpenItemCapability = defineNativeCapability({
   bridge: { method: "openItem", namespace: "macApps" },
-  channel: "comma:mac-apps:open-item",
+  channel: "tilde:mac-apps:open-item",
   handler: {
     exportName: "MacAppsProvider",
     member: "openItem",
@@ -2315,7 +2317,7 @@ export type MacAppsCalendarEvent = z.output<typeof macAppsCalendarEventSchema>;
 
 /**
  * This Mac's calendar events in a range, for a Mini App the viewer granted `calendar.read`: `off` while Calendar is
- * off in Comma > Plugins > Mac apps, `denied` without macOS calendar permission, `unavailable` where there is no
+ * off in Tilde > Plugins > Mac apps, `denied` without macOS calendar permission, `unavailable` where there is no
  * Mac apps host (the web too).
  */
 export const macAppsCalendarEventsResultSchema = z.discriminatedUnion("status", [
@@ -2333,7 +2335,7 @@ export type MacAppsCalendarEventsResult = z.output<
 
 export const macAppsCalendarEventsCapability = defineNativeCapability({
   bridge: { method: "calendarEvents", namespace: "macApps" },
-  channel: "comma:mac-apps:calendar-events",
+  channel: "tilde:mac-apps:calendar-events",
   handler: {
     exportName: "MacAppsProvider",
     member: "calendarEvents",
@@ -2347,7 +2349,7 @@ export const macAppsCalendarEventsCapability = defineNativeCapability({
   permission: "mac-apps.calendar.read",
   sessionAdmission: "local_only",
   sessionAdmissionRationale:
-    "Reads this Mac's calendar through the local Mac apps host, only while Calendar is on in Comma and macOS allows it; no credentials or authenticated transport.",
+    "Reads this Mac's calendar through the local Mac apps host, only while Calendar is on in Tilde and macOS allows it; no credentials or authenticated transport.",
   webFallback: { status: "unavailable" },
 });
 
@@ -2360,7 +2362,7 @@ export type MacAppIcons = z.output<typeof macAppIconsSchema>;
 
 export const macAppsIconsCapability = defineNativeCapability({
   bridge: { method: "icons", namespace: "macApps" },
-  channel: "comma:mac-apps:icons",
+  channel: "tilde:mac-apps:icons",
   handler: {
     exportName: "MacAppsProvider",
     member: "icons",
@@ -2381,7 +2383,7 @@ export const macAppsIconsCapability = defineNativeCapability({
 
 export const connectorRuntimeSetScopeCapability = defineNativeCapability({
   bridge: { method: "setScope", namespace: "connectorRuntime" },
-  channel: "comma:connector-runtime:set-scope",
+  channel: "tilde:connector-runtime:set-scope",
   handler: {
     exportName: "ConnectorRuntimeProvider",
     member: "setScope",
@@ -2401,7 +2403,7 @@ export const connectorRuntimeSetScopeCapability = defineNativeCapability({
 
 export const connectorRuntimeCopyConnectCommandCapability = defineNativeCapability({
   bridge: { method: "copyConnectCommand", namespace: "connectorRuntime" },
-  channel: "comma:connector-runtime:copy-connect-command",
+  channel: "tilde:connector-runtime:copy-connect-command",
   handler: {
     exportName: "ConnectorRuntimeProvider",
     member: "copyConnectCommand",
@@ -2523,7 +2525,7 @@ const noLocalStationAccounts: LocalStationAccounts = { workspaces: [] };
 
 export const localStationAccountsCapability = defineNativeCapability({
   bridge: { method: "accounts", namespace: "localStation" },
-  channel: "comma:local-station:accounts",
+  channel: "tilde:local-station:accounts",
   handler: {
     exportName: "LocalStationProvider",
     member: "accounts",
@@ -2543,7 +2545,7 @@ export const localStationAccountsCapability = defineNativeCapability({
 
 export const localStationSetAccountSourceCapability = defineNativeCapability({
   bridge: { method: "setAccountSource", namespace: "localStation" },
-  channel: "comma:local-station:set-account-source",
+  channel: "tilde:local-station:set-account-source",
   handler: {
     exportName: "LocalStationProvider",
     member: "setAccountSource",
@@ -2563,7 +2565,7 @@ export const localStationSetAccountSourceCapability = defineNativeCapability({
 
 export const localStationSignInCapability = defineNativeCapability({
   bridge: { method: "signIn", namespace: "localStation" },
-  channel: "comma:local-station:sign-in",
+  channel: "tilde:local-station:sign-in",
   handler: {
     exportName: "LocalStationProvider",
     member: "signIn",
@@ -2583,7 +2585,7 @@ export const localStationSignInCapability = defineNativeCapability({
 
 export const localStationStopSignInCapability = defineNativeCapability({
   bridge: { method: "stopSignIn", namespace: "localStation" },
-  channel: "comma:local-station:stop-sign-in",
+  channel: "tilde:local-station:stop-sign-in",
   handler: {
     exportName: "LocalStationProvider",
     member: "stopSignIn",
@@ -2606,7 +2608,7 @@ export const appearanceSetResolvedThemeCapability = defineNativeCapability({
     method: "setResolvedTheme",
     namespace: "appearance",
   },
-  channel: "comma:appearance:set-resolved-theme",
+  channel: "tilde:appearance:set-resolved-theme",
   handler: {
     exportName: "WindowAppearanceProvider",
     member: "setResolvedTheme",
@@ -2614,9 +2616,9 @@ export const appearanceSetResolvedThemeCapability = defineNativeCapability({
     provider: "windowAppearance",
   },
   id: "appearance.setResolvedTheme",
-  input: commaResolvedThemeSchema,
+  input: tildeResolvedThemeSchema,
   mock: "light",
-  output: commaResolvedThemeSchema,
+  output: tildeResolvedThemeSchema,
   permission: "appearance.write",
   sessionAdmission: "local_only",
   sessionAdmissionRationale:
@@ -2636,7 +2638,7 @@ export const appearanceFontFamiliesCapability = defineNativeCapability({
     method: "fontFamilies",
     namespace: "appearance",
   },
-  channel: "comma:appearance:font-families",
+  channel: "tilde:appearance:font-families",
   handler: {
     exportName: "NativeInfoProvider",
     member: "fontFamilies",
@@ -2664,7 +2666,7 @@ export const notchStatusCapability = defineNativeCapability({
     method: "status",
     namespace: "notch",
   },
-  channel: "comma:notch:status",
+  channel: "tilde:notch:status",
   handler: {
     exportName: "NotchProvider",
     member: "status",
@@ -2694,7 +2696,7 @@ export const notchShowCapability = defineNativeCapability({
     method: "show",
     namespace: "notch",
   },
-  channel: "comma:notch:show",
+  channel: "tilde:notch:show",
   handler: {
     exportName: "NotchProvider",
     member: "show",
@@ -2720,7 +2722,7 @@ export const notchUpdateCapability = defineNativeCapability({
     method: "update",
     namespace: "notch",
   },
-  channel: "comma:notch:update",
+  channel: "tilde:notch:update",
   handler: {
     exportName: "NotchProvider",
     member: "update",
@@ -2746,7 +2748,7 @@ export const notchHideCapability = defineNativeCapability({
     method: "hide",
     namespace: "notch",
   },
-  channel: "comma:notch:hide",
+  channel: "tilde:notch:hide",
   handler: {
     exportName: "NotchProvider",
     member: "hide",
@@ -2772,7 +2774,7 @@ export const notchOpenCapability = defineNativeCapability({
     method: "open",
     namespace: "notch",
   },
-  channel: "comma:notch:open",
+  channel: "tilde:notch:open",
   handler: {
     exportName: "NotchProvider",
     member: "open",
@@ -2798,7 +2800,7 @@ export const notchCloseCapability = defineNativeCapability({
     method: "close",
     namespace: "notch",
   },
-  channel: "comma:notch:close",
+  channel: "tilde:notch:close",
   handler: {
     exportName: "NotchProvider",
     member: "close",
@@ -2824,7 +2826,7 @@ export const notchToggleCapability = defineNativeCapability({
     method: "toggle",
     namespace: "notch",
   },
-  channel: "comma:notch:toggle",
+  channel: "tilde:notch:toggle",
   handler: {
     exportName: "NotchProvider",
     member: "toggle",
@@ -2850,7 +2852,7 @@ export const notchPulseCapability = defineNativeCapability({
     method: "pulse",
     namespace: "notch",
   },
-  channel: "comma:notch:pulse",
+  channel: "tilde:notch:pulse",
   handler: {
     exportName: "NotchProvider",
     member: "pulse",
@@ -2876,7 +2878,7 @@ export const notchPreviewCapability = defineNativeCapability({
     method: "preview",
     namespace: "notch",
   },
-  channel: "comma:notch:preview",
+  channel: "tilde:notch:preview",
   handler: {
     exportName: "NotchProvider",
     member: "preview",
@@ -2902,7 +2904,7 @@ export const notchStopCapability = defineNativeCapability({
     method: "stop",
     namespace: "notch",
   },
-  channel: "comma:notch:stop",
+  channel: "tilde:notch:stop",
   handler: {
     exportName: "NotchProvider",
     member: "stop",
@@ -2944,7 +2946,7 @@ export const surfacesStateCapability = defineNativeCapability({
     method: "state",
     namespace: "surfaces",
   },
-  channel: "comma:surfaces:state",
+  channel: "tilde:surfaces:state",
   handler: {
     exportName: "SurfaceListProvider",
     member: "state",
@@ -2967,7 +2969,7 @@ export const windowsCreateCapability = defineNativeCapability({
     method: "create",
     namespace: "windows",
   },
-  channel: "comma:windows:create",
+  channel: "tilde:windows:create",
   handler: {
     exportName: "WindowsProvider",
     member: "create",
@@ -2990,7 +2992,7 @@ export const windowsFocusCapability = defineNativeCapability({
     method: "focus",
     namespace: "windows",
   },
-  channel: "comma:windows:focus",
+  channel: "tilde:windows:focus",
   handler: {
     exportName: "WindowsProvider",
     member: "focus",
@@ -3013,7 +3015,7 @@ export const windowsCloseCapability = defineNativeCapability({
     method: "close",
     namespace: "windows",
   },
-  channel: "comma:windows:close",
+  channel: "tilde:windows:close",
   handler: {
     exportName: "WindowsProvider",
     member: "close",
@@ -3039,7 +3041,7 @@ export const windowsCloseCapability = defineNativeCapability({
  */
 export const surfacesWindowResizeSettledEvent = defineNativeEvent({
   bridge: { method: "onWindowResizeSettled", namespace: "surfaces" },
-  channel: "comma:surfaces:window-resize-settled",
+  channel: "tilde:surfaces:window-resize-settled",
   id: "surfaces.windowResizeSettled",
   mock: { height: 900, width: 1440 },
   payload: windowResizeSettledSchema,
@@ -3064,7 +3066,7 @@ const windowNotFullScreen: WindowFullScreen = { fullScreen: false };
  */
 export const surfacesWindowFullScreenCapability = defineNativeCapability({
   bridge: { method: "windowFullScreen", namespace: "surfaces" },
-  channel: "comma:surfaces:window-full-screen",
+  channel: "tilde:surfaces:window-full-screen",
   handler: {
     exportName: "SurfaceListProvider",
     member: "windowFullScreen",
@@ -3084,7 +3086,7 @@ export const surfacesWindowFullScreenCapability = defineNativeCapability({
 
 /** Emitted to one window as it enters or leaves full screen. */
 export const surfacesWindowFullScreenChangedEvent = defineNativeEvent({
-  channel: "comma:surfaces:window-full-screen-changed",
+  channel: "tilde:surfaces:window-full-screen-changed",
   id: "surfaces.windowFullScreen.changed",
   mock: windowNotFullScreen,
   payload: windowFullScreenSchema,
@@ -3116,7 +3118,7 @@ const windowNotMaximized: WindowMaximized = { maximized: false };
  */
 export const surfacesWindowMaximizedCapability = defineNativeCapability({
   bridge: { method: "windowMaximized", namespace: "surfaces" },
-  channel: "comma:surfaces:window-maximized",
+  channel: "tilde:surfaces:window-maximized",
   handler: {
     exportName: "SurfaceListProvider",
     member: "windowMaximized",
@@ -3136,7 +3138,7 @@ export const surfacesWindowMaximizedCapability = defineNativeCapability({
 
 /** Emitted to one window as it is maximized or restored. */
 export const surfacesWindowMaximizedChangedEvent = defineNativeEvent({
-  channel: "comma:surfaces:window-maximized-changed",
+  channel: "tilde:surfaces:window-maximized-changed",
   id: "surfaces.windowMaximized.changed",
   mock: windowNotMaximized,
   payload: windowMaximizedSchema,
@@ -3169,7 +3171,7 @@ export type WindowControlInput = z.output<typeof windowControlInputSchema>;
  */
 export const surfacesWindowControlCapability = defineNativeCapability({
   bridge: { method: "windowControl", namespace: "surfaces" },
-  channel: "comma:surfaces:window-control",
+  channel: "tilde:surfaces:window-control",
   handler: {
     exportName: "SurfaceListProvider",
     member: "windowControl",
@@ -3216,7 +3218,7 @@ const onboardingWindowNotPresented: OnboardingPresentWindowResult = {
  */
 export const onboardingPresentWindowCapability = defineNativeCapability({
   bridge: { method: "presentWindow", namespace: "onboarding" },
-  channel: "comma:onboarding:present-window",
+  channel: "tilde:onboarding:present-window",
   handler: {
     exportName: "OnboardingWindowProvider",
     member: "presentWindow",
@@ -3246,7 +3248,7 @@ export type OnboardingCloseWindowInput = z.output<
  */
 export const onboardingCloseWindowCapability = defineNativeCapability({
   bridge: { method: "closeWindow", namespace: "onboarding" },
-  channel: "comma:onboarding:close-window",
+  channel: "tilde:onboarding:close-window",
   handler: {
     exportName: "OnboardingWindowProvider",
     member: "closeWindow",
@@ -3277,7 +3279,7 @@ const onboardingWindowClosed: OnboardingWindowState = { open: false };
  */
 export const onboardingWindowCapability = defineNativeCapability({
   bridge: { method: "window", namespace: "onboarding" },
-  channel: "comma:onboarding:window",
+  channel: "tilde:onboarding:window",
   handler: {
     exportName: "OnboardingWindowProvider",
     member: "window",
@@ -3310,7 +3312,7 @@ const onboardingOutputVolumeUnknown: OnboardingOutputVolume = { volume: null };
  */
 export const onboardingOutputVolumeCapability = defineNativeCapability({
   bridge: { method: "outputVolume", namespace: "onboarding" },
-  channel: "comma:onboarding:output-volume",
+  channel: "tilde:onboarding:output-volume",
   handler: {
     exportName: "OnboardingWindowProvider",
     member: "outputVolume",
@@ -3331,7 +3333,7 @@ export const onboardingOutputVolumeCapability = defineNativeCapability({
 // Every window whose role may read it: the Router name shown there may have
 // been changed by the onboarding, and is read again once it closes.
 export const onboardingWindowChangedEvent = defineNativeEvent({
-  channel: "comma:onboarding:window-changed",
+  channel: "tilde:onboarding:window-changed",
   id: "onboarding.window.changed",
   mock: onboardingWindowClosed,
   payload: onboardingWindowStateSchema,
@@ -3355,7 +3357,7 @@ export type OnboardingHandoff = z.output<typeof onboardingHandoffSchema>;
 
 export const onboardingHandoffEvent = defineNativeEvent({
   bridge: { method: "onHandoff", namespace: "onboarding" },
-  channel: "comma:onboarding:handoff",
+  channel: "tilde:onboarding:handoff",
   id: "onboarding.handoff",
   mock: {},
   payload: onboardingHandoffSchema,
@@ -3392,7 +3394,7 @@ export const clipboardReadTextCapability = defineNativeCapability({
     method: "readText",
     namespace: "clipboard",
   },
-  channel: "comma:clipboard:read-text",
+  channel: "tilde:clipboard:read-text",
   handler: {
     exportName: "ClipboardProvider",
     member: "readText",
@@ -3415,7 +3417,7 @@ export const clipboardWriteTextCapability = defineNativeCapability({
     method: "writeText",
     namespace: "clipboard",
   },
-  channel: "comma:clipboard:write-text",
+  channel: "tilde:clipboard:write-text",
   handler: {
     exportName: "ClipboardProvider",
     member: "writeText",
@@ -3460,7 +3462,7 @@ export type ClipboardReadImageResult = z.infer<typeof clipboardReadImageResultSc
 
 export const clipboardReadImageCapability = defineNativeCapability({
   bridge: { method: "readImage", namespace: "clipboard" },
-  channel: "comma:clipboard:read-image",
+  channel: "tilde:clipboard:read-image",
   handler: {
     exportName: "ClipboardProvider",
     member: "readImage",
@@ -3503,7 +3505,7 @@ export const clipboardWriteImageCapability = defineNativeCapability({
     method: "writeImage",
     namespace: "clipboard",
   },
-  channel: "comma:clipboard:write-image",
+  channel: "tilde:clipboard:write-image",
   handler: {
     exportName: "ClipboardProvider",
     member: "writeImage",
@@ -3555,7 +3557,7 @@ export const shellOpenExternalCapability = defineNativeCapability({
     method: "openExternal",
     namespace: "shell",
   },
-  channel: "comma:shell:open-external",
+  channel: "tilde:shell:open-external",
   handler: {
     exportName: "ShellProvider",
     member: "openExternal",
@@ -3644,7 +3646,7 @@ const unavailableFilesSaveDownloadResult: FilesSaveDownloadResult = {
 
 export const filesSaveDownloadCapability = defineNativeCapability({
   bridge: { method: "saveDownload", namespace: "files" },
-  channel: "comma:files:save-download",
+  channel: "tilde:files:save-download",
   handler: {
     exportName: "FilesProvider",
     member: "saveDownload",
@@ -3719,7 +3721,7 @@ const unavailableFilesListOpenApplicationsResult: FilesListOpenApplicationsResul
 
 export const filesListOpenApplicationsCapability = defineNativeCapability({
   bridge: { method: "listOpenApplications", namespace: "files" },
-  channel: "comma:files:list-open-applications",
+  channel: "tilde:files:list-open-applications",
   handler: {
     exportName: "FilesProvider",
     member: "listOpenApplications",
@@ -3748,7 +3750,7 @@ const unavailableFilesCopyDownloadResult: FilesCopyDownloadResult = {
 };
 export const filesCopyDownloadCapability = defineNativeCapability({
   bridge: { method: "copyDownload", namespace: "files" },
-  channel: "comma:files:copy-download",
+  channel: "tilde:files:copy-download",
   handler: {
     exportName: "FilesProvider",
     member: "copyDownload",
@@ -3785,7 +3787,7 @@ const unavailableFilesRevealDownloadResult: FilesRevealDownloadResult = {
 
 export const filesRevealDownloadCapability = defineNativeCapability({
   bridge: { method: "revealDownload", namespace: "files" },
-  channel: "comma:files:reveal-download",
+  channel: "tilde:files:reveal-download",
   handler: {
     exportName: "FilesProvider",
     member: "revealDownload",
@@ -3816,7 +3818,7 @@ const unavailableFilesOpenDownloadResult: FilesOpenDownloadResult = {
 
 export const filesOpenDownloadCapability = defineNativeCapability({
   bridge: { method: "openDownload", namespace: "files" },
-  channel: "comma:files:open-download",
+  channel: "tilde:files:open-download",
   handler: {
     exportName: "FilesProvider",
     member: "openDownload",
@@ -3880,7 +3882,7 @@ const unavailableRecommendationMedia: RecommendationMediaLoadResult = {
 
 export const recommendationMediaLoadCapability = defineNativeCapability({
   bridge: { method: "load", namespace: "recommendationMedia" },
-  channel: "comma:recommendation-media:load",
+  channel: "tilde:recommendation-media:load",
   handler: {
     exportName: "RecommendationMediaProvider",
     member: "load",
@@ -3910,7 +3912,7 @@ export const browserSidebarOpenCapability = defineNativeCapability({
     method: "open",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:open",
+  channel: "tilde:browser-sidebar:open",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "open",
@@ -3933,7 +3935,7 @@ export const browserSidebarUpdateCapability = defineNativeCapability({
     method: "update",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:update",
+  channel: "tilde:browser-sidebar:update",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "update",
@@ -3960,7 +3962,7 @@ export const browserSidebarCaptureCapability = defineNativeCapability({
     method: "capture",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:capture",
+  channel: "tilde:browser-sidebar:capture",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "capture",
@@ -3984,7 +3986,7 @@ export const browserSidebarNavigateCapability = defineNativeCapability({
     method: "navigate",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:navigate",
+  channel: "tilde:browser-sidebar:navigate",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "navigate",
@@ -4007,7 +4009,7 @@ export const browserSidebarCloseCapability = defineNativeCapability({
     method: "close",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:close",
+  channel: "tilde:browser-sidebar:close",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "close",
@@ -4030,7 +4032,7 @@ export const browserSidebarDismissPasskeyCapability = defineNativeCapability({
     method: "dismissPasskey",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:dismiss-passkey",
+  channel: "tilde:browser-sidebar:dismiss-passkey",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "dismissPasskey",
@@ -4053,7 +4055,7 @@ export const browserSidebarInspectCapability = defineNativeCapability({
     method: "inspect",
     namespace: "browserSidebar",
   },
-  channel: "comma:browser-sidebar:inspect",
+  channel: "tilde:browser-sidebar:inspect",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "inspect",
@@ -4160,7 +4162,7 @@ export const sitePermissionMenuActionSchema = z.discriminatedUnion("action", [
 export type SitePermissionMenuAction = z.infer<typeof sitePermissionMenuActionSchema>;
 export const sitePermissionMenuStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "sitePermissionMenu" },
-  channel: "comma:site-permission-menu:state",
+  channel: "tilde:site-permission-menu:state",
   handler: {
     exportName: "SitePermissionMenuProvider",
     member: "read",
@@ -4179,7 +4181,7 @@ export const sitePermissionMenuStateCapability = defineNativeCapability({
 });
 export const sitePermissionMenuChangedEvent = defineNativeEvent({
   bridge: { method: "onChanged", namespace: "sitePermissionMenu" },
-  channel: "comma:site-permission-menu:changed",
+  channel: "tilde:site-permission-menu:changed",
   id: "sitePermissionMenu.changed",
   payload: sitePermissionMenuStateSchema,
   mock: emptySitePermissionMenuState,
@@ -4194,7 +4196,7 @@ export const sitePermissionMenuStateLeaf = defineNativeState({
 });
 export const sitePermissionMenuActCapability = defineNativeCapability({
   bridge: { method: "act", namespace: "sitePermissionMenu" },
-  channel: "comma:site-permission-menu:act",
+  channel: "tilde:site-permission-menu:act",
   handler: {
     exportName: "SitePermissionMenuProvider",
     member: "act",
@@ -4214,7 +4216,7 @@ export const sitePermissionMenuActCapability = defineNativeCapability({
 
 export const browserSidebarShowPermissionsCapability = defineNativeCapability({
   bridge: { method: "showPermissions", namespace: "browserSidebar" },
-  channel: "comma:browser-sidebar:show-permissions",
+  channel: "tilde:browser-sidebar:show-permissions",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "showPermissions",
@@ -4267,7 +4269,7 @@ export const browserImportProfileSchema = z
       .max(64 * 1024)
       .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/u)
       .optional(),
-    // `permission-required`: macOS refused to let Comma read the profile.
+    // `permission-required`: macOS refused to let Tilde read the profile.
     status: z.enum(["ready", "permission-required"]),
   })
   .strict();
@@ -4366,7 +4368,7 @@ export type BrowserCookieImportResult = z.infer<typeof browserCookieImportResult
 
 export const browserSidebarListImportProfilesCapability = defineNativeCapability({
   bridge: { method: "listImportProfiles", namespace: "browserSidebar" },
-  channel: "comma:browser-sidebar:list-import-profiles",
+  channel: "tilde:browser-sidebar:list-import-profiles",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "listImportProfiles",
@@ -4386,7 +4388,7 @@ export const browserSidebarListImportProfilesCapability = defineNativeCapability
 
 export const browserSidebarImportCookiesCapability = defineNativeCapability({
   bridge: { method: "importCookies", namespace: "browserSidebar" },
-  channel: "comma:browser-sidebar:import-cookies",
+  channel: "tilde:browser-sidebar:import-cookies",
   handler: {
     exportName: "BrowserSidebarProvider",
     member: "importCookies",
@@ -4406,7 +4408,7 @@ export const browserSidebarImportCookiesCapability = defineNativeCapability({
 
 export const browserSidebarChangedEvent = defineNativeEvent({
   bridge: { method: "onChanged", namespace: "browserSidebar" },
-  channel: "comma:browser-sidebar:changed",
+  channel: "tilde:browser-sidebar:changed",
   id: "browserSidebar.changed",
   mock: unavailableBrowserSidebarState,
   payload: browserSidebarStateSchema,
@@ -4416,7 +4418,7 @@ export const browserSidebarChangedEvent = defineNativeEvent({
 
 export const browserSidebarOpenTabRequestedEvent = defineNativeEvent({
   bridge: { method: "onOpenTabRequested", namespace: "browserSidebar" },
-  channel: "comma:browser-sidebar:open-tab-requested",
+  channel: "tilde:browser-sidebar:open-tab-requested",
   id: "browserSidebar.openTabRequested",
   mock: {
     tabId: "tab_mock",
@@ -4432,7 +4434,7 @@ export const peersConnectCapability = defineNativeCapability({
     method: "connect",
     namespace: "peers",
   },
-  channel: "comma:peers:connect",
+  channel: "tilde:peers:connect",
   handler: {
     exportName: "PeersProvider",
     member: "connect",
@@ -4456,7 +4458,7 @@ export const peersConnectCapability = defineNativeCapability({
 });
 
 /**
- * A channel from this window to the Comma client core in its utility process: Main hands the window one end of a
+ * A channel from this window to the Tilde client core in its utility process: Main hands the window one end of a
  * MessagePort on `nativeCorePortChannel` and the core the other. The core holds no credential; its requests go
  * through Main's `/v1` proxy.
  */
@@ -4465,7 +4467,7 @@ export const coreOpenCapability = defineNativeCapability({
     method: "open",
     namespace: "core",
   },
-  channel: "comma:core:open",
+  channel: "tilde:core:open",
   handler: {
     exportName: "CoreProvider",
     member: "open",
@@ -4490,7 +4492,7 @@ export const coreOpenCapability = defineNativeCapability({
 
 export const notchHostEvent = defineNativeEvent({
   bridge: { method: "onEvent", namespace: "notch" },
-  channel: "comma:notch:event",
+  channel: "tilde:notch:event",
   id: "notch.event",
   mock: {
     payload: { method: "status" },
@@ -4503,7 +4505,7 @@ export const notchHostEvent = defineNativeEvent({
 
 export const surfacesChangedEvent = defineNativeEvent({
   bridge: { method: "onChanged", namespace: "surfaces" },
-  channel: "comma:surfaces:changed",
+  channel: "tilde:surfaces:changed",
   id: "surfaces.changed",
   mock: surfacesStateCapability.mock,
   payload: surfaceListSchema,
@@ -4548,7 +4550,7 @@ const mockMessageNotificationEvent = messageNotificationEventSchema.parse({
 
 export const messageNotificationsEvent = defineNativeEvent({
   bridge: { method: "onEvent", namespace: "messageNotifications" },
-  channel: "comma:message-notifications:event",
+  channel: "tilde:message-notifications:event",
   id: "messageNotifications.event",
   mock: mockMessageNotificationEvent,
   payload: messageNotificationEventSchema,
@@ -4575,7 +4577,7 @@ export const chatPickAttachmentsRendererInputSchema =
 
 export const chatPickAttachmentsCapability = defineNativeCapability({
   bridge: { method: "pickAttachments", namespace: "chat" },
-  channel: "comma:chat:pick-attachments",
+  channel: "tilde:chat:pick-attachments",
   handler: {
     exportName: "NativeChatProvider",
     member: "pickAttachments",
@@ -4640,7 +4642,7 @@ const unsupportedNativeSessionSnapshot = indeterminateSessionSnapshotSchema.pars
 
 export const sessionStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "session" },
-  channel: "comma:session:state",
+  channel: "tilde:session:state",
   handler: {
     exportName: "SessionProvider",
     member: "state",
@@ -4657,7 +4659,7 @@ export const sessionStateCapability = defineNativeCapability({
 });
 
 export const sessionStateChangedEvent = defineNativeEvent({
-  channel: "comma:session:state-changed",
+  channel: "tilde:session:state-changed",
   id: "session.state.changed",
   mock: mockSignedOutSessionSnapshot,
   payload: sessionLifecycleSnapshotSchema,
@@ -4737,7 +4739,7 @@ const unavailableLocalFilesPickResult: LocalFilesPickResult = {
 
 export const localFilesPickCapability = defineNativeCapability({
   bridge: { method: "pick", namespace: "localFiles" },
-  channel: "comma:local-files:pick",
+  channel: "tilde:local-files:pick",
   handler: {
     exportName: "LocalFilePickerProvider",
     member: "pick",
@@ -4788,7 +4790,7 @@ const unavailableLocalFilesPreviewResult: LocalFilesPreviewResult = {
 
 export const localFilesPreviewCapability = defineNativeCapability({
   bridge: { method: "preview", namespace: "localFiles" },
-  channel: "comma:local-files:preview",
+  channel: "tilde:local-files:preview",
   handler: {
     exportName: "LocalFilePickerProvider",
     member: "preview",
@@ -5125,7 +5127,7 @@ const hostMaintenanceFallback: HostMaintenanceState = {
 };
 export const hostMaintenanceStateCapability = defineNativeCapability({
   bridge: { method: "hostMaintenanceState", namespace: "computeNode" },
-  channel: "comma:compute-node:host-maintenance-state",
+  channel: "tilde:compute-node:host-maintenance-state",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "hostMaintenanceState",
@@ -5144,7 +5146,7 @@ export const hostMaintenanceStateCapability = defineNativeCapability({
 });
 export const maintainHostCapability = defineNativeCapability({
   bridge: { method: "maintainHost", namespace: "computeNode" },
-  channel: "comma:compute-node:maintain-host",
+  channel: "tilde:compute-node:maintain-host",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "maintainHost",
@@ -5163,7 +5165,7 @@ export const maintainHostCapability = defineNativeCapability({
 });
 export const resumeHostMaintenanceCapability = defineNativeCapability({
   bridge: { method: "resumeHostMaintenance", namespace: "computeNode" },
-  channel: "comma:compute-node:resume-host-maintenance",
+  channel: "tilde:compute-node:resume-host-maintenance",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "resumeHostMaintenance",
@@ -5226,7 +5228,7 @@ export type LocalComputeDisposalResult = z.infer<
 >;
 export const localComputeOverviewCapability = defineNativeCapability({
   bridge: { method: "localOverview", namespace: "computeNode" },
-  channel: "comma:compute-node:local-overview",
+  channel: "tilde:compute-node:local-overview",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "localOverview",
@@ -5248,7 +5250,7 @@ export const localComputeOverviewCapability = defineNativeCapability({
 });
 export const localComputeDisposeCapability = defineNativeCapability({
   bridge: { method: "disposeLocal", namespace: "computeNode" },
-  channel: "comma:compute-node:dispose-local",
+  channel: "tilde:compute-node:dispose-local",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "disposeLocal",
@@ -5268,7 +5270,7 @@ export const localComputeDisposeCapability = defineNativeCapability({
 
 export const localComputeResumeCapability = defineNativeCapability({
   bridge: { method: "resumeLocalDisposal", namespace: "computeNode" },
-  channel: "comma:compute-node:resume-local-disposal",
+  channel: "tilde:compute-node:resume-local-disposal",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "resumeLocalDisposal",
@@ -5304,7 +5306,7 @@ export const computeRecoveryCandidatesSchema = z.strictObject({
 export type ComputeRecoveryCandidates = z.infer<typeof computeRecoveryCandidatesSchema>;
 export const computeRecoveryCandidatesCapability = defineNativeCapability({
   bridge: { method: "recoveryCandidates", namespace: "computeNode" },
-  channel: "comma:compute-node:recovery-candidates",
+  channel: "tilde:compute-node:recovery-candidates",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "recoveryCandidates",
@@ -5326,7 +5328,7 @@ export const computeRecoveryCandidatesCapability = defineNativeCapability({
 });
 export const computeRecoverCapability = defineNativeCapability({
   bridge: { method: "recover", namespace: "computeNode" },
-  channel: "comma:compute-node:recover",
+  channel: "tilde:compute-node:recover",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "recover",
@@ -5353,7 +5355,7 @@ export const localComputeWorkloadsSchema = z.strictObject({
       z.strictObject({
         label: z.string().max(300),
         state: z.string().max(80),
-        /** The Comma Device that runs it. */
+        /** The Tilde Device that runs it. */
         deviceId: z.string().max(200).optional(),
         /** Why its current generation is not ready yet; `retryable: false` needs an action. */
         problem: z
@@ -5376,7 +5378,7 @@ export const localComputeWorkloadsSchema = z.strictObject({
 export type LocalComputeWorkloads = z.infer<typeof localComputeWorkloadsSchema>;
 export const localComputeWorkloadsCapability = defineNativeCapability({
   bridge: { method: "localWorkloads", namespace: "computeNode" },
-  channel: "comma:compute-node:local-workloads",
+  channel: "tilde:compute-node:local-workloads",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "localWorkloads",
@@ -5399,7 +5401,7 @@ export const localComputeWorkloadsCapability = defineNativeCapability({
 
 export const computeNodeStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "computeNode" },
-  channel: "comma:compute-node:state",
+  channel: "tilde:compute-node:state",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "state",
@@ -5418,7 +5420,7 @@ export const computeNodeStateCapability = defineNativeCapability({
 });
 
 export const computeNodeStateChangedEvent = defineNativeEvent({
-  channel: "comma:compute-node:state-changed",
+  channel: "tilde:compute-node:state-changed",
   id: "computeNode.state.changed",
   mock: unavailableComputeNodeState,
   payload: computeNodeStateSchema,
@@ -5435,7 +5437,7 @@ export const computeNodeStateLeaf = defineNativeState({
 
 export const computeNodeConfigureCapability = defineNativeCapability({
   bridge: { method: "configure", namespace: "computeNode" },
-  channel: "comma:compute-node:configure",
+  channel: "tilde:compute-node:configure",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "configure",
@@ -5455,7 +5457,7 @@ export const computeNodeConfigureCapability = defineNativeCapability({
 
 export const computeNodeRefreshCapability = defineNativeCapability({
   bridge: { method: "refresh", namespace: "computeNode" },
-  channel: "comma:compute-node:refresh",
+  channel: "tilde:compute-node:refresh",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "refresh",
@@ -5475,7 +5477,7 @@ export const computeNodeRefreshCapability = defineNativeCapability({
 
 export const computeNodeRepairCapability = defineNativeCapability({
   bridge: { method: "repair", namespace: "computeNode" },
-  channel: "comma:compute-node:repair",
+  channel: "tilde:compute-node:repair",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "repair",
@@ -5494,7 +5496,7 @@ export const computeNodeRepairCapability = defineNativeCapability({
 
 export const computeNodeRebuildCapability = defineNativeCapability({
   bridge: { method: "rebuild", namespace: "computeNode" },
-  channel: "comma:compute-node:rebuild",
+  channel: "tilde:compute-node:rebuild",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "rebuild",
@@ -5523,7 +5525,7 @@ export type ComputeNodeExpectedBinding = z.infer<
 
 export const computeNodeDrainCapability = defineNativeCapability({
   bridge: { method: "drain", namespace: "computeNode" },
-  channel: "comma:compute-node:drain",
+  channel: "tilde:compute-node:drain",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "drain",
@@ -5542,7 +5544,7 @@ export const computeNodeDrainCapability = defineNativeCapability({
 
 export const computeNodeRemoveCapability = defineNativeCapability({
   bridge: { method: "remove", namespace: "computeNode" },
-  channel: "comma:compute-node:remove",
+  channel: "tilde:compute-node:remove",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "remove",
@@ -5561,7 +5563,7 @@ export const computeNodeRemoveCapability = defineNativeCapability({
 
 export const computeNodeAbandonCapability = defineNativeCapability({
   bridge: { method: "abandon", namespace: "computeNode" },
-  channel: "comma:compute-node:abandon",
+  channel: "tilde:compute-node:abandon",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "abandon",
@@ -5581,7 +5583,7 @@ export const computeNodeAbandonCapability = defineNativeCapability({
 
 export const computeNodeResetLocalRecordCapability = defineNativeCapability({
   bridge: { method: "resetLocalRecord", namespace: "computeNode" },
-  channel: "comma:compute-node:reset-local-record",
+  channel: "tilde:compute-node:reset-local-record",
   handler: {
     exportName: "ComputeNodeProvider",
     member: "resetLocalRecord",
@@ -5630,7 +5632,7 @@ const unavailableTransportStatus: NativeTransportStatus = {
 
 export const transportStatusCapability = defineNativeCapability({
   bridge: { method: "status", namespace: "transport" },
-  channel: "comma:transport:status",
+  channel: "tilde:transport:status",
   handler: {
     exportName: "TransportStatusProvider",
     member: "status",
@@ -5862,7 +5864,7 @@ const unavailableAudioCaptureSources: AudioCaptureSourcesResult = { applications
 
 export const audioCaptureStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "audioCapture" },
-  channel: "comma:audio-capture:state",
+  channel: "tilde:audio-capture:state",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "state",
@@ -5881,7 +5883,7 @@ export const audioCaptureStateCapability = defineNativeCapability({
 });
 
 export const audioCaptureStateChangedEvent = defineNativeEvent({
-  channel: "comma:audio-capture:state-changed",
+  channel: "tilde:audio-capture:state-changed",
   id: "audioCapture.state.changed",
   mock: unavailableAudioCaptureState,
   payload: audioCaptureStateSchema,
@@ -5898,7 +5900,7 @@ export const audioCaptureStateLeaf = defineNativeState({
 
 export const audioCaptureSourcesCapability = defineNativeCapability({
   bridge: { method: "sources", namespace: "audioCapture" },
-  channel: "comma:audio-capture:sources",
+  channel: "tilde:audio-capture:sources",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "sources",
@@ -5918,7 +5920,7 @@ export const audioCaptureSourcesCapability = defineNativeCapability({
 
 export const audioCaptureMicrophonesCapability = defineNativeCapability({
   bridge: { method: "microphones", namespace: "audioCapture" },
-  channel: "comma:audio-capture:microphones",
+  channel: "tilde:audio-capture:microphones",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "microphones",
@@ -5938,7 +5940,7 @@ export const audioCaptureMicrophonesCapability = defineNativeCapability({
 
 export const audioCaptureSelectMicrophoneCapability = defineNativeCapability({
   bridge: { method: "selectMicrophone", namespace: "audioCapture" },
-  channel: "comma:audio-capture:select-microphone",
+  channel: "tilde:audio-capture:select-microphone",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "selectMicrophone",
@@ -5956,7 +5958,7 @@ export const audioCaptureSelectMicrophoneCapability = defineNativeCapability({
 
 export const audioCaptureStartCapability = defineNativeCapability({
   bridge: { method: "start", namespace: "audioCapture" },
-  channel: "comma:audio-capture:start",
+  channel: "tilde:audio-capture:start",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "start",
@@ -5974,7 +5976,7 @@ export const audioCaptureStartCapability = defineNativeCapability({
 
 export const audioCaptureCancelCapability = defineNativeCapability({
   bridge: { method: "cancel", namespace: "audioCapture" },
-  channel: "comma:audio-capture:cancel",
+  channel: "tilde:audio-capture:cancel",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "cancel",
@@ -5994,7 +5996,7 @@ export const audioCaptureCancelCapability = defineNativeCapability({
 
 export const audioCapturePauseCapability = defineNativeCapability({
   bridge: { method: "pause", namespace: "audioCapture" },
-  channel: "comma:audio-capture:pause",
+  channel: "tilde:audio-capture:pause",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "pause",
@@ -6014,7 +6016,7 @@ export const audioCapturePauseCapability = defineNativeCapability({
 
 export const audioCaptureResumeCapability = defineNativeCapability({
   bridge: { method: "resume", namespace: "audioCapture" },
-  channel: "comma:audio-capture:resume",
+  channel: "tilde:audio-capture:resume",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "resume",
@@ -6036,7 +6038,7 @@ const audioCaptureOpenSettingsResultSchema = z.object({ opened: z.boolean() }).s
 
 export const audioCaptureOpenPermissionSettingsCapability = defineNativeCapability({
   bridge: { method: "openPermissionSettings", namespace: "audioCapture" },
-  channel: "comma:audio-capture:open-permission-settings",
+  channel: "tilde:audio-capture:open-permission-settings",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "openPermissionSettings",
@@ -6056,7 +6058,7 @@ export const audioCaptureOpenPermissionSettingsCapability = defineNativeCapabili
 
 export const audioCaptureStopCapability = defineNativeCapability({
   bridge: { method: "stop", namespace: "audioCapture" },
-  channel: "comma:audio-capture:stop",
+  channel: "tilde:audio-capture:stop",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "stop",
@@ -6075,7 +6077,7 @@ export const audioCaptureStopCapability = defineNativeCapability({
 
 export const audioCaptureOpenSavedCapability = defineNativeCapability({
   bridge: { method: "openSaved", namespace: "audioCapture" },
-  channel: "comma:audio-capture:open-saved",
+  channel: "tilde:audio-capture:open-saved",
   handler: {
     exportName: "AudioCaptureProvider",
     member: "openSaved",
@@ -6133,7 +6135,7 @@ export const unavailableMeetingPresenceState: MeetingPresenceState = {
 
 export const meetingPresenceIconCapability = defineNativeCapability({
   bridge: { method: "icon", namespace: "meetingPresence" },
-  channel: "comma:meeting-presence:icon",
+  channel: "tilde:meeting-presence:icon",
   handler: {
     exportName: "MeetingPresenceProvider",
     member: "icon",
@@ -6154,7 +6156,7 @@ export const meetingPresenceIconCapability = defineNativeCapability({
 
 export const meetingPresenceStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "meetingPresence" },
-  channel: "comma:meeting-presence:state",
+  channel: "tilde:meeting-presence:state",
   handler: {
     exportName: "MeetingPresenceProvider",
     member: "state",
@@ -6173,7 +6175,7 @@ export const meetingPresenceStateCapability = defineNativeCapability({
 });
 
 export const meetingPresenceStateChangedEvent = defineNativeEvent({
-  channel: "comma:meeting-presence:state-changed",
+  channel: "tilde:meeting-presence:state-changed",
   id: "meetingPresence.state.changed",
   mock: unavailableMeetingPresenceState,
   payload: meetingPresenceStateSchema,
@@ -6191,7 +6193,7 @@ export const meetingPresenceStateLeaf = defineNativeState({
 // does is the client core's (its `meetingRecorder` topic and calls).
 export const meetingRecorderSetInteractiveCapability = defineNativeCapability({
   bridge: { method: "setInteractive", namespace: "meetingRecorder" },
-  channel: "comma:meeting-recorder:setInteractive",
+  channel: "tilde:meeting-recorder:setInteractive",
   handler: {
     exportName: "MeetingRecorderWindowProvider",
     member: "setInteractive",
@@ -6229,7 +6231,7 @@ export const meetingRecorderWindowDragSchema = z
 export type MeetingRecorderWindowDrag = z.infer<typeof meetingRecorderWindowDragSchema>;
 export const meetingRecorderLayoutWindowCapability = defineNativeCapability({
   bridge: { method: "layoutWindow", namespace: "meetingRecorder" },
-  channel: "comma:meeting-recorder:layoutWindow",
+  channel: "tilde:meeting-recorder:layoutWindow",
   handler: {
     exportName: "MeetingRecorderWindowProvider",
     member: "layoutWindow",
@@ -6248,7 +6250,7 @@ export const meetingRecorderLayoutWindowCapability = defineNativeCapability({
 });
 export const meetingRecorderDragWindowCapability = defineNativeCapability({
   bridge: { method: "dragWindow", namespace: "meetingRecorder" },
-  channel: "comma:meeting-recorder:dragWindow",
+  channel: "tilde:meeting-recorder:dragWindow",
   handler: {
     exportName: "MeetingRecorderWindowProvider",
     member: "dragWindow",
@@ -6324,7 +6326,7 @@ export type AirDropState = z.infer<typeof airDropStateSchema>;
 export const emptyAirDropState: AirDropState = { revision: 0, transfers: [] };
 export const airDropStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "airDrop" },
-  channel: "comma:airdrop:state",
+  channel: "tilde:airdrop:state",
   handler: {
     exportName: "AirDropReceptionProvider",
     member: "state",
@@ -6343,7 +6345,7 @@ export const airDropStateCapability = defineNativeCapability({
 });
 export const airDropActCapability = defineNativeCapability({
   bridge: { method: "act", namespace: "airDrop" },
-  channel: "comma:airdrop:act",
+  channel: "tilde:airdrop:act",
   handler: {
     exportName: "AirDropReceptionProvider",
     member: "act",
@@ -6387,7 +6389,7 @@ export type AirDropPreviewResult = z.infer<typeof airDropPreviewResultSchema>;
 const unavailableAirDropPreview: AirDropPreviewResult = { status: "unavailable" };
 export const airDropPreviewCapability = defineNativeCapability({
   bridge: { method: "preview", namespace: "airDrop" },
-  channel: "comma:airdrop:preview",
+  channel: "tilde:airdrop:preview",
   handler: {
     exportName: "AirDropReceptionProvider",
     member: "preview",
@@ -6411,7 +6413,7 @@ export const airDropPreviewCapability = defineNativeCapability({
   webFallback: unavailableAirDropPreview,
 });
 export const airDropStateChangedEvent = defineNativeEvent({
-  channel: "comma:airdrop:state-changed",
+  channel: "tilde:airdrop:state-changed",
   id: "airDrop.state.changed",
   mock: emptyAirDropState,
   payload: airDropStateSchema,
@@ -6496,7 +6498,7 @@ const unavailableSynchronicityState: SynchronicityState = {
 
 export const synchronicityStateCapability = defineNativeCapability({
   bridge: { method: "state", namespace: "synchronicity" },
-  channel: "comma:synchronicity:state",
+  channel: "tilde:synchronicity:state",
   handler: {
     exportName: "SynchronicityProvider",
     member: "state",
@@ -6561,7 +6563,7 @@ const emptySynchronicityListResult: SynchronicityListResult = {
 
 export const synchronicityListCapability = defineNativeCapability({
   bridge: { method: "list", namespace: "synchronicity" },
-  channel: "comma:synchronicity:list",
+  channel: "tilde:synchronicity:list",
   handler: {
     exportName: "SynchronicityProvider",
     member: "list",
@@ -6622,7 +6624,7 @@ const emptySynchronicityReadResult: SynchronicityReadResult = {
 
 export const synchronicityReadCapability = defineNativeCapability({
   bridge: { method: "read", namespace: "synchronicity" },
-  channel: "comma:synchronicity:read",
+  channel: "tilde:synchronicity:read",
   handler: {
     exportName: "SynchronicityProvider",
     member: "read",
@@ -6657,7 +6659,7 @@ export type SynchronicitySaveDownloadInput = z.infer<
 
 export const synchronicitySaveDownloadCapability = defineNativeCapability({
   bridge: { method: "saveDownload", namespace: "synchronicity" },
-  channel: "comma:synchronicity:save-download",
+  channel: "tilde:synchronicity:save-download",
   handler: {
     exportName: "SynchronicityProvider",
     member: "saveDownload",
@@ -6694,8 +6696,8 @@ export const synchronicityOpenStreamResultSchema = z.discriminatedUnion("status"
   z
     .object({
       status: z.literal("opened"),
-      /** An unguessable `comma-drive:` URL serving the selected object with HTTP ranges. */
-      url: z.string().regex(/^comma-drive:\/\/stream\/[0-9a-f-]{36}$/),
+      /** An unguessable `tilde-drive:` URL serving the selected object with HTTP ranges. */
+      url: z.string().regex(/^tilde-drive:\/\/stream\/[0-9a-f-]{36}$/),
     })
     .strict(),
   z.object({ status: z.literal("unavailable") }).strict(),
@@ -6711,7 +6713,7 @@ const unavailableSynchronicityOpenStreamResult: SynchronicityOpenStreamResult = 
 
 export const synchronicityOpenStreamCapability = defineNativeCapability({
   bridge: { method: "openStream", namespace: "synchronicity" },
-  channel: "comma:synchronicity:open-stream",
+  channel: "tilde:synchronicity:open-stream",
   handler: {
     exportName: "SynchronicityProvider",
     member: "openStream",
@@ -6733,7 +6735,7 @@ export type SynchronicityOpenLocalRootResult = FilesOpenDownloadResult;
 
 export const synchronicityOpenLocalRootCapability = defineNativeCapability({
   bridge: { method: "openLocalRoot", namespace: "synchronicity" },
-  channel: "comma:synchronicity:open-local-root",
+  channel: "tilde:synchronicity:open-local-root",
   handler: {
     exportName: "SynchronicityProvider",
     member: "openLocalRoot",
@@ -6788,7 +6790,7 @@ const emptySynchronicityVersionsResult: SynchronicityVersionsResult = { versions
 
 export const synchronicityVersionsCapability = defineNativeCapability({
   bridge: { method: "versions", namespace: "synchronicity" },
-  channel: "comma:synchronicity:versions",
+  channel: "tilde:synchronicity:versions",
   handler: {
     exportName: "SynchronicityProvider",
     member: "versions",
@@ -6901,7 +6903,7 @@ const unavailableStagedImport: SynchronicityStageImportResult = {
 
 export const synchronicityWriteCapability = defineNativeCapability({
   bridge: { method: "write", namespace: "synchronicity" },
-  channel: "comma:synchronicity:write",
+  channel: "tilde:synchronicity:write",
   handler: {
     exportName: "SynchronicityProvider",
     member: "write",
@@ -6922,7 +6924,7 @@ export const synchronicityWriteCapability = defineNativeCapability({
 
 export const synchronicityStageImportCapability = defineNativeCapability({
   bridge: { method: "stageImport", namespace: "synchronicity" },
-  channel: "comma:synchronicity:stage-import",
+  channel: "tilde:synchronicity:stage-import",
   handler: {
     exportName: "SynchronicityProvider",
     member: "stageImport",
@@ -6953,7 +6955,7 @@ export type SynchronicityDeleteInput = z.infer<typeof synchronicityDeleteInputSc
 
 export const synchronicityDeleteCapability = defineNativeCapability({
   bridge: { method: "delete", namespace: "synchronicity" },
-  channel: "comma:synchronicity:delete",
+  channel: "tilde:synchronicity:delete",
   handler: {
     exportName: "SynchronicityProvider",
     member: "delete",
@@ -6985,7 +6987,7 @@ export type SynchronicityAdoptInput = z.infer<typeof synchronicityAdoptInputSche
 
 export const synchronicityAdoptCapability = defineNativeCapability({
   bridge: { method: "adopt", namespace: "synchronicity" },
-  channel: "comma:synchronicity:adopt",
+  channel: "tilde:synchronicity:adopt",
   handler: {
     exportName: "SynchronicityProvider",
     member: "adopt",
@@ -7005,7 +7007,7 @@ export const synchronicityAdoptCapability = defineNativeCapability({
 
 export const synchronicityScanCapability = defineNativeCapability({
   bridge: { method: "scan", namespace: "synchronicity" },
-  channel: "comma:synchronicity:scan",
+  channel: "tilde:synchronicity:scan",
   handler: {
     exportName: "SynchronicityProvider",
     member: "scan",
@@ -7036,7 +7038,7 @@ export type SynchronicitySetDomainInput = z.infer<
 
 export const synchronicitySetDomainCapability = defineNativeCapability({
   bridge: { method: "setDomain", namespace: "synchronicity" },
-  channel: "comma:synchronicity:set-domain",
+  channel: "tilde:synchronicity:set-domain",
   handler: {
     exportName: "SynchronicityProvider",
     member: "setDomain",
@@ -7068,7 +7070,7 @@ export type SynchronicitySourceAddInput = z.infer<
 
 export const synchronicitySourceAddCapability = defineNativeCapability({
   bridge: { method: "sourceAdd", namespace: "synchronicity" },
-  channel: "comma:synchronicity:source-add",
+  channel: "tilde:synchronicity:source-add",
   handler: {
     exportName: "SynchronicityProvider",
     member: "sourceAdd",
@@ -7098,7 +7100,7 @@ export type SynchronicitySourceRemoveInput = z.infer<
 
 export const synchronicitySourceRemoveCapability = defineNativeCapability({
   bridge: { method: "sourceRemove", namespace: "synchronicity" },
-  channel: "comma:synchronicity:source-remove",
+  channel: "tilde:synchronicity:source-remove",
   handler: {
     exportName: "SynchronicityProvider",
     member: "sourceRemove",
@@ -7130,7 +7132,7 @@ export type SynchronicityReplicaSetInput = z.infer<
 
 export const synchronicityReplicaSetCapability = defineNativeCapability({
   bridge: { method: "replicaSet", namespace: "synchronicity" },
-  channel: "comma:synchronicity:replica-set",
+  channel: "tilde:synchronicity:replica-set",
   handler: {
     exportName: "SynchronicityProvider",
     member: "replicaSet",
@@ -7184,7 +7186,7 @@ const unavailableSynchronicityReplicaSync: SynchronicityReplicaSyncResult = {
 
 export const synchronicityReplicaSyncCapability = defineNativeCapability({
   bridge: { method: "replicaSync", namespace: "synchronicity" },
-  channel: "comma:synchronicity:replica-sync",
+  channel: "tilde:synchronicity:replica-sync",
   handler: {
     exportName: "SynchronicityProvider",
     member: "replicaSync",
@@ -7214,7 +7216,7 @@ export type SynchronicityPinInput = z.infer<typeof synchronicityPinInputSchema>;
 
 export const synchronicityPinCapability = defineNativeCapability({
   bridge: { method: "pin", namespace: "synchronicity" },
-  channel: "comma:synchronicity:pin",
+  channel: "tilde:synchronicity:pin",
   handler: {
     exportName: "SynchronicityProvider",
     member: "pin",
@@ -7271,7 +7273,7 @@ const unavailableSynchronicityAdoptTree: SynchronicityAdoptTreeResult = {
 
 export const synchronicityAdoptTreeCapability = defineNativeCapability({
   bridge: { method: "adoptTree", namespace: "synchronicity" },
-  channel: "comma:synchronicity:adopt-tree",
+  channel: "tilde:synchronicity:adopt-tree",
   handler: {
     exportName: "SynchronicityProvider",
     member: "adoptTree",
@@ -7291,7 +7293,7 @@ export const synchronicityAdoptTreeCapability = defineNativeCapability({
 
 export const synchronicityRestartCapability = defineNativeCapability({
   bridge: { method: "restart", namespace: "synchronicity" },
-  channel: "comma:synchronicity:restart",
+  channel: "tilde:synchronicity:restart",
   handler: {
     exportName: "SynchronicityProvider",
     member: "restart",
@@ -7322,9 +7324,215 @@ export type SynchronicityPickFolderResult = z.infer<
 
 const dismissedSynchronicityPickFolder: SynchronicityPickFolderResult = { path: "" };
 
+const localDevelopmentAgentSchema = z.enum(["codex", "claude"]);
+const localDevelopmentCommandValue = (value: string) =>
+  !value.includes("\0") && !value.includes("\r") && !value.includes("\n");
+const localDevelopmentPathSchema = z
+  .string()
+  .min(1)
+  .max(4096)
+  .refine(localDevelopmentCommandValue);
+const localDevelopmentPickSchema = z
+  .object({ path: localDevelopmentPathSchema.nullable() })
+  .strict();
+const localDevelopmentLaunchInputSchema = z
+  .object({
+    path: localDevelopmentPathSchema,
+    base: z
+      .string()
+      .trim()
+      .min(1)
+      .max(240)
+      .refine((value) => localDevelopmentCommandValue(value) && !value.startsWith("-"))
+      .optional(),
+    prompt: z
+      .string()
+      .trim()
+      .min(1)
+      .max(4000)
+      .refine((value) => !value.includes("\0")),
+    agents: z
+      .array(localDevelopmentAgentSchema)
+      .min(1)
+      .max(2)
+      .refine((agents) => new Set(agents).size === agents.length),
+  })
+  .strict();
+export const localDevelopmentRunSchema = z
+  .object({
+    id: z.string().uuid(),
+    agent: localDevelopmentAgentSchema,
+    state: z.enum(["running", "done", "failed", "setup_failed", "interrupted"]),
+    branch: z.string().min(1).optional(),
+    path: localDevelopmentPathSchema.optional(),
+    output: z.string().max(8000).optional(),
+    repository: localDevelopmentPathSchema.optional(),
+    prompt: z.string().max(4000).optional(),
+  })
+  .strict();
+const localDevelopmentStatusSchema = z
+  .object({
+    gitReady: z.boolean(),
+    agents: z.array(localDevelopmentAgentSchema).max(2),
+    runs: z.array(localDevelopmentRunSchema).max(40),
+  })
+  .strict();
+const localDevelopmentLaunchOutputSchema = z
+  .object({ runs: z.array(localDevelopmentRunSchema) })
+  .strict();
+const localDevelopmentChangesInputSchema = z
+  .object({
+    id: z.string().min(1).max(4096),
+    file: z
+      .string()
+      .min(1)
+      .max(4096)
+      .refine((value) => !value.includes("\0"))
+      .optional(),
+    list: z.literal(true).optional(),
+  })
+  .strict();
+const localDevelopmentChangesOutputSchema = z
+  .object({
+    diff: z.string().max(256 * 1024),
+    files: z.array(z.string()).max(500).optional(),
+    truncated: z.boolean().optional(),
+  })
+  .strict();
+
+export type LocalDevelopmentLaunchInput = z.infer<
+  typeof localDevelopmentLaunchInputSchema
+>;
+export type LocalDevelopmentLaunchOutput = z.infer<
+  typeof localDevelopmentLaunchOutputSchema
+>;
+export type LocalDevelopmentStatus = z.infer<typeof localDevelopmentStatusSchema>;
+
+const localDevelopmentHistorySchema = z
+  .object({
+    runs: z.array(localDevelopmentRunSchema).max(40),
+  })
+  .strict();
+export type LocalDevelopmentHistory = z.infer<typeof localDevelopmentHistorySchema>;
+
+export const localDevelopmentHistoryCapability = defineNativeCapability({
+  bridge: { method: "history", namespace: "localDevelopment" },
+  channel: "tilde:local-development:history",
+  handler: {
+    exportName: "LocalDevelopmentProvider",
+    member: "history",
+    module: "../../../apps/electron/src/main/modules/local-development",
+    provider: "localDevelopment",
+  },
+  id: "localDevelopment.history",
+  input: z.void(),
+  mock: { runs: [] },
+  output: localDevelopmentHistorySchema,
+  permission: "localDevelopment.local",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Reads Git worktree activity owned by this desktop installation.",
+  webFallback: { runs: [] },
+});
+
+export const localDevelopmentHistoryChangedEvent = defineNativeEvent({
+  channel: "tilde:local-development:history-changed",
+  id: "localDevelopment.history.changed",
+  mock: { runs: [] },
+  payload: localDevelopmentHistorySchema,
+  permission: localDevelopmentHistoryCapability.permission,
+  target: { role: "main-window", type: "role" },
+});
+
+export const localDevelopmentHistoryLeaf = defineNativeState({
+  bridge: { method: "history", namespace: "localDevelopment" },
+  get: localDevelopmentHistoryCapability,
+  id: "localDevelopment.history",
+  subscribe: localDevelopmentHistoryChangedEvent,
+});
+
+export const localDevelopmentStatusCapability = defineNativeCapability({
+  bridge: { method: "status", namespace: "localDevelopment" },
+  channel: "tilde:local-development:status",
+  handler: {
+    exportName: "LocalDevelopmentProvider",
+    member: "status",
+    module: "../../../apps/electron/src/main/modules/local-development",
+    provider: "localDevelopment",
+  },
+  id: "localDevelopment.status",
+  input: z.void(),
+  mock: { gitReady: false, agents: [], runs: [] },
+  output: localDevelopmentStatusSchema,
+  permission: "localDevelopment.local",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Checks local Git and agent readiness and reads this computer's current run.",
+  webFallback: { gitReady: false, agents: [], runs: [] },
+});
+
+export const localDevelopmentPickRepositoryCapability = defineNativeCapability({
+  bridge: { method: "pickRepository", namespace: "localDevelopment" },
+  channel: "tilde:local-development:pick-repository",
+  handler: {
+    exportName: "LocalDevelopmentProvider",
+    member: "pickRepository",
+    module: "../../../apps/electron/src/main/modules/local-development",
+    provider: "localDevelopment",
+  },
+  id: "localDevelopment.pickRepository",
+  input: z.void(),
+  mock: { path: null },
+  output: localDevelopmentPickSchema,
+  permission: "localDevelopment.local",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale: "Opens a native picker for the local Git repository.",
+  webFallback: { path: null },
+});
+
+export const localDevelopmentLaunchCapability = defineNativeCapability({
+  bridge: { method: "launch", namespace: "localDevelopment" },
+  channel: "tilde:local-development:launch",
+  handler: {
+    exportName: "LocalDevelopmentProvider",
+    member: "launch",
+    module: "../../../apps/electron/src/main/modules/local-development",
+    provider: "localDevelopment",
+  },
+  id: "localDevelopment.launch",
+  input: localDevelopmentLaunchInputSchema,
+  mock: { runs: [] },
+  output: localDevelopmentLaunchOutputSchema,
+  permission: "localDevelopment.local",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Starts local agents in separate Git worktrees of a repository approved in the native picker.",
+  webFallback: { runs: [] },
+});
+
+export const localDevelopmentReadChangesCapability = defineNativeCapability({
+  bridge: { method: "readChanges", namespace: "localDevelopment" },
+  channel: "tilde:local-development:read-changes",
+  handler: {
+    exportName: "LocalDevelopmentProvider",
+    member: "readChanges",
+    module: "../../../apps/electron/src/main/modules/local-development",
+    provider: "localDevelopment",
+  },
+  id: "localDevelopment.readChanges",
+  input: localDevelopmentChangesInputSchema,
+  mock: { diff: "" },
+  output: localDevelopmentChangesOutputSchema,
+  permission: "localDevelopment.local",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Reads Git changes only from a worktree created by this desktop session.",
+  webFallback: { diff: "" },
+});
+
 export const synchronicityPickFolderCapability = defineNativeCapability({
   bridge: { method: "pickFolder", namespace: "synchronicity" },
-  channel: "comma:synchronicity:pick-folder",
+  channel: "tilde:synchronicity:pick-folder",
   handler: {
     exportName: "SynchronicityProvider",
     member: "pickFolder",
@@ -7356,7 +7564,7 @@ export type SynchronicitySpaceSettingsInput = z.infer<
 
 export const synchronicitySetSpaceSettingsCapability = defineNativeCapability({
   bridge: { method: "setSpaceSettings", namespace: "synchronicity" },
-  channel: "comma:synchronicity:space-settings",
+  channel: "tilde:synchronicity:space-settings",
   handler: {
     exportName: "SynchronicityProvider",
     member: "setSpaceSettings",
@@ -7378,7 +7586,7 @@ export const synchronicitySetSpaceSettingsCapability = defineNativeCapability({
 // not grant file, recording, or session authority; those handlers retain admission.
 export const applicationMenuCommandSchema = z.enum([
   "go-settings",
-  "go-comma-assistant",
+  "go-tilde-assistant",
   "go-search",
   "go-inbox",
   "go-drive",
@@ -7418,7 +7626,7 @@ export const applicationMenuItemsSchema = z
 export type ApplicationMenuItems = z.infer<typeof applicationMenuItemsSchema>;
 export const applicationMenuUpdateCapability = defineNativeCapability({
   bridge: { method: "update", namespace: "applicationMenu" },
-  channel: "comma:application-menu:update",
+  channel: "tilde:application-menu:update",
   handler: {
     exportName: "ApplicationMenuProvider",
     member: "update",
@@ -7440,7 +7648,7 @@ export const applicationMenuUpdateCapability = defineNativeCapability({
 });
 export const applicationMenuCommandEvent = defineNativeEvent({
   bridge: { method: "onCommand", namespace: "applicationMenu" },
-  channel: "comma:application-menu:command",
+  channel: "tilde:application-menu:command",
   id: "applicationMenu.command",
   payload: applicationMenuCommandSchema,
   mock: "go-search",
@@ -7448,7 +7656,7 @@ export const applicationMenuCommandEvent = defineNativeEvent({
   target: { role: "main-window", type: "role" },
 });
 
-// The desktop's voice call audio (the core's voice-call.ts runs the call). Main's `comma.voice.v1` socket hands the
+// The desktop's voice call audio (the core's voice-call.ts runs the call). Main's `tilde.voice.v1` socket hands the
 // main window what the Router says, in the order it came: the call's start, 24 kHz PCM16 frames, the marks Salix asks
 // to hear back once played, a clear when the caller interrupts, and the end. The window answers each mark when its
 // audio has played and hands Main its microphone, in frames of the same format. No key or transcript crosses.
@@ -7472,7 +7680,7 @@ export type VoiceCallAudio = z.infer<typeof voiceCallAudioSchema>;
 
 export const voiceCallMicrophoneCapability = defineNativeCapability({
   bridge: { method: "microphone", namespace: "voiceCall" },
-  channel: "comma:voice-call:microphone",
+  channel: "tilde:voice-call:microphone",
   handler: {
     exportName: "VoiceCallProvider",
     member: "microphone",
@@ -7492,7 +7700,7 @@ export const voiceCallMicrophoneCapability = defineNativeCapability({
 
 export const voiceCallPlayedCapability = defineNativeCapability({
   bridge: { method: "played", namespace: "voiceCall" },
-  channel: "comma:voice-call:played",
+  channel: "tilde:voice-call:played",
   handler: {
     exportName: "VoiceCallProvider",
     member: "played",
@@ -7512,7 +7720,7 @@ export const voiceCallPlayedCapability = defineNativeCapability({
 
 export const voiceCallAudioEvent = defineNativeEvent({
   bridge: { method: "onAudio", namespace: "voiceCall" },
-  channel: "comma:voice-call:audio",
+  channel: "tilde:voice-call:audio",
   id: "voiceCall.audio",
   mock: { kind: "stop" },
   payload: voiceCallAudioSchema,
@@ -7520,7 +7728,104 @@ export const voiceCallAudioEvent = defineNativeEvent({
   target: { role: "main-window", type: "role" },
 });
 
+export const localVoiceStatusCapability = defineNativeCapability({
+  bridge: { method: "status", namespace: "localVoice" },
+  channel: "tilde:local-voice:status",
+  handler: {
+    exportName: "LocalVoiceProvider",
+    member: "status",
+    module: "../../../apps/electron/src/main/modules/local-voice",
+    provider: "localVoice",
+  },
+  id: "localVoice.status",
+  input: z.void(),
+  mock: { available: false },
+  output: z.object({ available: z.boolean() }).strict(),
+  permission: "local-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Checks whether the local Windows voice helper is installed.",
+  webFallback: { available: false },
+});
+
+export const localVoiceListenInputSchema = z
+  .object({ session: sessionProductLeaseSchema })
+  .strict();
+export type LocalVoiceListenInput = z.output<typeof localVoiceListenInputSchema>;
+
+export const localVoiceListenCapability = defineNativeCapability({
+  bridge: { method: "listen", namespace: "localVoice" },
+  channel: "tilde:local-voice:listen",
+  handler: {
+    exportName: "LocalVoiceProvider",
+    member: "listen",
+    module: "../../../apps/electron/src/main/modules/local-voice",
+    provider: "localVoice",
+  },
+  id: "localVoice.listen",
+  input: localVoiceListenInputSchema,
+  mock: { text: "" },
+  output: z.object({ text: z.string().max(8000) }).strict(),
+  permission: "local-voice.control",
+  sessionAdmission: "required",
+  webFallback: { text: "" },
+});
+
+/** The words a listening turn has heard so far, while `localVoice.listen` is still running. */
+export const localVoicePartialEvent = defineNativeEvent({
+  bridge: { method: "onPartial", namespace: "localVoice" },
+  channel: "tilde:local-voice:partial",
+  id: "localVoice.partial",
+  mock: { text: "" },
+  payload: z.object({ text: z.string().max(8000) }).strict(),
+  permission: "local-voice.control",
+  target: { role: "main-window", type: "role" },
+});
+
+export const localVoiceSpeakCapability = defineNativeCapability({
+  bridge: { method: "speak", namespace: "localVoice" },
+  channel: "tilde:local-voice:speak",
+  handler: {
+    exportName: "LocalVoiceProvider",
+    member: "speak",
+    module: "../../../apps/electron/src/main/modules/local-voice",
+    provider: "localVoice",
+  },
+  id: "localVoice.speak",
+  input: z.object({ text: z.string().min(1).max(8000) }).strict(),
+  mock: undefined,
+  output: z.void(),
+  permission: "local-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Reads the user's current voice conversation response using local speech synthesis.",
+  webFallback: undefined,
+});
+
+export const localVoiceStopCapability = defineNativeCapability({
+  bridge: { method: "stop", namespace: "localVoice" },
+  channel: "tilde:local-voice:stop",
+  handler: {
+    exportName: "LocalVoiceProvider",
+    member: "stop",
+    module: "../../../apps/electron/src/main/modules/local-voice",
+    provider: "localVoice",
+  },
+  id: "localVoice.stop",
+  input: z.void(),
+  mock: undefined,
+  output: z.void(),
+  permission: "local-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale: "Stops this desktop's local voice capture or playback.",
+  webFallback: undefined,
+});
+
 export const nativeCapabilityRegistry = [
+  localVoiceStatusCapability,
+  localVoiceListenCapability,
+  localVoiceSpeakCapability,
+  localVoiceStopCapability,
   computerUsePermissionsCapability,
   computerUsePermissionFlowCapability,
   applicationMenuUpdateCapability,
@@ -7539,6 +7844,11 @@ export const nativeCapabilityRegistry = [
   localStationSetAccountSourceCapability,
   localStationSignInCapability,
   localStationStopSignInCapability,
+  localDevelopmentStatusCapability,
+  localDevelopmentHistoryCapability,
+  localDevelopmentPickRepositoryCapability,
+  localDevelopmentLaunchCapability,
+  localDevelopmentReadChangesCapability,
   macAppsStateCapability,
   macAppsSetEnabledCapability,
   macAppsOpenPrivacySettingsCapability,
@@ -7678,6 +7988,8 @@ export const nativeEventRegistry = [
   sessionStateChangedEvent,
   messageNotificationsEvent,
   computeNodeStateChangedEvent,
+  localDevelopmentHistoryChangedEvent,
+  localVoicePartialEvent,
   audioCaptureStateChangedEvent,
   voiceCallAudioEvent,
   meetingPresenceStateChangedEvent,
@@ -7696,6 +8008,7 @@ export const nativeStateRegistry = [
   onboardingWindowStateLeaf,
   sessionStateLeaf,
   computeNodeStateLeaf,
+  localDevelopmentHistoryLeaf,
   audioCaptureStateLeaf,
   meetingPresenceStateLeaf,
   airDropStateLeaf,

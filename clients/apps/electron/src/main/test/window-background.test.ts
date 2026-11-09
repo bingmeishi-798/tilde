@@ -15,14 +15,14 @@ class TestWindow extends EventEmitter {
 }
 
 describe("opaqueWindowBackgroundColor", () => {
-  it("maps Electron's resolved theme to the Comma window tokens", () => {
+  it("maps Electron's resolved theme to the Tilde window tokens", () => {
     expect(opaqueWindowBackgroundColor(false)).toBe("#f4f4f5");
     expect(opaqueWindowBackgroundColor(true)).toBe("#0f0f10");
   });
 });
 
 describe("OpaqueWindowBackgroundController", () => {
-  it("applies the initial theme and follows Comma's resolved appearance", () => {
+  it("applies the initial theme and follows Tilde's resolved appearance", () => {
     const window = new TestWindow();
     const controller = new OpaqueWindowBackgroundController(false);
 

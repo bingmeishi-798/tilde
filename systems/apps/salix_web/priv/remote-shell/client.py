@@ -160,7 +160,7 @@ def main():
     args = parser.parse_args()
     if not KEY.fullmatch(args.controller) or not 0 < args.expires_at - time.time() <= 3600:
         raise RuntimeError('Invalid or expired connection invitation.')
-    with tempfile.TemporaryDirectory(prefix='comma-remote-shell-') as directory:
+    with tempfile.TemporaryDirectory(prefix='tilde-remote-shell-') as directory:
         bootstrap = Path(directory) / 'session-client.py'
         with urllib.request.urlopen(BOOTSTRAP_URL, timeout=min(60, args.expires_at - time.time())) as response:
             content = response.read(1_048_577)

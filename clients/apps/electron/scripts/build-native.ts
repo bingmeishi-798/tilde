@@ -17,7 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import { arch, platform } from "node:process";
 import { dirname, join, resolve } from "node:path";
-import { getCommaReleaseConfig } from "../src/release-config";
+import { getTildeReleaseConfig } from "../src/release-config";
 import {
   computerUseAppName,
   computerUseDistAppPath,
@@ -36,6 +36,7 @@ import {
   notificationAuthorizationAddonDistPath,
   platformNativeDistDir,
   quickChatBinaryName,
+  windowsMicCaptureHostDistPath,
   windowsQuickChatFontName,
   windowsQuickChatDistPath,
   quickChatHostDistPath,
@@ -77,11 +78,15 @@ const incremental =
 const configuration = process.env.NODE_ENV === "production" ? "release" : "debug";
 const appDir = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(appDir, "../../..");
-const releaseConfig = getCommaReleaseConfig();
+const releaseConfig = getTildeReleaseConfig();
 const notchPackageDir = resolve(appDir, "native/macos/NotchHost");
 const micCapturePackageDir = resolve(appDir, "native/macos/MicCaptureHost");
 const quickChatPackageDir = resolve(appDir, "native/macos/QuickChatHost");
 const windowsQuickChatCrateDir = resolve(appDir, "native/windows/QuickChatHost");
+const windowsMicCapturePackageDir = resolve(appDir, "native/windows/MicCaptureHost");
+const windowsMicCaptureHostOutput = windowsMicCaptureHostDistPath(appDir);
+const windowsMicCaptureRid = arch === "arm64" ? "win-arm64" : "win-x64";
+const skipWindowsMicCapture = process.env.TILDE_SKIP_WINDOWS_MIC_HOST === "1";
 const macAppsPackageDir = resolve(appDir, "native/macos/MacAppsHost");
 const sleepGuardDir = resolve(appDir, "native/macos/SleepGuard");
 const sleepGuardOutput = sleepGuardDistPath(appDir);
@@ -145,12 +150,12 @@ async function buildAirDrop() {
     appDir,
     platform,
     arch,
-    binaryOverride: process.env.COMMA_OPENDROPKIT_BINARY,
+    binaryOverride: process.env.TILDE_OPENDROPKIT_BINARY,
     token: process.env.OPENDROPKIT_RELEASE_TOKEN,
     incremental,
-    // A CI host keeps pinned downloads across jobs (COMMA_TOOL_CACHE).
-    downloadCache: process.env.COMMA_TOOL_CACHE
-      ? join(process.env.COMMA_TOOL_CACHE, "opendropkit")
+    // A CI host keeps pinned downloads across jobs (TILDE_TOOL_CACHE).
+    downloadCache: process.env.TILDE_TOOL_CACHE
+      ? join(process.env.TILDE_TOOL_CACHE, "opendropkit")
       : undefined,
   });
 }
@@ -243,6 +248,40 @@ function buildWindowsQuickChat() {
   console.log(`Native QuickChatHost built (${configuration}).`);
 }
 
+/**
+ * The Windows microphone helper. It also compresses stopped recordings
+ * (`--encode-recording`), so Main hands both jobs the same executable.
+ */
+function buildWindowsMicCaptureHost() {
+  if (skipWindowsMicCapture) {
+    console.warn(
+      "Skipping the Windows MicCaptureHost (TILDE_SKIP_WINDOWS_MIC_HOST=1)."
+    );
+    return;
+  }
+  run(
+    "dotnet",
+    [
+      "publish",
+      windowsMicCapturePackageDir,
+      "-c",
+      configuration === "release" ? "Release" : "Debug",
+      "-r",
+      windowsMicCaptureRid,
+      "--self-contained",
+      "true",
+      "-p:PublishSingleFile=true",
+      "-o",
+      dirname(windowsMicCaptureHostOutput),
+    ],
+    windowsMicCapturePackageDir
+  );
+  rmSync(windowsMicCaptureHostOutput.replace(/\.[^.]+$/, ".pdb"), { force: true });
+  assertFile(windowsMicCaptureHostOutput, "Windows MicCaptureHost");
+
+  console.log(`Windows MicCaptureHost built (${configuration}).`);
+}
+
 /** The privileged lid-sleep daemon and the addon Main talks to it through. */
 function buildSleepGuard() {
   run("swift", ["build", "-c", configuration], sleepGuardDir);
@@ -252,12 +291,12 @@ function buildSleepGuard() {
     sleepGuardOutput,
     incremental
   );
-  assertFile(sleepGuardOutput, "Native CommaSleepGuard");
+  assertFile(sleepGuardOutput, "Native TildeSleepGuard");
   buildNodeAddon({
     addonDir: sleepGuardDir,
     label: "Native sleep guard addon",
     output: sleepGuardAddonOutput,
-    targetName: "comma_sleep_guard",
+    targetName: "tilde_sleep_guard",
   });
 }
 
@@ -295,7 +334,7 @@ function buildNotchHost() {
 function buildMenuBarHost() {
   // Builds with Side Chat left these here; an incremental build would package
   // them unsigned.
-  for (const retired of ["CommaSideChatHost.app", "comma-side-chat-backdrop.node"]) {
+  for (const retired of ["TildeSideChatHost.app", "tilde-side-chat-backdrop.node"]) {
     rmSync(resolve(outputDir, retired), { force: true, recursive: true });
   }
   const xcodeConfiguration = configuration === "release" ? "Release" : "Debug";
@@ -304,9 +343,9 @@ function buildMenuBarHost() {
     "xcodebuild",
     [
       "-project",
-      "Comma.xcodeproj",
+      "Tilde.xcodeproj",
       "-scheme",
-      "Comma",
+      "Tilde",
       "-configuration",
       xcodeConfiguration,
       "-derivedDataPath",
@@ -328,7 +367,7 @@ function buildMenuBarHost() {
     "menu-bar",
     {
       source: snapshotPaths([builtApp]),
-      signingIdentity: process.env.COMMA_MACOS_DEV_SIGN_IDENTITY ?? "-",
+      signingIdentity: process.env.TILDE_MACOS_DEV_SIGN_IDENTITY ?? "-",
     },
     [menuBarHostOutput]
   );
@@ -355,7 +394,7 @@ function buildMenuBarHost() {
       "--force",
       "--deep",
       "--sign",
-      process.env.COMMA_MACOS_DEV_SIGN_IDENTITY ?? "-",
+      process.env.TILDE_MACOS_DEV_SIGN_IDENTITY ?? "-",
       menuBarHostOutput,
     ],
     appDir
@@ -384,7 +423,7 @@ function buildFileApplicationsAddon() {
     addonDir: fileApplicationsAddonDir,
     label: "Native file applications addon",
     output: fileApplicationsOutput,
-    targetName: "comma_file_applications",
+    targetName: "tilde_file_applications",
   });
 }
 
@@ -393,7 +432,7 @@ function buildFontFamiliesAddon() {
     addonDir: fontFamiliesAddonDir,
     label: "Native font families addon",
     output: fontFamiliesOutput,
-    targetName: "comma_font_families",
+    targetName: "tilde_font_families",
   });
 }
 
@@ -402,7 +441,7 @@ function buildKeychainPasswordAddon() {
     addonDir: keychainPasswordAddonDir,
     label: "Native keychain password addon",
     output: keychainPasswordOutput,
-    targetName: "comma_keychain_password",
+    targetName: "tilde_keychain_password",
   });
 }
 
@@ -411,7 +450,7 @@ function buildCableScannerAddon() {
     addonDir: cableScannerAddonDir,
     label: "Native caBLE scanner addon",
     output: cableScannerOutput,
-    targetName: "comma_cable_scanner",
+    targetName: "tilde_cable_scanner",
   });
 }
 
@@ -420,7 +459,7 @@ function buildNotificationAuthorizationAddon() {
     addonDir: notificationAuthorizationAddonDir,
     label: "Native notification authorization addon",
     output: notificationAuthorizationOutput,
-    targetName: "comma_notification_authorization",
+    targetName: "tilde_notification_authorization",
   });
 }
 
@@ -461,19 +500,19 @@ function buildComputerUseHelper() {
           computerUsePackageScript,
           resolve(binDir, computerUseProductName),
           ...[
-            "ComputerUseHost_CommaComputerUseDaemon.bundle",
+            "ComputerUseHost_TildeComputerUseDaemon.bundle",
             "ComputerUseHost_CUShared.bundle",
             "ComputerUseHost_CUForeground.bundle",
             "PermissionFlow_PermissionFlow.bundle",
           ].map((name) => resolve(binDir, name)),
           resolve(
             packageDir,
-            "Sources/CommaComputerUseDaemon/Resources/panel-logo.png"
+            "Sources/TildeComputerUseDaemon/Resources/panel-logo.png"
           ),
         ]),
         bundleId: releaseConfig.appBundleId,
         displayName: releaseConfig.productName,
-        signingIdentity: process.env.COMMA_MACOS_DEV_SIGN_IDENTITY ?? "-",
+        signingIdentity: process.env.TILDE_MACOS_DEV_SIGN_IDENTITY ?? "-",
       },
       [computerUseAppPath]
     );
@@ -495,7 +534,7 @@ function buildComputerUseHelper() {
       "--display-name",
       `${releaseConfig.productName} Computer Use`,
       "--sign-identity",
-      process.env.COMMA_MACOS_DEV_SIGN_IDENTITY ?? "-",
+      process.env.TILDE_MACOS_DEV_SIGN_IDENTITY ?? "-",
       "--stop-running",
       ...(incremental ? ["--package-only"] : []),
     ],
@@ -512,10 +551,10 @@ function buildComputerUseHelper() {
 }
 
 const synchBinary = synchBinaryPath(appDir);
-// A CI host keeps pinned downloads across jobs (COMMA_TOOL_CACHE); the pinned
+// A CI host keeps pinned downloads across jobs (TILDE_TOOL_CACHE); the pinned
 // SHA-256 checks the archive either way.
-const synchArchiveCacheDir = process.env.COMMA_TOOL_CACHE
-  ? join(process.env.COMMA_TOOL_CACHE, "synchronicity")
+const synchArchiveCacheDir = process.env.TILDE_TOOL_CACHE
+  ? join(process.env.TILDE_TOOL_CACHE, "synchronicity")
   : resolve(appDir, ".native-cache", "synchronicity");
 const synchControlProto = resolve(
   appDir,
@@ -583,13 +622,13 @@ function findExtractedSynch(root: string): string | undefined {
  * against the SHA-256 pinned in `synch-release.ts` before anything in it is
  * trusted. The archive is cached beside the app so a rebuild is offline.
  *
- * `COMMA_SYNCH_BINARY` points at a locally built `synch` instead, for working
+ * `TILDE_SYNCH_BINARY` points at a locally built `synch` instead, for working
  * against an unreleased daemon.
  */
 async function fetchSynch() {
   mkdirSync(platformOutputDir, { recursive: true });
 
-  const override = process.env.COMMA_SYNCH_BINARY?.trim();
+  const override = process.env.TILDE_SYNCH_BINARY?.trim();
   const cache = installCache(
     "synch",
     override
@@ -599,10 +638,10 @@ async function fetchSynch() {
   );
   if (cache.reuse()) return;
   if (override) {
-    assertFile(override, "COMMA_SYNCH_BINARY");
+    assertFile(override, "TILDE_SYNCH_BINARY");
     placeSynchBinary(override);
     cache.save();
-    console.log(`synch copied from COMMA_SYNCH_BINARY (${override}).`);
+    console.log(`synch copied from TILDE_SYNCH_BINARY (${override}).`);
     return;
   }
 
@@ -631,7 +670,7 @@ async function fetchSynch() {
     );
   }
 
-  const extractDir = mkdtempSync(join(tmpdir(), "comma-synch-"));
+  const extractDir = mkdtempSync(join(tmpdir(), "tilde-synch-"));
   try {
     // bsdtar reads both the .tar.gz and the Windows .zip. On Windows that is System32's: the tar a Git Bash puts first
     // on PATH is GNU's, which reads `C:` as a host to connect to.
@@ -671,8 +710,8 @@ async function fetchWindowsComputerUse() {
     platform,
     arch,
     outputDir: driverDir,
-    cacheDir: process.env.COMMA_TOOL_CACHE
-      ? join(process.env.COMMA_TOOL_CACHE, "cua-driver")
+    cacheDir: process.env.TILDE_TOOL_CACHE
+      ? join(process.env.TILDE_TOOL_CACHE, "cua-driver")
       : resolve(appDir, ".native-cache", "cua-driver"),
   });
   cache.save();
@@ -682,6 +721,9 @@ function verifyNativeOutputs() {
   if (stationPlatform)
     assertFile(stationLauncher, `station ${platform}/${arch} launcher`);
   assertFile(synchBinary, `synch ${platform}/${arch} binary`);
+  if (platform === "win32" && !skipWindowsMicCapture) {
+    assertFile(windowsMicCaptureHostOutput, "Windows MicCaptureHost");
+  }
   if (platform !== "darwin") {
     return;
   }
@@ -690,7 +732,7 @@ function verifyNativeOutputs() {
   assertFile(micCaptureHostOutput, "Native MicCaptureHost");
   assertFile(quickChatHostOutput, "Native QuickChatHost");
   assertFile(macAppsHostOutput, "Native MacAppsHost");
-  assertFile(sleepGuardOutput, "Native CommaSleepGuard");
+  assertFile(sleepGuardOutput, "Native TildeSleepGuard");
   assertFile(sleepGuardAddonOutput, "Native sleep guard addon");
   assertFile(
     notificationAuthorizationOutput,
@@ -707,7 +749,7 @@ function verifyNativeOutputs() {
   );
 }
 
-/** The Comma station: prebuilt native parts and the TypeScript bundle (systems/station/scripts/bundle.sh). */
+/** The Tilde station: prebuilt native parts and the TypeScript bundle (systems/station/scripts/bundle.sh). */
 function bundleStation() {
   if (!stationPlatform) {
     console.log(
@@ -756,10 +798,10 @@ async function buildNative() {
     return;
   }
 
-  if (process.env.COMMA_SKIP_NATIVE_BUILD === "1") {
+  if (process.env.TILDE_SKIP_NATIVE_BUILD === "1") {
     mkdirSync(nativeDistRoot(appDir), { recursive: true });
     fetchStationMeshAddon();
-    console.log("Skipping native build because COMMA_SKIP_NATIVE_BUILD=1.");
+    console.log("Skipping native build because TILDE_SKIP_NATIVE_BUILD=1.");
     return;
   }
 
@@ -834,7 +876,10 @@ async function buildNative() {
   await fetchSynch();
   if (platform === "win32") await fetchWindowsComputerUse();
 
-  if (platform === "win32") buildWindowsQuickChat();
+  if (platform === "win32") {
+    buildWindowsQuickChat();
+    buildWindowsMicCaptureHost();
+  }
 
   if (platform !== "darwin") {
     console.log("Skipping macOS native build on non-macOS host.");

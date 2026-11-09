@@ -8,7 +8,7 @@ import {
   statusMenuHostFrameSchema,
   type StatusMenuClientFrame,
   type StatusMenuHostFrame,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NativeStatusMenuService,
@@ -20,13 +20,13 @@ vi.mock("electron-log/main", () => ({
 }));
 
 const menu = {
-  iconPath: "/resources/CommaTemplate.png",
+  iconPath: "/resources/TildeTemplate.png",
   rows: [
-    { id: "open-comma", kind: "item" as const, shortcut: "⌥ Space", title: "Open" },
+    { id: "open-tilde", kind: "item" as const, shortcut: "⌥ Space", title: "Open" },
     { kind: "separator" as const },
-    { id: "quit", kind: "item" as const, shortcut: "⌘ Q", title: "Quit Comma" },
+    { id: "quit", kind: "item" as const, shortcut: "⌘ Q", title: "Quit Tilde" },
   ],
-  toolTip: "Comma is running",
+  toolTip: "Tilde is running",
   width: 260,
 };
 
@@ -93,7 +93,7 @@ describe("NativeStatusMenuService", () => {
 
     // Two items never show together: the next helper waits for the first to end.
     service.showStatusMenu(menu, vi.fn(), vi.fn());
-    const latest = { ...menu, toolTip: "Comma is busy" };
+    const latest = { ...menu, toolTip: "Tilde is busy" };
     service.showStatusMenu(latest, vi.fn(), vi.fn());
     expect(hosts).toHaveLength(1);
     hosts[0]!.exit(0);
@@ -142,7 +142,7 @@ describe("NativeStatusMenuService", () => {
 function createService() {
   const hosts: FakeHost[] = [];
   const service = new NativeStatusMenuService({
-    resolveExecutablePath: () => "/helper/CommaMenuBarHost",
+    resolveExecutablePath: () => "/helper/TildeMenuBarHost",
     spawnHost: () => {
       const host = new FakeHost();
       hosts.push(host);

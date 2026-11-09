@@ -1,4 +1,4 @@
-// A station profile as the Profiles' logic takes it (systems/profiles: the one Comma's AccountPool runs too, through the
+// A station profile as the Profiles' logic takes it (systems/profiles: the one Tilde's AccountPool runs too, through the
 // mesh addon): stored in config.json as that Profile already, with its health (the accounts' check and allowance)
 // given as its status and quota.
 import { loadMesh } from "../mesh/native.ts";

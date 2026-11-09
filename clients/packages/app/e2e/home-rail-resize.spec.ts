@@ -11,7 +11,7 @@ function animationState(element: Element) {
 
 async function installBriefing(page: Page, paragraphs = 1) {
   await page.route(
-    /\/v1\/comma\/workspaces\/[^/]+\/recommendations(?:\?.*)?$/,
+    /\/v1\/tilde\/workspaces\/[^/]+\/recommendations(?:\?.*)?$/,
     async (route) => {
       await route.fulfill({
         json: {
@@ -80,12 +80,12 @@ test("window resizing reflows a long Home transcript without invalidating the wh
     await page.setViewportSize({ width: 1600, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-window-reflow@comma.local",
-      token: "comma_sess_home_window_reflow",
+      email: "home-window-reflow@tilde.local",
+      token: "tilde_sess_home_window_reflow",
     });
     await installBriefing(page, 12);
     await page.goto("/");
-    const column = page.locator(".comma-home-chat .comma-chat-column");
+    const column = page.locator(".tilde-home-chat .tilde-chat-column");
     await expect(
       column.getByRole("heading", { name: "Investigation 60", exact: true })
     ).toHaveCount(1);
@@ -159,8 +159,8 @@ test("Greeting previews fold and reveal Tasks before pointer release", async ({
     await page.setViewportSize({ width: 1440, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-live-fold@comma.local",
-      token: "comma_sess_home_live_fold",
+      email: "home-live-fold@tilde.local",
+      token: "tilde_sess_home_live_fold",
     });
     await installBriefing(page);
     // The clock starts before the page loads, so every fold frame the page
@@ -196,7 +196,7 @@ test("Greeting previews fold and reveal Tasks before pointer release", async ({
     // so the drag starts from widths that no longer move.
     expect(
       await layout.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue("--comma-home-tasks-fold")
+        getComputedStyle(element).getPropertyValue("--tilde-home-tasks-fold")
       )
     ).toBe("1");
     const width = () =>
@@ -282,8 +282,8 @@ test("Home rail seams resize, fold below 240 and expand from the indicator", asy
     await page.setViewportSize({ width: 1680, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-resize@comma.local",
-      token: "comma_sess_home_resize",
+      email: "home-resize@tilde.local",
+      token: "tilde_sess_home_resize",
     });
     await installBriefing(page, 12);
     await page.goto("/");
@@ -532,8 +532,8 @@ test("Home folds preserve content layout and scroll through expansion and revers
     await page.setViewportSize({ width: 1680, height: 640 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-fold-layout@comma.local",
-      token: "comma_sess_home_fold_layout",
+      email: "home-fold-layout@tilde.local",
+      token: "tilde_sess_home_fold_layout",
     });
     await installBriefing(page, 12);
     // A reader's fold is a spring stepped on frame callbacks, and a frame more
@@ -579,7 +579,7 @@ test("Home folds preserve content layout and scroll through expansion and revers
     // Continuous status effects belong to visible cards. Offscreen cards keep
     // their text and DOM so scrolling and keyboard navigation still work.
     const taskRail = page.getByTestId("home-tasks-rail");
-    const progress = taskRail.locator(".comma-shiny-text");
+    const progress = taskRail.locator(".tilde-shiny-text");
     const firstProgress = progress.first();
     const lastProgress = progress.last();
     await expect.poll(() => firstProgress.evaluate(animationState)).toBe("running");
@@ -735,13 +735,13 @@ test("Home folds preserve content layout and scroll through expansion and revers
           return {
             initialScroll: viewport.scrollTop,
             initialWidth: element.querySelector<HTMLElement>(
-              ".comma-home-rail-surface"
+              ".tilde-home-rail-surface"
             )!.offsetWidth,
           };
         });
         await rail.evaluate((element) => {
           (window as Window & { foldSurface?: Element }).foldSurface =
-            element.querySelector(".comma-home-rail-surface")!;
+            element.querySelector(".tilde-home-rail-surface")!;
         });
         const frames: { step: number; contentWidth: number; railWidth: number }[] = [];
         // 22 frames of 16 ms; an interrupted fold turns back three frames in.
@@ -753,7 +753,7 @@ test("Home folds preserve content layout and scroll through expansion and revers
               `[data-testid="${element.dataset.testid}-handle"]`
             )!;
             const surface = element.querySelector<HTMLElement>(
-              ".comma-home-rail-surface"
+              ".tilde-home-rail-surface"
             )!;
             const record: { step: number; contentWidth: number; railWidth: number }[] =
               [];
@@ -805,7 +805,7 @@ test("Home folds preserve content layout and scroll through expansion and revers
               '[data-slot="scroll-area-viewport"]'
             )!.scrollTop,
             sameSurface:
-              element.querySelector(".comma-home-rail-surface") ===
+              element.querySelector(".tilde-home-rail-surface") ===
               (window as Window & { foldSurface?: Element }).foldSurface,
             folded: element.dataset.folded,
           }))),
@@ -859,8 +859,8 @@ test("folding Greet reallocates constrained width to Tasks without remounting co
     await page.setViewportSize({ width: 1107, height: 640 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-linked-rails@comma.local",
-      token: "comma_sess_home_linked_rails",
+      email: "home-linked-rails@tilde.local",
+      token: "tilde_sess_home_linked_rails",
     });
     await installBriefing(page, 12);
     await page.goto("/");
@@ -884,7 +884,7 @@ test("folding Greet reallocates constrained width to Tasks without remounting co
         '[data-testid="home-greet-rail"]'
       )!;
       const greetSurface = greetRail.querySelector<HTMLElement>(
-        ".comma-home-rail-surface"
+        ".tilde-home-rail-surface"
       )!;
       const greetHandle = document.querySelector<HTMLButtonElement>(
         '[data-testid="home-greet-rail-handle"]'
@@ -893,10 +893,10 @@ test("folding Greet reallocates constrained width to Tasks without remounting co
         '[data-testid="home-tasks-rail"]'
       )!;
       const tasksSurface = tasksRail.querySelector<HTMLElement>(
-        ".comma-home-rail-surface"
+        ".tilde-home-rail-surface"
       )!;
       const tasksViewport = tasksRail.querySelector<HTMLElement>(
-        '.comma-home-tasks-panel[data-role="current"] [data-slot="scroll-area-viewport"]'
+        '.tilde-home-tasks-panel[data-role="current"] [data-slot="scroll-area-viewport"]'
       )!;
       const taskList = tasksRail.querySelector<HTMLElement>(
         '[data-testid="home-tasks-card-stack"]'
@@ -933,11 +933,11 @@ test("folding Greet reallocates constrained width to Tasks without remounting co
         initialScroll,
         sameDom:
           document.querySelector('[data-testid="home-greet-rail"]') === greetRail &&
-          greetRail.querySelector(".comma-home-rail-surface") === greetSurface &&
+          greetRail.querySelector(".tilde-home-rail-surface") === greetSurface &&
           document.querySelector('[data-testid="home-tasks-rail"]') === tasksRail &&
-          tasksRail.querySelector(".comma-home-rail-surface") === tasksSurface &&
+          tasksRail.querySelector(".tilde-home-rail-surface") === tasksSurface &&
           tasksRail.querySelector(
-            '.comma-home-tasks-panel[data-role="current"] [data-slot="scroll-area-viewport"]'
+            '.tilde-home-tasks-panel[data-role="current"] [data-slot="scroll-area-viewport"]'
           ) === tasksViewport &&
           tasksRail.querySelector('[data-testid="home-tasks-card-stack"]') ===
             taskList &&
@@ -982,14 +982,14 @@ test("expanded Home indicators hint on region entry without renewing on content 
     await page.setViewportSize({ width: 1680, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-region-hint@comma.local",
-      token: "comma_sess_home_region_hint",
+      email: "home-region-hint@tilde.local",
+      token: "tilde_sess_home_region_hint",
     });
     await installBriefing(page);
     await page.goto("/");
     await expect(page.getByTestId("home-tasks-rail-handle")).toBeVisible();
     await page.evaluate(() => {
-      document.documentElement.dataset.commaReducedMotion = "true";
+      document.documentElement.dataset.tildeReducedMotion = "true";
     });
     await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await page.clock.pauseAt(new Date("2026-01-02T00:00:00Z"));
@@ -1060,8 +1060,8 @@ test("collapsed Home indicators follow window mouse activity and one-second idle
     await page.setViewportSize({ width: 1680, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-indicators@comma.local",
-      token: "comma_sess_home_indicators",
+      email: "home-indicators@tilde.local",
+      token: "tilde_sess_home_indicators",
     });
     await page.goto("/");
     const handles = [
@@ -1070,7 +1070,7 @@ test("collapsed Home indicators follow window mouse activity and one-second idle
     ];
     await expect(handles[0]!).toBeVisible();
     await page.evaluate(() => {
-      document.documentElement.dataset.commaReducedMotion = "true";
+      document.documentElement.dataset.tildeReducedMotion = "true";
     });
     // Use one explicit clock origin; host and browser clocks can differ in CI.
     const clockStart = new Date("2026-01-01T00:00:00Z");

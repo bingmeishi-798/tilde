@@ -15,8 +15,8 @@ import type {
   ComputeNodeConfigureInput,
   ComputeNodeExpectedBinding,
   ComputeNodeState,
-} from "@comma/native-bridge";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import { canonicalizeSessionAudience } from "../session/credential";
 import {
   ComputeNodeService,
@@ -195,7 +195,7 @@ export class AccountComputeNodeService {
     if (!this.maintenance) throw new Error("Local Host maintenance is unavailable.");
     return this.maintenance.state();
   }
-  maintainHost(input: import("@comma/native-bridge").HostMaintenanceInput) {
+  maintainHost(input: import("@tilde/native-bridge").HostMaintenanceInput) {
     if (!this.maintenance) throw new Error("Local Host maintenance is unavailable.");
     return this.maintenance.maintain(input);
   }

@@ -3,13 +3,13 @@ import type {
   SessionLifecycleSnapshot,
   SessionOperationResult,
   TerminalSessionSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 
 /**
  * How a product request carries the current session: the credentials mode, the
  * lease's abort signal, its headers, and where a 401/409 rejection is reported.
  */
-export interface CommaApiSessionTransport {
+export interface TildeApiSessionTransport {
   readonly credentials: RequestCredentials;
   readonly signal: AbortSignal;
   applyHeaders(headers: Record<string, string>): void;
@@ -119,7 +119,7 @@ export interface SessionHostController {
     subscribe(listener: () => void): () => void;
   };
   dispose?(): void;
-  getProductTransport(): CommaApiSessionTransport | undefined;
+  getProductTransport(): TildeApiSessionTransport | undefined;
   initialize(): Promise<void>;
   recover(): Promise<void>;
 }

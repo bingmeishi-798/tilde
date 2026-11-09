@@ -4,7 +4,7 @@ defmodule SalixAgent.FileBackend do
 
   Normal paths are agent workspace files. `/.runtime/compaction-recovery.md` is
   a read-only runtime session file. `/.runtime/skills/...` is a skill projection
-  mount backed by SkillStore. `/drive/...` is the user's Comma Drive
+  mount backed by SkillStore. `/drive/...` is the user's Tilde Drive
   (`SalixAgent.DriveMount`), whose writes are applied as the tool runs and
   return no journal event.
   """

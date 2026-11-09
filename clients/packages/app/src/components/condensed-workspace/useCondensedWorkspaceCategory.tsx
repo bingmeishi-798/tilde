@@ -1,15 +1,15 @@
 import { useCallback, useState } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
-import { MoreHorizontalIcon, PlusIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
+import { MoreHorizontalIcon, PlusIcon } from "@tilde/ui/components/icons";
 import {
   type SettingsCategoryDefinition,
   type SettingsCategoryDetail,
-} from "@comma/ui/components/settings";
-import { type SettingsPanelItem } from "@comma/ui/components/settings-panel";
-import { useCall, useTopic } from "@comma/core-client";
-import type { CommaCondensedWorkspaceOperation } from "@comma/core/api-schemas";
+} from "@tilde/ui/components/settings";
+import { type SettingsPanelItem } from "@tilde/ui/components/settings-panel";
+import { useCall, useTopic } from "@tilde/core-client";
+import type { TildeCondensedWorkspaceOperation } from "@tilde/core/api-schemas";
 import { useWorkspacePreference } from "../activeWorkspace";
 
 type Editor = { id?: string; text: string };
@@ -20,7 +20,7 @@ type Editor = { id?: string; text: string };
  * on and edits the statements; Agents keep it current with their own tool.
  */
 export function useCondensedWorkspaceCategory(enabled: boolean) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const prefer = useWorkspacePreference();
   // The core reads it when the category opens, for the active workspace's Group.
@@ -49,7 +49,7 @@ export function useCondensedWorkspaceCategory(enabled: boolean) {
   }, []);
 
   const apply = useCallback(
-    (operations: CommaCondensedWorkspaceOperation[]) =>
+    (operations: TildeCondensedWorkspaceOperation[]) =>
       groupId
         ? run(() => call("condensedWorkspace.apply", { group: groupId, operations }))
         : undefined,

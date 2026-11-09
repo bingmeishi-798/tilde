@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.Comma.Auth" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Tilde.Auth" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/token_bg_brand_solid</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSurface">@color/token_bg_primary</item>
@@ -15,9 +15,9 @@
         <item name="android:windowLightStatusBar">@bool/auth_light_bars</item>
         <item name="android:windowLightNavigationBar">@bool/auth_light_bars</item>
         <item name="android:forceDarkAllowed">false</item>
-        <item name="textInputStyle">@style/Widget.Comma.AuthInput</item>
+        <item name="textInputStyle">@style/Widget.Tilde.AuthInput</item>
     </style>
-    <style name="Widget.Comma.AuthInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style name="Widget.Tilde.AuthInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundMode">outline</item>
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
@@ -33,7 +33,7 @@
     <item name="auth_code" type="id" />
     <item name="auth_primary" type="id" />
     <item name="auth_google" type="id" />
-    <string name="auth_welcome_title">欢迎使用 Comma</string>
+    <string name="auth_welcome_title">欢迎使用 Tilde</string>
     <string name="auth_welcome_subtitle">随时随地，和你的 agent 一起工作</string>
     <string name="auth_email">邮箱</string>
     <string name="auth_email_placeholder">你的邮箱地址</string>

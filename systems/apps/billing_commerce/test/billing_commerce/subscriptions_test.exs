@@ -21,7 +21,7 @@ defmodule BillingCommerce.SubscriptionsTest do
       SystemsRuntime.delete_env(:billing_commerce, :billing_source_typed_sink)
     end)
 
-    seed_package("comma_monthly", "comma")
+    seed_package("tilde_monthly", "tilde")
     seed_package("bridge_internal", "bridge")
     :ok
   end
@@ -32,7 +32,7 @@ defmodule BillingCommerce.SubscriptionsTest do
                subscription_attrs(%{
                  billing_account_id: "example-ba-wsp_sub_annual",
                  product_owner_id: "wsp_sub_annual",
-                 package_code: "comma_monthly",
+                 package_code: "tilde_monthly",
                  source_type: "stripe_subscription",
                  source_id: "sub_stripe_annual",
                  source_event_id: "evt_stripe_annual",
@@ -117,7 +117,7 @@ defmodule BillingCommerce.SubscriptionsTest do
                subscription_attrs(%{
                  billing_account_id: "example-ba-wsp_sub_retry",
                  product_owner_id: "wsp_sub_retry",
-                 package_code: "comma_monthly",
+                 package_code: "tilde_monthly",
                  source_type: "internal_subscription",
                  source_id: "internal_sub_retry",
                  source_event_id: "ops_internal_sub_retry",
@@ -145,7 +145,7 @@ defmodule BillingCommerce.SubscriptionsTest do
       purchase_attrs(%{
         billing_account_id: "example-ba-wsp_topup",
         product_owner_id: "wsp_topup",
-        package_code: "comma_monthly",
+        package_code: "tilde_monthly",
         source_id: "checkout_topup_1",
         source_event_id: "evt_checkout_topup_1",
         idempotency_key: "checkout:topup_1"
@@ -200,7 +200,7 @@ defmodule BillingCommerce.SubscriptionsTest do
   test "one-time purchase cannot mutate an existing account to another surface" do
     insert_billing_account!(
       "example-ba-wsp_existing_purchase",
-      "comma",
+      "tilde",
       "workspace",
       "wsp_existing"
     )
@@ -220,7 +220,7 @@ defmodule BillingCommerce.SubscriptionsTest do
     assert {:error, :billing_account_surface_mismatch} =
              Subscriptions.issue_one_time_purchase(attrs)
 
-    assert account_surface("example-ba-wsp_existing_purchase") == "comma"
+    assert account_surface("example-ba-wsp_existing_purchase") == "tilde"
     assert grant_count("example-ba-wsp_existing_purchase") == 0
   end
 
@@ -252,7 +252,7 @@ defmodule BillingCommerce.SubscriptionsTest do
   defp subscription_attrs(attrs) do
     Map.merge(
       %{
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         package_version: "2026-06",
         source_metadata: %{"source" => "test"}
@@ -264,7 +264,7 @@ defmodule BillingCommerce.SubscriptionsTest do
   defp purchase_attrs(attrs) do
     Map.merge(
       %{
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         package_version: "2026-06",
         source_type: "top_up",

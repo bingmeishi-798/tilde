@@ -1,13 +1,13 @@
-import type { ChatMessagePart } from "@comma/chat-contract";
-import { initializeCommaI18n } from "@comma/i18n";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { render, screen } from "@comma/test-utils/render";
+import type { ChatMessagePart } from "@tilde/chat-contract";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { MessageMacAppItemCards } from "../MacAppItemCards";
 
 beforeAll(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 
 const parts: ChatMessagePart[] = [

@@ -1,6 +1,6 @@
 export const channelSettingsRoute = "/settings?category=channels";
 
-/** The channels whose connect flow returns to Comma by `<scheme>://<channel>/return`. */
+/** The channels whose connect flow returns to Tilde by `<scheme>://<channel>/return`. */
 const returnChannels = new Set(["telegram", "linear"]);
 
 /** This is a navigation hint only; Settings reads the canonical binding. */

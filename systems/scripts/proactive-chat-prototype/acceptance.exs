@@ -51,9 +51,9 @@ defmodule MailAcceptance do
         else: nil
 
     for {app, repo, database} <- [
-          {:salix_store, SalixStore.Repo, "comma_mail_acceptance"},
-          {:comma_core, Comma.Repo, "comma_mail_acceptance_comma"},
-          {:billing_core, BillingCore.Repo, "comma_mail_acceptance_billing"}
+          {:salix_store, SalixStore.Repo, "tilde_mail_acceptance"},
+          {:tilde_core, Tilde.Repo, "tilde_mail_acceptance_tilde"},
+          {:billing_core, BillingCore.Repo, "tilde_mail_acceptance_billing"}
         ] do
       settings =
         Application.fetch_env!(app, repo)
@@ -89,22 +89,22 @@ defmodule MailAcceptance do
     for {key, value} <- [
           s3_backend: SalixStore.S3.AWS,
           s3_endpoint: "http://127.0.0.1:32790",
-          s3_bucket: "comma-proactive-acceptance",
+          s3_bucket: "tilde-proactive-acceptance",
           s3_access_key_id: "minioadmin",
           s3_secret_access_key: "minioadmin"
         ],
         do: Application.put_env(:salix_store, key, value)
 
-    Application.put_env(:comma_core, :selfhost, true)
+    Application.put_env(:tilde_core, :selfhost, true)
 
     Application.put_env(
-      :comma_core,
+      :tilde_core,
       Oban,
-      Application.fetch_env!(:comma_core, Oban) |> Keyword.put(:testing, :disabled)
+      Application.fetch_env!(:tilde_core, Oban) |> Keyword.put(:testing, :disabled)
     )
 
     Application.put_env(
-      :comma_core,
+      :tilde_core,
       :default_agent_template,
       Map.put(config["llm"], "template_id", "mail-acceptance-real")
     )
@@ -129,17 +129,17 @@ defmodule MailAcceptance do
           admin_cookie_origin: "http://127.0.0.1:4178",
           session_cookie: [secure: false]
         ],
-        do: Application.put_env(:comma_web, key, value)
+        do: Application.put_env(:tilde_web, key, value)
 
     Application.put_env(:salix_web, :port, 50367)
     Application.put_env(:salix_web, :site_rate_limit_redis_url, "redis://127.0.0.1:32786/1")
 
     unless Application.fetch_env!(:salix_store, SalixStore.Repo)[:database] ==
-             "comma_mail_acceptance",
+             "tilde_mail_acceptance",
            do: raise("unsafe database")
 
     if is_nil(saved), do: SalixStore.RepoTestSetup.ensure!()
-    {:ok, _} = Application.ensure_all_started(:comma_web)
+    {:ok, _} = Application.ensure_all_started(:tilde_web)
     {:ok, _} = Application.ensure_all_started(:salix_web)
 
     {:ok, _} =
@@ -184,25 +184,25 @@ defmodule MailAcceptance do
 
     {user, workspace} =
       if saved do
-        {:ok, workspace} = Comma.Workspaces.get(saved["workspace"])
-        {:ok, user} = Comma.Accounts.get_user(workspace["owner_user_id"])
+        {:ok, workspace} = Tilde.Workspaces.get(saved["workspace"])
+        {:ok, user} = Tilde.Accounts.get_user(workspace["owner_user_id"])
         {user, workspace}
       else
         {:ok, user} =
-          Comma.Accounts.create_user(%{
+          Tilde.Accounts.create_user(%{
             "email" => "acceptance-#{System.system_time(:microsecond)}@example.test",
             "name" => "Mail Acceptance"
           })
 
         {user,
-         Comma.WorkspaceTestSupport.create_ready_workspace!(user, %{
+         Tilde.WorkspaceTestSupport.create_ready_workspace!(user, %{
            "name" => "Mail acceptance",
            "vm" => %{"enabled" => false}
          })}
       end
 
-    {:ok, workspace} = CommaWeb.SalixClient.resolve_workspace_scope(workspace)
-    {:ok, _} = CommaWeb.SalixClient.ensure_group_router_conversation(workspace)
+    {:ok, workspace} = TildeWeb.SalixClient.resolve_workspace_scope(workspace)
+    {:ok, _} = TildeWeb.SalixClient.ensure_group_router_conversation(workspace)
     group = workspace["default_group_id"]
     secret = String.duplicate("m", 43)
 
@@ -214,13 +214,13 @@ defmodule MailAcceptance do
       })
 
     if is_nil(saved),
-      do: Comma.MemberSourceConsents.record(user, %{}, workspace["id"], "gmail", "ca_acceptance")
+      do: Tilde.MemberSourceConsents.record(user, %{}, workspace["id"], "gmail", "ca_acceptance")
 
-    {:ok, session} = Comma.Accounts.create_session(user["id"])
+    {:ok, session} = Tilde.Accounts.create_session(user["id"])
     update(&Map.merge(&1, %{group: group, user: user, workspace: workspace, secret: secret}))
 
     result = %{
-      api: CommaWeb.Application.base_url(),
+      api: TildeWeb.Application.base_url(),
       control: "http://127.0.0.1:#{port}",
       session: session["token"],
       group: group,
@@ -230,7 +230,7 @@ defmodule MailAcceptance do
 
     File.write!(@fixture, Jason.encode!(result))
     File.chmod!(@fixture, 0o600)
-    :ok = Oban.start_queue(Comma.Oban, queue: :comma_external, limit: 1)
+    :ok = Oban.start_queue(Tilde.Oban, queue: :tilde_external, limit: 1)
     IO.puts("MAIL_ACCEPTANCE_READY " <> Jason.encode!(Map.drop(result, [:session])))
   end
 

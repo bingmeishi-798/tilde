@@ -1,6 +1,6 @@
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { cx } from "@comma/ui/components/utils";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { cx } from "@tilde/ui/components/utils";
 import { Fragment, useCallback, type ReactNode } from "react";
 import {
   continuesTurnRole,
@@ -46,13 +46,13 @@ export function DefaultTurns({
   visibleTurns,
 }: ThreadTurnsProps & {
   anchoredTails: readonly AnchoredTail[] | undefined;
-  locale: CommaLocale;
+  locale: TildeLocale;
   registerLatestTurnBody: (node: HTMLElement | null) => void;
   registerLatestTurnShell: (node: HTMLElement | null) => void;
   scrollEnabled: boolean;
   showMessageActions: boolean;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const renderEntry = useCallback(
     (entry: ConversationEntry, turn: ConversationTurn) => {
       const row =
@@ -101,7 +101,7 @@ export function DefaultTurns({
         entry.message?.messageId === historyBoundaryMessageId
       ) {
         precedingRows.push(
-          <div className="comma-chat-history-gap" key="history-gap">
+          <div className="tilde-chat-history-gap" key="history-gap">
             {messagesApi.chat_reply_later_messages()}
           </div>
         );
@@ -153,8 +153,8 @@ export function DefaultTurns({
         return (
           <div
             className={cx(
-              "comma-chat-turn-shell",
-              isCurrent && scrollEnabled && "comma-chat-latest-turn"
+              "tilde-chat-turn-shell",
+              isCurrent && scrollEnabled && "tilde-chat-latest-turn"
             )}
             data-chat-turn-anchor="true"
             data-chat-latest-turn={isCurrent ? "true" : undefined}
@@ -170,7 +170,7 @@ export function DefaultTurns({
             ref={isCurrent ? registerLatestTurnShell : null}
           >
             <div
-              className="comma-chat-turn"
+              className="tilde-chat-turn"
               data-testid={isCurrent ? "chat-current-turn" : undefined}
               data-turn-key={turn.key}
               ref={isCurrent ? registerLatestTurnBody : null}
@@ -188,7 +188,7 @@ export function DefaultTurns({
       })}
       {conversationTurns.length === 0 && (afterMessages ?? anchoredTails) ? (
         <div
-          className="comma-chat-turn"
+          className="tilde-chat-turn"
           data-testid="chat-current-turn"
           data-turn-key={emptyThreadTurnKey}
         >

@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ChevronRightSmallIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ChevronRightSmallIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 
 /**
  * Where the list is inside the space: the space, then each folder entered.
@@ -18,7 +18,7 @@ export function DriveBreadcrumb({
   path: readonly string[];
   spaceName: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const crumbs = [spaceName, ...path];
   return (
     <nav

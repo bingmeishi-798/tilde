@@ -216,7 +216,7 @@ defmodule SalixWeb.ComputeProviders.Cloudflare do
   @spec get_record(String.t()) :: {:ok, map()} | {:error, :not_found | term()}
   def get_record(group_id), do: GroupCompute.group_workload(group_id)
 
-  @doc "Dispose of one failed temporary disk after the generation-aware Comma rollout completes."
+  @doc "Dispose of one failed temporary disk after the generation-aware Tilde rollout completes."
   def discard_failed_vm(group_id, expected, opts \\ []) when is_map(expected) do
     with {:ok, current} <- get_record(group_id),
          {:ok, cfg} <- cloudflare_config(current["tenant_id"]),
@@ -314,7 +314,7 @@ defmodule SalixWeb.ComputeProviders.Cloudflare do
   end
 
   defp authorized_profile_key(%{
-         "billing_owner" => %{"surface" => "comma", "vm_profile_key" => "cf-standard-1"}
+         "billing_owner" => %{"surface" => "tilde", "vm_profile_key" => "cf-standard-1"}
        }),
        do: {:ok, "cf-standard-1"}
 
@@ -324,7 +324,7 @@ defmodule SalixWeb.ComputeProviders.Cloudflare do
        do: {:ok, "cf-standard-2"}
 
   defp authorized_profile_key(%{"billing_owner" => %{"surface" => surface} = owner})
-       when surface in ["cue", "comma", "bridge"] and not is_map_key(owner, "vm_profile_key"),
+       when surface in ["cue", "tilde", "bridge"] and not is_map_key(owner, "vm_profile_key"),
        do: {:ok, "cf-standard-2"}
 
   defp authorized_profile_key(_), do: {:error, :vm_profile_authorization_required}

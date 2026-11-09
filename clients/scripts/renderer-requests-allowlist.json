@@ -1,5 +1,5 @@
 {
-  "//": "Renderer files that still make Comma API requests themselves. The client core (packages/core) takes them over phase by phase; this list only shrinks (check:foundation).",
+  "//": "Renderer files that still make Tilde API requests themselves. The client core (packages/core) takes them over phase by phase; this list only shrinks (check:foundation).",
   "requests": [
     "packages/app/src/components/chat/thread/attachments/images/readAttachmentImage.ts",
     "packages/app/src/components/file-preview/useMediaContextMenu.tsx",

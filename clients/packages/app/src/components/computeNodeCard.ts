@@ -1,8 +1,8 @@
-import type { ComputeNodeState, HostMaintenanceState } from "@comma/native-bridge";
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { ComputeNodeState, HostMaintenanceState } from "@tilde/native-bridge";
+import type { useTildeMessages } from "@tilde/i18n/react";
 import { computeProblemMessage } from "./useComputeNode";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** The four states a person sees for this Mac's compute environment. */
 export type ComputeCardKind = "not_enabled" | "preparing" | "available" | "attention";

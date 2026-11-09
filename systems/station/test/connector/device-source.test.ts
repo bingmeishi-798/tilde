@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { makeConnector } from "../../src/connector/connector.ts";
 
 test("TestDeviceSystemInfoReportsClientSource", () => {
-  for (const [namespace, want] of [["@comma-dev", "comma_dev"], ["@comma-staging", "comma_staging"], ["@comma", "comma"], ["", "connector"], ["private-profile", "connector"]]) {
+  for (const [namespace, want] of [["@tilde-dev", "tilde_dev"], ["@tilde-staging", "tilde_staging"], ["@tilde", "tilde"], ["", "connector"], ["private-profile", "connector"]]) {
     const info = makeConnector({ runtimeNamespace: namespace }).deviceSystemInfo();
     assert.equal(info.client_source, want, `namespace ${namespace}`);
     assert.ok(info.hostname, "host information missing");

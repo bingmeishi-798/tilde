@@ -1,5 +1,5 @@
-import type { ProfileValue } from "@comma/core/contract";
-import type { CoreClient } from "@comma/core-kernel/client";
+import type { ProfileValue } from "@tilde/core/contract";
+import type { CoreClient } from "@tilde/core-kernel/client";
 import { realMainClock, type MainClock } from "../../clock";
 
 /**

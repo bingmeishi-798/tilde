@@ -1,16 +1,16 @@
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
 import type {
-  BillingPlan as CommaBillingPlan,
+  BillingPlan as TildeBillingPlan,
   CreditAllowance,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import { panelTabButton } from "../panelTabButton";
 
 export type BillingPeriod = "month" | "year";
 
 export const billingPeriods: readonly BillingPeriod[] = ["month", "year"];
 
-export function formatPrice(plan: CommaBillingPlan, locale: string) {
+export function formatPrice(plan: TildeBillingPlan, locale: string) {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: plan.currency.toUpperCase(),
@@ -37,12 +37,12 @@ export function subscriptionStatusLabel(status: string, zh: boolean) {
 }
 
 /** "$20.00 / month" — the price as a plan row or the plan summary says it. */
-export function subscriptionPrice(plan: CommaBillingPlan, locale: string, zh: boolean) {
+export function subscriptionPrice(plan: TildeBillingPlan, locale: string, zh: boolean) {
   return `${formatPrice(plan, locale)} / ${billingPeriodLabel(plan.billing_period, zh)}`;
 }
 
 export function subscriptionPlanDetail(
-  plan: CommaBillingPlan,
+  plan: TildeBillingPlan,
   locale: string,
   number: Intl.NumberFormat,
   zh: boolean
@@ -54,8 +54,8 @@ export function subscriptionPlanDetail(
 }
 
 export function subscriptionActionLabel(
-  plan: CommaBillingPlan,
-  activePlan: CommaBillingPlan | undefined,
+  plan: TildeBillingPlan,
+  activePlan: TildeBillingPlan | undefined,
   zh: boolean
 ) {
   // The row already says the period twice (pill and price), so the button does not.

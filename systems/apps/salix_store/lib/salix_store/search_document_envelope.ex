@@ -1,6 +1,6 @@
 defmodule SalixStore.SearchDocumentEnvelope do
   @moduledoc """
-  Application-owned text, query, window, and snippet contract for Comma Task search.
+  Application-owned text, query, window, and snippet contract for Tilde Task search.
 
   Canonical text crosses this boundary once. The resulting envelope is the
   only shape accepted by full and incremental projection writers. PostgreSQL

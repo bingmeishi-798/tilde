@@ -1,46 +1,46 @@
-import { LEFT_RAIL_WIDTH } from "@comma/ui/components/left-rail";
+import { LEFT_RAIL_WIDTH } from "@tilde/ui/components/left-rail";
 import {
   RIGHT_SIDEBAR_DEFAULT_WIDTH,
   RIGHT_SIDEBAR_MAX_WIDTH,
   RIGHT_SIDEBAR_MIN_WIDTH,
-} from "@comma/ui/components/right-sidebar";
+} from "@tilde/ui/components/right-sidebar";
 
 // The app sidebar is a fixed icon rail beside the content panel; the window
 // bar above both spans the whole frame, so no shell width depends on sidebar
 // state.
-export const commaSidebarRailWidth = LEFT_RAIL_WIDTH;
-export const commaChatSidebarDefaultWidth = RIGHT_SIDEBAR_DEFAULT_WIDTH;
-export const commaChatSidebarMinWidth = RIGHT_SIDEBAR_MIN_WIDTH;
-export const commaChatSidebarMaxWidth = RIGHT_SIDEBAR_MAX_WIDTH;
-export const commaDefaultPrimaryContentMinWidth = 240;
+export const tildeSidebarRailWidth = LEFT_RAIL_WIDTH;
+export const tildeChatSidebarDefaultWidth = RIGHT_SIDEBAR_DEFAULT_WIDTH;
+export const tildeChatSidebarMinWidth = RIGHT_SIDEBAR_MIN_WIDTH;
+export const tildeChatSidebarMaxWidth = RIGHT_SIDEBAR_MAX_WIDTH;
+export const tildeDefaultPrimaryContentMinWidth = 240;
 // Home keeps its chat column at least this wide; below that the rails are
-// eaten by the drag (see .comma-home-layout in styles.css) and the Chat Sidebar
+// eaten by the drag (see .tilde-home-layout in styles.css) and the Chat Sidebar
 // yields once the route would drop below chat-min plus the layout's two
 // gutters.
-export const commaHomeChatMinWidth = 393;
-export const commaHomeLayoutGutter = 16;
-export const commaHomeContentMinWidth =
-  commaHomeChatMinWidth + commaHomeLayoutGutter * 2;
+export const tildeHomeChatMinWidth = 393;
+export const tildeHomeLayoutGutter = 16;
+export const tildeHomeContentMinWidth =
+  tildeHomeChatMinWidth + tildeHomeLayoutGutter * 2;
 // Home rails may shrink below their preferred width without squeezing chat.
-export const commaHomeRailMinWidth = 240;
-export const commaHomeGreetPreferredMinWidth = 300;
-export const commaHomeTasksPreferredWidth = 300;
-export const commaHomeGreetFoldWidth =
-  commaHomeContentMinWidth + commaHomeRailMinWidth + commaHomeLayoutGutter;
-export const commaHomeTasksFoldWidth =
-  commaHomeGreetFoldWidth + commaHomeGreetPreferredMinWidth + commaHomeLayoutGutter;
+export const tildeHomeRailMinWidth = 240;
+export const tildeHomeGreetPreferredMinWidth = 300;
+export const tildeHomeTasksPreferredWidth = 300;
+export const tildeHomeGreetFoldWidth =
+  tildeHomeContentMinWidth + tildeHomeRailMinWidth + tildeHomeLayoutGutter;
+export const tildeHomeTasksFoldWidth =
+  tildeHomeGreetFoldWidth + tildeHomeGreetPreferredMinWidth + tildeHomeLayoutGutter;
 
 /**
  * The widest Greeting a drag or key step may reach: the chat column keeps its
  * 393px floor beside the Tasks track as it is at rest (styles.css,
- * `.comma-home-layout`). With Tasks open that is its preferred width plus
+ * `.tilde-home-layout`). With Tasks open that is its preferred width plus
  * gutter, unless Greeting already squeezes it, and then Greeting keeps its
  * current width. With Tasks shut only its shell clearance stays.
  *
  * Every input is a settled value, so a seam grabbed while a fold or the Chat
  * Sidebar is still moving gets the same bound as one grabbed after it.
  */
-export function commaHomeGreetMaxWidth({
+export function tildeHomeGreetMaxWidth({
   routeWidth,
   greetWidth,
   tasks,
@@ -49,23 +49,23 @@ export function commaHomeGreetMaxWidth({
   greetWidth: number;
   tasks: { shut: boolean; width: number; clearance: number };
 }) {
-  const spare = routeWidth - commaHomeContentMinWidth - commaHomeLayoutGutter;
+  const spare = routeWidth - tildeHomeContentMinWidth - tildeHomeLayoutGutter;
   return Math.max(
-    commaHomeRailMinWidth,
+    tildeHomeRailMinWidth,
     tasks.shut
       ? spare - tasks.clearance
-      : Math.max(greetWidth, spare - tasks.width - commaHomeLayoutGutter)
+      : Math.max(greetWidth, spare - tasks.width - tildeHomeLayoutGutter)
   );
 }
 
-export type CommaHomeRailName = "greet" | "tasks";
+export type TildeHomeRailName = "greet" | "tasks";
 
-export interface CommaHomeRailFolds {
+export interface TildeHomeRailFolds {
   greet: boolean;
   tasks: boolean;
 }
 
-export const commaHomeRailFoldsOpen: CommaHomeRailFolds = {
+export const tildeHomeRailFoldsOpen: TildeHomeRailFolds = {
   greet: false,
   tasks: false,
 };
@@ -76,9 +76,9 @@ export const commaHomeRailFoldsOpen: CommaHomeRailFolds = {
  * both causes before it assigns space. Both use the same fold transition.
  */
 export function mergeHomeRailFolds(
-  folds: CommaHomeRailFolds,
-  collapsed: CommaHomeRailFolds
-): CommaHomeRailFolds {
+  folds: TildeHomeRailFolds,
+  collapsed: TildeHomeRailFolds
+): TildeHomeRailFolds {
   if (!collapsed.greet && !collapsed.tasks) return folds;
   return {
     greet: folds.greet || collapsed.greet,
@@ -100,18 +100,18 @@ export function mergeHomeRailFolds(
 export function resolveHomeRailFolds({
   previous,
   routeWidth,
-  greetWidth = commaHomeGreetPreferredMinWidth,
+  greetWidth = tildeHomeGreetPreferredMinWidth,
   greetCollapsed = false,
 }: {
   greetWidth?: number;
   greetCollapsed?: boolean;
-  previous: CommaHomeRailFolds;
+  previous: TildeHomeRailFolds;
   routeWidth: number;
-}): CommaHomeRailFolds {
-  const greet = routeWidth < commaHomeGreetFoldWidth;
+}): TildeHomeRailFolds {
+  const greet = routeWidth < tildeHomeGreetFoldWidth;
   const tasks =
     routeWidth <
-    commaHomeGreetFoldWidth + (greetCollapsed ? 0 : greetWidth + commaHomeLayoutGutter);
+    tildeHomeGreetFoldWidth + (greetCollapsed ? 0 : greetWidth + tildeHomeLayoutGutter);
   if (greet === previous.greet && tasks === previous.tasks) return previous;
   return { greet, tasks };
 }
@@ -133,7 +133,7 @@ export function chatSidebarMaxWidthForFrame({
 }) {
   if (frameWidth <= 0) return undefined;
   return Math.max(
-    commaChatSidebarMinWidth,
+    tildeChatSidebarMinWidth,
     Math.floor(frameWidth - appSidebarFloor - primaryContentMinWidth)
   );
 }
@@ -154,12 +154,12 @@ export function railFitsFrame({
   primaryContentMinWidth: number;
 }) {
   if (frameWidth <= 0) return true;
-  const trailingMinWidth = chatSidebarOpen ? commaChatSidebarMinWidth : 0;
+  const trailingMinWidth = chatSidebarOpen ? tildeChatSidebarMinWidth : 0;
   return (
-    frameWidth >= commaSidebarRailWidth + primaryContentMinWidth + trailingMinWidth
+    frameWidth >= tildeSidebarRailWidth + primaryContentMinWidth + trailingMinWidth
   );
 }
 
-export const commaInboxConversationRailWidth = 320;
+export const tildeInboxConversationRailWidth = 320;
 /** Drive's space rail; the file list keeps the default minimum beside it. */
-export const commaDriveSpaceRailWidth = 320;
+export const tildeDriveSpaceRailWidth = 320;

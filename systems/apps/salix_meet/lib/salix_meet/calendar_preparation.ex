@@ -1,16 +1,16 @@
 defmodule SalixMeet.CalendarPreparation do
-  @moduledoc "Owns only the Comma preparation block inside a calendar description."
+  @moduledoc "Owns only the Tilde preparation block inside a calendar description."
 
-  @block_begin "<!-- comma:meeting-preparation:begin -->"
-  @block_end "<!-- comma:meeting-preparation:end -->"
-  # Blocks written before the Cue → Comma rename (#2210) carry these markers.
+  @block_begin "<!-- tilde:meeting-preparation:begin -->"
+  @block_end "<!-- tilde:meeting-preparation:end -->"
+  # Blocks written before the Cue → Tilde rename (#2210) carry these markers.
   # They are still ours: the next writeback replaces them.
   @legacy_block_begin "<!-- cue:meeting-preparation:begin -->"
   @legacy_block_end "<!-- cue:meeting-preparation:end -->"
   @max_report_bytes 16_000
   @max_description_bytes 128_000
 
-  @doc "Preserve all bytes outside the single Comma block; reject ambiguous boundaries."
+  @doc "Preserve all bytes outside the single Tilde block; reject ambiguous boundaries."
   def merge(description, report)
       when is_binary(description) and is_binary(report) and
              byte_size(description) <= @max_description_bytes and

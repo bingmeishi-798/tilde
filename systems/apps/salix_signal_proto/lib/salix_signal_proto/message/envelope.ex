@@ -5,7 +5,7 @@ defmodule SalixSignalProto.Message.Envelope do
   `decode/1` keeps the fields a receiver uses and prefers the binary service
   ID and GUID fields (19 to 22) over the legacy strings (9, 11, 13, 15).
   Urgent is true when field 14 is absent. `encode/1` writes fields in
-  ascending order, as the service does; Comma uses it only for test servers.
+  ascending order, as the service does; Tilde uses it only for test servers.
 
   Envelope kinds (§3.2):
 
@@ -140,7 +140,7 @@ defmodule SalixSignalProto.Message.Envelope do
     * `:unknown_kind`: kind 0, a reserved kind, or an unknown kind;
     * `:wrong_destination`: the destination is absent or is neither the ACI
       nor the PNI;
-    * `:story`: the story flag is set (Comma ignores stories);
+    * `:story`: the story flag is set (Tilde ignores stories);
     * `:sealed_to_pni`: a sealed-sender envelope addressed to the PNI;
     * `:missing_source`: an identified envelope without a valid source ACI
       and device;

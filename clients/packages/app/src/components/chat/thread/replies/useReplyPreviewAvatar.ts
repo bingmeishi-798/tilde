@@ -1,8 +1,8 @@
 import { useContext, useMemo } from "react";
-import type { CommaConversationKind } from "@comma/core/api-schemas";
-import { CommaAuthContext } from "../../../auth-context";
+import type { TildeConversationKind } from "@tilde/core/api-schemas";
+import { TildeAuthContext } from "../../../auth-context";
 import { useProfileAvatarUrl } from "../../../useProfileAvatarUrl";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import type { MessageReply } from "./messageRelationships";
 
 export function useReplyPreviewAvatar({
@@ -11,12 +11,12 @@ export function useReplyPreviewAvatar({
   messageById,
   replies,
 }: {
-  conversationKind: CommaConversationKind;
+  conversationKind: TildeConversationKind;
   defaultAssistantActorRole: ChatMessage["actorRole"];
   messageById: ReadonlyMap<string, ChatMessage>;
   replies: ReadonlyMap<string, MessageReply>;
 }) {
-  const auth = useContext(CommaAuthContext);
+  const auth = useContext(TildeAuthContext);
   // One profile image request per transcript, shared by all its user previews.
   const hasUserReplyPreview =
     defaultAssistantActorRole !== "router" &&

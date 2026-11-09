@@ -9,7 +9,7 @@ defmodule SystemsObservability.BanditInstrumentation do
   that handler observes them.
   """
 
-  @upstream_handler :comma_bandit_upstream_config
+  @upstream_handler :tilde_bandit_upstream_config
   @upstream_id {OpentelemetryBandit, @upstream_handler}
   @handler_id {__MODULE__, :request}
   @events [

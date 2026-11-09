@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
+import localGroupSelectors from "../../vite/tilde-tailwind";
 
 /** Phoenix serves the built SPA from priv/static/bft (gitignored). */
 export const bftOutDir = "../../../systems/apps/bridge_for_teams_web/priv/static/bft";
@@ -14,8 +14,8 @@ export function createBftViteConfig(command: "build" | "serve") {
     base: command === "build" ? "/bft/" : "/",
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve("../../packages/ui/src/styles.css"),
-        "@comma/ui": resolve("../../packages/ui/src"),
+        "@tilde/ui/styles.css": resolve("../../packages/ui/src/styles.css"),
+        "@tilde/ui": resolve("../../packages/ui/src"),
       },
     },
     plugins: [react(), tailwindcss(), localGroupSelectors()],

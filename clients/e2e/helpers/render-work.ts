@@ -24,7 +24,7 @@ export type ReactRenderWork = {
 declare global {
   interface Window {
     /** Installed by `installReactRenderCounter`. */
-    commaRenderWork?: {
+    tildeRenderWork?: {
       start(): void;
       /** The work so far, while recording continues. */
       peek(): ReactRenderWork;
@@ -97,7 +97,7 @@ export async function installReactRenderCounter(
         renderers: new Map(),
         supportsFiber: true,
       },
-      commaRenderWork: {
+      tildeRenderWork: {
         start() {
           seen = new WeakSet();
           keys = new Map(attributes.map((attribute) => [attribute, new Set()]));
@@ -135,9 +135,9 @@ export async function reactRenderWork(
   page: Page,
   action: () => Promise<unknown>
 ): Promise<ReactRenderWork> {
-  await page.evaluate(() => window.commaRenderWork!.start());
+  await page.evaluate(() => window.tildeRenderWork!.start());
   await action();
-  return page.evaluate(() => window.commaRenderWork!.stop());
+  return page.evaluate(() => window.tildeRenderWork!.stop());
 }
 
 export type BrowserRenderWork = {

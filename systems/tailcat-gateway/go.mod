@@ -1,4 +1,4 @@
-module github.com/comma/salix-tailcat-gateway
+module github.com/tilde/salix-tailcat-gateway
 
 go 1.27.1
 

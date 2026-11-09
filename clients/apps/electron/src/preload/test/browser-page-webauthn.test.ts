@@ -91,7 +91,7 @@ function installElectronWebAuthn({
     context
   );
   return {
-    broker: runInContext("globalThis.__commaPasskeys", context) as Broker | undefined,
+    broker: runInContext("globalThis.__tildePasskeys", context) as Broker | undefined,
     credentialType: FakePublicKeyCredential,
     credentials: new FakeCredentialsContainer() as CredentialsContainer,
     nativeCreate,

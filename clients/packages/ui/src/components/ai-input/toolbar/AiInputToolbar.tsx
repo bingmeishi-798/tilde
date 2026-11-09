@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import { ChevronDownIcon, PlusIcon, ShieldCheckIcon } from "../../icons";
 import { Tooltip } from "../../tooltip";
@@ -55,7 +55,7 @@ export const AiInputToolbar = (props: AiInputToolbarProps) => {
     voice,
     voiceLevel,
   } = props;
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { attachTooltipSuppressed } = attachTooltip;
   const { isVoiceRecording } = voice;
 

@@ -14,9 +14,9 @@ import type {
   HostError,
   Sql,
   SqlValue,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Cause, Duration, Effect, Exit, type Clock, type Scope } from "effect";
-import { utf8 } from "@comma/core-kernel";
+import { utf8 } from "@tilde/core-kernel";
 import {
   HostUnsupported,
   type ApiResponse,

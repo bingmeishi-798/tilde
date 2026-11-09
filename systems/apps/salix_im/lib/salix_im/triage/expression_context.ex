@@ -8,7 +8,7 @@ defmodule SalixIM.Triage.ExpressionContext do
   aliases, errors, credentials, and other values never enter the result.
   """
 
-  @schema "comma.triage-expression-context.v1"
+  @schema "tilde.triage-expression-context.v1"
   @max_custom_emojis 256
   @max_observed_messages 200
   @max_reactions_per_message 64

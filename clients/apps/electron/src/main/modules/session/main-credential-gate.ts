@@ -9,7 +9,7 @@ import {
   type SessionLifecycleSnapshot,
   type SessionPresenceExpectation,
   type SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import {
   canonicalizeSessionAudience,
   secureSessionActiveCredentialSchema,

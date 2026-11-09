@@ -1,5 +1,5 @@
 /**
- * Brand and status palettes — Comma Design System.
+ * Brand and status palettes — Tilde Design System.
  * Source: Figma "Colors" page (node 1023:36350).
  */
 export const brand = {

@@ -33,7 +33,7 @@ defmodule SalixWeb.CodingSandboxesTest do
 
     def repo(_token, _owner, _name), do: {:error, :not_found}
 
-    def pull_request("ghu_group_token", "acme", "api", "comma/code"),
+    def pull_request("ghu_group_token", "acme", "api", "tilde/code"),
       do:
         {:ok,
          %{
@@ -187,7 +187,7 @@ defmodule SalixWeb.CodingSandboxesTest do
           {:ok,
            %{
              "base" => "main",
-             "branch" => "comma/code",
+             "branch" => "tilde/code",
              "truncated" => false,
              "commits" => [],
              "uncommitted" => false,
@@ -327,10 +327,10 @@ defmodule SalixWeb.CodingSandboxesTest do
           "owner" => "acme",
           "name" => "api",
           "base_ref" => "main",
-          "branch" => "comma/code"
+          "branch" => "tilde/code"
         }
       },
-      repo: %{"owner" => "acme", "name" => "api", "base_ref" => "main", "branch" => "comma/code"}
+      repo: %{"owner" => "acme", "name" => "api", "base_ref" => "main", "branch" => "tilde/code"}
     }
 
     start_supervised!(SalixWeb.L4ESRecent)
@@ -368,7 +368,7 @@ defmodule SalixWeb.CodingSandboxesTest do
   # The Task's sandbox in L4ES; a stopped one keeps its name as its disk's.
   defp sandbox_path(r) do
     spec = workload(r).spec
-    "/api/workspaces/comma:#{r.group_id}/sandboxes/#{spec["sandbox"] || spec["disk"]}"
+    "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{spec["sandbox"] || spec["disk"]}"
   end
 
   defp workload(r) do
@@ -473,11 +473,11 @@ defmodule SalixWeb.CodingSandboxesTest do
 
     {:ok, task} = SalixIM.Conversations.get_group_conversation(r.group_id, id)
     branch = task["repo"]["branch"]
-    assert "comma/" <> suffix = branch
+    assert "tilde/" <> suffix = branch
     assert suffix != ""
     created = %{r | conversation_id: id}
     w = due!(created)
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
 
     assert Answers.sandbox(path)["github"] == %{
              "repos" => %{"acme/api" => "write"},
@@ -495,7 +495,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     assert :ok = CodingSandboxes.reserve(r)
     w = due!(r)
     assert w.spec["state"] == "starting"
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes"
     assert_received {:l4es, "POST", ^path, _, body}
     assert Map.keys(body["secrets"]) == ["SALIX_WORKLOAD_CREDENTIAL"]
     refute Map.has_key?(body, "github")
@@ -539,7 +539,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     refute task["repo"]
     created = %{r | conversation_id: id}
     w = due!(created)
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
     refute Map.has_key?(Answers.sandbox(path), "github")
     refute Map.has_key?(w.spec["start"], "repo")
   end
@@ -549,12 +549,12 @@ defmodule SalixWeb.CodingSandboxesTest do
     {router, r} = router_task!(r)
     :ok = CodingSandboxes.reserve(r)
     w = due!(r)
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
     assert_received {:l4es, "POST", _, _, _}
 
     github = %{
       "repos" => %{"acme/api" => "write", "acme/docs" => "read"},
-      "push_refs" => ["refs/heads/comma/code"],
+      "push_refs" => ["refs/heads/tilde/code"],
       "anonymous" => false
     }
 
@@ -585,7 +585,7 @@ defmodule SalixWeb.CodingSandboxesTest do
        %{reservation: r} do
     {router, r} = router_task!(r)
     stopped!(r)
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes/#{workload(r).spec["disk"]}"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{workload(r).spec["disk"]}"
 
     assert {:ok, %{"github" => false, "updated" => true}} = update_github(router, r, false)
     assert_received {:l4es, "PATCH", ^path, _, %{"github" => false}}
@@ -602,7 +602,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     refute_received {:l4es, "PATCH", _, _, _}
 
     w = due!(r)
-    path = "/api/workspaces/comma:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
+    path = "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{w.spec["sandbox"]}"
     original = Answers.sandbox(path)["github"]
     Answers.push("PATCH", 400, %{"error" => "Invalid GitHub ACL."})
     assert {:error, error} = update_github(router, r, %{"repos" => %{"acme/api" => "admin"}})
@@ -667,7 +667,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     assert :ok = CodingSandboxes.reserve(r)
     w = due!(r)
     group = r.group_id
-    path = "/api/workspaces/comma:#{group}/sandboxes"
+    path = "/api/workspaces/tilde:#{group}/sandboxes"
     name = CodingSandboxes.sandbox_name("cnv_code", 1)
 
     assert_received {:signed, %{workspace_id: ^group}}
@@ -676,7 +676,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     assert body["name"] == name
     assert body["keep"] == true
     assert body["semi_persistent"] == true
-    assert body["image"] == "comma-coding"
+    assert body["image"] == "tilde-coding"
     # The token goes to L4ES's proxy, not into the sandbox: the Task's
     # repository, pushes to its branch only.
     assert Map.keys(body["secrets"]) == ["SALIX_WORKLOAD_CREDENTIAL"]
@@ -684,10 +684,10 @@ defmodule SalixWeb.CodingSandboxesTest do
 
     assert body["github"] == %{
              "repos" => %{"acme/api" => "write"},
-             "push_refs" => ["refs/heads/comma/code"]
+             "push_refs" => ["refs/heads/tilde/code"]
            }
 
-    assert body["env"]["COMMA_GIT_USER_NAME"] == "octo"
+    assert body["env"]["TILDE_GIT_USER_NAME"] == "octo"
     # What a later start of the same sandbox asks again: nothing of the generation.
     assert body["metadata"] == %{"task" => "cnv_code", "workload" => w.id}
 
@@ -701,25 +701,25 @@ defmodule SalixWeb.CodingSandboxesTest do
     assert w.spec["state"] == "starting"
   end
 
-  test "it commits as the Comma user who owns the Task, else as the GitHub account",
+  test "it commits as the Tilde user who owns the Task, else as the GitHub account",
        %{reservation: r} do
     SystemsRuntime.put_env(:salix_web, :coding_git_author, Author)
     group = r.group_id
-    path = "/api/workspaces/comma:#{group}/sandboxes"
+    path = "/api/workspaces/tilde:#{group}/sandboxes"
 
     # The owner the Task was made for.
     :ok = CodingSandboxes.reserve(Map.put(r, :requester, "usr_ann"))
     due!(r)
     assert_received {:l4es, "POST", ^path, _, body}
-    assert body["env"]["COMMA_GIT_USER_NAME"] == "Ann Lee"
-    assert body["env"]["COMMA_GIT_USER_EMAIL"] == "ann@example.com"
+    assert body["env"]["TILDE_GIT_USER_NAME"] == "Ann Lee"
+    assert body["env"]["TILDE_GIT_USER_EMAIL"] == "ann@example.com"
 
     # A Task made with no requester: its conversation's owner.
     other = %{r | conversation_id: "cnv_other", device_id: Store.device_id("cnv_other")}
     :ok = CodingSandboxes.reserve(other)
     due!(other)
     assert_received {:l4es, "POST", ^path, _, body}
-    assert body["env"]["COMMA_GIT_USER_EMAIL"] == "owner@example.com"
+    assert body["env"]["TILDE_GIT_USER_EMAIL"] == "owner@example.com"
   end
 
   test "with a release's image manifest, the workspace gets that image, its older ones removed",
@@ -732,8 +732,8 @@ defmodule SalixWeb.CodingSandboxesTest do
     config = SystemsRuntime.get_env(:salix_web, :l4es)
     SystemsRuntime.put_env(:salix_web, :l4es, Keyword.put(config, :image_manifest, manifest))
     sha = String.duplicate("ab", 32)
-    name = "comma-" <> String.slice(sha, 0, 12)
-    images = "/api/workspaces/comma:#{r.group_id}/images"
+    name = "tilde-" <> String.slice(sha, 0, 12)
+    images = "/api/workspaces/tilde:#{r.group_id}/images"
 
     # Not published yet: the sandbox waits, and says why.
     :ok = CodingSandboxes.reserve(r)
@@ -757,12 +757,12 @@ defmodule SalixWeb.CodingSandboxesTest do
     Answers.push({"GET", manifest_path}, 200, %{"rootfs_sha256" => sha, "verity" => verity})
 
     Answers.push({"GET", images}, 200, %{
-      "images" => [%{"name" => "comma-0123456789ab", "sha256" => "00"}]
+      "images" => [%{"name" => "tilde-0123456789ab", "sha256" => "00"}]
     })
 
     due!(r)
     assert_received {:l4es, "DELETE", path, _, _}
-    assert path == images <> "/comma-0123456789ab"
+    assert path == images <> "/tilde-0123456789ab"
 
     assert_received {:l4es, "POST", ^images, _,
                      %{"name" => ^name, "url" => url, "sha256" => ^sha, "verity" => ^verity}}
@@ -798,12 +798,12 @@ defmodule SalixWeb.CodingSandboxesTest do
        %{reservation: r} do
     SystemsRuntime.put_env(:salix_web, :coding_members, Members)
     :ok = CodingSandboxes.reserve(r)
-    members = "/api/workspaces/comma:#{r.group_id}/members"
+    members = "/api/workspaces/tilde:#{r.group_id}/members"
 
     Answers.push({"GET", members}, 200, %{
       "members" => [
-        %{"provider" => "comma", "subject" => "usr_gone"},
-        %{"provider" => "comma", "subject" => "usr_kept"}
+        %{"provider" => "tilde", "subject" => "usr_gone"},
+        %{"provider" => "tilde", "subject" => "usr_kept"}
       ]
     })
 
@@ -815,7 +815,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     assert_received {:l4es, "DELETE", path, _, _}
     assert path == members <> "/usr_gone"
     refute_received {:l4es, "POST", ^members, _, %{"subject" => "usr_kept"}}
-    assert_received {:l4es, "POST", "/api/workspaces/comma:" <> _, _, %{"name" => _}}
+    assert_received {:l4es, "POST", "/api/workspaces/tilde:" <> _, _, %{"name" => _}}
     assert w.spec["created"] == true
 
     # The same members, synced lately: nothing is asked again; others are synced.
@@ -825,7 +825,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     refute_received {:l4es, "GET", ^members, _, _}
 
     Answers.push({"GET", members}, 200, %{
-      "members" => [%{"provider" => "comma", "subject" => "usr_kept"}]
+      "members" => [%{"provider" => "tilde", "subject" => "usr_kept"}]
     })
 
     assert :ok = SalixWeb.L4ES.set_members(r.group_id, [%{subject: "usr_kept"}])
@@ -836,19 +836,19 @@ defmodule SalixWeb.CodingSandboxesTest do
     SystemsRuntime.put_env(:salix_web, :coding_members, Members)
     :ok = CodingSandboxes.reserve(r)
 
-    Answers.push({"GET", "/api/workspaces/comma:#{r.group_id}/members"}, 503, %{
+    Answers.push({"GET", "/api/workspaces/tilde:#{r.group_id}/members"}, 503, %{
       "error" => "unavailable"
     })
 
     w = due!(r)
-    assert_received {:l4es, "POST", "/api/workspaces/comma:" <> _, _, %{"name" => _}}
+    assert_received {:l4es, "POST", "/api/workspaces/tilde:" <> _, _, %{"name" => _}}
     assert w.spec["created"] == true
   end
 
   test "a coding Task's terminal link names the sandbox its creates make", %{reservation: r} do
     :ok = CodingSandboxes.reserve(r)
     name = CodingSandboxes.sandbox_name("cnv_code", 1)
-    url = "https://l4es.test/t/comma:#{r.group_id}/#{name}"
+    url = "https://l4es.test/t/tilde:#{r.group_id}/#{name}"
 
     assert CodingSandboxes.terminal_urls(r.group_id, ["cnv_code", "cnv_none"]) == %{
              "cnv_code" => url
@@ -1291,7 +1291,7 @@ defmodule SalixWeb.CodingSandboxesTest do
     connect!(r)
 
     path =
-      "/api/workspaces/comma:#{r.group_id}/sandboxes/#{workload(r).spec["sandbox"]}/github_token"
+      "/api/workspaces/tilde:#{r.group_id}/sandboxes/#{workload(r).spec["sandbox"]}/github_token"
 
     # Not due yet: the next check is when it is, before the usual 5 minutes.
     w = due!(r)

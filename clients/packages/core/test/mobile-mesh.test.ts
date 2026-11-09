@@ -1,6 +1,6 @@
-import { HostError } from "@comma/core-kernel";
-import type { BiStream, MeshConnection } from "@comma/mesh";
-import type { MemoryEndpoint, MemoryMesh } from "@comma/mesh/testing";
+import { HostError } from "@tilde/core-kernel";
+import type { BiStream, MeshConnection } from "@tilde/mesh";
+import type { MemoryEndpoint, MemoryMesh } from "@tilde/mesh/testing";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { mobileStations, type MeshOps } from "../src/hosts/mobile-mesh.ts";
@@ -113,7 +113,7 @@ describe("A phone's stations", () => {
             body.push(chunk);
           const via = yield* links.nextVia("st_a", null);
           yield* links.relay!(WS, {
-            url: "wss://api.example.test/v1/comma/station-relay",
+            url: "wss://api.example.test/v1/tilde/station-relay",
             ticket: "t.secret",
           });
           return {
@@ -139,7 +139,7 @@ describe("A phone's stations", () => {
       expect.objectContaining({ device: "device-01010101" }),
     ]);
     expect(phone.sockets).toEqual([
-      { url: "wss://api.example.test/v1/comma/station-relay", ticket: "t.secret" },
+      { url: "wss://api.example.test/v1/tilde/station-relay", ticket: "t.secret" },
     ]);
   });
 });

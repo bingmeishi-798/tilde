@@ -1,5 +1,5 @@
-import { CoreProvider } from "@comma/core-client";
-import { RightSidebar } from "@comma/ui/components/right-sidebar";
+import { CoreProvider } from "@tilde/core-client";
+import { RightSidebar } from "@tilde/ui/components/right-sidebar";
 import { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -9,8 +9,8 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { initializeCommaI18n } from "@comma/i18n";
-import type { ProductInboxItem } from "@comma/core-client";
+import { initializeTildeI18n } from "@tilde/i18n";
+import type { ProductInboxItem } from "@tilde/core-client";
 import {
   ConversationView,
   type ConversationViewActions,
@@ -19,7 +19,7 @@ import {
   idleConversationChannelState,
   type ChatMessage,
   type ConversationChannelState,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 // The UI shows what the core reads from these hand-built messages.
 import { readState } from "../../../../e2e/app-shell/fixtures/coreReading";
 // A fixture page builds with the web app's aliases, which leave test packages out.
@@ -27,7 +27,7 @@ import { createScriptedCore } from "../../../test-utils/src/scripted-core";
 import { fixedDraftSource } from "../../src/components/chat/composer/conversationDraft";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 
 declare global {
   interface Window {

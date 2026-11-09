@@ -5,7 +5,7 @@ import type {
   AirDropState,
   NotchHostEvent,
   NotchHostScenePayload,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AirDropReception,
@@ -84,7 +84,7 @@ function harness() {
 }
 
 async function receivedFile(name = "IMG_0001.HEIC") {
-  const root = await mkdtemp(join(tmpdir(), "comma-airdrop-reception-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-airdrop-reception-"));
   roots.push(root);
   const path = join(root, name);
   await writeFile(path, "photo");
@@ -283,7 +283,7 @@ describe("AirDrop reception presentation", () => {
     await expect(expired).resolves.toBe(false);
     expect(h.reception.state().transfers).toEqual([]);
 
-    // No Comma window to raise a toast in: the Notch carries the explanation.
+    // No Tilde window to raise a toast in: the Notch carries the explanation.
     const { chatTitle: _chatTitle, surfaceId: _surfaceId, ...withoutChat } = h.offer;
     h.reception.refuse(withoutChat, "no_chat");
     expect(h.reception.state().transfers).toMatchObject([
@@ -292,7 +292,7 @@ describe("AirDrop reception presentation", () => {
     expect(h.notchTransfer()).toEqual({
       phase: "failed",
       requestId,
-      subtitle: "Open a chat in Comma, then send again.",
+      subtitle: "Open a chat in Tilde, then send again.",
       title: "Couldn’t receive files",
     });
   });

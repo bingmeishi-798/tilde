@@ -11,12 +11,12 @@ import {
 describe("Electron security guards", () => {
   it("allows only packaged and configured dev renderer navigation origins", () => {
     const origins = new Set(
-      allowedRendererOrigins("https://vite.comma.test/some/path")
+      allowedRendererOrigins("https://vite.tilde.test/some/path")
     );
 
     expect(isAllowedUrl("assets://./", origins)).toBe(true);
     expect(isAllowedUrl("assets://./settings", origins)).toBe(true);
-    expect(isAllowedUrl("https://vite.comma.test/app", origins)).toBe(true);
+    expect(isAllowedUrl("https://vite.tilde.test/app", origins)).toBe(true);
     expect(isAllowedUrl("https://example.com/phish", origins)).toBe(false);
   });
 
@@ -117,7 +117,7 @@ describe("Electron security guards", () => {
     expect(await answer("media", { ...app, mediaTypes: ["audio"] })).toBe(false);
   });
 
-  it("lets a Comma app frame load only the runtime, blob: and data: URLs", () => {
+  it("lets a Tilde app frame load only the runtime, blob: and data: URLs", () => {
     let beforeRequest:
       | ((
           details: Record<string, unknown>,
@@ -134,7 +134,7 @@ describe("Electron security guards", () => {
     };
     installDynamicUiNetworkSecurity({ webRequest } as unknown as Session);
     const frame = {
-      url: "comma-app://runtime/",
+      url: "tilde-app://runtime/",
       parent: { url: "assets://./", parent: null },
     };
     const cancelled = (details: Record<string, unknown>) => {
@@ -145,15 +145,15 @@ describe("Electron security guards", () => {
       return result;
     };
 
-    expect(cancelled({ url: "comma-app://runtime/", frame: frame.parent })).toBe(false);
-    expect(cancelled({ url: "comma-app://runtime/other" })).toBe(true);
+    expect(cancelled({ url: "tilde-app://runtime/", frame: frame.parent })).toBe(false);
+    expect(cancelled({ url: "tilde-app://runtime/other" })).toBe(true);
     expect(cancelled({ url: "blob:null/1", frame })).toBe(false);
     expect(cancelled({ url: "data:image/png;base64,AA==", frame })).toBe(false);
     for (const url of [
       "https://example.com/",
       "http://127.0.0.1/",
       "ws://127.0.0.1/",
-      "assets://./v1/comma/workspaces",
+      "assets://./v1/tilde/workspaces",
     ])
       expect(cancelled({ url, frame })).toBe(true);
     // A frame inside the app frame, and a request that names it as referrer.
@@ -164,13 +164,13 @@ describe("Electron security guards", () => {
       })
     ).toBe(true);
     expect(
-      cancelled({ url: "https://example.com/", referrer: "comma-app://runtime/" })
+      cancelled({ url: "https://example.com/", referrer: "tilde-app://runtime/" })
     ).toBe(true);
-    // The Comma renderer itself is not held.
+    // The Tilde renderer itself is not held.
     expect(cancelled({ url: "https://example.com/", frame: frame.parent })).toBe(false);
   });
 
-  it("blocks a Comma app frame's own navigation and redirects", () => {
+  it("blocks a Tilde app frame's own navigation and redirects", () => {
     const on = vi.fn();
     installWindowSecurity({ webContents: { on, setWindowOpenHandler: vi.fn() } });
     const handler = (name: string) =>
@@ -179,10 +179,10 @@ describe("Electron security guards", () => {
       ) => void;
     const navigate = {
       preventDefault: vi.fn(),
-      frame: { url: "comma-app://runtime/" },
+      frame: { url: "tilde-app://runtime/" },
     };
     handler("will-frame-navigate")(navigate);
-    const redirect = { preventDefault: vi.fn(), url: "comma-app://runtime/" };
+    const redirect = { preventDefault: vi.fn(), url: "tilde-app://runtime/" };
     handler("will-redirect")(redirect);
 
     expect(navigate.preventDefault).toHaveBeenCalled();
@@ -205,7 +205,7 @@ it("routes App window-open and navigation requests to Main and prevents browser 
       ),
     webContents: { on, setWindowOpenHandler },
   });
-  const url = "https://app.comma.surf/#/apps/another/app/run?version=3";
+  const url = "http://127.0.0.1:8080/#/apps/another/app/run?version=3";
   const open = setWindowOpenHandler.mock.calls[0]![0];
   expect(open({ url })).toEqual({ action: "deny" });
   const navigate = on.mock.calls.find(([name]) => name === "will-navigate")![1];

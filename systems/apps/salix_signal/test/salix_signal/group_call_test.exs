@@ -1,12 +1,12 @@
 defmodule SalixSignal.GroupCallTest do
   require SystemsRuntime.Proc
 
-  # Group calls end to end on one host (CRS-14). A Comma session joins a fake
+  # Group calls end to end on one host (CRS-14). A Tilde session joins a fake
   # calling server (test/support/fake_sfu.ex) over HTTPS, runs ICE and
   # AEAD_AES_128_GCM SRTP to it over real UDP sockets, and exchanges
   # frame-encrypted audio and data with simulated remote devices whose keys
   # travel as call messages. The session is the carrier of a real SalixVoice
-  # call with the fake model. This proves Comma agrees with its reading of
+  # call with the fake model. This proves Tilde agrees with its reading of
   # CRS-14 end to end; it is not interoperability evidence (test levels 6
   # and 7 are).
   use SystemsClock.Case, async: false
@@ -123,8 +123,8 @@ defmodule SalixSignal.GroupCallTest do
     # accounts as a droppable call message (sections 9.1 to 9.3).
     assert_receive {:sent, recipients, message, %{urgent: false}}, @wait_ms
     assert Enum.sort(recipients) == [@bob, @carol]
-    %{counter: 1, secret: comma_secret, demux_id: 0x10} = media_key!(ctx, message)
-    comma = Receiver.add_key(Receiver.new(), {1, comma_secret})
+    %{counter: 1, secret: tilde_secret, demux_id: 0x10} = media_key!(ctx, message)
+    tilde = Receiver.add_key(Receiver.new(), {1, tilde_secret})
 
     assert_receive {:fake_sfu, :ice, :connected}, @wait_ms
 
@@ -138,12 +138,12 @@ defmodule SalixSignal.GroupCallTest do
            ]
 
     assert request.active_speaker_height == 0
-    # Heartbeats sent before Comma switched to the advanced key do not open
+    # Heartbeats sent before Tilde switched to the advanced key do not open
     # under it; later ones do.
     assert eventually_receive(fn ->
              match?(
                {:heartbeat, %{video_muted: true, audio_muted: false}},
-               device_data!(comma, 0x10)
+               device_data!(tilde, 0x10)
              )
            end)
 
@@ -169,14 +169,14 @@ defmodule SalixSignal.GroupCallTest do
     assert_in_delta Audio.frequency(Audio.skip_ms(heard, 100)), 440, 25
 
     # Agent audio goes out on SSRC = own demux ID, payload type 102, with the
-    # audio-level extension (ID 5), frame-encrypted under Comma's key.
+    # audio-level extension (ID 5), frame-encrypted under Tilde's key.
     Fake.emit(model, {:audio, Audio.sine(300, 1_200)})
-    pcm = collect_sent_audio(comma, 0x10, 300)
+    pcm = collect_sent_audio(tilde, 0x10, 300)
     assert_in_delta Audio.frequency(pcm), 300, 25
 
     # Carol's account leaves: the SFU notifies reliably without peek info,
-    # Comma acknowledges and re-peeks, then rotates: a new key with counter 0
-    # goes to Bob, and Comma switches to it after the rotation delay.
+    # Tilde acknowledges and re-peeks, then rotates: a new key with counter 0
+    # goes to Bob, and Tilde switches to it after the rotation delay.
     FakeSfu.put_devices(ctx.sfu, [{@bob_demux, ctx.opaque[@bob]}])
 
     notify_sfu(ctx.sfu, %CallWire.SfuToDevice{
@@ -190,9 +190,9 @@ defmodule SalixSignal.GroupCallTest do
 
     assert_receive {:sent, [@bob], rotated, %{urgent: false}}, @wait_ms
     %{counter: 0, secret: new_secret} = media_key!(ctx, rotated)
-    refute new_secret == comma_secret
+    refute new_secret == tilde_secret
 
-    # After the rotation delay Comma's heartbeats decrypt under the new key;
+    # After the rotation delay Tilde's heartbeats decrypt under the new key;
     # the ones sent before do not.
     rotated_receiver = Receiver.add_key(Receiver.new(), {0, new_secret})
 

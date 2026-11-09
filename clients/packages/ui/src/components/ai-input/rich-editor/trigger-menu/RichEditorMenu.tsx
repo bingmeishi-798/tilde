@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { AiInputMenuPanel } from "../../menu/AiInputMenuPanel";
 import type { AiInputMenuGroup, AiInputMenuItem } from "../../richText";
 import { AI_INPUT_MENU_WIDTH_PX } from "../../styles";
@@ -20,7 +20,7 @@ export const RichEditorMenu = ({
   selectItem: (item: AiInputMenuItem) => void;
   state: RichEditorState;
 }) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const renderedMenu = activeMenu ?? closingMenu;
   if (!renderedMenu || immutable) return null;
   const position = renderedMenu.position;

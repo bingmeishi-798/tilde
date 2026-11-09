@@ -1,9 +1,9 @@
-// A mesh endpoint (`@comma/mesh`'s link surface: the station's addon in Electron's utility process, memory in tests) as
+// A mesh endpoint (`@tilde/mesh`'s link surface: the station's addon in Electron's utility process, memory in tests) as
 // the core's station links (host.ts `StationLinks`). The mesh's client keeps one connection per station and gives each
 // the member credential the core last gave for it; its promises become Effects here, and an interrupted request is
 // given up on both sides. With a Salix relay (the station's addon's), the core's tickets open its sockets.
-import { HostError } from "@comma/core-kernel";
-import { MeshClient, type MeshEndpoint, type PeerAddr } from "@comma/mesh";
+import { HostError } from "@tilde/core-kernel";
+import { MeshClient, type MeshEndpoint, type PeerAddr } from "@tilde/mesh";
 import { Effect } from "effect";
 import type {
   Pull,
@@ -14,7 +14,7 @@ import type {
 } from "../host.ts";
 
 /**
- * Carries the endpoint's packets through Salix on a socket at `url`, opened with `ticket` (`@comma/mesh`'s
+ * Carries the endpoint's packets through Salix on a socket at `url`, opened with `ticket` (`@tilde/mesh`'s
  * `SalixRelay`); `signal` gives it up before it registered.
  */
 export interface SalixCarrier {

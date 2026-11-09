@@ -1,10 +1,10 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import type { ReactNode } from "react";
 import { Button } from "../Button";
 import { Dialog } from "../dialog";
 import { CircleInfoIcon, PauseIcon, WindowAppIcon } from "../icons";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** What a viewer reads for a capability: "Allow … to use {label}?". */
 export function miniAppCapabilityLabel(messages: Messages, capability: string): string {
@@ -57,7 +57,7 @@ export function MiniAppGrantSheet({
   onAllow,
   onDeny,
 }: MiniAppGrantSheetProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <Dialog
       actions={[
@@ -136,7 +136,7 @@ export function MiniAppConfirmSheet({
   onConfirm,
   onCancel,
 }: MiniAppConfirmSheetProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <Dialog
       actions={[
@@ -175,7 +175,7 @@ export type MiniAppNoticeProps = {
 
 /** What the frame's place shows when the app does not run: paused, failed, stalled, or closed for another. */
 export function MiniAppNotice({ kind, reason, onRetry }: MiniAppNoticeProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const title = {
     paused: messages.mini_app_paused_title(),
     failed: messages.mini_app_failed_title(),
@@ -218,7 +218,7 @@ export function MiniAppInWindowNotice({
   onShowWindow,
   onMoveBack,
 }: MiniAppInWindowNoticeProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <output
       className="flex flex-1 flex-col items-center justify-center gap-sm px-xl py-3xl text-center"

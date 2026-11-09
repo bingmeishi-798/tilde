@@ -4,24 +4,24 @@ import {
   Cursor1Icon,
   DownloadIcon,
   TrashCanIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   type MenuPointerOffsets,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import type { RefObject } from "react";
 
 export type DriveFileMenuAction =
-  | "ask-comma-agent"
+  | "ask-tilde-agent"
   | "delete"
   | "download"
   | "keep-offline";
 
 export type DriveSelectionMenuAction =
-  | "ask-comma-agent"
+  | "ask-tilde-agent"
   | "delete"
   | "download-all"
   | "keep-offline";
@@ -32,7 +32,7 @@ export type DriveSelectionMenuAction =
  * and the bar never disagree about what "Delete" means right now.
  */
 export function DriveSelectionMenuPopover({
-  askCommaAgentLabel,
+  askTildeAgentLabel,
   deleteLabel,
   downloadAllLabel,
   isOpen,
@@ -43,7 +43,7 @@ export function DriveSelectionMenuPopover({
   triggerRef,
   writable,
 }: {
-  askCommaAgentLabel: string;
+  askTildeAgentLabel: string;
   deleteLabel: string;
   downloadAllLabel: string;
   isOpen: boolean;
@@ -73,8 +73,8 @@ export function DriveSelectionMenuPopover({
         onAction={(key) => onAction(key as DriveSelectionMenuAction)}
         onClose={() => onOpenChange(false)}
       >
-        <MenuItem icon={<Cursor1Icon />} id="ask-comma-agent">
-          {askCommaAgentLabel}
+        <MenuItem icon={<Cursor1Icon />} id="ask-tilde-agent">
+          {askTildeAgentLabel}
         </MenuItem>
         <MenuItem icon={<DownloadIcon />} id="download-all">
           {downloadAllLabel}
@@ -105,7 +105,7 @@ export function DriveSelectionMenuPopover({
  * Offline cannot land on it.
  */
 export function DriveFileMenuPopover({
-  askCommaAgentLabel,
+  askTildeAgentLabel,
   deleteLabel,
   downloadLabel,
   isOpen,
@@ -116,7 +116,7 @@ export function DriveFileMenuPopover({
   triggerRef,
   writable,
 }: {
-  askCommaAgentLabel: string;
+  askTildeAgentLabel: string;
   deleteLabel: string;
   downloadLabel: string;
   isOpen: boolean;
@@ -150,8 +150,8 @@ export function DriveFileMenuPopover({
         onAction={(key) => onAction(key as DriveFileMenuAction)}
         onClose={() => onOpenChange(false)}
       >
-        <MenuItem icon={<Cursor1Icon />} id="ask-comma-agent">
-          {askCommaAgentLabel}
+        <MenuItem icon={<Cursor1Icon />} id="ask-tilde-agent">
+          {askTildeAgentLabel}
         </MenuItem>
         <MenuItem icon={<DownloadIcon />} id="download">
           {downloadLabel}

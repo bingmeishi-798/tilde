@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { CreatedSecretPanel } from "@comma/ui/components/settings";
-import { Dialog } from "@comma/ui/components/dialog";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { CreatedSecretPanel } from "@tilde/ui/components/settings";
+import { Dialog } from "@tilde/ui/components/dialog";
 import { useState } from "react";
 import { nativePlatformClipboard } from "../../nativePlatformActions";
 
@@ -16,7 +16,7 @@ export function SignalCodePanel({
   number: string;
   onDismiss: () => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <CreatedSecretPanel
       badge={m.settings_signal_code_badge()}
@@ -64,7 +64,7 @@ function SignalDialogBody({
   onSaveNumber,
   onDisconnect,
 }: SignalDialogProps) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [draft, setDraft] = useState(dialog.kind === "number" ? dialog.current : "");
   const value = draft.trim();
   const cancel = {

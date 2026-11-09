@@ -85,8 +85,8 @@ const defaultMessages: ChatPanelMessage[] = [
   {
     id: "permission",
     kind: "permission",
-    content: "Authorize Comma Computer Use",
-    description: "Authorize Comma Computer Use",
+    content: "Authorize Tilde Computer Use",
+    description: "Authorize Tilde Computer Use",
   },
 ];
 

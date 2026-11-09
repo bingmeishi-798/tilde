@@ -1,5 +1,5 @@
 defmodule SalixCalendar.Occurrences do
-  @moduledoc "Bounded internal OccurrenceView queries over one Comma Calendar."
+  @moduledoc "Bounded internal OccurrenceView queries over one Tilde Calendar."
 
   alias SalixCalendar.{Recurrence, SchedulingLink, Server}
   alias SalixStore.Ids

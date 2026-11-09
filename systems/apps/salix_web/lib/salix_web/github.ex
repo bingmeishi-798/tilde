@@ -203,7 +203,7 @@ defmodule SalixWeb.GitHub do
     }
   end
 
-  # A commit as Comma lists it: the full sha, the message's first line, its author's name, and when it was committed.
+  # A commit as Tilde lists it: the full sha, the message's first line, its author's name, and when it was committed.
   defp commit_entry(c) do
     commit = c["commit"] || %{}
     message = commit["message"] || ""
@@ -661,7 +661,7 @@ defmodule SalixWeb.GitHub do
       params: params,
       auth: {:bearer, token},
       headers: [
-        {"user-agent", "Comma"},
+        {"user-agent", "Tilde"},
         {"accept", "application/vnd.github+json"},
         {"x-github-api-version", "2022-11-28"}
       ],
@@ -697,7 +697,7 @@ defmodule SalixWeb.GitHub do
       json: body,
       auth: {:bearer, token},
       headers: [
-        {"user-agent", "Comma"},
+        {"user-agent", "Tilde"},
         {"accept", "application/vnd.github+json"},
         {"x-github-api-version", "2022-11-28"}
       ],

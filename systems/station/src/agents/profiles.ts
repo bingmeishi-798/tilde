@@ -1,4 +1,4 @@
-// A station profile is the Profile Comma's AccountPool keeps too (systems/profiles model.rs: `source`, `credential`,
+// A station profile is the Profile Tilde's AccountPool keeps too (systems/profiles model.rs: `source`, `credential`,
 // `runtime`, `endpoint`, `protocol`, `models`, `disabled_models`, `model`, `env`), stored as it is in config.json, with
 // what only a station has beside it: `home` (where its runtime keeps its login), `key` (an API key's), `share` (lent or
 // borrowed between the workspace's stations), `fast`, `background_on_message`. How it reaches its runtimes is the

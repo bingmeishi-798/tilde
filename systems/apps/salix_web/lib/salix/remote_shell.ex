@@ -9,7 +9,7 @@ defmodule Salix.RemoteShell do
   alias Salix.RemoteShell.{Transport, Registration, Registrations}
 
   @key ~r/\A[ybndrfg8ejkmcpqxot1uwisza345h769]{52}\z/
-  @salt "comma-temporary-shell-v1"
+  @salt "tilde-temporary-shell-v1"
 
   def call(group, scope, args) do
     started = SystemsClock.monotonic_time()

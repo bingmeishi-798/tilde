@@ -101,7 +101,7 @@ defmodule SalixWeb.LLMProxyTest do
   setup do
     previous_meter = SystemsRuntime.get_env(:salix_agent, :llm_metering_mod)
     previous_pid = SystemsRuntime.get_env(:salix_web, :llm_proxy_test_pid)
-    previous_template = SystemsRuntime.get_env(:comma_core, :default_agent_template)
+    previous_template = SystemsRuntime.get_env(:tilde_core, :default_agent_template)
     previous_before_block = SystemsRuntime.get_env(:salix_web, :llm_proxy_block_before)
     previous_before_result = SystemsRuntime.get_env(:salix_web, :llm_proxy_before_result)
 
@@ -113,7 +113,7 @@ defmodule SalixWeb.LLMProxyTest do
       restore_env(:salix_web, :llm_proxy_test_pid, previous_pid)
       restore_env(:salix_web, :llm_proxy_block_before, previous_before_block)
       restore_env(:salix_web, :llm_proxy_before_result, previous_before_result)
-      restore_env(:comma_core, :default_agent_template, previous_template)
+      restore_env(:tilde_core, :default_agent_template, previous_template)
     end)
 
     :ok

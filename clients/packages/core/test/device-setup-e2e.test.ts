@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import type { DeviceSetupPort } from "../src/host.ts";
@@ -37,7 +37,7 @@ class Ble implements DeviceSetupPort {
       if (op === "read")
         return JSON.stringify({
           mac: "aa:bb:cc:dd:6a:d8",
-          name: "Comma-6AD8",
+          name: "Tilde-6AD8",
           provisioned: false,
         });
       if (op === "write") {
@@ -77,7 +77,7 @@ function setup() {
     () => {}
   );
   const api = host.api;
-  const base = "/v1/comma/workspaces/wsp";
+  const base = "/v1/tilde/workspaces/wsp";
   api.on("POST", `${base}/connector-token`, {
     token: "salix_conn_test",
     server: "wss://salix.test",
@@ -86,7 +86,7 @@ function setup() {
   });
   api.on("POST", `${base}/voice-api-keys`, {
     key_id: "key1",
-    name: "Comma-6AD8 (dev1)",
+    name: "Tilde-6AD8 (dev1)",
     prefix: "salix_vk",
     status: "active",
     key: "salix_vk_test",
@@ -158,14 +158,14 @@ it("runs setup through the core host, persists before writing, and keeps secrets
   ).toBe(true);
   t.api.on("GET", `${t.base}/devices/dev1`, {
     device_id: "dev1",
-    name: "Comma-6AD8",
+    name: "Tilde-6AD8",
     status: "connected",
     allows_operations: true,
     device_runtimes: [],
   });
   t.api.on("PUT", `${t.base}/devices/dev1`, {
     device_id: "dev1",
-    name: "Comma-6AD8",
+    name: "Tilde-6AD8",
     status: "connected",
     allows_operations: true,
     device_runtimes: [],
@@ -190,7 +190,7 @@ it("waits for current connectivity before reporting a previously seen device onl
   await t.status("wifi_up", { ssid: "Home" });
   const device = {
     device_id: "dev1",
-    name: "Comma-6AD8",
+    name: "Tilde-6AD8",
     status: "disconnected",
     allows_operations: true,
     device_runtimes: [],
@@ -218,13 +218,13 @@ it("reconciles an unconfirmed write on the next device list read", async () => {
   await t.status("wifi_up", { ssid: "Home" });
   await t.status("saved");
   await t.call("deviceSetup.event", { type: "cancel" });
-  t.api.on("GET", "/v1/comma/workspaces", {
+  t.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp", group_id: "g", name: "Main" }],
   });
   t.api.on("GET", `${t.base}/devices`, { devices: [], next_cursor: null });
   t.api.on("GET", `${t.base}/devices/dev1`, {
     device_id: "dev1",
-    name: "Comma-6AD8",
+    name: "Tilde-6AD8",
     status: "disconnected",
     allows_operations: true,
     device_runtimes: [],
@@ -245,7 +245,7 @@ it("keeps the credentials of a device that saved them but has not come online", 
   await t.status("wifi_up", { ssid: "Home" });
   t.api.on("GET", `${t.base}/devices/dev1`, {
     device_id: "dev1",
-    name: "Comma-6AD8",
+    name: "Tilde-6AD8",
     status: "disconnected",
     allows_operations: true,
     device_runtimes: [],
@@ -254,7 +254,7 @@ it("keeps the credentials of a device that saved them but has not come online", 
   await t.host.time!.pass(91_000);
   expect(t.value().state).toMatchObject({ step: "done", online: false });
   await t.host.time!.pass(16 * 60_000);
-  t.api.on("GET", "/v1/comma/workspaces", {
+  t.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp", group_id: "g", name: "Main" }],
   });
   t.api.on("GET", `${t.base}/devices`, { devices: [], next_cursor: null });
@@ -278,7 +278,7 @@ it("retries cancelled revocation even when the device later appears online", asy
   await t.call("deviceSetup.event", { type: "cancel" });
   expect(t.host.deviceSetup.records.get("dev1")?.revoking).toBe(true);
   t.api.on("DELETE", `${t.base}/connector-token`, { revoked: true });
-  t.api.on("GET", "/v1/comma/workspaces", {
+  t.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp", group_id: "g", name: "Main" }],
   });
   t.api.on("GET", `${t.base}/devices`, { devices: [], next_cursor: null });
@@ -299,14 +299,14 @@ it("retries cancelled revocation even when the device later appears online", asy
   expect(t.host.deviceSetup.records.size).toBe(0);
 });
 
-it("removes a Comma device through the core when this host has no Bluetooth port", async () => {
+it("removes a Tilde device through the core when this host has no Bluetooth port", async () => {
   const host = new FakeHost();
   const core = startTestCore(host);
   const client = new CoreClient(inProcessOpener(core, host), {
     schedule: () => undefined,
   });
   core.observeSession(signedIn());
-  const base = "/v1/comma/workspaces/wsp";
+  const base = "/v1/tilde/workspaces/wsp";
   host.api.on("GET", `${base}/voice-api-keys`, []);
   host.api.on("DELETE", `${base}/devices/dev1`, {});
   const removed = client.call("deviceSetup.remove", {

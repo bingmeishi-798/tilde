@@ -1,5 +1,5 @@
-import { getNativeBridge } from "@comma/native-bridge";
-import { Toaster } from "@comma/ui/components/toast";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { Toaster } from "@tilde/ui/components/toast";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -8,8 +8,8 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { useState } from "react";
-import { CommaAuthGate } from "../../AuthGate";
-import { CommaAppearanceProvider } from "../../commaAppearance";
+import { TildeAuthGate } from "../../AuthGate";
+import { TildeAppearanceProvider } from "../../tildeAppearance";
 import { PluginNotices } from "../../plugins/pluginInstall";
 import { RouterIdentityProvider } from "../../router-identity/RouterIdentityProvider";
 import { OnboardingExperience } from "../OnboardingExperience";
@@ -24,17 +24,17 @@ import { OnboardingExperience } from "../OnboardingExperience";
  *
  * Unlike the other accessory windows this one has a toast stack: plugin
  * authorization reports its failures only as toasts. Main fits the window to
- * the display below its menu bar and keeps it above the Dock while Comma is
+ * the display below its menu bar and keeps it above the Dock while Tilde is
  * active, so the whole window is usable and the stack keeps its usual insets.
  */
 export function OnboardingWindowApp() {
   const [router] = useState(createOnboardingWindowRouter);
 
   return (
-    <CommaAppearanceProvider syncNativeAppearance={false}>
+    <TildeAppearanceProvider syncNativeAppearance={false}>
       <RouterProvider router={router} />
       <Toaster />
-    </CommaAppearanceProvider>
+    </TildeAppearanceProvider>
   );
 }
 
@@ -56,9 +56,9 @@ function createOnboardingWindowRouter() {
 
 function OnboardingWindowSession() {
   return (
-    <CommaAuthGate signedOutFallback={null}>
+    <TildeAuthGate signedOutFallback={null}>
       <OnboardingWindowExperience />
-    </CommaAuthGate>
+    </TildeAuthGate>
   );
 }
 

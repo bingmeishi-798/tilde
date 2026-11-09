@@ -1,8 +1,8 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import { commaHomeRailFoldsOpen } from "../../shellGeometry";
-import { render } from "@comma/test-utils/render";
+import { tildeHomeRailFoldsOpen } from "../../shellGeometry";
+import { render } from "@tilde/test-utils/render";
 import { useLayoutEffect } from "react";
 import { afterEach, expect, it } from "vitest";
 import { HomeLayout, HomeRailFoldProvider } from "../HomeRailFolds";
@@ -23,12 +23,12 @@ function Home({ folded }: { folded: boolean }) {
   return (
     <HomeRailFoldProvider
       state={{
-        collapsed: commaHomeRailFoldsOpen,
-        folds: { ...commaHomeRailFoldsOpen, tasks: folded },
+        collapsed: tildeHomeRailFoldsOpen,
+        folds: { ...tildeHomeRailFoldsOpen, tasks: folded },
         toggleCollapsed: () => {},
       }}
     >
-      <div className="comma-app-shell">
+      <div className="tilde-app-shell">
         <HomeLayout>
           <MeasuresLayout folded={folded} />
         </HomeLayout>
@@ -48,7 +48,7 @@ it("lands a fold the route forces in the same commit, even when a descendant mea
     '[data-testid="home-responsive-layout"]'
   )!;
   expect(
-    getComputedStyle(layout).getPropertyValue("--comma-home-tasks-fold").trim()
+    getComputedStyle(layout).getPropertyValue("--tilde-home-tasks-fold").trim()
   ).toBe("1");
   expect(document.getAnimations()).toEqual([]);
 });

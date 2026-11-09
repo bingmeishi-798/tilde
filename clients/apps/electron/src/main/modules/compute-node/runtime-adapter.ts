@@ -1,8 +1,8 @@
 import type { MaintenanceCapabilityProbe } from "./host-maintenance-protocol";
-import type { ComputeNodeState } from "@comma/native-bridge";
+import type { ComputeNodeState } from "@tilde/native-bridge";
 import { runCommand } from "./command";
 
-const COMMA_AGENT_VMM_SERVICE_ARGS = ["--service-type", "agent"] as const;
+const TILDE_AGENT_VMM_SERVICE_ARGS = ["--service-type", "agent"] as const;
 
 export interface ComputeNodeRuntimeObservation {
   connector: ComputeNodeState["observed"]["connector"];
@@ -68,7 +68,7 @@ export class AgentVMMCommandAdapter implements ComputeNodeRuntimeAdapter {
     try {
       const output = await this.run(this.lifecyclePath, [
         "status",
-        ...COMMA_AGENT_VMM_SERVICE_ARGS,
+        ...TILDE_AGENT_VMM_SERVICE_ARGS,
         ...(registrationId ? ["--registration-id", registrationId] : []),
       ]);
       const value = JSON.parse(output) as Record<string, unknown>;
@@ -185,7 +185,7 @@ export class AgentVMMCommandAdapter implements ComputeNodeRuntimeAdapter {
     await this.mutate(
       [
         "registration-revoke",
-        ...COMMA_AGENT_VMM_SERVICE_ARGS,
+        ...TILDE_AGENT_VMM_SERVICE_ARGS,
         "--registration-id",
         registrationId,
         ...(requestId ? ["--request-id", requestId] : []),
@@ -202,7 +202,7 @@ export class AgentVMMCommandAdapter implements ComputeNodeRuntimeAdapter {
     gated = false
   ) {
     if (gated)
-      await this.probe?.assert(this.lifecyclePath, COMMA_AGENT_VMM_SERVICE_ARGS);
+      await this.probe?.assert(this.lifecyclePath, TILDE_AGENT_VMM_SERVICE_ARGS);
     return stdin === undefined && timeoutMs === undefined
       ? this.run(this.lifecyclePath, args)
       : this.run(this.lifecyclePath, args, stdin, timeoutMs);
@@ -258,8 +258,8 @@ function readHostStartFailure(
 
 function lifecycleArgs(operation: string, requestId?: string) {
   return requestId
-    ? [operation, ...COMMA_AGENT_VMM_SERVICE_ARGS, "--request-id", requestId]
-    : [operation, ...COMMA_AGENT_VMM_SERVICE_ARGS];
+    ? [operation, ...TILDE_AGENT_VMM_SERVICE_ARGS, "--request-id", requestId]
+    : [operation, ...TILDE_AGENT_VMM_SERVICE_ARGS];
 }
 
 function registrationStateArgs(
@@ -269,7 +269,7 @@ function registrationStateArgs(
 ) {
   return [
     "registration-state",
-    ...COMMA_AGENT_VMM_SERVICE_ARGS,
+    ...TILDE_AGENT_VMM_SERVICE_ARGS,
     "--registration-id",
     registrationId,
     "--state",

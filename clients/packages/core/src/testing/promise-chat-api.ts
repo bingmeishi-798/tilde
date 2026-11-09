@@ -3,64 +3,64 @@
 // aborts the signal the request was given (the ones that took one: a poll, an upload, a stream), as the host's
 // request stops.
 import { Effect } from "effect";
-import type { ChatTaskRunChoice, ManualTaskStatus } from "@comma/chat-contract";
-import type { ChatApi, CommaLocalFileRef } from "../chat/api.ts";
+import type { ChatTaskRunChoice, ManualTaskStatus } from "@tilde/chat-contract";
+import type { ChatApi, TildeLocalFileRef } from "../chat/api.ts";
 import type {
-  CommaConversation,
-  CommaConversationEvent,
-  CommaConversationListEvent,
-  CommaGroupFile,
-  CommaSkill,
-  CommaTaskParticipantStatuses,
-  CommaWorkspace,
-  CommaWorkspaceBootstrap,
+  TildeConversation,
+  TildeConversationEvent,
+  TildeConversationListEvent,
+  TildeGroupFile,
+  TildeSkill,
+  TildeTaskParticipantStatuses,
+  TildeWorkspace,
+  TildeWorkspaceBootstrap,
   SalixBlobRef,
-} from "../comma/api-schemas.ts";
+} from "../tilde/api-schemas.ts";
 
 /** The chat API as a test answers it: each request a promise, given a signal that stops it. */
 export interface PromiseChatApi {
   bootstrapWorkspace(options?: {
     signal?: AbortSignal;
-  }): Promise<CommaWorkspaceBootstrap>;
-  listWorkspaces(options?: { signal?: AbortSignal }): Promise<CommaWorkspace[]>;
+  }): Promise<TildeWorkspaceBootstrap>;
+  listWorkspaces(options?: { signal?: AbortSignal }): Promise<TildeWorkspace[]>;
   ensureGroupChat(
     groupId: string,
     options?: { signal?: AbortSignal }
-  ): Promise<CommaConversation>;
+  ): Promise<TildeConversation>;
   acceptTaskReview(
     groupId: string,
     conversationId: string,
     reviewVersion: number
-  ): Promise<CommaConversation>;
+  ): Promise<TildeConversation>;
   setTaskStatus(
     groupId: string,
     conversationId: string,
     status: ManualTaskStatus,
     expectedUpdatedAt: number
-  ): Promise<CommaConversation>;
+  ): Promise<TildeConversation>;
   setTaskRun(
     groupId: string,
     conversationId: string,
     run: ChatTaskRunChoice
-  ): Promise<CommaConversation>;
+  ): Promise<TildeConversation>;
   pollConversation(
     groupId: string,
     conversationId: string,
     opts?: { etag?: string; signal?: AbortSignal }
-  ): Promise<{ conversation?: CommaConversation; etag?: string; notModified: boolean }>;
-  listWorkspaceSkills(workspaceId: string): Promise<CommaSkill[]>;
+  ): Promise<{ conversation?: TildeConversation; etag?: string; notModified: boolean }>;
+  listWorkspaceSkills(workspaceId: string): Promise<TildeSkill[]>;
   uploadGroupFile(
     groupId: string,
     attrs: { data: Blob; name: string; signal?: AbortSignal }
-  ): Promise<CommaGroupFile>;
+  ): Promise<TildeGroupFile>;
   uploadLocalFile?(
     groupId: string,
     attrs: { localFileRef: string; name: string; size: number; signal?: AbortSignal }
-  ): Promise<CommaGroupFile>;
+  ): Promise<TildeGroupFile>;
   storeConversationFile(
     groupId: string,
     file: { conversationId: string; messageId: string; index: number }
-  ): Promise<CommaGroupFile>;
+  ): Promise<TildeGroupFile>;
   fetchGroupFile(
     groupId: string,
     path: string,
@@ -80,27 +80,27 @@ export interface PromiseChatApi {
       clientRequestId?: string;
       clientDeviceId?: string;
       replyToMessageId?: string;
-      localFiles?: CommaLocalFileRef[];
+      localFiles?: TildeLocalFileRef[];
       skills?: { location: string }[];
     }
-  ): Promise<CommaConversation>;
+  ): Promise<TildeConversation>;
   streamConversationEvents(
     groupId: string,
     conversationId: string,
     opts: {
       signal?: AbortSignal;
       waitMs?: number;
-      onEvent: (event: CommaConversationEvent, eventName: string) => void;
+      onEvent: (event: TildeConversationEvent, eventName: string) => void;
     }
   ): Promise<void>;
   streamConversationListEvents(
     groupId: string,
     opts: {
       conversationId?: string;
-      onParticipantStatuses?: (event: CommaTaskParticipantStatuses) => void;
+      onParticipantStatuses?: (event: TildeTaskParticipantStatuses) => void;
       signal?: AbortSignal;
       waitMs?: number;
-      onEvent: (event: CommaConversationListEvent) => void;
+      onEvent: (event: TildeConversationListEvent) => void;
     }
   ): Promise<void>;
 }

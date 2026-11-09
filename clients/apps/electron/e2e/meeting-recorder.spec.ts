@@ -14,7 +14,7 @@ import {
   type BuiltFixtureServer,
 } from "../../../e2e/helpers/built-fixture";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../../vite/comma-tailwind";
+import localGroupSelectors from "../../../vite/tilde-tailwind";
 import { mkdtemp, rm } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import { tmpdir } from "node:os";
@@ -30,29 +30,29 @@ import type {
   compressionScenario,
   stereoCompressionScenario,
 } from "./fixtures/meeting-recorder/compression";
-import type { MeetingRecorderValue as MeetingRecorderState } from "@comma/core";
+import type { MeetingRecorderValue as MeetingRecorderState } from "@tilde/core";
 import { findElectronWindowByNativeRole } from "../src/test-support/electron-native-window";
 
 const clients = process.cwd();
 const fixture = resolve(clients, "apps/electron/e2e/fixtures/meeting-recorder");
 const aliases = Object.fromEntries(
   [
-    ["@comma/app/styles.css", "packages/app/src/styles.css"],
-    ["@comma/i18n/react", "packages/i18n/src/react.tsx"],
-    ["@comma/i18n", "packages/i18n/src/index.ts"],
-    ["@comma/native-bridge", "packages/native-bridge/src/index.ts"],
-    ["@comma/session-contract", "packages/session-contract/src/index.ts"],
-    ["@comma/ui/styles.css", "packages/ui/src/styles.css"],
-    ["@comma/ui", "packages/ui/src"],
+    ["@tilde/app/styles.css", "packages/app/src/styles.css"],
+    ["@tilde/i18n/react", "packages/i18n/src/react.tsx"],
+    ["@tilde/i18n", "packages/i18n/src/index.ts"],
+    ["@tilde/native-bridge", "packages/native-bridge/src/index.ts"],
+    ["@tilde/session-contract", "packages/session-contract/src/index.ts"],
+    ["@tilde/ui/styles.css", "packages/ui/src/styles.css"],
+    ["@tilde/ui", "packages/ui/src"],
   ].map(([name, path]) => [name!, resolve(clients, path!)])
 );
 let output: string;
 let server: BuiltFixtureServer;
 let audioHelper: string;
 test.beforeAll(async () => {
-  output = await mkdtemp(join(tmpdir(), "comma-recorder-desktop-e2e-"));
+  output = await mkdtemp(join(tmpdir(), "tilde-recorder-desktop-e2e-"));
   if (process.platform === "darwin") {
-    const scratch = process.env.COMMA_E2E_MIC_CAPTURE_SCRATCH ?? join(output, "swift");
+    const scratch = process.env.TILDE_E2E_MIC_CAPTURE_SCRATCH ?? join(output, "swift");
     await promisify(execFile)(
       "swift",
       ["build", "-c", "release", "--scratch-path", scratch],
@@ -107,7 +107,7 @@ test.afterAll(async () => {
 test.describe.configure({ mode: "default" });
 
 declare global {
-  var commaSitePermissionMenuPresentationCallsForE2e:
+  var tildeSitePermissionMenuPresentationCallsForE2e:
     | { show: number; showInactive: number }
     | undefined;
   var recorderFixture: {
@@ -123,8 +123,8 @@ declare global {
     browserMeeting(
       action: "open" | "tick" | "close",
       tab?: string
-    ): Promise<import("@comma/native-bridge").MeetingPresenceState>;
-    startedSource(): import("@comma/native-bridge").AudioCaptureSource | undefined;
+    ): Promise<import("@tilde/native-bridge").MeetingPresenceState>;
+    startedSource(): import("@tilde/native-bridge").AudioCaptureSource | undefined;
     compressionScenario: typeof compressionScenario;
     stereoCompressionScenario: typeof stereoCompressionScenario;
     visibilityTimeline(): unknown[];
@@ -181,9 +181,9 @@ test("website permissions ask before media access and can be reset from the addr
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
     },
   });
   try {
@@ -273,9 +273,9 @@ test("in-app Meet starts the recorder only after joining, including with no micr
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
     },
   });
   try {
@@ -443,8 +443,8 @@ for (const dockVisible of [true, false]) {
       test.skip(process.platform !== "darwin", "Dock visibility is macOS-only.");
       const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
       const app = await electron.launch({
-        ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-          ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+        ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+          ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
           : {}),
         args: [
           join(output, "main.cjs"),
@@ -453,9 +453,9 @@ for (const dockVisible of [true, false]) {
         env: {
           ...env,
           NODE_ENV: "test",
-          COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-          COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-          COMMA_RECORDER_FIXTURE_BASELINE: "0",
+          TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+          TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+          TILDE_RECORDER_FIXTURE_BASELINE: "0",
         },
         // A regular app starts with its Dock icon; the hidden case starts
         // without it. Given at launch: macOS reports no end of the transform
@@ -507,16 +507,16 @@ for (const dockVisible of [true, false]) {
 test("an uncaught exception in the recorder's Main ends it with its stack in the output", async () => {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const app = await electron.launch({
-    ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-      ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+    ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+      ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
       : {}),
     args: [join(output, "main.cjs"), `--user-data-dir=${join(output, "uncaught")}`],
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
     },
   });
   // Read now: once Main exits, Playwright disposes the app and `app.process()` throws.
@@ -546,8 +546,8 @@ test("an uncaught exception in the recorder's Main ends it with its stack in the
 test("desktop recorder expands on the first forwarded mouse move without pointer-enter", async () => {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const app = await electron.launch({
-    ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-      ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+    ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+      ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
       : {}),
     args: [
       join(output, "main.cjs"),
@@ -556,9 +556,9 @@ test("desktop recorder expands on the first forwarded mouse move without pointer
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
     },
   });
   try {
@@ -595,18 +595,18 @@ for (const mode of ["reminder", "hidden-auto"] as const) {
   test(`Meeting preferences control both native windows: ${mode}`, async () => {
     const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
     const app = await electron.launch({
-      ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-        ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+      ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+        ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
         : {}),
       args: [join(output, "main.cjs"), `--user-data-dir=${join(output, mode)}`],
       env: {
         ...env,
         NODE_ENV: "test",
-        COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-        COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-        COMMA_RECORDER_FIXTURE_BASELINE: "0",
-        COMMA_RECORDER_FIXTURE_REMINDER: mode === "reminder" ? "1" : "0",
-        COMMA_RECORDER_FIXTURE_HIDE: mode === "hidden-auto" ? "1" : "0",
+        TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+        TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+        TILDE_RECORDER_FIXTURE_BASELINE: "0",
+        TILDE_RECORDER_FIXTURE_REMINDER: mode === "reminder" ? "1" : "0",
+        TILDE_RECORDER_FIXTURE_HIDE: mode === "hidden-auto" ? "1" : "0",
       },
     });
     try {
@@ -659,8 +659,8 @@ for (const resizeDuration of [180, 480] as const) {
     const app = await electron.launch({
       // The test is of the recorder's motion: its transitions run.
       motion: "full",
-      ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-        ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+      ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+        ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
         : {}),
       args: [
         join(output, "main.cjs"),
@@ -672,10 +672,10 @@ for (const resizeDuration of [180, 480] as const) {
       env: {
         ...env,
         NODE_ENV: "test",
-        COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-        COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-        COMMA_RECORDER_FIXTURE_BASELINE: "0",
-        COMMA_RECORDER_FIXTURE_DELAY_STATE: "1",
+        TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+        TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+        TILDE_RECORDER_FIXTURE_BASELINE: "0",
+        TILDE_RECORDER_FIXTURE_DELAY_STATE: "1",
       },
     });
     try {
@@ -694,7 +694,7 @@ for (const resizeDuration of [180, 480] as const) {
       // relying on a busy runner. Keep all geometry tolerances unchanged.
       await card.evaluate((element, duration) => {
         element
-          .closest<HTMLElement>(".comma-recorder-motion")!
+          .closest<HTMLElement>(".tilde-recorder-motion")!
           .style.setProperty("--resize-dur", `${duration}ms`);
       }, resizeDuration);
       const block = client.locator('[data-slot="meeting-recording-block"]');
@@ -710,7 +710,7 @@ for (const resizeDuration of [180, 480] as const) {
           )
         )
         .toBe(true);
-      await card.locator(".comma-recorder-copy").hover();
+      await card.locator(".tilde-recorder-copy").hover();
       await expect.poll(async () => (await card.boundingBox())!.width).toBe(370);
       const nativeBounds = () =>
         app.evaluate(({ BrowserWindow }) =>
@@ -779,7 +779,7 @@ for (const resizeDuration of [180, 480] as const) {
           };
           requestAnimationFrame(frame);
         });
-        if (expand) await card.locator(".comma-recorder-copy").hover();
+        if (expand) await card.locator(".tilde-recorder-copy").hover();
         else await desktop.mouse.move(0, 0);
         // Sample until the transition has finished in both the OS window and
         // the renderer, rather than for a fixed time.
@@ -859,7 +859,7 @@ for (const resizeDuration of [180, 480] as const) {
       await expect
         .poll(async () => Math.abs((await nativeBounds()).height - 104))
         .toBeLessThanOrEqual(1);
-      await card.locator(".comma-recorder-copy").hover();
+      await card.locator(".tilde-recorder-copy").hover();
       await expect
         .poll(async () => Math.abs((await nativeBounds()).width - 418))
         .toBeLessThanOrEqual(1);
@@ -870,7 +870,7 @@ for (const resizeDuration of [180, 480] as const) {
       await expect
         .poll(async () => Math.abs((await nativeBounds()).height - 104))
         .toBeLessThanOrEqual(1);
-      await card.locator(".comma-recorder-copy").hover();
+      await card.locator(".tilde-recorder-copy").hover();
       await expect.poll(async () => (await card.boundingBox())!.width).toBe(370);
       const expandedBounds = (await card.boundingBox())!;
       await desktop.mouse.down();
@@ -906,7 +906,7 @@ for (const resizeDuration of [180, 480] as const) {
       await desktop.evaluate(async () => {
         const recorder = (
           window as unknown as {
-            commaNative: {
+            tildeNative: {
               meetingRecorder: {
                 dragWindow(input: {
                   phase: "start" | "end";
@@ -916,7 +916,7 @@ for (const resizeDuration of [180, 480] as const) {
               };
             };
           }
-        ).commaNative.meetingRecorder;
+        ).tildeNative.meetingRecorder;
         await recorder.dragWindow({ phase: "start", screenX: 0, screenY: 0 });
         await recorder.dragWindow({ phase: "end", screenX: -5000, screenY: 5000 });
       });
@@ -936,7 +936,7 @@ for (const resizeDuration of [180, 480] as const) {
           })
         )
         .toBe(true);
-      await card.locator(".comma-recorder-copy").hover();
+      await card.locator(".tilde-recorder-copy").hover();
       await card.getByRole("button", { name: "Choose microphone" }).click();
       const edgeMenu = desktop.getByRole("menu", { name: "Choose microphone" });
       await expect(edgeMenu).toBeVisible();
@@ -957,9 +957,9 @@ for (const resizeDuration of [180, 480] as const) {
       const denied = await desktop.evaluate(async () => {
         const bridge = (
           window as unknown as {
-            commaNative: { audioCapture: { cancel(): Promise<unknown> } };
+            tildeNative: { audioCapture: { cancel(): Promise<unknown> } };
           }
-        ).commaNative;
+        ).tildeNative;
         try {
           await bridge.audioCapture.cancel();
           return false;
@@ -1039,8 +1039,8 @@ for (const resizeDuration of [180, 480] as const) {
 test("a failed desktop window load prevents automatic capture and reports it in the client", async () => {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const app = await electron.launch({
-    ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-      ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+    ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+      ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
       : {}),
     args: [
       join(output, "main.cjs"),
@@ -1049,9 +1049,9 @@ test("a failed desktop window load prevents automatic capture and reports it in 
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_FAIL_WINDOW: "1",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_FAIL_WINDOW: "1",
     },
   });
   try {
@@ -1064,7 +1064,7 @@ test("a failed desktop window load prevents automatic capture and reports it in 
       .toBe("error");
     await expect(
       client.getByText(
-        "Could not open the recording controls. Restart Comma and try again."
+        "Could not open the recording controls. Restart Tilde and try again."
       )
     ).toBeVisible();
     expect(await app.evaluate(() => globalThis.recorderFixture.counts())).toEqual({
@@ -1082,20 +1082,20 @@ test("a failed desktop window load prevents automatic capture and reports it in 
   }
 });
 
-test("Comma permission menu stays above the browser and closes on Escape, outside click and navigation", async () => {
+test("Tilde permission menu stays above the browser and closes on Escape, outside click and navigation", async () => {
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const app = await electron.launch({
     args: [
       join(output, "main.cjs"),
-      `--user-data-dir=${join(output, "comma-permission-menu")}`,
+      `--user-data-dir=${join(output, "tilde-permission-menu")}`,
     ],
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
-      COMMA_RECORDER_FIXTURE_COMMA_MENU: "1",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_TILDE_MENU: "1",
     },
   });
   try {
@@ -1128,7 +1128,7 @@ test("Comma permission menu stays above the browser and closes on Escape, outsid
       );
       if (!menuWindow) throw new Error("Missing site permission menu window");
       const calls = { show: 0, showInactive: 0 };
-      globalThis.commaSitePermissionMenuPresentationCallsForE2e = calls;
+      globalThis.tildeSitePermissionMenuPresentationCallsForE2e = calls;
       const show = menuWindow.show.bind(menuWindow);
       const showInactive = menuWindow.showInactive.bind(menuWindow);
       menuWindow.show = () => {
@@ -1141,7 +1141,7 @@ test("Comma permission menu stays above the browser and closes on Escape, outsid
       };
     });
     const presentationCalls = () =>
-      app.evaluate(() => globalThis.commaSitePermissionMenuPresentationCallsForE2e);
+      app.evaluate(() => globalThis.tildeSitePermissionMenuPresentationCallsForE2e);
     const hidden = () =>
       app.evaluate(
         ({ BrowserWindow }) =>
@@ -1188,14 +1188,14 @@ test("Comma permission menu stays above the browser and closes on Escape, outsid
         .toBe("menuitem");
       const generation = await menu.evaluate(
         async () =>
-          (await window.commaNative!.sitePermissionMenu.state.get()).generation
+          (await window.tildeNative!.sitePermissionMenu.state.get()).generation
       );
       expect(generation).toBeGreaterThan(previousGeneration);
       if (previousGeneration) {
         expect(
           await menu.evaluate(async (old) => {
             try {
-              await window.commaNative!.sitePermissionMenu.act({
+              await window.tildeNative!.sitePermissionMenu.act({
                 action: "change",
                 media: "microphone",
                 value: "allow",
@@ -1217,7 +1217,7 @@ test("Comma permission menu stays above the browser and closes on Escape, outsid
       "title",
       "https://meet.google.com"
     );
-    // Native child ownership is what keeps the Comma menu above WebContentsView;
+    // Native child ownership is what keeps the Tilde menu above WebContentsView;
     // the remote view stays attached and visible underneath it.
     await expect
       .poll(() =>
@@ -1304,7 +1304,7 @@ test("Comma permission menu stays above the browser and closes on Escape, outsid
     expect(
       await client.evaluate(async () => {
         try {
-          await window.commaNative!.sitePermissionMenu.act({
+          await window.tildeNative!.sitePermissionMenu.act({
             action: "change",
             media: "microphone",
             value: "allow",
@@ -1341,8 +1341,8 @@ test(
       env: {
         ...env,
         NODE_ENV: "test",
-        COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-        COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+        TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+        TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
       },
     });
     try {
@@ -1371,8 +1371,8 @@ for (const sampleRate of [48000, 44100]) {
       );
       const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
       const app = await electron.launch({
-        ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-          ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+        ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+          ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
           : {}),
         args: [
           join(output, "main.cjs"),
@@ -1381,8 +1381,8 @@ for (const sampleRate of [48000, 44100]) {
         env: {
           ...env,
           NODE_ENV: "test",
-          COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-          COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+          TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+          TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
         },
       });
       try {
@@ -1396,7 +1396,7 @@ for (const sampleRate of [48000, 44100]) {
           { sampleRate, audioHelper }
         );
         expect(result.recording.driveFile.path).toMatch(
-          /^recording\/2026-09-09\/comma-recording-.*\.m4a$/
+          /^recording\/2026-09-09\/tilde-recording-.*\.m4a$/
         );
         expect(result.recording.file.mediaType).toBe("audio/mp4");
         expect(result.recording.file.size).toBeLessThan(
@@ -1427,11 +1427,11 @@ test("meeting Task persists through saved summary Toast after a failed submissio
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_REMINDER: "1",
-      COMMA_RECORDER_FIXTURE_TASKS: "1",
-      COMMA_RECORDER_FIXTURE_TASK_FAILURE: "1",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_REMINDER: "1",
+      TILDE_RECORDER_FIXTURE_TASKS: "1",
+      TILDE_RECORDER_FIXTURE_TASK_FAILURE: "1",
     },
   });
   try {
@@ -1487,16 +1487,16 @@ test("desktop recorder keeps hover when the pointer rests at the compact card's 
   const app = await electron.launch({
     // The test is of the recorder's motion: its transitions run.
     motion: "full",
-    ...(process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE
-      ? { executablePath: process.env.COMMA_RECORDER_ELECTRON_EXECUTABLE }
+    ...(process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE
+      ? { executablePath: process.env.TILDE_RECORDER_ELECTRON_EXECUTABLE }
       : {}),
     args: [join(output, "main.cjs"), `--user-data-dir=${join(output, "edge-hover")}`],
     env: {
       ...env,
       NODE_ENV: "test",
-      COMMA_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
-      COMMA_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
-      COMMA_RECORDER_FIXTURE_BASELINE: "0",
+      TILDE_RECORDER_FIXTURE_PRELOAD: join(output, "preload.cjs"),
+      TILDE_RECORDER_FIXTURE_URL: server.resolvedUrls!.local[0]!,
+      TILDE_RECORDER_FIXTURE_BASELINE: "0",
     },
   });
   try {

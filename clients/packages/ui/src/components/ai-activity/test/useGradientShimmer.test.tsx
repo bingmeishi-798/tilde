@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gradientShimmerMotion, useGradientShimmer } from "../useGradientShimmer";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 function Shimmer({ repeat }: { repeat?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);

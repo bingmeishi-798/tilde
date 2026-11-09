@@ -5,7 +5,7 @@ defmodule SalixSignalProto.SessionOracleTest do
   # several post-quantum epochs. Session operations in the oracle use
   # internal randomness, so every check is a round trip: what one side sends,
   # the other must decrypt to the same plaintext. Run with
-  # `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -19,7 +19,7 @@ defmodule SalixSignalProto.SessionOracleTest do
   @moduletag :signal_oracle
   @moduletag timeout: 300_000
 
-  @comma Address.new("00000000-0000-4000-8000-000000000011", 1)
+  @tilde Address.new("00000000-0000-4000-8000-000000000011", 1)
   @peer Address.new("00000000-0000-4000-8000-000000000012", 2)
 
   setup do
@@ -40,17 +40,17 @@ defmodule SalixSignalProto.SessionOracleTest do
     })
   end
 
-  defp comma_context(registration_id \\ 1234) do
-    context(SystemsRuntime.Proc.random_bytes(32), registration_id, @comma, @peer)
+  defp tilde_context(registration_id \\ 1234) do
+    context(SystemsRuntime.Proc.random_bytes(32), registration_id, @tilde, @peer)
   end
 
-  # --- The oracle sends and receives on its session with Comma ---
+  # --- The oracle sends and receives on its session with Tilde ---
 
   defp oracle_encrypt(oracle, store, plaintext) do
     result =
       Oracle.call!(oracle, "session.encrypt", %{
         store: text(store),
-        remote: wire_address(@comma),
+        remote: wire_address(@tilde),
         local_address: wire_address(@peer),
         plaintext: plaintext
       })
@@ -63,7 +63,7 @@ defmodule SalixSignalProto.SessionOracleTest do
 
     case Oracle.call(oracle, op, %{
            store: text(store),
-           remote: wire_address(@comma),
+           remote: wire_address(@tilde),
            local_address: wire_address(@peer),
            ciphertext: bytes
          }) do
@@ -72,8 +72,8 @@ defmodule SalixSignalProto.SessionOracleTest do
     end
   end
 
-  describe "Comma starts the session" do
-    test "the oracle accepts Comma's first message; Comma verifies the oracle's pre-key signatures",
+  describe "Tilde starts the session" do
+    test "the oracle accepts Tilde's first message; Tilde verifies the oracle's pre-key signatures",
          %{
            oracle: oracle,
            store: store
@@ -81,16 +81,16 @@ defmodule SalixSignalProto.SessionOracleTest do
       for one_time <- [true, false] do
         store = "#{store}-#{one_time}"
         {peer_identity, bundle, _kem} = oracle_bundle(oracle, store, one_time)
-        ctx = comma_context()
+        ctx = tilde_context()
 
         assert {:ok, record} = Session.process_bundle(nil, bundle, ctx)
         assert {:ok, {3, _} = message, record} = Session.encrypt(record, "hello oracle", ctx)
         assert oracle_decrypt(oracle, store, message) == {:ok, "hello oracle"}
         assert bundle.identity_key == peer_identity
 
-        reply = oracle_encrypt(oracle, store, "hello Comma")
+        reply = oracle_encrypt(oracle, store, "hello Tilde")
         assert {2, _} = reply
-        assert {:ok, "hello Comma", _record, _} = Session.decrypt(record, elem(reply, 1), ctx)
+        assert {:ok, "hello Tilde", _record, _} = Session.decrypt(record, elem(reply, 1), ctx)
       end
     end
 
@@ -104,7 +104,7 @@ defmodule SalixSignalProto.SessionOracleTest do
             ) do
         store = "#{store}-#{SystemsRuntime.Proc.unique_integer([:positive])}"
         {_peer_identity, bundle, _kem} = oracle_bundle(oracle, store, true)
-        ctx = comma_context()
+        ctx = tilde_context()
         {:ok, record} = Session.process_bundle(nil, bundle, ctx)
         converse(oracle, store, %{record: record, oracle_ready: false}, ctx, nil, schedule)
       end
@@ -113,17 +113,17 @@ defmodule SalixSignalProto.SessionOracleTest do
 
   # CRS-03 §6.2 rule 6: a KEM ciphertext that does not re-encrypt gives the
   # implicit-rejection secret KDF(J(z || c) || H(c)). The oracle responder
-  # accepts a first message of random ciphertext bytes whose keys use Comma's
+  # accepts a first message of random ciphertext bytes whose keys use Tilde's
   # decapsulation result, and refuses one whose keys use the round-3 text
   # form KDF(z || H(c)).
-  test "the oracle agrees with Comma's implicit-rejection secret for a random KEM ciphertext", %{
+  test "the oracle agrees with Tilde's implicit-rejection secret for a random KEM ciphertext", %{
     oracle: oracle,
     store: store
   } do
     for form <- [:deployed, :round3_text] do
       store = "#{store}-#{form}"
       {_peer_identity, bundle, kem} = oracle_bundle(oracle, store, false)
-      ctx = comma_context()
+      ctx = tilde_context()
       ciphertext = <<8>> <> SystemsRuntime.Proc.random_bytes(1568)
       <<8, raw_ciphertext::binary>> = ciphertext
       z = binary_part(kem.secret, 1 + 3136, 32)
@@ -180,7 +180,7 @@ defmodule SalixSignalProto.SessionOracleTest do
 
   defp shake256(data), do: :crypto.hash_xof(:shake256, data, 256)
 
-  # A bundle made by the oracle from keys that Comma generated, with the
+  # A bundle made by the oracle from keys that Tilde generated, with the
   # oracle's signatures.
   defp oracle_bundle(oracle, store, one_time) do
     identity = Keys.ec_keypair()
@@ -238,14 +238,14 @@ defmodule SalixSignalProto.SessionOracleTest do
   end
 
   describe "the oracle starts the session" do
-    test "Comma decrypts the oracle's first message and the oracle reads Comma's reply", %{
+    test "Tilde decrypts the oracle's first message and the oracle reads Tilde's reply", %{
       oracle: oracle,
       store: store
     } do
       {record, ctx, keys} = oracle_starts(oracle, store)
-      {3, _} = first = oracle_encrypt(oracle, store, "hello Comma")
+      {3, _} = first = oracle_encrypt(oracle, store, "hello Tilde")
 
-      assert {:ok, "hello Comma", record, effects} =
+      assert {:ok, "hello Tilde", record, effects} =
                Session.decrypt_pre_key(record, elem(first, 1), ctx, keys.pre_keys)
 
       assert effects.used_one_time_pre_key == 7
@@ -278,8 +278,8 @@ defmodule SalixSignalProto.SessionOracleTest do
 
     record =
       Enum.reduce(1..100, record, fn i, record ->
-        {:ok, message, record} = Session.encrypt(record, "comma #{i}", ctx)
-        assert oracle_decrypt(oracle, store, message) == {:ok, "comma #{i}"}
+        {:ok, message, record} = Session.encrypt(record, "tilde #{i}", ctx)
+        assert oracle_decrypt(oracle, store, message) == {:ok, "tilde #{i}"}
         {2, reply} = oracle_encrypt(oracle, store, "oracle #{i}")
         assert {:ok, "oracle " <> _, record, _} = Session.decrypt(record, reply, ctx)
         record
@@ -289,17 +289,17 @@ defmodule SalixSignalProto.SessionOracleTest do
     assert record.current.pq_ratchet.epoch >= 3
   end
 
-  # The oracle processes a bundle of Comma's keys, signed by Comma.
+  # The oracle processes a bundle of Tilde's keys, signed by Tilde.
   defp oracle_starts(oracle, store) do
     create_store(oracle, store, Keys.ec_keypair().private, 4321)
     keys = responder()
-    ctx = %{comma_context(keys.bundle.registration_id) | identity: keys.identity}
+    ctx = %{tilde_context(keys.bundle.registration_id) | identity: keys.identity}
     b = keys.bundle
     hex = &Oracle.hex/1
 
     bundle = %{
       registration_id: b.registration_id,
-      device_id: @comma.device_id,
+      device_id: @tilde.device_id,
       identity_public: hex.(b.identity_key),
       prekey_id: b.one_time_pre_key_id,
       prekey_public: hex.(b.one_time_pre_key),
@@ -313,7 +313,7 @@ defmodule SalixSignalProto.SessionOracleTest do
 
     Oracle.call!(oracle, "session.process_bundle", %{
       store: text(store),
-      remote: wire_address(@comma),
+      remote: wire_address(@tilde),
       local_address: wire_address(@peer),
       bundle: bundle
     })
@@ -323,17 +323,17 @@ defmodule SalixSignalProto.SessionOracleTest do
 
   # One step: who sends, and how many of the newest messages to the other
   # side to hold back before delivering the rest newest first.
-  defp schedule_step, do: tuple({member_of([:comma, :oracle]), integer(0..2)})
+  defp schedule_step, do: tuple({member_of([:tilde, :oracle]), integer(0..2)})
 
   defp converse(oracle, store, start, ctx, keys, schedule) do
-    state = Map.merge(start, %{to_comma: [], to_oracle: []})
+    state = Map.merge(start, %{to_tilde: [], to_oracle: []})
 
     state =
       Enum.reduce(schedule, state, fn {sender, hold}, state ->
         state = send_from(sender, state, oracle, store, ctx)
 
         deliver_to(
-          if(sender == :comma, do: :oracle, else: :comma),
+          if(sender == :tilde, do: :oracle, else: :tilde),
           state,
           hold,
           oracle,
@@ -343,32 +343,32 @@ defmodule SalixSignalProto.SessionOracleTest do
         )
       end)
 
-    state = deliver_to(:comma, state, 0, oracle, store, ctx, keys)
+    state = deliver_to(:tilde, state, 0, oracle, store, ctx, keys)
     state = deliver_to(:oracle, state, 0, oracle, store, ctx, keys)
-    assert state.to_comma == [] and state.to_oracle == []
+    assert state.to_tilde == [] and state.to_oracle == []
   end
 
   # A side sends only once it holds a session; until then the other side
   # sends.
-  defp send_from(:comma, %{record: nil} = state, oracle, store, ctx),
+  defp send_from(:tilde, %{record: nil} = state, oracle, store, ctx),
     do: send_from(:oracle, state, oracle, store, ctx)
 
   defp send_from(:oracle, %{oracle_ready: false} = state, oracle, store, ctx),
-    do: send_from(:comma, state, oracle, store, ctx)
+    do: send_from(:tilde, state, oracle, store, ctx)
 
-  defp send_from(:comma, state, _oracle, _store, ctx) do
-    plaintext = "comma #{SystemsRuntime.Proc.unique_integer([:positive])}"
+  defp send_from(:tilde, state, _oracle, _store, ctx) do
+    plaintext = "tilde #{SystemsRuntime.Proc.unique_integer([:positive])}"
     {:ok, message, record} = Session.encrypt(state.record, plaintext, ctx)
     %{state | record: record, to_oracle: [{message, plaintext} | state.to_oracle]}
   end
 
   defp send_from(:oracle, state, oracle, store, _ctx) do
     plaintext = "oracle #{SystemsRuntime.Proc.unique_integer([:positive])}"
-    %{state | to_comma: [{oracle_encrypt(oracle, store, plaintext), plaintext} | state.to_comma]}
+    %{state | to_tilde: [{oracle_encrypt(oracle, store, plaintext), plaintext} | state.to_tilde]}
   end
 
   defp deliver_to(receiver, state, hold, oracle, store, ctx, keys) do
-    key = if receiver == :comma, do: :to_comma, else: :to_oracle
+    key = if receiver == :tilde, do: :to_tilde, else: :to_oracle
     oldest_first = Enum.reverse(Map.fetch!(state, key))
     {ready, held} = Enum.split(oldest_first, max(length(oldest_first) - hold, 0))
 
@@ -381,8 +381,8 @@ defmodule SalixSignalProto.SessionOracleTest do
             assert oracle_decrypt(oracle, store, message) == {:ok, plaintext}
             %{state | oracle_ready: true}
 
-          :comma ->
-            assert {:ok, ^plaintext, record, _} = comma_decrypt(state.record, message, ctx, keys)
+          :tilde ->
+            assert {:ok, ^plaintext, record, _} = tilde_decrypt(state.record, message, ctx, keys)
             %{state | record: record}
         end
       end)
@@ -390,16 +390,16 @@ defmodule SalixSignalProto.SessionOracleTest do
     Map.put(state, key, Enum.reverse(held))
   end
 
-  defp comma_decrypt(record, {3, bytes}, ctx, keys),
+  defp tilde_decrypt(record, {3, bytes}, ctx, keys),
     do: Session.decrypt_pre_key(record, bytes, ctx, keys.pre_keys)
 
-  defp comma_decrypt(record, {2, bytes}, ctx, _keys), do: Session.decrypt(record, bytes, ctx)
+  defp tilde_decrypt(record, {2, bytes}, ctx, _keys), do: Session.decrypt(record, bytes, ctx)
 
   describe "parser agreement (level 3 sample)" do
-    property "Comma and the oracle accept and reject the same double-ratchet and pre-key messages",
+    property "Tilde and the oracle accept and reject the same double-ratchet and pre-key messages",
              %{oracle: oracle} do
       keys = responder()
-      ctx = comma_context()
+      ctx = tilde_context()
       {:ok, record} = Session.process_bundle(nil, keys.bundle, ctx)
       {:ok, {3, pre_key_message}, _record} = Session.encrypt(record, "parse me", ctx)
       {:ok, parsed} = SalixSignalProto.Session.PreKeyMessage.decode(pre_key_message)
@@ -414,14 +414,14 @@ defmodule SalixSignalProto.SessionOracleTest do
               bytes <- mutation(base),
               max_runs: 150
             ) do
-        comma =
+        tilde =
           case op do
             "message.whisper_decode" -> SalixSignalProto.Session.Message.decode(bytes)
             "message.prekey_decode" -> SalixSignalProto.Session.PreKeyMessage.decode(bytes)
           end
 
         oracle_accepts = match?({:ok, _}, Oracle.call(oracle, op, %{message: bytes}))
-        assert match?({:ok, _}, comma) == oracle_accepts, "#{op} #{Oracle.hex(bytes)}"
+        assert match?({:ok, _}, tilde) == oracle_accepts, "#{op} #{Oracle.hex(bytes)}"
       end
     end
   end

@@ -55,7 +55,7 @@ defmodule SalixIM.ProviderHTTP do
   }
 
   def slack_manifest(app_name) do
-    app_name = blank_default(app_name, "Comma")
+    app_name = blank_default(app_name, "Tilde")
     redirect_url = slack_redirect_url()
     events_url = slack_events_url()
     interactions_url = slack_interactions_url()
@@ -1229,7 +1229,7 @@ defmodule SalixIM.ProviderHTTP do
   end
 
   defp normalize_surface(value) when value in ["bridge", "bft", :bridge, :bft], do: "bft"
-  defp normalize_surface(value) when value in ["comma", :comma], do: "comma"
+  defp normalize_surface(value) when value in ["tilde", :tilde], do: "tilde"
   defp normalize_surface(value) when value in ["salix", :salix], do: "salix"
   defp normalize_surface(value) when value in ["system", :system], do: "system"
   defp normalize_surface(_value), do: "other"
@@ -1608,7 +1608,7 @@ defmodule SalixIM.ProviderHTTP do
     handler = SystemsRuntime.get_env(:salix_im, :wechat_command_handler)
 
     result =
-      if connect["managed_by"] == "comma_product" and is_atom(handler) and not is_nil(handler),
+      if connect["managed_by"] == "tilde_product" and is_atom(handler) and not is_nil(handler),
         do: handler.handle(connect, message),
         else: :unhandled
 
@@ -1755,7 +1755,7 @@ defmodule SalixIM.ProviderHTTP do
     # Official Feishu wire format: base64(iv ++ AES-256-CBC(key, iv, pkcs7(json)))
     # where `iv` is a RANDOM 16-byte prefix on the ciphertext, NOT a key-derived
     # fixed IV. The old fixed-IV path could decrypt nothing a real Feishu app
-    # sent (every encrypted callback 401'd). (Review B3 / COMMA-27.)
+    # sent (every encrypted callback 401'd). (Review B3 / TILDE-27.)
     with {:ok, <<iv::binary-16, cipher::binary>>} <- Base.decode64(encrypted),
          plain <- :crypto.crypto_one_time(:aes_256_cbc, key, iv, cipher, false),
          {:ok, json} <- pkcs7_unpad(plain),
@@ -3731,7 +3731,7 @@ defmodule SalixIM.ProviderHTTP do
     if is_map(message), do: {:ok, message}, else: {:error, :ignored}
   end
 
-  defp ensure_managed_telegram_peer(%{"managed_by" => "comma_product"} = connect, message) do
+  defp ensure_managed_telegram_peer(%{"managed_by" => "tilde_product"} = connect, message) do
     chat = message["chat"] || %{}
     from = message["from"] || %{}
     peer_id = trim(connect["managed_peer_id"])
@@ -3839,7 +3839,7 @@ defmodule SalixIM.ProviderHTTP do
     "WeChat message from #{trim(connect["wechat_id"])}:\n" <> wechat_message_text(message)
   end
 
-  defp authorize_wechat_sender(%{"managed_by" => "comma_product"} = connect, message) do
+  defp authorize_wechat_sender(%{"managed_by" => "tilde_product"} = connect, message) do
     if message["message_type"] == 1 and
          trim(message["from_user_id"]) == connect["wechat_id"] and
          trim(message["from_user_id"]) != "" and

@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../Button";
 import { LoadingIndicator } from "../LoadingIndicator";
@@ -50,7 +50,7 @@ export function ScrollAreaLoadMore({
   onlyWhenScrollable = false,
   quiet = false,
 }: ScrollAreaLoadMoreProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const onLoadMoreRef = useRef(onLoadMore);
   useLayoutEffect(() => {

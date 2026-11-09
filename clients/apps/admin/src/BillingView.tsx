@@ -1,8 +1,8 @@
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
-import { PlusIcon, SearchIcon } from "@comma/ui/components/icons";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
+import { PlusIcon, SearchIcon } from "@tilde/ui/components/icons";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import type { AdminPackageVersion } from "./adminApi";
 import { lookupMatchLabel, lookupSubtitle } from "./AdminSearchPalette";
 import { confirmationBusy } from "./adminModel";
@@ -41,7 +41,7 @@ export {
   withoutRedeemCodePlaintext,
   type CatalogRedeemCode,
 } from "./redeemCodeCatalog";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export function BillingView({ model }: { model: BillingModel }) {
   const run = useAdminCommand();

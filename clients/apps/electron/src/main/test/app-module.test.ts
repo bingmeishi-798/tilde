@@ -10,16 +10,17 @@ import {
   filesSaveDownloadResultSchema,
   surfacesChangedEvent,
   type SurfaceList,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   sessionExpectation,
   sessionProductLease,
   type SessionLifecycleSnapshot,
   type SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 
 const electronMocks = vi.hoisted(() => ({
   encryptionAvailable: true,
+  fork: vi.fn(),
   isEncryptionAvailable: vi.fn(() => electronMocks.encryptionAvailable),
   encryptString: vi.fn((plain: string) =>
     Buffer.from(Buffer.from(plain, "utf8").toString("base64"), "utf8")
@@ -31,6 +32,7 @@ const electronMocks = vi.hoisted(() => ({
 
 vi.mock("electron", () => ({
   app: { getPath: () => tmpdir() },
+  utilityProcess: { fork: electronMocks.fork },
   safeStorage: {
     decryptString: electronMocks.decryptString,
     encryptString: electronMocks.encryptString,
@@ -47,6 +49,7 @@ import {
   type ElectronMainRuntimeDeps,
 } from "../modules/electron-main.module";
 import type { BrowserSidebarViewLike } from "../modules/browser-sidebar";
+import { realMainClock } from "../clock";
 import { LocalFileSnapshotStore } from "../modules/local-files";
 import { SecureSessionStore } from "../secure-store";
 import { fakeAirDropHelper } from "../../test-support/fake-airdrop-helper";
@@ -61,10 +64,42 @@ afterEach(() => {
 });
 
 describe("Electron main composition root", () => {
+  it("starts the personal core with hosted Drive only", async () => {
+    vi.stubEnv("TILDE_BUILD_FLAVOR", "personal");
+    const postMessage = vi.fn();
+    electronMocks.fork.mockReturnValueOnce({ on: vi.fn(), postMessage, kill: vi.fn() });
+    try {
+      const app = await createTestElectronMainContext({
+        coreDataDir: tempFileStorePath(),
+        coreModulePath: "test-core.js",
+        synchronicity: {
+          enabled: false,
+          dataDir: tempFileStorePath(),
+          localRoot: tempFileStorePath(),
+        },
+        clock: {
+          ...realMainClock,
+          setTimer: (ms, run) => realMainClock.setTimer(ms === 15_000 ? 0 : ms, run),
+        },
+      });
+      try {
+        const start = postMessage.mock.calls.find(
+          ([message]) => message.type === "tilde-core:start"
+        )?.[0];
+        expect(start).toBeDefined();
+        expect(start.localDrive).toBeUndefined();
+      } finally {
+        await app.close();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it.skipIf(process.platform !== "darwin")(
     "automatically listens after login and cancels AirDrop reception and outbound work on logout",
     async () => {
-      const directory = mkdtempSync(join(tmpdir(), "comma-main-airdrop-"));
+      const directory = mkdtempSync(join(tmpdir(), "tilde-main-airdrop-"));
       tempDirs.push(directory);
       // The services require their helper on disk; the fake runs in its place.
       const binaryPath = join(directory, "helper");
@@ -121,7 +156,7 @@ describe("Electron main composition root", () => {
     const previousStore = await SecureSessionStore.open(secureSessionFilePath);
     await previousStore.setSession({
       audience: "https://salix.test",
-      email: "previous@comma.test",
+      email: "previous@tilde.test",
       expiresAtEpochSeconds: 1_900_000_000,
       sessionId: "previous-session",
       token: "previous-secret",
@@ -129,10 +164,10 @@ describe("Electron main composition root", () => {
     });
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input)).pathname;
-      if (path === "/v1/comma/auth/logout") {
+      if (path === "/v1/tilde/auth/logout") {
         return jsonResponse({ signed_out: true });
       }
-      if (path !== "/v1/comma/auth/session")
+      if (path !== "/v1/tilde/auth/session")
         return new Promise<Response>(() => undefined);
       expect(new Headers(init?.headers).get("authorization")).toBe(
         "Bearer startup-secret"
@@ -141,7 +176,7 @@ describe("Electron main composition root", () => {
         expires_at: 1_900_000_100,
         session_id: "verified-session",
         user: {
-          email: "startup@comma.test",
+          email: "startup@tilde.test",
           id: "verified-user",
           name: "Startup User",
           status: "active",
@@ -156,11 +191,11 @@ describe("Electron main composition root", () => {
       secureSessionFilePath,
       startupSession: {
         audience: "https://salix.test",
-        email: "startup@comma.test",
+        email: "startup@tilde.test",
         expiresAtEpochSeconds: 4_102_444_800,
-        sessionId: "startup-session:startup@comma.test",
+        sessionId: "startup-session:startup@tilde.test",
         token: "startup-secret",
-        userId: "startup-user:startup@comma.test",
+        userId: "startup-user:startup@tilde.test",
       },
     });
 
@@ -169,7 +204,7 @@ describe("Electron main composition root", () => {
       expect(app.session.state()).toMatchObject({
         phase: "signed_in",
         principal: {
-          email: "startup@comma.test",
+          email: "startup@tilde.test",
           userId: "verified-user",
         },
         session: { sessionId: "verified-session" },
@@ -177,7 +212,7 @@ describe("Electron main composition root", () => {
       expect(observedPhases).not.toContain("signed_out");
       expect(
         fetch.mock.calls.filter(
-          ([input]) => new URL(String(input)).pathname === "/v1/comma/auth/session"
+          ([input]) => new URL(String(input)).pathname === "/v1/tilde/auth/session"
         )
       ).toHaveLength(1);
     } finally {
@@ -190,7 +225,7 @@ describe("Electron main composition root", () => {
     const previousStore = await SecureSessionStore.open(secureSessionFilePath);
     await previousStore.setSession({
       audience: "https://salix.test",
-      email: "startup@comma.test",
+      email: "startup@tilde.test",
       expiresAtEpochSeconds: 1_900_000_100,
       sessionId: "verified-session",
       token: "startup-secret",
@@ -198,16 +233,16 @@ describe("Electron main composition root", () => {
     });
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const path = new URL(String(input)).pathname;
-      if (path === "/v1/comma/auth/logout") {
+      if (path === "/v1/tilde/auth/logout") {
         return jsonResponse({ signed_out: true });
       }
-      if (path !== "/v1/comma/auth/session")
+      if (path !== "/v1/tilde/auth/session")
         return new Promise<Response>(() => undefined);
       return jsonResponse({
         expires_at: 1_900_000_100,
         session_id: "verified-session",
         user: {
-          email: "startup@comma.test",
+          email: "startup@tilde.test",
           id: "verified-user",
           name: "Startup User",
           status: "active",
@@ -219,11 +254,11 @@ describe("Electron main composition root", () => {
       secureSessionFilePath,
       startupSession: {
         audience: "https://salix.test",
-        email: "startup@comma.test",
+        email: "startup@tilde.test",
         expiresAtEpochSeconds: 4_102_444_800,
-        sessionId: "startup-session:startup@comma.test",
+        sessionId: "startup-session:startup@tilde.test",
         token: "startup-secret",
-        userId: "startup-user:startup@comma.test",
+        userId: "startup-user:startup@tilde.test",
       },
     });
 
@@ -235,7 +270,7 @@ describe("Electron main composition root", () => {
       });
       expect(
         fetch.mock.calls.filter(
-          ([input]) => new URL(String(input)).pathname === "/v1/comma/auth/logout"
+          ([input]) => new URL(String(input)).pathname === "/v1/tilde/auth/logout"
         )
       ).toHaveLength(0);
     } finally {
@@ -246,7 +281,7 @@ describe("Electron main composition root", () => {
   it("opens the OS notification settings pane from application preferences", async () => {
     const openExternalUrl = vi.fn(async () => undefined);
     const app = await createTestElectronMainContext({
-      appBundleId: "surf.comma.desktop",
+      appBundleId: "local.tilde.desktop",
       openExternalUrl,
     });
 
@@ -255,7 +290,7 @@ describe("Electron main composition root", () => {
         opened: true,
       });
       expect(openExternalUrl).toHaveBeenCalledWith(
-        "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=surf.comma.desktop"
+        "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=local.tilde.desktop"
       );
     } finally {
       await app.close();
@@ -464,7 +499,7 @@ describe("Electron main composition root", () => {
   });
 
   it("routes selected file applications through IPC, the saved file owner, and current OS associations", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "comma-open-in-ipc-"));
+    const directory = mkdtempSync(join(tmpdir(), "tilde-open-in-ipc-"));
     tempDirs.push(directory);
     const handle = vi.fn();
     const installed = {
@@ -500,7 +535,7 @@ describe("Electron main composition root", () => {
       const event = { sender: { id: 51 }, senderFrame: { url: "assets://./#/inbox" } };
       const invoke = (channel: string, input: unknown) =>
         handlers.get(channel)!(event, input);
-      const menuEnvelope = await invoke("comma:files:list-open-applications", {
+      const menuEnvelope = await invoke("tilde:files:list-open-applications", {
         fileName: "report.pdf",
       });
       expect(menuEnvelope.ok).toBe(true);
@@ -509,7 +544,7 @@ describe("Electron main composition root", () => {
         throw new Error("Missing system application menu");
       expect(JSON.stringify(menu)).not.toContain(installed.applicationPath);
       expect(await readdir(directory)).toEqual([]);
-      const saveEnvelope = await invoke("comma:files:save-download", {
+      const saveEnvelope = await invoke("tilde:files:save-download", {
         fileName: "report.pdf",
         content: new Uint8Array([1, 2, 3]),
       });
@@ -520,7 +555,7 @@ describe("Electron main composition root", () => {
         downloadRef: saved.downloadRef,
         applicationId: menu.applications[0]!.id,
       };
-      await expect(invoke("comma:files:open-download", selection)).resolves.toEqual({
+      await expect(invoke("tilde:files:open-download", selection)).resolves.toEqual({
         ok: true,
         value: { status: "opened" },
       });
@@ -532,17 +567,17 @@ describe("Electron main composition root", () => {
       );
       expect(openDefault).not.toHaveBeenCalled();
       await expect(
-        invoke("comma:files:reveal-download", { downloadRef: saved.downloadRef })
+        invoke("tilde:files:reveal-download", { downloadRef: saved.downloadRef })
       ).resolves.toEqual({ ok: true, value: { status: "revealed" } });
       expect(reveal).toHaveBeenCalledWith(file);
       fileApplications.listApplicationsForFile.mockResolvedValueOnce([]);
-      await expect(invoke("comma:files:open-download", selection)).resolves.toEqual({
+      await expect(invoke("tilde:files:open-download", selection)).resolves.toEqual({
         ok: true,
         value: { status: "unavailable" },
       });
       expect(fileApplications.openFileWithApplication).toHaveBeenCalledTimes(1);
       await expect(
-        invoke("comma:files:open-download", {
+        invoke("tilde:files:open-download", {
           downloadRef: saved.downloadRef,
           applicationPath: "/arbitrary/executable",
         })
@@ -629,7 +664,7 @@ describe("Electron main composition root", () => {
       };
 
       await expect(
-        handlers.get("comma:browser-sidebar:open")?.(
+        handlers.get("tilde:browser-sidebar:open")?.(
           {
             sender: { id: 31 },
             senderFrame: { url: "assets://./#/inbox/workspace/task" },
@@ -652,7 +687,7 @@ describe("Electron main composition root", () => {
       expect(view.webContents.loadURL).toHaveBeenCalledWith(input.url);
 
       await expect(
-        handlers.get("comma:browser-sidebar:open")?.(
+        handlers.get("tilde:browser-sidebar:open")?.(
           {
             sender: { id: 32 },
             senderFrame: { url: "assets://./#/meeting-recorder" },
@@ -707,7 +742,7 @@ describe("Electron main composition root", () => {
       };
 
       await expect(
-        handlers.get("comma:browser-sidebar:open")?.(event, {
+        handlers.get("tilde:browser-sidebar:open")?.(event, {
           bounds: { height: 720, width: 420, x: 860, y: 0 },
           sessionId: "workspace-1:task",
           url: "https://example.com/task",
@@ -752,7 +787,7 @@ describe("Electron main composition root", () => {
       registerNativeBridgeHandlersFromContext(app);
 
       const handler = handle.mock.calls.find(
-        ([channel]) => channel === "comma:native:info"
+        ([channel]) => channel === "tilde:native:info"
       )?.[1] as (event: unknown, input: unknown) => Promise<unknown>;
 
       await expect(
@@ -778,7 +813,7 @@ describe("Electron main composition root", () => {
   it("grants generated native permissions to the dev workbench in development", async () => {
     const handle = vi.fn();
     const app = await createTestElectronMainContext({
-      devServerUrl: "https://vite.comma.test",
+      devServerUrl: "https://vite.tilde.test",
       ipcMain: { handle, removeHandler: vi.fn() },
       isDevelopment: true,
     });
@@ -792,14 +827,14 @@ describe("Electron main composition root", () => {
       registerNativeBridgeHandlersFromContext(app);
 
       const handler = handle.mock.calls.find(
-        ([channel]) => channel === "comma:native:info"
+        ([channel]) => channel === "tilde:native:info"
       )?.[1] as (event: unknown, input: unknown) => Promise<unknown>;
 
       await expect(
         handler(
           {
             sender: { id: 7 },
-            senderFrame: { url: "https://vite.comma.test/#/dev/workbench" },
+            senderFrame: { url: "https://vite.tilde.test/#/dev/workbench" },
           },
           undefined
         )
@@ -832,7 +867,7 @@ describe("Electron main composition root", () => {
       registerNativeBridgeHandlersFromContext(app);
 
       const handler = handle.mock.calls.find(
-        ([channel]) => channel === "comma:native:info"
+        ([channel]) => channel === "tilde:native:info"
       )?.[1] as (event: unknown, input: unknown) => Promise<unknown>;
 
       await expect(
@@ -945,7 +980,7 @@ describe("Electron main composition root", () => {
       };
       const lease = { ...target, leaseId, session, subscriberId };
 
-      const result = await invoke("comma:chat:pick-attachments", {
+      const result = await invoke("tilde:chat:pick-attachments", {
         ...lease,
         maxFiles: 49,
         maxTotalSize: 1_024,
@@ -1041,7 +1076,7 @@ async function createTestElectronMainContext(
     localFileIndexRoot: tempFileStorePath(),
     notch: createNotchProvider(),
     openExternalUrl: vi.fn(async () => undefined),
-    resolveDownloadsDirectory: () => "/tmp/comma-test-downloads",
+    resolveDownloadsDirectory: () => "/tmp/tilde-test-downloads",
     openDownloadedFilePath: vi.fn(async () => ""),
     revealDownloadedFilePath: vi.fn(),
     readClipboardImage: async () => null,
@@ -1207,7 +1242,7 @@ async function signInTestSession(
     throw new Error(`Expected signed-out test Session, received ${initial.phase}.`);
   }
   const requested = (await core.client.call("session.email.request", {
-    email: "caller-binding@comma.test",
+    email: "caller-binding@tilde.test",
     expected: sessionExpectation(initial),
   })) as { ok: true; value: { attempt: unknown; challengeId: string } };
   if (!requested.ok) throw new Error("Expected test auth attempt.");
@@ -1227,23 +1262,23 @@ async function signInTestSession(
 function createSignedInFetch() {
   return vi.fn(async (input: RequestInfo | URL) => {
     const path = new URL(String(input)).pathname;
-    if (path === "/v1/comma/auth/email/login") {
+    if (path === "/v1/tilde/auth/email/login") {
       return jsonResponse({ challenge_id: "challenge-1", code: "123456" });
     }
-    if (path === "/v1/comma/auth/email/verify") {
+    if (path === "/v1/tilde/auth/email/verify") {
       return jsonResponse({
         expires_at: 1_900_000_100,
         session_id: "session-1",
         token: "main-secret",
         user: {
-          email: "caller-binding@comma.test",
+          email: "caller-binding@tilde.test",
           id: "user-1",
           name: "Taylor",
           status: "active",
         },
       });
     }
-    if (path === "/v1/comma/auth/logout") {
+    if (path === "/v1/tilde/auth/logout") {
       return jsonResponse({ signed_out: true });
     }
     return new Promise<Response>(() => undefined);
@@ -1258,19 +1293,19 @@ function jsonResponse(value: unknown, status = 200) {
 }
 
 function tempAppPreferencesPath() {
-  const dir = mkdtempSync(join(tmpdir(), "comma-main-preferences-"));
+  const dir = mkdtempSync(join(tmpdir(), "tilde-main-preferences-"));
   tempDirs.push(dir);
   return join(dir, "app-preferences.json");
 }
 
 function tempFileStorePath() {
-  const dir = mkdtempSync(join(tmpdir(), "comma-main-file-store-"));
+  const dir = mkdtempSync(join(tmpdir(), "tilde-main-file-store-"));
   tempDirs.push(dir);
-  return join(dir, "comma-blobs");
+  return join(dir, "tilde-blobs");
 }
 
 function tempSecureSessionPath() {
-  const dir = mkdtempSync(join(tmpdir(), "comma-main-secure-"));
+  const dir = mkdtempSync(join(tmpdir(), "tilde-main-secure-"));
   tempDirs.push(dir);
   return join(dir, "secure-session.bin");
 }

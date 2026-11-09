@@ -29,14 +29,14 @@ test("renderer reload cancels stalled dev assets and admits the fresh document",
   let userDataDir: string | undefined;
 
   try {
-    userDataDir = await mkdtemp(join(tmpdir(), "comma-dev-protocol-e2e-"));
+    userDataDir = await mkdtemp(join(tmpdir(), "tilde-dev-protocol-e2e-"));
     app = await electron.launch({
       args: [electronMain, "--user-data-dir=" + userDataDir],
       cwd: electronAppDir,
       env: {
         ...hostEnv,
-        COMMA_ELECTRON_E2E_DEV_RENDERER_URL: stub.baseUrl,
-        COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
+        TILDE_ELECTRON_E2E_DEV_RENDERER_URL: stub.baseUrl,
+        TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "linux",
         NODE_ENV: "test",
       },
     });
@@ -198,7 +198,7 @@ function rendererDocument(generation: number) {
     generation === 1
       ? [
           "<script>",
-          "globalThis.__commaPendingAssetReads = Array.from(",
+          "globalThis.__tildePendingAssetReads = Array.from(",
           "  { length: " + stalledAssetCount + " },",
           "  (_, index) => fetch(",
           '    "assets://./stalled-asset-" + index + ".js"',

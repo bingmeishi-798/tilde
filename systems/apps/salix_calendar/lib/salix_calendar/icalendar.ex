@@ -1,6 +1,6 @@
 defmodule SalixCalendar.ICalendar do
   @moduledoc """
-  Bounded RFC 5545 projection of Comma-local Events for a private Feed.
+  Bounded RFC 5545 projection of Tilde-local Events for a private Feed.
 
   Every distinct `TZID` referenced by the projection emits exactly one matching
   `VTIMEZONE`, generated from the IANA tzdb (`tz`) rather than a hand-written
@@ -22,7 +22,7 @@ defmodule SalixCalendar.ICalendar do
         [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//Comma//Agent Calendar//EN",
+          "PRODID:-//Tilde//Agent Calendar//EN",
           "CALSCALE:GREGORIAN"
         ] ++
           vtimezones ++

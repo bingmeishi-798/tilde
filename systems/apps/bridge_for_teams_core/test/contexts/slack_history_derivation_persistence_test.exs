@@ -341,7 +341,7 @@ defmodule BridgeForTeams.SlackHistoryDerivationPersistenceTest do
            )
 
     triage_capability = %{
-      "schema" => "comma.bft-sourced-context-request.v1",
+      "schema" => "tilde.bft-sourced-context-request.v1",
       "org_id" => ctx.org.id,
       "project_id" => ctx.project.id,
       "caller" => %{

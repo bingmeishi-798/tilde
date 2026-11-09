@@ -1,9 +1,9 @@
 import { useApplicationMenu } from "../application-menu/useApplicationMenu";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { AiInputDropOverlay } from "@comma/ui/components/ai-input";
-import { ContentHeader } from "@comma/ui/components/content-header";
-import { toast } from "@comma/ui/components/toast";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { AiInputDropOverlay } from "@tilde/ui/components/ai-input";
+import { ContentHeader } from "@tilde/ui/components/content-header";
+import { toast } from "@tilde/ui/components/toast";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   useCallback,
@@ -14,23 +14,24 @@ import {
   type CSSProperties,
 } from "react";
 import { revealLabel } from "../../runtime-files/fileDownloads";
-import { commaDriveSpaceRailWidth } from "../shellGeometry";
-import { useCall } from "@comma/core-client";
+import { tildeDriveSpaceRailWidth } from "../shellGeometry";
+import { useCall } from "@tilde/core-client";
+import { DRIVE_FILE_REQUEST_MAX } from "@tilde/core/contract";
 import {
   driveSidebarHost,
   useChatSidebarActions,
   useRegisterChatSidebarHost,
 } from "../chat-sidebar/ChatSidebarContext";
 import { isStaleChatSessionError, useChatRegistry } from "../chat/ChatProvider";
-import type { AttachmentUploadInput } from "@comma/core/chat";
+import type { AttachmentUploadInput } from "@tilde/core/chat";
 import {
   isAllowedAttachment,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_MESSAGE,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { resolveWorkspaceChat } from "../chat/useWorkspaceChat";
 import type { DriveFileMenuAction } from "./DriveFileMenu";
-import { driveFileWritable, driveSpacesRoot } from "./driveStore";
+import { driveFileWritable, driveSpacesRoot, driveSystemSpaceId } from "./driveStore";
 import { DriveFileList } from "./DriveFileList";
 import { DriveSelectionBar } from "./DriveSelectionBar";
 import { DriveDeleteDialog } from "./DriveDeleteDialog";
@@ -67,11 +68,15 @@ import {
   useDriveRefreshOnFocus,
 } from "./driveBackend";
 import { useDriveFileReveal } from "./useDriveFileReveal";
-import { collectDroppedFiles, useDriveDropZone } from "./driveDropZone";
+import {
+  collectDroppedFiles,
+  useDriveDropZone,
+  type DriveUploadSource,
+} from "./driveDropZone";
 
 export function DriveRoute() {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const registry = useChatRegistry();
   const store = getDriveStore();
@@ -79,8 +84,7 @@ export function DriveRoute() {
   const bridge = getNativeBridge();
   const canReveal = bridge.platform === "electron";
   const fileRevealLabel = canReveal ? revealLabel(bridge.os, locale) : undefined;
-  // This device's node: Drive can change here. Without one (the web), it only reads.
-  const node = driveNodeAvailable();
+  const node = driveNodeAvailable() && snapshot.node.status !== "off";
   const revealSearch = useSearch({ strict: false });
   const routeRef = useRef<HTMLElement>(null);
   const call = useCall();
@@ -96,8 +100,8 @@ export function DriveRoute() {
           error instanceof Error && error.message
             ? error.message
             : messages.drive_node_rejected_description(),
-        id: "comma-drive-node-rejected",
-        testId: "comma-drive-node-rejected",
+        id: "tilde-drive-node-rejected",
+        testId: "tilde-drive-node-rejected",
       });
     },
     [messages]
@@ -107,7 +111,12 @@ export function DriveRoute() {
     () => new Set()
   );
   const [transfersOpen, setTransfersOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<readonly DriveFile[] | undefined>();
+  const [deleteTarget, setDeleteTarget] = useState<{
+    files: readonly DriveFile[];
+    group?: string | undefined;
+  }>();
+  const [deleteProgress, setDeleteProgress] = useState<number>();
+  const deleting = useRef(false);
   // Where the list is inside the selected space. Its own history: stepping
   // into a folder never touches the app's route history.
   const [folderPath, setFolderPath] = useState<readonly string[]>([]);
@@ -153,17 +162,19 @@ export function DriveRoute() {
         )
       );
       void call("drive.dismissTransfers", {}).catch(() => undefined);
+      store.clearFinishedUploadBatch();
     }
     setTransfersOpen(true);
-  }, [call, snapshot.transfers]);
+  }, [call, snapshot.transfers, store]);
   const shownTransfers = useMemo(
     () => snapshot.transfers.filter((transfer) => !dismissedTransfers.has(transfer.id)),
     [dismissedTransfers, snapshot.transfers]
   );
   const dismissTransfers = useCallback(() => {
-    transfersDismissed.current = true;
+    const progress = store.getSnapshot().uploadProgress;
+    transfersDismissed.current = !progress || progress.settled === progress.total;
     setTransfersOpen(false);
-  }, []);
+  }, [store]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // File previews are tabs of the shell's one right sidebar, not a second
   // sidebar: registering this host is what points that sidebar at Drive.
@@ -173,7 +184,16 @@ export function DriveRoute() {
   const selectedSpace = snapshot.spaces.find(
     (space) => space.id === snapshot.selectedSpaceId
   );
-  const selectedSpaceWritable = selectedSpace?.writable !== false;
+  const selectedSpaceWritable =
+    selectedSpace !== undefined && selectedSpace.writable !== false;
+  const systemView = selectedSpace?.id === driveSystemSpaceId;
+  const uploadSpace = systemView
+    ? snapshot.spaces.find(
+        (space) =>
+          (space.id === "tilde-drive" || space.protected) && space.writable !== false
+      )
+    : selectedSpace;
+  const canUpload = uploadSpace !== undefined && uploadSpace.writable !== false;
   // The core lists the picked origin device's copies already.
   const spaceFiles = useMemo(
     () => snapshot.files.filter((file) => file.spaceId === snapshot.selectedSpaceId),
@@ -204,11 +224,11 @@ export function DriveRoute() {
     setSelectedFileIds(new Set());
   }, []);
 
-  // Hands the selection to the Comma assistant as ordinary composer attachments.
+  // Hands the selection to the Tilde assistant as ordinary composer attachments.
   // The Home conversation is one registry channel keyed by group/conversation,
   // so attaching through a short-lived lease lands in the same draft the Home
   // composer renders once we navigate there.
-  const askCommaAgent = useCallback(
+  const askTildeAgent = useCallback(
     async (files: readonly DriveFile[]) => {
       const admitted: AttachmentUploadInput[] = [];
       let skipped = 0;
@@ -232,9 +252,9 @@ export function DriveRoute() {
         admitted.push({ data: blob, name: file.name, size: blob.size });
       }
       if (skipped > 0) {
-        toast.warning(messages.drive_ask_comma_skipped({ count: String(skipped) }), {
-          id: "comma-drive-ask-comma-skipped",
-          testId: "comma-drive-ask-comma-skipped",
+        toast.warning(messages.drive_ask_tilde_skipped({ count: String(skipped) }), {
+          id: "tilde-drive-ask-tilde-skipped",
+          testId: "tilde-drive-ask-tilde-skipped",
         });
       }
       if (admitted.length === 0) return;
@@ -271,8 +291,8 @@ export function DriveRoute() {
       } catch (error) {
         if (!isStaleChatSessionError(error)) {
           toast.error(messages.chat_unavailable(), {
-            id: "comma-drive-ask-comma-failed",
-            testId: "comma-drive-ask-comma-failed",
+            id: "tilde-drive-ask-tilde-failed",
+            testId: "tilde-drive-ask-tilde-failed",
           });
         }
       } finally {
@@ -284,8 +304,8 @@ export function DriveRoute() {
 
   const onFileMenuAction = useCallback(
     (action: DriveFileMenuAction, file: DriveFile) => {
-      if (action === "ask-comma-agent") {
-        void askCommaAgent([file]);
+      if (action === "ask-tilde-agent") {
+        void askTildeAgent([file]);
         return;
       }
       if (action === "download") {
@@ -305,8 +325,8 @@ export function DriveRoute() {
                 description: keepOffline
                   ? messages.drive_keep_offline_on_description({ name: file.name })
                   : messages.drive_keep_offline_off_description({ name: file.name }),
-                id: `comma-drive-keep-offline-${file.id}`,
-                testId: `comma-drive-keep-offline-${file.id}`,
+                id: `tilde-drive-keep-offline-${file.id}`,
+                testId: `tilde-drive-keep-offline-${file.id}`,
               }
             );
           })
@@ -318,46 +338,65 @@ export function DriveRoute() {
       // Delete leaves the space on every device, so it is confirmed first;
       // the removal itself happens in `confirmDelete`.
       if (!driveFileWritable(file, store.getSnapshot().spaces)) return;
-      setDeleteTarget([file]);
+      setDeleteTarget({ files: [file] });
     },
-    [askCommaAgent, call, messages, nodeRejected, runDownload, store]
+    [askTildeAgent, call, messages, nodeRejected, runDownload, store]
   );
 
   const confirmDelete = useCallback(async () => {
-    const files = deleteTarget;
-    if (!files || files.length === 0) return;
+    if (!deleteTarget || deleting.current) return;
+    const { files, group } = deleteTarget;
     if (files.some((file) => !driveFileWritable(file, store.getSnapshot().spaces)))
       return;
+    deleting.current = true;
+    setDeleteProgress(0);
+    let completed = 0;
     try {
-      await call("drive.delete", { files: files.map((file) => file.id) });
+      while (completed < files.length) {
+        const batch = files.slice(completed, completed + DRIVE_FILE_REQUEST_MAX);
+        await call("drive.delete", {
+          files: batch.map((file) => file.id),
+          ...(group ? { group } : {}),
+        });
+        completed += batch.length;
+        setDeleteProgress(completed);
+      }
+      toast.success(messages.drive_delete_done_title(), {
+        description:
+          files.length === 1
+            ? messages.drive_delete_done_one({ name: files[0]!.name })
+            : messages.drive_delete_done_many({ count: String(files.length) }),
+        id: "tilde-drive-delete",
+        testId: "tilde-drive-delete",
+      });
     } catch (error) {
-      setDeleteTarget(undefined);
-      // The Router changed a System Files entry since it was shown: the latest shows, and the user decides again.
       toast.error(messages.drive_delete_failed_title(), {
         description:
-          (error as { code?: unknown } | null)?.code === "changed"
-            ? messages.drive_delete_changed_description({ name: files[0]!.name })
-            : messages.drive_node_rejected_description(),
-        id: "comma-drive-delete",
-        testId: "comma-drive-delete",
+          files.length > DRIVE_FILE_REQUEST_MAX
+            ? messages.drive_delete_incomplete({
+                done: String(completed),
+                total: String(files.length),
+              })
+            : (error as { code?: unknown } | null)?.code === "changed"
+              ? messages.drive_delete_changed_description({ name: files[0]!.name })
+              : messages.drive_node_rejected_description(),
+        id: "tilde-drive-delete",
+        testId: "tilde-drive-delete",
       });
-      return;
+      if (group || files.length > DRIVE_FILE_REQUEST_MAX)
+        void call("drive.refresh", {}).catch(() => undefined);
+    } finally {
+      const removed = files.slice(0, completed);
+      for (const file of removed) closePreviewTab(file.id);
+      setSelectedFileIds((fileIds) => {
+        const next = new Set(fileIds);
+        for (const file of removed) next.delete(file.id);
+        return next.size === fileIds.size ? fileIds : next;
+      });
+      setDeleteTarget(undefined);
+      setDeleteProgress(undefined);
+      deleting.current = false;
     }
-    for (const file of files) closePreviewTab(file.id);
-    setSelectedFileIds((fileIds) => {
-      const next = new Set(fileIds);
-      for (const file of files) next.delete(file.id);
-      return next.size === fileIds.size ? fileIds : next;
-    });
-    setDeleteTarget(undefined);
-    toast.success(messages.drive_delete_done_title(), {
-      description:
-        files.length === 1
-          ? messages.drive_delete_done_one({ name: files[0]!.name })
-          : messages.drive_delete_done_many({ count: String(files.length) }),
-      id: "comma-drive-delete",
-      testId: "comma-drive-delete",
-    });
   }, [call, closePreviewTab, deleteTarget, messages, store]);
 
   const onSpaceMenuAction = useCallback(
@@ -401,8 +440,8 @@ export function DriveRoute() {
               description: synced
                 ? onDescription
                 : messages.drive_sync_space_off_description(),
-              id: `comma-drive-space-sync-${space.id}`,
-              testId: `comma-drive-space-sync-${space.id}`,
+              id: `tilde-drive-space-sync-${space.id}`,
+              testId: `tilde-drive-space-sync-${space.id}`,
             }
           );
         })
@@ -416,9 +455,10 @@ export function DriveRoute() {
   const onRailAction = useCallback(
     (action: DriveRailMenuAction) => {
       if (action !== "new-folder") {
-        folderInputRef.current?.click();
+        if (canUpload) folderInputRef.current?.click();
         return;
       }
+      if (!node) return;
       // A new space is a folder on this device published to every device: the
       // folder is picked, and its name is the space's.
       void call("drive.addSpace", {})
@@ -428,15 +468,15 @@ export function DriveRoute() {
           setFolderPath([]);
           toast.success(messages.drive_space_added_title({ name: added.name }), {
             description: messages.drive_space_added_description({ path: added.path }),
-            id: "comma-drive-space-added",
-            testId: "comma-drive-space-added",
+            id: "tilde-drive-space-added",
+            testId: "tilde-drive-space-added",
           });
         })
         .catch((error: unknown) =>
           nodeRejected(messages.drive_space_add_failed_title(), error)
         );
     },
-    [call, messages, nodeRejected, store]
+    [call, canUpload, messages, node, nodeRejected, store]
   );
 
   const submitFolderName = useCallback(
@@ -451,8 +491,8 @@ export function DriveRoute() {
               from: dialog.space.name,
               to: name,
             }),
-            id: "comma-drive-folder-renamed",
-            testId: "comma-drive-folder-renamed",
+            id: "tilde-drive-folder-renamed",
+            testId: "tilde-drive-folder-renamed",
           });
         })
         .catch((error: unknown) =>
@@ -517,8 +557,8 @@ export function DriveRoute() {
           description: messages.drive_stop_sharing_done_description({
             name: target.name,
           }),
-          id: "comma-drive-stop-sharing",
-          testId: "comma-drive-stop-sharing",
+          id: "tilde-drive-stop-sharing",
+          testId: "tilde-drive-stop-sharing",
         });
       })
       .catch((error: unknown) =>
@@ -545,82 +585,84 @@ export function DriveRoute() {
     });
   }, []);
 
-  // The composer's drop, aimed at a folder: what lands on the list goes
-  // into the folder that is open, and a dropped folder keeps its shape
-  // under it.
-  const onDroppedFiles = useCallback(
-    (transfer: DataTransfer) => {
-      if (!selectedSpaceWritable) return;
-      void collectDroppedFiles(transfer).then((dropped) => {
-        if (dropped.length === 0) return;
-        openTransfers();
-        const byDir = new Map<string, File[]>();
-        for (const { file, relativeDir } of dropped) {
-          byDir.set(relativeDir, [...(byDir.get(relativeDir) ?? []), file]);
-        }
-        for (const [relativeDir, files] of byDir) {
-          const target = [
-            ...folderPath,
-            ...(relativeDir ? relativeDir.split("/") : []),
-          ];
-          void uploadDriveFiles(
-            files,
-            {
-              ...(target.length > 0 ? { folderPath: target.join("/") } : {}),
-              spaceId: snapshot.selectedSpaceId,
-              hosted: snapshot.node.status === "off",
-            },
-            transferDeps
-          );
-        }
-      });
-    },
-    [
-      folderPath,
-      openTransfers,
-      snapshot.node.status,
-      snapshot.selectedSpaceId,
-      transferDeps,
-      selectedSpaceWritable,
-    ]
-  );
-  const dropZone = useDriveDropZone(onDroppedFiles, selectedSpaceWritable);
-  const dropTargetName =
-    folderPath.at(-1) ??
-    snapshot.spaces.find((space) => space.id === snapshot.selectedSpaceId)?.name ??
-    "";
-
-  const onPickedFiles = useCallback(
-    (fileList: FileList | null) => {
-      if (!selectedSpaceWritable) return;
-      const sources = Array.from(fileList ?? []);
-      if (sources.length === 0) return;
+  const uploadSources = useCallback(
+    (sources: readonly DriveUploadSource[]) => {
+      if (!uploadSpace || !canUpload || sources.length === 0) return;
+      if (systemView) {
+        store.selectSpace(uploadSpace.id);
+        setFolderPath([]);
+        clearSelection();
+      }
       openTransfers();
+      store.clearFinishedUploadBatch();
+      const progress =
+        sources.length > 1 ? store.beginUploadBatch(sources.length) : undefined;
       void uploadDriveFiles(
         sources,
         {
-          ...(folderPath.length > 0 ? { folderPath: folderPath.join("/") } : {}),
-          spaceId: snapshot.selectedSpaceId,
+          ...(!systemView && folderPath.length > 0
+            ? { folderPath: folderPath.join("/") }
+            : {}),
+          spaceId: uploadSpace.id,
+          groupId: uploadSpace.groupId,
           hosted: snapshot.node.status === "off",
         },
-        transferDeps
-      );
+        transferDeps,
+        progress?.advance
+      )
+        .catch((error: unknown) =>
+          nodeRejected(messages.drive_upload_failed_publish(), error)
+        )
+        .finally(() => progress?.finish());
     },
     [
       folderPath,
+      canUpload,
+      clearSelection,
+      messages,
+      nodeRejected,
       openTransfers,
       snapshot.node.status,
-      snapshot.selectedSpaceId,
+      store,
+      systemView,
       transferDeps,
-      selectedSpaceWritable,
+      uploadSpace,
     ]
+  );
+
+  // A drop uses the folder open when it lands and keeps the directories it carries.
+  const onDroppedFiles = useCallback(
+    (transfer: DataTransfer) => {
+      void collectDroppedFiles(transfer)
+        .then(uploadSources)
+        .catch((error: unknown) =>
+          nodeRejected(messages.drive_upload_failed_publish(), error)
+        );
+    },
+    [messages, nodeRejected, uploadSources]
+  );
+  const dropZone = useDriveDropZone(onDroppedFiles, canUpload);
+  const dropTargetName =
+    (systemView ? uploadSpace?.name : (folderPath.at(-1) ?? selectedSpace?.name)) ?? "";
+
+  const onPickedFiles = useCallback(
+    (fileList: FileList | null) => {
+      uploadSources(
+        Array.from(fileList ?? [], (file) => ({
+          file,
+          relativeDir: file.webkitRelativePath?.split("/").slice(0, -1).join("/") ?? "",
+        }))
+      );
+    },
+    [uploadSources]
   );
 
   const onRetryTransfer = useCallback(
     (transfer: DriveTransfer) => {
+      if (transfer.direction === "upload") store.clearFinishedUploadBatch();
       void retryDriveTransfer(transfer, transferDeps);
     },
-    [transferDeps]
+    [store, transferDeps]
   );
 
   const onRevealTransfer = useCallback(
@@ -647,7 +689,7 @@ export function DriveRoute() {
       // Compare against the pane WITH the rail, even while it is hidden. Using
       // the expanded pane here would toggle the rail on every resize delivery.
       setSpaceRailCollapsed(
-        bar.offsetWidth > route.clientWidth - commaDriveSpaceRailWidth
+        bar.offsetWidth > route.clientWidth - tildeDriveSpaceRailWidth
       );
     };
     measure();
@@ -710,8 +752,8 @@ export function DriveRoute() {
               : messages.drive_keep_offline_off_many({
                   count: String(changing.length),
                 }),
-            id: "comma-drive-keep-offline-selection",
-            testId: "comma-drive-keep-offline-selection",
+            id: "tilde-drive-keep-offline-selection",
+            testId: "tilde-drive-keep-offline-selection",
           }
         );
       })
@@ -723,14 +765,17 @@ export function DriveRoute() {
   // The bar's and the selection menu's Delete both go through the same sheet.
   const deleteSelected = useCallback(() => {
     if (selectedSpaceWritable && selectedFiles.length > 0)
-      setDeleteTarget(selectedFiles);
-  }, [selectedFiles, selectedSpaceWritable]);
+      setDeleteTarget({
+        files: selectedFiles,
+        group: selectedSpace?.groupId,
+      });
+  }, [selectedFiles, selectedSpace?.groupId, selectedSpaceWritable]);
 
   useApplicationMenu([
-    { id: "drive-upload", enabled: selectedSpaceWritable, run: openFilePicker },
+    { id: "drive-upload", enabled: canUpload, run: openFilePicker },
     {
       id: "drive-upload-folder",
-      enabled: selectedSpaceWritable,
+      enabled: canUpload,
       run: () => folderInputRef.current?.click(),
     },
     {
@@ -754,7 +799,7 @@ export function DriveRoute() {
             toggle's column and leaves a `lg` gap before it; pulling the
             toolbar back by `xs` lands Add files `md` (8px) from the toggle. */}
         {/* No padding override here: the header's own `padding-inline-start`
-            is `max(xl, --comma-content-header-leading-inset)`, and that inset is
+            is `max(xl, --tilde-content-header-leading-inset)`, and that inset is
             what keeps the row clear of the macOS window controls once the
             sidebar collapses. A `pl-*` utility outranks it and puts the
             toolbar under the traffic lights. */}
@@ -784,23 +829,26 @@ export function DriveRoute() {
             onUploadFiles={openFilePicker}
             onUploadFolder={() => folderInputRef.current?.click()}
             originDeviceId={snapshot.originDeviceId}
+            uploadTargetName={systemView ? uploadSpace?.name : undefined}
             versionPolicy={snapshot.versionPolicy}
-            writable={selectedSpaceWritable}
+            writable={canUpload}
           />
         </ContentHeader>
         {/* The space rail runs the full body height beside the list. */}
         <div className="flex min-h-0 min-w-0 flex-1">
           <div
-            className="comma-drive-space-rail-slot"
+            className="tilde-drive-space-rail-slot"
             data-folded={hasSelection && spaceRailCollapsed ? "true" : "false"}
             inert={hasSelection && spaceRailCollapsed}
             style={
               {
-                "--comma-drive-space-rail-width": `${commaDriveSpaceRailWidth}px`,
+                "--tilde-drive-space-rail-width": `${tildeDriveSpaceRailWidth}px`,
               } as CSSProperties
             }
           >
             <DriveSpaceRail
+              canAddSpace={node}
+              canUploadFolder={canUpload}
               onMenuAction={onSpaceMenuAction}
               onRailAction={onRailAction}
               onSelect={(spaceId) => {
@@ -827,7 +875,7 @@ export function DriveRoute() {
               onMenuAction={onFileMenuAction}
               onOpen={openPreview}
               onSelectionMenuAction={(action) => {
-                if (action === "ask-comma-agent") void askCommaAgent(selectedFiles);
+                if (action === "ask-tilde-agent") void askTildeAgent(selectedFiles);
                 else if (action === "download-all") downloadSelected();
                 else if (action === "keep-offline") keepOfflineSelected();
                 else deleteSelected();
@@ -857,7 +905,7 @@ export function DriveRoute() {
             {selectedFiles.length > 0 ? (
               <DriveSelectionBar
                 count={selectedFiles.length}
-                onAskCommaAgent={() => void askCommaAgent(selectedFiles)}
+                onAskTildeAgent={() => void askTildeAgent(selectedFiles)}
                 onClear={clearSelection}
                 onDelete={deleteSelected}
                 onDownloadAll={downloadSelected}
@@ -876,8 +924,11 @@ export function DriveRoute() {
       </div>
       {deleteTarget ? (
         <DriveDeleteDialog
-          files={deleteTarget}
-          onClose={() => setDeleteTarget(undefined)}
+          files={deleteTarget.files}
+          progress={deleteProgress}
+          onClose={() => {
+            if (!deleting.current) setDeleteTarget(undefined);
+          }}
           onConfirm={() => void confirmDelete()}
         />
       ) : null}
@@ -929,8 +980,8 @@ export function DriveRoute() {
                     )
                     .join(", "),
                 }),
-                id: "comma-drive-sync-started",
-                testId: "comma-drive-sync-started",
+                id: "tilde-drive-sync-started",
+                testId: "tilde-drive-sync-started",
               });
             } catch (error) {
               nodeRejected(messages.drive_sync_failed_title(), error);
@@ -970,6 +1021,7 @@ export function DriveRoute() {
         open={transfersOpen}
         revealActionLabel={fileRevealLabel}
         transfers={shownTransfers}
+        uploadProgress={snapshot.uploadProgress}
       />
       <input
         aria-hidden

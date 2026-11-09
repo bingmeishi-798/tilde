@@ -13,7 +13,7 @@ theorem WriteSubmission.current_identities {framing : CodecFraming} {objects : O
     (history : PhysicalHistory framing objects owner session cursor.working sealed)
     (cas : HotCAS before (.tuple [a "cas", trace.requestedKey, trace.requestedBytes, trace.requestedBase]) result after) :
     trace.key = StorageAddress.key owner session ∧ ∃ etag snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       (.tuple [a "cas", trace.requestedKey, trace.requestedBytes, trace.requestedBase] : Term) =
         .tuple [a "cas", trace.key, .binary bytes, cursor.etag] ∧
       after.current trace.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧

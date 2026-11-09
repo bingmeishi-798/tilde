@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 
 // How often the day is checked. A timer set for midnight is not enough: a
 // computer that sleeps through the night pauses it, so the day would turn

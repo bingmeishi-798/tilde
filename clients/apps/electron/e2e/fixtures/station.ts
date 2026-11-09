@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolve } from "node:path";
-import { MESH_ALPN, MeshError, serveMesh, type MeshReply } from "@comma/mesh";
-import { bindNativeEndpoint, loadNativeMesh } from "@comma/mesh/station-native";
+import { MESH_ALPN, MeshError, serveMesh, type MeshReply } from "@tilde/mesh";
+import { bindNativeEndpoint, loadNativeMesh } from "@tilde/mesh/station-native";
 import { stationMeshAddonDistPath } from "../../scripts/native-paths";
 
 /** The mesh addon the app's core loads: the one in the station the app carries (build-native.ts). */
@@ -24,10 +24,10 @@ async function bodyOf(req: IncomingMessage) {
 
 /**
  * A station for the station-hosted Tasks E2E: an endpoint on the station's mesh addon, on loopback, serving
- * `comma/mesh/1` with the parts of the admin API the app uses (a Task whose agent asks with an options card, Tasks made
+ * `tilde/mesh/1` with the parts of the admin API the app uses (a Task whose agent asks with an options card, Tasks made
  * from the app, their status, the milestones their agents record, the event stream, the profiles a Task runs on), and
  * the control plane's routes for the
- * chat stub (`extraRoutes`): the workspace's stations, their member credential, and the Task index Comma lists. The
+ * chat stub (`extraRoutes`): the workspace's stations, their member credential, and the Task index Tilde lists. The
  * member credential the stub signs is JSON naming the workspace and the device; the station admits it only from that
  * device.
  */
@@ -296,7 +296,7 @@ export async function startE2eStation({
       return { principal: { device: peer } };
     },
   });
-  const base = `/v1/comma/workspaces/${workspace}`;
+  const base = `/v1/tilde/workspaces/${workspace}`;
   // Enrollments and credentials the app accepts whenever the run happens (2100-01-01, in seconds).
   const farFuture = 4_102_444_800;
   const stationRow = {
@@ -351,12 +351,12 @@ export async function startE2eStation({
         heard[kind] >= count ? done() : hearing.push({ kind, count, heard: done })
       ),
     access: () => access,
-    /** For `COMMA_ELECTRON_E2E_STATION_PEERS`: where the app's core finds it. */
+    /** For `TILDE_ELECTRON_E2E_STATION_PEERS`: where the app's core finds it. */
     peers: JSON.stringify({ [endpoint.id]: addresses }),
     /** The control plane's stations routes, for the chat stub. */
     routes: async (req: IncomingMessage, url: URL, res: ServerResponse) => {
       const route = `${req.method} ${url.pathname}`;
-      if (route === "GET /v1/comma/stations/me") {
+      if (route === "GET /v1/tilde/stations/me") {
         json(res, {
           relay_urls: [],
           user: { email: "stations-e2e@example.com", id: "usr_e2e", name: "E2E" },
@@ -365,7 +365,7 @@ export async function startE2eStation({
         return true;
       }
       // The workspace's computers: the one this station runs on.
-      if (route === `GET /v1/comma/workspaces/${workspace}/devices`) {
+      if (route === `GET /v1/tilde/workspaces/${workspace}/devices`) {
         json(res, {
           devices: [
             {
@@ -383,7 +383,7 @@ export async function startE2eStation({
         });
         return true;
       }
-      if (route === `GET /v1/comma/groups/${group}/station-tasks`) {
+      if (route === `GET /v1/tilde/groups/${group}/station-tasks`) {
         json(res, {
           tasks: [...threads].map(([id, thread]) => ({
             station_id: endpoint.id,

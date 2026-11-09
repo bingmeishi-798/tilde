@@ -20,7 +20,7 @@ plugins {
 }
 
 android {
-    namespace = "surf.comma.android.scroll"
+    namespace = "local.tilde.android.scroll"
     compileSdk {
         version = release(37)
     }

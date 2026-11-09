@@ -1,9 +1,9 @@
 ------------------- MODULE OauthIdpRoutineRotation -------------------
 (***************************************************************************)
-(* The timed two-step routine rotation of the Comma OAuth IdP signing key   *)
+(* The timed two-step routine rotation of the Tilde OAuth IdP signing key   *)
 (* (docs/identity-security.md).                       *)
 (*                                                                        *)
-(* Inside Comma the key set is one shared table, so every pod is           *)
+(* Inside Tilde the key set is one shared table, so every pod is           *)
 (* instantly consistent — pods need no protocol. The protocol exists     *)
 (* for RELYING PARTIES: their JWKS caches refresh on their own clock,    *)
 (* bounded contractually (v1 integration contract: max cache age 10      *)

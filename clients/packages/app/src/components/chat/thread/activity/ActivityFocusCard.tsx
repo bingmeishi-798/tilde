@@ -1,8 +1,8 @@
-import { uiClock } from "@comma/ui/clock";
-import { taskStatusBucketLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { ChevronRightSmallIcon } from "@comma/ui/components/icons";
-import { HOVER_PANEL_ITEM } from "@comma/ui/components/hover-card";
+import { uiClock } from "@tilde/ui/clock";
+import { taskStatusBucketLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { ChevronRightSmallIcon } from "@tilde/ui/components/icons";
+import { HOVER_PANEL_ITEM } from "@tilde/ui/components/hover-card";
 import {
   cloneElement,
   useCallback,
@@ -37,7 +37,7 @@ export type TaskLink = (
   task: ActivityFocusTask
 ) => ReturnType<InlineTaskLinkAdapter["render"]>;
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** Rows the card shows: the Tasks whose Worker it follows. */
 const MAX_CARD_ROWS = MAX_FOCUS_TASK_FEEDS;
@@ -73,7 +73,7 @@ export function ActivityFocusCard({
   focus: ActivityFocus;
   taskLink: TaskLink;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const productLease = useChatProductLease();
   const tasks = titledTasks(focus);
   const listed = tasks.slice(0, MAX_CARD_ROWS);
@@ -84,17 +84,17 @@ export function ActivityFocusCard({
 
   return (
     <div
-      className="comma-chat-activity-card"
+      className="tilde-chat-activity-card"
       data-testid="activity-focus-card"
       ref={frame}
     >
-      <div className="comma-chat-activity-card-body" ref={body}>
+      <div className="tilde-chat-activity-card-body" ref={body}>
         {tasks.length > 1 ? (
-          <strong className="comma-chat-activity-card-heading">
+          <strong className="tilde-chat-activity-card-heading">
             {messages.chat_activity_card_tasks({ count: tasks.length })}
           </strong>
         ) : null}
-        <ul className="comma-chat-activity-card-rows">
+        <ul className="tilde-chat-activity-card-rows">
           {listed.map((task) => {
             const link = taskLink(task);
             const history =
@@ -122,7 +122,7 @@ export function ActivityFocusCard({
           })}
         </ul>
         {more > 0 ? (
-          <p className="comma-chat-activity-card-more">
+          <p className="tilde-chat-activity-card-more">
             {messages.chat_activity_card_more({ count: more })}
           </p>
         ) : null}
@@ -176,7 +176,7 @@ type Link = ReturnType<TaskLink>;
 
 function RowLink({ link, children }: { link: Link; children: ReactNode }) {
   return cloneElement(link, {
-    className: ["comma-chat-activity-card-row", link.props.className]
+    className: ["tilde-chat-activity-card-row", link.props.className]
       .filter(Boolean)
       .join(" "),
     [HOVER_PANEL_ITEM]: "",
@@ -208,10 +208,10 @@ function TrackedTaskItem({
     const roomEnd = window.innerWidth - box.right;
     setSide(roomEnd >= LOG_WIDTH + 16 || roomEnd >= box.left ? "end" : "start");
     // The log grows up from the card's bottom and scrolls before the window's top.
-    const card = item.current!.closest<HTMLElement>(".comma-chat-activity-card");
+    const card = item.current!.closest<HTMLElement>(".tilde-chat-activity-card");
     if (card)
       item.current!.style.setProperty(
-        "--comma-activity-log-room",
+        "--tilde-activity-log-room",
         `${Math.max(0, card.getBoundingClientRect().bottom - LOG_MARGIN)}px`
       );
   }, []);
@@ -221,7 +221,7 @@ function TrackedTaskItem({
     return uiClock.frame(place);
   }, [place]);
   return (
-    <li className="comma-chat-activity-card-item" ref={item} onPointerEnter={place}>
+    <li className="tilde-chat-activity-card-item" ref={item} onPointerEnter={place}>
       <RowLink link={link}>
         <TaskRow task={task} view={view} />
       </RowLink>
@@ -237,12 +237,12 @@ function TaskRow({
   task: ActivityFocusTask;
   view?: WorkerStepsView | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   // A part that is not known yet is a placeholder bar, never stand-in words,
   // and the row keeps its three lines while the parts load.
   const placeholder = (
-    <span aria-hidden className="comma-chat-activity-card-placeholder" />
+    <span aria-hidden className="tilde-chat-activity-card-placeholder" />
   );
   // Until a step loads, or where this login may not read the Session, the
   // third line holds the Task's status.
@@ -252,30 +252,30 @@ function TaskRow({
   const shown = view?.shown;
   return (
     <>
-      <span className="comma-chat-activity-card-who">
+      <span className="tilde-chat-activity-card-who">
         {task.worker ? (
           <WorkerModelMark
-            className="comma-chat-activity-card-avatar"
+            className="tilde-chat-activity-card-avatar"
             data-worker="true"
             vendor={task.worker.vendor}
           />
         ) : (
-          <span aria-hidden className="comma-chat-activity-card-avatar" />
+          <span aria-hidden className="tilde-chat-activity-card-avatar" />
         )}
         {task.worker ? (
-          <span className="comma-chat-activity-card-meta">{task.worker.name}</span>
+          <span className="tilde-chat-activity-card-meta">{task.worker.name}</span>
         ) : task.worker === null ? (
-          <span className="comma-chat-activity-card-meta">
+          <span className="tilde-chat-activity-card-meta">
             {messages.chat_activity_card_no_worker()}
           </span>
         ) : (
           placeholder
         )}
       </span>
-      <span className="comma-chat-activity-card-title">{task.title}</span>
-      <span className="comma-chat-activity-card-step">
+      <span className="tilde-chat-activity-card-title">{task.title}</span>
+      <span className="tilde-chat-activity-card-step">
         <span
-          className="comma-chat-activity-step-text"
+          className="tilde-chat-activity-step-text"
           data-step={view && shown ? "true" : undefined}
         >
           {view && shown ? (
@@ -286,7 +286,7 @@ function TaskRow({
         </span>
         <ChevronRightSmallIcon
           aria-hidden
-          className="comma-chat-activity-card-chevron"
+          className="tilde-chat-activity-card-chevron"
         />
       </span>
     </>
@@ -309,9 +309,9 @@ function StepLine({
   return (
     <>
       {step.at === undefined ? null : <time>{clock.format(step.at)}</time>}
-      <span className="comma-chat-activity-step-words">
+      <span className="tilde-chat-activity-step-words">
         <span
-          className={shimmer ? "comma-shine" : undefined}
+          className={shimmer ? "tilde-shine" : undefined}
           data-shimmer={shimmer ? "true" : undefined}
         >
           {step.words}
@@ -332,7 +332,7 @@ function WorkerLog({ view, side }: { view: WorkerStepsView; side: "end" | "start
   const { progress } = view;
   if (!progress || (progress.steps.length === 0 && !progress.current)) return null;
   return (
-    <div className="comma-chat-activity-log" data-side={side}>
+    <div className="tilde-chat-activity-log" data-side={side}>
       <WorkerLogSteps progress={progress} clock={view.clock} />
     </div>
   );
@@ -345,7 +345,7 @@ function WorkerLogSteps({
   progress: WorkerProgress;
   clock: Intl.DateTimeFormat;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const frame = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const follow = useLogFollow(frame);
@@ -361,13 +361,13 @@ function WorkerLogSteps({
   ];
   return (
     <div
-      className="comma-chat-activity-log-frame"
+      className="tilde-chat-activity-log-frame"
       ref={frame}
       onScroll={follow.scrolled}
       onWheel={follow.released}
       onPointerDown={follow.released}
     >
-      <ol className="comma-chat-activity-log-steps" ref={list}>
+      <ol className="tilde-chat-activity-log-steps" ref={list}>
         {items.map(({ key, step, current }) => (
           <li key={key} data-failed={step.failed ? "true" : undefined}>
             <StepLine

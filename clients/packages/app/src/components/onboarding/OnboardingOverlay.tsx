@@ -1,13 +1,13 @@
-/* oxlint-disable jsx-a11y/no-autofocus -- The onboarding is a modal flow: while Comma talks, its full-window control takes focus so Return and Space hurry it along. */
-import { useCommaMessages } from "@comma/i18n/react";
-import type { GlobalShortcut } from "@comma/native-bridge";
-import { Button } from "@comma/ui/components/Button";
-import { isMediaMuteShortcut } from "@comma/ui/components/chat-panel";
-import { NativeSurfaceSuppressor } from "@comma/ui/components/native-surface/NativeSurfaceSuppressor";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { XIcon } from "@comma/ui/components/icons";
-import { motionDuration, spacing } from "@comma/ui/tokens";
+/* oxlint-disable jsx-a11y/no-autofocus -- The onboarding is a modal flow: while Tilde talks, its full-window control takes focus so Return and Space hurry it along. */
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { GlobalShortcut } from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
+import { isMediaMuteShortcut } from "@tilde/ui/components/chat-panel";
+import { NativeSurfaceSuppressor } from "@tilde/ui/components/native-surface/NativeSurfaceSuppressor";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { XIcon } from "@tilde/ui/components/icons";
+import { motionDuration, spacing } from "@tilde/ui/tokens";
 import {
   useCallback,
   useEffect,
@@ -91,7 +91,7 @@ import {
 import type { OnboardingWorkspace } from "./useOnboardingWorkspace";
 import { useReducedMotion } from "./useReducedMotion";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 export type OnboardingPermissionsSlot = {
   /** The name the assistant goes by right now. */
@@ -134,10 +134,10 @@ export type OnboardingOverlayProps = {
   onSkipSetup?: (() => void) | undefined;
   /** The exit has played out; unmount the overlay or close the window. */
   onExited: () => void;
-  /** The tone Comma speaks in for the whole conversation; calm by default. */
+  /** The tone Tilde speaks in for the whole conversation; calm by default. */
   voice?: OnboardingVoice;
   /**
-   * The Open Comma shortcut, where the onboarding teaches it (the macOS app,
+   * The Open Tilde shortcut, where the onboarding teaches it (the macOS app,
    * with the shortcut set). Given, the user presses its keys between the
    * conversation and the welcome page; otherwise the welcome page follows the
    * conversation.
@@ -146,9 +146,9 @@ export type OnboardingOverlayProps = {
 };
 
 /**
- * The tones Comma can speak in. The product picks one at random for each
+ * The tones Tilde can speak in. The product picks one at random for each
  * onboarding (`randomOnboardingVoice`) and keeps it to the end, so the
- * conversation reads as one speaker. Every line Comma says has a wording in
+ * conversation reads as one speaker. Every line Tilde says has a wording in
  * each: the calm one under its own key, the others under `<key>_<voice>`.
  */
 export const onboardingVoices = [
@@ -165,7 +165,7 @@ export function randomOnboardingVoice(): OnboardingVoice {
   return onboardingVoices[Math.floor(Math.random() * onboardingVoices.length)]!;
 }
 
-/** The catalog keys of Comma's lines, each worded in every voice. */
+/** The catalog keys of Tilde's lines, each worded in every voice. */
 export const onboardingVoicedKeys = [
   "onboarding_greeting_value",
   "onboarding_greeting_no_group",
@@ -233,12 +233,12 @@ const questionBlock = spacing["7xl"] + spacing.md;
 const cardFrame = 2 * spacing.md + spacing.lg + spacing["5xl"];
 
 /**
- * The first-launch onboarding as a conversation with Comma. The screen dims,
- * and the Comma mark welcomes the user until they start (OnboardingIntro.tsx);
- * then, under the mark, Comma greets the user and asks for each setup item in
+ * The first-launch onboarding as a conversation with Tilde. The screen dims,
+ * and the Tilde mark welcomes the user until they start (OnboardingIntro.tsx);
+ * then, under the mark, Tilde greets the user and asks for each setup item in
  * turn: its question comes with a card of the item's controls, the user's
- * answer is sent back as their reply, and Comma acknowledges it before asking
- * for the next. Where an Open Comma shortcut is set, the conversation then
+ * answer is sent back as their reply, and Tilde acknowledges it before asking
+ * for the next. Where an Open Tilde shortcut is set, the conversation then
  * steps back for it (OnboardingShortcut.tsx): the user presses its keys, they
  * turn green, and a beat later a white light sweeping up
  * the screen clears the conversation (or the shortcut) for the welcome page,
@@ -269,11 +269,11 @@ export function OnboardingOverlay({
   workspace,
 }: OnboardingOverlayProps) {
   useHoldOnboardingOpen();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const reducedMotion = useReducedMotion();
   const [keyboardNavigating, stopKeyboardNavigation] = useKeyboardNavigation();
 
-  // The assistant's name: the one it has, else "Comma". The onboarding never
+  // The assistant's name: the one it has, else "Tilde". The onboarding never
   // calls it "Router".
   const brandName = onboardingAssistantName(undefined);
   const storedName = onboardingAssistantName(routerName);
@@ -297,8 +297,8 @@ export function OnboardingOverlay({
   const named = thread.results.name;
   // The name it goes by from here on: the one given here, else the one it has.
   const assistantName = named?.named ? named.name : storedName;
-  // What Comma's lines are labelled with as they are sent. Until the stored
-  // name is read, a line waits for it rather than keeping "Comma".
+  // What Tilde's lines are labelled with as they are sent. Until the stored
+  // name is read, a line waits for it rather than keeping "Tilde".
   const speaker = named?.named || routerName !== undefined ? assistantName : undefined;
 
   // Its intro sound plays from the start, and fades out as the onboarding exits.
@@ -337,13 +337,13 @@ export function OnboardingOverlay({
   useEffect(() => () => focusTimer.current?.(), []);
 
   const spaceName = messages.onboarding_shortcut_space();
-  const commaName = messages.onboarding_shortcut_comma();
+  const tildeName = messages.onboarding_shortcut_tilde();
   const keycaps = useMemo(
     () =>
       openShortcut
-        ? onboardingKeycaps(openShortcut, { comma: commaName, space: spaceName })
+        ? onboardingKeycaps(openShortcut, { tilde: tildeName, space: spaceName })
         : [],
-    [commaName, openShortcut, spaceName]
+    [tildeName, openShortcut, spaceName]
   );
 
   const lineText = useCallback(
@@ -353,7 +353,7 @@ export function OnboardingOverlay({
   const texts = useMemo(
     () =>
       thread.messages.map((message) =>
-        message.from === "comma"
+        message.from === "tilde"
           ? lineText(message.line)
           : onboardingReplyText(message.result, messages)
       ),
@@ -378,7 +378,7 @@ export function OnboardingOverlay({
       const content = contentRef.current;
       const from = content ? threadTop(content) : undefined;
       flushSync(() => dispatch(action));
-      // Comma done talking takes its full-window control away; the dialog
+      // Tilde done talking takes its full-window control away; the dialog
       // keeps the focus rather than the modal handing it to Skip setup.
       const dialog = dialogRef.current;
       if (dialog && !dialog.contains(document.activeElement)) {
@@ -395,7 +395,7 @@ export function OnboardingOverlay({
   // The onboarding moves the focus itself to each part's control; that focus
   // shows no ring until the user moves on with the keyboard.
   // A card's text field takes the focus; any other card takes it itself, so
-  // a Return or Space pressed to hurry Comma along never lands on its
+  // a Return or Space pressed to hurry Tilde along never lands on its
   // primary (Skip for now) and skips the item. Tab moves into its controls.
   const focusCard = useCallback(() => {
     const card = cardRef.current;
@@ -424,7 +424,7 @@ export function OnboardingOverlay({
   );
 
   /**
-   * The welcome page, from the conversation, the Open Comma shortcut, or the
+   * The welcome page, from the conversation, the Open Tilde shortcut, or the
    * intro. A white light sweeps up the screen and clears what is on show
    * behind it (reduced motion: a quick flash); the intro simply leaves.
    */
@@ -485,7 +485,7 @@ export function OnboardingOverlay({
         move({ type: "show-card", item: step.item }, false);
         if (cardRef.current) playCardEnter(cardRef.current, reducedMotion);
         // Hold focus on the dialog while the thread makes room, so a second
-        // Return that hurried Comma along cannot also press the card's action.
+        // Return that hurried Tilde along cannot also press the card's action.
         dialogRef.current?.focus({ preventScroll: true });
         focusTimer.current?.();
         focusTimer.current = uiClock.after(motionDuration.onboardingSettle, focusCard);
@@ -522,7 +522,7 @@ export function OnboardingOverlay({
     return () => timer();
   }, [thread]);
 
-  // Whether the Open Comma shortcut step is offered follows the settings
+  // Whether the Open Tilde shortcut step is offered follows the settings
   // until the conversation is over.
   const shortcutOffered = openShortcut !== undefined;
   useEffect(() => {
@@ -781,7 +781,7 @@ export function OnboardingOverlay({
   // The conversation has stepped back for the shortcut.
   const receded = keying || keysClearing;
   // The light is drawn ahead, parked under the screen, while nothing moves:
-  // from Comma's last line, through the beat before what closes the setup.
+  // from Tilde's last line, through the beat before what closes the setup.
   // The GPU builds what it draws with then rather than as the sweep starts,
   // where the first frames would stall.
   const closingNext = talking
@@ -803,7 +803,7 @@ export function OnboardingOverlay({
     talking && !thread.card && !thread.finishing && pendingLine !== undefined;
 
   // The light answers progress: it calms once the greeting is over, each
-  // finished item takes it a step deeper, and the Open Comma shortcut and the
+  // finished item takes it a step deeper, and the Open Tilde shortcut and the
   // welcome page, whose words stand in the middle of the screen, are the
   // deepest. Each change waits for the bubbles to land (onboardingSetup.ts).
   const intensity: OnboardingLightIntensity =
@@ -817,7 +817,7 @@ export function OnboardingOverlay({
 
   return (
     <ModalOverlay
-      className="comma-onboarding"
+      className="tilde-onboarding"
       data-keyboard={keyboardNavigating ? "true" : "false"}
       data-closed={closed || undefined}
       data-phase={phase}
@@ -827,7 +827,7 @@ export function OnboardingOverlay({
       isKeyboardDismissDisabled
       isOpen
     >
-      <Modal className="comma-onboarding__modal">
+      <Modal className="tilde-onboarding__modal">
         <NativeSurfaceSuppressor />
         <OnboardingLightField
           depth={onboardingLightDepth(thread)}
@@ -837,18 +837,18 @@ export function OnboardingOverlay({
         />
         <Dialog
           aria-label={messages.onboarding_dialog_label()}
-          className="comma-onboarding__dialog"
+          className="tilde-onboarding__dialog"
           ref={dialogRef}
           style={sweepStyle}
         >
           {hurrying ? (
-            // While Comma talks, the whole window is the way on: a click
+            // While Tilde talks, the whole window is the way on: a click
             // anywhere, or Return or Space on this focused control, brings
             // what it has left to say at once.
             <button
               aria-label={messages.onboarding_continue()}
               autoFocus
-              className="comma-onboarding__hurry"
+              className="tilde-onboarding__hurry"
               data-no-press-feedback=""
               onClick={hurry}
               type="button"
@@ -857,14 +857,14 @@ export function OnboardingOverlay({
           {staged ? (
             // The conversation and what heads it, cut from the bottom up as
             // the light clears them (onboardingMotion.ts).
-            <div className="comma-onboarding__stage" ref={stageRef}>
-              <div className="comma-onboarding__stage-content" ref={stageContentRef}>
+            <div className="tilde-onboarding__stage" ref={stageRef}>
+              <div className="tilde-onboarding__stage-content" ref={stageContentRef}>
                 {talking || keying || clearing ? (
                   // Stepped back for the shortcut, the conversation is out
                   // of reach and no longer read.
                   <div
                     aria-hidden={receded || undefined}
-                    className="comma-onboarding__column"
+                    className="tilde-onboarding__column"
                     data-receded={receded || undefined}
                     inert={receded || undefined}
                     ref={columnRef}
@@ -875,7 +875,7 @@ export function OnboardingOverlay({
                       } as CSSProperties
                     }
                   >
-                    <div className="comma-onboarding-thread" ref={setThreadElement}>
+                    <div className="tilde-onboarding-thread" ref={setThreadElement}>
                       <OnboardingConversation
                         card={card}
                         cardItem={cardItem}
@@ -892,19 +892,19 @@ export function OnboardingOverlay({
                         the chat's composer holds the draft. */}
                     <div
                       aria-hidden="true"
-                      className="comma-onboarding-launchpad"
+                      className="tilde-onboarding-launchpad"
                       inert
                     >
                       <div
-                        className="comma-onboarding-launchpad__composer"
+                        className="tilde-onboarding-launchpad__composer"
                         ref={launchpadRef}
                       >
                         {/* oxlint-disable jsx-a11y/control-has-associated-label, jsx-a11y/prefer-tag-over-role -- The send motion reads the composer's text box by role, as the chat's rich editor exposes it; this stand-in is inert and hidden from assistive tech. */}
                         <div
                           aria-readonly="true"
-                          className="comma-onboarding-launchpad__editor"
+                          className="tilde-onboarding-launchpad__editor"
                           data-draft={draft}
-                          data-from={thread.finishing ? "user" : "comma"}
+                          data-from={thread.finishing ? "user" : "tilde"}
                           role="textbox"
                           tabIndex={-1}
                         />
@@ -943,7 +943,7 @@ export function OnboardingOverlay({
           {lighting ? (
             <div
               aria-hidden="true"
-              className="comma-onboarding-sweep"
+              className="tilde-onboarding-sweep"
               data-flash={reducedMotion || undefined}
               ref={lightRef}
             />
@@ -962,13 +962,13 @@ export function OnboardingOverlay({
               on the way to the welcome page it is cut by the light as it
               passes, and the volume takes its place. */}
           <div
-            className="comma-onboarding__corner"
+            className="tilde-onboarding__corner"
             data-alone={!staged || undefined}
             data-exiting={phase === "exit" || undefined}
           >
             <OnboardingSoundControl alone={!staged} sound={sound} />
             <div
-              className="comma-onboarding__skip"
+              className="tilde-onboarding__skip"
               data-leaving={skipping || undefined}
               ref={skipRef}
             >
@@ -976,7 +976,7 @@ export function OnboardingOverlay({
                 <Tooltip content={messages.onboarding_close()} placement="bottom">
                   <Button
                     aria-label={messages.onboarding_close()}
-                    className="comma-onboarding-corner-button"
+                    className="tilde-onboarding-corner-button"
                     hierarchy="tertiary-gray"
                     iconLeading={<XIcon />}
                     iconOnly
@@ -995,14 +995,14 @@ export function OnboardingOverlay({
             so the strip must follow the full-window layers to stay draggable.
             The desktop presentation's window does not move. */}
         {presentation === "overlay" ? (
-          <div aria-hidden="true" className="comma-onboarding__drag-strip" />
+          <div aria-hidden="true" className="tilde-onboarding__drag-strip" />
         ) : null}
       </Modal>
     </ModalOverlay>
   );
 }
 
-/** Comma's words for one of its lines. */
+/** Tilde's words for one of its lines. */
 export function onboardingLineText(
   line: OnboardingLine,
   messages: Messages,
@@ -1047,7 +1047,7 @@ export function onboardingLineText(
   }
 }
 
-/** What Comma keeps up with in an app it knows, for the connected-apps reply. */
+/** What Tilde keeps up with in an app it knows, for the connected-apps reply. */
 function onboardingAppUse(id: string, messages: Messages) {
   switch (id) {
     case "google":
@@ -1082,7 +1082,7 @@ function onboardingMissingName(missing: OnboardingMissing, messages: Messages) {
 }
 
 /**
- * Comma's answer to a reply, line by line. Naming it gets a second line: what
+ * Tilde's answer to a reply, line by line. Naming it gets a second line: what
  * the Router does for the user from now on.
  */
 function onboardingBridgeText(
@@ -1097,7 +1097,7 @@ function onboardingBridgeText(
     case "apps": {
       if (!done) return say("onboarding_bridge_apps_skipped")();
       const apps = onboardingNameList(result.connected, messages);
-      // What Comma does with the apps it knows: the daily briefing reads them,
+      // What Tilde does with the apps it knows: the daily briefing reads them,
       // and Workers use them on tasks.
       const uses = (result.ids ?? []).flatMap((id) => {
         const use = onboardingAppUse(id, messages);

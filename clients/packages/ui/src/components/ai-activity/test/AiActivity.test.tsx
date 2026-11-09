@@ -1,5 +1,5 @@
-import { render, screen } from "@comma/test-utils/render";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { render, screen } from "@tilde/test-utils/render";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 import { fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
@@ -61,7 +61,7 @@ describe("AiActivity", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent("Router");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(
-      container.querySelector(".comma-ai-activity-chevron")
+      container.querySelector(".tilde-ai-activity-chevron")
     ).not.toBeInTheDocument();
     expect(container.querySelector('[data-shimmer="true"]')).toBeInTheDocument();
   });
@@ -98,11 +98,11 @@ describe("AiActivity", () => {
         summary="Thinking…"
       />
     );
-    const headline = container.querySelector(".comma-ai-activity-text");
+    const headline = container.querySelector(".tilde-ai-activity-text");
 
     expect(headline).not.toBeNull();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(container.querySelector(".comma-ai-activity-panel-shell")).toBeNull();
+    expect(container.querySelector(".tilde-ai-activity-panel-shell")).toBeNull();
 
     rerender(
       <AiActivity
@@ -114,12 +114,12 @@ describe("AiActivity", () => {
       />
     );
 
-    expect(headline).toBe(container.querySelector(".comma-ai-activity-text"));
+    expect(headline).toBe(container.querySelector(".tilde-ai-activity-text"));
     expect(headline).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Reading the workspace" })
     ).toHaveAttribute("aria-expanded", "false");
-    expect(container.querySelector(".comma-ai-activity-panel-shell")).not.toBeNull();
+    expect(container.querySelector(".tilde-ai-activity-panel-shell")).not.toBeNull();
   });
 
   it("reveals public events through an accessible downward disclosure", async () => {
@@ -136,9 +136,9 @@ describe("AiActivity", () => {
     );
 
     const disclosure = screen.getByRole("button", { name: "Worked for 8 seconds" });
-    const panel = container.querySelector(".comma-ai-activity-panel");
-    const panelShell = container.querySelector(".comma-ai-activity-panel-shell");
-    const chevron = container.querySelector(".comma-ai-activity-chevron");
+    const panel = container.querySelector(".tilde-ai-activity-panel");
+    const panelShell = container.querySelector(".tilde-ai-activity-panel-shell");
+    const chevron = container.querySelector(".tilde-ai-activity-chevron");
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
     expect(disclosure).toHaveAttribute("data-no-press-feedback");
     expect(disclosure.parentElement?.nextElementSibling).toBe(panelShell);
@@ -160,7 +160,7 @@ describe("AiActivity", () => {
     expect(panelShell).not.toHaveAttribute("inert");
     expect(panel).toHaveAttribute("data-state", "open");
     expect(panel).toHaveAttribute("aria-hidden", "false");
-    expect(container.querySelector(".comma-ai-activity-chevron")).toBe(chevron);
+    expect(container.querySelector(".tilde-ai-activity-chevron")).toBe(chevron);
     expect(screen.getByText("Weighed the implementation path")).toBeInTheDocument();
     expect(screen.queryByText("Router")).not.toBeInTheDocument();
     expect(screen.queryByText("Worker")).not.toBeInTheDocument();
@@ -242,7 +242,7 @@ describe("AiActivity", () => {
       "data-status",
       "complete"
     );
-    expect(worker.querySelector(".comma-ai-worker-activity-state")).toHaveTextContent(
+    expect(worker.querySelector(".tilde-ai-worker-activity-state")).toHaveTextContent(
       "done"
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -274,7 +274,7 @@ describe("AiActivity", () => {
     expect(
       container.querySelector('[data-slot="scroll-area-viewport"]')
     ).toHaveAttribute("aria-label", "Activity history");
-    expect(container.querySelectorAll(".comma-ai-activity-event")).toHaveLength(9);
+    expect(container.querySelectorAll(".tilde-ai-activity-event")).toHaveLength(9);
   });
 
   it("keeps the event list mounted when history crosses the scroll threshold", () => {
@@ -288,10 +288,10 @@ describe("AiActivity", () => {
         summary="Working"
       />
     );
-    const eventList = container.querySelector(".comma-ai-activity-events");
+    const eventList = container.querySelector(".tilde-ai-activity-events");
     const scrollArea = container.querySelector('[data-slot="scroll-area"]');
     expect(eventList).toBeInTheDocument();
-    expect(eventList?.parentElement).toHaveClass("comma-scroll-area__content");
+    expect(eventList?.parentElement).toHaveClass("tilde-scroll-area__content");
     expect(scrollArea).not.toHaveAttribute("data-capped");
 
     rerender(
@@ -305,9 +305,9 @@ describe("AiActivity", () => {
       />
     );
 
-    expect(container.querySelector(".comma-ai-activity-events")).toBe(eventList);
+    expect(container.querySelector(".tilde-ai-activity-events")).toBe(eventList);
     expect(scrollArea).toHaveAttribute("data-capped", "true");
-    expect(container.querySelectorAll(".comma-ai-activity-event")).toHaveLength(9);
+    expect(container.querySelectorAll(".tilde-ai-activity-event")).toHaveLength(9);
   });
 
   it("animates expansion and collapse from the panel's current height", () => {
@@ -330,7 +330,7 @@ describe("AiActivity", () => {
     );
     const disclosure = screen.getByRole("button", { name: "Worked for 8 seconds" });
     const panelShell = container.querySelector(
-      ".comma-ai-activity-panel-shell"
+      ".tilde-ai-activity-panel-shell"
     ) as HTMLDivElement;
     let currentHeight = 110;
     const bounds = vi.spyOn(panelShell, "getBoundingClientRect").mockImplementation(
@@ -392,7 +392,7 @@ describe("AiActivity", () => {
       />
     );
     const panelShell = container.querySelector(
-      ".comma-ai-activity-panel-shell"
+      ".tilde-ai-activity-panel-shell"
     ) as HTMLDivElement;
     const bounds = vi.spyOn(panelShell, "getBoundingClientRect").mockReturnValue({
       bottom: 140,
@@ -562,15 +562,15 @@ describe("AiActivity", () => {
 
     const outgoing = container.querySelector('[data-motion-key="running:thinking"]');
     const incoming = container.querySelector('[data-motion-key="running:tool-call"]');
-    expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(2);
+    expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(2);
     expect(outgoing).toHaveAttribute("aria-hidden", "true");
     expect(outgoing).toHaveTextContent("Thinking…");
     expect(outgoing?.querySelector('[data-shimmer="true"]')).toBeInTheDocument();
     expect(incoming).not.toHaveAttribute("aria-hidden");
     expect(incoming).toHaveTextContent("Reading the workspace");
     expect(incoming).toHaveTextContent("fs.read_file");
-    const summary = incoming?.querySelector(".comma-ai-activity-text-summary");
-    const toolName = incoming?.querySelector(".comma-ai-activity-tool-name");
+    const summary = incoming?.querySelector(".tilde-ai-activity-text-summary");
+    const toolName = incoming?.querySelector(".tilde-ai-activity-tool-name");
     expect(summary).toHaveAttribute("data-shimmer", "false");
     expect(summary).not.toContainElement(toolName as HTMLElement);
     expect(outgoing).toHaveAttribute("data-motion", "rest");
@@ -677,7 +677,7 @@ describe("AiActivity", () => {
 
       expect(requestFrame).toHaveBeenCalledTimes(2);
       expect(cancelFrame).not.toHaveBeenCalled();
-      expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(
+      expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(
         2
       );
       expect(thinkingLayer).toHaveAttribute("data-motion", "exit");
@@ -691,7 +691,7 @@ describe("AiActivity", () => {
       const reviewingLayer = container.querySelector(
         '[data-motion-key="running:reviewing"]'
       );
-      expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(
+      expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(
         2
       );
       expect(container.querySelector('[aria-hidden="true"]')).toBe(readingLayer);
@@ -706,7 +706,7 @@ describe("AiActivity", () => {
       act(() => frames.shift()?.(48));
       fireEvent.transitionEnd(reviewingLayer!, { propertyName: "transform" });
 
-      const settledLayers = container.querySelectorAll(".comma-ai-activity-text-layer");
+      const settledLayers = container.querySelectorAll(".tilde-ai-activity-text-layer");
       expect(settledLayers).toHaveLength(1);
       expect(settledLayers[0]).toBe(reviewingLayer);
       expect(settledLayers[0]).toHaveTextContent("Reviewing the result");
@@ -742,11 +742,11 @@ describe("AiActivity", () => {
           summary="Reading the workspace"
         />
       );
-      expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(
+      expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(
         2
       );
 
-      document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+      document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
       rerender(
         <AiActivity
           activityKey="typing"
@@ -756,13 +756,13 @@ describe("AiActivity", () => {
         />
       );
 
-      const settledLayers = container.querySelectorAll(".comma-ai-activity-text-layer");
+      const settledLayers = container.querySelectorAll(".tilde-ai-activity-text-layer");
       expect(settledLayers).toHaveLength(1);
       expect(settledLayers[0]).toHaveAttribute("data-motion-key", "running:typing");
       expect(settledLayers[0]).toHaveAttribute("data-motion", "rest");
       expect(settledLayers[0]).toHaveTextContent("Typing…");
     } finally {
-      document.documentElement.removeAttribute("data-comma-reduced-motion");
+      document.documentElement.removeAttribute("data-tilde-reduced-motion");
       requestFrame.mockRestore();
     }
   });
@@ -797,7 +797,7 @@ describe("AiActivity", () => {
 
       act(() => frames.shift()?.(0));
       act(() => frames.shift()?.(16));
-      expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(
+      expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(
         2
       );
 
@@ -815,7 +815,7 @@ describe("AiActivity", () => {
       const answeringLayer = container.querySelector(
         '[data-motion-key="running:answering"]'
       );
-      expect(container.querySelectorAll(".comma-ai-activity-text-layer")).toHaveLength(
+      expect(container.querySelectorAll(".tilde-ai-activity-text-layer")).toHaveLength(
         2
       );
       expect(container.querySelector('[aria-hidden="true"]')).toBe(typingLayer);
@@ -825,7 +825,7 @@ describe("AiActivity", () => {
       act(() => frames.shift()?.(48));
       act(() => vi.advanceTimersByTime(251));
 
-      const settledLayers = container.querySelectorAll(".comma-ai-activity-text-layer");
+      const settledLayers = container.querySelectorAll(".tilde-ai-activity-text-layer");
       expect(settledLayers).toHaveLength(1);
       expect(settledLayers[0]).toBe(answeringLayer);
       expect(settledLayers[0]).toHaveTextContent("Answering…");
@@ -866,7 +866,7 @@ describe("AiActivity", () => {
         summary="Thinking…"
       />
     );
-    const text = container.querySelector(".comma-ai-activity-text") as HTMLSpanElement;
+    const text = container.querySelector(".tilde-ai-activity-text") as HTMLSpanElement;
     // The width the text was last laid out at reaches the swap through its
     // size observer, never through a read during the commit.
     act(() => {
@@ -951,7 +951,7 @@ describe("AiActivity", () => {
     const bounds = vi
       .spyOn(HTMLElement.prototype, "getBoundingClientRect")
       .mockImplementation(function (this: HTMLElement) {
-        const height = this.classList.contains("comma-ai-activity-event-content")
+        const height = this.classList.contains("tilde-ai-activity-event-content")
           ? 20
           : 0;
         return {
@@ -977,7 +977,7 @@ describe("AiActivity", () => {
       />
     );
 
-    const firstRow = container.querySelector(".comma-ai-activity-event");
+    const firstRow = container.querySelector(".tilde-ai-activity-event");
     expect(firstRow).toHaveAttribute("data-entered", "true");
     expect(firstRow).toHaveAttribute("data-settled", "true");
     frames.length = 0;
@@ -994,7 +994,7 @@ describe("AiActivity", () => {
       />
     );
 
-    const rows = container.querySelectorAll(".comma-ai-activity-event");
+    const rows = container.querySelectorAll(".tilde-ai-activity-event");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toBe(firstRow);
     expect(rows[0]).toHaveAttribute("data-settled", "true");

@@ -1,4 +1,4 @@
-import { baseLocale, messages as commaMessages, type CommaLocale } from "@comma/i18n";
+import { baseLocale, messages as tildeMessages, type TildeLocale } from "@tilde/i18n";
 import {
   chatAttachmentDownloadMaxFileNameBytes,
   type ChatCodingFacts,
@@ -15,8 +15,8 @@ import {
   type ChatTaskRunChoice,
   type ConversationProjection,
   type ManualTaskStatus,
-} from "@comma/chat-contract";
-import type { CommaGroupFile, CommaTaskRun } from "../../comma/api-schemas";
+} from "@tilde/chat-contract";
+import type { TildeGroupFile, TildeTaskRun } from "../../tilde/api-schemas";
 import { toPullRequest } from "../../coding-wire";
 
 /** The message a Task's station writes when its model cannot start (`SalixWeb.StationTasks`). */
@@ -25,28 +25,28 @@ const TASK_RUN_BLOCKED = "task_run_blocked";
 const TASK_RUN_SWITCHED = "task_run_switched";
 import {
   ChatError,
-  CommaApiError,
-  type CommaApiClient,
-  type CommaLocalFileRef,
+  TildeApiError,
+  type TildeApiClient,
+  type TildeLocalFileRef,
   type SalixContentBlock,
-  type CommaConversation,
-  type CommaConversationKind,
-  type CommaConversationEvent,
-  type CommaMessagePage,
+  type TildeConversation,
+  type TildeConversationKind,
+  type TildeConversationEvent,
+  type TildeMessagePage,
   type SalixMessage,
 } from "../api";
-import type { Runner, Scoped } from "@comma/core-kernel";
+import type { Runner, Scoped } from "@tilde/core-kernel";
 import { Duration, Effect, Fiber, Queue } from "effect";
 import { after, cancel, type ChatEnv, type TimerHandle } from "../env";
 import {
   composeMessageWithAttachments,
   isAllowedAttachment,
-  isCommaContextMessage,
+  isTildeContextMessage,
   isImageAttachment,
   isTranscodedImageAttachment,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_MESSAGE,
-  stripCommaProtocolMarkers,
+  stripTildeProtocolMarkers,
 } from "./protocol";
 import {
   beginVisibleReplyStream,
@@ -138,7 +138,7 @@ export type DraftAttachment = {
   size: number;
   status: DraftAttachmentStatus;
   /** Main-owned opaque local ref; generated chat projections strip this field. */
-  localFile?: CommaLocalFileRef | undefined;
+  localFile?: TildeLocalFileRef | undefined;
   /** A message's attachment the server stores by reference (`attachConversationFiles`): no bytes are held for it. */
   byReference?: true | undefined;
 };
@@ -272,7 +272,7 @@ export type PendingSend = {
   failureAction?: "billing" | undefined;
   skills: { location: string }[] | undefined;
   replyToMessageId?: string | undefined;
-  localFiles?: CommaLocalFileRef[] | undefined;
+  localFiles?: TildeLocalFileRef[] | undefined;
   /** The question card this message answers. */
   questionAnswer?: QuestionAnswer | undefined;
   status: PendingSendStatus;
@@ -301,7 +301,7 @@ export type ConversationChannelState = {
   awaitingTimedOut: boolean;
   awaitingTurnKey?: string | undefined;
   connection: ConversationConnection;
-  conversation: CommaConversation | undefined;
+  conversation: TildeConversation | undefined;
   draft: string;
   draftAttachments: DraftAttachment[];
   /** Images added to a question card's other answer, by the question message: apart from the composer's draft. */
@@ -463,20 +463,20 @@ export function channelEnv(
 }
 
 export type ConversationChannelOptions = {
-  api: CommaApiClient;
+  api: TildeApiClient;
   getClientDeviceId?: () => string | undefined;
   conversationId: string;
   groupId: string;
   env: ConversationChannelEnv;
-  initialKind?: CommaConversationKind;
+  initialKind?: TildeConversationKind;
   initialState?: ConversationChannelState;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   onCanonicalMessagesAppended?: (input: {
-    conversation: CommaConversation;
+    conversation: TildeConversation;
     messages: readonly ChatMessage[];
   }) => void;
   onLocalFilesCommitted?: (
-    files: readonly CommaLocalFileRef[],
+    files: readonly TildeLocalFileRef[],
     committedAtMs: number | undefined
   ) => void;
   workspaceId: string;
@@ -507,24 +507,24 @@ export class ConversationChannel {
   readonly groupId: string;
   readonly workspaceId: string;
 
-  private readonly api: CommaApiClient;
+  private readonly api: TildeApiClient;
   private readonly getClientDeviceId: (() => string | undefined) | undefined;
   private readonly env: ConversationChannelEnv;
-  private readonly locale: CommaLocale;
+  private readonly locale: TildeLocale;
   private readonly onCanonicalMessagesAppended:
     | ((input: {
-        conversation: CommaConversation;
+        conversation: TildeConversation;
         messages: readonly ChatMessage[];
       }) => void)
     | undefined;
   private readonly onLocalFilesCommitted:
-    | ((files: readonly CommaLocalFileRef[], committedAtMs: number | undefined) => void)
+    | ((files: readonly TildeLocalFileRef[], committedAtMs: number | undefined) => void)
     | undefined;
   /** Each attachment's upload under way: a fiber, stopped when the attachment is removed or the channel stops. */
   private readonly uploads = new Map<string, Fiber.Fiber<void>>();
   private readonly attachmentFiles = new Map<string, AttachmentUploadInput>();
   /** Each local file of the draft that uploads from the host (`ChatApi.uploadLocalFile`), by attachment id. */
-  private readonly localUploadFiles = new Map<string, CommaLocalFileRef>();
+  private readonly localUploadFiles = new Map<string, TildeLocalFileRef>();
   /** Each message attachment of the draft the server stores by reference (`ChatApi.storeConversationFile`), by id. */
   private readonly conversationFiles = new Map<string, ChatConversationFile>();
   /**
@@ -717,7 +717,7 @@ export class ConversationChannel {
   }
 
   private applyTaskCommand(
-    command: () => Effect.Effect<CommaConversation, Error>
+    command: () => Effect.Effect<TildeConversation, Error>
   ): Effect.Effect<void, Error> {
     return Effect.suspend(() => {
       if (!this.active)
@@ -978,7 +978,7 @@ export class ConversationChannel {
   /** Why a message with `count` files already cannot take another, in the channel's locale; undefined when it can. */
   private tooManyAttachments(count: number) {
     return count >= MAX_ATTACHMENTS_PER_MESSAGE
-      ? commaMessages.chat_too_many_attachments({}, { locale: this.locale })
+      ? tildeMessages.chat_too_many_attachments({}, { locale: this.locale })
       : undefined;
   }
 
@@ -1110,14 +1110,14 @@ export class ConversationChannel {
     // Several picks join with the locale's separator, not Intl.ListFormat: the Hermes that runs the core on Android
     // and iOS has no ListFormat.
     const words = answer.skipped
-      ? commaMessages.chat_question_skip_reply({}, { locale: this.locale })
+      ? tildeMessages.chat_question_skip_reply({}, { locale: this.locale })
       : [
           picked.length === 1
             ? (picked[0]!.reply ?? picked[0]!.label)
             : picked
                 .map((choice) => choice.label)
                 .join(
-                  commaMessages.chat_question_choice_separator(
+                  tildeMessages.chat_question_choice_separator(
                     {},
                     { locale: this.locale }
                   )
@@ -1183,7 +1183,7 @@ export class ConversationChannel {
    */
   answerQuestion(
     answer: QuestionAnswer
-  ): Effect.Effect<CommaConversation | undefined, Error> {
+  ): Effect.Effect<TildeConversation | undefined, Error> {
     return Effect.suspend(() => {
       const pending = this.enqueueAnswer(answer);
       return pending ? this.transmit(pending) : Effect.succeed(this.state.conversation);
@@ -1378,7 +1378,7 @@ export class ConversationChannel {
       skills?: { location: string }[];
       replyToMessageId?: string;
     } = {}
-  ): Effect.Effect<CommaConversation | undefined, Error> {
+  ): Effect.Effect<TildeConversation | undefined, Error> {
     return Effect.suspend(() => {
       const pending = this.enqueueSend(text, options);
       return pending ? this.transmit(pending) : Effect.succeed(this.state.conversation);
@@ -1386,11 +1386,11 @@ export class ConversationChannel {
   }
 
   /** Sends a failed message again, with its request id. */
-  retry(clientRequestId: string): Effect.Effect<CommaConversation | undefined, Error> {
+  retry(clientRequestId: string): Effect.Effect<TildeConversation | undefined, Error> {
     return Effect.suspend(() => this.#retry(clientRequestId));
   }
 
-  #retry(clientRequestId: string): Effect.Effect<CommaConversation | undefined, Error> {
+  #retry(clientRequestId: string): Effect.Effect<TildeConversation | undefined, Error> {
     const pending = this.state.pending.find(
       (item) => item.clientRequestId === clientRequestId
     );
@@ -1448,7 +1448,7 @@ export class ConversationChannel {
   }
 
   /** Sends an enqueued message: the conversation the server answered with; a failure marks the message failed. */
-  transmit(pending: PendingSend): Effect.Effect<CommaConversation, Error> {
+  transmit(pending: PendingSend): Effect.Effect<TildeConversation, Error> {
     return this.awaitUploads(pending).pipe(
       Effect.flatMap((ready) => this.transmitReady(ready)),
       Effect.tapError((error) =>
@@ -1511,7 +1511,7 @@ export class ConversationChannel {
         if (failed) {
           return yield* new ChatError(
             failed.error ??
-              commaMessages.chat_upload_failed({}, { locale: this.locale })
+              tildeMessages.chat_upload_failed({}, { locale: this.locale })
           );
         }
         if (
@@ -1522,7 +1522,7 @@ export class ConversationChannel {
         ) {
           // Nothing uploads any more (the channel stopped): nothing would end the wait.
           return yield* new ChatError(
-            commaMessages.chat_upload_failed({}, { locale: this.locale })
+            tildeMessages.chat_upload_failed({}, { locale: this.locale })
           );
         }
         yield* this.changed();
@@ -1538,11 +1538,11 @@ export class ConversationChannel {
     });
   }
 
-  private transmitReady(pending: PendingSend): Effect.Effect<CommaConversation, Error> {
+  private transmitReady(pending: PendingSend): Effect.Effect<TildeConversation, Error> {
     const attrs: {
       clientRequestId: string;
       clientDeviceId?: string;
-      localFiles?: CommaLocalFileRef[];
+      localFiles?: TildeLocalFileRef[];
       skills?: { location: string }[];
       replyToMessageId?: string;
       questionAnswer?: QuestionAnswer;
@@ -1712,14 +1712,14 @@ export class ConversationChannel {
                 // A decoder failure is not an upload outcome the server named; the
                 // user retries or removes the file either way.
                 Effect.mapError(() => ({
-                  message: commaMessages.chat_upload_failed(
+                  message: tildeMessages.chat_upload_failed(
                     {},
                     { locale: this.locale }
                   ),
                 }))
               )
             : Effect.fail({
-                message: commaMessages.chat_unsupported_attachment(
+                message: tildeMessages.chat_unsupported_attachment(
                   {},
                   { locale: this.locale }
                 ),
@@ -1747,7 +1747,7 @@ export class ConversationChannel {
   /** Records how upload `request` of attachment `id` went, if the channel still holds what it uploads. */
   private settleUploaded(
     id: string,
-    request: Effect.Effect<CommaGroupFile, Error>
+    request: Effect.Effect<TildeGroupFile, Error>
   ): Effect.Effect<void> {
     return request.pipe(
       Effect.match({
@@ -1926,7 +1926,7 @@ export class ConversationChannel {
           currentStreamIncarnation
         );
 
-        const streamOpts: Parameters<CommaApiClient["streamConversationEvents"]>[2] = {
+        const streamOpts: Parameters<TildeApiClient["streamConversationEvents"]>[2] = {
           onEvent: (event, eventName) => {
             if (
               this.active &&
@@ -2113,7 +2113,7 @@ export class ConversationChannel {
   }
 
   private handleEvent(
-    event: CommaConversationEvent,
+    event: TildeConversationEvent,
     eventName: string,
     streamIncarnation: number
   ) {
@@ -2163,9 +2163,9 @@ export class ConversationChannel {
       return;
     }
 
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     this.detectStreamCapability(event);
-    const nextConversation: CommaConversation = {
+    const nextConversation: TildeConversation = {
       group_id: event.group_id ?? this.state.conversation?.group_id ?? this.groupId,
       id: event.conversation_id ?? this.state.conversation?.id ?? this.conversationId,
       // `/events` is a user_chat-only contract; agent_task detail follows the
@@ -2193,7 +2193,7 @@ export class ConversationChannel {
   }
 
   private snapshotParticipantDraft(
-    event: CommaConversationEvent
+    event: TildeConversationEvent
   ): VisibleReplyDraftFrame | null | undefined {
     const draft = event.participant_draft;
     if (!draft) return draft;
@@ -2216,7 +2216,7 @@ export class ConversationChannel {
   }
 
   private applyParticipantStatus(
-    event: CommaConversationEvent,
+    event: TildeConversationEvent,
     streamIncarnation: number
   ) {
     if (
@@ -2230,10 +2230,10 @@ export class ConversationChannel {
   }
 
   private applyParticipantStatusClear(
-    event: CommaConversationEvent,
+    event: TildeConversationEvent,
     streamIncarnation: number
   ) {
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     const conversationId = stringValue(raw.conversation_id);
     const participantId = stringValue(raw.participant_id);
 
@@ -2253,8 +2253,8 @@ export class ConversationChannel {
     }
   }
 
-  private detectStreamCapability(event: CommaConversationEvent) {
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+  private detectStreamCapability(event: TildeConversationEvent) {
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     const stream = objectValue(raw.stream);
     if (!stream) {
       return;
@@ -2266,10 +2266,10 @@ export class ConversationChannel {
   }
 
   private applyAssistantDraft(
-    event: CommaConversationEvent,
+    event: TildeConversationEvent,
     streamIncarnation: number
   ) {
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     const conversationId = stringValue(raw.conversation_id);
     if (conversationId && conversationId !== this.conversationId) {
       return;
@@ -2321,8 +2321,8 @@ export class ConversationChannel {
     }
   }
 
-  private applyActivity(event: CommaConversationEvent, streamIncarnation: number) {
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+  private applyActivity(event: TildeConversationEvent, streamIncarnation: number) {
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     const conversationId = stringValue(raw.conversation_id);
 
     if (conversationId && conversationId !== this.conversationId) {
@@ -2515,7 +2515,7 @@ export class ConversationChannel {
   }
 
   private applyConversation(
-    conversation: CommaConversation,
+    conversation: TildeConversation,
     opts: {
       emit?: boolean;
       eventStatus?: string | undefined;
@@ -2656,7 +2656,7 @@ export class ConversationChannel {
   }
 
   /** Holds a page's messages and the seq it proves read. */
-  private applyPage(page: CommaMessagePage) {
+  private applyPage(page: TildeMessagePage) {
     const bounds = page.bounds;
     let coverage = this.coverage;
     // History before the server's first message is gone; the ranges cannot claim it.
@@ -2827,7 +2827,7 @@ export class ConversationChannel {
             // The watermark is outside what the server still has: only the newest range is kept as read.
             if (
               this.epoch === epoch &&
-              error instanceof CommaApiError &&
+              error instanceof TildeApiError &&
               error.status === 404
             ) {
               const tail = this.coverage.tail;
@@ -3086,8 +3086,8 @@ export class ConversationChannel {
     }
   }
 
-  private recordMessageObservation(event: CommaConversationEvent) {
-    const raw = event as CommaConversationEvent & Record<string, unknown>;
+  private recordMessageObservation(event: TildeConversationEvent) {
+    const raw = event as TildeConversationEvent & Record<string, unknown>;
     const messageId = stringValue(raw.message_id);
     if (!messageId) {
       return;
@@ -3225,7 +3225,7 @@ export class ConversationChannel {
 export function toConversationProjection(
   state: ConversationChannelState,
   context: { groupId: string; workspaceId: string }
-): import("@comma/chat-contract").ConversationProjection {
+): import("@tilde/chat-contract").ConversationProjection {
   const conversation = state.conversation;
   const activity = isBoundChatActivity(state.activity) ? state.activity : undefined;
   return {
@@ -3317,7 +3317,7 @@ export function toConversationProjection(
 }
 
 function taskActivityOf(
-  kind: CommaConversationKind | undefined,
+  kind: TildeConversationKind | undefined,
   serverMessages: readonly ChatMessage[],
   loopRuns: readonly TaskLoopRun[] | undefined,
   earlier: ChatTaskActivity["earlier"]
@@ -3336,11 +3336,11 @@ const alwaysVisible: ConversationVisibility = {
   subscribe: () => () => {},
 };
 
-/** Canonical Comma Message to chat presentation projection for live and snapshot views. */
+/** Canonical Tilde Message to chat presentation projection for live and snapshot views. */
 export function normalizeServerMessages(
   rawMessages: SalixMessage[],
   previous: ChatMessage[],
-  conversationKind: CommaConversationKind,
+  conversationKind: TildeConversationKind,
   conversationId = ""
 ) {
   const previousById = new Map(previous.map((message) => [message.messageId, message]));
@@ -3359,7 +3359,7 @@ export function normalizeServerMessages(
       ? platformMessage.content.map(legacyPlatformMediaBlock)
       : message.content;
     const text = contentBlocksToText(content);
-    if (!platformMessage && isCommaContextMessage(text)) {
+    if (!platformMessage && isTildeContextMessage(text)) {
       return [];
     }
 
@@ -3384,7 +3384,7 @@ export function normalizeServerMessages(
           })),
         }
       : derivedBlockViews;
-    const strippedText = platformMessage ? text : stripCommaProtocolMarkers(text);
+    const strippedText = platformMessage ? text : stripTildeProtocolMarkers(text);
     const role =
       platformMessage?.role ??
       (assistantActorType(message.actor_type) ? "assistant" : "user");
@@ -3575,9 +3575,9 @@ function withLatestSetupOffers(
   return changed ? next : messages;
 }
 
-function canonicalLocalFiles(message: SalixMessage): CommaLocalFileRef[] {
+function canonicalLocalFiles(message: SalixMessage): TildeLocalFileRef[] {
   const refs = new Set<string>();
-  const files: CommaLocalFileRef[] = [];
+  const files: TildeLocalFileRef[] = [];
 
   for (const rawBlock of message.content) {
     if (rawBlock.type !== "local_file") continue;
@@ -3610,7 +3610,7 @@ function canonicalMessageCreatedAtMs(message: SalixMessage) {
 }
 
 // The server stamps the sending session's client kind and platform on user
-// messages. It is a display hint only: it names the Comma app the user typed in.
+// messages. It is a display hint only: it names the Tilde app the user typed in.
 function messageClientSource(message: SalixMessage): ChatMessage["clientSource"] {
   const kind = message.metadata?.client_kind;
   if (kind === "ios") return "iphone";
@@ -3692,7 +3692,7 @@ function assistantActorType(actorType: string) {
  * A Router's message in a Task that hands it a request made elsewhere, such as in Home. The server marks it
  * (`metadata.task_request`) from the delivery that woke the Router.
  */
-function routerRequest(message: SalixMessage, conversationKind: CommaConversationKind) {
+function routerRequest(message: SalixMessage, conversationKind: TildeConversationKind) {
   return (
     messageActorRole(message, conversationKind) === "router" &&
     message.metadata?.task_request === true
@@ -3701,7 +3701,7 @@ function routerRequest(message: SalixMessage, conversationKind: CommaConversatio
 
 function messageActorRole(
   message: SalixMessage,
-  conversationKind: CommaConversationKind
+  conversationKind: TildeConversationKind
 ): ChatMessage["actorRole"] {
   if (conversationKind !== "agent_task") {
     return undefined;
@@ -3992,7 +3992,7 @@ function pixelValue(value: unknown): number | undefined {
     : undefined;
 }
 
-function conversationKindValue(value: unknown): CommaConversationKind | undefined {
+function conversationKindValue(value: unknown): TildeConversationKind | undefined {
   return value === "user_chat" || value === "agent_task" ? value : undefined;
 }
 
@@ -4152,7 +4152,7 @@ function runBlockedOf(
  * switch to another model (`task_run_switched`) and no other word of its Worker after it.
  */
 function taskRunBlockedOf(
-  kind: CommaConversationKind | undefined,
+  kind: TildeConversationKind | undefined,
   messages: readonly ChatMessage[]
 ): Pick<ConversationProjection, "taskRunBlocked"> {
   if (kind !== "agent_task") return {};
@@ -4176,7 +4176,7 @@ function noticeOf(
   platformMessage: unknown,
   actorType: ChatMessage["actorType"],
   actorRole: ChatMessage["actorRole"],
-  conversationKind: CommaConversationKind,
+  conversationKind: TildeConversationKind,
   text: string,
   attached: boolean
 ): Pick<ChatMessage, "notice"> {
@@ -4408,22 +4408,22 @@ function addBoundedSet(values: Set<string>, value: string, limit: number) {
 export function validateAttachment(
   file: AttachmentUploadInput,
   projectedCount: number,
-  locale: CommaLocale,
+  locale: TildeLocale,
   transcodesImages: boolean
 ): string | undefined {
   if (projectedCount >= MAX_ATTACHMENTS_PER_MESSAGE) {
-    return commaMessages.chat_too_many_attachments({}, { locale });
+    return tildeMessages.chat_too_many_attachments({}, { locale });
   }
 
   if (file.size > MAX_ATTACHMENT_BYTES) {
-    return commaMessages.chat_attachment_too_large({}, { locale });
+    return tildeMessages.chat_attachment_too_large({}, { locale });
   }
 
   if (
     !isAllowedAttachment(file.name) &&
     !(transcodesImages && isTranscodedImageAttachment(file.name))
   ) {
-    return commaMessages.chat_unsupported_attachment({}, { locale });
+    return tildeMessages.chat_unsupported_attachment({}, { locale });
   }
 
   return undefined;
@@ -4436,7 +4436,7 @@ function awaitedRequest(serverMessages: readonly ChatMessage[]) {
 }
 
 function deriveAwaitingReply(
-  conversation: CommaConversation | undefined,
+  conversation: TildeConversation | undefined,
   pending: PendingSend[],
   serverMessages: ChatMessage[]
 ) {
@@ -4532,7 +4532,7 @@ function isTerminalStatus(status: string | undefined) {
 }
 
 function classifyError(error: unknown): ConversationErrorKind {
-  if (error instanceof CommaApiError) {
+  if (error instanceof TildeApiError) {
     if (error.status === 401) {
       return "unauthorized";
     }
@@ -4547,22 +4547,22 @@ function classifyError(error: unknown): ConversationErrorKind {
   return "network";
 }
 
-function isAssistantDraftEvent(event: CommaConversationEvent, eventName: string) {
+function isAssistantDraftEvent(event: TildeConversationEvent, eventName: string) {
   return (
     eventName.startsWith("message_draft_") || event.type.startsWith("message_draft_")
   );
 }
 
-function isAssistantMessageCreated(event: CommaConversationEvent, eventName: string) {
-  const raw = event as CommaConversationEvent & Record<string, unknown>;
+function isAssistantMessageCreated(event: TildeConversationEvent, eventName: string) {
+  const raw = event as TildeConversationEvent & Record<string, unknown>;
   return (
     (eventName === "message_created" || event.type === "message_created") &&
     raw.role === "assistant"
   );
 }
 
-function isUserMessageCreated(event: CommaConversationEvent, eventName: string) {
-  const raw = event as CommaConversationEvent & Record<string, unknown>;
+function isUserMessageCreated(event: TildeConversationEvent, eventName: string) {
+  const raw = event as TildeConversationEvent & Record<string, unknown>;
   return (
     (eventName === "message_created" || event.type === "message_created") &&
     raw.role === "user"
@@ -4666,7 +4666,7 @@ const taskRunKey = (groupId: string, conversationId: string) =>
   `${groupId}\n${conversationId}`;
 
 /** A Task's place, model and its model's maker as the Task status stream sent them; none before a server sends them. */
-export function taskRun(run: CommaTaskRun | undefined): ChatTaskRun | undefined {
+export function taskRun(run: TildeTaskRun | undefined): ChatTaskRun | undefined {
   if (!run) return undefined;
   const place: ChatTaskRun["place"] =
     run.place.kind === "station"
@@ -4706,7 +4706,7 @@ export function taskRun(run: CommaTaskRun | undefined): ChatTaskRun | undefined 
         ? { kind: "catalog", name: run.model.name }
         : { kind: "platform" };
   const vendor =
-    run.model?.kind === "platform" ? "comma" : run.model?.vendor || undefined;
+    run.model?.kind === "platform" ? "tilde" : run.model?.vendor || undefined;
   return {
     place,
     ...(model ? { model } : {}),
@@ -4716,7 +4716,7 @@ export function taskRun(run: CommaTaskRun | undefined): ChatTaskRun | undefined 
 }
 
 /** What a coding Task's sandbox and GitHub answered last, as the server kept it: each part once read. */
-function codingFacts(facts: NonNullable<CommaTaskRun["facts"]>): ChatCodingFacts {
+function codingFacts(facts: NonNullable<TildeTaskRun["facts"]>): ChatCodingFacts {
   return {
     ...(facts.usage !== undefined ? { usage: facts.usage } : {}),
     ...(facts.changes ? { changes: facts.changes } : {}),
@@ -4878,18 +4878,18 @@ function visibleReplyDraftFrameKind(
     : undefined;
 }
 
-function sendErrorDetail(error: unknown, locale: CommaLocale) {
-  if (error instanceof CommaApiError) {
+function sendErrorDetail(error: unknown, locale: TildeLocale) {
+  if (error instanceof TildeApiError) {
     if (error.body?.error === "billing_unavailable") {
       switch (error.body.reason) {
         case "insufficient_credits":
-          return commaMessages.chat_insufficient_credits({}, { locale });
+          return tildeMessages.chat_insufficient_credits({}, { locale });
         case "account_inactive":
-          return commaMessages.chat_billing_account_inactive({}, { locale });
+          return tildeMessages.chat_billing_account_inactive({}, { locale });
         case "missing_account":
-          return commaMessages.chat_billing_account_missing({}, { locale });
+          return tildeMessages.chat_billing_account_missing({}, { locale });
         default:
-          return commaMessages.chat_billing_unavailable({}, { locale });
+          return tildeMessages.chat_billing_unavailable({}, { locale });
       }
     }
 
@@ -4902,29 +4902,29 @@ function sendErrorDetail(error: unknown, locale: CommaLocale) {
 }
 
 function sendFailureAction(error: unknown): "billing" | undefined {
-  return error instanceof CommaApiError &&
+  return error instanceof TildeApiError &&
     error.body?.error === "billing_unavailable" &&
     error.body.reason === "insufficient_credits"
     ? "billing"
     : undefined;
 }
 
-function uploadErrorMessage(error: unknown, locale: CommaLocale) {
-  if (error instanceof CommaApiError) {
+function uploadErrorMessage(error: unknown, locale: TildeLocale) {
+  if (error instanceof TildeApiError) {
     if (error.status === 404) {
-      return commaMessages.chat_server_unsupported_attachment({}, { locale });
+      return tildeMessages.chat_server_unsupported_attachment({}, { locale });
     }
     if (error.status === 413) {
-      return commaMessages.chat_attachment_too_large({}, { locale });
+      return tildeMessages.chat_attachment_too_large({}, { locale });
     }
     if (error.status === 415) {
-      return commaMessages.chat_unsupported_attachment({}, { locale });
+      return tildeMessages.chat_unsupported_attachment({}, { locale });
     }
   }
 
   return error instanceof Error
     ? error.message
-    : commaMessages.chat_upload_failed({}, { locale });
+    : tildeMessages.chat_upload_failed({}, { locale });
 }
 
 function stringValue(value: unknown) {

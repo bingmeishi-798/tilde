@@ -1,7 +1,7 @@
 //! SalixAgent.Profiles.Native: the Profiles' logic (systems/profiles) for Salix, JSON in and out. Each call is a few
 //! microseconds of pure work over a bounded list (a tenant's candidates), so it runs on the calling scheduler.
 
-use comma_profiles::{Profile, Request, Runtime, Signals, model_key, rank, refills_at, runtime_config, sources, usable};
+use tilde_profiles::{Profile, Request, Runtime, Signals, model_key, rank, refills_at, runtime_config, sources, usable};
 
 fn json<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, String> {
     serde_json::from_str(text).map_err(|e| e.to_string())
@@ -50,7 +50,7 @@ fn refills_at_json(profile: String, model: String, now: i64) -> Result<Option<i6
 #[rustler::nif]
 fn quota_json(provider: String, body: String, now: i64) -> Result<String, String> {
     let body: serde_json::Value = json(&body)?;
-    Ok(serde_json::to_string(&comma_profiles::quota::parse(&provider, &body, now)).expect("serializable"))
+    Ok(serde_json::to_string(&tilde_profiles::quota::parse(&provider, &body, now)).expect("serializable"))
 }
 
 /// What a model is, however it is spelled.

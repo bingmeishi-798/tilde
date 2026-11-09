@@ -15,7 +15,7 @@ defmodule SalixSignalProto.Message.ContentTest do
 
   # Vector values are read from the vector files, so a republished vector
   # with other identifiers checks the same rules. Tests that are not vector
-  # tests use the Comma-chosen values below.
+  # tests use the Tilde-chosen values below.
   defp field(file, label, path) do
     %{"inputs" => %{"fields" => fields}} = Enum.find(cases(file), &(&1["label"] == label))
 

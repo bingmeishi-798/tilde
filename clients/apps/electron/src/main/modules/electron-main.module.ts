@@ -6,13 +6,13 @@ import { LocalHostMaintenance } from "./compute-node/host-maintenance";
 import { MaintenanceCapabilityProbe } from "./compute-node/host-maintenance-protocol";
 import { homedir } from "node:os";
 import { AccountComputeNodeService } from "./compute-node/account-service";
-import { getCommaReleaseConfig } from "../../release-config";
+import { getTildeReleaseConfig } from "../../release-config";
 import {
   AgentVMMHostPreparation,
   resolveHostConfiguration,
 } from "./compute-node/host-preparation";
 import type { ConnectorService } from "../connector";
-import { unavailableComputerUseBridge } from "@comma/native-bridge";
+import { unavailableComputerUseBridge } from "@tilde/native-bridge";
 import { AirDropService } from "./airdrop";
 import type { SpawnAirDropHelper } from "./airdrop/helper-process";
 import { AirDropSender } from "./airdrop/sender";
@@ -24,6 +24,8 @@ import {
   type AirDropPresentationPlatform,
 } from "./airdrop/reception";
 import { defaultLocalRoots } from "./synchronicity/default-root";
+import { LocalDevelopmentProvider, localDevelopmentStore } from "./local-development";
+import { LocalVoiceProvider } from "./local-voice";
 import { resolveLocalDriveTarget } from "./synchronicity/local-path";
 import { FileMacAppsSwitches, MacAppsService } from "./mac-apps";
 import { MacAppsEngine } from "./mac-apps/engine";
@@ -36,7 +38,7 @@ import { StatusTrayUsage } from "../status-tray-usage";
 import {
   type MeetingRecorderWindowLayout,
   type MeetingRecorderWindowDrag,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   defaultAirDropName,
   airDropStateChangedEvent,
   appPreferencesChangedEvent,
@@ -51,21 +53,23 @@ import {
   surfacesChangedEvent,
   audioCaptureStateChangedEvent,
   meetingPresenceStateChangedEvent,
+  localVoicePartialEvent,
   computeNodeStateChangedEvent,
+  localDevelopmentHistoryChangedEvent,
   unavailableBrowserSidebarState,
   type AppPreferences,
-  type CommaOperatingSystem,
-} from "@comma/native-bridge";
+  type TildeOperatingSystem,
+} from "@tilde/native-bridge";
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { baseLocale, type CommaLocale } from "@comma/i18n";
+import { baseLocale, type TildeLocale } from "@tilde/i18n";
 import {
   sessionProductLease,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { randomBytes } from "node:crypto";
-import { ATTACHMENT_TRANSCODED_IMAGE_EXTENSIONS } from "@comma/core/chat";
+import { ATTACHMENT_TRANSCODED_IMAGE_EXTENSIONS } from "@tilde/core/chat";
 import { MainChat } from "./chat";
 import { createCoreChatPick } from "./chat/pick";
 import {
@@ -76,7 +80,7 @@ import type {
   ProductInboxListResult,
   QuickChatDictationTicket,
   QuickChatMessage,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import {
   CoreChannelService,
   CoreHostService,
@@ -174,7 +178,7 @@ import { DriveRecordingStore } from "./audio-capture/drive-recordings";
 import { RecordingTranscriptionService } from "./audio-capture/transcription";
 import { createCurrentMainSessionApiBinding } from "./session/main-session-transport";
 import { getCurrentNativeSessionAdmission } from "./session/native-session-admission";
-import type { RecordingTranscript } from "@comma/core/contract";
+import type { RecordingTranscript } from "@tilde/core/contract";
 import { profileName } from "./core/profile";
 import { authorizationReturnCsp } from "../authorization-return";
 import { loopbackAuthorizationPages } from "../subscription-authorization-page";
@@ -185,11 +189,11 @@ import {
 } from "./audio-capture/native-audio";
 import { MeetingRecorderMain } from "./meeting-recorder";
 import { VoiceCallSocket } from "./voice-call";
-import type { MeetingRecorderValue } from "@comma/core/contract";
+import type { MeetingRecorderValue } from "@tilde/core/contract";
 import { createMeetingAppIconReader } from "./meeting-presence/app-icon";
 import {
   ClientControlApiServer,
-  createCommaClientControlRegistry,
+  createTildeClientControlRegistry,
   type ClientControlBrowser,
 } from "./client-control";
 
@@ -212,7 +216,7 @@ export interface ElectronMainRuntimeDeps {
     environmentCount: string;
   }) => Promise<boolean>;
   confirmHostMaintenance?: (
-    input: import("@comma/native-bridge").HostMaintenanceInput
+    input: import("@tilde/native-bridge").HostMaintenanceInput
   ) => Promise<boolean>;
   /** Calls `listener` when this Mac's network may have come back, such as after wake from sleep. Returns its removal. */
   onNetworkRecovered?: (listener: () => void) => () => void;
@@ -238,7 +242,7 @@ export interface ElectronMainRuntimeDeps {
   appVersion: string;
   authApiBaseUrl: string;
   devServerUrl: string | undefined;
-  getOperatingSystem: () => CommaOperatingSystem;
+  getOperatingSystem: () => TildeOperatingSystem;
   ipcMain: ConstructorParameters<typeof IpcGateway>[0]["ipcMain"];
   isDevelopment: boolean;
   fetch?: typeof fetch;
@@ -264,7 +268,7 @@ export interface ElectronMainRuntimeDeps {
    */
   resetApp?: (() => void) | undefined;
   /**
-   * The cache of Tasks Main kept before the client core (`comma.sqlite`): the
+   * The cache of Tasks Main kept before the client core (`tilde.sqlite`): the
    * core brings an account's rows over once, when its own database is new.
    */
   legacyTasksDatabasePath?: string | undefined;
@@ -320,7 +324,7 @@ export interface ElectronMainRuntimeDeps {
   quickChat?:
     | {
         hostPath: string;
-        /** Windows: Comma's AppUserModelID, which the helper notifies a failed send as. */
+        /** Windows: Tilde's AppUserModelID, which the helper notifies a failed send as. */
         appUserModelId?: string;
         notch: QuickChatNotch;
         /** Shows the main window at an app route (Home, a Task's chat). */
@@ -350,9 +354,9 @@ export interface ElectronMainRuntimeDeps {
   /** Where the native audio loader reports how its first CoreAudio call went. */
   nativeAudioLogger?: NativeAudioLogger | undefined;
   /** Main's language at startup; it then follows the stored app language. */
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   /** The stored app language changed; Main surfaces outside this module follow it. */
-  onLocaleChanged?: (locale: CommaLocale) => void;
+  onLocaleChanged?: (locale: TildeLocale) => void;
   /**
    * Absent (tests, unbuilt dev) no Router message notification is raised.
    */
@@ -443,6 +447,8 @@ export interface ElectronMainContext {
   connectorRuntime: WorkspaceConnectorRuntimeLike;
   files: FilesProvider;
   synchronicity: SynchronicityProvider;
+  localDevelopment: LocalDevelopmentProvider;
+  localVoice: LocalVoiceProvider;
   macApps: MacAppsService;
   gateway: IpcGateway;
   localFiles: LocalFileSnapshotStore;
@@ -629,8 +635,8 @@ export async function createElectronMainContext(
   }
   // The app language is an account setting the renderer stores in client
   // settings; long-lived Main services read it at each use.
-  let mainLocale: CommaLocale = deps.locale ?? baseLocale;
-  let chatLocaleChanged: ((locale: CommaLocale) => void) | undefined;
+  let mainLocale: TildeLocale = deps.locale ?? baseLocale;
+  let chatLocaleChanged: ((locale: TildeLocale) => void) | undefined;
   const currentMainLocale = () => mainLocale;
   let quickChat: QuickChatService | undefined;
   /** The menu-bar menu has a Quick Chat row while it runs. */
@@ -654,7 +660,7 @@ export async function createElectronMainContext(
       followStatusTrayTasks();
       publishStatusTray();
       meetingRecorder?.preferencesChanged();
-      // Hiding Comma from AirDrop stops the receiver, so nearby devices stop
+      // Hiding Tilde from AirDrop stops the receiver, so nearby devices stop
       // seeing it, and a new name restarts it; a transfer already in flight
       // ends as failed.
       if (
@@ -676,7 +682,7 @@ export async function createElectronMainContext(
   });
   // Before any window can write a scene, so a Notch turned off never starts.
   applyNotchPreferences(appPreferencesService.state());
-  // Whether the OS lets Comma notify is read once at open and again around the
+  // Whether the OS lets Tilde notify is read once at open and again around the
   // renderer's own state reads (it already re-reads on window focus for the
   // login item), so a change made in System Settings shows up without new
   // bridge traffic. The re-read is asynchronous and publishes through the
@@ -778,6 +784,7 @@ export async function createElectronMainContext(
   });
   let publishedSessionGeneration = 0;
   let coreHost: CoreHostService | undefined;
+  const useLocalDrive = getTildeReleaseConfig().flavor !== "personal";
   let localDrive: LocalDriveSource | undefined;
   let localFileStore: LocalFileSnapshotStore | undefined;
   let computeNodeSession: AccountComputeNodeService | undefined;
@@ -850,8 +857,8 @@ export async function createElectronMainContext(
         desktop: {
           start: {
             app: {
-              urlScheme: getCommaReleaseConfig().urlScheme,
-              productName: getCommaReleaseConfig().productName,
+              urlScheme: getTildeReleaseConfig().urlScheme,
+              productName: getTildeReleaseConfig().productName,
             },
             pages: loopbackAuthorizationPages(deps.authorizationReturn?.url),
             csp: authorizationReturnCsp,
@@ -885,7 +892,7 @@ export async function createElectronMainContext(
         renderImagePreview: (input) =>
           localFilePicker.renderImagePreview(input, new AbortController().signal),
         // Set once the Drive node below exists; until then the core's reads say Drive is unavailable.
-        localDrive: () => localDrive,
+        ...(useLocalDrive ? { localDrive: () => localDrive } : {}),
         // Set once the snapshot store below is open; a pick needs it first anyway.
         localFileUpload: (localFileRef) => {
           if (!localFileStore)
@@ -954,7 +961,7 @@ export async function createElectronMainContext(
     binaryPath: deps.synchronicity?.binaryPath,
     dataDir: synchronicityDataDir,
     defaultSpace: {
-      id: "comma-drive",
+      id: "tilde-drive",
       legacyRoots: deps.synchronicity?.legacyLocalRoots,
       root:
         deps.synchronicity?.localRoot ??
@@ -979,13 +986,15 @@ export async function createElectronMainContext(
   // A personal instance has no Synchronicity control plane, so its Drive is the
   // server's hosted copy. Do not expose the local node as a Drive source there;
   // the node still serves local files and connectors.
-  localDrive = getCommaReleaseConfig().flavor === "personal" ? undefined : driveNode;
-  const stopDriveChanges = driveNode.subscribeChanges?.(() => coreHost?.driveChanged());
+  localDrive = useLocalDrive ? driveNode : undefined;
+  const stopDriveChanges = useLocalDrive
+    ? driveNode.subscribeChanges?.(() => coreHost?.driveChanged())
+    : undefined;
   const localFileRegistrar = new LocalFileRouteRegistrationService({
     call: (name, params) =>
       coreHost
         ? coreHost.client().call(name, params)
-        : Promise.reject(new Error("The Comma core is not running.")),
+        : Promise.reject(new Error("The Tilde core is not running.")),
     onConnectorReconfigurationRequired: (workspaceId) =>
       connectorRuntime.recycle(workspaceId),
     prewarmTarget: (workspaceId) => connectorRuntime.prewarm(workspaceId),
@@ -1087,7 +1096,7 @@ export async function createElectronMainContext(
           host.client().call("workspace.select", { workspace })
         );
       },
-      productName: getCommaReleaseConfig().productName,
+      productName: getTildeReleaseConfig().productName,
       subscribeTasks: (listener) =>
         host.client().subscribe(
           { topic: "tasks", workspace: "" },
@@ -1135,6 +1144,32 @@ export async function createElectronMainContext(
     logger: deps.nativeAudioLogger,
   });
   const recordingsDir = join(dirname(deps.localFileIndexRoot), "recordings");
+  const microphone = deps.microphoneHostPath
+    ? new HelperMicrophoneCapture({ clock, executablePath: deps.microphoneHostPath })
+    : undefined;
+  const localVoice = new LocalVoiceProvider({
+    clock,
+    microphone,
+    directory: join(dirname(deps.localFileIndexRoot), "voice-scratch"),
+    encoder: new HelperRecordingEncoder(deps.microphoneHostPath, 15_000),
+    isCurrent: (credential) => session.authority.isCurrentProductCredential(credential),
+    dictationTicket: async () => {
+      if (!coreHost) throw new Error("Dictation unavailable.");
+      return (await sessionAdmissionGuard.runOwned(() =>
+        coreHost.client().call("quickChat.dictationTicket", {})
+      )) as QuickChatDictationTicket;
+    },
+    onPartial: (text) =>
+      nativeEventBus.emit(localVoicePartialEvent, { text: text.slice(0, 8000) }),
+    transcribe: async (audio) => {
+      if (!coreHost) throw new Error("Transcription unavailable.");
+      const transcript = (await coreHost.client().call("recordings.transcribe", {
+        audio,
+        purpose: "dictation",
+      })) as RecordingTranscript;
+      return transcript.transcript;
+    },
+  });
   const audioCapture = new AudioCaptureService({
     clock,
     loadNative: loadNativeAudio,
@@ -1147,9 +1182,7 @@ export async function createElectronMainContext(
     },
     openExternalUrl: deps.openExternalUrl,
     recordingsDir,
-    microphone: deps.microphoneHostPath
-      ? new HelperMicrophoneCapture({ clock, executablePath: deps.microphoneHostPath })
-      : undefined,
+    microphone,
     screenAccessStatus: deps.screenAccessStatus,
     drive: recordingDrive,
   });
@@ -1162,7 +1195,7 @@ export async function createElectronMainContext(
     write: (input) => (deps.synchronicityProvider ?? synchronicity).write(input),
     preferences: () => {
       const settings =
-        appPreferencesService.state().clientSettings ?? defaultCommaClientSettings;
+        appPreferencesService.state().clientSettings ?? defaultTildeClientSettings;
       return {
         meetingStartRecording: settings.meetingStartRecording,
         meetingHideRecorder: settings.meetingHideRecorder,
@@ -1223,7 +1256,7 @@ export async function createElectronMainContext(
   const installAuthorization = new ComputeNodeInstallAuthorization(session, () =>
     coreHost?.client()
   );
-  const hostConfiguration = resolveHostConfiguration(getCommaReleaseConfig().flavor);
+  const hostConfiguration = resolveHostConfiguration(getTildeReleaseConfig().flavor);
   const localComputeJournalDirectory = join(
     dirname(deps.secureSessionFilePath),
     "local-compute-disposals"
@@ -1450,7 +1483,7 @@ export async function createElectronMainContext(
     "client-control-artifacts"
   );
   const clientControlApi = await ClientControlApiServer.open({
-    registry: createCommaClientControlRegistry({
+    registry: createTildeClientControlRegistry({
       airdrop,
       airdropSender: {
         status: () => airdropSender!.status(),
@@ -1538,6 +1571,26 @@ export async function createElectronMainContext(
     connectorRuntime,
     files: fileDownloads,
     synchronicity: deps.synchronicityProvider ?? synchronicity,
+    localDevelopment: new LocalDevelopmentProvider(
+      deps.synchronicity?.pickFolder ?? (async () => undefined),
+      undefined,
+      {
+        ...(deps.coreDataDir
+          ? {
+              store: localDevelopmentStore(
+                join(deps.coreDataDir, "local-development.json")
+              ),
+            }
+          : {}),
+        publish: (history) =>
+          nativeEventBus.emit(localDevelopmentHistoryChangedEvent, history),
+        onError: () =>
+          deps.logger?.warn("Could not save local development history.", {
+            source: "local-development",
+          }),
+      }
+    ),
+    localVoice,
     macApps,
     gateway,
     localFiles,
@@ -1570,6 +1623,7 @@ export async function createElectronMainContext(
       // A live tap must not outlive Main; drop it before the snapshot store goes.
       await meetingPresence.close();
       await audioCapture.close();
+      await localVoice.stop();
       stopLocalFileCleanup();
       await localFileStartupCleanup.close();
       // Workspace connector children must not outlive Main; stop them before
@@ -1677,6 +1731,8 @@ export function registerNativeBridgeHandlersFromContext(context: ElectronMainCon
     connectorRuntime,
     macApps: context.macApps,
     synchronicity: context.synchronicity,
+    localDevelopment: context.localDevelopment,
+    localVoice: context.localVoice,
     windowAppearance: context.windowAppearance,
     windows: context.windows,
   });
@@ -1696,7 +1752,7 @@ const unavailableWindowsProvider: WindowsProvider = {
 
 const unavailableCoreProvider: CoreProvider = {
   open(_input?: void) {
-    throw new Error("The Comma core is unavailable in this runtime.");
+    throw new Error("The Tilde core is unavailable in this runtime.");
   },
 };
 

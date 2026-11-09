@@ -1,7 +1,7 @@
 defmodule SalixWeb.CodingSandboxes do
   @moduledoc """
   The lifecycle of sandbox Tasks' sandboxes (`runs_on {kind: sandbox}`): one
-  L4ES sandbox at a time per Task, running the Comma station, which Salix
+  L4ES sandbox at a time per Task, running the Tilde station, which Salix
   invites to the Task once it connects. A Task with a repository (`repo`) is
   a coding Task: its sandbox gets a GitHub grant and a git identity, and its
   station keeps the checkout pushed. A Task without one gets the same
@@ -377,10 +377,10 @@ defmodule SalixWeb.CodingSandboxes do
   def check(%{spec: %{"state" => "ready"} = spec} = workload) do
     case L4ES.get(spec["group_id"], spec["sandbox"]) do
       {:ok, %{"state" => state}} when state in @gone ->
-        stop(workload, "lost", "the sandbox ended outside Comma (#{state})")
+        stop(workload, "lost", "the sandbox ended outside Tilde (#{state})")
 
       {:error, :not_found} ->
-        stop(workload, "lost", "the sandbox ended outside Comma")
+        stop(workload, "lost", "the sandbox ended outside Tilde")
 
       _ ->
         workload |> rotate_github() |> idle_check()
@@ -428,7 +428,7 @@ defmodule SalixWeb.CodingSandboxes do
       env =
         case author do
           %{name: name, email: email} ->
-            %{"COMMA_GIT_USER_NAME" => name, "COMMA_GIT_USER_EMAIL" => email}
+            %{"TILDE_GIT_USER_NAME" => name, "TILDE_GIT_USER_EMAIL" => email}
 
           nil ->
             %{}
@@ -567,7 +567,7 @@ defmodule SalixWeb.CodingSandboxes do
   end
 
   # The Workspace's members as L4ES members, so that each, signed in to L4ES
-  # with Comma, opens the sandbox's terminal there. The product says who
+  # with Tilde, opens the sandbox's terminal there. The product says who
   # they are (`config :salix_web, :coding_members`, a module with
   # `members/2`); a sync that fails is tried again with the next sandbox
   # and does not hold this one back.
@@ -969,8 +969,8 @@ defmodule SalixWeb.CodingSandboxes do
   @doc """
   The web terminal links of those of coding Tasks `conversations` (of
   Group `group`) that have a sandbox, by Task, in one read: L4ES's
-  `/t/comma:<group>/<sandbox>`, which a member of the Workspace opens signed
-  in to L4ES with Comma. They name the sandbox the Task's creates make, so
+  `/t/tilde:<group>/<sandbox>`, which a member of the Workspace opens signed
+  in to L4ES with Tilde. They name the sandbox the Task's creates make, so
   one is good while that sandbox runs; it is no credential.
   """
   def terminal_urls(group, conversations) when is_list(conversations) do

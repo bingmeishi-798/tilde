@@ -1,14 +1,14 @@
-import type { DevicesValue } from "@comma/core/contract";
+import type { DevicesValue } from "@tilde/core/contract";
 import type {
   LocalStationAccounts,
   LocalStationAccountTarget,
   LocalStationRuntimeAccounts,
   LocalStationSetAccountSourceInput,
-} from "@comma/native-bridge";
-import { flush } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, fireEvent, render, screen, within } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/native-bridge";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSettings } from "../../../test/settingsHarness";
 
@@ -111,7 +111,7 @@ beforeEach(() => {
       }),
     },
   });
-  localStorage.setItem("comma.activeWorkspaceId", workspaceId);
+  localStorage.setItem("tilde.activeWorkspaceId", workspaceId);
 });
 
 afterEach(() => {
@@ -146,16 +146,16 @@ const card = () => within(screen.getByRole("article", { name: "This device" }));
 /** The row of `name`: its status line and its source dropdown. */
 const row = (name: string) => {
   const rows = [
-    ...document.querySelectorAll<HTMLElement>(".comma-device__agent"),
+    ...document.querySelectorAll<HTMLElement>(".tilde-device__agent"),
   ].filter(
     (element) =>
-      element.querySelector(".comma-device__agent-name")?.textContent === name
+      element.querySelector(".tilde-device__agent-name")?.textContent === name
   );
   expect(rows).toHaveLength(1);
   const element = rows[0]!;
   return {
     element,
-    status: () => element.querySelector(".comma-device__agent-status")?.textContent,
+    status: () => element.querySelector(".tilde-device__agent-status")?.textContent,
     dropdown: () =>
       within(element).getByRole("button", { name: new RegExp(`${name} Account`) }),
   };

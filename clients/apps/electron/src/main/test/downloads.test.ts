@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   filesListOpenApplicationsResultSchema,
   filesSaveDownloadResultSchema,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { DownloadsService, sanitizeDownloadFileName } from "../modules/files/downloads";
 
 const DOWNLOADS_DIRECTORY = "/Users/test/Downloads";
@@ -76,7 +76,7 @@ describe("DownloadsService", () => {
   });
 
   it("removes a partial file when a Main-owned byte stream fails", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-download-stream-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-download-stream-"));
     const service = new DownloadsService({
       openPath: async () => "",
       resolveDownloadsDirectory: () => directory,

@@ -1,7 +1,7 @@
-import type { CoreClient } from "@comma/core-client";
-import { CoreProvider } from "@comma/core-client";
-import { delegateScriptedCore } from "@comma/test-utils/scripted-core";
-import { flush } from "@comma/test-utils/fake-clock";
+import type { CoreClient } from "@tilde/core-client";
+import { CoreProvider } from "@tilde/core-client";
+import { delegateScriptedCore } from "@tilde/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
 import { labelCatalog, labelsCore } from "./labelsCore";
 import userEvent from "@testing-library/user-event";
 import {
@@ -13,16 +13,20 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import type { ProductInboxListResult } from "@comma/core-client";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { controlIntersections } from "@comma/test-utils/intersection";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, within } from "@comma/test-utils/render";
-import { taskStatusBucket } from "@comma/ui/components/task-workspace";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import type { ProductInboxListResult } from "@tilde/core-client";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { controlIntersections } from "@tilde/test-utils/intersection";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import type {
+  LocalDevelopmentLaunchOutput,
+  LocalDevelopmentStatus,
+} from "@tilde/native-bridge";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
+import { taskStatusBucket } from "@tilde/ui/components/task-workspace";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommaAuthContext } from "../components/auth-context";
+import { TildeAuthContext } from "../components/auth-context";
 import { ChatProvider } from "../components/chat/ChatProvider";
 import {
   TaskWorkspacePanel,
@@ -32,7 +36,7 @@ import {
 import { validateTasksSearch } from "../components/tasks/tasksSearch";
 import {
   createProductInboxProjectionHarness,
-  createTestCommaAuthValue,
+  createTestTildeAuthValue,
   testProductLease,
 } from "./productInboxProjectionHarness";
 
@@ -51,6 +55,95 @@ const morningLoop = (minute: number) => ({
 });
 
 describe("TasksRoute", () => {
+  it.each(["review", "no commits"] as const)(
+    "handles local development %s",
+    async (scenario) => {
+      const projection = createProductInboxProjectionHarness({
+        initial: { activeWorkspaceId: "w1", source: "live-sync", items: [] },
+      });
+      const result = Promise.withResolvers<LocalDevelopmentLaunchOutput>();
+      const status = Promise.withResolvers<LocalDevelopmentStatus>();
+      const launch = vi.fn(() => result.promise);
+      const changes = Promise.withResolvers<{ diff: string }>();
+      const readChanges = vi.fn((input: { list?: true | undefined }) =>
+        input.list ? Promise.resolve({ diff: "", files: ["code.ts"] }) : changes.promise
+      );
+      installNativeBridgeMock({
+        platform: "electron",
+        os: "windows",
+        localDevelopment: {
+          status: () => status.promise,
+          pickRepository: async () => ({ path: "D:\\repo" }),
+          launch,
+          readChanges,
+        },
+      });
+      renderTasksRoute(projection.controller);
+      await flush();
+      await user().click(screen.getByRole("button", { name: "Local development" }));
+      await flush();
+      await user().click(screen.getByRole("button", { name: "New local run" }));
+      await act(async () =>
+        status.resolve({ gitReady: true, agents: ["codex"], runs: [] })
+      );
+      const dialog = within(screen.getByRole("dialog", { name: "Local development" }));
+      await user().click(dialog.getByRole("button", { name: "Choose Git repository" }));
+      await flush();
+      expect(dialog.getByText(/D:\\repo/u)).toBeInTheDocument();
+      fireEvent.change(dialog.getByRole("textbox", { name: "Task instructions" }), {
+        target: { value: "Fix test" },
+      });
+      const start = dialog.getByRole("button", { name: "Start agents" });
+      expect(start).toBeEnabled();
+      await user().click(start);
+      expect(launch).toHaveBeenCalledWith({
+        path: "D:\\repo",
+        agents: ["codex"],
+        prompt: "Fix test",
+      });
+      if (scenario === "no commits") {
+        await act(async () =>
+          result.reject(
+            Object.assign(new Error("No commits"), {
+              bridgeError: { code: "LOCAL_DEVELOPMENT_NO_COMMITS" },
+            })
+          )
+        );
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          "This Git repository has no commits."
+        );
+        expect(screen.getByRole("textbox", { name: "Task instructions" })).toHaveValue(
+          "Fix test"
+        );
+        return;
+      }
+      await act(async () =>
+        result.resolve({
+          runs: [
+            {
+              agent: "codex",
+              state: "done",
+              id: "a0a77dd4-7115-4038-a0db-3b4d784f4ef0",
+              branch: "fix-test",
+              path: "D:\\worktree",
+            },
+          ],
+        })
+      );
+      expect(screen.getByRole("heading", { name: "fix-test" })).toBeInTheDocument();
+      await user().click(screen.getByRole("button", { name: "View changes" }));
+      await flush();
+      expect(readChanges).toHaveBeenCalledWith({
+        id: "a0a77dd4-7115-4038-a0db-3b4d784f4ef0",
+        list: true,
+      });
+      await act(async () => changes.resolve({ diff: "+replacement line" }));
+      expect(screen.getByRole("button", { name: "code.ts" })).toBeVisible();
+      expect(screen.getByText("+replacement line")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Review with Tilde" })).toBeVisible();
+    }
+  );
+
   it("hides archived owner items without adding a board column or filter", async () => {
     const projection = createProductInboxProjectionHarness({
       initial: {
@@ -70,7 +163,7 @@ describe("TasksRoute", () => {
     expect(screen.queryByText("Archived", { exact: true })).toBeNull();
   });
   afterEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -85,7 +178,7 @@ describe("TasksRoute", () => {
 
   it("localizes task activity instead of exposing its raw status enum", () => {
     render(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <TaskWorkspacePanel
           tasks={[
             {
@@ -96,7 +189,7 @@ describe("TasksRoute", () => {
             },
           ]}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(screen.getByText("正在运行测试")).toBeInTheDocument();
@@ -137,7 +230,7 @@ describe("TasksRoute", () => {
           kind: "agent_task",
           source: "salix.conversation",
           status: "completed",
-          title: "Comma 本地聊天验收清单",
+          title: "Tilde 本地聊天验收清单",
           updatedAt: 2_000,
           workspaceId: "w1",
           workspaceName: "My Workspace",
@@ -150,11 +243,11 @@ describe("TasksRoute", () => {
     const { router } = renderTasksRoute(projection.controller);
 
     await flush();
-    expect(screen.getByText("Comma 本地聊天验收清单")).toBeInTheDocument();
+    expect(screen.getByText("Tilde 本地聊天验收清单")).toBeInTheDocument();
     expect(screen.queryByText("Personal Chat")).toBeNull();
     expect(projection.retain).toHaveBeenCalledWith({ session: testProductLease });
 
-    await user().click(screen.getByRole("button", { name: "Comma 本地聊天验收清单" }));
+    await user().click(screen.getByRole("button", { name: "Tilde 本地聊天验收清单" }));
     await flush();
     expect(router.state.location.pathname).toBe("/tasks/w1/grp_test/task-1");
   });
@@ -208,7 +301,7 @@ describe("TasksRoute", () => {
     );
   });
 
-  it("offers New task and Chat with Comma when the workspace's Tasks are empty, with no machine reached", async () => {
+  it("offers New task and Chat with Tilde when the workspace's Tasks are empty, with no machine reached", async () => {
     const projection = createProductInboxProjectionHarness({
       initial: {
         activeWorkspaceId: "w1",
@@ -222,14 +315,14 @@ describe("TasksRoute", () => {
 
     await flush();
     expect(screen.getByText("No tasks")).toBeVisible();
-    // Comma's cloud and a cloud sandbox need no machine.
+    // Tilde's cloud and a cloud sandbox need no machine.
     expect(screen.getByRole("button", { name: "New task" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Chat with Comma" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Chat with Tilde" })).toBeVisible();
 
     unmount();
   });
 
-  it("offers New task beside Chat with Comma when the workspace's Tasks are empty and it has a station", async () => {
+  it("offers New task beside Chat with Tilde when the workspace's Tasks are empty and it has a station", async () => {
     const projection = createProductInboxProjectionHarness({
       initial: {
         activeWorkspaceId: "w1",
@@ -259,7 +352,7 @@ describe("TasksRoute", () => {
     await flush();
     expect(screen.getByText("No tasks")).toBeVisible();
     expect(screen.getByRole("button", { name: "New task" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Chat with Comma" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Chat with Tilde" })).toBeVisible();
 
     unmount();
   });
@@ -326,9 +419,12 @@ describe("TasksRoute", () => {
     expect(
       screen.getByRole("button", { name: "Cached running task" })
     ).toBeInTheDocument();
-    expect(await screen.findByTestId("tasks-sync-error")).toHaveTextContent(
-      "Comma could not reach the ProductInbox authority."
+    const warning = await screen.findByTestId("tasks-sync-error");
+    expect(warning).toHaveTextContent(
+      "Tilde could not reach the ProductInbox authority."
     );
+    await user().click(within(warning).getByRole("button", { name: "Retry" }));
+    expect(projection.refresh).toHaveBeenCalled();
     act(() => toast.dismissAll());
   });
 
@@ -502,7 +598,7 @@ describe("TasksRoute", () => {
   });
 
   it("filters every loaded Task from its projected labels without another metadata read", async () => {
-    // The UI's own Comma API answers nothing: a direct metadata read would show here.
+    // The UI's own Tilde API answers nothing: a direct metadata read would show here.
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
@@ -559,7 +655,7 @@ describe("TasksRoute", () => {
     installNativeBridgeMock({ platform: "electron" });
     renderTasksRoute(
       projection.controller,
-      "/tasks?label=comma:no-label",
+      "/tasks?label=tilde:no-label",
       workLabels()
     );
     await flush();
@@ -622,7 +718,7 @@ describe("TasksRoute", () => {
             origin: "slack",
             labels: ["lbl_work"],
           },
-          { ...taskInboxItem("task-comma", "Comma task"), origin: "comma" },
+          { ...taskInboxItem("task-tilde", "Tilde task"), origin: "tilde" },
         ],
       },
     });
@@ -635,7 +731,7 @@ describe("TasksRoute", () => {
     await flush();
 
     expect(screen.getByText("Slack task")).toBeInTheDocument();
-    expect(screen.queryByText("Comma task")).toBeNull();
+    expect(screen.queryByText("Tilde task")).toBeNull();
     expect(screen.getByRole("button", { name: "Filter tasks" })).toHaveAttribute(
       "data-filtered",
       "true"
@@ -648,7 +744,7 @@ describe("TasksRoute", () => {
     await act(() => router.navigate({ search: {}, to: "/tasks" }));
     await flush();
 
-    expect(screen.getByText("Comma task")).toBeInTheDocument();
+    expect(screen.getByText("Tilde task")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Filter tasks" })).toHaveAttribute(
       "data-filtered",
       "false"
@@ -1110,16 +1206,16 @@ function renderTasksRoute(
   labels = labelsCore()
 ): { router: AnyRouter; unmount: () => void } {
   delegateScriptedCore(productInboxController, labels.client);
-  const auth = createTestCommaAuthValue();
+  const auth = createTestTildeAuthValue();
   const rootRoute = createRootRoute({
     component: () => (
-      <CommaAuthContext.Provider value={auth}>
+      <TildeAuthContext.Provider value={auth}>
         <CoreProvider client={productInboxController}>
           <ChatProvider productLease={auth.productLease}>
             <Outlet />
           </ChatProvider>
         </CoreProvider>
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     ),
   });
   const tasksRoute = createRoute({
@@ -1153,14 +1249,14 @@ function taskFixture(): TaskViewModel {
       content: "I am checking it now.",
       id: "msg_1",
       role: "assistant",
-      roleLabel: "Comma",
+      roleLabel: "Tilde",
     },
     messages: [
       {
         content: "I am checking it now.",
         id: "msg_1",
         role: "assistant",
-        roleLabel: "Comma",
+        roleLabel: "Tilde",
       },
     ],
     statusBucket: "in_progress",

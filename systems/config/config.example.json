@@ -25,8 +25,8 @@
   },
   "llm": {
     "default_template": {
-      "template_id": "comma-default",
-      "name": "Comma Default",
+      "template_id": "tilde-default",
+      "name": "Tilde Default",
       "model": "gpt-5.2",
       "provider": "openai",
       "max_tokens": 2048,
@@ -56,8 +56,8 @@
   },
   "email": {
     "postmark_server_token": "...",
-    "owner_notification_from_email": "agents@comma.local",
-    "magic_link_from_email": "login@comma.local"
+    "owner_notification_from_email": "agents@tilde.local",
+    "magic_link_from_email": "login@tilde.local"
   },
   "cluster": {
     "strategy": "kubernetes_dns",
@@ -221,25 +221,25 @@
       "pool_size": 8
     }
   },
-  "comma": {
+  "tilde": {
     "apns": {
       "sandbox": {
         "team_id": "FAKE_TEAM_ID",
         "key_id": "FAKE_KEY_ID",
         "private_key": "replace-with-secret-stored-p8-pem",
-        "allowed_bundle_ids": ["surf.comma.ios.dev"],
+        "allowed_bundle_ids": ["local.tilde.ios.dev"],
         "legacy_bundle_id": null
       },
       "production": {
         "team_id": "FAKE_TEAM_ID",
         "key_id": "FAKE_KEY_ID",
         "private_key": "replace-with-secret-stored-p8-pem",
-        "allowed_bundle_ids": ["surf.comma.ios", "surf.comma.ios.dev"],
+        "allowed_bundle_ids": ["local.tilde.ios", "local.tilde.ios.dev"],
         "legacy_bundle_id": null
       }
     },
     "database": {
-      "url": "ecto://comma:password@127.0.0.1:5432/comma",
+      "url": "ecto://tilde:password@127.0.0.1:5432/tilde",
       "pool_size": 8
     },
     "auth": {
@@ -248,8 +248,8 @@
       "redis_url": "rediss://user:password@redis.example.com:6379/0"
     },
     "email": {
-      "from": "login@comma.local",
-      "support": "support@comma.local"
+      "from": "login@tilde.local",
+      "support": "support@tilde.local"
     },
     "web": {
       "web_cookie_origin": "http://localhost:8080",
@@ -267,11 +267,11 @@
       "provisioning_secret": "replace-with-at-least-32-random-bytes"
     },
     "admin": {
-      "email_domain": "comma.local"
+      "email_domain": "tilde.local"
     },
     "billing": {
-      "stripe_lookup_key_prefix": "comma",
-      "account_prefix": "comma-ba-"
+      "stripe_lookup_key_prefix": "tilde",
+      "account_prefix": "tilde-ba-"
     },
     "profile_avatar": {
       "bucket": "example-avatars"
@@ -281,9 +281,9 @@
       "dispatch_secret": "replace-with-the-dispatch-worker-secret",
       "cloudflare_account_id": "replace-with-cloudflare-account-id",
       "cloudflare_api_token": "replace-with-workers-for-platforms-api-token",
-      "dispatch_namespace": "comma-miniapps-stable",
+      "dispatch_namespace": "tilde-miniapps-stable",
       "viewer_key": "replace-with-at-least-32-random-bytes",
-      "template_repo": "AFK-surf/comma-app-template",
+      "template_repo": "AFK-local/tilde-app-template",
       "link_base_url": "http://localhost:8080/a/"
     }
   },

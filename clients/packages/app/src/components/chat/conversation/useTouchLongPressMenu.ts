@@ -1,4 +1,4 @@
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   useCallback,
   useMemo,

@@ -96,14 +96,14 @@ theorem persist_preserves {s item : Term} {bytes : ByteArray} {sealed : List Ter
     (h : SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some s, .tuple [i 1, a "ok", .binary bytes]))
     (represented : Represented s sealed item) :
-    ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+    ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       QueueReady snapshot ∧ Represented snapshot sealed item := by
   obtain ⟨snapshot, rest, persisted, encoded⟩ := persist_dispatch_snapshot h
   exact ⟨snapshot, encoded, (persistable_preserves ready persisted).1,
     work_fields_preserves (persistable_work_fields persisted) represented⟩
 
 theorem load_preserves {resident : Option Term} {s t item : Term} {bytes : ByteArray} {sealed : List Term}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (ready : QueueReady s)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

@@ -1,4 +1,4 @@
-import { CoreClient, workerCoreOpener } from "@comma/core-client";
+import { CoreClient, workerCoreOpener } from "@tilde/core-client";
 
 /**
  * The client core for this page: this tab's worker runs it, or relays to the tab whose worker does. The core runs the
@@ -12,7 +12,7 @@ export function connectWebCore(
     workerCoreOpener(
       () =>
         new Worker(new URL("./core.worker.ts", import.meta.url), {
-          name: `comma-core:${apiBaseUrl}`,
+          name: `tilde-core:${apiBaseUrl}`,
           type: "module",
         }),
       // This bundle names the worker's script: while it is served, so is the worker's.
@@ -63,7 +63,7 @@ function handOverGuestImport(core: CoreClient, apiBaseUrl: string) {
   let key: string;
   let raw: string | null;
   try {
-    key = `comma.guestImportPending.v1:${new URL(apiBaseUrl, location.href).origin}`;
+    key = `tilde.guestImportPending.v1:${new URL(apiBaseUrl, location.href).origin}`;
     raw = localStorage.getItem(key);
   } catch {
     return;

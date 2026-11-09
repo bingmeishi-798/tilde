@@ -63,12 +63,12 @@ export function recommendationsRoutes() {
   };
   let relevanceMode = "member";
   let proactiveEnabled = true;
-  const recommendations = `/v1/comma/workspaces/${chatSmokeWorkspace.id}/recommendations`;
+  const recommendations = `/v1/tilde/workspaces/${chatSmokeWorkspace.id}/recommendations`;
 
   async function handle(request: IncomingMessage, url: URL, response: ServerResponse) {
     const method = request.method ?? "GET";
     if (scenario.name === "proactive") {
-      if (url.pathname === "/v1/comma/workspaces" && method === "GET") {
+      if (url.pathname === "/v1/tilde/workspaces" && method === "GET") {
         json(response, {
           data: [
             { group_id: "grp-first", id: "ws-first", name: "First workspace" },
@@ -77,7 +77,7 @@ export function recommendationsRoutes() {
         });
         return true;
       }
-      if (/^\/v1\/comma\/workspaces\/[^/]+\/recommendations/.test(url.pathname)) {
+      if (/^\/v1\/tilde\/workspaces\/[^/]+\/recommendations/.test(url.pathname)) {
         if (method === "PATCH")
           relevanceMode = String((await read(request)).relevanceMode);
         json(response, {
@@ -87,7 +87,7 @@ export function recommendationsRoutes() {
         });
         return true;
       }
-      if (/^\/v1\/comma\/groups\/[^/]+\/proactive$/.test(url.pathname)) {
+      if (/^\/v1\/tilde\/groups\/[^/]+\/proactive$/.test(url.pathname)) {
         if (method === "PUT") {
           const body = await read(request);
           calls.proactiveWrites.push({ path: url.pathname, body });

@@ -66,8 +66,8 @@ test("Task Activity groups milestones by request and shows where each happened",
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-activity@comma.local",
-      token: "comma_sess_task_activity",
+      email: "task-activity@tilde.local",
+      token: "tilde_sess_task_activity",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -157,8 +157,8 @@ test("Task Activity groups a Loop Task's milestones by run and folds a long log"
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-activity-loop@comma.local",
-      token: "comma_sess_task_activity_loop",
+      email: "task-activity-loop@tilde.local",
+      token: "tilde_sess_task_activity_loop",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Tasks", exact: true }).click();

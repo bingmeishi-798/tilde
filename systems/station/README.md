@@ -1,6 +1,6 @@
-# Comma station
+# Tilde station
 
-The station is the resident process on every machine that serves Comma: user devices, Cloud VMs and Compute
+The station is the resident process on every machine that serves Tilde: user devices, Cloud VMs and Compute
 workloads. It replaces the Go `salix-connect` connector. Conversations with external runtimes (Codex, Claude) are
 station-local chats, as in still.fail. The station keeps each chat, its messages, its state and the native session.
 Salix hands a Worker's input to a chat and reads the chat's outcome.
@@ -38,10 +38,10 @@ node systems/station/scripts/native.ts status
 
 Every station connects out to Salix the same way, whatever machine it runs on.
 
-- **Two kinds of connection.** With Salix (and Comma's control plane, on the same server), a station speaks
+- **Two kinds of connection.** With Salix (and Tilde's control plane, on the same server), a station speaks
   WebSocket or HTTPS. With other stations and with client apps, it speaks iroh.
 - **Salix as the relay of last resort.** Salix forwards iroh packets between the stations and clients of a Workspace
-  (an iroh custom transport). A station sends them over its connector socket. A client app opens Comma's client relay
+  (an iroh custom transport). A station sends them over its connector socket. A client app opens Tilde's client relay
   socket for each Workspace with a single-use ticket. No separate relay service is deployed.
 - **Pacing.** The mesh addon's QUIC connections use BBR, so a bulk transfer keeps the queue at a slow link short and
   other requests on that link are not held behind it.
@@ -72,8 +72,8 @@ Every station connects out to Salix the same way, whatever machine it runs on.
   taking part in it (`docs/tasks.md`). Salix sends `task.invite` to begin the Session and `task.put` with the Messages
   it has not had. The station writes into the Task with `task.post` and says `task.hello` when it connects, over the
   same connection.
-- **People reach a user's station directly.** A Comma client core connects over iroh with `comma/mesh/1`
-  (`@comma/mesh`, `src/mesh/comma.ts`), with the member credential the still.fail protocol takes.
+- **People reach a user's station directly.** A Tilde client core connects over iroh with `tilde/mesh/1`
+  (`@tilde/mesh`, `src/mesh/tilde.ts`), with the member credential the still.fail protocol takes.
 - **The desktop app runs one station per machine.** It carries the release (`scripts/bundle.sh`, with its own Node,
   because the app's RunAsNode fuse is off). It runs the station with its data in the app's own directory. Each
   signed-in Workspace's connection is a connector instance inside it: a file in `<data>/connector/instances` that the

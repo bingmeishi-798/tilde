@@ -166,7 +166,7 @@ final class ActionOverlayPanel: NSPanel {
 
 final class ActionOverlayCursorView: NSView {
     private static let cursorImage: NSImage? = {
-        guard let url = Bundle.commaResources.url(forResource: "OverlayCursor", withExtension: "png") else {
+        guard let url = Bundle.tildeResources.url(forResource: "OverlayCursor", withExtension: "png") else {
             return nil
         }
         return NSImage(contentsOf: url)

@@ -21,14 +21,14 @@ type Element = { token: string; actions: string[]; frame?: { x: number; y: numbe
 const MAX_IMAGE_DIMENSION = 1568;
 const SNAPSHOTS_KEPT = 32;
 // The agent cursor in the brand blue (clients/apps/electron/native/windows/cua-driver).
-const CURSOR_THEME = "comma.brand";
+const CURSOR_THEME = "tilde.brand";
 
 export type WindowsComputerUseDeps = {
   /** The driver's executable. */
   executable: string;
   /** Where the driver keeps its state (CUA_DRIVER_RS_HOME). */
   home: string;
-  /** The cursor themes shipped beside the driver (CUA_DRIVER_CURSOR_THEME_DIR), with Comma's own. */
+  /** The cursor themes shipped beside the driver (CUA_DRIVER_CURSOR_THEME_DIR), with Tilde's own. */
   cursorThemes: string;
   env: Record<string, string>;
   /** Stores a screenshot as a temporary device image (computer-use.ts). */
@@ -56,7 +56,7 @@ export async function connectDriver(deps: Pick<WindowsComputerUseDeps, "executab
     },
     stderr: "ignore",
   });
-  const client = new Client({ name: "comma-station", version: "1" });
+  const client = new Client({ name: "tilde-station", version: "1" });
   await client.connect(transport);
   return {
     async callTool(name, args) {

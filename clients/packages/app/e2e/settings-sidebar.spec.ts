@@ -9,8 +9,8 @@ test("Settings sidebar leaves a gap between category backgrounds and the scrollb
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "settings-spacing@comma.local",
-      token: "comma_sess_settings_spacing",
+      email: "settings-spacing@tilde.local",
+      token: "tilde_sess_settings_spacing",
     });
     // Short enough that the category list overflows and shows its scrollbar.
     await page.setViewportSize({ width: 1280, height: 600 });

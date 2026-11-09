@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	runtimeAuthInputDomain    = "comma.runtime-auth.input.v1"
+	runtimeAuthInputDomain    = "tilde.runtime-auth.input.v1"
 	runtimeAuthPlaintextLimit = 64 << 10
 	runtimeAuthEnvelopeLimit  = 96 << 10
 )

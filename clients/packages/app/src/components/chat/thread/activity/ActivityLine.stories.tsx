@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import "../../../../styles.css";
 import { ParticipantStatusSlot } from "./ActivityLine";
 

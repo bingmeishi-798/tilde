@@ -52,7 +52,7 @@ defmodule SalixAnalytics.TypedUsageTest do
   end
 
   test "typed rows preserve unknown, missing, and zero usage observations" do
-    base = common("comma", "comma:usage:observation", "conversation_send", "user")
+    base = common("tilde", "tilde:usage:observation", "conversation_send", "user")
     unknown = LLMCallEvent.build(base)
     assert unknown["usage_reported"] == nil
     assert unknown["reasoning_tokens"] == nil
@@ -78,7 +78,7 @@ defmodule SalixAnalytics.TypedUsageTest do
   test "builds typed rows for all billing ingress surfaces and resources" do
     rows = [
       LLMCallEvent.build(
-        common("comma", "comma:llm:1", "conversation_send", "user")
+        common("tilde", "tilde:llm:1", "conversation_send", "user")
         |> Map.merge(%{
           duration_ms: 1200,
           first_token_ms: 180,
@@ -131,14 +131,14 @@ defmodule SalixAnalytics.TypedUsageTest do
         })
       ),
       VMUsageEvent.build(common("bridge", "vm:1", "cloud_vm_sweeper", "system")),
-      StorageUsageEvent.build(common("comma", "storage:1", "storage_snapshot", "system")),
+      StorageUsageEvent.build(common("tilde", "storage:1", "storage_snapshot", "system")),
       BillingChargeEvent.build(
-        common("comma", "charge:1", "ledger_projection", "system")
+        common("tilde", "charge:1", "ledger_projection", "system")
         |> Map.put(:entitlement_mode, "unlimited_metered")
       ),
       BillingSourceEvent.build(billing_source_common("manual_grant:1", "grant_issued")),
       FeeControlCheck.build(
-        common("comma", "fee:1", "conversation_send", "user")
+        common("tilde", "fee:1", "conversation_send", "user")
         |> Map.merge(%{
           cache_hit: false,
           query_performed: true,
@@ -214,7 +214,7 @@ defmodule SalixAnalytics.TypedUsageTest do
       source: "test",
       source_key: "llm:utc-date",
       entrypoint: "round",
-      surface: "comma",
+      surface: "tilde",
       billing_account_id: "ba",
       product_owner_type: "workspace",
       tenant_id: "t1",
@@ -255,8 +255,8 @@ defmodule SalixAnalytics.TypedUsageTest do
 
   test "typed ClickHouse sink groups by table and dedups repeated source keys" do
     rows = [
-      LLMCallEvent.build(common("comma", "comma:llm:1", "conversation_send", "user")),
-      VMUsageEvent.build(common("comma", "vm:1", "cloud_vm_sweeper", "system")),
+      LLMCallEvent.build(common("tilde", "tilde:llm:1", "conversation_send", "user")),
+      VMUsageEvent.build(common("tilde", "vm:1", "cloud_vm_sweeper", "system")),
       ToolCallEvent.build(tool_common("tool:1")),
       AgentRunEvent.build(run_common("run:1")),
       BillingSourceEvent.build(billing_source_common("redeem:1", "redeem_applied"))
@@ -278,7 +278,7 @@ defmodule SalixAnalytics.TypedUsageTest do
 
   test "typed worker supports async buffered enqueue for non-billable rows" do
     handler = attach_reporting_telemetry()
-    row = LLMCallEvent.build(common("comma", "comma:llm:async", "conversation_send", "user"))
+    row = LLMCallEvent.build(common("tilde", "tilde:llm:async", "conversation_send", "user"))
 
     start_supervised!(
       {TypedSinkWorker,
@@ -300,7 +300,7 @@ defmodule SalixAnalytics.TypedUsageTest do
 
   test "typed worker rejects async enqueue when the bounded buffer is full" do
     handler = attach_reporting_telemetry()
-    row = LLMCallEvent.build(common("comma", "comma:llm:bounded", "conversation_send", "user"))
+    row = LLMCallEvent.build(common("tilde", "tilde:llm:bounded", "conversation_send", "user"))
 
     start_supervised!(
       {TypedSinkWorker,
@@ -385,7 +385,7 @@ defmodule SalixAnalytics.TypedUsageTest do
       source_key: source_key,
       occurred_at: ~U[2026-06-23 00:00:00Z],
       created_at: ~U[2026-06-23 00:00:01Z],
-      surface: "comma",
+      surface: "tilde",
       billing_account_id: "ba_1",
       product_owner_type: "workspace",
       product_owner_id: "wsp_1",
@@ -394,7 +394,7 @@ defmodule SalixAnalytics.TypedUsageTest do
       source_id: "manual_1",
       source_event_id: "operator_1",
       idempotency_key: "manual:wsp_1:2026-06",
-      package_code: "comma_support",
+      package_code: "tilde_support",
       package_version: "2026-06",
       credit_grant_id: "grant_1",
       status: "issued",
@@ -407,7 +407,7 @@ defmodule SalixAnalytics.TypedUsageTest do
       source: "test",
       source_key: source_key,
       entrypoint: "tool_call",
-      surface: "comma",
+      surface: "tilde",
       tenant_id: "tenant_1",
       group_id: "group_1",
       actor_type: "user",
@@ -428,7 +428,7 @@ defmodule SalixAnalytics.TypedUsageTest do
       source: "test",
       source_key: source_key,
       entrypoint: "agent_run",
-      surface: "comma",
+      surface: "tilde",
       tenant_id: "tenant_1",
       group_id: "group_1",
       actor_type: "user",

@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import { ACTIVITY_REPORT_MS } from "../src/activity.ts";
 import { FakeDesktop } from "../src/testing/fake-desktop.ts";
@@ -12,7 +12,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const PATH = "/v1/comma/auth/session/activity";
+const PATH = "/v1/tilde/auth/session/activity";
 
 function setup(
   desktop: FakeDesktop | null = new FakeDesktop(),

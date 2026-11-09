@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { basename, isAbsolute } from "node:path";
-import type { SynchronicityStageImportResult } from "@comma/native-bridge";
+import type { SynchronicityStageImportResult } from "@tilde/native-bridge";
 
 const MAX_STAGED = 1_000;
 

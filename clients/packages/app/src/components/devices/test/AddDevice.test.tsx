@@ -1,10 +1,10 @@
-import { CoreProvider } from "@comma/core-client";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, fireEvent, screen } from "@comma/test-utils/render";
-import { flush } from "@comma/test-utils/fake-clock";
+import { CoreProvider } from "@tilde/core-client";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, fireEvent, screen } from "@tilde/test-utils/render";
+import { flush } from "@tilde/test-utils/fake-clock";
 import { expect, it, vi } from "vitest";
-import { AddCommaDeviceOption, AddDevice } from "../AddDevice";
+import { AddTildeDeviceOption, AddDevice } from "../AddDevice";
 
 it("shows board-neutral pairing copy and cancels through the core", async () => {
   const onClose = vi.fn();
@@ -14,20 +14,20 @@ it("shows board-neutral pairing copy and cancels through the core", async () => 
       bluetooth: "on",
       state: {
         step: "pairing",
-        device: { id: "fresh", name: "Comma-6AD8", rssi: -50 },
+        device: { id: "fresh", name: "Tilde-6AD8", rssi: -50 },
         connected: true,
       },
     }),
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider client={core.client}>
         <AddDevice workspace="wsp" onClose={onClose} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
-  expect(screen.getByRole("heading", { name: "Pair with Comma-6AD8" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Pair with Tilde-6AD8" })).toBeTruthy();
   expect(screen.getByText(/A device without a screen pairs on its own/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await flush();
@@ -42,20 +42,20 @@ it("offers Bluetooth setup in the Add dialog only where the app supports it", as
       values: () => ({ supported, bluetooth: "on", state: { step: "idle" } }),
     });
     const view = render(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <CoreProvider client={core.client}>
-          <AddCommaDeviceOption onSetUp={onSetUp} />
+          <AddTildeDeviceOption onSetUp={onSetUp} />
         </CoreProvider>
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     await flush();
-    expect(!!screen.queryByRole("button", { name: "Set up a Comma device" })).toBe(
+    expect(!!screen.queryByRole("button", { name: "Set up a Tilde device" })).toBe(
       supported
     );
     view.unmount();
   }
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider
         client={
           createScriptedCore({
@@ -67,12 +67,12 @@ it("offers Bluetooth setup in the Add dialog only where the app supports it", as
           }).client
         }
       >
-        <AddCommaDeviceOption onSetUp={onSetUp} />
+        <AddTildeDeviceOption onSetUp={onSetUp} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
-  fireEvent.click(screen.getByRole("button", { name: "Set up a Comma device" }));
+  fireEvent.click(screen.getByRole("button", { name: "Set up a Tilde device" }));
   expect(onSetUp).toHaveBeenCalledOnce();
 });
 
@@ -85,15 +85,15 @@ it("explains a Bluetooth startup failure and retries through the core", async ()
     }),
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider client={core.client}>
         <AddDevice workspace="wsp" onClose={() => {}} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
   expect(screen.getByRole("alert").textContent).toBe(
-    "Could not start Bluetooth device setup. Restart Comma and try again."
+    "Could not start Bluetooth device setup. Restart Tilde and try again."
   );
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   await flush();
@@ -108,16 +108,16 @@ it("keeps pairing help expandable and connects the selected nearby device", asyn
       state: {
         step: "scanning",
         quiet: false,
-        devices: [{ id: "nearby", name: "Comma-6AD8", rssi: -50 }],
+        devices: [{ id: "nearby", name: "Tilde-6AD8", rssi: -50 }],
       },
     }),
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider client={core.client}>
         <AddDevice workspace="wsp" onClose={() => {}} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
   const help = screen.getByRole("button", { name: "How to enter pairing mode" });
@@ -125,7 +125,7 @@ it("keeps pairing help expandable and connects the selected nearby device", asyn
   fireEvent.click(help);
   await flush();
   expect(help.getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(screen.getByRole("button", { name: "Pair with Comma-6AD8" }));
+  fireEvent.click(screen.getByRole("button", { name: "Pair with Tilde-6AD8" }));
   await flush();
   expect(core.sent).toContainEqual([
     "deviceSetup.event",
@@ -140,8 +140,8 @@ it("enables the footer's Join after selecting a network and entering its passwor
       bluetooth: "on",
       state: {
         step: "wifi",
-        device: { id: "nearby", name: "Comma-6AD8", rssi: -50 },
-        name: "Comma-6AD8",
+        device: { id: "nearby", name: "Tilde-6AD8", rssi: -50 },
+        name: "Tilde-6AD8",
         scanning: false,
         failure: null,
         networks: [
@@ -152,11 +152,11 @@ it("enables the footer's Join after selecting a network and entering its passwor
     }),
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider client={core.client}>
         <AddDevice workspace="wsp" onClose={() => {}} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
   const join = screen.getByRole("button", { name: /^Join/ }) as HTMLButtonElement;
@@ -203,8 +203,8 @@ it("keeps the typed device name and sends it before the join", async () => {
       bluetooth: "on",
       state: {
         step: "wifi",
-        device: { id: "nearby", name: "Comma-6AD8", rssi: -50 },
-        name: "Comma-6AD8",
+        device: { id: "nearby", name: "Tilde-6AD8", rssi: -50 },
+        name: "Tilde-6AD8",
         scanning: false,
         failure: null,
         networks: [{ ssid: "Guest Wi-Fi", rssi: -60, secure: false }],
@@ -212,11 +212,11 @@ it("keeps the typed device name and sends it before the join", async () => {
     }),
   });
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <CoreProvider client={core.client}>
         <AddDevice workspace="wsp" onClose={() => {}} />
       </CoreProvider>
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   await flush();
   const name = screen.getByLabelText(/^Name/) as HTMLInputElement;

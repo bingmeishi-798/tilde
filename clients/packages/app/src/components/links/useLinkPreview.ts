@@ -1,8 +1,8 @@
-import { useTopic } from "@comma/core-client";
+import { useTopic } from "@tilde/core-client";
 import { useCallback, useState } from "react";
-import type { CommaRecommendationLinkPreview } from "@comma/core/api-schemas";
+import type { TildeRecommendationLinkPreview } from "@tilde/core/api-schemas";
 
-// Mirrors CommaWeb.RecommendationLinkPreview: GitHub pull requests, Linear
+// Mirrors TildeWeb.RecommendationLinkPreview: GitHub pull requests, Linear
 // issues, Notion pages, Google Calendar events (public ones render; the
 // server keeps the rest link-only), Slack messages and Google Drive files.
 // Outlook mail and events match by host; the server previews only an exact,
@@ -37,7 +37,7 @@ export function hasRecommendationLinkPreview(href: string) {
  */
 export function useLinkPreview(
   link: { workspaceId: string; href: string; sourceId?: string | undefined } | undefined
-): [CommaRecommendationLinkPreview | "loading" | undefined, (open: boolean) => void] {
+): [TildeRecommendationLinkPreview | "loading" | undefined, (open: boolean) => void] {
   const key =
     link && hasRecommendationLinkPreview(link.href)
       ? `${link.workspaceId} ${link.sourceId ?? ""} ${link.href.trim()}`

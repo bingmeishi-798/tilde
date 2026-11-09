@@ -1,5 +1,5 @@
 {
-  "name": "@comma/recommendation-contract",
+  "name": "@tilde/recommendation-contract",
   "private": true,
   "version": "0.0.1",
   "type": "module",

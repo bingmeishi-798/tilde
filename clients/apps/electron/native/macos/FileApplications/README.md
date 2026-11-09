@@ -24,7 +24,7 @@ or provenance claims. The normal native build includes this addon. A focused
 build is available with:
 
 ```sh
-pnpm --dir clients --filter @comma/electron exec node --import tsx scripts/build-native.ts --file-applications-only
+pnpm --dir clients --filter @tilde/electron exec node --import tsx scripts/build-native.ts --file-applications-only
 ```
 
 On macOS, after the build, an opt-in test checks the actual SDK association
@@ -33,7 +33,7 @@ Launch Services of the login session. An isolated sandbox can return an empty
 registry.
 
 ```sh
-COMMA_NATIVE_FILE_APPLICATIONS_SMOKE=1 pnpm --dir clients exec vitest run apps/electron/test/native-file-applications.test.ts
+TILDE_NATIVE_FILE_APPLICATIONS_SMOKE=1 pnpm --dir clients exec vitest run apps/electron/test/native-file-applications.test.ts
 ```
 
 ## Copy a saved file
@@ -46,6 +46,6 @@ Main resolves it through the download owner. Renderer paths and MIME format keys
 Missing files, expired handles, and failed pasteboard writes return unavailable.
 
 Video Copy first saves the original bytes in Downloads, then copies that file.
-The file keeps the Downloads lifetime, so it stays available after Comma exits.
+The file keeps the Downloads lifetime, so it stays available after Tilde exits.
 Copy Current Frame copies a PNG of the decoded picture at the time the menu opens.
 Web and other desktop platforms disable complete-file Copy.

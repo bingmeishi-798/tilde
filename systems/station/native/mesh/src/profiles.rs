@@ -1,6 +1,6 @@
 //! The Profiles' logic (systems/profiles) for the station's TypeScript: JSON in, JSON out, as Salix's NIF takes it.
 
-use comma_profiles::{Profile, Request, Runtime, model_key, rank, runtime_config, serves, sources, urgency, usable};
+use tilde_profiles::{Profile, Request, Runtime, model_key, rank, runtime_config, serves, sources, urgency, usable};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
@@ -51,7 +51,7 @@ pub fn profile_runtime_config(profile: String, runtime: String, key: String) -> 
 #[napi(js_name = "profileRuntimes")]
 pub fn profile_runtimes(profile: String) -> Result<Vec<String>> {
     let profile: Profile = json(&profile, "profile")?;
-    Ok(comma_profiles::runtimes(&profile).into_iter().map(|r| text(&r).trim_matches('"').to_string()).collect())
+    Ok(tilde_profiles::runtimes(&profile).into_iter().map(|r| text(&r).trim_matches('"').to_string()).collect())
 }
 
 /// What a model is, however it is spelled.
@@ -63,33 +63,33 @@ pub fn model_key_js(spelled: String) -> String {
 /// A source's endpoints where it is (`endpoint`, `protocol` for one at the person's own address); null when unusable.
 #[napi(js_name = "profileEndpoints")]
 pub fn profile_endpoints(source: String, endpoint: Option<String>, protocol: Option<String>) -> Option<String> {
-    let source = comma_profiles::find(&source)?;
-    let protocol = protocol.as_deref().and_then(comma_profiles::Protocol::parse);
-    comma_profiles::endpoints(source, endpoint.as_deref(), protocol).map(|at| text(&at))
+    let source = tilde_profiles::find(&source)?;
+    let protocol = protocol.as_deref().and_then(tilde_profiles::Protocol::parse);
+    tilde_profiles::endpoints(source, endpoint.as_deref(), protocol).map(|at| text(&at))
 }
 
 /// An address as it is kept: trimmed, without a trailing slash; null unless it is an http(s) address.
 #[napi(js_name = "cleanEndpoint")]
 pub fn clean_endpoint(endpoint: String) -> Option<String> {
-    comma_profiles::sources::clean_endpoint(&endpoint)
+    tilde_profiles::sources::clean_endpoint(&endpoint)
 }
 
 /// Codex's `-c` overrides for a Profile (its features off for any; its provider's for an API key's), in key order.
 #[napi(js_name = "profileCodexOverrides")]
 pub fn profile_codex_overrides(profile: String) -> Result<String> {
     let profile: Profile = json(&profile, "profile")?;
-    Ok(text(&comma_profiles::codex_overrides(&profile)))
+    Ok(text(&tilde_profiles::codex_overrides(&profile)))
 }
 
 /// A provider's answer about an allowance (JSON) as a Profile's quota (JSON), read at `now` (ms since the epoch).
 #[napi(js_name = "profileQuota")]
 pub fn profile_quota(provider: String, body: String, now: f64) -> Result<String> {
     let body: serde_json::Value = json(&body, "body")?;
-    Ok(text(&comma_profiles::quota::parse(&provider, &body, now as i64)))
+    Ok(text(&tilde_profiles::quota::parse(&provider, &body, now as i64)))
 }
 
 /// A window's label, as the pages show it (quota.rs `window_label`).
 #[napi(js_name = "profileWindowLabel")]
 pub fn profile_window_label(minutes: Option<f64>, fallback: String) -> String {
-    comma_profiles::quota::window_label(minutes.map(|m| m as i64), &fallback)
+    tilde_profiles::quota::window_label(minutes.map(|m| m as i64), &fallback)
 }

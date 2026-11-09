@@ -185,7 +185,7 @@ defmodule SalixWeb.VoiceApiKeysTest do
 
     ready = req_as(voice, :get, "/v1/agent-groups/#{ctx.group_id}/voice")
     assert ready.status == 200
-    assert ready.body["subprotocol"] == "comma.voice.v1"
+    assert ready.body["subprotocol"] == "tilde.voice.v1"
     assert Enum.sort(ready.body["audio_formats"]) == ["pcm16_24k", "pcmu_8k"]
 
     # The key's Group must be the path Group.

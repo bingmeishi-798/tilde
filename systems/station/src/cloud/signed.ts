@@ -1,6 +1,6 @@
 // What the station posts to its control plane signed with its key (the Rust station's feedback.rs `send`, notify.rs):
 // the body's sha256 under "<tag>:<origin>:<station>:<ts>:<digest>", in the x-stillfail-* headers (and x-ember-* where
-// the Rust sends those too). Comma reads the same headers (contract §1).
+// the Rust sends those too). Tilde reads the same headers (contract §1).
 import { nowSecs } from "../ops/files.ts";
 import { type StationKey, sha256hex } from "./key.ts";
 import type { Cloud } from "./state.ts";

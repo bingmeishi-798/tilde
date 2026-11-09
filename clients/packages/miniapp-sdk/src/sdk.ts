@@ -1,16 +1,16 @@
 /// <reference lib="dom" />
 /**
- * The Comma mini-app SDK: the `window.comma` API that a Comma app runs with.
+ * The Tilde mini-app SDK: the `window.tilde` API that a Tilde app runs with.
  *
- * Inside Comma, the app runtime installs `window.comma` before the app's
- * scripts run. For local development and headless tests outside Comma, call
- * `installMockComma()` from `./mock` first.
+ * Inside Tilde, the app runtime installs `window.tilde` before the app's
+ * scripts run. For local development and headless tests outside Tilde, call
+ * `installMockTilde()` from `./mock` first.
  *
  * This file has no imports. The app template keeps a copy of it
- * (resources/mini-app-template/src/comma/sdk.ts).
+ * (resources/mini-app-template/src/tilde/sdk.ts).
  */
 
-/** Capabilities an app can name in `comma-app.json`. */
+/** Capabilities an app can name in `tilde-app.json`. */
 export const miniAppCapabilities = [
   "identity.basic",
   "ai.chat",
@@ -113,19 +113,19 @@ export interface MiniAppViewer {
   guest: boolean;
 }
 
-/** What the host sends the runtime at start (`comma-app:init`). */
+/** What the host sends the runtime at start (`tilde-app:init`). */
 export interface MiniAppInit {
   app: MiniAppIdentity;
   /** Null unless `identity.basic` is granted. */
   viewer: MiniAppViewer | null;
   theme: MiniAppTheme;
   /**
-   * Comma's design system tokens as CSS custom properties, set on `<html>`, resolved for the current theme.
-   * Colors: `--comma-background`, `--comma-surface`, `--comma-surface-strong`, `--comma-foreground`, `--comma-muted`,
-   * `--comma-subtle`, `--comma-faint`, `--comma-border`, `--comma-border-subtle`, `--comma-primary`,
-   * `--comma-primary-foreground`, `--comma-accent`, `--comma-danger`, `--comma-success`, `--comma-warning`.
-   * Radius: `--comma-radius-{sm,md,lg,xl,2xl}`. Type: `--comma-font`, `--comma-text-{xs,sm,md,lg,xl,2xl}` and each
-   * `--comma-text-<size>-leading`. Shadows: `--comma-shadow-{xs,sm,md,lg}`.
+   * Tilde's design system tokens as CSS custom properties, set on `<html>`, resolved for the current theme.
+   * Colors: `--tilde-background`, `--tilde-surface`, `--tilde-surface-strong`, `--tilde-foreground`, `--tilde-muted`,
+   * `--tilde-subtle`, `--tilde-faint`, `--tilde-border`, `--tilde-border-subtle`, `--tilde-primary`,
+   * `--tilde-primary-foreground`, `--tilde-accent`, `--tilde-danger`, `--tilde-success`, `--tilde-warning`.
+   * Radius: `--tilde-radius-{sm,md,lg,xl,2xl}`. Type: `--tilde-font`, `--tilde-text-{xs,sm,md,lg,xl,2xl}` and each
+   * `--tilde-text-<size>-leading`. Shadows: `--tilde-shadow-{xs,sm,md,lg}`.
    */
   tokens: Record<string, string>;
   locale: string;
@@ -148,10 +148,10 @@ export interface MiniAppFile {
 
 // --- Window messages (host <-> runtime frame) ---------------------------------
 
-export type MiniAppHelloMessage = { type: "comma-app:hello" };
-export type MiniAppReadyMessage = { type: "comma-app:ready" };
+export type MiniAppHelloMessage = { type: "tilde-app:hello" };
+export type MiniAppReadyMessage = { type: "tilde-app:ready" };
 /** Sent with the transfer list `[port]`. */
-export type MiniAppInitMessage = { type: "comma-app:init"; init: MiniAppInit };
+export type MiniAppInitMessage = { type: "tilde-app:init"; init: MiniAppInit };
 
 // --- Port messages --------------------------------------------------------------
 
@@ -346,7 +346,7 @@ export interface MiniAppThemeChange {
   tokens: Record<string, string>;
 }
 
-export interface Comma {
+export interface Tilde {
   readonly app: MiniAppIdentity;
   readonly theme: MiniAppTheme;
   readonly locale: string;
@@ -359,7 +359,7 @@ export interface Comma {
     chat(
       messages: MiniAppChatMessage[]
     ): Promise<{ role: "assistant"; content: string }>;
-    /** Calls Comma's decision model with only the state supplied by this app. */
+    /** Calls Tilde's decision model with only the state supplied by this app. */
     decide(request: MiniAppDecisionRequest): Promise<MiniAppDecisionResult>;
   };
   web: {
@@ -388,16 +388,16 @@ export interface Comma {
   };
   notify(title: string, body: string): Promise<void>;
   clipboard: { write(text: string): Promise<void> };
-  /** Opens an https URL outside Comma after the user confirms. */
+  /** Opens an https URL outside Tilde after the user confirms. */
   open(url: string): Promise<{ opened: boolean }>;
   backend: {
     /** Calls the app's own backend (`worker/`). `path` starts with `/`. */
     fetch(path: string, init?: MiniAppFetchInit): Promise<Response>;
   };
   storage: Record<MiniAppStorageScope, MiniAppStore>;
-  /** A `blob:` URL for a file of the app bundle, such as `comma.asset("logo.png")`. */
+  /** A `blob:` URL for a file of the app bundle, such as `tilde.asset("logo.png")`. */
   asset(path: string): string;
-  /** Calls `listener` when the Comma theme changes. Returns an unsubscribe function. */
+  /** Calls `listener` when the Tilde theme changes. Returns an unsubscribe function. */
   onTheme(listener: (change: MiniAppThemeChange) => void): () => void;
 }
 
@@ -408,42 +408,42 @@ export interface MiniAppFetchInit {
 }
 
 /**
- * The error of every failed SDK call. `instanceof CommaError` also matches
- * errors that the Comma runtime made with its own copy of the class.
+ * The error of every failed SDK call. `instanceof TildeError` also matches
+ * errors that the Tilde runtime made with its own copy of the class.
  */
 // `code` is typed by the interface, not a class field (see frame.ts); the
 // constructor defines it, so the merge describes the object it makes.
 /* oxlint-disable typescript/no-unsafe-declaration-merging */
-export interface CommaError {
+export interface TildeError {
   readonly code: MiniAppErrorCode;
 }
-export class CommaError extends Error {
+export class TildeError extends Error {
   /* oxlint-enable typescript/no-unsafe-declaration-merging */
   constructor(code: MiniAppErrorCode, message: string) {
     super(message);
-    this.name = "CommaError";
+    this.name = "TildeError";
     Object.defineProperty(this, "code", { value: code, enumerable: true });
   }
   static override [Symbol.hasInstance](value: unknown): boolean {
     return (
       value instanceof Error &&
-      value.name === "CommaError" &&
+      value.name === "TildeError" &&
       typeof (value as { code?: unknown }).code === "string"
     );
   }
 }
 
-function currentComma(): Comma {
-  const installed = (globalThis as { comma?: Comma }).comma;
+function currentTilde(): Tilde {
+  const installed = (globalThis as { tilde?: Tilde }).tilde;
   if (!installed)
     throw new Error(
-      "window.comma is missing. Inside Comma the runtime installs it. For local development and tests, call installMockComma() first."
+      "window.tilde is missing. Inside Tilde the runtime installs it. For local development and tests, call installMockTilde() first."
     );
   return installed;
 }
 
-/** The Comma API of the running app (`window.comma`), read when used. */
-export const comma: Comma = new Proxy({} as Comma, {
-  get: (_target, property) => Reflect.get(currentComma(), property),
-  has: (_target, property) => Reflect.has(currentComma(), property),
+/** The Tilde API of the running app (`window.tilde`), read when used. */
+export const tilde: Tilde = new Proxy({} as Tilde, {
+  get: (_target, property) => Reflect.get(currentTilde(), property),
+  has: (_target, property) => Reflect.has(currentTilde(), property),
 });

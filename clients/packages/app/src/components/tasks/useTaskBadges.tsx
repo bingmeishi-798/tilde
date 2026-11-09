@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useCallback, useMemo, type ReactNode } from "react";
-import type { CommaTaskLabel, CommaTaskLabelCatalog } from "@comma/core/api-schemas";
-import type { TaskLoop } from "@comma/core/contract";
+import type { TildeTaskLabel, TildeTaskLabelCatalog } from "@tilde/core/api-schemas";
+import type { TaskLoop } from "@tilde/core/contract";
 import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 import { useTaskLabelsCatalog } from "../chat/tasks/labels/useTaskLabelsCatalog";
 import {
@@ -42,8 +42,8 @@ type TaskHostFacts = {
 };
 
 export interface TaskBadges {
-  catalog: CommaTaskLabelCatalog | undefined;
-  catalogById: ReadonlyMap<string, CommaTaskLabel>;
+  catalog: TildeTaskLabelCatalog | undefined;
+  catalogById: ReadonlyMap<string, TildeTaskLabel>;
   metaById: ReadonlyMap<string, TaskMeta>;
   renderTaskBadges: (task: {
     conversationId: string;
@@ -70,7 +70,7 @@ export function useTaskBadges(
   );
   const { catalog } = useTaskLabelsCatalog(groupId, true, labelIds);
   const catalogById = useMemo(() => {
-    const byId = new Map<string, CommaTaskLabel>();
+    const byId = new Map<string, TildeTaskLabel>();
     for (const label of catalog?.labels ?? []) byId.set(label.id, label);
     return byId;
   }, [catalog]);
@@ -184,7 +184,7 @@ export function TaskBadgeChips({
   origin,
   pullRequest,
 }: {
-  labels: readonly CommaTaskLabel[];
+  labels: readonly TildeTaskLabel[];
   /** A Loop Task: one a Loop runs or ran. */
   loop?: TaskLoop | undefined;
   onOpen?: ((filter: TasksFilterLink) => void) | undefined;
@@ -192,7 +192,7 @@ export function TaskBadgeChips({
   /** A coding Task's pull request; with `onOpen` its chip opens it, as the other chips act. */
   pullRequest?: TaskPullRequest | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // A squeezed row keeps two chips; the trigger chip takes the first place.
   const folded = labels.length - (loop ? 1 : 2);
   return (

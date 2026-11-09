@@ -1,16 +1,16 @@
-import { CoreProvider } from "@comma/core-client";
+import { CoreProvider } from "@tilde/core-client";
 import type {
   LinkPreview,
   LinkPreviewValue,
   RecommendationsValue,
-} from "@comma/core/contract";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { installUiClock, uiClock } from "@comma/ui/clock";
-import { createVirtualUiClock } from "@comma/ui/clock/virtual";
+} from "@tilde/core/contract";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { installUiClock, uiClock } from "@tilde/ui/clock";
+import { createVirtualUiClock } from "@tilde/ui/clock/virtual";
 import {
   createScriptedCore,
   delegateScriptedCore,
-} from "@comma/test-utils/scripted-core";
+} from "@tilde/test-utils/scripted-core";
 import type { ReactNode } from "react";
 import { useProductInboxProjection } from "../../../product-inbox";
 import { createProductInboxProjectionHarness } from "../../../test/productInboxProjectionHarness";
@@ -23,22 +23,22 @@ import {
   render as renderBase,
   screen,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import type {
   RecommendationAction,
   RecommendationCard,
   RecommendationEnvelope,
   RecommendationSnapshot,
   RecommendationSource,
-} from "@comma/recommendation-contract";
+} from "@tilde/recommendation-contract";
 import {
   recommendationGeneratedCardSchema,
   recommendationInlineLinkSchema,
-} from "@comma/recommendation-contract";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+} from "@tilde/recommendation-contract";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import {
   RecommendationCardView,
   RecommendationLinkPreviewProvider as Provider,
@@ -71,7 +71,7 @@ vi.mock("../../../nativePlatformActions", () => ({
 afterEach(() => {
   act(() => toast.dismissAll());
   vi.restoreAllMocks();
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 beforeEach(() => {
   // Announced Routine problems belong to one window session.
@@ -297,9 +297,9 @@ describe("RecommendationRail", () => {
       workspaceId: "wsp_1",
     };
     const rail = (locale: "en" | "zh-CN") => (
-      <CommaI18nProvider locale={locale}>
+      <TildeI18nProvider locale={locale}>
         <Rail {...props} />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     const { rerender } = render(rail("en"));
 
@@ -352,7 +352,7 @@ describe("RecommendationRail", () => {
       items: [
         {
           id: "legacy-item",
-          parts: [{ kind: "markdown", text: "Review COMMA-OLD" }],
+          parts: [{ kind: "markdown", text: "Review TILDE-OLD" }],
         },
       ],
       sourceIds: ["linear-account"],
@@ -376,7 +376,7 @@ describe("RecommendationRail", () => {
 
     expect(screen.getByRole("group", { name: "Linear" })).toBeInTheDocument();
     expect(screen.getByText("Review the legacy issue.")).toBeInTheDocument();
-    expect(screen.queryByText("Review COMMA-OLD")).not.toBeInTheDocument();
+    expect(screen.queryByText("Review TILDE-OLD")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(action).not.toHaveBeenCalled();
   });
@@ -500,7 +500,7 @@ describe("RecommendationRail", () => {
     );
 
     await flush();
-    const rail = container.querySelector<HTMLElement>(".comma-recommendations")!;
+    const rail = container.querySelector<HTMLElement>(".tilde-recommendations")!;
     expect(
       within(rail).getByText("Refresh to generate your first briefing.")
     ).toBeInTheDocument();
@@ -843,7 +843,7 @@ describe("RecommendationRail", () => {
           {
             kind: "inline-link",
             link: {
-              href: "https://github.com/AFK-surf/Comma/pull/845/",
+              href: "https://github.com/AFK-surf/Tilde/pull/845/",
               label: "PR #845",
               sourceId: "github-account",
             },
@@ -867,7 +867,7 @@ describe("RecommendationRail", () => {
     await advance(500);
     const preview = screen.getByRole("tooltip");
     expect(preview).toHaveTextContent("PR #845");
-    expect(preview).toHaveTextContent("GitHub · github.com/AFK-surf/Comma/pull/845");
+    expect(preview).toHaveTextContent("GitHub · github.com/AFK-surf/Tilde/pull/845");
     expect(preview.querySelector('svg[data-provider-logo="github"]')).not.toBeNull();
   });
 
@@ -884,10 +884,10 @@ describe("RecommendationRail", () => {
         },
         changedFiles: 147,
         deletions: 829,
-        href: "https://github.com/AFK-surf/Comma/pull/845",
+        href: "https://github.com/AFK-surf/Tilde/pull/845",
         kind: "github_pull_request",
         number: 845,
-        repository: "AFK-surf/Comma",
+        repository: "AFK-surf/Tilde",
         state: "merged",
         title: "feat(chat): add inline task elements",
         updatedAt: Date.now() - 6 * 60 * 60_000,
@@ -904,7 +904,7 @@ describe("RecommendationRail", () => {
             {
               kind: "inline-link",
               link: {
-                href: "https://github.com/AFK-surf/Comma/pull/845/",
+                href: "https://github.com/AFK-surf/Tilde/pull/845/",
                 label: "PR #845",
                 sourceId: "github-account",
               },
@@ -934,24 +934,24 @@ describe("RecommendationRail", () => {
       {
         topic: "linkPreview",
         workspace: "wsp_1",
-        href: "https://github.com/AFK-surf/Comma/pull/845/",
+        href: "https://github.com/AFK-surf/Tilde/pull/845/",
         source: "github-account",
       },
     ]);
     expect(card).toHaveTextContent("Merged");
-    expect(card).toHaveTextContent("AFK-surf/Comma #845");
+    expect(card).toHaveTextContent("AFK-surf/Tilde #845");
     expect(card).toHaveTextContent("6h ago");
     expect(card).toHaveTextContent("feat(chat): add inline task elements");
     expect(card).toHaveTextContent("+12,593");
     expect(card).toHaveTextContent("-829");
     expect(card).toHaveTextContent("147 files");
-    const author = card.querySelector(".comma-recommendation-link-card-person");
+    const author = card.querySelector(".tilde-recommendation-link-card-person");
     expect(author).toHaveTextContent("CatsJuice");
     expect(author).toHaveAttribute("title", "Author: CatsJuice");
     expect(
-      card.querySelector(".comma-recommendation-link-card-state svg")
+      card.querySelector(".tilde-recommendation-link-card-state svg")
     ).not.toBeNull();
-    expect(card.querySelector(".comma-recommendation-link-card-state")).toHaveAttribute(
+    expect(card.querySelector(".tilde-recommendation-link-card-state")).toHaveAttribute(
       "data-state",
       "merged"
     );
@@ -967,13 +967,13 @@ describe("RecommendationRail", () => {
           ? {
               assignee: { avatarUrl: null, name: "alex" },
               href,
-              identifier: "COMMA-143",
+              identifier: "TILDE-143",
               kind: "linear_issue",
               priority: 2,
               priorityLabel: "High",
               project: "Launch",
               state: { color: "#f2c94c", name: "In Progress", type: "started" },
-              team: "COMMA",
+              team: "TILDE",
               title: "Fix onboarding crash on first launch",
               updatedAt: Date.now() - 3 * 60 * 60_000,
             }
@@ -1003,8 +1003,8 @@ describe("RecommendationRail", () => {
             {
               kind: "inline-link",
               link: {
-                href: "https://linear.app/comma/issue/COMMA-143",
-                label: "COMMA-143",
+                href: "https://linear.app/tilde/issue/TILDE-143",
+                label: "TILDE-143",
                 sourceId: "linear-account",
               },
             },
@@ -1041,21 +1041,21 @@ describe("RecommendationRail", () => {
     );
 
     const user = pointerUser();
-    await user.hover(screen.getByRole("button", { name: "COMMA-143" }));
+    await user.hover(screen.getByRole("button", { name: "TILDE-143" }));
     await advance(500);
     const issue = screen.getByTestId("recommendation-link-card");
     expect(issue).toHaveAttribute("data-kind", "linear_issue");
     expect(issue).toHaveTextContent("In Progress");
-    expect(issue).toHaveTextContent("COMMA-143 · Launch");
+    expect(issue).toHaveTextContent("TILDE-143 · Launch");
     expect(issue).toHaveTextContent("3h ago");
     expect(issue).toHaveTextContent("Fix onboarding crash on first launch");
     expect(issue).toHaveTextContent("alex");
     expect(issue).toHaveTextContent("High");
     expect(
-      issue.querySelector(".comma-recommendation-link-card-state")
+      issue.querySelector(".tilde-recommendation-link-card-state")
     ).toHaveAttribute("data-state", "started");
 
-    await user.unhover(screen.getByRole("button", { name: "COMMA-143" }));
+    await user.unhover(screen.getByRole("button", { name: "TILDE-143" }));
     await user.hover(screen.getByRole("button", { name: "the offsite" }));
     await advance(500);
     expect(screen.getByTestId("recommendation-link-card")).toHaveAttribute(
@@ -1068,7 +1068,7 @@ describe("RecommendationRail", () => {
     expect(event).toHaveTextContent("Offsite");
     expect(event).toHaveTextContent("Dana Wu");
     expect(
-      event.querySelector(".comma-recommendation-link-card-state")
+      event.querySelector(".tilde-recommendation-link-card-state")
     ).toHaveAttribute("data-state", "confirmed");
   });
 
@@ -1120,7 +1120,7 @@ describe("RecommendationRail", () => {
       requiresConfirmation: true,
       sourceId: "gmail-account",
       sourceUrl: mail,
-      type: "send_to_comma",
+      type: "send_to_tilde",
     };
     const card = {
       fallbackText: "Reply to Dana.",
@@ -1181,7 +1181,7 @@ describe("RecommendationRail", () => {
       "Dana Wu: can you confirm the launch by Friday?"
     );
     expect(
-      cards.querySelector(".comma-recommendation-source-origin")
+      cards.querySelector(".tilde-recommendation-source-origin")
     ).toHaveTextContent("Gmail");
 
     const user = pointerUser();
@@ -1322,16 +1322,16 @@ describe("RecommendationRail", () => {
 
     await flush();
     expect(screen.getByRole("group", { name: "Document" })).toBeInTheDocument();
-    expect(screen.getByText("COMMA-143")).toBeInTheDocument();
+    expect(screen.getByText("TILDE-143")).toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain("cnv_private_task_identity");
 
-    fireEvent.click(screen.getByText("COMMA-143"));
+    fireEvent.click(screen.getByText("TILDE-143"));
     expect(openTask).toHaveBeenCalledWith("cnv_private_task_identity");
     expect(screen.getByText("Open report")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open report row" }));
     expect(openUrl).toHaveBeenCalledWith("https://example.com/report");
-    fireEvent.click(screen.getByText("COMMA-151 summary"));
-    expect(openUrl).toHaveBeenCalledWith("https://linear.app/comma/issue/COMMA-151");
+    fireEvent.click(screen.getByText("TILDE-151 summary"));
+    expect(openUrl).toHaveBeenCalledWith("https://linear.app/tilde/issue/TILDE-151");
   });
 
   it("renders the greeting and brief before the routines toolbar and cards", async () => {
@@ -1347,7 +1347,7 @@ describe("RecommendationRail", () => {
 
     await flush();
     const greeting = screen.getByText("Good morning.");
-    const brief = screen.getByText("COMMA-151 summary");
+    const brief = screen.getByText("TILDE-151 summary");
     const routines = screen.getByRole("heading", { name: "Routines" });
     const card = screen.getByRole("group", { name: "Document" });
 
@@ -1365,36 +1365,36 @@ describe("RecommendationRail", () => {
     });
     const refreshControl = screen.getByRole("button", { name: "Refresh" });
     expect(routinesControl).toHaveClass(
-      "comma-icon-button",
+      "tilde-icon-button",
       "size-7",
       "p-xs",
       "text-sidebar-icon-primary"
     );
-    expect(routinesControl.querySelector("svg")).toHaveClass("comma-input-icon");
+    expect(routinesControl.querySelector("svg")).toHaveClass("tilde-input-icon");
     expect(routinesControl).toHaveAttribute("data-no-press-feedback");
     expect(refreshControl).toHaveAttribute("data-no-press-feedback");
     expect(refreshControl).toHaveClass(
-      "comma-icon-button",
+      "tilde-icon-button",
       "size-7",
       "p-xs",
       "text-sidebar-icon-primary"
     );
     expect(refreshControl).toHaveAttribute("aria-label", "Refresh");
     expect(refreshControl).not.toHaveTextContent("Refresh");
-    expect(refreshControl.querySelector("[data-comma-icon]")).toHaveClass(
-      "comma-input-icon"
+    expect(refreshControl.querySelector("[data-tilde-icon]")).toHaveClass(
+      "tilde-input-icon"
     );
     expect(refreshControl.compareDocumentPosition(routinesControl)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
     expect(
       routinesControl
-        .closest(".comma-recommendations-heading")
+        .closest(".tilde-recommendations-heading")
         ?.querySelectorAll("button, a")
     ).toHaveLength(2);
     fireEvent.click(routinesControl);
     expect(document.querySelector('[data-slot="menu-popover"]')).toHaveClass(
-      "comma-routines-popover"
+      "tilde-routines-popover"
     );
     expect(screen.queryByRole("menuitem", { name: "Refresh" })).not.toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Routines settings" })).toHaveAttribute(
@@ -1423,7 +1423,7 @@ describe("RecommendationRail", () => {
     // Every card of a routine names its source under its words.
     const documentCards = screen.getByRole("group", { name: "Document" });
     const origins = documentCards.querySelectorAll(
-      ".comma-recommendation-source-origin"
+      ".tilde-recommendation-source-origin"
     );
     expect(origins).toHaveLength(3);
     for (const origin of origins) {
@@ -1432,7 +1432,7 @@ describe("RecommendationRail", () => {
         origin.querySelector('svg[data-provider-logo="linear"]')
       ).toBeInTheDocument();
     }
-    expect(container.querySelectorAll(".comma-recommendation-card")).toHaveLength(2);
+    expect(container.querySelectorAll(".tilde-recommendation-card")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Customize routines" }));
     expect(
@@ -1447,7 +1447,7 @@ describe("RecommendationRail", () => {
 
     await flush();
     // The open panel hides the rail from the accessibility tree.
-    const documentCard = '.comma-recommendation-card[aria-label="Document"]';
+    const documentCard = '.tilde-recommendation-card[aria-label="Document"]';
     expect(container.querySelector(documentCard)).toBeNull();
     expect(
       screen.getByRole("button", { name: /Document visibility$/ })
@@ -1476,7 +1476,7 @@ describe("RecommendationRail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Customize routines" }));
 
     const rows = [
-      ...document.querySelectorAll<HTMLElement>(".comma-routines-card-row"),
+      ...document.querySelectorAll<HTMLElement>(".tilde-routines-card-row"),
     ];
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining("Document"),
@@ -1521,7 +1521,7 @@ describe("RecommendationRail", () => {
     });
 
     const dragHitArea = rows[0]!.querySelector<HTMLElement>(
-      ".comma-routines-card-drag-hit-area"
+      ".tilde-routines-card-drag-hit-area"
     )!;
     fireEvent.pointerDown(dragHitArea, {
       button: 0,
@@ -1557,7 +1557,7 @@ describe("RecommendationRail", () => {
 
     await flush();
     expect(
-      [...document.querySelectorAll<HTMLElement>(".comma-routines-card-row")].map(
+      [...document.querySelectorAll<HTMLElement>(".tilde-routines-card-row")].map(
         (row) => row.textContent
       )
     ).toEqual([expect.stringContaining("News"), expect.stringContaining("Document")]);
@@ -1580,7 +1580,7 @@ describe("RecommendationRail", () => {
       await flush();
       fireEvent.click(screen.getByRole("button", { name: "Customize routines" }));
       const rows = [
-        ...document.querySelectorAll<HTMLElement>(".comma-routines-card-row"),
+        ...document.querySelectorAll<HTMLElement>(".tilde-routines-card-row"),
       ];
       rows.forEach((row, index) => {
         Object.defineProperties(row, {
@@ -1595,7 +1595,7 @@ describe("RecommendationRail", () => {
         );
       });
       const viewport = document.querySelector<HTMLElement>(
-        ".comma-routines-card-scroll [data-slot='scroll-area-viewport']"
+        ".tilde-routines-card-scroll [data-slot='scroll-area-viewport']"
       )!;
       vi.spyOn(viewport, "getBoundingClientRect").mockImplementation(() =>
         DOMRect.fromRect({ x: 0, y: 100, width: 320, height: 200 })
@@ -1614,7 +1614,7 @@ describe("RecommendationRail", () => {
       const restore = installUiClock(clock);
       try {
         const hitArea = rows[0]!.querySelector<HTMLElement>(
-          ".comma-routines-card-drag-hit-area"
+          ".tilde-routines-card-drag-hit-area"
         )!;
         const pointer = { isPrimary: true, pointerId: 7, pointerType: "mouse" };
         fireEvent.pointerDown(hitArea, { ...pointer, button: 0, clientY: 114 });
@@ -1664,11 +1664,11 @@ describe("RecommendationRail", () => {
 
     expect(
       container.querySelector(
-        '.comma-recommendation-source-origin-mark svg[data-provider-logo="gmail"]'
+        '.tilde-recommendation-source-origin-mark svg[data-provider-logo="gmail"]'
       )
     ).toBeInTheDocument();
     expect(
-      container.querySelector(".comma-recommendation-source-origin-mark img")
+      container.querySelector(".tilde-recommendation-source-origin-mark img")
     ).toBeNull();
   });
 
@@ -1714,7 +1714,7 @@ describe("RecommendationRail", () => {
     expect(screen.queryByText("Googlecaleandar")).not.toBeInTheDocument();
     expect(
       container.querySelector(
-        '.comma-recommendation-source-origin-mark svg[data-provider-logo="google-calendar"]'
+        '.tilde-recommendation-source-origin-mark svg[data-provider-logo="google-calendar"]'
       )
     ).toBeInTheDocument();
 
@@ -1761,7 +1761,7 @@ describe("RecommendationRail", () => {
     fireEvent.click(screen.getByRole("option", { name: "Hidden" }));
     await flush();
     expect(
-      [...container.querySelectorAll(".comma-recommendation-card")].map((card) =>
+      [...container.querySelectorAll(".tilde-recommendation-card")].map((card) =>
         card.getAttribute("aria-label")
       )
     ).toEqual(["News"]);
@@ -1823,12 +1823,12 @@ describe("RecommendationRail", () => {
 
     await flush();
     expect(screen.queryByText("Your work briefing")).not.toBeInTheDocument();
-    expect(container.querySelector(".comma-recommendations-summary-body")).toBeNull();
+    expect(container.querySelector(".tilde-recommendations-summary-body")).toBeNull();
   });
 
   it("does not promote an oversized legacy summary paragraph to the title", async () => {
     const oversized =
-      "GitHub: 3 unread notifications to review, including PR #884 for Comma Center recommendations.";
+      "GitHub: 3 unread notifications to review, including PR #884 for Tilde Center recommendations.";
     const snapshot = {
       ...recommendationSnapshot(),
       summary: [
@@ -1889,7 +1889,7 @@ describe("RecommendationRail", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("stages a send_to_comma action in the composer instead of sending", async () => {
+  it("stages a send_to_tilde action in the composer instead of sending", async () => {
     const usePrompt = vi.fn();
     const confirmSpy = vi.spyOn(window, "confirm");
     script();
@@ -1906,7 +1906,7 @@ describe("RecommendationRail", () => {
     const footerAction = screen.getByRole("button", {
       name: "Summarize the report",
     });
-    expect(footerAction).toHaveClass("comma-recommendation-task-card");
+    expect(footerAction).toHaveClass("tilde-recommendation-task-card");
     fireEvent.click(footerAction);
     expect(confirmSpy).not.toHaveBeenCalled();
     // The card reads one source, which marks the staged prompt.
@@ -1917,8 +1917,8 @@ describe("RecommendationRail", () => {
     });
   });
 
-  it("asks Comma for help with the member's own task in the app language", async () => {
-    const url = "https://comma.slack.com/archives/C1/p1";
+  it("asks Tilde for help with the member's own task in the app language", async () => {
+    const url = "https://tilde.slack.com/archives/C1/p1";
     const memberTask = (label: string, objective: string) => {
       const snapshot = recommendationSnapshot();
       const card = snapshot.cards[0]!;
@@ -1936,7 +1936,7 @@ describe("RecommendationRail", () => {
                   requiresConfirmation: true as const,
                   sourceId: "slack-account",
                   sourceUrl: url,
-                  type: "send_to_comma" as const,
+                  type: "send_to_tilde" as const,
                 },
                 id: "member-task",
                 parts: [{ kind: "markdown" as const, text: objective }],
@@ -1985,14 +1985,14 @@ describe("RecommendationRail", () => {
       shown: { envelope: envelope(memberTask("填入输入框", "决定是否合并 PR #2071")) },
     });
     render(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <Rail
           onOpenTask={vi.fn()}
           onOpenUrl={vi.fn()}
           onUsePrompt={usePrompt}
           workspaceId="wsp_1"
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     await flush();
     fireEvent.click(screen.getByRole("button", { name: "填入输入框" }));
@@ -2099,13 +2099,13 @@ describe("RecommendationRail", () => {
     );
 
     await flush();
-    fireEvent.click(screen.getByRole("button", { name: "Review COMMA-143" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review TILDE-143" }));
     expect(usePrompt).toHaveBeenCalledWith(
-      expect.objectContaining({ text: "Review COMMA-143" })
+      expect.objectContaining({ text: "Review TILDE-143" })
     );
     expect(openTask).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "COMMA-143" }));
+    fireEvent.click(screen.getByRole("button", { name: "TILDE-143" }));
     expect(openTask).toHaveBeenCalledWith("cnv_private_task_identity");
     expect(usePrompt).toHaveBeenCalledTimes(1);
   });
@@ -2124,16 +2124,16 @@ describe("RecommendationRail", () => {
     await flush();
     // A row that is only its source link is the task's title, not a link chip.
     const title = screen.getByText("Open report");
-    expect(title).toHaveClass("comma-recommendation-task-objective");
+    expect(title).toHaveClass("tilde-recommendation-task-objective");
     expect(title.querySelector("[data-provider-logo]")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open report" })).toBeNull();
-    const reportCard = title.closest(".comma-recommendation-task-card")!;
+    const reportCard = title.closest(".tilde-recommendation-task-card")!;
     expect(
       reportCard.querySelectorAll('svg[data-provider-logo="linear"]')
     ).toHaveLength(1);
 
-    const inlineTask = screen.getByRole("button", { name: "COMMA-143" });
-    expect(inlineTask).toHaveClass("comma-recommendation-inline-source");
+    const inlineTask = screen.getByRole("button", { name: "TILDE-143" });
+    expect(inlineTask).toHaveClass("tilde-recommendation-inline-source");
     expect(
       inlineTask.querySelector('svg[data-provider-logo="linear"]')
     ).toBeInTheDocument();
@@ -2151,7 +2151,7 @@ describe("RecommendationRail", () => {
     );
 
     await flush();
-    // The report row stands for a source item; the COMMA-143 row for a Task.
+    // The report row stands for a source item; the TILDE-143 row for a Task.
     const dismiss = screen.getAllByTestId("routine-row-dismiss");
     expect(dismiss).toHaveLength(1);
     expect(dismiss[0]).toHaveAccessibleName("Don’t remind me");
@@ -2226,11 +2226,11 @@ describe("RecommendationRail", () => {
     expect(screen.getByTestId("routine-stale-notice")).toHaveTextContent(
       /^Last updated /
     );
-    expect(container.querySelector(".comma-recommendations")).toHaveAttribute(
+    expect(container.querySelector(".tilde-recommendations")).toHaveAttribute(
       "data-state",
       "stale"
     );
-    expect(container.querySelector(".comma-recommendations-scroll")).not.toBeNull();
+    expect(container.querySelector(".tilde-recommendations-scroll")).not.toBeNull();
     expect(screen.queryByTestId("routine-problem-toast")).not.toBeInTheDocument();
     expect(screen.queryByTestId("routine-warning-toast")).not.toBeInTheDocument();
     expect(screen.queryByText("Notion was temporarily unavailable.")).toBeNull();
@@ -2249,8 +2249,8 @@ describe("RecommendationRail", () => {
     );
 
     await flush();
-    const inlineLink = screen.getByRole("button", { name: "COMMA-151 summary" });
-    expect(inlineLink.closest(".comma-recommendations-summary")).toBeInTheDocument();
+    const inlineLink = screen.getByRole("button", { name: "TILDE-151 summary" });
+    expect(inlineLink.closest(".tilde-recommendations-summary")).toBeInTheDocument();
 
     fireEvent.contextMenu(inlineLink, { clientX: 120, clientY: 80 });
 
@@ -2262,17 +2262,17 @@ describe("RecommendationRail", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent)
-    ).toEqual(["Open in External Browser", "Open in Comma", "Copy Link"]);
+    ).toEqual(["Open in External Browser", "Open in Tilde", "Copy Link"]);
 
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Copy Link" }));
     expect(nativePlatform.writeText).toHaveBeenCalledWith(
-      "https://linear.app/comma/issue/COMMA-151"
+      "https://linear.app/tilde/issue/TILDE-151"
     );
     // A right-click must not also follow the link the way a left-click does.
     expect(onOpenUrl).not.toHaveBeenCalled();
   });
 
-  it("opens a briefing link in Comma or the external browser from the link menu", async () => {
+  it("opens a briefing link in Tilde or the external browser from the link menu", async () => {
     const onOpenUrl = vi.fn();
     script();
     const props = {
@@ -2284,19 +2284,19 @@ describe("RecommendationRail", () => {
     const { rerender } = render(<Rail {...props} />);
 
     await flush();
-    const inlineLink = screen.getByRole("button", { name: "COMMA-151 summary" });
+    const inlineLink = screen.getByRole("button", { name: "TILDE-151 summary" });
     fireEvent.contextMenu(inlineLink, { clientX: 120, clientY: 80 });
     await flush();
     fireEvent.click(
       within(screen.getByRole("menu", { name: "Link menu" })).getByRole("menuitem", {
-        name: "Open in Comma",
+        name: "Open in Tilde",
       })
     );
-    expect(onOpenUrl).toHaveBeenCalledWith("https://linear.app/comma/issue/COMMA-151");
+    expect(onOpenUrl).toHaveBeenCalledWith("https://linear.app/tilde/issue/TILDE-151");
 
     rerender(<Rail {...props} />);
     await flush();
-    fireEvent.contextMenu(screen.getByRole("button", { name: "COMMA-151 summary" }), {
+    fireEvent.contextMenu(screen.getByRole("button", { name: "TILDE-151 summary" }), {
       clientX: 120,
       clientY: 80,
     });
@@ -2307,12 +2307,12 @@ describe("RecommendationRail", () => {
       })
     );
     expect(nativePlatform.openNativePlatformExternalUrl).toHaveBeenCalledWith(
-      "https://linear.app/comma/issue/COMMA-151"
+      "https://linear.app/tilde/issue/TILDE-151"
     );
   });
 
   it("stages a summary task link's prompt and opens a plain summary link", async () => {
-    const issueUrl = "https://linear.app/comma/issue/COMMA-152";
+    const issueUrl = "https://linear.app/tilde/issue/TILDE-152";
     const snapshot = recommendationSnapshot();
     snapshot.summary = [
       ...snapshot.summary,
@@ -2350,8 +2350,8 @@ describe("RecommendationRail", () => {
     });
     expect(onOpenUrl).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "COMMA-151 summary" }));
-    expect(onOpenUrl).toHaveBeenCalledWith("https://linear.app/comma/issue/COMMA-151");
+    fireEvent.click(screen.getByRole("button", { name: "TILDE-151 summary" }));
+    expect(onOpenUrl).toHaveBeenCalledWith("https://linear.app/tilde/issue/TILDE-151");
   });
 
   it("leaves briefing text alone and exposes Task archive actions on task chips", async () => {
@@ -2373,7 +2373,7 @@ describe("RecommendationRail", () => {
     expect(headingEvent.defaultPrevented).toBe(false);
 
     // Task chips now expose the shared Archive action; link menus stay separate.
-    const taskChip = screen.getByRole("button", { name: "COMMA-143" });
+    const taskChip = screen.getByRole("button", { name: "TILDE-143" });
     const taskEvent = createEvent.contextMenu(taskChip, { clientX: 8, clientY: 8 });
     fireEvent(taskChip, taskEvent);
     expect(taskEvent.defaultPrevented).toBe(true);
@@ -2458,19 +2458,19 @@ function recommendationSnapshot(): RecommendationSnapshot {
   return {
     cards: [
       {
-        fallbackText: "Review COMMA-143 and open the report.",
+        fallbackText: "Review TILDE-143 and open the report.",
         footerAction: {
           label: "Summarize the report",
           prompt: "Summarize the latest report",
           requiresConfirmation: true as const,
-          type: "send_to_comma" as const,
+          type: "send_to_tilde" as const,
         },
         id: "document",
         items: [
           {
             action: {
-              label: "Review COMMA-143",
-              prompt: "Review COMMA-143",
+              label: "Review TILDE-143",
+              prompt: "Review TILDE-143",
               requiresConfirmation: false as const,
               type: "open_task_form" as const,
             },
@@ -2481,7 +2481,7 @@ function recommendationSnapshot(): RecommendationSnapshot {
                 kind: "inline-task" as const,
                 task: {
                   conversationId: "cnv_private_task_identity",
-                  label: "COMMA-143",
+                  label: "TILDE-143",
                   sourceId: "linear-account",
                 },
               },
@@ -2542,8 +2542,8 @@ function recommendationSnapshot(): RecommendationSnapshot {
       {
         kind: "inline-link" as const,
         link: {
-          href: "https://linear.app/comma/issue/COMMA-151",
-          label: "COMMA-151 summary",
+          href: "https://linear.app/tilde/issue/TILDE-151",
+          label: "TILDE-151 summary",
           sourceId: "linear-account",
         },
       },

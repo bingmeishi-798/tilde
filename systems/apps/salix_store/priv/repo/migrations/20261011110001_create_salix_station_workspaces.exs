@@ -4,8 +4,8 @@ defmodule SalixStore.Repo.Migrations.CreateSalixStationWorkspaces do
   # The workspace id a Group's stations and member credentials are told
   # (`SalixStore.Stations.Workspaces`), for a Group told another id than its
   # own, and the ids it was told before. A Group with no row is told its
-  # Group id. Expand-only: a new table; Comma migration 20261011100001 writes
-  # the Groups whose stations hold a Comma Workspace id.
+  # Group id. Expand-only: a new table; Tilde migration 20261011100001 writes
+  # the Groups whose stations hold a Tilde Workspace id.
   def change do
     create table(:salix_station_workspaces, primary_key: false) do
       add(:tenant_id, :text, null: false)

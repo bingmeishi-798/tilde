@@ -2,7 +2,7 @@
 // minutes, and on `skills.refresh`), and one skill's content and files, read when a page opens them.
 //
 // Bounds: one catalog read in flight per workspace; a skill page reads its skill once and each file it opens once.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import { route } from "./api.ts";
 import {
@@ -10,14 +10,14 @@ import {
   skillDetailSchema,
   skillFileSchema,
   skillSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { Skill, SkillsValue } from "./contract.ts";
 import { API_LANE, type Ctx, Live } from "./ctx.ts";
 
 const FRESH_MS = 5 * 60 * 1000;
 const doc = (workspace: string) => `skills:${workspace}`;
 const skillsPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/skills`;
+  route`/v1/tilde/workspaces/${workspace}/skills`;
 
 const params = {
   string(raw: unknown, name: string, max = 512): string {

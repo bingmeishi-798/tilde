@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-export const fileApplicationsAddonFileName = "comma-file-applications.node";
+export const fileApplicationsAddonFileName = "tilde-file-applications.node";
 
 import type { FileApplicationsPlatform } from "../../../src/main/modules/files/open-applications";
 
@@ -39,7 +39,7 @@ function isNativeAddon(value: unknown): value is NativeFileApplicationsAddon {
 
 export function fileApplicationsCandidateBinaryPaths({
   cwd = process.cwd(),
-  environmentPath = process.env.COMMA_FILE_APPLICATIONS_PATH,
+  environmentPath = process.env.TILDE_FILE_APPLICATIONS_PATH,
   explicitPath,
   isPackaged = false,
   resourcesPath = (process as NodeJS.Process & { resourcesPath?: string })
@@ -52,7 +52,7 @@ export function fileApplicationsCandidateBinaryPaths({
   resourcesPath?: string;
 } = {}) {
   // Explicit/test and environment overrides are exclusive, as for the Side
-  // Chat backdrop: an operator pointing Comma at one binary must not have a
+  // Chat backdrop: an operator pointing Tilde at one binary must not have a
   // different addon quietly answer for it.
   if (explicitPath) return [explicitPath];
   if (!isPackaged && environmentPath) return [environmentPath];
@@ -68,20 +68,20 @@ export function fileApplicationsCandidateBinaryPaths({
     resolve(cwd, "dist/native/macos", fileApplicationsAddonFileName),
     resolve(cwd, "apps/electron/dist/native/macos", fileApplicationsAddonFileName),
     ...["Debug", "Release"].flatMap((configuration) => [
-      resolve(cwd, gypOutput, configuration, "comma_file_applications.node"),
+      resolve(cwd, gypOutput, configuration, "tilde_file_applications.node"),
       resolve(
         cwd,
         "apps/electron",
         gypOutput,
         configuration,
-        "comma_file_applications.node"
+        "tilde_file_applications.node"
       ),
       resolve(
         cwd,
         "clients/apps/electron",
         gypOutput,
         configuration,
-        "comma_file_applications.node"
+        "tilde_file_applications.node"
       ),
     ]),
   ];
@@ -115,7 +115,7 @@ export function loadFileApplicationsAddon(
   // absolute synthetic filename is sufficient as createRequire's resolution
   // base in both the source-test and bundled runtimes.
   const require = createRequire(
-    resolve(process.cwd(), "comma-file-applications-loader.cjs")
+    resolve(process.cwd(), "tilde-file-applications-loader.cjs")
   );
   const candidates = fileApplicationsCandidateBinaryPaths({
     ...(options.binaryPath !== undefined ? { explicitPath: options.binaryPath } : {}),

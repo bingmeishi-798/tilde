@@ -117,7 +117,7 @@ defmodule Salix.Bindings.MeetingEnrollmentPaginationTest do
     stub_accounts("", [account("ca-1", group_id)], "accounts-page-2")
     stub_accounts("accounts-page-2", [account("ca-2", group_id)], nil)
     stub_calendars("ca-1", "", [%{"id" => "other", "summary" => "Other"}], nil)
-    stub_calendars("ca-2", "", [%{"id" => "comma", "summary" => "Comma Event"}], nil)
+    stub_calendars("ca-2", "", [%{"id" => "tilde", "summary" => "Tilde Event"}], nil)
     stub_source_lifecycle(group_id, "ca-2")
 
     assert {:ok, resolved} = MeetingEnrollment.resolve(entry())
@@ -125,7 +125,7 @@ defmodule Salix.Bindings.MeetingEnrollmentPaginationTest do
     assert [
              %{
                "account_id" => "ca-2",
-               "calendar_id" => "comma",
+               "calendar_id" => "tilde",
                "source_id" => source_id,
                "time_zone" => "UTC"
              }
@@ -152,7 +152,7 @@ defmodule Salix.Bindings.MeetingEnrollmentPaginationTest do
   end
 
   defp entry do
-    %{"connect_id" => "slack-primary", "channel" => "#botarena", "calendars" => ["Comma Event"]}
+    %{"connect_id" => "slack-primary", "channel" => "#botarena", "calendars" => ["Tilde Event"]}
   end
 
   defp seed_connect(tenant_id, group_id) do
@@ -266,7 +266,7 @@ defmodule Salix.Bindings.MeetingEnrollmentPaginationTest do
         "status" => 200,
         "data" => %{
           "id" => URI.decode(calendar_id),
-          "summary" => "Comma Event",
+          "summary" => "Tilde Event",
           "timeZone" => "UTC"
         }
       }

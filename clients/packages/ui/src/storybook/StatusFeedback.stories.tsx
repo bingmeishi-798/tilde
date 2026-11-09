@@ -71,7 +71,7 @@ export const Intents: Story = {
           hierarchy="secondary-gray"
           onPress={() =>
             toast.success("Update ready", {
-              description: "Restart Comma to finish installing.",
+              description: "Restart Tilde to finish installing.",
             })
           }
           size="sm"
@@ -93,7 +93,7 @@ export const Intents: Story = {
           hierarchy="secondary-gray"
           onPress={() =>
             toast.error("demo.aep upload failed", {
-              description: "Reconnect this workspace's Comma Connector.",
+              description: "Reconnect this workspace's Tilde Connector.",
             })
           }
           size="sm"
@@ -157,7 +157,7 @@ const DedupDemo = () => {
           const next = count + 1;
           setCount(next);
           toast.error(`${next} attachments failed to upload`, {
-            description: "Reconnect this workspace's Comma Connector.",
+            description: "Reconnect this workspace's Tilde Connector.",
             id: "chat-upload-error",
           });
         }}
@@ -277,7 +277,7 @@ const MotionDemo = () => {
 };
 
 /**
- * The motion story: sonner ships 400ms default-ease transitions, which the Comma
+ * The motion story: sonner ships 400ms default-ease transitions, which the Tilde
  * layer retimes on tokens. Switch the Motion toolbar to "reduced" to confirm
  * sonner's prefers-reduced-motion reset still wins over the retiming.
  */
@@ -297,7 +297,7 @@ export const Motion: Story = {
         <MotionDemo />
       </Section>
       <Section
-        note="Reduced motion is not handled by the retiming above. Sonner's own prefers-reduced-motion rule zeroes every toast transition with !important, and the Comma overrides deliberately stay unlayered but non-important so that reset keeps winning. Comma's manual setting is covered separately: the data-comma-reduced-motion rule in styles.css zeroes transition-duration on every element, which is also what covers the stack list itself — sonner's reset does not reach it."
+        note="Reduced motion is not handled by the retiming above. Sonner's own prefers-reduced-motion rule zeroes every toast transition with !important, and the Tilde overrides deliberately stay unlayered but non-important so that reset keeps winning. Tilde's manual setting is covered separately: the data-tilde-reduced-motion rule in styles.css zeroes transition-duration on every element, which is also what covers the stack list itself — sonner's reset does not reach it."
         title="Reduced motion"
       >
         <p className="max-w-prose text-sm text-tertiary">

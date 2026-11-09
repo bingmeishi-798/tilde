@@ -119,7 +119,7 @@ test("home rail cards reorder by drag with the same well and settle", async ({
   ).not.toBe("none");
 
   await page.mouse.up();
-  await expect(cards.first()).toContainText("Implement UI library to Comma repo");
+  await expect(cards.first()).toContainText("Implement UI library to Tilde repo");
   await expect(cards.nth(1)).toContainText(
     "Summarizing recent OpenAI's update and create a HTML"
   );

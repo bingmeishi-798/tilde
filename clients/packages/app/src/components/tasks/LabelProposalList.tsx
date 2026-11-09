@@ -1,21 +1,21 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import { useCallback } from "react";
 import type {
-  CommaTaskLabelCatalog,
-  CommaTaskLabelProposal,
-} from "@comma/core/api-schemas";
+  TildeTaskLabelCatalog,
+  TildeTaskLabelProposal,
+} from "@tilde/core/api-schemas";
 import { taskLabelProposalLabels } from "./taskLabelProposal";
 
 export type LabelProposalDecision = "approve" | "reject";
 
 /** Names a proposal the way the person reads it: what would change, to which label. */
 export function useLabelProposalTitle(
-  catalog: CommaTaskLabelCatalog | undefined
-): (proposal: CommaTaskLabelProposal) => string {
-  const messages = useCommaMessages();
+  catalog: TildeTaskLabelCatalog | undefined
+): (proposal: TildeTaskLabelProposal) => string {
+  const messages = useTildeMessages();
   return useCallback(
-    (proposal: CommaTaskLabelProposal): string => {
+    (proposal: TildeTaskLabelProposal): string => {
       const payload = proposal.payload;
       const byId = new Map(
         (catalog?.labels ?? []).map((label) => [label.id, label.name])
@@ -60,15 +60,15 @@ export function LabelProposalList({
   busy: string | undefined;
   onResolve: (proposalId: string, decision: LabelProposalDecision) => void;
   onViewTask: (conversationId: string) => void;
-  proposals: readonly CommaTaskLabelProposal[];
-  proposalTitle: (proposal: CommaTaskLabelProposal) => string;
+  proposals: readonly TildeTaskLabelProposal[];
+  proposalTitle: (proposal: TildeTaskLabelProposal) => string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   if (proposals.length === 0) return null;
   return (
     <section
       aria-label={messages.settings_labels_proposals()}
-      className="comma-task-labels-proposals"
+      className="tilde-task-labels-proposals"
       data-testid="task-label-proposals"
     >
       <h2 className="m-0 text-xs font-medium text-quaternary">
@@ -76,18 +76,18 @@ export function LabelProposalList({
       </h2>
       {proposals.map((proposal) => (
         <div
-          className="comma-task-labels-proposal"
+          className="tilde-task-labels-proposal"
           data-testid={`label-proposal-${proposal.id}`}
           key={proposal.id}
         >
-          <div className="comma-task-labels-proposal-copy">
+          <div className="tilde-task-labels-proposal-copy">
             <span className="truncate text-primary">{proposalTitle(proposal)}</span>
-            <span className="comma-task-labels-proposal-summary truncate">
+            <span className="tilde-task-labels-proposal-summary truncate">
               {proposal.summary?.trim() || messages.settings_labels_proposal_by()}
             </span>
             {proposal.payload.conversation_id ? (
               <button
-                className="comma-chat-notice-card-action comma-chat-notice-card-action-quiet self-start"
+                className="tilde-chat-notice-card-action tilde-chat-notice-card-action-quiet self-start"
                 onClick={() => onViewTask(proposal.payload.conversation_id!)}
                 type="button"
               >
@@ -100,7 +100,7 @@ export function LabelProposalList({
             ) : null}
             {proposal.op === "create" ? (
               taskLabelProposalLabels(proposal).map((label) => (
-                <span className="comma-task-labels-proposal-rule" key={label.name}>
+                <span className="tilde-task-labels-proposal-rule" key={label.name}>
                   {label.description?.trim()
                     ? messages.settings_labels_proposal_rule({
                         description: `${label.name}: ${label.description.trim()}`,
@@ -110,7 +110,7 @@ export function LabelProposalList({
               ))
             ) : typeof proposal.payload["description"] === "string" &&
               proposal.payload["description"].trim() ? (
-              <span className="comma-task-labels-proposal-rule">
+              <span className="tilde-task-labels-proposal-rule">
                 {messages.settings_labels_proposal_rule({
                   description: proposal.payload["description"].trim(),
                 })}

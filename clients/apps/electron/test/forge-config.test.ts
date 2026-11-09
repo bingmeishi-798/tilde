@@ -33,7 +33,7 @@ describe.runIf(process.platform === "darwin" && process.arch === "arm64")(
   "the packaged app",
   () => {
     it("carries in node_modules the installed packages loaded outside the bundle, and the station's natives as resources", async () => {
-      const buildPath = join(tmpdir(), "comma-forge-config", "app");
+      const buildPath = join(tmpdir(), "tilde-forge-config", "app");
       const afterCopy = config.packagerConfig?.afterCopy?.[0] as AfterCopy;
       await new Promise<void>((resolve, reject) =>
         afterCopy(buildPath, "0.0.0", "darwin", "arm64", (error) =>

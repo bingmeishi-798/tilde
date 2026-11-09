@@ -13,7 +13,7 @@ defmodule BillingStripe.Events do
   def process(%{"type" => type} = event) when type in @supported_events do
     with {:ok, owner} <- BillingStripe.Ownership.resolve(event) do
       case owner do
-        :comma -> do_process(event)
+        :tilde -> do_process(event)
         :foreign -> {:ok, %{ignored: true, reason: :foreign_product}}
       end
     end
@@ -126,7 +126,7 @@ defmodule BillingStripe.Events do
        }) do
     id =
       schedule["subscription"] || schedule["released_subscription"] ||
-        get_in(schedule, ["metadata", "comma_subscription_id"])
+        get_in(schedule, ["metadata", "tilde_subscription_id"])
 
     if is_binary(id),
       do: reconcile_subscription(id, event_id),
@@ -286,7 +286,7 @@ defmodule BillingStripe.Events do
         case BillingCommerce.get_provider_plan(%{
                provider: "stripe",
                provider_price_id: price_id,
-               surface: metadata["surface"] || "comma",
+               surface: metadata["surface"] || "tilde",
                synced_only: true
              }) do
           {:ok, plan} ->
@@ -481,7 +481,7 @@ defmodule BillingStripe.Events do
         id = if is_map(price), do: price["id"], else: price
 
         case BillingCommerce.get_provider_plan(%{
-               surface: "comma",
+               surface: "tilde",
                provider: "stripe",
                provider_price_id: id
              }) do

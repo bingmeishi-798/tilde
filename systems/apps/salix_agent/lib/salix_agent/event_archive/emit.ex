@@ -390,7 +390,7 @@ defmodule SalixAgent.EventArchive.Emit do
   #
   # The billing context is second, and is read under the `salix_`-prefixed
   # names it actually uses (`salix_tenant_id`, `salix_agent_id` — see
-  # `SalixIm.AgentDeliveryPayload` and `Comma.Conversations`). The unprefixed
+  # `SalixIm.AgentDeliveryPayload` and `Tilde.Conversations`). The unprefixed
   # reads that were here matched no context this system builds. `agent_id` in
   # particular is set by exactly one producer, BridgeForTeams, and holds ITS
   # OWN record id rather than a Salix agent id — so the prefixed name is

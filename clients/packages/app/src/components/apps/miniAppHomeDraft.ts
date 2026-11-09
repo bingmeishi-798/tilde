@@ -1,4 +1,4 @@
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTildeLocale } from "@tilde/i18n/react";
 import { useCallback } from "react";
 import { useWorkspacePreference } from "../activeWorkspace";
 import { useOptionalChatActionRegistry } from "../chat/ChatProvider";
@@ -13,7 +13,7 @@ import { prefillDeviceDraft } from "../devices/routerDeviceDraft";
 export function useMiniAppHomeDraft(): ((text: string) => Promise<void>) | undefined {
   const registry = useOptionalChatActionRegistry();
   const workspaceId = useWorkspacePreference();
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const draft = useCallback(
     async (text: string) => {
       if (!registry) throw new Error("No chat here.");

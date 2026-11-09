@@ -1,4 +1,4 @@
-//! Live dictation (CommaWeb.DictationSocket on the server): this process opens the socket with a ticket from Main,
+//! Live dictation (TildeWeb.DictationSocket on the server): this process opens the socket with a ticket from Main,
 //! sends the microphone's 16 kHz PCM up and passes the server's words down. One run at a time, on a thread of its own;
 //! until the socket opens, at most `QUEUE_FRAMES` frames wait (about 8 s of audio).
 

@@ -1,6 +1,6 @@
 # The engine (src/main/cpp/engine.cpp) calls these by name.
--keep class surf.comma.android.core.EngineHost { *; }
--keep class surf.comma.android.core.HermesNative { *; }
+-keep class local.tilde.android.core.EngineHost { *; }
+-keep class local.tilde.android.core.HermesNative { *; }
 # Hermes reaches its platform support (Intl, Unicode) by name through fbjni.
 -keep class com.facebook.hermes.** { *; }
 -keep class com.facebook.jni.** { *; }

@@ -266,7 +266,7 @@ test("the station that starts on a restored disk says hello with how far it has 
     await settle();
     // Its disk: the database under the Workload's root, archived as the station archives it.
     const source = tempDir();
-    const data = join(source, ".comma", "station");
+    const data = join(source, ".tilde", "station");
     mkdirSync(data, { recursive: true });
     b.store.db.exec(`VACUUM INTO '${join(data, "stillfail.db")}'`);
     const bytes = await exportOf(store, source, "op1", stationArchiveState(source, data, () => b.store.listSessions().length));
@@ -276,7 +276,7 @@ test("the station that starts on a restored disk says hello with how far it has 
     const target = join(tempDir(), "workspace");
     const restored = await beforeStart(target, restoreValue(store, "op1", bytes, partsOf(store.url, "op1", bytes)));
     assert.ok(Exit.isSuccess(restored), String(Exit.isFailure(restored) && restored.cause));
-    const woken = Store.open(join(target, ".comma", "station", "stillfail.db"));
+    const woken = Store.open(join(target, ".tilde", "station", "stillfail.db"));
     try {
       const asked: unknown[] = [];
       const wokenTasks = new Tasks({ store: woken } as ConstructorParameters<typeof Tasks>[0], () => null);
@@ -317,7 +317,7 @@ test("a station's runtime state is no part of its disk's archive: its run direct
   const store = await objectStore();
   try {
     const source = tempDir();
-    const data = join(source, ".comma", "station");
+    const data = join(source, ".tilde", "station");
     mkdirSync(join(data, "transcripts"), { recursive: true });
     writeFileSync(join(data, "config.json"), "{}");
     writeFileSync(join(data, "transcripts", "one.jsonl"), "a transcript\n");
@@ -336,9 +336,9 @@ test("a station's runtime state is no part of its disk's archive: its run direct
     const target = join(tempDir(), "workspace");
     const restored = await beforeStart(target, restoreValue(store, "op1", bytes, partsOf(store.url, "op1", bytes)));
     assert.ok(Exit.isSuccess(restored), String(Exit.isFailure(restored) && restored.cause));
-    assert.deepEqual(readdirSync(join(target, ".comma", "station")).sort(), ["config.json", "homes", "transcripts"], "the archive carries the station's runtime state");
-    assert.deepEqual(readdirSync(join(target, ".comma", "station", "homes", "sh-e4wolgtbetmntcyg3wgk3fph")), ["state_5.sqlite"], "the archive carries a home's .tmp");
-    assert.equal(readFileSync(join(target, ".comma", "station", "transcripts", "one.jsonl"), "utf8"), "a transcript\n");
+    assert.deepEqual(readdirSync(join(target, ".tilde", "station")).sort(), ["config.json", "homes", "transcripts"], "the archive carries the station's runtime state");
+    assert.deepEqual(readdirSync(join(target, ".tilde", "station", "homes", "sh-e4wolgtbetmntcyg3wgk3fph")), ["state_5.sqlite"], "the archive carries a home's .tmp");
+    assert.equal(readFileSync(join(target, ".tilde", "station", "transcripts", "one.jsonl"), "utf8"), "a transcript\n");
     assert.equal(readFileSync(join(target, "project", "run", "notes.txt"), "utf8"), "user work");
   } finally {
     await store.close();
@@ -352,7 +352,7 @@ test("a VM woken from an archive made before exports left runtime state out: the
   process.env.PATH = `${join(dirname(fileURLToPath(import.meta.url)), "..", "fake")}${delimiter}${process.env.PATH}`;
   const roots = [mkdtempSync("/tmp/da-"), mkdtempSync("/tmp/da-")];
   const [source, target] = roots as [string, string];
-  const dataOf = (root: string) => join(root, ".comma", "station");
+  const dataOf = (root: string) => join(root, ".tilde", "station");
   const station = (data: string) => {
     const config = hubConfig({ profiles: [{ id: "cc", runtime: "claude", home: "homes/cc" }], maxNudges: 1 }, data);
     const db = Store.open(join(data, "stillfail.db"));

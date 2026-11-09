@@ -1,4 +1,4 @@
-import type { BrowserSidebarInspectResult } from "@comma/native-bridge";
+import type { BrowserSidebarInspectResult } from "@tilde/native-bridge";
 
 type SelectedInspection = Extract<BrowserSidebarInspectResult, { status: "selected" }>;
 

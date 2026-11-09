@@ -1,4 +1,4 @@
-import { cx } from "@comma/ui/components/utils";
+import { cx } from "@tilde/ui/components/utils";
 
 /**
  * How much of a name's end stays visible when it has to lose its middle.

@@ -6,7 +6,7 @@ import (
 	"net"
 	"sync"
 
-	"github.com/comma/salix-tailcat-gateway/internal/devderp"
+	"github.com/tilde/salix-tailcat-gateway/internal/devderp"
 	"github.com/tailscale/tailcat"
 	"tailscale.com/types/key"
 	"tailscale.com/types/logger"

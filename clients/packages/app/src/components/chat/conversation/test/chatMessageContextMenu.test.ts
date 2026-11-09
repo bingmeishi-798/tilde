@@ -12,7 +12,7 @@ import {
 
 function assistantArticle(text: string, messageId = "msg_1") {
   const article = document.createElement("article");
-  article.className = "comma-chat-message-assistant";
+  article.className = "tilde-chat-message-assistant";
   article.dataset.slot = "chat-assistant-output";
   article.dataset.messageId = messageId;
   article.dataset.responseKey = "rsp_1";
@@ -24,7 +24,7 @@ function assistantArticle(text: string, messageId = "msg_1") {
 
 function userArticle(text: string, messageId = "msg_user") {
   const article = document.createElement("article");
-  article.className = "comma-chat-message-user";
+  article.className = "tilde-chat-message-user";
   article.dataset.slot = "chat-user-output";
   article.dataset.messageId = messageId;
   const content = document.createElement("div");
@@ -53,7 +53,7 @@ describe("chatMessageContextMenu", () => {
   it("treats message actions and leftover links as interactive", () => {
     const { article } = assistantArticle("Hello");
     const actions = document.createElement("div");
-    actions.className = "comma-chat-message-actions";
+    actions.className = "tilde-chat-message-actions";
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Copy reply";
@@ -101,7 +101,7 @@ describe("chatMessageContextMenu", () => {
 
   it("falls back to the streaming draft when the article has no message id", () => {
     const article = document.createElement("article");
-    article.className = "comma-chat-message-assistant";
+    article.className = "tilde-chat-message-assistant";
     article.dataset.slot = "chat-assistant-output";
     article.dataset.responseKey = "rsp_draft";
     expect(

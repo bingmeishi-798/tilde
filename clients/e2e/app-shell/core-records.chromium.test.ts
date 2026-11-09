@@ -14,7 +14,7 @@ import { useNodeRealm } from "./support/world";
 // every message the core sends must be the record's next one. Both sides hold
 // against one record, so the two together can only do what the record says.
 type CoreRecord = { seed: number; start: WebAppStubOptions; entries: Entry[] };
-const recordedOrigin = "http://comma-stub.test";
+const recordedOrigin = "http://tilde-stub.test";
 const title = (file: string) => `the core says what the record has it say: ${file}`;
 const records = new Map<string, CoreRecord>();
 for (const file of await commands.worldRecordList())
@@ -56,7 +56,7 @@ for (const [name, record] of records)
       storageTypes: "file_systems,indexeddb,local_storage",
     });
     await commands.cdpSend("Network.setCookie", {
-      name: "comma_session",
+      name: "tilde_session",
       value: record.start.session.token,
       url: stub().origin,
       httpOnly: true,
@@ -74,7 +74,7 @@ for (const [name, record] of records)
       {
         entries: played,
         worker: app.coreWorker,
-        name: `comma-core:${stub().origin}`,
+        name: `tilde-core:${stub().origin}`,
         seed: record.seed,
       }
     );

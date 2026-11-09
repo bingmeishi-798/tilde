@@ -1,0 +1,288 @@
+.tilde-mascot {
+  display: block;
+  max-inline-size: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tilde-mascot[data-interactive="true"] {
+  cursor: grab;
+}
+
+.tilde-mascot[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.tilde-mascot__gaze,
+.tilde-mascot__expression,
+.tilde-mascot__eye-motion,
+.tilde-mascot__eye {
+  pointer-events: none;
+}
+
+.tilde-mascot__expression {
+  opacity: 1;
+  transform: scale(1);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--motion-duration-icon-swap) var(--motion-easing-smooth-out),
+    transform var(--motion-duration-icon-swap) var(--motion-easing-smooth-out);
+}
+
+.tilde-mascot[data-show-expression="false"] .tilde-mascot__expression {
+  opacity: 0;
+  transform: scale(var(--motion-scale-login-stage));
+}
+
+@starting-style {
+  .tilde-mascot__expression {
+    opacity: 0;
+    transform: scale(var(--motion-scale-login-stage));
+  }
+}
+
+.tilde-mascot__eye-motion {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The eyes ease on the staircases of the --motion-loop-mascot-* tokens: the same
+   curves, moving at most 60 times a second (tokens/motion.ts). */
+.tilde-mascot[data-expression="neutral"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-neutral-eye var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+.tilde-mascot[data-expression="happy"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-happy-eye var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-pulse) infinite;
+}
+
+.tilde-mascot[data-expression="squint"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-squint-eye var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+.tilde-mascot[data-expression="squeezed"] .tilde-mascot__eye-motion--1 {
+  animation: tilde-mascot-squeezed-eye-left var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-shake) infinite;
+}
+
+.tilde-mascot[data-expression="squeezed"] .tilde-mascot__eye-motion--2 {
+  animation: tilde-mascot-squeezed-eye-right var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-shake) infinite;
+}
+
+.tilde-mascot[data-expression="surprised"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-surprised-eye var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-pulse) infinite;
+}
+
+.tilde-mascot[data-expression="sleepy"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-sleepy-eye var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+.tilde-mascot[data-expression="curious"] .tilde-mascot__eye-motion--1 {
+  animation: tilde-mascot-curious-eye-small var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+.tilde-mascot[data-expression="curious"] .tilde-mascot__eye-motion--2 {
+  animation: tilde-mascot-curious-eye-large var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+.tilde-mascot[data-expression="determined"] .tilde-mascot__eye-motion {
+  animation: tilde-mascot-determined-eye var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-sway) infinite alternate;
+}
+
+.tilde-mascot[data-expression="dizzy"] .tilde-mascot__eye-motion--1 {
+  /* 60 moves a second, as looping animations do (styles.css). */
+  animation: tilde-mascot-dizzy-eye-left var(--motion-duration-loading-shine)
+    steps(var(--tilde-loading-shine-steps)) infinite;
+}
+
+.tilde-mascot[data-expression="dizzy"] .tilde-mascot__eye-motion--2 {
+  /* 60 moves a second, as looping animations do (styles.css). */
+  animation: tilde-mascot-dizzy-eye-right var(--motion-duration-loading-shine)
+    steps(var(--tilde-loading-shine-steps)) infinite;
+}
+
+.tilde-mascot[data-expression="wink"] .tilde-mascot__eye-motion--1 {
+  animation: tilde-mascot-wink-eye var(--motion-duration-caret-blink)
+    var(--motion-loop-mascot-pulse) infinite;
+}
+
+.tilde-mascot[data-expression="wink"] .tilde-mascot__eye-motion--2 {
+  animation: tilde-mascot-wink-open-eye var(--motion-duration-loading-shine)
+    var(--motion-loop-mascot-drift) infinite alternate;
+}
+
+@keyframes tilde-mascot-neutral-eye {
+  from {
+    transform: translate3d(-1.25px, 0, 0);
+  }
+  to {
+    transform: translate3d(1.25px, 0, 0);
+  }
+}
+
+@keyframes tilde-mascot-happy-eye {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0) scaleY(1.08);
+  }
+}
+
+@keyframes tilde-mascot-squint-eye {
+  from {
+    transform: translate3d(0, 1px, 0) scaleY(0.86);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scaleY(0.96);
+  }
+}
+
+@keyframes tilde-mascot-squeezed-eye-left {
+  0%,
+  40%,
+  60%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  46% {
+    transform: translate3d(-1px, 0, 0) rotate(-2deg);
+  }
+  54% {
+    transform: translate3d(1px, 0, 0) rotate(2deg);
+  }
+}
+
+@keyframes tilde-mascot-squeezed-eye-right {
+  0%,
+  40%,
+  60%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  46% {
+    transform: translate3d(1px, 0, 0) rotate(2deg);
+  }
+  54% {
+    transform: translate3d(-1px, 0, 0) rotate(-2deg);
+  }
+}
+
+@keyframes tilde-mascot-surprised-eye {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.1);
+  }
+}
+
+@keyframes tilde-mascot-sleepy-eye {
+  from {
+    opacity: 0.82;
+    transform: translate3d(0, 1.5px, 0) scaleY(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes tilde-mascot-curious-eye-small {
+  from {
+    transform: translate3d(0, 1px, 0) scaleY(0.94);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scaleY(1.08);
+  }
+}
+
+@keyframes tilde-mascot-curious-eye-large {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes tilde-mascot-determined-eye {
+  from {
+    transform: translate3d(0, 1px, 0) scaleX(1.02);
+  }
+  to {
+    transform: translate3d(0, -1px, 0) scaleX(0.96);
+  }
+}
+
+@keyframes tilde-mascot-dizzy-eye-left {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tilde-mascot-dizzy-eye-right {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes tilde-mascot-wink-eye {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0) scaleY(1.08);
+  }
+}
+
+@keyframes tilde-mascot-wink-open-eye {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(1.5px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilde-mascot__expression {
+    transform: none !important;
+    transition-property: opacity;
+  }
+
+  .tilde-mascot__eye-motion {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+:root[data-tilde-reduced-motion="true"] .tilde-mascot__eye-motion {
+  animation: none !important;
+  transform: none !important;
+}
+
+:root[data-tilde-reduced-motion="true"] .tilde-mascot__expression {
+  transform: none !important;
+  transition-property: opacity;
+}
+
+@media (forced-colors: active) {
+  .tilde-mascot path {
+    fill: CanvasText;
+  }
+}

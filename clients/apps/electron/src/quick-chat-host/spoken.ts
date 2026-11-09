@@ -8,7 +8,7 @@ const WORD = /[\p{L}\p{N}]/u;
  * Words that continue `draft`, joined as Quick Chat joins what was said: Latin
  * words keep a space between them, and so does an English sentence's end
  * before the next; Chinese and a Latin word, digit or English punctuation get
- * one (as Comma's Chinese text is written), CJK text has none.
+ * one (as Tilde's Chinese text is written), CJK text has none.
  */
 export function joinSpoken(draft: string, words: string) {
   const head = draft.trim();

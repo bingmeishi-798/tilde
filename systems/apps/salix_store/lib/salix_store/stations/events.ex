@@ -17,33 +17,33 @@ defmodule SalixStore.Stations.Events do
 
   @pubsub SalixStore.Stations.PubSub
 
-  def station_topic(station_id), do: "comma_station:" <> station_id
-  def group_topic(group_id), do: "comma_station_ws:" <> group_id
-  def presence_topic(group_id), do: "comma_station_presence:" <> group_id
-  def keys_topic, do: "comma_station_keys"
+  def station_topic(station_id), do: "tilde_station:" <> station_id
+  def group_topic(group_id), do: "tilde_station_ws:" <> group_id
+  def presence_topic(group_id), do: "tilde_station_presence:" <> group_id
+  def keys_topic, do: "tilde_station_keys"
 
   def subscribe(topic), do: Phoenix.PubSub.subscribe(pubsub(), topic)
   def unsubscribe(topic), do: Phoenix.PubSub.unsubscribe(pubsub(), topic)
 
   @doc "A station's own row changed (renamed, moved, re-enrolled): its socket re-reads it."
   def station_changed(station_id),
-    do: broadcast(station_topic(station_id), {:comma_station, :changed})
+    do: broadcast(station_topic(station_id), {:tilde_station, :changed})
 
   @doc "A station was removed: its socket closes with 4004."
   def station_removed(station_id),
-    do: broadcast(station_topic(station_id), {:comma_station, :removed})
+    do: broadcast(station_topic(station_id), {:tilde_station, :removed})
 
   @doc "A newer presence socket of the station took over: older ones close."
   def station_replaced(station_id, pid),
-    do: broadcast(station_topic(station_id), {:comma_station, :replaced, pid})
+    do: broadcast(station_topic(station_id), {:tilde_station, :replaced, pid})
 
   @doc "A Group's roster changed: its stations get new state, clients refetch."
   def roster_changed(group_id),
-    do: broadcast(group_topic(group_id), {:comma_station_ws, :roster})
+    do: broadcast(group_topic(group_id), {:tilde_station_ws, :roster})
 
   @doc "A committed revocation of the Group: its stations get a `revoke` frame."
   def revoked(group_id, revocation),
-    do: broadcast(group_topic(group_id), {:comma_station_ws, :revoke, revocation})
+    do: broadcast(group_topic(group_id), {:tilde_station_ws, :revoke, revocation})
 
   @doc "Tells what `SalixStore.Stations.Revocations.revoke/4` answered, once it is committed."
   def publish(revocations) do
@@ -52,9 +52,9 @@ defmodule SalixStore.Stations.Events do
     end)
   end
 
-  def keys_changed, do: broadcast(keys_topic(), {:comma_station_keys, :changed})
+  def keys_changed, do: broadcast(keys_topic(), {:tilde_station_keys, :changed})
 
-  @doc "A device tool call for the station's presence socket (`CommaWeb.StationTools`)."
+  @doc "A device tool call for the station's presence socket (`TildeWeb.StationTools`)."
   def tool_request(station_id, message), do: broadcast(station_topic(station_id), message)
 
   @doc "Node-local: the presence tracker reports a join or leave seen by this node."
@@ -62,7 +62,7 @@ defmodule SalixStore.Stations.Events do
     Phoenix.PubSub.local_broadcast(
       @pubsub,
       presence_topic(group_id),
-      {:comma_station_presence, station_id}
+      {:tilde_station_presence, station_id}
     )
   end
 
@@ -71,7 +71,7 @@ defmodule SalixStore.Stations.Events do
   presence socket said so, or went): the Group's sockets re-send `peers`.
   """
   def reach_changed(group_id) do
-    Phoenix.PubSub.local_broadcast(@pubsub, group_topic(group_id), {:comma_station_ws, :reach})
+    Phoenix.PubSub.local_broadcast(@pubsub, group_topic(group_id), {:tilde_station_ws, :reach})
   end
 
   defp broadcast(topic, message), do: Phoenix.PubSub.broadcast(@pubsub, topic, message)

@@ -264,14 +264,14 @@ defmodule SalixIM.TaskRun do
     }
   end
 
-  defp place_words(nil), do: "Comma's own servers"
+  defp place_words(nil), do: "Tilde's own servers"
   defp place_words(%{"kind" => "cloud_vm"}), do: "the workspace's Cloud VM"
   defp place_words(%{"device_id" => device}), do: "the computer #{device}"
 
   defp model_words(%{session_model: %{"model" => model}}) when is_binary(model),
     do: "the model #{model}"
 
-  defp model_words(%{session_model: %{"kind" => "platform"}}), do: "Comma's own model"
+  defp model_words(%{session_model: %{"kind" => "platform"}}), do: "Tilde's own model"
 
   defp model_words(%{session_model: %{"provider" => runtime}}),
     do: "#{runtime}'s default model"

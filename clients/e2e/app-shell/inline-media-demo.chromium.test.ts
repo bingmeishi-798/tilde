@@ -23,10 +23,10 @@ test.use({
  */
 const measureImages = async (page: Page, bubbleWidth: number) => {
   await page.goto(`${fixtureUrl}?bubbleWidth=${bubbleWidth}`);
-  await page.locator(".comma-chat-inline-image").first().waitFor();
+  await page.locator(".tilde-chat-inline-image").first().waitFor();
   await page.waitForTimeout(300);
   return page.evaluate(() =>
-    Array.from(document.querySelectorAll(".comma-chat-inline-image")).map((frame) => {
+    Array.from(document.querySelectorAll(".tilde-chat-inline-image")).map((frame) => {
       const picture = frame.querySelector(".chat-panel-image-content")!;
       const frameRect = frame.getBoundingClientRect();
       const pictureRect = picture.getBoundingClientRect();
@@ -52,7 +52,7 @@ test("keeps an agent's media inside the bounded frame without cropping", async (
   for (const bubbleWidth of [640, 240]) {
     const measured = await measureImages(page, bubbleWidth);
     const videoFrame = await page
-      .locator(".comma-chat-inline-video")
+      .locator(".tilde-chat-inline-video")
       .first()
       .boundingBox();
 

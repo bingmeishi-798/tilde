@@ -43,19 +43,19 @@ defmodule SystemsObservability.ClassifierTest do
       {:bft_dashboard, "/unknown", "unmatched"},
       {:bft_dashboard, "/orgs/550e8400-e29b-41d4-a716-446655440000", "unmatched"},
       {:bft_dashboard, "/login?token=secret", "unmatched"},
-      {:comma_product_api, "/health", "/health"},
-      {:comma_product_api, "/v1/comma/me/bootstrap", "/v1/comma/me/*"},
-      {:comma_product_api, "/v1/comma/workspaces", "/v1/comma/workspaces"},
-      {:comma_product_api, "/v1/comma/workspaces/:workspace_id", "/v1/comma/workspaces/*"},
-      {:comma_product_api, "/v1/comma/admin/users", "/v1/comma/admin/*"},
+      {:tilde_product_api, "/health", "/health"},
+      {:tilde_product_api, "/v1/tilde/me/bootstrap", "/v1/tilde/me/*"},
+      {:tilde_product_api, "/v1/tilde/workspaces", "/v1/tilde/workspaces"},
+      {:tilde_product_api, "/v1/tilde/workspaces/:workspace_id", "/v1/tilde/workspaces/*"},
+      {:tilde_product_api, "/v1/tilde/admin/users", "/v1/tilde/admin/*"},
       {:salix_api, "/_site/api", "/site-api/*"},
       {:salix_api, "/_site/content", "/site-content/*"},
       {:salix_api, "/site/123/assets/logo.png", "/site/:id/*"},
       {:salix_api, "/dash/agents/:id", "/dash/*"},
       {:salix_api, "/v1/runtime/agents/:id", "/v1/runtime/*"},
       {:salix_api, "/v1/im/channels/:id", "/v1/im/*"},
-      {:comma_product_api, "/users/123?token=secret", "unmatched"},
-      {:comma_product_api, "/v1/comma/workspaces?token=secret", "unmatched"},
+      {:tilde_product_api, "/users/123?token=secret", "unmatched"},
+      {:tilde_product_api, "/v1/tilde/workspaces?token=secret", "unmatched"},
       {:salix_api, "/v1/unknown/550e8400-e29b-41d4-a716-446655440000", "unmatched"},
       {:other, "/health", "unmatched"}
     ]
@@ -67,8 +67,8 @@ defmodule SystemsObservability.ClassifierTest do
 
   test "application component attribution is bounded" do
     cases = [
-      {:comma_web, "comma_product"},
-      {"COMMA_WEB", "comma_product"},
+      {:tilde_web, "tilde_product"},
+      {"TILDE_WEB", "tilde_product"},
       {"tenant-123?token=secret", "other"},
       {:unknown_application, "other"},
       {nil, "other"}

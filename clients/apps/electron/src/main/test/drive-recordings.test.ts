@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SynchronicityState } from "@comma/native-bridge";
+import type { SynchronicityState } from "@tilde/native-bridge";
 import { DriveRecordingStore } from "../modules/audio-capture/drive-recordings";
 import { MEETING_APPS } from "../modules/meeting-presence";
 
@@ -22,15 +22,15 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), "comma-recording-drive-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-recording-drive-"));
   directories.push(directory);
   const localRoot = join(directory, "Custom Drive");
   await mkdir(join(localRoot, "recording"), { recursive: true });
   const state = {
     status: "ready",
-    defaultSpace: "comma-drive",
+    defaultSpace: "tilde-drive",
     localRoot,
-    spaces: [{ id: "comma-drive", sourcePath: localRoot }],
+    spaces: [{ id: "tilde-drive", sourcePath: localRoot }],
   } as SynchronicityState;
   const imported: Buffer[] = [];
   /** The space's files, as its listing has them. */
@@ -67,7 +67,7 @@ async function fixture() {
 describe("recordings in Drive", () => {
   it("imports a file above 10 MB directly from Main into the captured default space", async () => {
     const { directory, drive, imported, store } = await fixture();
-    const sourcePath = join(directory, "comma-recording-example.m4a");
+    const sourcePath = join(directory, "tilde-recording-example.m4a");
     const bytes = Buffer.alloc(10_000_001, 4);
     await writeFile(sourcePath, bytes);
     const target = await store.target();
@@ -78,19 +78,19 @@ describe("recordings in Drive", () => {
     );
     expect(drive.importFile).toHaveBeenCalledWith({
       sourcePath,
-      space: "comma-drive",
-      path: "recording/2026-09-09/comma-recording-example.m4a",
+      space: "tilde-drive",
+      path: "recording/2026-09-09/tilde-recording-example.m4a",
     });
     expect(imported).toHaveLength(1);
     expect(imported[0]?.equals(bytes)).toBe(true);
     expect(result).toEqual({
       driveFile: {
-        space: "comma-drive",
-        path: "recording/2026-09-09/comma-recording-example.m4a",
+        space: "tilde-drive",
+        path: "recording/2026-09-09/tilde-recording-example.m4a",
       },
       file: {
         mediaType: "audio/mp4",
-        name: "comma-recording-example.m4a",
+        name: "tilde-recording-example.m4a",
         size: bytes.length,
       },
     });
@@ -117,7 +117,7 @@ describe("recordings in Drive", () => {
     const sourcePath = join(directory, "scratch.m4a");
     await writeFile(sourcePath, "M4A");
     const startedAtMs = new Date(2026, 9, 9, 9, 5).getTime();
-    // Comma's own browser names its Google Meet page by the platform.
+    // Tilde's own browser names its Google Meet page by the platform.
     const platforms = new Set(MEETING_APPS.map((app) => app.name)).add("Google Meet");
     for (const platform of platforms)
       await expect(
@@ -154,7 +154,7 @@ describe("recordings in Drive", () => {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, "WAV");
     await expect(
-      store.open({ space: "comma-drive", path: drivePath })
+      store.open({ space: "tilde-drive", path: drivePath })
     ).resolves.toEqual({
       status: "opened",
     });
@@ -169,7 +169,7 @@ describe("recordings in Drive", () => {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, "audio");
       await expect(
-        store.open({ space: "comma-drive", path: drivePath })
+        store.open({ space: "tilde-drive", path: drivePath })
       ).resolves.toMatchObject({ status: "unavailable" });
       expect(openPath).not.toHaveBeenCalled();
     }
@@ -178,7 +178,7 @@ describe("recordings in Drive", () => {
   it("reports a missing or not-yet-materialized file without claiming it opened", async () => {
     const { openPath, store } = await fixture();
     await expect(
-      store.open({ space: "comma-drive", path: "recording/missing.wav" })
+      store.open({ space: "tilde-drive", path: "recording/missing.wav" })
     ).resolves.toMatchObject({
       status: "unavailable",
       reason: expect.stringContaining("Try again"),
@@ -195,10 +195,10 @@ describe("recordings in Drive", () => {
     await writeFile(command, "not a recording");
     await symlink(command, join(localRoot, "recording", "disguised.wav"));
     for (const input of [
-      { space: "comma-drive", path: "recording/../../outside.wav" },
+      { space: "tilde-drive", path: "recording/../../outside.wav" },
       { space: "other-space", path: "recording/example.wav" },
-      { space: "comma-drive", path: "recording/linked.wav" },
-      { space: "comma-drive", path: "recording/disguised.wav" },
+      { space: "tilde-drive", path: "recording/linked.wav" },
+      { space: "tilde-drive", path: "recording/disguised.wav" },
     ]) {
       await expect(store.open(input)).resolves.toMatchObject({ status: "unavailable" });
     }
@@ -210,7 +210,7 @@ describe("recordings in Drive", () => {
     await writeFile(join(localRoot, "recording", "example.wav"), "WAV");
     openPath.mockResolvedValueOnce("No application is associated");
     await expect(
-      store.open({ space: "comma-drive", path: "recording/example.wav" })
+      store.open({ space: "tilde-drive", path: "recording/example.wav" })
     ).resolves.toMatchObject({
       status: "unavailable",
       reason: expect.stringContaining("default app"),

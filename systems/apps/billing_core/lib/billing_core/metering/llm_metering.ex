@@ -207,7 +207,7 @@ defmodule BillingCore.LLMMetering do
   # The template resolver supplies this scope. Product request bodies cannot set it.
   defp tenant_funded?(fact) do
     fact[:tenant_account_pool] == true or fact["tenant_account_pool"] == true or
-      (surface(fact) == "comma" and
+      (surface(fact) == "tilde" and
          (fact[:credential_scope] || fact["credential_scope"]) == "tenant")
   end
 

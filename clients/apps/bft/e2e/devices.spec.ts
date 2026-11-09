@@ -158,9 +158,9 @@ test("lists the Cloud VM, the devices, Compute and Android setup", async ({ page
 
 test("a device that cannot take tasks says how to upgrade it", async ({ page }) => {
   const needsStation =
-    "This device runs the old connector, which cannot take tasks. Install the Comma desktop app on it (it includes the station), or install the station with the command from Add station in Comma.";
+    "This device runs the old connector, which cannot take tasks. Install the Tilde desktop app on it (it includes the station), or install the station with the command from Add station in Tilde.";
   const outdated =
-    "This device's station is too old to take tasks. Update the Comma desktop app, or on a standalone station run `stillfail update` or use its Updates page.";
+    "This device's station is too old to take tasks. Update the Tilde desktop app, or on a standalone station run `stillfail update` or use its Updates page.";
   await open(page, undefined, () =>
     page1({
       devices: [

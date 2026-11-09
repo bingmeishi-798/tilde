@@ -1,10 +1,10 @@
-import { formatNumber, type CommaLocale } from "@comma/i18n";
-import type { useCommaMessages } from "@comma/i18n/react";
-import type { ChatAttachment } from "@comma/core/chat";
+import { formatNumber, type TildeLocale } from "@tilde/i18n";
+import type { useTildeMessages } from "@tilde/i18n/react";
+import type { ChatAttachment } from "@tilde/core/chat";
 
 export function attachmentLabel(
   attachment: ChatAttachment,
-  messagesApi: ReturnType<typeof useCommaMessages>
+  messagesApi: ReturnType<typeof useTildeMessages>
 ) {
   return (
     attachment.fileName ??
@@ -15,7 +15,7 @@ export function attachmentLabel(
   );
 }
 
-export function formatAttachmentSize(size: number | undefined, locale: CommaLocale) {
+export function formatAttachmentSize(size: number | undefined, locale: TildeLocale) {
   if (size === undefined || !Number.isFinite(size) || size < 0) {
     return undefined;
   }

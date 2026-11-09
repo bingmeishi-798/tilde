@@ -1,4 +1,4 @@
-import type { SessionHistoryRecord } from "@comma/core-client";
+import type { SessionHistoryRecord } from "@tilde/core-client";
 
 /** Explicit test data, shared by the browser regression and manual stress preview. */
 export function sessionStressRecords(

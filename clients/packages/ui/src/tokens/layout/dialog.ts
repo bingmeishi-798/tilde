@@ -1,5 +1,5 @@
 /**
- * Dialog layout tokens — Comma Design System.
+ * Dialog layout tokens — Tilde Design System.
  * Source: Figma Dialog component set (7601:17312).
  */
 export const dialogLayout = {

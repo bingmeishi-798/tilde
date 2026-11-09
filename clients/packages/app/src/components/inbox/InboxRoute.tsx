@@ -1,4 +1,4 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import { Outlet, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -12,7 +12,7 @@ import { InboxView } from "./InboxView";
 
 /** Product inbox route backed by the host-owned cross-platform projection. */
 export function InboxRoute() {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const params = useParams({ strict: false }) as { conversationId?: string };
   const [loadMoreState, setLoadMoreState] = useState<{
     error?: string;
@@ -113,12 +113,12 @@ export function InboxRoute() {
 
 /** Figma 379:5179 — Inbox conversation rail plus the selected conversation. */
 export function InboxWorkspace({ children }: { children?: ReactNode }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <section
       aria-label={messages.inbox_title()}
-      className="flex min-h-0 w-full min-w-0 flex-1 bg-main-panel-bg [&_.comma-chat-column]:max-w-none [&_.comma-chat-composer-frame]:max-w-none [&_.comma-chat-thread]:pt-md"
+      className="flex min-h-0 w-full min-w-0 flex-1 bg-main-panel-bg [&_.tilde-chat-column]:max-w-none [&_.tilde-chat-composer-frame]:max-w-none [&_.tilde-chat-thread]:pt-md"
       data-testid="inbox-workspace"
     >
       <TaskSequenceSourceProvider>

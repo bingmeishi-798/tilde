@@ -1,6 +1,6 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { render, screen, within } from "@comma/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -20,7 +20,7 @@ const coding = { workspaceId: "w1", taskId: "cnv_1" };
 const changes = (pullRequest: Record<string, unknown> | null) => ({
   source: "sandbox",
   base: "main",
-  branch: "comma/abc",
+  branch: "tilde/abc",
   truncated: false,
   files: [
     {
@@ -84,7 +84,7 @@ function prompt(
 ) {
   return core.wrap(
     <CodingPullRequestPrompt
-      branch="comma/abc"
+      branch="tilde/abc"
       coding={coding}
       due={due}
       working={working}
@@ -105,7 +105,7 @@ it("offers the pull request once the moment comes, a draft once the menu switche
   await flush();
   expect(core.sentTo("coding.changes")).toEqual([coding]);
   expect(screen.getByTestId("coding-pr-prompt")).toHaveTextContent(
-    "Changes are pushed to comma/abc. Open a pull request?"
+    "Changes are pushed to tilde/abc. Open a pull request?"
   );
 
   // The chip makes a pull request; its menu switches it to a draft, which the chip then says.

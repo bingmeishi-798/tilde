@@ -8,7 +8,7 @@ export type IconProps = {
 type CentralIconComponent = ComponentType<{
   ariaHidden?: boolean;
   className?: string;
-  "data-comma-icon"?: string;
+  "data-tilde-icon"?: string;
   mode?: "masked" | "raw";
 }>;
 
@@ -18,7 +18,7 @@ export const createCentralIcon = (CentralIconComponent: CentralIconComponent) =>
     return (
       <CentralIconComponent
         ariaHidden
-        data-comma-icon=""
+        data-tilde-icon=""
         {...(className !== undefined ? { className } : {})}
         // Raw mode renders the glyph paths directly. The masked mode emits a
         // deterministic <mask id> per glyph plus a mask="url(#id)" rect; with

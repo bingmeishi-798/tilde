@@ -20,11 +20,11 @@ defmodule SalixIM.Triage.Correlation do
   alias SalixIM.Triage.{CanonicalJSON, Ledger}
   alias SalixStore.{CasRecord, ULID}
 
-  @binding_schema "comma.triage-run-correlation-binding.v1"
-  @entry_schema "comma.triage-run-correlation-index-entry.v1"
-  @result_schema "comma.triage-admin-run-lookup.v1"
-  @time_entry_schema "comma.triage-run-time-index-entry.v1"
-  @window_schema "comma.triage-admin-run-window.v1"
+  @binding_schema "tilde.triage-run-correlation-binding.v1"
+  @entry_schema "tilde.triage-run-correlation-index-entry.v1"
+  @result_schema "tilde.triage-admin-run-lookup.v1"
+  @time_entry_schema "tilde.triage-run-time-index-entry.v1"
+  @window_schema "tilde.triage-admin-run-window.v1"
   @selector_kinds ~w(receipt_ref slack_event_id slack_message)
   @max_created_at 9_999_999_999_999
   @max_window_limit 50
@@ -32,7 +32,7 @@ defmodule SalixIM.Triage.Correlation do
   @doc "Builds token-free correlation bindings from an exact winning input."
   @spec bindings(map()) :: {:ok, [map()]} | {:error, :invalid_triage_correlation}
   def bindings(%{
-        "schema" => "comma.triage-input-snapshot.v2",
+        "schema" => "tilde.triage-input-snapshot.v2",
         "events" => [_ | _] = events,
         "receipt_refs" => [_ | _] = receipt_refs
       }) do
@@ -319,7 +319,7 @@ defmodule SalixIM.Triage.Correlation do
 
   defp selector_binding(kind, fields) do
     selector =
-      Map.merge(%{"schema" => "comma.triage-run-correlation-selector.v1", "kind" => kind}, fields)
+      Map.merge(%{"schema" => "tilde.triage-run-correlation-selector.v1", "kind" => kind}, fields)
 
     %{
       "schema" => @binding_schema,

@@ -1,5 +1,5 @@
-import { useCall, useTopic } from "@comma/core-client";
-import type { ReplyStyle } from "@comma/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import type { ReplyStyle } from "@tilde/core/contract";
 import { useCallback, useState } from "react";
 import { useActiveWorkspaceId } from "../activeWorkspace";
 

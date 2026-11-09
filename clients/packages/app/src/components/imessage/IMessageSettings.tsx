@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ArrowUpRightIcon, CopyIcon } from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ArrowUpRightIcon, CopyIcon } from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
 import { useState } from "react";
 import {
   nativePlatformClipboard,
@@ -45,7 +45,7 @@ export function IMessageAccountForm({
   onSubmit: (handle: string) => void;
   onCancel: (() => void) | undefined;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [draft, setDraft] = useState(initial);
   const [tried, setTried] = useState(false);
   const [submitted, setSubmitted] = useState<string>();
@@ -123,7 +123,7 @@ export function IMessageCodePanel({
   onNewCode: () => void;
   onChangeNumber: () => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [copied, setCopied] = useState<"line" | "code">();
   const copy = (value: string, what: "line" | "code") => {
     void nativePlatformClipboard.writeText(value).then(

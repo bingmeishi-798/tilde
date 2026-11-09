@@ -2,7 +2,7 @@ defmodule SalixWeb.Dashboard.PlatformProfileLive do
   @moduledoc """
   The operator page for platform Profiles: API-key Profiles under the reserved
   platform Tenant (`SalixAgent.AccountPool.platform_tenant/0`). They serve
-  only the Comma model; a model a member chose runs on the member's own
+  only the Tilde model; a model a member chose runs on the member's own
   Profiles.
   """
   use SalixWeb.Dashboard, :live_view
@@ -12,7 +12,8 @@ defmodule SalixWeb.Dashboard.PlatformProfileLive do
   @protocols [
     {"OpenAI Responses", "responses"},
     {"OpenAI Chat Completions", "chat_completions"},
-    {"Anthropic Messages", "anthropic"}
+    {"Anthropic Messages", "anthropic"},
+    {"OpenAI Audio Transcriptions", "audio_transcriptions"}
   ]
 
   @impl true
@@ -188,7 +189,7 @@ defmodule SalixWeb.Dashboard.PlatformProfileLive do
     <div class="mx-auto max-w-6xl space-y-8">
       <div>
         <h1 class="text-2xl font-semibold tracking-tight">Platform Profiles</h1>
-        <p class="mt-2 text-sm text-neutral-500">API keys the platform pays for. They serve only the Comma model, whose calls are metered against the Workspace's credits; a model a member chose runs on the Workspace's own Profiles.</p>
+        <p class="mt-2 text-sm text-neutral-500">API keys the platform pays for. They serve only the Tilde model, whose calls are metered against the Workspace's credits; a model a member chose runs on the Workspace's own Profiles.</p>
       </div>
       <div :if={@page_error} role="alert" class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm"><p>{@page_error}</p><.button type="button" phx-click="retry">Retry</.button></div>
       <.table id="platform-profiles" rows={@profiles}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CommaSkill } from "@comma/core/api-schemas";
+import type { TildeSkill } from "@tilde/core/api-schemas";
 import {
   deriveMentionedSkills,
   detectMentionTrigger,
@@ -7,7 +7,7 @@ import {
   insertMention,
 } from "../mentions";
 
-const skills: CommaSkill[] = [
+const skills: TildeSkill[] = [
   skill("weekly-summary", "Weekly Summary", "Summarize meetings"),
   skill("code-review", "Code Review", "Review pull requests"),
   skill("code_review", "Code Review Underscore", "Underscore ids"),
@@ -76,7 +76,7 @@ describe("skill mention helpers", () => {
   });
 });
 
-function skill(skillId: string, name: string, description: string): CommaSkill {
+function skill(skillId: string, name: string, description: string): TildeSkill {
   return {
     skill_id: skillId,
     name,

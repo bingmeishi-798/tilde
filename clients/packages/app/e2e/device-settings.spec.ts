@@ -10,11 +10,11 @@ test("device cards keep connection and readiness separate and target management 
   await installBrowserTestSession(page, {
     apiBaseUrl,
     email: "devices-e2e@example.com",
-    token: "comma_sess_devices_e2e",
+    token: "tilde_sess_devices_e2e",
     userId: "usr_devices_e2e",
   });
   await page.addInitScript((id) => {
-    localStorage.setItem("comma.activeWorkspaceId", id);
+    localStorage.setItem("tilde.activeWorkspaceId", id);
   }, workspaceId);
   let access = "read";
   let deviceName = "office-mini";
@@ -51,13 +51,13 @@ test("device cards keep connection and readiness separate and target management 
       readiness_valid_until: validUntil,
     })),
   });
-  await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const headers = {
       "access-control-allow-credentials": "true",
       "access-control-allow-headers":
-        "authorization,content-type,x-comma-session-transport",
+        "authorization,content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
       "access-control-allow-origin":
         request.headers().origin ?? "http://127.0.0.1:4173",
@@ -68,13 +68,13 @@ test("device cards keep connection and readiness separate and target management 
       return;
     }
     let body: unknown = {};
-    if (path === "/v1/comma/workspaces") {
+    if (path === "/v1/tilde/workspaces") {
       body = { data: [{ id: workspaceId, group_id: "grp_devices_e2e", name: "Main" }] };
     } else if (path.endsWith("/stations/enrollments") && request.method() === "POST") {
       body = {
         token: "tok_e2e",
         command:
-          "curl -fsSL https://api.comma.test/stations/install.sh | sh -s -- tok_e2e",
+          "curl -fsSL https://api.tilde.test/stations/install.sh | sh -s -- tok_e2e",
         expires_at: 4_102_444_800,
       };
     } else if (path.endsWith("/probe") && request.method() === "POST") {
@@ -201,7 +201,7 @@ test("device cards keep connection and readiness separate and target management 
   ).toEqual([28, "8px", "12px"]);
   await expect(
     card
-      .locator(".comma-device__agent-status")
+      .locator(".tilde-device__agent-status")
       .getByText("Operations are disabled", { exact: true })
       .first()
   ).toBeVisible();
@@ -218,7 +218,7 @@ test("device cards keep connection and readiness separate and target management 
     .getByRole("article", { name: "Computer 1", exact: true });
   const firstCard = (await card.boundingBox())!;
   // The offline computers' panel lines up with the cards, after them.
-  const secondCard = (await panel.locator(".comma-devices__offline").boundingBox())!;
+  const secondCard = (await panel.locator(".tilde-devices__offline").boundingBox())!;
   expect(Math.round(secondCard.x)).toBe(Math.round(firstCard.x));
   expect(secondCard.y).toBeGreaterThanOrEqual(firstCard.y + firstCard.height);
 
@@ -244,7 +244,7 @@ test("device cards keep connection and readiness separate and target management 
   ).toContainText("Read");
   const title = panel.getByRole("heading", { name: "Devices", exact: true });
   const titlePosition = await title.boundingBox();
-  const viewport = panel.locator(".comma-scroll-area__viewport");
+  const viewport = panel.locator(".tilde-scroll-area__viewport");
   const scrollbar = panel.locator('[data-slot="scroll-area-scrollbar"]');
   const assertScrollbarPosition = async () => {
     const track = (await scrollbar.boundingBox())!;
@@ -290,20 +290,20 @@ test("device cards keep connection and readiness separate and target management 
   });
   await expect(card.getByRole("heading", { name: "office-mini" })).toBeInViewport();
   // A working agent says nothing; only Codex, signed out, says so.
-  await expect(card.locator(".comma-device__agent-status")).toHaveCount(1);
-  await expect(card.locator(".comma-device__agent-status")).toHaveText(
+  await expect(card.locator(".tilde-device__agent-status")).toHaveCount(1);
+  await expect(card.locator(".tilde-device__agent-status")).toHaveText(
     "Sign in required"
   );
   failRefresh = true;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(panel.getByRole("alert")).toBeVisible();
-  await expect(card.locator(".comma-device__agent-status")).toHaveCount(2);
+  await expect(card.locator(".tilde-device__agent-status")).toHaveCount(2);
   failRefresh = false;
   validUntil = Math.floor(Date.now() / 1000) - 1;
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await expect(
     card
-      .locator(".comma-device__agent-status")
+      .locator(".tilde-device__agent-status")
       .getByText("Check expired", { exact: true })
   ).toHaveCount(1);
   // The refresh dropped the page read when "Computer 18" scrolled into view.
@@ -367,7 +367,7 @@ test("device cards keep connection and readiness separate and target management 
   await panel.getByRole("button", { name: "Add device" }).click();
   const adding = page.getByRole("dialog", { name: "Add device" });
   await expect(adding.getByTestId("device-install-command")).toHaveText(
-    "curl -fsSL https://api.comma.test/stations/install.sh | sh -s -- tok_e2e"
+    "curl -fsSL https://api.tilde.test/stations/install.sh | sh -s -- tok_e2e"
   );
   await expect(adding.getByRole("button", { name: "Ask Router" })).toBeVisible();
 });

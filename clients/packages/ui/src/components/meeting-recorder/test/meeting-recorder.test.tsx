@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { MeetingRecorder, MeetingRecorderViewport } from "../index";
 import { formatMeetingRecorderDuration } from "../duration";
@@ -157,13 +157,13 @@ describe("MeetingRecorder", () => {
     render(
       <MeetingRecorder
         durationMs={2_712_000}
-        fileName="comma-recording.wav"
+        fileName="tilde-recording.wav"
         onClose={onClose}
         phase="saved"
       />
     );
     expect(screen.getByText("Recording saved")).toBeInTheDocument();
-    expect(screen.getByText("comma-recording.wav · 45:12")).toBeInTheDocument();
+    expect(screen.getByText("tilde-recording.wav · 45:12")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Show in Drive" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Open file" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
@@ -176,7 +176,7 @@ describe("MeetingRecorder", () => {
     render(
       <MeetingRecorder
         durationMs={2_712_000}
-        fileName="comma-recording.wav"
+        fileName="tilde-recording.wav"
         onOpenFile={onOpenFile}
         onRevealInDrive={onRevealInDrive}
         phase="saved"
@@ -189,7 +189,7 @@ describe("MeetingRecorder", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open file" }));
     expect(onOpenFile).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Recording saved")).toBeInTheDocument();
-    expect(screen.getByText("comma-recording.wav · 45:12")).toBeInTheDocument();
+    expect(screen.getByText("tilde-recording.wav · 45:12")).toBeInTheDocument();
   });
 
   it.each(["reveal", "open"] as const)(
@@ -225,7 +225,7 @@ describe("MeetingRecorder", () => {
     render(
       <MeetingRecorder
         fileActionError="The file could not be opened. Try again."
-        fileName="comma-recording.wav"
+        fileName="tilde-recording.wav"
         onOpenFile={onOpenFile}
         phase="saved"
       />

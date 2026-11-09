@@ -3,7 +3,7 @@ import {
   getNativeBridge,
   maxBrowserSidebarSessionsPerOwner,
   type BrowserSidebarState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   createContext,
   useCallback,
@@ -17,14 +17,14 @@ import {
   type RefObject,
 } from "react";
 import {
-  commaChatSidebarDefaultWidth,
-  commaChatSidebarMinWidth,
+  tildeChatSidebarDefaultWidth,
+  tildeChatSidebarMinWidth,
 } from "../shellGeometry";
 import {
   conversationFileSourceKey,
   type ConversationFileSource,
 } from "../../runtime-files/fileSources";
-import type { ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatParticipantStatus } from "@tilde/core/chat";
 
 export type ChatSidebarHost = {
   conversationId: string;
@@ -191,7 +191,7 @@ export type ChatSidebarContextValue = {
   openApp: (host: ChatSidebarHost, target: Omit<ChatSidebarAppPage, "id">) => void;
   registerHost: (
     host: ChatSidebarHost,
-    options?: { commaCenter?: boolean | undefined; owner?: object | undefined }
+    options?: { tildeCenter?: boolean | undefined; owner?: object | undefined }
   ) => () => void;
   /**
    * Marks the current route as one whose host is still loading. A sidebar the
@@ -251,12 +251,12 @@ type ChatSidebarWidthContextValue = {
 
 type ChatSidebarRegistry = {
   activeHost?: ChatSidebarHost | undefined;
-  commaCenterLineage: ReadonlySet<string>;
+  tildeCenterLineage: ReadonlySet<string>;
   openSessionKeys: ReadonlySet<string>;
   sessions: ReadonlyMap<string, ChatSidebarSession>;
 };
 
-const maxRememberedCommaLineageChats = 96;
+const maxRememberedTildeLineageChats = 96;
 const ChatSidebarContext = createContext<ChatSidebarContextValue | null>(null);
 const ChatSidebarActionsContext = createContext<ChatSidebarActions | null>(null);
 // Whether the sidebar is open changes only when it opens or closes: layout that
@@ -352,9 +352,9 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
   const pendingHostOwner = useRef<object | undefined>(undefined);
   const globalSidebarOwner = useRef<object | undefined>(undefined);
   const trailingRef = useRef<HTMLElement | null>(null);
-  const [width, setWidthState] = useState(commaChatSidebarDefaultWidth);
+  const [width, setWidthState] = useState(tildeChatSidebarDefaultWidth);
   const [registry, setRegistry] = useState<ChatSidebarRegistry>({
-    commaCenterLineage: new Set(),
+    tildeCenterLineage: new Set(),
     openSessionKeys: new Set(),
     sessions: new Map(),
   });
@@ -576,16 +576,16 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
         options?.owner !== undefined && options.owner === globalSidebarOwner.current;
       globalSidebarOwner.current = undefined;
       setRegistry((current) => {
-        const commaCenterLineage = options?.commaCenter
-          ? addLineage(current.commaCenterLineage, host)
-          : current.commaCenterLineage;
+        const tildeCenterLineage = options?.tildeCenter
+          ? addLineage(current.tildeCenterLineage, host)
+          : current.tildeCenterLineage;
         if (
           sameChatSidebarHost(current.activeHost, host) &&
-          commaCenterLineage === current.commaCenterLineage
+          tildeCenterLineage === current.tildeCenterLineage
         ) {
           return current;
         }
-        const next = { ...current, activeHost: host, commaCenterLineage };
+        const next = { ...current, activeHost: host, tildeCenterLineage };
         return adoptsGlobalSidebar ? adoptGlobalSidebar(next, host) : next;
       });
 
@@ -718,8 +718,8 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
       }));
       return {
         ...current,
-        commaCenterLineage: addLineage(
-          addLineage(current.commaCenterLineage, host),
+        tildeCenterLineage: addLineage(
+          addLineage(current.tildeCenterLineage, host),
           target
         ),
         openSessionKeys: openSidebarSession(current.openSessionKeys, sessions, host),
@@ -1475,7 +1475,7 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
     (nextWidth) => {
       // The upper bound is dynamic (product route minimum) and enforced by the
       // sidebar itself; keep the floor here.
-      setWidthState(Math.max(Math.round(nextWidth), commaChatSidebarMinWidth));
+      setWidthState(Math.max(Math.round(nextWidth), tildeChatSidebarMinWidth));
     },
     []
   );
@@ -1569,7 +1569,7 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
       activeHost: registry.activeHost,
       activeSession,
       canOpenChildChat: (host) =>
-        registry.commaCenterLineage.has(chatSidebarHostKey(host)),
+        registry.tildeCenterLineage.has(chatSidebarHostKey(host)),
       isOpen,
       nativeBrowserCapacityEpoch,
       nativeBrowserStates,
@@ -1581,7 +1581,7 @@ export function ChatSidebarProvider({ children }: { children: ReactNode }) {
       nativeBrowserCapacityEpoch,
       nativeBrowserStates,
       registry.activeHost,
-      registry.commaCenterLineage,
+      registry.tildeCenterLineage,
     ]
   );
   const widthValue = useMemo<ChatSidebarWidthContextValue>(
@@ -1647,7 +1647,7 @@ export function useChatSidebarOpen() {
  */
 export function useRegisterChatSidebarHost(
   host: ChatSidebarHost | undefined,
-  options?: { awaitingHost?: boolean | undefined; commaCenter?: boolean | undefined }
+  options?: { awaitingHost?: boolean | undefined; tildeCenter?: boolean | undefined }
 ) {
   const { registerHost, registerPendingHost } = useChatSidebarActions();
   const [owner] = useState(() => ({}));
@@ -1655,7 +1655,7 @@ export function useRegisterChatSidebarHost(
   const groupId = host?.groupId;
   const workspaceId = host?.workspaceId;
   const awaitingHost = options?.awaitingHost === true;
-  const commaCenter = options?.commaCenter === true;
+  const tildeCenter = options?.tildeCenter === true;
 
   useLayoutEffect(() => {
     if (!conversationId || !groupId || !workspaceId) {
@@ -1663,12 +1663,12 @@ export function useRegisterChatSidebarHost(
     }
     return registerHost(
       { conversationId, groupId, workspaceId },
-      { commaCenter, owner }
+      { tildeCenter, owner }
     );
   }, [
     awaitingHost,
     conversationId,
-    commaCenter,
+    tildeCenter,
     groupId,
     owner,
     registerHost,
@@ -1793,7 +1793,7 @@ function addLineage(
   const lineage = new Set(current);
   lineage.delete(key);
   lineage.add(key);
-  while (lineage.size > maxRememberedCommaLineageChats) {
+  while (lineage.size > maxRememberedTildeLineageChats) {
     const oldestKey = lineage.values().next().value;
     if (typeof oldestKey !== "string") break;
     lineage.delete(oldestKey);

@@ -1,8 +1,8 @@
 import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 import { browserNetworkArgs } from "../../../scripts/test-network-browser.mjs";
 
-const baseURL = process.env.COMMA_ADMIN_PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4175";
-const skipWebServer = process.env.COMMA_ADMIN_PLAYWRIGHT_SKIP_WEB_SERVER === "1";
+const baseURL = process.env.TILDE_ADMIN_PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:4175";
+const skipWebServer = process.env.TILDE_ADMIN_PLAYWRIGHT_SKIP_WEB_SERVER === "1";
 const reporter = process.env.CI
   ? ([
       ["github"],
@@ -67,7 +67,7 @@ export default defineConfig({
     : {
         webServer: {
           command:
-            "COMMA_BUILD_FLAVOR=dev pnpm exec vite preview --configLoader runner --host 127.0.0.1 --port 4175 --strictPort",
+            "TILDE_BUILD_FLAVOR=dev pnpm exec vite preview --configLoader runner --host 127.0.0.1 --port 4175 --strictPort",
           reuseExistingServer: false,
           stderr: "pipe" as const,
           stdout: "ignore" as const,

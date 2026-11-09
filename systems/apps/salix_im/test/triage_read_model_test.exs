@@ -262,7 +262,7 @@ defmodule SalixIM.TriageReadModelTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,
@@ -274,7 +274,7 @@ defmodule SalixIM.TriageReadModelTest do
     obligation_id = "triage-product-" <> Crypto.hex(run_id)
 
     payload = %{
-      "schema" => "comma.triage-product-obligation.v1",
+      "schema" => "tilde.triage-product-obligation.v1",
       "obligation_id" => obligation_id,
       "namespace" => "product-activity-read-model",
       "fence_key" => "triage/fence/#{run_id}",
@@ -535,7 +535,7 @@ defmodule SalixIM.TriageReadModelTest do
         namespace_key,
         reaction_run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => reaction_run_id,
           "authoritative" => true,
           "created_at" => 2,
@@ -1136,7 +1136,7 @@ defmodule SalixIM.TriageReadModelTest do
     thread_ts = Keyword.get(opts, :thread_ts, message_ts)
 
     receipt = %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => authority["connect_id"],
       "event_id" => event_id,
       "connect_generation" => authority["connect_generation"],
@@ -1170,7 +1170,7 @@ defmodule SalixIM.TriageReadModelTest do
           "thread_ts" => thread_ts
         },
         "endpoint_provenance" => %{
-          "schema" => "comma.slack-endpoint-provenance.v1",
+          "schema" => "tilde.slack-endpoint-provenance.v1",
           "captured_at_ms" => created_at,
           "callback_api_app_id" => authority["app_id"],
           "fast_path_bot_user_id" => authority["bot_user_id"],

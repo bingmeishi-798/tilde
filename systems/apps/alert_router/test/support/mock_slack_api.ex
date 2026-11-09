@@ -128,7 +128,7 @@ defmodule AlertRouter.MockSlackAPI do
 
   defp handle_request("/api/chat.getPermalink", _body, query, nil, state) do
     url =
-      "https://comma-test.slack.com/archives/#{query["channel"]}/p#{String.replace(query["message_ts"], ".", "")}"
+      "https://tilde-test.slack.com/archives/#{query["channel"]}/p#{String.replace(query["message_ts"], ".", "")}"
 
     {{200, %{"ok" => true, "permalink" => url}, []}, state}
   end

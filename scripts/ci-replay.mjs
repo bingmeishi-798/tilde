@@ -47,7 +47,7 @@ export const recordedEnv = [
   /^NODE_OPTIONS$/,
   /^REDIS(_TEST)?_URL$/,
   /^DATABASE_URL$/,
-  /^COMMA_[A-Z0-9_]+$/,
+  /^TILDE_[A-Z0-9_]+$/,
   /^E2E_[A-Z0-9_]+$/,
   /^PLAYWRIGHT_[A-Z0-9_]+$/,
 ];

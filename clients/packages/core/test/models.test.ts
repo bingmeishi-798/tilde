@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ModelsValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -14,7 +14,7 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "wsp_models";
-const base = `/v1/comma/workspaces/${WS}`;
+const base = `/v1/tilde/workspaces/${WS}`;
 const profilesPath = `${base}/subscription-accounts`;
 
 const catalog = {
@@ -121,10 +121,10 @@ function setup(
   state: { profiles: Json[]; taskModel?: Json; taskPlace?: Json; replyStyle?: string },
   host = new FakeHost()
 ) {
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: WS, group_id: "grp", name: "Main" }],
   });
-  host.api.on("GET", "/v1/comma/model-catalog", catalog);
+  host.api.on("GET", "/v1/tilde/model-catalog", catalog);
   host.api.on("GET", profilesPath, () =>
     json(200, { accounts: state.profiles, next: "" })
   );
@@ -221,7 +221,7 @@ describe("Settings › Model & API", () => {
       ["gpt-5.5", ["profile-codex", "profile-td"], false],
       ["local-llm", ["profile-td"], true],
     ]);
-    // The server leaves out the default place: Tasks run inside Comma's cloud.
+    // The server leaves out the default place: Tasks run inside Tilde's cloud.
     expect(value.agents).toEqual({
       workspace_id: WS,
       agents: { router },
@@ -236,7 +236,7 @@ describe("Settings › Model & API", () => {
     await t.time.pass(100);
     expect(page()).toMatchObject({ error: false, agents: { workspace_id: WS } });
 
-    t.api.on("GET", "/v1/comma/model-catalog", offline());
+    t.api.on("GET", "/v1/tilde/model-catalog", offline());
     const refreshed = t.client.call("models.refresh", {});
     await t.time.pass(100);
     await refreshed;
@@ -247,11 +247,11 @@ describe("Settings › Model & API", () => {
   it("reads once for a page refreshed as it opens, and again for a refresh after that read", async () => {
     const t = setup({ profiles: [codex] });
     const reads = () =>
-      ["/v1/comma/model-catalog", profilesPath, `${base}/agent-models`].map(
+      ["/v1/tilde/model-catalog", profilesPath, `${base}/agent-models`].map(
         (path) => t.api.seen("GET", path).length
       );
     // The page starts the topic, and its entry asks again while that read runs.
-    const release = t.api.hold("GET", "/v1/comma/model-catalog");
+    const release = t.api.hold("GET", "/v1/tilde/model-catalog");
     const page = t.watch<ModelsValue>({ topic: "models", prefer: WS });
     await t.time.pass(100);
     const entered = t.client.call("models.refresh", {});

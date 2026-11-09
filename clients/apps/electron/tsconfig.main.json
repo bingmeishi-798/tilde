@@ -6,22 +6,22 @@
     "tsBuildInfoFile": "../../../node_modules/.tmp/tsconfig.electron.main.tsbuildinfo",
     "types": ["node", "@electron-forge/plugin-vite/forge-vite-env"],
     "paths": {
-      "@comma/config": ["../../packages/config/src/index.ts"],
-      "@comma/core/contract": ["../../packages/core/src/contract.ts"],
-      "@comma/core/chat": ["../../packages/core/src/chat/public.ts"],
-      "@comma/core/markdown": ["../../packages/core/src/markdown/index.ts"],
-      "@comma/core/api-schemas": ["../../packages/core/src/comma/api-schemas.ts"],
-      "@comma/core/utility-protocol": [
+      "@tilde/config": ["../../packages/config/src/index.ts"],
+      "@tilde/core/contract": ["../../packages/core/src/contract.ts"],
+      "@tilde/core/chat": ["../../packages/core/src/chat/public.ts"],
+      "@tilde/core/markdown": ["../../packages/core/src/markdown/index.ts"],
+      "@tilde/core/api-schemas": ["../../packages/core/src/tilde/api-schemas.ts"],
+      "@tilde/core/utility-protocol": [
         "../../packages/core/src/hosts/utility-protocol.ts"
       ],
-      "@comma/i18n": ["../../packages/i18n/src/index.ts"],
-      "@comma/native-bridge": ["../../packages/native-bridge/src/index.ts"],
-      "@comma/session-contract": ["../../packages/session-contract/src/index.ts"],
-      "@comma/core-kernel": ["../../packages/core-kernel/src/index.ts"],
-      "@comma/core-kernel/client": ["../../packages/core-kernel/src/client/index.ts"],
-      "@comma/core-kernel/testing": ["../../packages/core-kernel/src/testing.ts"],
-      "@comma/core-kernel/node-sql": ["../../packages/core-kernel/src/node-sql.ts"],
-      "@comma/core-kernel/web-worker": [
+      "@tilde/i18n": ["../../packages/i18n/src/index.ts"],
+      "@tilde/native-bridge": ["../../packages/native-bridge/src/index.ts"],
+      "@tilde/session-contract": ["../../packages/session-contract/src/index.ts"],
+      "@tilde/core-kernel": ["../../packages/core-kernel/src/index.ts"],
+      "@tilde/core-kernel/client": ["../../packages/core-kernel/src/client/index.ts"],
+      "@tilde/core-kernel/testing": ["../../packages/core-kernel/src/testing.ts"],
+      "@tilde/core-kernel/node-sql": ["../../packages/core-kernel/src/node-sql.ts"],
+      "@tilde/core-kernel/web-worker": [
         "../../packages/core-kernel/src/worker/relay.ts"
       ]
     }

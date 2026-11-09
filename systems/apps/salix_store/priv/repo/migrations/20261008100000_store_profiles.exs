@@ -1,7 +1,7 @@
 defmodule SalixStore.Repo.Migrations.StoreProfiles do
   use Ecto.Migration
 
-  # An account is stored as the Profile Comma and its stations share
+  # An account is stored as the Profile Tilde and its stations share
   # (systems/profiles model.rs): `credential` and `source` for
   # `credential_kind` and `provider`, the address as `endpoint`, `protocol`
   # (chat_completions, responses, anthropic) and `auth`, the status as ok or

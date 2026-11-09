@@ -1,27 +1,27 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  CommaApp,
-  CommaClientSettingsI18nProvider,
-  CommaSessionHostProvider,
-  CommaWebClientSettingsProvider,
+  TildeApp,
+  TildeClientSettingsI18nProvider,
+  TildeSessionHostProvider,
+  TildeWebClientSettingsProvider,
   createCoreSessionHostController,
   defaultApiBaseUrl,
-  readWebCommaClientSettings,
-  startCommaAnalytics,
-  reportCommaClientError,
-  CommaAnalyticsLifecycle,
-} from "@comma/app";
-import { CoreProvider } from "@comma/core-client";
+  readWebTildeClientSettings,
+  startTildeAnalytics,
+  reportTildeClientError,
+  TildeAnalyticsLifecycle,
+} from "@tilde/app";
+import { CoreProvider } from "@tilde/core-client";
 import { connectWebCore } from "./connect-core";
-import { initializeCommaI18n, resolveLocalePreference } from "@comma/i18n";
-import { webNativeBridge } from "@comma/native-bridge";
-import "@comma/app/styles.css";
+import { initializeTildeI18n, resolveLocalePreference } from "@tilde/i18n";
+import { webNativeBridge } from "@tilde/native-bridge";
+import "@tilde/app/styles.css";
 
 const root = document.getElementById("root");
-const initialSettings = readWebCommaClientSettings();
+const initialSettings = readWebTildeClientSettings();
 const locale = resolveLocalePreference(initialSettings.localePreference);
-initializeCommaI18n([locale]);
+initializeTildeI18n([locale]);
 
 if (!root) {
   throw new Error("Root element was not found.");
@@ -29,20 +29,20 @@ if (!root) {
 
 // Each tab is a window of its own: its chat leases and presentation are its own in the shared core.
 const windowId = `web:${crypto.randomUUID()}`;
-globalThis.commaNative = {
+globalThis.tildeNative = {
   ...webNativeBridge,
   self: { role: "main-window", windowId },
 };
 
 const apiBaseUrl = defaultApiBaseUrl();
 const { core, dispose: disposeCore } = connectWebCore(apiBaseUrl, {
-  onFault: (error) => reportCommaClientError(error, "core_fault"),
+  onFault: (error) => reportTildeClientError(error, "core_fault"),
 });
 // The tab's channel to the core: what E2E drives.
-(globalThis as { commaCore?: typeof core }).commaCore = core;
+(globalThis as { tildeCore?: typeof core }).tildeCore = core;
 // The session is the core's: the page shows it and asks the core to change it.
 const sessionController = createCoreSessionHostController({ apiBaseUrl, core, locale });
-const stopAnalytics = startCommaAnalytics({
+const stopAnalytics = startTildeAnalytics({
   runtime: "web",
   lifecycle: sessionController.lifecycle,
 });
@@ -54,20 +54,20 @@ import.meta.hot?.dispose(() => {
 createRoot(root, {
   onUncaughtError: (error) => {
     console.error(error);
-    reportCommaClientError(error, "react_uncaught");
+    reportTildeClientError(error, "react_uncaught");
   },
 }).render(
   <StrictMode>
-    <CommaWebClientSettingsProvider initialSettings={initialSettings}>
-      <CommaClientSettingsI18nProvider>
-        <CommaSessionHostProvider controller={sessionController}>
+    <TildeWebClientSettingsProvider initialSettings={initialSettings}>
+      <TildeClientSettingsI18nProvider>
+        <TildeSessionHostProvider controller={sessionController}>
           <CoreProvider client={core}>
-            <CommaAnalyticsLifecycle>
-              <CommaApp />
-            </CommaAnalyticsLifecycle>
+            <TildeAnalyticsLifecycle>
+              <TildeApp />
+            </TildeAnalyticsLifecycle>
           </CoreProvider>
-        </CommaSessionHostProvider>
-      </CommaClientSettingsI18nProvider>
-    </CommaWebClientSettingsProvider>
+        </TildeSessionHostProvider>
+      </TildeClientSettingsI18nProvider>
+    </TildeWebClientSettingsProvider>
   </StrictMode>
 );

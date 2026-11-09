@@ -1,11 +1,11 @@
-# Comma Android agent rules
+# Tilde Android agent rules
 
 These rules apply to every change in `clients/apps/android`. The repository
 root `AGENTS.md` also applies.
 
 ## Scrolling
 
-- Every scrolling surface in the app must use the `:scroll` module (`surf.comma.android.scroll`).
+- Every scrolling surface in the app must use the `:scroll` module (`local.tilde.android.scroll`).
   This includes lists, whole pages, bottom sheets, and horizontal strips.
 - Do not use `android.widget.ScrollView`, `android.widget.HorizontalScrollView`,
   `androidx.core.widget.NestedScrollView`, or `androidx.recyclerview.widget.RecyclerView`

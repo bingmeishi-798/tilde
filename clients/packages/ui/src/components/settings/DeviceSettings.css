@@ -8,7 +8,7 @@
  * has --spacing-lg above and below its content. A section heading sits
  * --spacing-lg above its first row, closer than the hairline above it.
  */
-.comma-devices {
+.tilde-devices {
   --device-ink: var(--color-text-primary);
   --device-muted: var(--color-text-tertiary);
   --device-line: var(--color-border-primary);
@@ -26,21 +26,21 @@
   line-height: var(--text-sm--line-height);
   container-type: inline-size;
 }
-.comma-devices__column {
+.tilde-devices__column {
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
   /* Match the other settings pages' gutter so the title’s inset lines up. */
   padding: var(--spacing-3xl) var(--spacing-4xl);
 }
-.comma-devices__header {
+.tilde-devices__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--spacing-xs) var(--spacing-xl);
   padding-inline: var(--spacing-xl);
 }
-.comma-devices__header h1 {
+.tilde-devices__header h1 {
   margin: 0;
   font-size: var(--text-xl);
   line-height: var(--text-xl--line-height);
@@ -48,19 +48,19 @@
   letter-spacing: var(--text-xl--letter-spacing);
   overflow-wrap: anywhere;
 }
-.comma-devices__header p {
+.tilde-devices__header p {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--device-muted);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
-.comma-devices__list {
+.tilde-devices__list {
   margin-top: var(--spacing-3xl);
 }
-.comma-devices__summary,
-.comma-devices__notice,
-.comma-devices__explanation {
+.tilde-devices__summary,
+.tilde-devices__notice,
+.tilde-devices__explanation {
   display: block;
   margin: 0 0 var(--spacing-md);
   padding-inline: var(--spacing-xl);
@@ -68,39 +68,39 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-devices__notice[role="alert"] {
+.tilde-devices__notice[role="alert"] {
   color: var(--color-text-error-primary);
 }
-.comma-devices__explanation {
+.tilde-devices__explanation {
   margin: var(--spacing-3xl) 0 0;
 }
-.comma-devices__pagination {
+.tilde-devices__pagination {
   display: flex;
   justify-content: space-between;
   margin-top: var(--spacing-xl);
   padding-inline: var(--spacing-xl);
 }
-.comma-devices__grid {
+.tilde-devices__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--spacing-xl);
 }
 
-.comma-device {
+.tilde-device {
   min-width: 0;
   border: var(--device-hairline);
   border-radius: var(--radius-2xl);
   background: var(--color-main-panel-item-bg);
   overflow: hidden;
 }
-.comma-device__header {
+.tilde-device__header {
   display: flex;
   align-items: center;
   gap: var(--spacing-lg);
   padding: var(--spacing-xl);
 }
-.comma-device__icon {
+.tilde-device__icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,20 +111,20 @@
   background: var(--device-wash);
   color: var(--color-fg-secondary);
 }
-.comma-device__identity {
+.tilde-device__identity {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-xxs);
   min-width: 0;
 }
-.comma-device__name {
+.tilde-device__name {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--spacing-xs) var(--spacing-md);
 }
-.comma-device__name h3 {
+.tilde-device__name h3 {
   margin: 0;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
@@ -132,13 +132,13 @@
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
-.comma-device__identity p {
+.tilde-device__identity p {
   margin: 0;
   color: var(--device-muted);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-device__local {
+.tilde-device__local {
   padding-inline: var(--spacing-sm);
   border-radius: var(--radius-xs);
   background: var(--device-wash);
@@ -146,18 +146,18 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-device__trailing {
+.tilde-device__trailing {
   display: flex;
   align-items: center;
   flex-shrink: 0;
   gap: var(--spacing-xs);
 }
 /* The icon button's own padding hangs past the edge, so the icon sits on it. */
-.comma-device__menu {
+.tilde-device__menu {
   display: flex;
   margin-right: calc(-1 * var(--spacing-sm));
 }
-.comma-device__connection {
+.tilde-device__connection {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -165,7 +165,7 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-device__dot {
+.tilde-device__dot {
   width: var(--spacing-sm);
   height: var(--spacing-sm);
   border-radius: var(--radius-full);
@@ -174,37 +174,37 @@
 /* On a narrow page each card keeps the name its width and reports the
    connection under it. */
 @container (max-width: 480px) {
-  .comma-device__header {
+  .tilde-device__header {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
     row-gap: var(--spacing-xxs);
   }
-  .comma-device__icon {
+  .tilde-device__icon {
     grid-row: 1 / span 2;
   }
-  .comma-device__trailing {
+  .tilde-device__trailing {
     display: contents;
   }
-  .comma-device__connection {
+  .tilde-device__connection {
     grid-column: 2;
     grid-row: 2;
   }
-  .comma-device__menu {
+  .tilde-device__menu {
     grid-column: 3;
     grid-row: 1;
     /* Centred on the name's line. */
     margin-top: calc(-1 * var(--spacing-xs));
   }
 }
-.comma-device__connection[data-tone="warning"] {
+.tilde-device__connection[data-tone="warning"] {
   color: var(--color-text-warning-primary);
 }
-.comma-device__connection[data-tone="neutral"] {
+.tilde-device__connection[data-tone="neutral"] {
   color: var(--device-muted);
 }
 /* The details dialog: groups of label | value rows, each group one panel. */
-.comma-device-details {
+.tilde-device-details {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2xl);
@@ -212,62 +212,62 @@
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
-.comma-device-details h3 {
+.tilde-device-details h3 {
   margin: 0 0 var(--spacing-md);
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   font-weight: 500;
 }
-.comma-device-details__group:not(:first-of-type) {
+.tilde-device-details__group:not(:first-of-type) {
   margin-top: var(--spacing-md);
 }
-.comma-device-details__group {
+.tilde-device-details__group {
   border: var(--border-width-0-5) solid var(--color-border-primary);
   border-radius: var(--radius-xl);
   padding-inline: var(--spacing-lg);
 }
-.comma-device-details__head {
+.tilde-device-details__head {
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-xl);
   padding-block: var(--spacing-md);
   font-weight: 500;
 }
-.comma-device-details__status {
+.tilde-device-details__status {
   color: var(--color-text-tertiary);
   font-weight: 400;
 }
-.comma-device-details__note {
+.tilde-device-details__note {
   margin: 0 0 var(--spacing-md);
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-device-details__list {
+.tilde-device-details__list {
   margin: 0;
 }
-.comma-device-details__facts {
+.tilde-device-details__facts {
   border: var(--border-width-0-5) solid var(--color-border-primary);
   border-radius: var(--radius-xl);
   padding-inline: var(--spacing-lg);
 }
-.comma-device-details__row {
+.tilde-device-details__row {
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-xl);
   padding-block: var(--spacing-md);
 }
 /* Rows part with a hairline; selectors keep a class subject (no sibling combinator over plain elements). */
-.comma-device-details__row:not(:first-child),
-.comma-device-details__group .comma-device-details__list {
+.tilde-device-details__row:not(:first-child),
+.tilde-device-details__group .tilde-device-details__list {
   border-top: var(--border-width-0-5) solid var(--color-border-primary);
 }
-.comma-device-details__row dt {
+.tilde-device-details__row dt {
   flex-shrink: 0;
   color: var(--color-text-tertiary);
 }
-.comma-device-details__row dd {
+.tilde-device-details__row dd {
   min-width: 0;
   margin: 0;
   text-align: right;
@@ -275,12 +275,12 @@
 }
 
 /* A card section: a hairline, a heading and its rows. */
-.comma-device__section {
+.tilde-device__section {
   margin-inline: var(--spacing-xl);
   padding-block: var(--spacing-xs);
   border-top: var(--device-hairline);
 }
-.comma-device__section-title {
+.tilde-device__section-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -292,17 +292,17 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
-.comma-device__section-title h4 {
+.tilde-device__section-title h4 {
   margin: 0;
   font: inherit;
 }
-.comma-device__section-meta {
+.tilde-device__section-meta {
   display: flex;
   align-items: center;
   gap: var(--spacing-lg);
 }
 /* A button overhangs the heading's line, so the heading keeps one height. */
-.comma-device__note {
+.tilde-device__note {
   margin: 0;
   padding-top: var(--spacing-xs);
   color: var(--device-muted);
@@ -310,26 +310,26 @@
   line-height: var(--text-xs--line-height);
   overflow-wrap: anywhere;
 }
-.comma-device__note:last-child {
+.tilde-device__note:last-child {
   padding-bottom: var(--spacing-lg);
 }
-.comma-device__note[data-attention="true"] {
+.tilde-device__note[data-attention="true"] {
   color: var(--color-text-warning-primary);
 }
-.comma-device__note[role="alert"] {
+.tilde-device__note[role="alert"] {
   color: var(--color-text-error-primary);
 }
 
-.comma-device__agent {
+.tilde-device__agent {
   display: flex;
   align-items: center;
   gap: var(--spacing-lg);
   padding-block: var(--spacing-lg);
 }
-.comma-device__agent + .comma-device__agent {
+.tilde-device__agent + .tilde-device__agent {
   border-top: var(--device-hairline);
 }
-.comma-device__agent-mark {
+.tilde-device__agent-mark {
   display: grid;
   place-items: center;
   width: var(--spacing-4xl);
@@ -340,33 +340,33 @@
   background: var(--device-wash);
   color: var(--color-text-secondary);
 }
-.comma-device__agent-identity {
+.tilde-device__agent-identity {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-xxs);
   min-width: 0;
 }
-.comma-device__agent-identity .comma-device__agent-status {
+.tilde-device__agent-identity .tilde-device__agent-status {
   max-width: none;
   text-align: left;
 }
-.comma-device__agent-name {
+.tilde-device__agent-name {
   flex: 1;
   min-width: 0;
 }
-.comma-device__agent-identity {
+.tilde-device__agent-identity {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--spacing-xxs);
   min-width: 0;
 }
-.comma-device__agent-identity .comma-device__agent-status {
+.tilde-device__agent-identity .tilde-device__agent-status {
   max-width: none;
   text-align: left;
 }
-.comma-device__agent-name {
+.tilde-device__agent-name {
   flex: 1;
   min-width: 0;
   font-size: var(--text-sm);
@@ -374,7 +374,7 @@
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-.comma-device__agent-status {
+.tilde-device__agent-status {
   flex-shrink: 0;
   max-width: 45%;
   color: var(--device-muted);
@@ -382,15 +382,15 @@
   line-height: var(--text-xs--line-height);
   text-align: right;
 }
-.comma-device__agent-status[data-ready="true"] {
+.tilde-device__agent-status[data-ready="true"] {
   color: var(--device-green);
 }
-.comma-device__agent-status[data-attention="true"] {
+.tilde-device__agent-status[data-attention="true"] {
   color: var(--color-text-warning-primary);
 }
 
 /* Access: a row like an agent's under the agents, its choice at the trailing edge. */
-.comma-device__access {
+.tilde-device__access {
   margin-inline: var(--spacing-xl);
   border-top: var(--device-hairline);
 }
@@ -399,29 +399,29 @@
  * card parts it from the agents and access above, in place of its own inset
  * hairline.
  */
-.comma-device__sandbox {
+.tilde-device__sandbox {
   border-top: var(--device-hairline);
 }
-.comma-device__sandbox > .compute-node-summary {
+.tilde-device__sandbox > .compute-node-summary {
   border-top: 0;
 }
 /* Offline computers: one panel, one line each. */
-.comma-devices__offline {
+.tilde-devices__offline {
   border: var(--device-hairline);
   border-radius: var(--radius-2xl);
   background: var(--color-main-panel-item-bg);
   overflow: hidden;
 }
-.comma-device__row + .comma-device__row {
+.tilde-device__row + .tilde-device__row {
   border-top: var(--device-hairline);
 }
-.comma-device__row .comma-device__header {
+.tilde-device__row .tilde-device__header {
   padding-block: var(--spacing-lg);
 }
-.comma-device__row .comma-device__icon,
-.comma-device__row .comma-device__name {
+.tilde-device__row .tilde-device__icon,
+.tilde-device__row .tilde-device__name {
   color: var(--device-muted);
 }
-h2.comma-devices__summary {
+h2.tilde-devices__summary {
   font-weight: 500;
 }

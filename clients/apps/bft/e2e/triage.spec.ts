@@ -405,7 +405,7 @@ test("retired addresses open the Overview, which fits 900 px", async ({ page }) 
   });
   await expect(page).toHaveURL(/\/orgs\/acme\/triage\?agent=agt-1$/);
   await expect(
-    page.getByText("Comma could not verify the current AI evaluation status.")
+    page.getByText("Tilde could not verify the current AI evaluation status.")
   ).toBeVisible();
   await expect(page.locator("#triage-tasks")).toContainText("Change them in Settings");
   const overflow = await page.evaluate(

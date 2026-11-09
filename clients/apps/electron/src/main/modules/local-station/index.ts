@@ -17,7 +17,7 @@ import {
   type LocalStationAccounts,
   type LocalStationAccountTarget,
   type LocalStationSetAccountSourceInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "../../clock";
 import { NativeOperationError } from "../ipc/operation-error";
 

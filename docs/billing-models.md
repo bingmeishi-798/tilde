@@ -13,15 +13,15 @@ Redelivery locks every event except `processed`. Domain writes and that marker c
 Failed provider GETs roll back. Correct the cause and request redelivery. No sweep or delivery-progress guarantee exists.
 Reconciliation reads Stripe under Account and Subscription locks.
 
-Comma uses stable `comma_*` keys and provider sale metadata. Historical mappings resolve events.
-Monthly and yearly Prices share one Product per package. One nondefault Comma portal manages only payment methods, invoices, and cancellation.
+Tilde uses stable `tilde_*` keys and provider sale metadata. Historical mappings resolve events.
+Monthly and yearly Prices share one Product per package. One nondefault Tilde portal manages only payment methods, invoices, and cancellation.
 Changes keep the paid cadence. One downgrade target applies at renewal. Selecting the current tier clears it.
 Upgrades require Stripe invoice-preview confirmation, which clears the downgrade before payment.
 Failed payment keeps the current tier and does not restore the downgrade.
 `pending_if_incomplete` applies paid upgrades. Existing cancellation stays independent.
 A Subscription keeps one change request, key, and invoice mapping.
 Unknown results block different changes. Expired retries require exact evidence or actionable errors.
-Schedules contain the current phase and one target. Comma handles cancellation where the portal cannot cancel scheduled subscriptions.
+Schedules contain the current phase and one target. Tilde handles cancellation where the portal cannot cancel scheduled subscriptions.
 
 Only confirmed Stripe cash grants credits.
 Invoices select the positive subscription line, not line order or the latest display plan.
@@ -38,14 +38,14 @@ Internal subscription redemption starts in the current UTC calendar month. Month
 Each Cycle issues the package's monthly credits through the existing scheduler. Credits expire at that Cycle's end. The subscription does not renew beyond the redeemed term.
 Existing redemptions keep their recorded Cycles. Repair missing annual Cycles through the subscription command with the original redemption identity and month, after checking existing Cycles.
 
-## Comma BYOK
+## Tilde BYOK
 
 Dispatch and metering carry validated `credential_scope`.
 The [client core](../clients/packages/core/src/sign-in-loopback.ts) keeps provider Keys. No renderer receives a Key.
-Comma tenant-credential calls record `not_billable` usage and skip model-credit admission and charging. Platform calls keep charges and dispatch fee admission.
+Tilde tenant-credential calls record `not_billable` usage and skip model-credit admission and charging. Platform calls keep charges and dispatch fee admission.
 Model switches cannot exempt platform calls. Compute, storage, interaction budgets, tool authorization, and BFT billing are unchanged.
 
-Self-hosted Compose sets `COMMA_ENVIRONMENT=selfhost`. Workspace convergence issues one idempotent `unlimited_metered` grant through `BillingCore.Credits`.
+Self-hosted Compose sets `TILDE_ENVIRONMENT=selfhost`. Workspace convergence issues one idempotent `unlimited_metered` grant through `BillingCore.Credits`.
 Authorization and hosted billing are unchanged. Stripe is not needed. Instance owners pay providers.
 
 ## Default Router and Worker models
@@ -55,13 +55,13 @@ Following Agents use platform changes on their next round.
 An unset platform role has no model. Its following Agents fail until the platform configures that tier.
 BFT org admins limit choices with an allowed model list and copy per-role org defaults into new Agents ([BFT model settings](bridge-for-teams/design.md#model-settings)).
 
-## Free Comma Router models
+## Free Tilde Router models
 
-Comma Admin Billing owns a database-backed free Router list. It starts empty and holds at most 100 provider and SKU pairs.
+Tilde Admin Billing owns a database-backed free Router list. It starts empty and holds at most 100 provider and SKU pairs.
 Saves require authorization, confirmation, reason, and audit. Displayed revision checks prevent lost edits. Audits keep both lists.
 Files and environment variables cannot configure this policy.
 
-A matching Comma Router main-model call does not require a positive model-credit balance and does not debit credits.
+A matching Tilde Router main-model call does not require a positive model-credit balance and does not debit credits.
 The owner checks the actual Agent against the Workspace Router, tenant, and billing account.
 Workers, tools, auxiliary calls, compute, storage, account status, permissions, and interaction budgets keep their existing rules.
 Model selection and prices are unchanged. BYOK and subscription exemptions stay separate.
@@ -74,7 +74,7 @@ Raw usage stays available for cost analysis. No automatic cost valuation or dura
 
 ## Subscription accounts
 
-Workspace-owner APIs at `/v1/comma/workspaces/:workspace_id/subscription-accounts` expose AccountPool import, versioned update and delete, quota refresh and OAuth.
+Workspace-owner APIs at `/v1/tilde/workspaces/:workspace_id/subscription-accounts` expose AccountPool import, versioned update and delete, quota refresh and OAuth.
 The owner enforces tenant scope, encryption, versions, and OAuth ownership. Credential-free responses set `Cache-Control: no-store`.
 UI pages show 25 accounts, with no account or quota polling. JSON imports (BFT only) allow two megabytes and clear on category or workspace change or cancellation.
 
@@ -86,7 +86,7 @@ Pending attempts retry with the same key across reloads. Claude cannot reset.
 Reuse `request_id` for retries. A pending `reset_attempt` in the account response supplies the recovery key.
 Responses and Settings separate `outcome` from `quota_refreshed`. Refresh failure cannot undo a confirmed reset. Resets do not purchase credits.
 
-Pool calls record usage without Comma model-credit charges. Compute and storage charges remain.
+Pool calls record usage without Tilde model-credit charges. Compute and storage charges remain.
 Local key custody and worker setup are in [Development](development.md#local-subscription-setup).
 Agent handoff troubleshooting is in [Development](development.md#local-model-switching).
 

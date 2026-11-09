@@ -1,6 +1,6 @@
 import { TaskArchiveMenu } from "../task-workspace/TaskArchiveMenu";
-import { messages } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
+import { messages } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
 import { memo, type ReactNode } from "react";
 import { Badge } from "../Badge";
 import {
@@ -30,7 +30,7 @@ function HomeTaskCardImpl<T extends TaskSummaryViewModel>({
   onOpen,
   task,
 }: HomeTaskCardProps<T>) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const workerLabel =
     task.worker === "codex"
       ? messages.tasks_filter_worker_codex(undefined, { locale })

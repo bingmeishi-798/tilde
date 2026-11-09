@@ -12,14 +12,14 @@ defmodule SalixIM.Provider.Slack.ThreadRouteOwner do
   alias SalixIM.ProviderConnects
   alias SalixStore.{CasRecord, Crypto, Keys, ULID}
 
-  @schema "comma.slack-thread-route-owner.v4"
-  @legacy_schema "comma.slack-thread-route-owner.v2"
+  @schema "tilde.slack-thread-route-owner.v4"
+  @legacy_schema "tilde.slack-thread-route-owner.v2"
   @scope_keys ~w(tenant_id group_id connect_id connect_generation workspace_id channel_id root_thread_ts)
   @shared_scope_keys ~w(tenant_id group_id workspace_id channel_id root_thread_ts)
   @legacy_record_keys ["schema", "owner", "claim_identity", "claimed_at_ms" | @scope_keys]
   @record_keys ["effect", "schema", "owner", "claim_identity", "claimed_at_ms" | @scope_keys]
   @effect_keys ~w(schema identity reservation_identity state reserved_at_ms)
-  @effect_schema "comma.slack-thread-route-effect.v2"
+  @effect_schema "tilde.slack-thread-route-effect.v2"
   @effect_states ~w(reserved inflight)
   @verified_root_callback_keys ~w(provider_event_id callback_app_id workspace_id channel_id root_thread_ts)
   @owners %{
@@ -111,7 +111,7 @@ defmodule SalixIM.Provider.Slack.ThreadRouteOwner do
          true <- canonical_nonblank?(conversation_id) do
       {:ok,
        [
-         "comma.slack-task-thread-owner-claim.v1",
+         "tilde.slack-task-thread-owner-claim.v1",
          scope["tenant_id"],
          scope["group_id"],
          scope["connect_id"],
@@ -193,7 +193,7 @@ defmodule SalixIM.Provider.Slack.ThreadRouteOwner do
          {:ok, callback} <- validate_verified_root_callback(callback, scope) do
       identity =
         [
-          "comma.slack-root-callback-claim.v2",
+          "tilde.slack-root-callback-claim.v2",
           scope["tenant_id"],
           scope["group_id"],
           scope["connect_id"],
@@ -219,7 +219,7 @@ defmodule SalixIM.Provider.Slack.ThreadRouteOwner do
          true <- message_ts_us >= 0 do
       {:ok,
        [
-         "comma.slack-clickhouse-root-claim.v1",
+         "tilde.slack-clickhouse-root-claim.v1",
          scope["tenant_id"],
          scope["group_id"],
          scope["connect_id"],
@@ -491,7 +491,7 @@ defmodule SalixIM.Provider.Slack.ThreadRouteOwner do
         true ->
           reservation_identity =
             Crypto.hex([
-              "comma.slack-triage-effect-reservation.v1",
+              "tilde.slack-triage-effect-reservation.v1",
               effect_identity,
               ULID.generate()
             ])

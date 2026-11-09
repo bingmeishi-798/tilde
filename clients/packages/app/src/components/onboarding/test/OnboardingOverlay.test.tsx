@@ -1,6 +1,6 @@
-import { initializeCommaI18n, messages as commaMessages } from "@comma/i18n";
-import { defaultOpenCommaShortcut } from "@comma/native-bridge";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { initializeTildeI18n, messages as tildeMessages } from "@tilde/i18n";
+import { defaultOpenTildeShortcut } from "@tilde/native-bridge";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import {
   act,
   cleanup,
@@ -8,8 +8,8 @@ import {
   render,
   screen,
   within,
-} from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+} from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import {
@@ -83,7 +83,7 @@ function renderOverlay({
   };
   const view = (overrides: Partial<OnboardingOverlayProps>) => {
     const overlay = (
-      <CommaI18nProvider locale={locale}>
+      <TildeI18nProvider locale={locale}>
         <OnboardingOverlay
           initialStage="apps"
           plugins={apps()}
@@ -94,7 +94,7 @@ function renderOverlay({
           {...props}
           {...overrides}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     return strict ? <StrictMode>{overlay}</StrictMode> : overlay;
   };
@@ -115,7 +115,7 @@ async function pass(ms: number) {
 }
 /**
  * Runs the fake clock one timer at a time until `assertion` passes, for at
- * most ten seconds of it: Comma talks at its own pace, but no test waits
+ * most ten seconds of it: Tilde talks at its own pace, but no test waits
  * for it in real time.
  */
 async function eventually(assertion: () => void) {
@@ -151,11 +151,11 @@ const card = (question: string) =>
 /** A message in the thread, by its words. */
 const message = (text: string) =>
   until(() =>
-    screen.queryByText(text, { selector: ".comma-chat-user-bubble-content" })
+    screen.queryByText(text, { selector: ".tilde-chat-user-bubble-content" })
   );
-/** The label over each of Comma's groups of messages, in thread order. */
+/** The label over each of Tilde's groups of messages, in thread order. */
 const speakers = () =>
-  [...document.querySelectorAll(".comma-onboarding-thread__speaker")].map(
+  [...document.querySelectorAll(".tilde-onboarding-thread__speaker")].map(
     (label) => label.textContent
   );
 /** A press as assistive tech makes it, which needs no timer. */
@@ -165,18 +165,18 @@ const press = (control: HTMLElement) => act(() => control.click());
  * between events would otherwise wait on a timer nothing runs.
  */
 let user: ReturnType<typeof userEvent.setup>;
-/** While Comma talks, a click anywhere brings the rest of what it says at once. */
+/** While Tilde talks, a click anywhere brings the rest of what it says at once. */
 const hurry = async (name = "Continue") =>
   user.click(await until(() => screen.queryByRole("button", { name })));
 
-/** Comma's first line, once the intro has welcomed the user. */
+/** Tilde's first line, once the intro has welcomed the user. */
 const greeting =
   "I’m your Router. Tell me what needs doing, and I’ll split it into Tasks and hand them to Workers that work at the same time.";
 const appsQuestion =
   "Let’s start with your apps: connect the ones you work in, so I can work with your email, calendar, docs and code.";
 const nameQuestion = "Next, give me a name.";
 const macQuestion = "Last, let me work on this Mac. All optional.";
-/** What Comma says, after the naming, it does for the user from now on. */
+/** What Tilde says, after the naming, it does for the user from now on. */
 const routerRole =
   "From now on, bring me anything. I’ll break it into Tasks, hand them to the right Workers, keep an eye on progress and bring you the results. When a call is yours to make, I’ll ask.";
 
@@ -188,12 +188,12 @@ const soundElement = () => document.querySelector("audio")!;
  * inside the onboarding.
  */
 const threadLog = () =>
-  within(screen.getByRole("dialog", { name: "Welcome to Comma" })).getByRole("log");
+  within(screen.getByRole("dialog", { name: "Welcome to Tilde" })).getByRole("log");
 
 /** The step, once it has arrived and taken the focus. */
 const shortcutStep = async () => {
   await pass(500);
-  const step = screen.getByRole("group", { name: "Try Option + Comma" });
+  const step = screen.getByRole("group", { name: "Try Option + Tilde" });
   expect(step).toHaveFocus();
   return step;
 };
@@ -210,12 +210,12 @@ const keyUp = (target: HTMLElement, init: KeyboardEventInit) =>
   });
 const optionDown = { altKey: true, code: "AltLeft", key: "Alt" };
 const optionUp = { altKey: false, code: "AltLeft", key: "Alt" };
-const commaDown = { code: "Comma", key: "," };
+const tildeDown = { code: "Tilde", key: "," };
 
 describe("OnboardingOverlay", () => {
-  it("has every line Comma says worded in every voice, in both languages", () => {
+  it("has every line Tilde says worded in every voice, in both languages", () => {
     // A voice picked at random must never reach a line it has no wording for.
-    const catalog = commaMessages as unknown as Record<string, unknown>;
+    const catalog = tildeMessages as unknown as Record<string, unknown>;
     for (const key of onboardingVoicedKeys) {
       for (const voice of onboardingVoices) {
         const name = voice === "calm" ? key : `${key}_${voice}`;
@@ -228,11 +228,11 @@ describe("OnboardingOverlay", () => {
   let play: MockInstance<HTMLMediaElement["play"]>;
   let pause: MockInstance<HTMLMediaElement["pause"]>;
 
-  // Every test runs on the fake clock: Comma's pace between lines, the beats
+  // Every test runs on the fake clock: Tilde's pace between lines, the beats
   // before a reply and the light's sweep take no real time.
   beforeEach(() => {
     user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue(undefined);
   });
@@ -255,7 +255,7 @@ describe("OnboardingOverlay", () => {
       // While the screen dims, nothing is shown or reachable but Close.
       expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
       await pass(3000);
-      expect(screen.getByRole("heading", { name: "Welcome to Comma" })).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Welcome to Tilde" })).toBeVisible();
       const start = screen.getByRole("button", { name: "Start" });
       await pass(startAppears - 3000);
       expect(start).toHaveFocus();
@@ -270,13 +270,13 @@ describe("OnboardingOverlay", () => {
       await pass(100);
       expect(start).toBeDisabled();
       expect(screen.queryByText(greeting)).toBeNull();
-      // The mark moves up to head the conversation, then Comma talks.
+      // The mark moves up to head the conversation, then Tilde talks.
       await pass(1500);
       expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
       expect(
-        screen.getByText(greeting, { selector: ".comma-chat-user-bubble-content" })
+        screen.getByText(greeting, { selector: ".tilde-chat-user-bubble-content" })
       ).toBeInTheDocument();
-      expect(speakers()).toEqual(["Comma"]);
+      expect(speakers()).toEqual(["Tilde"]);
     });
 
     it("begins at once when Start is clicked", async () => {
@@ -286,13 +286,13 @@ describe("OnboardingOverlay", () => {
       const start = screen.getByRole("button", { name: "Start" });
       await press(start);
       expect(start).toBeDisabled();
-      // The mark stops, moves up to head the conversation, and Comma talks.
+      // The mark stops, moves up to head the conversation, and Tilde talks.
       await pass(1500);
 
       expect(
-        screen.getByText(greeting, { selector: ".comma-chat-user-bubble-content" })
+        screen.getByText(greeting, { selector: ".tilde-chat-user-bubble-content" })
       ).toBeInTheDocument();
-      expect(screen.queryByRole("heading", { name: "Welcome to Comma" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Welcome to Tilde" })).toBeNull();
     });
 
     it.each([
@@ -310,7 +310,7 @@ describe("OnboardingOverlay", () => {
         await pass(3000);
 
         expect(onExited).toHaveBeenCalledOnce();
-        expect(screen.queryByRole("heading", { name: "Comma is ready." })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Tilde is ready." })).toBeNull();
         expect(screen.queryByRole("button", { name: "Start chatting" })).toBeNull();
         expect(screen.queryByText(greeting)).toBeNull();
       }
@@ -399,7 +399,7 @@ describe("OnboardingOverlay", () => {
       const volume = button("Volume 100%");
       // One corner, the volume first: it reads, and is reached, before Close.
       const corner = [
-        ...volume.closest(".comma-onboarding__corner")!.querySelectorAll("button"),
+        ...volume.closest(".tilde-onboarding__corner")!.querySelectorAll("button"),
       ];
       expect(corner).toEqual([volume, button("Close onboarding")]);
       expect(soundElement().volume).toBe(1);
@@ -422,7 +422,7 @@ describe("OnboardingOverlay", () => {
     });
 
     it("mutes from M, except while a name is typed", async () => {
-      initializeCommaI18n(["zh-CN"]);
+      initializeTildeI18n(["zh-CN"]);
       renderOverlay({ initialStage: "name", locale: "zh-CN" });
       const nameCard = await card("接下来，给我起个名字吧。");
 
@@ -442,12 +442,12 @@ describe("OnboardingOverlay", () => {
     });
   });
 
-  it("greets as Comma in three lines, then asks for the apps with their card under the question", async () => {
+  it("greets as Tilde in three lines, then asks for the apps with their card under the question", async () => {
     renderOverlay({ initialStage: "greeting" });
 
     expect(await message(greeting)).toBeInTheDocument();
-    // An assistant without a name of its own is Comma, never "Router".
-    expect(speakers()).toEqual(["Comma"]);
+    // An assistant without a name of its own is Tilde, never "Router".
+    expect(speakers()).toEqual(["Tilde"]);
     expect(screen.queryByRole("group", { name: appsQuestion })).toBeNull();
 
     // A click anywhere sends the rest of the greeting and the question at once.
@@ -458,7 +458,7 @@ describe("OnboardingOverlay", () => {
     expect(
       within(appsCard).getByRole("button", { name: "Skip for now" })
     ).toBeEnabled();
-    expect(speakers()).toEqual(["Comma"]);
+    expect(speakers()).toEqual(["Tilde"]);
     // Three lines of greeting before the question; the intro said the welcome.
     expect(
       [...threadLog().querySelectorAll("p")].map((line) => line.textContent)
@@ -492,9 +492,9 @@ describe("OnboardingOverlay", () => {
     class Layout {
       constructor(private readonly report: ResizeObserverCallback) {}
       observe(target: Element) {
-        const height = target.matches(".comma-onboarding-app")
+        const height = target.matches(".tilde-onboarding-app")
           ? 66
-          : target.matches(".comma-onboarding-thread")
+          : target.matches(".tilde-onboarding-thread")
             ? listRoom + overThread
             : undefined;
         if (height === undefined) return;
@@ -546,7 +546,7 @@ describe("OnboardingOverlay", () => {
     ).toContain("Connected");
   });
 
-  it("replies with the apps connected, joined as the language joins them, and Comma answers", async () => {
+  it("replies with the apps connected, joined as the language joins them, and Tilde answers", async () => {
     const { onConnectPlugin, rerender } = renderOverlay();
     const appsCard = await card(appsQuestion);
 
@@ -559,7 +559,7 @@ describe("OnboardingOverlay", () => {
 
     expect(await message("Connected GitHub, Notion and Linear")).toBeInTheDocument();
     expect(
-      // Comma says what it does with the apps it knows.
+      // Tilde says what it does with the apps it knows.
       await message(
         "Great, GitHub, Notion and Linear connected. Each day I’ll round up GitHub issues and PRs that mention you, your Notion to-dos and drafts and Linear issues that mention you, and Workers can use them on your tasks."
       )
@@ -581,7 +581,7 @@ describe("OnboardingOverlay", () => {
     ).toBeInTheDocument();
   });
 
-  it("replies with the saved name, and Comma speaks under it from then on", async () => {
+  it("replies with the saved name, and Tilde speaks under it from then on", async () => {
     const { onSaveRouterName, rerender } = renderOverlay({
       initialStage: "name",
       renderPermissions: grants,
@@ -604,8 +604,8 @@ describe("OnboardingOverlay", () => {
     rerender({ routerName: "Atlas" });
     expect(await message("Atlas")).toBeInTheDocument();
     expect(await message("Atlas it is.")).toBeInTheDocument();
-    // What Comma said before keeps its name; what it says now carries the new one.
-    expect(speakers()).toEqual(["Comma", "Comma", "Atlas"]);
+    // What Tilde said before keeps its name; what it says now carries the new one.
+    expect(speakers()).toEqual(["Tilde", "Tilde", "Atlas"]);
     // Then, a bubble later, what the Router does from now on.
     await hurry();
     expect(await message(routerRole)).toBeInTheDocument();
@@ -621,7 +621,7 @@ describe("OnboardingOverlay", () => {
 
     expect(await message("Skip for now")).toBeInTheDocument();
     expect(
-      await message("I’ll go by Comma for now. You can rename me anytime in Settings.")
+      await message("I’ll go by Tilde for now. You can rename me anytime in Settings.")
     ).toBeInTheDocument();
     expect(onSaveRouterName).not.toHaveBeenCalled();
     // On the web the naming is the last exchange: after what the Router does,
@@ -634,7 +634,7 @@ describe("OnboardingOverlay", () => {
   });
 
   it("skips the name once one is typed too, keeping the name it had", async () => {
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     const { onSaveRouterName } = renderOverlay({
       initialStage: "name",
       locale: "zh-CN",
@@ -726,7 +726,7 @@ describe("OnboardingOverlay", () => {
     expect(await message("Juno")).toBeInTheDocument();
   });
 
-  it("never answers a card with the key that hurried Comma along", async () => {
+  it("never answers a card with the key that hurried Tilde along", async () => {
     const { onSaveRouterName } = renderOverlay({ initialStage: "greeting" });
     // Return pressed again and again: it hurries the greeting, then lands on
     // the apps card, which takes the focus itself rather than on Skip for now.
@@ -738,7 +738,7 @@ describe("OnboardingOverlay", () => {
     expect(screen.getByRole("group", { name: appsQuestion })).toBeInTheDocument();
     expect(
       screen.queryByText("Skip for now", {
-        selector: ".comma-chat-user-bubble-content",
+        selector: ".tilde-chat-user-bubble-content",
       })
     ).toBeNull();
 
@@ -815,7 +815,7 @@ describe("OnboardingOverlay", () => {
     });
     await card(macQuestion);
 
-    await user.click(button("Grants for Comma"));
+    await user.click(button("Grants for Tilde"));
 
     expect(await message("Allowed 2 of 3")).toBeInTheDocument();
     expect(
@@ -842,7 +842,7 @@ describe("OnboardingOverlay", () => {
     expect(
       await message("Got it. Now I can work on this Mac for you.")
     ).toBeInTheDocument();
-    // Comma reminds the user what is still off: the skipped apps and the
+    // Tilde reminds the user what is still off: the skipped apps and the
     // grant left unallowed.
     expect(
       await message(
@@ -872,7 +872,7 @@ describe("OnboardingOverlay", () => {
     await eventually(() => expect(onExited).toHaveBeenCalledTimes(1));
   });
 
-  it("closes from Close during the greeting: Comma says no more and the onboarding leaves", async () => {
+  it("closes from Close during the greeting: Tilde says no more and the onboarding leaves", async () => {
     const { onComplete, onExited, onSaveRouterName } = renderOverlay({
       initialStage: "greeting",
     });
@@ -883,19 +883,19 @@ describe("OnboardingOverlay", () => {
 
     await eventually(() => expect(onExited).toHaveBeenCalledOnce());
     expect(screen.queryByText("No group chats", { exact: false })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Comma is ready." })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Tilde is ready." })).toBeNull();
     expect(onSaveRouterName).not.toHaveBeenCalled();
   });
 
-  describe("Open Comma shortcut", () => {
-    const shortcut = defaultOpenCommaShortcut;
+  describe("Open Tilde shortcut", () => {
+    const shortcut = defaultOpenTildeShortcut;
     // The keys as a Mac prints them (Windows': onboardingShortcutKeys.test.ts).
     beforeEach(() => {
       vi.spyOn(window.navigator, "platform", "get").mockReturnValue("MacIntel");
     });
-    const done = "You’ve got it. Press it anytime to bring up Comma.";
+    const done = "You’ve got it. Press it anytime to bring up Tilde.";
 
-    it("steps the conversation back for the shortcut once Comma's last line has landed", async () => {
+    it("steps the conversation back for the shortcut once Tilde's last line has landed", async () => {
       renderOverlay({
         initialStage: "permissions",
         openShortcut: shortcut,
@@ -911,15 +911,15 @@ describe("OnboardingOverlay", () => {
       // Not the welcome page: the last step, named by its title and read
       // with its words and the shortcut spelled out.
       const step = await until(() =>
-        screen.queryByRole("group", { name: "Try Option + Comma" })
+        screen.queryByRole("group", { name: "Try Option + Tilde" })
       );
       expect(step).toHaveAccessibleDescription(
-        "Last step Press it anytime to bring up Comma, wherever you are. Press Option and Comma together."
+        "Last step Press it anytime to bring up Tilde, wherever you are. Press Option and Tilde together."
       );
       await eventually(() => expect(step).toHaveFocus());
       // The conversation stepped back: no longer read, nor reachable.
       expect(
-        within(screen.getByRole("dialog", { name: "Welcome to Comma" })).queryByRole(
+        within(screen.getByRole("dialog", { name: "Welcome to Tilde" })).queryByRole(
           "log"
         )
       ).toBeNull();
@@ -954,7 +954,7 @@ describe("OnboardingOverlay", () => {
 
       await keyDown(step, { code: "KeyY", key: "y" });
       expect(status(step)).toHaveTextContent(
-        "That’s not it. Press Option and Comma together."
+        "That’s not it. Press Option and Tilde together."
       );
       // Another wrong key is said again, in place of the first.
       const said = status(step).firstElementChild;
@@ -976,8 +976,8 @@ describe("OnboardingOverlay", () => {
       });
       const step = await shortcutStep();
 
-      // Comma first, then Option.
-      await keyDown(step, commaDown);
+      // Tilde first, then Option.
+      await keyDown(step, tildeDown);
       expect(status(step)).toBeEmptyDOMElement();
       await keyDown(step, optionDown);
       expect(status(step)).toHaveTextContent(done);
@@ -1001,11 +1001,11 @@ describe("OnboardingOverlay", () => {
       });
       const step = await shortcutStep();
 
-      // Option pressed and let go, then Comma on its own: neither is a wrong key.
+      // Option pressed and let go, then Tilde on its own: neither is a wrong key.
       await keyDown(step, optionDown);
       await keyUp(step, optionUp);
       expect(status(step)).toBeEmptyDOMElement();
-      await keyDown(step, commaDown);
+      await keyDown(step, tildeDown);
       expect(status(step)).toHaveTextContent(done);
     });
 
@@ -1020,9 +1020,9 @@ describe("OnboardingOverlay", () => {
 
       await keyDown(step, { code: "KeyY", key: "y" });
       expect(status(step)).toHaveTextContent(
-        "That’s not it. Press Option and Comma together."
+        "That’s not it. Press Option and Tilde together."
       );
-      await keyDown(step, commaDown);
+      await keyDown(step, tildeDown);
       await keyDown(step, optionDown);
       expect(status(step)).toHaveTextContent(done);
     });
@@ -1037,7 +1037,7 @@ describe("OnboardingOverlay", () => {
 
       await press(within(step).getByRole("button", { name: "Skip" }));
       await pass(2000);
-      expect(screen.getByRole("heading", { name: "Comma is ready." })).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Tilde is ready." })).toBeVisible();
       expect(onComplete).not.toHaveBeenCalled();
     });
 
@@ -1051,13 +1051,13 @@ describe("OnboardingOverlay", () => {
 
       rerender({ openShortcut: undefined });
       await pass(2000);
-      expect(screen.getByRole("heading", { name: "Comma is ready." })).toBeVisible();
-      expect(screen.queryByRole("group", { name: "Try Option + Comma" })).toBeNull();
+      expect(screen.getByRole("heading", { name: "Tilde is ready." })).toBeVisible();
+      expect(screen.queryByRole("group", { name: "Try Option + Tilde" })).toBeNull();
     });
   });
 
   it("sets Chinese copy around a Chinese name, and joins app names as Chinese does", async () => {
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     renderOverlay({
       initialStage: "after-name",
       initialResults: {

@@ -1,9 +1,9 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { CreatedSecretPanel } from "@comma/ui/components/settings";
-import { Dialog } from "@comma/ui/components/dialog";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { CreatedSecretPanel } from "@tilde/ui/components/settings";
+import { Dialog } from "@tilde/ui/components/dialog";
 import { useState } from "react";
 import { nativePlatformClipboard } from "../../nativePlatformActions";
-import type { VoiceKeyCreated as CommaVoiceApiKeyCreated } from "@comma/core-client";
+import type { VoiceKeyCreated as TildeVoiceApiKeyCreated } from "@tilde/core-client";
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 const PIN = /^\d{4,8}$/;
@@ -13,26 +13,26 @@ export function isE164(value: string): boolean {
 }
 
 /** Where the copyable example keeps a new voice key. */
-const VOICE_KEY_FILE = "~/.comma-voice-key";
+const VOICE_KEY_FILE = "~/.tilde-voice-key";
 
 /**
- * The `comma-voice` commands a person pastes to try a new key. The key goes to a
+ * The `tilde-voice` commands a person pastes to try a new key. The key goes to a
  * file only its owner can read and reaches the CLI through `--key-file`, so it
- * is in no `comma-voice` command line or environment. The Salix base URL and
+ * is in no `tilde-voice` command line or environment. The Salix base URL and
  * the Group id come from the server-built readiness URL, whose path names the
  * Group.
  */
-export function voiceKeyExample(created: CommaVoiceApiKeyCreated): string {
+export function voiceKeyExample(created: TildeVoiceApiKeyCreated): string {
   const match = /^(.*)\/v1\/agent-groups\/([^/]+)\/voice$/.exec(
     created.readiness_url ?? ""
   );
   const server = match?.[1] ?? "<salix-base-url>";
   const group = match?.[2] ? decodeURIComponent(match[2]) : "<group-id>";
   return [
-    `export COMMA_VOICE_SERVER='${server}'`,
-    `export COMMA_VOICE_GROUP='${group}'`,
+    `export TILDE_VOICE_SERVER='${server}'`,
+    `export TILDE_VOICE_GROUP='${group}'`,
     `(umask 077; printf '%s' '${created.key}' > ${VOICE_KEY_FILE})`,
-    `comma-voice check --key-file ${VOICE_KEY_FILE} && comma-voice call --key-file ${VOICE_KEY_FILE}`,
+    `tilde-voice check --key-file ${VOICE_KEY_FILE} && tilde-voice call --key-file ${VOICE_KEY_FILE}`,
   ].join("\n");
 }
 
@@ -41,10 +41,10 @@ export function CreatedVoiceKeyPanel({
   created,
   onDismiss,
 }: {
-  created: CommaVoiceApiKeyCreated;
+  created: TildeVoiceApiKeyCreated;
   onDismiss: () => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <CreatedSecretPanel
       badge={m.settings_inbound_api_shown_once()}
@@ -122,7 +122,7 @@ function VoiceDialogBody({
   onDeleteKey,
   onCreateCustomVoice,
 }: VoiceDialogProps) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [draft, setDraft] = useState(dialog.kind === "rename-key" ? dialog.name : "");
   const value = draft.trim();
   const cancel = {

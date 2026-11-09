@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useCall, type CallFn } from "@comma/core-client";
-import type { CommaConversationKind } from "@comma/core/api-schemas";
-import type { ChatMessage } from "@comma/core/chat";
+import { useCall, type CallFn } from "@tilde/core-client";
+import type { TildeConversationKind } from "@tilde/core/api-schemas";
+import type { ChatMessage } from "@tilde/core/chat";
 import type { ReplyChainReveal } from "./useReplyChainHighlight";
 
 export type PendingHistoryReveal = {
@@ -21,7 +21,7 @@ export function useReplyHistory({
   /** The transcript reads the core's live data; a static one loads no earlier messages. */
   live: boolean;
   conversationId: string | undefined;
-  conversationKind: CommaConversationKind;
+  conversationKind: TildeConversationKind;
   currentMessages: ChatMessage[];
   groupId: string;
   historyScope: string;

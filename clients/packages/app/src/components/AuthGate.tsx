@@ -1,4 +1,4 @@
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   useCallback,
   useEffect,
@@ -8,22 +8,22 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useCommaI18n, useCommaMessages } from "@comma/i18n/react";
+import { useTildeI18n, useTildeMessages } from "@tilde/i18n/react";
 import {
   sessionExpectation,
   sessionPrincipalKind,
   sessionProductLease,
-} from "@comma/session-contract";
-import { Button } from "@comma/ui/components/Button";
-import { Text } from "@comma/ui/components/Text";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/session-contract";
+import { Button } from "@tilde/ui/components/Button";
+import { Text } from "@tilde/ui/components/Text";
+import { toast } from "@tilde/ui/components/toast";
 import {
   useSessionHostController,
   useSessionLifecycleSnapshot,
 } from "../session/react";
-import { useCall, useTopic } from "@comma/core-client";
-import { supportedLocales } from "@comma/i18n";
-import { CommaAuthContext, type CommaAuthContextValue } from "./auth-context";
+import { useCall, useTopic } from "@tilde/core-client";
+import { supportedLocales } from "@tilde/i18n";
+import { TildeAuthContext, type TildeAuthContextValue } from "./auth-context";
 import { LoginScreen } from "./LoginScreen";
 import { miniAppLinkTokenFromLocation } from "../miniAppLink";
 import type { SessionHostController } from "../session/controller";
@@ -34,7 +34,7 @@ import {
   peekOauthResumeHandle,
 } from "./oauth-resume";
 
-export function CommaAuthGate({
+export function TildeAuthGate({
   children,
   signedOutFallback,
   localManagementEntry,
@@ -43,7 +43,7 @@ export function CommaAuthGate({
   signedOutFallback?: ReactNode;
   localManagementEntry?: ReactNode;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const controller = useSessionHostController();
   const snapshot = useSessionLifecycleSnapshot(controller.lifecycle);
   const isGuest =
@@ -98,7 +98,7 @@ export function CommaAuthGate({
   // flag is up and the session is signed in, the render below shows
   // only the interstitial — the product tree must not mount and no
   // product/profile request may fire before the navigation starts
-  // (a mounted product tree would POST /v1/comma/me/bootstrap, which
+  // (a mounted product tree would POST /v1/tilde/me/bootstrap, which
   // provisions a default Workspace the RP-only user never asked for).
   const oauthResumeStartedRef = useRef(false);
 
@@ -145,7 +145,7 @@ export function CommaAuthGate({
 
   // The app language is an account setting. A signed-in device follows the
   // account; an account without one takes this device's current language once.
-  const { locale, localePreference, setLocalePreference } = useCommaI18n();
+  const { locale, localePreference, setLocalePreference } = useTildeI18n();
   const accountLocale = supportedLocales.find((l) => l === profile?.locale);
   const profileLoaded = profile !== undefined;
   // Offered once per account.
@@ -192,7 +192,7 @@ export function CommaAuthGate({
     }
   }, [messages, signedInEmail, signedInUserId, snapshot.phase]);
 
-  const contextValue = useMemo<CommaAuthContextValue | undefined>(() => {
+  const contextValue = useMemo<TildeAuthContextValue | undefined>(() => {
     if (snapshot.phase !== "signed_in" || !sessionTransport) {
       return undefined;
     }
@@ -280,9 +280,9 @@ export function CommaAuthGate({
 
   if (contextValue) {
     return (
-      <CommaAuthContext.Provider key={contextValue.userId} value={contextValue}>
+      <TildeAuthContext.Provider key={contextValue.userId} value={contextValue}>
         {children}
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     );
   }
 
@@ -312,7 +312,7 @@ export function CommaAuthGate({
 // The client core runs one recovery burst for every window (its clock, its delays): the window shows a spinner until
 // the core says the burst is spent. A retry or the network coming back asks the core to start a new one.
 function ConnectionRecovery({ controller }: { controller: SessionHostController }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const exhausted =
     useSyncExternalStore(
       controller.connectionRecovery.subscribe,
@@ -375,7 +375,7 @@ function SessionRecoveryScreen({
   message: string;
   onRetry: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <main className="app-login-shell">
@@ -405,7 +405,7 @@ function SessionRecoveryScreen({
 
 function sessionProblemMessage(
   code: string,
-  messages: ReturnType<typeof useCommaMessages>
+  messages: ReturnType<typeof useTildeMessages>
 ) {
   switch (code) {
     case "session_probe_unavailable":
@@ -420,4 +420,4 @@ function sessionProblemMessage(
   }
 }
 
-export { useCommaAuth, type CommaAuthContextValue } from "./auth-context";
+export { useTildeAuth, type TildeAuthContextValue } from "./auth-context";

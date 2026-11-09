@@ -1,12 +1,12 @@
-import { act, render, renderHook, screen, within } from "@comma/test-utils/render";
+import { act, render, renderHook, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   computeNodeProblemSchema,
   type ComputeNodeState,
   type HostMaintenanceState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 // The local compute card over a scripted node owner and maintenance owner.
 
@@ -22,7 +22,7 @@ const mock = vi.hoisted(() => ({
   remove: vi.fn(),
   reset: vi.fn(),
 }));
-vi.mock("@comma/native-bridge", async (original) => ({
+vi.mock("@tilde/native-bridge", async (original) => ({
   ...(await original<object>()),
   getNativeBridge: () => bridge,
 }));
@@ -312,7 +312,7 @@ it("shows where a failed maintenance stopped, why, and the progress of its retry
     },
   };
   const reason =
-    "Comma could not stop the components. Select Continue maintenance to try again.";
+    "Tilde could not stop the components. Select Continue maintenance to try again.";
   mock.host = failedReset;
   let finish!: (state: HostMaintenanceState) => void;
   mock.resume.mockImplementation(
@@ -530,7 +530,7 @@ it("keeps diagnostics and raw errors off the main card and collapsed in local se
 it("has a message for every problem code Main publishes", async () => {
   const { computeProblemMessage } =
     await vi.importActual<typeof import("../useComputeNode")>("../useComputeNode");
-  const { result } = renderHook(() => useCommaMessages());
+  const { result } = renderHook(() => useTildeMessages());
   const texts = computeNodeProblemSchema.options.map((code) =>
     computeProblemMessage(code, result.current)
   );

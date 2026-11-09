@@ -50,7 +50,7 @@
           {
             "text": "Alex needs approval for the one-month $120 contract tomorrow at 17:00.",
             "source": "mail://contract/1",
-            "actor": "comma"
+            "actor": "tilde"
           }
         ],
         "mail": {
@@ -100,7 +100,7 @@
           {
             "text": "Approval is needed tomorrow.",
             "source": "mail://contract/1",
-            "actor": "comma"
+            "actor": "tilde"
           }
         ],
         "mail": {

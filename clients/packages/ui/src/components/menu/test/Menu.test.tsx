@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
-import { motionDuration } from "@comma/ui/tokens";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
+import { motionDuration } from "@tilde/ui/tokens";
 import { Button } from "../../Button";
 import {
   Menu,
@@ -431,7 +431,7 @@ describe('MenuItem selectionIndicator="check"', () => {
     );
     expect(indicators).toHaveLength(2);
     expect(indicators[0]).not.toHaveClass("invisible");
-    expect(indicators[0]?.querySelector("[data-comma-icon]")).not.toBeNull();
+    expect(indicators[0]?.querySelector("[data-tilde-icon]")).not.toBeNull();
     // The unselected row keeps the slot so labels stay aligned.
     expect(indicators[1]).toHaveClass("invisible");
     expect(container.querySelector('[data-slot="checkbox-control"]')).toBeNull();

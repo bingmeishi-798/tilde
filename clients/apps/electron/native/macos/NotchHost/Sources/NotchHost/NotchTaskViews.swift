@@ -17,7 +17,7 @@ private enum NotchTaskMetrics {
     }
 }
 
-struct CommaNotchActivityLeadingSlotView: View {
+struct TildeNotchActivityLeadingSlotView: View {
     /// Narrower than this, a title shows too few letters to read; the Notch
     /// keeps its activity mark alone. The Settings preview uses the same line.
     private static let minimumTitleWidth: CGFloat = 36
@@ -30,13 +30,13 @@ struct CommaNotchActivityLeadingSlotView: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var rotation = CommaNotchTaskRotation()
-    let tasks: [CommaNotchScenePayloadTask]
+    @State private var rotation = TildeNotchTaskRotation()
+    let tasks: [TildeNotchScenePayloadTask]
     /// Changes with each notification; the newest Task then comes to the front.
     let notificationSequence: Int
     let availableWidth: CGFloat
 
-    private var currentTask: CommaNotchScenePayloadTask? {
+    private var currentTask: TildeNotchScenePayloadTask? {
         tasks.first { $0.id == rotation.currentTaskID } ?? tasks.first
     }
 
@@ -54,7 +54,7 @@ struct CommaNotchActivityLeadingSlotView: View {
             ZStack {
                 Group {
                     if currentTask?.status == .inProgress {
-                        CommaNotchLogoAnimation()
+                        TildeNotchLogoAnimation()
                             .frame(width: 14, height: 14)
                     } else {
                         Image(systemName: currentTask?.status == .sent ? "checkmark.circle" : "exclamationmark.circle")
@@ -63,7 +63,7 @@ struct CommaNotchActivityLeadingSlotView: View {
                     }
                 }
                 .id(currentTask?.status)
-                .transition(reduceMotion ? .opacity : .commaStateSwap)
+                .transition(reduceMotion ? .opacity : .tildeStateSwap)
             }
             .frame(width: 20, height: 18)
             .animation(Self.textSwap(reduceMotion), value: currentTask?.status)
@@ -71,7 +71,7 @@ struct CommaNotchActivityLeadingSlotView: View {
             if showsTitle {
                 ZStack(alignment: .leading) {
                     if let task = currentTask {
-                        CommaNotchTitleText(
+                        TildeNotchTitleText(
                             text: task.title,
                             running: task.status == .inProgress,
                             font: .system(size: 12, weight: .semibold, design: .rounded)
@@ -111,7 +111,7 @@ struct CommaNotchActivityLeadingSlotView: View {
             guard tasks.count > 1 else { return }
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: .seconds(CommaNotchTaskRotation.interval))
+                    try await Task.sleep(for: .seconds(TildeNotchTaskRotation.interval))
                 } catch {
                     return
                 }
@@ -122,26 +122,26 @@ struct CommaNotchActivityLeadingSlotView: View {
     }
 }
 
-extension CommaNotchActivityLeadingSlotView {
+extension TildeNotchActivityLeadingSlotView {
     static func textSwap(_ reduceMotion: Bool) -> Animation {
         reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.35, dampingFraction: 1)
     }
 }
 
-struct CommaNotchActivityTrailingSlotView: View {
+struct TildeNotchActivityTrailingSlotView: View {
     let count: Int
     let availableWidth: CGFloat
 
     var body: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            CommaNotchRollingNumberText(number: count)
+            TildeNotchRollingNumberText(number: count)
         }
         .frame(width: availableWidth, alignment: .trailing)
     }
 }
 
-private struct CommaNotchRollingNumberText: View {
+private struct TildeNotchRollingNumberText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let number: Int
 
@@ -153,8 +153,8 @@ private struct CommaNotchRollingNumberText: View {
             .fixedSize()
             .id(number)
             .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .commaBlurFromBottom,
-                removal: .commaBlurToTop
+                insertion: .tildeBlurFromBottom,
+                removal: .tildeBlurToTop
             ))
             .animation(
                 reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.35),
@@ -163,9 +163,9 @@ private struct CommaNotchRollingNumberText: View {
     }
 }
 
-struct CommaNotchTasksView: View {
+struct TildeNotchTasksView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let tasks: [CommaNotchScenePayloadTask]
+    let tasks: [TildeNotchScenePayloadTask]
     let listTitle: String
     let listSubtitle: String
     let openChatLabel: String
@@ -188,12 +188,12 @@ struct CommaNotchTasksView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: NotchTaskMetrics.listItemSpacing) {
                     ForEach(tasks, id: \.id) { task in
-                        CommaNotchTaskCardView(
+                        TildeNotchTaskCardView(
                             task: task,
                             openChatLabel: openChatLabel,
                             onOpen: { onOpen(task.id) }
                         )
-                        .transition(reduceMotion ? .opacity : .commaTaskCardMutation)
+                        .transition(reduceMotion ? .opacity : .tildeTaskCardMutation)
                     }
                 }
                 .padding(.bottom, NotchTaskMetrics.listBottomInset)
@@ -242,9 +242,9 @@ struct CommaNotchTasksView: View {
     }
 }
 
-private struct CommaNotchTaskCardView: View {
+private struct TildeNotchTaskCardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let task: CommaNotchScenePayloadTask
+    let task: TildeNotchScenePayloadTask
     let openChatLabel: String
     let onOpen: () -> Void
 
@@ -267,20 +267,20 @@ private struct CommaNotchTaskCardView: View {
                             }
                         }
                         .id(task.status)
-                        .transition(reduceMotion ? .opacity : .commaStateSwap)
+                        .transition(reduceMotion ? .opacity : .tildeStateSwap)
                     }
                     .frame(width: 24, height: 24)
-                    .animation(CommaNotchActivityLeadingSlotView.textSwap(reduceMotion), value: task.status)
+                    .animation(TildeNotchActivityLeadingSlotView.textSwap(reduceMotion), value: task.status)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        CommaNotchTitleText(
+                        TildeNotchTitleText(
                             text: task.title,
                             running: task.status == .inProgress,
                             font: .system(size: 12, weight: .medium)
                         )
 
                         if !task.subtitle.isEmpty {
-                            CommaNotchTaskStepText(text: task.subtitle)
+                            TildeNotchTaskStepText(text: task.subtitle)
                         }
                     }
                     .layoutPriority(1)
@@ -337,7 +337,7 @@ private struct CommaNotchTaskCardView: View {
 /// Chat message's words becoming the Task the Router made of them), the old
 /// text blurs out upward as the new one blurs in from below, the direction of
 /// the step text under it. A running row's title shimmers.
-private struct CommaNotchTitleText: View {
+private struct TildeNotchTitleText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
     let running: Bool
@@ -352,7 +352,7 @@ private struct CommaNotchTitleText: View {
         ZStack(alignment: .leading) {
             Group {
                 if running {
-                    CommaNotchThinkingHighlightText(
+                    TildeNotchThinkingHighlightText(
                         text: text,
                         font: font,
                         baseColor: .white.opacity(0.58),
@@ -369,12 +369,12 @@ private struct CommaNotchTitleText: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .id(Content(text: text, running: running))
             .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .commaTextFromBottom,
-                removal: .commaTextToTop
+                insertion: .tildeTextFromBottom,
+                removal: .tildeTextToTop
             ))
         }
         .animation(
-            CommaNotchActivityLeadingSlotView.textSwap(reduceMotion),
+            TildeNotchActivityLeadingSlotView.textSwap(reduceMotion),
             value: Content(text: text, running: running)
         )
     }
@@ -385,7 +385,7 @@ private struct CommaNotchTitleText: View {
 /// title rotation. The spring is critically damped and starts from the
 /// on-screen value, so steps that change in quick succession retarget the
 /// motion instead of queueing it. Only offset and opacity animate.
-private struct CommaNotchTaskStepText: View {
+private struct TildeNotchTaskStepText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
 
@@ -413,7 +413,7 @@ private struct CommaNotchTaskStepText: View {
     }
 }
 
-private struct CommaNotchBlurTransitionModifier: ViewModifier {
+private struct TildeNotchBlurTransitionModifier: ViewModifier {
     let blur: CGFloat
     let offsetY: CGFloat
     let opacity: Double
@@ -423,7 +423,7 @@ private struct CommaNotchBlurTransitionModifier: ViewModifier {
     }
 }
 
-private struct CommaNotchTaskCardMutationTransitionModifier: ViewModifier {
+private struct TildeNotchTaskCardMutationTransitionModifier: ViewModifier {
     let opacity: Double
     let scaleX: CGFloat
     let scaleY: CGFloat
@@ -438,52 +438,52 @@ private struct CommaNotchTaskCardMutationTransitionModifier: ViewModifier {
 }
 
 private extension AnyTransition {
-    static var commaBlurToTop: AnyTransition {
+    static var tildeBlurToTop: AnyTransition {
         .modifier(
-            active: CommaNotchBlurTransitionModifier(blur: 4, offsetY: -12, opacity: 0),
-            identity: CommaNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
+            active: TildeNotchBlurTransitionModifier(blur: 4, offsetY: -12, opacity: 0),
+            identity: TildeNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
         )
     }
 
-    static var commaBlurFromBottom: AnyTransition {
+    static var tildeBlurFromBottom: AnyTransition {
         .modifier(
-            active: CommaNotchBlurTransitionModifier(blur: 4, offsetY: 12, opacity: 0),
-            identity: CommaNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
+            active: TildeNotchBlurTransitionModifier(blur: 4, offsetY: 12, opacity: 0),
+            identity: TildeNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
         )
     }
 
-    static var commaTextToTop: AnyTransition {
+    static var tildeTextToTop: AnyTransition {
         .modifier(
-            active: CommaNotchBlurTransitionModifier(blur: 3, offsetY: -8, opacity: 0),
-            identity: CommaNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
+            active: TildeNotchBlurTransitionModifier(blur: 3, offsetY: -8, opacity: 0),
+            identity: TildeNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
         )
     }
 
-    static var commaTextFromBottom: AnyTransition {
+    static var tildeTextFromBottom: AnyTransition {
         .modifier(
-            active: CommaNotchBlurTransitionModifier(blur: 3, offsetY: 8, opacity: 0),
-            identity: CommaNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
+            active: TildeNotchBlurTransitionModifier(blur: 3, offsetY: 8, opacity: 0),
+            identity: TildeNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
         )
     }
 
     /// A row's mark changing state in place: blur through, no movement.
-    static var commaStateSwap: AnyTransition {
+    static var tildeStateSwap: AnyTransition {
         .modifier(
-            active: CommaNotchBlurTransitionModifier(blur: 3, offsetY: 0, opacity: 0),
-            identity: CommaNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
+            active: TildeNotchBlurTransitionModifier(blur: 3, offsetY: 0, opacity: 0),
+            identity: TildeNotchBlurTransitionModifier(blur: 0, offsetY: 0, opacity: 1)
         )
     }
 
-    static var commaTaskCardMutation: AnyTransition {
+    static var tildeTaskCardMutation: AnyTransition {
         .asymmetric(
             insertion: .modifier(
-                active: CommaNotchTaskCardMutationTransitionModifier(
+                active: TildeNotchTaskCardMutationTransitionModifier(
                     opacity: 0,
                     scaleX: 0.96,
                     scaleY: 0.94,
                     offsetY: 18
                 ),
-                identity: CommaNotchTaskCardMutationTransitionModifier(
+                identity: TildeNotchTaskCardMutationTransitionModifier(
                     opacity: 1,
                     scaleX: 1,
                     scaleY: 1,
@@ -491,13 +491,13 @@ private extension AnyTransition {
                 )
             ),
             removal: .modifier(
-                active: CommaNotchTaskCardMutationTransitionModifier(
+                active: TildeNotchTaskCardMutationTransitionModifier(
                     opacity: 0,
                     scaleX: 0.98,
                     scaleY: 0.72,
                     offsetY: 0
                 ),
-                identity: CommaNotchTaskCardMutationTransitionModifier(
+                identity: TildeNotchTaskCardMutationTransitionModifier(
                     opacity: 1,
                     scaleX: 1,
                     scaleY: 1,
@@ -508,7 +508,7 @@ private extension AnyTransition {
     }
 }
 
-private struct CommaNotchThinkingHighlightText: View {
+private struct TildeNotchThinkingHighlightText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let text: String
     let font: Font

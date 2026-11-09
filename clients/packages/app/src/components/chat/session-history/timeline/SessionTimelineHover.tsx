@@ -6,9 +6,9 @@ import {
   useState,
   type HTMLAttributes,
 } from "react";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import type { SessionHistoryRecord } from "../useSessionHistory";
 import {
   formatSessionDuration,
@@ -123,9 +123,9 @@ function SessionTimelineHoverContent({
   record: SessionHistoryRecord;
   item: SessionItemPresentation;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const toolLabel = useSessionToolLabel();
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const execution = record.execution;
   const point = span.shape === "point";
   const unknownEnd =
@@ -167,10 +167,10 @@ function SessionTimelineHoverContent({
     execution?.lane === "model" ? execution.first_token_at_ms : undefined;
   const ttft = firstToken != null ? firstToken - span.start : undefined;
   return (
-    <span className="comma-session-inspector" data-testid="session-timeline-inspector">
-      <span className="comma-session-inspector-heading">
+    <span className="tilde-session-inspector" data-testid="session-timeline-inspector">
+      <span className="tilde-session-inspector-heading">
         <span
-          className="comma-session-inspector-type"
+          className="tilde-session-inspector-type"
           data-kind={span.lane === 1 ? "model" : span.kind}
         >
           <i aria-hidden="true" />
@@ -178,7 +178,7 @@ function SessionTimelineHoverContent({
         </span>
         {status && status !== label && (
           <span
-            className="comma-session-inspector-status"
+            className="tilde-session-inspector-status"
             data-live={execution?.live || undefined}
           >
             {status}
@@ -186,20 +186,20 @@ function SessionTimelineHoverContent({
         )}
       </span>
       {toolName && (
-        <span className="comma-session-inspector-tool" title={toolName}>
+        <span className="tilde-session-inspector-tool" title={toolName}>
           {item.action || item.tools.map(toolLabel).join(" · ")}
         </span>
       )}
       {operation && (
-        <span className="comma-session-inspector-operation">{operation}</span>
+        <span className="tilde-session-inspector-operation">{operation}</span>
       )}
       {summary && summary !== item.operation && (
-        <span className="comma-session-inspector-summary">{summary}</span>
+        <span className="tilde-session-inspector-summary">{summary}</span>
       )}
       {(duration || ttft != null) && (
-        <span className="comma-session-inspector-metrics">
+        <span className="tilde-session-inspector-metrics">
           {duration && (
-            <span className="comma-session-inspector-metric">
+            <span className="tilde-session-inspector-metric">
               <span>
                 {!execution?.live && execution?.completed_at_ms == null
                   ? m.session_inspector_observed()
@@ -209,14 +209,14 @@ function SessionTimelineHoverContent({
             </span>
           )}
           {ttft != null && (
-            <span className="comma-session-inspector-metric">
+            <span className="tilde-session-inspector-metric">
               <span>{m.session_inspector_ttft()}</span>
               <strong>{compactDuration(ttft) ?? "0ms"}</strong>
             </span>
           )}
         </span>
       )}
-      <span className="comma-session-inspector-time">
+      <span className="tilde-session-inspector-time">
         <time
           title={`${m.session_inspector_start()} · ${new Date(span.start).toLocaleString(locale)}`}
           dateTime={new Date(span.start).toISOString()}
@@ -237,7 +237,7 @@ function SessionTimelineHoverContent({
       </span>
       {span.lane === 1 && <SessionModelMetrics record={record} detail />}
       {unknownEnd && !execution?.live && (
-        <span className="comma-session-inspector-note">
+        <span className="tilde-session-inspector-note">
           {m.session_inspector_missing_end()}
         </span>
       )}

@@ -29,7 +29,7 @@ export function hostedDriveRoutes(
   files: readonly HostedDriveFile[],
   { missing = [] }: { missing?: readonly string[] } = {}
 ) {
-  const base = `/v1/comma/groups/${chatSmokeWorkspace.group_id}/drive`;
+  const base = `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/drive`;
   return (req: IncomingMessage, url: URL, res: ServerResponse) => {
     if (req.method !== "GET") return false;
     if (url.pathname === `${base}/tree`) {

@@ -55,7 +55,7 @@ defmodule SalixVerifiedKernel.SessionBoundaryTest do
       )
 
     {_committing, {:cas, ^key, written, "read-version"}} = Session.encode_revision_fence(fence)
-    assert {:comma_internal_session, 3, snapshot} = :erlang.binary_to_term(written)
+    assert {:tilde_internal_session, 3, snapshot} = :erlang.binary_to_term(written)
     assert [%{"payload" => %{"content" => "read-bound payload"}}] = snapshot.input_queue
   end
 
@@ -261,7 +261,7 @@ defmodule SalixVerifiedKernel.SessionBoundaryTest do
     {committing, {:cas, ^key, bytes, "captured-base"}} =
       Session.encode_revision_fence(fence)
 
-    {:comma_internal_session, 3, snapshot} = :erlang.binary_to_term(bytes)
+    {:tilde_internal_session, 3, snapshot} = :erlang.binary_to_term(bytes)
     assert [%{accepted_input: ^fact}] = snapshot.messages
     assert snapshot.runtime_epoch == 7
     assert snapshot.runtime_node == "owner-node"

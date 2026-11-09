@@ -1,11 +1,11 @@
-import type { CommaLocale } from "./locale";
+import type { TildeLocale } from "./locale";
 import * as messages from "./paraglide/messages.js";
 
 /**
  * Canonical task-status vocabulary. Three layers hang off this one order:
  * raw server statuses fold into these buckets (taskStatusBucket below), the
  * status-indicator element's segment ids map 1:1 from them (statusMapping in
- * @comma/ui), and the display labels below are the single localized name for
+ * @tilde/ui), and the display labels below are the single localized name for
  * each bucket.
  */
 export const visibleTaskStatusBuckets = [
@@ -64,7 +64,7 @@ export function taskStatusBucket(status: string): TaskStatusBucket {
 
 export function taskStatusBucketLabel(
   bucket: TaskStatusBucket,
-  locale: CommaLocale
+  locale: TildeLocale
 ): string {
   switch (bucket) {
     case "archived":
@@ -84,7 +84,7 @@ export function taskStatusBucketLabel(
  * A Task's status as one label. A Task waiting for its person (`escalated`, e.g. its Worker asked a question) says
  * it needs their input; every other status says its bucket.
  */
-export function taskStatusLabel(status: string, locale: CommaLocale): string {
+export function taskStatusLabel(status: string, locale: TildeLocale): string {
   return normalizeTaskStatus(status) === "escalated"
     ? messages.tasks_needs_input(undefined, { locale })
     : taskStatusBucketLabel(taskStatusBucket(status), locale);
@@ -92,7 +92,7 @@ export function taskStatusLabel(status: string, locale: CommaLocale): string {
 
 export function taskActivityLabel(
   status: string | undefined,
-  locale: CommaLocale
+  locale: TildeLocale
 ): string | undefined {
   const normalized = status?.trim().toLowerCase().replaceAll("-", "_");
 

@@ -1,7 +1,7 @@
-import type { ChatMessage } from "@comma/core/chat";
-import { flush } from "@comma/test-utils/fake-clock";
-import { render, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { ChatMessage } from "@tilde/core/chat";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { render, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import {
   Outlet,
   RouterProvider,

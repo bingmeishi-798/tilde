@@ -23,7 +23,7 @@ defmodule SalixAgent.BrowserStorageTest do
     @impl true
     def handle_call(:create, _, state) do
       id = SystemsRuntime.Proc.uuid()
-      directory = Path.join(System.tmp_dir!(), "comma-browser-storage-#{id}")
+      directory = Path.join(System.tmp_dir!(), "tilde-browser-storage-#{id}")
       File.mkdir_p!(directory)
 
       port =

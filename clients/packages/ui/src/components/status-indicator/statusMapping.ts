@@ -1,11 +1,11 @@
 import {
   visibleTaskStatusBuckets as taskStatusBuckets,
   type VisibleTaskStatusBucket,
-} from "@comma/i18n";
+} from "@tilde/i18n";
 import type { StatusId } from "./StatusIndicator";
 
 /**
- * The single bridge between the canonical task-status buckets (@comma/i18n)
+ * The single bridge between the canonical task-status buckets (@tilde/i18n)
  * and the status-indicator element's hyphenated segment ids.
  */
 export const BUCKET_TO_STATUS_ID: Record<VisibleTaskStatusBucket, StatusId> = {

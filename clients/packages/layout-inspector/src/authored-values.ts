@@ -1188,7 +1188,7 @@ function createExpressionProbe(computedStyle: CSSStyleDeclaration) {
   if (!document.documentElement) return null;
 
   const probe = document.createElement("div");
-  probe.dataset.commaLayoutInspectorUi = "true";
+  probe.dataset.tildeLayoutInspectorUi = "true";
   Object.assign(probe.style, {
     contain: "strict",
     fontSize: computedStyle.fontSize,

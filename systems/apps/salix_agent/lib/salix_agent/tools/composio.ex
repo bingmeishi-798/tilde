@@ -68,7 +68,7 @@ defmodule SalixAgent.Tools.Composio do
       {"composio.request_connection",
        "Connect a third-party toolkit (e.g. gmail, googlecalendar, notion, linear) for this agent group via Composio.\n\n" <>
          "Returns a hosted Connect Link URL and sets a session wait until the user completes it. " <>
-         "The URL is NOT surfaced automatically: you must post it to the requester yourself through the current visible reply path. For an internal Comma conversation, use call(tool=\"im_api.internal.send_message\", params={...}) with connect_id=\"internal\" inside params. For an external provider, call the matching im_api.* operation directly when provider/connect/API are known; use IM discovery/help only when those facts are missing. " <>
+         "The URL is NOT surfaced automatically: you must post it to the requester yourself through the current visible reply path. For an internal Tilde conversation, use call(tool=\"im_api.internal.send_message\", params={...}) with connect_id=\"internal\" inside params. For an external provider, call the matching im_api.* operation directly when provider/connect/API are known; use IM discovery/help only when those facts are missing. " <>
          "Ask the user to complete the browser flow, then verify with composio.check_connection using the returned connected_account_id. " <>
          "No per-provider OAuth app setup is needed. Unsure of the toolkit slug? Search with composio.list_toolkits first.",
        &__MODULE__.request_connection/2, @user_interaction_auto_wait_seconds,
@@ -166,7 +166,7 @@ defmodule SalixAgent.Tools.Composio do
             "expires_at" => link["expires_at"],
             "instructions" =>
               "Post the redirect_url to the requester yourself through the current visible reply path; it is not delivered automatically. " <>
-                "For an internal Comma conversation, use call(tool=\"im_api.internal.send_message\", params={...}) with connect_id=\"internal\" inside params. For an external provider, call the matching im_api.* operation directly when provider/connect/API are known; use IM discovery/help only when those facts are missing. " <>
+                "For an internal Tilde conversation, use call(tool=\"im_api.internal.send_message\", params={...}) with connect_id=\"internal\" inside params. For an external provider, call the matching im_api.* operation directly when provider/connect/API are known; use IM discovery/help only when those facts are missing. " <>
                 "Ask the user to complete the browser flow, then call composio.check_connection with this connected_account_id to verify the outcome. " <>
                 "A session wait is set; the user's next message or the wait expiry will wake you to check."
           })

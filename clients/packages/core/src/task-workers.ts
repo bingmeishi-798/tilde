@@ -5,14 +5,14 @@
 //
 // Bounds: one feed per followed Task, shared by every topic that names it; each topic names at most 2 (the UI's
 // `MAX_FOCUS_TASK_FEEDS`, kept here too); a feed reconnects at most once a second.
-import { type Scoped, type Topic, type Value } from "@comma/core-kernel";
+import { type Scoped, type Topic, type Value } from "@tilde/core-kernel";
 import { Duration, Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
 import { taskRun } from "./chat/model/conversationChannel.ts";
 import {
-  commaTaskParticipantStatusesSchema,
-  type CommaTaskRun,
-} from "./comma/api-schemas.ts";
+  tildeTaskParticipantStatusesSchema,
+  type TildeTaskRun,
+} from "./tilde/api-schemas.ts";
 import type { TaskWorker, TaskWorkersValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 import type { HostedTasks } from "./hosted-tasks.ts";
@@ -42,7 +42,7 @@ export class TaskWorkers {
   /** Each followed Task's Worker as its last snapshot said (null: none bound yet); absent before one. */
   readonly #workers = new Map<string, TaskWorker | null>();
   #accountKey: string | null = null;
-  /** Tasks Comma's server does not keep: they have no Worker of Comma's, and none is followed for them. */
+  /** Tasks Tilde's server does not keep: they have no Worker of Tilde's, and none is followed for them. */
   hosted: HostedTasks | undefined;
 
   constructor(ctx: Ctx) {
@@ -119,7 +119,7 @@ export class TaskWorkers {
       wait: String(TASK_FEED_WAIT_MS),
       conversation_id: id,
     });
-    const path = `${route`/v1/comma/groups/${group}/conversations/events`}?${query}`;
+    const path = `${route`/v1/tilde/groups/${group}/conversations/events`}?${query}`;
     return Effect.gen({ self: this }, function* () {
       let backoff = 0;
       for (;;) {
@@ -132,7 +132,7 @@ export class TaskWorkers {
             yield* readEvents(body, (value, event) =>
               Effect.sync(() => {
                 if (event !== "task_participant_statuses") return;
-                const parsed = commaTaskParticipantStatusesSchema.safeParse(value);
+                const parsed = tildeTaskParticipantStatusesSchema.safeParse(value);
                 if (
                   !parsed.success ||
                   parsed.data.group_id !== group ||
@@ -164,7 +164,7 @@ function boundWorker(event: {
     | { participant_id: string; actor_id?: string | undefined; name: string }
     | null
     | undefined;
-  run?: CommaTaskRun | undefined;
+  run?: TildeTaskRun | undefined;
   participants: readonly { participant_id: string; state: string }[];
 }): TaskWorker | null {
   const bound = event.bound_worker;

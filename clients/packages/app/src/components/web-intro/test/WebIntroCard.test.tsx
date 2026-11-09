@@ -1,6 +1,6 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { defaultCommaClientSettings } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import {
   act,
   cleanup,
@@ -8,7 +8,7 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -19,17 +19,17 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  CommaWebClientSettingsProvider,
-  commaClientSettingsStorageKey,
-  readWebCommaClientSettings,
-} from "../../commaClientSettings";
+  TildeWebClientSettingsProvider,
+  tildeClientSettingsStorageKey,
+  readWebTildeClientSettings,
+} from "../../tildeClientSettings";
 import { WebIntroCard } from "../WebIntroCard";
 
 const userId = "usr_1";
 
 describe("WebIntroCard", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     installNativeBridgeMock();
   });
 
@@ -47,7 +47,7 @@ describe("WebIntroCard", () => {
     );
     const router = renderCard(["usr_earlier"]);
 
-    const card = await screen.findByRole("complementary", { name: "Comma on the web" });
+    const card = await screen.findByRole("complementary", { name: "Tilde on the web" });
     // Every tip's copy stays in the card; only the one on show is exposed.
     expect(within(card).getByRole("heading")).toHaveTextContent("Just ask your Router");
     expect(card).toHaveTextContent("1 of 3");
@@ -71,16 +71,12 @@ describe("WebIntroCard", () => {
     await user.click(
       within(card).getByRole("button", { name: "Download the desktop app" })
     );
-    expect(open).toHaveBeenCalledWith(
-      "https://comma.surf/download",
-      "_blank",
-      "noopener,noreferrer"
-    );
+    expect(open).toHaveBeenCalledWith("/download", "_blank", "noopener,noreferrer");
 
     await user.click(within(card).getByRole("button", { name: "Got it" }));
     expect(screen.queryByRole("complementary")).toBeNull();
     await waitFor(() =>
-      expect(readWebCommaClientSettings().onboardingCompletedUserIds).toEqual([
+      expect(readWebTildeClientSettings().onboardingCompletedUserIds).toEqual([
         "usr_earlier",
         userId,
       ])
@@ -91,18 +87,18 @@ describe("WebIntroCard", () => {
     const user = userEvent.setup();
     renderCard([]);
 
-    const card = await screen.findByRole("complementary", { name: "Comma on the web" });
+    const card = await screen.findByRole("complementary", { name: "Tilde on the web" });
     await user.click(within(card).getByRole("button", { name: "Next" }));
     await user.click(within(card).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("complementary")).toBeNull();
     await waitFor(() =>
-      expect(readWebCommaClientSettings().onboardingCompletedUserIds).toEqual([userId])
+      expect(readWebTildeClientSettings().onboardingCompletedUserIds).toEqual([userId])
     );
 
     // The Settings replay drops the record; the card comes back on its first tip.
     storeCompletedUserIds([]);
     const replayed = await screen.findByRole("complementary", {
-      name: "Comma on the web",
+      name: "Tilde on the web",
     });
     expect(within(replayed).getByRole("heading")).toHaveTextContent(
       "Just ask your Router"
@@ -115,7 +111,7 @@ describe("WebIntroCard", () => {
     expect(screen.queryByRole("complementary")).toBeNull();
     storeCompletedUserIds([]);
     const again = await screen.findByRole("complementary", {
-      name: "Comma on the web",
+      name: "Tilde on the web",
     });
     expect(within(again).getByRole("heading")).toHaveTextContent(
       "Just ask your Router"
@@ -131,8 +127,8 @@ describe("WebIntroCard", () => {
 /** Writes the record the way another tab or the Settings replay would. */
 function storeCompletedUserIds(onboardingCompletedUserIds: string[]) {
   localStorage.setItem(
-    commaClientSettingsStorageKey,
-    JSON.stringify({ ...readWebCommaClientSettings(), onboardingCompletedUserIds })
+    tildeClientSettingsStorageKey,
+    JSON.stringify({ ...readWebTildeClientSettings(), onboardingCompletedUserIds })
   );
   act(() => window.dispatchEvent(new StorageEvent("storage", { key: null })));
 }
@@ -150,11 +146,11 @@ function renderCard(onboardingCompletedUserIds: string[]) {
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
   render(
-    <CommaWebClientSettingsProvider
-      initialSettings={{ ...defaultCommaClientSettings, onboardingCompletedUserIds }}
+    <TildeWebClientSettingsProvider
+      initialSettings={{ ...defaultTildeClientSettings, onboardingCompletedUserIds }}
     >
       <RouterProvider router={router} />
-    </CommaWebClientSettingsProvider>
+    </TildeWebClientSettingsProvider>
   );
   return router;
 }

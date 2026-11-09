@@ -49,26 +49,26 @@ import {
   unavailableNotchBridge,
   validateNativeCapabilityFixtures,
   webNativeBridge,
-  type CommaNativeBridge,
+  type TildeNativeBridge,
   type GeneratedNativeBridge,
   type NativePeerMessagePort,
   type NativeStateBridge,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   chatAttachmentUploadMaxBytes,
   chatAttachmentDownloadMaxBytes,
   chatAttachmentDownloadMaxFileNameBytes,
   chatImagePreviewMaxBytes,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { z } from "zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, "commaNative");
+  Reflect.deleteProperty(globalThis, "tildeNative");
 });
 
 const TEST_SESSION_PRODUCT_LEASE = {
-  audience: "https://api.comma.example",
+  audience: "https://api.tilde.example",
   authorityInstanceId: "authority-1",
   generation: 2,
   sessionId: "session-1",
@@ -209,7 +209,7 @@ describe("synchronicity read boundary", () => {
         length: synchronicityReadMaxBytes,
         offset: 0,
         path: "notes/today.md",
-        space: "comma-drive",
+        space: "tilde-drive",
       })
     ).toMatchObject({ length: synchronicityReadMaxBytes, offset: 0 });
     expect(
@@ -217,7 +217,7 @@ describe("synchronicity read boundary", () => {
         length: synchronicityReadMaxBytes + 1,
         offset: 0,
         path: "notes/today.md",
-        space: "comma-drive",
+        space: "tilde-drive",
       }).success
     ).toBe(false);
     expect(
@@ -225,7 +225,7 @@ describe("synchronicity read boundary", () => {
         length: 1,
         offset: -1,
         path: "notes/today.md",
-        space: "comma-drive",
+        space: "tilde-drive",
       }).success
     ).toBe(false);
   });
@@ -235,7 +235,7 @@ describe("synchronicity read boundary", () => {
       synchronicityWriteInputSchema.safeParse({
         content: "A".repeat(synchronicityWriteMaxBase64Characters + 1),
         path: "too-large.bin",
-        space: "comma-drive",
+        space: "tilde-drive",
       }).success
     ).toBe(false);
   });
@@ -483,7 +483,7 @@ describe("getNativeBridge", () => {
   });
 
   it("returns the installed native bridge when one exists", () => {
-    const nativeBridge: CommaNativeBridge = {
+    const nativeBridge: TildeNativeBridge = {
       ...webNativeBridge,
       platform: "electron",
       os: "macos",
@@ -492,7 +492,7 @@ describe("getNativeBridge", () => {
       connector: unavailableConnectorBridge,
       computerUse: unavailableComputerUseBridge,
     };
-    globalThis.commaNative = nativeBridge;
+    globalThis.tildeNative = nativeBridge;
 
     expect(getNativeBridge()).toBe(nativeBridge);
   });
@@ -500,8 +500,8 @@ describe("getNativeBridge", () => {
 
 describe("peer channel bridge", () => {
   it("declares peers.connect as the message-port handshake leaf", () => {
-    expect(nativePeerPortChannel).toBe("comma:peers:port");
-    expect(peersConnectContract.channel).toBe("comma:peers:connect");
+    expect(nativePeerPortChannel).toBe("tilde:peers:port");
+    expect(peersConnectContract.channel).toBe("tilde:peers:connect");
     expect(
       peersConnectContract.input.safeParse({ target: { windowId: "win_peer" } }).success
     ).toBe(true);
@@ -512,7 +512,7 @@ describe("peer channel bridge", () => {
       true
     );
     expect(generatedNativeCapabilityIndex["peers.connect"]).toMatchObject({
-      channel: "comma:peers:connect",
+      channel: "tilde:peers:connect",
       payloadClass: "control",
       permission: "peers.connect",
       transport: "message-port",
@@ -568,6 +568,7 @@ describe("native bridge contracts", () => {
     // The client core runs the session; the only lifecycle leaf left is Main's view of it.
     expect(lifecycleIds).toEqual(["session.state"]);
     expect(requiredIds).toEqual([
+      "localVoice.listen",
       "onboarding.presentWindow",
       "localFiles.pick",
       "localFiles.preview",
@@ -595,6 +596,21 @@ describe("native bridge contracts", () => {
     }
   });
 
+  it("requires the Session lease for local voice listening", () => {
+    const listen = nativeCapabilityRegistry.find(
+      ({ id }) => id === "localVoice.listen"
+    );
+    const session = {
+      audience: "https://api.tilde.test",
+      authorityInstanceId: "authority-1",
+      generation: 1,
+      sessionId: "session-1",
+    };
+
+    expect(listen?.input.parse({ session })).toEqual({ session });
+    expect(() => listen?.input.parse(undefined)).toThrow();
+  });
+
   it("publishes a generated capability index that stitches runtime, mocks, and handlers by id", () => {
     expect(generatedNativeCapabilityIndex["native.info"]).toEqual({
       artifacts: {
@@ -607,7 +623,7 @@ describe("native bridge contracts", () => {
         webFallback: "generatedNativeWebFallbacks.nativeInfo",
       },
       bridge: { method: "info", namespace: "native" },
-      channel: "comma:native:info",
+      channel: "tilde:native:info",
       handler: {
         exportName: "NativeInfoProvider",
         member: "info",
@@ -649,6 +665,8 @@ describe("native bridge contracts", () => {
       "session.state.changed",
       "messageNotifications.event",
       "computeNode.state.changed",
+      "localDevelopment.history.changed",
+      "localVoice.partial",
       "audioCapture.state.changed",
       "voiceCall.audio",
       "meetingPresence.state.changed",
@@ -657,127 +675,139 @@ describe("native bridge contracts", () => {
     ]);
     expect(generatedNativeEventManifest).toEqual([
       {
-        channel: "comma:application-menu:command",
+        channel: "tilde:application-menu:command",
         id: "applicationMenu.command",
         permission: "application-menu.control",
         target: { role: "main-window", type: "role" },
       },
       {
-        channel: "comma:site-permission-menu:changed",
+        channel: "tilde:site-permission-menu:changed",
         id: "sitePermissionMenu.changed",
         permission: "site-permission-menu.control",
         target: { type: "all" },
       },
       {
-        channel: "comma:app-preferences:changed",
+        channel: "tilde:app-preferences:changed",
         id: "appPreferences.state.changed",
         permission: "app-preferences.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:connector-runtime:state-changed",
+        channel: "tilde:connector-runtime:state-changed",
         id: "connectorRuntime.state.changed",
         permission: "connector-runtime.scope.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:mac-apps:state-changed",
+        channel: "tilde:mac-apps:state-changed",
         id: "macApps.state.changed",
         permission: "mac-apps.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:browser-sidebar:changed",
+        channel: "tilde:browser-sidebar:changed",
         id: "browserSidebar.changed",
         permission: "browser-sidebar.control",
         target: { type: "all" },
       },
       {
-        channel: "comma:browser-sidebar:open-tab-requested",
+        channel: "tilde:browser-sidebar:open-tab-requested",
         id: "browserSidebar.openTabRequested",
         permission: "browser-sidebar.control",
         target: { role: "main-window", type: "role" },
       },
       {
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
         id: "surfaces.changed",
         permission: "surfaces.state.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:surfaces:window-full-screen-changed",
+        channel: "tilde:surfaces:window-full-screen-changed",
         id: "surfaces.windowFullScreen.changed",
         permission: "surfaces.state.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:surfaces:window-maximized-changed",
+        channel: "tilde:surfaces:window-maximized-changed",
         id: "surfaces.windowMaximized.changed",
         permission: "surfaces.state.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:onboarding:window-changed",
+        channel: "tilde:onboarding:window-changed",
         id: "onboarding.window.changed",
         permission: "onboarding.window.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:onboarding:handoff",
+        channel: "tilde:onboarding:handoff",
         id: "onboarding.handoff",
         permission: "onboarding.window.read",
         target: { type: "window", windowId: "win_main" },
       },
       {
-        channel: "comma:notch:event",
+        channel: "tilde:notch:event",
         id: "notch.event",
         permission: "notch.status.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:session:state-changed",
+        channel: "tilde:session:state-changed",
         id: "session.state.changed",
         permission: "session.state.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:message-notifications:event",
+        channel: "tilde:message-notifications:event",
         id: "messageNotifications.event",
         permission: "chat.state.read",
         target: { type: "window", windowId: "win_main" },
       },
       {
-        channel: "comma:compute-node:state-changed",
+        channel: "tilde:compute-node:state-changed",
         id: "computeNode.state.changed",
         permission: "compute-node.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:audio-capture:state-changed",
+        channel: "tilde:local-development:history-changed",
+        id: "localDevelopment.history.changed",
+        permission: "localDevelopment.local",
+        target: { role: "main-window", type: "role" },
+      },
+      {
+        channel: "tilde:local-voice:partial",
+        id: "localVoice.partial",
+        permission: "local-voice.control",
+        target: { role: "main-window", type: "role" },
+      },
+      {
+        channel: "tilde:audio-capture:state-changed",
         id: "audioCapture.state.changed",
         permission: "audio-capture.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:voice-call:audio",
+        channel: "tilde:voice-call:audio",
         id: "voiceCall.audio",
         permission: "voice-call.audio",
         target: { role: "main-window", type: "role" },
       },
       {
-        channel: "comma:meeting-presence:state-changed",
+        channel: "tilde:meeting-presence:state-changed",
         id: "meetingPresence.state.changed",
         permission: "meeting-presence.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:surfaces:window-resize-settled",
+        channel: "tilde:surfaces:window-resize-settled",
         id: "surfaces.windowResizeSettled",
         permission: "surfaces.state.read",
         target: { type: "all" },
       },
       {
-        channel: "comma:airdrop:state-changed",
+        channel: "tilde:airdrop:state-changed",
         id: "airDrop.state.changed",
         permission: "airdrop.read",
         target: { type: "all" },
@@ -788,26 +818,26 @@ describe("native bridge contracts", () => {
         leaf: "surfacesChangedEvent",
         mock: "surfacesChangedEvent.mock",
       },
-      channel: "comma:surfaces:changed",
+      channel: "tilde:surfaces:changed",
       id: "surfaces.changed",
       permission: "surfaces.state.read",
       target: { type: "all" },
     });
     expect(generatedNativePreloadEventBindings.surfaces.changed).toEqual(
       expect.objectContaining({
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
         id: "surfaces.changed",
       })
     );
     expect(generatedNativePreloadEventBindings.notch.event).toEqual(
       expect.objectContaining({
-        channel: "comma:notch:event",
+        channel: "tilde:notch:event",
         id: "notch.event",
       })
     );
     expect(generatedNativePreloadEventBindings.session.state).toEqual(
       expect.objectContaining({
-        channel: "comma:session:state-changed",
+        channel: "tilde:session:state-changed",
         id: "session.state.changed",
       })
     );
@@ -825,6 +855,7 @@ describe("native bridge contracts", () => {
       "onboarding.window",
       "session.state",
       "computeNode.state",
+      "localDevelopment.history",
       "audioCapture.state",
       "meetingPresence.state",
       "airDrop.state",
@@ -833,7 +864,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "sitePermissionMenu" },
         get: {
-          channel: "comma:site-permission-menu:state",
+          channel: "tilde:site-permission-menu:state",
           id: "sitePermissionMenu.state",
           permission: "site-permission-menu.control",
           sessionAdmission: "local_only",
@@ -842,7 +873,7 @@ describe("native bridge contracts", () => {
         },
         id: "sitePermissionMenu.state",
         subscribe: {
-          channel: "comma:site-permission-menu:changed",
+          channel: "tilde:site-permission-menu:changed",
           id: "sitePermissionMenu.changed",
           permission: "site-permission-menu.control",
           target: { type: "all" },
@@ -851,7 +882,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "appPreferences" },
         get: {
-          channel: "comma:app-preferences:state",
+          channel: "tilde:app-preferences:state",
           id: "appPreferences.state",
           permission: "app-preferences.read",
           sessionAdmission: "local_only",
@@ -860,7 +891,7 @@ describe("native bridge contracts", () => {
         },
         id: "appPreferences.state",
         subscribe: {
-          channel: "comma:app-preferences:changed",
+          channel: "tilde:app-preferences:changed",
           id: "appPreferences.state.changed",
           permission: "app-preferences.read",
           target: { type: "all" },
@@ -869,7 +900,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "connectorRuntime" },
         get: {
-          channel: "comma:connector-runtime:state",
+          channel: "tilde:connector-runtime:state",
           id: "connectorRuntime.state",
           permission: "connector-runtime.scope.read",
           sessionAdmission: "local_only",
@@ -878,7 +909,7 @@ describe("native bridge contracts", () => {
         },
         id: "connectorRuntime.state",
         subscribe: {
-          channel: "comma:connector-runtime:state-changed",
+          channel: "tilde:connector-runtime:state-changed",
           id: "connectorRuntime.state.changed",
           permission: "connector-runtime.scope.read",
           target: { type: "all" },
@@ -887,7 +918,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "macApps" },
         get: {
-          channel: "comma:mac-apps:state",
+          channel: "tilde:mac-apps:state",
           id: "macApps.state",
           permission: "mac-apps.read",
           sessionAdmission: "local_only",
@@ -896,7 +927,7 @@ describe("native bridge contracts", () => {
         },
         id: "macApps.state",
         subscribe: {
-          channel: "comma:mac-apps:state-changed",
+          channel: "tilde:mac-apps:state-changed",
           id: "macApps.state.changed",
           permission: "mac-apps.read",
           target: { type: "all" },
@@ -905,7 +936,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "surfaces" },
         get: {
-          channel: "comma:surfaces:state",
+          channel: "tilde:surfaces:state",
           id: "surfaces.state",
           permission: "surfaces.state.read",
           sessionAdmission: "local_only",
@@ -914,7 +945,7 @@ describe("native bridge contracts", () => {
         },
         id: "surfaces.state",
         subscribe: {
-          channel: "comma:surfaces:changed",
+          channel: "tilde:surfaces:changed",
           id: "surfaces.changed",
           permission: "surfaces.state.read",
           target: { type: "all" },
@@ -923,7 +954,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "windowFullScreen", namespace: "surfaces" },
         get: {
-          channel: "comma:surfaces:window-full-screen",
+          channel: "tilde:surfaces:window-full-screen",
           id: "surfaces.windowFullScreen",
           permission: "surfaces.state.read",
           sessionAdmission: "local_only",
@@ -932,7 +963,7 @@ describe("native bridge contracts", () => {
         },
         id: "surfaces.windowFullScreen",
         subscribe: {
-          channel: "comma:surfaces:window-full-screen-changed",
+          channel: "tilde:surfaces:window-full-screen-changed",
           id: "surfaces.windowFullScreen.changed",
           permission: "surfaces.state.read",
           target: { type: "all" },
@@ -941,7 +972,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "windowMaximized", namespace: "surfaces" },
         get: {
-          channel: "comma:surfaces:window-maximized",
+          channel: "tilde:surfaces:window-maximized",
           id: "surfaces.windowMaximized",
           permission: "surfaces.state.read",
           sessionAdmission: "local_only",
@@ -950,7 +981,7 @@ describe("native bridge contracts", () => {
         },
         id: "surfaces.windowMaximized",
         subscribe: {
-          channel: "comma:surfaces:window-maximized-changed",
+          channel: "tilde:surfaces:window-maximized-changed",
           id: "surfaces.windowMaximized.changed",
           permission: "surfaces.state.read",
           target: { type: "all" },
@@ -959,7 +990,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "window", namespace: "onboarding" },
         get: {
-          channel: "comma:onboarding:window",
+          channel: "tilde:onboarding:window",
           id: "onboarding.window",
           permission: "onboarding.window.read",
           sessionAdmission: "local_only",
@@ -968,7 +999,7 @@ describe("native bridge contracts", () => {
         },
         id: "onboarding.window",
         subscribe: {
-          channel: "comma:onboarding:window-changed",
+          channel: "tilde:onboarding:window-changed",
           id: "onboarding.window.changed",
           permission: "onboarding.window.read",
           target: { type: "all" },
@@ -977,7 +1008,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "session" },
         get: {
-          channel: "comma:session:state",
+          channel: "tilde:session:state",
           id: "session.state",
           permission: "session.state.read",
           sessionAdmission: "lifecycle",
@@ -985,7 +1016,7 @@ describe("native bridge contracts", () => {
         },
         id: "session.state",
         subscribe: {
-          channel: "comma:session:state-changed",
+          channel: "tilde:session:state-changed",
           id: "session.state.changed",
           permission: "session.state.read",
           target: { type: "all" },
@@ -994,7 +1025,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "computeNode" },
         get: {
-          channel: "comma:compute-node:state",
+          channel: "tilde:compute-node:state",
           id: "computeNode.state",
           permission: "compute-node.read",
           sessionAdmission: "local_only",
@@ -1003,16 +1034,34 @@ describe("native bridge contracts", () => {
         },
         id: "computeNode.state",
         subscribe: {
-          channel: "comma:compute-node:state-changed",
+          channel: "tilde:compute-node:state-changed",
           id: "computeNode.state.changed",
           permission: "compute-node.read",
           target: { type: "all" },
         },
       },
       {
+        bridge: { method: "history", namespace: "localDevelopment" },
+        get: {
+          channel: "tilde:local-development:history",
+          id: "localDevelopment.history",
+          permission: "localDevelopment.local",
+          sessionAdmission: "local_only",
+          sessionAdmissionRationale:
+            "Reads Git worktree activity owned by this desktop installation.",
+        },
+        id: "localDevelopment.history",
+        subscribe: {
+          channel: "tilde:local-development:history-changed",
+          id: "localDevelopment.history.changed",
+          permission: "localDevelopment.local",
+          target: { role: "main-window", type: "role" },
+        },
+      },
+      {
         bridge: { method: "state", namespace: "audioCapture" },
         get: {
-          channel: "comma:audio-capture:state",
+          channel: "tilde:audio-capture:state",
           id: "audioCapture.state",
           permission: "audio-capture.read",
           sessionAdmission: "local_only",
@@ -1021,7 +1070,7 @@ describe("native bridge contracts", () => {
         },
         id: "audioCapture.state",
         subscribe: {
-          channel: "comma:audio-capture:state-changed",
+          channel: "tilde:audio-capture:state-changed",
           id: "audioCapture.state.changed",
           permission: "audio-capture.read",
           target: { type: "all" },
@@ -1030,7 +1079,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "meetingPresence" },
         get: {
-          channel: "comma:meeting-presence:state",
+          channel: "tilde:meeting-presence:state",
           id: "meetingPresence.state",
           permission: "meeting-presence.read",
           sessionAdmission: "local_only",
@@ -1039,7 +1088,7 @@ describe("native bridge contracts", () => {
         },
         id: "meetingPresence.state",
         subscribe: {
-          channel: "comma:meeting-presence:state-changed",
+          channel: "tilde:meeting-presence:state-changed",
           id: "meetingPresence.state.changed",
           permission: "meeting-presence.read",
           target: { type: "all" },
@@ -1048,7 +1097,7 @@ describe("native bridge contracts", () => {
       {
         bridge: { method: "state", namespace: "airDrop" },
         get: {
-          channel: "comma:airdrop:state",
+          channel: "tilde:airdrop:state",
           id: "airDrop.state",
           permission: "airdrop.read",
           sessionAdmission: "local_only",
@@ -1057,7 +1106,7 @@ describe("native bridge contracts", () => {
         },
         id: "airDrop.state",
         subscribe: {
-          channel: "comma:airdrop:state-changed",
+          channel: "tilde:airdrop:state-changed",
           id: "airDrop.state.changed",
           permission: "airdrop.read",
           target: { type: "all" },
@@ -1065,12 +1114,12 @@ describe("native bridge contracts", () => {
       },
     ]);
     expect(generatedNativeStateBindings.surfaces.state).toEqual({
-      get: expect.objectContaining({ channel: "comma:surfaces:state" }),
-      subscribe: expect.objectContaining({ channel: "comma:surfaces:changed" }),
+      get: expect.objectContaining({ channel: "tilde:surfaces:state" }),
+      subscribe: expect.objectContaining({ channel: "tilde:surfaces:changed" }),
     });
     expect(generatedNativeStateBindings.session.state).toEqual({
-      get: expect.objectContaining({ channel: "comma:session:state" }),
-      subscribe: expect.objectContaining({ channel: "comma:session:state-changed" }),
+      get: expect.objectContaining({ channel: "tilde:session:state" }),
+      subscribe: expect.objectContaining({ channel: "tilde:session:state-changed" }),
     });
     expect(generatedNativeStateIndex["session.state"]).toEqual({
       artifacts: {
@@ -1082,7 +1131,7 @@ describe("native bridge contracts", () => {
       },
       bridge: { method: "state", namespace: "session" },
       get: {
-        channel: "comma:session:state",
+        channel: "tilde:session:state",
         id: "session.state",
         permission: "session.state.read",
         sessionAdmission: "lifecycle",
@@ -1090,7 +1139,7 @@ describe("native bridge contracts", () => {
       },
       id: "session.state",
       subscribe: {
-        channel: "comma:session:state-changed",
+        channel: "tilde:session:state-changed",
         id: "session.state.changed",
         permission: "session.state.read",
         target: { type: "all" },
@@ -1110,7 +1159,7 @@ describe("native bridge contracts", () => {
     expect(() =>
       defineNativeCapability({
         bridge: { method: "bad", namespace: "native" },
-        channel: "comma:test:bad",
+        channel: "tilde:test:bad",
         handler: {
           exportName: "BadProvider",
           member: "bad",
@@ -1129,7 +1178,7 @@ describe("native bridge contracts", () => {
   });
 
   it("keeps native.info as a pure schema contract", () => {
-    expect(nativeInfoContract.channel).toBe("comma:native:info");
+    expect(nativeInfoContract.channel).toBe("tilde:native:info");
     expect(nativeInfoContract.permission).toBe("native.info.read");
     expect(nativeInfoContract.input.parse(undefined)).toBeUndefined();
     expect(
@@ -1146,7 +1195,7 @@ describe("native bridge contracts", () => {
   });
 
   it("keeps surfaces.state as the state-leaf snapshot contract", () => {
-    expect(surfacesStateContract.channel).toBe("comma:surfaces:state");
+    expect(surfacesStateContract.channel).toBe("tilde:surfaces:state");
     expect(surfacesStateContract.permission).toBe("surfaces.state.read");
     expect(
       surfacesStateContract.output.parse({
@@ -1181,7 +1230,7 @@ describe("native bridge contracts", () => {
       },
       revision: 4,
       session: {
-        audience: "https://api.comma.example",
+        audience: "https://api.tilde.example",
         expiresAtEpochSeconds: 1_900_000_000,
         sessionId: "session-1",
       },
@@ -1193,7 +1242,7 @@ describe("native bridge contracts", () => {
     expect(
       generatedNativeCapabilityContracts.sessionState.output.safeParse({
         ...snapshot,
-        token: "comma_sess_secret",
+        token: "tilde_sess_secret",
       }).success
     ).toBe(false);
   });
@@ -1470,7 +1519,7 @@ describe("external application URLs", () => {
   it("admits Messages compose links while rejecting executable and multi-recipient URLs", () => {
     expect(
       shellOpenExternalInputSchema.parse({
-        url: "sms:comma%40example.test&body=bridgebot%20connect%20LOCAL-CODE",
+        url: "sms:tilde%40example.test&body=bridgebot%20connect%20LOCAL-CODE",
       }).url
     ).toContain("sms:");
     for (const url of [

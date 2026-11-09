@@ -1,6 +1,6 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { InputField } from "@comma/ui/components/input";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { InputField } from "@tilde/ui/components/input";
 import { useEffect, useState } from "react";
 import type {
   BftSwarmAccessPage,

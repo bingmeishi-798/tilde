@@ -1,6 +1,6 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import { nativePlatformClipboard } from "../../../../../packages/app/src/nativePlatformActions";
-import { isAllowedAttachment } from "@comma/core/chat";
+import { isAllowedAttachment } from "@tilde/core/chat";
 
 import {
   AiInput,
@@ -9,7 +9,7 @@ import {
   type AiInputMenuRegistration,
   type AiInputRichTokenSegment,
   type AiInputRichValue,
-} from "@comma/ui/components/ai-input";
+} from "@tilde/ui/components/ai-input";
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";
@@ -79,13 +79,13 @@ const mentionMenu = (
         {
           id: "task:cnv1_e2e",
           label: "Fix login flow",
-          plainText: "[Fix login flow](comma:task/cnv1_e2e)",
+          plainText: "[Fix login flow](tilde:task/cnv1_e2e)",
         },
         {
           id: "task:cnv1_long",
           label:
             "Overflowing extremely long task title used to assert that menu rows and composer tokens clamp and ellipsize instead of spilling out",
-          plainText: "[Overflowing task](comma:task/cnv1_long)",
+          plainText: "[Overflowing task](tilde:task/cnv1_long)",
         },
       ],
     },

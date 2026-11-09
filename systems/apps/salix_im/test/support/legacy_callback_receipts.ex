@@ -91,8 +91,8 @@ defmodule SalixIM.TestSupport.LegacyCallbackReceipts do
     case CasRecord.get(key) do
       {:ok, %{"schema" => schema} = current}
       when schema in [
-             "comma.slack-triage-event-receipt.v1",
-             "comma.slack-triage-event-receipt.v2"
+             "tilde.slack-triage-event-receipt.v1",
+             "tilde.slack-triage-event-receipt.v2"
            ] ->
         case SalixIM.ProviderReceipts.normalize_slack_triage_receipt(current) do
           {:ok, normalized} ->
@@ -153,7 +153,7 @@ defmodule SalixIM.TestSupport.LegacyCallbackReceipts do
           "thread_ts" => root_ts
         },
         "endpoint_provenance" => %{
-          "schema" => "comma.slack-endpoint-provenance.v1",
+          "schema" => "tilde.slack-endpoint-provenance.v1",
           "captured_at_ms" => created_at,
           "callback_api_app_id" => verified["callback_app_id"],
           "fast_path_bot_user_id" => authority["bot_user_id"],
@@ -166,7 +166,7 @@ defmodule SalixIM.TestSupport.LegacyCallbackReceipts do
     key = Keys.ctl_im_slack_event_receipt(authority["connect_id"], event_id)
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => authority["connect_id"],
       "event_id" => event_id,
       "connect_generation" => authority["connect_generation"],

@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { AgentRequestsValue } from "../src/contract.ts";
 import {
@@ -13,7 +13,7 @@ import {
 
 const GROUP = "grp_1";
 const CONVERSATION = "cnv_1";
-const BASE = `/v1/comma/groups/${GROUP}/conversations/${CONVERSATION}/requests`;
+const BASE = `/v1/tilde/groups/${GROUP}/conversations/${CONVERSATION}/requests`;
 
 const github = (status: string, extra: Record<string, unknown> = {}) => ({
   id: "cap-1",

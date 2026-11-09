@@ -8,19 +8,19 @@
 //
 // Bounds: at most 60 sequential read cycles per page shown. Each cycle reads the page and at most one pending
 // request or off-page workload. Each change is one request.
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { computeProjectionSchema, computeWorkloadSchema } from "./comma/schemas.ts";
+import { computeProjectionSchema, computeWorkloadSchema } from "./tilde/schemas.ts";
 import type { ComputeValue, ComputeWorkload } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
 
 const EVERY_MS = 5_000;
 
-const base = (ws: string) => route`/v1/comma/workspaces/${ws}/compute`;
+const base = (ws: string) => route`/v1/tilde/workspaces/${ws}/compute`;
 const workloadPath = (ws: string, id: string) =>
   `${base(ws)}/workloads/${encodeURIComponent(id)}`;
 const answerSchema = z.object({ workload: computeWorkloadSchema });

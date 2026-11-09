@@ -1,7 +1,7 @@
-import type { ChatTaskRun } from "@comma/core/chat";
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { ChatTaskRun } from "@tilde/core/chat";
+import type { useTildeMessages } from "@tilde/i18n/react";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 const RUNTIME_NAMES: Record<string, string> = { claude: "Claude Code", codex: "Codex" };
 
@@ -9,20 +9,20 @@ const RUNTIME_NAMES: Record<string, string> = { claude: "Claude Code", codex: "C
  * A Task's place and model in reader words ("Mac Studio · Claude Sonnet"):
  * what names a Task's Worker instead of the Agent that runs the Task.
  */
-export function taskRunLabel(messages: CommaMessages, run: ChatTaskRun): string {
+export function taskRunLabel(messages: TildeMessages, run: ChatTaskRun): string {
   const place = taskRunPlace(messages, run.place);
   const model = taskRunModel(messages, run.model);
   return model ? messages.task_panel_run({ place, model }) : place;
 }
 
-/** Where a Task runs: Comma, a Cloud VM, a sandbox (with its repository, when it has one), or the computer's own name. */
+/** Where a Task runs: Tilde, a Cloud VM, a sandbox (with its repository, when it has one), or the computer's own name. */
 export function taskRunPlace(
-  messages: CommaMessages,
+  messages: TildeMessages,
   place: ChatTaskRun["place"]
 ): string {
   switch (place.kind) {
     case "salix":
-      return messages.task_panel_run_place_comma();
+      return messages.task_panel_run_place_tilde();
     case "cloud_vm":
       return messages.task_panel_run_place_cloud_vm();
     case "sandbox":
@@ -38,7 +38,7 @@ export function taskRunPlace(
 
 /** The model a Task runs on; absent when the run names none. */
 export function taskRunModel(
-  messages: CommaMessages,
+  messages: TildeMessages,
   model: ChatTaskRun["model"]
 ): string | undefined {
   switch (model?.kind) {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@comma/test-utils/render";
+import { render, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 
@@ -12,7 +12,7 @@ describe("Tooltip", () => {
       <Tooltip
         defaultOpen
         delay={0}
-        content="Comma assistant"
+        content="Tilde assistant"
         placement="right"
         shortcut={["G", "C"]}
       >
@@ -26,7 +26,7 @@ describe("Tooltip", () => {
 
     expect(tooltip).toHaveAttribute("data-side", "right");
     expect(tooltip).toHaveAttribute("data-instant", "true");
-    expect(tooltip).toHaveClass("comma-tooltip");
+    expect(tooltip).toHaveClass("tilde-tooltip");
     expect(bubble).toHaveClass(
       "rounded-md",
       "border-tooltip-border",

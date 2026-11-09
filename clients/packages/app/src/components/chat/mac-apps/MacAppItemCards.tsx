@@ -1,7 +1,7 @@
-import type { ChatMacAppItem, ChatMessagePart } from "@comma/chat-contract";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { Button } from "@comma/ui/components/Button";
+import type { ChatMacAppItem, ChatMessagePart } from "@tilde/chat-contract";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
 import { memo, type CSSProperties } from "react";
 import { appIcon, appName, useMacAppIcons } from "../../plugins/MacApps";
 import "./mac-app-item.css";
@@ -13,7 +13,7 @@ import "./mac-app-item.css";
  */
 
 type MacAppItemPart = Extract<ChatMessagePart, { kind: "mac-app-item" }>;
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 export const MessageMacAppItemCards = memo(function MessageMacAppItemCards({
   message,
@@ -24,27 +24,27 @@ export const MessageMacAppItemCards = memo(function MessageMacAppItemCards({
     .filter((part): part is MacAppItemPart => part.kind === "mac-app-item")
     .map((part) => part.item);
   const icons = useMacAppIcons();
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   if (items.length === 0) return null;
   const bridge = getNativeBridge();
   const onMac = bridge.platform === "electron" && bridge.os === "macos";
   return (
-    <ul className="comma-mac-item-list">
+    <ul className="tilde-mac-item-list">
       {items.map((item, index) => (
         <li
-          className="comma-mac-item"
+          className="tilde-mac-item"
           data-app={item.app}
           key={`${item.app}-${item.itemId ?? item.title}-${index}`}
         >
-          <header className="comma-mac-item-head">
-            <span aria-hidden className="comma-mac-item-icon">
+          <header className="tilde-mac-item-head">
+            <span aria-hidden className="tilde-mac-item-icon">
               {appIcon(icons, item.app)}
             </span>
-            <span className="comma-mac-item-app">{appName(messages, item.app)}</span>
+            <span className="tilde-mac-item-app">{appName(messages, item.app)}</span>
             {onMac ? (
               <Button
-                className="comma-mac-item-open"
+                className="tilde-mac-item-open"
                 hierarchy="tertiary-gray"
                 onPress={() =>
                   void bridge.macApps
@@ -86,16 +86,16 @@ function ItemBody({
   switch (item.app) {
     case "calendar":
       return (
-        <div className="comma-mac-item-body comma-mac-item-event" style={accent}>
-          <span aria-hidden className="comma-mac-item-bar" />
-          <div className="comma-mac-item-text">
-            <p className="comma-mac-item-title">{item.title}</p>
-            <p className="comma-mac-item-meta">
+        <div className="tilde-mac-item-body tilde-mac-item-event" style={accent}>
+          <span aria-hidden className="tilde-mac-item-bar" />
+          <div className="tilde-mac-item-text">
+            <p className="tilde-mac-item-title">{item.title}</p>
+            <p className="tilde-mac-item-meta">
               {item.allDay
                 ? joined([day(item.start, locale), messages.chat_mac_item_all_day()])
                 : timeRange(item.start, item.end, locale)}
             </p>
-            <p className="comma-mac-item-meta">
+            <p className="tilde-mac-item-meta">
               {joined([item.calendar, item.location])}
             </p>
           </div>
@@ -103,16 +103,16 @@ function ItemBody({
       );
     case "reminders":
       return (
-        <div className="comma-mac-item-body comma-mac-item-reminder" style={accent}>
+        <div className="tilde-mac-item-body tilde-mac-item-reminder" style={accent}>
           <span
             aria-label={item.completed ? messages.chat_mac_item_completed() : undefined}
-            className="comma-mac-item-check"
+            className="tilde-mac-item-check"
             data-completed={item.completed ? "" : undefined}
             role={item.completed ? "img" : undefined}
           />
-          <div className="comma-mac-item-text">
-            <p className="comma-mac-item-title">{item.title}</p>
-            <p className="comma-mac-item-meta">
+          <div className="tilde-mac-item-text">
+            <p className="tilde-mac-item-title">{item.title}</p>
+            <p className="tilde-mac-item-meta">
               {joined([dateTime(item.due, locale), item.list])}
             </p>
           </div>
@@ -120,22 +120,22 @@ function ItemBody({
       );
     case "contacts":
       return (
-        <div className="comma-mac-item-body comma-mac-item-contact">
-          <span aria-hidden className="comma-mac-item-initials">
+        <div className="tilde-mac-item-body tilde-mac-item-contact">
+          <span aria-hidden className="tilde-mac-item-initials">
             {initials(item.title)}
           </span>
-          <div className="comma-mac-item-text">
-            <p className="comma-mac-item-title">{item.title}</p>
-            <p className="comma-mac-item-meta">{item.detail}</p>
+          <div className="tilde-mac-item-text">
+            <p className="tilde-mac-item-title">{item.title}</p>
+            <p className="tilde-mac-item-meta">{item.detail}</p>
           </div>
         </div>
       );
     case "maps":
       return (
-        <div className="comma-mac-item-body">
-          <div className="comma-mac-item-text">
-            <p className="comma-mac-item-title">{item.title}</p>
-            <p className="comma-mac-item-meta">
+        <div className="tilde-mac-item-body">
+          <div className="tilde-mac-item-text">
+            <p className="tilde-mac-item-title">{item.title}</p>
+            <p className="tilde-mac-item-meta">
               {joined([item.category, item.address])}
             </p>
           </div>
@@ -143,10 +143,10 @@ function ItemBody({
       );
     case "notes":
       return (
-        <div className="comma-mac-item-body comma-mac-item-note">
-          <div className="comma-mac-item-text">
-            <p className="comma-mac-item-title">{item.title}</p>
-            <p className="comma-mac-item-meta">{item.folder}</p>
+        <div className="tilde-mac-item-body tilde-mac-item-note">
+          <div className="tilde-mac-item-text">
+            <p className="tilde-mac-item-title">{item.title}</p>
+            <p className="tilde-mac-item-meta">{item.folder}</p>
           </div>
         </div>
       );

@@ -14,21 +14,21 @@ import { quitElectronApp } from "./electron-operations";
 import {
   chatAttachmentUploadMaxBytes,
   type ChatRuntimeSnapshot,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type {
   SessionAbsenceExpectation,
   SessionAuthAttemptRef,
   SessionLifecycleSnapshot,
   SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { Buffer } from "node:buffer";
 import { chmod, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import type { SessionBridge } from "@comma/native-bridge";
+import type { SessionBridge } from "@tilde/native-bridge";
 import { build } from "vite";
-import { getCommaReleaseConfig } from "../src/release-config";
+import { getTildeReleaseConfig } from "../src/release-config";
 import { findElectronWindowByNativeRole } from "../src/test-support/electron-native-window";
 import { findElectronWindowByRole } from "../src/test-support/electron-window";
 import {
@@ -43,7 +43,7 @@ const electronMain = resolve(electronAppDir, ".vite/build/main.js");
 const rendererOutDir = resolve(electronAppDir, ".vite/renderer/main_window");
 const fixtureRoot = resolve(electronAppDir, "e2e/fixtures/chat-runtime");
 const fixtureUrl = "assets://./chat-runtime-fixture.html";
-const electronProductName = getCommaReleaseConfig().productName;
+const electronProductName = getTildeReleaseConfig().productName;
 const onePixelPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
   "base64"
@@ -84,7 +84,7 @@ const highResolutionPreviewFixture = resolve(
   "packages/ui/src/components/chat-panel/assets/generated-image-preview.png"
 );
 
-type CommaSessionState = SessionLifecycleSnapshot & {
+type TildeSessionState = SessionLifecycleSnapshot & {
   apiBaseUrl: string | undefined;
   email: string | undefined;
   revocationPending: boolean;
@@ -154,7 +154,7 @@ test("a renderer-selected file over 10 MB uploads from Main as it is attached an
   await ensureChatRuntimeFixtureBuilt();
   const stub = await startChatRuntimeStub();
   const userDataDir = await mkdtemp(
-    join(await realpath(tmpdir()), "comma-selected-file-e2e-")
+    join(await realpath(tmpdir()), "tilde-selected-file-e2e-")
   );
   await writeFile(
     join(userDataDir, "connector.json.status.json"),
@@ -214,7 +214,7 @@ test("a connected legacy index reader cannot register a new V2 local snapshot", 
   await ensureChatRuntimeFixtureBuilt();
   const stub = await startChatRuntimeStub();
   const userDataDir = await mkdtemp(
-    join(await realpath(tmpdir()), "comma-local-file-legacy-reader-e2e-")
+    join(await realpath(tmpdir()), "tilde-local-file-legacy-reader-e2e-")
   );
   await writeFile(
     join(userDataDir, "connector.json.status.json"),
@@ -270,7 +270,7 @@ test(
   async ({ sharedElectron }) => {
     const stub = await startChatRuntimeStub();
     const sourceDirectory = await mkdtemp(
-      join(await realpath(tmpdir()), "comma-uploaded-image-presentation-e2e-")
+      join(await realpath(tmpdir()), "tilde-uploaded-image-presentation-e2e-")
     );
     const launched = await signInShared(sharedElectron, stub.server, runtimeAccountB);
     const selectedImageNames = Array.from(
@@ -301,20 +301,20 @@ test(
       // Main's file picker is the test's until it ends (`restorePicker`).
       await launched.app.evaluate(({ dialog }, selectedPaths) => {
         type PickerOwnerHost = typeof globalThis & {
-          commaPickerOwner?: unknown;
-          commaRestorePicker?: () => void;
+          tildePickerOwner?: unknown;
+          tildeRestorePicker?: () => void;
         };
         const { showOpenDialog } = dialog;
-        (globalThis as PickerOwnerHost).commaRestorePicker = () => {
+        (globalThis as PickerOwnerHost).tildeRestorePicker = () => {
           Reflect.deleteProperty(dialog, "showOpenDialog");
           if (dialog.showOpenDialog !== showOpenDialog)
             dialog.showOpenDialog = showOpenDialog;
-          delete (globalThis as PickerOwnerHost).commaPickerOwner;
-          delete (globalThis as PickerOwnerHost).commaRestorePicker;
+          delete (globalThis as PickerOwnerHost).tildePickerOwner;
+          delete (globalThis as PickerOwnerHost).tildeRestorePicker;
         };
         dialog.showOpenDialog = async (...args: unknown[]) => {
           // A sheet passes its parent window before the options.
-          (globalThis as PickerOwnerHost).commaPickerOwner =
+          (globalThis as PickerOwnerHost).tildePickerOwner =
             args.length > 1 ? args[0] : undefined;
           return { canceled: false, filePaths: selectedPaths };
         };
@@ -344,7 +344,7 @@ test(
         expect(upload?.bytes).toEqual(sourceBytes[index]);
       }
       const composerImages = content
-        .locator(".comma-chat-composer-frame")
+        .locator(".tilde-chat-composer-frame")
         .getByRole("img", { name: /^product-image-\d\.png$/ });
       await expect(composerImages).toHaveCount(4);
       await expect
@@ -381,8 +381,8 @@ test(
       const appBrowserWindow = await launched.app.browserWindow(appWindow);
       expect(
         await appBrowserWindow.evaluate((window) => {
-          type PickerOwnerHost = typeof globalThis & { commaPickerOwner?: unknown };
-          return (globalThis as PickerOwnerHost).commaPickerOwner === window;
+          type PickerOwnerHost = typeof globalThis & { tildePickerOwner?: unknown };
+          return (globalThis as PickerOwnerHost).tildePickerOwner === window;
         })
       ).toBe(true);
 
@@ -524,11 +524,11 @@ test("Google login uses the Main-owned auth origin", { tag: "@mac" }, async () =
   try {
     const appWindow = await loadedMainWindow(launched.app);
     await appWindow.evaluate((apiBaseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", apiBaseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", apiBaseUrl);
     }, rendererTarget.baseUrl);
     await appWindow.reload();
     await expect(
-      appWindow.getByRole("heading", { name: "Welcome to Comma" })
+      appWindow.getByRole("heading", { name: "Welcome to Tilde" })
     ).toBeVisible();
 
     const rendererAuthBypass = await attemptRendererAuthBypass(appWindow);
@@ -539,7 +539,7 @@ test("Google login uses the Main-owned auth origin", { tag: "@mac" }, async () =
     expect(
       trustedStub.requests.filter(
         (request) =>
-          request.method === "POST" && request.path === "/v1/comma/auth/email/verify"
+          request.method === "POST" && request.path === "/v1/tilde/auth/email/verify"
       )
     ).toEqual([]);
     await expect.poll(() => sessionSignedIn(appWindow)).toBe(false);
@@ -574,9 +574,9 @@ test("Google login uses the Main-owned auth origin", { tag: "@mac" }, async () =
     const rendererSession = await appWindow.evaluate(async () =>
       (
         window as unknown as {
-          commaNative: { session: { state: { get: () => Promise<unknown> } } };
+          tildeNative: { session: { state: { get: () => Promise<unknown> } } };
         }
-      ).commaNative.session.state.get()
+      ).tildeNative.session.state.get()
     );
     expect(rendererSession).toMatchObject({
       phase: "signed_in",
@@ -590,7 +590,7 @@ test("Google login uses the Main-owned auth origin", { tag: "@mac" }, async () =
           trustedStub.requests.filter(
             (request) =>
               request.method === "POST" &&
-              request.path === "/v1/comma/me/bootstrap" &&
+              request.path === "/v1/tilde/me/bootstrap" &&
               request.token === runtimeAccountB.token
           ).length
       )
@@ -623,7 +623,7 @@ test(
     try {
       const appWindow = await loadedMainWindow(launched.app);
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
       const challenge = await requestEmailLoginThroughNative(
         appWindow,
@@ -685,7 +685,7 @@ test(
       });
       const restartedWindow = await loadedMainWindow(restarted.app);
       await expect(
-        restartedWindow.getByRole("heading", { name: "Welcome to Comma" })
+        restartedWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
       expect(await sessionState(restartedWindow)).toMatchObject({
         phase: "signed_out",
@@ -725,21 +725,21 @@ test(
   { tag: "@mac" },
   async () => {
     test.skip(
-      process.env.COMMA_ELECTRON_LOCAL_AUTH_SMOKE !== "1",
-      "requires the explicit local Comma backend and Mailpit smoke opt-in"
+      process.env.TILDE_ELECTRON_LOCAL_AUTH_SMOKE !== "1",
+      "requires the explicit local Tilde backend and Mailpit smoke opt-in"
     );
 
     const apiBaseUrl = normalizedUrl(
-      process.env.COMMA_LOCAL_AUTH_API_BASE_URL || "http://127.0.0.1:4200"
+      process.env.TILDE_LOCAL_AUTH_API_BASE_URL || "http://127.0.0.1:4200"
     );
     const mailpitBaseUrl = normalizedUrl(
-      process.env.COMMA_LOCAL_AUTH_MAILPIT_BASE_URL || "http://127.0.0.1:8025"
+      process.env.TILDE_LOCAL_AUTH_MAILPIT_BASE_URL || "http://127.0.0.1:8025"
     );
-    const email = `comma-electron-auth-${Date.now()}-${Math.random()
+    const email = `tilde-electron-auth-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2)}@example.com`;
 
-    await requireHealthy(`${apiBaseUrl}/health`, "Comma API");
+    await requireHealthy(`${apiBaseUrl}/health`, "Tilde API");
     await requireHealthy(`${mailpitBaseUrl}/api/v1/messages`, "Mailpit");
 
     let launched: Awaited<ReturnType<typeof launchRuntimeApp>> | undefined;
@@ -749,11 +749,11 @@ test(
       launched = await launchRuntimeApp({ baseUrl: apiBaseUrl, email });
       const appWindow = await loadedMainWindow(launched.app);
       await appWindow.evaluate((nextApiBaseUrl) => {
-        localStorage.setItem("comma.apiBaseUrl", nextApiBaseUrl);
+        localStorage.setItem("tilde.apiBaseUrl", nextApiBaseUrl);
       }, apiBaseUrl);
       await appWindow.reload({ waitUntil: "domcontentloaded" });
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
 
       await signInWithEmail(appWindow, email, () =>
@@ -804,7 +804,7 @@ test(
 
       await signOutFromSettings(appWindow);
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
       await expect
         .poll(async () => {
@@ -826,26 +826,26 @@ test(
   }
 );
 
-test.describe("real Comma chat streaming smoke", () => {
+test.describe("real Tilde chat streaming smoke", () => {
   test("real provider streams one continuous reply through Electron", async () => {
     test.skip(
-      process.env.COMMA_ELECTRON_REAL_CHAT_SMOKE !== "1",
-      "requires the explicit real Comma provider and Mailpit smoke opt-in"
+      process.env.TILDE_ELECTRON_REAL_CHAT_SMOKE !== "1",
+      "requires the explicit real Tilde provider and Mailpit smoke opt-in"
     );
 
     const apiBaseUrl = normalizedUrl(
-      process.env.COMMA_REAL_CHAT_API_BASE_URL ||
-        process.env.COMMA_LOCAL_AUTH_API_BASE_URL ||
+      process.env.TILDE_REAL_CHAT_API_BASE_URL ||
+        process.env.TILDE_LOCAL_AUTH_API_BASE_URL ||
         "http://127.0.0.1:4200"
     );
     const mailpitBaseUrl = normalizedUrl(
-      process.env.COMMA_REAL_CHAT_MAILPIT_BASE_URL ||
-        process.env.COMMA_LOCAL_AUTH_MAILPIT_BASE_URL ||
+      process.env.TILDE_REAL_CHAT_MAILPIT_BASE_URL ||
+        process.env.TILDE_LOCAL_AUTH_MAILPIT_BASE_URL ||
         "http://127.0.0.1:8025"
     );
-    const email = process.env.COMMA_REAL_CHAT_EMAIL || "comma-local@example.com";
+    const email = process.env.TILDE_REAL_CHAT_EMAIL || "tilde-local@example.com";
 
-    await requireHealthy(`${apiBaseUrl}/health`, "Comma API");
+    await requireHealthy(`${apiBaseUrl}/health`, "Tilde API");
     await requireHealthy(`${mailpitBaseUrl}/api/v1/messages`, "Mailpit");
 
     let launched: Awaited<ReturnType<typeof launchRuntimeApp>> | undefined;
@@ -856,11 +856,11 @@ test.describe("real Comma chat streaming smoke", () => {
       launched = await launchRuntimeApp({ baseUrl: apiBaseUrl, email });
       appWindow = await loadedMainWindow(launched.app);
       await appWindow.evaluate((nextApiBaseUrl) => {
-        localStorage.setItem("comma.apiBaseUrl", nextApiBaseUrl);
+        localStorage.setItem("tilde.apiBaseUrl", nextApiBaseUrl);
       }, apiBaseUrl);
       await appWindow.reload({ waitUntil: "domcontentloaded" });
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
 
       const loginRequestedAfter = Date.now();
@@ -959,7 +959,7 @@ test.describe("real Comma chat streaming smoke", () => {
 
       await signOutFromSettings(appWindow);
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
     } finally {
       if (appWindow) {
@@ -1015,7 +1015,7 @@ test(
           signedIn: false,
         });
       await expect(
-        appWindow.getByRole("heading", { name: "Comma can’t continue" })
+        appWindow.getByRole("heading", { name: "Tilde can’t continue" })
       ).toBeVisible();
       await expect(
         appWindow.getByRole("complementary", { name: "App sidebar" })
@@ -1073,11 +1073,11 @@ function ensureChatRuntimeFixtureBuilt() {
     logLevel: "error",
     resolve: {
       alias: {
-        "@comma/chat-contract": resolve(
+        "@tilde/chat-contract": resolve(
           clientsRoot,
           "packages/chat-contract/src/index.ts"
         ),
-        "@comma/native-bridge": resolve(
+        "@tilde/native-bridge": resolve(
           clientsRoot,
           "packages/native-bridge/src/index.ts"
         ),
@@ -1106,14 +1106,14 @@ test(
               (request) =>
                 request.method === "POST" &&
                 request.path ===
-                  `/v1/comma/groups/${runtimeAccountB.groupId}/assistant-chat` &&
+                  `/v1/tilde/groups/${runtimeAccountB.groupId}/assistant-chat` &&
                 request.token === runtimeAccountB.token
             ).length
         )
         .toBeGreaterThan(0);
       await expect.poll(() => sessionSignedIn(appWindow)).toBe(false);
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
     } finally {
       await stub.close();
@@ -1221,14 +1221,14 @@ test(
 
       await signOutFromSettings(firstWindow);
       await expect(
-        firstWindow.getByRole("heading", { name: "Welcome to Comma" })
+        firstWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
       await expect.poll(() => sessionSignedIn(firstWindow)).toBe(false);
 
       // Main broadcasts the signed-out snapshot to every product renderer. The
       // second window must revoke A before it can issue another bridge command.
       await expect(
-        secondWindow.getByRole("heading", { name: "Welcome to Comma" })
+        secondWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
 
       await signInAsAccountB(firstWindow);
@@ -1729,7 +1729,7 @@ test(
   async () => {
     const stub = await startChatRuntimeStub();
     const seeded = await fetch(
-      `${stub.baseUrl}/v1/comma/groups/${runtimeAccountB.groupId}/conversations/${runtimeAccountB.conversationId}/messages`,
+      `${stub.baseUrl}/v1/tilde/groups/${runtimeAccountB.groupId}/conversations/${runtimeAccountB.conversationId}/messages`,
       {
         body: JSON.stringify({
           client_request_id: "runtime-cold-history-request",
@@ -1815,7 +1815,7 @@ async function launchRuntimeApp({
 }) {
   const userDataDir =
     requestedUserDataDir ??
-    (await mkdtemp(join(await realpath(tmpdir()), "comma-chat-runtime-e2e-")));
+    (await mkdtemp(join(await realpath(tmpdir()), "tilde-chat-runtime-e2e-")));
   // Either stub account may sign in, now or later in the test.
   recordElectronOnboardingCompleted(userDataDir, [
     runtimeAccountA.userId,
@@ -1827,14 +1827,14 @@ async function launchRuntimeApp({
     cwd: electronAppDir,
     env: {
       ...env,
-      COMMA_API_BASE_URL: baseUrl,
-      COMMA_ELECTRON_STARTUP_SESSION_EMAIL: email,
-      ...(googleIdToken ? { COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN: googleIdToken } : {}),
+      TILDE_API_BASE_URL: baseUrl,
+      TILDE_ELECTRON_STARTUP_SESSION_EMAIL: email,
+      ...(googleIdToken ? { TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN: googleIdToken } : {}),
       ...(secureSessionFilePath
-        ? { COMMA_ELECTRON_E2E_SECURE_SESSION_FILE_PATH: secureSessionFilePath }
+        ? { TILDE_ELECTRON_E2E_SECURE_SESSION_FILE_PATH: secureSessionFilePath }
         : {}),
-      ...(token ? { COMMA_ELECTRON_STARTUP_SESSION_TOKEN: token } : {}),
-      ...(rendererUrl ? { COMMA_ELECTRON_RENDERER_URL: rendererUrl } : {}),
+      ...(token ? { TILDE_ELECTRON_STARTUP_SESSION_TOKEN: token } : {}),
+      ...(rendererUrl ? { TILDE_ELECTRON_RENDERER_URL: rendererUrl } : {}),
       NODE_ENV: "test",
     },
   });
@@ -1873,8 +1873,8 @@ async function signInShared(
 async function restorePicker(app: Awaited<ReturnType<typeof electron.launch>>) {
   await app.evaluate(() =>
     (
-      globalThis as typeof globalThis & { commaRestorePicker?: () => void }
-    ).commaRestorePicker?.()
+      globalThis as typeof globalThis & { tildeRestorePicker?: () => void }
+    ).tildeRestorePicker?.()
   );
 }
 
@@ -1886,11 +1886,11 @@ async function openSecondProductWindow(
     firstWindow.evaluate(() =>
       (
         window as unknown as {
-          commaNative: {
+          tildeNative: {
             windows: { create: (input: { route: string }) => Promise<unknown> };
           };
         }
-      ).commaNative.windows.create({ route: "/" })
+      ).tildeNative.windows.create({ route: "/" })
     )
   );
   await expect(
@@ -1911,10 +1911,10 @@ function requestEmailLoginThroughNative(
   return appWindow.evaluate(
     async ({ email: inputEmail, expected: capturedExpectation }) => {
       const host = window as unknown as {
-        commaCore: { call: (name: string, params: unknown) => Promise<unknown> };
-        commaNative: { session: SessionBridge };
+        tildeCore: { call: (name: string, params: unknown) => Promise<unknown> };
+        tildeNative: { session: SessionBridge };
       };
-      const lifecycle = await host.commaNative.session.state.get();
+      const lifecycle = await host.tildeNative.session.state.get();
       const exactExpectation =
         capturedExpectation ??
         (lifecycle.phase === "signed_out"
@@ -1930,7 +1930,7 @@ function requestEmailLoginThroughNative(
         );
       }
       // The client core runs the sign-in; Main keeps the bearer it issues.
-      const result = (await host.commaCore.call("session.email.request", {
+      const result = (await host.tildeCore.call("session.email.request", {
         email: inputEmail,
         expected: exactExpectation,
       })) as
@@ -1960,9 +1960,9 @@ function verifyEmailAttemptThroughNative(
     async ({ attempt, challengeId, code: inputCode }) =>
       (
         window as unknown as {
-          commaCore: { call: (name: string, params: unknown) => Promise<unknown> };
+          tildeCore: { call: (name: string, params: unknown) => Promise<unknown> };
         }
-      ).commaCore.call("session.email.verify", {
+      ).tildeCore.call("session.email.verify", {
         attempt,
         challengeId,
         code: inputCode,
@@ -2006,9 +2006,9 @@ async function installAuthCommitFsyncFailure(
     };
     (
       globalThis as unknown as {
-        commaAuthCommitFsyncFailure?: typeof fault;
+        tildeAuthCommitFsyncFailure?: typeof fault;
       }
-    ).commaAuthCommitFsyncFailure = fault;
+    ).tildeAuthCommitFsyncFailure = fault;
 
     fsPromises.open = async (filePath, flags, mode) => {
       const handle = await originalOpen(filePath, flags, mode);
@@ -2038,9 +2038,9 @@ function authCommitFsyncFailureCount(app: Awaited<ReturnType<typeof electron.lau
     () =>
       (
         globalThis as unknown as {
-          commaAuthCommitFsyncFailure?: { failures: number };
+          tildeAuthCommitFsyncFailure?: { failures: number };
         }
-      ).commaAuthCommitFsyncFailure?.failures ?? 0
+      ).tildeAuthCommitFsyncFailure?.failures ?? 0
   );
 }
 
@@ -2049,17 +2049,17 @@ async function restoreAuthCommitFsyncFailure(
 ) {
   await app.evaluate(() => {
     const scope = globalThis as unknown as {
-      commaAuthCommitFsyncFailure?: {
+      tildeAuthCommitFsyncFailure?: {
         originalOpen: typeof import("node:fs/promises").open;
       };
     };
-    const fault = scope.commaAuthCommitFsyncFailure;
+    const fault = scope.tildeAuthCommitFsyncFailure;
     if (!fault) return;
     const fsPromises = process.getBuiltinModule("node:fs/promises") as {
       open: typeof import("node:fs/promises").open;
     };
     fsPromises.open = fault.originalOpen;
-    delete scope.commaAuthCommitFsyncFailure;
+    delete scope.tildeAuthCommitFsyncFailure;
   });
 }
 
@@ -2070,9 +2070,9 @@ async function installShutdownBlockedProbe(
     const messages: { message: string; title: string }[] = [];
     (
       globalThis as unknown as {
-        commaShutdownBlockedMessages?: typeof messages;
+        tildeShutdownBlockedMessages?: typeof messages;
       }
-    ).commaShutdownBlockedMessages = messages;
+    ).tildeShutdownBlockedMessages = messages;
     dialog.showErrorBox = (title, message) => {
       messages.push({ message, title });
     };
@@ -2084,21 +2084,21 @@ function shutdownBlockedMessages(app: Awaited<ReturnType<typeof electron.launch>
     () =>
       (
         globalThis as unknown as {
-          commaShutdownBlockedMessages?: { message: string; title: string }[];
+          tildeShutdownBlockedMessages?: { message: string; title: string }[];
         }
-      ).commaShutdownBlockedMessages ?? []
+      ).tildeShutdownBlockedMessages ?? []
   );
 }
 
-function sessionState(appWindow: Page): Promise<CommaSessionState> {
+function sessionState(appWindow: Page): Promise<TildeSessionState> {
   return appWindow.evaluate(async () => {
     const lifecycle = await (
       window as unknown as {
-        commaNative: {
+        tildeNative: {
           session: SessionBridge;
         };
       }
-    ).commaNative.session.state.get();
+    ).tildeNative.session.state.get();
     return {
       ...lifecycle,
       apiBaseUrl:
@@ -2115,9 +2115,9 @@ function currentProductLease(appWindow: Page): Promise<SessionProductLease> {
   return appWindow.evaluate(async () => {
     const lifecycle = await (
       window as unknown as {
-        commaNative: { session: SessionBridge };
+        tildeNative: { session: SessionBridge };
       }
-    ).commaNative.session.state.get();
+    ).tildeNative.session.state.get();
     if (lifecycle.phase !== "signed_in") {
       throw new Error("A product lease requires a signed-in Session.");
     }
@@ -2139,17 +2139,17 @@ function chatStateForLease(appWindow: Page, session: SessionProductLease) {
     }>((settle, fail) => {
       // The core's chat as this window sees it, once (its value of the `chat` topic).
       const scope = window as unknown as {
-        commaCore: {
+        tildeCore: {
           subscribe(
             topic: object,
             onValue: (value: unknown) => void,
             onError: (error: unknown) => void
           ): () => void;
         };
-        commaNative: { self: { windowId: string } };
+        tildeNative: { self: { windowId: string } };
       };
-      const stop = scope.commaCore.subscribe(
-        { topic: "chat", surface: scope.commaNative.self.windowId },
+      const stop = scope.tildeCore.subscribe(
+        { topic: "chat", surface: scope.tildeNative.self.windowId },
         (shown) => {
           settle(shown as never);
           queueMicrotask(() => stop());
@@ -2179,7 +2179,7 @@ async function settleRendererWork(appWindow: Page) {
 
 function attemptRendererAuthBypass(appWindow: Page) {
   return appWindow.evaluate(async () => {
-    const response = await fetch("assets://./v1/comma/auth/email/verify", {
+    const response = await fetch("assets://./v1/tilde/auth/email/verify", {
       body: JSON.stringify({ challenge_id: "renderer-bypass", code: "123456" }),
       headers: { "content-type": "application/json" },
       method: "POST",
@@ -2193,9 +2193,9 @@ function rendererBearerExposure(appWindow: Page) {
   return appWindow.evaluate(async () => {
     const session = await (
       window as unknown as {
-        commaNative: { session: { state: { get: () => Promise<unknown> } } };
+        tildeNative: { session: { state: { get: () => Promise<unknown> } } };
       }
-    ).commaNative.session.state.get();
+    ).tildeNative.session.state.get();
     const storageEntries = [localStorage, sessionStorage].flatMap((area) =>
       Array.from({ length: area.length }, (_, index) => {
         const key = area.key(index);
@@ -2207,7 +2207,7 @@ function rendererBearerExposure(appWindow: Page) {
       location.href,
       ...performance.getEntriesByType("resource").map((entry) => entry.name),
     ];
-    const bearerPattern = /comma_sess_[A-Za-z0-9_-]+/;
+    const bearerPattern = /tilde_sess_[A-Za-z0-9_-]+/;
 
     return {
       dom: bearerPattern.test(JSON.stringify(document.documentElement.outerHTML)),
@@ -2251,7 +2251,7 @@ async function decryptSessionEnvelope(
 }
 
 async function serverSessionStatus(apiBaseUrl: string, bearer: string) {
-  const response = await fetch(`${apiBaseUrl}/v1/comma/auth/session`, {
+  const response = await fetch(`${apiBaseUrl}/v1/tilde/auth/session`, {
     headers: {
       accept: "application/json",
       authorization: `Bearer ${bearer}`,
@@ -2269,7 +2269,7 @@ async function bestEffortRevokeServerSession(
   if (!bearer) return;
 
   try {
-    const response = await fetch(`${apiBaseUrl}/v1/comma/auth/logout`, {
+    const response = await fetch(`${apiBaseUrl}/v1/tilde/auth/logout`, {
       body: "{}",
       headers: {
         accept: "application/json",
@@ -2326,7 +2326,7 @@ async function waitForMailpitCode(
       };
       const message = mailbox.messages?.find(
         (candidate) =>
-          candidate.Subject === "Your Comma login code" &&
+          candidate.Subject === "Your Tilde login code" &&
           candidate.To?.some((address) => address.Address === recipient) &&
           (notBeforeEpochMs === undefined ||
             (candidate.Created !== undefined &&
@@ -2343,7 +2343,7 @@ async function waitForMailpitCode(
   }
 
   throw new Error(
-    `Mailpit did not receive a Comma code for ${recipient}${
+    `Mailpit did not receive a Tilde code for ${recipient}${
       lastError instanceof Error ? `: ${lastError.message}` : ""
     }`
   );
@@ -2389,9 +2389,9 @@ function sessionSignedIn(appWindow: Page) {
 function chatState(appWindow: Page) {
   return appWindow.evaluate(async (): Promise<ChatRuntimeSnapshot> => {
     const host = window as unknown as {
-      commaNative: { session: SessionBridge };
+      tildeNative: { session: SessionBridge };
     };
-    const bridge = { session: host.commaNative.session };
+    const bridge = { session: host.tildeNative.session };
     // The core's startup probe confirms the seeded session; Main's gate follows it.
     const now = await bridge.session.state.get();
     const lifecycle =
@@ -2419,17 +2419,17 @@ function chatState(appWindow: Page) {
     }>((settle, fail) => {
       // The core's chat as this window sees it, once (its value of the `chat` topic).
       const scope = window as unknown as {
-        commaCore: {
+        tildeCore: {
           subscribe(
             topic: object,
             onValue: (value: unknown) => void,
             onError: (error: unknown) => void
           ): () => void;
         };
-        commaNative: { self: { windowId: string } };
+        tildeNative: { self: { windowId: string } };
       };
-      const stop = scope.commaCore.subscribe(
-        { topic: "chat", surface: scope.commaNative.self.windowId },
+      const stop = scope.tildeCore.subscribe(
+        { topic: "chat", surface: scope.tildeNative.self.windowId },
         (shown) => {
           settle(shown as never);
           queueMicrotask(() => stop());
@@ -2453,9 +2453,9 @@ function installRealChatStreamProbe(
 ) {
   return appWindow.evaluate((session) => {
     const scope = window as typeof window & {
-      commaRealChatStreamProbe?: RealChatStreamProbe;
+      tildeRealChatStreamProbe?: RealChatStreamProbe;
     };
-    if (scope.commaRealChatStreamProbe) {
+    if (scope.tildeRealChatStreamProbe) {
       throw new Error("Real chat stream probe is already installed.");
     }
 
@@ -2576,11 +2576,11 @@ function installRealChatStreamProbe(
       probe.firstDraftAt = performance.now();
       const currentActivity = Array.from(
         document.querySelectorAll<HTMLElement>(
-          '.comma-chat-activity-slot[data-active="true"] [data-slot="ai-activity"]'
+          '.tilde-chat-activity-slot[data-active="true"] [data-slot="ai-activity"]'
         )
       ).at(-1);
       const disclosure = currentActivity?.querySelector<HTMLElement>(
-        ".comma-ai-activity-summary"
+        ".tilde-ai-activity-summary"
       );
       if (
         currentActivity?.dataset.phase === "thinking" &&
@@ -2605,11 +2605,11 @@ function installRealChatStreamProbe(
           probe.activity = candidate;
           probe.activityCapturedAt = performance.now();
           probe.activityRoute =
-            candidate.closest<HTMLElement>(".comma-chat-route") ?? undefined;
+            candidate.closest<HTMLElement>(".tilde-chat-route") ?? undefined;
           probe.activitySlot =
-            candidate.closest<HTMLElement>(".comma-chat-activity-slot") ?? undefined;
+            candidate.closest<HTMLElement>(".tilde-chat-activity-slot") ?? undefined;
           probe.activityThread =
-            candidate.closest<HTMLElement>(".comma-chat-thread-zone") ?? undefined;
+            candidate.closest<HTMLElement>(".tilde-chat-thread-zone") ?? undefined;
           probe.activityTurn =
             candidate.closest<HTMLElement>("[data-turn-key]") ?? undefined;
           probe.activityTurnKey = probe.activityTurn?.dataset.turnKey;
@@ -2635,7 +2635,7 @@ function installRealChatStreamProbe(
       if (status === "complete") {
         probe.activityCompleteSeen = true;
         const disclosure = activity.querySelector<HTMLElement>(
-          ".comma-ai-activity-summary"
+          ".tilde-ai-activity-summary"
         );
         if (disclosure?.getAttribute("aria-expanded") === "false") {
           probe.activityCollapsedSeen = true;
@@ -2643,7 +2643,7 @@ function installRealChatStreamProbe(
       }
 
       const readableLayers = Array.from(
-        activity.querySelectorAll<HTMLElement>(".comma-ai-activity-text-layer")
+        activity.querySelectorAll<HTMLElement>(".tilde-ai-activity-text-layer")
       ).filter((layer) => layer.innerText.trim().length > 0);
       if (readableLayers.some((layer) => /\bTyping\b/.test(layer.innerText))) {
         // Keep the real-provider artifact content-free: only retain this boolean.
@@ -2769,17 +2769,17 @@ function installRealChatStreamProbe(
 
     // The core's chat as this window sees it, each value of it.
     const host = window as unknown as {
-      commaCore: {
+      tildeCore: {
         subscribe(
           topic: object,
           onValue: (value: unknown) => void,
           onError: (error: unknown) => void
         ): () => void;
       };
-      commaNative: { self: { windowId: string } };
+      tildeNative: { self: { windowId: string } };
     };
-    probe.projectionUnsubscribe = host.commaCore.subscribe(
-      { topic: "chat", surface: host.commaNative.self.windowId },
+    probe.projectionUnsubscribe = host.tildeCore.subscribe(
+      { topic: "chat", surface: host.tildeNative.self.windowId },
       (value: unknown) => {
         const { session: shown, snapshot } = value as {
           session: { sessionId: string } | null;
@@ -2834,36 +2834,36 @@ function installRealChatStreamProbe(
       probe.lastProjectedDraftText = "";
       probe.lastRenderedDraftText = "";
     };
-    scope.commaRealChatStreamProbe = probe;
+    scope.tildeRealChatStreamProbe = probe;
   }, productLease);
 }
 
 function realChatStreamTerminalState(appWindow: Page) {
   return appWindow.evaluate(() => {
     const probe = (
-      window as typeof window & { commaRealChatStreamProbe?: RealChatStreamProbe }
-    ).commaRealChatStreamProbe;
+      window as typeof window & { tildeRealChatStreamProbe?: RealChatStreamProbe }
+    ).tildeRealChatStreamProbe;
     if (!probe) throw new Error("Real chat stream probe was not installed.");
     probe.sample();
     const activeSurfaces = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '.comma-chat-activity-slot[data-active="true"] [data-slot="ai-activity"]'
+        '.tilde-chat-activity-slot[data-active="true"] [data-slot="ai-activity"]'
       )
     );
     const currentActivity = activeSurfaces.at(-1);
     const currentDisclosure = currentActivity?.querySelector<HTMLElement>(
-      ".comma-ai-activity-summary"
+      ".tilde-ai-activity-summary"
     );
     const probeSlot = probe.activitySlot;
     const currentSlot = currentActivity?.closest<HTMLElement>(
-      ".comma-chat-activity-slot"
+      ".tilde-chat-activity-slot"
     );
     const probeTurn = probe.activityTurn;
     const currentTurn = currentActivity?.closest<HTMLElement>("[data-turn-key]");
     const currentThread = currentActivity?.closest<HTMLElement>(
-      ".comma-chat-thread-zone"
+      ".tilde-chat-thread-zone"
     );
-    const currentRoute = currentActivity?.closest<HTMLElement>(".comma-chat-route");
+    const currentRoute = currentActivity?.closest<HTMLElement>(".tilde-chat-route");
     return {
       activityCollapsed: probe.activityCollapsedSeen,
       activityComplete: probe.activityCompleteSeen,
@@ -2903,8 +2903,8 @@ async function waitForRealChatStreamTerminal(appWindow: Page, timeout: number) {
   await appWindow.waitForFunction(
     () => {
       const probe = (
-        window as typeof window & { commaRealChatStreamProbe?: RealChatStreamProbe }
-      ).commaRealChatStreamProbe;
+        window as typeof window & { tildeRealChatStreamProbe?: RealChatStreamProbe }
+      ).tildeRealChatStreamProbe;
       probe?.sample();
       return Boolean(probe?.canonicalSeen || probe?.generationFailed);
     },
@@ -2914,7 +2914,7 @@ async function waitForRealChatStreamTerminal(appWindow: Page, timeout: number) {
   const terminal = await realChatStreamTerminalState(appWindow);
   if (terminal.generationFailed) {
     throw new Error(
-      "Real Comma generation failed before a canonical reply; inspect sanitized provider/server telemetry."
+      "Real Tilde generation failed before a canonical reply; inspect sanitized provider/server telemetry."
     );
   }
 }
@@ -2922,13 +2922,13 @@ async function waitForRealChatStreamTerminal(appWindow: Page, timeout: number) {
 function finishRealChatStreamProbe(appWindow: Page) {
   return appWindow.evaluate(() => {
     const scope = window as typeof window & {
-      commaRealChatStreamProbe?: RealChatStreamProbe;
+      tildeRealChatStreamProbe?: RealChatStreamProbe;
     };
-    const probe = scope.commaRealChatStreamProbe;
+    const probe = scope.tildeRealChatStreamProbe;
     if (!probe) throw new Error("Real chat stream probe was not installed.");
     probe.sample();
     probe.stop();
-    delete scope.commaRealChatStreamProbe;
+    delete scope.tildeRealChatStreamProbe;
 
     const canonicalMessages = Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -2990,10 +2990,10 @@ function finishRealChatStreamProbe(appWindow: Page) {
 function discardRealChatStreamProbe(appWindow: Page) {
   return appWindow.evaluate(() => {
     const scope = window as typeof window & {
-      commaRealChatStreamProbe?: RealChatStreamProbe;
+      tildeRealChatStreamProbe?: RealChatStreamProbe;
     };
-    scope.commaRealChatStreamProbe?.stop();
-    delete scope.commaRealChatStreamProbe;
+    scope.tildeRealChatStreamProbe?.stop();
+    delete scope.tildeRealChatStreamProbe;
   });
 }
 

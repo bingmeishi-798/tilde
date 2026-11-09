@@ -207,7 +207,7 @@ defmodule SalixAgent.GuardFailureReplyTest do
     {events, call, _authorized} = prepare_notice(running)
 
     assert call["args"]["reply_mode"] == "progress"
-    assert call["args"]["params"]["text"] =~ "out of Comma credits"
+    assert call["args"]["params"]["text"] =~ "out of Tilde credits"
     reserved = InternalSession.apply_events(running, events)
     assert InternalSession.query(reserved, :guard_failure_cleanup_events, {nil, 123}) == []
     receipt = %{result("guidance") | id: call["id"]}

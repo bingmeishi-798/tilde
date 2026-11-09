@@ -140,7 +140,7 @@ theorem confirmed_revision {cursor : PendingRevision.Cursor}
       (some committed, .tuple [a "committed"])) :
     ∃ etag snapshot bytes, committed = (Cursor.committed state etag).pack ∧
       Lifecycle.persistable state [] = .ok (snapshot, []) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, cursor.etag] ∧ durable key etag snapshot := by
   obtain ⟨etag, packed, raw⟩ := confirmed_raw encoded resumed
   obtain ⟨_, snapshot, bytes, persisted, encodedBytes, requested, stored⟩ :=

@@ -1,4 +1,4 @@
-import { CoreClient, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { MarksValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
   type SeenRequest,
 } from "../src/testing/index.ts";
 
-const PATH = "/v1/comma/me/task-panel-dismissals";
+const PATH = "/v1/tilde/me/task-panel-dismissals";
 const DISMISSED: Topic = { topic: "marks", kind: "chatTaskDismissed" };
 
 type Dismissal = { task_id: string; revision: number };

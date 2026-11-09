@@ -1,8 +1,8 @@
 export * from "./sdk";
 export {
-  createMockComma,
-  installMockComma,
+  createMockTilde,
+  installMockTilde,
   type MockCall,
-  type MockComma,
-  type MockCommaOptions,
+  type MockTilde,
+  type MockTildeOptions,
 } from "./mock";

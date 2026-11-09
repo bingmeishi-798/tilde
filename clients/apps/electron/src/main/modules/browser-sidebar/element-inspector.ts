@@ -1,4 +1,4 @@
-import type { BrowserSidebarInspectResult } from "@comma/native-bridge";
+import type { BrowserSidebarInspectResult } from "@tilde/native-bridge";
 
 type BrowserSidebarElementSelectionResult =
   | Exclude<BrowserSidebarInspectResult, { status: "selected" }>
@@ -19,12 +19,12 @@ type InspectionController = {
 declare global {
   // This function is stringified and executed inside the inspected page.
   // eslint-disable-next-line no-var
-  var commaBrowserSidebarElementInspector: InspectionController | undefined;
+  var tildeBrowserSidebarElementInspector: InspectionController | undefined;
 }
 
 // oxlint-disable unicorn/consistent-function-scoping -- The page script must remain self-contained so it can be stringified safely.
 function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelectionResult> {
-  const existing = globalThis.commaBrowserSidebarElementInspector;
+  const existing = globalThis.tildeBrowserSidebarElementInspector;
   if (existing) return existing.start();
 
   const maxTextLength = 3_000;
@@ -53,7 +53,7 @@ function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelec
   let selectionTimeout: ReturnType<typeof setTimeout> | undefined;
 
   const host = document.createElement("div");
-  host.id = "comma-browser-sidebar-element-inspector";
+  host.id = "tilde-browser-sidebar-element-inspector";
   Object.assign(host.style, {
     display: "none",
     inset: "0",
@@ -64,7 +64,7 @@ function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelec
   const shadow = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = `
-    .comma-inspector-box {
+    .tilde-inspector-box {
       background: rgba(90, 111, 255, 0.22);
       border: 2px solid rgba(90, 111, 255, 0.9);
       border-radius: 4px;
@@ -76,7 +76,7 @@ function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelec
     }
   `;
   const hoverBox = document.createElement("div");
-  hoverBox.className = "comma-inspector-box";
+  hoverBox.className = "tilde-inspector-box";
   shadow.append(style, hoverBox);
   document.documentElement.append(host);
 
@@ -341,7 +341,7 @@ function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelec
   globalThis.addEventListener("pagehide", cancel);
 
   const controller = { cancel, highlight, rect: selectedRect, start };
-  globalThis.commaBrowserSidebarElementInspector = controller;
+  globalThis.tildeBrowserSidebarElementInspector = controller;
   return controller.start();
 }
 // oxlint-enable unicorn/consistent-function-scoping
@@ -349,10 +349,10 @@ function runBrowserSidebarElementInspector(): Promise<BrowserSidebarElementSelec
 export const browserSidebarElementInspectorSource = `(${runBrowserSidebarElementInspector.toString()})()`;
 
 export const browserSidebarElementInspectorCancelSource =
-  "globalThis.commaBrowserSidebarElementInspector?.cancel();";
+  "globalThis.tildeBrowserSidebarElementInspector?.cancel();";
 
 export const browserSidebarElementInspectorRectSource =
-  "globalThis.commaBrowserSidebarElementInspector?.rect();";
+  "globalThis.tildeBrowserSidebarElementInspector?.rect();";
 
 export const browserSidebarElementInspectorHighlightSource =
-  "globalThis.commaBrowserSidebarElementInspector?.highlight();";
+  "globalThis.tildeBrowserSidebarElementInspector?.highlight();";

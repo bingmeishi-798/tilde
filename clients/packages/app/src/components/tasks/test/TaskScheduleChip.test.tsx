@@ -1,6 +1,6 @@
-import type { TaskLoop } from "@comma/core-client";
-import { advance } from "@comma/test-utils/fake-clock";
-import { fireEvent, render, screen, within } from "@comma/test-utils/render";
+import type { TaskLoop } from "@tilde/core-client";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { beforeEach, describe, expect, it, vi } from "vitest";

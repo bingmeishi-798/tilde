@@ -19,7 +19,7 @@ Grubhub has no public consumer API or official MCP. Use the web site.
 5. Open checkout and read the subtotal, fees, tip, Grubhub+ perks, total, and
    delivery estimate.
 
-If the site shows a bot challenge, switch to the Comma in-app browser.
+If the site shows a bot challenge, switch to the Tilde in-app browser.
 
 ## Safety
 

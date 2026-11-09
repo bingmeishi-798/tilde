@@ -1,7 +1,7 @@
 // The page of one browser component test, on the test UI runtime
 // (packages/ui/src/runtime): an iframe of its own, loading this module first
 // (../app-shell/support/virtual-time makes it and removes it when the test
-// ends). `../app-shell/support/page` drives it through `window.commaPage`. A
+// ends). `../app-shell/support/page` drives it through `window.tildePage`. A
 // spec that opts out (`useFixture(..., { runtime: false })`) gets the page on
 // fake timers instead, ../app-shell/support/child.ts.
 //
@@ -13,7 +13,7 @@
 
 import interItalicUrl from "../../packages/ui/src/fonts/InterVariable-Italic.woff2?url";
 import interUrl from "../../packages/ui/src/fonts/InterVariable.woff2?url";
-import { testEpoch } from "@comma/test-utils/test-epoch";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
 import {
   createTestUiRuntime,
   installTestUiHost,
@@ -54,12 +54,12 @@ import {
 const scope = globalThis as {
   process?: { env: Record<string, string | undefined> };
   __name?: (fn: unknown) => unknown;
-  commaTrackImport?: <T>(loading: Promise<T>) => Promise<T>;
-  commaFixtureSearch?: string;
-  commaRandomSeed?: number;
+  tildeTrackImport?: <T>(loading: Promise<T>) => Promise<T>;
+  tildeFixtureSearch?: string;
+  tildeRandomSeed?: number;
 };
 // The host's hook for a module imported on demand (testing.ts, installTestUiHost).
-const uiImport = "__commaUiImport";
+const uiImport = "__tildeUiImport";
 type UiImport = <T>(load: () => Promise<T>, key: string) => Promise<T>;
 // Functions a test evaluates here keep the names its compiler gave them.
 // oxlint-disable-next-line no-underscore-dangle -- the compiler's helper name.
@@ -75,7 +75,7 @@ const host = realHost();
 const fixtures = import.meta.glob<unknown>("../app-shell/fixtures/*/src/main.{ts,tsx}");
 
 const runtime: TestUiRuntime = createTestUiRuntime({
-  seed: scope.commaRandomSeed ?? 0,
+  seed: scope.tildeRandomSeed ?? 0,
   start: testEpoch,
   layout: true,
   // A frame's hover is the browser's once what it scrolled has moved.
@@ -151,7 +151,7 @@ const loadingStarted = () => {
       for (const resolve of importsSettled.splice(0)) resolve();
   };
 };
-scope.commaTrackImport = <T>(loading: Promise<T>) => {
+scope.tildeTrackImport = <T>(loading: Promise<T>) => {
   const done = loadingStarted();
   loading.then(done, done);
   return direct > 0
@@ -593,7 +593,7 @@ function enterWorld(options: { replay?: boolean } = {}): PageWorld {
     const name = `worker ${workers.size + 1}`;
     resolved.hash = new URLSearchParams({
       [workerSeedParameter]: String(
-        derivedSeed(scope.commaRandomSeed ?? 0, workers.size + 1)
+        derivedSeed(scope.tildeRandomSeed ?? 0, workers.size + 1)
       ),
       [workerRealmParameter]: name,
       // Its requests are routed before its own modules run.
@@ -643,7 +643,7 @@ function enterWorld(options: { replay?: boolean } = {}): PageWorld {
           replies.set(calls, (reply) =>
             reply.error ? reject(new Error(`${name}: ${reply.error}`)) : resolve(reply)
           );
-          post({ commaWorld: { call: calls, ...body } as WorldCall });
+          post({ tildeWorld: { call: calls, ...body } as WorldCall });
         })
       );
     workers.set(name, {
@@ -694,7 +694,7 @@ function enterWorld(options: { replay?: boolean } = {}): PageWorld {
  * The page's sandboxed frames of the test build (./frame-realm.ts) as realms
  * of its world. A frame says it is one in its first message; from then on
  * what it posts the page is held until the world hands it over, and the page
- * posts it with `commaFrames.post` (an origin of its own: the page cannot
+ * posts it with `tildeFrames.post` (an origin of its own: the page cannot
  * wrap the frame's window). A port the page sends a frame is a line of its
  * own both ways: the port that stays is routed here, the one sent there.
  */
@@ -844,7 +844,7 @@ function enterFrames(
         });
         endpoint.postMessage(
           portLines.length > 0
-            ? { commaFrameLines: portLines, data: message }
+            ? { tildeFrameLines: portLines, data: message }
             : message,
           transfer
         );
@@ -855,9 +855,9 @@ function enterFrames(
     realmFrames.add(view);
     // Its name and seed come first, before anything the page posts it.
     post({
-      commaWorld: {
+      tildeWorld: {
         frame: name,
-        seed: derivedSeed(scope.commaRandomSeed ?? 0, 1000 + frames.size),
+        seed: derivedSeed(scope.tildeRandomSeed ?? 0, 1000 + frames.size),
       },
     } as never);
     let calls = 0;
@@ -869,7 +869,7 @@ function enterFrames(
           replies.set(calls, (reply) =>
             reply.error ? reject(new Error(`${name}: ${reply.error}`)) : resolve(reply)
           );
-          post({ commaWorld: { call: calls, ...body } } as never);
+          post({ tildeWorld: { call: calls, ...body } } as never);
         })
       );
     const control = (target: string | undefined): RealmControl => ({
@@ -892,7 +892,7 @@ function enterFrames(
     if (!frame) throw new Error("The frame is not a realm of the page's world (yet).");
     return frame;
   };
-  (window as Window & { commaFrames?: CommaFrames }).commaFrames = {
+  (window as Window & { tildeFrames?: TildeFrames }).tildeFrames = {
     post: (target, message, transfer) => frameOf(target).post(message, transfer),
     names: () => [...frames.values()].map((frame) => frame.name),
     nameOf: (target) => frameOf(target).name,
@@ -900,7 +900,7 @@ function enterFrames(
 }
 
 /** The page's side of its frames' realms (enterFrames). */
-export type CommaFrames = {
+export type TildeFrames = {
   /** Posts a frame as `target.postMessage(message, "*", transfer)` would. */
   post(
     target: Window | HTMLIFrameElement | null,
@@ -921,7 +921,7 @@ const randomRouted = () =>
   crypto.randomUUID === routedUuid &&
   crypto.getRandomValues === routedValues;
 
-window.commaPage = {
+window.tildePage = {
   advance,
   elapsed: () => runtime.elapsed(),
   input: (name, args, send) =>
@@ -952,7 +952,7 @@ window.commaPage = {
       "*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }";
     document.head.append(loading);
     document.body.innerHTML = body;
-    scope.commaFixtureSearch = search;
+    scope.tildeFixtureSearch = search;
     const name = /fixtures\/([^/]+)\/src\/main\.tsx?$/.exec(
       new URL(moduleUrl).pathname
     )?.[1];
@@ -1073,6 +1073,6 @@ for (const [url, style] of [
 // later the event is behind it, not in the middle of the test.
 void window.innerWidth;
 await nativeFrame();
-(parent as Window & { commaPageOpened?: (page: TestPage) => void }).commaPageOpened?.(
-  window.commaPage
+(parent as Window & { tildePageOpened?: (page: TestPage) => void }).tildePageOpened?.(
+  window.tildePage
 );

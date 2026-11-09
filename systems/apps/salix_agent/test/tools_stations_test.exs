@@ -1,7 +1,7 @@
 defmodule SalixAgent.ToolsStationsTest do
   @moduledoc """
   Station targets and station tools against a fake `SalixAgent.Stations` port:
-  environment tools with a `station:<id>` device id become `comma/tools/1` ops
+  environment tools with a `station:<id>` device id become `tilde/tools/1` ops
   with the full tool ctx, chunked file movement keeps the per-call limit, and
   station results and failures reach the model in the documented shape.
   """

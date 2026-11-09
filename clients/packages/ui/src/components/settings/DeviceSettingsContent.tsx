@@ -127,7 +127,7 @@ export function DeviceSettingsResource({
   return (
     <div className="compute-workload">
       <button className="compute-resource" onClick={onOpen} aria-label={name}>
-        <span className="comma-device__agent-mark" aria-hidden>
+        <span className="tilde-device__agent-mark" aria-hidden>
           <CubeIcon className="size-4" />
         </span>
         <span className="compute-resource-identity">

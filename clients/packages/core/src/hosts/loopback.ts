@@ -2,7 +2,7 @@
 // process: `127.0.0.1:<port>`, open while its scope is. Each GET of its path from `localhost:<port>` or
 // `127.0.0.1:<port>` waits for the core to say which page it is shown; anything else is answered here (not found, or
 // invalid for an address too long to be a callback). The pages are Main's (it renders them); none loads anything else.
-import { HostError } from "@comma/core-kernel";
+import { HostError } from "@tilde/core-kernel";
 import { Effect, type Scope } from "effect";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";

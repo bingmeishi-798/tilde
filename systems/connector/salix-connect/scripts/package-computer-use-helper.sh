@@ -6,19 +6,19 @@ connector_dir="$(cd "$script_dir/.." && pwd)"
 
 package_dir="$connector_dir/native/macos/ComputerUseHost"
 configuration="debug"
-product="CommaComputerUseDaemon"
-display_name="Comma Computer Use"
+product="TildeComputerUseDaemon"
+display_name="Tilde Computer Use"
 app_path=""
 archive_path=""
 archive_root=""
-bundle_id="surf.comma.salix-connect.computer-use"
+bundle_id="local.tilde.salix-connect.computer-use"
 resource_bundles=(
-  "ComputerUseHost_CommaComputerUseDaemon.bundle"
+  "ComputerUseHost_TildeComputerUseDaemon.bundle"
   "ComputerUseHost_CUShared.bundle"
   "ComputerUseHost_CUForeground.bundle"
   "PermissionFlow_PermissionFlow.bundle"
 )
-sign_identity="${COMMA_MACOS_DEV_SIGN_IDENTITY:--}"
+sign_identity="${TILDE_MACOS_DEV_SIGN_IDENTITY:--}"
 keychain=""
 entitlements=""
 hardened_runtime="0"
@@ -37,14 +37,14 @@ Options:
   --package-path PATH      SwiftPM package path.
   --configuration NAME     Swift build configuration: debug or release.
   --arch ARCH              Swift build architecture. May be repeated.
-  --bundle-id ID           CFBundleIdentifier for Comma Computer Use.app.
+  --bundle-id ID           CFBundleIdentifier for Tilde Computer Use.app.
   --display-name NAME      Application name shown in authorization UI.
   --sign-identity ID       codesign identity. Defaults to ad-hoc signing.
   --keychain PATH          codesign keychain for distribution signing.
   --entitlements PATH      entitlements file for distribution signing.
   --hardened-runtime       Sign with hardened runtime.
   --timestamp              Include a signing timestamp.
-  --archive-path PATH      Write a comma-computer-use.tar.gz archive.
+  --archive-path PATH      Write a tilde-computer-use.tar.gz archive.
   --archive-root PATH      Root used for the archive entry.
   --stop-running           Stop an existing helper before replacing the app.
   --sign-only              Sign an existing app without rebuilding it.
@@ -141,7 +141,7 @@ if [ "$((build_only + package_only + sign_only))" -gt 1 ]; then
 fi
 
 if [ "$(uname -s)" != "Darwin" ]; then
-  echo "CommaComputerUse packaging requires macOS." >&2
+  echo "TildeComputerUse packaging requires macOS." >&2
   exit 1
 fi
 
@@ -197,7 +197,7 @@ write_info_plist() {
   <key>CFBundleDisplayName</key>
   <string>$display_name</string>
   <key>CFBundleIconFile</key>
-  <string>CommaComputerUse</string>
+  <string>TildeComputerUse</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -291,15 +291,15 @@ build_app() {
   mkdir -p "$macos_dir" "$resources_dir"
   cp "$binary_path" "$macos_dir/$product"
   chmod +x "$macos_dir/$product"
-  icon_source="$package_dir/Sources/CommaComputerUseDaemon/Resources/panel-logo.png"
-  iconset="$resources_dir/CommaComputerUse.iconset"
+  icon_source="$package_dir/Sources/TildeComputerUseDaemon/Resources/panel-logo.png"
+  iconset="$resources_dir/TildeComputerUse.iconset"
   mkdir -p "$iconset"
   for size in 16 32 128 256 512; do
     sips -z "$size" "$size" "$icon_source" --out "$iconset/icon_${size}x${size}.png" >/dev/null
     double_size=$((size * 2))
     sips -z "$double_size" "$double_size" "$icon_source" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
   done
-  iconutil -c icns "$iconset" -o "$resources_dir/CommaComputerUse.icns"
+  iconutil -c icns "$iconset" -o "$resources_dir/TildeComputerUse.icns"
   rm -rf "$iconset"
   write_info_plist
   printf 'APPL????' > "$contents_dir/PkgInfo"

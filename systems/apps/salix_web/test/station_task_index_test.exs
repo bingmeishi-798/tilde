@@ -18,7 +18,7 @@ defmodule SalixWeb.StationTaskIndexTest do
   alias SalixStore.StationTaskIndex.Row
   alias SalixWeb.StationTaskIndex
 
-  @prefix "comma-salix-relay-v1:"
+  @prefix "tilde-salix-relay-v1:"
 
   defmodule Client do
     @moduledoc "A station's Connector: it reports `connected` and every answer to the test."
@@ -238,7 +238,7 @@ defmodule SalixWeb.StationTaskIndexTest do
         tenant_id: tenant,
         group_id: group,
         conversation_id: conversation,
-        workspace: "comma:" <> group,
+        workspace: "tilde:" <> group,
         repo: %{"owner" => "acme", "name" => "api"}
       })
 

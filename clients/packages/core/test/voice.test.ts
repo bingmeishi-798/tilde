@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { VoiceValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,8 +12,8 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const line = "/v1/comma/workspaces/wsp_1/integrations/voice";
-const keys = "/v1/comma/workspaces/wsp_1/voice-api-keys";
+const line = "/v1/tilde/workspaces/wsp_1/integrations/voice";
+const keys = "/v1/tilde/workspaces/wsp_1/voice-api-keys";
 const status = (numbers: unknown[] = []) => ({
   lines: ["+15550001111"],
   numbers,
@@ -37,7 +37,7 @@ const key = {
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp_1", group_id: "grp_1", name: "Main" }],
   });
   const core = startTestCore(host);

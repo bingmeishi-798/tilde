@@ -1,13 +1,13 @@
 import { createRoot } from "react-dom/client";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   type ComputeNodeState,
   type HostMaintenanceState,
   type LocalStationAccounts,
   type LocalStationRuntimeAccounts,
-} from "@comma/native-bridge";
-import { SettingsPage, createSettingsRegistry } from "@comma/ui/components/settings";
+} from "@tilde/native-bridge";
+import { SettingsPage, createSettingsRegistry } from "@tilde/ui/components/settings";
 import { useDeviceSettingsCategory } from "../../src/components/devices/useDeviceSettingsCategory";
 import {
   createRouter,
@@ -15,9 +15,9 @@ import {
   createMemoryHistory,
   RouterProvider,
 } from "@tanstack/react-router";
-import { CoreClient, CoreProvider } from "@comma/core-client";
-import type { ComputeWorkload as CommaComputeWorkload } from "@comma/core/contract";
-import "@comma/ui/styles.css";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
+import type { ComputeWorkload as TildeComputeWorkload } from "@tilde/core/contract";
+import "@tilde/ui/styles.css";
 import "../../src/styles.css";
 
 // Browser-only fixture. Production entry points do not import it or set this bridge.
@@ -210,7 +210,7 @@ const localAccounts = (): LocalStationAccounts => ({
   ],
 });
 const bridge = getNativeBridge();
-Object.defineProperty(globalThis, "commaNative", {
+Object.defineProperty(globalThis, "tildeNative", {
   value: {
     ...bridge,
     platform: scene === "browser" ? "web" : "electron",
@@ -435,7 +435,7 @@ const policy = {
   egress_mode: "deny_all",
   resources: { pid_max: 512, writable_quota_bytes: 2147483648 },
 };
-let rows: CommaComputeWorkload[] = [
+let rows: TildeComputeWorkload[] = [
   {
     id: "workload-default",
     name: "Default Shell",
@@ -521,7 +521,7 @@ const projection = () => ({
 // What the core would answer: Compute from `rows`, and its calls change them.
 const workloadCalls: Record<
   string,
-  (p: Record<string, unknown>) => CommaComputeWorkload
+  (p: Record<string, unknown>) => TildeComputeWorkload
 > = {
   "compute.retry": (p) => {
     document.documentElement.dataset.retryRequest = JSON.stringify(p);
@@ -553,7 +553,7 @@ const workloadCalls: Record<
       phase: "starting",
       revision: 1,
       generation: 1,
-    } as CommaComputeWorkload;
+    } as TildeComputeWorkload;
     rows.push(row);
     return row;
   },
@@ -643,7 +643,7 @@ const core = new CoreClient(
                   system_info: {
                     cpu_model: "Apple M5 Max",
                     memory_total: 137438953472,
-                    client_source: "comma_staging",
+                    client_source: "tilde_staging",
                   },
                   device_runtimes: [
                     {
@@ -704,11 +704,11 @@ const router = createRouter({
   history: createMemoryHistory({ initialEntries: ["/"] }),
 });
 createRoot(document.getElementById("root")!).render(
-  <CommaI18nProvider locale={params.get("locale") === "en" ? "en" : "zh-CN"}>
+  <TildeI18nProvider locale={params.get("locale") === "en" ? "en" : "zh-CN"}>
     <CoreProvider client={core}>
       <div style={{ height: "100vh", maxWidth: 1100, margin: "auto" }}>
         <RouterProvider router={router} />
       </div>
     </CoreProvider>
-  </CommaI18nProvider>
+  </TildeI18nProvider>
 );

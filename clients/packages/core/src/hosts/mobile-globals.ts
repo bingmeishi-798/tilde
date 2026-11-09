@@ -1,12 +1,12 @@
 // What the core, Effect and zod take from a JavaScript host that Hermes has not (the phone apps' engine,
-// native/engine.cpp): timers on the engine's loop (`commaNative.setTimer`), queueMicrotask, TextDecoder, structuredClone
+// native/engine.cpp): timers on the engine's loop (`tildeNative.setTimer`), queueMicrotask, TextDecoder, structuredClone
 // of plain data, AbortController, URL and URLSearchParams, Blob, performance.now, crypto, console, and the few
 // library methods Hermes 0.81 lacks. Each is put in only where the engine has none of its own. Imported first by
 // hosts/mobile.ts, so it is in place before any other module of the bundle runs.
 
 /** What the engine (C++) puts on the global object for the script. */
 export interface MobileNative {
-  /** Starts operation `id` in the app; its answer comes to `commaCore.complete`. */
+  /** Starts operation `id` in the app; its answer comes to `tildeCore.complete`. */
   call(id: number, op: string, json: string, bytes: ArrayBuffer | undefined): void;
   /** An operation the app answers at once (JSON). */
   callSync(op: string, json: string): string;
@@ -25,13 +25,13 @@ export interface MobileNative {
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the global object, as each shim finds it
 const g = globalThis as any;
-const native = g.commaNative as MobileNative;
+const native = g.tildeNative as MobileNative;
 
-// --- Timers: the engine's loop calls `commaTimer(id)` when one is due ---------------------------------------------
+// --- Timers: the engine's loop calls `tildeTimer(id)` when one is due ---------------------------------------------
 
 const timers = new Map<number, () => void>();
 let nextTimer = 1;
-g.commaTimer = (id: number) => {
+g.tildeTimer = (id: number) => {
   const run = timers.get(id);
   if (!run) return;
   timers.delete(id);

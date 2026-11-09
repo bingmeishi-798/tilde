@@ -1,5 +1,5 @@
 // The core on the web, in a dedicated worker per tab: the worker holding the Web Lock runs it, the others relay to it
-// (@comma/core-kernel/web-worker). Its requests carry the session cookie (httpOnly: JavaScript never reads it) and
+// (@tilde/core-kernel/web-worker). Its requests carry the session cookie (httpOnly: JavaScript never reads it) and
 // the session headers that bind each to the session it was made for. Its databases are SQLite's WASM build on OPFS
 // (`opfs-sahpool`: synchronous access handles, which only a dedicated worker has); a browser without them keeps this
 // run's data in memory. Small values for the device go in a database of their own. The core runs the session lifecycle
@@ -15,8 +15,8 @@ import {
   type Sql,
   type SqlRow,
   type SqlValue,
-} from "@comma/core-kernel";
-import { runCoreWorker } from "@comma/core-kernel/web-worker";
+} from "@tilde/core-kernel";
+import { runCoreWorker } from "@tilde/core-kernel/web-worker";
 import { Effect, type Scope } from "effect";
 import { Core } from "../core.ts";
 import {
@@ -139,13 +139,13 @@ export async function loadWasmSqlite(): Promise<WasmSqlite> {
   const sqlite3 = await init();
   const pool = await sqlite3
     .installOpfsSAHPoolVfs({
-      name: "comma",
-      directory: "/comma-core",
+      name: "tilde",
+      directory: "/tilde-core",
       initialCapacity: 6,
     })
     .catch((error: unknown) => {
       console.error(
-        "comma core: no OPFS pool here; this run's data stays in memory",
+        "tilde core: no OPFS pool here; this run's data stays in memory",
         error
       );
       return null;
@@ -171,9 +171,9 @@ const failed = (e: unknown) =>
 export function apiRequestInit(request: ApiRequest, signal: AbortSignal): RequestInit {
   const headers = new Headers(request.headers);
   // The cookie names the session; these bind the request to the one it was made for (a tab signed in as another is refused).
-  headers.set("x-comma-expected-auth-session-id", request.lease.sessionId);
-  headers.set("x-comma-session-lifecycle-version", "1");
-  headers.set("x-comma-session-transport", "cookie");
+  headers.set("x-tilde-expected-auth-session-id", request.lease.sessionId);
+  headers.set("x-tilde-session-lifecycle-version", "1");
+  headers.set("x-tilde-session-transport", "cookie");
   return {
     method: request.method,
     headers,
@@ -483,7 +483,7 @@ export function runWebCoreWorker(options: {
   loadMesh?: () => Promise<WebMesh>;
 }): void {
   runCoreWorker({
-    name: "comma-core",
+    name: "tilde-core",
     build: options.build,
     start: async (emit) =>
       new Core(

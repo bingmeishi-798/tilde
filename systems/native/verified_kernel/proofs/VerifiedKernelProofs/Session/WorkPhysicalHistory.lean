@@ -67,7 +67,7 @@ inductive PhysicalHistory (framing : CodecFraming) : Objects → ByteArray → B
   | reload {objects : Objects} {owner session bytes : ByteArray} {state decodedState next : Term}
       {resident : Option Term} {sealed : List Term}
       (before : PhysicalHistory framing objects owner session state sealed)
-      (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+      (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
       (codec : ValueSemantics.Equivalent state decodedState)
       (trace : ReloadTrace
         (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -84,7 +84,7 @@ inductive PhysicalHistory (framing : CodecFraming) : Objects → ByteArray → B
       PhysicalHistory framing nextObjects owner session next (sealed ++ dropped)
   | decode {objects : Objects} {owner session bytes : ByteArray} {state next : Term} {sealed : List Term}
       (before : PhysicalHistory framing objects owner session state sealed)
-      (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, next]))
+      (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, next]))
       (codec : ValueSemantics.Equivalent state next) : PhysicalHistory framing objects owner session next sealed
   | activity {objects : Objects} {owner session : ByteArray} {state next : Term} {sealed : List Term}
       (before : PhysicalHistory framing objects owner session state sealed) (frame : ActivityFrame state next) :

@@ -89,7 +89,7 @@ defmodule SalixAgent.SessionActivity do
     end
   end
 
-  # A Comma-run Agent whose own subscriptions all reached their limit names
+  # A Tilde-run Agent whose own subscriptions all reached their limit names
   # the one that refills first (`SalixAgent.AccountPool`).
   defp issue_detail("quota_exhausted", %{"funding" => %{} = funding}) do
     reset_at = funding["reset_at"]
@@ -176,7 +176,7 @@ defmodule SalixAgent.SessionActivity do
     do: "the session could not produce a visible reply"
 
   defp error_text("insufficient_credits"),
-    do: "out of Comma credits; add credits, then send again"
+    do: "out of Tilde credits; add credits, then send again"
 
   defp error_text("account_inactive"), do: "the billing account is unavailable"
   defp error_text("missing_account"), do: "this operation has no billing account"

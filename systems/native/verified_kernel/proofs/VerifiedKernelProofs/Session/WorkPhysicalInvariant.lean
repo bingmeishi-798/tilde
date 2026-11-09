@@ -177,7 +177,7 @@ theorem PhysicalInvariant.objects {objects nextObjects : Objects} {owner session
 theorem PhysicalInvariant.reload {objects : Objects} {owner session bytes : ByteArray}
     {state decodedState next : Term} {resident : Option Term} {sealed : List Term}
     (before : PhysicalInvariant objects owner session state sealed)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent state decodedState)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -195,7 +195,7 @@ theorem PhysicalInvariant.reload {objects : Objects} {owner session bytes : Byte
 
 theorem PhysicalInvariant.decode {objects : Objects} {owner session bytes : ByteArray}
     {state next : Term} {sealed : List Term} (before : PhysicalInvariant objects owner session state sealed)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, next]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, next]))
     (codec : ValueSemantics.Equivalent state next) : PhysicalInvariant objects owner session next sealed := by
   obtain ⟨catalog, watermark, read, through, valid⟩ := before.archive
   obtain ⟨base, baseRead, nonnegative⟩ := before.nonnegative

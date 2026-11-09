@@ -153,7 +153,7 @@ defmodule SalixIM.Provider.Slack.TriageThreadSubscription do
       :unbound ->
         claim_identity =
           Crypto.hex([
-            "comma.slack-triage-provider-confirmed-owner.v2",
+            "tilde.slack-triage-provider-confirmed-owner.v2",
             <<0>>,
             Enum.map_join(@route_scope_keys, <<0>>, &Map.fetch!(route_scope, &1)),
             <<0>>,

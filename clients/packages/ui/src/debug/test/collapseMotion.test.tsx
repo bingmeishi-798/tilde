@@ -9,7 +9,7 @@ import {
   resetCollapseMotionOnDocument,
   serializeCollapseMotionParams,
 } from "../collapseMotion";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 describe("collapseMotion", () => {
   it("formats cubic-bezier values for display", () => {

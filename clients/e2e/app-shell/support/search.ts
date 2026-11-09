@@ -3,5 +3,5 @@
  * the page URL's when a Playwright spec loads the fixture's own page.
  */
 export const fixtureSearch = () =>
-  (globalThis as { commaFixtureSearch?: string }).commaFixtureSearch ??
+  (globalThis as { tildeFixtureSearch?: string }).tildeFixtureSearch ??
   window.location.search;

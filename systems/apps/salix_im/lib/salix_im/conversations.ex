@@ -180,7 +180,7 @@ defmodule SalixIM.Conversations do
     end
   end
 
-  @doc "Bounded Task-only search DTO used by the Comma public facade."
+  @doc "Bounded Task-only search DTO used by the Tilde public facade."
   def search_group_tasks(group_id, query, opts \\ []) do
     with {:ok, q} <- task_search_query(query),
          {:ok, search_opts} <- task_search_options(opts) do

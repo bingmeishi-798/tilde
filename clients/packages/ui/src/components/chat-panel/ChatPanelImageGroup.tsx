@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { afterAnimations, isReducedMotionEnabled, motionEasing } from "../../tokens";
 import {
   ChevronLeftSmallIcon,
@@ -235,7 +235,7 @@ export const ChatPanelImageGroup = ({
   onExpandedChange,
   previewTitle,
 }: ChatPanelImageGroupProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const cardsId = useId();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [browseState, dispatchBrowse] = useReducer(imageGroupBrowseReducer, {

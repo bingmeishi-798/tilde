@@ -14,7 +14,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
       start: {Agent, :start_link, [fn -> [] end, [name: BillingStripe.TestAPI.Recorder]]}
     })
 
-    {:ok, _} = BillingStripe.sync_prices(Comma.Billing.PricingV1.catalog())
+    {:ok, _} = BillingStripe.sync_prices(Tilde.Billing.PricingV1.catalog())
     SystemsRuntime.put_env(:billing_stripe, :stripe_api, __MODULE__.API)
 
     start_supervised!(%{
@@ -32,24 +32,24 @@ defmodule BillingStripe.SubscriptionChangesTest do
   end
 
   test "one downgrade target is replaced, current selection clears it, and higher selection upgrades" do
-    attrs = subscription("month", "comma_max_v1")
-    assert {:ok, %{effect: "downgrade_scheduled"}} = change(attrs, "comma_value_v1")
-    assert future_price() == plan("comma_value_v1").provider_price_id
-    assert {:ok, _} = change(attrs, "comma_pro_v1")
-    assert future_price() == plan("comma_pro_v1").provider_price_id
-    assert current_price() == plan("comma_max_v1").provider_price_id
-    assert {:ok, %{effect: "kept_current"}} = change(attrs, "comma_max_v1")
+    attrs = subscription("month", "tilde_max_v1")
+    assert {:ok, %{effect: "downgrade_scheduled"}} = change(attrs, "tilde_value_v1")
+    assert future_price() == plan("tilde_value_v1").provider_price_id
+    assert {:ok, _} = change(attrs, "tilde_pro_v1")
+    assert future_price() == plan("tilde_pro_v1").provider_price_id
+    assert current_price() == plan("tilde_max_v1").provider_price_id
+    assert {:ok, %{effect: "kept_current"}} = change(attrs, "tilde_max_v1")
     assert current()["schedule"] == nil
-    set_price(plan("comma_pro_v1").provider_price_id)
-    assert {:ok, _} = change(attrs, "comma_value_v1")
-    assert {:ok, %{effect: "upgraded"}} = change(attrs, "comma_max_v1")
+    set_price(plan("tilde_pro_v1").provider_price_id)
+    assert {:ok, _} = change(attrs, "tilde_value_v1")
+    assert {:ok, %{effect: "upgraded"}} = change(attrs, "tilde_max_v1")
     assert current()["schedule"] == nil
-    assert current_price() == plan("comma_max_v1").provider_price_id
+    assert current_price() == plan("tilde_max_v1").provider_price_id
   end
 
   test "yearly downgrade starts at next yearly renewal and rejects monthly changes" do
-    attrs = subscription("year", "comma_pro_annual_v1")
-    assert {:ok, %{effective_at: ends}} = change(attrs, "comma_value_annual_v1")
+    attrs = subscription("year", "tilde_pro_annual_v1")
+    assert {:ok, %{effective_at: ends}} = change(attrs, "tilde_value_annual_v1")
     assert ends == attrs.period_end
 
     assert List.last(current()["schedule"]["phases"])["duration"] == %{
@@ -57,45 +57,45 @@ defmodule BillingStripe.SubscriptionChangesTest do
              "interval_count" => 1
            }
 
-    assert current_price() == plan("comma_pro_annual_v1").provider_price_id
+    assert current_price() == plan("tilde_pro_annual_v1").provider_price_id
 
     assert {:error, :subscription_billing_period_change_unavailable} =
-             change(attrs, "comma_value_v1")
+             change(attrs, "tilde_value_v1")
   end
 
   test "failed upgrade cancels old downgrade and resumes only its original payment" do
-    attrs = subscription("month", "comma_pro_v1")
-    assert {:ok, _} = change(attrs, "comma_value_v1")
+    attrs = subscription("month", "tilde_pro_v1")
+    assert {:ok, _} = change(attrs, "tilde_value_v1")
     Agent.update(__MODULE__.State, &Map.put(&1, :payment, :pending))
-    command = command(attrs, "comma_max_v1", "failed_upgrade")
+    command = command(attrs, "tilde_max_v1", "failed_upgrade")
     assert {:ok, %{effect: "payment_required"}} = SubscriptionChanges.change(command)
-    assert current_price() == plan("comma_pro_v1").provider_price_id
+    assert current_price() == plan("tilde_pro_v1").provider_price_id
     assert current()["schedule"] == nil
     assert {:ok, %{effect: "payment_required"}} = SubscriptionChanges.change(command)
     assert Enum.count(state().calls, &(elem(&1, 0) == :update)) == 1
-    assert {:error, :subscription_payment_pending} = change(attrs, "comma_value_v1")
+    assert {:error, :subscription_payment_pending} = change(attrs, "tilde_value_v1")
   end
 
   test "payment succeeded but response lost recovers exact invoice without a second charge" do
-    attrs = subscription("month", "comma_value_v1")
+    attrs = subscription("month", "tilde_value_v1")
     Agent.update(__MODULE__.State, &Map.put(&1, :lose_response, true))
-    command = command(attrs, "comma_pro_v1", "lost_response")
+    command = command(attrs, "tilde_pro_v1", "lost_response")
     assert {:error, :timeout} = SubscriptionChanges.change(command)
     assert {:ok, %{effect: "upgraded"}} = SubscriptionChanges.change(command)
     assert Enum.count(state().calls, &(elem(&1, 0) == :update)) == 1
   end
 
   test "same request resumes an attached schedule after its target update failed" do
-    attrs = subscription("month", "comma_pro_v1")
+    attrs = subscription("month", "tilde_pro_v1")
     Agent.update(__MODULE__.State, &Map.put(&1, :fail_schedule_update, true))
-    command = command(attrs, "comma_value_v1", "interrupted_downgrade")
+    command = command(attrs, "tilde_value_v1", "interrupted_downgrade")
     assert {:error, :timeout} = SubscriptionChanges.change(command)
     assert current()["schedule"]["metadata"] == %{}
 
     assert {:error, :subscription_quote_changed} =
              SubscriptionChanges.change(%{command | idempotency_key: "after_reload"})
 
-    assert future_price() == plan("comma_value_v1").provider_price_id
+    assert future_price() == plan("tilde_value_v1").provider_price_id
     assert Enum.count(state().calls, &(elem(&1, 0) == :create_schedule)) == 1
 
     assert {:ok, %{effect: "downgrade_scheduled"}} =
@@ -105,11 +105,11 @@ defmodule BillingStripe.SubscriptionChangesTest do
   @tag sandbox: false
   test "a stale downgrade recovery cannot overwrite a newer operation after waiting for its owner lock" do
     repo = BillingCore.Repo
-    attrs = subscription("month", "comma_pro_v1")
+    attrs = subscription("month", "tilde_pro_v1")
     Agent.update(__MODULE__.State, &Map.put(&1, :fail_schedule_update, true))
 
     assert {:error, :timeout} =
-             SubscriptionChanges.change(command(attrs, "comma_value_v1", "old_downgrade"))
+             SubscriptionChanges.change(command(attrs, "tilde_value_v1", "old_downgrade"))
 
     owner = SystemsRuntime.Proc.self()
 
@@ -181,25 +181,25 @@ defmodule BillingStripe.SubscriptionChangesTest do
   end
 
   test "new charges require an active subscription and recorded paid tier, but pending recovery continues" do
-    attrs = subscription("month", "comma_value_v1")
+    attrs = subscription("month", "tilde_value_v1")
 
     Ecto.Adapters.SQL.query!(
       BillingCore.Repo,
       "UPDATE billing_subscription_cycles SET source_metadata = '{}' WHERE billing_account_id = 'ba_change'"
     )
 
-    assert {:error, :stripe_prior_payment_not_recorded} = change(attrs, "comma_pro_v1")
+    assert {:error, :stripe_prior_payment_not_recorded} = change(attrs, "tilde_pro_v1")
     refute Enum.any?(state().calls, &(elem(&1, 0) == :update))
-    set_price(plan("comma_value_v1").provider_price_id)
+    set_price(plan("tilde_value_v1").provider_price_id)
     Agent.update(__MODULE__.State, &put_in(&1, [:subscription, "status"], "past_due"))
-    assert {:error, :subscription_payment_pending} = change(attrs, "comma_pro_v1")
+    assert {:error, :subscription_payment_pending} = change(attrs, "tilde_pro_v1")
 
     Agent.update(
       __MODULE__.State,
       &(&1 |> put_in([:subscription, "status"], "active") |> Map.put(:payment, :pending))
     )
 
-    command = command(attrs, "comma_pro_v1", "recover_due")
+    command = command(attrs, "tilde_pro_v1", "recover_due")
     assert {:ok, %{effect: "payment_required"}} = SubscriptionChanges.change(command)
     Agent.update(__MODULE__.State, &put_in(&1, [:subscription, "status"], "past_due"))
     assert {:ok, %{effect: "payment_required"}} = SubscriptionChanges.change(command)
@@ -207,7 +207,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
   end
 
   test "changed billing period invalidates confirmation and keep current cannot restore cancelled renewal" do
-    attrs = subscription("month", "comma_pro_v1")
+    attrs = subscription("month", "tilde_pro_v1")
 
     Agent.update(__MODULE__.State, fn s ->
       put_in(
@@ -217,14 +217,14 @@ defmodule BillingStripe.SubscriptionChangesTest do
       )
     end)
 
-    assert {:error, :subscription_quote_changed} = change(attrs, "comma_value_v1")
+    assert {:error, :subscription_quote_changed} = change(attrs, "tilde_value_v1")
     attrs = %{attrs | period_end: attrs.period_end + 3600}
-    assert {:ok, _} = change(attrs, "comma_value_v1")
+    assert {:ok, _} = change(attrs, "tilde_value_v1")
 
     assert {:ok, %{effect: "cancellation_scheduled"}} =
              SubscriptionChanges.cancel(Map.put(attrs, :idempotency_key, "cancel"))
 
-    assert {:ok, %{effect: "kept_current"}} = change(attrs, "comma_pro_v1")
+    assert {:ok, %{effect: "kept_current"}} = change(attrs, "tilde_pro_v1")
     assert current()["schedule"]["end_behavior"] == "cancel"
   end
 
@@ -237,7 +237,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
     {:ok, _} =
       BillingCommerce.Subscriptions.create_subscription(%{
         billing_account_id: "ba_change",
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         product_owner_id: "wsp_change",
         package_code: plan.package_code,
@@ -253,7 +253,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
       "id" => "sub_change",
       "customer" => "cus_change",
       "status" => "active",
-      "metadata" => %{"surface" => "comma"},
+      "metadata" => %{"surface" => "tilde"},
       "schedule" => nil,
       "items" => %{
         "data" => [
@@ -295,7 +295,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
   defp plan(key) do
     {:ok, plan} =
       BillingCommerce.get_provider_plan(%{
-        surface: "comma",
+        surface: "tilde",
         provider: "stripe",
         provider_lookup_key: key
       })
@@ -310,7 +310,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
         current_price_id: current_price(),
         proration_date: SystemsClock.system_time(:second),
         idempotency_key: request,
-        success_url: "https://comma.test/return"
+        success_url: "https://tilde.test/return"
       })
 
   defp change(attrs, key),
@@ -326,7 +326,7 @@ defmodule BillingStripe.SubscriptionChangesTest do
   defp set_price(price) do
     {:ok, tier} =
       BillingCommerce.get_provider_plan(%{
-        surface: "comma",
+        surface: "tilde",
         provider: "stripe",
         provider_price_id: price
       })

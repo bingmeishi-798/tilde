@@ -32,8 +32,8 @@ defmodule SalixStore.CodingSandboxesTest do
       tenant_id: tenant(),
       group_id: group,
       conversation_id: conversation,
-      workspace: "comma:" <> group,
-      repo: %{"owner" => "acme", "name" => "api", "base_ref" => "main", "branch" => "comma/a"},
+      workspace: "tilde:" <> group,
+      repo: %{"owner" => "acme", "name" => "api", "base_ref" => "main", "branch" => "tilde/a"},
       agent_id: "agt_worker",
       start: %{"requester" => "agt_worker@agents.salix", "repo" => %{"owner" => "acme"}}
     })

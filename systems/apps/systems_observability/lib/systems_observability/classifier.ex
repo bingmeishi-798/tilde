@@ -4,13 +4,13 @@ defmodule SystemsObservability.Classifier do
   # Product surfaces, the internal delivery writers that name themselves
   # (`Salix.Telemetry.normalize_surface/1` is the metric-side twin, #928),
   # and the `system` fallback for a caller that set none.
-  @surfaces ~w(bft comma salix schedule timer auto_title system)
-  @components ~w(bridge_for_teams comma_product salix_agent salix_llm salix_im salix_mcp salix_store salix_cluster billing)
-  @endpoints ~w(bft_dashboard comma_product_api salix_api)
+  @surfaces ~w(bft tilde salix schedule timer auto_title system)
+  @components ~w(bridge_for_teams tilde_product salix_agent salix_llm salix_im salix_mcp salix_store salix_cluster billing)
+  @endpoints ~w(bft_dashboard tilde_product_api salix_api)
   @providers ~w(openai anthropic sprites cloudflare)
   @outcomes ~w(ok error timeout unavailable conflict rejected cancelled)
   @error_classes ~w(none validation auth rate_limited timeout unavailable conflict provider storage internal)
-  @repos ~w(bft billing comma salix)
+  @repos ~w(bft billing tilde salix)
   @trace_operations ~w(im_send_total im_send_authorize im_send_conversation im_send_attachments im_send_participant im_send_placement im_send_call im_send_queue im_send_actor im_send_membership im_send_sender im_send_sender_fence im_send_prepare im_send_commit im_send_delivery im_send_result erpc.receive erpc.call charge authorize request execute provision archive provider_request salix_boundary deliver triage_recovery im_ingress_connect im_ingress_mirror im_ingress_route im_ingress_receipt im_ingress_verify im_ingress_enqueue im_ingress_diagnostic)
   @job_kinds ~w(tool_completion)
   @async_kinds ~w(tool_completion)
@@ -18,8 +18,8 @@ defmodule SystemsObservability.Classifier do
   @application_components %{
     bridge_for_teams_core: "bridge_for_teams",
     bridge_for_teams_web: "bridge_for_teams",
-    comma_core: "comma_product",
-    comma_web: "comma_product",
+    tilde_core: "tilde_product",
+    tilde_web: "tilde_product",
     salix_agent: "salix_agent",
     salix_cluster: "salix_cluster",
     salix_im: "salix_im",

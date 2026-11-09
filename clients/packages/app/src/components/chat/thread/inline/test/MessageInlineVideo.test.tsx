@@ -1,6 +1,6 @@
-import { chatAttachmentDownloadMaxBytes } from "@comma/chat-contract";
-import { fireEvent, render, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { chatAttachmentDownloadMaxBytes } from "@tilde/chat-contract";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   MediaMenuContext,
@@ -30,7 +30,7 @@ it("plays a video from the stream the host opened, reading none of its bytes its
   const core = createScriptedCore({
     values: (topic) =>
       topic.topic === "fileStream"
-        ? { status: "ready", url: "comma-file://stream/one" }
+        ? { status: "ready", url: "tilde-file://stream/one" }
         : undefined,
     onSubscribe: (topic) => {
       if (topic.topic === "fileStream") opened.push(topic);
@@ -50,7 +50,7 @@ it("plays a video from the stream the host opened, reading none of its bytes its
   );
 
   const video = await screen.findByLabelText("original.mp4", { selector: "video" });
-  expect(video.getAttribute("src")).toBe("comma-file://stream/one");
+  expect(video.getAttribute("src")).toBe("tilde-file://stream/one");
   expect(video.getAttribute("crossorigin")).toBe("anonymous");
   expect(opened).toEqual([
     { topic: "fileStream", source: JSON.stringify(fileSource), type: "video/mp4" },

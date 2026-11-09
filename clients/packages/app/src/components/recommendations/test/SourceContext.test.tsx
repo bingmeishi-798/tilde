@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { recommendationSourceQuote } from "@comma/recommendation-contract";
+import { recommendationSourceQuote } from "@tilde/recommendation-contract";
 import { SourceContext } from "../SourceContext";
 
 it("opens supported source links without executing source markup", () => {
@@ -9,7 +9,7 @@ it("opens supported source links without executing source markup", () => {
     <SourceContext
       lines={recommendationSourceQuote(
         "<@U123|Alex> <#C123|team> <https://example.com/fix|fix> https://example.com/a(b). <https://user:password@example.com|private> <javascript:alert(1)|unsafe> <img src=x onerror=alert(1)>",
-        "https://comma.slack.com/archives/C123/p123"
+        "https://tilde.slack.com/archives/C123/p123"
       )}
       onOpenUrl={open}
     />
@@ -19,8 +19,8 @@ it("opens supported source links without executing source markup", () => {
   fireEvent.click(screen.getByRole("link", { name: "fix" }));
   fireEvent.click(screen.getByRole("link", { name: "example.com/a(b)" }));
   expect(open.mock.calls).toEqual([
-    ["https://comma.slack.com/team/U123"],
-    ["https://comma.slack.com/archives/C123"],
+    ["https://tilde.slack.com/team/U123"],
+    ["https://tilde.slack.com/archives/C123"],
     ["https://example.com/fix"],
     ["https://example.com/a(b)"],
   ]);
@@ -40,7 +40,7 @@ it("shows quote markup as lines, list items, links and literal text", () => {
       onOpenUrl={open}
     />
   );
-  const lines = [...container.querySelectorAll(".comma-recommendation-source-line")];
+  const lines = [...container.querySelectorAll(".tilde-recommendation-source-line")];
   expect(
     lines.map((line) => [line.textContent, line.getAttribute("data-list-item")])
   ).toEqual([

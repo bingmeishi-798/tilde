@@ -1,11 +1,11 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
 import {
   recommendationInlineLinkSchema,
   type RecommendationEnvelope,
-} from "@comma/recommendation-contract";
-import { cleanup, render } from "@comma/test-utils/render";
+} from "@tilde/recommendation-contract";
+import { cleanup, render } from "@tilde/test-utils/render";
 import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { RailStoryCore } from "../RailStoryCore";
@@ -108,11 +108,11 @@ it("shows a row's source context on its card inside the rail and runs a long lin
   await expect.element(context).toBeVisible();
 
   const rail = document
-    .querySelector(".comma-recommendations")!
+    .querySelector(".tilde-recommendations")!
     .getBoundingClientRect();
   const box = context
     .element()
-    .closest(".comma-recommendation-task-card")!
+    .closest(".tilde-recommendation-task-card")!
     .getBoundingClientRect();
   expect(box.left).toBeGreaterThanOrEqual(rail.left);
   expect(box.right).toBeLessThanOrEqual(rail.right);

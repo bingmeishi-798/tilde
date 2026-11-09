@@ -1,5 +1,5 @@
-import { getNativeBridge } from "@comma/native-bridge";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import { useEffect } from "react";
 
 // Quiet period that stands in for the native end-of-resize signal. Main
@@ -13,7 +13,7 @@ const windowResizeQuietPeriodMs = 500;
 // While the window is being dragged the shell tracks it 1:1; anything with a
 // width transition has to stand down for the duration or it chases the drag a
 // frame and a half behind (see styles.css).
-const windowResizingClass = "comma-window-is-resizing";
+const windowResizingClass = "tilde-window-is-resizing";
 
 let windowResizing = false;
 const windowResizingListeners = new Set<() => void>();

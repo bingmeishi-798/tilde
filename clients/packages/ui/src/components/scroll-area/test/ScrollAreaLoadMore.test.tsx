@@ -1,5 +1,5 @@
-import { controlIntersections } from "@comma/test-utils/intersection";
-import { act, render, screen } from "@comma/test-utils/render";
+import { controlIntersections } from "@tilde/test-utils/intersection";
+import { act, render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScrollArea } from "../ScrollArea";

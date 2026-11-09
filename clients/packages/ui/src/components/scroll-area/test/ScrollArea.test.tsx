@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -353,7 +353,7 @@ describe("ScrollArea", () => {
   });
 
   it("leaves the wheel to the area around once a horizontal area rests half a pixel short of its rounded end", async () => {
-    // Measured in Comma on a transcript table: scrollWidth 615 and clientWidth
+    // Measured in Tilde on a transcript table: scrollWidth 615 and clientWidth
     // 500 round the layout, but the browser stops scrollLeft at 114.5. Every
     // vertical wheel then asked for 115, never got there, and was consumed:
     // the transcript under the pointer could not scroll at all.
@@ -456,7 +456,7 @@ describe("ScrollArea", () => {
       '[data-slot="scroll-area-viewport"]'
     );
     const verticalThumb = container.querySelector<HTMLElement>(
-      ".comma-scroll-area__thumb--vertical"
+      ".tilde-scroll-area__thumb--vertical"
     );
 
     expect(root).not.toBeNull();
@@ -503,7 +503,7 @@ describe("ScrollArea", () => {
     expect(root).toHaveAttribute("data-edge-end-visible", "false");
     expect(viewport?.style.getPropertyValue("--scroll-area-edge-mask-end")).toBe("0px");
     expect(
-      container.querySelectorAll(".comma-scroll-area__edge-blur-layer")
+      container.querySelectorAll(".tilde-scroll-area__edge-blur-layer")
     ).toHaveLength(0);
   });
 
@@ -578,7 +578,7 @@ describe("ScrollArea", () => {
     expect(root).toHaveAttribute("data-edge-mask", "false");
     expect(root).toHaveAttribute("data-edge-blur", "true");
     expect(
-      container.querySelectorAll(".comma-scroll-area__edge-blur-layer")
+      container.querySelectorAll(".tilde-scroll-area__edge-blur-layer")
     ).toHaveLength(6);
   });
 
@@ -596,7 +596,7 @@ describe("ScrollArea", () => {
       root?.style.getPropertyValue("--scroll-area-edge-blur-target-start-size")
     ).toBe("32px");
     expect(
-      container.querySelectorAll(".comma-scroll-area__edge-blur-layer")
+      container.querySelectorAll(".tilde-scroll-area__edge-blur-layer")
     ).toHaveLength(4);
   });
 
@@ -618,7 +618,7 @@ describe("ScrollArea", () => {
     );
     const layers = Array.from(
       container.querySelectorAll<HTMLElement>(
-        '[data-slot="scroll-area-edge-blur-end"] .comma-scroll-area__edge-blur-layer'
+        '[data-slot="scroll-area-edge-blur-end"] .tilde-scroll-area__edge-blur-layer'
       )
     );
 
@@ -641,7 +641,7 @@ describe("ScrollArea", () => {
     const root = container.querySelector<HTMLElement>('[data-slot="scroll-area"]');
     const layers = Array.from(
       container.querySelectorAll<HTMLElement>(
-        '[data-slot="scroll-area-edge-blur-end"] .comma-scroll-area__edge-blur-layer'
+        '[data-slot="scroll-area-edge-blur-end"] .tilde-scroll-area__edge-blur-layer'
       )
     );
 

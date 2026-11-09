@@ -476,7 +476,7 @@ defmodule SalixWeb.StationLLMTest do
         tenant_id: connection.tenant_id,
         group_id: connection.group_id,
         conversation_id: conversation,
-        workspace: "comma:" <> connection.group_id,
+        workspace: "tilde:" <> connection.group_id,
         repo: %{"owner" => "acme", "name" => "api"},
         account_id: selected
       })

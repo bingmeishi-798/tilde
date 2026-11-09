@@ -8,7 +8,7 @@ import type {
   TopicOf,
   TopicValues,
   DoingItem,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import {
   CoreClient,
   CoreError,
@@ -17,7 +17,7 @@ import {
   type CoreFailure,
   type Opener,
   type Topic,
-} from "@comma/core-kernel/client";
+} from "@tilde/core-kernel/client";
 import {
   createContext,
   useCallback,
@@ -30,7 +30,7 @@ import {
 } from "react";
 
 export { CoreClient, CoreError, type Channel, type CoreFailure, type Opener };
-export type * from "@comma/core/contract";
+export type * from "@tilde/core/contract";
 
 const CoreContext = createContext<CoreClient | null>(null);
 
@@ -277,7 +277,7 @@ function portChannel(
 
 /**
  * Electron: Main hands this window one end of a channel to the core (`core.open`); the preload passes the port on as
- * a window message `{commaCorePort}`, and `{commaCoreClosed}` says the core's process went (the client opens again).
+ * a window message `{tildeCorePort}`, and `{tildeCoreClosed}` says the core's process went (the client opens again).
  */
 export function electronCoreOpener(open: () => Promise<{ channelId: string }>): Opener {
   const arrived = new Map<string, MessagePort>();
@@ -286,17 +286,17 @@ export function electronCoreOpener(open: () => Promise<{ channelId: string }>): 
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== window) return;
     const data = event.data as {
-      commaCorePort?: unknown;
-      commaCoreClosed?: unknown;
+      tildeCorePort?: unknown;
+      tildeCoreClosed?: unknown;
     } | null;
-    if (typeof data?.commaCorePort === "string" && event.ports[0]) {
-      const wake = waiting.get(data.commaCorePort);
+    if (typeof data?.tildeCorePort === "string" && event.ports[0]) {
+      const wake = waiting.get(data.tildeCorePort);
       if (wake) {
-        waiting.delete(data.commaCorePort);
+        waiting.delete(data.tildeCorePort);
         wake(event.ports[0]);
-      } else arrived.set(data.commaCorePort, event.ports[0]);
-    } else if (typeof data?.commaCoreClosed === "string") {
-      failures.get(data.commaCoreClosed)?.("The core's process went.", "process_exit");
+      } else arrived.set(data.tildeCorePort, event.ports[0]);
+    } else if (typeof data?.tildeCoreClosed === "string") {
+      failures.get(data.tildeCoreClosed)?.("The core's process went.", "process_exit");
     }
   });
   return (onMessage, onFail) => {

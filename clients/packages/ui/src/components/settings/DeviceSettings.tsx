@@ -69,8 +69,8 @@ export interface DeviceSettingsItem {
   loading?: boolean;
   connected: boolean;
   local?: boolean;
-  /** A Comma device: its own icon, and no agents of its own. */
-  commaDevice?: boolean;
+  /** A Tilde device: its own icon, and no agents of its own. */
+  tildeDevice?: boolean;
   /** Hardware, source and identity, each a label and its value: shown in the details dialog only. */
   metadata?: readonly (readonly [string, string])[] | undefined;
   /** The overflow menu's own entries after Details (rename, remove, settings). */
@@ -170,9 +170,9 @@ function Facts({
   className?: string;
 }) {
   return (
-    <dl className={cx("comma-device-details__list", className)}>
+    <dl className={cx("tilde-device-details__list", className)}>
       {rows.map(([label, value]) => (
-        <div key={label} className="comma-device-details__row">
+        <div key={label} className="tilde-device-details__row">
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
@@ -192,15 +192,15 @@ function AgentRow({ agent }: { agent: DeviceSettingsAgent }) {
       ? agent.status
       : undefined;
   return (
-    <div className="comma-device__agent">
-      <span className="comma-device__agent-mark" aria-hidden="true">
+    <div className="tilde-device__agent">
+      <span className="tilde-device__agent-mark" aria-hidden="true">
         <AgentIcon provider={agent.provider} />
       </span>
-      <span className="comma-device__agent-identity">
-        <span className="comma-device__agent-name">{agent.name}</span>
+      <span className="tilde-device__agent-identity">
+        <span className="tilde-device__agent-name">{agent.name}</span>
         {below && (
           <span
-            className="comma-device__agent-status"
+            className="tilde-device__agent-status"
             data-attention={agent.attention === true || signIn?.error !== undefined}
             {...(signIn?.error ? { role: "alert" } : {})}
           >
@@ -265,29 +265,29 @@ export function DeviceSettings(props: DeviceSettingsProps) {
   const open = props.devices.filter((device) => device.local || device.connected);
   const offline = props.devices.filter((device) => !device.local && !device.connected);
   const header = (device: DeviceSettingsItem) => (
-    <div className="comma-device__header">
-      <span className="comma-device__icon">
-        {device.commaDevice ? (
+    <div className="tilde-device__header">
+      <span className="tilde-device__icon">
+        {device.tildeDevice ? (
           <CubeIcon className="size-5" />
         ) : (
           <DevicesIcon className="size-5" />
         )}
       </span>
-      <div className="comma-device__identity">
-        <div className="comma-device__name">
+      <div className="tilde-device__identity">
+        <div className="tilde-device__name">
           <h3>{device.name}</h3>
           {device.local && (
-            <span className="comma-device__local">{props.localLabel}</span>
+            <span className="tilde-device__local">{props.localLabel}</span>
           )}
         </div>
       </div>
-      <div className="comma-device__trailing">
+      <div className="tilde-device__trailing">
         {device.loading && (
-          <span className="comma-device__connection">
+          <span className="tilde-device__connection">
             <LoadingIndicator label={device.status} />
           </span>
         )}
-        <span className="comma-device__menu">
+        <span className="tilde-device__menu">
           <MenuTrigger>
             <Button
               className={deviceSettingsMenuClassName}
@@ -323,18 +323,18 @@ export function DeviceSettings(props: DeviceSettingsProps) {
     <article
       key={device.id}
       aria-label={device.name}
-      className="comma-device"
+      className="tilde-device"
       data-slot="device-card"
       data-connected={device.connected}
     >
       {header(device)}
-      {!device.commaDevice && (
-        <section className="comma-device__section" aria-label={props.agentsLabel}>
+      {!device.tildeDevice && (
+        <section className="tilde-device__section" aria-label={props.agentsLabel}>
           {device.runtimeCheck?.pending && (
-            <p className="comma-device__note">{device.runtimeCheck.label}</p>
+            <p className="tilde-device__note">{device.runtimeCheck.label}</p>
           )}
           {device.runtimeCheck?.error && (
-            <p className="comma-device__note" role="alert">
+            <p className="tilde-device__note" role="alert">
               {device.runtimeCheck.error}{" "}
               <Button
                 className="text-xs"
@@ -348,13 +348,13 @@ export function DeviceSettings(props: DeviceSettingsProps) {
             </p>
           )}
           {device.notice && (
-            <p className="comma-device__note" data-attention="true">
+            <p className="tilde-device__note" data-attention="true">
               {device.notice}
             </p>
           )}
           {/* As a failed runtime check: a note in this section, with its retry. */}
           {device.agentsProblem && (
-            <p className="comma-device__note" role="alert">
+            <p className="tilde-device__note" role="alert">
               {device.agentsProblem.label}{" "}
               <Button
                 className="text-xs"
@@ -367,7 +367,7 @@ export function DeviceSettings(props: DeviceSettingsProps) {
             </p>
           )}
           {device.connected && !device.agents.length && (
-            <p className="comma-device__note">{props.emptyAgentsLabel}</p>
+            <p className="tilde-device__note">{props.emptyAgentsLabel}</p>
           )}
           {/* A row says nothing about an agent that works; only what keeps it from working. */}
           {agentRows(device.agents).map((agent) => (
@@ -376,11 +376,11 @@ export function DeviceSettings(props: DeviceSettingsProps) {
         </section>
       )}
       {/* Agents and access are the station's; the sandbox (the VMM) is a part of its own, after a divider. */}
-      <div className="comma-device__agent comma-device__access">
-        <span className="comma-device__agent-mark" aria-hidden="true">
+      <div className="tilde-device__agent tilde-device__access">
+        <span className="tilde-device__agent-mark" aria-hidden="true">
           <ShieldCheckIcon className="size-4" />
         </span>
-        <span className="comma-device__agent-name">{props.accessLabel}</span>
+        <span className="tilde-device__agent-name">{props.accessLabel}</span>
         {/* The same control as a settings row's (Language, say). */}
         <SettingsControlView
           label={props.accessLabel}
@@ -401,11 +401,11 @@ export function DeviceSettings(props: DeviceSettingsProps) {
           }}
         />
       </div>
-      {device.content && <div className="comma-device__sandbox">{device.content}</div>}
+      {device.content && <div className="tilde-device__sandbox">{device.content}</div>}
     </article>
   );
   return (
-    <div className="comma-devices" data-slot="device-settings">
+    <div className="tilde-devices" data-slot="device-settings">
       <ScrollArea
         className="min-h-0 flex-1"
         viewportClassName="h-full"
@@ -414,8 +414,8 @@ export function DeviceSettings(props: DeviceSettingsProps) {
         scrollbarVisibility="hover"
       >
         {/* The title is part of the page and scrolls with the list. */}
-        <div className="comma-devices__column">
-          <header className="comma-devices__header">
+        <div className="tilde-devices__column">
+          <header className="tilde-devices__header">
             <h1>{props.title}</h1>
             <Button
               className={cx(deviceSettingsButtonClassName, "pl-md")}
@@ -428,35 +428,35 @@ export function DeviceSettings(props: DeviceSettingsProps) {
               {props.addLabel}
             </Button>
           </header>
-          <div className="comma-devices__list">
+          <div className="tilde-devices__list">
             {/* A later page shows its progress at the end of the list. */}
             {props.loading && !props.hasMore && (
-              <output className="comma-devices__notice">{props.loadingLabel}</output>
+              <output className="tilde-devices__notice">{props.loadingLabel}</output>
             )}
             {props.error && (
-              <p className="comma-devices__notice text-error-primary" role="alert">
+              <p className="tilde-devices__notice text-error-primary" role="alert">
                 {props.error}
               </p>
             )}
             {!props.loading && !props.error && !props.devices.length && (
-              <p className="comma-devices__notice">{props.emptyLabel}</p>
+              <p className="tilde-devices__notice">{props.emptyLabel}</p>
             )}
-            <div className="comma-devices__grid">{open.map(card)}</div>
+            <div className="tilde-devices__grid">{open.map(card)}</div>
           </div>
           {offline.length > 0 && (
             <section
-              className="comma-devices__list"
+              className="tilde-devices__list"
               aria-label={props.offlineLabel(offline.length)}
             >
-              <h2 className="comma-devices__summary">
+              <h2 className="tilde-devices__summary">
                 {props.offlineLabel(offline.length)}
               </h2>
-              <div className="comma-devices__offline">
+              <div className="tilde-devices__offline">
                 {offline.map((device) => (
                   <article
                     key={device.id}
                     aria-label={device.name}
-                    className="comma-device__row"
+                    className="tilde-device__row"
                     data-slot="device-card"
                     data-connected={false}
                   >
@@ -467,14 +467,14 @@ export function DeviceSettings(props: DeviceSettingsProps) {
             </section>
           )}
           {props.cloud && (
-            <section className="comma-devices__list" aria-label={props.cloudLabel}>
-              <h2 className="comma-devices__summary">{props.cloudLabel}</h2>
-              <div className="comma-devices__grid">{card(props.cloud)}</div>
+            <section className="tilde-devices__list" aria-label={props.cloudLabel}>
+              <h2 className="tilde-devices__summary">{props.cloudLabel}</h2>
+              <div className="tilde-devices__grid">{card(props.cloud)}</div>
             </section>
           )}
           {props.children}
           <ScrollAreaLoadMore
-            className="comma-devices__pagination"
+            className="tilde-devices__pagination"
             failed={props.error !== undefined}
             hasMore={props.hasMore === true}
             loading={props.loading}
@@ -492,13 +492,13 @@ export function DeviceSettings(props: DeviceSettingsProps) {
           }}
         >
           {/* Each fact a label and its value; the agents one list each, under their name. */}
-          <div className="comma-device-details">
+          <div className="tilde-device-details">
             {selected.metadata?.length ? (
               <section aria-label={props.deviceLabel}>
                 <h3>{props.deviceLabel}</h3>
                 <Facts
                   rows={selected.metadata}
-                  className="comma-device-details__facts"
+                  className="tilde-device-details__facts"
                 />
               </section>
             ) : null}
@@ -506,17 +506,17 @@ export function DeviceSettings(props: DeviceSettingsProps) {
               <section aria-label={props.agentsLabel}>
                 <h3>{props.agentsLabel}</h3>
                 {selected.agents.map((agent) => (
-                  <div key={agent.id} className="comma-device-details__group">
-                    <div className="comma-device-details__head">
+                  <div key={agent.id} className="tilde-device-details__group">
+                    <div className="tilde-device-details__head">
                       <span>{agent.name}</span>
                       {agent.status && (
-                        <span className="comma-device-details__status">
+                        <span className="tilde-device-details__status">
                           {agent.status}
                         </span>
                       )}
                     </div>
                     {agent.note && (
-                      <p className="comma-device-details__note">{agent.note}</p>
+                      <p className="tilde-device-details__note">{agent.note}</p>
                     )}
                     {agent.details?.length ? <Facts rows={agent.details} /> : null}
                   </div>

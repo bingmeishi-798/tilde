@@ -19,7 +19,7 @@ import {
 const roots: string[] = [];
 
 function scratch() {
-  const root = mkdtempSync(join(tmpdir(), "comma-package-trim-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-package-trim-"));
   roots.push(root);
   return root;
 }
@@ -69,7 +69,7 @@ describe("linkUnspokenChromiumLocales", () => {
     return resources;
   }
 
-  it("points the languages Comma does not speak at the English strings", () => {
+  it("points the languages Tilde does not speak at the English strings", () => {
     const resources = frameworkResources([
       "de",
       "de_FEMININE",

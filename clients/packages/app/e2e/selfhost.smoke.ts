@@ -7,7 +7,7 @@ test("production Compose logs in, provisions a workspace, and serves its source"
   context,
 }) => {
   const email = `selfhost-${Date.now()}@example.com`;
-  const mailpit = process.env.COMMA_SELFHOST_MAILPIT_URL || "http://localhost:8025";
+  const mailpit = process.env.TILDE_SELFHOST_MAILPIT_URL || "http://localhost:8025";
   const requests: string[] = [];
   page.on("request", (req) => requests.push(req.url()));
   await page.goto("/");
@@ -36,19 +36,19 @@ test("production Compose logs in, provisions a workspace, and serves its source"
   );
   // A new account meets the web's intro card; close it the way a user can,
   // and it stays closed across the reload below.
-  const intro = page.getByRole("complementary", { name: "Comma on the web" });
+  const intro = page.getByRole("complementary", { name: "Tilde on the web" });
   await intro.getByRole("button", { name: "Close" }).click();
   await expect(intro).toHaveCount(0);
   expect(
     (await context.cookies()).some(
-      (cookie) => cookie.name === "comma_session" && cookie.httpOnly
+      (cookie) => cookie.name === "tilde_session" && cookie.httpOnly
     )
   ).toBe(true);
   await page.reload();
   await expect(page.getByRole("complementary", { name: "App sidebar" })).toBeVisible();
   await expect(intro).toHaveCount(0);
   expect(
-    requests.filter((url) => /https?:\/\/(salix|app)(-staging)?\.comma\.surf/.test(url))
+    requests.filter((url) => /https?:\/\/(salix|app)(-staging)?\.tilde\.surf/.test(url))
   ).toEqual([]);
   await page.getByRole("textbox", { name: "AI prompt" }).fill("Hello from selfhost");
   await page.getByRole("button", { name: /^Send(?: message)?$/ }).click();
@@ -72,8 +72,8 @@ test("production Compose logs in, provisions a workspace, and serves its source"
       .filter({ visible: true })
       .first()
   ).toBeVisible();
-  if (process.env.COMMA_SELFHOST_STATE_PATH) {
-    await context.storageState({ path: process.env.COMMA_SELFHOST_STATE_PATH });
+  if (process.env.TILDE_SELFHOST_STATE_PATH) {
+    await context.storageState({ path: process.env.TILDE_SELFHOST_STATE_PATH });
   }
   const source = page.getByRole("link", { name: "Source · AGPL-3.0" });
   await expect(source).toHaveAttribute("href", "/source.tar.gz");
@@ -83,12 +83,12 @@ test("production Compose logs in, provisions a workspace, and serves its source"
   );
 });
 
-test("the configured owner can use Admin without a comma.surf identity", async ({
+test("the configured owner can use Admin without a tilde.local identity", async ({
   page,
   request,
 }) => {
-  const admin = process.env.COMMA_SELFHOST_ADMIN_URL || "http://localhost:8082";
-  const mailpit = process.env.COMMA_SELFHOST_MAILPIT_URL || "http://localhost:8025";
+  const admin = process.env.TILDE_SELFHOST_ADMIN_URL || "http://localhost:8082";
+  const mailpit = process.env.TILDE_SELFHOST_MAILPIT_URL || "http://localhost:8025";
   const email = "selfhost-owner@example.com";
   const prior = await (await request.get(`${mailpit}/api/v1/messages`)).json();
   const priorIds = new Set(prior.messages.map((message: { ID: string }) => message.ID));

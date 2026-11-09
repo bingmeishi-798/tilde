@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
+import localGroupSelectors from "../../vite/tilde-tailwind";
 import { resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -39,12 +39,12 @@ test.beforeAll(async () => {
     ],
     resolve: {
       alias: {
-        "@comma/layout-inspector": resolve(
+        "@tilde/layout-inspector": resolve(
           clientsRoot,
           "packages/layout-inspector/src/index.ts"
         ),
-        "@comma/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
-        "@comma/ui": resolve(clientsRoot, "packages/ui/src"),
+        "@tilde/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
+        "@tilde/ui": resolve(clientsRoot, "packages/ui/src"),
       },
     },
     root: fixtureRoot,
@@ -83,7 +83,7 @@ test("layout inspector stays interactive above a portalled menu", async ({ page 
   await expect(panel.locator("h2")).toContainText("fixture-menu-settings-label");
   await expect(page.locator('[data-slot="menu"]')).toBeVisible();
   await expect(settingsItem).toBeAttached();
-  await expect(page.locator(".comma-layout-inspector")).not.toHaveAttribute("inert");
+  await expect(page.locator(".tilde-layout-inspector")).not.toHaveAttribute("inert");
 });
 
 test("layout inspector copies selected source without edits and refreshes for a new target", async ({
@@ -94,7 +94,7 @@ test("layout inspector copies selected source without edits and refreshes for a 
   const target = page.getByTestId("layout-target");
   const panel = await pinTarget(page, target);
   await expect(panel.getByTestId("copy-layout-prompt")).toBeDisabled();
-  const source = await target.getAttribute("data-comma-source");
+  const source = await target.getAttribute("data-tilde-source");
   expect(source).toMatch(/clients\/.*\.tsx:\d+:\d+$/);
   const placement = await panel.getAttribute("data-placement");
   const copySource = panel.getByRole("button", { name: "Copy source", exact: true });
@@ -120,7 +120,7 @@ test("layout inspector copies selected source without edits and refreshes for a 
 
   await page.keyboard.press("Escape");
   const nextTarget = page.getByTestId("transition-target");
-  await nextTarget.evaluate((element) => element.removeAttribute("data-comma-source"));
+  await nextTarget.evaluate((element) => element.removeAttribute("data-tilde-source"));
   const nextPanel = await pinTarget(page, nextTarget);
   const nextCopy = nextPanel.getByRole("button", { name: "Copy source", exact: true });
   await expect(nextCopy).toHaveText("Copy source");
@@ -163,12 +163,12 @@ test("layout inspector previews tokens and copies pending source changes", async
   );
   await expect(
     page.locator(
-      '.comma-layout-inspector__segment-label[data-inspector-property="padding-left"]'
+      '.tilde-layout-inspector__segment-label[data-inspector-property="padding-left"]'
     )
   ).toHaveText("p 4px");
   const paddingLabelLayer = await page
     .locator(
-      '.comma-layout-inspector__segment-label[data-inspector-property="padding-left"]'
+      '.tilde-layout-inspector__segment-label[data-inspector-property="padding-left"]'
     )
     .evaluate((element) => Number.parseInt(getComputedStyle(element).zIndex, 10));
   const borderBoxLayer = await page
@@ -180,17 +180,17 @@ test("layout inspector previews tokens and copies pending source changes", async
     "16"
   );
   await expect(
-    page.locator('.comma-layout-inspector__segment[data-inspector-kind="gap"]')
+    page.locator('.tilde-layout-inspector__segment[data-inspector-kind="gap"]')
   ).toHaveCount(2);
   await expect(
     page
       .locator(
-        '.comma-layout-inspector__segment-label[data-inspector-property="row-gap"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="row-gap"]'
       )
       .first()
   ).toHaveText("gap 12px");
   await expect(
-    page.locator('.comma-layout-inspector__segment[data-inspector-kind="border"]')
+    page.locator('.tilde-layout-inspector__segment[data-inspector-kind="border"]')
   ).toHaveCount(0);
 
   await page.mouse.click(inspectPoint.x, inspectPoint.y);
@@ -206,23 +206,23 @@ test("layout inspector previews tokens and copies pending source changes", async
   await expect
     .poll(() =>
       panel
-        .locator(".comma-layout-inspector__panel-header")
+        .locator(".tilde-layout-inspector__panel-header")
         .evaluate((element) =>
           getComputedStyle(element).getPropertyValue("-webkit-app-region")
         )
     )
     .toBe("no-drag");
   await expect(
-    panel.locator(":scope > .comma-layout-inspector__panel-section")
+    panel.locator(":scope > .tilde-layout-inspector__panel-section")
   ).toHaveCount(2);
   const boxModel = panel.getByTestId("layout-inspector-box-model");
-  const properties = panel.locator(":scope > .comma-layout-inspector__properties");
+  const properties = panel.locator(":scope > .tilde-layout-inspector__properties");
   const changesCard = panel.getByTestId("layout-inspector-pending");
   await expect(boxModel).toBeVisible();
   await expect(
-    boxModel.locator(":scope > .comma-layout-inspector__box-layer")
+    boxModel.locator(":scope > .tilde-layout-inspector__box-layer")
   ).toHaveAttribute("data-inspector-kind", "margin");
-  await expect(boxModel.locator(".comma-layout-inspector__box-diagram")).toHaveCount(0);
+  await expect(boxModel.locator(".tilde-layout-inspector__box-diagram")).toHaveCount(0);
   await expect(properties).toBeVisible();
   await expect(changesCard).toBeVisible();
   const boxModelBox = await boxModel.boundingBox();
@@ -286,7 +286,7 @@ test("layout inspector previews tokens and copies pending source changes", async
     .getByText("Units", { exact: true })
     .boundingBox();
   const unitsControlBox = await settingsMenu
-    .locator(".comma-layout-inspector__segmented-control")
+    .locator(".tilde-layout-inspector__segmented-control")
     .boundingBox();
   if (!unitsLabelBox || !unitsControlBox) {
     throw new Error("Compact settings rows did not have browser bounds.");
@@ -296,13 +296,13 @@ test("layout inspector previews tokens and copies pending source changes", async
 
   for (const kind of ["padding", "border", "gap"] as const) {
     const row = settingsMenu.locator(
-      `.comma-layout-inspector__overlay-settings > label[data-inspector-kind="${kind}"]`
+      `.tilde-layout-inspector__overlay-settings > label[data-inspector-kind="${kind}"]`
     );
     const labelBox = await row
-      .locator(".comma-layout-inspector__setting-label")
+      .locator(".tilde-layout-inspector__setting-label")
       .boundingBox();
     const controlBox = await row
-      .locator(".comma-layout-inspector__setting-control")
+      .locator(".tilde-layout-inspector__setting-control")
       .boundingBox();
     if (!labelBox || !controlBox) {
       throw new Error(`${kind} settings row did not have browser bounds.`);
@@ -313,7 +313,7 @@ test("layout inspector previews tokens and copies pending source changes", async
 
   await borderOverlaySwitch.click();
   await expect(
-    page.locator('.comma-layout-inspector__segment[data-inspector-kind="border"]')
+    page.locator('.tilde-layout-inspector__segment[data-inspector-kind="border"]')
   ).toHaveCount(4);
   await settingsButton.click();
   await expect(settingsMenu).toBeHidden();
@@ -353,7 +353,7 @@ test("layout inspector previews tokens and copies pending source changes", async
     propertySelectBox.x
   );
   await expect(
-    paddingTopRow.locator(".comma-layout-inspector__property-icon")
+    paddingTopRow.locator(".tilde-layout-inspector__property-icon")
   ).toHaveAttribute("data-direction", "top");
 
   await settingsButton.click();
@@ -364,7 +364,7 @@ test("layout inspector previews tokens and copies pending source changes", async
   await expect(
     page
       .locator(
-        '.comma-layout-inspector__segment-label[data-inspector-property="row-gap"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="row-gap"]'
       )
       .first()
   ).toHaveText("gap 12px");
@@ -376,7 +376,7 @@ test("layout inspector previews tokens and copies pending source changes", async
   await expect(
     page
       .locator(
-        '.comma-layout-inspector__segment-label[data-inspector-property="row-gap"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="row-gap"]'
       )
       .first()
   ).toHaveText("gap 12px");
@@ -1357,12 +1357,12 @@ test("layout inspector explicitly omits unsupported structural geometry", async 
     );
     await expect(panel.getByLabel("Row gap variable")).toContainText("20px");
     await expect(
-      page.locator('.comma-layout-inspector__segment[data-inspector-kind="gap"]')
+      page.locator('.tilde-layout-inspector__segment[data-inspector-kind="gap"]')
     ).toHaveCount(0);
     await expect(
       panel
         .getByTestId("layout-inspector-box-model")
-        .locator(":scope > .comma-layout-inspector__box-layer")
+        .locator(":scope > .tilde-layout-inspector__box-layer")
     ).toHaveCount(1);
 
     await page.keyboard.press("Escape");
@@ -1385,11 +1385,11 @@ test("layout inspector explicitly omits unsupported structural geometry", async 
     await expect(
       transformedPanel
         .getByTestId("layout-inspector-box-model")
-        .locator(".comma-layout-inspector__box-layer")
+        .locator(".tilde-layout-inspector__box-layer")
     ).toHaveCount(0);
     await expect(
       page.locator(
-        '.comma-layout-inspector__segment[data-inspector-kind="margin"], .comma-layout-inspector__segment[data-inspector-kind="border"], .comma-layout-inspector__segment[data-inspector-kind="padding"], .comma-layout-inspector__segment[data-inspector-kind="gap"]'
+        '.tilde-layout-inspector__segment[data-inspector-kind="margin"], .tilde-layout-inspector__segment[data-inspector-kind="border"], .tilde-layout-inspector__segment[data-inspector-kind="padding"], .tilde-layout-inspector__segment[data-inspector-kind="gap"]'
       )
     ).toHaveCount(0);
 
@@ -1404,7 +1404,7 @@ test("layout inspector explicitly omits unsupported structural geometry", async 
   await expect(
     identityPanel
       .getByTestId("layout-inspector-box-model")
-      .locator(".comma-layout-inspector__box-layer")
+      .locator(".tilde-layout-inspector__box-layer")
   ).toHaveCount(3);
 });
 
@@ -1497,17 +1497,17 @@ test("layout inspector separates labels that share the same space", async ({
   await page.mouse.move(targetBox.x + 4, targetBox.y + targetBox.height / 2);
 
   const paddingLabel = page.locator(
-    '.comma-layout-inspector__segment-label[data-inspector-property="padding-left"]'
+    '.tilde-layout-inspector__segment-label[data-inspector-property="padding-left"]'
   );
   const gapLabel = page.locator(
-    '.comma-layout-inspector__segment-label[data-inspector-property="row-gap"]'
+    '.tilde-layout-inspector__segment-label[data-inspector-property="row-gap"]'
   );
   await expect(paddingLabel).toBeVisible();
   await expect(gapLabel).toBeVisible();
 
   const collisions = await page
     .locator(
-      '.comma-layout-inspector__segment-label, [data-testid="layout-inspector-dimension"]'
+      '.tilde-layout-inspector__segment-label, [data-testid="layout-inspector-dimension"]'
     )
     .evaluateAll((labels) => {
       const boxes = labels.map((label) => ({
@@ -1545,7 +1545,7 @@ test("layout inspector separates labels that share the same space", async ({
     return Math.hypot(x, y);
   });
   expect(leaderLength).toBeGreaterThan(0);
-  const leaderLayer = page.locator(".comma-layout-inspector__leader-layer");
+  const leaderLayer = page.locator(".tilde-layout-inspector__leader-layer");
   expect(
     await leaderLayer.evaluate((element) =>
       Number.parseInt(getComputedStyle(element).zIndex, 10)
@@ -1570,7 +1570,7 @@ test("layout inspector avoids the active element and supports dragging and resiz
   await page.mouse.click(targetBox.x + 8, targetBox.y + 8);
 
   const panel = page.getByTestId("layout-inspector-panel");
-  const header = panel.locator(".comma-layout-inspector__panel-header");
+  const header = panel.locator(".tilde-layout-inspector__panel-header");
   await expect(panel).toHaveAttribute("data-placement", "right");
 
   const initialPanelBox = await panel.boundingBox();
@@ -1653,7 +1653,7 @@ test("layout inspector avoids the active element and supports dragging and resiz
 
   const minimumPanelBox = await panel.boundingBox();
   const minimumPropertiesBox = await panel
-    .locator(":scope > .comma-layout-inspector__properties")
+    .locator(":scope > .tilde-layout-inspector__properties")
     .boundingBox();
   if (!minimumPanelBox || !minimumPropertiesBox) {
     throw new Error("Minimum inspector geometry was unavailable.");

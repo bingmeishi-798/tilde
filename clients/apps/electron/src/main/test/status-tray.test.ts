@@ -1,16 +1,16 @@
 import {
   defaultAppPreferences,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   type AppPreferences,
-} from "@comma/native-bridge";
-import type { StatusMenuRow } from "@comma/chat-contract";
-import type { ProductInboxItem, ProductInboxListResult } from "@comma/core/contract";
-import type { SessionProductLease } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import type { StatusMenuRow } from "@tilde/chat-contract";
+import type { ProductInboxItem, ProductInboxListResult } from "@tilde/core/contract";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { describe, expect, it, vi } from "vitest";
 import {
   StatusTrayInProgressTasks,
-  createCommaStatusTray,
-  createCommaStatusTrayIcon,
+  createTildeStatusTray,
+  createTildeStatusTrayIcon,
   electronStatusTrayHost,
   fallbackStatusTrayHost,
   helperStatusTrayHost,
@@ -24,22 +24,22 @@ import {
 import type { StatusTrayUsageSnapshot } from "../status-tray-usage";
 import { realMainClock } from "../clock";
 
-describe("createCommaStatusTrayIcon", () => {
-  it("loads the transparent Comma Center template asset without runtime SVG rasterization", () => {
+describe("createTildeStatusTrayIcon", () => {
+  it("loads the transparent Tilde Center template asset without runtime SVG rasterization", () => {
     const icon = {
       resize: vi.fn(),
       setTemplateImage: vi.fn(),
     };
     const createFromPath = vi.fn((_path: string) => icon);
 
-    const result = createCommaStatusTrayIcon({
-      iconPath: "/resources/CommaTemplate.png",
+    const result = createTildeStatusTrayIcon({
+      iconPath: "/resources/TildeTemplate.png",
       nativeImage: { createFromPath },
       platform: "darwin",
     });
 
     expect(result).toBe(icon);
-    expect(createFromPath).toHaveBeenCalledWith("/resources/CommaTemplate.png");
+    expect(createFromPath).toHaveBeenCalledWith("/resources/TildeTemplate.png");
     expect(icon.resize).not.toHaveBeenCalled();
     expect(icon.setTemplateImage).toHaveBeenCalledWith(true);
   });
@@ -76,12 +76,12 @@ function fakeTray() {
   };
 }
 
-// Comma Pro with 6% of its credits used, and a Claude Max plan.
+// Tilde Pro with 6% of its credits used, and a Claude Max plan.
 const start = Date.parse("2026-10-13T08:00:00Z");
 const usage: StatusTrayUsageSnapshot = {
-  comma: {
+  tilde: {
     credits: 9_000,
-    plan: "Comma Pro",
+    plan: "Tilde Pro",
     status: "ready",
     unlimited: false,
     usage: {
@@ -122,7 +122,7 @@ function trayHarness(
   }> = [];
   const scheduled: Array<() => void> = [];
   const handlers = trayHandlers();
-  const controller = createCommaStatusTray({
+  const controller = createTildeStatusTray({
     content,
     createHost: (toolTip) =>
       electronStatusTrayHost({
@@ -146,7 +146,7 @@ function trayHarness(
     ...(locale ? { locale } : {}),
     ...handlers,
     ...(now ? { clock: { ...realMainClock, now } } : {}),
-    productName: "Comma",
+    productName: "Tilde",
   });
   const rows = () =>
     menus
@@ -164,17 +164,17 @@ function trayHarness(
   return { controller, flush, handlers, menus, rows, tray };
 }
 
-describe("createCommaStatusTray", () => {
+describe("createTildeStatusTray", () => {
   it("shows the global shortcuts beside Open rows and the In progress Tasks in their own section", () => {
     const { handlers, menus, rows, tray } = trayHarness({
-      openCommaAccelerator: "Alt+Space",
+      openTildeAccelerator: "Alt+Space",
       inProgressTasks: [task("1", "Draft Q3 plan & budget"), task("2")],
       settingsAccelerator: "Super+,",
     });
 
-    expect(tray.setToolTip).toHaveBeenCalledWith("Comma");
+    expect(tray.setToolTip).toHaveBeenCalledWith("Tilde");
     expect(rows()).toEqual([
-      "Open Comma [Alt+Space]",
+      "Open Tilde [Alt+Space]",
       "---",
       "# In progress",
       // "&&" renders as one "&"; a single one would be read as a mnemonic.
@@ -185,7 +185,7 @@ describe("createCommaStatusTray", () => {
       "---",
       "Settings... [Super+,]",
       "---",
-      "Quit Comma",
+      "Quit Tilde",
     ]);
     const items = menus[0]!.items;
     expect(items[0]?.registerAccelerator).toBe(false);
@@ -205,17 +205,17 @@ describe("createCommaStatusTray", () => {
   it("omits the Task section without an In progress Task, and unset shortcuts, in Simplified Chinese too", () => {
     const { rows, tray } = trayHarness({ inProgressTasks: [] }, { locale: "zh-CN" });
 
-    expect(tray.setToolTip).toHaveBeenCalledWith("Comma");
-    expect(rows()).toEqual(["打开 Comma", "---", "设置...", "---", "退出 Comma"]);
+    expect(tray.setToolTip).toHaveBeenCalledWith("Tilde");
+    expect(rows()).toEqual(["打开 Tilde", "---", "设置...", "---", "退出 Tilde"]);
   });
 
   it("switches its rows when the app language changes", () => {
     const { controller, rows } = trayHarness({ inProgressTasks: [] });
-    expect(rows()[0]).toBe("Open Comma");
+    expect(rows()[0]).toBe("Open Tilde");
 
     controller.update({ inProgressTasks: [], locale: "zh-CN" });
 
-    expect(rows()[0]).toBe("打开 Comma");
+    expect(rows()[0]).toBe("打开 Tilde");
   });
 
   it("ends a long Task title where the menu Electron draws keeps it", () => {
@@ -240,19 +240,19 @@ describe("createCommaStatusTray", () => {
 
   it("installs a customized shortcut, but never swaps the menu while it is open", () => {
     const { controller, flush, menus, rows, tray } = trayHarness({
-      openCommaAccelerator: "Alt+Space",
+      openTildeAccelerator: "Alt+Space",
       inProgressTasks: [task("1")],
     });
 
     controller.update({
-      openCommaAccelerator: "Alt+Space",
+      openTildeAccelerator: "Alt+Space",
       inProgressTasks: [task("1")],
     });
     expect(tray.setContextMenu).toHaveBeenCalledTimes(1);
 
     menus[0]!.emit("menu-will-show");
     controller.update({
-      openCommaAccelerator: "Control+Shift+K",
+      openTildeAccelerator: "Control+Shift+K",
       inProgressTasks: [task("2"), task("1")],
     });
     expect(tray.setContextMenu).toHaveBeenCalledTimes(1);
@@ -263,7 +263,7 @@ describe("createCommaStatusTray", () => {
     flush();
     expect(tray.setContextMenu).toHaveBeenCalledTimes(2);
     expect(rows().slice(0, 5)).toEqual([
-      "Open Comma [Control+Shift+K]",
+      "Open Tilde [Control+Shift+K]",
       "---",
       "# In progress",
       "Task 2",
@@ -289,13 +289,13 @@ describe("electronStatusTrayHost", () => {
       buildMenu: () => ({ on: vi.fn() }),
       createTray: () => tray,
       platform: "win32",
-      toolTip: "Comma",
+      toolTip: "Tilde",
     });
-    expect(shellTooltip).toBe("Comma");
+    expect(shellTooltip).toBe("Tilde");
     // Electron 42 re-adds the icon without its tooltip after TaskbarCreated.
     shellTooltip = "";
     tray.emit("mouse-enter");
-    expect(shellTooltip).toBe("Comma");
+    expect(shellTooltip).toBe("Tilde");
     host.destroy();
     shellTooltip = "";
     tray.emit("mouse-enter");
@@ -365,12 +365,12 @@ function helperHarness(
   const helper = { hideStatusMenu: vi.fn(), showStatusMenu: vi.fn() };
   const onQuit = vi.fn();
   const handlers = trayHandlers();
-  const controller = createCommaStatusTray({
+  const controller = createTildeStatusTray({
     content,
     createHost: (toolTip) =>
       helperStatusTrayHost({
         helper,
-        iconPath: "/resources/CommaTemplate.png",
+        iconPath: "/resources/TildeTemplate.png",
         onLost: vi.fn(),
         onQuit,
         toolTip,
@@ -379,7 +379,7 @@ function helperHarness(
     ...(now ? { clock: { ...realMainClock, now } } : {}),
     // The menu-bar helper is macOS's.
     platform: "darwin",
-    productName: "Comma",
+    productName: "Tilde",
   });
   const select = (id: string) =>
     (helper.showStatusMenu.mock.lastCall![1] as (selected: string) => void)(id);
@@ -389,7 +389,7 @@ function helperHarness(
 describe("helperStatusTrayHost", () => {
   it("sends whole titles at the menu width, with each chord as macOS shows it", () => {
     const { helper } = helperHarness({
-      openCommaAccelerator: "Control+Alt+Shift+7",
+      openTildeAccelerator: "Control+Alt+Shift+7",
       inProgressTasks: [
         task("1", "Summarize every customer interview from last week & plan"),
       ],
@@ -401,10 +401,10 @@ describe("helperStatusTrayHost", () => {
         // The helper says when the menu opens (times are said from then) and
         // once it has closed.
         closeId: "status-menu:close",
-        iconPath: "/resources/CommaTemplate.png",
+        iconPath: "/resources/TildeTemplate.png",
         openId: "status-menu:open",
         rows: [
-          { id: "open-comma", kind: "item", title: "Open Comma", shortcut: "⌃⌥⇧ 7" },
+          { id: "open-tilde", kind: "item", title: "Open Tilde", shortcut: "⌃⌥⇧ 7" },
           { kind: "separator" },
           { kind: "header", title: "In progress" },
           // The helper ends a long title at the right edge; "&" is no mnemonic here.
@@ -417,9 +417,9 @@ describe("helperStatusTrayHost", () => {
           { kind: "separator" },
           { id: "settings", kind: "item", title: "Settings...", shortcut: "⌥⌘ J" },
           { kind: "separator" },
-          { id: "quit", kind: "item", title: "Quit Comma", shortcut: "⌘ Q" },
+          { id: "quit", kind: "item", title: "Quit Tilde", shortcut: "⌘ Q" },
         ],
-        toolTip: "Comma",
+        toolTip: "Tilde",
         width: 260,
       },
       expect.any(Function),
@@ -464,7 +464,7 @@ describe("helperStatusTrayHost", () => {
       helper.showStatusMenu.mock.lastCall![0] as { rows: StatusMenuRow[] };
 
     expect(shown().rows.slice(0, 2)).toEqual([
-      { id: "open-comma", kind: "item", title: "Open Comma" },
+      { id: "open-tilde", kind: "item", title: "Open Tilde" },
       { id: "quick-chat", kind: "item", shortcut: "Double-tap ⌘", title: "Quick Chat" },
     ]);
     select("quick-chat");
@@ -501,15 +501,15 @@ describe("helperStatusTrayHost", () => {
   });
 });
 
-/** The rows between Open Comma and the separator above Settings. */
+/** The rows between Open Tilde and the separator above Settings. */
 const usageRows = (rows: StatusMenuRow[]) =>
   rows.slice(
-    rows.findIndex((row) => row.id === "open-comma") + 1,
+    rows.findIndex((row) => row.id === "open-tilde") + 1,
     rows.findIndex((row) => row.id === "settings") - 1
   );
 
 describe("the usage block", () => {
-  it("shows Comma's credits and each signed-in plan as used percent with a bar, then Refresh", () => {
+  it("shows Tilde's credits and each signed-in plan as used percent with a bar, then Refresh", () => {
     let time = start;
     const { handlers, helper, select } = helperHarness(
       { inProgressTasks: [], usage },
@@ -522,11 +522,11 @@ describe("the usage block", () => {
 
     expect(rows()).toEqual([
       { kind: "separator" },
-      { kind: "header", title: "Comma Pro" },
+      { kind: "header", title: "Tilde Pro" },
       {
         detail: "6% · resets 3h",
         fraction: 0.06,
-        id: "usage:comma",
+        id: "usage:tilde",
         kind: "meter",
         title: "Monthly credits",
         tone: "normal",
@@ -583,9 +583,9 @@ describe("the usage block", () => {
     // Past a reset its figure is from before it: the row says it reset.
     time += 90 * 60_000;
     select("status-menu:open");
-    expect(rows().find((row) => row.id === "usage:comma")).toEqual({
+    expect(rows().find((row) => row.id === "usage:tilde")).toEqual({
       detail: "Reset",
-      id: "usage:comma",
+      id: "usage:tilde",
       kind: "meter",
       title: "Monthly credits",
     });
@@ -599,7 +599,7 @@ describe("the usage block", () => {
       inProgressTasks: [],
       usage: {
         accounts: [],
-        comma: {
+        tilde: {
           credits: 0,
           plan: null,
           status: "ready",
@@ -614,8 +614,8 @@ describe("the usage block", () => {
 
     expect(usageRows(rows())).toEqual([
       { kind: "separator" },
-      { kind: "header", title: "Comma usage" },
-      { detail: "None left", id: "usage:comma", kind: "meter", title: "Credits" },
+      { kind: "header", title: "Tilde usage" },
+      { detail: "None left", id: "usage:tilde", kind: "meter", title: "Credits" },
       { detail: "Updating…", id: "usage:refresh", kind: "item", title: "Refresh" },
       { id: "usage:settings", kind: "item", title: "Usage settings..." },
     ]);
@@ -625,7 +625,7 @@ describe("the usage block", () => {
       inProgressTasks: [],
       usage: {
         accounts: [],
-        comma: {
+        tilde: {
           credits: 0,
           plan: null,
           status: "ready",
@@ -635,7 +635,7 @@ describe("the usage block", () => {
         refresh: { state: "idle", updatedAt: null },
       },
     });
-    expect(rows().find((row) => row.id === "usage:comma")?.detail).toBe("Unlimited");
+    expect(rows().find((row) => row.id === "usage:tilde")?.detail).toBe("Unlimited");
 
     controller.update({ inProgressTasks: [] });
     expect(rows().some((row) => row.id?.startsWith("usage:"))).toBe(false);
@@ -659,7 +659,7 @@ describe("fallbackStatusTrayHost", () => {
     const handlers = trayHandlers();
     const longTitle =
       "Summarize every customer interview from last week & plan the follow-ups";
-    const controller = createCommaStatusTray({
+    const controller = createTildeStatusTray({
       content: { inProgressTasks: [task("1", longTitle)] },
       createHost: (toolTip, reinstall) =>
         fallbackStatusTrayHost({
@@ -675,7 +675,7 @@ describe("fallbackStatusTrayHost", () => {
           createPrimary: (onLost) =>
             helperStatusTrayHost({
               helper,
-              iconPath: "/resources/CommaTemplate.png",
+              iconPath: "/resources/TildeTemplate.png",
               onLost,
               onQuit: vi.fn(),
               toolTip,
@@ -683,7 +683,7 @@ describe("fallbackStatusTrayHost", () => {
           reinstall,
         }),
       ...handlers,
-      productName: "Comma",
+      productName: "Tilde",
     });
     expect(helper.showStatusMenu).toHaveBeenCalledOnce();
     expect(menus).toEqual([]);
@@ -691,7 +691,7 @@ describe("fallbackStatusTrayHost", () => {
     const onLost = helper.showStatusMenu.mock.lastCall![2] as () => void;
     onLost();
     // The rows come again, labeled for the menu Electron draws.
-    expect(tray.setToolTip).toHaveBeenCalledWith("Comma");
+    expect(tray.setToolTip).toHaveBeenCalledWith("Tilde");
     const taskRow = menus.at(-1)!.find(({ id }) => id === "task:grp_1/cnv_1")!;
     expect(taskRow.label).toMatch(/…$/);
     taskRow.click!();
@@ -730,8 +730,8 @@ const item = (
 const preferences = (overrides: Partial<AppPreferences>): AppPreferences => ({
   ...defaultAppPreferences,
   clientSettings: {
-    ...defaultCommaClientSettings,
-    openCommaShortcut: {
+    ...defaultTildeClientSettings,
+    openTildeShortcut: {
       key: "k",
       modifiers: { alt: false, control: true, meta: true, shift: false },
     },
@@ -740,7 +740,7 @@ const preferences = (overrides: Partial<AppPreferences>): AppPreferences => ({
 });
 
 const lease = (generation: number): SessionProductLease => ({
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "main",
   generation,
   sessionId: "ses_1",
@@ -777,14 +777,14 @@ describe("statusTrayPreferenceContent", () => {
   it("follows the customized chord while it is actually registered", () => {
     expect(
       statusTrayPreferenceContent(
-        preferences({ openCommaShortcutStatus: "registered" })
+        preferences({ openTildeShortcutStatus: "registered" })
       )
-    ).toMatchObject({ openCommaAccelerator: "Control+Super+K" });
+    ).toMatchObject({ openTildeAccelerator: "Control+Super+K" });
     expect(
       statusTrayPreferenceContent(
-        preferences({ openCommaShortcutStatus: "unavailable" })
+        preferences({ openTildeShortcutStatus: "unavailable" })
       )
-    ).toMatchObject({ openCommaAccelerator: undefined });
+    ).toMatchObject({ openTildeAccelerator: undefined });
   });
 });
 

@@ -6,7 +6,7 @@ defmodule Salix.Control.PluginSetup do
   alias SalixMCP.{Gateway, Store}
 
   @setup_type "integration"
-  # device_client: the MCP runs in the Comma desktop app on one member's Mac; that
+  # device_client: the MCP runs in the Tilde desktop app on one member's Mac; that
   # Mac, not an OAuth grant, is what connects it (connect_device/5).
   @connection_kinds ~w(native_mcp_oauth managed_oauth composio im_connect mcp_api_key device_client)
 
@@ -79,7 +79,7 @@ defmodule Salix.Control.PluginSetup do
 
   defp credential_config(_definition, key, value, _opts), do: %{key => value}
 
-  # The first refresh must already use Comma's explicit credential selection.
+  # The first refresh must already use Tilde's explicit credential selection.
   defp credential_definition(definition, %{"X_AUTH_MODE" => "app_only"} = config) do
     update_in(definition, ["setup", "mcps"], fn mcps ->
       Enum.map(mcps, &Map.put(&1, "config_values", config))
@@ -178,7 +178,7 @@ defmodule Salix.Control.PluginSetup do
   defp not_device_client(%{"kind" => "device_client"}),
     do:
       {:error,
-       {:bad_request, "Connect this plugin from the Comma desktop app on the Mac it runs on."}}
+       {:bad_request, "Connect this plugin from the Tilde desktop app on the Mac it runs on."}}
 
   defp not_device_client(_connection), do: :ok
 

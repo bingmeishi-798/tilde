@@ -1,5 +1,5 @@
 /// Local presentation state only; task membership remains owned by the projection.
-struct CommaNotchTaskRotation {
+struct TildeNotchTaskRotation {
     static let interval = 5.0
 
     private var taskIDs: [String] = []

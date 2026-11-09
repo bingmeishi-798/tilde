@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { makeBillingModel } from "../src/BillingModel";
@@ -14,8 +14,8 @@ it("renders a recovered create as redacted completion without copy affordances",
           kind: "recovered_redacted" as const,
           record: {
             id: "code_recovered",
-            display_prefix: "COMMA-RECO",
-            package_code: "comma_monthly",
+            display_prefix: "TILDE-RECO",
+            package_code: "tilde_monthly",
             package_version: "v1",
             code_type: "one_time_package",
             status: "active",
@@ -27,10 +27,10 @@ it("renders a recovered create as redacted completion without copy affordances",
           ok([
             {
               id: "package_v1",
-              package_code: "comma_monthly",
-              package_name: "Comma Monthly",
+              package_code: "tilde_monthly",
+              package_name: "Tilde Monthly",
               version: "v1",
-              surface: "comma",
+              surface: "tilde",
               kind: "one_time",
               grant_credits: 100,
               grant_period: "current_period",
@@ -64,11 +64,11 @@ it("renders a recovered create as redacted completion without copy affordances",
 it("reports a reconciled apply as an earlier success instead of a new redemption", async () => {
   const code = {
     id: "code_applied",
-    display_prefix: "COMMA-APPL",
-    package_code: "comma_monthly",
+    display_prefix: "TILDE-APPL",
+    package_code: "tilde_monthly",
     package_version: "v1",
     code_type: "one_time_package",
-    surface: "comma",
+    surface: "tilde",
     status: "active",
   };
   const view = mountModel(
@@ -106,18 +106,18 @@ it("reports a reconciled apply as an earlier success instead of a new redemption
   await review(user, "Apply this redeem code?", "Recover the earlier apply command");
 
   expect(
-    screen.getByText("COMMA-APPL was already applied during an earlier attempt.")
+    screen.getByText("TILDE-APPL was already applied during an earlier attempt.")
   ).toBeInTheDocument();
 });
 
 it("applies a code to the account the operator finds by email, without typing its ids", async () => {
   const code = {
     id: "code_active",
-    display_prefix: "COMMA-ACTV",
-    package_code: "comma_monthly",
+    display_prefix: "TILDE-ACTV",
+    package_code: "tilde_monthly",
     package_version: "v1",
     code_type: "one_time_package",
-    surface: "comma",
+    surface: "tilde",
     status: "active",
   };
   const workspace = {

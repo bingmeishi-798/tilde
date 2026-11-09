@@ -11,9 +11,9 @@ These notes are grounded against `@schpet/linear-cli` version `2.6.0`, and the s
 
 Tool names below are canonical call targets. In the internal LLM runtime, invoke them with `call(tool="<name>", params={...})`.
 
-## Comma plugin connections
+## Tilde plugin connections
 
-Comma connects this plugin through Salix-managed OAuth. Reuse its active `linear` credential alias for API or VM operations.
+Tilde connects this plugin through Salix-managed OAuth. Reuse its active `linear` credential alias for API or VM operations.
 Use the connected official MCP tools when they cover the task. Check the current tool catalog before choosing a tool.
 The API credential also authorizes the official MCP server.
 Existing Composio connections can still serve supported tasks. Their presence does not require a new Composio authorization.
@@ -105,8 +105,8 @@ In `2.6.0`, find issues with `linear issue query`. It supports full-text search 
 ```bash
 linear issue query --help
 linear issue query --search "login timeout" --all-teams --limit 50 --no-pager
-linear issue query --team COMMA --limit 50 --json
-linear issue mine --team COMMA --state started --state unstarted --no-pager
+linear issue query --team TILDE --limit 50 --json
+linear issue mine --team TILDE --state started --state unstarted --no-pager
 ```
 
 Useful `issue query` flags in `2.6.0`:
@@ -153,7 +153,7 @@ linear project list --all-teams
 Create the issue non-interactively when the requested fields are known. Keep the description specific and actionable:
 
 ```bash
-linear issue create --team COMMA --title "Investigate login timeout on macOS" --description "..." --label Bug --priority 2 --no-interactive
+linear issue create --team TILDE --title "Investigate login timeout on macOS" --description "..." --label Bug --priority 2 --no-interactive
 ```
 
 Useful `issue create` flags in `2.6.0`:
@@ -202,10 +202,10 @@ In `2.6.0`, `linear issue update --label` replaces all labels on the issue. To k
 Examples:
 
 ```bash
-linear issue update COMMA-123 --state started --assignee self
-linear issue update COMMA-123 --add-label Bug --add-label Regression --priority 1
-linear issue comment add COMMA-123 --body "Investigated the timeout path; next step is checking session refresh."
-linear issue comment list COMMA-123
+linear issue update TILDE-123 --state started --assignee self
+linear issue update TILDE-123 --add-label Bug --add-label Regression --priority 1
+linear issue comment add TILDE-123 --body "Investigated the timeout path; next step is checking session refresh."
+linear issue comment list TILDE-123
 ```
 
 After mutation, re-view the issue or rely on the command's returned identifier/URL to verify the change.
@@ -216,12 +216,12 @@ Use lookup commands to avoid guessing names or IDs:
 
 ```bash
 linear team list
-linear team members COMMA
+linear team members TILDE
 linear label list --all
-linear label list --team COMMA
+linear label list --team TILDE
 linear label list --workspace
 linear project list --all-teams
-linear project list --team COMMA
+linear project list --team TILDE
 linear project view <projectId>
 ```
 

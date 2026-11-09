@@ -3,7 +3,7 @@ import type {
   ChatConversationFile,
   ChatTaskRunChoice,
   ManualTaskStatus,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type {
   ChatChannel,
   ChatSendOptions,
@@ -13,7 +13,7 @@ import { isStaleChatSessionError, useChatRegistry } from "../ChatProvider";
 import {
   idleConversationChannelState,
   type ChatImagePreviewRef,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   createViewStateProjection,
   type ComposerDraftSource,

@@ -23,7 +23,7 @@
     <declare-styleable name="RecyclerView">
         <!-- Class name of the Layout Manager to be used.
         <p/>
-        The class must extend surf.comma.android.scroll.widget.RecyclerView.LayoutManager
+        The class must extend local.tilde.android.scroll.widget.RecyclerView.LayoutManager
         and have either a default constructor or constructor with the signature
         (android.content.Context, android.util.AttributeSet, int, int).
          <p/>

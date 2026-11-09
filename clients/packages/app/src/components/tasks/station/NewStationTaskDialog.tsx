@@ -3,12 +3,12 @@ import type {
   ModelsValue,
   ShownProfile,
   StationProfile,
-} from "@comma/core/contract";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Button } from "@comma/ui/components/Button";
-import type { DropdownItem } from "@comma/ui/components/dropdown";
+} from "@tilde/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Button } from "@tilde/ui/components/Button";
+import type { DropdownItem } from "@tilde/ui/components/dropdown";
 import {
   BranchIcon,
   CloudIcon,
@@ -17,21 +17,21 @@ import {
   LoadingCircleIcon,
   MacbookIcon,
   PaperclipIcon,
-} from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { ModelVendorIcon } from "@comma/ui/components/model-icons/ModelVendorIcon";
-import { cx, isImeKeyEvent } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { ModelVendorIcon } from "@tilde/ui/components/model-icons/ModelVendorIcon";
+import { cx, isImeKeyEvent } from "@tilde/ui/components/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import type { AiInputAttachment } from "@comma/ui/components/ai-input";
-import { AiInputAttachmentRow } from "@comma/ui/components/ai-input/attachments/AiInputAttachmentRow";
-import { AiInputImagePreview } from "@comma/ui/components/ai-input/attachments/AiInputImagePreview";
-import { useAttachmentPreview } from "@comma/ui/components/ai-input/attachments/useAttachmentPreview";
-import { AiInputDropOverlay } from "@comma/ui/components/ai-input/files/AiInputDropOverlay";
-import { useFileDrop } from "@comma/ui/components/ai-input/files/useFileDrop";
-import { useFilePaste } from "@comma/ui/components/ai-input/files/useFilePaste";
-import { taskToolbarIconButtonClassName } from "@comma/ui/components/task-workspace";
+import type { AiInputAttachment } from "@tilde/ui/components/ai-input";
+import { AiInputAttachmentRow } from "@tilde/ui/components/ai-input/attachments/AiInputAttachmentRow";
+import { AiInputImagePreview } from "@tilde/ui/components/ai-input/attachments/AiInputImagePreview";
+import { useAttachmentPreview } from "@tilde/ui/components/ai-input/attachments/useAttachmentPreview";
+import { AiInputDropOverlay } from "@tilde/ui/components/ai-input/files/AiInputDropOverlay";
+import { useFileDrop } from "@tilde/ui/components/ai-input/files/useFileDrop";
+import { useFilePaste } from "@tilde/ui/components/ai-input/files/useFilePaste";
+import { taskToolbarIconButtonClassName } from "@tilde/ui/components/task-workspace";
 import { nativePlatformClipboard } from "../../../nativePlatformActions";
 import {
   attachmentMeta,
@@ -44,7 +44,7 @@ import { useTaskAttachments } from "./useTaskAttachments";
 /** A choice of what to run: a profile of the machine's station, and one of its models (null: the profile's own). */
 type Run = { profile: StationProfile; model: string | null };
 
-/** Comma's cloud, among the machines: Salix runs the Task, as the Router's Tasks run. */
+/** Tilde's cloud, among the machines: Salix runs the Task, as the Router's Tasks run. */
 const SALIX = "salix";
 
 /**
@@ -209,7 +209,7 @@ function newKey() {
 }
 
 /**
- * Makes a Task on one of the workspace's machines (its station hosts it) or in Comma's cloud: the machine, what runs it
+ * Makes a Task on one of the workspace's machines (its station hosts it) or in Tilde's cloud: the machine, what runs it
  * (a profile and its model, or a model of the workspace's catalog), and the first message. Only machines this device
  * reaches now can be chosen; with none once the machines are known, the cloud is chosen. Each opens as soon as it is
  * made.
@@ -221,7 +221,7 @@ export function NewStationTaskDialog({
   onClose: () => void;
   workspace: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const navigate = useNavigate();
   const stationsTopic = useTopic({ topic: "stations", workspace });
@@ -240,7 +240,7 @@ export function NewStationTaskDialog({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const [key, setKey] = useState(newKey);
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
 
   const reached = stations.filter((s) => s.link.state === "online");
   // Once the machines are known, the first one reached is chosen, or the cloud with none; it stays chosen until the

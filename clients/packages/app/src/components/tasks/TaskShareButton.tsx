@@ -1,13 +1,13 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ChainLinkIcon,
   CheckIcon,
   CircleInfoIcon,
   GlobeIcon,
   MoreHorizontalIcon,
-} from "@comma/ui/components/icons";
-import { Dialog, dialogActionButton } from "@comma/ui/components/dialog";
+} from "@tilde/ui/components/icons";
+import { Dialog, dialogActionButton } from "@tilde/ui/components/dialog";
 import {
   Menu,
   MenuItem,
@@ -15,12 +15,12 @@ import {
   MenuSeparator,
   MenuTrigger,
   menuCompactClasses,
-} from "@comma/ui/components/menu";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { cx } from "@comma/ui/components/utils";
-import { spacing } from "@comma/ui/tokens";
-import { toast } from "@comma/ui/components/toast";
-import { useCall, useTopic, type TaskShare } from "@comma/core-client";
+} from "@tilde/ui/components/menu";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { cx } from "@tilde/ui/components/utils";
+import { spacing } from "@tilde/ui/tokens";
+import { toast } from "@tilde/ui/components/toast";
+import { useCall, useTopic, type TaskShare } from "@tilde/core-client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import {
@@ -67,7 +67,7 @@ export type TaskShareButtonProps = {
  * dialog opens (`taskShare`) and shows only the server's confirmed share state.
  */
 export function TaskShareButton(props: TaskShareButtonProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [open, setOpen] = useState(false);
 
   return (
@@ -104,7 +104,7 @@ function TaskShareDialog({
   updatedAt,
   workspaceId,
 }: TaskShareButtonProps & { onClose: () => void }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   // Each opening reads the link again: it is its own visit.
   const [visit] = useState(() => String(++shareVisits));
@@ -204,7 +204,7 @@ function TaskShareDialog({
             first, so the link and its actions stay in view. */}
         <div className="h-[min(var(--container-xxs),calc(100vh-var(--container-xs)))] min-h-0">
           <TaskConversationPreview
-            className="comma-task-share-preview rounded-xl shadow-none"
+            className="tilde-task-share-preview rounded-xl shadow-none"
             messageLimit={SHARE_PREVIEW_MESSAGE_LIMIT}
             showTitle={false}
             task={previewTask}

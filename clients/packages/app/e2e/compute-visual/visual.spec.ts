@@ -1,7 +1,7 @@
 import { expect, test as base, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 const screenshotDir =
-  process.env.COMMA_COMPUTE_VISUAL_DIR ||
+  process.env.TILDE_COMPUTE_VISUAL_DIR ||
   resolve(import.meta.dirname, "../../../../test-results/compute-visual");
 // Each test loads the preview once. A dev server that finds a dependency its
 // scan missed re-bundles and reloads the page under the test, which then
@@ -173,7 +173,7 @@ for (const locale of ["en", "zh-CN"])
     await shot(page, `narrow-${locale}`);
     expect(
       await page
-        .locator(".comma-devices")
+        .locator(".tilde-devices")
         .evaluate((el) => el.scrollWidth <= el.clientWidth)
     ).toBe(true);
   });

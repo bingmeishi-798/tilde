@@ -1,9 +1,9 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { useEffect, useState } from "react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { type SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { type SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { useActiveWorkspaceId } from "../activeWorkspace";
 import { BrowserImportDialog } from "./BrowserImportDialog";
 
@@ -12,7 +12,7 @@ import { BrowserImportDialog } from "./BrowserImportDialog";
  * browser sidebar. The browser sidebar toolbar opens the same dialog.
  */
 function useBrowserImportSection() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const bridge = getNativeBridge();
   // The import reads another browser's cookies through the macOS keychain;
   // Windows' app has no importer behind the button.
@@ -46,7 +46,7 @@ function useBrowserImportSection() {
  * sign-ins imported from another browser on this Mac.
  */
 export function useBrowserSettingsCategory() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const browserImport = useBrowserImportSection();
   const workspaceId = useActiveWorkspaceId();

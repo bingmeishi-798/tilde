@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { IMessageValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
 } from "../src/testing/index.ts";
 
 const WS = "ws-1";
-const path = `/v1/comma/workspaces/${WS}/integrations/imessage`;
+const path = `/v1/tilde/workspaces/${WS}/integrations/imessage`;
 const phone = "+14155550123";
 const line = "+15559990000";
 

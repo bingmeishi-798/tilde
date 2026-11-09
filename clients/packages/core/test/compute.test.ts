@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ComputeValue } from "../src/contract.ts";
 import type { CoreLimits } from "../src/limits.ts";
@@ -14,7 +14,7 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "wsp_compute";
-const base = `/v1/comma/workspaces/${WS}/compute`;
+const base = `/v1/tilde/workspaces/${WS}/compute`;
 const workload = (id: string, phase = "waiting_connection") => ({
   id,
   environment_id: "env",
@@ -33,7 +33,7 @@ const projection = (workloads: unknown[]) => ({
 });
 
 function setup(host = new FakeHost(), limits?: Partial<CoreLimits>) {
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: WS, group_id: "g", name: "Main" }],
   });
   const core = startTestCore(host, limits ? { limits } : {});

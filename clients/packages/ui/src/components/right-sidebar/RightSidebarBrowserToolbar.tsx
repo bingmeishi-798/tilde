@@ -4,7 +4,7 @@ import type {
   PointerEvent as ReactPointerEvent,
   TransitionEvent as ReactTransitionEvent,
 } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { Focusable } from "react-aria-components";
 import {
@@ -63,7 +63,7 @@ export type RightSidebarBrowserToolbarProps = Omit<
  * plays once, whole, and the X arrives to a glyph at rest.
  */
 const toolbarButtonClassName =
-  "comma-right-sidebar-browser-button comma-icon-press relative inline-flex size-7 shrink-0 items-center justify-center rounded-sm border-0 bg-transparent p-xs text-sidebar-icon-primary outline-none transition-[background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray disabled:cursor-default disabled:opacity-40";
+  "tilde-right-sidebar-browser-button tilde-icon-press relative inline-flex size-7 shrink-0 items-center justify-center rounded-sm border-0 bg-transparent p-xs text-sidebar-icon-primary outline-none transition-[background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray disabled:cursor-default disabled:opacity-40";
 
 type ReloadMotionPhase = "idle" | "travel" | "held" | "recoil";
 
@@ -94,7 +94,7 @@ export const RightSidebarBrowserToolbar = ({
   onStop,
   ...formProps
 }: RightSidebarBrowserToolbarProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // A disabled page has no page menu; open-in-browser stands in for it.
   const pageMenu = disabled ? undefined : onPageMenu;
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -201,7 +201,7 @@ export const RightSidebarBrowserToolbar = ({
     if (
       event.propertyName !== "rotate" ||
       !(event.target instanceof Element) ||
-      !event.target.classList.contains("comma-icon-press-refresh")
+      !event.target.classList.contains("tilde-icon-press-refresh")
     ) {
       return;
     }
@@ -261,7 +261,7 @@ export const RightSidebarBrowserToolbar = ({
       {...formProps}
       aria-label={formProps["aria-label"] ?? "Browser navigation"}
       className={cx(
-        "comma-right-sidebar-browser-toolbar relative flex h-10 items-center gap-xl border-b-[0.5px] border-primary bg-main-panel-bg px-lg py-sm",
+        "tilde-right-sidebar-browser-toolbar relative flex h-10 items-center gap-xl border-b-[0.5px] border-primary bg-main-panel-bg px-lg py-sm",
         className
       )}
       data-loading={loading ? "true" : "false"}
@@ -276,7 +276,7 @@ export const RightSidebarBrowserToolbar = ({
           onClick={onBack}
           type="button"
         >
-          <ArrowLeftIcon className="comma-icon-press-back size-5" />
+          <ArrowLeftIcon className="tilde-icon-press-back size-5" />
         </button>
         <button
           aria-label="Forward"
@@ -285,11 +285,11 @@ export const RightSidebarBrowserToolbar = ({
           onClick={onForward}
           type="button"
         >
-          <ArrowRightIcon className="comma-icon-press-forward size-5" />
+          <ArrowRightIcon className="tilde-icon-press-forward size-5" />
         </button>
         <button
           aria-label={loading ? "Stop loading" : "Reload"}
-          className={cx(toolbarButtonClassName, "comma-right-sidebar-browser-reload")}
+          className={cx(toolbarButtonClassName, "tilde-right-sidebar-browser-reload")}
           disabled={disabled}
           onClick={handleReloadOrStop}
           onPointerCancel={() => handleReloadPointerEnd(true)}
@@ -303,10 +303,10 @@ export const RightSidebarBrowserToolbar = ({
           <span
             aria-hidden
             className={cx(
-              "comma-right-sidebar-browser-icon absolute inset-0 flex items-center justify-center",
+              "tilde-right-sidebar-browser-icon absolute inset-0 flex items-center justify-center",
               showStop
-                ? "comma-right-sidebar-browser-icon-exit"
-                : "comma-right-sidebar-browser-icon-enter"
+                ? "tilde-right-sidebar-browser-icon-exit"
+                : "tilde-right-sidebar-browser-icon-enter"
             )}
             data-visible={showStop ? "false" : "true"}
             onTransitionEnd={handleReloadTransitionEnd}
@@ -314,18 +314,18 @@ export const RightSidebarBrowserToolbar = ({
           >
             <ReloadIcon
               className={cx(
-                "comma-icon-press-refresh size-5",
-                showStop && "comma-right-sidebar-browser-reload-spin"
+                "tilde-icon-press-refresh size-5",
+                showStop && "tilde-right-sidebar-browser-reload-spin"
               )}
             />
           </span>
           <span
             aria-hidden
             className={cx(
-              "comma-right-sidebar-browser-icon absolute inset-0 flex items-center justify-center",
+              "tilde-right-sidebar-browser-icon absolute inset-0 flex items-center justify-center",
               showStop
-                ? "comma-right-sidebar-browser-icon-enter"
-                : "comma-right-sidebar-browser-icon-exit"
+                ? "tilde-right-sidebar-browser-icon-enter"
+                : "tilde-right-sidebar-browser-icon-exit"
             )}
             data-visible={showStop ? "true" : "false"}
           >
@@ -334,7 +334,7 @@ export const RightSidebarBrowserToolbar = ({
         </button>
       </div>
 
-      <label className="comma-right-sidebar-browser-address flex min-w-0 flex-1 items-start rounded-xs px-md py-xs outline-none transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]">
+      <label className="tilde-right-sidebar-browser-address flex min-w-0 flex-1 items-start rounded-xs px-md py-xs outline-none transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]">
         <span className="sr-only">Address</span>
         <input
           aria-invalid={addressInvalid ? "true" : undefined}
@@ -410,7 +410,7 @@ export const RightSidebarBrowserToolbar = ({
       {loading ? (
         <progress
           aria-label="Loading page"
-          className="comma-right-sidebar-browser-progress"
+          className="tilde-right-sidebar-browser-progress"
         />
       ) : null}
     </form>

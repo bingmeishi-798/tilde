@@ -45,7 +45,7 @@ function envelope() {
                 {
                   kind: "inline-link",
                   link: {
-                    href: "https://comma.slack.com/archives/C0A1/p1",
+                    href: "https://tilde.slack.com/archives/C0A1/p1",
                     label: "lin.chen",
                     sourceId: "local-slack",
                   },
@@ -105,11 +105,11 @@ for (const [layout, status] of [
     try {
       await installBrowserTestSession(page, {
         apiBaseUrl: stub.baseUrl,
-        email: "mail-task@comma.local",
-        token: "comma_sess_mail_task",
+        email: "mail-task@tilde.local",
+        token: "tilde_sess_mail_task",
       });
       await page.route(
-        `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
+        `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
         async (route) => {
           const data = envelope();
           const card = data.snapshot.cards[0]!;
@@ -144,7 +144,7 @@ for (const [layout, status] of [
       );
       await page.goto("/");
       const cards = page.locator(
-        '.comma-recommendation-card[aria-label="Mail follow-up"]'
+        '.tilde-recommendation-card[aria-label="Mail follow-up"]'
       );
       await expect(cards).toBeAttached();
       const row = page
@@ -156,7 +156,7 @@ for (const [layout, status] of [
         // The Task chip has its own action. Press the card's own target, under
         // its padding, to exercise the row action.
         const rowAction = page
-          .locator(".comma-recommendation-text-item-action")
+          .locator(".tilde-recommendation-text-item-action")
           .first();
         await expect(rowAction).toHaveAccessibleName("Follow up on contract");
         await rowAction.click({ position: { x: 4, y: 4 } });

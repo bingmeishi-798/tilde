@@ -1,6 +1,6 @@
-import { parseMiniAppRunLink } from "@comma/config";
+import { parseMiniAppRunLink } from "@tilde/config";
 /**
- * A Mini App link page on the web offers `<scheme>://apps/link/<token>` to open the app in Comma on Mac.
+ * A Mini App link page on the web offers `<scheme>://apps/link/<token>` to open the app in Tilde on Mac.
  * This is a navigation hint only: the app route resolves the token through the server, which authorizes it.
  */
 const linkToken = /^[A-Za-z0-9_-]{43}$/;

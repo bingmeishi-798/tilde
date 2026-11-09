@@ -47,7 +47,7 @@ describe("recommendation contract", () => {
               id: "item-1",
               parts: [{ kind: "inline-link", link }],
               action: {
-                type: "send_to_comma",
+                type: "send_to_tilde",
                 label: "Use prompt",
                 requiresConfirmation: true,
                 promptId: "s1r1",
@@ -141,7 +141,7 @@ describe("recommendation contract", () => {
 
   it("allows source-aware inline links without accepting renderer props", () => {
     const link = {
-      href: "https://github.com/AFK-surf/Comma/pull/845",
+      href: "https://github.com/AFK-surf/Tilde/pull/845",
       label: "PR #845",
       sourceId: "github-account",
     };
@@ -228,8 +228,8 @@ describe("recommendation contract", () => {
 
   it("allows source-aware inline tasks without accepting renderer props", () => {
     const task = {
-      conversationId: "comma-143",
-      label: "COMMA-143",
+      conversationId: "tilde-143",
+      label: "TILDE-143",
       sourceId: "linear-account",
     };
 
@@ -266,8 +266,8 @@ describe("recommendation contract", () => {
       {
         kind: "inline-link",
         link: {
-          href: "https://linear.app/comma/issue/COMMA-143",
-          label: "COMMA-143",
+          href: "https://linear.app/tilde/issue/TILDE-143",
+          label: "TILDE-143",
           sourceId: "source-1",
         },
         rendererProps: { component: "arbitrary" },
@@ -275,7 +275,7 @@ describe("recommendation contract", () => {
       {
         kind: "inline-task",
         rendererProps: { component: "arbitrary" },
-        task: { conversationId: "comma-143", label: "COMMA-143" },
+        task: { conversationId: "tilde-143", label: "TILDE-143" },
       },
     ];
 
@@ -291,17 +291,17 @@ describe("recommendation contract", () => {
 
     const actions = [
       {
-        href: "https://linear.app/comma/issue/COMMA-143",
+        href: "https://linear.app/tilde/issue/TILDE-143",
         label: "Open",
         requiresConfirmation: false,
         type: "open_url",
       },
       action,
       {
-        label: "Send to Comma",
+        label: "Send to Tilde",
         prompt: "Review it",
         requiresConfirmation: true,
-        type: "send_to_comma",
+        type: "send_to_tilde",
       },
     ];
 
@@ -358,7 +358,7 @@ describe("recommendation contract", () => {
       summary: [
         {
           kind: "markdown",
-          text: "GitHub: 3 unread notifications to review, including PR #884 for Comma Center recommendations.\n\nReview COMMA-143 before standup.",
+          text: "GitHub: 3 unread notifications to review, including PR #884 for Tilde Center recommendations.\n\nReview TILDE-143 before standup.",
         },
       ],
       templateCatalogVersion: 1,
@@ -457,7 +457,7 @@ describe("recommendation contract", () => {
         label: "Run it",
         prompt: "Update the report",
         requiresConfirmation: false,
-        type: "send_to_comma",
+        type: "send_to_tilde",
       }).success
     ).toBe(false);
   });

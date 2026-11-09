@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@comma/test-utils/render";
+import { render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { HOVER_PANEL_ITEM, HoverPanel } from "../HoverPanel";

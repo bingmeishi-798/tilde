@@ -55,7 +55,7 @@ func Generate(root string) (Manifest, error) {
 				buildRecipe,
 				"systems/runtime-images/meeting/Dockerfile",
 				"systems/runtime-images/go.mod",
-				"systems/runtime-images/cmd/comma-meeting-runtime",
+				"systems/runtime-images/cmd/tilde-meeting-runtime",
 				connector,
 			},
 			lockKeys: []string{"baseImages.go", "baseImages.meeting", "packageSnapshot", "meetnative"},
@@ -65,7 +65,7 @@ func Generate(root string) (Manifest, error) {
 				buildRecipe,
 				"systems/runtime-images/shell/Dockerfile",
 				"systems/runtime-images/go.mod",
-				"systems/runtime-images/cmd/comma-shell-runtime",
+				"systems/runtime-images/cmd/tilde-shell-runtime",
 			},
 			lockKeys: []string{"baseImages.go", "baseImages.shell", "packageSnapshot"},
 		},
@@ -105,7 +105,7 @@ func Write(path string, manifest Manifest) error {
 
 func digestClass(root, class string, input classInput, lock map[string]any) (string, error) {
 	hash := sha256.New()
-	writeField(hash, "format", "comma-runtime-input-v1")
+	writeField(hash, "format", "tilde-runtime-input-v1")
 	writeField(hash, "class", class)
 	writeField(hash, "platform", "linux/arm64")
 

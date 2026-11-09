@@ -59,7 +59,7 @@ defmodule SalixAgent.Compaction do
   require Logger
   require SalixAgent.InternalSession
 
-  alias CommaLog
+  alias TildeLog
   alias SalixAgent.AgentActor
   alias SalixAgent.InternalSession
   alias SalixAgent.InternalSessionFleet
@@ -427,7 +427,7 @@ defmodule SalixAgent.Compaction do
       "compaction summarize failed: agent=#{agent_id} session=#{session_id} #{inspect(reason)}"
     )
 
-    CommaLog.log("compaction_error", %{
+    TildeLog.log("compaction_error", %{
       agent_id: agent_id,
       session_id: session_id,
       reason: reason
@@ -500,7 +500,7 @@ defmodule SalixAgent.Compaction do
   defp run_summarizer(fun, summary, live) when is_function(fun, 2), do: fun.(summary, live)
 
   defp summary_call(plan, messages, llm_opts) do
-    CommaLog.log("compaction_start", %{
+    TildeLog.log("compaction_start", %{
       agent_id: plan.agent_id,
       session_id: plan.session_id,
       message_count: length(messages),
@@ -525,7 +525,7 @@ defmodule SalixAgent.Compaction do
   end
 
   defp provider_call(plan, messages, llm_opts) do
-    CommaLog.log("provider_compaction_start", %{
+    TildeLog.log("provider_compaction_start", %{
       agent_id: plan.agent_id,
       session_id: plan.session_id,
       strategy: "openai_responses",

@@ -1,11 +1,11 @@
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { app } from "electron";
-import type { ConnectorConfig } from "@comma/native-bridge";
+import type { ConnectorConfig } from "@tilde/native-bridge";
 import { z } from "zod";
 
 export interface SalixConnectorFileConfig {
-  comma?: {
+  tilde?: {
     api_base_url: string;
     session_token: string;
     workspace_id: string;
@@ -52,8 +52,8 @@ const managedConnectorConfigSchema = z.object({
   ...connectorConfigCommonSchema,
   server: optionalTrimmedString,
   token: optionalTrimmedString,
-  commaApiBaseUrl: z.string().trim().min(1),
-  commaSessionToken: z.string().trim().min(1),
+  tildeApiBaseUrl: z.string().trim().min(1),
+  tildeSessionToken: z.string().trim().min(1),
   workspaceId: z.string().trim().min(1),
 });
 
@@ -61,8 +61,8 @@ const staticConnectorConfigSchema = z.object({
   ...connectorConfigCommonSchema,
   server: z.string().trim().min(1),
   token: z.string().trim().min(1),
-  commaApiBaseUrl: absentConnectorField,
-  commaSessionToken: absentConnectorField,
+  tildeApiBaseUrl: absentConnectorField,
+  tildeSessionToken: absentConnectorField,
   workspaceId: absentConnectorField,
 });
 
@@ -88,11 +88,11 @@ const connectorConfigSchema = z
     }
 
     return {
-      ...(parsed.commaApiBaseUrl
+      ...(parsed.tildeApiBaseUrl
         ? {
-            comma: {
-              api_base_url: parsed.commaApiBaseUrl,
-              session_token: parsed.commaSessionToken,
+            tilde: {
+              api_base_url: parsed.tildeApiBaseUrl,
+              session_token: parsed.tildeSessionToken,
               workspace_id: parsed.workspaceId,
             },
           }
@@ -121,7 +121,7 @@ const connectorFileCommonSchema = {
 
 const managedConnectorFileSchema = z.object({
   ...connectorFileCommonSchema,
-  comma: z.object({
+  tilde: z.object({
     api_base_url: z.string().trim().min(1),
     session_token: z.string().trim().min(1),
     workspace_id: z.string().trim().min(1),
@@ -134,7 +134,7 @@ const managedConnectorFileSchema = z.object({
 
 const staticConnectorFileSchema = z.object({
   ...connectorFileCommonSchema,
-  comma: z.undefined().optional(),
+  tilde: z.undefined().optional(),
   connector: connectorFileCommonSchema.connector.extend({
     server: z.string().trim().min(1),
     connector_token: z.string().trim().min(1),
@@ -220,7 +220,7 @@ function validateConnectorFileConfig(value: unknown): SalixConnectorFileConfig {
   const parsed = connectorFileSchema.parse(value);
 
   return {
-    ...(parsed.comma ? { comma: parsed.comma } : {}),
+    ...(parsed.tilde ? { tilde: parsed.tilde } : {}),
     connector: {
       ...(parsed.connector.server ? { server: parsed.connector.server } : {}),
       ...(parsed.connector.connector_token

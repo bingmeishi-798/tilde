@@ -38,7 +38,7 @@ describe("Drive media streams", () => {
     const { read, source } = sourceOf(content);
     const registry = new DriveStreamRegistry();
     const url = open(registry, content.byteLength);
-    expect(url).toMatch(/^comma-drive:\/\/stream\/[0-9a-f-]{36}$/);
+    expect(url).toMatch(/^tilde-drive:\/\/stream\/[0-9a-f-]{36}$/);
 
     const whole = await registry.serve(new Request(url), source);
     expect(whole.status).toBe(200);
@@ -76,7 +76,7 @@ describe("Drive media streams", () => {
     const url = open(registry, content.byteLength);
 
     const unknown = await registry.serve(
-      new Request("comma-drive://stream/00000000-0000-0000-0000-000000000000"),
+      new Request("tilde-drive://stream/00000000-0000-0000-0000-000000000000"),
       source
     );
     expect(unknown.status).toBe(404);

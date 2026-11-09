@@ -402,7 +402,7 @@ defmodule SalixWeb.CloudVMTest do
         {:admit, tenant, group, station, previous, version}
       )
 
-      {:ok, %{place: %{"provider" => "comma", "workspace" => group, "station" => station}}}
+      {:ok, %{place: %{"provider" => "tilde", "workspace" => group, "station" => station}}}
     end
 
     @impl true
@@ -1005,7 +1005,7 @@ defmodule SalixWeb.CloudVMTest do
         %{
           "name" => "Agent VMM Cloud VM",
           "billing_owner" => %{
-            "surface" => "comma",
+            "surface" => "tilde",
             "vm_profile_key" => "cf-standard-1",
             "billing_account_id" => "ba_agent_vmm"
           }
@@ -1194,9 +1194,9 @@ defmodule SalixWeb.CloudVMTest do
     {:ok, group} =
       Salix.Control.Groups.create(
         %{
-          "name" => "Comma standard-1",
+          "name" => "Tilde standard-1",
           "billing_owner" => %{
-            "surface" => "comma",
+            "surface" => "tilde",
             "vm_profile_key" => "cf-standard-1",
             "billing_account_id" => "ba_standard_1"
           }
@@ -1225,12 +1225,12 @@ defmodule SalixWeb.CloudVMTest do
     settle_receive({:vm_fact, %{sku: "runtime-standard-1"}})
   end
 
-  test "a legacy Comma standard-2 Workload keeps its saved location" do
+  test "a legacy Tilde standard-2 Workload keeps its saved location" do
     {:ok, group} =
       Salix.Control.Groups.create(
         %{
-          "name" => "Legacy Comma VM",
-          "billing_owner" => %{"surface" => "comma", "vm_profile_key" => "cf-standard-1"}
+          "name" => "Legacy Tilde VM",
+          "billing_owner" => %{"surface" => "tilde", "vm_profile_key" => "cf-standard-1"}
         },
         tenant_id()
       )

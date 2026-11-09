@@ -5,7 +5,7 @@
     {
       "class": "meeting",
       "inputDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-      "reference": "comma.local/runtime/meeting@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reference": "tilde.local/runtime/meeting@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "platform": "linux/arm64",
       "archiveSize": 8,
       "archiveSha256": "0e797b06369432dd10c43faad07f160bfcdcad90349efa26f31cec83aad97845",
@@ -14,7 +14,7 @@
     {
       "class": "shell",
       "inputDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-      "reference": "comma.local/runtime/shell@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "reference": "tilde.local/runtime/shell@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "platform": "linux/arm64",
       "archiveSize": 6,
       "archiveSha256": "5c485cdc1a890a816971ba337bbfb6d58cd8edaee7f53fd38fb41f59150aa597",
@@ -23,7 +23,7 @@
     {
       "class": "station",
       "inputDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-      "reference": "comma.local/runtime/station@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "reference": "tilde.local/runtime/station@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "platform": "linux/arm64",
       "archiveSize": 8,
       "archiveSha256": "47721ddbed08259663f848ff30b14ca2f844ba8fcc7fb03f8f3074e64a76d4c5",

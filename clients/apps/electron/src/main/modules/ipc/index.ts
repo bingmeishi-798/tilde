@@ -1,6 +1,6 @@
 import { NativeOperationError } from "./operation-error";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { SessionAdmissionFailure } from "@comma/session-contract";
+import type { SessionAdmissionFailure } from "@tilde/session-contract";
 import type {
   NativeCapabilityTransport,
   NativeBridgeError,
@@ -10,8 +10,8 @@ import type {
   NativePeerConnectInput,
   NativePeerConnectResult,
   NativePayloadClass,
-} from "@comma/native-bridge";
-import { nativePeerPortChannel } from "@comma/native-bridge";
+} from "@tilde/native-bridge";
+import { nativePeerPortChannel } from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "../../clock";
 
 export interface NativeCallerContext {
@@ -451,7 +451,7 @@ export class NativePeerBrokerService {
       if (
         !this.#permissionPolicy.allow({
           caller: callerContextForRegistration(registration),
-          channel: "comma:peers:connect",
+          channel: "tilde:peers:connect",
           event: { kind: "native-peer-connect" },
           permission: "peers.connect",
         })

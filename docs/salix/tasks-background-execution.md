@@ -61,7 +61,7 @@ The event carries `group_id`, `conversation_id`, `worker_agent_id`, `stage`, `pl
 The counter `salix.station_tasks.stalled.total{phase, kind}` counts the same events (`phase` is the stage, `kind` the place).
 A reported delegation answered later logs `station_task_recovered` with its total wait.
 Each answered delegation records `salix.station_tasks.first_reply.seconds{kind}`.
-The Cloud Monitoring policy `comma_alerting:station_task_stalled` (P2, staging) fires for `place=cloud_vm` on every stage but `running` and `given_no_reply`, not for a canary.
+The Cloud Monitoring policy `tilde_alerting:station_task_stalled` (P2, staging) fires for `place=cloud_vm` on every stage but `running` and `given_no_reply`, not for a canary.
 A Task of a Group named in `canary_group_ids` is the [Cloud VM canary](../observability.md#cloud-vm-canary). Its events and samples carry `canary`; two more staging policies watch it.
 The station reports its own failures (a failed turn, a runtime that did not start) as Worker Messages, which answer the delegation.
 A desktop station that goes offline is logged and counted only: a closed laptop is no failure.
@@ -184,7 +184,7 @@ Enable BotFather Threaded Mode and Disallow users to create new threads.
 General and unbound topics enter Router. Bound topics enter their Task.
 `telegram.open_task_topic` adds a text Participant. User and Worker turns skip Router by default. Router instructions skip Topic.
 Retirement restores normal routing. Explicit and saved targets stay unchanged.
-Comma owns history, files, approval, and status controls. Service events keep Task status.
+Tilde owns history, files, approval, and status controls. Service events keep Task status.
 Reserve before the creation HTTP call. Recover uncertain creation manually. Never retry uncertain sends. Disconnect revokes access.
 Task streams keep Worker identity during waits, except for activity and typing.
 

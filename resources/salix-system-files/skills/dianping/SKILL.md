@@ -6,7 +6,7 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
-Dianping has no consumer API. Use the H5 site in the Comma in-app browser.
+Dianping has no consumer API. Use the H5 site in the Tilde in-app browser.
 Dianping has strict anti-scraping (login walls after a few pages, verification
 pages, and obfuscated fonts for numbers). The cloud browser can work for one
 or two read-only lookups.

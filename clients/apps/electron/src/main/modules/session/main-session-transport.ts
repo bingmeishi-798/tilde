@@ -1,4 +1,4 @@
-import type { SessionProductLease } from "@comma/session-contract";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { NativeSessionAdmissionError } from "../ipc";
 import { getCurrentNativeSessionAdmission } from "./native-session-admission";
 import type {

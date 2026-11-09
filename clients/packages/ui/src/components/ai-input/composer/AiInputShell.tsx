@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { cx } from "../../utils";
 import { AiInputAttachmentRow } from "../attachments/AiInputAttachmentRow";
 import { AiInputImagePreview } from "../attachments/AiInputImagePreview";
@@ -65,7 +65,7 @@ export const AiInputShell = ({
   sizing: { promptHeight, usesCompactLayout },
   toolbar,
 }: AiInputShellProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const hasAttachments = attachments.length > 0;
   const smallComposerHeight = usesCompactLayout
     ? AI_INPUT_SMALL_TEXTAREA_MIN_HEIGHT_PX

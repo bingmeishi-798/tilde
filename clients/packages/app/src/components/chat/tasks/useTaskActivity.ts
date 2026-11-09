@@ -1,4 +1,4 @@
-import type { ChatTaskActivity } from "@comma/chat-contract";
+import type { ChatTaskActivity } from "@tilde/chat-contract";
 import { useMemo } from "react";
 
 /**

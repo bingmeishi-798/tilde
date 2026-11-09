@@ -56,7 +56,7 @@ export function devNativeAddons(appDir: string): DevNativeAddon[] {
     },
     {
       label: "device Bluetooth addon",
-      output: resolve(appDir, "dist/native/macos/comma-device-bluetooth.node"),
+      output: resolve(appDir, "dist/native/macos/tilde-device-bluetooth.node"),
       buildFlag: "--device-bluetooth-only",
     },
   ];
@@ -78,7 +78,7 @@ function runBuildNative(appDir: string, buildFlag: string) {
   }
 }
 
-/** Builds the missing addons; an explicit `COMMA_SKIP_NATIVE_BUILD=1` still wins. */
+/** Builds the missing addons; an explicit `TILDE_SKIP_NATIVE_BUILD=1` still wins. */
 export function ensureDevNativeAddons({
   appDir = resolve(import.meta.dirname, ".."),
   env = process.env,
@@ -89,7 +89,7 @@ export function ensureDevNativeAddons({
   build?: (appDir: string, buildFlag: string) => void;
 } = {}) {
   const missing = missingDevNativeAddons(appDir);
-  if (missing.length === 0 || env.COMMA_SKIP_NATIVE_BUILD === "1") return missing;
+  if (missing.length === 0 || env.TILDE_SKIP_NATIVE_BUILD === "1") return missing;
   for (const addon of missing) {
     console.log(`Building the missing ${addon.label} for this from-source run.`);
     build(appDir, addon.buildFlag);

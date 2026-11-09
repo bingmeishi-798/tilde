@@ -1,9 +1,9 @@
 import { BrowserWindow, screen } from "electron";
-import type { MeetingRecorderValue as MeetingRecorderState } from "@comma/core/contract";
+import type { MeetingRecorderValue as MeetingRecorderState } from "@tilde/core/contract";
 import type {
   MeetingRecorderWindowLayout,
   MeetingRecorderWindowDrag,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "./clock";
 import { configureManagedWindow } from "./managed-window";
 import { createMeetingRecorderWindowOptions } from "./window-options";
@@ -121,7 +121,7 @@ export class MeetingRecorderWindow {
       })
       .catch((cause: unknown) => {
         this.#loadFailure = new Error(
-          "Could not open the recording controls. Restart Comma and try again.",
+          "Could not open the recording controls. Restart Tilde and try again.",
           { cause }
         );
         destroyHidden(window);

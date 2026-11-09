@@ -2,10 +2,10 @@
 
 [IM rules](tools-integrations.md#im-providers).
 
-## Comma iMessage
+## Tilde iMessage
 
-Comma iMessage has two transports for the same binding. The Willow Mac relay with official BlueBubbles uses one shared iMessage account. [Photon shared lines](#photon-shared-lines) give each person a line from a pool.
-Comma owns the Workspace binding. Salix owns the provider connection and Router delivery.
+Tilde iMessage has two transports for the same binding. The Willow Mac relay with official BlueBubbles uses one shared iMessage account. [Photon shared lines](#photon-shared-lines) give each person a line from a pool.
+Tilde owns the Workspace binding. Salix owns the provider connection and Router delivery.
 It takes private text and images only, not groups, SMS, or other destinations. Only Photon supports typing. The relay has no Settings entry. Settings › Channels shows iMessage only when Photon is configured.
 For the relay, the API creates a ten-minute claim command that binds its sender and chat to the user's default Workspace. Authenticated calls cancel attempts and disconnect bindings.
 
@@ -27,19 +27,19 @@ Legacy dashboard credentials cannot configure it.
 Free/Pro pooled lines send only to project Users with active assignments who messaged the line first.
 
 1. The owner sends a phone number or Apple Account email as `handle` to the connect API.
-2. Comma registers it as a Photon User, assigns a shared line, and opens a ten-minute attempt.
+2. Tilde registers it as a Photon User, assigns a shared line, and opens a ten-minute attempt.
 3. The person sends the code, or `bridgebot connect <code>`, from that handle to that line.
 4. Only then is the binding active. Earlier messages do not reach the Agent.
 
 Replies go only to the bound Space, from its line.
 Settings shows the line, code, prefilled `sms:` link, and time left, read every 3 s until the attempt connects, ends, or expires.
-The [receiver](../systems/apps/comma_web/lib/comma_web/imessage_photon_runtime.ex) lists received Messages from the Photon API, oldest first, at most five pages of 100 per pass.
+The [receiver](../systems/apps/tilde_web/lib/tilde_web/imessage_photon_runtime.ex) lists received Messages from the Photon API, oldest first, at most five pages of 100 per pass.
 A verified webhook starts a pass at once; a 60-second timer also starts one, which recovers missed webhooks.
 Photon lists are eventually consistent, so each pass rereads a two-minute overlap, whose handled IDs the text cursor keeps. A Message visible only after the overlap is not received.
 
-`POST /v1/comma/integrations/imessage/photon/webhook` verifies [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). It checks `webhook-id`, `webhook-timestamp`, and each `v1,<base64>` value in `webhook-signature`. The MAC is HMAC-SHA256 of `<id>.<timestamp>.<raw body>`, with the base64-decoded `whsec_` secret. The timestamp must be within five minutes.
+`POST /v1/tilde/integrations/imessage/photon/webhook` verifies [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). It checks `webhook-id`, `webhook-timestamp`, and each `v1,<base64>` value in `webhook-signature`. The MAC is HMAC-SHA256 of `<id>.<timestamp>.<raw body>`, with the base64-decoded `whsec_` secret. The timestamp must be within five minutes.
 The Elixir reference library re-encodes a parsed JSON map and reads the wall clock directly. The adapter verifies the original bytes and uses `SystemsClock`, so it implements this narrow check locally.
-Without the check, any caller can start passes and use the Photon rate limit. Photon issues the secret; Comma verifies it. A failed check returns 401 and starts no pass.
+Without the check, any caller can start passes and use the Photon rate limit. Photon issues the secret; Tilde verifies it. A failed check returns 401 and starts no pass.
 The body grants nothing: the receiver reads Messages from the API, and the timer still receives them when webhooks fail.
 
 Each send uses a new idempotency key. A 4xx refusal returns `imessage_send_rejected`, `delivery_status=not_sent`, and provider diagnostics.
@@ -52,20 +52,20 @@ That request omits the parent and uses a new key. Success includes `reply_fallba
 For reactions, that refusal returns `imessage_reaction_unsupported` without another send. Other refusals and ambiguous outcomes never trigger this behavior.
 A supplied inbound parent ID adds `[Replying to message <id> by …]` with at most 500 characters. A missing original stays explicit.
 Without a parent ID, input marks the target unavailable. The Agent must request needed quoted text instead of guessing a recent message.
-While the Agent works, the line shows the typing indicator. Comma repeats it every 10 s per chat: ten chats use one of the five requests per second Photon allows.
+While the Agent works, the line shows the typing indicator. Tilde repeats it every 10 s per chat: ten chats use one of the five requests per second Photon allows.
 
 A bound person's Messages within 2 s of each other, such as an image and its text, form one Router input.
 It waits 2 s after the receiver first sees its last Message, at most 10 s. A waiting burst is not checkpointed; a crash replays it.
 Its source ID names all its Messages. A Message that appears late makes a new input, never a lost one.
 
-Disconnect releases the line assignment when no other binding or open attempt uses the handle; each timer pass also releases unused assignments older than 15 minutes. So the Photon project must serve one Comma deployment only. Photon has no API to delete a User, so Users stay in the project.
-Set `COMMA_PHOTON_ENABLED`, `COMMA_PHOTON_PROJECT_ID`, `COMMA_PHOTON_API_KEY` (a `pho_sk_` project key), and `COMMA_PHOTON_WEBHOOK_SECRET`. Register the webhook destination in Photon by hand.
+Disconnect releases the line assignment when no other binding or open attempt uses the handle; each timer pass also releases unused assignments older than 15 minutes. So the Photon project must serve one Tilde deployment only. Photon has no API to delete a User, so Users stay in the project.
+Set `TILDE_PHOTON_ENABLED`, `TILDE_PHOTON_PROJECT_ID`, `TILDE_PHOTON_API_KEY` (a `pho_sk_` project key), and `TILDE_PHOTON_WEBHOOK_SECRET`. Register the webhook destination in Photon by hand.
 
-## Comma WeChat ClawBot
+## Tilde WeChat ClawBot
 
 Owners create five-minute QR attempts with new IDs and optional pairing codes. Channels polls every 3 s with 15 s timeouts.
 Refresh retries activation. Cancel and reconnect invalidate attempts. Retirement keeps only previously active records.
-Comma owns references. Salix owns credentials, peers, cursors, and lifecycle. Setup locks the Workspace. HTTP holds no database checkout.
+Tilde owns references. Salix owns credentials, peers, cursors, and lifecycle. Setup locks the Workspace. HTTP holds no database checkout.
 Activation rechecks authorization and references. Disconnect retires current and pending connections. CAS fences stale releases.
 Tencent's SDK needs the OpenClaw Node runtime, so Elixir uses Req and OTP AES. QR URLs need approved WeChat HTTPS origins, without redirects.
 Browser responses omit tokens and forbid caching. Only the scanned account's private messages enter its Workspace, never groups.
@@ -95,11 +95,11 @@ Each peer actor keeps typing tickets and 32 source IDs, refreshes at most every 
 Delivery ends the activation. The answer becomes a new input. A chosen card shows the answer without buttons. Repeated callbacks enqueue nothing.
 
 Untargeted replies and questions quote the source message. Explicit targets stay unchanged.
-References use Telegram IDs, never Salix or guessed IDs. Comma never retries an ambiguous send without its reference.
+References use Telegram IDs, never Salix or guessed IDs. Tilde never retries an ambiguous send without its reference.
 
 ## Voice calls
 
-Twilio and `comma.voice.v1` calls enter `salix_voice`. GPT-Live delegates to the Group's Router, the only agent brain.
+Twilio and `tilde.voice.v1` calls enter `salix_voice`. GPT-Live delegates to the Group's Router, the only agent brain.
 
 - **CallActor.** `SalixVoice.CallActor` owns the call's profile, model, carrier, transcript, delegations, deadline, and charge, not durably. When model and carrier are ready, it greets and sends the Router `voice.call_started`; `voice.call_ended` gives the reason and open delegations.
 - **Router tools.** `im_api.voice.say` speaks and answers any delegation. `voice.note` adds quiet context. `voice.hang_up` says an optional farewell, ending the call within 10 s. Text is at most 16,000 bytes, for a call of the tool's Group and connect. An ended call returns `voice_call_ended`. Do not retry.
@@ -144,13 +144,13 @@ Each voice Group has one `voice` IM Connect, elected by the `ProviderIdentity` r
 A number binds only after Twilio Verify approves an SMS code (10 codes per Group and 5 per number each hour).
 Each binding reserves `voice:<carrier>:<line>:<e164>`, so a number on a line routes to one connect. A number held by another Group gets 409 `voice_number_in_use`.
 Removal ends its live call (`revoked`). A holder no longer listing the number routes nothing; another Group may take it after 60 s.
-Comma exposes `/v1/comma/workspaces/:workspace_id/integrations/voice` for the default Group, without the connect, PIN hash or custom voice ID.
+Tilde exposes `/v1/tilde/workspaces/:workspace_id/integrations/voice` for the default Group, without the connect, PIN hash or custom voice ID.
 
 ## WebSocket voice API
 
-`GET /v1/agent-groups/{group_id}/voice` returns readiness, `busy`, formats, limits, and `sessions_url`. `GET .../voice/sessions` upgrades to one session with subprotocol `comma.voice.v1`.
+`GET /v1/agent-groups/{group_id}/voice` returns readiness, `busy`, formats, limits, and `sessions_url`. `GET .../voice/sessions` upgrades to one session with subprotocol `tilde.voice.v1`.
 Both need `Authorization: Bearer salix_vk_...` for the path Group, never a URL key. Before the upgrade: 401 for a bad key, 400 without the subprotocol, 503 when draining.
-Text frames are JSON objects of at most 16 KB, named by `type`. Both sides ignore unknown fields and types. Breaking changes ship as `comma.voice.v2`.
+Text frames are JSON objects of at most 16 KB, named by `type`. Both sides ignore unknown fields and types. Breaking changes ship as `tilde.voice.v2`.
 
 | From | Message |
 | --- | --- |
@@ -174,7 +174,7 @@ Text frames are JSON objects of at most 16 KB, named by `type`. Both sides ignor
 | 4410 | Client playback more than 8 s behind |
 | 4503 | Draining, disabled, unconfigured, node full, or GPT-Live down |
 
-[`comma-voice`](../systems/voice/comma-voice/README.md) is the reference client and E2E driver. HTTPS uses the same session and CallActor ([routes and bounds](../clients/apps/apple/README.md#https-voice-transport)).
+[`tilde-voice`](../systems/voice/tilde-voice/README.md) is the reference client and E2E driver. HTTPS uses the same session and CallActor.
 
 ## Voice agent API keys
 
@@ -184,11 +184,11 @@ A voice agent key is the `voice` kind of the Agent Group API Key record (`Salix.
 | --- | --- | --- |
 | Prefix | `salix_gk_` | `salix_vk_` |
 | Opens | Router post-message, Loop events | Voice readiness and sessions only |
-| Minted by | Comma, Salix dashboard, tenant API, Router `inbound_api` tools | Comma, Salix dashboard, tenant API |
+| Minted by | Tilde, Salix dashboard, tenant API, Router `inbound_api` tools | Tilde, Salix dashboard, tenant API |
 | Cap per Group | 20 | 20, counted separately |
 
 The prefix selects the kind before the hash lookup; the stored kind must match. Routers cannot mint voice keys, so prompt injection gets no billable credential.
-Rows default to `inbound`. Routes: Salix `/v1/runtime/agent-groups/:group_id/voice/api-keys`, Comma `/v1/comma/workspaces/:workspace_id/voice-api-keys`.
+Rows default to `inbound`. Routes: Salix `/v1/runtime/agent-groups/:group_id/voice/api-keys`, Tilde `/v1/tilde/workspaces/:workspace_id/voice-api-keys`.
 Disable, delete, and Group deletion reach live calls through `:pg`: a spoken notice, then close 4401. Key expiry ends calls. Session start updates `last_used_at`.
 
 ## Voice settings
@@ -212,9 +212,9 @@ With `router_calls`, a one-to-one call (not a Signal group) speaks as the Router
 Register at `/dash/signal/register`. Keys persist before startup. Failures stay `registering`. A verified session resumes `registering` accounts for that number and service. Active numbers are refused.
 Shared tenant number: `/dash/signal`, `PUT /v1/admin/signal/settings`; a tenant's active account overrides it for new claims.
 A `signal` IM Connect binds up to 50 ACI or `group:<id>` peers. `signal:peer:<account>:<peer>` routes each peer to one Group.
-Bind with `comma connect XXXX-XXXX`. Codes show once, expire in 10 minutes, work once. Store only SHA-256 digests (`signal:claim:<account>:<digest>`). Unbound senders get no reply.
+Bind with `tilde connect XXXX-XXXX`. Codes show once, expire in 10 minutes, work once. Store only SHA-256 digests (`signal:claim:<account>:<digest>`). Unbound senders get no reply.
 Bound messages, files, voice notes, reactions, edits, and deletes enter the Router at least once as `im_provider:signal:<connect>:<sender>:<timestamp>`. Permanent refusals drop only that one.
 Accounts accept ACI and PNI invitations. Joining initializes missing profiles and keeps named profiles. Membership does not bind chats.
 `signal.*` tools reach only bound chats. Replies and failure notices use `signal.send_message`. Bound peers' calls are Voice Calls. Unbinding ends them.
-Routes: `/v1/runtime/agent-groups/:group_id/im-connects/signal`, `/v1/runtime/signal/number`, Comma `/v1/comma/workspaces/:workspace_id/integrations/signal`.
+Routes: `/v1/runtime/agent-groups/:group_id/im-connects/signal`, `/v1/runtime/signal/number`, Tilde `/v1/tilde/workspaces/:workspace_id/integrations/signal`.
 Calls need one TURN-over-TLS relay, no UDP or direct ICE paths. TLS failure stops startup.

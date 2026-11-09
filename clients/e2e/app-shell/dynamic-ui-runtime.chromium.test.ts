@@ -84,7 +84,7 @@ const widgetIcons = {
 type Host = {
   uiMessages: Record<string, unknown>[];
   uiPort: MessagePort;
-  commaFrames: {
+  tildeFrames: {
     post(target: unknown, message: unknown, transfer?: Transferable[]): void;
     names(): string[];
   };
@@ -150,7 +150,7 @@ async function mount(
         const frame = document.querySelector("iframe")!;
         if (
           event.source !== frame.contentWindow ||
-          event.data?.type !== "comma-ui:ready"
+          event.data?.type !== "tilde-ui:ready"
         )
           return;
         const channel = new MessageChannel();
@@ -162,10 +162,10 @@ async function mount(
         });
         channel.port1.start();
         // The frame has an origin of its own: the world carries what the page posts it.
-        host.commaFrames.post(
+        host.tildeFrames.post(
           frame,
           {
-            type: "comma-ui:init",
+            type: "tilde-ui:init",
             payload: { version: 1, html, script, data },
             state: {},
             icons,
@@ -212,7 +212,7 @@ test("runs local interaction while requests, imports, nested workers and storage
     await deny('dynamicImport',()=>import(${JSON.stringify(target)}));
     await deny('dataImport',()=>import('data:text/javascript,export default 1'));
     await deny('nested',()=>new Worker(URL.createObjectURL(new Blob(['postMessage(1)']))));
-    await deny('assets',()=>fetch('assets://./v1/comma/workspaces'));
+    await deny('assets',()=>fetch('assets://./v1/tilde/workspaces'));
     await deny('file',()=>fetch('file:///etc/passwd'));
     await deny('idb',()=>indexedDB.open('test'));
     await deny('cache',()=>caches.open('test'));
@@ -220,8 +220,8 @@ test("runs local interaction while requests, imports, nested workers and storage
     await deny('sharedWorker',()=>new SharedWorker('data:text/javascript,void 0'));
     await deny('transport',()=>new WebTransport(${JSON.stringify(target.replace("http:", "https:"))}).ready);
     results.dom=typeof document;results.rtc=typeof RTCPeerConnection;
-    comma.request(JSON.stringify(results));comma.text('result',comma.data.city);
-    comma.on('refresh','click',()=>comma.request('Refresh weather'));
+    tilde.request(JSON.stringify(results));tilde.text('result',tilde.data.city);
+    tilde.on('refresh','click',()=>tilde.request('Refresh weather'));
   })()`);
   await eventually(
     async () => (await messages()).some((message) => message.type === "request"),
@@ -262,8 +262,8 @@ test("button handlers receive clicks on nested labels and SVG icons", async ({
 }) => {
   await open(current);
   await mount(
-    `let count = 0; comma.on('refresh', 'click', () => comma.text('result', String(++count)));`,
-    '<p id="result">0</p><button id="refresh"><span id="label">Refresh</span><comma-icon name="sun"></comma-icon></button>'
+    `let count = 0; tilde.on('refresh', 'click', () => tilde.text('result', String(++count)));`,
+    '<p id="result">0</p><button id="refresh"><span id="label">Refresh</span><tilde-icon name="sun"></tilde-icon></button>'
   );
   const frame = page.frameLocator("iframe");
   await frameAtRest(frame.locator("#label"));
@@ -315,8 +315,8 @@ test("bounds chart allocation and recovers shared state without business calls",
 }) => {
   await open(current);
   await mount(
-    "comma.chart('trend',{labels:['Mon','Tue'],values:[25,27],type:'line'});comma.onState(state=>comma.text('result',state.filter));",
-    '<div class="stack"><p id="result">All</p><comma-chart id="trend"></comma-chart></div>'
+    "tilde.chart('trend',{labels:['Mon','Tue'],values:[25,27],type:'line'});tilde.onState(state=>tilde.text('result',state.filter));",
+    '<div class="stack"><p id="result">All</p><tilde-chart id="trend"></tilde-chart></div>'
   );
   const frame = page.frameLocator("iframe");
   await expect(frame.locator("canvas")).toHaveAttribute("role", "img");
@@ -345,8 +345,8 @@ test("rejects excess chart allocation before starting agent code", async ({
 }) => {
   await open(current);
   await mount(
-    "comma.request('should not run')",
-    "<comma-chart></comma-chart>".repeat(9)
+    "tilde.request('should not run')",
+    "<tilde-chart></tilde-chart>".repeat(9)
   );
   await eventually(
     async () =>
@@ -381,13 +381,13 @@ test("a render pass over a long paginated list counts as one update", async ({
   // per render. Counted one call at a time, the first render broke the rate
   // limit, and Reload failed the same way.
   await mount(
-    `const rows=comma.data.rows,pages=Math.ceil(rows.length/30);let page=0;
+    `const rows=tilde.data.rows,pages=Math.ceil(rows.length/30);let page=0;
     function render(){
-      for(let i=0;i<rows.length;i++)comma.visible('r'+i,false);
-      for(let i=page*30;i<Math.min(rows.length,page*30+30);i++)comma.visible('r'+i,true);
-      comma.text('page',(page+1)+' / '+pages);
+      for(let i=0;i<rows.length;i++)tilde.visible('r'+i,false);
+      for(let i=page*30;i<Math.min(rows.length,page*30+30);i++)tilde.visible('r'+i,true);
+      tilde.text('page',(page+1)+' / '+pages);
     }
-    comma.on('next','click',()=>{page=(page+1)%pages;render();});
+    tilde.on('next','click',()=>{page=(page+1)%pages;render();});
     render();`,
     `<section><p id="page"></p><button id="next">Next</button>${Array.from(
       { length: 108 },
@@ -410,7 +410,7 @@ test("batched updates keep the data each call saw", async ({ page: current }) =>
   // Calls leave together when the task ends. Each one must carry its own
   // copy, so a script that reuses and changes one object keeps both tables.
   await mount(
-    "const value={columns:['Name'],rows:[['First']]};comma.table('first',value);value.rows=[['Second']];comma.table('second',value);",
+    "const value={columns:['Name'],rows:[['First']]};tilde.table('first',value);value.rows=[['Second']];tilde.table('second',value);",
     '<section><table id="first"></table><table id="second"></table></section>'
   );
   const frame = page.frameLocator("iframe");
@@ -423,7 +423,7 @@ test("batched updates keep the message and rate budgets", async ({ page: current
   await open(current);
   // 39 KB of text in one task leaves as two messages under the 32 KiB budget.
   await mount(
-    "for(let i=0;i<10;i++)comma.text('t'+i,'x'.repeat(3900));",
+    "for(let i=0;i<10;i++)tilde.text('t'+i,'x'.repeat(3900));",
     Array.from({ length: 10 }, (_, i) => `<p id="t${i}"></p>`).join("")
   );
   await expect(page.frameLocator("iframe").locator("#t9")).toHaveText("x".repeat(3900));
@@ -432,7 +432,7 @@ test("batched updates keep the message and rate budgets", async ({ page: current
   // loop is stopped.
   await page.goto(fixtureUrl);
   await mount(
-    "let n=0;(function loop(){comma.text('result',String(n++));setTimeout(loop,0);})();"
+    "let n=0;(function loop(){tilde.text('result',String(n++));setTimeout(loop,0);})();"
   );
   await eventually(
     async () =>
@@ -448,7 +448,7 @@ test("SDK batches and raw messages obey the UTF-8 byte budget", async ({
 }) => {
   await open(current);
   const html = Array.from({ length: 7 }, (_, i) => `<p id="t${i}"></p>`).join("");
-  await mount("for(let i=0;i<7;i++)comma.text('t'+i,'汉'.repeat(4000));", html);
+  await mount("for(let i=0;i<7;i++)tilde.text('t'+i,'汉'.repeat(4000));", html);
   await expect(page.frameLocator("iframe").locator("#t6")).toHaveText(
     "汉".repeat(4000)
   );
@@ -472,8 +472,8 @@ test("table data stays readable at chat widths and markup remains inert text", a
   await mount(
     `
     const rows=[['09/21 周一','晴','28° / 22°','10%','东北风 2级'],['09/22 周二','小雨','25° / 21°','80%','东北风 3级']];
-    comma.table('forecast',{columns:['日期','天气','最高 / 最低','降水','风'],rows});
-    comma.on('refresh','click',()=>comma.table('forecast',{columns:['日期','备注'],rows:[['09/23','<img src="${target}">']]}));
+    tilde.table('forecast',{columns:['日期','天气','最高 / 最低','降水','风'],rows});
+    tilde.on('refresh','click',()=>tilde.table('forecast',{columns:['日期','备注'],rows:[['09/23','<img src="${target}">']]}));
   `,
     '<section class="stack"><h2>杭州天气</h2><small>演示数据 · 非实时预报</small><table id="forecast" aria-label="每日天气"></table><button id="refresh">切换数据</button></section>'
   );
@@ -512,13 +512,13 @@ test("HTML passed to a dynamic table text target fails visibly instead of leakin
 }) => {
   await open(current);
   await mount(
-    `const target='rows'; comma.text(target,'<tr><td>09/21 Mon</td></tr>');`,
+    `const target='rows'; tilde.text(target,'<tr><td>09/21 Mon</td></tr>');`,
     '<table><tbody id="rows"></tbody></table>'
   );
   await eventually(
     async () =>
       (await messages()).some(
-        (item) => item.type === "error" && String(item.reason).includes("comma.table")
+        (item) => item.type === "error" && String(item.reason).includes("tilde.table")
       ),
     (value) => expect(value).toBe(true)
   );
@@ -532,8 +532,8 @@ test("table replacement is bounded across all tables and does not accumulate old
   await mount(
     `
     const value={columns:['A','B','C','D','E','F'],rows:Array.from({length:24},()=>[1,2,3,4,5,6])};
-    for(let i=0;i<4;i++)comma.table('first',value);
-    comma.on('add','click',()=>comma.table('second',value));
+    for(let i=0;i<4;i++)tilde.table('first',value);
+    tilde.on('add','click',()=>tilde.table('second',value));
   `,
     '<section><table id="first"></table><table id="second"></table><button id="add">Add table</button></section>'
   );
@@ -549,7 +549,7 @@ test("table replacement is bounded across all tables and does not accumulate old
   );
 });
 
-// Captured from the real-model weather evaluation, with the API name updated to Comma.
+// Captured from the real-model weather evaluation, with the API name updated to Tilde.
 test("renders the recorded model-generated forecast in narrow and wide chats", async ({
   page: current,
 }) => {
@@ -607,7 +607,7 @@ test("text updates share the DOM budget and remove stale child targets", async (
 }) => {
   await open(current);
   await mount(
-    `for(let i=0;i<251;i++)comma.text('n'+i,'value');`,
+    `for(let i=0;i<251;i++)tilde.text('n'+i,'value');`,
     Array.from({ length: 500 }, (_, i) => `<span id="n${i}"></span>`).join("")
   );
   await eventually(
@@ -619,7 +619,7 @@ test("text updates share the DOM budget and remove stale child targets", async (
   );
   await page.goto(fixtureUrl);
   await mount(
-    `comma.text('parent','Done');comma.table('old',{columns:['A'],rows:[[1]]});`,
+    `tilde.text('parent','Done');tilde.table('old',{columns:['A'],rows:[[1]]});`,
     '<section id="parent"><table id="old"></table></section>'
   );
   await eventually(
@@ -654,30 +654,30 @@ test("a late host listener can initialize an already loaded iframe", async ({
     document.body.append(frame);
   }, runtimePath);
   await eventually(
-    () => page.evaluate(() => (window as unknown as Host).commaFrames.names().length),
+    () => page.evaluate(() => (window as unknown as Host).tildeFrames.names().length),
     (value) => expect(value).toBe(1)
   );
   await page.evaluate(() => {
     const host = window as unknown as Host & { recovered?: boolean };
     const frame = document.querySelector("iframe")!;
     window.addEventListener("message", (event) => {
-      if (event.source !== frame.contentWindow || event.data?.type !== "comma-ui:ready")
+      if (event.source !== frame.contentWindow || event.data?.type !== "tilde-ui:ready")
         return;
       const channel = new MessageChannel();
       channel.port1.addEventListener("message", (incoming) => {
         if (incoming.data?.type === "ready") host.recovered = true;
       });
       channel.port1.start();
-      host.commaFrames.post(
+      host.tildeFrames.post(
         frame,
         {
-          type: "comma-ui:init",
+          type: "tilde-ui:init",
           payload: { version: 1, html: "<p>Recovered</p>", script: "", data: {} },
         },
         [channel.port2]
       );
     });
-    host.commaFrames.post(frame, { type: "comma-ui:hello" });
+    host.tildeFrames.post(frame, { type: "tilde-ui:hello" });
   });
   await eventually(
     () => page.evaluate(() => (window as unknown as { recovered?: boolean }).recovered),
@@ -691,7 +691,7 @@ test("widget composition stays readable in wide and narrow light/dark chats", as
 }) => {
   await open(current);
   await mount(
-    "comma.on('refresh','click',()=>comma.request('Refresh this weather forecast'));",
+    "tilde.on('refresh','click',()=>tilde.request('Refresh this weather forecast'));",
     `<div class="widget-grid">
       <section class="card"><div class="widget-head"><h2 class="widget-title">杭州 · 当前天气</h2><span class="widget-meta">示例数据</span></div><div class="widget-body"><p class="hero">26<span class="unit"> °C</span></p><p>多云，适合出行</p><p class="sub">最高 29° · 最低 22°</p></div><div class="widget-footer"><button id="refresh">刷新天气</button></div></section>
       <section class="card"><div class="widget-head"><h2>未来三天</h2></div><div class="list-item"><span class="grow">周四 · 多云</span><strong>26 / 21°</strong></div><div class="list-item"><span class="grow">周五 · 小雨</span><strong>24 / 20°</strong></div><div class="list-item"><span class="grow">周六 · 晴</span><strong>28 / 22°</strong></div><p class="sub">来源：测试数据 · 16:00 更新</p></section>
@@ -849,8 +849,8 @@ test("widgets remain immediately visible with legacy entrance classes and intera
 }) => {
   await open(current);
   await mount(
-    "comma.on('refresh','click',()=>comma.request('Update forecast'))",
-    '<section class="card stack"><div id="hero" class="feature motion-enter"><comma-icon name="partly-cloudy" class="icon-hero tone-warm" aria-label="晴间多云"></comma-icon><strong class="hero">30°C</strong></div><div class="compact-grid motion-stagger"><div><comma-icon name="sun" class="icon-lg tone-warm"></comma-icon><p>周四 晴</p></div><div><comma-icon name="rain" class="icon-lg tone-cool"></comma-icon><p>周五 小雨</p></div><div><comma-icon name="snow" class="icon-lg"></comma-icon><p>周六 雪</p></div></div><button id="refresh">更新预报</button></section>'
+    "tilde.on('refresh','click',()=>tilde.request('Update forecast'))",
+    '<section class="card stack"><div id="hero" class="feature motion-enter"><tilde-icon name="partly-cloudy" class="icon-hero tone-warm" aria-label="晴间多云"></tilde-icon><strong class="hero">30°C</strong></div><div class="compact-grid motion-stagger"><div><tilde-icon name="sun" class="icon-lg tone-warm"></tilde-icon><p>周四 晴</p></div><div><tilde-icon name="rain" class="icon-lg tone-cool"></tilde-icon><p>周五 小雨</p></div><div><tilde-icon name="snow" class="icon-lg"></tilde-icon><p>周六 雪</p></div></div><button id="refresh">更新预报</button></section>'
   );
   const frame = page.frameLocator("iframe");
   await expect(frame.getByRole("img", { name: "晴间多云" })).toBeVisible();
@@ -955,7 +955,7 @@ test("only physical widget wheel input reaches the host scroll channel", async (
 }) => {
   await open(current);
   await mount(
-    "comma.on('attack','click',()=>postMessage({type:'wheel',deltaX:0,deltaY:999,deltaMode:0}))",
+    "tilde.on('attack','click',()=>postMessage({type:'wheel',deltaX:0,deltaY:999,deltaMode:0}))",
     '<section class="card"><p>Scrollable chat widget</p><button id="attack">Action</button></section>'
   );
   const frame = page.frameLocator("iframe");
@@ -1134,13 +1134,13 @@ test("renders a real Task weather widget with readable atmospheric contrast", as
   expect((await messages()).filter((m) => m.type === "error")).toEqual([]);
 });
 
-test("uses Comma palette instead of OS appearance and updates without losing interaction state", async ({
+test("uses Tilde palette instead of OS appearance and updates without losing interaction state", async ({
   page: current,
 }) => {
   await open(current);
   await page.emulateMedia({ colorScheme: "dark" });
   await mount(
-    "let n=0; comma.on('add','click',()=>comma.text('count',String(++n)));",
+    "let n=0; tilde.on('add','click',()=>tilde.text('count',String(++n)));",
     '<section class="card"><strong id="count" class="metric">0</strong><p id="context">Local count</p><button id="add">Add</button></section>',
     {},
     {
@@ -1260,7 +1260,7 @@ test("hovering a card row link tells the host its text and box, and leaving clea
     ],
   };
   await mount(
-    'comma.card("card", "feed", comma.data.feed);',
+    'tilde.card("card", "feed", tilde.data.feed);',
     '<p id="before">Before</p><section id="card"></section>',
     { feed },
     undefined,
@@ -1346,7 +1346,7 @@ test("a feed card filters its own rows and shows each row's tags", async ({
     ],
   };
   await mount(
-    'comma.card("card", "feed", comma.data.feed);',
+    'tilde.card("card", "feed", tilde.data.feed);',
     '<section id="card"></section>',
     { feed },
     undefined,
@@ -1463,7 +1463,7 @@ test("renders Agent data through a card template with host tokens, logos and sav
     actions: [{ label: "Draft notes", prompt: "Draft the release notes" }],
   };
   await mount(
-    'comma.card("card", "checklist", comma.data.list);',
+    'tilde.card("card", "checklist", tilde.data.list);',
     '<section id="card"></section>',
     { list },
     undefined,
@@ -1538,7 +1538,7 @@ test("today forecast keeps all seven days visible in narrow and wide cards", asy
 }) => {
   await open(current);
   await mount(
-    'comma.card("card", "forecast", comma.data, "today");',
+    'tilde.card("card", "forecast", tilde.data, "today");',
     '<section id="card"></section>',
     {
       title: "Seven day forecast",
@@ -1573,10 +1573,10 @@ test("today forecast keeps all seven days visible in narrow and wide cards", asy
 test("keeps card logos from overlapping host requests", async ({ page: current }) => {
   await open(current);
   await mount(
-    `comma.card("first", "feed", {
+    `tilde.card("first", "feed", {
       title: "First", groups: [{ source: "Linear", brand: "linear", summary: "Update", count: 1 }]
     }, "digest");
-    comma.on("add", "click", () => comma.card("second", "feed", {
+    tilde.on("add", "click", () => tilde.card("second", "feed", {
       title: "Second", groups: [{ source: "GitHub", brand: "github", summary: "Update", count: 1 }]
     }, "digest"));`,
     '<button id="add">Add card</button><section id="first"></section><section id="second"></section>'

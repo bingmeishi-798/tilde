@@ -52,7 +52,7 @@ theorem InputCommitTrace.physical_history {framing : CodecFraming} {objects : Ob
         trace.confirmed = .tuple [a "session_command_driver_confirmed",
           (Revision.Cursor.committed trace.stamped etag).pack, inputFenceContinuation trace.events] ∧
         Lifecycle.persistable trace.stamped [] = .ok (snapshot, []) ∧
-        ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+        ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
         durable trace.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed := by
   obtain ⟨journal, result, rest, input, started, write⟩ :=
     input_raw_admission_applied (input_admission_reflect trace.admission) trace.write
@@ -81,7 +81,7 @@ theorem InputCommitTrace.physical_input {framing : CodecFraming} {objects : Obje
     (sourceValue : RoundQuery.atomFirst entry "source_message_id" = .binary source) :
     trace.staged.baseline = context.candidate.baseline ∧ trace.staged.etag = context.candidate.etag ∧
       ∃ etag snapshot bytes event now first last item,
-        ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+        ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
         Lifecycle.persistable trace.stamped [] = .ok (snapshot, []) ∧
         durable trace.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧
         Command.inputEvent (context.candidate.working.get (a "session_id")) (.binary source)

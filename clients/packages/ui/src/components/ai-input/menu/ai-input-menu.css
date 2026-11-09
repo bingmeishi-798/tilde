@@ -2,7 +2,7 @@
  * AI input trigger-menu panel states.
  *
  * "Searching..." sweeps the same soft highlight as the Home briefing's
- * "Generating..." copy (.comma-recommendations-generating): a quaternary body
+ * "Generating..." copy (.tilde-recommendations-generating): a quaternary body
  * with a primary shine gliding through on the shared loading-shine cadence.
  */
 
@@ -13,7 +13,7 @@
  * Transitions (not keyframes) so a close interrupted by reopening retargets;
  * the global reduced-motion rule zeroes the durations.
  */
-.comma-ai-input-menu {
+.tilde-ai-input-menu {
   opacity: 1;
   transform: scale(1);
   translate: 0 0;
@@ -24,14 +24,14 @@
 }
 
 @starting-style {
-  .comma-ai-input-menu[data-state="open"] {
+  .tilde-ai-input-menu[data-state="open"] {
     opacity: 0;
     transform: scale(var(--motion-scale-menu-enter));
     translate: 0 var(--motion-distance-menu-enter);
   }
 }
 
-.comma-ai-input-menu[data-state="closed"] {
+.tilde-ai-input-menu[data-state="closed"] {
   opacity: 0;
   transform: scale(var(--motion-scale-menu-exit));
   pointer-events: none;
@@ -39,7 +39,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-ai-input-menu {
+  .tilde-ai-input-menu {
     transform: none !important;
     translate: none !important;
     transition: none;
@@ -47,20 +47,20 @@
 }
 
 /* Menu levels fade in place so keyboard and pointer targets remain stable. */
-.comma-ai-input-menu-level {
+.tilde-ai-input-menu-level {
   transition: opacity var(--motion-duration-menu-enter)
     var(--motion-easing-surface-smooth-out);
 }
 
 @starting-style {
-  .comma-ai-input-menu-level[data-level="browse"],
-  .comma-ai-input-menu-level[data-level="list"][data-returned="true"] {
+  .tilde-ai-input-menu-level[data-level="browse"],
+  .tilde-ai-input-menu-level[data-level="list"][data-returned="true"] {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-ai-input-menu-level {
+  .tilde-ai-input-menu-level {
     transition: none;
   }
 }
@@ -70,13 +70,13 @@
  * the selection — the same 2px the nav icons travel on press, so the hint
  * and the press read as one vocabulary.
  */
-.comma-ai-input-menu-item-chevron {
+.tilde-ai-input-menu-item-chevron {
   translate: 0;
   transition: translate var(--motion-duration-state-change)
     var(--motion-easing-smooth-out);
 }
 
-[aria-selected="true"] > .comma-ai-input-menu-item-chevron {
+[aria-selected="true"] > .tilde-ai-input-menu-item-chevron {
   translate: var(--motion-distance-nav-press-shift) 0;
 }
 
@@ -85,12 +85,12 @@
  * rows, and rows replace it, on the feedback-in cadence so the swap reads
  * as a change of state instead of a flash.
  */
-.comma-ai-input-menu-browse-state {
+.tilde-ai-input-menu-browse-state {
   transition: opacity var(--motion-duration-feedback-in) var(--motion-easing-smooth-out);
 }
 
 @starting-style {
-  .comma-ai-input-menu-browse-state {
+  .tilde-ai-input-menu-browse-state {
     opacity: 0;
   }
 }
@@ -101,12 +101,12 @@
  * white knockouts, and mask/clipPath/defs internals keep their roles so
  * multi-part marks stay legible as monochrome glyphs.
  */
-.comma-ai-input-token-icon {
+.tilde-ai-input-token-icon {
   color: inherit;
 }
 
-.comma-ai-input-token-icon svg[fill]:not([fill="none"]),
-.comma-ai-input-token-icon
+.tilde-ai-input-token-icon svg[fill]:not([fill="none"]),
+.tilde-ai-input-token-icon
   svg
   [fill]:not([fill="none"]):not([fill="white" i]):not([fill="#fff" i]):not(
     [fill="#ffffff" i]
@@ -114,7 +114,7 @@
   fill: currentColor;
 }
 
-.comma-ai-input-token-icon
+.tilde-ai-input-token-icon
   svg
   [stroke]:not([stroke="none"]):not(mask *):not(clipPath *):not(defs *) {
   stroke: currentColor;
@@ -122,12 +122,12 @@
 
 /* Product marks sit on a constant-white tile so they keep their original
    colors on both themes — the same treatment as the briefing's inline chips
-   (.comma-recommendation-inline-source). The xxs inset yields a 16px glyph on
+   (.tilde-recommendation-inline-source). The xxs inset yields a 16px glyph on
    the 20px slot, matching the Figma tile (1292:12621). */
-.comma-ai-input-menu-item-icon svg[data-provider-logo="github"],
-.comma-ai-input-menu-item-icon svg[data-provider-logo="linear"],
-.comma-ai-input-menu-item-icon svg[data-provider-logo="notion"],
-.comma-ai-input-menu-item-icon svg[data-provider-logo="slack"] {
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="github"],
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="linear"],
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="notion"],
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="slack"] {
   box-sizing: border-box;
   border-radius: var(--radius-xs);
   background: var(--color-base-white);
@@ -135,17 +135,17 @@
 }
 
 /* Monochrome marks draw with currentColor; pin them dark on the white tile. */
-.comma-ai-input-menu-item-icon svg[data-provider-logo="github"],
-.comma-ai-input-menu-item-icon svg[data-provider-logo="notion"] {
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="github"],
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="notion"] {
   color: var(--color-alpha-black-90);
 }
 
-.comma-ai-input-menu-item-icon svg[data-provider-logo="google-calendar"] {
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="google-calendar"] {
   border-radius: var(--radius-xxs);
   background: var(--color-base-white);
 }
 
-.comma-ai-input-menu-item-icon svg[data-provider-logo="google-drive"] {
+.tilde-ai-input-menu-item-icon svg[data-provider-logo="google-drive"] {
   box-sizing: border-box;
   border-radius: var(--radius-xxs);
   background: var(--color-base-white);

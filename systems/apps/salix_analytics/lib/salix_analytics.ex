@@ -35,7 +35,7 @@ defmodule SalixAnalytics do
   key is not a failed query — it is the engine quietly merging away rows it
   believes are duplicates.
 
-  It is deliberately NOT a `Comma.PodLifecycle` readiness gate: that module's
+  It is deliberately NOT a `Tilde.PodLifecycle` readiness gate: that module's
   readiness is documented as local and side-effect free, and this makes an HTTP
   call to ClickHouse. Enforcement lives where the damage would happen instead —
   `SalixAnalytics.EventArchive.Worker` runs the same probe before its first

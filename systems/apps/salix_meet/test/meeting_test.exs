@@ -824,7 +824,7 @@ defmodule SalixMeet.MeetingTest do
     blocks = [
       %{
         "type" => "section",
-        "block_id" => "comma_meeting_fallback_#{binary_part(content_sha256, 0, 16)}_1",
+        "block_id" => "tilde_meeting_fallback_#{binary_part(content_sha256, 0, 16)}_1",
         "text" => %{"type" => "mrkdwn", "text" => text, "verbatim" => true}
       }
     ]

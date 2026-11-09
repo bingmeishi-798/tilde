@@ -1,8 +1,8 @@
 // Electron's meeting recorder in the core (meeting/recorder.ts, tasks.ts, outputs.ts): which meeting is offered, when
 // capture starts and stops, and the meeting's Task, on a TestClock, against Main's meeting parts as the core sees them
 // (testing/meeting.ts) and a Task API that follows the server's meeting plan.
-import { CoreClient } from "@comma/core-kernel/client";
-import { utf8 } from "@comma/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
+import { utf8 } from "@tilde/core-kernel";
 import { describe, expect, it } from "vitest";
 import type { MeetingRecorderValue } from "../src/contract.ts";
 import type { MeetingPresenceMeeting } from "../src/host.ts";
@@ -21,7 +21,7 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const { meeting, recording, capture } = meetingFixture;
-const groups = "/v1/comma/groups/group/meeting-tasks";
+const groups = "/v1/tilde/groups/group/meeting-tasks";
 
 /** When a meeting entered at the TestClock's start started, as `locale` words it on this device. */
 const started = (locale: string) =>
@@ -50,7 +50,7 @@ type Receipt = {
 function taskServer(host: FakeHost) {
   const tasks = new Map<string, Receipt>();
   const commands: string[] = [];
-  host.api.on("POST", "/v1/comma/me/bootstrap", {
+  host.api.on("POST", "/v1/tilde/me/bootstrap", {
     status: "ready",
     workspace: { id: "workspace", group_id: "group", name: "Main" },
   });
@@ -225,7 +225,7 @@ describe("the meeting recorder", () => {
     const chrome = { ...meeting, name: "Google Chrome", kind: "browser" as const };
     expect(await titles(chrome, "zh-CN")).toEqual([`会议 · ${started("zh-CN")}`]);
     expect(await titles(meeting)).toEqual([`Zoom meeting · ${started("en")}`]);
-    // Comma's own browser knows its page's platform.
+    // Tilde's own browser knows its page's platform.
     const page = { ...chrome, name: "Google Meet", browserTabId: "meet" };
     expect(await titles(page)).toEqual([`Google Meet meeting · ${started("en")}`]);
   });
@@ -552,7 +552,7 @@ describe("the meeting Task lane", () => {
     const main = new FakeMeetingMain();
     const legacy = [
       {
-        account: "https://api.comma.test:alice",
+        account: "https://api.tilde.test:alice",
         key: "zoom:old",
         app: "Zoom",
         entry: {
@@ -646,7 +646,7 @@ describe("the meeting Task lane", () => {
     const t = setup();
     await t.settle();
     await t.act("start");
-    const conversation = "/v1/comma/groups/group/conversations/task-0";
+    const conversation = "/v1/tilde/groups/group/conversations/task-0";
     const files = ["transcript.txt", "transcript.json", "summary.md"];
     t.host.api.on("GET", conversation, {
       status: "ready_for_review",
@@ -694,7 +694,7 @@ describe("the meeting Task lane", () => {
       const t = setup();
       await t.settle();
       await t.act("start");
-      const conversation = "/v1/comma/groups/group/conversations/task-0";
+      const conversation = "/v1/tilde/groups/group/conversations/task-0";
       t.host.api.on("GET", conversation, () =>
         json(200, {
           status: task.status ?? "ready_for_review",
@@ -734,7 +734,7 @@ describe("the meeting Task lane", () => {
     const t = setup();
     await t.settle();
     await t.act("start");
-    const conversation = "/v1/comma/groups/group/conversations/task-0";
+    const conversation = "/v1/tilde/groups/group/conversations/task-0";
     t.host.api.on("GET", conversation, {
       status: "ready_for_review",
       messages: [
@@ -768,7 +768,7 @@ describe("the meeting Task lane", () => {
     const t = setup();
     await t.settle();
     await t.act("start");
-    const conversation = "/v1/comma/groups/group/conversations/task-0";
+    const conversation = "/v1/tilde/groups/group/conversations/task-0";
     const attach = (attached: boolean) =>
       t.host.api.on("GET", conversation, {
         status: "ready_for_review",

@@ -3,7 +3,7 @@ defmodule BridgeForTeams.Migrations.HierarchyIdentity do
   Reads the durable BFT-side tenant/group/agent migration map.
 
   The Ecto migration writes this record in the same transaction as the BFT
-  identity cutover. Comma release passes it to the Salix S3 migration.
+  identity cutover. Tilde release passes it to the Salix S3 migration.
   """
 
   alias SalixStore.HierarchyIdMigration

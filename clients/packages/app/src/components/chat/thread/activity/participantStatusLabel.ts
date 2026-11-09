@@ -1,5 +1,5 @@
-import type { CommaLocale } from "@comma/i18n";
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { TildeLocale } from "@tilde/i18n";
+import type { useTildeMessages } from "@tilde/i18n/react";
 import {
   formatFundingReset,
   fundingSourceName,
@@ -8,19 +8,19 @@ import {
 import type {
   ChatParticipantIssueDetail,
   ChatParticipantStatus,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { formatConversationTimestamp } from "../layout/messageTimestamp";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 // Reason codes come from the agent runtime (SalixAgent.SessionActivity and
 // its kernel). A code without wording reads as the generic line; its runtime
 // text is never shown.
 function issueLabel(
-  messages: CommaMessages,
+  messages: TildeMessages,
   issue: string | undefined,
   detail: ChatParticipantIssueDetail | undefined,
-  locale: CommaLocale | undefined
+  locale: TildeLocale | undefined
 ): string {
   const provider = fundingSourceName(detail?.source);
   switch (issue) {
@@ -91,9 +91,9 @@ function issueLabel(
  * `status` text is English diagnosis, and waiting reasons in it are private.
  */
 export function participantStatusLabel(
-  messages: CommaMessages,
+  messages: TildeMessages,
   participantStatus: ChatParticipantStatus,
-  locale?: CommaLocale
+  locale?: TildeLocale
 ): string | undefined {
   switch (participantStatus.state) {
     case "active":

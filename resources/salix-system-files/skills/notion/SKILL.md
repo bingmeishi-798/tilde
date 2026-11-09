@@ -11,9 +11,9 @@ These notes are grounded against `@4ier/notion-cli` version `0.4.0`.
 
 Tool names below are canonical call targets. In the internal LLM runtime, invoke them with `call(tool="<name>", params={...})`.
 
-## Comma plugin connections
+## Tilde plugin connections
 
-Comma connects this plugin through Salix-managed OAuth. Reuse its active `notion` credential alias for API or VM operations.
+Tilde connects this plugin through Salix-managed OAuth. Reuse its active `notion` credential alias for API or VM operations.
 Use the connected official MCP tools when they cover the task. Check the current tool catalog before choosing a tool.
 Notion API OAuth and official MCP OAuth are separate grants. Complete both steps from Plugins when adding the plugin.
 An API token does not authorize the official Notion MCP server.

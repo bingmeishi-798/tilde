@@ -81,7 +81,7 @@ defmodule Salix.Control.Tenants do
 
   # Tenant API keys live in Postgres (docs/storage-search.md).
   # Serving code reads Postgres directly. It does NOT re-check the cutover
-  # marker per request: readiness does that once — Comma.PodLifecycle.ready(:salix)
+  # marker per request: readiness does that once — Tilde.PodLifecycle.ready(:salix)
   # (via SalixStore.TenantApiKeyReadiness) keeps a pod out of service until the
   # marker exists, so by the time a request lands the migration is a settled
   # deploy-time fact. A transient store fault still degrades to :unavailable

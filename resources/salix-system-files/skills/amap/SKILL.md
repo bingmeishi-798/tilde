@@ -24,7 +24,7 @@ Coordinates are GCJ-02 in `lon,lat` order. Convert before mixing with Baidu
 
 ## Links (no key)
 
-- Navigation: `https://uri.amap.com/navigation?from=<lon>,<lat>,<name>&to=<lon>,<lat>,<name>&mode=car&src=comma&callnative=1`
+- Navigation: `https://uri.amap.com/navigation?from=<lon>,<lat>,<name>&to=<lon>,<lat>,<name>&mode=car&src=tilde&callnative=1`
   (`mode`: car, bus, walk, ride).
 - Marker: `https://uri.amap.com/marker?position=<lon>,<lat>&name=<name>`.
 Links open the AMap app on a phone.

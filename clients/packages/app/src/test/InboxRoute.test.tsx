@@ -1,5 +1,5 @@
-import type { CoreClient } from "@comma/core-client";
-import { CoreProvider } from "@comma/core-client";
+import type { CoreClient } from "@tilde/core-client";
+import { CoreProvider } from "@tilde/core-client";
 import {
   Outlet,
   RouterProvider,
@@ -9,15 +9,15 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import type { ProductInboxListResult } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import type { ProductInboxListResult } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CommaConversation } from "@comma/core/api-schemas";
-import { CommaAuthContext } from "../components/auth-context";
+import type { TildeConversation } from "@tilde/core/api-schemas";
+import { TildeAuthContext } from "../components/auth-context";
 import {
   ChatProvider,
   type ChatRegistry,
@@ -27,7 +27,7 @@ import { InboxFiltersProvider } from "../components/inbox/filters/InboxFiltersSt
 import { InboxRoute } from "../components/inbox/InboxRoute";
 import {
   createProductInboxProjectionHarness,
-  createTestCommaAuthValue,
+  createTestTildeAuthValue,
 } from "./productInboxProjectionHarness";
 
 describe("InboxRoute (product inbox tracer bullet)", () => {
@@ -330,10 +330,10 @@ function renderInboxRoute(
   }).controller,
   captureChatRegistry?: (registry: ChatRegistry) => void
 ): AnyRouter {
-  const auth = createTestCommaAuthValue();
+  const auth = createTestTildeAuthValue();
   const rootRoute = createRootRoute({
     component: () => (
-      <CommaAuthContext.Provider value={auth}>
+      <TildeAuthContext.Provider value={auth}>
         <CoreProvider client={productInboxController}>
           <ChatProvider productLease={auth.productLease}>
             {captureChatRegistry ? (
@@ -342,7 +342,7 @@ function renderInboxRoute(
             <Outlet />
           </ChatProvider>
         </CoreProvider>
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     ),
   });
   const inboxRoute = createRoute({
@@ -424,7 +424,7 @@ function webInboxResult(): ProductInboxListResult {
   };
 }
 
-function workspaceChatConversation(): CommaConversation {
+function workspaceChatConversation(): TildeConversation {
   return {
     group_id: "grp-web",
     id: "chat-web",

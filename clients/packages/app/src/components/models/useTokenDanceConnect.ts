@@ -1,5 +1,5 @@
-import { useCall, type ModelProfile } from "@comma/core-client";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useCall, type ModelProfile } from "@tilde/core-client";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type TokenDanceConnectState =

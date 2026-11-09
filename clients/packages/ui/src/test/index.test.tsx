@@ -1,12 +1,12 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
-import { Button } from "@comma/ui/components/Button";
+import { render, screen } from "@tilde/test-utils/render";
+import { Button } from "@tilde/ui/components/Button";
 import {
   hexToOklch,
   oklchChromaEnvelope,
   oklchChromaGainFromSample,
   oklchShiftedLightness,
-} from "@comma/ui/tokens";
+} from "@tilde/ui/tokens";
 import { describe, expect, it, vi } from "vitest";
 
 describe("Button", () => {
@@ -25,10 +25,10 @@ describe("Button", () => {
 
 describe("OKLCH theme engine", () => {
   it("converts sRGB through Ottosson LMS, not a second XYZ→LMS multiply", () => {
-    const commaBlue = hexToOklch("#0C55FF");
-    expect(commaBlue.l).toBeCloseTo(0.53434, 5);
-    expect(commaBlue.c).toBeCloseTo(0.25871, 5);
-    expect(commaBlue.h).toBeCloseTo(263.19, 2);
+    const tildeBlue = hexToOklch("#0C55FF");
+    expect(tildeBlue.l).toBeCloseTo(0.53434, 5);
+    expect(tildeBlue.c).toBeCloseTo(0.25871, 5);
+    expect(tildeBlue.h).toBeCloseTo(263.19, 2);
 
     const gray = hexToOklch("#7f8286");
     expect(gray.l).toBeCloseTo(0.60536, 5);

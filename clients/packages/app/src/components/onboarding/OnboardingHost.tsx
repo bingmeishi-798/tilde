@@ -1,11 +1,11 @@
-import { getNativeBridge } from "@comma/native-bridge";
-import { OverlayPortalProvider } from "@comma/ui/components/portal";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { OverlayPortalProvider } from "@tilde/ui/components/portal";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useCommaAuth } from "../auth-context";
+import { useTildeAuth } from "../auth-context";
 import {
-  useCommaClientSettings,
-  useCommaClientSettingsPending,
-} from "../commaClientSettings";
+  useTildeClientSettings,
+  useTildeClientSettingsPending,
+} from "../tildeClientSettings";
 import { OnboardingExperience } from "./OnboardingExperience";
 import { announceOnboardingHandoff } from "./onboardingHandoff";
 import { useHoldOnboardingOpen } from "./onboardingPresence";
@@ -43,9 +43,9 @@ type Presentation = "idle" | "presenting" | "window" | "overlay";
  * no-drag controls must come after the shell's own regions to win.
  */
 export function OnboardingHost({ userId }: { userId: string }) {
-  const { productLease } = useCommaAuth();
-  const { settings, update } = useCommaClientSettings();
-  const settingsPending = useCommaClientSettingsPending();
+  const { productLease } = useTildeAuth();
+  const { settings, update } = useTildeClientSettings();
+  const settingsPending = useTildeClientSettingsPending();
   const completedUserIds = settings.onboardingCompletedUserIds;
   const completed = completedUserIds.includes(userId);
   const windowOpen = useOnboardingWindowOpen();
@@ -108,7 +108,7 @@ export function OnboardingHost({ userId }: { userId: string }) {
 
   return (
     <>
-      <div data-comma-onboarding-host="" ref={setPortalHost} />
+      <div data-tilde-onboarding-host="" ref={setPortalHost} />
       {presentation === "overlay" && portalHost ? (
         <OverlayPortalProvider getContainer={getPortalHost}>
           <OnboardingExperience

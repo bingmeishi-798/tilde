@@ -904,8 +904,8 @@ func TestVMReplacementDuringComputerUseLaunchDoesNotPoisonConnector(t *testing.T
 		t.Skip("computer_use is macOS-only")
 	}
 	root := t.TempDir()
-	helperApp := filepath.Join(root, "Comma Computer Use.app")
-	daemon := filepath.Join(helperApp, "Contents", "MacOS", "CommaComputerUseDaemon")
+	helperApp := filepath.Join(root, "Tilde Computer Use.app")
+	daemon := filepath.Join(helperApp, "Contents", "MacOS", "TildeComputerUseDaemon")
 	if err := os.MkdirAll(filepath.Dir(daemon), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -1889,9 +1889,9 @@ func TestLocalFileReadScopeAdvertisesMinimalCapabilities(t *testing.T) {
 	}
 }
 
-func TestCommaDesktopScopeChangesInPlaceWithoutStartingExternalRuntimes(t *testing.T) {
+func TestTildeDesktopScopeChangesInPlaceWithoutStartingExternalRuntimes(t *testing.T) {
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "55555555555555555555555555555555",
@@ -1926,7 +1926,7 @@ func TestCommaDesktopScopeChangesInPlaceWithoutStartingExternalRuntimes(t *testi
 		t.Fatalf("runtime_probe = %#v, want false", got)
 	}
 	if _, present := capabilities["agent_runtimes"]; present {
-		t.Fatalf("dynamically elevated Comma connector must not advertise agent runtimes")
+		t.Fatalf("dynamically elevated Tilde connector must not advertise agent runtimes")
 	}
 	if _, err := dispatchForTest(c, context.Background(), "req_list", "process_list", map[string]any{}, func(message) error { return nil }); err != nil {
 		t.Fatalf("full scope process_list: %v", err)
@@ -1942,7 +1942,7 @@ func TestCommaDesktopScopeChangesInPlaceWithoutStartingExternalRuntimes(t *testi
 
 func TestScopeControlRequiresExactRunNonceAndPublishesMetadata(t *testing.T) {
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "66666666666666666666666666666666",
@@ -1980,7 +1980,7 @@ func TestScopeControlRequiresExactRunNonceAndPublishesMetadata(t *testing.T) {
 
 func TestScopeDowngradeFencesAnAlreadyAdmittedProcessStart(t *testing.T) {
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "88888888888888888888888888888888",
@@ -2045,7 +2045,7 @@ func TestScopeDowngradeFencesAnAlreadyAdmittedProcessStart(t *testing.T) {
 func TestScopeDowngradeAbortsPendingWriteStreamAndRejectsLaterFrames(t *testing.T) {
 	root := t.TempDir()
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                root,
 		runNonce:            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -2116,7 +2116,7 @@ func TestScopeDowngradeAbortsPendingWriteStreamAndRejectsLaterFrames(t *testing.
 
 func TestScopeDowngradeDoesNotWaitForUserFileClose(t *testing.T) {
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -2162,7 +2162,7 @@ func TestScopeDowngradeDoesNotWaitForUserFileClose(t *testing.T) {
 func TestScopeStatusAcknowledgesOnlyAfterMetadataPublishAndPeriodicRetry(t *testing.T) {
 	statusPath := filepath.Join(t.TempDir(), "connector.status.json")
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "99999999999999999999999999999999",
@@ -2223,7 +2223,7 @@ func TestScopeStatusAcknowledgesOnlyAfterMetadataPublishAndPeriodicRetry(t *test
 
 func TestConnectURLCarriesCurrentScopeIncludingFull(t *testing.T) {
 	c, err := newConnector(config{
-		name:                "comma-desktop",
+		name:                "tilde-desktop",
 		parentLifelineFD:    3,
 		root:                t.TempDir(),
 		runNonce:            "77777777777777777777777777777777",
@@ -2284,7 +2284,7 @@ func TestLocalFileReadScopeRequiresRunNonceAndParentLifeline(t *testing.T) {
 	}
 
 	base.parentLifelineFD = -1
-	base.parentLifelinePipe = `\\.\pipe\comma-salix-parent-test`
+	base.parentLifelinePipe = `\\.\pipe\tilde-salix-parent-test`
 	if err := validateConfig(base); err != nil {
 		t.Fatalf("Windows named-pipe containment identity rejected: %v", err)
 	}
@@ -3250,15 +3250,15 @@ func TestFakeRuntimeRepliesToEveryOutstandingMessageInBatch(t *testing.T) {
 	batch, err := json.Marshal(map[string]any{
 		"schema": "external_session_message_batch_v1",
 		"messages": []any{
-			map[string]any{"content": []any{map[string]any{"text": "Reply with COMMA31_REPLY_CONCURRENT_A."}}},
-			map[string]any{"content": []any{map[string]any{"text": "Reply with COMMA31_REPLY_CONCURRENT_B. Then repeat COMMA31_REPLY_CONCURRENT_B."}}},
+			map[string]any{"content": []any{map[string]any{"text": "Reply with TILDE31_REPLY_CONCURRENT_A."}}},
+			map[string]any{"content": []any{map[string]any{"text": "Reply with TILDE31_REPLY_CONCURRENT_B. Then repeat TILDE31_REPLY_CONCURRENT_B."}}},
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := comma31ReplyText(fakeRuntimeInputText(string(batch)))
-	if want := "COMMA31_REPLY_CONCURRENT_A\nCOMMA31_REPLY_CONCURRENT_B"; got != want {
+	got := tilde31ReplyText(fakeRuntimeInputText(string(batch)))
+	if want := "TILDE31_REPLY_CONCURRENT_A\nTILDE31_REPLY_CONCURRENT_B"; got != want {
 		t.Fatalf("a settled fake turn must answer both outstanding messages: got %q, want %q", got, want)
 	}
 }
@@ -3266,8 +3266,8 @@ func TestFakeRuntimeRepliesToEveryOutstandingMessageInBatch(t *testing.T) {
 // A delivered batch can contain several outstanding messages (including an
 // earlier message still awaiting a reply). The fake must answer all requested
 // markers, not settle the whole batch after replying only to its first message.
-func comma31ReplyText(text string) string {
-	const prefix = "COMMA31_REPLY_"
+func tilde31ReplyText(text string) string {
+	const prefix = "TILDE31_REPLY_"
 	tokens := []string{}
 	seen := map[string]bool{}
 	for {
@@ -3547,7 +3547,7 @@ func TestManagedArchivePreservesExecutableLinksAndNativeFiles(t *testing.T) {
 
 func TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches(t *testing.T) {
 	root := t.TempDir()
-	workspace := filepath.Join(root, ".salix/sprite-home/.local/share/salix/connector-home/.comma/workspaces/session/repo")
+	workspace := filepath.Join(root, ".salix/sprite-home/.local/share/salix/connector-home/.tilde/workspaces/session/repo")
 	files := map[string]string{
 		".git/refs/heads/local":     "unpushed commit",
 		".gitignore":                "private.conf\n",
@@ -3595,7 +3595,7 @@ func TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches(t *test
 	if err := os.WriteFile(store, []byte("generated"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	other := filepath.Join(root, "project/.comma/workspaces/session/repo/build/asset.txt")
+	other := filepath.Join(root, "project/.tilde/workspaces/session/repo/build/asset.txt")
 	if err := os.MkdirAll(filepath.Dir(other), 0700); err != nil {
 		t.Fatal(err)
 	}
@@ -3650,7 +3650,7 @@ func TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches(t *test
 	if data, err := os.ReadFile(filepath.Join(restored, installation)); err != nil || string(data) != "user-patched tool" {
 		t.Fatalf("installed tool patch changed: %q, %v", data, err)
 	}
-	repo := filepath.Join(restored, ".salix/sprite-home/.local/share/salix/connector-home/.comma/workspaces/session/repo")
+	repo := filepath.Join(restored, ".salix/sprite-home/.local/share/salix/connector-home/.tilde/workspaces/session/repo")
 	for name := range files {
 		if strings.HasPrefix(name, ".dart_tool/") || strings.HasPrefix(name, ".cxx/") {
 			continue
@@ -3671,7 +3671,7 @@ func TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches(t *test
 	if _, err := os.Stat(filepath.Join(restored, ".salix/sprite-home/.local/share/salix/connector-home/.local/share/pnpm/store")); !os.IsNotExist(err) {
 		t.Fatalf("dependency store restored: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(restored, "project/.comma/workspaces/session/repo/build/asset.txt")); err != nil {
+	if _, err := os.Stat(filepath.Join(restored, "project/.tilde/workspaces/session/repo/build/asset.txt")); err != nil {
 		t.Fatalf("unrelated project data missing: %v", err)
 	}
 	home := filepath.Join(restored, ".salix/sprite-home/.local/share/salix/connector-home")

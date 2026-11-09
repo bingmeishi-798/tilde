@@ -178,7 +178,7 @@ theorem confirmed_snapshot {context : Context} {cursor : PendingRevision.Cursor}
     ∃ etag snapshot bytes,
       confirmed = .tuple [a "session_command_driver_confirmed", (Revision.Cursor.committed state etag).pack, continuation] ∧
       Lifecycle.persistable state [] = .ok (snapshot, []) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, cursor.etag] ∧ durable key etag snapshot := by
   have actual : acceptCAS context continuation (RevisionFence.resident (some saved) (a "cas_revision") result) =
       (some confirmed, .tuple [a "committed"]) := by
@@ -205,7 +205,7 @@ theorem issued_confirmation {context : Context} {cursor : PendingRevision.Cursor
     ∃ etag snapshot bytes,
       confirmed = .tuple [a "session_command_driver_confirmed", (Revision.Cursor.committed state etag).pack, continuation] ∧
       Lifecycle.persistable state [] = .ok (snapshot, []) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       (.tuple [a "cas", requestedKey, requestedBytes, requestedBase] : Term) =
         .tuple [a "cas", key, .binary bytes, cursor.etag] ∧ durable key etag snapshot := by
   rw [encode_captured] at encoded

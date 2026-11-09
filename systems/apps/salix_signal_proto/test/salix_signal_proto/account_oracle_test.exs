@@ -3,7 +3,7 @@ defmodule SalixSignalProto.AccountOracleTest do
   # (ORACLE_INTERFACE.md sections 6.2, 6.3, 6.5 and 6.12): account keys
   # (CRS-02 §7.1), usernames (CRS-02 §10) and published pre-keys (CRS-03 §4,
   # §6). Rejections are compared as accept versus reject only. Run with
-  # `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -82,7 +82,7 @@ defmodule SalixSignalProto.AccountOracleTest do
     end
 
     # ORACLE_INTERFACE.md section 5.3: each input below breaks exactly one
-    # CRS-02 rule, so Comma and the oracle must name the same rule.
+    # CRS-02 rule, so Tilde and the oracle must name the same rule.
     test "a username that breaks one rule is rejected with that rule's code", %{oracle: oracle} do
       long = String.duplicate("a", 49)
 
@@ -167,7 +167,7 @@ defmodule SalixSignalProto.AccountOracleTest do
       end
     end
 
-    property "links encrypted by Comma decrypt in the oracle and the reverse", %{oracle: oracle} do
+    property "links encrypted by Tilde decrypt in the oracle and the reverse", %{oracle: oracle} do
       check all(
               name <- map({nickname(), discriminator()}, fn {n, d} -> n <> "." <> d end),
               entropy <- binary(length: 32),
@@ -204,7 +204,7 @@ defmodule SalixSignalProto.AccountOracleTest do
   end
 
   describe "published pre-keys (CRS-03 §4, §6)" do
-    test "the oracle verifies Comma pre-key signatures and parses Comma KEM keys", %{
+    test "the oracle verifies Tilde pre-key signatures and parses Tilde KEM keys", %{
       oracle: oracle
     } do
       identity = Keys.ec_keypair()

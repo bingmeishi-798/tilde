@@ -6,7 +6,7 @@
 // runs a check the wall clock says is overdue, as after the computer slept.
 //
 // Bounds: one schedule per device (the core's), one check at a time: one an hour, and two retries after a failure.
-import { asCoreError, CoreError } from "@comma/core-kernel";
+import { asCoreError, CoreError } from "@tilde/core-kernel";
 import { Duration, Effect, Fiber, Queue, Result } from "effect";
 import type { AppUpdateValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
@@ -109,7 +109,7 @@ export class AppUpdates {
       const status = yield* ports.status;
       if (!status.configured) return "unconfigured" as const;
       if (status.error) return yield* Effect.fail(CoreError.host(status.error));
-      const productName = status.productName ?? "Comma";
+      const productName = status.productName ?? "Tilde";
       const pending = status.pendingRestart;
       if (pending) return { productName, version: pending.version, release: pending };
       const release = yield* ports.check;

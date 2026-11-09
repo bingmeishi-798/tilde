@@ -1,6 +1,6 @@
-import { uiClock } from "@comma/ui/clock";
-import { formatDate, type CommaLocale } from "@comma/i18n";
-import { asksRouter, type ChatMessage } from "@comma/core/chat";
+import { uiClock } from "@tilde/ui/clock";
+import { formatDate, type TildeLocale } from "@tilde/i18n";
+import { asksRouter, type ChatMessage } from "@tilde/core/chat";
 import { startOfLocalDay } from "./calendarDay";
 
 const CONVERSATION_TIMESTAMP_INTERVAL_MS = 60_000;
@@ -16,7 +16,7 @@ export function normalizeMessageTimestamp(createdAt: number | undefined) {
 
 export function formatConversationTimestamp(
   createdAt: number | undefined,
-  locale: CommaLocale,
+  locale: TildeLocale,
   now = uiClock.now()
 ) {
   const normalized = normalizeMessageTimestamp(createdAt);

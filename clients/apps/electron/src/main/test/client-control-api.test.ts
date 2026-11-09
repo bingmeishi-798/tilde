@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   appPreferencesSchema,
-  commaClientSettingsSchema,
-  defaultCommaClientSettings,
+  tildeClientSettingsSchema,
+  defaultTildeClientSettings,
   type AppPreferences,
   type AppPreferencesPatch,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   ClientControlApiServer,
-  createCommaClientControlRegistry,
+  createTildeClientControlRegistry,
 } from "../modules/client-control";
 import { AirDropService } from "../modules/airdrop";
 
@@ -23,7 +23,7 @@ afterEach(async () => {
   );
 });
 
-describe("Comma Main client-control API", () => {
+describe("Tilde Main client-control API", () => {
   it("routes an AirDrop send and returns actionable errors through the authenticated API", async () => {
     const harness = await createHarness();
     const operationId = "11111111-1111-4111-8111-111111111111";
@@ -52,7 +52,7 @@ describe("Comma Main client-control API", () => {
       })),
     };
     const server = await ClientControlApiServer.open({
-      registry: createCommaClientControlRegistry({
+      registry: createTildeClientControlRegistry({
         ...harness,
         airdrop: new AirDropService({ dataDir: harness.artifactRoot }),
         airdropSender: sender,
@@ -110,7 +110,7 @@ describe("Comma Main client-control API", () => {
     const deviceAccess = vi.fn(async (_workspaceId: string, allow: boolean) => ({
       allows_operations: allow,
     }));
-    const registry = createCommaClientControlRegistry({ ...harness, deviceAccess });
+    const registry = createTildeClientControlRegistry({ ...harness, deviceAccess });
     const server = await ClientControlApiServer.open({
       registry,
       token: "device-owner-token",
@@ -140,7 +140,7 @@ describe("Comma Main client-control API", () => {
     const harness = await createHarness();
     const handled: unknown[] = [];
     const server = await ClientControlApiServer.open({
-      registry: createCommaClientControlRegistry(harness),
+      registry: createTildeClientControlRegistry(harness),
       token: "mcp-token",
       mcpServers: {
         "mac-apps": async (message) => {
@@ -241,7 +241,7 @@ describe("Comma Main client-control API", () => {
                 appearance: expect.any(Object),
                 appShortcutOverrides: expect.any(Object),
                 localePreference: expect.any(Object),
-                openCommaShortcut: expect.any(Object),
+                openTildeShortcut: expect.any(Object),
               }),
             }),
           }),
@@ -401,7 +401,7 @@ describe("Comma Main client-control API", () => {
       tabId: "tab-1",
     });
 
-    // Invalid input too: the comma CLI shows no HTTP 400 body.
+    // Invalid input too: the tilde CLI shows no HTTP 400 body.
     await expect(
       harness.registry.invoke({
         api: "click",
@@ -413,7 +413,7 @@ describe("Comma Main client-control API", () => {
       issues: expect.arrayContaining([expect.objectContaining({ path: "tabId" })]),
     });
 
-    // An agent command answers with its failure, which the comma CLI shows.
+    // An agent command answers with its failure, which the tilde CLI shows.
     harness.browser.runClientAgentCommand.mockRejectedValueOnce(
       new Error("The requested in-app browser tab tab-1 is unavailable.")
     );
@@ -519,7 +519,7 @@ describe("Comma Main client-control API", () => {
 });
 
 async function createHarness() {
-  const artifactRoot = await mkdtemp(join(tmpdir(), "comma-client-control-artifacts-"));
+  const artifactRoot = await mkdtemp(join(tmpdir(), "tilde-client-control-artifacts-"));
   roots.push(artifactRoot);
   let preferenceState: AppPreferences = {
     airDropName: null,
@@ -541,9 +541,9 @@ async function createHarness() {
     update: vi.fn(async (patch: AppPreferencesPatch) => {
       const { clientSettings: clientSettingsPatch, ...topLevelPatch } = patch;
       const currentClientSettings =
-        preferenceState.clientSettings ?? structuredClone(defaultCommaClientSettings);
+        preferenceState.clientSettings ?? structuredClone(defaultTildeClientSettings);
       const nextClientSettings = clientSettingsPatch
-        ? commaClientSettingsSchema.parse({
+        ? tildeClientSettingsSchema.parse({
             ...currentClientSettings,
             ...clientSettingsPatch,
             appearance: {
@@ -575,7 +575,7 @@ async function createHarness() {
     sendClientCdpCommand: vi.fn(async () => ({ result: { value: "Linear" } })),
     runClientAgentCommand: vi.fn(async (): Promise<Record<string, unknown>> => ({})),
   };
-  const registry = createCommaClientControlRegistry({
+  const registry = createTildeClientControlRegistry({
     appPreferences,
     artifactRoot,
     browser,

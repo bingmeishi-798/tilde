@@ -25,7 +25,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
       start: {Agent, :start_link, [fn -> [] end, [name: BillingStripe.TestAPI.Recorder]]}
     })
 
-    assert {:ok, _} = BillingStripe.sync_prices(Comma.Billing.PricingV1.catalog())
+    assert {:ok, _} = BillingStripe.sync_prices(Tilde.Billing.PricingV1.catalog())
 
     on_exit(fn ->
       for key <- [
@@ -53,7 +53,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_base",
         "pi_base",
-        "comma_value_annual_v1",
+        "tilde_value_annual_v1",
         ~U[2026-09-01 00:00:00Z],
         ~U[2027-09-01 00:00:00Z]
       )
@@ -75,14 +75,14 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_upgrade",
         "pi_upgrade",
-        "comma_pro_annual_v1",
+        "tilde_pro_annual_v1",
         ~U[2026-09-16 00:00:00Z],
         ~U[2027-09-01 00:00:00Z]
       )
 
     old_line = %{
       "amount" => -1000,
-      "price" => %{"id" => price("comma_value_annual_v1")},
+      "price" => %{"id" => price("tilde_value_annual_v1")},
       "period" => upgrade["lines"]["data"] |> hd() |> Map.fetch!("period")
     }
 
@@ -135,7 +135,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_month_base",
         "pi_month_base",
-        "comma_value_v1",
+        "tilde_value_v1",
         ~U[2026-09-15 00:00:00Z],
         ~U[2026-10-15 00:00:00Z]
       )
@@ -147,14 +147,14 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_month_upgrade",
         "pi_month_upgrade",
-        "comma_pro_v1",
+        "tilde_pro_v1",
         ~U[2026-10-01 00:00:00Z],
         ~U[2026-10-15 00:00:00Z]
       )
 
     old_line = %{
       "amount" => -1000,
-      "price" => %{"id" => price("comma_value_v1")},
+      "price" => %{"id" => price("tilde_value_v1")},
       "period" => hd(upgrade["lines"]["data"])["period"]
     }
 
@@ -182,7 +182,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_year_base",
         "pi_year_base",
-        "comma_value_annual_v1",
+        "tilde_value_annual_v1",
         ~U[2026-10-31 00:00:00Z],
         ~U[2027-10-31 00:00:00Z]
       )
@@ -194,14 +194,14 @@ defmodule BillingStripe.FinancialLifecycleTest do
         account,
         "in_year_upgrade",
         "pi_year_upgrade",
-        "comma_pro_annual_v1",
+        "tilde_pro_annual_v1",
         ~U[2026-12-15 00:00:00Z],
         ~U[2027-10-31 00:00:00Z]
       )
 
     old_line = %{
       "amount" => -1000,
-      "price" => %{"id" => price("comma_value_annual_v1")},
+      "price" => %{"id" => price("tilde_value_annual_v1")},
       "period" => hd(upgrade["lines"]["data"])["period"]
     }
 
@@ -234,7 +234,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
                  account,
                  "in_dispute",
                  "pi_dispute",
-                 "comma_value_v1",
+                 "tilde_value_v1",
                  starts,
                  ends
                )
@@ -273,7 +273,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
                  other,
                  "in_lost",
                  "pi_lost",
-                 "comma_value_v1",
+                 "tilde_value_v1",
                  starts,
                  ends
                )
@@ -332,7 +332,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
         "ba_offline",
         "in_offline",
         "pi_offline",
-        "comma_value_v1",
+        "tilde_value_v1",
         ~U[2026-09-01 00:00:00Z],
         ~U[2026-10-01 00:00:00Z]
       )
@@ -346,7 +346,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
 
   test "refund before checkout remains retryable and a refunded payment never becomes spendable" do
     account = "ba_early_refund"
-    metadata = metadata(account, "comma_addon_4m", "2026-06")
+    metadata = metadata(account, "tilde_addon_4m", "2026-06")
 
     intent = %{
       "id" => "pi_early",
@@ -398,7 +398,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
       "payment_status" => "unpaid",
       "payment_intent" => "pi_boundary",
       "created" => DateTime.to_unix(~U[2026-06-30 23:59:00Z]),
-      "metadata" => metadata(account, "comma_addon_4m", "2026-06")
+      "metadata" => metadata(account, "tilde_addon_4m", "2026-06")
     }
 
     assert {:ok, _} =
@@ -428,7 +428,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
   defp invoice(account, id, pi, key, starts, ends) do
     {:ok, plan} =
       BillingCommerce.get_provider_plan(%{
-        surface: "comma",
+        surface: "tilde",
         provider: "stripe",
         provider_lookup_key: key
       })
@@ -464,7 +464,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
   defp metadata(account, code, version),
     do: %{
       "billing_account_id" => account,
-      "surface" => "comma",
+      "surface" => "tilde",
       "product_owner_type" => "workspace",
       "product_owner_id" => "wsp_" <> account,
       "package_code" => code,
@@ -493,7 +493,7 @@ defmodule BillingStripe.FinancialLifecycleTest do
   defp price(key) do
     {:ok, plan} =
       BillingCommerce.get_provider_plan(%{
-        surface: "comma",
+        surface: "tilde",
         provider: "stripe",
         provider_lookup_key: key
       })

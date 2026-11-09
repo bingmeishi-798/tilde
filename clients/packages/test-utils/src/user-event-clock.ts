@@ -11,9 +11,9 @@ type SetupOptions = NonNullable<Parameters<typeof userEvent.setup>[0]>;
  * still win.
  */
 export function stepUserEventOnTestClock() {
-  const patched = userEvent as typeof userEvent & { commaTestClock?: true };
-  if (patched.commaTestClock) return;
-  patched.commaTestClock = true;
+  const patched = userEvent as typeof userEvent & { tildeTestClock?: true };
+  if (patched.tildeTestClock) return;
+  patched.tildeTestClock = true;
   const original = { ...userEvent };
   const withClock = <T extends object | undefined>(options?: T) =>
     ({

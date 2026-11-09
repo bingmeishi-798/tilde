@@ -24,7 +24,7 @@ defmodule SalixWeb.StationRelay do
 
   @pg __MODULE__.PG
   @kind 1
-  @prefix "comma-salix-relay-v1:"
+  @prefix "tilde-salix-relay-v1:"
   @max_bytes_per_second 4 * 1024 * 1024
 
   def child_spec(_opts), do: %{id: @pg, start: {:pg, :start_link, [@pg]}}

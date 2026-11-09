@@ -478,7 +478,7 @@ defmodule BridgeForTeams.TriageContextTest do
     sha = String.duplicate("a", 64)
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "source_mode" => "historical_thread_reenactment",
       "source_authority" => %{
         "connect_id" => "imc-identity",
@@ -491,7 +491,7 @@ defmodule BridgeForTeams.TriageContextTest do
         %{
           "message_ts" => "200.002",
           "endpoint_provenance" => %{
-            "schema" => "comma.slack-endpoint-provenance.v1",
+            "schema" => "tilde.slack-endpoint-provenance.v1",
             "captured_at_ms" => 1,
             "callback_api_app_id" => "A1",
             "fast_path_bot_user_id" => "U1",
@@ -502,7 +502,7 @@ defmodule BridgeForTeams.TriageContextTest do
     }
 
     allowlist = %{
-      "schema" => "comma.triage-identity-selector.v2",
+      "schema" => "tilde.triage-identity-selector.v2",
       "provider" => "slack",
       "operation" => "clickhouse.thread_current",
       "tenant_id" => "tenant-1",
@@ -609,7 +609,7 @@ defmodule BridgeForTeams.TriageContextTest do
     end)
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "source_mode" => "historical_thread_reenactment",
       "source_authority" => %{
         "connect_id" => connect_id,
@@ -622,7 +622,7 @@ defmodule BridgeForTeams.TriageContextTest do
         %{
           "message_ts" => "200.002",
           "endpoint_provenance" => %{
-            "schema" => "comma.slack-endpoint-provenance.v1",
+            "schema" => "tilde.slack-endpoint-provenance.v1",
             "captured_at_ms" => 1,
             "callback_api_app_id" => connect["app_id"],
             "fast_path_bot_user_id" => connect["bot_user_id"],
@@ -635,7 +635,7 @@ defmodule BridgeForTeams.TriageContextTest do
     sha = String.duplicate("a", 64)
 
     allowlist = %{
-      "schema" => "comma.triage-identity-selector.v2",
+      "schema" => "tilde.triage-identity-selector.v2",
       "provider" => "slack",
       "operation" => "clickhouse.thread_current",
       "tenant_id" => connect["tenant_id"],
@@ -668,7 +668,7 @@ defmodule BridgeForTeams.TriageContextTest do
 
   test "batch knowledge lookup retains the topic before repeated short feedback" do
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => %{
         "connect_id" => "imc-native-triage",
         "connect_generation" => "generation-7",
@@ -732,7 +732,7 @@ defmodule BridgeForTeams.TriageContextTest do
     }
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => authority,
       "events" => [
         %{
@@ -812,7 +812,7 @@ defmodule BridgeForTeams.TriageContextTest do
     })
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => authority,
       "events" => [
         %{
@@ -854,7 +854,7 @@ defmodule BridgeForTeams.TriageContextTest do
     }
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => authority,
       "events" => [
         %{
@@ -876,7 +876,7 @@ defmodule BridgeForTeams.TriageContextTest do
 
     assert frozen["slack_context"] == %{
              "expression_context" => %{
-               "schema" => "comma.triage-expression-context.v1",
+               "schema" => "tilde.triage-expression-context.v1",
                "mode" => "project",
                "allow_reactions" => true,
                "allowed_emojis" =>
@@ -978,7 +978,7 @@ defmodule BridgeForTeams.TriageContextTest do
     }
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_mode" => "callback",
       "source_authority" => authority,
       "events" => [
@@ -1037,7 +1037,7 @@ defmodule BridgeForTeams.TriageContextTest do
       ] do
     test name do
       input = %{
-        "schema" => "comma.triage-input-snapshot.v1",
+        "schema" => "tilde.triage-input-snapshot.v1",
         "source_mode" => "callback",
         "source_authority" => %{
           "connect_id" => "imc-native-triage",
@@ -1074,7 +1074,7 @@ defmodule BridgeForTeams.TriageContextTest do
 
   test "a truncated member roster remains explicit in the model decision context" do
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => %{
         "connect_id" => "imc-native-triage",
         "connect_generation" => "generation-7",
@@ -1108,7 +1108,7 @@ defmodule BridgeForTeams.TriageContextTest do
 
   test "meeting source refs follow the facts, not the meetings the freeze happened to read" do
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => %{
         "connect_id" => "imc-native-triage",
         "connect_generation" => "generation-7",
@@ -1169,7 +1169,7 @@ defmodule BridgeForTeams.TriageContextTest do
       ] do
     test name do
       input = %{
-        "schema" => "comma.triage-input-snapshot.v1",
+        "schema" => "tilde.triage-input-snapshot.v1",
         "source_authority" => %{
           "connect_id" => "imc-native-triage",
           "connect_generation" => "generation-7",
@@ -1312,7 +1312,7 @@ defmodule BridgeForTeams.TriageContextTest do
     seed_trajectory_round!(project, router, authority, "prior-work-#{n}")
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "source_authority" => authority,
       "events" => [
         %{
@@ -1433,7 +1433,7 @@ defmodule BridgeForTeams.TriageContextTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,
@@ -1445,7 +1445,7 @@ defmodule BridgeForTeams.TriageContextTest do
     id = "triage-product-" <> SalixStore.Crypto.hex(run_id)
 
     payload = %{
-      "schema" => "comma.triage-product-obligation.v1",
+      "schema" => "tilde.triage-product-obligation.v1",
       "obligation_id" => id,
       "namespace" => namespace,
       "fence_key" => "test/fence/#{run_id}",

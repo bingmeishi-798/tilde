@@ -14,14 +14,14 @@ const start = Date.UTC(2099, 0, 1);
 const session = {
   apiBaseUrl,
   email: "imessage-e2e@example.com",
-  token: "comma_sess_imessage_e2e",
+  token: "tilde_sess_imessage_e2e",
   userId: "usr_imessage_e2e",
 };
 
 const corsHeaders = (origin: string | undefined) => ({
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
-    "authorization,content-type,x-comma-session-transport",
+    "authorization,content-type,x-tilde-session-transport",
   "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
   "access-control-allow-origin": origin ?? "*",
   "content-type": "application/json",
@@ -59,7 +59,7 @@ for (const { kind, input, account } of [
       relay_configured: false,
       photon_configured: true,
       shared_handle: null,
-      shared_identity: "Comma",
+      shared_identity: "Tilde",
       workspace_id: workspaceId,
       connection_active: Boolean(server.link),
       relay_online: false,
@@ -95,7 +95,7 @@ for (const { kind, input, account } of [
           workspace_id: workspaceId,
           workspace_name: "Main",
         });
-      if (url.pathname === `/v1/comma/workspaces/${workspaceId}/integrations/telegram`)
+      if (url.pathname === `/v1/tilde/workspaces/${workspaceId}/integrations/telegram`)
         return reply(200, {
           bot_url: null,
           bot_username: null,
@@ -107,7 +107,7 @@ for (const { kind, input, account } of [
           workspace_name: "Main",
         });
       if (
-        url.pathname === `/v1/comma/workspaces/${workspaceId}/integrations/imessage`
+        url.pathname === `/v1/tilde/workspaces/${workspaceId}/integrations/imessage`
       ) {
         if (request.method() === "DELETE") {
           server.disconnected += 1;
@@ -118,7 +118,7 @@ for (const { kind, input, account } of [
       }
       if (
         url.pathname ===
-        `/v1/comma/workspaces/${workspaceId}/integrations/imessage/connect`
+        `/v1/tilde/workspaces/${workspaceId}/integrations/imessage/connect`
       ) {
         if (request.method() === "DELETE") {
           server.cancelled += 1;
@@ -139,18 +139,18 @@ for (const { kind, input, account } of [
         };
         return reply(201, server.attempt);
       }
-      if (request.method() === "GET" && url.pathname === "/v1/comma/workspaces")
+      if (request.method() === "GET" && url.pathname === "/v1/tilde/workspaces")
         return reply(200, {
           data: [{ group_id: "grp_imessage_e2e", id: workspaceId, name: "Main" }],
         });
-      if (url.pathname === `/v1/comma/workspaces/${workspaceId}/agent-models`)
+      if (url.pathname === `/v1/tilde/workspaces/${workspaceId}/agent-models`)
         return route.fulfill({ body: "{}", headers, status: 404 });
       throw new Error(`Unexpected request: ${request.method()} ${url.pathname}`);
     };
 
     await page.clock.install({ time: start });
     await installBrowserTestSession(page, session);
-    await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, handle);
+    await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, handle);
     await page.goto("/#/settings");
     await page.getByRole("button", { name: "Channels" }).click();
 
@@ -173,7 +173,7 @@ for (const { kind, input, account } of [
     await field.fill("+15550000000");
     await expect(field).toHaveValue("+15550000000");
     await card.getByRole("button", { name: "Get code" }).click();
-    await expect(card).toContainText("Comma could not use this account.");
+    await expect(card).toContainText("Tilde could not use this account.");
     await shoot(page, "imessage-error");
 
     await field.fill(input);

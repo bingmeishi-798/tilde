@@ -8,7 +8,7 @@ import {
 
 async function expectWechatMark(chip: Locator) {
   await expect(chip).toHaveText("WeChat");
-  const mark = chip.locator("svg.comma-task-origin-wechat");
+  const mark = chip.locator("svg.tilde-task-origin-wechat");
   await expect(mark).toBeVisible();
   await expect(mark).toHaveCSS("color", "rgb(7, 193, 96)");
   // Central's brand glyph is fill-only: inherited outline styling must not
@@ -30,8 +30,8 @@ test("WeChat task chips render the brand mark and retain platform navigation", a
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "wechat-origin@comma.local",
-      token: "comma_sess_wechat_origin",
+      email: "wechat-origin@tilde.local",
+      token: "tilde_sess_wechat_origin",
     });
     await page.goto("/#/tasks");
     const chip = page

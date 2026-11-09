@@ -1,25 +1,26 @@
 import { arch as currentArch, platform as currentPlatform } from "node:process";
 import { resolve } from "node:path";
-import { getCommaReleaseConfig } from "../src/release-config";
+import { getTildeReleaseConfig } from "../src/release-config";
 
 export const notchBinaryName = "NotchHost";
 export const micCaptureBinaryName = "MicCaptureHost";
+export const windowsMicCaptureBinaryName = "MicCaptureHost.exe";
 export const quickChatBinaryName = "QuickChatHost";
 /** Quick Chat on Windows (native/windows/QuickChatHost), with the face it sets words in beside it. */
 export const windowsQuickChatBinaryName = "QuickChatHost.exe";
 export const windowsQuickChatFontName = "InterVariable.woff2";
 export const macAppsBinaryName = "MacAppsHost";
-export const sleepGuardBinaryName = "CommaSleepGuard";
-export const sleepGuardAddonName = "comma-sleep-guard.node";
-export const menuBarAppName = "CommaMenuBarHost";
-export const fileApplicationsAddonName = "comma-file-applications.node";
+export const sleepGuardBinaryName = "TildeSleepGuard";
+export const sleepGuardAddonName = "tilde-sleep-guard.node";
+export const menuBarAppName = "TildeMenuBarHost";
+export const fileApplicationsAddonName = "tilde-file-applications.node";
 export const notificationAuthorizationAddonName =
-  "comma-notification-authorization.node";
-export const fontFamiliesAddonName = "comma-font-families.node";
-export const keychainPasswordAddonName = "comma-keychain-password.node";
-export const cableScannerAddonName = "comma-cable-scanner.node";
-export const computerUseAppName = `${getCommaReleaseConfig().productName} Computer Use`;
-export const computerUseProductName = "CommaComputerUseDaemon";
+  "tilde-notification-authorization.node";
+export const fontFamiliesAddonName = "tilde-font-families.node";
+export const keychainPasswordAddonName = "tilde-keychain-password.node";
+export const cableScannerAddonName = "tilde-cable-scanner.node";
+export const computerUseAppName = `${getTildeReleaseConfig().productName} Computer Use`;
+export const computerUseProductName = "TildeComputerUseDaemon";
 
 /**
  * The menu-bar helper keeps the bundle id it had when it also ran Side Chat:
@@ -175,6 +176,17 @@ export function packagedSleepGuardPath(appBundle: string) {
 
 export function micCaptureHostDistPath(appDir: string) {
   return resolve(sharedMacOSNativeDistDir(appDir), micCaptureBinaryName);
+}
+
+/** The Windows microphone and recording-encoder helper (native/windows/MicCaptureHost). */
+export function windowsMicCaptureHostDistPath(
+  appDir: string,
+  arch: string = currentArch
+) {
+  return resolve(
+    platformNativeDistDir(appDir, "win32", arch),
+    windowsMicCaptureBinaryName
+  );
 }
 
 export function windowsQuickChatDistPath(appDir: string, arch: string = currentArch) {

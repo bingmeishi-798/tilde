@@ -12,10 +12,10 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, resolve } from "node:path";
-import { getCommaReleaseConfig } from "../src/release-config";
+import { getTildeReleaseConfig } from "../src/release-config";
 
 /**
- * The bundle a from-source run of Comma executes as.
+ * The bundle a from-source run of Tilde executes as.
  *
  * `electron-forge start` would run `node_modules/electron/dist/Electron.app`,
  * whose bundle id `com.github.Electron` is shared with every other checkout on
@@ -24,7 +24,7 @@ import { getCommaReleaseConfig } from "../src/release-config";
  * refuses a bundle it cannot pin down: the authorization request comes back
  * undecided without a prompt and every banner is refused. So each checkout
  * gets its own: an APFS clone of that Electron.app carrying a checkout-specific
- * bundle id, Comma's name, icon and notification sound, re-sealed ad hoc and
+ * bundle id, Tilde's name, icon and notification sound, re-sealed ad hoc and
  * registered with LaunchServices. Forge's preStart hook points
  * `ELECTRON_OVERRIDE_DIST_PATH` at it, which `electron/index.js` honours when
  * Forge locates the executable.
@@ -72,7 +72,7 @@ function plistString(plistPath: string, key: string) {
 }
 
 export async function prepareDevElectronBundle(): Promise<DevElectronBundle> {
-  const releaseConfig = getCommaReleaseConfig();
+  const releaseConfig = getTildeReleaseConfig();
   const electronPackageDir = dirname(require.resolve("electron/package.json"));
   const electronVersion = (
     JSON.parse(readFileSync(resolve(electronPackageDir, "package.json"), "utf8")) as {

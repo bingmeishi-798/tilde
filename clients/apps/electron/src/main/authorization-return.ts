@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 // Only this fixed script may run on the credential callback page.
 export const authorizationReturnScript = `
-const returnLink = document.getElementById("comma-return");
+const returnLink = document.getElementById("tilde-return");
 const closeLater = () => window.setTimeout(() => window.close(), 1500);
 returnLink?.addEventListener("click", closeLater);
 if (document.body.dataset.autoClose === "true") closeLater();

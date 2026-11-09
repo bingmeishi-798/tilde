@@ -28,10 +28,10 @@ The tool catalog only shows the paths this tenant has configured, so in most
 sessions there is no choice to make: use whichever of `composio.*` / `oauth.*`
 is present. When **both** are available:
 
-- For Comma GitHub, Linear, Notion, and Slack plugins, use connected official MCP tools when they cover the task.
+- For Tilde GitHub, Linear, Notion, and Slack plugins, use connected official MCP tools when they cover the task.
   Reuse managed OAuth credentials for API, CLI, or VM work. Check existing connections before requesting authorization.
 - For Slack, check `oauth.list_credentials` and `mcp.list` before Composio.
-  The Slack MCP uses the Comma Slack plugin's user OAuth token.
+  The Slack MCP uses the Tilde Slack plugin's user OAuth token.
   If the credential is active but MCP discovery is stale, use `mcp_manager.reconnect`, then `mcp.list`.
   If Slack rejects MCP app access, report that error. Do not request another connection unless the user asks.
 - For other services, use `composio.execute` for direct provider calls: one-shot reads,
@@ -70,7 +70,7 @@ is present. When **both** are available:
    a session wait.
 4. Post the `redirect_url` to the requester yourself through the current
    visible reply path — it is NOT delivered automatically. For an internal
-   Comma conversation, use `call(tool="im_api.internal.send_message",
+   Tilde conversation, use `call(tool="im_api.internal.send_message",
 params={...})` with `connect_id="internal"` inside params.
 5. When the user says they finished (or the wait expires), verify with
    `composio.check_connection` using the `connected_account_id`. `pending`

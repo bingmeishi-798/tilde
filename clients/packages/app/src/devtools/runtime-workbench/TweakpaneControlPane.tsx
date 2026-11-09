@@ -42,7 +42,7 @@ export function TweakpaneControlPane({
 
   return (
     <div
-      className="comma-workbench-pane"
+      className="tilde-workbench-pane"
       data-testid="runtime-workbench-tweakpane"
       ref={containerRef}
     >

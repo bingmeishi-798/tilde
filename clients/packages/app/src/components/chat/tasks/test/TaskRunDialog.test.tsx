@@ -1,8 +1,8 @@
-import type { DevicesValue, ModelsValue, ShownDevice } from "@comma/core/contract";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { flush } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, within } from "@comma/test-utils/render";
+import type { DevicesValue, ModelsValue, ShownDevice } from "@tilde/core/contract";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { TaskRunDialog } from "../TaskRunDialog";
@@ -59,7 +59,7 @@ async function open(onSwitch: (run: unknown) => Promise<unknown>) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(
     scripted.wrap(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <TaskRunDialog
           onClose={onClose}
           onSwitch={onSwitch}
@@ -69,7 +69,7 @@ async function open(onSwitch: (run: unknown) => Promise<unknown>) {
           }}
           workspaceId={WORKSPACE}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     )
   );
   await flush();
@@ -80,7 +80,7 @@ async function open(onSwitch: (run: unknown) => Promise<unknown>) {
 const options = () =>
   within(document.querySelector<HTMLElement>('[data-slot="dropdown-popover"]')!);
 
-it("lists Comma's models and each computer's under where they run, and runs the Task on the one picked", async () => {
+it("lists Tilde's models and each computer's under where they run, and runs the Task on the one picked", async () => {
   const onSwitch = vi.fn(async () => undefined);
   const { dialog, onClose, user } = await open(onSwitch);
   expect(dialog.getByTestId("task-run-current")).toHaveTextContent(

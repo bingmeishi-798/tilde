@@ -1,5 +1,5 @@
 //! Words joined as Quick Chat joins what was said (src/quick-chat-host/spoken.ts): Latin words keep a space between
-//! them, and so does an English sentence's end before the next; Chinese and a Latin word or digit get one (as Comma's
+//! them, and so does an English sentence's end before the next; Chinese and a Latin word or digit get one (as Tilde's
 //! Chinese text is written), CJK text has none.
 
 fn cjk_letter(c: char) -> bool {

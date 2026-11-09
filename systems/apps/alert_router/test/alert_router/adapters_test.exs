@@ -30,7 +30,7 @@ defmodule AlertRouter.AdaptersTest do
              "incident-123"
            ]
 
-    assert first.policy_identity == ["gcp_monitoring", "comma_alerting", "im_ingress_5xx"]
+    assert first.policy_identity == ["gcp_monitoring", "tilde_alerting", "im_ingress_5xx"]
     assert first.recovery_status == "not_applicable"
     assert first.latest =~ "持续高于"
     assert first.priority == "P2"
@@ -40,10 +40,10 @@ defmodule AlertRouter.AdaptersTest do
 
   test "the retired External Session P0 policy fails closed" do
     labels = %{
-      "comma_policy_id" => "external_session_runtime_failed",
-      "comma_priority" => "p0",
-      "comma_domain" => "availability",
-      "managed_by" => "comma_alerting",
+      "tilde_policy_id" => "external_session_runtime_failed",
+      "tilde_priority" => "p0",
+      "tilde_domain" => "availability",
+      "managed_by" => "tilde_alerting",
       "policy_version" => "v1",
       "environment" => "staging",
       "service" => "salix_agent"
@@ -62,10 +62,10 @@ defmodule AlertRouter.AdaptersTest do
           {"production", "example-prod-project"}
         ] do
       labels = %{
-        "comma_policy_id" => "task_worker_dependency_failed",
-        "comma_priority" => "p1",
-        "comma_domain" => "availability",
-        "managed_by" => "comma_alerting",
+        "tilde_policy_id" => "task_worker_dependency_failed",
+        "tilde_priority" => "p1",
+        "tilde_domain" => "availability",
+        "managed_by" => "tilde_alerting",
         "policy_version" => "v1",
         "environment" => environment,
         "service" => "salix_agent"
@@ -83,7 +83,7 @@ defmodule AlertRouter.AdaptersTest do
 
       assert event.policy_identity == [
                "gcp_monitoring",
-               "comma_alerting",
+               "tilde_alerting",
                "task_worker_dependency_failed"
              ]
 
@@ -104,15 +104,15 @@ defmodule AlertRouter.AdaptersTest do
     assert event.source_identity == [
              "alert-router.v1",
              "github_actions",
-             "AFK-surf/Comma",
-             "Comma Deployment",
+             "AFK-surf/Tilde",
+             "Tilde Deployment",
              "33753005884",
              "2"
            ]
 
     assert event.policy_identity == [
              "github_actions",
-             "AFK-surf/Comma",
+             "AFK-surf/Tilde",
              "staging_deployment_failure"
            ]
 
@@ -120,7 +120,7 @@ defmodule AlertRouter.AdaptersTest do
     assert event.state == "firing"
     assert event.priority == "P2"
     assert event.environment == "staging"
-    assert event.service == "comma_release"
+    assert event.service == "tilde_release"
     assert event.family == "deployment"
     assert event.started_at == ~U[2026-09-03 09:56:00Z]
     assert event.observed_at == ~U[2026-09-03 10:03:00Z]
@@ -132,10 +132,10 @@ defmodule AlertRouter.AdaptersTest do
            }
 
     assert event.links["incident"] ==
-             "https://github.com/AFK-surf/Comma/actions/runs/33753005884"
+             "https://github.com/AFK-surf/Tilde/actions/runs/33753005884"
 
     assert event.links["dashboard"] ==
-             "https://github.com/AFK-surf/Comma/actions/workflows/comma-deployment.yml"
+             "https://github.com/AFK-surf/Tilde/actions/workflows/tilde-deployment.yml"
   end
 
   test "GitHub redelivery is stable and each run attempt stays independent" do
@@ -176,16 +176,16 @@ defmodule AlertRouter.AdaptersTest do
 
   test "GitHub repository and run links fail closed" do
     wrong_repository =
-      put_in(github_actions_payload(), ["repository", "full_name"], "attacker/Comma")
+      put_in(github_actions_payload(), ["repository", "full_name"], "attacker/Tilde")
 
-    assert {:error, {:unapproved_github_repository, "attacker/Comma"}} =
+    assert {:error, {:unapproved_github_repository, "attacker/Tilde"}} =
              GitHubActions.normalize(wrong_repository)
 
     wrong_link =
       put_in(
         github_actions_payload(),
         ["workflow_run", "html_url"],
-        "https://github.com/AFK-surf/Comma/actions/runs/999"
+        "https://github.com/AFK-surf/Tilde/actions/runs/999"
       )
 
     assert {:error, :invalid_github_run_link} = GitHubActions.normalize(wrong_link)
@@ -209,7 +209,7 @@ defmodule AlertRouter.AdaptersTest do
              "2026-04-25T14:00:00Z"
            ]
 
-    assert first.policy_identity == ["grafana", "comma_grafana:stg_llm_logical_error"]
+    assert first.policy_identity == ["grafana", "tilde_grafana:stg_llm_logical_error"]
     assert first.service == "llm"
     assert first.evidence_values["observed"] == "13%"
   end
@@ -219,9 +219,9 @@ defmodule AlertRouter.AdaptersTest do
     # rejected at ingestion as unknown_policy: the alert fires in Grafana and
     # silently never reaches Slack. Keep the two sides in lockstep.
     for policy <- [
-          "comma_grafana:stg_meeting_runtime_lost",
-          "comma_grafana:stg_meeting_stuck_nonterminal",
-          "comma_grafana:stg_meeting_delivery_error"
+          "tilde_grafana:stg_meeting_runtime_lost",
+          "tilde_grafana:stg_meeting_stuck_nonterminal",
+          "tilde_grafana:stg_meeting_delivery_error"
         ] do
       payload =
         put_in(
@@ -236,7 +236,7 @@ defmodule AlertRouter.AdaptersTest do
       assert event.policy_identity == ["grafana", policy]
       assert event.service == "meetings"
       assert event.priority == "P2"
-      assert event.team == "comma"
+      assert event.team == "tilde"
     end
   end
 
@@ -259,13 +259,13 @@ defmodule AlertRouter.AdaptersTest do
              GCPMonitoring.normalize(wrong_owner)
 
     wrong_priority =
-      put_in(gcp_payload(), ["incident", "policy_user_labels", "comma_priority"], "p1")
+      put_in(gcp_payload(), ["incident", "policy_user_labels", "tilde_priority"], "p1")
 
     assert {:error, {:catalog_conflict, :priority, "P2", "P1"}} =
              GCPMonitoring.normalize(wrong_priority)
 
     p0_priority =
-      put_in(gcp_payload(), ["incident", "policy_user_labels", "comma_priority"], "p0")
+      put_in(gcp_payload(), ["incident", "policy_user_labels", "tilde_priority"], "p0")
 
     assert {:error, {:catalog_conflict, :priority, "P2", "P0"}} =
              GCPMonitoring.normalize(p0_priority)
@@ -313,7 +313,7 @@ defmodule AlertRouter.AdaptersTest do
              grafana_payload()
              |> put_in(
                ["alerts", Access.at(0), "annotations", "policy_id"],
-               "comma_grafana:stg_llm_ttft"
+               "tilde_grafana:stg_llm_ttft"
              )
              |> put_in(["alerts", Access.at(0), "values", "reducer"], 31.25)
              |> Grafana.normalize(~U[2026-04-25 14:13:20Z])
@@ -322,7 +322,7 @@ defmodule AlertRouter.AdaptersTest do
     assert ttft.evidence_values["threshold"] == "> 30 秒"
 
     assert {:error,
-            {:invalid_observed_value, ["grafana", "comma_grafana:stg_llm_logical_error"],
+            {:invalid_observed_value, ["grafana", "tilde_grafana:stg_llm_logical_error"],
              "not-a-number"}} =
              grafana_payload()
              |> put_in(["alerts", Access.at(0), "values", "reducer"], "not-a-number")
@@ -370,14 +370,14 @@ defmodule AlertRouter.AdaptersTest do
       put_in(
         grafana_payload(),
         ["alerts", Access.at(0), "dashboardURL"],
-        "https://afksurf.grafana.net/d/comma-staging-salix-runtime/salix-runtime?var-tenant=secret#raw"
+        "https://afksurf.grafana.net/d/tilde-staging-salix-runtime/salix-runtime?var-tenant=secret#raw"
       )
 
     assert {:ok, [grafana_event]} =
              Grafana.normalize(grafana, ~U[2026-04-25 14:13:20Z])
 
     assert grafana_event.links["dashboard"] ==
-             "https://afksurf.grafana.net/d/comma-staging-salix-runtime/salix-runtime"
+             "https://afksurf.grafana.net/d/tilde-staging-salix-runtime/salix-runtime"
   end
 
   test "Grafana notification groups are bounded before canonicalization" do

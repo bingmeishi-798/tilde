@@ -21,7 +21,7 @@ const credentials: Credentials = {
   voiceGroup: "group",
   offerUpdated: false,
 };
-const board = { id: "session-only", name: "Comma-6AD8", rssi: -50 };
+const board = { id: "session-only", name: "Tilde-6AD8", rssi: -50 };
 const network = { ssid: "Home", rssi: -40, secure: true };
 function setup() {
   const flow = new SetupFlow();
@@ -124,7 +124,7 @@ describe("Apple device setup flow", () => {
 describe("firmware codecs", () => {
   it("decodes the Apple company prefix without inventing a board model", () => {
     expect(advertisement([255, 255, 1, 1, 1, 0x6a, 0xd8])).toEqual({
-      name: "Comma-6AD8",
+      name: "Tilde-6AD8",
       state: "pairing",
     });
     expect(advertisement([1, 1, 1, 0x6a, 0xd8])).toBeNull();

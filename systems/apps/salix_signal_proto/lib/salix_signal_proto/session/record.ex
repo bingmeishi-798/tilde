@@ -3,7 +3,7 @@ defmodule SalixSignalProto.Session.Record do
   The session record for one remote address (CRS-04 §8.1): one current
   session or none, and up to 40 previous sessions, newest first.
 
-  `encode/1` and `decode/1` give a storage form. It is local to Comma and is
+  `encode/1` and `decode/1` give a storage form. It is local to Tilde and is
   not an interoperability format (CRS-03 §1).
   """
 

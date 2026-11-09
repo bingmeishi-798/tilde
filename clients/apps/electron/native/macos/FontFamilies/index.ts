@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-export const fontFamiliesAddonFileName = "comma-font-families.node";
+export const fontFamiliesAddonFileName = "tilde-font-families.node";
 
 type NativeFontFamiliesAddon = {
   familyNames(): Promise<string[]>;
@@ -37,7 +37,7 @@ function isNativeAddon(value: unknown): value is NativeFontFamiliesAddon {
 
 export function fontFamiliesCandidateBinaryPaths({
   cwd = process.cwd(),
-  environmentPath = process.env.COMMA_FONT_FAMILIES_PATH,
+  environmentPath = process.env.TILDE_FONT_FAMILIES_PATH,
   explicitPath,
   isPackaged = false,
   resourcesPath = (process as NodeJS.Process & { resourcesPath?: string })
@@ -50,7 +50,7 @@ export function fontFamiliesCandidateBinaryPaths({
   resourcesPath?: string;
 } = {}) {
   // Explicit/test and environment overrides are exclusive, as for the other
-  // Node-API addons: a binary Comma is pointed at answers alone.
+  // Node-API addons: a binary Tilde is pointed at answers alone.
   if (explicitPath) return [explicitPath];
   if (!isPackaged && environmentPath) return [environmentPath];
 
@@ -65,13 +65,13 @@ export function fontFamiliesCandidateBinaryPaths({
     resolve(cwd, "dist/native/macos", fontFamiliesAddonFileName),
     resolve(cwd, "apps/electron/dist/native/macos", fontFamiliesAddonFileName),
     ...["Debug", "Release"].flatMap((configuration) => [
-      resolve(cwd, gypOutput, configuration, "comma_font_families.node"),
+      resolve(cwd, gypOutput, configuration, "tilde_font_families.node"),
       resolve(
         cwd,
         "apps/electron",
         gypOutput,
         configuration,
-        "comma_font_families.node"
+        "tilde_font_families.node"
       ),
     ]),
   ];
@@ -100,7 +100,7 @@ export function loadFontFamiliesAddon(
   // Forge bundles Main as CommonJS, where Vite empties `import.meta`; the
   // candidate paths are absolute, so any absolute base resolves them.
   const require = createRequire(
-    resolve(process.cwd(), "comma-font-families-loader.cjs")
+    resolve(process.cwd(), "tilde-font-families-loader.cjs")
   );
   const candidates = fontFamiliesCandidateBinaryPaths({
     ...(options.binaryPath !== undefined ? { explicitPath: options.binaryPath } : {}),

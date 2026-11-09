@@ -1,7 +1,7 @@
 import {
   sessionDescriptorSchema,
   sessionPrincipalSchema,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { z } from "zod";
 
 const opaqueBearerSchema = z

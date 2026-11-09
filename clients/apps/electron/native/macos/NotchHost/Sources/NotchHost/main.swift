@@ -6,7 +6,7 @@ import SwiftUI
 struct HostCommand: Decodable {
     var id: String?
     var method: String
-    var payload: CommaNotchScenePayload?
+    var payload: TildeNotchScenePayload?
 }
 
 struct HostEvent: Encodable {
@@ -55,17 +55,17 @@ final class NotchHost {
     private var compactSideWidth: CGFloat = 156
     /// A width the reader is trying in Settings, shown once over the Task
     /// scene. AirDrop still comes first.
-    private var preview: (task: CommaNotchScenePayloadTask, sideWidth: CGFloat)?
+    private var preview: (task: TildeNotchScenePayloadTask, sideWidth: CGFloat)?
     private var previewEnd: DispatchWorkItem?
     private var running = false
     private var hasActivity = false
     private var notificationSequence = 0
-    private var currentTitle = "Comma"
+    private var currentTitle = "Tilde"
     private var currentSubtitle = "NotchKit is connected"
     private var currentDetail = "Electron can update, open, close, and pulse this SwiftUI notch surface through IPC."
-    private var currentTasks: [CommaNotchScenePayloadTask] = []
+    private var currentTasks: [TildeNotchScenePayloadTask] = []
     /// Main's AirDrop projection; while present it replaces the task scene.
-    private var currentAirDrop: CommaNotchAirDropPresentation?
+    private var currentAirDrop: TildeNotchAirDropPresentation?
     private var autoOpenedAirDropRequestID: String?
     private var listTitle = "Conversation activity"
     private var listSubtitle = "Open a conversation to inspect its latest state."
@@ -125,7 +125,7 @@ final class NotchHost {
         }
     }
 
-    private func configure(_ payload: CommaNotchScenePayload?) {
+    private func configure(_ payload: TildeNotchScenePayload?) {
         guard let width = payload?.compactSideWidth else { return }
         let sideWidth = CGFloat(width)
         guard sideWidth != compactSideWidth else { return }
@@ -140,11 +140,11 @@ final class NotchHost {
         }
     }
 
-    private func showPreview(_ payload: CommaNotchScenePayload?) {
+    private func showPreview(_ payload: TildeNotchScenePayload?) {
         guard let title = payload?.title, let width = payload?.compactSideWidth else { return }
         previewEnd?.cancel()
         preview = (
-            task: CommaNotchScenePayloadTask(
+            task: TildeNotchScenePayloadTask(
                 conversationId: "preview",
                 groupId: "preview",
                 id: "preview",
@@ -175,7 +175,7 @@ final class NotchHost {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.previewDuration, execute: end)
     }
 
-    private func apply(_ payload: CommaNotchScenePayload?, defaultActivity: Bool) {
+    private func apply(_ payload: TildeNotchScenePayload?, defaultActivity: Bool) {
         if let title = payload?.title {
             currentTitle = title
         }
@@ -208,7 +208,7 @@ final class NotchHost {
 
         let previousAirDrop = currentAirDrop?.transfer
         if let airDrop = payload?.airDrop {
-            currentAirDrop = airDrop.transfer.map(CommaNotchAirDropPresentation.init)
+            currentAirDrop = airDrop.transfer.map(TildeNotchAirDropPresentation.init)
         }
 
         controller.update(scene: makeScene())
@@ -232,7 +232,7 @@ final class NotchHost {
 
     private func makeScene() -> NotchScene {
         if let airDrop = currentAirDrop {
-            let leadingWidth = CommaNotchAirDropLeadingSlotView.width(
+            let leadingWidth = TildeNotchAirDropLeadingSlotView.width(
                 for: airDrop.transfer.title,
                 minimum: Self.airDropLeadingWidth,
                 maximum: Self.airDropMaximumLeadingWidth
@@ -245,7 +245,7 @@ final class NotchHost {
                 compactTrailingWidth: Self.airDropTrailingWidth,
                 collapsesVirtualCompactNotchWidth: true,
                 compactLeadingSlot: NotchScene.erased {
-                    CommaNotchAirDropLeadingSlotView(
+                    TildeNotchAirDropLeadingSlotView(
                         presentation: airDrop,
                         availableWidth: leadingWidth
                     )
@@ -254,7 +254,7 @@ final class NotchHost {
                 expandedLeadingSlot: NotchScene.erased { Color.clear },
                 expandedTrailingSlot: NotchScene.erased { Color.clear },
                 expandedContent: NotchScene.erased {
-                    CommaNotchAirDropExpandedView(
+                    TildeNotchAirDropExpandedView(
                         presentation: airDrop,
                         onDecide: { [weak self] accept in
                             guard let self else { return }
@@ -269,7 +269,7 @@ final class NotchHost {
                         }
                     )
                 },
-                expandedSizing: .fixed(CommaNotchAirDropExpandedView.expandedSurfaceSize())
+                expandedSizing: .fixed(TildeNotchAirDropExpandedView.expandedSurfaceSize())
             )
         }
 
@@ -363,7 +363,7 @@ final class NotchHost {
         )
     }
 
-    private func taskScene(tasks: [CommaNotchScenePayloadTask], sideWidth: CGFloat) -> NotchScene {
+    private func taskScene(tasks: [TildeNotchScenePayloadTask], sideWidth: CGFloat) -> NotchScene {
         let leadingWidth = sideWidth
         let trailingWidth = max(Self.compactTrailingMinimumWidth, (sideWidth / 2).rounded())
         return NotchScene(
@@ -374,14 +374,14 @@ final class NotchHost {
             compactTrailingWidth: trailingWidth,
             collapsesVirtualCompactNotchWidth: true,
             compactLeadingSlot: NotchScene.erased {
-                CommaNotchActivityLeadingSlotView(
+                TildeNotchActivityLeadingSlotView(
                     tasks: tasks,
                     notificationSequence: notificationSequence,
                     availableWidth: leadingWidth
                 )
             },
             compactTrailingSlot: NotchScene.erased {
-                CommaNotchActivityTrailingSlotView(
+                TildeNotchActivityTrailingSlotView(
                     count: tasks.count,
                     availableWidth: trailingWidth
                 )
@@ -389,7 +389,7 @@ final class NotchHost {
             expandedLeadingSlot: NotchScene.erased { Color.clear },
             expandedTrailingSlot: NotchScene.erased { Color.clear },
             expandedContent: NotchScene.erased {
-                CommaNotchTasksView(
+                TildeNotchTasksView(
                     tasks: tasks,
                     listTitle: listTitle,
                     listSubtitle: listSubtitle,
@@ -405,7 +405,7 @@ final class NotchHost {
                 )
             },
             expandedSizing: .fixed(
-                CommaNotchTasksView.expandedSurfaceSize(taskCount: tasks.count)
+                TildeNotchTasksView.expandedSurfaceSize(taskCount: tasks.count)
             )
         )
     }

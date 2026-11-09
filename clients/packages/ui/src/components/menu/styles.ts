@@ -33,10 +33,10 @@ export const menuItemClasses = {
   destructive: "text-error-primary",
   leading: "flex min-w-0 flex-1 items-center gap-md",
   leadingTile: "flex min-w-0 flex-col items-center justify-center gap-xs",
-  icon: "comma-icon-slot flex size-xl shrink-0 items-center justify-center [&_svg]:size-full",
+  icon: "tilde-icon-slot flex size-xl shrink-0 items-center justify-center [&_svg]:size-full",
   iconSidebar: "text-sidebar-icon-primary",
   iconTile:
-    "comma-icon-slot flex size-2xl shrink-0 items-center justify-center [&_svg]:size-full",
+    "tilde-icon-slot flex size-2xl shrink-0 items-center justify-center [&_svg]:size-full",
   iconHovered: "text-fg-secondary",
   label: "min-w-0 flex-1 truncate",
   labelTile: "min-w-0 text-center",

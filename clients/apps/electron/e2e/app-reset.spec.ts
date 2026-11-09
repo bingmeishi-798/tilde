@@ -89,21 +89,21 @@ function mainState(app: ElectronApplication) {
 /** The app's open main window (a reset keeps it), once it shows no one signed in. */
 async function signedOutMainWindow(app: ElectronApplication) {
   const page = await loadedMainWindow(app);
-  await expect(page.getByRole("heading", { name: "Welcome to Comma" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Tilde" })).toBeVisible();
   return page;
 }
 
 const started = (app: ElectronApplication) =>
   app.evaluate(() =>
     (
-      globalThis as unknown as { commaE2eCore: { started(): Promise<void> } }
-    ).commaE2eCore.started()
+      globalThis as unknown as { tildeE2eCore: { started(): Promise<void> } }
+    ).tildeE2eCore.started()
   );
 
 // A reset must leave nothing of what ran before it: what Main holds after a reset is what it holds after a launch.
 test("a reset leaves Main holding what a fresh launch holds", async () => {
   const stub = await startChatSmokeStub();
-  const directory = await mkdtemp(join(tmpdir(), "comma-app-reset-e2e-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-app-reset-e2e-"));
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...env } = process.env;
   const app = await electron.launch({
     args: [
@@ -112,7 +112,7 @@ test("a reset leaves Main holding what a fresh launch holds", async () => {
       `--user-data-dir=${join(directory, "profile")}`,
     ],
     cwd: electronAppDir,
-    env: { ...env, COMMA_API_BASE_URL: stub.baseUrl, NODE_ENV: "test" },
+    env: { ...env, TILDE_API_BASE_URL: stub.baseUrl, NODE_ENV: "test" },
   });
   try {
     let mainWindow = await signedOutMainWindow(app);
@@ -124,7 +124,7 @@ test("a reset leaves Main holding what a fresh launch holds", async () => {
       // Use the app: sign in, open a second window, open Settings.
       await mainWindow.evaluate(
         (userId) =>
-          window.commaNative!.appPreferences.update({
+          window.tildeNative!.appPreferences.update({
             clientSettings: { onboardingCompletedUserIds: [userId] },
             notificationSound: false,
           }),
@@ -132,7 +132,7 @@ test("a reset leaves Main holding what a fresh launch holds", async () => {
       );
       await mainWindow
         .getByRole("textbox", { name: "Email", exact: true })
-        .fill("smoke@comma.local");
+        .fill("smoke@tilde.local");
       await mainWindow.getByRole("button", { name: "Continue with email" }).click();
       await mainWindow
         .getByRole("textbox", { name: /verification code/i })
@@ -143,17 +143,17 @@ test("a reset leaves Main holding what a fresh launch holds", async () => {
       await mainWindow.evaluate(() =>
         (
           window as unknown as {
-            commaNative: {
+            tildeNative: {
               windows: { create(input: { route: string }): Promise<unknown> };
             };
           }
-        ).commaNative.windows.create({ route: "/" })
+        ).tildeNative.windows.create({ route: "/" })
       );
 
       await app.evaluate(() =>
         (
-          globalThis as unknown as { commaE2eCore: { reset(): Promise<void> } }
-        ).commaE2eCore.reset()
+          globalThis as unknown as { tildeE2eCore: { reset(): Promise<void> } }
+        ).tildeE2eCore.reset()
       );
       await started(app);
       mainWindow = await signedOutMainWindow(app);

@@ -1,8 +1,8 @@
 defmodule BridgeForTeams.ReleaseMigrationE2ETest do
   @moduledoc """
-  Release migration coverage for the repo lifecycle used by `bin/comma eval`.
+  Release migration coverage for the repo lifecycle used by `bin/tilde eval`.
 
-  The Comma deployment job starts repos temporarily with `Ecto.Migrator.with_repo/2`.
+  The Tilde deployment job starts repos temporarily with `Ecto.Migrator.with_repo/2`.
   Progressive organization reconciliation is deliberately absent from this
   release entrypoint and is covered by canonical organization-write tests.
   """
@@ -21,7 +21,7 @@ defmodule BridgeForTeams.ReleaseMigrationE2ETest do
       Ecto.Adapters.SQL.query!(Repo, "SELECT 1", [])
 
       assert SystemsObservability.scrape() =~
-               ~s(comma_system_db_queries_total{component="bridge_for_teams",operation="query",outcome="ok",repo="bft"})
+               ~s(tilde_system_db_queries_total{component="bridge_for_teams",operation="query",outcome="ok",repo="bft"})
     end)
   end
 

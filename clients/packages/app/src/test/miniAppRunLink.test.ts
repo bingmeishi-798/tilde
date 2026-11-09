@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from "vitest";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { installMiniAppRunLinkClicks } from "../miniAppRunLink";
 import {
   openNativePlatformExternalUrl,
@@ -8,7 +8,7 @@ import {
 } from "../nativePlatformActions";
 
 const { error } = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock("@comma/ui/components/toast", () => ({ toast: { error } }));
+vi.mock("@tilde/ui/components/toast", () => ({ toast: { error } }));
 afterEach(() => {
   window.location.hash = "";
   document.body.innerHTML = "";
@@ -19,7 +19,7 @@ it("opens clicked run links in the current router before ordinary handlers", () 
   const cleanup = installMiniAppRunLinkClicks(document);
   const external = vi.fn();
   const anchor = document.createElement("a");
-  anchor.href = "https://app-staging.comma.surf/#/apps/other/app/run";
+  anchor.href = "http://127.0.0.1:8080/#/apps/other/app/run";
   anchor.target = "_blank";
   anchor.addEventListener("click", external);
   document.body.append(anchor);
@@ -40,10 +40,10 @@ it("opens clicked run links in the current router before ordinary handlers", () 
 it("routes programmatic web opens and reports malformed addresses", async () => {
   installNativeBridgeMock({ platform: "web" });
   const open = vi.spyOn(window, "open").mockReturnValue(null);
-  await openNativePlatformExternalUrl("https://app.comma.surf/#/apps/remote/app/run");
+  await openNativePlatformExternalUrl("http://127.0.0.1:8080/#/apps/remote/app/run");
   expect(window.location.hash).toBe("#/apps/remote/app/run");
   expect(open).not.toHaveBeenCalled();
-  await openNativePlatformExternalUrl("https://app.comma.surf/#/apps/remote/run");
+  await openNativePlatformExternalUrl("http://127.0.0.1:8080/#/apps/remote/run");
   expect(error).toHaveBeenCalledOnce();
   expect(open).not.toHaveBeenCalled();
 });
@@ -52,7 +52,7 @@ it("closes a reserved popup when an asynchronous result is an App", async () => 
   const popup = { close: vi.fn(), location: { href: "about:blank" }, opener: null };
   vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
   await openNativePlatformExternalUrlFromUserAction(
-    async () => "https://app.comma.surf/#/apps/w/a/run"
+    async () => "http://127.0.0.1:8080/#/apps/w/a/run"
   );
   expect(popup.close).toHaveBeenCalledOnce();
   expect(popup.location.href).toBe("about:blank");

@@ -1,6 +1,6 @@
 // The Markdown a chat message carries (`ChatMessage.markdown`): the parsed document as a compact tree, so no client
 // parses a message itself. Text is itself; any other node is `[kind, children?, attributes?]`, its attributes only
-// what tells it apart (no source text, no default values). An application element is `["comma-inline",
+// what tells it apart (no source text, no default values). An application element is `["tilde-inline",
 // { key }]`, the key naming the message part it stands for (`elementKey`). Measured on real replies the tree is about
 // as long as the text it came from.
 //
@@ -64,7 +64,7 @@ export function toMarkdownTree(
 
 function toTreeNode(node: MarkdownNode): MarkdownTreeNode {
   if (node.type === "text") return typeof node.content === "string" ? node.content : "";
-  if (node.commaTrustedInline === true)
+  if (node.tildeTrustedInline === true)
     return [trustedInlineTag, { key: markdownNodeAttribute(node, "data-key") ?? "" }];
   const attributes: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(node)) {
@@ -131,7 +131,7 @@ function fromTreeNode(node: MarkdownTreeNode): MarkdownNode {
   if (type === trustedInlineTag) {
     const key = typeof attributes.key === "string" ? attributes.key : "";
     return {
-      commaTrustedInline: true,
+      tildeTrustedInline: true,
       attrs: [["data-key", key]],
       autoClosed: false,
       children: [],

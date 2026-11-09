@@ -8,12 +8,12 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# A source archive, kept in COMMA_TOOL_CACHE when CI provides one: the office
+# A source archive, kept in TILDE_TOOL_CACHE when CI provides one: the office
 # runners take minutes to fetch it from GitHub, longer than a pull request job.
 function(verified_kernel_source name url)
-  if(DEFINED ENV{COMMA_TOOL_CACHE})
+  if(DEFINED ENV{TILDE_TOOL_CACHE})
     string(SHA256 key "${url}")
-    set(archive "$ENV{COMMA_TOOL_CACHE}/verified-kernel-${name}-${key}.tar.gz")
+    set(archive "$ENV{TILDE_TOOL_CACHE}/verified-kernel-${name}-${key}.tar.gz")
     if(NOT EXISTS "${archive}")
       string(RANDOM partial)
       file(DOWNLOAD "${url}" "${archive}.${partial}" STATUS status)

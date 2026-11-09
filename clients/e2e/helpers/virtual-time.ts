@@ -87,11 +87,11 @@ type PageClock = {
 
 declare global {
   interface Window {
-    commaVirtualTime?: PageClock;
-    commaVirtualTimeShims?: boolean;
-    commaPendingMessages?: { count: number; idle: (() => void)[] };
-    commaNativeFrame?: typeof requestAnimationFrame;
-    commaAnimationFrame?: () => void;
+    tildeVirtualTime?: PageClock;
+    tildeVirtualTimeShims?: boolean;
+    tildePendingMessages?: { count: number; idle: (() => void)[] };
+    tildeNativeFrame?: typeof requestAnimationFrame;
+    tildeAnimationFrame?: () => void;
   }
 }
 
@@ -118,7 +118,7 @@ export async function installVirtualTime(
     for (const each of attached.keys()) {
       if (each.isClosed()) attached.delete(each);
       else
-        await each.evaluate((always) => window.commaVirtualTime?.render(always), force);
+        await each.evaluate((always) => window.tildeVirtualTime?.render(always), force);
     }
   };
   const run = async (ms: number) => {
@@ -154,7 +154,7 @@ export async function installVirtualTime(
       await context.clock.resume();
     },
     now: () =>
-      page.evaluate(() => performance.now() - (window.commaVirtualTime?.start ?? 0)),
+      page.evaluate(() => performance.now() - (window.tildeVirtualTime?.start ?? 0)),
   };
   await time.attach(page);
   return time;
@@ -201,11 +201,11 @@ async function attachPage(page: Page) {
 }
 
 export function markAttached(attached: boolean) {
-  if (window.commaVirtualTime) window.commaVirtualTime.attached = attached;
+  if (window.tildeVirtualTime) window.tildeVirtualTime.attached = attached;
 }
 
 export function keepNativeFrame() {
-  window.commaNativeFrame ??= window.requestAnimationFrame.bind(window);
+  window.tildeNativeFrame ??= window.requestAnimationFrame.bind(window);
 }
 
 /**
@@ -215,9 +215,9 @@ export function keepNativeFrame() {
  * Install the fake clock first.
  */
 export function runFramesOnTestClock() {
-  if (window.commaVirtualTime) return;
+  if (window.tildeVirtualTime) return;
   const farTimeMs = 24 * 60 * 60 * 1000;
-  const nativeFrame = window.commaNativeFrame;
+  const nativeFrame = window.tildeNativeFrame;
   if (!nativeFrame) throw new Error("The real frame callback was not kept");
   const requestFrame = window.requestAnimationFrame.bind(window);
   let callbacks = new Map<number, FrameRequestCallback>();
@@ -235,7 +235,7 @@ export function runFramesOnTestClock() {
       // Work posted on this window's message channels (React's scheduler)
       // finishes, then a real frame shows what it changed. Bounded, in case
       // the page keeps changing itself.
-      const messages = window.commaPendingMessages;
+      const messages = window.tildePendingMessages;
       const idle = () =>
         !messages || messages.count === 0
           ? Promise.resolve()
@@ -256,10 +256,10 @@ export function runFramesOnTestClock() {
     stop() {
       stopped = true;
       changes.disconnect();
-      delete window.commaVirtualTime;
+      delete window.tildeVirtualTime;
     },
   };
-  window.commaVirtualTime = clock;
+  window.tildeVirtualTime = clock;
   changes.observe(document, {
     attributes: true,
     characterData: true,
@@ -272,8 +272,8 @@ export function runFramesOnTestClock() {
   // Animation start times between the two: a start time read or written
   // against `document.timeline.currentTime` then means what it means in a
   // browser. Patched once per window; it follows the current clock.
-  if (!window.commaVirtualTimeShims) {
-    window.commaVirtualTimeShims = true;
+  if (!window.tildeVirtualTimeShims) {
+    window.tildeVirtualTimeShims = true;
 
     const timelineTime = Object.getOwnPropertyDescriptor(
       AnimationTimeline.prototype,
@@ -287,8 +287,8 @@ export function runFramesOnTestClock() {
     // In the page: this script cannot reach module scope.
     // oxlint-disable-next-line unicorn/consistent-function-scoping
     const attachedClock = (timeline: AnimationTimeline | null) =>
-      timeline === document.timeline && window.commaVirtualTime?.attached
-        ? window.commaVirtualTime
+      timeline === document.timeline && window.tildeVirtualTime?.attached
+        ? window.tildeVirtualTime
         : undefined;
     // An animation the page or the test plays, pauses, seeks or ends has
     // events and style for the next real frame.
@@ -308,7 +308,7 @@ export function runFramesOnTestClock() {
         configurable: true,
         writable: true,
         value(this: Animation, ...args: unknown[]) {
-          if (window.commaVirtualTime) window.commaVirtualTime.dirty = true;
+          if (window.tildeVirtualTime) window.tildeVirtualTime.dirty = true;
           return call.apply(this, args);
         },
       });
@@ -323,7 +323,7 @@ export function runFramesOnTestClock() {
         return currentTime.get!.call(this);
       },
       set(this: Animation, value: CSSNumberish | null) {
-        if (window.commaVirtualTime) window.commaVirtualTime.dirty = true;
+        if (window.tildeVirtualTime) window.tildeVirtualTime.dirty = true;
         currentTime.set!.call(this, value);
       },
     });
@@ -348,7 +348,7 @@ export function runFramesOnTestClock() {
           : Math.round((Number(value) + offset(current)) * 1000) / 1000;
       },
       set(this: Animation, value: CSSNumberish | null) {
-        if (window.commaVirtualTime) window.commaVirtualTime.dirty = true;
+        if (window.tildeVirtualTime) window.tildeVirtualTime.dirty = true;
         const current = attachedClock(this.timeline);
         startTime.set!.call(
           this,
@@ -364,11 +364,11 @@ export function runFramesOnTestClock() {
     clock.frameTime = now;
     // A clock that holds the animations moves them first, as a browser updates
     // animations before it runs the frame callbacks.
-    window.commaAnimationFrame?.();
+    window.tildeAnimationFrame?.();
     if (clock.attached && elapsed > 0) {
       for (const animation of document.getAnimations()) {
         if (
-          window.commaHeldAnimations?.has(animation) ||
+          window.tildeHeldAnimations?.has(animation) ||
           animation.playState !== "running" ||
           animation.timeline !== document.timeline ||
           animation.currentTime === null
@@ -421,9 +421,9 @@ export function runFramesOnTestClock() {
  * page's scripts run (an init script, or a Vitest browser setup file).
  */
 export function trackPageMessages() {
-  if (window.commaPendingMessages) return;
+  if (window.tildePendingMessages) return;
   const messages = { count: 0, idle: [] as (() => void)[] };
-  window.commaPendingMessages = messages;
+  window.tildePendingMessages = messages;
   const partners = new WeakMap<MessagePort, MessagePort>();
   const listening = new WeakSet<MessagePort>();
   const NativeChannel = window.MessageChannel;

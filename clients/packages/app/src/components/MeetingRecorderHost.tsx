@@ -1,11 +1,11 @@
 import { useApplicationMenu } from "./application-menu/useApplicationMenu";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useCall } from "@comma/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useCall } from "@tilde/core-client";
 import {
   DraggableRecorder,
   MeetingRecordingBlock,
-} from "@comma/ui/components/meeting-recorder";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/meeting-recorder";
+import { toast } from "@tilde/ui/components/toast";
 import { useEffect, useRef } from "react";
 import { useMeetingRecorder } from "./useMeetingRecorder";
 import { useRecordingFileActions } from "./useRecordingFileActions";
@@ -16,7 +16,7 @@ export function MeetingRecorderHost({
 }: { containment?: HTMLElement | null | undefined } = {}) {
   const { state, action, error } = useMeetingRecorder();
   const { showSaved } = useRecordingFileActions();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const visible = state.clientVisible;
   const shownReceipt = useRef<string | undefined>(undefined);

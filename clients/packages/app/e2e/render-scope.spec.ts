@@ -43,16 +43,16 @@ test("a change renders the conversation it is of, not the Home retained beside i
     workspaceTranscript: transcript,
   });
   try {
-    await installReactRenderCounter(page, "data-comma-surface-paused");
+    await installReactRenderCounter(page, "data-tilde-surface-paused");
     await page.setViewportSize({ width: 1600, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "render-scope@comma.local",
-      token: "comma_sess_render_scope",
+      email: "render-scope@tilde.local",
+      token: "tilde_sess_render_scope",
     });
     await page.goto("/");
     await expect(
-      page.locator(".comma-home-chat [data-message-id='render-scope-assistant-3']")
+      page.locator(".tilde-home-chat [data-message-id='render-scope-assistant-3']")
     ).toBeVisible();
 
     await page.getByRole("link", { name: "Tasks", exact: true }).click();
@@ -62,7 +62,7 @@ test("a change renders the conversation it is of, not the Home retained beside i
       .filter({ hasText: chatSmokeTaskConversation.title })
       .click();
     await expect(page.getByTestId("task-conversation-status").first()).toBeVisible();
-    await expect(page.locator("[data-comma-surface-paused]")).toBeAttached();
+    await expect(page.locator("[data-tilde-surface-paused]")).toBeAttached();
 
     // The Task's conversation moves while it is shown: it renders, and the Home retained behind it does not.
     const update = await reactRenderWork(page, async () => {
@@ -74,7 +74,7 @@ test("a change renders the conversation it is of, not the Home retained beside i
       await expect(page.getByText("The rollout finished.")).toBeVisible();
     });
     expect(update.elements).toBeGreaterThan(0);
-    expect(update.keys["data-comma-surface-paused"]).toEqual([]);
+    expect(update.keys["data-tilde-surface-paused"]).toEqual([]);
   } finally {
     await stub.close();
   }
@@ -97,8 +97,8 @@ test("a streamed chunk renders the reply, not the composer or Home's rails", asy
     await page.setViewportSize({ width: 1600, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "render-scope-stream@comma.local",
-      token: "comma_sess_render_scope_stream",
+      email: "render-scope-stream@tilde.local",
+      token: "tilde_sess_render_scope_stream",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });

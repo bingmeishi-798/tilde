@@ -1,6 +1,6 @@
 import { useState } from "react";
 import userEvent from "@testing-library/user-event";
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { Dropdown } from "../Dropdown";
 import {
@@ -120,7 +120,7 @@ describe("Dropdown", () => {
 
   it("reads the overlay safe-top custom property from the trigger", () => {
     const trigger = document.createElement("button");
-    trigger.style.setProperty("--comma-overlay-safe-top", "2.75rem");
+    trigger.style.setProperty("--tilde-overlay-safe-top", "2.75rem");
     document.body.append(trigger);
     expect(readOverlaySafeTopPx(trigger)).toBe(44);
     trigger.remove();
@@ -269,7 +269,7 @@ describe("Dropdown", () => {
 
     expect(trigger).toHaveClass(selectRowHeightClassName.sm, "pointer-events-none");
     expect(trigger).toHaveClass("opacity-0");
-    expect(trigger.querySelector('[data-comma-icon=""]')).not.toHaveClass("rotate-180");
+    expect(trigger.querySelector('[data-tilde-icon=""]')).not.toHaveClass("rotate-180");
     expect(trigger.querySelector('[data-slot="dropdown-row-content"]')).toHaveClass(
       "w-full",
       "gap-md"
@@ -298,7 +298,7 @@ describe("Dropdown", () => {
     expect(
       selectedContent?.querySelector('[data-slot="dropdown-row-indicator"]')
     ).toHaveClass("size-5");
-    expect(selectedContent?.querySelector('[data-comma-icon=""]')).toHaveClass(
+    expect(selectedContent?.querySelector('[data-tilde-icon=""]')).toHaveClass(
       "size-5"
     );
     expect(popover).toHaveClass(
@@ -348,16 +348,16 @@ describe("Dropdown", () => {
     );
     const englishOption = screen.getByRole("option", { name: "English" });
     expect(englishOption).toHaveAttribute("data-selected", "true");
-    expect(englishOption.querySelector('[data-comma-icon=""]')).toHaveClass("size-5");
+    expect(englishOption.querySelector('[data-tilde-icon=""]')).toHaveClass("size-5");
     expect(
       screen
         .getByRole("option", { name: "Auto detect" })
-        .querySelector('[data-comma-icon=""]')
+        .querySelector('[data-tilde-icon=""]')
     ).not.toBeNull();
     expect(
       screen
         .getByRole("option", { name: "Auto detect" })
-        .querySelector('[data-comma-icon=""]')
+        .querySelector('[data-tilde-icon=""]')
     ).toHaveClass("opacity-0", "blur-[4px]", "scale-[0.25]");
     expect(getSelectPopoverOffset("sm", 1) - getSelectPopoverOffset("sm", 0)).toBe(
       -selectItemHeight.sm
@@ -530,7 +530,7 @@ describe("Dropdown", () => {
     expect(
       scrollDownHotArea?.querySelector('[data-slot="dropdown-scroll-down-hit"]')
     ).toHaveClass("pointer-events-none");
-    expect(scrollDownHotArea?.querySelector('[data-comma-icon=""]')).toHaveClass(
+    expect(scrollDownHotArea?.querySelector('[data-tilde-icon=""]')).toHaveClass(
       "size-5"
     );
 
@@ -726,7 +726,7 @@ describe("Dropdown", () => {
     expect(
       screen
         .getByRole("option", { name: "Default" })
-        .querySelector('[data-comma-icon=""]')
+        .querySelector('[data-tilde-icon=""]')
     ).toHaveClass("opacity-100");
     expect(
       screen

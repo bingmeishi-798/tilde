@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { StationTasksValue } from "../src/contract.ts";
 import {
@@ -12,8 +12,8 @@ import {
 } from "../src/testing/index.ts";
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
-const stationTasks = "/v1/comma/groups/g/station-tasks";
-const events = "/v1/comma/groups/g/conversations/events";
+const stationTasks = "/v1/tilde/groups/g/station-tasks";
+const events = "/v1/tilde/groups/g/conversations/events";
 
 /** `s` seconds into a day, in Unix milliseconds. */
 const at = (s: number) => 1_800_000_000_000 + s * 1_000;
@@ -38,8 +38,8 @@ const row = (thread: string, extra: Record<string, unknown> = {}) => ({
 function setup(host = new FakeHost()) {
   let answer: (request: SeenRequest) => unknown = () =>
     json(200, { tasks: [row("7")] });
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
-  host.api.on("GET", "/v1/comma/groups/g/conversations", json(200, { data: [] }));
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/groups/g/conversations", json(200, { data: [] }));
   host.api.on("GET", stationTasks, (request: SeenRequest) => answer(request));
   host.api.onStream(events);
   const core = startTestCore(host);
@@ -114,7 +114,7 @@ describe("the Tasks a workspace's stations host", () => {
     const t = setup();
     t.host.api.on(
       "GET",
-      "/v1/comma/groups/g/conversations",
+      "/v1/tilde/groups/g/conversations",
       json(200, {
         data: [
           {
@@ -154,7 +154,7 @@ describe("the Tasks a workspace's stations host", () => {
       title: "Task 7",
       // In a Task's words: at work.
       status: "active",
-      unsupported: ["comma"],
+      unsupported: ["tilde"],
       host: {
         station: "a".repeat(64),
         thread: "7",
@@ -188,7 +188,7 @@ describe("the Tasks a workspace's stations host", () => {
   it("stops reading them for a task list once it is no longer shown", async () => {
     const t = setup();
     let reached = false;
-    t.host.api.on("GET", "/v1/comma/workspaces", () =>
+    t.host.api.on("GET", "/v1/tilde/workspaces", () =>
       reached ? json(200, { data: [workspace] }) : json(503, { error: "unavailable" })
     );
     t.answer(() => json(503, { error: "unavailable" }));
@@ -211,16 +211,16 @@ describe("the Tasks a workspace's stations host", () => {
     const stations = new FakeStations(() => host.time!.now());
     host.stationMesh = { ...stations.ports, alwaysLinked: true };
     host.api
-      .on("GET", "/v1/comma/stations/me", {
+      .on("GET", "/v1/tilde/stations/me", {
         user: { id: "u", email: "ann@x", name: "Ann" },
         workspaces: [{ id: "wsp", name: "Work", role: "owner" }],
         relay_urls: [],
       })
-      .on("GET", "/v1/comma/workspaces/wsp/stations", {
+      .on("GET", "/v1/tilde/workspaces/wsp/stations", {
         stations: [{ id: "a".repeat(64), name: "Studio", version: "1", online: true }],
       })
-      .onStream("/v1/comma/workspaces/wsp/stations/events")
-      .on("POST", "/v1/comma/workspaces/wsp/station-credential", () => json(503, {}));
+      .onStream("/v1/tilde/workspaces/wsp/stations/events")
+      .on("POST", "/v1/tilde/workspaces/wsp/station-credential", () => json(503, {}));
     const t = setup(host);
     const shown = t.watch({ topic: "stationTasks", workspace: "wsp" });
     await t.time.pass(100);

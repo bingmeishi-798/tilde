@@ -1,5 +1,5 @@
-import { cx } from "@comma/ui/components/utils";
-import { FileIcon } from "@comma/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
+import { FileIcon } from "@tilde/ui/components/icons";
 import { driveFileKind, type DriveFile } from "./driveStore";
 import { useDriveObjectUrl } from "./useDriveObjectUrl";
 

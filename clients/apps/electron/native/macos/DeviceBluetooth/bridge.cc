@@ -2,7 +2,7 @@
 #include <string>
 #include <unordered_map>
 
-extern "C" void comma_ble_request(int32_t, const char *, const char *, void (*)(int32_t, const char *, const char *));
+extern "C" void tilde_ble_request(int32_t, const char *, const char *, void (*)(int32_t, const char *, const char *));
 namespace {
 struct Answer { int32_t id; std::string json; std::string error; };
 napi_threadsafe_function replies = nullptr;
@@ -39,11 +39,11 @@ napi_value Call(napi_env env, napi_callback_info info) {
   }
   napi_value promise; napi_deferred deferred; napi_create_promise(env, &deferred, &promise);
   const int32_t id = ++next; waiting.emplace(id, deferred);
-  auto op = Text(env, args[0]); auto json = Text(env, args[1]); comma_ble_request(id, op.c_str(), json.c_str(), Reply);
+  auto op = Text(env, args[0]); auto json = Text(env, args[1]); tilde_ble_request(id, op.c_str(), json.c_str(), Reply);
   return promise;
 }
 napi_value Init(napi_env env, napi_value exports) {
-  napi_value name; napi_create_string_utf8(env, "Comma device Bluetooth", NAPI_AUTO_LENGTH, &name);
+  napi_value name; napi_create_string_utf8(env, "Tilde device Bluetooth", NAPI_AUTO_LENGTH, &name);
   napi_create_threadsafe_function(env, nullptr, nullptr, name, 128, 1, nullptr, nullptr, nullptr, Deliver, &replies);
   napi_unref_threadsafe_function(env, replies);
   napi_value call; napi_create_function(env, "call", NAPI_AUTO_LENGTH, Call, nullptr, &call); napi_set_named_property(env, exports, "call", call);

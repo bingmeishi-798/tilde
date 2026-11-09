@@ -1,5 +1,5 @@
-import "@comma/ui/styles.css";
-import "../../../../../packages/app/src/components/commaAppearance.css";
+import "@tilde/ui/styles.css";
+import "../../../../../packages/app/src/components/tildeAppearance.css";
 
 import {
   ScrollArea,
@@ -61,7 +61,7 @@ function ScrollAreaFixture() {
           "[data-slot='scroll-area-scrollbar'][data-axis='vertical']"
         );
         const endBlurLayer = getFixtureElement<HTMLElement>(
-          "[data-slot='scroll-area-edge-blur-end'] .comma-scroll-area__edge-blur-layer:last-child"
+          "[data-slot='scroll-area-edge-blur-end'] .tilde-scroll-area__edge-blur-layer:last-child"
         );
         const endBlur = getFixtureElement<HTMLElement>(
           "[data-slot='scroll-area-edge-blur-end']"
@@ -69,7 +69,7 @@ function ScrollAreaFixture() {
 
         return {
           blurLayerCount: document.querySelectorAll(
-            ".comma-scroll-area__edge-blur-layer"
+            ".tilde-scroll-area__edge-blur-layer"
           ).length,
           edgeBlur: root.dataset.edgeBlur,
           edgeEndVisible: root.dataset.edgeEndVisible,
@@ -201,7 +201,7 @@ function NestedAreasFixture() {
 
 function StyleInvalidationFixture() {
   useEffect(() => {
-    document.documentElement.dataset.commaPointerCursors = "true";
+    document.documentElement.dataset.tildePointerCursors = "true";
   }, []);
   return (
     <section>
@@ -233,7 +233,7 @@ function StyleInvalidationFixture() {
         <span style={{ cursor: "text" }}>Disabled parent</span>
       </button>
       <button>
-        <span data-comma-functional-cursor style={{ cursor: "col-resize" }}>
+        <span data-tilde-functional-cursor style={{ cursor: "col-resize" }}>
           Resize
         </span>
       </button>

@@ -16,7 +16,7 @@ import { prepareTypecheckCache } from "./prepare-typecheck-cache";
 const compiler = getExePath();
 
 it("checks changed, added, and removed inputs after restoring a referenced build", () => {
-  const root = mkdtempSync(join(tmpdir(), "comma-tsbuild-cache-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-tsbuild-cache-"));
   const workspace = join(root, "checkout");
   const snapshot = join(root, "snapshot");
   const artifacts = [

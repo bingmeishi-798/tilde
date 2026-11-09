@@ -7,7 +7,7 @@ import {
   sessionProblemSchema,
   type SessionCleanup,
   type SessionProblem,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { app, safeStorage } from "electron";
 import log from "electron-log/main";
 import { z } from "zod";
@@ -404,7 +404,7 @@ export class SecureSessionStore {
         try {
           await this.removeEnvelopeDurably();
         } catch {
-          throw new Error("Comma could not securely persist sign-out.");
+          throw new Error("Tilde could not securely persist sign-out.");
         }
         this.commitEnvelope({
           pendingRevocations: fallbackPending,

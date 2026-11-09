@@ -77,7 +77,7 @@ describe("toNotchTaskItems", () => {
     expect(notchStepFeedTasks(tasks).map((item) => item.id)).toEqual(["b", "c"]);
   });
 
-  it("closes the Notch, focuses Comma, and opens the selected task chat", () => {
+  it("closes the Notch, focuses Tilde, and opens the selected task chat", () => {
     const close = vi.fn();
     const focusMainWindow = vi.fn();
     const navigate = vi.fn();

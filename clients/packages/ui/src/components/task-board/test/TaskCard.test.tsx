@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { TaskCard, TaskCardMeta } from "../TaskCard";
 
 const Icon = ({ name }: { name: string }) => <span data-testid={name} />;
@@ -96,10 +96,10 @@ describe("TaskCard", () => {
 describe("TaskCardMeta", () => {
   it("truncates the text slot and carries no glyph of its own", () => {
     const { container } = render(
-      <TaskCardMeta textClassName="comma-shiny-text">working...</TaskCardMeta>
+      <TaskCardMeta textClassName="tilde-shiny-text">working...</TaskCardMeta>
     );
 
-    expect(screen.getByText("working...")).toHaveClass("truncate", "comma-shiny-text");
+    expect(screen.getByText("working...")).toHaveClass("truncate", "tilde-shiny-text");
     expect(container.querySelector('[data-slot="task-card-meta"] svg')).toBeNull();
   });
 });

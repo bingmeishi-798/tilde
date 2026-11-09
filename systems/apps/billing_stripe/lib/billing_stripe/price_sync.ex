@@ -121,12 +121,12 @@ defmodule BillingStripe.PriceSync do
       "provider_lookup_key" => lookup_key
     }
 
-    if required(version, :surface) == "comma",
+    if required(version, :surface) == "tilde",
       do:
         Map.put(
           metadata,
-          "comma_purchasable",
-          value(value(price, :metadata) || %{}, :comma_purchasable) == "true"
+          "tilde_purchasable",
+          value(value(price, :metadata) || %{}, :tilde_purchasable) == "true"
         ),
       else: metadata
   end
@@ -315,9 +315,9 @@ defmodule BillingStripe.PriceSync do
          }) do
       {:ok, plan} ->
         if plan.provider_price_id == provider_price_id and
-             (required(version, :surface) != "comma" or
-                plan.provider_metadata["comma_purchasable"] ==
-                  (value(value(price, :metadata) || %{}, :comma_purchasable) == "true")) do
+             (required(version, :surface) != "tilde" or
+                plan.provider_metadata["tilde_purchasable"] ==
+                  (value(value(price, :metadata) || %{}, :tilde_purchasable) == "true")) do
           :ok
         else
           {:error, {:provider_price_mapping_conflict, lookup_key}}

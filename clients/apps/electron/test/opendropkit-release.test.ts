@@ -10,7 +10,7 @@ import {
 } from "../scripts/opendropkit-release";
 import pin from "../scripts/opendropkit-release.json";
 
-const archivePath = process.env.COMMA_OPENDROPKIT_TEST_ARCHIVE;
+const archivePath = process.env.TILDE_OPENDROPKIT_TEST_ARCHIVE;
 const roots: string[] = [];
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -100,7 +100,7 @@ describe.skipIf(!archivePath || process.platform !== "darwin")(
   "OpenDropKit release download",
   () => {
     function fixture() {
-      const appDir = mkdtempSync(join(tmpdir(), "comma-airdrop-download-"));
+      const appDir = mkdtempSync(join(tmpdir(), "tilde-airdrop-download-"));
       roots.push(appDir);
       const release: OpenDropKitRelease = pin;
       const selected = release.archives[`darwin/${process.arch}`]!;
@@ -124,7 +124,7 @@ describe.skipIf(!archivePath || process.platform !== "darwin")(
         "AirDrop"
       );
       // A copy signed with the AirDrop identity entitlements cannot launch on a
-      // Mac that enforces signatures, so Comma never installs one.
+      // Mac that enforces signatures, so Tilde never installs one.
       expect(existsSync(f.native)).toBe(false);
       f.fetch.mockRejectedValue(new Error("offline"));
       await fetchOpenDropKit(f.options);

@@ -81,7 +81,7 @@ defmodule SalixVerifiedKernel.SnapshotRecoveryTest do
     # The old recursive merge crashes the whole VM at this realistic size.
     for transcript <- [messages, Enum.reverse(messages)] do
       bytes =
-        :erlang.term_to_binary({:comma_internal_session, 3, %{state | messages: transcript}})
+        :erlang.term_to_binary({:tilde_internal_session, 3, %{state | messages: transcript}})
 
       assert {:ok, handle} = Session.load(bytes)
       restored = Session.export(handle)
@@ -108,7 +108,7 @@ defmodule SalixVerifiedKernel.SnapshotRecoveryTest do
     }
 
     assert {:ok, handle} =
-             Session.load(:erlang.term_to_binary({:comma_internal_session, 3, state}))
+             Session.load(:erlang.term_to_binary({:tilde_internal_session, 3, state}))
 
     assert Session.export(handle).context_provider_states == %{"example" => %{"version" => 20}}
   end

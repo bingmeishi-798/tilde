@@ -1,6 +1,6 @@
-import { PageLoading } from "@comma/ui/components/PageLoading";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { PageLoading } from "@tilde/ui/components/PageLoading";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   PluginCatalog,
   PluginDetail,
@@ -9,10 +9,10 @@ import {
   type PluginCategory,
   type PluginDefinition,
   type PluginDetailCopy,
-} from "@comma/ui/components/plugins";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/plugins";
+import { toast } from "@tilde/ui/components/toast";
 import { useNavigate } from "@tanstack/react-router";
-import { useCall, useTopic, type Plugin } from "@comma/core-client";
+import { useCall, useTopic, type Plugin } from "@tilde/core-client";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   MacAppsDetail,
@@ -31,7 +31,7 @@ import { useWorkspaceSkillsState } from "../chat/useWorkspaceSkills";
 export function PluginsRoute() {
   const installation = usePluginInstall();
   const call = useCall();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const catalogCopy: PluginCatalogCopy = {
     addLabel: messages.plugins_add(),
@@ -56,8 +56,8 @@ export function PluginsRoute() {
   const detailCopy: PluginDetailCopy = {
     backLabel: messages.plugins_back(),
     descriptionLabel: messages.plugins_description(),
-    installLabel: messages.plugins_add_to_comma(),
-    installPluginAriaLabel: (name) => messages.plugins_add_to_comma_named({ name }),
+    installLabel: messages.plugins_add_to_tilde(),
+    installPluginAriaLabel: (name) => messages.plugins_add_to_tilde_named({ name }),
     manageLabel: messages.plugins_manage(),
     mcpsLabel: messages.plugins_mcps(),
     skillsLabel: messages.plugins_skills(),
@@ -191,7 +191,7 @@ export function PluginsRoute() {
     pluginDefinitions.map((plugin) => [plugin.id, plugin])
   );
 
-  // Only Comma on a Mac lists the Mac apps; the core keeps them off every list.
+  // Only Tilde on a Mac lists the Mac apps; the core keeps them off every list.
   const macPlugin =
     macApps.available && macAppsRow
       ? macAppsPlugin(messages, macApps.icons)
@@ -252,7 +252,7 @@ export function PluginsRoute() {
 
     return (
       <PluginDetail
-        className="comma-plugins-route"
+        className="tilde-plugins-route"
         copy={detailCopy}
         installed={selectedPlugin.installed}
         installPending={pendingIds.has(selectedPlugin.id)}
@@ -318,7 +318,7 @@ export function PluginsRoute() {
 
   return (
     <PluginCatalog
-      className="comma-plugins-route"
+      className="tilde-plugins-route"
       categories={categories}
       copy={catalogCopy}
       installedPlugins={installedPlugins}

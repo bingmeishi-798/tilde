@@ -1,12 +1,12 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import {
   isImageAttachment,
   isTranscodedImageAttachment,
   MAX_ATTACHMENTS_PER_MESSAGE,
   type AttachmentUploadInput,
-} from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { IntakeUpload } from "../../chat/composer/fileIntake";
 import { readAsBase64, stationUploadMaxBytes } from "./stationUpload";
@@ -45,13 +45,13 @@ export function useTaskAttachments({
   place,
   workspace,
 }: {
-  /** The place id that means Comma's cloud. */
+  /** The place id that means Tilde's cloud. */
   cloud: string;
   place: string | undefined;
   workspace: string;
 }) {
   const call = useCall();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const heicToastId = `new-task-heic-${useId()}`;
   const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const attachmentsRef = useRef(attachments);

@@ -1,6 +1,6 @@
 defmodule SystemsObservability do
   @moduledoc """
-  VM-local telemetry kernel shared by all Comma systems subsystems.
+  VM-local telemetry kernel shared by all Tilde systems subsystems.
 
   Domain event semantics remain owned by their domain telemetry modules.
   """

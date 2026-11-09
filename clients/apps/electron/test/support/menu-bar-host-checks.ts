@@ -20,7 +20,7 @@ import {
   statusMenuHostFrameSchema,
   type StatusMenuClientFrame,
   type StatusMenuHostFrame,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   menuBarAppName,
@@ -32,17 +32,17 @@ const appDir = resolve(import.meta.dirname, "../..");
 /**
  * The built menu-bar helper's bundle and protocol, run by `native-build.test.ts`, one of the
  * test files that may do real IO (determinism/unit-real-io.txt). With
- * COMMA_VERIFY_PACKAGED_HELPERS=1 it checks the helper inside the packaged Electron app.
+ * TILDE_VERIFY_PACKAGED_HELPERS=1 it checks the helper inside the packaged Electron app.
  */
 export function describeMenuBarHost() {
-  const requirePackagedHelper = process.env.COMMA_VERIFY_PACKAGED_HELPERS === "1";
+  const requirePackagedHelper = process.env.TILDE_VERIFY_PACKAGED_HELPERS === "1";
   const packagedElectronApp = requirePackagedHelper
-    ? process.env.COMMA_ELECTRON_APP_BUNDLE ||
+    ? process.env.TILDE_ELECTRON_APP_BUNDLE ||
       findPackagedElectronApp(resolve(appDir, "out"))
     : undefined;
   if (requirePackagedHelper && !packagedElectronApp) {
     throw new Error(
-      `COMMA_VERIFY_PACKAGED_HELPERS=1 but no Electron app containing the packaged menu-bar helper was found under ${resolve(appDir, "out")}.`
+      `TILDE_VERIFY_PACKAGED_HELPERS=1 but no Electron app containing the packaged menu-bar helper was found under ${resolve(appDir, "out")}.`
     );
   }
   const helperApp = packagedElectronApp
@@ -51,7 +51,7 @@ export function describeMenuBarHost() {
   const helperExecutable = resolve(helperApp, "Contents/MacOS", menuBarAppName);
   if (requirePackagedHelper && !existsSync(helperExecutable)) {
     throw new Error(
-      `COMMA_VERIFY_PACKAGED_HELPERS=1 but ${packagedElectronApp} has no helper at ${helperExecutable}.`
+      `TILDE_VERIFY_PACKAGED_HELPERS=1 but ${packagedElectronApp} has no helper at ${helperExecutable}.`
     );
   }
   const canRunRealHelper =
@@ -62,7 +62,7 @@ export function describeMenuBarHost() {
     await Promise.all([...runningHelpers].map((helper) => helper.forceClose()));
   });
 
-  describe("the menu-bar helper (CommaMenuBarHost)", () => {
+  describe("the menu-bar helper (TildeMenuBarHost)", () => {
     it.skipIf(!canRunRealHelper)(
       "ships a signed headless helper for the supported macOS minimum",
       () => {
@@ -115,22 +115,22 @@ export function describeMenuBarHost() {
         await helper.waitForFrame((frame) => frame.kind === "status-menu.ready");
 
         helper.writeFrame({
-          iconPath: resolve(appDir, "build/icons/tray/CommaTemplate.png"),
+          iconPath: resolve(appDir, "build/icons/tray/TildeTemplate.png"),
           kind: "status-menu.show",
           protocolVersion: chatProtocolVersion,
           requestId: "status-menu-show",
           rows: [
             {
-              id: "open-comma",
+              id: "open-tilde",
               kind: "item",
               shortcut: "⌥ Space",
-              title: "Open Comma",
+              title: "Open Tilde",
             },
             { kind: "separator" },
             { kind: "header", title: "Tasks" },
             { id: "task:grp/cnv", kind: "item", title: "Draft the Q3 plan and budget" },
           ],
-          toolTip: "Comma is running",
+          toolTip: "Tilde is running",
           width: 260,
         });
         await expect(helper.waitForResult("status-menu-show")).resolves.toMatchObject({
@@ -193,7 +193,7 @@ export function describeMenuBarHost() {
 
   describe("the packaged menu-bar helper's discovery", () => {
     it("finds the Electron bundle by its nested helper instead of its product name", () => {
-      const root = mkdtempSync(resolve(tmpdir(), "comma-menu-bar-package-"));
+      const root = mkdtempSync(resolve(tmpdir(), "tilde-menu-bar-package-"));
       const electronApp = resolve(root, "Renamed Product.app");
       const nestedHelperExecutable = resolve(
         packagedMenuBarHostAppPath(electronApp),
@@ -202,7 +202,7 @@ export function describeMenuBarHost() {
       );
 
       try {
-        mkdirSync(resolve(root, "Comma.app"));
+        mkdirSync(resolve(root, "Tilde.app"));
         mkdirSync(resolve(nestedHelperExecutable, ".."), { recursive: true });
         writeFileSync(nestedHelperExecutable, "");
 
@@ -337,7 +337,7 @@ class RealHelperHarness {
       if (!parsed.success) {
         this.#fail(
           new Error(
-            `CommaMenuBarHost emitted non-canonical JSON: ${parsed.error.message}`
+            `TildeMenuBarHost emitted non-canonical JSON: ${parsed.error.message}`
           )
         );
         continue;

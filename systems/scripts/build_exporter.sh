@@ -8,7 +8,7 @@
 #   scripts/build_exporter.sh --fixture DB_PATH   # write a fixture agent DB (sqlite3 CLI)
 #
 # Build mode expects the matching legacy Willow Go source at
-# cmd/willow-salix-export under the checkout root. Comma does not vendor that
+# cmd/willow-salix-export under the checkout root. Tilde does not vendor that
 # source, so operators must stage this script at systems/scripts/build_exporter.sh
 # in the matching Willow checkout before running it. The exporter builds with
 # -tags "libsqlite3".

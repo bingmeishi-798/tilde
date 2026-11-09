@@ -5,11 +5,11 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import userEvent, { PointerEventsCheckLevel } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import type { CommaConversation, SalixMessage } from "@comma/core/api-schemas";
+import type { TildeConversation, SalixMessage } from "@tilde/core/api-schemas";
 import { CONVERSATION_TURN_WINDOW } from "../../chat/thread/navigation/conversationTurnWindow";
 import { TaskConversationPreview } from "../TaskConversationPreview";
 import { normalizeUnixTimestampMs } from "../normalizeUnixTimestampMs";
@@ -19,10 +19,10 @@ import {
   TASK_PREVIEW_SEARCH_HIGHLIGHT_RECT,
 } from "../previewSearchHighlight";
 import type { TaskConversationPreviewTarget } from "../taskConversationPreviewLoader";
-import type { TaskConversationValue } from "@comma/core-client";
-import { normalizeServerMessages } from "@comma/core/chat";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import type { TaskConversationValue } from "@tilde/core-client";
+import { normalizeServerMessages } from "@tilde/core/chat";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const FakeHighlight = class extends Set<AbstractRange> {
   constructor(...ranges: Range[]) {
@@ -64,14 +64,14 @@ describe("task conversation preview", () => {
     const projected = conversation("task-projection", [
       {
         ...message("private", "assistant"),
-        content: [{ text: "[[comma-context]]\nsecret", type: "text" }],
+        content: [{ text: "[[tilde-context]]\nsecret", type: "text" }],
       },
       ...visible,
       {
         ...message("protocol", "assistant"),
         content: [
           {
-            text: "Visible answer\n[[comma-protocol]]\nprivate routing data",
+            text: "Visible answer\n[[tilde-protocol]]\nprivate routing data",
             type: "text",
           },
         ],
@@ -104,13 +104,13 @@ describe("task conversation preview", () => {
       </div>
     );
     const thread = await waitFor(() => {
-      const element = view.container.querySelector(".comma-chat-thread");
+      const element = view.container.querySelector(".tilde-chat-thread");
       expect(element).toBeTruthy();
       return element!;
     });
 
     expect(thread).toHaveAttribute(
-      "data-comma-hidden-older-count",
+      "data-tilde-hidden-older-count",
       String(14 - CONVERSATION_TURN_WINDOW.initialTurns)
     );
     expect(view.container.querySelector('[data-message-id="history-1"]')).toBeNull();
@@ -131,7 +131,7 @@ describe("task conversation preview", () => {
     fireEvent.scroll(viewport);
 
     await waitFor(() =>
-      expect(thread).toHaveAttribute("data-comma-hidden-older-count", "0")
+      expect(thread).toHaveAttribute("data-tilde-hidden-older-count", "0")
     );
     expect(
       view.container.querySelector('[data-message-id="history-1"]')
@@ -177,7 +177,7 @@ describe("task conversation preview", () => {
       "href",
       "https://example.com/forecast"
     );
-    const thread = view.container.querySelector(".comma-chat-thread");
+    const thread = view.container.querySelector(".tilde-chat-thread");
     const viewport = view.container.querySelector('[data-slot="scroll-area-viewport"]');
     expect(thread).toHaveAttribute("data-content-mode", "display-only");
     expect(thread).toHaveAttribute("inert");
@@ -193,7 +193,7 @@ describe("task conversation preview", () => {
       "bg-popup-secondary",
       "shadow-lg"
     );
-    expect(view.container.querySelector(".comma-chat-message-actions")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-message-actions")).toBeNull();
   });
 
   it.each([true, false])(
@@ -676,7 +676,7 @@ function target(conversationId: string): TaskConversationPreviewTarget {
   };
 }
 
-function conversation(id: string, messages: SalixMessage[]): CommaConversation {
+function conversation(id: string, messages: SalixMessage[]): TildeConversation {
   return {
     group_id: "group-1",
     id,
@@ -761,7 +761,7 @@ let currentCore: ReturnType<typeof previewCore> | undefined;
 type PollConversation = (
   groupId: string,
   conversationId: string
-) => Promise<{ conversation?: CommaConversation; notModified: boolean }>;
+) => Promise<{ conversation?: TildeConversation; notModified: boolean }>;
 
 /** The core whose `taskConversation` the preview reads, answered by `pollConversation` (`currentCore`). */
 function installPreviewCore(pollConversation: PollConversation) {

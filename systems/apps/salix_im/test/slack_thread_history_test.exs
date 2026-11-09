@@ -63,9 +63,9 @@ defmodule SalixIM.SlackThreadHistoryTest do
   test "message unfurl attachments reject thread coordinates from untrusted or mismatched permalinks" do
     invalid_urls = [
       "https://evil.example/archives/C_SOURCE/p1788145186109259?thread_ts=1788141674.087469&cid=C_SOURCE",
-      "https://comma.slack.com/archives/C_OTHER/p1788145186109259?thread_ts=1788141674.087469&cid=C_SOURCE",
-      "https://comma.slack.com/archives/C_SOURCE/p1788145186109260?thread_ts=1788141674.087469&cid=C_SOURCE",
-      "https://comma.slack.com/archives/C_SOURCE/p1788145186109259?thread_ts=1788141674.087469&cid=C_OTHER"
+      "https://tilde.slack.com/archives/C_OTHER/p1788145186109259?thread_ts=1788141674.087469&cid=C_SOURCE",
+      "https://tilde.slack.com/archives/C_SOURCE/p1788145186109260?thread_ts=1788141674.087469&cid=C_SOURCE",
+      "https://tilde.slack.com/archives/C_SOURCE/p1788145186109259?thread_ts=1788141674.087469&cid=C_OTHER"
     ]
 
     for from_url <- invalid_urls do

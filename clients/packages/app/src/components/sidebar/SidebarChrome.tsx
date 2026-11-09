@@ -1,12 +1,12 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { CallIcon } from "@comma/ui/components/icons";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { appKeybindingKeycaps } from "@comma/ui/components/settings-shortcut";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { CallIcon } from "@tilde/ui/components/icons";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { appKeybindingKeycaps } from "@tilde/ui/components/settings-shortcut";
+import { cx } from "@tilde/ui/components/utils";
 import {
   LeftRailItemControl,
   leftRailNavClassName,
-} from "@comma/ui/components/left-rail";
+} from "@tilde/ui/components/left-rail";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   useCallback,
@@ -23,18 +23,18 @@ import {
   useInboxDeletedMarks,
   useInboxUnreadMarks,
 } from "../inbox/inboxDeletion";
-import { useCommaAuth } from "../auth-context";
-import { useCommaClientSettings } from "../commaClientSettings";
+import { useTildeAuth } from "../auth-context";
+import { useTildeClientSettings } from "../tildeClientSettings";
 import { UserAvatar } from "../UserAvatar";
 import { useProfileAvatarUrl } from "../useProfileAvatarUrl";
-import { useCommaSettingsOverlay } from "../settingsOverlay";
-import { useAppShortcutBinding } from "../shortcuts/commaAppShortcuts";
+import { useTildeSettingsOverlay } from "../settingsOverlay";
+import { useAppShortcutBinding } from "../shortcuts/tildeAppShortcuts";
 import type { AppShortcutId } from "../shortcuts/appShortcutRegistry";
 import { useTaskReviewSeenMarks } from "../tasks/taskReviewAttention";
-import { useCommaSidebar } from "./SidebarContext";
+import { useTildeSidebar } from "./SidebarContext";
 import { reconcileSidebarNavOrder, type SidebarNavItemId } from "./sidebarNavOrder";
 import { useSidebarNavReorder } from "./useSidebarNavReorder";
-import { useHomeTabUnread } from "./CommaCenterStatusContext";
+import { useHomeTabUnread } from "./TildeCenterStatusContext";
 import { useOnboardingAhead } from "../onboarding/useOnboardingAhead";
 import { useDesktopCall } from "../voice/DesktopCall";
 
@@ -43,7 +43,7 @@ type SidebarItem = {
   id: SidebarNavItemId;
   /** Its keyboard shortcut; Apps has none yet. */
   shortcutId?:
-    | "go-comma-assistant"
+    | "go-tilde-assistant"
     | "go-inbox"
     | "go-drive"
     | "go-tasks"
@@ -52,7 +52,7 @@ type SidebarItem = {
 };
 
 const sidebarItems: Record<SidebarNavItemId, SidebarItem> = {
-  home: { icon: "home", id: "home", shortcutId: "go-comma-assistant", to: "/" },
+  home: { icon: "home", id: "home", shortcutId: "go-tilde-assistant", to: "/" },
   inbox: { icon: "inbox", id: "inbox", shortcutId: "go-inbox", to: "/inbox" },
   drive: { icon: "drive", id: "drive", shortcutId: "go-drive", to: "/drive" },
   tasks: { icon: "tasks", id: "tasks", shortcutId: "go-tasks", to: "/tasks" },
@@ -66,11 +66,11 @@ const sidebarItems: Record<SidebarNavItemId, SidebarItem> = {
  * it follows the reader across launches.
  */
 export function SidebarChrome() {
-  const messages = useCommaMessages();
-  const { collapsed } = useCommaSidebar();
-  const { settings, update } = useCommaClientSettings();
+  const messages = useTildeMessages();
+  const { collapsed } = useTildeSidebar();
+  const { settings, update } = useTildeClientSettings();
   const inboxUnread = useInboxTabUnread();
-  const { isGuest = false } = useCommaAuth();
+  const { isGuest = false } = useTildeAuth();
   const storedOrder = settings.sidebarNavOrder;
   // A guest Session has only Home's Router chat.
   const settledOrder = useMemo(
@@ -99,19 +99,19 @@ export function SidebarChrome() {
   });
 
   return (
-    <div className="comma-sidebar-body flex min-h-0 flex-1 flex-col items-center justify-between pt-sm">
+    <div className="tilde-sidebar-body flex min-h-0 flex-1 flex-col items-center justify-between pt-sm">
       <nav
         aria-label={messages.nav_primary()}
-        className={cx("comma-sidebar-nav", leftRailNavClassName)}
+        className={cx("tilde-sidebar-nav", leftRailNavClassName)}
         ref={listRef}
       >
         {order.map((id) => {
           const item = sidebarItems[id as SidebarNavItemId];
           return (
             <div
-              className="comma-sidebar-nav-row"
+              className="tilde-sidebar-nav-row"
               data-nav-id={id}
-              data-testid="comma-sidebar-nav-row"
+              data-testid="tilde-sidebar-nav-row"
               key={id}
               ref={(element) => registerRow(id, element)}
               {...rowProps(id)}
@@ -137,10 +137,10 @@ export function SidebarChrome() {
 // Settings is a modal over the current surface, so its rail item is a button:
 // pressing it must not take the user off the route they are working on.
 function SidebarSettingsItem() {
-  const messages = useCommaMessages();
-  const auth = useCommaAuth();
+  const messages = useTildeMessages();
+  const auth = useTildeAuth();
   const avatarUrl = useProfileAvatarUrl(auth.avatarRevision);
-  const { open, openSettings } = useCommaSettingsOverlay();
+  const { open, openSettings } = useTildeSettingsOverlay();
   const iconRef = useRef<HTMLSpanElement>(null);
 
   return (
@@ -151,7 +151,7 @@ function SidebarSettingsItem() {
     >
       <LeftRailItemControl
         item={{
-          className: cx("comma-sidebar-link", open && "comma-sidebar-link-active"),
+          className: cx("tilde-sidebar-link", open && "tilde-sidebar-link-active"),
           hideLabel: true,
           icon: (
             <span aria-hidden="true" className="flex">
@@ -182,7 +182,7 @@ function HomeSidebarNavLink({
   tooltipDisabled: boolean;
 }) {
   const active = useLocation({ select: (location) => location.pathname === "/" });
-  const { open: settingsOpen } = useCommaSettingsOverlay();
+  const { open: settingsOpen } = useTildeSettingsOverlay();
   const onboardingAhead = useOnboardingAhead();
   const unread = useHomeTabUnread(active && !settingsOpen && !onboardingAhead);
   const inCall = useDesktopCall() !== null;
@@ -219,7 +219,7 @@ function SidebarNavLink({
         location.pathname.startsWith(`${item.to}/`)),
   });
   const router = useRouter();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const label = {
     home: messages.nav_home(),
@@ -249,21 +249,21 @@ function SidebarNavLink({
       <LeftRailItemControl
         item={{
           badge,
-          className: cx("comma-sidebar-link", active && "comma-sidebar-link-active"),
+          className: cx("tilde-sidebar-link", active && "tilde-sidebar-link-active"),
           href: item.to === "/" ? "#/" : `#${item.to}`,
           icon: call ? (
             <span className="relative flex" data-testid="sidebar-home-call">
               <AppIcon
-                className="comma-sidebar-icon"
+                className="tilde-sidebar-icon"
                 filled={active}
                 name={item.icon}
               />
-              <span aria-hidden className="comma-sidebar-call-badge">
+              <span aria-hidden className="tilde-sidebar-call-badge">
                 <CallIcon />
               </span>
             </span>
           ) : (
-            <AppIcon className="comma-sidebar-icon" filled={active} name={item.icon} />
+            <AppIcon className="tilde-sidebar-icon" filled={active} name={item.icon} />
           ),
           iconRef,
           id: item.to,

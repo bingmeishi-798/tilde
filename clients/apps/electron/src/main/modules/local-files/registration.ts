@@ -1,4 +1,4 @@
-import type { LocalFileRegistrationFailure } from "@comma/core/contract";
+import type { LocalFileRegistrationFailure } from "@tilde/core/contract";
 import { getCurrentNativeSessionAdmission } from "../session/native-session-admission";
 import {
   LocalFileSnapshotError,
@@ -122,7 +122,7 @@ export class LocalFileRouteRegistrationService implements LocalFileRouteRegistra
     ) {
       throw unavailable(
         "rejected",
-        "This workspace's Comma Connector is not ready yet. Select the file again to retry.",
+        "This workspace's Tilde Connector is not ready yet. Select the file again to retry.",
         undefined,
         true
       );

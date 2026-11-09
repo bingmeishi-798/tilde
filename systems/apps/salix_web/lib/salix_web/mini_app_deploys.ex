@@ -1,6 +1,6 @@
 defmodule SalixWeb.MiniAppDeploys do
   @moduledoc """
-  The Mini App owner as a coding sandbox's deploy reaches it (`Comma.MiniApps`,
+  The Mini App owner as a coding sandbox's deploy reaches it (`Tilde.MiniApps`,
   in the product). Salix cannot depend on the product, so the product sets the
   module that implements this behaviour at start
   (`config :salix_web, :mini_app_deploys`). Without it, every call answers

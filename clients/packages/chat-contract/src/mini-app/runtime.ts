@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/require-post-message-target-origin -- MessagePort messages do not accept an origin. */
 /// <reference lib="dom" />
-import { createFrameComma } from "@comma/miniapp-sdk/frame";
-import { miniAppCapabilityOps } from "@comma/miniapp-sdk";
+import { createFrameTilde } from "@tilde/miniapp-sdk/frame";
+import { miniAppCapabilityOps } from "@tilde/miniapp-sdk";
 
 export type {
   MiniAppCapability,
@@ -21,20 +21,20 @@ export type {
   MiniAppStorageScope,
   MiniAppTheme,
   MiniAppViewer,
-} from "@comma/miniapp-sdk";
+} from "@tilde/miniapp-sdk";
 export {
   miniAppCapabilities,
   miniAppCapabilityOps,
   miniAppOpRequirement,
-} from "@comma/miniapp-sdk";
+} from "@tilde/miniapp-sdk";
 
 /**
- * The Comma app runtime: one fixed document that runs a Comma app in a
+ * The Tilde app runtime: one fixed document that runs a Tilde app in a
  * sandboxed frame with an opaque origin. The document holds no app content.
- * The host sends the app bundle over the port that `comma-app:init`
+ * The host sends the app bundle over the port that `tilde-app:init`
  * transfers (design AFK-surf/Cue#4070 §7).
  */
-export const miniAppRuntimeUrl = "comma-app://runtime/";
+export const miniAppRuntimeUrl = "tilde-app://runtime/";
 export const miniAppWebRuntimePath = "/app-runtime/";
 
 /** Runtime-side limits (design §5.4, §7.2). */
@@ -46,7 +46,7 @@ export const miniAppRuntimeLimits = {
 } as const;
 
 type Limits = typeof miniAppRuntimeLimits;
-type CreateFrameComma = typeof createFrameComma;
+type CreateFrameTilde = typeof createFrameTilde;
 
 /**
  * The runtime's only script. Its source text goes into the document, so it
@@ -58,10 +58,10 @@ type CreateFrameComma = typeof createFrameComma;
  * import map, so a relative import fails and the start fails with an error
  * that says so. The runtime does not rewrite JavaScript: a rewrite needs a
  * full parser to be correct, and a wrong rewrite breaks apps silently. A
- * file the app loads on demand stays possible: `import(comma.asset("x.js"))`.
+ * file the app loads on demand stays possible: `import(tilde.asset("x.js"))`.
  */
 function runtimeBootstrap(
-  createComma: CreateFrameComma,
+  createTilde: CreateFrameTilde,
   capabilityOps: Record<string, readonly string[]>,
   limits: Limits
 ) {
@@ -69,11 +69,11 @@ function runtimeBootstrap(
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== parent) return;
     const data = event.data as { type?: unknown; init?: unknown } | null;
-    if (!initialized && data?.type === "comma-app:hello") {
-      parent.postMessage({ type: "comma-app:ready" }, "*");
+    if (!initialized && data?.type === "tilde-app:hello") {
+      parent.postMessage({ type: "tilde-app:ready" }, "*");
       return;
     }
-    if (initialized || data?.type !== "comma-app:init" || event.ports.length !== 1)
+    if (initialized || data?.type !== "tilde-app:init" || event.ports.length !== 1)
       return;
     initialized = true;
     start(event.ports[0]!, data.init as Record<string, unknown>);
@@ -224,15 +224,15 @@ function runtimeBootstrap(
         );
       const decoder = new TextDecoder();
 
-      const sdk = createComma({
+      const sdk = createTilde({
         init: init as never,
         call,
         assetUrl: (path) => urls.get(path),
         capabilityOps,
       });
       setTheme = sdk.setTheme;
-      Object.defineProperty(window, "comma", {
-        value: sdk.comma,
+      Object.defineProperty(window, "tilde", {
+        value: sdk.tilde,
         writable: false,
         configurable: false,
         enumerable: true,
@@ -406,7 +406,7 @@ function runtimeBootstrap(
     applyTheme(init?.theme, init?.tokens);
   }
 
-  parent.postMessage({ type: "comma-app:ready" }, "*");
+  parent.postMessage({ type: "tilde-app:ready" }, "*");
 }
 
 // --- SHA-256, for the script's CSP hash -----------------------------------------
@@ -489,7 +489,7 @@ export function sha256Base64(text: string) {
 
 // An inline script ends at the first `</script`, wherever it is.
 const runtimeScript =
-  `(()=>{const __name=(fn)=>fn;(${runtimeBootstrap.toString()})(${createFrameComma.toString()},${JSON.stringify(miniAppCapabilityOps)},${JSON.stringify(miniAppRuntimeLimits)})})()`.replaceAll(
+  `(()=>{const __name=(fn)=>fn;(${runtimeBootstrap.toString()})(${createFrameTilde.toString()},${JSON.stringify(miniAppCapabilityOps)},${JSON.stringify(miniAppRuntimeLimits)})})()`.replaceAll(
     "</script",
     "<\\/script"
   );

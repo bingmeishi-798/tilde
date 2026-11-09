@@ -1,4 +1,4 @@
-module github.com/AFK-surf/comma/systems/connector/mac-mini-provisioner
+module github.com/AFK-local/tilde/systems/connector/mac-mini-provisioner
 
 go 1.26.9
 

@@ -2,10 +2,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { defaultApiBaseUrl } from "../apiBaseUrl";
 
-vi.mock("@comma/config", () => ({
-  getActiveCommaConfig: () => ({
+vi.mock("@tilde/config", () => ({
+  getActiveTildeConfig: () => ({
     channel: "prod",
-    apiBaseUrl: "https://salix.comma.surf",
+    apiBaseUrl: "http://127.0.0.1:8081",
   }),
 }));
 
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 it("honors an explicitly built production API address", () => {
-  vi.stubGlobal("COMMA_DEFINED_API_BASE_URL", "https://comma.example");
-  localStorage.setItem("comma.apiBaseUrl", "https://another-instance.example");
-  expect(defaultApiBaseUrl()).toBe("https://comma.example");
+  vi.stubGlobal("TILDE_DEFINED_API_BASE_URL", "https://tilde.example");
+  localStorage.setItem("tilde.apiBaseUrl", "https://another-instance.example");
+  expect(defaultApiBaseUrl()).toBe("https://tilde.example");
 });

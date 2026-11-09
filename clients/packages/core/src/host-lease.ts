@@ -1,6 +1,6 @@
 // What desktop Main names when it asks the core to act for an account: the session lease it holds. The core acts only
 // when its own session is that one, so a request Main started for one account never runs for another.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";

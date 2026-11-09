@@ -5,7 +5,7 @@ defmodule SalixAgent.Tools.DynamicUITest do
   defp input do
     %{
       "html" => "<p id=\"temperature\">26 °C</p>",
-      "script" => "comma.text('temperature', comma.data.temperature)",
+      "script" => "tilde.text('temperature', tilde.data.temperature)",
       "data" => %{"temperature" => "27 °C"},
       "summary" => "Singapore: 27 °C"
     }
@@ -20,7 +20,7 @@ defmodule SalixAgent.Tools.DynamicUITest do
     html = """
     <div class="widget-grid"><section class="card span-2">
       <div class="widget-head"><h2 class="widget-title">Weather</h2><small class="widget-meta">Observed today</small></div>
-      <div class="widget-body"><div class="feature motion-enter"><comma-icon name="partly-cloudy" class="icon-hero tone-warm" aria-label="Partly cloudy"></comma-icon></div><p class="hero">26<span class="unit">°C</span></p><p class="sub">Cloudy</p></div>
+      <div class="widget-body"><div class="feature motion-enter"><tilde-icon name="partly-cloudy" class="icon-hero tone-warm" aria-label="Partly cloudy"></tilde-icon></div><p class="hero">26<span class="unit">°C</span></p><p class="sub">Cloudy</p></div>
       <div class="widget-footer"><button id="refresh" class="primary">Refresh</button></div>
     </section></div>
     """
@@ -29,7 +29,7 @@ defmodule SalixAgent.Tools.DynamicUITest do
              DynamicUI.validate(%{
                input()
                | "html" => html,
-                 "script" => "comma.on('refresh','click',()=>comma.request('Refresh weather'))"
+                 "script" => "tilde.on('refresh','click',()=>tilde.request('Refresh weather'))"
              })
   end
 
@@ -94,7 +94,7 @@ defmodule SalixAgent.Tools.DynamicUITest do
 
     empty = put_in(example, ["data", "place", "places"], [])
     assert {:error, "data", reason, _} = DynamicUI.validate(empty)
-    assert reason =~ "comma.card card (place)"
+    assert reason =~ "tilde.card card (place)"
   end
 
   test "a card's data fits the one Worker message that carries it" do
@@ -121,14 +121,14 @@ defmodule SalixAgent.Tools.DynamicUITest do
 
     # 60 items at the 160-character title limit do not: the client would stop the widget.
     assert {:error, "data", reason, _} = DynamicUI.validate(feed.(String.duplicate("修", 160)))
-    assert reason =~ "comma.data.card is over 31 KiB"
+    assert reason =~ "tilde.data.card is over 31 KiB"
   end
 
   defp card(kind, data) do
     %{
       input()
       | "html" => "<section id=\"card\"></section>",
-        "script" => "comma.card('card', '#{kind}', comma.data.card, 'compact');",
+        "script" => "tilde.card('card', '#{kind}', tilde.data.card, 'compact');",
         "data" => %{"card" => data}
     }
   end

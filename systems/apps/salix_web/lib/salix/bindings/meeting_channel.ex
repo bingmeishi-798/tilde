@@ -371,8 +371,8 @@ defmodule Salix.Bindings.MeetingChannel do
   end
 
   defp root_event_type(meeting_id) do
-    digest = ["comma-calendar-root-v1", meeting_id] |> Crypto.hex() |> binary_part(0, 32)
-    "comma_calendar_meeting_root_" <> digest
+    digest = ["tilde-calendar-root-v1", meeting_id] |> Crypto.hex() |> binary_part(0, 32)
+    "tilde_calendar_meeting_root_" <> digest
   end
 
   defp ambiguous_write?(%API.Error{status: nil, body: nil}), do: true

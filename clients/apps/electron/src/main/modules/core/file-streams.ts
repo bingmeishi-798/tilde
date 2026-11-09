@@ -1,24 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { net } from "electron";
-import { sessionPresenceExpectationHeader } from "@comma/session-contract";
+import { sessionPresenceExpectationHeader } from "@tilde/session-contract";
 import type {
   SavedStream,
   UtilityFileRead,
   UtilityStreamRead,
-} from "@comma/core/utility-protocol";
-import type { FilesSaveDownloadResult } from "@comma/native-bridge";
-import { proxyCommaApiRequest, type CommaApiCredentialAuthority } from "../../protocol";
+} from "@tilde/core/utility-protocol";
+import type { FilesSaveDownloadResult } from "@tilde/native-bridge";
+import { proxyTildeApiRequest, type TildeApiCredentialAuthority } from "../../protocol";
 
 /**
  * Files a window's media element plays (the core's `fileStream`): the core opens one for a file a window shows, and the
- * element reads `comma-file://stream/<token>` in the ranges it asks for, so a file of any size plays without its bytes
- * crossing IPC. A Comma API file is read through the `/v1` proxy under the session the core opened the stream for:
+ * element reads `tilde-file://stream/<token>` in the ranges it asks for, so a file of any size plays without its bytes
+ * crossing IPC. A Tilde API file is read through the `/v1` proxy under the session the core opened the stream for:
  * Main adds the credential it alone holds and refuses the read once that session is not the current one. A signed URL
  * (an attachment's, from the blob store) is its own authority: Main reads it with no credential. A file only the core
  * reaches (`core`: a Task's a station hosts) Main asks the core for, a range at a time (`files.readRange`, at most its
  * station's part). The token is the window's only handle on the stream; it names no path and carries no credential.
  */
-export const fileStreamScheme = "comma-file";
+export const fileStreamScheme = "tilde-file";
 
 /** Streams kept at once, the oldest forgotten first. The core closes each once no window shows its file. */
 const MAX_OPEN_STREAMS = 64;
@@ -70,8 +70,8 @@ export class FileStreamRegistry {
 
   async serve(
     request: Request,
-    authority: CommaApiCredentialAuthority,
-    fetchImpl?: Parameters<typeof proxyCommaApiRequest>[3],
+    authority: TildeApiCredentialAuthority,
+    fetchImpl?: Parameters<typeof proxyTildeApiRequest>[3],
     urlFetch?: UrlFetch
   ): Promise<Response> {
     const stream = this.#streams.get(tokenOf(request.url));
@@ -159,8 +159,8 @@ export class FileStreamRegistry {
 function readFile(
   read: UtilityFileRead,
   range: string | null,
-  authority: CommaApiCredentialAuthority,
-  fetchImpl?: Parameters<typeof proxyCommaApiRequest>[3],
+  authority: TildeApiCredentialAuthority,
+  fetchImpl?: Parameters<typeof proxyTildeApiRequest>[3],
   urlFetch?: UrlFetch
 ): Promise<Response> {
   return "url" in read
@@ -211,8 +211,8 @@ export function readApiFile(
     lease,
     range,
   }: Extract<UtilityFileRead, { path: string }> & { range?: string | null },
-  authority: CommaApiCredentialAuthority,
-  fetchImpl?: Parameters<typeof proxyCommaApiRequest>[3]
+  authority: TildeApiCredentialAuthority,
+  fetchImpl?: Parameters<typeof proxyTildeApiRequest>[3]
 ): Promise<Response> {
   const headers = new Headers({
     [sessionPresenceExpectationHeader]: JSON.stringify({
@@ -223,7 +223,7 @@ export function readApiFile(
     }),
   });
   if (range) headers.set("range", range);
-  return proxyCommaApiRequest(
+  return proxyTildeApiRequest(
     new Request(new URL(path, "https://core.invalid"), { headers }),
     new URL(path, "assets://."),
     authority,
@@ -238,12 +238,12 @@ export function readApiFile(
  */
 export async function saveApiFile(
   input: UtilityFileRead & { fileName: string },
-  authority: CommaApiCredentialAuthority,
+  authority: TildeApiCredentialAuthority,
   save: (file: {
     chunks: AsyncIterable<Uint8Array>;
     fileName: string;
   }) => Promise<FilesSaveDownloadResult>,
-  fetchImpl?: Parameters<typeof proxyCommaApiRequest>[3],
+  fetchImpl?: Parameters<typeof proxyTildeApiRequest>[3],
   urlFetch?: UrlFetch
 ): Promise<SavedStream> {
   checkRead(input);
@@ -265,7 +265,7 @@ export async function saveApiFile(
     : null;
 }
 
-/** A Comma API file, or a signed URL over HTTPS (HTTP only on this machine: a development store). */
+/** A Tilde API file, or a signed URL over HTTPS (HTTP only on this machine: a development store). */
 function checkRead(read: UtilityFileRead): void {
   if ("url" in read) {
     const url = URL.canParse(read.url) ? new URL(read.url) : null;
@@ -273,7 +273,7 @@ function checkRead(read: UtilityFileRead): void {
     if (!url || !(url.protocol === "https:" || (url.protocol === "http:" && loopback)))
       throw new Error("Only an HTTPS URL streams.");
   } else if (!read.path.startsWith("/v1/")) {
-    throw new Error("Only a Comma API file streams.");
+    throw new Error("Only a Tilde API file streams.");
   }
 }
 

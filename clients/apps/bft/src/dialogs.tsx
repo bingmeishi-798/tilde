@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
 import { useEffect, useState, type ReactNode } from "react";
 import { BftApiError, BftUnauthenticatedError, csrfRejectedCode } from "./api";
 import { messages } from "./messages";

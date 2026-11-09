@@ -19,7 +19,7 @@ depend on them.
 5. At sign-in, call `browser.request_control`. The user enters password and
    any SMS or email code.
 
-Use the Comma in-app browser if login is challenged or the user needs saved
+Use the Tilde in-app browser if login is challenged or the user needs saved
 payment and Target Circle offers from their own session.
 
 ## Safety

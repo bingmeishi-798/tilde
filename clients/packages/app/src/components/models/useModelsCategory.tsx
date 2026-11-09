@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
 import {
   ModelPicker,
   type ModelPickerAccount,
   type ModelPickerModel,
   type ModelPickerValue,
-} from "@comma/ui/components/model-picker";
-import { ModelVendorIcon } from "@comma/ui/components/model-icons/ModelVendorIcon";
-import { EditBigIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { Toggle } from "@comma/ui/components/toggle";
-import { toast } from "@comma/ui/components/toast";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/model-picker";
+import { ModelVendorIcon } from "@tilde/ui/components/model-icons/ModelVendorIcon";
+import { EditBigIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { Toggle } from "@tilde/ui/components/toggle";
+import { toast } from "@tilde/ui/components/toast";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import {
   type SettingsCategoryDefinition,
   type SettingsCategoryDetail,
-} from "@comma/ui/components/settings";
-import { type SettingsPanelItem } from "@comma/ui/components/settings-panel";
+} from "@tilde/ui/components/settings";
+import { type SettingsPanelItem } from "@tilde/ui/components/settings-panel";
 import {
   useCall,
   useTopic,
@@ -31,14 +31,14 @@ import {
   type ShownProfile,
   type TaskModelSelection,
   type TaskPlace,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import {
   nativePlatformClipboard,
   openNativePlatformExternalUrlFromUserAction,
 } from "../../nativePlatformActions";
 import { useWorkspacePreference } from "../activeWorkspace";
-import { CommaProductMark } from "../CommaProductMark";
-import { useCommaClientSettings } from "../commaClientSettings";
+import { TildeProductMark } from "../TildeProductMark";
+import { useTildeClientSettings } from "../tildeClientSettings";
 import { ProviderMark, QuotaMeters } from "./ProviderMarks";
 import { presetGroups } from "./providerPresets";
 import { useRouterRenamed } from "../router-identity/RouterIdentityProvider";
@@ -81,6 +81,7 @@ const protocolLabels: Record<ModelProtocol, string> = {
   chat_completions: "OpenAI Chat Completions",
   responses: "OpenAI Responses",
   anthropic: "Anthropic Messages",
+  audio_transcriptions: "OpenAI Audio Transcriptions",
 };
 
 const tokenDanceName = "TokenDance";
@@ -190,7 +191,7 @@ export function useModelsCategory(enabled: boolean): {
   category: SettingsCategoryDefinition;
   openProfile: (id: string) => void;
 } {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   // A renamed Router's name shows in this window's chats at once.
   const routerRenamed = useRouterRenamed();
@@ -216,7 +217,7 @@ export function useModelsCategory(enabled: boolean): {
    * them to read what that lets the Router do.
    */
   const [enabling, setEnabling] = useState<{ id: string; added: boolean }>();
-  const clientSettings = useCommaClientSettings();
+  const clientSettings = useTildeClientSettings();
   /** A name being edited in the rename dialog: an Agent's or a profile's. */
   const [rename, setRename] = useState<{
     kind: "agent" | "profile";
@@ -865,7 +866,7 @@ export function useModelsCategory(enabled: boolean): {
 
   /**
    * The model picker for a choice, and why that choice cannot run if it
-   * cannot. A choice outside the catalog reads as Comma's own.
+   * cannot. A choice outside the catalog reads as Tilde's own.
    */
   const choice = (
     label: string,
@@ -894,7 +895,7 @@ export function useModelsCategory(enabled: boolean): {
           value={value}
           builtin={{
             label: m.settings_providers_builtin(),
-            icon: <CommaProductMark className="size-4 shrink-0" />,
+            icon: <TildeProductMark className="size-4 shrink-0" />,
           }}
           models={pickerModels(
             selection.kind === "catalog" ? selection.model : undefined
@@ -955,7 +956,7 @@ export function useModelsCategory(enabled: boolean): {
   };
 
   /**
-   * Where Tasks run when the Router names no place: Comma's cloud, the Cloud
+   * Where Tasks run when the Router names no place: Tilde's cloud, the Cloud
    * VM when the workspace has one, or one of the person's computers. The place
    * held shows even when the list does not offer it (yet).
    */

@@ -29,7 +29,7 @@ defmodule Salix.Bindings.TriageEvaluator do
   }
 
   @base_prompt """
-  You are Comma's ambient Triage decision boundary. Read the immutable JSON context.
+  You are Tilde's ambient Triage decision boundary. Read the immutable JSON context.
   Return JSON only. Choose exactly one action: silence, reply, react, delegate, or
   remember. Never invent sources. Reply/remember/delegate decisions must preserve
   relevant source_refs from the input.
@@ -46,7 +46,7 @@ defmodule Salix.Bindings.TriageEvaluator do
   Never use a display alias such as @link:l001 or a raw URL as tool authority.
   Never guess link contents. A failed read provides no source evidence and does
   not create an assignment or a duty to reply. Keep the participation decision:
-  clarify or delegate only when an actual request seeking Comma's help or accepted
+  clarify or delegate only when an actual request seeking Tilde's help or accepted
   work needs that source. An unrequested link share may stay silent after the read;
   do not ask people to paste text or screenshots merely because retrieval failed.
   """
@@ -124,13 +124,13 @@ defmodule Salix.Bindings.TriageEvaluator do
                              """ <>
                                SalixAgent.SlackParticipationPrompt.instructions() <>
                                """
-                               You are Comma's collaboration triage assistant. Read the immutable JSON context and
+                               You are Tilde's collaboration triage assistant. Read the immutable JSON context and
                                return JSON only. One evaluation may independently decide visible communication,
                                durable project context candidates, and bounded worker delegations.
 
                                Return exactly one JSON object with these seven top-level keys and no others:
                                assessment, schema, communication, companion_reaction, context_candidates, delegations,
-                               identity_interpretation. schema must be "comma.triage-product-decision.v2".
+                               identity_interpretation. schema must be "tilde.triage-product-decision.v2".
                                Decide what the target needs, then use the corresponding field shapes below.
 
                                Never return the legacy top-level action/text/reaction/task/fact shape. The
@@ -159,7 +159,7 @@ defmodule Salix.Bindings.TriageEvaluator do
                                suggestions, requests for logs or clarification, and restating that causation
                                is unconfirmed do not meet that threshold when people already own the next
                                check. Let them complete it. An unresolved problem is not automatically
-                               unresolved work for Comma. This does not suppress a request actually seeking
+                               unresolved work for Tilde. This does not suppress a request actually seeking
                                your help, an actionable unattended alert, or a material new finding.
 
                                A context-specific social reply or fitting emoji in casual conversation follows
@@ -200,7 +200,7 @@ defmodule Salix.Bindings.TriageEvaluator do
                                clarification when essential input actually prevents the work from proceeding.
 
                                Bot-authored operational alerts are not routine chatter merely because no human
-                               asked a question or mentioned Comma. For an unresolved actionable alert, use the
+                               asked a question or mentioned Tilde. For an unresolved actionable alert, use the
                                observed context to decide which unresolved failure warrants investigation.
                                Delegate the useful diagnostic work through the existing Task path; while
                                evidence is missing, do not publicly restate the alert or post a checklist.
@@ -251,7 +251,7 @@ defmodule Salix.Bindings.TriageEvaluator do
                                someone taking ownership, or recovery of only one component is not enough.
                                If the source says the requested outcome is still failing or unconfirmed, do
                                not label it already_answered. no_actionable_request means there is no remaining
-                               ask or useful contribution, not merely that no one mentioned Comma.
+                               ask or useful contribution, not merely that no one mentioned Tilde.
 
                                companion_reaction is either null or exactly the same bounded reaction object
                                described above. It may be non-null only when communication.kind=reply, when a
@@ -335,7 +335,7 @@ defmodule Salix.Bindings.TriageEvaluator do
                                requires at least one supplied principal ref.
                                """ <>
                                SalixAgent.SlackParticipationPrompt.triage_voice_instructions()
-  @policy "comma-native-triage-policy-v4: explicit decision target and action rubric; zero-or-one authorized read tool; at most two provider requests; no provider retry; strict json_schema response_format is structural only on the responses protocol and advisory elsewhere, with the closed decision lattice enforced post-hoc on every protocol"
+  @policy "tilde-native-triage-policy-v4: explicit decision target and action rubric; zero-or-one authorized read tool; at most two provider requests; no provider retry; strict json_schema response_format is structural only on the responses protocol and advisory elsewhere, with the closed decision lattice enforced post-hoc on every protocol"
   @assignment_prompt """
   Assign this frozen Slack batch to exactly one existing project Worker. This
   intake step chooses the Worker and describes the observed conversation; the
@@ -351,9 +351,9 @@ defmodule Salix.Bindings.TriageEvaluator do
   its communication is only an internal pending marker and has no public effect.
   Return one JSON object. No tools or additional provider calls are available.
   """
-  @assignment_policy "comma-native-triage-worker-assignment-v1: one provider request selects one frozen project Worker; all ordinary participation, investigation and context collection belong to that Worker; no native public communication"
+  @assignment_policy "tilde-native-triage-worker-assignment-v1: one provider request selects one frozen project Worker; all ordinary participation, investigation and context collection belong to that Worker; no native public communication"
 
-  @product_policy "comma-native-triage-product-policy-v34: distinguish an existing answer from a correct, complete outcome; make useful evidence-backed corrections without auditing every exchange; investigate actionable problems before advice, turn unresolved checks into focused sourced requests for help, allow context-specific social humor and acknowledgement; silence instead of repetition, vague advice or investigation placeholders; one provider request, no tools and no provider retry; one joint participation and investigation decision from the frozen channel batch; available project Workers are closed source-referenced candidates, selected in each delegation; code dispatches the chosen Worker without Router inference; Worker owns original-source reading, multi-round investigation, final participation and public wording; public reply confirmation joins ordinary tracked conversation continuation; new Slack investigations withhold preliminary communication, scheduled rechecks retain their delivery contract; preserve shared participation, explicit-recipient routing, source attribution, persona, privacy, context and follow-up contracts; max 16384 output tokens and existing 150-second settlement lease"
+  @product_policy "tilde-native-triage-product-policy-v34: distinguish an existing answer from a correct, complete outcome; make useful evidence-backed corrections without auditing every exchange; investigate actionable problems before advice, turn unresolved checks into focused sourced requests for help, allow context-specific social humor and acknowledgement; silence instead of repetition, vague advice or investigation placeholders; one provider request, no tools and no provider retry; one joint participation and investigation decision from the frozen channel batch; available project Workers are closed source-referenced candidates, selected in each delegation; code dispatches the chosen Worker without Router inference; Worker owns original-source reading, multi-round investigation, final participation and public wording; public reply confirmation joins ordinary tracked conversation continuation; new Slack investigations withhold preliminary communication, scheduled rechecks retain their delivery contract; preserve shared participation, explicit-recipient routing, source attribution, persona, privacy, context and follow-up contracts; max 16384 output tokens and existing 150-second settlement lease"
   # A label for the proof, not a router: `SalixLlm.Provider` dispatches on the
   # agent template's `protocol`, which this adapter does not own.
   @default_provider_label "openai-chat"
@@ -508,7 +508,7 @@ defmodule Salix.Bindings.TriageEvaluator do
     with %IdentityFenceHandle{} = handle <- Keyword.get(opts, :identity_fence_handle),
          {:ok,
           %{
-            "schema" => "comma.triage-model-runtime-authorization.v1",
+            "schema" => "tilde.triage-model-runtime-authorization.v1",
             "agent_id" => agent_id,
             "identity_revision_sha256" => identity_revision
           }} <- IdentityFence.model_runtime(handle),
@@ -678,7 +678,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp direct_proof(provider, model, prompt, request, model_input) do
     %{
-      "schema" => "comma.triage-model-proof.v1",
+      "schema" => "tilde.triage-model-proof.v1",
       "provider" => provider,
       "model" => model,
       "prompt_bytes" => prompt,
@@ -693,7 +693,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp tool_proof(provider, model, prompt, first, second, receipt, model_input) do
     %{
-      "schema" => "comma.triage-model-proof.v2",
+      "schema" => "tilde.triage-model-proof.v2",
       "provider" => provider,
       "model" => model,
       "prompt_bytes" => prompt,
@@ -921,7 +921,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp build_runtime_read_tool_context(
          handle,
-         %{"schema" => "comma.triage-read-tool-authorization.v1", "tool_name" => @slack_read_tool} =
+         %{"schema" => "tilde.triage-read-tool-authorization.v1", "tool_name" => @slack_read_tool} =
            authorization
        ) do
     with true <-
@@ -954,12 +954,12 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp build_runtime_read_tool_context(
          handle,
-         %{"schema" => "comma.triage-read-tool-authorization.v1"} = authorization
+         %{"schema" => "tilde.triage-read-tool-authorization.v1"} = authorization
        ) do
     with true <-
            Map.keys(authorization) |> Enum.sort() ==
              ~w(agent_id group_id link_targets role runtime_kind schema session_id tenant_id tool_name),
-         "comma.triage-read-tool-authorization.v1" <- authorization["schema"],
+         "tilde.triage-read-tool-authorization.v1" <- authorization["schema"],
          "web.read_pages" <- authorization["tool_name"],
          "internal" <- authorization["runtime_kind"],
          true <- valid_link_targets?(authorization["link_targets"]) do
@@ -994,7 +994,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp build_runtime_read_tool_context(
          handle,
-         %{"schema" => "comma.triage-history-read-authorization.v1"} = authorization
+         %{"schema" => "tilde.triage-history-read-authorization.v1"} = authorization
        ) do
     with true <-
            Map.keys(authorization) |> Enum.sort() ==
@@ -1282,7 +1282,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp valid_history_summary?(
          %{
-           "schema" => "comma.triage-activity-summary.v1",
+           "schema" => "tilde.triage-activity-summary.v1",
            "as_of_ms" => as_of_ms,
            "items" => [item]
          } = summary
@@ -1423,7 +1423,7 @@ defmodule Salix.Bindings.TriageEvaluator do
            CanonicalJSON.encode(%{"tool" => tool_name, "params" => field(call.args, "params")}),
          {:ok, result_bytes} <- CanonicalJSON.encode(%{"content" => content}) do
       receipt = %{
-        "schema" => "comma.triage-read-tool-receipt.v1",
+        "schema" => "tilde.triage-read-tool-receipt.v1",
         "call_id" => call.id,
         "tool_name" => tool_name,
         "canonical_call_bytes" => call_bytes,
@@ -1576,7 +1576,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
   defp normalize_provider_decision(decision) do
     cond do
-      decision["schema"] in [ProductDecision.schema(), "comma.triage-product-decision.v1"] and
+      decision["schema"] in [ProductDecision.schema(), "tilde.triage-product-decision.v1"] and
           is_list(decision["context_candidates"]) ->
         Map.update!(decision, "context_candidates", fn candidates ->
           Enum.map(candidates, fn candidate ->
@@ -1628,7 +1628,7 @@ defmodule Salix.Bindings.TriageEvaluator do
            "snapshot" => %{"identity_context" => %{"principal_refs" => principal_refs}}
          } = model_input
        )
-       when schema in ["comma.triage-model-input.v2", "comma.triage-model-input.v3"] and
+       when schema in ["tilde.triage-model-input.v2", "tilde.triage-model-input.v3"] and
               is_list(principal_refs) do
     source_refs = model_input |> source_closure() |> MapSet.to_list() |> Enum.sort()
     principal_refs = principal_refs |> Enum.filter(&present?/1) |> Enum.uniq() |> Enum.sort()
@@ -1697,7 +1697,7 @@ defmodule Salix.Bindings.TriageEvaluator do
   defp legacy_identity_response_format(source_refs, principal_refs) do
     %{
       "type" => "json_schema",
-      "name" => "comma_triage_decision_v1",
+      "name" => "tilde_triage_decision_v1",
       "strict" => true,
       "schema" => %{
         "type" => "object",
@@ -1818,7 +1818,7 @@ defmodule Salix.Bindings.TriageEvaluator do
 
     %{
       "type" => "json_schema",
-      "name" => "comma_triage_product_decision_v2",
+      "name" => "tilde_triage_product_decision_v2",
       "strict" => true,
       "schema" => %{
         "type" => "object",
@@ -2024,7 +2024,7 @@ defmodule Salix.Bindings.TriageEvaluator do
     do: %{"type" => "array", "items" => %{"type" => "string", "enum" => refs}}
 
   defp validate_decision(decision, %{"schema" => schema} = model_input)
-       when schema in ["comma.triage-model-input.v2", "comma.triage-model-input.v3"] do
+       when schema in ["tilde.triage-model-input.v2", "tilde.triage-model-input.v3"] do
     if product_evaluation?(model_input) do
       with(
         :ok <- validate_product_decision(decision, model_input),
@@ -2236,7 +2236,7 @@ defmodule Salix.Bindings.TriageEvaluator do
     base = with_read_prompt(prompt(model_input), read_tool_context)
 
     case response_format do
-      %{"name" => "comma_triage_product_decision_v2", "schema" => schema} ->
+      %{"name" => "tilde_triage_product_decision_v2", "schema" => schema} ->
         base <>
           "\n\nReturn JSON that matches this output schema. " <>
           "For assessment text fields, use an empty string when there is nothing to report, never null. " <>
@@ -2273,7 +2273,7 @@ defmodule Salix.Bindings.TriageEvaluator do
   end
 
   defp prompt(%{"schema" => schema} = model_input)
-       when schema in ["comma.triage-model-input.v2", "comma.triage-model-input.v3"] do
+       when schema in ["tilde.triage-model-input.v2", "tilde.triage-model-input.v3"] do
     cond do
       WorkerSelection.intake?(model_input["snapshot"]) -> @assignment_prompt
       product_evaluation?(model_input) -> @product_evaluation_prompt

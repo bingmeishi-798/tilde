@@ -1,6 +1,6 @@
-import { getActiveCommaConfig } from "@comma/config";
-import { useCommaMessages } from "@comma/i18n/react";
-import { BellIcon, EyeIcon, WindowCursorIcon } from "@comma/ui/components/icons";
+import { getActiveTildeConfig } from "@tilde/config";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { BellIcon, EyeIcon, WindowCursorIcon } from "@tilde/ui/components/icons";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { withRouterNameSpacing } from "../../router-identity/routerNameSpacing";
 import { OnboardingCardFooter, OnboardingPrimaryButton } from "../OnboardingCard";
@@ -14,7 +14,7 @@ import {
   type PermissionRowState,
 } from "./usePermissionsStep";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** One grant as the panel shows it. */
 export type OnboardingPermissionRow = {
@@ -39,10 +39,10 @@ export type OnboardingPermissionsResult = {
   missing: readonly PermissionId[];
 };
 
-/** Comma operates apps with Accessibility and sees them with Screen Recording. */
+/** Tilde operates apps with Accessibility and sees them with Screen Recording. */
 const computerUseGrants: readonly PermissionId[] = ["accessibility", "screenRecording"];
 
-// The glyph says what the grant lets Comma do; the tile's colour is the one of
+// The glyph says what the grant lets Tilde do; the tile's colour is the one of
 // the System Settings pane macOS opens for it.
 const permissionIcons: Record<PermissionId, ReactNode> = {
   accessibility: <WindowCursorIcon />,
@@ -182,18 +182,18 @@ export function PermissionsPanel({
   onOpenSettings: () => void;
   onAdvance: (result: OnboardingPermissionsResult) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const allowed = rows.filter((row) => row.action === "done").length;
 
   return (
     <>
-      <div className="comma-onboarding-card__content">
-        <p className="comma-onboarding-permissions__helper">
+      <div className="tilde-onboarding-card__content">
+        <p className="tilde-onboarding-permissions__helper">
           {messages.onboarding_permissions_helper({
-            product: getActiveCommaConfig().productName,
+            product: getActiveTildeConfig().productName,
           })}
         </p>
-        <ul className="comma-onboarding-permissions">
+        <ul className="tilde-onboarding-permissions">
           {rows.map((row) => (
             <PermissionRow
               assistantName={assistantName}
@@ -271,23 +271,23 @@ function PermissionRow({
   const { title, description } = permissionCopy(row.id, messages, assistantName);
 
   return (
-    <li className="comma-onboarding-permission" data-permission={row.id}>
+    <li className="tilde-onboarding-permission" data-permission={row.id}>
       <span
         aria-hidden="true"
-        className="comma-onboarding-permission__tile"
+        className="tilde-onboarding-permission__tile"
         data-permission={row.id}
       >
         <span>{permissionIcons[row.id]}</span>
       </span>
-      <span className="comma-onboarding-permission__text">
-        <span className="comma-onboarding-permission__title" id={titleId}>
+      <span className="tilde-onboarding-permission__text">
+        <span className="tilde-onboarding-permission__title" id={titleId}>
           {title}
         </span>
         {/* A grant whose window did not open says so in its description's
             place until the next Allow; the rare error may take two lines. */}
         <span
           aria-live="polite"
-          className="comma-onboarding-permission__description"
+          className="tilde-onboarding-permission__description"
           data-failed={row.failed || row.unreadable || undefined}
         >
           {row.failed

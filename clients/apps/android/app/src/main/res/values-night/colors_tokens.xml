@@ -19,7 +19,7 @@
     <color name="token_fg_primary">#FFFFFF</color>
     <color name="token_fg_quaternary">#A4A5A9</color>
 
-    <!-- Comma's mark on the home screen: the brand's white circle and black logo in both
+    <!-- Tilde's mark on the home screen: the brand's white circle and black logo in both
          themes, the circle a step dimmer so it does not glare on the dark page. -->
     <color name="token_mark_bg">#E8E8E8</color>
     <color name="token_mark_fg">#000000</color>

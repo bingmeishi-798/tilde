@@ -39,9 +39,9 @@ defmodule SalixStore.ConfigJson do
                  messages, its backfill and its search), batch_size,
                  outbox.*, backfill.*
       slack_semantic_search url, client_id, client_secret (connection settings only;
-                 activation follows COMMA_ENVIRONMENT, off only in prod/production)
+                 activation follows TILDE_ENVIRONMENT, off only in prod/production)
       billing   database.*, stripe.*, storage_metering.*
-      comma        database.*, auth.{secret,rate_limit_secret,redis_url},
+      tilde        database.*, auth.{secret,rate_limit_secret,redis_url},
                  email.from,
                  web.{web_cookie_origin,admin_cookie_origin,allowed_origins},
                  google_auth.{web_client_id,electron_client_id,electron_client_secret},
@@ -161,7 +161,7 @@ defmodule SalixStore.ConfigJson do
          end},
         {:salix_store, :s3_timeouts, s3_timeouts(json)},
         {:salix_agent, :decide, decide_config(json)},
-        {:comma_core, :apns, apns_config(json)},
+        {:tilde_core, :apns, apns_config(json)},
 
         # logging (salix_store) — JSONL diagnostic log path; absent = disabled
         {:salix_store, :log_file, str(json, ~w(log file))},
@@ -248,10 +248,10 @@ defmodule SalixStore.ConfigJson do
         # Salix admin dashboard
         {:salix_web, :dashboard_secret_key_base, str(json, ~w(salix_dashboard secret_key_base))},
 
-        # VM providers. Comma consumes the product-level VM config directly.
+        # VM providers. Tilde consumes the product-level VM config directly.
         # SalixWeb keeps the same config for tenants that explicitly opt in to
         # platform-managed VM; BFT organizations do not inherit it by default.
-        {:comma_core, :salix_vm, vm_config(json)},
+        {:tilde_core, :salix_vm, vm_config(json)},
         {:salix_web, :platform_vm, vm_config(json)},
         {:salix_web, :cloud_vm_archive_r2, cloud_vm_archive_r2(json)},
         {:salix_env, :cloudflare_vm_gateway, cloudflare_vm_gateway(json)}
@@ -268,13 +268,13 @@ defmodule SalixStore.ConfigJson do
 
   @doc "APNs profiles from the existing secret-backed config file; no environment inference."
   def apns_config(json, legacy \\ []) do
-    comma = json_get(json, ["comma"])
+    tilde = json_get(json, ["tilde"])
 
-    if is_map(comma) and Map.has_key?(comma, "apns") and is_nil(comma["apns"]) do
-      raise ArgumentError, "comma.apns must be a profile object"
+    if is_map(tilde) and Map.has_key?(tilde, "apns") and is_nil(tilde["apns"]) do
+      raise ArgumentError, "tilde.apns must be a profile object"
     end
 
-    case json_get(json, ~w(comma apns)) do
+    case json_get(json, ~w(tilde apns)) do
       nil ->
         if legacy == [] do
           nil
@@ -295,7 +295,7 @@ defmodule SalixStore.ConfigJson do
 
       %{} = section ->
         unless Enum.all?(Map.keys(section), &(&1 in ~w(sandbox production))) do
-          raise ArgumentError, "comma.apns accepts only sandbox and production profiles"
+          raise ArgumentError, "tilde.apns accepts only sandbox and production profiles"
         end
 
         profiles =
@@ -306,7 +306,7 @@ defmodule SalixStore.ConfigJson do
         [profiles: profiles]
 
       _ ->
-        raise ArgumentError, "comma.apns must be a profile object"
+        raise ArgumentError, "tilde.apns must be a profile object"
     end
   end
 
@@ -320,13 +320,13 @@ defmodule SalixStore.ConfigJson do
         Enum.all?(~w(team_id key_id private_key), fn key ->
           is_binary(profile[key]) and String.trim(profile[key]) != ""
         end) and is_list(allowed) and allowed != [] and
-        Enum.all?(allowed, &(&1 in ~w(surf.comma.ios surf.comma.ios.dev))) and
+        Enum.all?(allowed, &(&1 in ~w(local.tilde.ios local.tilde.ios.dev))) and
         (is_nil(legacy) or legacy in allowed)
 
     unless valid do
       # Never interpolate the profile: malformed private keys are still secrets.
       raise ArgumentError,
-            "comma.apns profile requires signing credentials and allowed Comma bundle IDs"
+            "tilde.apns profile requires signing credentials and allowed Tilde bundle IDs"
     end
 
     for key <- [:team_id, :key_id, :private_key, :allowed_bundle_ids, :legacy_bundle_id],
@@ -373,14 +373,14 @@ defmodule SalixStore.ConfigJson do
   @synchronicity_fields ~w(base_url provisioning_secret)
 
   @doc """
-  App env for Comma's Synchronicity provisioning integration.
+  App env for Tilde's Synchronicity provisioning integration.
 
   The integration is disabled only when the entire section is absent. Once the
   section exists it is one fail-closed unit: both an origin and a secret are
   required, unknown fields are rejected, and the secret must contain at least
   32 bytes. HTTPS is required outside literal loopback development origins.
   """
-  @spec synchronicity_env(map()) :: [{:comma_core, :synchronicity, keyword()}]
+  @spec synchronicity_env(map()) :: [{:tilde_core, :synchronicity, keyword()}]
   def synchronicity_env(json) do
     case synchronicity_section(json) do
       :absent ->
@@ -393,20 +393,20 @@ defmodule SalixStore.ConfigJson do
         secret = validate_synchronicity_secret!(Map.get(section, "provisioning_secret"))
 
         [
-          {:comma_core, :synchronicity, [base_url: base_url, provisioning_secret: secret]}
+          {:tilde_core, :synchronicity, [base_url: base_url, provisioning_secret: secret]}
         ]
 
       {:present, malformed} ->
         raise ArgumentError,
-              "comma.synchronicity must be an object with base_url and provisioning_secret, " <>
+              "tilde.synchronicity must be an object with base_url and provisioning_secret, " <>
                 "got: #{inspect(malformed)}"
     end
   end
 
   # ---- value resolution: json path > nil ----
 
-  defp synchronicity_section(%{"comma" => %{} = comma}) do
-    case Map.fetch(comma, "synchronicity") do
+  defp synchronicity_section(%{"tilde" => %{} = tilde}) do
+    case Map.fetch(tilde, "synchronicity") do
       {:ok, section} -> {:present, section}
       :error -> :absent
     end
@@ -420,12 +420,12 @@ defmodule SalixStore.ConfigJson do
     cond do
       unknown != [] ->
         raise ArgumentError,
-              "comma.synchronicity contains unknown fields #{inspect(Enum.sort(unknown))}; " <>
+              "tilde.synchronicity contains unknown fields #{inspect(Enum.sort(unknown))}; " <>
                 "known fields: #{Enum.join(@synchronicity_fields, ", ")}"
 
       Map.keys(section) |> Enum.sort() != Enum.sort(@synchronicity_fields) ->
         raise ArgumentError,
-              "comma.synchronicity requires both base_url and provisioning_secret"
+              "tilde.synchronicity requires both base_url and provisioning_secret"
 
       true ->
         :ok
@@ -458,7 +458,7 @@ defmodule SalixStore.ConfigJson do
 
   defp invalid_synchronicity_base_url!(value) do
     raise ArgumentError,
-          "comma.synchronicity.base_url must be one HTTPS origin " <>
+          "tilde.synchronicity.base_url must be one HTTPS origin " <>
             "(literal loopback HTTP is allowed for development), got: #{inspect(value)}"
   end
 
@@ -470,7 +470,7 @@ defmodule SalixStore.ConfigJson do
     detail = if is_binary(value), do: "#{byte_size(value)} bytes", else: inspect(value)
 
     raise ArgumentError,
-          "comma.synchronicity.provisioning_secret must contain at least 32 bytes, " <>
+          "tilde.synchronicity.provisioning_secret must contain at least 32 bytes, " <>
             "got: #{detail}"
   end
 

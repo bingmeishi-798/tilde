@@ -10,7 +10,7 @@ afterEach(async () => {
 });
 
 async function profile() {
-  const directory = await mkdtemp(join(tmpdir(), "comma-launch-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-launch-"));
   directories.push(directory);
   return {
     appVersion: "1.0.0",

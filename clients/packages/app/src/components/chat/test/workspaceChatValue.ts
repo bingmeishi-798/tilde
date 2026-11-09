@@ -1,5 +1,5 @@
-import type { ChatWorkspaceResolution } from "@comma/chat-contract";
-import type { WorkspaceChatValue } from "@comma/core/contract";
+import type { ChatWorkspaceResolution } from "@tilde/chat-contract";
+import type { WorkspaceChatValue } from "@tilde/core/contract";
 
 /** The core's `workspaceChat` value for a resolution it made, or (`null`) for one that failed. */
 export function workspaceChatValue(

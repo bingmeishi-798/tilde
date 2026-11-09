@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { CheckboxBase } from "../CheckboxBase";
 
 describe("CheckboxBase", () => {
@@ -8,7 +8,7 @@ describe("CheckboxBase", () => {
     const control = () => container.querySelector('[data-slot="checkbox-control"]');
 
     // An empty box is a 16px panel-filled outline with the darker menu border
-    // and the xs shadow (Comma App 1371:19264), so it stays legible on hover and
+    // and the xs shadow (Tilde App 1371:19264), so it stays legible on hover and
     // selection greys; the same look serves menus and forms.
     expect(control()).toHaveClass(
       "size-4",
@@ -35,7 +35,7 @@ describe("CheckboxBase", () => {
     expect(container.querySelector("span.opacity-100")).toHaveClass("inset-px");
     // The check used to be scaled past the box's own edges.
     expect(
-      container.querySelector("span.opacity-100 [data-comma-icon]")
+      container.querySelector("span.opacity-100 [data-tilde-icon]")
     ).not.toHaveClass("size-[150%]");
 
     rerender(<CheckboxBase size="md" isSelected />);

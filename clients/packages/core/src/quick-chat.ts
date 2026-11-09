@@ -5,13 +5,13 @@
 //
 // Bounds: one Home request, then at most two message requests. A 5xx, timeout or network failure retries once after
 // one second. Each request has the API's 30-second deadline. No Task read follows an accepted message.
-import { CoreError, Priority } from "@comma/core-kernel";
+import { CoreError, Priority } from "@tilde/core-kernel";
 import { Duration, Effect, Schedule } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
 import { clientTimezone } from "./chat/http.ts";
-import { commaConversationSchema } from "./comma/api-schemas.ts";
+import { tildeConversationSchema } from "./tilde/api-schemas.ts";
 import type {
   QuickChatDictationTicket,
   QuickChatMessage,
@@ -82,7 +82,7 @@ export class QuickChat {
                   ctx.api.request(
                     account,
                     "POST",
-                    "/v1/comma/me/dictation/tickets",
+                    "/v1/tilde/me/dictation/tickets",
                     dictationTicketSchema,
                     {}
                   )
@@ -115,15 +115,15 @@ export class QuickChat {
       const home = yield* ctx.api.request(
         account,
         "POST",
-        route`/v1/comma/groups/${workspace.group_id}/assistant-chat?message_limit=1`,
-        commaConversationSchema,
+        route`/v1/tilde/groups/${workspace.group_id}/assistant-chat?message_limit=1`,
+        tildeConversationSchema,
         {}
       );
       const receipt = yield* ctx.api
         .request(
           account,
           "POST",
-          route`/v1/comma/groups/${workspace.group_id}/conversations/${home.id}/messages?message_limit=1`,
+          route`/v1/tilde/groups/${workspace.group_id}/conversations/${home.id}/messages?message_limit=1`,
           receiptSchema,
           {
             message: { type: "text", text },

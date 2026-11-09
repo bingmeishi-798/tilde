@@ -5,26 +5,26 @@ defmodule BillingCommerce.ProviderPricesTest do
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(BillingCore.Repo)
-    seed_package("comma_monthly")
+    seed_package("tilde_monthly")
     :ok
   end
 
   test "provider price maps to immutable package version" do
     assert {:ok, _version} =
-             PackageCatalog.create_package_version(version_attrs("comma_monthly", "2026-06"))
+             PackageCatalog.create_package_version(version_attrs("tilde_monthly", "2026-06"))
 
     assert {:ok, price} =
              ProviderPrices.put_provider_price(%{
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: "price_test_123",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 2_000
              })
 
-    assert price.package_code == "comma_monthly"
+    assert price.package_code == "tilde_monthly"
     assert price.provider_lookup_key == "example_monthly_v1"
 
     assert {:ok, duplicate} =
@@ -32,7 +32,7 @@ defmodule BillingCommerce.ProviderPricesTest do
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: "price_test_123",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06"
              })
 
@@ -42,19 +42,19 @@ defmodule BillingCommerce.ProviderPricesTest do
 
   test "provider price idempotency rejects conflicting package terms" do
     assert {:ok, _version} =
-             PackageCatalog.create_package_version(version_attrs("comma_monthly", "2026-06"))
+             PackageCatalog.create_package_version(version_attrs("tilde_monthly", "2026-06"))
 
-    seed_package("comma_test_alt")
+    seed_package("tilde_test_alt")
 
     assert {:ok, _version} =
-             PackageCatalog.create_package_version(version_attrs("comma_test_alt", "2026-06"))
+             PackageCatalog.create_package_version(version_attrs("tilde_test_alt", "2026-06"))
 
     assert {:ok, price} =
              ProviderPrices.put_provider_price(%{
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: "price_test_123",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 2_000
@@ -65,7 +65,7 @@ defmodule BillingCommerce.ProviderPricesTest do
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: price.provider_price_id,
-               package_code: "comma_test_alt",
+               package_code: "tilde_test_alt",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 2_000
@@ -76,7 +76,7 @@ defmodule BillingCommerce.ProviderPricesTest do
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: price.provider_price_id,
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 3_000
@@ -85,14 +85,14 @@ defmodule BillingCommerce.ProviderPricesTest do
 
   test "provider price idempotency rejects lookup key conflicts" do
     assert {:ok, _version} =
-             PackageCatalog.create_package_version(version_attrs("comma_monthly", "2026-06"))
+             PackageCatalog.create_package_version(version_attrs("tilde_monthly", "2026-06"))
 
     assert {:ok, _price} =
              ProviderPrices.put_provider_price(%{
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: "price_test_123",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 2_000
@@ -103,7 +103,7 @@ defmodule BillingCommerce.ProviderPricesTest do
                provider: "stripe",
                provider_lookup_key: "example_monthly_v1",
                provider_price_id: "price_test_456",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                currency: "usd",
                amount_minor: 2_000
@@ -113,11 +113,11 @@ defmodule BillingCommerce.ProviderPricesTest do
   test "lists provider plans by stable lookup key and optionally requires synced price id" do
     assert {:ok, _} = BillingCommerce.sync_local_pricing_catalog(provider_plan_catalog())
 
-    seed_package("comma_unsynced_filter")
+    seed_package("tilde_unsynced_filter")
 
     assert {:ok, _version} =
              PackageCatalog.create_package_version(
-               version_attrs("comma_unsynced_filter", "2026-06")
+               version_attrs("tilde_unsynced_filter", "2026-06")
                |> put_in([:usage_policy, "stripe_lookup_key"], "example_unsynced_filter_v1")
              )
 
@@ -133,13 +133,13 @@ defmodule BillingCommerce.ProviderPricesTest do
              })
 
     assert {:ok, all_plans} =
-             ProviderPrices.list_provider_plans(%{surface: "comma", provider: "stripe"})
+             ProviderPrices.list_provider_plans(%{surface: "tilde", provider: "stripe"})
 
     assert Enum.any?(all_plans, &(&1.provider_lookup_key == "example_unsynced_filter_v1"))
 
     assert {:ok, synced_plans} =
              ProviderPrices.list_provider_plans(%{
-               surface: "comma",
+               surface: "tilde",
                provider: "stripe",
                synced_only: true
              })
@@ -153,7 +153,7 @@ defmodule BillingCommerce.ProviderPricesTest do
 
     assert {:ok, ^plan} =
              ProviderPrices.get_provider_plan(%{
-               surface: "comma",
+               surface: "tilde",
                provider: "stripe",
                provider_lookup_key: "test_value_v1"
              })
@@ -166,7 +166,7 @@ defmodule BillingCommerce.ProviderPricesTest do
       packages: [
         %{
           code: "test_value",
-          surface: "comma",
+          surface: "tilde",
           name: "Test Value",
           status: "active",
           metadata: %{"description" => "Test monthly plan."}
@@ -177,7 +177,7 @@ defmodule BillingCommerce.ProviderPricesTest do
           package_code: "test_value",
           name: "Test Value",
           version: "2026-06",
-          surface: "comma",
+          surface: "tilde",
           kind: "subscription",
           billing_period: "month",
           grant_credits: 20_000_000,
@@ -201,8 +201,8 @@ defmodule BillingCommerce.ProviderPricesTest do
     {:ok, _} =
       PackageCatalog.create_package(%{
         code: code,
-        surface: "comma",
-        name: "Comma Monthly"
+        surface: "tilde",
+        name: "Tilde Monthly"
       })
   end
 
@@ -210,7 +210,7 @@ defmodule BillingCommerce.ProviderPricesTest do
     %{
       package_code: package_code,
       version: version,
-      surface: "comma",
+      surface: "tilde",
       kind: "subscription",
       billing_period: "month",
       grant_credits: 1_000,

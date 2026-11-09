@@ -281,7 +281,7 @@ export const SettingsPage = ({
     <div
       aria-label={ariaLabel}
       className={cx(
-        "comma-settings-page flex size-full min-h-0 min-w-0 [--comma-overlay-safe-top:2.75rem]",
+        "tilde-settings-page flex size-full min-h-0 min-w-0 [--tilde-overlay-safe-top:2.75rem]",
         layout === "tabs" && "flex-col",
         className
       )}
@@ -306,7 +306,7 @@ export const SettingsPage = ({
       />
       <section
         aria-label={contentAriaLabel}
-        className="comma-settings-content relative min-h-0 min-w-0 flex-1 outline-none"
+        className="tilde-settings-content relative min-h-0 min-w-0 flex-1 outline-none"
         data-slot="settings-content"
         ref={contentRef}
         tabIndex={-1}

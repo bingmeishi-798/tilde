@@ -65,8 +65,8 @@ test("tasks page filters by label and platform and chips link through", async ({
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "tasks-filter@comma.local",
-      token: "comma_sess_tasks_filter",
+      email: "tasks-filter@tilde.local",
+      token: "tilde_sess_tasks_filter",
     });
     await page.goto("/#/tasks");
 
@@ -114,7 +114,7 @@ test("tasks page filters by label and platform and chips link through", async ({
     const capsuleDot = card
       .getByTestId("task-card-label")
       .filter({ hasText: "Work" })
-      .locator(".comma-label-dot");
+      .locator(".tilde-label-dot");
     const capsuleSize = await capsuleDot.evaluate((dot) => {
       const { width, height } = getComputedStyle(dot);
       return { width, height };
@@ -125,7 +125,7 @@ test("tasks page filters by label and platform and chips link through", async ({
       const dot = page
         .getByRole("dialog", { name: "Label" })
         .getByRole("menuitemcheckbox", { name })
-        .locator(".comma-label-dot");
+        .locator(".tilde-label-dot");
       await expect(dot).toBeVisible();
       await expect
         .poll(() =>
@@ -138,7 +138,7 @@ test("tasks page filters by label and platform and chips link through", async ({
     }
     const noLabel = page.getByRole("menuitemcheckbox", { name: /No label/ });
     await expect(noLabel).toBeVisible();
-    await expect(noLabel.locator(".comma-label-dot")).toHaveCount(0);
+    await expect(noLabel.locator(".tilde-label-dot")).toHaveCount(0);
     const alignedLabels = page
       .getByRole("menuitemcheckbox", { name: /Work/ })
       .locator('[data-slot="menu-item-label"]')
@@ -214,8 +214,8 @@ for (const trigger of ["Work", "Add label", "folded Add label"]) {
       );
       await installBrowserTestSession(page, {
         apiBaseUrl: stub.baseUrl,
-        email: "task-label-picker@comma.local",
-        token: "comma_sess_task_label_picker",
+        email: "task-label-picker@tilde.local",
+        token: "tilde_sess_task_label_picker",
       });
       await page.goto(
         `/#/tasks/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -328,8 +328,8 @@ test("Inbox filters chats and tasks by platform alongside task status and clears
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "inbox-platform-filter@comma.local",
-      token: "comma_sess_inbox_platform_filter",
+      email: "inbox-platform-filter@tilde.local",
+      token: "tilde_sess_inbox_platform_filter",
     });
     await page.goto("/#/inbox");
 
@@ -527,8 +527,8 @@ test("Loop Tasks show their trigger labels and aligned filter choices", async ({
     );
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "tasks-schedules@comma.local",
-      token: "comma_sess_tasks_loops",
+      email: "tasks-schedules@tilde.local",
+      token: "tilde_sess_tasks_loops",
     });
     await page.goto("/#/tasks");
 
@@ -702,11 +702,11 @@ test("new Task labels share server approval permissions with Settings and can re
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "tasks-approval@comma.local",
-      token: "comma_sess_tasks_approval",
+      email: "tasks-approval@tilde.local",
+      token: "tilde_sess_tasks_approval",
     });
     await page.addInitScript(() =>
-      localStorage.setItem("comma.labelProposalPolicy", "auto")
+      localStorage.setItem("tilde.labelProposalPolicy", "auto")
     );
     const chatUrl = `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeWorkspaceChat.id}`;
     await page.goto("/");
@@ -780,7 +780,7 @@ test("new Task labels share server approval permissions with Settings and can re
   }
 });
 
-test("Ask Comma appends selected Tasks to the unsent Home draft without sending", async ({
+test("Ask Tilde appends selected Tasks to the unsent Home draft without sending", async ({
   page,
 }) => {
   const stub = await startChatSmokeStub({ includeTaskInInbox: true });
@@ -793,8 +793,8 @@ test("Ask Comma appends selected Tasks to the unsent Home draft without sending"
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "tasks-draft@comma.local",
-      token: "comma_sess_tasks_draft",
+      email: "tasks-draft@tilde.local",
+      token: "tilde_sess_tasks_draft",
     });
     await page.goto("/#/");
     const prompt = page.getByRole("textbox", { name: "AI prompt" });
@@ -806,7 +806,7 @@ test("Ask Comma appends selected Tasks to the unsent Home draft without sending"
       .first();
     await expect(card).toBeVisible();
     await card.click({ modifiers: ["Shift"] });
-    await page.getByTestId("tasks-ask-comma").click();
+    await page.getByTestId("tasks-ask-tilde").click();
     await expect(page).toHaveURL(/#\/$/);
     await expect(prompt).toContainText("Please compare these before making changes.");
     await expect(prompt).toContainText(chatSmokeTaskConversation.title);
@@ -922,14 +922,14 @@ test("holds each label proposal card at the reply that filed it as the chat cont
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "label-anchor@comma.local",
-      token: "comma_sess_label_anchor",
+      email: "label-anchor@tilde.local",
+      token: "tilde_sess_label_anchor",
     });
     await page.goto("/");
 
     // The reply that files the first round, then two turns that arrived later.
-    const thread = page.locator(".comma-home-chat .comma-chat-thread");
-    const composer = page.locator(".comma-chat-composer");
+    const thread = page.locator(".tilde-home-chat .tilde-chat-thread");
+    const composer = page.locator(".tilde-chat-composer");
     await composer
       .getByRole("textbox", { name: "AI prompt" })
       .fill("请给这个任务加标签");
@@ -1006,8 +1006,8 @@ test("trigger rule picker virtualizes a large rule catalog", async ({ page }) =>
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "rule-filter@comma.local",
-      token: "comma_sess_rule_filter",
+      email: "rule-filter@tilde.local",
+      token: "tilde_sess_rule_filter",
     });
     await page.goto("/#/tasks");
     await page.getByRole("button", { name: "Filter tasks" }).click();

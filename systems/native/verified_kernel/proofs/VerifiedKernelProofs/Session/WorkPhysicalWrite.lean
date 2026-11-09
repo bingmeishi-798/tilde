@@ -16,7 +16,7 @@ theorem WriteCommitTrace.physical_history {framing : CodecFraming} {objects : Ob
         (Revision.Cursor.committed trace.stamped etag).pack, continuation] ∧
       (.tuple [a "cas", trace.requestedKey, trace.requestedBytes, trace.requestedBase] : Term) =
         .tuple [a "cas", trace.key, .binary bytes, cursor.etag] ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       durable trace.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧
       ∀ item, PhysicalIdentityFact objects cursor.working (.work item) → PhysicalIdentityFact objects snapshot (.work item) := by
   obtain ⟨journal, rest, prepared⟩ := RevisionFence.start_prepares (raw_fence_prepared trace.preparation)
@@ -74,7 +74,7 @@ theorem ActivationCommitTrace.physical_history {framing : CodecFraming} {objects
         (Revision.Cursor.committed trace.fence.stamped etag).pack, trace.continuation] ∧
       (.tuple [a "cas", trace.fence.requestedKey, trace.fence.requestedBytes, trace.fence.requestedBase] : Term) =
         .tuple [a "cas", trace.fence.key, .binary bytes, trace.staged.etag] ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       durable trace.fence.key etag snapshot ∧ PhysicalHistory framing objects owner session snapshot sealed ∧
       ∀ item, PhysicalIdentityFact objects context.candidate.working (.work item) →
         PhysicalIdentityFact objects snapshot (.work item) := by

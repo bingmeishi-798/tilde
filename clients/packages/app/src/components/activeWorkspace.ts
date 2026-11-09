@@ -1,5 +1,5 @@
-import { useCall, useTopic } from "@comma/core-client";
-import type { ResolvedWorkspace } from "@comma/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import type { ResolvedWorkspace } from "@tilde/core/contract";
 import { useCallback, useEffect } from "react";
 
 /**
@@ -39,7 +39,7 @@ export function useSelectWorkspace(): (workspaceId: string) => void {
   );
 }
 
-const LEGACY_STORAGE_KEY = "comma.activeWorkspaceId";
+const LEGACY_STORAGE_KEY = "tilde.activeWorkspaceId";
 
 /**
  * Before the core kept it, a window kept the selection in its own storage:

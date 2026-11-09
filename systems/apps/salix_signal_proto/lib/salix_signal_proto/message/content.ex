@@ -6,7 +6,7 @@ defmodule SalixSignalProto.Message.Content do
   `decode/1` returns the wire struct (`SalixSignalProto.Message.Wire.Content`)
   with its main field classified. `validate/2` applies the receiver validity
   rules of CRS-05 §5.1 and §6. The builders return serialized content
-  containers for the messages that Comma sends; their field order is ascending,
+  containers for the messages that Tilde sends; their field order is ascending,
   as in `vectors/CRS-05/content-encoding.json`.
 
   ## Main field
@@ -14,7 +14,7 @@ defmodule SalixSignalProto.Message.Content do
   Fields 1, 2, 3, 4, 5, 6, 8, 9 and 11 are mutually exclusive. Field 7
   (sender key distribution) and field 10 (PNI signature) may accompany any of
   them or appear alone. A container without any field 1 to 11 is invalid,
-  and Comma treats a container with more than one exclusive field as invalid.
+  and Tilde treats a container with more than one exclusive field as invalid.
   """
 
   import Bitwise
@@ -26,7 +26,7 @@ defmodule SalixSignalProto.Message.Content do
   @body_limit 2048
   @long_text_type "text/x-signal-plain"
 
-  @doc "The feature level Comma declares for received data messages (CRS-05 §5.3)."
+  @doc "The feature level Tilde declares for received data messages (CRS-05 §5.3)."
   def protocol_version, do: 8
 
   @typedoc """
@@ -258,7 +258,7 @@ defmodule SalixSignalProto.Message.Content do
   end
 
   @doc """
-  True when the data message needs a feature level above the one Comma
+  True when the data message needs a feature level above the one Tilde
   declares (CRS-05 §5.3). The receiver then shows an "unsupported message"
   notice instead of processing it.
   """

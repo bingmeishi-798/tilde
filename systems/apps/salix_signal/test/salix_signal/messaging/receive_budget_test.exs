@@ -3,7 +3,7 @@ defmodule SalixSignal.Messaging.ReceiveBudgetTest do
   # sender whose messages keep failing to decrypt is cooled down (its
   # envelopes are admitted as dropped and acknowledged without
   # decryption), and opening one envelope has a time budget. Both are
-  # recorded as telemetry. Comma rules, not Signal facts.
+  # recorded as telemetry. Tilde rules, not Signal facts.
   use SystemsClock.Case, async: false
 
   use SystemsClock.Test, scope: ["Elixir.SalixStore", "Elixir.SalixSignal"]

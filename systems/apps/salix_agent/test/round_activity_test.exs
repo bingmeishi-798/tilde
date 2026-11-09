@@ -26,7 +26,7 @@ defmodule SalixAgent.RoundActivityTest do
     reset: [
       &SalixStore.RepoTestSetup.reset!/0,
       &SalixAgent.BuiltinSkills.snapshot/0,
-      &Comma.Stations.Window.open?/0
+      &Tilde.Stations.Window.open?/0
     ],
     host: [
       {SalixStore.Supervisor, SalixStore.S3.Fake},
@@ -512,7 +512,7 @@ defmodule SalixAgent.RoundActivityTest do
            |> then(fn sequences -> sequences == Enum.sort(sequences) end)
   end
 
-  test "one terminal response shows its validated Comma reply until source settlement", %{
+  test "one terminal response shows its validated Tilde reply until source settlement", %{
     agent: _agent
   } do
     previous_im_provider = SystemsRuntime.get_env(:salix_agent, :im_provider_mod)
@@ -542,7 +542,7 @@ defmodule SalixAgent.RoundActivityTest do
       {:assistant, "",
        [
          %{
-           id: "terminal-comma-reply",
+           id: "terminal-tilde-reply",
            name: "end_turn",
            args:
              ~s({"outcome":"done","reply":{"tool":"im_api.internal.send_message","ifc":{"sources":[]},"params":{"connect_id":"internal","conversation_id":#{Jason.encode!(conversation_id)},"content":[{"type":"text","text":#{Jason.encode!(visible_text)}}]}}})
@@ -606,7 +606,7 @@ defmodule SalixAgent.RoundActivityTest do
     assert Enum.any?(SalixAgent.InternalSession.get(session, :messages), fn message ->
              message.role == "assistant" and
                Enum.any?(message.tool_calls || [], fn call ->
-                 call["id"] == "terminal-comma-reply" and
+                 call["id"] == "terminal-tilde-reply" and
                    call["name"] == "end_turn" and
                    get_in(call, ["args", "reply", "ifc"]) == %{"sources" => []}
                end)
@@ -650,17 +650,17 @@ defmodule SalixAgent.RoundActivityTest do
 
     assert Enum.any?(next_messages, fn message ->
              Enum.any?(message[:tool_calls] || [], fn call ->
-               call["id"] == "terminal-comma-reply" and call["name"] == "end_turn"
+               call["id"] == "terminal-tilde-reply" and call["name"] == "end_turn"
              end)
            end)
 
     # The placeholder stays as committed; the completion follows it.
-    index = Enum.find_index(next_messages, &(&1[:tool_call_id] == "terminal-comma-reply"))
+    index = Enum.find_index(next_messages, &(&1[:tool_call_id] == "terminal-tilde-reply"))
     assert %{"status" => "running"} = Jason.decode!(Enum.at(next_messages, index).content)
 
     assert Enum.any?(Enum.drop(next_messages, index + 1), fn message ->
              message[:role] == "runtime" and
-               message[:source_tool_call_id] == "terminal-comma-reply"
+               message[:source_tool_call_id] == "terminal-tilde-reply"
            end)
 
     settle_refute_receive(

@@ -49,7 +49,9 @@ final class LiveDictation: TranscriptSource {
     }
 
     /// After Enter, the last segments' words are waited for this long.
-    static let endLimit: Duration = .seconds(12)
+    /// The server closes the socket's last words at 15 s after `end`; wait a second past that before settling on the
+    /// provider's guess.
+    static let endLimit: Duration = .seconds(16)
     /// PCM goes up in frames of 128 ms.
     static let frameBytes = 4_096
     /// Until the socket opens, at most this much audio waits (about 8 s).

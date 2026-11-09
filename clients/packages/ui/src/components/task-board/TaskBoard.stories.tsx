@@ -68,7 +68,7 @@ const LoopBadge = ({ kind = "scheduled" }: { kind?: LoopKind | undefined }) => {
 };
 
 const WorkerMeta = () => (
-  <TaskCardMeta textClassName="comma-shiny-text">
+  <TaskCardMeta textClassName="tilde-shiny-text">
     Claude worker is working on assign a source
   </TaskCardMeta>
 );
@@ -261,7 +261,7 @@ export const Board: Story = {
       '[data-slot="scroll-area-viewport"]'
     );
     const scrollbar = column?.querySelector<HTMLElement>(
-      ".comma-scroll-area__scrollbar--vertical"
+      ".tilde-scroll-area__scrollbar--vertical"
     );
 
     await waitFor(() => expect(root).toHaveAttribute("data-has-overflow-y", "true"));

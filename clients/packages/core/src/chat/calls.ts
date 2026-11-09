@@ -1,5 +1,5 @@
 // What chat's calls share: their params checked, and their errors as the core's.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import type { z } from "zod";
 import { StaleChatSessionError } from "./coordinator/entries/sessionBoundary.ts";
 

@@ -11,7 +11,7 @@ export type CheckboxBaseProps = {
 };
 
 /**
- * Comma checkbox as the product draws it (Comma App 1371:19264 default,
+ * Tilde checkbox as the product draws it (Tilde App 1371:19264 default,
  * 1371:19133 checked, 1371:20658 indeterminate; disabled from the design
  * system's 1097:63719/63709/1224:6865): a 16px box on a panel fill with the
  * darker menu border and the xs shadow, filled brand-solid when it carries a
@@ -33,7 +33,7 @@ const iconInsetClasses = {
 // is a width on screen (styles.css draws icon strokes with
 // `vector-effect: non-scaling-stroke`), so the glyph asks it for the design's
 // 1.67px; the 1.5px every other icon draws reads too light in the filled box.
-const iconClasses = "size-full [--comma-icon-stroke-width:1.67] [&_svg]:size-full";
+const iconClasses = "size-full [--tilde-icon-stroke-width:1.67] [&_svg]:size-full";
 
 export const CheckboxBase = ({
   className,
@@ -45,7 +45,7 @@ export const CheckboxBase = ({
 }: CheckboxBaseProps) => (
   <div
     className={cx(
-      "comma-icon-slot relative flex size-4 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xs border border-menu-primary bg-main-panel-bg shadow-xs",
+      "tilde-icon-slot relative flex size-4 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xs border border-menu-primary bg-main-panel-bg shadow-xs",
       size === "md" && "size-5 rounded-md",
       (isSelected || isIndeterminate) && "border-transparent bg-brand-solid",
       // A disabled box keeps its own subtle fill in every state, so a checked

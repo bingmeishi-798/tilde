@@ -2,7 +2,7 @@
 
 ## Ownership
 
-`@comma/ui` owns the complete settings surface: navigation, category icons,
+`@tilde/ui` owns the complete settings surface: navigation, category icons,
 search, empty states, setting rows, and controls. Product clients provide a
 localized registry plus values and callbacks. They must not rebuild settings
 markup or styling.
@@ -29,8 +29,8 @@ const registry = createSettingsRegistry({
               items: [
                 {
                   id: "app.launch-at-login",
-                  title: "Launch Comma at login",
-                  description: "Automatically start Comma when you sign in.",
+                  title: "Launch Tilde at login",
+                  description: "Automatically start Tilde when you sign in.",
                   keywords: ["startup", "boot"],
                   control: { type: "toggle", checked, onChange },
                 },
@@ -118,7 +118,7 @@ const registry = createSettingsRegistry({
 - Use `CreatedSecretPanel` to show a just-minted credential once: its plaintext,
   an optional example command, copy actions and a dismiss action. Pass localized
   labels and stable test ids. Do not rebuild this panel in a client.
-- Keep persistence, native capabilities, and server calls outside `@comma/ui`.
+- Keep persistence, native capabilities, and server calls outside `@tilde/ui`.
   Pass their current values and callbacks into the registry.
 
 ## Device card

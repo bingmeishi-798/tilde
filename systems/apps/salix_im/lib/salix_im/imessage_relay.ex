@@ -24,7 +24,7 @@ defmodule SalixIM.IMessageRelay do
 
   def relay_id, do: config()[:relay_id]
   def shared_handle, do: config()[:shared_handle]
-  def shared_identity, do: config()[:shared_identity] || "Comma"
+  def shared_identity, do: config()[:shared_identity] || "Tilde"
 
   def health, do: request(:get, "/v1/health")
 
@@ -266,7 +266,7 @@ defmodule SalixIM.IMessageRelay do
     SystemsRuntime.Telemetry.execute(
       [:salix, :operation, :stop],
       %{duration: SystemsClock.monotonic_time() - started},
-      %{component: "salix_im", operation: operation, surface: "comma", outcome: outcome}
+      %{component: "salix_im", operation: operation, surface: "tilde", outcome: outcome}
     )
   rescue
     _ -> :ok

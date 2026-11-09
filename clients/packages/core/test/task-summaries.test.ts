@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskSummariesValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -14,9 +14,9 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
-const list = "/v1/comma/groups/g/conversations";
-const events = "/v1/comma/groups/g/conversations/events";
-const summaries = "/v1/comma/groups/g/task-summaries";
+const list = "/v1/tilde/groups/g/conversations";
+const events = "/v1/tilde/groups/g/conversations/events";
+const summaries = "/v1/tilde/groups/g/task-summaries";
 
 const task = (id: string, extra: Record<string, unknown> = {}) => ({
   group_id: "g",
@@ -41,7 +41,7 @@ const unanswered = () => offline();
 
 function setup(listed: unknown[] = []) {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
   host.api.on("GET", list, { data: listed });
   host.api.onStream(events);
   const core = startTestCore(host);

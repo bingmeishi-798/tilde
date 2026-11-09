@@ -1,27 +1,27 @@
 // The desktop's voice call to the Router (Settings › Debug › Voice labs): `voiceCall.start` makes a voice key for the
-// call (one hour, deleted when the call ends), Main opens the `comma.voice.v1` socket with it
+// call (one hour, deleted when the call ends), Main opens the `tilde.voice.v1` socket with it
 // (docs/messaging-voice.md#websocket-voice-api), and the call is `calling` until Salix answers `session.started`, then
 // `connected` until the socket closes. The call's audio goes between Main's socket and the window's speaker and
 // microphone; only the socket's text messages come here. A host without the socket (the web) makes no calls.
 //
 // Bounds: one call at a time; one key request and one delete per call.
-import { CoreError, type Value } from "@comma/core-kernel";
+import { CoreError, type Value } from "@tilde/core-kernel";
 import { DateTime, Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
-import { voiceKeyCreatedSchema } from "./comma/schemas.ts";
+import { voiceKeyCreatedSchema } from "./tilde/schemas.ts";
 import type { VoiceCallValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 import type { VoiceCallPorts, VoiceCallSocketEvent } from "./host.ts";
 
-const keysPath = (ws: string) => route`/v1/comma/workspaces/${ws}/voice-api-keys`;
+const keysPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/voice-api-keys`;
 
 /** How long a call's key lasts if it is never deleted (the app quit mid-call). */
 const KEY_LIFETIME_MS = 60 * 60 * 1000;
 const START = JSON.stringify({
   type: "session.start",
   audio_format: "pcm16_24k",
-  client: "comma-desktop/1",
+  client: "tilde-desktop/1",
 });
 
 const idle = (available: boolean): VoiceCallValue => ({

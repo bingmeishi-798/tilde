@@ -1,5 +1,5 @@
-import { NodeSql } from "@comma/core-kernel/node-sql";
-import { CoreClient, type Topic } from "@comma/core-kernel/client";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
+import { CoreClient, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import { accountDbName } from "../src/account.ts";
 import type { StationsHomeValue, StationsValue } from "../src/contract.ts";
@@ -54,7 +54,7 @@ describe("the account's database", () => {
     host.stationMesh = new FakeStations(() => time.now()).ports;
     for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"])
       host.api.on(method, "/*", offline());
-    const name = accountDbName("https://api.comma.test", "user-1");
+    const name = accountDbName("https://api.tilde.test", "user-1");
     const db = versionOne();
     host.dbs.set(name, db);
 

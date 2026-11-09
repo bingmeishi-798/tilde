@@ -1,21 +1,21 @@
-import { Runner, TurnScheduler } from "@comma/core-kernel";
+import { Runner, TurnScheduler } from "@tilde/core-kernel";
 import { Cause, Clock, Duration, Effect, Exit, Fiber } from "effect";
 import {
   type PromiseChatApi,
   promiseChatApi,
 } from "../../src/testing/promise-chat-api.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CommaApiError } from "../../src/chat/api.ts";
+import { TildeApiError } from "../../src/chat/api.ts";
 import type {
-  CommaConversation,
+  TildeConversation,
   SalixMessage,
-  CommaWorkspaceBootstrap,
-} from "../../src/comma/api-schemas.ts";
+  TildeWorkspaceBootstrap,
+} from "../../src/tilde/api-schemas.ts";
 import {
   chatProtocolVersion,
   chatRuntimeSnapshotSchema,
   chatSurfaceProjectionLimit,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import {
   ChatCoordinator as CoreChatCoordinator,
   type ChatCoordinatorOptions,
@@ -640,7 +640,7 @@ describe("ChatCoordinator", () => {
             });
           })
       ),
-      sendMessage: vi.fn(() => new Promise<CommaConversation>(() => undefined)),
+      sendMessage: vi.fn(() => new Promise<TildeConversation>(() => undefined)),
     } as Partial<PromiseChatApi> as PromiseChatApi;
     const coordinator = new ChatCoordinator({ createApi: () => api });
     const target = { conversationId: "cnv_1", workspaceId: "wsp_1" };
@@ -1763,7 +1763,7 @@ describe("ChatCoordinator", () => {
 
   it("releases a committed intent while its transport is pending so the successor draft can send and pick", async () => {
     const api = createApi();
-    const firstTransport = deferred<CommaConversation>();
+    const firstTransport = deferred<TildeConversation>();
     vi.mocked(api.sendMessage).mockImplementationOnce(() => firstTransport.promise);
     const coordinator = new ChatCoordinator({ createApi: () => api });
     const target = {
@@ -2438,7 +2438,7 @@ describe("ChatCoordinator", () => {
   });
 
   it("does not let a delayed Workspace resolution overwrite the next exact Session", async () => {
-    const delayedBootstrap = deferred<CommaWorkspaceBootstrap>();
+    const delayedBootstrap = deferred<TildeWorkspaceBootstrap>();
     const apiA = {
       bootstrapWorkspace: vi.fn(() => delayedBootstrap.promise),
       ensureGroupChat: vi.fn(),
@@ -2497,7 +2497,7 @@ describe("ChatCoordinator", () => {
   });
 
   it("quarantines delayed send, upload, and SSE state from the signed-out generation", async () => {
-    const delayedSend = deferred<CommaConversation>();
+    const delayedSend = deferred<TildeConversation>();
     const delayedUpload = deferred<{
       name: string;
       path: string;
@@ -2506,7 +2506,7 @@ describe("ChatCoordinator", () => {
     let oldEvent:
       | Parameters<PromiseChatApi["streamConversationEvents"]>[2]["onEvent"]
       | undefined;
-    const accountAConversation: CommaConversation = {
+    const accountAConversation: TildeConversation = {
       id: "cnv_shared",
       kind: "user_chat",
       messages: [],
@@ -2633,7 +2633,7 @@ describe("ChatCoordinator", () => {
         },
       })),
       ensureGroupChat: vi.fn(async () => {
-        throw new CommaApiError(404, "not found");
+        throw new TildeApiError(404, "not found");
       }),
     } as Partial<PromiseChatApi> as PromiseChatApi;
     const coordinator = new ChatCoordinator({ createApi: () => api });
@@ -2655,7 +2655,7 @@ describe("ChatCoordinator", () => {
     async ({ expectedStatus, status }) => {
       const api = {
         bootstrapWorkspace: vi.fn(async () => {
-          throw new CommaApiError(status, "unauthorized");
+          throw new TildeApiError(status, "unauthorized");
         }),
       } as Partial<PromiseChatApi> as PromiseChatApi;
       const coordinator = new ChatCoordinator({ createApi: () => api });
@@ -2734,7 +2734,7 @@ describe("ChatCoordinator", () => {
   it.each(["ready", "hidden", "error"] as const)(
     "rejects a stale %s Workspace Chat resolution without disturbing the current session",
     async (staleOutcome) => {
-      const delayedA = deferred<CommaConversation>();
+      const delayedA = deferred<TildeConversation>();
       const apiA = {
         bootstrapWorkspace: vi.fn(async () => ({
           status: "ready" as const,
@@ -2796,7 +2796,7 @@ describe("ChatCoordinator", () => {
         });
       } else {
         delayedA.reject(
-          new CommaApiError(
+          new TildeApiError(
             staleOutcome === "hidden" ? 403 : 500,
             staleOutcome === "hidden" ? "forbidden" : "unavailable"
           )
@@ -2814,7 +2814,7 @@ describe("ChatCoordinator", () => {
   );
 
   it("rejects a stale Workspace bootstrap after account switching", async () => {
-    const delayedBootstrap = deferred<CommaWorkspaceBootstrap>();
+    const delayedBootstrap = deferred<TildeWorkspaceBootstrap>();
     const apiA = {
       bootstrapWorkspace: vi.fn(() => delayedBootstrap.promise),
       ensureGroupChat: vi.fn(),
@@ -2865,7 +2865,7 @@ describe("ChatCoordinator", () => {
   });
 
   it("rejects a stale 401 from the previous account without disturbing the current Workspace", async () => {
-    const delayedBootstrap = deferred<CommaWorkspaceBootstrap>();
+    const delayedBootstrap = deferred<TildeWorkspaceBootstrap>();
     const apiA = {
       bootstrapWorkspace: vi.fn(() => delayedBootstrap.promise),
       ensureGroupChat: vi.fn(),
@@ -2905,7 +2905,7 @@ describe("ChatCoordinator", () => {
       workspaceId: "wsp_b",
     });
 
-    delayedBootstrap.reject(new CommaApiError(401, "unauthorized"));
+    delayedBootstrap.reject(new TildeApiError(401, "unauthorized"));
     await expect(resolvingA).rejects.toMatchObject({ name: "StaleChatSessionError" });
     await expect(coordinator.resolveWorkspaceChat()).resolves.toEqual({
       conversationId: "cnv_b",
@@ -3009,7 +3009,7 @@ function streamingApi(
 }
 
 function createApi() {
-  const conversation: CommaConversation = {
+  const conversation: TildeConversation = {
     id: "cnv_1",
     kind: "user_chat",
     messages: [],
@@ -3078,7 +3078,7 @@ function sessionBoundApi(
     },
     isCurrent,
     session: {
-      audience: "https://api.comma.example",
+      audience: "https://api.tilde.example",
       authorityInstanceId: "authority-1",
       generation,
       sessionId: `session-${generation}`,

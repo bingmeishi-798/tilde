@@ -11,11 +11,11 @@ describe("createMainWindowOptions", () => {
       platform: "linux",
       windowId: "win_main",
       windowRole: "main-window",
-      preloadPath: "/tmp/comma-preload.js",
-      productName: "Comma Test",
+      preloadPath: "/tmp/tilde-preload.js",
+      productName: "Tilde Test",
     });
 
-    expect(options.title).toBe("Comma Test");
+    expect(options.title).toBe("Tilde Test");
     expect(options).toMatchObject({
       width: 1440,
       height: 1024,
@@ -24,7 +24,7 @@ describe("createMainWindowOptions", () => {
       backgroundColor: "#f4f4f5",
     });
     expect(options.webPreferences).toMatchObject({
-      preload: "/tmp/comma-preload.js",
+      preload: "/tmp/tilde-preload.js",
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -111,8 +111,8 @@ describe("createMainWindowOptions", () => {
       ...input,
       windowId: "win_main",
       windowRole: "main-window",
-      preloadPath: "/tmp/comma-preload.js",
-      productName: "Comma Test",
+      preloadPath: "/tmp/tilde-preload.js",
+      productName: "Tilde Test",
     });
 
     expect(options).toMatchObject(expected);
@@ -123,8 +123,8 @@ describe("createMainWindowOptions", () => {
       platform: "win32",
       windowId: "win_main",
       windowRole: "main-window",
-      preloadPath: "/tmp/comma-preload.js",
-      productName: "Comma Test",
+      preloadPath: "/tmp/tilde-preload.js",
+      productName: "Tilde Test",
     });
 
     expect(options.titleBarStyle).toBe("hidden");
@@ -138,11 +138,11 @@ describe("createRuntimeWorkbenchWindowOptions", () => {
       iconPath: "/tmp/icon.png",
       windowId: "dev_workbench",
       windowRole: "dev-workbench",
-      preloadPath: "/tmp/comma-preload.js",
-      productName: "Comma Test",
+      preloadPath: "/tmp/tilde-preload.js",
+      productName: "Tilde Test",
     });
 
-    expect(options.title).toBe("Comma Test Runtime Workbench");
+    expect(options.title).toBe("Tilde Test Runtime Workbench");
     expect(options).toMatchObject({
       width: 1180,
       height: 760,
@@ -153,7 +153,7 @@ describe("createRuntimeWorkbenchWindowOptions", () => {
       icon: "/tmp/icon.png",
     });
     expect(options.webPreferences).toMatchObject({
-      preload: "/tmp/comma-preload.js",
+      preload: "/tmp/tilde-preload.js",
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -167,8 +167,8 @@ describe("createOnboardingWindowOptions", () => {
   it("lays an isolated transparent sheet over the display at the normal window level", () => {
     const options = createOnboardingWindowOptions({
       bounds: { height: 1117, width: 1728, x: -1728, y: 0 },
-      preloadPath: "/tmp/comma-preload.js",
-      productName: "Comma Test",
+      preloadPath: "/tmp/tilde-preload.js",
+      productName: "Tilde Test",
       windowId: "win_onboarding",
       windowRole: "onboarding-window",
     });
@@ -184,22 +184,22 @@ describe("createOnboardingWindowOptions", () => {
       movable: false,
       resizable: false,
       show: false,
-      title: "Welcome to Comma Test",
+      title: "Welcome to Tilde Test",
       transparent: true,
       width: 1728,
       x: -1728,
       y: 0,
     });
     // Created at the normal level: its presenter raises it above the Dock only
-    // while Comma is active, so the browser and System Settings come in front.
+    // while Tilde is active, so the browser and System Settings come in front.
     expect(options.alwaysOnTop).toBeUndefined();
     expect(options.type).toBeUndefined();
-    // Hidden in Mission Control, AppKit would count no Comma window on its
+    // Hidden in Mission Control, AppKit would count no Tilde window on its
     // desktop, and coming back to that desktop would activate another app.
     expect(options.hiddenInMissionControl).toBeUndefined();
     // Its intro sound plays as it opens, without waiting for a press.
     expect(options.webPreferences).toMatchObject({
-      preload: "/tmp/comma-preload.js",
+      preload: "/tmp/tilde-preload.js",
       autoplayPolicy: "no-user-gesture-required",
       contextIsolation: true,
       nodeIntegration: false,

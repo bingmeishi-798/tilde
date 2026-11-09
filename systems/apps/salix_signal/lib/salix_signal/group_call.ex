@@ -15,7 +15,7 @@ defmodule SalixSignal.GroupCall do
   section 8): the `incoming_call` function of `SalixSignal.CallSignaling`
   should answer `:busy` while `whereis/2` finds a session of the account.
 
-  Comma has no linked devices, so ring responses (section 11), which travel
+  Tilde has no linked devices, so ring responses (section 11), which travel
   only between devices of one account, are never expected and are
   discarded. The HTTP client is `SalixSignal.GroupCall.Sfu`.
   """

@@ -1,12 +1,12 @@
 import {
   dynamicUiDocument,
   dynamicUiCsp,
-} from "@comma/chat-contract/dynamic-ui-runtime";
+} from "@tilde/chat-contract/dynamic-ui-runtime";
 import {
   miniAppRuntimeCsp,
   miniAppRuntimeDocument,
   miniAppRuntimeUrl,
-} from "@comma/chat-contract/mini-app-runtime";
+} from "@tilde/chat-contract/mini-app-runtime";
 import { existsSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,7 +15,7 @@ import {
   sessionPresenceExpectationSchema,
   type SessionAdmissionFailure,
   type SessionPresenceExpectation,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { net, protocol, session } from "electron";
 import log from "electron-log/main";
 import { realMainClock, type MainClock } from "./clock";
@@ -24,11 +24,11 @@ import { driveStreamScheme } from "./modules/synchronicity/stream";
 import { fileStreamScheme } from "./modules/core/file-streams";
 
 const internalOrigin = "assets://.";
-const commaApiPrefix = "/v1";
+const tildeApiPrefix = "/v1";
 // Main owns authentication, so renderers may not call these routes. The
 // server still accepts the pre-namespace /v1/auth path for older clients, so
 // the block covers both spellings.
-const commaAuthPrefixes = ["/v1/comma/auth", "/v1/auth"];
+const tildeAuthPrefixes = ["/v1/tilde/auth", "/v1/auth"];
 const maxConcurrentDevRendererAssetLoads = 32;
 // A read that never got a response is sent once more after a short pause.
 // Proxy tunnels, dropped connections and network changes clear in that time;
@@ -46,12 +46,12 @@ const rendererRequestHeaderAllowlist = new Set([
   "last-event-id",
   "range",
   // What the app is and what its core can do (the core's `clientHeaders`): no authority.
-  "x-comma-client",
-  "x-comma-client-capabilities",
+  "x-tilde-client",
+  "x-tilde-client-capabilities",
   // Mini App access, preview version and backend method. The server checks access.
-  "x-comma-app-via",
-  "x-comma-app-version",
-  "x-comma-app-method",
+  "x-tilde-app-via",
+  "x-tilde-app-version",
+  "x-tilde-app-method",
 ]);
 
 const rendererResponseHeaderAllowlist = new Set([
@@ -71,13 +71,13 @@ const rendererAuthorityHeaders = new Set([
   "set-cookie",
   "www-authenticate",
   "proxy-authenticate",
-  "x-comma-client-surface",
-  "x-comma-expected-auth-session-id",
-  "x-comma-session-lifecycle-version",
+  "x-tilde-client-surface",
+  "x-tilde-expected-auth-session-id",
+  "x-tilde-session-lifecycle-version",
   sessionPresenceExpectationHeader,
 ]);
 
-type CommaNetFetch = (
+type TildeNetFetch = (
   url: string,
   init: RequestInit & { bypassCustomProtocolHandlers: boolean }
 ) => Promise<Response>;
@@ -88,16 +88,16 @@ type CommaNetFetch = (
  * able to start. This is one fixed pool for the app, not one per account, window or subscription. Chromium keeps
  * the existing system proxy and TLS behavior; all credentials and lease settlement remain in the proxy below.
  */
-const fetchCommaApi: CommaNetFetch = (url, init) => {
+const fetchTildeApi: TildeNetFetch = (url, init) => {
   const subscription =
     init.method === "GET" &&
     new Headers(init.headers).get("accept") === "text/event-stream";
   return subscription
-    ? session.fromPartition("comma-api-events", { cache: false }).fetch(url, init)
+    ? session.fromPartition("tilde-api-events", { cache: false }).fetch(url, init)
     : net.fetch(url, init);
 };
 
-export interface CommaApiCredentialAuthority {
+export interface TildeApiCredentialAuthority {
   acquireProductCredential(
     expected: SessionPresenceExpectation
   ): MainProductCredentialLease | null;
@@ -110,13 +110,13 @@ export interface CommaApiCredentialAuthority {
 
 export interface AppProtocolOptions {
   clock?: MainClock | undefined;
-  fetch?: CommaNetFetch | undefined;
-  getCredentialAuthority?: (() => CommaApiCredentialAuthority | undefined) | undefined;
-  /** Serves `comma-drive:` media streams Drive opened through the native bridge. */
+  fetch?: TildeNetFetch | undefined;
+  getCredentialAuthority?: (() => TildeApiCredentialAuthority | undefined) | undefined;
+  /** Serves `tilde-drive:` media streams Drive opened through the native bridge. */
   getDriveStreams?:
     | (() => { serveStream(request: Request): Promise<Response> } | undefined)
     | undefined;
-  /** Serves `comma-file:` media streams of Comma API files the client core opened. */
+  /** Serves `tilde-file:` media streams of Tilde API files the client core opened. */
   getFileStreams?:
     | (() => { serveStream(request: Request): Promise<Response> } | undefined)
     | undefined;
@@ -136,8 +136,8 @@ export function registerAppProtocol(
       )
     : undefined;
 
-  protocol.handle("comma-ui", (request) => {
-    if (request.url !== "comma-ui://runtime/")
+  protocol.handle("tilde-ui", (request) => {
+    if (request.url !== "tilde-ui://runtime/")
       return new Response("Not found", { status: 404 });
     return new Response(dynamicUiDocument(), {
       headers: {
@@ -148,9 +148,9 @@ export function registerAppProtocol(
     });
   });
 
-  // The Comma app runtime (design AFK-surf/Cue#4070 §7.1): only its exact URL.
+  // The Tilde app runtime (design AFK-surf/Cue#4070 §7.1): only its exact URL.
   // App content reaches it over the frame's port, never through this scheme.
-  protocol.handle("comma-app", (request) => {
+  protocol.handle("tilde-app", (request) => {
     if (request.url !== miniAppRuntimeUrl || request.method !== "GET")
       return new Response("Not found", { status: 404 });
     return new Response(miniAppRuntimeDocument(), {
@@ -198,10 +198,10 @@ export function registerAppProtocol(
       return rendererAuthBlockedResponse();
     }
 
-    if (isCommaApiPath(url.pathname)) {
+    if (isTildeApiPath(url.pathname)) {
       const authority = options.getCredentialAuthority?.();
       return authority
-        ? proxyCommaApiRequest(
+        ? proxyTildeApiRequest(
             request,
             url,
             authority,
@@ -231,11 +231,11 @@ export function appRendererUrl() {
 export function registerPrivilegedSchemes() {
   protocol.registerSchemesAsPrivileged([
     {
-      scheme: "comma-ui",
+      scheme: "tilde-ui",
       privileges: { standard: true, secure: true, supportFetchAPI: true },
     },
     {
-      scheme: "comma-app",
+      scheme: "tilde-app",
       privileges: { standard: true, secure: true },
     },
     {
@@ -283,16 +283,16 @@ export function resolveRendererPath(rendererRoot: string, url: URL) {
   return join(rendererRoot, "index.html");
 }
 
-export async function proxyCommaApiRequest(
+export async function proxyTildeApiRequest(
   request: Request,
   url: URL,
-  authority: CommaApiCredentialAuthority,
-  fetchImpl?: CommaNetFetch,
+  authority: TildeApiCredentialAuthority,
+  fetchImpl?: TildeNetFetch,
   /** A body sent as it is read (an upload from a file), in place of `request`'s; never sent twice. */
   streamedBody?: ReadableStream<Uint8Array>,
   clock: MainClock = realMainClock
 ): Promise<Response> {
-  const send = fetchImpl ?? (streamedBody ? uploadCommaApi : fetchCommaApi);
+  const send = fetchImpl ?? (streamedBody ? uploadTildeApi : fetchTildeApi);
   const expected = readRendererSessionExpectation(request.headers);
   if (!expected) {
     return sessionLeaseUnavailableResponse(authority.admissionFailure());
@@ -338,7 +338,7 @@ export async function proxyCommaApiRequest(
       // The caller let it go: nothing to read again.
       if (request.signal.aborted) return upstreamUnavailableResponse();
       log.warn(
-        `Comma API ${request.method} ${pathShape(url.pathname)} got no response ` +
+        `Tilde API ${request.method} ${pathShape(url.pathname)} got no response ` +
           `(attempt ${attempt}): ${error instanceof Error ? error.message : String(error)}`
       );
       if (attempt > 1 || streamedBody || !replayableMethods.has(request.method)) {
@@ -374,7 +374,7 @@ export async function proxyCommaApiRequest(
  * Sends `body` as it is read, in chunks: `net.fetch` reads a stream body whole before it sends anything (Electron 42),
  * `net.request` with chunked encoding does not. The answer, a small JSON document, is read whole. Redirects fail.
  */
-const uploadCommaApi: CommaNetFetch = (url, init) =>
+const uploadTildeApi: TildeNetFetch = (url, init) =>
   new Promise<Response>((answer, reject) => {
     if (!(init.body instanceof ReadableStream)) {
       reject(new Error("An upload needs a stream body."));
@@ -453,7 +453,7 @@ function pause(clock: MainClock, ms: number, signal: AbortSignal) {
   });
 }
 
-/** The route without identifiers, e.g. `/v1/comma/groups/:id/conversations/:id`. */
+/** The route without identifiers, e.g. `/v1/tilde/groups/:id/conversations/:id`. */
 function pathShape(pathname: string) {
   return pathname
     .split("/")
@@ -495,7 +495,7 @@ function rendererRequestHeaders(source: Headers) {
 function rebuildRendererResponse(
   response: Response,
   lease: MainProductCredentialLease,
-  authority: CommaApiCredentialAuthority,
+  authority: TildeApiCredentialAuthority,
   upstream: AbortController
 ) {
   if (!authority.isCurrentProductCredential(lease)) {
@@ -528,7 +528,7 @@ function rebuildRendererResponse(
 function settledRendererResponseBody(
   source: ReadableStream<Uint8Array>,
   lease: MainProductCredentialLease,
-  authority: CommaApiCredentialAuthority,
+  authority: TildeApiCredentialAuthority,
   upstream: AbortController
 ) {
   const reader = source.getReader();
@@ -591,7 +591,7 @@ function settledRendererResponseBody(
 
 function settleRendererResponseLease(
   lease: MainProductCredentialLease,
-  authority: CommaApiCredentialAuthority
+  authority: TildeApiCredentialAuthority
 ) {
   if (!authority.isCurrentProductCredential(lease)) {
     throw new Error(
@@ -600,13 +600,13 @@ function settleRendererResponseLease(
   }
 }
 
-function isCommaApiPath(pathname: string) {
-  return pathname === commaApiPrefix || pathname.startsWith(`${commaApiPrefix}/`);
+function isTildeApiPath(pathname: string) {
+  return pathname === tildeApiPrefix || pathname.startsWith(`${tildeApiPrefix}/`);
 }
 
 function isRendererAuthPath(pathname: string) {
   const decodedPathname = repeatedlyDecodePathname(pathname);
-  return commaAuthPrefixes.some(
+  return tildeAuthPrefixes.some(
     (prefix) => decodedPathname === prefix || decodedPathname.startsWith(`${prefix}/`)
   );
 }
@@ -614,7 +614,7 @@ function isRendererAuthPath(pathname: string) {
 function isRendererComputeInstallPath(pathname: string) {
   const decodedPathname = repeatedlyDecodePathname(pathname);
   // Also the pre-namespace /v1/workspaces spelling, which the server still accepts.
-  return /^\/v1\/(?:comma\/)?workspaces\/[^/]+\/compute-nodes\/agent-vmm\/install-operations(?:\/.*)?$/.test(
+  return /^\/v1\/(?:tilde\/)?workspaces\/[^/]+\/compute-nodes\/agent-vmm\/install-operations(?:\/.*)?$/.test(
     decodedPathname
   );
 }
@@ -682,7 +682,7 @@ function jsonErrorResponse(error: string, status: number) {
 
 function createDevRendererAssetProxy(
   targetBaseUrl: string,
-  fetchImpl: CommaNetFetch,
+  fetchImpl: TildeNetFetch,
   maxConcurrency: number
 ) {
   if (!Number.isInteger(maxConcurrency) || maxConcurrency < 2) {
@@ -738,7 +738,7 @@ function createDevRendererAssetProxy(
 }
 
 function isDevRendererDocument(url: URL) {
-  // Comma routes live in the URL hash, which is not sent through the protocol.
+  // Tilde routes live in the URL hash, which is not sent through the protocol.
   // Every app window therefore obtains its Vite document from this root path;
   // modules and other renderer assets use non-root paths.
   return url.pathname === "/";
@@ -873,7 +873,8 @@ function devRendererResponseBody(
 }
 
 function isRedirectStatus(status: number) {
-  return status >= 300 && status < 400;
+  // A conditional read uses its retained body after a 304. It has no redirect target.
+  return status >= 300 && status < 400 && status !== 304;
 }
 
 function isPathInside(root: string, target: string) {

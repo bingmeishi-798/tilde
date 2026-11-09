@@ -22,7 +22,7 @@ defmodule SalixIM.Migrations.SlackTriageChannelAuthorityCutover do
   }
 
   @preparation_id "salix-20260824000101"
-  @legacy_generation_domain "comma.slack-triage-legacy-authority.v1"
+  @legacy_generation_domain "tilde.slack-triage-legacy-authority.v1"
   @legacy_channel_name_fallback "Slack"
 
   @spec run() ::

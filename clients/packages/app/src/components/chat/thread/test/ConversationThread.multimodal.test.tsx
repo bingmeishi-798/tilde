@@ -1,4 +1,4 @@
-import { chatAttachmentDownloadMaxBytes } from "@comma/chat-contract";
+import { chatAttachmentDownloadMaxBytes } from "@tilde/chat-contract";
 import {
   act,
   fireEvent,
@@ -6,19 +6,19 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import type { CommaNativeBridge } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+} from "@tilde/test-utils/render";
+import type { TildeNativeBridge } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { ConversationThread } from "../ConversationThread";
-import type { ChatMessage, LocalFilePreview } from "@comma/core/chat";
+import type { ChatMessage, LocalFilePreview } from "@tilde/core/chat";
 import {
   composeMessageWithQuotes,
   decodeUserMessage,
   normalizeServerMessages,
-} from "@comma/core/chat";
-import { messageMarkdown } from "@comma/core/markdown";
+} from "@tilde/core/chat";
+import { messageMarkdown } from "@tilde/core/markdown";
 
 // Keep MarkdownStream, the trusted inline compiler, and every attachment
 // component real. Only the image byte/lease boundary is supplied by the test.
@@ -157,7 +157,7 @@ describe("real chat Markdown and attachment composition", () => {
     expect(screen.queryByTestId("chat-attachment-file-msg_coding_image-0")).toBeNull();
   });
 
-  it("keeps a streamed Comma reply in its source turn when an external user message arrives", async () => {
+  it("keeps a streamed Tilde reply in its source turn when an external user message arrives", async () => {
     const home = message("msg_home", "user", "Home question");
     const external = message("msg_wechat", "user", "WeChat question", {
       platformSource: "wechat",
@@ -198,7 +198,7 @@ describe("real chat Markdown and attachment composition", () => {
     );
   });
 
-  it("hands the streamed Comma row to its own reply when a platform reply shares the snapshot", async () => {
+  it("hands the streamed Tilde row to its own reply when a platform reply shares the snapshot", async () => {
     const home = message("msg_home", "user", "Home question");
     const draft = {
       conversationId: "cnv_1",
@@ -239,12 +239,12 @@ describe("real chat Markdown and attachment composition", () => {
     expect(draftNode.querySelector("[data-platform]")).toBeNull();
   });
 
-  it("renders external source text literally instead of interpreting Comma composer metadata", () => {
+  it("renders external source text literally instead of interpreting Tilde composer metadata", () => {
     const text = [
       "Quoted from this conversation:",
       "> Literal quote text",
       "",
-      "[A task](comma:task/cnv_literal)",
+      "[A task](tilde:task/cnv_literal)",
       "",
       "Attached files in your workspace:",
       "- report.txt (workspace file: /report.txt)",
@@ -269,12 +269,12 @@ describe("real chat Markdown and attachment composition", () => {
     );
     expect(
       container.querySelector(
-        '[data-message-id="msg_literal"] .comma-chat-user-bubble-content'
+        '[data-message-id="msg_literal"] .tilde-chat-user-bubble-content'
       )?.textContent
     ).toBe(text);
     expect(
       container.querySelector(
-        '[data-message-id="msg_command"] .comma-chat-user-bubble-content'
+        '[data-message-id="msg_command"] .tilde-chat-user-bubble-content'
       )?.textContent
     ).toBe(command);
     expect(screen.queryByTestId("chat-message-quote")).toBeNull();
@@ -346,7 +346,7 @@ describe("real chat Markdown and attachment composition", () => {
           message(
             "msg_code",
             "assistant",
-            "```text\nComma is a teammate in Linear.\n```"
+            "```text\nTilde is a teammate in Linear.\n```"
           ),
           message("msg_prose", "assistant", "Run this:\n\n```sh\nmake\n```"),
         ]}
@@ -411,7 +411,7 @@ describe("real chat Markdown and attachment composition", () => {
       expect(article.querySelector("strong")).toHaveTextContent("now")
     );
     expect(screen.getByRole("heading", { name: "Report" })).toBe(heading);
-    expect(article.querySelector(".comma-chat-block-extras")).toBeNull();
+    expect(article.querySelector(".tilde-chat-block-extras")).toBeNull();
 
     const canonical = message(
       "msg_multimodal_answer",
@@ -445,7 +445,7 @@ describe("real chat Markdown and attachment composition", () => {
     const image = await screen.findByRole("img", { name: "diagram.png" });
     await waitFor(() => expect(image).toHaveAttribute("src", previewUrl));
     // An agent's image keeps its own ratio instead of a cropped group card.
-    expect(article.querySelectorAll(".comma-chat-inline-image")).toHaveLength(1);
+    expect(article.querySelectorAll(".tilde-chat-inline-image")).toHaveLength(1);
     expect(article.querySelectorAll(".chat-panel-image-group-card")).toHaveLength(0);
     for (const [index, name] of [
       "report.pdf",
@@ -459,7 +459,7 @@ describe("real chat Markdown and attachment composition", () => {
     // This thread has no attachment byte source, so nothing can play in place:
     // audio and video stay downloadable file metadata.
     expect(article.querySelector("audio, video")).toBeNull();
-    expect(article.querySelector("comma-inline")).toBeNull();
+    expect(article.querySelector("tilde-inline")).toBeNull();
     expect(article.textContent).not.toContain("data-key=");
     expect(preview).toHaveBeenCalledOnce();
 
@@ -501,7 +501,7 @@ describe("real chat Markdown and attachment composition", () => {
         screen.getByTestId(`chat-attachment-pill-msg_user_media-${index + 1}`)
       ).toHaveTextContent(name);
     }
-    expect(container.querySelector(".comma-chat-user-bubble")).toHaveTextContent(
+    expect(container.querySelector(".tilde-chat-user-bubble")).toHaveTextContent(
       "Please review **these** files"
     );
     expect(container.querySelector("audio, video")).toBeNull();
@@ -594,7 +594,7 @@ describe("real chat Markdown and attachment composition", () => {
 
       const image = await screen.findByRole("img", { name: "chart.png" });
       expect(image).toHaveAttribute("src", previewUrl);
-      expect(container.querySelectorAll(".comma-chat-inline-image")).toHaveLength(1);
+      expect(container.querySelectorAll(".tilde-chat-inline-image")).toHaveLength(1);
       expect(container.querySelectorAll(".chat-panel-image-group-card")).toHaveLength(
         0
       );
@@ -615,7 +615,7 @@ describe("real chat Markdown and attachment composition", () => {
       expect(video).toHaveAttribute("src", "blob:inline-video");
       expect(video).toHaveAttribute("preload", "metadata");
       expect(video).toHaveAccessibleName("demo.webm");
-      expect(video.closest(".comma-chat-inline-video")).not.toBeNull();
+      expect(video.closest(".tilde-chat-inline-video")).not.toBeNull();
       expect(read).toHaveBeenCalledWith({
         source: {
           source: "attachment",
@@ -645,7 +645,7 @@ describe("real chat Markdown and attachment composition", () => {
 
     it("copies an agent's whole image through the desktop clipboard from its Copy button", async () => {
       // The desktop session denies the renderer clipboard-write, so the bytes go to Main.
-      const writeImage = vi.fn<CommaNativeBridge["clipboard"]["writeImage"]>(
+      const writeImage = vi.fn<TildeNativeBridge["clipboard"]["writeImage"]>(
         async () => ({ status: "copied" })
       );
       installNativeBridgeMock({ platform: "electron", clipboard: { writeImage } });
@@ -667,7 +667,7 @@ describe("real chat Markdown and attachment composition", () => {
       const read = vi.fn(async (_params: unknown) => fileBytes("webm-bytes"));
       const { container } = renderAgentMedia(read, undefined, {
         status: "ready",
-        url: "comma-file://stream/demo",
+        url: "tilde-file://stream/demo",
       });
 
       const video = await waitFor(() => {
@@ -675,7 +675,7 @@ describe("real chat Markdown and attachment composition", () => {
         expect(element).not.toBeNull();
         return element!;
       });
-      expect(video).toHaveAttribute("src", "comma-file://stream/demo");
+      expect(video).toHaveAttribute("src", "tilde-file://stream/demo");
       expect(fileCard(1)).toBeNull();
       expect(read).not.toHaveBeenCalled();
     });
@@ -788,7 +788,7 @@ describe("a streaming reply beside mounted history", () => {
       elements.set(messageId, row);
       row
         .querySelectorAll(
-          "[data-reply-preview-target], .comma-chat-user-bubble, .comma-chat-message-quote, .comma-chat-block-extras"
+          "[data-reply-preview-target], .tilde-chat-user-bubble, .tilde-chat-message-quote, .tilde-chat-block-extras"
         )
         .forEach((part, index) => elements.set(`${messageId}:part:${index}`, part));
     }
@@ -817,7 +817,7 @@ describe("a streaming reply beside mounted history", () => {
       container.querySelector('[data-reply-preview-target="msg_chain_a"]')
     ).not.toBeNull();
     expect(screen.getByTestId("chat-message-quote")).toBeInTheDocument();
-    expect(container.querySelector(".comma-chat-block-extras")).not.toBeNull();
+    expect(container.querySelector(".tilde-chat-block-extras")).not.toBeNull();
     // User bubbles measure themselves in the frame after they mount.
     await act(() => vi.advanceTimersToNextFrame());
     const before = snapshotRenders(container);
@@ -967,7 +967,7 @@ describe("a streaming reply beside mounted history", () => {
 });
 
 describe("a Task Worker's reply to a runtime message", () => {
-  it("shows the runtime message's preview with Comma's mark", () => {
+  it("shows the runtime message's preview with Tilde's mark", () => {
     // The Worker answers the runtime's nudge after another thread's reply
     // crossed it, so the nudge shows as a preview above the answer.
     const messages = normalizeServerMessages(
@@ -1028,10 +1028,10 @@ describe("a Task Worker's reply to a runtime message", () => {
 
     const preview = container.querySelector('[data-reply-preview-target="msg_nudge"]');
     expect(preview).not.toBeNull();
-    expect(preview!.querySelector('[data-slot="comma-product-mark"]')).not.toBeNull();
-    expect(preview!.querySelector(".comma-worker-model-mark")).toBeNull();
+    expect(preview!.querySelector('[data-slot="tilde-product-mark"]')).not.toBeNull();
+    expect(preview!.querySelector(".tilde-worker-model-mark")).toBeNull();
     expect(
-      preview!.querySelectorAll(".comma-chat-reply-preview-avatar svg")
+      preview!.querySelectorAll(".tilde-chat-reply-preview-avatar svg")
     ).toHaveLength(1);
   });
 });

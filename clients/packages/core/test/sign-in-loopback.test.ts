@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { ApiResponse } from "../src/host.ts";
@@ -14,9 +14,9 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const ws = "wsp_1";
-const accounts = `/v1/comma/workspaces/${ws}/subscription-accounts`;
+const accounts = `/v1/tilde/workspaces/${ws}/subscription-accounts`;
 const oauth = `${accounts}/oauth`;
-const discovery = `/v1/comma/workspaces/${ws}/model-discovery`;
+const discovery = `/v1/tilde/workspaces/${ws}/model-discovery`;
 const keys = "https://tokendance.space/portal/api/v1/auth/keys";
 const profile = {
   id: "sub_1",
@@ -305,8 +305,8 @@ describe("TokenDance through the desktop's loopback listener", () => {
       "https://tokendance.space/auth"
     );
     expect(authorization.searchParams.get("code_challenge_method")).toBe("S256");
-    expect(authorization.searchParams.get("app_url")).toBe("app://comma-test");
-    expect(authorization.searchParams.get("key_name")).toBe("Comma Test");
+    expect(authorization.searchParams.get("app_url")).toBe("app://tilde-test");
+    expect(authorization.searchParams.get("key_name")).toBe("Tilde Test");
     expect(callback.host).toMatch(/^127\.0\.0\.1:\d+$/);
 
     const wrong = new URL(callback);

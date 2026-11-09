@@ -3,19 +3,19 @@
 // in the topic, and nothing of it is written to the device.
 //
 // Bounds: one read in flight per page shown (`prefer`); each change is one request, then one read.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
-import { routerKeyCreatedSchema, routerKeySchema } from "./comma/schemas.ts";
+import { routerKeyCreatedSchema, routerKeySchema } from "./tilde/schemas.ts";
 import type { RouterKey, RouterKeyCreated, RouterKeysValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
 
 const keysPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/router-api-keys`;
+  route`/v1/tilde/workspaces/${workspace}/router-api-keys`;
 const keyPath = (workspace: string, key: string) =>
-  route`/v1/comma/workspaces/${workspace}/router-api-keys/${key}`;
+  route`/v1/tilde/workspaces/${workspace}/router-api-keys/${key}`;
 
 const params = {
   string(raw: unknown, name: string): string {

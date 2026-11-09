@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { MiniAppInWindowNotice } from "@comma/ui/components/mini-apps";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { MiniAppInWindowNotice } from "@tilde/ui/components/mini-apps";
 import { useCallback, useRef, useState } from "react";
 import { useOptionalChatActionRegistry } from "../chat/ChatProvider";
 import {
@@ -38,7 +38,7 @@ export function SidebarMiniApp({
 }) {
   const registry = useOptionalChatActionRegistry();
   const sidebar = useOptionalChatSidebar();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const open = useMiniAppOpenActions();
   const [settings, setSettings] = useState(false);
   const [publishing, setPublishing] = useState(false);

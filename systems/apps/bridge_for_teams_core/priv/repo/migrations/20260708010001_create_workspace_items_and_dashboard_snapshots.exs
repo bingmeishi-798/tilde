@@ -18,7 +18,7 @@ defmodule BridgeForTeams.Repo.Migrations.CreateWorkspaceItemsAndDashboardSnapsho
       add :description, :text
       add :category, :string, null: false
       add :kind, :string, null: false
-      add :platform, :string, null: false, default: "comma"
+      add :platform, :string, null: false, default: "tilde"
       add :status, :string, null: false
       add :activity_status, :string
       add :source, :string, null: false

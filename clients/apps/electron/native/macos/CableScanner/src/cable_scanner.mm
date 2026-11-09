@@ -21,7 +21,7 @@ struct ScanEvent {
 
 }  // namespace
 
-@interface CommaCableScanDelegate : NSObject <CBCentralManagerDelegate>
+@interface TildeCableScanDelegate : NSObject <CBCentralManagerDelegate>
 // Both are read and written only on the scan queue.
 @property(nonatomic) BOOL scanning;
 @property(nonatomic) napi_threadsafe_function emit;
@@ -31,12 +31,12 @@ namespace {
 
 dispatch_queue_t ScanQueue() {
   static dispatch_queue_t queue =
-      dispatch_queue_create("surf.comma.cable-scanner", DISPATCH_QUEUE_SERIAL);
+      dispatch_queue_create("local.tilde.cable-scanner", DISPATCH_QUEUE_SERIAL);
   return queue;
 }
 
-CommaCableScanDelegate *Delegate() {
-  static CommaCableScanDelegate *delegate = [[CommaCableScanDelegate alloc] init];
+TildeCableScanDelegate *Delegate() {
+  static TildeCableScanDelegate *delegate = [[TildeCableScanDelegate alloc] init];
   return delegate;
 }
 
@@ -83,7 +83,7 @@ void StartScanIfPoweredOn(CBCentralManager *central) {
 
 }  // namespace
 
-@implementation CommaCableScanDelegate
+@implementation TildeCableScanDelegate
 
 - (void)centralManagerDidUpdateState:(CBCentralManager *)central {
   if (!self.scanning) return;
@@ -144,7 +144,7 @@ void CallJs(napi_env env, napi_value callback, void *, void *data) {
 void StopScan() {
   __block napi_threadsafe_function emit = nullptr;
   dispatch_sync(ScanQueue(), ^{
-    CommaCableScanDelegate *delegate = Delegate();
+    TildeCableScanDelegate *delegate = Delegate();
     delegate.scanning = NO;
     if (g_central != nil && g_central.state == CBManagerStatePoweredOn) {
       [g_central stopScan];
@@ -190,7 +190,7 @@ napi_value Start(napi_env env, napi_callback_info info) {
   StopScan();
 
   napi_value resource_name = nullptr;
-  napi_create_string_utf8(env, "comma_cable_scanner", NAPI_AUTO_LENGTH, &resource_name);
+  napi_create_string_utf8(env, "tilde_cable_scanner", NAPI_AUTO_LENGTH, &resource_name);
   napi_threadsafe_function emit = nullptr;
   if (napi_create_threadsafe_function(env, argv[0], nullptr, resource_name, 0, 1, nullptr,
                                       nullptr, nullptr, CallJs, &emit) != napi_ok) {
@@ -202,7 +202,7 @@ napi_value Start(napi_env env, napi_callback_info info) {
 
   const bool create = g_central == nil;
   dispatch_sync(ScanQueue(), ^{
-    CommaCableScanDelegate *delegate = Delegate();
+    TildeCableScanDelegate *delegate = Delegate();
     delegate.emit = emit;
     delegate.scanning = YES;
     if (!create) {

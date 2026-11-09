@@ -10,8 +10,8 @@ import { chatSmokeWorkspace, startChatSmokeStub } from "../../../e2e/p0/chat-stu
  * keeps those cards closed without changing native pointer targeting.
  */
 
-const slackHref = "https://comma-local.slack.com/archives/C01234567/p1787900000000200";
-const githubHref = "https://github.com/AFK-surf/Comma/pull/845";
+const slackHref = "https://tilde-local.slack.com/archives/C01234567/p1787900000000200";
+const githubHref = "https://github.com/AFK-surf/Tilde/pull/845";
 const outlookEventHref = "https://outlook.office.com/calendar/item/AAEv1";
 const outlookInboxHref = "https://outlook.office.com/mail/inbox";
 const outlookStartsAt = Date.UTC(2026, 9, 6, 9);
@@ -41,7 +41,7 @@ test("hovering rich chat links shows the Slack and Outlook preview cards", async
   try {
     await page.route("**/recommendations/link-preview**", async (route) => {
       const url = new URL(route.request().url());
-      expect(url.pathname).toContain(`/v1/comma/workspaces/${chatSmokeWorkspace.id}/`);
+      expect(url.pathname).toContain(`/v1/tilde/workspaces/${chatSmokeWorkspace.id}/`);
       const href = url.searchParams.get("href") ?? "";
       if (href === slackHref) {
         previewRequests += 1;
@@ -68,8 +68,8 @@ test("hovering rich chat links shows the Slack and Outlook preview cards", async
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-link-preview@comma.local",
-      token: "comma_sess_link_preview",
+      email: "tilde-link-preview@tilde.local",
+      token: "tilde_sess_link_preview",
     });
     await page.goto("/");
 
@@ -160,8 +160,8 @@ test("a link with no rich preview still shows its destination card without a rea
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-link-preview-plain@comma.local",
-      token: "comma_sess_link_preview_plain",
+      email: "tilde-link-preview-plain@tilde.local",
+      token: "tilde_sess_link_preview_plain",
     });
     await page.goto("/");
 
@@ -206,8 +206,8 @@ test("a rich link opens on the card's skeleton and settles into the card", async
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-link-preview-skeleton@comma.local",
-      token: "comma_sess_link_preview_skeleton",
+      email: "tilde-link-preview-skeleton@tilde.local",
+      token: "tilde_sess_link_preview_skeleton",
     });
     await page.goto("/");
 
@@ -229,12 +229,12 @@ test("a rich link opens on the card's skeleton and settles into the card", async
     // The placeholder is the card it is about to become: same width, and the
     // bars sweep on the app's shared loading shine.
     const hoverCard = page.getByRole("tooltip");
-    await expect(hoverCard).toHaveClass(/comma-recommendation-rich-link-hover-card/);
+    await expect(hoverCard).toHaveClass(/tilde-recommendation-rich-link-hover-card/);
     expect(
       await skeleton
         .locator('[data-bar="title"]')
         .evaluate((bar) => getComputedStyle(bar, "::after").animationName)
-    ).toBe("comma-shiny-text-shine");
+    ).toBe("tilde-shiny-text-shine");
     await expect(page.getByTestId("recommendation-link-card")).toHaveCount(0);
 
     releasePreview();
@@ -272,8 +272,8 @@ test("an open link menu blocks hover previews without intercepting another right
     });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-link-menu-native-target@comma.local",
-      token: "comma_sess_link_menu_native_target",
+      email: "tilde-link-menu-native-target@tilde.local",
+      token: "tilde_sess_link_menu_native_target",
     });
     await page.goto("/");
 

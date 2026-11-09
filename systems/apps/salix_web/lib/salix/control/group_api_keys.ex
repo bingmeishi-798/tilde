@@ -71,7 +71,7 @@ defmodule Salix.Control.GroupApiKeys do
   @doc """
   Mints a key. The result carries the plaintext under `"key"`, once.
 
-  `actor` names who created it: `"comma_user:<id>"`, `"salix_admin"`,
+  `actor` names who created it: `"tilde_user:<id>"`, `"salix_admin"`,
   `"tenant_api"` or `"agent:<agent_id>"`. A key acts with its creator's
   authority under information-flow checking (§5.7), so the actor is a stored
   fact, not a log line.
@@ -259,7 +259,7 @@ defmodule Salix.Control.GroupApiKeys do
   The information-flow principal a key's messages act as: the key wrapped
   around its creator, `{:api_key, key_id, creator}` (§5.7), in wire form.
 
-  A key made from the Comma app carries that user's authority. A key made from
+  A key made from the Tilde app carries that user's authority. A key made from
   the Salix dashboard, the tenant API, or a Router carries `system`, which
   holds no membership anywhere by default — the fail-closed reading for a key
   nobody in the workspace personally vouches for.
@@ -276,7 +276,7 @@ defmodule Salix.Control.GroupApiKeys do
   def principal(%{"key_id" => key_id} = record) when is_binary(key_id) do
     creator =
       case record["created_by"] do
-        "comma_user:" <> user_id when user_id != "" -> {:comma_user, user_id}
+        "tilde_user:" <> user_id when user_id != "" -> {:tilde_user, user_id}
         "agent:" <> agent_id when agent_id != "" -> :system
         _admin_or_tenant -> :system
       end
@@ -411,7 +411,7 @@ defmodule Salix.Control.GroupApiKeys do
 
   defp validate_actor(actor, _kind), do: validate_actor(actor)
 
-  defp validate_actor("comma_user:" <> id) when id != "", do: :ok
+  defp validate_actor("tilde_user:" <> id) when id != "", do: :ok
   defp validate_actor("agent:" <> id) when id != "", do: :ok
   defp validate_actor(actor) when actor in ["salix_admin", "tenant_api"], do: :ok
   defp validate_actor(_actor), do: {:error, {:bad_request, "invalid actor"}}

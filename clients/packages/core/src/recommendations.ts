@@ -11,11 +11,11 @@
 // A language change is another topic (`locale`), so it reads at once.
 //
 // Bounds: one read in flight per showing; the reads above; a refresh is one request.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import {
   recommendationEnvelopeSchema,
   type RecommendationEnvelope,
-} from "@comma/recommendation-contract";
+} from "@tilde/recommendation-contract";
 import { DateTime, Effect, Option, Result, Semaphore } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -31,8 +31,8 @@ const REVISIT_MS = 60_000;
 export const DELIVERY_GRACE_MS = 120_000;
 
 const recommendationsPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/recommendations`;
-const proactivePath = (group: string) => route`/v1/comma/groups/${group}/proactive`;
+  route`/v1/tilde/workspaces/${ws}/recommendations`;
+const proactivePath = (group: string) => route`/v1/tilde/groups/${group}/proactive`;
 
 const refreshSchema = z
   .object({ envelope: recommendationEnvelopeSchema })

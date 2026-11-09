@@ -62,7 +62,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
         {200, %{"statuses" => [%{"state" => "error"}, %{"state" => "pending"}]}}
     })
 
-    assert {:ok, pr} = GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+    assert {:ok, pr} = GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     assert pr == %{
              url: "https://github.com/acme/api/pull/12",
@@ -84,28 +84,28 @@ defmodule SalixWeb.GitHubPullRequestTest do
 
     stub(%{
       {"GET", @pulls} => {200, [merged]},
-      {"GET", "/repos/acme/api/branches/comma%2Fretry"} =>
+      {"GET", "/repos/acme/api/branches/tilde%2Fretry"} =>
         {200, %{"commit" => %{"sha" => "sha-later"}}}
     })
 
     assert {:ok, %{state: "merged", checks: nil, new_commits: true, mergeable: "unknown"}} =
-             GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+             GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     refute_received {:github, "GET", @commit <> "/check-runs", _}
 
     stub(%{
       {"GET", @pulls} => {200, [merged]},
-      {"GET", "/repos/acme/api/branches/comma%2Fretry"} =>
+      {"GET", "/repos/acme/api/branches/tilde%2Fretry"} =>
         {200, %{"commit" => %{"sha" => "sha-head"}}}
     })
 
     assert {:ok, %{state: "merged", new_commits: false}} =
-             GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+             GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
   end
 
   test "a branch with no pull request has none" do
     stub(%{{"GET", @pulls} => {200, []}})
-    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
   end
 
   test "a branch that carries another open pull request's last commit has that one as its pull request" do
@@ -120,7 +120,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
 
     routes = %{
       {"GET", @pulls} => {200, []},
-      {"GET", "/repos/acme/api/branches/comma%2Fretry"} =>
+      {"GET", "/repos/acme/api/branches/tilde%2Fretry"} =>
         {200, %{"commit" => %{"sha" => "sha-head"}}},
       {"GET", @commit <> "/pulls"} => {200, [carried]},
       {"GET", @pulls <> "/51"} => {200, Map.put(carried, "mergeable", true)}
@@ -129,7 +129,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
     stub(routes)
 
     assert {:ok, %{number: 51, state: "open", mergeable: "mergeable"}} =
-             GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+             GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     # The branch's own pull request, closed (a duplicate of #51), gives way to the open one.
     stub(
@@ -137,7 +137,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
     )
 
     assert {:ok, %{number: 51, state: "open"}} =
-             GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+             GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     # Merged, it stays the branch's: with nothing after it, there is no new pull request to make.
     merged = Map.merge(carried, %{"state" => "closed", "merged_at" => "2026-10-23T10:00:00Z"})
@@ -145,31 +145,31 @@ defmodule SalixWeb.GitHubPullRequestTest do
     stub(Map.put(routes, {"GET", @commit <> "/pulls"}, {200, [merged]}))
 
     assert {:ok, %{number: 51, state: "merged", new_commits: false}} =
-             GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+             GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     # A pull request the branch has moved past, or one closed unmerged, proposes less than the branch holds: none is its.
     stub(
       Map.merge(routes, %{
-        {"GET", "/repos/acme/api/branches/comma%2Fretry"} =>
+        {"GET", "/repos/acme/api/branches/tilde%2Fretry"} =>
           {200, %{"commit" => %{"sha" => "sha-later"}}},
         {"GET", "/repos/acme/api/commits/sha-later/pulls"} =>
           {200, [put_in(carried, ["head", "sha"], "sha-head")]}
       })
     )
 
-    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     stub(
       Map.put(routes, {"GET", @commit <> "/pulls"}, {200, [Map.put(carried, "state", "closed")]})
     )
 
-    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+    assert {:ok, nil} = GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
 
     # Where GitHub cannot say which pull requests carry the commit, neither can this: an answer of none would let a
     # second one be opened.
     stub(Map.put(routes, {"GET", @commit <> "/pulls"}, {500, %{"message" => "Server Error"}}))
 
-    assert {:error, _} = GitHub.pull_request("ghu_x", "acme", "api", "comma/retry")
+    assert {:error, _} = GitHub.pull_request("ghu_x", "acme", "api", "tilde/retry")
   end
 
   test "a pull request is opened, edited and made ready; a refusal keeps GitHub's words" do
@@ -193,7 +193,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
     })
 
     attrs = %{
-      "head" => "comma/retry",
+      "head" => "tilde/retry",
       "base" => "main",
       "title" => "Back off",
       "body" => "Why",
@@ -222,11 +222,11 @@ defmodule SalixWeb.GitHubPullRequestTest do
         {422,
          %{
            "message" => "Validation Failed",
-           "errors" => [%{"message" => "No commits between main and comma/retry"}]
+           "errors" => [%{"message" => "No commits between main and tilde/retry"}]
          }}
     })
 
-    assert {:error, {:github, 422, "Validation Failed: No commits between main and comma/retry"}} =
+    assert {:error, {:github, 422, "Validation Failed: No commits between main and tilde/retry"}} =
              GitHub.create_pull_request("ghu_x", "acme", "api", attrs)
   end
 
@@ -260,7 +260,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
 
   test "a compare lists the branch's commits newest first, by their first line, and a commit reads its files" do
     stub(%{
-      {"GET", "/repos/acme/api/compare/main...comma%2Fretry"} =>
+      {"GET", "/repos/acme/api/compare/main...tilde%2Fretry"} =>
         {200,
          %{
            "ahead_by" => 2,
@@ -298,7 +298,7 @@ defmodule SalixWeb.GitHubPullRequestTest do
          }}
     })
 
-    assert {:ok, %{commits: commits}} = GitHub.compare("t", "acme", "api", "main", "comma/retry")
+    assert {:ok, %{commits: commits}} = GitHub.compare("t", "acme", "api", "main", "tilde/retry")
 
     assert commits == [
              %{sha: "b2", title: "Test it", author: "bot", at: "2026-10-23T11:00:00Z"},

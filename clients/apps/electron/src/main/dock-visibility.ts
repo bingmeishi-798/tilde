@@ -1,14 +1,14 @@
-export interface CommaDockLike {
+export interface TildeDockLike {
   hide(): void;
   isVisible(): boolean;
   show(): Promise<void>;
 }
 
-export async function applyCommaDockVisibility({
+export async function applyTildeDockVisibility({
   dock,
   visible,
 }: {
-  dock: CommaDockLike;
+  dock: TildeDockLike;
   visible: boolean;
 }) {
   if (!visible) {
@@ -18,7 +18,7 @@ export async function applyCommaDockVisibility({
 
   // Electron's `dock.show()` is not idempotent: while the app is active it
   // activates the Dock, re-registers the process as a foreground application
-  // and activates Comma again. Leave an already visible tile alone.
+  // and activates Tilde again. Leave an already visible tile alone.
   if (dock.isVisible()) return;
 
   await dock.show();

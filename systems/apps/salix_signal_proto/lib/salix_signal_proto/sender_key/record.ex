@@ -13,7 +13,7 @@ defmodule SalixSignalProto.SenderKey.Record do
   `MS_i = HMAC(CK_i, 0x01)`, and `HKDF(no salt, MS_i, "WhisperGroup", 48)`
   gives the IV (bytes 0-15) and the AES-256-CBC key (bytes 16-47).
 
-  `encode/1` and `decode/1` give a storage form that is local to Comma.
+  `encode/1` and `decode/1` give a storage form that is local to Tilde.
   """
 
   alias SalixSignalProto.Crypto.AesCbc

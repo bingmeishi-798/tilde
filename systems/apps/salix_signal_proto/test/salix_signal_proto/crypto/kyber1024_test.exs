@@ -84,7 +84,7 @@ defmodule SalixSignalProto.Crypto.Kyber1024Test do
       end
     end
 
-    test "a Comma responder decrypts the messages the oracle decrypted, and rejects the contrast messages" do
+    test "a Tilde responder decrypts the messages the oracle decrypted, and rejects the contrast messages" do
       for %{"inputs" => inputs, "outputs" => %{"oracle_session_evidence" => evidence} = outputs} <-
             rejection_cases() do
         address = fn %{"name" => name, "device_id" => device} -> Address.new(name, device) end

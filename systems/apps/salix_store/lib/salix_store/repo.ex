@@ -10,7 +10,7 @@ defmodule SalixStore.Repo do
 
   The repo lives in `salix_store` (not a product app) because control metadata
   must be readable on every node that runs the `salix` subsystem, including the
-  comma-product workload. It starts only when `:start_repo` is set, which
+  tilde-product workload. It starts only when `:start_repo` is set, which
   `config/runtime.exs` derives from the presence of `salix.database.url`.
   """
 

@@ -1,6 +1,6 @@
-import { Dialog } from "@comma/ui/components/dialog";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useRef, useState, type ChangeEvent } from "react";
 import type { BftSkillDraft, BftSwarmSkill, BftSwarmSkills } from "./api";
 import { writeErrorMessage } from "./dialogs";

@@ -3,7 +3,7 @@ import { createReadStream, existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { fileDownloadMaxBytes } from "@comma/native-bridge";
+import { fileDownloadMaxBytes } from "@tilde/native-bridge";
 import type {
   FilesSaveDownloadResult,
   SynchronicityAdoptInput,
@@ -37,7 +37,7 @@ import type {
   SynchronicityVersionsInput,
   SynchronicityVersionsResult,
   SynchronicityWriteInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import { realMainClock, type MainClock } from "../../clock";
 import {
@@ -72,7 +72,7 @@ export interface SynchronicityProvider {
   openStream(
     input: SynchronicityOpenStreamInput
   ): Promise<SynchronicityOpenStreamResult>;
-  /** Answers a `comma-drive:` request for a stream `openStream` handed out. */
+  /** Answers a `tilde-drive:` request for a stream `openStream` handed out. */
   serveStream(request: Request): Promise<Response>;
   openLocalRoot(input: void): Promise<SynchronicityOpenLocalRootResult>;
   versions(input: SynchronicityVersionsInput): Promise<SynchronicityVersionsResult>;
@@ -122,7 +122,7 @@ interface DriveSettingsFile {
   spaces: Record<string, SpaceSettings>;
 }
 
-const SETTINGS_FILE = "comma-drive-settings.json";
+const SETTINGS_FILE = "tilde-drive-settings.json";
 
 interface CommandResult {
   code: number;
@@ -233,7 +233,7 @@ export function parseSynchVersions(text: string): SynchronicityVersion[] {
 /**
  * Parses `synch pin ls`: one line per held object, columns two spaces apart —
  * `<root>  <bytes> B  <holders>  <space>/<path>`, holders comma-separated
- * (`operator, source:comma-drive`). Only the operator's own pins count; sources
+ * (`operator, source:tilde-drive`). Only the operator's own pins count; sources
  * and replicas hold their content on their own account.
  */
 export function parseSynchPins(text: string): string[] {
@@ -741,7 +741,7 @@ export class SynchronicityNodeService implements SynchronicityProvider {
   }
 
   /**
-   * Binds the node to the membership zone that names it — the `domain` Comma's
+   * Binds the node to the membership zone that names it — the `domain` Tilde's
    * device enrollment answers with. The daemon reads it at start, so it is
    * restarted here rather than left to pick the name up next session.
    */
@@ -909,7 +909,7 @@ export class SynchronicityNodeService implements SynchronicityProvider {
           throw new Error("Local sync requires a filesystem source.");
         if (source.sourcePaused === undefined) {
           throw new Error(
-            "This version of Comma cannot pause local sync. Update Comma and try again."
+            "This version of Tilde cannot pause local sync. Update Tilde and try again."
           );
         }
       }
@@ -1102,7 +1102,7 @@ export class SynchronicityNodeService implements SynchronicityProvider {
     if (!binary || !existsSync(binary)) {
       this.#status = "unavailable";
       this.#reason = binary
-        ? `synch binary was not found at ${binary}. Run pnpm --filter @comma/electron build:native:synch.`
+        ? `synch binary was not found at ${binary}. Run pnpm --filter @tilde/electron build:native:synch.`
         : "synch binary path is not configured.";
       return;
     }

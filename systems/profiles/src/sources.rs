@@ -1,5 +1,5 @@
 //! What a Profile connects to: a lab's or a gateway's API with a key, or a subscription. `sources.json` is generated with
-//! the model catalog (scripts/generate-model-catalog.mjs): Comma's catalog lists the same sources, less the
+//! the model catalog (scripts/generate-model-catalog.mjs): Tilde's catalog lists the same sources, less the
 //! station-only ones.
 
 use serde::{Deserialize, Serialize};

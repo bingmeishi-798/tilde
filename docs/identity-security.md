@@ -2,11 +2,11 @@
 
 ## Ownership
 
-Comma User and BFT Member are product identities. Salix Tenant, Group, Agent and Session are execution scopes.
+Tilde User and BFT Member are product identities. Salix Tenant, Group, Agent and Session are execution scopes.
 Product records authorize Salix tenants. Client projections grant no authority.
 Restricted sessions cannot manage models or subscription credentials.
 Admin entry points authorize regardless of UI visibility.
-Tenant API keys do not check product member roles. Comma and BFT authorize before Salix calls.
+Tenant API keys do not check product member roles. Tilde and BFT authorize before Salix calls.
 Catalogs exclude secrets. Full configuration requires operator authority. See [Billing and models](billing-models.md).
 
 ## Admin login sessions
@@ -23,10 +23,10 @@ Bind OAuth attempts and callbacks to the initiating owner and operation.
 Names and emails cannot replace stable provider subjects.
 Provider connections, product logins and Agent runtime bindings differ.
 
-Telegram Mini App login verifies the `initData` HMAC and a 120-second `auth_date` against the active Comma connection.
+Telegram Mini App login verifies the `initData` HMAC and a 120-second `auth_date` against the active Tilde connection.
 It issues a 24-hour, Group-scoped `SameSite=None; Secure; Partitioned` Cookie.
-The Cookie reads the Group's Tasks. It also runs the Workspace's Comma apps: an app, its Version files, and its runtime routes with `x-comma-app-via: workspace/<the Cookie's Workspace>` (the app writes its own storage and Drive files, and calls AI). Share links and app management fail.
-Valid `Lax` logins take priority. Panel exchanges clear stale Comma Cookies. Another valid account gets 409. Bearer requests and other writes fail.
+The Cookie reads the Group's Tasks. It also runs the Workspace's Tilde apps: an app, its Version files, and its runtime routes with `x-tilde-app-via: workspace/<the Cookie's Workspace>` (the app writes its own storage and Drive files, and calls AI). Share links and app management fail.
+Valid `Lax` logins take priority. Panel exchanges clear stale Tilde Cookies. Another valid account gets 409. Bearer requests and other writes fail.
 
 A backend change atomically removes foreign credentials and pending revocations before Electron login.
 Keep current-origin records and unrelated profile data. Never contact the old origin or send its bearer to the new origin.
@@ -44,14 +44,14 @@ See [credential ownership and verification](architecture/DOMAIN_CONCEPTS.md#revi
 
 ## Native Apple credentials
 
-[CommaCore](../clients/packages/apple-core/Sources/CommaCore/Client/Credentials.swift) keeps iOS and Watch Auth Sessions in origin-bound Keychain records.
+[TildeCore](../clients/packages/apple-core/Sources/TildeCore/Client/Credentials.swift) keeps iOS and Watch Auth Sessions in origin-bound Keychain records.
 Views receive session facts. Widgets and WatchConnectivity receive no account bearers.
-Auth requests require `x-comma-session-transport: bearer`. Product requests reject redirects and foreign origins.
+Auth requests require `x-tilde-session-transport: bearer`. Product requests reject redirects and foreign origins.
 Logout clears credentials after successful remote revocation. Failure keeps the login for explicit retry.
 Apple credential revocation clears local authority. Local removal alone cannot revoke server sessions.
 
-[AppleAuth](../systems/apps/comma_core/lib/comma/apple_auth.ex) verifies RS256 with Apple's fixed HTTPS JWKS, issuer, audience, nonce, expiry and issue time.
-Comma owns the expected client ID and a five-minute, single-use nonce attempt. Invalid proof rejects login.
+[AppleAuth](../systems/apps/tilde_core/lib/tilde/apple_auth.ex) verifies RS256 with Apple's fixed HTTPS JWKS, issuer, audience, nonce, expiry and issue time.
+Tilde owns the expected client ID and a five-minute, single-use nonce attempt. Invalid proof rejects login.
 Login Identity uses Apple's stable subject, not the submitted email. First login requires Apple's verified email.
 Existing emails require mailbox OTP before linking.
 
@@ -59,19 +59,19 @@ A two-minute, single-use phone grant gives Watch its own Auth Session for direct
 Restricted sessions cannot delegate. Parent revocation rejects grants and Watch sessions.
 Phone disconnection or natural parent expiry leaves issued Watch sessions valid until their own expiry.
 
-APNs configuration and delivery rules are in [Native Apple clients](clients.md#native-apple-clients). Keep private keys outside Git.
+Keep APNs private keys outside Git.
 
-## Comma OAuth signing keys
+## Tilde OAuth signing keys
 
-Environment specs under `systems/ops/comma-release/environments/` own `oauthIdp: enabled`.
-Release maps `KEK_BASE64` from Secret `COMMA_OAUTH_IDP_SECRET_NAME` to runtime Secret `COMMA_OAUTH_IDP_KEK`.
+Release environment specs own `oauthIdp: enabled`.
+Release maps `KEK_BASE64` from Secret `TILDE_OAUTH_IDP_SECRET_NAME` to runtime Secret `TILDE_OAUTH_IDP_KEK`.
 The KEK is 32 base64-encoded bytes. Use approved secret operations, not Git or Helm values.
 The pod generates signing pairs. Missing signers fail closed.
 
 After you enable the IdP and provision the KEK, create the signer:
 
 ```sh
-bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.provision_initial!())'
+bin/tilde rpc 'IO.inspect(Tilde.OauthIdp.SigningKeys.provision_initial!())'
 ```
 
 ### Routine rotation
@@ -79,20 +79,20 @@ bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.provision_initial!())'
 1. Publish the pending public key.
 
    ```sh
-   bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.prepublish!())'
+   bin/tilde rpc 'IO.inspect(Tilde.OauthIdp.SigningKeys.prepublish!())'
    ```
 
 2. Wait for the prepublication interval.
 3. Activate the pending key.
 
    ```sh
-   bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.activate!())'
+   bin/tilde rpc 'IO.inspect(Tilde.OauthIdp.SigningKeys.activate!())'
    ```
 
 4. Remove the old verification key only after its retirement window.
 
    ```sh
-   bin/comma rpc 'Comma.OauthIdp.SigningKeys.remove!("<old-kid>")'
+   bin/tilde rpc 'Tilde.OauthIdp.SigningKeys.remove!("<old-kid>")'
    ```
 
 Activation refuses before `rotation_prepublish_seconds` (default 630 seconds: ten-minute JWKS caches plus cooldown).
@@ -105,7 +105,7 @@ Never remove an active signer or hand-edit the key table.
 Use the emergency path only for suspected private-key compromise:
 
 ```sh
-bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.rotate_compromised!())'
+bin/tilde rpc 'IO.inspect(Tilde.OauthIdp.SigningKeys.rotate_compromised!())'
 ```
 
 This atomically replaces the signer and removes the compromised key.
@@ -120,8 +120,8 @@ KEK rotation requires separately reviewed table re-encryption.
 ### Verification
 
 ```sh
-bin/comma rpc 'IO.inspect(Comma.OauthIdp.SigningKeys.list())'
-bin/comma rpc 'IO.inspect(Enum.map(Comma.OauthIdp.public_jwks!(), & &1.fields["kid"]))'
+bin/tilde rpc 'IO.inspect(Tilde.OauthIdp.SigningKeys.list())'
+bin/tilde rpc 'IO.inspect(Enum.map(Tilde.OauthIdp.public_jwks!(), & &1.fields["kid"]))'
 ```
 
 Formal coverage: [current roster](../tla/README.md).
@@ -135,8 +135,8 @@ See [Task Share](architecture/DOMAIN_CONCEPTS.md#task-share).
 
 A media element, and a browser download, send no session headers, so they cannot present the cookie transport header.
 A Session asks for a media URL for one attachment that it can read now: `POST …/attachments/:index/media`.
-[`Comma.ConversationAttachments.presign/2`](../systems/apps/comma_core/lib/comma/conversation_attachments.ex) answers the blob store's signed URL for that attachment's blob. It is valid for one hour.
-The URL reads that one blob, in any byte ranges, with no other credential. The attachment's bytes do not pass through Comma.
+[`Tilde.ConversationAttachments.presign/2`](../systems/apps/tilde_core/lib/tilde/conversation_attachments.ex) answers the blob store's signed URL for that attachment's blob. It is valid for one hour.
+The URL reads that one blob, in any byte ranges, with no other credential. The attachment's bytes do not pass through Tilde.
 The blob store checks no Session. Sign-out, revocation, Session expiry and lost membership stop the minting of new URLs, but a URL that was minted before reads its blob until it expires.
 A Telegram Task-panel Session may also ask for one, for an attachment of its Task, while the panel's Telegram link is active.
 A leaked URL reads that one attachment until it expires.
@@ -152,7 +152,7 @@ Organization and Project membership authorize access. See [Bridge For Teams](bri
 
 ## SSH account access
 
-SSH reuses User, Login Identity and Auth Session. Username `comma` selects no account.
+SSH reuses User, Login Identity and Auth Session. Username `tilde` selects no account.
 OTP verifies key possession. The stored account binding authorizes login. Unknown signed keys reach enrollment only.
 Password, exec, SFTP, forwarding and non-PTY shells are unavailable.
 
@@ -165,30 +165,30 @@ Resolution checks identity owner and revocation, session expiry and revocation, 
 Disconnect revokes the session when cleanup succeeds. Expiry bounds orphans. Reconnection creates a new session.
 Session revocation does not revoke the Login Identity.
 
-`GET /v1/comma/auth/ssh-keys` lists at most 50 owned keys. `DELETE /v1/comma/auth/ssh-keys/:id` revokes one.
+`GET /v1/tilde/auth/ssh-keys` lists at most 50 owned keys. `DELETE /v1/tilde/auth/ssh-keys/:id` revokes one.
 Both require full-session management authority. Restricted support sessions cannot manage keys.
 
 ### SSH server identity
 
-`Comma.SSHHostKey` stores one Ed25519 keypair as unencrypted PEM in `comma_ssh_host_keys`.
+`Tilde.SSHHostKey` stores one Ed25519 keypair as unencrypted PEM in `tilde_ssh_host_keys`.
 Atomic insertion shares it across concurrent replica startup. The listener requires the stored key. Malformed data fails startup without replacement.
 Database protection and backups preserve it without separate encryption. Its lifecycle differs from OAuth keys.
 Clients pin `known_hosts`. First use requires an authenticated fingerprint. Explicit rotation can require trust updates.
 
 SSH credentials and host keys are durable. Recovery after enrollment uses forward repair.
 Keep the listener disabled until the schema migration completes.
-Source: [SSH identities](../systems/apps/comma_core/lib/comma/accounts/ssh_identities.ex).
+Source: [SSH identities](../systems/apps/tilde_core/lib/tilde/accounts/ssh_identities.ex).
 
 ## Self-hosted email login
 
-`comma.email.smtp` defines host, port, username, password, TLS and implicit SSL.
+`tilde.email.smtp` defines host, port, username, password, TLS and implicit SSL.
 TLS verifies the server certificate and hostname. Login-code delivery has a 15-second budget and no automatic retries.
 Self-hosted instances keep Redis challenges and normal session lifetimes. APIs expose no codes.
 HTTP Cookies require an explicit loopback self-hosted origin. Remote origins require HTTPS.
 Web, Admin and Product API require distinct, same-site HTTPS origins on one registrable domain.
 `SameSite=Lax` blocks cross-site use of the login Cookie. Public self-hosted signup defaults to off.
-Offline initialization creates `COMMA_OWNER_EMAIL`. It grants explicit Admin access only when no decision exists.
-It preserves denials and does not trust the hosted `comma.surf` domain.
+Offline initialization creates `TILDE_OWNER_EMAIL`. It grants explicit Admin access only when no decision exists.
+It preserves denials and does not trust a hosted domain by default.
 
 ## Composio trigger authorization
 
@@ -220,7 +220,7 @@ Unknown or revoked secrets fail closed before body parsing. Salix does not verif
 The secret permits event submission within that settings scope. It grants no Loop or tool authority.
 The receiver checks effective group settings and the current connected-account owner and ACTIVE status.
 It routes to active Loops whose stored scope, account, trigger ID, and slug match the event.
-It signals matching Comma pooled sources by trigger and account, without event data.
+It signals matching Tilde pooled sources by trigger and account, without event data.
 Event identity uses V3 `id`, topic `metadata.trigger_slug` and payload `data`.
 Pause and archive keep bindings but skip events. Resume accepts future events. Loop deletion removes its binding.
 Unbinding or deleting Loops or pooled sources preserves shared triggers. Disable or delete triggers explicitly.
@@ -240,7 +240,7 @@ The tool stays write-classified. Trigger creation, binding and management requir
 Programs control provider arguments. Incoming mail cannot authorize tools or destinations.
 Code: [trigger tools](../systems/apps/salix_agent/lib/salix_agent/tools/composio_triggers.ex), [ingress](../systems/apps/salix_web/lib/salix_web/composio_webhook.ex).
 
-### Comma proactive attention
+### Tilde proactive attention
 
 Routine automatic messages default on. Off stops collection. Re-enabling starts a new pool baseline.
 Home starts one collection chain per owner every 15 minutes, until Workspace loss.

@@ -1,6 +1,6 @@
 // How a meeting submission's failure is worded and whether it is retried on its own. The words name the stage and a
 // class of cause only: no response body, credential, host path or arbitrary exception message reaches a person.
-import { CoreError, HostError } from "@comma/core-kernel";
+import { CoreError, HostError } from "@tilde/core-kernel";
 import type { MeetingFailure } from "../host.ts";
 
 export type MeetingSubmissionStage =

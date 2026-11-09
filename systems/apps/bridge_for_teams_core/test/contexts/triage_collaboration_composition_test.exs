@@ -61,7 +61,7 @@ defmodule BridgeForTeams.TriageCollaborationCompositionTest do
     # process tree; they read the test's bindings (the local search reader).
     :ok = SystemsRuntime.Test.shared()
     profiles = RoleProfiles.read!()
-    assert System.get_env("COMMA_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC") in [nil, ""]
+    assert System.get_env("TILDE_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC") in [nil, ""]
     SalixStore.S3.Fake.reset()
     unless SystemsRuntime.Proc.whereis(Ids), do: start_supervised!(Ids)
     :ok = Fixture.install_clickhouse_reader!(SystemsRuntime.Proc.self())
@@ -103,7 +103,7 @@ defmodule BridgeForTeams.TriageCollaborationCompositionTest do
       Transports.install!(
         llm_base_urls: [profiles.router.base_url, profiles.worker.base_url],
         slack_base_url: base,
-        live_exa_api_key: System.get_env("COMMA_TRIAGE_LIVE_WEB_API_KEY"),
+        live_exa_api_key: System.get_env("TILDE_TRIAGE_LIVE_WEB_API_KEY"),
         llm_request_observer: &SourceImageObserver.capture_request(state, &1, &2),
         exa: fn request -> Context.web_response(Agent.get(state, & &1.context), request) end,
         capture: fn event ->
@@ -314,7 +314,7 @@ defmodule BridgeForTeams.TriageCollaborationCompositionTest do
     router = authority["inbound_agent_id"]
 
     context =
-      Corpus.build(case_data, authority, base, System.get_env("COMMA_TRIAGE_COLLABORATION_CACHE"))
+      Corpus.build(case_data, authority, base, System.get_env("TILDE_TRIAGE_COLLABORATION_CACHE"))
 
     Fixture.put_thread(context.source_messages)
 
@@ -340,7 +340,7 @@ defmodule BridgeForTeams.TriageCollaborationCompositionTest do
     searchable = Enum.reject(context.messages, &(String.trim(&1["text"]) == ""))
     Search.install!(state, connect, searchable)
 
-    role_instructions = System.fetch_env!("COMMA_TRIAGE_ROLE_INSTRUCTIONS") |> Jason.decode!()
+    role_instructions = System.fetch_env!("TILDE_TRIAGE_ROLE_INSTRUCTIONS") |> Jason.decode!()
     configure_selected_agent!(router, "router", profiles.router, role_instructions["router"])
     project = Fixture.seed_project!(authority)
 
@@ -1610,7 +1610,7 @@ defmodule BridgeForTeams.TriageCollaborationCompositionTest do
           elapsed_ms: elapsed,
           outcome: current.outcome,
           public_web_source:
-            if(System.get_env("COMMA_TRIAGE_LIVE_WEB_API_KEY"),
+            if(System.get_env("TILDE_TRIAGE_LIVE_WEB_API_KEY"),
               do: "current real read-only Exa search/contents; not historical replay",
               else: "frozen finite web capture; uncaptured results are unavailable"
             ),

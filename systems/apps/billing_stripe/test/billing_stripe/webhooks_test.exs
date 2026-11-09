@@ -13,8 +13,8 @@ defmodule BillingStripe.WebhooksTest do
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(BillingCore.Repo)
-    seed_package("comma_monthly", "comma")
-    seed_package("comma_topup", "comma", kind: "one_time")
+    seed_package("tilde_monthly", "tilde")
+    seed_package("tilde_topup", "tilde", kind: "one_time")
     SystemsRuntime.put_env(:billing_stripe, :webhook_secret, "whsec_test")
     SystemsRuntime.put_env(:billing_stripe, :secret_key, "sk_test_secret")
     SystemsRuntime.put_env(:billing_stripe, :stripe_api, BillingStripe.TestAPI)
@@ -186,7 +186,7 @@ defmodule BillingStripe.WebhooksTest do
              &(&1["event_kind"] == "stripe_event_failed" and &1["status"] == "failed")
            )
 
-    seed_package("missing_pkg", "comma")
+    seed_package("missing_pkg", "tilde")
 
     assert {:ok, %{idempotent: false}} =
              Webhooks.handle_webhook(payload, header, now: 1_780_272_100)
@@ -244,10 +244,10 @@ defmodule BillingStripe.WebhooksTest do
     assert {:ok, _} =
              Subscriptions.create_subscription(%{
                billing_account_id: "example-ba-wsp_unrelated_due",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "wsp_unrelated_due",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
                source_type: "stripe_subscription",
                source_id: "sub_unrelated_due",
@@ -309,7 +309,7 @@ defmodule BillingStripe.WebhooksTest do
       "payment_intent" => "pi_async_1",
       "period_start" => 1_780_272_000,
       "period_end" => 1_782_691_200,
-      "metadata" => metadata("example-ba-wsp_async_topup", package_code: "comma_topup")
+      "metadata" => metadata("example-ba-wsp_async_topup", package_code: "tilde_topup")
     }
 
     pending =
@@ -360,7 +360,7 @@ defmodule BillingStripe.WebhooksTest do
             "payment_intent" => "pi_refund_source",
             "period_start" => 1_780_272_000,
             "period_end" => 1_782_691_200,
-            "metadata" => metadata(account_id, package_code: "comma_topup")
+            "metadata" => metadata(account_id, package_code: "tilde_topup")
           }
         }
       })
@@ -510,7 +510,7 @@ defmodule BillingStripe.WebhooksTest do
     assert {:ok, _customer} =
              BillingCommerce.bind_provider_customer(%{
                billing_account_id: "example-ba-wsp_customer_mismatch",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "wsp_customer_mismatch",
                provider: "stripe",
@@ -532,7 +532,7 @@ defmodule BillingStripe.WebhooksTest do
             "period_start" => 1_780_272_000,
             "period_end" => 1_782_691_200,
             "metadata" =>
-              metadata("example-ba-wsp_customer_mismatch", package_code: "comma_topup")
+              metadata("example-ba-wsp_customer_mismatch", package_code: "tilde_topup")
           }
         }
       })
@@ -559,7 +559,7 @@ defmodule BillingStripe.WebhooksTest do
             "period_start" => 1_780_272_000,
             "period_end" => 1_782_691_200,
             "metadata" =>
-              metadata("example-ba-wsp_customer_mismatch", package_code: "comma_topup")
+              metadata("example-ba-wsp_customer_mismatch", package_code: "tilde_topup")
           }
         }
       })
@@ -579,15 +579,15 @@ defmodule BillingStripe.WebhooksTest do
     assert {:ok, checkout} =
              Checkout.create_session(%{
                billing_account_id: "example-ba-wsp_checkout_command",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "wsp_checkout_command",
-               package_code: "comma_topup",
+               package_code: "tilde_topup",
                package_version: "2026-06",
-               provider_price_id: "price_comma_topup",
+               provider_price_id: "price_tilde_topup",
                mode: "payment",
-               success_url: "https://comma.test/success",
-               cancel_url: "https://comma.test/cancel",
+               success_url: "https://tilde.test/success",
+               cancel_url: "https://tilde.test/cancel",
                idempotency_key: "checkout-command-1",
                now: ~U[2026-06-23 12:00:00Z]
              })
@@ -596,11 +596,11 @@ defmodule BillingStripe.WebhooksTest do
 
     {:checkout, params, opts} = only_stripe_call(:checkout)
     assert params.mode == :payment
-    assert params.line_items == [%{price: "price_comma_topup", quantity: 1}]
+    assert params.line_items == [%{price: "price_tilde_topup", quantity: 1}]
     assert params.payment_intent_data == %{metadata: metadata}
     assert opts[:api_key] == "sk_test_secret"
     assert opts[:idempotency_key] == "checkout-command-1"
-    assert metadata["package_code"] == "comma_topup"
+    assert metadata["package_code"] == "tilde_topup"
 
     payload =
       encode_event(%{
@@ -631,7 +631,7 @@ defmodule BillingStripe.WebhooksTest do
     :ok =
       BillingCore.Accounts.ensure_account(%{
         billing_account_id: "example-ba-wsp_subscription_checkout",
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         product_owner_id: "wsp_subscription_checkout"
       })
@@ -639,15 +639,15 @@ defmodule BillingStripe.WebhooksTest do
     assert {:ok, checkout} =
              Checkout.create_session(%{
                billing_account_id: "example-ba-wsp_subscription_checkout",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "wsp_subscription_checkout",
-               package_code: "comma_monthly",
+               package_code: "tilde_monthly",
                package_version: "2026-06",
-               provider_price_id: "price_comma_monthly",
+               provider_price_id: "price_tilde_monthly",
                mode: "subscription",
-               success_url: "https://comma.test/success",
-               cancel_url: "https://comma.test/cancel",
+               success_url: "https://tilde.test/success",
+               cancel_url: "https://tilde.test/cancel",
                idempotency_key: "checkout-subscription-1"
              })
 
@@ -660,7 +660,7 @@ defmodule BillingStripe.WebhooksTest do
   end
 
   test "paid yearly invoices preserve Stripe anchors and cover the exact interval" do
-    seed_package("comma_yearly", "comma", billing_period: "year")
+    seed_package("tilde_yearly", "tilde", billing_period: "year")
 
     cases = [
       {"mid_month", ~U[2026-09-15 14:30:45Z], ~U[2027-09-15 14:30:45Z]},
@@ -680,7 +680,7 @@ defmodule BillingStripe.WebhooksTest do
           "lines" => %{
             "data" => [%{"price" => %{"recurring" => %{"interval" => "year"}}}]
           },
-          "metadata" => metadata(account_id, package_code: "comma_yearly")
+          "metadata" => metadata(account_id, package_code: "tilde_yearly")
         })
 
       assert {:ok, %{idempotent: false}} =
@@ -758,11 +758,11 @@ defmodule BillingStripe.WebhooksTest do
   end
 
   test "subscription update maps the provider price back to the new local package" do
-    seed_package("comma_test_pro", "comma")
+    seed_package("tilde_test_pro", "tilde")
 
     assert {:ok, _mapping} =
              BillingCommerce.put_provider_price(%{
-               package_code: "comma_test_pro",
+               package_code: "tilde_test_pro",
                package_version: "2026-06",
                provider: "stripe",
                provider_lookup_key: "example_test_pro_v1",
@@ -816,7 +816,7 @@ defmodule BillingStripe.WebhooksTest do
                now: 1_780_272_101
              )
 
-    assert subscription_package("sub_plan_change") == {"comma_test_pro", "2026-06"}
+    assert subscription_package("sub_plan_change") == {"tilde_test_pro", "2026-06"}
     assert grant_count("example-ba-wsp_plan_change") == 1
   end
 
@@ -872,7 +872,7 @@ defmodule BillingStripe.WebhooksTest do
       })
 
     test_pid = SystemsRuntime.Proc.self()
-    handler = "comma-audit-journal-crash"
+    handler = "tilde-audit-journal-crash"
 
     :ok =
       SystemsRuntime.Telemetry.attach(
@@ -971,14 +971,14 @@ defmodule BillingStripe.WebhooksTest do
   end
 
   test "Clover annual invoices use catalog cadence and issue twelve monthly grants" do
-    code = "comma_audit_annual"
-    {:ok, _} = PackageCatalog.create_package(%{code: code, surface: "comma", name: code})
+    code = "tilde_audit_annual"
+    {:ok, _} = PackageCatalog.create_package(%{code: code, surface: "tilde", name: code})
 
     {:ok, _} =
       PackageCatalog.create_package_version(%{
         package_code: code,
         version: "2026-06",
-        surface: "comma",
+        surface: "tilde",
         kind: "subscription",
         billing_period: "year",
         grant_credits: 500,
@@ -1140,7 +1140,7 @@ defmodule BillingStripe.WebhooksTest do
     object =
       if event["type"] == "invoice.paid" do
         metadata = BillingStripe.Events.billing_metadata(object)
-        code = metadata["package_code"] || "comma_monthly"
+        code = metadata["package_code"] || "tilde_monthly"
 
         period =
           get_in(object, ["lines", "data", Access.at(0), "period"]) ||
@@ -1208,7 +1208,7 @@ defmodule BillingStripe.WebhooksTest do
             "payment_intent" => payment_intent_id,
             "period_start" => 1_780_272_000,
             "period_end" => 1_782_691_200,
-            "metadata" => metadata(account_id, package_code: "comma_topup")
+            "metadata" => metadata(account_id, package_code: "tilde_topup")
           }
         }
       })
@@ -1254,10 +1254,10 @@ defmodule BillingStripe.WebhooksTest do
     Map.merge(
       %{
         "billing_account_id" => account_id,
-        "surface" => "comma",
+        "surface" => "tilde",
         "product_owner_type" => "workspace",
         "product_owner_id" => String.replace_prefix(account_id, "example-ba-", ""),
-        "package_code" => "comma_monthly",
+        "package_code" => "tilde_monthly",
         "package_version" => "2026-06"
       },
       Map.new(overrides, fn {key, value} -> {to_string(key), value} end)

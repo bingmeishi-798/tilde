@@ -152,7 +152,7 @@ defmodule SalixIM.SlackTriageReceiptTest do
     assert Map.keys(receipt) |> Enum.sort() ==
              ~w(connect_generation connect_id created_at event_id receipt_ref schema source_message_ref triage_event)
 
-    assert receipt["schema"] == "comma.slack-triage-event-receipt.v2"
+    assert receipt["schema"] == "tilde.slack-triage-event-receipt.v2"
     assert receipt["connect_id"] == authority["connect_id"]
     assert receipt["event_id"] == verified_root["provider_event_id"]
     assert receipt["connect_generation"] == authority["connect_generation"]
@@ -174,7 +174,7 @@ defmodule SalixIM.SlackTriageReceiptTest do
                "thread_ts" => verified_root["root_thread_ts"]
              },
              "endpoint_provenance" => %{
-               "schema" => "comma.slack-endpoint-provenance.v1",
+               "schema" => "tilde.slack-endpoint-provenance.v1",
                "captured_at_ms" => receipt["created_at"],
                "callback_api_app_id" => authority["app_id"],
                "fast_path_bot_user_id" => authority["bot_user_id"],

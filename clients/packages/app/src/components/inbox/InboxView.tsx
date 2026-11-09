@@ -1,23 +1,23 @@
-import { countTaskLoopRules } from "@comma/core/task-loop-filter";
+import { countTaskLoopRules } from "@tilde/core/task-loop-filter";
 import { useTaskLoopRuleFilter } from "../tasks/useTaskLoopRuleFilter";
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { InboxList } from "./InboxList";
-import { PageLoading } from "@comma/ui/components/PageLoading";
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { PageLoading } from "@tilde/ui/components/PageLoading";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import type {
   ProductInboxItem,
   ProductInboxListResult,
   ProductInboxListSource,
-} from "@comma/core-client";
-import { Button } from "@comma/ui/components/Button";
-import { ContentHeader } from "@comma/ui/components/content-header";
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
-import { XIcon } from "@comma/ui/components/icons";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/core-client";
+import { Button } from "@tilde/ui/components/Button";
+import { ContentHeader } from "@tilde/ui/components/content-header";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
+import { XIcon } from "@tilde/ui/components/icons";
+import { toast } from "@tilde/ui/components/toast";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
-import { commaInboxConversationRailWidth } from "../shellGeometry";
+import { tildeInboxConversationRailWidth } from "../shellGeometry";
 import { useTaskReviewSeenMarks } from "../tasks/taskReviewAttention";
 import { InboxActionsMenu } from "./InboxActionsMenu";
 import { InboxFilterMenu } from "./filters/InboxFilterMenu";
@@ -54,7 +54,7 @@ export interface InboxViewProps {
 /**
  * Figma 379:5180 — the Inbox conversation rail. Data and navigation stay in
  * the app layer; the visual rows, badges, controls, and scrolling come from
- * shared @comma/ui components. It renders caller-supplied source states without
+ * shared @tilde/ui components. It renders caller-supplied source states without
  * fabricated data.
  */
 export function InboxView({
@@ -65,8 +65,8 @@ export function InboxView({
   selectedConversationId,
   workspaceSelector,
 }: InboxViewProps) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const [filters, setFilters] = useInboxFilters();
   const deletedMarks = useInboxDeletedMarks();
   const markActions = useInboxMarkActions();
@@ -165,11 +165,11 @@ export function InboxView({
       className="flex h-full min-h-0 shrink-0 flex-col border-r-[0.5px] border-primary bg-main-panel-bg"
       data-testid="inbox-conversation-rail"
       style={{
-        flexBasis: commaInboxConversationRailWidth,
-        width: commaInboxConversationRailWidth,
+        flexBasis: tildeInboxConversationRailWidth,
+        width: tildeInboxConversationRailWidth,
       }}
     >
-      <ContentHeader className="comma-inbox-rail-header justify-between">
+      <ContentHeader className="tilde-inbox-rail-header justify-between">
         <h1 className="m-0 text-sm font-medium leading-5 tracking-[-0.14px] text-primary">
           {messages.inbox_title()}
         </h1>
@@ -281,8 +281,8 @@ function InboxFilterFooter({
   hiddenCount: number;
   onClear: () => void;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
 
   return (
     <div
@@ -300,7 +300,7 @@ function InboxFilterFooter({
       </p>
       <Button
         hierarchy="tertiary-gray"
-        className="h-3xl! pl-sm [--comma-button-hover-bg:var(--color-bg-quaternary)]"
+        className="h-3xl! pl-sm [--tilde-button-hover-bg:var(--color-bg-quaternary)]"
         iconTrailing={<XIcon />}
         onPress={onClear}
         size="xs"

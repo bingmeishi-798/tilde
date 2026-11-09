@@ -27,7 +27,7 @@ defmodule SalixIM.Triage.RunFenceTest do
     run_id = ULID.generate()
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "generation" => generation,
       "events" => [
         %{
@@ -54,7 +54,7 @@ defmodule SalixIM.Triage.RunFenceTest do
              RunFence.create(namespace, scope, run_id, input, 1_000, 2_000)
 
     assert created.identity? == true
-    assert created.record["schema"] == "comma.triage-bucket-fence.v2"
+    assert created.record["schema"] == "tilde.triage-bucket-fence.v2"
     assert created.record["bucket_scope"] == scope
     assert created.record["generation"] == generation
     assert created.record["run_id"] == run_id
@@ -63,7 +63,7 @@ defmodule SalixIM.Triage.RunFenceTest do
     assert created.record["input_snapshot"] == RunFence.base_projection(input)
 
     assert created.record["identity_observation"] == %{
-             "schema" => "comma.triage-identity-observation.v1",
+             "schema" => "tilde.triage-identity-observation.v1",
              "state" => "unused"
            }
 
@@ -102,7 +102,7 @@ defmodule SalixIM.Triage.RunFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v1",
+      "schema" => "tilde.triage-input-snapshot.v1",
       "generation" => generation,
       "events" => [],
       "receipt_refs" => [],
@@ -243,7 +243,7 @@ defmodule SalixIM.Triage.RunFenceTest do
     now = SystemsClock.system_time(:millisecond)
 
     bucket = %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => ULID.generate(),
       "open_first_at" => nil,
@@ -262,7 +262,7 @@ defmodule SalixIM.Triage.RunFenceTest do
              )
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "generation" => generation,
       "events" => [receipt["triage_event"]],
       "receipt_refs" => [receipt["receipt_ref"]],
@@ -294,7 +294,7 @@ defmodule SalixIM.Triage.RunFenceTest do
 
   defp source_claim do
     %{
-      "schema" => "comma.triage-source-observation-claim.v2",
+      "schema" => "tilde.triage-source-observation-claim.v2",
       "identity_profile_sha256" => String.duplicate("1", 64),
       "request_selector_sha256" => String.duplicate("2", 64),
       "source_origin_sha256" => String.duplicate("3", 64),
@@ -321,7 +321,7 @@ defmodule SalixIM.Triage.RunFenceTest do
     created_at = SystemsClock.system_time(:millisecond)
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "receipt_ref" => "s3://receipt/run-fence-recovery-r001",
       "connect_id" => "connect-atlas",
       "connect_generation" => "generation-7",
@@ -345,7 +345,7 @@ defmodule SalixIM.Triage.RunFenceTest do
           "thread_ts" => "200.000001"
         },
         "endpoint_provenance" => %{
-          "schema" => "comma.slack-endpoint-provenance.v1",
+          "schema" => "tilde.slack-endpoint-provenance.v1",
           "captured_at_ms" => created_at,
           "callback_api_app_id" => "A_BFT",
           "fast_path_bot_user_id" => "U_BFT",

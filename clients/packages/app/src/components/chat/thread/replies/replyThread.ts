@@ -1,4 +1,4 @@
-import type { ChatAssistantDraft, ChatMessage } from "@comma/core/chat";
+import type { ChatAssistantDraft, ChatMessage } from "@tilde/core/chat";
 
 /**
  * The thread a reader chose to reply in. `targetId` is the message they

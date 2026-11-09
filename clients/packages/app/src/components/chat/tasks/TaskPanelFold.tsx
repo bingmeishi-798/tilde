@@ -149,14 +149,14 @@ export function TaskPanelBody({
   const open = useTaskPanelOpen(fold);
   return (
     <div
-      className="comma-chat-body"
+      className="tilde-chat-body"
       data-panel-open={open ? "true" : "false"}
       data-testid="task-conversation-body"
     >
-      <div className="comma-chat-main">{children}</div>
+      <div className="tilde-chat-main">{children}</div>
       <TaskDetailsPanel {...panel} key={panel.conversation.id} open={open} />
       {floatingTrigger && !open ? (
-        <div className="comma-task-panel-float">
+        <div className="tilde-task-panel-float">
           <TaskDetailsPopover {...panel} />
         </div>
       ) : null}

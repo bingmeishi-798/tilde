@@ -35,7 +35,7 @@ let app: ElectronApplication;
 let page: Page;
 
 test.beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), "comma-electron-operations-"));
+  directory = await mkdtemp(join(tmpdir(), "tilde-electron-operations-"));
   await writeFile(join(directory, "main.cjs"), bareMain);
 });
 test.afterAll(async () => {

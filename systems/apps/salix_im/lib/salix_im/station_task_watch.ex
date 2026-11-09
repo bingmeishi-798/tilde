@@ -24,7 +24,7 @@ defmodule SalixIM.StationTaskWatch do
   station: `cloud_vm` or `device`), and one `station_task_recovered` when a
   reported delegation is answered after all. Every answered delegation
   records `salix.station_tasks.first_reply.seconds{kind}`. The log-based alert
-  `comma_alerting:station_task_stalled` fires for the Group's Cloud VM on the
+  `tilde_alerting:station_task_stalled` fires for the Group's Cloud VM on the
   stages that are failures; a desktop station that goes away is its owner
   closing a laptop, logged and counted only. A Task of a Group named in
   `canary_group_ids` is the Cloud VM canary (docs/observability.md): its

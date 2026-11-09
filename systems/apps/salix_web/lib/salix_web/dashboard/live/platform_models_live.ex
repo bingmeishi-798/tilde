@@ -12,7 +12,8 @@ defmodule SalixWeb.Dashboard.PlatformModelsLive do
     {"Profile default", ""},
     {"OpenAI Responses", "responses"},
     {"OpenAI Chat Completions", "chat_completions"},
-    {"Anthropic Messages", "anthropic"}
+    {"Anthropic Messages", "anthropic"},
+    {"OpenAI Audio Transcriptions", "audio_transcriptions"}
   ]
 
   @impl true

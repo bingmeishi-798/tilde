@@ -2,7 +2,7 @@
 // the core opened the intake and attaches what this gives; Main opens the dialog on the window, keeps the files and
 // registers the local ones under that intake. Each registration first asks the core whether the intake is still its
 // draft's, and stops once the core gave the pick up (it restarted, or the session changed).
-import type { ChatPickAnswer, ChatPickRequest } from "@comma/core/utility-protocol";
+import type { ChatPickAnswer, ChatPickRequest } from "@tilde/core/utility-protocol";
 import type { LocalFilePickerProvider } from "../local-files/picker";
 import type { MainNativeSessionAdmissionGuard } from "../session/native-session-admission";
 import type { MainChat } from ".";
@@ -21,7 +21,7 @@ export function createCoreChatPick(deps: {
         throw new Error("The window that asked for files is not open.");
       const intake = deps.chat.intake(request.intakeId);
       const assertCurrent = () => {
-        if (signal.aborted) throw new Error("The Comma core gave this pick up.");
+        if (signal.aborted) throw new Error("The Tilde core gave this pick up.");
         assertSession();
         intake.assertCurrent();
       };

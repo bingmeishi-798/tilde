@@ -1,5 +1,5 @@
-import { useCommaLocale } from "@comma/i18n/react";
-import { uiClock } from "@comma/ui/clock";
+import { useTildeLocale } from "@tilde/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
 import { normalizeUnixTimestampMs } from "../search/normalizeUnixTimestampMs";
 
 /**
@@ -7,7 +7,7 @@ import { normalizeUnixTimestampMs } from "../search/normalizeUnixTimestampMs";
  * decides instead when given: a list that already named the day leaves it out.
  */
 export function useTimeLabel() {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   return (timestamp: number | undefined, date?: boolean) => {
     const ms = normalizeUnixTimestampMs(timestamp);
     if (ms === undefined) return "";

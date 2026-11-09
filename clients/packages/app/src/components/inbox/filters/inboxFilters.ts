@@ -1,11 +1,11 @@
-import { taskLoopRuleKey } from "@comma/core/task-loop-filter";
-import { taskStatusBuckets, type TaskStatusBucket } from "@comma/i18n";
-import type { ProductInboxItem } from "@comma/core-client";
+import { taskLoopRuleKey } from "@tilde/core/task-loop-filter";
+import { taskStatusBuckets, type TaskStatusBucket } from "@tilde/i18n";
+import type { ProductInboxItem } from "@tilde/core-client";
 import {
   TASK_STATUS_COLUMNS,
   taskStatusBucket,
   type TaskStatusCounts,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 
 import {
   taskLoopFilterKey,

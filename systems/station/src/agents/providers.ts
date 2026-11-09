@@ -1,5 +1,5 @@
 // The API providers a profile can reach with a key, and where each speaks which protocol: systems/profiles' sources,
-// the list Comma's Profiles use too (through the mesh addon).
+// the list Tilde's Profiles use too (through the mesh addon).
 
 import { loadMesh } from "../mesh/native.ts";
 
@@ -41,7 +41,7 @@ type Shared = {
   group: "labs" | "gateways" | "hosted" | "local";
 };
 
-/// The API sources (the subscriptions are a profile's runtime), in the order they are offered: the ones Comma offers too,
+/// The API sources (the subscriptions are a profile's runtime), in the order they are offered: the ones Tilde offers too,
 /// and the station's own (Ollama on its network, Jev for its decisions).
 export const SOURCES: Source[] = (JSON.parse(loadMesh().profileSources()) as Shared[])
   .filter((s) => s.kind === "api_key")

@@ -2,7 +2,7 @@ defmodule SalixIM.MacAppItem do
   @moduledoc """
   Pure contract for a Mac app card: one item an Agent made or found in an app on
   the user's own Mac (a Calendar event, a reminder, a note, a person, a place),
-  carried as a `mac_app_item` block in an ordinary Agent Message. The Comma
+  carried as a `mac_app_item` block in an ordinary Agent Message. The Tilde
   desktop app hands the Agent these blocks with the tool result; clients draw
   each as its app draws it.
 

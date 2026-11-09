@@ -1,14 +1,14 @@
-import { taskLoopRuleKey } from "@comma/core/task-loop-filter";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { render as renderBase, screen, within } from "@comma/test-utils/render";
+import { taskLoopRuleKey } from "@tilde/core/task-loop-filter";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { render as renderBase, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { labelCatalog, labelsCore } from "../../../../test/labelsCore";
-import type { CommaConversation } from "@comma/core/api-schemas";
-import type { TaskLoop } from "@comma/core-client";
-import type { ChatTaskActivity } from "@comma/chat-contract";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import type { TildeConversation } from "@tilde/core/api-schemas";
+import type { TaskLoop } from "@tilde/core-client";
+import type { ChatTaskActivity } from "@tilde/chat-contract";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import { TaskDetailsPanel } from "../TaskDetailsPanel";
 import { TaskDetailsPopover } from "../TaskDetailsPopover";
 
@@ -53,7 +53,7 @@ const conversation = {
   labels: ["lbl_a", "lbl_b"],
   status: "running",
   title: "Labelled task",
-} as unknown as CommaConversation;
+} as unknown as TildeConversation;
 
 function renderPanel(onSetLabels: (ids: string[]) => Promise<void>) {
   return render(
@@ -82,7 +82,7 @@ describe("TaskDetailsPanel labels", () => {
         conversation={{
           ...conversation,
           status: "completed",
-          origin: "comma",
+          origin: "tilde",
           client_platform: "macos",
         }}
         groupId={GROUP}
@@ -91,8 +91,8 @@ describe("TaskDetailsPanel labels", () => {
       />
     );
     expect(screen.getByRole("button", { name: "Done" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Comma" }));
-    expect(onOpenTasksFilter).toHaveBeenLastCalledWith({ platform: "comma" });
+    await user.click(screen.getByRole("button", { name: "Tilde" }));
+    expect(onOpenTasksFilter).toHaveBeenLastCalledWith({ platform: "tilde" });
     await user.click(screen.getByRole("button", { name: "Created on macOS" }));
     expect(onOpenTasksFilter).toHaveBeenLastCalledWith({ clientPlatform: "macos" });
   });
@@ -126,21 +126,21 @@ describe("TaskDetailsPanel labels", () => {
       )
     ).toBeNull();
     rerender(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <TaskDetailsPanel
           conversation={conversation}
           groupId={GROUP}
           open
           run={{ place: { kind: "cloud_vm" }, model: { kind: "platform" } }}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(screen.getByRole("heading", { name: "运行环境" })).toBeVisible();
     expect(screen.getByTestId("task-panel-run-place")).toHaveTextContent("云电脑");
     expect(screen.getByTestId("task-panel-run-model")).toHaveTextContent("官方模型");
     // A station runs its runtime's default model when the Task names none.
     rerender(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <TaskDetailsPanel
           conversation={conversation}
           groupId={GROUP}
@@ -150,7 +150,7 @@ describe("TaskDetailsPanel labels", () => {
             model: { kind: "runtime", provider: "codex" },
           }}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(screen.getByTestId("task-panel-run-place")).toHaveTextContent("Computer");
     expect(screen.getByTestId("task-panel-run-model")).toHaveTextContent(
@@ -566,14 +566,14 @@ describe("TaskDetailsPanel labels", () => {
       "Paused until you reply",
     ]);
     rerender(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <TaskDetailsPanel
           conversation={conversation}
           groupId={GROUP}
           loop={loop}
           open
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     const details = screen.getByTestId("task-panel-schedule");
     expect(within(details).getByRole("heading")).toHaveTextContent("定时触发");
@@ -613,14 +613,14 @@ describe("TaskDetailsPanel labels", () => {
     );
     expect(loopRows()).toEqual(["Every 2 hours"]);
     rerender(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <TaskDetailsPanel
           conversation={conversation}
           groupId={GROUP}
           loop={steppedHours("15 */2 * * *")}
           open
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(loopRows()).toEqual(["每 2 小时第 15 分"]);
   });

@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   CheckIcon,
   CircleCheckIcon,
@@ -8,10 +8,10 @@ import {
   LoaderIcon,
   NotionBrandIcon,
   XIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { useState, type CSSProperties } from "react";
 import { WorkerModelMark } from "../chat/thread/activity/WorkerModelMark";
-import { CommaProductMark } from "../CommaProductMark";
+import { TildeProductMark } from "../TildeProductMark";
 
 export type WebIntroScene = "router" | "apps" | "mac";
 
@@ -57,12 +57,12 @@ export function WebIntroMotion({ scene }: { scene: WebIntroScene }) {
     }
   }
   return (
-    <div aria-hidden className="comma-web-intro-stage">
+    <div aria-hidden className="tilde-web-intro-stage">
       {scenes.map((item, itemIndex) => {
         const entry = seen.find((candidate) => candidate.scene === item);
         return entry ? (
           <div
-            className="comma-web-intro-layer comma-web-intro-canvas"
+            className="tilde-web-intro-layer tilde-web-intro-canvas"
             data-arrive={entry.arrive}
             data-position={layerPosition(itemIndex, current)}
             key={item}
@@ -79,7 +79,7 @@ export function WebIntroMotion({ scene }: { scene: WebIntroScene }) {
 
 /** The `animation-delay` of one step of a scene, in seconds. */
 const at = (seconds: number): CSSProperties =>
-  ({ "--comma-web-intro-at": `${seconds}s` }) as CSSProperties;
+  ({ "--tilde-web-intro-at": `${seconds}s` }) as CSSProperties;
 
 /** Three Workers, each shown by its model's maker, and when each finishes. */
 const workers = [
@@ -101,28 +101,28 @@ const work = 1.3;
 function RouterScene() {
   return (
     <>
-      <div className="comma-web-intro-bubble comma-web-intro-rise" style={at(0.05)}>
+      <div className="tilde-web-intro-bubble tilde-web-intro-rise" style={at(0.05)}>
         <span />
       </div>
-      <div className="comma-web-intro-team">
+      <div className="tilde-web-intro-team">
         <div
-          className="comma-web-intro-router-row comma-web-intro-rise"
+          className="tilde-web-intro-router-row tilde-web-intro-rise"
           style={at(0.3)}
         >
-          <span className="comma-web-intro-router">
-            <CommaProductMark viewBox="2 2 16 16" />
+          <span className="tilde-web-intro-router">
+            <TildeProductMark viewBox="1.5 1.5 17 17" />
           </span>
-          <span className="comma-web-intro-router-status">
-            <span className="comma-web-intro-thinking" style={at(2.85)}>
-              <span className="comma-web-intro-shimmer" style={at(0.35)} />
+          <span className="tilde-web-intro-router-status">
+            <span className="tilde-web-intro-thinking" style={at(2.85)}>
+              <span className="tilde-web-intro-shimmer" style={at(0.35)} />
             </span>
             <span
-              className="comma-web-intro-reply comma-web-intro-fade"
+              className="tilde-web-intro-reply tilde-web-intro-fade"
               style={at(2.85)}
             />
           </span>
         </div>
-        <svg className="comma-web-intro-links" viewBox="0 0 24 82">
+        <svg className="tilde-web-intro-links" viewBox="0 0 24 82">
           {workers.map((worker, index) => {
             // Each link runs from the Router's mark to just under its Task's
             // edge. Its stroke starts at the branch above, so no stretch of the
@@ -135,25 +135,25 @@ function RouterScene() {
             // branch), as a share of the normalised path.
             const bead = 6 / (y - 23 + 7.65 + 12);
             const pulse = {
-              "--comma-web-intro-bead": bead.toFixed(4),
-              "--comma-web-intro-hide": (bead + 0.01).toFixed(4),
+              "--tilde-web-intro-bead": bead.toFixed(4),
+              "--tilde-web-intro-hide": (bead + 0.01).toFixed(4),
             } as CSSProperties;
             return (
               <g key={worker.id}>
                 <path
-                  className="comma-web-intro-link"
+                  className="tilde-web-intro-link"
                   d={link}
                   pathLength={1}
                   style={at(dispatch + index * 0.08)}
                 />
                 <path
-                  className="comma-web-intro-pulse"
+                  className="tilde-web-intro-pulse"
                   d={out}
                   pathLength={1}
                   style={{ ...at(dispatch + index * 0.08), ...pulse }}
                 />
                 <path
-                  className="comma-web-intro-pulse"
+                  className="tilde-web-intro-pulse"
                   d={back}
                   pathLength={1}
                   style={{ ...at(worker.done), ...pulse }}
@@ -162,33 +162,33 @@ function RouterScene() {
             );
           })}
         </svg>
-        <div className="comma-web-intro-tasks">
+        <div className="tilde-web-intro-tasks">
           {workers.map((worker, index) => (
             <div
-              className="comma-web-intro-task comma-web-intro-dispatch"
+              className="tilde-web-intro-task tilde-web-intro-dispatch"
               key={worker.id}
               style={at(dispatch + 0.2 + index * 0.08)}
             >
               <WorkerModelMark
-                className="comma-web-intro-worker"
+                className="tilde-web-intro-worker"
                 vendor={worker.vendor}
               />
-              <span className="comma-web-intro-line">
+              <span className="tilde-web-intro-line">
                 <span
-                  className="comma-web-intro-work"
+                  className="tilde-web-intro-work"
                   style={
                     {
                       ...at(work),
-                      "--comma-web-intro-for": `${worker.done - work}s`,
+                      "--tilde-web-intro-for": `${worker.done - work}s`,
                     } as CSSProperties
                   }
                 />
               </span>
-              <span className="comma-web-intro-swap">
-                <span className="comma-web-intro-pending" style={at(worker.done)}>
+              <span className="tilde-web-intro-swap">
+                <span className="tilde-web-intro-pending" style={at(worker.done)}>
                   <LoaderIcon className="animate-spin" />
                 </span>
-                <span className="comma-web-intro-done" style={at(worker.done)}>
+                <span className="tilde-web-intro-done" style={at(worker.done)}>
                   <CircleCheckIcon />
                 </span>
               </span>
@@ -212,38 +212,38 @@ const apps = [
  * one app after another.
  */
 function AppsScene() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <div
-      className="comma-web-intro-panel comma-web-intro-apps comma-web-intro-fade"
+      className="tilde-web-intro-panel tilde-web-intro-apps tilde-web-intro-fade"
       style={at(0)}
     >
       {apps.map(({ icon: Icon, name }, index) => (
         <div
-          className="comma-web-intro-app comma-web-intro-rise"
+          className="tilde-web-intro-app tilde-web-intro-rise"
           key={name}
           style={at(index * 0.06)}
         >
-          <span className="comma-web-intro-artwork">
+          <span className="tilde-web-intro-artwork">
             <Icon />
           </span>
-          <span className="comma-web-intro-app-copy">
-            <span className="comma-web-intro-app-name">{name}</span>
-            <span className="comma-web-intro-line" />
+          <span className="tilde-web-intro-app-copy">
+            <span className="tilde-web-intro-app-name">{name}</span>
+            <span className="tilde-web-intro-line" />
           </span>
           {/* Its layers read this step's start from here. */}
-          <span className="comma-web-intro-connect" style={at(0.8 + index * 0.9)}>
-            <span className="comma-web-intro-connect-button">
-              <span className="comma-web-intro-swap">
-                <span className="comma-web-intro-idle">
+          <span className="tilde-web-intro-connect" style={at(0.8 + index * 0.9)}>
+            <span className="tilde-web-intro-connect-button">
+              <span className="tilde-web-intro-swap">
+                <span className="tilde-web-intro-idle">
                   {m.onboarding_apps_connect()}
                 </span>
-                <span className="comma-web-intro-pending">
+                <span className="tilde-web-intro-pending">
                   <LoaderIcon className="animate-spin" />
                 </span>
               </span>
             </span>
-            <span className="comma-web-intro-done">
+            <span className="tilde-web-intro-done">
               <CheckIcon />
               {m.onboarding_apps_connected()}
             </span>
@@ -262,32 +262,32 @@ function AppsScene() {
 function MacScene() {
   return (
     <>
-      <div className="comma-web-intro-recorder comma-web-intro-rise" style={at(0)}>
-        <span className="comma-web-intro-rec" />
-        <span className="comma-web-intro-line" />
-        <span className="comma-web-intro-timer">00:12</span>
-        <span className="comma-web-intro-stop" />
+      <div className="tilde-web-intro-recorder tilde-web-intro-rise" style={at(0)}>
+        <span className="tilde-web-intro-rec" />
+        <span className="tilde-web-intro-line" />
+        <span className="tilde-web-intro-timer">00:12</span>
+        <span className="tilde-web-intro-stop" />
       </div>
-      <div className="comma-web-intro-window comma-web-intro-rise" style={at(0.03)}>
-        <span className="comma-web-intro-traffic">
+      <div className="tilde-web-intro-window tilde-web-intro-rise" style={at(0.03)}>
+        <span className="tilde-web-intro-traffic">
           <span />
           <span />
           <span />
         </span>
-        <span className="comma-web-intro-line" />
-        <span className="comma-web-intro-line" />
-        <span className="comma-web-intro-target" />
-        <Cursor1Icon className="comma-web-intro-cursor" />
+        <span className="tilde-web-intro-line" />
+        <span className="tilde-web-intro-line" />
+        <span className="tilde-web-intro-target" />
+        <Cursor1Icon className="tilde-web-intro-cursor" />
       </div>
-      <div className="comma-web-intro-composer comma-web-intro-rise" style={at(0.06)}>
-        <span className="comma-web-intro-wave">
+      <div className="tilde-web-intro-composer tilde-web-intro-rise" style={at(0.06)}>
+        <span className="tilde-web-intro-wave">
           {Array.from({ length: 18 }, (_, index) => (
             <span key={index} />
           ))}
         </span>
-        <span className="comma-web-intro-timer">0:08</span>
-        <XIcon className="comma-web-intro-control" />
-        <CheckIcon className="comma-web-intro-control" />
+        <span className="tilde-web-intro-timer">0:08</span>
+        <XIcon className="tilde-web-intro-control" />
+        <CheckIcon className="tilde-web-intro-control" />
       </div>
     </>
   );

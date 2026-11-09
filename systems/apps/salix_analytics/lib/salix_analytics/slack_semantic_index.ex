@@ -12,7 +12,7 @@ defmodule SalixAnalytics.SlackSemanticIndex do
   @source File.read!(@source_path)
   @max_body 2 * 1024 * 1024
 
-  # runtime.exs supplies the existing COMMA_ENVIRONMENT; no JSON activation field.
+  # runtime.exs supplies the existing TILDE_ENVIRONMENT; no JSON activation field.
   # The protocol models describe this active, non-production service.
   def active?, do: config()[:environment] in ~w(local development dev test staging)
 
@@ -33,7 +33,7 @@ defmodule SalixAnalytics.SlackSemanticIndex do
     url = config()[:url] || ""
 
     # Four foreground requests plus one text and one file worker per Pod.
-    # Invalid optional GPU configuration must not prevent Comma from starting.
+    # Invalid optional GPU configuration must not prevent Tilde from starting.
     case URI.new(url) do
       {:ok, %URI{scheme: scheme, host: host}}
       when scheme in ["http", "https"] and is_binary(host) and host != "" ->

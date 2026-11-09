@@ -85,7 +85,7 @@ defmodule SalixIM.AgentModelLabel do
          {:ok, %{"name" => name}} when is_binary(name) <- Jason.decode(body) do
       name
     else
-      _ -> "Comma"
+      _ -> "Tilde"
     end
   end
 

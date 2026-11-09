@@ -203,7 +203,7 @@ defmodule SalixIM.PrivateChatStatusTest do
       "group_id" => group_id,
       "connect_id" => "tg-status",
       "provider" => "telegram",
-      "managed_by" => "comma_product",
+      "managed_by" => "tilde_product",
       "managed_peer_id" => "123456",
       "status" => "connected",
       "bot_token" => "test-token"
@@ -315,7 +315,7 @@ defmodule SalixIM.PrivateChatStatusTest do
       |> Map.put("_participant_realtime", %{"draft" => %{"text" => "private thought"}})
 
     assert PrivateChatStatusActor.project(activity, [c.source]) ==
-             {:thinking, "Comma is thinking..."}
+             {:thinking, "Tilde is thinking..."}
 
     assert PrivateChatStatusActor.project(activity, ["foreign"]) == :idle
     assert PrivateChatStatusActor.project(%{"state" => "stopped"}, [c.source]) == :idle

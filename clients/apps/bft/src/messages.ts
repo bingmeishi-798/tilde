@@ -942,7 +942,7 @@ const en = {
     actionsFor: (name: string) => `Actions for ${name}`,
     cloudVmTitle: "Cloud VM",
     cloudVmNote:
-      "The computer of this Agent Swarm that Comma manages. It sleeps when it is idle and wakes when work arrives.",
+      "The computer of this Agent Swarm that Tilde manages. It sleeps when it is idle and wakes when work arrives.",
     cloudVmToggle: "Use the Cloud VM in this Agent Swarm",
     cloudVmStatus: "Status",
     cloudVmRunsOn: "Runs on",
@@ -1569,7 +1569,7 @@ const en = {
     taskModel: "Task model",
     signalTitle: "Signal",
     signalNote: (number: string) =>
-      `People and Signal groups connect by sending a one-time code on Signal to ${number}. Signal messages and call audio are decrypted on Comma servers so the agents can answer.`,
+      `People and Signal groups connect by sending a one-time code on Signal to ${number}. Signal messages and call audio are decrypted on Tilde servers so the agents can answer.`,
     signalNumberFallback: "the Signal number",
     signalUnavailable: "Signal is unavailable right now.",
     signalChats: "Signal chats",
@@ -1609,7 +1609,7 @@ const en = {
     tailnetDialogNote:
       "The node requests these tags. The approving tailnet admin must own them in the tailnet policy. Leave the tags empty for a node owned by the approving user.",
     tailnetTags: "Tags",
-    tailnetTagsHint: "Comma-separated, for example tag:comma-agent",
+    tailnetTagsHint: "Comma-separated, for example tag:tilde-agent",
     tailnetExpected: "Tailnet name (optional)",
     tailnetExpectedHint:
       "As the Tailscale admin console shows it, such as example.com or tail1234.ts.net. A link approved in another tailnet is refused.",
@@ -1718,9 +1718,9 @@ const en = {
     } as Record<string, string>,
     kindBodies: {
       native_mcp_oauth:
-        "The MCP server owns this OAuth flow. Comma discovers its authorization server, registers a client when supported, and stores and refreshes the resulting credential securely.",
+        "The MCP server owns this OAuth flow. Tilde discovers its authorization server, registers a client when supported, and stores and refreshes the resulting credential securely.",
       managed_oauth:
-        "This uses the organization's OAuth app and stores the connected account in Comma. Resources that explicitly depend on this connection can use it.",
+        "This uses the organization's OAuth app and stores the connected account in Tilde. Resources that explicitly depend on this connection can use it.",
       composio:
         "Composio hosts the account connection. It enables direct API tools only and is never used as an MCP credential.",
     } as Record<string, string>,
@@ -1747,9 +1747,9 @@ const en = {
     create: "New plugin",
     filter: "Filter plugins",
     organization: "Organization plugins",
-    system: "From Comma",
+    system: "From Tilde",
     organizationEmpty: "No organization plugins yet.",
-    systemEmpty: "No plugins from Comma.",
+    systemEmpty: "No plugins from Tilde.",
     noMatches: "No plugin matches this filter.",
     unavailable: "Plugins are unavailable right now.",
     noDescription: "No description",
@@ -2214,13 +2214,13 @@ const en = {
     evaluationDown: "Temporarily unavailable",
     checkedAt: (time: string) => `Checked ${time}`,
     evaluationActive:
-      "New messages from the enabled channels can be evaluated. Review results are suggestions; Comma does not post them to Slack automatically.",
+      "New messages from the enabled channels can be evaluated. Review results are suggestions; Tilde does not post them to Slack automatically.",
     evaluationPaused:
       "AI evaluation is available, but this Slack source is paused. Turn on monitoring when you want enabled channels to send new ambient messages to Triage.",
     evaluationDownBody:
       "AI evaluation is temporarily unavailable. Your monitoring settings are saved, but new messages may complete without an AI review. Check Timeline for the result.",
     evaluationUnknownBody:
-      "Comma could not verify the current AI evaluation status. Your monitoring settings are saved; refresh to check again.",
+      "Tilde could not verify the current AI evaluation status. Your monitoring settings are saved; refresh to check again.",
     tasksTitle: "Triage Tasks",
     tasksHint:
       "Triage Tasks run on this Agent Swarm at its default place and default Task model.",
@@ -2265,7 +2265,7 @@ const en = {
       silenceBody: (reason: string) =>
         `Silence category: ${reason}. No message-specific explanation was recorded.`,
       failedBody:
-        "Comma could not complete this Triage action. No successful Slack action is being claimed.",
+        "Tilde could not complete this Triage action. No successful Slack action is being claimed.",
       unavailableBody: "The product outcome is temporarily unavailable.",
     },
     delegation: {
@@ -2326,15 +2326,15 @@ const en = {
       settledBody: "Evaluation ended. Open batch details to inspect its evidence.",
       bodies: {
         received:
-          "Comma recorded the Slack message; its next durable processing step has not appeared yet.",
+          "Tilde recorded the Slack message; its next durable processing step has not appeared yet.",
         queued:
-          "Comma is waiting briefly for related messages before starting evaluation.",
+          "Tilde is waiting briefly for related messages before starting evaluation.",
         sealed: "The message batch is sealed and waiting for the evaluator.",
         evaluating: "AI evaluation is in progress. Nothing is being posted to Slack.",
         finalizing:
-          "AI evaluation finished, but Comma has not yet verified the public review record. No suggestion is shown until that evidence agrees.",
+          "AI evaluation finished, but Tilde has not yet verified the public review record. No suggestion is shown until that evidence agrees.",
       },
-      unknownBody: "Comma cannot verify the next durable processing step right now.",
+      unknownBody: "Tilde cannot verify the next durable processing step right now.",
       actions: {
         silence: "stay silent",
         reply: "draft a reply",
@@ -3767,7 +3767,7 @@ const zhHans: Messages = {
     columnActions: "操作",
     actionsFor: (name: string) => `${name} 的操作`,
     cloudVmTitle: "云电脑",
-    cloudVmNote: "由 Comma 管理的此 Agent Swarm 的计算机。空闲时休眠，有任务时唤醒。",
+    cloudVmNote: "由 Tilde 管理的此 Agent Swarm 的计算机。空闲时休眠，有任务时唤醒。",
     cloudVmToggle: "在此 Agent Swarm 中使用云电脑",
     cloudVmStatus: "状态",
     cloudVmRunsOn: "运行位置",
@@ -4369,7 +4369,7 @@ const zhHans: Messages = {
     taskModel: "任务模型",
     signalTitle: "Signal",
     signalNote: (number: string) =>
-      `个人和 Signal 群组在 Signal 上向 ${number} 发送一次性连接码即可连接。Signal 消息和通话音频会在 Comma 服务器上解密，以便 agent 回复。`,
+      `个人和 Signal 群组在 Signal 上向 ${number} 发送一次性连接码即可连接。Signal 消息和通话音频会在 Tilde 服务器上解密，以便 agent 回复。`,
     signalNumberFallback: "Signal 号码",
     signalUnavailable: "Signal 暂不可用。",
     signalChats: "Signal 聊天",
@@ -4407,7 +4407,7 @@ const zhHans: Messages = {
     tailnetDialogNote:
       "节点会申请这些标签。批准的 tailnet 管理员必须在 tailnet 策略中拥有它们。标签留空时，节点归批准它的用户所有。",
     tailnetTags: "标签",
-    tailnetTagsHint: "用逗号分隔，例如 tag:comma-agent",
+    tailnetTagsHint: "用逗号分隔，例如 tag:tilde-agent",
     tailnetExpected: "Tailnet 名称（可选）",
     tailnetExpectedHint:
       "与 Tailscale 管理控制台显示的一致，例如 example.com 或 tail1234.ts.net。在其他 tailnet 中批准的链接会被拒绝。",
@@ -4502,9 +4502,9 @@ const zhHans: Messages = {
     } as Record<string, string>,
     kindBodies: {
       native_mcp_oauth:
-        "此 OAuth 流程由 MCP 服务器提供。Comma 会发现它的授权服务器，在支持时注册客户端，并安全地存储和刷新得到的凭据。",
+        "此 OAuth 流程由 MCP 服务器提供。Tilde 会发现它的授权服务器，在支持时注册客户端，并安全地存储和刷新得到的凭据。",
       managed_oauth:
-        "这会使用组织的 OAuth 应用，并在 Comma 中保存已连接的账号。明确依赖此连接的资源可以使用它。",
+        "这会使用组织的 OAuth 应用，并在 Tilde 中保存已连接的账号。明确依赖此连接的资源可以使用它。",
       composio:
         "账号连接由 Composio 托管。它只启用直连 API 工具，从不作为 MCP 凭据使用。",
     } as Record<string, string>,
@@ -4528,9 +4528,9 @@ const zhHans: Messages = {
     create: "新建插件",
     filter: "筛选插件",
     organization: "组织插件",
-    system: "来自 Comma",
+    system: "来自 Tilde",
     organizationEmpty: "暂无组织插件。",
-    systemEmpty: "暂无来自 Comma 的插件。",
+    systemEmpty: "暂无来自 Tilde 的插件。",
     noMatches: "没有与筛选条件匹配的插件。",
     unavailable: "插件暂时不可用。",
     noDescription: "暂无描述",
@@ -4939,13 +4939,13 @@ const zhHans: Messages = {
     evaluationDown: "暂时不可用",
     checkedAt: (time: string) => `检查于 ${time}`,
     evaluationActive:
-      "已启用频道的新消息可以进入评估。评审结果仅为建议；Comma 不会自动发布到 Slack。",
+      "已启用频道的新消息可以进入评估。评审结果仅为建议；Tilde 不会自动发布到 Slack。",
     evaluationPaused:
       "AI 评估当前可用，但此 Slack 来源已暂停。需要让已启用频道的新消息进入 Triage 时，请打开监控。",
     evaluationDownBody:
       "AI 评估暂时不可用。监控设置已保存，但新消息可能没有 AI 审阅结果。请到“时间线”查看处理状态。",
     evaluationUnknownBody:
-      "Comma 无法核验当前 AI 评估状态。监控设置已保存；请刷新后重试。",
+      "Tilde 无法核验当前 AI 评估状态。监控设置已保存；请刷新后重试。",
     tasksTitle: "Triage 任务",
     tasksHint: "Triage 任务在这个 Agent Swarm 的默认位置运行，使用默认任务模型。",
     tasksSettings: "在设置中更改",
@@ -4984,7 +4984,7 @@ const zhHans: Messages = {
       assignedBody: "已交给一个任务调查，并由它决定是否参与。",
       silenceBody: (reason: string) =>
         `沉默类别：${reason}。没有记录针对这条消息的说明。`,
-      failedBody: "Comma 未能完成这次 Triage 操作。这里不声称任何 Slack 操作已成功。",
+      failedBody: "Tilde 未能完成这次 Triage 操作。这里不声称任何 Slack 操作已成功。",
       unavailableBody: "产品结果暂不可用。",
     },
     delegation: {
@@ -5035,14 +5035,14 @@ const zhHans: Messages = {
       },
       settledBody: "评估已结束。打开批次详情查看证据。",
       bodies: {
-        received: "Comma 已记录这条 Slack 消息；下一个持久化处理步骤尚未出现。",
-        queued: "Comma 正在短暂等待相关消息，然后开始评估。",
+        received: "Tilde 已记录这条 Slack 消息；下一个持久化处理步骤尚未出现。",
+        queued: "Tilde 正在短暂等待相关消息，然后开始评估。",
         sealed: "消息批次已经封存，正在等待评估器。",
         evaluating: "AI 正在评估；不会向 Slack 发布任何内容。",
         finalizing:
-          "AI 评估已完成，但 Comma 尚未核验公开评审记录。证据一致前不会显示建议。",
+          "AI 评估已完成，但 Tilde 尚未核验公开评审记录。证据一致前不会显示建议。",
       },
-      unknownBody: "Comma 目前无法核验下一个持久化处理步骤。",
+      unknownBody: "Tilde 目前无法核验下一个持久化处理步骤。",
       actions: {
         silence: "保持不回复",
         reply: "起草回复",

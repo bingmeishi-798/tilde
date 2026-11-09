@@ -3,14 +3,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "CommaSleepGuard",
+    name: "TildeSleepGuard",
     platforms: [
         .macOS(.v13),
     ],
     products: [
-        .executable(name: "CommaSleepGuard", targets: ["CommaSleepGuard"]),
+        .executable(name: "TildeSleepGuard", targets: ["TildeSleepGuard"]),
     ],
     targets: [
-        .executableTarget(name: "CommaSleepGuard"),
+        .executableTarget(name: "TildeSleepGuard"),
     ]
 )

@@ -2,7 +2,7 @@
 //
 // - this installation's Drive node (desktop: the synchronicity daemon Main runs, the host's `localDrive`), read and
 //   changed through the host: its spaces and their listings, versions, pins, sync, and the files' bytes;
-// - without a node (the web), the Workspace's hosted Drive, read-only through Comma;
+// - without a node (the web), the Workspace's hosted Drive, read-only through Tilde;
 // - the System Files of the workspace the app works in (system-files.ts), on every platform.
 //
 // While `drive` is shown one worker keeps it current: the node's state every 1.5 s while it starts; once it is ready
@@ -15,11 +15,12 @@
 // Bounds: one load or change at a time per device; a load lists each space in pages of 500 entries and at most 50,000
 // files in all; a read takes at most 256 MiB from the node in ranges of 10 MB (10 MB of the hosted Drive); a write
 // at most 10 MB; the sync history keeps 500 lines.
-import { CoreError, type Scoped, type Value } from "@comma/core-kernel";
+import { CoreError, type Scoped, type Value } from "@tilde/core-kernel";
 import { Duration, Effect, Option, Queue, Result, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
+import { DRIVE_FILE_REQUEST_MAX, DRIVE_UPLOAD_BYTES_MAX } from "../contract.ts";
 import type {
   DriveAdoptionCounts,
   DriveDevice,
@@ -66,8 +67,8 @@ export const DRIVE_SETTLE_MS = 150;
 export const DRIVE_NODE_RESTARTS = 5;
 /** The wait before the first restart again; it doubles for each one after. */
 export const DRIVE_NODE_RESTART_BACKOFF_MS = 5_000;
-/** The space Comma binds as the Workspace's Drive, as the web reads it. */
-export const HOSTED_SPACE = "comma-drive";
+/** The space Tilde binds as the Workspace's Drive, as the web reads it. */
+export const HOSTED_SPACE = "tilde-drive";
 const PAGE = 500;
 const MAX_FILES = 50_000;
 const MAX_HISTORY = 500;
@@ -75,8 +76,6 @@ const READ_MAX = 256 * 1024 * 1024;
 const RANGE = 10_000_000;
 const HOSTED_READ_MAX = 10_000_000;
 const WRITE_MAX = 10_000_000;
-/** A file the window read itself for a hosted upload; the server's own cap is 100 MiB. */
-const UPLOAD_BYTES_MAX = 100 * 1024 * 1024;
 
 const hostedTreeSchema = z
   .object({
@@ -92,19 +91,20 @@ const hostedTreeSchema = z
         .strip()
     ),
     truncated: z.boolean().optional(),
+    next_cursor: z.string().min(1).nullable().optional(),
   })
   .strip();
 
 type Wake = "refresh" | "change";
 
-const empty = { spaces: [] as DriveSpace[], files: [] as DriveFile[] };
+const empty = { groupId: "", spaces: [] as DriveSpace[], files: [] as DriveFile[] };
 
 const fileIds = (p: unknown, name = "files"): string[] => {
   const ids = (p as Record<string, unknown> | null)?.[name];
   if (
     !Array.isArray(ids) ||
     ids.length === 0 ||
-    ids.length > 1000 ||
+    ids.length > DRIVE_FILE_REQUEST_MAX ||
     !ids.every((id): id is string => typeof id === "string" && id !== "")
   )
     throw CoreError.invalid(`${name} are file ids`);
@@ -163,15 +163,17 @@ export class DriveFiles {
       nodeFile: (id) =>
         this.#node ? this.#nodeFiles.find((entry) => entry.id === id) : undefined,
       file: (id) => this.#file(id),
-      read: (id) => this.#read(id),
+      read: (id) =>
+        this.#read(id, ctx.host.desktop ? DRIVE_UPLOAD_BYTES_MAX : HOSTED_READ_MAX),
       writable: (space) => this.#writable(space),
       run: (node, op, input) => this.#run(node, op, input),
       node: this.#node,
       hosted: () => this.#status.status === "off",
       desktop: ctx.host.desktop,
-      uploadHosted: (space, path, ref) => this.#uploadHosted(space, path, ref),
-      uploadHostedBytes: (space, path, bytes) =>
-        this.#uploadHostedBytes(space, path, bytes),
+      uploadHosted: (space, path, ref, group) =>
+        this.#uploadHosted(space, path, { localFileRef: ref }, group),
+      uploadHostedBytes: (space, path, bytes, group) =>
+        this.#uploadHosted(space, path, { body: bytes }, group),
       changed: () => this.#changed(),
       imported: () => this.#wake("change"),
       fork: (work) => void ctx.runner.fork(work),
@@ -199,7 +201,18 @@ export class DriveFiles {
       this.#changed();
       this.#wake("refresh");
     });
-    workspaces.onChange(() => this.#wake("refresh"));
+    workspaces.onChange(() => {
+      const group = this.#hostedGroup();
+      if (this.#hosted.groupId && this.#hosted.groupId !== group) {
+        this.#hosted = empty;
+        this.#changed();
+      }
+      if (this.#system && this.#system.groupId !== group) {
+        this.#system = null;
+        this.#changed();
+      }
+      this.#wake("refresh");
+    });
     this.#registerCalls();
   }
 
@@ -285,6 +298,12 @@ export class DriveFiles {
         doing: true,
         run: (p) => {
           const ids = fileIds(p);
+          if ((p as { group?: unknown }).group !== undefined) {
+            const group = text(p, "group");
+            return this.#lock.withPermits(1)(
+              this.#deleteHostedBatch(ids, group).pipe(Effect.as(null))
+            );
+          }
           return changing(
             Effect.forEach(ids, (id) => this.#delete(id), { discard: true }).pipe(
               Effect.as(null)
@@ -496,19 +515,24 @@ export class DriveFiles {
             )
           )
             throw CoreError.invalid("files are staged files with names");
-          return this.#transfers.upload(space, folderPath || undefined, files);
+          const group = this.#status.status === "off" ? this.#hostedGroup() : undefined;
+          return this.#transfers.upload(space, folderPath || undefined, files, group);
         },
       },
       "drive.uploadBytes": {
         doing: true,
         run: (p) => {
           const space = text(p, "space");
-          const { folderPath, files } = (p ?? {}) as {
+          const { folderPath, files, group, deferRefresh } = (p ?? {}) as {
             folderPath?: unknown;
             files?: unknown;
+            group?: unknown;
+            deferRefresh?: unknown;
           };
           if (
             (folderPath !== undefined && typeof folderPath !== "string") ||
+            (group !== undefined && (typeof group !== "string" || !group)) ||
+            (deferRefresh !== undefined && typeof deferRefresh !== "boolean") ||
             !Array.isArray(files) ||
             files.length === 0 ||
             files.length > 1000 ||
@@ -523,7 +547,7 @@ export class DriveFiles {
                 const f = file as Record<string, unknown> | null;
                 return (
                   f?.bytes instanceof Uint8Array &&
-                  f.bytes.byteLength <= UPLOAD_BYTES_MAX &&
+                  f.bytes.byteLength <= DRIVE_UPLOAD_BYTES_MAX &&
                   typeof f.name === "string" &&
                   f.name !== "" &&
                   (f.relativeDir === undefined || typeof f.relativeDir === "string")
@@ -532,7 +556,13 @@ export class DriveFiles {
             )
           )
             throw CoreError.invalid("files are bytes with names");
-          return this.#transfers.uploadBytes(space, folderPath || undefined, files);
+          return this.#transfers.uploadBytes(
+            space,
+            folderPath || undefined,
+            files,
+            group ?? (this.#status.status === "off" ? this.#hostedGroup() : undefined),
+            deferRefresh === true
+          );
         },
       },
       "drive.retryTransfer": {
@@ -669,13 +699,13 @@ export class DriveFiles {
       }
       const workspace = resolved.status === "ready" ? resolved.workspace : null;
       if (this.#node) {
-        yield* this.#loadNode(this.#node);
-        // A personal instance runs no Synchronicity control plane, so its
-        // node never becomes ready. Fall back to the server's own Drive
-        // rather than showing an error page with nothing in it.
-        if (workspace && this.#status.status !== "ready") {
+        const status = yield* this.#loadNode(this.#node);
+        // Resolve the hosted fallback before publishing the source for this refresh.
+        if (workspace && status.status !== "ready") {
           yield* this.#loadHosted(account.value, workspace.groupId);
-          if (this.#hosted.spaces.length > 0) this.#setStatus({ status: "off" });
+          this.#setStatus(this.#hosted.spaces.length > 0 ? { status: "off" } : status);
+        } else {
+          this.#setStatus(status);
         }
       } else if (workspace) yield* this.#loadHosted(account.value, workspace.groupId);
       if (workspace)
@@ -685,13 +715,11 @@ export class DriveFiles {
     });
   }
 
-  #loadNode(node: LocalDrivePorts): Effect.Effect<void> {
+  #loadNode(node: LocalDrivePorts): Effect.Effect<DriveValue["node"]> {
     return Effect.gen({ self: this }, function* () {
       const read = yield* node.state.pipe(Effect.result);
-      if (Result.isFailure(read)) {
-        this.#setStatus({ status: "error", reason: read.failure.message });
-        return;
-      }
+      if (Result.isFailure(read))
+        return { status: "error", reason: read.failure.message };
       let state = read.success;
       this.#state = state;
       if (
@@ -702,18 +730,13 @@ export class DriveFiles {
         // A node that could not start is restarted, and read again while it starts.
         this.#restartDue = false;
         this.#restarts += 1;
-        this.#setStatus({ status: "starting" });
         yield* this.#run(node, "restart", {}).pipe(Effect.ignore);
-        return;
+        return { status: "starting" };
       }
-      if (state.status !== "ready") {
-        this.#setStatus(
-          state.status === "starting"
-            ? { status: "starting" }
-            : { status: "error", reason: state.reason ?? "" }
-        );
-        return;
-      }
+      if (state.status !== "ready")
+        return state.status === "starting"
+          ? { status: "starting" }
+          : { status: "error", reason: state.reason ?? "" };
       if (!this.#enrolled) {
         this.#enrolled = true;
         const named = yield* this.#enroll(node, state).pipe(Effect.option);
@@ -721,23 +744,18 @@ export class DriveFiles {
           state = named.value;
           this.#state = state;
           // The node restarts under its zone: it is read again once it is ready.
-          if (state.status !== "ready") {
-            this.#setStatus({ status: "starting" });
-            return;
-          }
+          if (state.status !== "ready") return { status: "starting" };
         }
       }
       const listed = yield* this.#listNode(node, state).pipe(Effect.result);
-      if (Result.isFailure(listed)) {
-        this.#setStatus({ status: "error", reason: listed.failure.message });
-        return;
-      }
+      if (Result.isFailure(listed))
+        return { status: "error", reason: listed.failure.message };
       this.#nodeSpaces = listed.success.spaces;
       this.#nodeFiles = listed.success.files;
       this.#devices = devicesOf(state, listed.success.files);
       if (this.#origin && !this.#devices.some((device) => device.id === this.#origin))
         this.#origin = null;
-      this.#setStatus({ status: "ready" });
+      return { status: "ready" };
     });
   }
 
@@ -872,49 +890,61 @@ export class DriveFiles {
   }
 
   #loadHosted(account: Account, groupId: string): Effect.Effect<void> {
-    return this.#ctx.api
-      .request(
-        account,
-        "GET",
-        route`/v1/comma/groups/${groupId}/drive/tree`,
-        hostedTreeSchema
-      )
-      .pipe(
-        Effect.map((tree) => {
-          this.#hosted = {
-            spaces: [
-              {
-                id: HOSTED_SPACE,
-                name: "Drive",
-                remote: true,
-                writable: this.#ctx.host.uploadsLocalFiles === true,
-                synced: true,
-              },
-            ],
-            files: tree.entries.flatMap((entry): DriveFile[] => {
-              if (entry.kind !== "file") return [];
-              const slash = entry.path.lastIndexOf("/");
-              const modifiedAt = (entry.modified_at ?? 0) * 1000;
-              const size = entry.size ?? 0;
-              return [
-                {
-                  // The listing names no content root; size and time stand in for it.
-                  contentsHash: `${size}:${modifiedAt}`,
-                  deviceId: "",
-                  id: driveFileIdFor(HOSTED_SPACE, entry.path),
-                  modifiedAt,
-                  name: entry.name,
-                  sizeBytes: size,
-                  spaceId: HOSTED_SPACE,
-                  writable: false,
-                  ...(slash === -1 ? {} : { folderPath: entry.path.slice(0, slash) }),
-                },
-              ];
-            }),
-          };
-        }),
-        Effect.ignore
-      );
+    return Effect.gen({ self: this }, function* () {
+      const writable = this.#ctx.host.uploadsLocalFiles === true;
+      const base = route`/v1/tilde/groups/${groupId}/drive/tree?paged=1`;
+      const seen = new Set<string>();
+      const files = new Map<string, DriveFile>();
+      let cursor: string | null = null;
+      do {
+        const path: string = cursor
+          ? `${base}&cursor=${encodeURIComponent(cursor)}`
+          : base;
+        const page = yield* this.#ctx.api.request(
+          account,
+          "GET",
+          path,
+          hostedTreeSchema
+        );
+        if (this.#ctx.session.current() !== account || this.#hostedGroup() !== groupId)
+          return;
+        for (const entry of page.entries) {
+          if (entry.kind !== "file") continue;
+          const slash = entry.path.lastIndexOf("/");
+          const modifiedAt = (entry.modified_at ?? 0) * 1000;
+          const size = entry.size ?? 0;
+          files.set(entry.path, {
+            // The listing names no content root; size and time stand in for it.
+            contentsHash: `${size}:${modifiedAt}`,
+            deviceId: "",
+            id: driveFileIdFor(HOSTED_SPACE, entry.path),
+            modifiedAt,
+            name: entry.name,
+            sizeBytes: size,
+            spaceId: HOSTED_SPACE,
+            writable,
+            ...(slash === -1 ? {} : { folderPath: entry.path.slice(0, slash) }),
+          });
+        }
+        cursor = page.next_cursor ?? null;
+        if (cursor && seen.has(cursor)) return;
+        if (cursor) seen.add(cursor);
+      } while (cursor);
+      this.#hosted = {
+        groupId,
+        spaces: [
+          {
+            id: HOSTED_SPACE,
+            name: "Drive",
+            groupId,
+            remote: true,
+            writable,
+            synced: true,
+          },
+        ],
+        files: [...files.values()],
+      };
+    }).pipe(Effect.ignore);
   }
 
   #loadSystem(
@@ -928,7 +958,8 @@ export class DriveFiles {
         loadSystemFiles(this.#ctx, account, { groupId, workspaceId, skills })
       ),
       Effect.map((files) => {
-        this.#system = { groupId, files };
+        if (this.#ctx.session.current() === account && this.#hostedGroup() === groupId)
+          this.#system = { groupId, files };
       }),
       Effect.ignore
     );
@@ -937,9 +968,9 @@ export class DriveFiles {
   // ---- reading and changing
 
   #file(id: string): DriveFile | undefined {
+    const files = this.#status.status === "off" ? this.#hosted.files : this.#nodeFiles;
     return (
-      this.#nodeFiles.find((file) => file.id === id) ??
-      this.#hosted.files.find((file) => file.id === id) ??
+      files.find((file) => file.id === id) ??
       this.#system?.files.find((file) => file.id === id)
     );
   }
@@ -1163,7 +1194,8 @@ export class DriveFiles {
   }
 
   #read(
-    id: string
+    id: string,
+    hostedLimit = HOSTED_READ_MAX
   ): Effect.Effect<{ bytes: Uint8Array; mediaType: string }, CoreError> {
     return Effect.gen({ self: this }, function* () {
       const file = this.#file(id) ?? this.#unlisted(id);
@@ -1189,17 +1221,17 @@ export class DriveFiles {
         };
       }
       if (this.#hostedFile(file)) {
-        if (file.sizeBytes > HOSTED_READ_MAX)
+        if (file.sizeBytes > hostedLimit)
           return yield* Effect.fail(
             new CoreError("too_large", "This file is too large to read here.")
           );
         const response = yield* this.#ctx.api.raw(
           account,
           "GET",
-          `${route`/v1/comma/groups/${this.#hostedGroup()}/drive/file`}?path=${encodeURIComponent(fullPath(file))}`
+          `${route`/v1/tilde/groups/${this.#hostedGroup()}/drive/file`}?path=${encodeURIComponent(fullPath(file))}`
         );
         const bytes = response.body ?? new Uint8Array();
-        if (bytes.length > HOSTED_READ_MAX)
+        if (bytes.length > hostedLimit)
           return yield* Effect.fail(
             new CoreError("too_large", "This file is too large to read here.")
           );
@@ -1258,7 +1290,8 @@ export class DriveFiles {
   #uploadHosted(
     space: string,
     path: string,
-    ref: string
+    source: { localFileRef: string } | { body: Uint8Array },
+    expectedGroup?: string
   ): Effect.Effect<void, CoreError> {
     return Effect.gen({ self: this }, function* () {
       if (space !== HOSTED_SPACE || this.#status.status !== "off")
@@ -1267,55 +1300,58 @@ export class DriveFiles {
         );
       const account = yield* this.#ctx.session.account();
       const group = this.#hostedGroup();
+      // A queued upload or retry must never write into another workspace.
+      if (expectedGroup !== undefined && expectedGroup !== group)
+        return yield* Effect.fail(
+          new CoreError("changed", "The upload's workspace changed.")
+        );
       if (!group)
         return yield* Effect.fail(
           new CoreError("unavailable", "The hosted Drive is not available.")
         );
       yield* this.#ctx.api
-        .raw(account, "PUT", route`/v1/comma/groups/${group}/drive/file?path=${path}`, {
+        .raw(account, "PUT", route`/v1/tilde/groups/${group}/drive/file?path=${path}`, {
           headers: [["content-type", "application/octet-stream"]],
-          localFileRef: ref,
+          ...source,
           timeoutMs: 10 * 60_000,
         })
         .pipe(Effect.asVoid);
-      yield* this.#loadHosted(account, group);
-      this.#changed();
     });
   }
 
-  #uploadHostedBytes(
-    space: string,
-    path: string,
-    bytes: Uint8Array
+  #deleteHostedBatch(ids: string[], group: string): Effect.Effect<void, CoreError> {
+    return Effect.gen({ self: this }, function* () {
+      if (this.#hosted.groupId !== group || this.#status.status !== "off")
+        return yield* Effect.fail(
+          new CoreError("unavailable", "The selected Drive is no longer available.")
+        );
+      const files = new Map(this.#hosted.files.map((file) => [file.id, file]));
+      const removed = new Set<string>();
+      yield* Effect.forEach(
+        ids,
+        (id) => {
+          const file = files.get(id);
+          return file
+            ? this.#deleteHosted(file, group).pipe(
+                Effect.tap(() => Effect.sync(() => removed.add(id)))
+              )
+            : Effect.fail(new CoreError("not_found", "The file is not in Drive."));
+        },
+        { discard: true }
+      ).pipe(Effect.ensuring(Effect.sync(() => this.#removeHosted(removed, group))));
+    });
+  }
+
+  #deleteHosted(
+    file: DriveFile,
+    expectedGroup?: string
   ): Effect.Effect<void, CoreError> {
-    return Effect.gen({ self: this }, function* () {
-      if (space !== HOSTED_SPACE || this.#status.status !== "off")
-        return yield* Effect.fail(
-          new CoreError("unavailable", "This Drive is read-only here.")
-        );
-      const account = yield* this.#ctx.session.account();
-      const group = this.#hostedGroup();
-      if (!group)
-        return yield* Effect.fail(
-          new CoreError("unavailable", "The hosted Drive is not available.")
-        );
-      yield* this.#ctx.api
-        .raw(account, "PUT", route`/v1/comma/groups/${group}/drive/file?path=${path}`, {
-          headers: [["content-type", "application/octet-stream"]],
-          body: bytes,
-          timeoutMs: 10 * 60_000,
-        })
-        .pipe(Effect.asVoid);
-      yield* this.#loadHosted(account, group);
-      this.#changed();
-    });
-  }
-
-  #deleteHosted(file: DriveFile): Effect.Effect<void, CoreError> {
+    if (this.#ctx.host.uploadsLocalFiles !== true)
+      return Effect.fail(new CoreError("unavailable", "This Drive is read-only here."));
     return Effect.gen({ self: this }, function* () {
       const account = yield* this.#ctx.session.account();
       const group = this.#hostedGroup();
-      if (!group)
+      if (!group || (expectedGroup !== undefined && expectedGroup !== group))
         return yield* Effect.fail(
           new CoreError("unavailable", "The hosted Drive is not available.")
         );
@@ -1324,15 +1360,20 @@ export class DriveFiles {
         .raw(
           account,
           "DELETE",
-          route`/v1/comma/groups/${group}/drive/file?path=${path}`
+          route`/v1/tilde/groups/${group}/drive/file?path=${path}`
         )
         .pipe(Effect.asVoid);
-      this.#hosted = {
-        ...this.#hosted,
-        files: this.#hosted.files.filter((entry) => entry.id !== file.id),
-      };
-      this.#changed();
+      if (expectedGroup === undefined) this.#removeHosted(new Set([file.id]), group);
     });
+  }
+
+  #removeHosted(ids: ReadonlySet<string>, group: string): void {
+    if (ids.size === 0 || this.#hosted.groupId !== group) return;
+    this.#hosted = {
+      ...this.#hosted,
+      files: this.#hosted.files.filter((entry) => !ids.has(entry.id)),
+    };
+    this.#changed();
   }
 
   #hostedGroup(): string {

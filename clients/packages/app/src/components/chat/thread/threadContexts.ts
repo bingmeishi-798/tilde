@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import type { ConversationFileSource } from "../../../runtime-files/fileSources";
 import type { UserAvatarProps } from "../../UserAvatar";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 
 export type ThreadFileSource = {
   groupId: string;

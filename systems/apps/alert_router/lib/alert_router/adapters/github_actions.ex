@@ -11,8 +11,8 @@ defmodule AlertRouter.Adapters.GitHubActions do
   alias AlertRouter.{CanonicalEvent, Catalog}
   alias AlertRouter.Adapters.Helpers
 
-  @source_account "AFK-surf/Comma"
-  @workflow_name "Comma Deployment"
+  @source_account "AFK-surf/Tilde"
+  @workflow_name "Tilde Deployment"
   @workflow_event "workflow_dispatch"
   @staging_branch "main"
   @failure_conclusions ~w(failure cancelled)
@@ -116,7 +116,7 @@ defmodule AlertRouter.Adapters.GitHubActions do
   defp positive_integer(_value, field), do: {:error, {:invalid_github_run_field, field}}
 
   defp reviewed_run_link(value, run_id) when is_binary(value) do
-    expected_path = "/AFK-surf/Comma/actions/runs/#{run_id}"
+    expected_path = "/AFK-surf/Tilde/actions/runs/#{run_id}"
 
     case URI.parse(value) do
       %URI{

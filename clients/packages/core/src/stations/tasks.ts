@@ -9,7 +9,7 @@
 // from it. So a call that failed is made again with the same key.
 //
 // Bounds: one request per call, two for a new Task (its chat, then its first message, which the outbox sends).
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "../api.ts";

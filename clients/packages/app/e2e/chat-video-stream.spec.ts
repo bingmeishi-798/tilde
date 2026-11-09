@@ -58,8 +58,8 @@ test("an agent's video over 10 MB plays on the web from its media URL and downlo
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "video-stream@comma.local",
-      token: "comma_sess_video_stream",
+      email: "video-stream@tilde.local",
+      token: "tilde_sess_video_stream",
     });
     await page.goto("/", { waitUntil: "domcontentloaded" });
 

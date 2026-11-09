@@ -4,17 +4,17 @@ import type {
   SessionLifecycleSnapshot,
   SignedInSessionSnapshot,
   SignedOutSessionSnapshot,
-} from "@comma/session-contract";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import type { ProfileValue } from "@comma/core/contract";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { act, render, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/session-contract";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import type { ProfileValue } from "@tilde/core/contract";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { act, render, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommaAuthGate, useCommaAuth } from "../components/AuthGate";
-import type { CommaApiSessionTransport, SessionHostController } from "../index";
-import { CommaSessionHostProvider } from "../session/react";
+import { TildeAuthGate, useTildeAuth } from "../components/AuthGate";
+import type { TildeApiSessionTransport, SessionHostController } from "../index";
+import { TildeSessionHostProvider } from "../session/react";
 
 vi.mock("../components/LoginScreen", () => ({
   LoginScreen: ({ guestHandoffNotice }: { guestHandoffNotice?: string }) => (
@@ -25,9 +25,9 @@ vi.mock("../components/LoginScreen", () => ({
   ),
 }));
 
-describe("CommaAuthGate with an injected Session host", () => {
+describe("TildeAuthGate with an injected Session host", () => {
   afterEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it.each(["electron_main", "web_cookie"] as const)(
@@ -40,22 +40,22 @@ describe("CommaAuthGate with an injected Session host", () => {
       });
       controller.sayRecovery("trying");
       const view = render(
-        <CommaSessionHostProvider controller={controller}>
-          <CommaAuthGate>
+        <TildeSessionHostProvider controller={controller}>
+          <TildeAuthGate>
             <p>Product</p>
-          </CommaAuthGate>
-        </CommaSessionHostProvider>
+          </TildeAuthGate>
+        </TildeSessionHostProvider>
       );
       // The core runs the burst: the window only shows it, and asks nothing itself.
       expect(
-        screen.getByRole("status", { name: "Connecting to Comma…" })
+        screen.getByRole("status", { name: "Connecting to Tilde…" })
       ).toBeVisible();
       expect(screen.queryByRole("button")).toBeNull();
       act(() => window.dispatchEvent(new Event("online")));
       expect(controller.recover).not.toHaveBeenCalled();
 
       act(() => controller.sayRecovery("exhausted"));
-      expect(screen.getByText("Comma is temporarily unavailable")).toBeVisible();
+      expect(screen.getByText("Tilde is temporarily unavailable")).toBeVisible();
       expect(screen.queryByText("Product")).toBeNull();
 
       controller.recover.mockImplementation(async () => {
@@ -76,11 +76,11 @@ describe("CommaAuthGate with an injected Session host", () => {
     const controller = new FakeSessionHostController(indeterminateSnapshot());
     controller.sayRecovery("exhausted");
     render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <p>Product</p>
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
     await user().click(screen.getByRole("button", { name: "Try again" }));
     expect(controller.recover).toHaveBeenCalledOnce();
@@ -93,15 +93,15 @@ describe("CommaAuthGate with an injected Session host", () => {
       problem: { ...snapshot.problem, operation: "sign_out" },
     });
     const view = render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <p>Product</p>
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
     await advance(120_000);
     expect(controller.recover).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "Comma can’t continue" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Tilde can’t continue" })).toBeVisible();
     expect(screen.queryByText("Product")).toBeNull();
     view.unmount();
   });
@@ -119,11 +119,11 @@ describe("CommaAuthGate with an injected Session host", () => {
       },
     });
     const view = render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <p>Product</p>
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
     act(() => {
       window.dispatchEvent(new Event("online"));
@@ -131,7 +131,7 @@ describe("CommaAuthGate with an injected Session host", () => {
     await advance(120_000);
     expect(controller.recover).not.toHaveBeenCalled();
     expect(screen.queryByText("Product")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Comma can’t continue" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Tilde can’t continue" })).toBeVisible();
     expect(
       screen.getByText("Your sign-in change may not have been saved. Try again.")
     ).toBeVisible();
@@ -142,11 +142,11 @@ describe("CommaAuthGate with an injected Session host", () => {
     const controller = new FakeSessionHostController(signedOutSnapshot());
 
     render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <EmailAndSignOut />
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
 
     await flush();
@@ -175,11 +175,11 @@ describe("CommaAuthGate with an injected Session host", () => {
     const controller = new FakeSessionHostController(signedOutSnapshot());
 
     render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <GuestOrRegistered />
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
     await flush();
     expect(screen.getByRole("heading", { name: "Mock login" })).toBeVisible();
@@ -189,7 +189,7 @@ describe("CommaAuthGate with an injected Session host", () => {
       controller.publish({
         ...guest,
         principal: {
-          email: "g-0123abcd@guest.comma.invalid",
+          email: "g-0123abcd@guest.tilde.invalid",
           kind: "guest",
           userId: "guest-user",
         },
@@ -197,7 +197,7 @@ describe("CommaAuthGate with an injected Session host", () => {
     });
     await flush();
     expect(screen.getByText("guest:Guest")).toBeVisible();
-    expect(screen.queryByText(/guest\.comma\.invalid/)).toBeNull();
+    expect(screen.queryByText(/guest\.tilde\.invalid/)).toBeNull();
 
     act(() => {
       controller.publish({
@@ -237,11 +237,11 @@ describe("CommaAuthGate with an injected Session host", () => {
     );
 
     render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <Product />
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
 
     await flush();
@@ -253,7 +253,7 @@ describe("CommaAuthGate with an injected Session host", () => {
   it("loads the current profile separately from lifecycle-v1 after sign in", async () => {
     const controller = new FakeSessionHostController(signedInSnapshot());
 
-    // The profile as the core keeps it (core/test/profile.test.ts reads it from GET /v1/comma/me/profile).
+    // The profile as the core keeps it (core/test/profile.test.ts reads it from GET /v1/tilde/me/profile).
     const profile: ProfileValue = {
       status: "ready",
       profile: {
@@ -268,11 +268,11 @@ describe("CommaAuthGate with an injected Session host", () => {
     });
     render(
       core.wrap(
-        <CommaSessionHostProvider controller={controller}>
-          <CommaAuthGate>
+        <TildeSessionHostProvider controller={controller}>
+          <TildeAuthGate>
             <NameAndAvatar />
-          </CommaAuthGate>
-        </CommaSessionHostProvider>
+          </TildeAuthGate>
+        </TildeSessionHostProvider>
       )
     );
 
@@ -284,18 +284,18 @@ describe("CommaAuthGate with an injected Session host", () => {
     const controller = new FakeSessionHostController(contractMismatchSnapshot());
 
     render(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <p>Product</p>
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     );
 
     await flush();
-    expect(screen.getByRole("heading", { name: "Comma can’t continue" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Tilde can’t continue" })).toBeVisible();
     expect(
       screen.getByText(
-        "This version of Comma is out of date. Refresh the page or update Comma, then try again."
+        "This version of Tilde is out of date. Refresh the page or update Tilde, then try again."
       )
     ).toBeVisible();
     await user().click(screen.getByRole("button", { name: "Try again" }));
@@ -307,19 +307,19 @@ describe("CommaAuthGate with an injected Session host", () => {
     const controller = new FakeSessionHostController(contractMismatchSnapshot());
 
     render(
-      <CommaI18nProvider locale="zh-CN">
-        <CommaSessionHostProvider controller={controller}>
-          <CommaAuthGate>
+      <TildeI18nProvider locale="zh-CN">
+        <TildeSessionHostProvider controller={controller}>
+          <TildeAuthGate>
             <p>Product</p>
-          </CommaAuthGate>
-        </CommaSessionHostProvider>
-      </CommaI18nProvider>
+          </TildeAuthGate>
+        </TildeSessionHostProvider>
+      </TildeI18nProvider>
     );
 
     await flush();
-    expect(screen.getByRole("heading", { name: "Comma 无法继续" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Tilde 无法继续" })).toBeVisible();
     expect(
-      screen.getByText("当前 Comma 版本过旧。请刷新页面或更新 Comma 后重试。")
+      screen.getByText("当前 Tilde 版本过旧。请刷新页面或更新 Tilde 后重试。")
     ).toBeVisible();
     await user().click(screen.getByRole("button", { name: "重试" }));
     expect(controller.recover).toHaveBeenCalledOnce();
@@ -328,7 +328,7 @@ describe("CommaAuthGate with an injected Session host", () => {
 });
 
 function EmailAndSignOut() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   return (
     <>
       <output>{auth.userEmail}</output>
@@ -340,7 +340,7 @@ function EmailAndSignOut() {
 }
 
 function GuestOrRegistered() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   return (
     <output>
       {auth.isGuest ? "guest" : "registered"}:{auth.userDisplayName}
@@ -349,7 +349,7 @@ function GuestOrRegistered() {
 }
 
 function NameAndAvatar() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   return (
     <output>
       {auth.userDisplayName}:{auth.avatarRevision}
@@ -388,7 +388,7 @@ class FakeSessionHostController implements SessionHostController {
   readonly signOutInputs: SessionLifecycleExpectation[] = [];
   private readonly listeners = new Set<(snapshot: SessionLifecycleSnapshot) => void>();
   private snapshot: SessionLifecycleSnapshot;
-  private transport: CommaApiSessionTransport | undefined;
+  private transport: TildeApiSessionTransport | undefined;
 
   readonly lifecycle = {
     getSnapshot: () => Promise.resolve(this.snapshot),
@@ -533,7 +533,7 @@ function contractMismatchSnapshot(): Extract<
 
 /** Reports a 401 through the product transport the gate gives. */
 function Product() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   return (
     <button
       type="button"
@@ -546,7 +546,7 @@ function Product() {
 
 function productTransport(
   reportSessionRejection: (status: 401 | 409) => void = () => {}
-): CommaApiSessionTransport {
+): TildeApiSessionTransport {
   return {
     credentials: "include",
     signal: new AbortController().signal,

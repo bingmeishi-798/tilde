@@ -13,7 +13,7 @@
     <string name="settings_avatar_too_large">This image is too large. Choose another one.</string>
     <string name="settings_avatar_type">Use a JPEG, PNG, or WebP image.</string>
     <string name="settings_name">Name</string>
-    <string name="settings_name_description">This is how your name appears in Comma.</string>
+    <string name="settings_name_description">This is how your name appears in Tilde.</string>
     <string name="settings_name_too_long">Name must be 64 characters or fewer.</string>
     <string name="settings_name_empty">Name cannot be empty.</string>
     <string name="settings_email">Email</string>
@@ -25,7 +25,7 @@
     <string name="settings_language_system">Auto detect</string>
     <string name="settings_language_chinese">Simplified Chinese</string>
     <string name="settings_label_changes">Label changes</string>
-    <string name="settings_label_changes_description">Let Comma create, edit, and delete workspace labels without asking.</string>
+    <string name="settings_label_changes_description">Let Tilde create, edit, and delete workspace labels without asking.</string>
     <string name="settings_label_changes_ask">Always ask</string>
     <string name="settings_label_changes_auto">Auto approve</string>
     <string name="settings_label_changes_error">Couldn’t save label permissions. Try again.</string>
@@ -65,11 +65,11 @@
     <string name="settings_devices_sign_out_others_failed">Could not sign out the other devices. Please try again.</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_title">Sign out?</string>
-    <string name="settings_sign_out_message">Sign out of Comma on this device.</string>
+    <string name="settings_sign_out_message">Sign out of Tilde on this device.</string>
 
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_licenses">Open-source licenses</string>
-    <string name="settings_licenses_intro">Comma uses the following third-party components. Tap one to read its license.</string>
+    <string name="settings_licenses_intro">Tilde uses the following third-party components. Tap one to read its license.</string>
     <string name="settings_licenses_commercial">Commercial license</string>
 </resources>

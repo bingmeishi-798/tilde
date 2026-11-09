@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { DevicesValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,11 +12,11 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "wsp_1";
-const list = `/v1/comma/workspaces/${WS}/devices`;
+const list = `/v1/tilde/workspaces/${WS}/devices`;
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: WS, group_id: "g", name: "Main" }],
   });
   const core = startTestCore(host);
@@ -96,7 +96,7 @@ describe("Settings › Devices", () => {
     expect(t.api.seen("GET", list)).toHaveLength(reads);
   });
 
-  it("lists a Comma device, and leaves out a row it cannot read rather than failing the page", async () => {
+  it("lists a Tilde device, and leaves out a row it cannot read rather than failing the page", async () => {
     const t = setup();
     t.api.on("GET", list, () =>
       json(200, {
@@ -296,22 +296,22 @@ describe("Settings › Devices", () => {
 describe("adding a computer", () => {
   it("gives the one-time station install command for the workspace", async () => {
     const t = setup();
-    t.api.on("POST", `/v1/comma/workspaces/${WS}/stations/enrollments`, {
+    t.api.on("POST", `/v1/tilde/workspaces/${WS}/stations/enrollments`, {
       token: "tok",
-      command: "curl -fsSL https://api.comma.test/stations/install.sh | sh -s -- tok",
+      command: "curl -fsSL https://api.tilde.test/stations/install.sh | sh -s -- tok",
       expires_at: 1_900_000_000,
     });
     const enrolled = t.client.call("devices.enroll", { workspace: WS });
     await t.time.pass(100);
     expect(await enrolled).toEqual({
-      command: "curl -fsSL https://api.comma.test/stations/install.sh | sh -s -- tok",
+      command: "curl -fsSL https://api.tilde.test/stations/install.sh | sh -s -- tok",
       expiresAt: 1_900_000_000,
     });
   });
 });
 
-describe("a phone's Comma devices", () => {
-  const nearby = `/v1/comma/workspaces/${WS}/nearby-devices`;
+describe("a phone's Tilde devices", () => {
+  const nearby = `/v1/tilde/workspaces/${WS}/nearby-devices`;
   const offer = {
     offer_id: "off_1",
     name: "Kitchen",
@@ -347,7 +347,7 @@ describe("a phone's Comma devices", () => {
         reporter: "phone-1",
         request: "req-1",
         device: {
-          name: "Comma-5D28",
+          name: "Tilde-5D28",
           model: "t-circle",
           state: "unprovisioned",
           shortId,
@@ -364,7 +364,7 @@ describe("a phone's Comma devices", () => {
       reporter_device_id: "phone-1",
       devices: [
         {
-          name: "Comma-5D28",
+          name: "Tilde-5D28",
           model: "t-circle",
           state: "unprovisioned",
           short_id: "5D28",

@@ -3,7 +3,7 @@
    points, drawn at `--notch-pt` — one point of screen as a share of the stage
    width — so the preview keeps its proportions at any column width without
    measuring it. */
-.comma-notch-width {
+.tilde-notch-width {
   --notch-height: 32;
   --notch-physical-width: 185;
   --notch-inset: 8;
@@ -18,13 +18,13 @@
   width: 100%;
 }
 
-.comma-notch-width[data-disabled="true"] {
+.tilde-notch-width[data-disabled="true"] {
   opacity: var(--opacity-disabled);
 }
 
 /* The stage keeps its resting proportions; a wider Notch pulls the view back
    inside it instead of growing the page. */
-.comma-notch-width__stage {
+.tilde-notch-width__stage {
   container-type: inline-size;
   position: relative;
   width: 100%;
@@ -44,7 +44,7 @@
   -webkit-user-select: none;
 }
 
-.comma-notch-width__screen {
+.tilde-notch-width__screen {
   --notch-view-points: 640;
   --notch-pt: calc(100cqw / var(--notch-view-points));
   position: absolute;
@@ -52,7 +52,7 @@
 }
 
 /* An idle app window below the menu bar, so the stage reads as a screen. */
-.comma-notch-width__window {
+.tilde-notch-width__window {
   position: absolute;
   top: calc((var(--notch-height) + 30) * var(--notch-pt));
   right: calc(50% - 230 * var(--notch-pt));
@@ -65,7 +65,7 @@
     var(--shadow-lg);
 }
 
-.comma-notch-width__lights {
+.tilde-notch-width__lights {
   position: absolute;
   top: calc(10 * var(--notch-pt));
   left: calc(11 * var(--notch-pt));
@@ -73,14 +73,14 @@
   gap: calc(6 * var(--notch-pt));
 }
 
-.comma-notch-width__lights > span {
+.tilde-notch-width__lights > span {
   width: calc(9 * var(--notch-pt));
   height: calc(9 * var(--notch-pt));
   border-radius: var(--radius-full);
   background: var(--color-border-primary);
 }
 
-.comma-notch-width__menubar {
+.tilde-notch-width__menubar {
   position: absolute;
   inset: 0 0 auto;
   display: flex;
@@ -92,61 +92,61 @@
   box-shadow: inset 0 calc(-1 * var(--border-width-0-5)) 0 var(--color-border-primary);
 }
 
-.comma-notch-width__menus,
-.comma-notch-width__status {
+.tilde-notch-width__menus,
+.tilde-notch-width__status {
   display: flex;
   align-items: center;
   gap: calc(14 * var(--notch-pt));
 }
 
-.comma-notch-width__menu {
+.tilde-notch-width__menu {
   width: calc(30 * var(--notch-pt));
   height: calc(6 * var(--notch-pt));
   border-radius: var(--radius-full);
   background: var(--notch-pill);
 }
 
-.comma-notch-width__menu[data-app="true"] {
+.tilde-notch-width__menu[data-app="true"] {
   width: calc(34 * var(--notch-pt));
   background: var(--notch-pill-strong);
 }
 
-.comma-notch-width__menu:nth-child(4) {
+.tilde-notch-width__menu:nth-child(4) {
   width: calc(24 * var(--notch-pt));
 }
 
-.comma-notch-width__menu:nth-child(5) {
+.tilde-notch-width__menu:nth-child(5) {
   width: calc(38 * var(--notch-pt));
 }
 
-.comma-notch-width__menu:nth-child(7) {
+.tilde-notch-width__menu:nth-child(7) {
   width: calc(26 * var(--notch-pt));
 }
 
-.comma-notch-width__menu[data-clock="true"] {
+.tilde-notch-width__menu[data-clock="true"] {
   width: calc(44 * var(--notch-pt));
   background: var(--notch-pill-strong);
 }
 
-.comma-notch-width__glyph {
+.tilde-notch-width__glyph {
   width: calc(11 * var(--notch-pt));
   height: calc(11 * var(--notch-pt));
   border-radius: calc(3 * var(--notch-pt));
   background: var(--notch-pill);
 }
 
-.comma-notch-width__menus > .comma-notch-width__glyph {
+.tilde-notch-width__menus > .tilde-notch-width__glyph {
   border-radius: var(--radius-full);
   background: var(--notch-pill-strong);
 }
 
-.comma-notch-width__glyph[data-battery="true"] {
+.tilde-notch-width__glyph[data-battery="true"] {
   width: calc(20 * var(--notch-pt));
   height: calc(9 * var(--notch-pt));
   border-radius: calc(2.5 * var(--notch-pt));
 }
 
-.comma-notch-width__shell {
+.tilde-notch-width__shell {
   position: absolute;
   top: 0;
   left: 50%;
@@ -160,8 +160,8 @@
 
 /* The flare where the shell meets the top of the screen, as NotchShellShape
    draws it: a quarter circle cut out of each outer corner. */
-.comma-notch-width__shell::before,
-.comma-notch-width__shell::after {
+.tilde-notch-width__shell::before,
+.tilde-notch-width__shell::after {
   --shoulder: calc(var(--notch-shoulder) * var(--notch-pt));
   content: "";
   position: absolute;
@@ -170,7 +170,7 @@
   height: var(--shoulder);
 }
 
-.comma-notch-width__shell::before {
+.tilde-notch-width__shell::before {
   right: 100%;
   background: radial-gradient(
     circle at 0 100%,
@@ -179,7 +179,7 @@
   );
 }
 
-.comma-notch-width__shell::after {
+.tilde-notch-width__shell::after {
   left: 100%;
   background: radial-gradient(
     circle at 100% 100%,
@@ -190,7 +190,7 @@
 
 /* The title side spans from the inset to the physical notch, so it follows
    the shell's width without being written itself. */
-.comma-notch-width__leading {
+.tilde-notch-width__leading {
   position: absolute;
   inset-block: 0;
   left: calc(var(--notch-inset) * var(--notch-pt));
@@ -201,7 +201,7 @@
   overflow: hidden;
 }
 
-.comma-notch-width__mark {
+.tilde-notch-width__mark {
   flex: none;
   width: calc(14 * var(--notch-pt));
   height: calc(14 * var(--notch-pt));
@@ -209,7 +209,7 @@
   color: var(--color-base-white);
 }
 
-.comma-notch-width__mark .comma-logo-animation__nested-aperture {
+.tilde-notch-width__mark .tilde-logo-animation__nested-aperture {
   fill: var(--notch-ink);
 }
 
@@ -218,12 +218,12 @@
    It fades out from 0.8s to 0.97s instead, as NotchHost's logo does. The
    ring is hidden under the zoom by then, so the loop's frames are unchanged.
    Ten steps over the 0.17s fade keep it under 60 a second. */
-.comma-notch-width__mark .comma-logo-animation__outer {
-  animation: comma-notch-width-ring var(--comma-logo-cycle) steps(10) infinite;
-  animation-delay: var(--comma-logo-delay, 0s);
+.tilde-notch-width__mark .tilde-logo-animation__outer {
+  animation: tilde-notch-width-ring var(--tilde-logo-cycle) steps(10) infinite;
+  animation-delay: var(--tilde-logo-delay, 0s);
 }
 
-@keyframes comma-notch-width-ring {
+@keyframes tilde-notch-width-ring {
   0%,
   23.53% {
     opacity: 1;
@@ -236,21 +236,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-notch-width__mark .comma-logo-animation__outer {
+  .tilde-notch-width__mark .tilde-logo-animation__outer {
     animation: none;
   }
 }
 
-:root[data-comma-reduced-motion="true"]
-  .comma-notch-width__mark
-  .comma-logo-animation__outer {
+:root[data-tilde-reduced-motion="true"]
+  .tilde-notch-width__mark
+  .tilde-logo-animation__outer {
   animation: none;
 }
 
 /* The real Notch sweeps a shimmer across this title. The preview keeps its
    resting color only: a text-clip sweep repaints the title every frame, and
    Settings stuttered when the Notch was turned on or off. */
-.comma-notch-width__title {
+.tilde-notch-width__title {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -263,11 +263,11 @@
   transition: opacity var(--motion-duration-state-change) ease;
 }
 
-.comma-notch-width__shell[data-titled="false"] .comma-notch-width__title {
+.tilde-notch-width__shell[data-titled="false"] .tilde-notch-width__title {
   opacity: 0;
 }
 
-.comma-notch-width__camera {
+.tilde-notch-width__camera {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -279,7 +279,7 @@
   transform: translate(-50%, -50%);
 }
 
-.comma-notch-width__count {
+.tilde-notch-width__count {
   position: absolute;
   inset-block: 0;
   right: calc(var(--notch-inset) * var(--notch-pt));

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type CommaSidebarContextValue = {
+export type TildeSidebarContextValue = {
   /**
    * The Chat Sidebar is open on the trailing edge. Carried here so the content
    * panel can mark itself for CSS: a `:has()` on the aside's open state made
@@ -20,7 +20,7 @@ export type CommaSidebarContextValue = {
   toggleCollapsed: () => void;
 };
 
-const CommaSidebarContext = createContext<CommaSidebarContextValue>({
+const TildeSidebarContext = createContext<TildeSidebarContextValue>({
   chatSidebarOpen: false,
   collapsed: false,
   toggleCollapsed: () => {},
@@ -34,7 +34,7 @@ const CommaSidebarContext = createContext<CommaSidebarContextValue>({
  * `railFitsFrame`). The reader's choice outlives a narrow spell; geometry's
  * does not, so the rail returns by itself once the window can hold it.
  */
-export function CommaSidebarProvider({
+export function TildeSidebarProvider({
   chatSidebarOpen = false,
   children,
   railFits = true,
@@ -53,18 +53,18 @@ export function CommaSidebarProvider({
   const toggleCollapsed = useCallback(() => {
     setHidden(!collapsedRef.current);
   }, []);
-  const value = useMemo<CommaSidebarContextValue>(
+  const value = useMemo<TildeSidebarContextValue>(
     () => ({ chatSidebarOpen, collapsed, toggleCollapsed }),
     [chatSidebarOpen, collapsed, toggleCollapsed]
   );
 
   return (
-    <CommaSidebarContext.Provider value={value}>
+    <TildeSidebarContext.Provider value={value}>
       {children}
-    </CommaSidebarContext.Provider>
+    </TildeSidebarContext.Provider>
   );
 }
 
-export function useCommaSidebar() {
-  return useContext(CommaSidebarContext);
+export function useTildeSidebar() {
+  return useContext(TildeSidebarContext);
 }

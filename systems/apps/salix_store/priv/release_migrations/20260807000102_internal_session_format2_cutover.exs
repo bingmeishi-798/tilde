@@ -8,7 +8,7 @@ defmodule SalixStore.Repo.Migrations.InternalSessionFormat2Cutover do
   `internal_session_format2_v1` marker. Idempotent; a failed attempt aborts
   without the marker and retries the exact same step (forward-only, no down) —
   already-rewritten sessions re-derive byte-identical output and converge.
-  The salix serve gate (`Comma.PodLifecycle.ready(:salix)`) stays closed until
+  The salix serve gate (`Tilde.PodLifecycle.ready(:salix)`) stays closed until
   the marker exists.
   """
 
@@ -17,7 +17,7 @@ defmodule SalixStore.Repo.Migrations.InternalSessionFormat2Cutover do
 
   def up do
     # The migrator only starts the repo; the S3 client needs the :salix_store
-    # application (Finch pool + storage config). `bin/comma eval` contexts do not
+    # application (Finch pool + storage config). `bin/tilde eval` contexts do not
     # start applications on their own, so start it explicitly here. The cutover
     # module lives in :salix_agent but touches only pure code plus
     # :salix_store's S3 and repo — no salix_agent runtime processes.

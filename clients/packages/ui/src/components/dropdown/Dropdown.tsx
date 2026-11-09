@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useContext, useMemo, useRef, type ReactNode, type Ref } from "react";
 import { mergeRefs } from "react-aria";
 import type { Key } from "react-aria-components";
@@ -136,7 +136,7 @@ export const Dropdown = ({
     () => mergeRefs(ownTriggerRef, triggerRef),
     [triggerRef]
   );
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const resolvedPlaceholder = placeholder ?? messages.ui_select_option();
   const resolvedAriaLabel = ariaLabel ?? label ?? resolvedPlaceholder;
   const selectItems: SelectItemType[] = items.map((item) => ({

@@ -1,4 +1,4 @@
-import type { BrowserViewValue } from "@comma/core-client";
+import type { BrowserViewValue } from "@tilde/core-client";
 import { useEffect, useRef } from "react";
 import type { BrowserViewport } from "./browserInput";
 

@@ -1,11 +1,11 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   ChevronRightSmallIcon,
   FileIcon,
   ListChecksIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { Link } from "@tanstack/react-router";
-import type { ChatConversationRef } from "@comma/core/chat";
+import type { ChatConversationRef } from "@tilde/core/chat";
 
 export function ConversationRefCard({
   conversationRef,
@@ -20,7 +20,7 @@ export function ConversationRefCard({
   onOpen?: ((conversationRef: ChatConversationRef) => void) | undefined;
   workspaceId: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const taskLike = conversationRef.kind === "agent_task";
   const Icon = taskLike ? ListChecksIcon : FileIcon;
   const label = taskLike
@@ -31,14 +31,14 @@ export function ConversationRefCard({
 
   const content = (
     <>
-      <span className="comma-chat-ref-card-icon" aria-hidden>
+      <span className="tilde-chat-ref-card-icon" aria-hidden>
         <Icon className="size-4" />
       </span>
-      <span className="comma-chat-ref-card-copy">
-        <span className="comma-chat-ref-card-label">{label}</span>
-        <span className="comma-chat-ref-card-title">{title}</span>
+      <span className="tilde-chat-ref-card-copy">
+        <span className="tilde-chat-ref-card-label">{label}</span>
+        <span className="tilde-chat-ref-card-title">{title}</span>
       </span>
-      <ChevronRightSmallIcon className="comma-chat-ref-card-chevron size-4" />
+      <ChevronRightSmallIcon className="tilde-chat-ref-card-chevron size-4" />
     </>
   );
 
@@ -47,7 +47,7 @@ export function ConversationRefCard({
       return (
         <button
           aria-label={`${label}: ${title}`}
-          className="comma-chat-ref-card"
+          className="tilde-chat-ref-card"
           data-testid={`chat-ref-card-${conversationRef.conversationId}`}
           onClick={() => onOpen(conversationRef)}
           type="button"
@@ -59,7 +59,7 @@ export function ConversationRefCard({
     return (
       <div
         aria-label={ariaLabel}
-        className="comma-chat-ref-card"
+        className="tilde-chat-ref-card"
         data-testid={`chat-ref-card-${conversationRef.conversationId}`}
       >
         {content}
@@ -71,7 +71,7 @@ export function ConversationRefCard({
     return (
       <button
         aria-label={`${label}: ${title}`}
-        className="comma-chat-ref-card"
+        className="tilde-chat-ref-card"
         data-testid={`chat-ref-card-${conversationRef.conversationId}`}
         onClick={() => onOpen(conversationRef)}
         type="button"
@@ -84,7 +84,7 @@ export function ConversationRefCard({
   return (
     <Link
       aria-label={ariaLabel}
-      className="comma-chat-ref-card"
+      className="tilde-chat-ref-card"
       data-testid={`chat-ref-card-${conversationRef.conversationId}`}
       params={{
         conversationId: conversationRef.conversationId,

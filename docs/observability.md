@@ -3,7 +3,7 @@
 ## Data planes and failure isolation
 
 Each BEAM VM starts `systems_observability` before selected subsystems. It serves cluster-only `/metrics` on port 9568 and runs one OTel SDK.
-Managed Prometheus scrapes application and collector metrics. Applications send OTLP traces to the Comma collector. JSON stdout goes to Cloud Logging.
+Managed Prometheus scrapes application and collector metrics. Applications send OTLP traces to the Tilde collector. JSON stdout goes to Cloud Logging.
 ClickHouse stays the business, usage, and billing fact store.
 Telemetry outages must not affect readiness or business results.
 
@@ -16,14 +16,14 @@ Application PodMonitoring uses a 30-second interval, a ten-second timeout, 12,00
 The 19 labels are fixed target labels, at most five application labels, and histogram `le`. Collector self-monitoring allows 16 labels.
 A change to these bounds requires cardinality evidence and consumer and config review.
 
-## Comma product analytics
+## Tilde product analytics
 
-[Comma.Analytics](../systems/apps/comma_core/lib/comma/analytics.ex) exports Users and activity by client User ID.
+[Tilde.Analytics](../systems/apps/tilde_core/lib/tilde/analytics.ex) exports Users and activity by client User ID.
 Profiles contain email, creation time, kind, status, locale and `is_internal`. Guests and content are not exported.
 
 Before erasure:
 
-1. Set `comma.analytics.excluded_user_ids` (an ID or a list, non-strings ignored) on all pods.
+1. Set `tilde.analytics.excluded_user_ids` (an ID or a list, non-strings ignored) on all pods.
 2. Let in-flight attempts finish.
 3. Delete the PostHog data.
 
@@ -134,8 +134,8 @@ These callbacks do not implement automatic source investigation, Jev decisions, 
 
 ## Routine job queues
 
-Generation uses the finite `comma_recommendations` queue label.
-Deadlines and schedule reconciliation use `comma_recommendation_control`.
+Generation uses the finite `tilde_recommendations` queue label.
+Deadlines and schedule reconciliation use `tilde_recommendation_control`.
 Existing Oban execution and backlog metrics expose those queues.
 See [Routine generation](product-features.md#routine-generation) for deadlines and recovery limits.
 
@@ -146,9 +146,9 @@ Connector export and import status includes optional phase timings. These are di
 Read the current operation through `GET /v1/admin/vm/archive/operation?group_id=GROUP&operation=OPERATION` with existing admin authorization.
 The response reports current progress and cancellation state, or the owner's last operation result.
 Use that result for cancellation or same-operation recovery. Salix stores no second history of timing summaries.
-A Container that stops by itself loses its disk: Salix logs one `cloud_vm_container_lost` event (`reason` is `rollout`, `exit_code` or `unknown`, never the provider's message) and counts it in `salix_vm_container_loss_total`; the staging policy `comma_alerting:cloud_vm_container_lost` pages on the event, because a rare counter's first sample on a pod is invisible to `increase()`.
-`salix_vm_wake_duration_seconds` times every wake attempt by outcome; `comma_alerting:cloud_vm_wake_slow` pages in staging when the p95 of `ok` wakes over an hour passes 120 seconds (a normal wake is about 10 seconds) or one failed outcome counts three attempts in 30 minutes.
-`salix_vm_transitional_oldest_age_seconds` is the age of the oldest record in `creating`, `waking`, `archiving` or `failed`, by provider and state; `comma_alerting:cloud_vm_stuck_state` pages in staging when it passes an hour for 10 minutes in a state other than `failed`, because the reconciler retries such a record and tells no one. A `failed` record is not retried: it changes only when its Group next uses the Cloud VM, so the alert leaves it out.
+A Container that stops by itself loses its disk: Salix logs one `cloud_vm_container_lost` event (`reason` is `rollout`, `exit_code` or `unknown`, never the provider's message) and counts it in `salix_vm_container_loss_total`; the staging policy `tilde_alerting:cloud_vm_container_lost` pages on the event, because a rare counter's first sample on a pod is invisible to `increase()`.
+`salix_vm_wake_duration_seconds` times every wake attempt by outcome; `tilde_alerting:cloud_vm_wake_slow` pages in staging when the p95 of `ok` wakes over an hour passes 120 seconds (a normal wake is about 10 seconds) or one failed outcome counts three attempts in 30 minutes.
+`salix_vm_transitional_oldest_age_seconds` is the age of the oldest record in `creating`, `waking`, `archiving` or `failed`, by provider and state; `tilde_alerting:cloud_vm_stuck_state` pages in staging when it passes an hour for 10 minutes in a state other than `failed`, because the reconciler retries such a record and tells no one. A `failed` record is not retried: it changes only when its Group next uses the Cloud VM, so the alert leaves it out.
 
 ## Cloud VM canary
 
@@ -171,7 +171,7 @@ Do these steps in this order. `station_task_canary_silent` fires from its releas
 2. The Cloud VM need not be running: a Task made while it sleeps wakes it and is given to it once it is up.
 3. Create a Worker bound to the Cloud VM and its scheduled Task. Ask the Workspace's Router in its chat, for example: "Create a Worker named Canary that runs on the Cloud VM. Give it a Task that repeats every 30 minutes with this command: This is the Cloud VM canary. Reply with chat_post and all_done. Write only the current UTC time and the host name. Do nothing else."
    The Router calls `agent.create_worker` with `runtime {"kind": "cloud_vm"}` and `im_api.internal.task.create` with `schedule {"interval_minutes": 30}`. A bound Worker runs every Task on the VM, so the Task names no `runs_on`.
-   Or create the Task over `bin/comma rpc` on a `comma-*` pod, after the Worker exists. This path skips the Router's checks of the place and the model:
+   Or create the Task over `bin/tilde rpc` on a `tilde-*` pod, after the Worker exists. This path skips the Router's checks of the place and the model:
 
    ```elixir
    group = "grp1_..."
@@ -195,14 +195,14 @@ Do these steps in this order. `station_task_canary_silent` fires from its releas
 
    `status` is `active` and `schedule` has a `schedule_id`. `of_task` has one row whose `device_id` is `SalixStore.RuntimeIds.cloud_vm_device_id(group)`; its `sent` and `answered` grow with each firing.
 5. Add the Group to the config secret and roll it out: `"station_task_watch": {"canary_group_ids": ["grp1_..."]}` in `/etc/salix/config.json` (`SalixStore.ConfigJson`). The section also takes the stage thresholds in milliseconds.
-6. Release the two policies from `k8s/comma/cloud-monitoring`.
+6. Release the two alert policies through the deployment's monitoring owner.
 
 ### Alerts
 
 | Policy | Fires when | Delay after a break |
 | --- | --- | --- |
-| `comma_alerting:station_task_canary_stalled` (P2, log) | A canary delegation reaches a stage threshold without a reply: `vm_not_ready`, `station_offline` or `not_given` after 10 minutes; `idle_no_reply` once the station's Session sat idle 10 minutes, was reminded, and sat idle 10 minutes more; `cannot_start` after 10 minutes; `given_no_reply` (a station that cannot say) after 30 minutes. The stage names the broken segment. | About 40 minutes for the first three stages, about 50 for `idle_no_reply` and about 60 for `given_no_reply`: the next firing plus the threshold. |
-| `comma_alerting:station_task_canary_silent` (P2, PromQL) | `salix_station_tasks_first_reply_seconds_count{canary="true"}` grew by less than one in two hours, or does not exist. | About two hours. |
+| `tilde_alerting:station_task_canary_stalled` (P2, log) | A canary delegation reaches a stage threshold without a reply: `vm_not_ready`, `station_offline` or `not_given` after 10 minutes; `idle_no_reply` once the station's Session sat idle 10 minutes, was reminded, and sat idle 10 minutes more; `cannot_start` after 10 minutes; `given_no_reply` (a station that cannot say) after 30 minutes. The stage names the broken segment. | About 40 minutes for the first three stages, about 50 for `idle_no_reply` and about 60 for `given_no_reply`: the next firing plus the threshold. |
+| `tilde_alerting:station_task_canary_silent` (P2, PromQL) | `salix_station_tasks_first_reply_seconds_count{canary="true"}` grew by less than one in two hours, or does not exist. | About two hours. |
 
 `station_task_canary_silent` also fires when the schedule does not fire (the Task's schedule cleared, the Task closed or archived), when every firing stalls (then `station_task_canary_stalled` fires too and names the stage), and when `canary_group_ids` is empty or names the wrong Group.
 A counter born at its first answer shows no increase, so the alert closes after the second answer.
@@ -232,7 +232,7 @@ Every deletion is logged as `task_schedule_deleted` with `group_id`, `conversati
 
 ### Rebuild a lost Task Schedule
 
-A scheduled Task that does not fire, with `status` `active` and a `schedule_id`, may point at a definition that is gone. Before this rule, a firing on a Task that was not `active` (for example `escalated` after a `task_worker_stopped` notice) deleted the definition and left the binding. Check and rebuild it over `bin/comma rpc` on a `comma-*` pod:
+A scheduled Task that does not fire, with `status` `active` and a `schedule_id`, may point at a definition that is gone. Before this rule, a firing on a Task that was not `active` (for example `escalated` after a `task_worker_stopped` notice) deleted the definition and left the binding. Check and rebuild it over `bin/tilde rpc` on a `tilde-*` pod:
 
 ```elixir
 {:ok, task} = SalixIM.Conversations.get_group_conversation(group, conversation_id)

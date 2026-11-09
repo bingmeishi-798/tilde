@@ -1,5 +1,5 @@
-import { uiClock } from "@comma/ui/clock";
-import { useCommaMessages } from "@comma/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   useCallback,
   useEffect,
@@ -59,7 +59,7 @@ export function ScreenStreamStage({
   /** The picture's width over its height, once it has one and whenever it changes. */
   onShape?: ((ratio: number) => void) | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const video = useRef<HTMLVideoElement>(null);
   // The last frame of the stream before this one, shown until this one plays.
   const still = useRef<HTMLCanvasElement>(null);
@@ -171,7 +171,7 @@ export function ScreenStreamStage({
   }, [control]);
 
   return (
-    <div className="comma-remote-screen-stage" data-control={control}>
+    <div className="tilde-remote-screen-stage" data-control={control}>
       <video
         autoPlay
         muted
@@ -185,9 +185,9 @@ export function ScreenStreamStage({
         ref={video}
         tabIndex={control ? 0 : -1}
       />
-      <canvas aria-hidden className="comma-remote-screen-still" ref={still} />
+      <canvas aria-hidden className="tilde-remote-screen-still" ref={still} />
       {state === "live" ? null : (
-        <output className="comma-remote-screen-status">
+        <output className="tilde-remote-screen-status">
           {state === "failed"
             ? messages.remote_screen_failed()
             : messages.remote_screen_connecting()}

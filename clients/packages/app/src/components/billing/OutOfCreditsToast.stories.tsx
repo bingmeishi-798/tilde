@@ -1,13 +1,13 @@
-import { useCommaI18n } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import { useTildeI18n } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
 import "../../styles.css";
 import { showOutOfCreditsToast } from "./outOfCredits";
 
 function OutOfCreditsToastDemo() {
-  const { locale } = useCommaI18n();
+  const { locale } = useTildeI18n();
   useEffect(() => {
     showOutOfCreditsToast(locale);
     return () => {

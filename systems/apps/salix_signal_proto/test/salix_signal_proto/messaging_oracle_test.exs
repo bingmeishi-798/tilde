@@ -2,10 +2,10 @@ defmodule SalixSignalProto.MessagingOracleTest do
   # Level 2 and level 3 differential tests of layer C5 against the oracle
   # (ORACLE_INTERFACE.md sections 6.8 and 6.10): sealed sender v1 and v2 in
   # both directions, certificate parsing and validation, decryption error
-  # messages, and sealed 1:1 messages through Comma's receive path. Sealing in
+  # messages, and sealed 1:1 messages through Tilde's receive path. Sealing in
   # the oracle uses internal randomness, so every check is a round trip or a
   # comparison of deterministic results. Run with `--include signal_oracle`
-  # and COMMA_SIGNAL_ORACLE=host:port.
+  # and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -59,7 +59,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
   end
 
   describe "sealed sender v1" do
-    property "Comma's sealed messages open in the oracle to the same inner message", %{
+    property "Tilde's sealed messages open in the oracle to the same inner message", %{
       oracle: oracle,
       authority: authority
     } do
@@ -92,7 +92,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
       end
     end
 
-    test "the oracle's sealed messages open in Comma", %{oracle: oracle, authority: authority} do
+    test "the oracle's sealed messages open in Tilde", %{oracle: oracle, authority: authority} do
       sender = Party.new(aci: aci(2))
       recipient = Party.new(aci: aci(3))
       store = create_store(oracle, sender.identity)
@@ -135,7 +135,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
   end
 
   describe "sealed sender v2" do
-    property "the oracle splits Comma's upload into Comma's deliveries and opens them", %{
+    property "the oracle splits Tilde's upload into Tilde's deliveries and opens them", %{
       oracle: oracle,
       authority: authority
     } do
@@ -229,7 +229,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
         <<head::binary-size(^position), byte, tail::binary>> = valid
         mutated = <<head::binary, Bitwise.bxor(byte, xor), tail::binary>>
 
-        comma =
+        tilde =
           case Certificate.decode_sender(mutated) do
             {:ok, certificate} ->
               Certificate.validate(certificate, [authority.root.public], time) == :ok
@@ -248,11 +248,11 @@ defmodule SalixSignalProto.MessagingOracleTest do
             {:error, _kind} -> false
           end
 
-        assert comma == oracle_valid
+        assert tilde == oracle_valid
       end
     end
 
-    test "the oracle's certificates decode and validate in Comma", %{oracle: oracle} do
+    test "the oracle's certificates decode and validate in Tilde", %{oracle: oracle} do
       root = Keys.ec_keypair()
       server = Keys.ec_keypair()
       identity = Keys.ec_keypair()
@@ -284,7 +284,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
   end
 
   describe "decryption error messages" do
-    property "Comma builds and wraps the same messages as the oracle", %{oracle: oracle} do
+    property "Tilde builds and wraps the same messages as the oracle", %{oracle: oracle} do
       alice = Party.new(aci: aci(7), device_id: 2)
       bob = Party.new(aci: aci(8))
 
@@ -330,7 +330,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
   end
 
   describe "sealed 1:1 messages end to end" do
-    test "a sealed pre-key message from the oracle is a message in Comma's receive path", %{
+    test "a sealed pre-key message from the oracle is a message in Tilde's receive path", %{
       oracle: oracle,
       authority: authority
     } do
@@ -395,7 +395,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
       assert {result.sender, result.sender_device, result.content_hint} == {alice.aci, 2, 1}
     end
 
-    test "Comma's sealed pre-key message decrypts in the oracle", %{
+    test "Tilde's sealed pre-key message decrypts in the oracle", %{
       oracle: oracle,
       authority: authority
     } do
@@ -441,7 +441,7 @@ defmodule SalixSignalProto.MessagingOracleTest do
       }
 
       {:ok, record} = Session.process_bundle(nil, bundle, context)
-      padded = Padding.pad(Content.text(@now, "from Comma"))
+      padded = Padding.pad(Content.text(@now, "from Tilde"))
       {:ok, {3, prekey}, _record} = Session.encrypt(record, padded, context)
       inner = inner_bytes(alice, authority, :prekey, prekey, 1, nil)
       sealed = SealedSender.seal(inner, alice.identity, bundle.identity_key)

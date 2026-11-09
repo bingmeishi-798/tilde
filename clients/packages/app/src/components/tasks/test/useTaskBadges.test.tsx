@@ -1,5 +1,5 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { render, renderHook, screen, within } from "@comma/test-utils/render";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { render, renderHook, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { labelCatalog, labelsCore } from "../../../test/labelsCore";
@@ -39,13 +39,13 @@ describe("useTaskBadges", () => {
       const badges = useTaskBadges(GROUP, [{ conversationId: "task-1" }]);
       expect(badges.metaById.has("task-1")).toBe(false);
       return (
-        <>{badges.renderTaskBadges({ conversationId: "task-1", origin: "comma" })}</>
+        <>{badges.renderTaskBadges({ conversationId: "task-1", origin: "tilde" })}</>
       );
     }
     render(<Card />, { wrapper: labels.wrapper });
-    expect(screen.getByTestId("task-card-platform")).toHaveTextContent("Comma");
+    expect(screen.getByTestId("task-card-platform")).toHaveTextContent("Tilde");
     await flush();
-    expect(screen.getByTestId("task-card-platform")).toHaveTextContent("Comma");
+    expect(screen.getByTestId("task-card-platform")).toHaveTextContent("Tilde");
   });
 
   it("labels ended Loop Tasks by their trigger type and links the chip to that filter", async () => {
@@ -223,7 +223,7 @@ describe("useTaskBadges", () => {
           { color: "pink", id: "b", name: "Coding" },
           { color: "orange", id: "c", name: "Urgent" },
         ]}
-        origin="comma"
+        origin="tilde"
         pullRequest={{
           number: 9,
           state: "open",
@@ -252,7 +252,7 @@ describe("useTaskBadges", () => {
     const chip = screen.getByTestId("task-card-platform");
     expect(chip).toHaveTextContent("WeChat");
     // The chip names the channel with its own mark, not with the label alone.
-    expect(chip.querySelector("svg[data-comma-icon]")).not.toBeNull();
+    expect(chip.querySelector("svg[data-tilde-icon]")).not.toBeNull();
   });
 
   it("refreshes the catalog for changed membership but not ordinary task updates", async () => {

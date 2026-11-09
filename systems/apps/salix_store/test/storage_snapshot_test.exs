@@ -58,7 +58,7 @@ defmodule SalixStore.StorageSnapshotTest do
                now: 1_780_000_000_000,
                owner_snapshot: %{
                  "billing_account_id" => "ba_storage",
-                 "surface" => "comma",
+                 "surface" => "tilde",
                  "salix_tenant_id" => "tenant_1",
                  "salix_group_id" => "group_1"
                }

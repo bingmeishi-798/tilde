@@ -62,7 +62,7 @@ defmodule SalixIM.TaskActivityProjectionTest do
   test "the two latest running or attention Tasks include every source and ignore recent finished work",
        %{group_id: group_id} do
     running = old_task(group_id, 1, "in_progress", 10, "wechat")
-    review = old_task(group_id, 2, "ready_for_review", 20, "comma")
+    review = old_task(group_id, 2, "ready_for_review", 20, "tilde")
     escalated = old_task(group_id, 3, "escalated", 20, "slack")
 
     for conversation <- [running, review, escalated] do
@@ -76,7 +76,7 @@ defmodule SalixIM.TaskActivityProjectionTest do
     end
 
     for id <- 4..64 do
-      put_canonical(group_id, old_task(group_id, id, "completed", id + 100, "comma"))
+      put_canonical(group_id, old_task(group_id, id, "completed", id + 100, "tilde"))
     end
 
     assert {:ok, _} = TaskActivityProjection.advance_rebuild(group_id, nil, true)

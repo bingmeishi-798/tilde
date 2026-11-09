@@ -411,7 +411,7 @@ defmodule SalixIM.Triage.SlackEffectAdapter.EffectGuard do
              is_function(fun, 0) do
     effect_identity =
       Crypto.hex([
-        "comma.slack-triage-effect.v1",
+        "tilde.slack-triage-effect.v1",
         obligation_id,
         claim_token
       ])

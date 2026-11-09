@@ -10,7 +10,7 @@ data_sources {
       atrace_categories: "gfx"
       atrace_categories: "view"
       atrace_categories: "dalvik"
-      atrace_apps: "surf.comma.android.dev"
+      atrace_apps: "local.tilde.android.dev"
     }
   }
 }

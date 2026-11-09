@@ -1,17 +1,17 @@
-import type { ChatConversationFile } from "@comma/chat-contract";
-import type { AttachmentUploadInput } from "@comma/core/chat";
+import type { ChatConversationFile } from "@tilde/chat-contract";
+import type { AttachmentUploadInput } from "@tilde/core/chat";
 import { mediaElementSource, useMediaContextMenu } from "./useMediaContextMenu";
 import {
   ChatPanelFileOpenInMenu,
   useChatPanelMediaDownloadController,
   type ChatPanelMediaDownloadAction,
   type ChatPanelFileOpenInAction,
-} from "@comma/ui/components/chat-panel";
-import { DownloadIcon } from "@comma/ui/components/icons";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { cx } from "@comma/ui/components/utils";
-import { useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/ui/components/chat-panel";
+import { DownloadIcon } from "@tilde/ui/components/icons";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { cx } from "@tilde/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useId, type ReactNode } from "react";
 import { ShellIconButtonControl } from "../ShellIconButton";
 import { DriveFileName } from "../drive/DriveFileName";
@@ -36,7 +36,7 @@ function FilePreviewToolbar({
   openIn?: ChatPanelFileOpenInAction | undefined;
   extraActions?: ReactNode;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const feedbackId = useId();
   const controller = useChatPanelMediaDownloadController({
     action: download,
@@ -75,7 +75,7 @@ function FilePreviewToolbar({
             {...(feedback ? { "aria-describedby": feedbackId } : {})}
             data-testid="file-preview-download"
             data-download-state={controller.state.status}
-            icon={<DownloadIcon className="comma-input-icon" />}
+            icon={<DownloadIcon className="tilde-input-icon" />}
             isDisabled={!controller.canExecute}
             onPress={() => void controller.execute()}
           />

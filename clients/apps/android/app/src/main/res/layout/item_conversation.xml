@@ -47,7 +47,7 @@
             tools:text="今天 14:20" />
     </LinearLayout>
 
-    <surf.comma.android.ui.widget.CircleIconButton
+    <local.tilde.android.ui.widget.CircleIconButton
         android:id="@+id/conversationDelete"
         android:layout_width="36dp"
         android:layout_height="36dp"

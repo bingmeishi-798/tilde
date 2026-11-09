@@ -1,10 +1,10 @@
-import type { ManualTaskStatus } from "@comma/chat-contract";
+import type { ManualTaskStatus } from "@tilde/chat-contract";
 import {
   useCall,
   useTopic,
   useTopicSelect,
   type ProductInboxListResult,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import { useCallback, useEffect, useRef } from "react";
 import { productInboxUnavailableResult } from "./messages";
 

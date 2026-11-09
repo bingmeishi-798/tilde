@@ -1,6 +1,6 @@
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { afterAll, beforeAll, expect } from "vitest";
 
 // Real IO a unit test file does: sockets (servers, clients, fetch), child
@@ -12,7 +12,7 @@ import { afterAll, beforeAll, expect } from "vitest";
 
 const require = createRequire(import.meta.url);
 const repository = resolve(import.meta.dirname, "../../../..");
-const stateKey = Symbol.for("comma.test.ioGuard");
+const stateKey = Symbol.for("tilde.test.ioGuard");
 // The guard's state lives on the global object, and its functions are
 // watched once per process: test files that share a process (`isolate:
 // false`) load the setup files, and this module with them, again for each
@@ -195,9 +195,13 @@ export function watchRealIo() {
       value: standIn(original, (...args: unknown[]) => {
         const path = String(args[0]);
         // The repository's files are the test's fixed inputs, as its code is.
+        // Windows separates paths with `\`; a URL pathname and mixed inputs use `/`.
         if (
           expect.getState().currentTestName &&
+          !path.includes(`${sep}node_modules${sep}`) &&
           !path.includes("/node_modules/") &&
+          path !== repository &&
+          !path.startsWith(`${repository}${sep}`) &&
           !path.startsWith(`${repository}/`)
         )
           note(path.startsWith(temporary) ? "fs-read-tmp" : "fs-read");

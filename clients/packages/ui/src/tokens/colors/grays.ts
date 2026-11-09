@@ -1,5 +1,5 @@
 /**
- * Gray palettes — Comma Design System.
+ * Gray palettes — Tilde Design System.
  * `grayLightMode` / `grayDarkMode` are the default UI grays;
  * the remaining families are alternative tints.
  * Source: Figma "Colors" page (node 1023:36350).

@@ -6,14 +6,14 @@ const workspaceId = "wsp_linear_e2e";
 const session = {
   apiBaseUrl,
   email: "linear-e2e@example.com",
-  token: "comma_sess_linear_e2e",
+  token: "tilde_sess_linear_e2e",
   userId: "usr_linear_e2e",
 };
 
 const corsHeaders = (origin = "http://127.0.0.1:4173") => ({
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
-    "authorization,content-type,x-comma-session-transport",
+    "authorization,content-type,x-tilde-session-transport",
   "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
   "access-control-allow-origin": origin,
   "content-type": "application/json",
@@ -53,7 +53,7 @@ const openLinearSettings = async (page: Page) => {
       await route.fulfill({ body: "", headers, status: 204 });
       return;
     }
-    if (request.method() === "GET" && url.pathname === "/v1/comma/workspaces") {
+    if (request.method() === "GET" && url.pathname === "/v1/tilde/workspaces") {
       await json({
         data: [{ group_id: "grp_linear_e2e", id: workspaceId, name: "Main" }],
       });
@@ -87,7 +87,7 @@ const openLinearSettings = async (page: Page) => {
       await json({
         configured: false,
         shared_handle: null,
-        shared_identity: "Comma",
+        shared_identity: "Tilde",
         workspace_id: workspaceId,
         connection_active: false,
         relay_online: false,
@@ -102,7 +102,7 @@ const openLinearSettings = async (page: Page) => {
       return;
     }
 
-    const linearPath = `/v1/comma/workspaces/${workspaceId}/integrations/linear`;
+    const linearPath = `/v1/tilde/workspaces/${workspaceId}/integrations/linear`;
     if (request.method() === "POST" && url.pathname === `${linearPath}/connect`) {
       connectCount += 1;
       pendingInstall = true;
@@ -165,7 +165,7 @@ const openLinearSettings = async (page: Page) => {
   };
 
   await installBrowserTestSession(page, session);
-  await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, handle);
+  await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, handle);
   await page.context().route("https://linear.app/**", async (route) => {
     await route.fulfill({ body: "Linear authorization", status: 200 });
   });
@@ -180,7 +180,7 @@ const openLinearSettings = async (page: Page) => {
   };
 };
 
-test("connects a Linear account, installs Comma into its organization and keeps the settings", async ({
+test("connects a Linear account, installs Tilde into its organization and keeps the settings", async ({
   page,
 }) => {
   const linear = await openLinearSettings(page);
@@ -188,7 +188,7 @@ test("connects a Linear account, installs Comma into its organization and keeps 
   const card = page.getByRole("region", { name: "Linear" });
   await expect(card).toBeVisible();
   await expect(
-    page.getByText("Assign Linear issues to Comma, or mention @Comma in a comment.")
+    page.getByText("Assign Linear issues to Tilde, or mention @Tilde in a comment.")
   ).toBeVisible();
   await expect(page.locator('[data-provider-logo="linear"]')).toBeVisible();
   // Status, organization and account all read as not connected.
@@ -233,7 +233,7 @@ test("connects a Linear account, installs Comma into its organization and keeps 
   expect(deletes).toEqual(["member"]);
 
   await card.getByRole("button", { name: "Remove from organization" }).click();
-  const remove = page.getByRole("dialog", { name: "Remove Comma from Acme?" });
+  const remove = page.getByRole("dialog", { name: "Remove Tilde from Acme?" });
   await expect(remove).toBeVisible();
   await remove.getByRole("button", { name: "Remove from organization" }).click();
   await expect(card.getByText("Not connected", { exact: true })).toHaveCount(3);

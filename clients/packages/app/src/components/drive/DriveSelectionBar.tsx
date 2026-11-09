@@ -1,28 +1,28 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Cursor1Icon, DownloadIcon, TrashCanIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Cursor1Icon, DownloadIcon, TrashCanIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import {
   SelectionBar,
   selectionBarButtonClasses,
-} from "@comma/ui/components/selection-bar";
+} from "@tilde/ui/components/selection-bar";
 
 /** The selection bar over the file list (Figma 1371:19684) with Drive's actions. */
 export function DriveSelectionBar({
   count,
-  onAskCommaAgent,
+  onAskTildeAgent,
   onClear,
   onDelete,
   onDownloadAll,
   writable,
 }: {
   count: number;
-  onAskCommaAgent: () => void;
+  onAskTildeAgent: () => void;
   onClear: () => void;
   onDelete: () => void;
   onDownloadAll: () => void;
   writable: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <SelectionBar
       aria-label={messages.drive_selection_toolbar()}
@@ -34,13 +34,13 @@ export function DriveSelectionBar({
     >
       <button
         className={cx(selectionBarButtonClasses, "px-md")}
-        data-testid="drive-ask-comma-agent"
-        onClick={onAskCommaAgent}
+        data-testid="drive-ask-tilde-agent"
+        onClick={onAskTildeAgent}
         type="button"
       >
         <Cursor1Icon aria-hidden className="size-5" />
         <span className="px-xxs whitespace-nowrap">
-          {messages.drive_ask_comma_agent()}
+          {messages.drive_ask_tilde_agent()}
         </span>
       </button>
       <button

@@ -88,7 +88,7 @@ napi_value ReadGenericPassword(napi_env env, napi_callback_info info) {
   napi_value promise = nullptr;
   napi_create_promise(env, &query->deferred, &promise);
   napi_value resource_name = nullptr;
-  napi_create_string_utf8(env, "comma_keychain_password", NAPI_AUTO_LENGTH, &resource_name);
+  napi_create_string_utf8(env, "tilde_keychain_password", NAPI_AUTO_LENGTH, &resource_name);
   napi_create_threadsafe_function(env, nullptr, nullptr, resource_name, 0, 1, nullptr,
                                   nullptr, query, SettleOnJsThread, &query->settle);
   napi_threadsafe_function settle = query->settle;

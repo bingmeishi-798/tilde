@@ -448,7 +448,7 @@ defmodule BridgeForTeams.Projects do
 
   @doc """
   After the rollout that moved the Cloud VM switch onto the Salix group (the
-  release's post-rollout job, `Comma.Release`): enqueues the group switch of
+  release's post-rollout job, `Tilde.Release`): enqueues the group switch of
   at most 100 live projects after `after_id` (nil: the first) from
   `Project.vm_enabled`, the product fact. A toggle a server of the release
   before wrote only onto agents is kept that way, and a group no longer keeps

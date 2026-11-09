@@ -1,4 +1,4 @@
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { useCallback, useEffect } from "react";
 import { useMarksOf } from "../../revisionMarks";
 
@@ -14,7 +14,7 @@ import { useMarksOf } from "../../revisionMarks";
  * and the server keeps them for every device, so a row dismissed on one
  * device stays cleared on the others. Safe to lose (a row merely re-appears).
  */
-const LEGACY_STORAGE_KEY = "comma.chatTaskPanelDismissed";
+const LEGACY_STORAGE_KEY = "tilde.chatTaskPanelDismissed";
 
 /** Task id → when the acknowledged run started (0 when not known). */
 export type DismissedPanelTasks = ReadonlyMap<string, number>;

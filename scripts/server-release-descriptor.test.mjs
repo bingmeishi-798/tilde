@@ -17,7 +17,7 @@ import {
 
 const BUILD_ID = "a".repeat(40);
 const fixture = () => {
-  const root = mkdtempSync(join(tmpdir(), "comma-release-descriptor-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-release-descriptor-"));
   for (const target of ARTIFACT_TARGETS) {
     const directory = join(root, target.component, target.platform);
     mkdirSync(directory, { recursive: true });
@@ -30,7 +30,7 @@ const fixture = () => {
     agentVMMLinuxReleaseId: "agent-vmm-linux-release-2",
     darwinSalixConnectReleaseId: "salix-connect-darwin-1",
     computerUseHelperReleaseId: "computer-use-helper-1",
-    baseUrl: "https://comma-release.example/server-install-artifacts",
+    baseUrl: "https://tilde-release.example/server-install-artifacts",
   });
   writeFileSync(join(root, DESCRIPTOR_FILENAME), `${JSON.stringify(descriptor)}\n`);
   return { root, descriptor };
@@ -51,7 +51,7 @@ test("canonical descriptor verifies exact bundled bytes and selects one target",
     assert.equal(selectArtifact(descriptor, "salix-connect", "darwin-arm64").release_id, "salix-connect-darwin-1");
     assert.equal(selectArtifact(descriptor, "salix-connect", "linux-arm64").release_id, BUILD_ID);
     const helper = selectArtifact(descriptor, "computer-use-helper", "darwin-arm64");
-    assert.equal(helper.artifact, "comma-computer-use.tar.gz");
+    assert.equal(helper.artifact, "tilde-computer-use.tar.gz");
     assert.equal(helper.release_id, "computer-use-helper-1");
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -132,7 +132,7 @@ test("descriptor symlinks are rejected", () => {
 
 test("artifact directory symlinks cannot escape the workspace", () => {
   const { root, descriptor } = fixture();
-  const outside = mkdtempSync(join(tmpdir(), "comma-release-outside-"));
+  const outside = mkdtempSync(join(tmpdir(), "tilde-release-outside-"));
   try {
     const target = ARTIFACT_TARGETS.at(-1);
     const platformDirectory = join(root, target.component, target.platform);

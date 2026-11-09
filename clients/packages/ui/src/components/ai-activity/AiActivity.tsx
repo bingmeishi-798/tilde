@@ -146,20 +146,20 @@ function ActivityTextLayer({
   return (
     <span
       aria-hidden={ariaHidden}
-      className="comma-ai-activity-text-layer"
+      className="tilde-ai-activity-text-layer"
       data-motion={motion}
       data-motion-key={snapshot.key}
       onTransitionEnd={onTransitionEnd}
     >
       <span
-        className="comma-ai-activity-text-summary"
+        className="tilde-ai-activity-text-summary"
         data-shimmer={shimmerActive ? "true" : "false"}
         ref={summaryRef}
       >
         {snapshot.summary}
       </span>
       {snapshot.toolName ? (
-        <code className="comma-ai-activity-tool-name">{snapshot.toolName}</code>
+        <code className="tilde-ai-activity-tool-name">{snapshot.toolName}</code>
       ) : null}
     </span>
   );
@@ -220,7 +220,7 @@ function ActivityText({
 
     if (isReducedMotionEnabled()) {
       textRef.current
-        ?.closest<HTMLElement>(".comma-ai-activity-summary-shell")
+        ?.closest<HTMLElement>(".tilde-ai-activity-summary-shell")
         ?.style.removeProperty("--ai-activity-chevron-shift");
       currentRef.current = next;
       pendingRef.current = null;
@@ -266,7 +266,7 @@ function ActivityText({
     return scheduleLayoutRead(() => {
       const text = textRef.current;
       const summaryElement = text?.closest<HTMLElement>(
-        ".comma-ai-activity-summary-shell"
+        ".tilde-ai-activity-summary-shell"
       );
       if (!text || !summaryElement) return undefined;
       const shift = previousWidth - text.getBoundingClientRect().width;
@@ -311,7 +311,7 @@ function ActivityText({
       playFrame = uiClock.frame(() => {
         if (currentRef.current.key !== expectedCurrentKey) return;
         textRef.current
-          ?.closest<HTMLElement>(".comma-ai-activity-summary-shell")
+          ?.closest<HTMLElement>(".tilde-ai-activity-summary-shell")
           ?.style.setProperty("--ai-activity-chevron-shift", "0px");
         setPlaying(true);
         settleTimer = uiClock.after(activityTextSwapFallbackMs, () => {
@@ -340,7 +340,7 @@ function ActivityText({
 
   return (
     <span
-      className="comma-ai-activity-text"
+      className="tilde-ai-activity-text"
       data-playing={playing ? "true" : "false"}
       data-swapping={outgoing ? "true" : "false"}
       ref={textRef}
@@ -410,7 +410,7 @@ function ActivityEventRow({
 
   return (
     <li
-      className="comma-ai-activity-event"
+      className="tilde-ai-activity-event"
       data-entered={entered ? "true" : "false"}
       data-phase={event.phase}
       data-settled={settled ? "true" : "false"}
@@ -418,10 +418,10 @@ function ActivityEventRow({
       onTransitionEnd={finishEntry}
       style={style}
     >
-      <div className="comma-ai-activity-event-content" ref={contentRef}>
+      <div className="tilde-ai-activity-event-content" ref={contentRef}>
         <span>{event.summary}</span>
         {event.toolName ? (
-          <code className="comma-ai-activity-tool-name">{event.toolName}</code>
+          <code className="tilde-ai-activity-tool-name">{event.toolName}</code>
         ) : null}
       </div>
     </li>
@@ -437,7 +437,7 @@ function ActivityEventList({
 }) {
   return (
     <ScrollArea
-      className="comma-ai-activity-events-scroll"
+      className="tilde-ai-activity-events-scroll"
       data-capped={events.length > 8 ? "true" : undefined}
       edgeBlur={activityHistoryEdgeBlur}
       edgeEffect="blur"
@@ -445,7 +445,7 @@ function ActivityEventList({
       scrollbar={false}
       viewportProps={{ "aria-label": "Activity history" }}
     >
-      <ol className="comma-ai-activity-events">
+      <ol className="tilde-ai-activity-events">
         {events.map((event) => (
           <ActivityEventRow
             animateEntry={!initialEventIds?.has(event.id)}
@@ -514,7 +514,7 @@ export function AiActivity({
   const copy = (
     <span
       aria-live="polite"
-      className={cx(status === "failed" && "comma-chat-notice-card-copy")}
+      className={cx(status === "failed" && "tilde-chat-notice-card-copy")}
       id={summaryId}
       role={status === "failed" ? "alert" : "status"}
     >
@@ -601,28 +601,28 @@ export function AiActivity({
     <section
       {...props}
       aria-busy={status === "running"}
-      className={cx("comma-ai-activity", className)}
+      className={cx("tilde-ai-activity", className)}
       data-phase={phase}
       data-slot="ai-activity"
       data-status={status}
     >
-      {actor ? <div className="comma-ai-activity-actor">{actor}</div> : null}
-      <div className="comma-ai-activity-body">
-        <Collapse className="comma-ai-activity-disclosure" open={disclosureOpen}>
+      {actor ? <div className="tilde-ai-activity-actor">{actor}</div> : null}
+      <div className="tilde-ai-activity-body">
+        <Collapse className="tilde-ai-activity-disclosure" open={disclosureOpen}>
           <div
             className={cx(
-              "comma-ai-activity-summary-shell",
-              !hasHistory && "comma-ai-activity-summary-static",
+              "tilde-ai-activity-summary-shell",
+              !hasHistory && "tilde-ai-activity-summary-static",
               // A failure is a chat notice, not a status line: it wears the same
               // card as the thread's send-failure row.
-              status === "failed" && "comma-chat-notice-card"
+              status === "failed" && "tilde-chat-notice-card"
             )}
           >
             {status === "failed" ? (
-              <CircleXIcon aria-hidden className="comma-chat-notice-card-icon" />
+              <CircleXIcon aria-hidden className="tilde-chat-notice-card-icon" />
             ) : null}
             {status === "failed" && notice != null ? (
-              <div className="comma-chat-notice-card-content">
+              <div className="tilde-chat-notice-card-content">
                 {copy}
                 {notice}
               </div>
@@ -634,7 +634,7 @@ export function AiActivity({
                 aria-controls={historyId}
                 aria-expanded={expanded}
                 aria-labelledby={summaryId}
-                className="comma-ai-activity-summary"
+                className="tilde-ai-activity-summary"
                 data-no-press-feedback
                 onPress={toggleExpanded}
                 ref={disclosureRef}
@@ -642,14 +642,14 @@ export function AiActivity({
               >
                 <ChevronDownSmallIcon
                   aria-hidden
-                  className="comma-ai-activity-chevron"
+                  className="tilde-ai-activity-chevron"
                 />
               </AriaButton>
             ) : null}
           </div>
           {hasHistory ? (
             <div
-              className="comma-ai-activity-panel-shell"
+              className="tilde-ai-activity-panel-shell"
               data-expanded={expanded ? "true" : "false"}
               inert={!expanded ? true : undefined}
               onTransitionEnd={finishPanelTransition}
@@ -657,12 +657,12 @@ export function AiActivity({
             >
               <CollapseContent
                 aria-hidden={!expanded}
-                containerClassName="comma-ai-activity-panel"
+                containerClassName="tilde-ai-activity-panel"
                 forceMount
                 id={historyId}
               >
                 {details != null ? (
-                  <div className="comma-ai-activity-details">{details}</div>
+                  <div className="tilde-ai-activity-details">{details}</div>
                 ) : (
                   <ActivityEventList
                     events={events}
@@ -675,7 +675,7 @@ export function AiActivity({
         </Collapse>
 
         {status === "complete" && result != null ? (
-          <div className="comma-ai-activity-result" data-slot="ai-activity-result">
+          <div className="tilde-ai-activity-result" data-slot="ai-activity-result">
             {result}
           </div>
         ) : null}
@@ -708,19 +708,19 @@ export function AiWorkerActivity({
     <span
       aria-hidden
       className={cx(
-        "comma-ai-worker-activity-copy",
-        status === "running" && "comma-shine"
+        "tilde-ai-worker-activity-copy",
+        status === "running" && "tilde-shine"
       )}
     >
-      <span className="comma-ai-worker-activity-name">{actor}</span>
-      <span className="comma-ai-worker-activity-state">{statusLabel}</span>
+      <span className="tilde-ai-worker-activity-name">{actor}</span>
+      <span className="tilde-ai-worker-activity-state">{statusLabel}</span>
     </span>
   );
 
   return (
     <div
       {...props}
-      className={cx("comma-ai-worker-activity", className)}
+      className={cx("tilde-ai-worker-activity", className)}
       data-slot="ai-worker-activity"
       data-status={status}
     >
@@ -728,19 +728,19 @@ export function AiWorkerActivity({
         <Tooltip
           arrow="left"
           content={
-            <span className="comma-ai-worker-activity-chat">
-              <span className="comma-ai-worker-activity-chat-title">{actor} chat</span>
-              <span className="comma-ai-worker-activity-chat-messages">
+            <span className="tilde-ai-worker-activity-chat">
+              <span className="tilde-ai-worker-activity-chat-title">{actor} chat</span>
+              <span className="tilde-ai-worker-activity-chat-messages">
                 {messages.map((message) => (
                   <span
-                    className="comma-ai-worker-activity-chat-message"
+                    className="tilde-ai-worker-activity-chat-message"
                     data-sender={message.sender === actor ? "worker" : "router"}
                     key={message.id}
                   >
-                    <span className="comma-ai-worker-activity-chat-sender">
+                    <span className="tilde-ai-worker-activity-chat-sender">
                       {message.sender}
                     </span>
-                    <span className="comma-ai-worker-activity-chat-content">
+                    <span className="tilde-ai-worker-activity-chat-content">
                       {message.content}
                     </span>
                   </span>
@@ -751,7 +751,7 @@ export function AiWorkerActivity({
         >
           <AriaButton
             aria-label={accessibleLabel}
-            className="comma-ai-worker-activity-trigger"
+            className="tilde-ai-worker-activity-trigger"
             data-interactive="true"
           >
             {workerCopy}
@@ -760,7 +760,7 @@ export function AiWorkerActivity({
       ) : (
         <span
           aria-label={accessibleLabel}
-          className="comma-ai-worker-activity-trigger"
+          className="tilde-ai-worker-activity-trigger"
           role={status === "failed" ? "alert" : "status"}
         >
           {workerCopy}

@@ -1,9 +1,9 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- the pane handles are window splitters: an hr can be neither focused nor dragged. */
-import type { CodingChanges, CodingCommit } from "@comma/core/contract";
-import { useCall } from "@comma/core-client";
-import { formatNumber, formatRelativeTime } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import type { CodingChanges, CodingCommit } from "@tilde/core/contract";
+import { useCall } from "@tilde/core-client";
+import { formatNumber, formatRelativeTime } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -12,17 +12,17 @@ import {
   ChevronDownSmallIcon,
   ListBulletsIcon,
   MoreHorizontalIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { toast } from "@comma/ui/components/toast";
-import { uiClock } from "@comma/ui/clock";
+} from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { toast } from "@tilde/ui/components/toast";
+import { uiClock } from "@tilde/ui/clock";
 import { Button as AriaButton } from "react-aria-components";
 import {
   useCallback,
@@ -130,8 +130,8 @@ export function CodingChangesPanel({
   active: boolean;
   page: ChatSidebarChangesPage;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const [scope, setScope] = useState<ChangesScope>("all");
   // The last changes read, and which scope they are of: the commits stay while another scope is read. A Task seen
@@ -240,7 +240,7 @@ export function CodingChangesPanel({
   const repo = page.repo;
   const pr = pullRequest.pr ?? null;
   // A pull request stands until merged; a closed one, or a merged one the branch moved past, leaves work to propose.
-  // The sandbox need not run: once it is gone, Comma opens the branch it pushed on GitHub.
+  // The sandbox need not run: once it is gone, Tilde opens the branch it pushed on GitHub.
   const canPropose =
     known !== null &&
     (known.commits.length > 0 ||
@@ -319,11 +319,11 @@ export function CodingChangesPanel({
 
   const index =
     files.length > 0 ? (
-      <ol className="comma-coding-changes-index">
+      <ol className="tilde-coding-changes-index">
         {files.map((file) => (
           <li key={file.path}>
             <button
-              className="comma-coding-changes-index-row"
+              className="tilde-coding-changes-index-row"
               data-no-press-feedback
               data-testid="coding-changes-panel-index-row"
               onClick={() => showFile(file.path)}
@@ -370,11 +370,11 @@ export function CodingChangesPanel({
   const rail = (
     <aside
       aria-label={messages.coding_changes_rail()}
-      className="comma-coding-changes-rail"
+      className="tilde-coding-changes-rail"
       data-wide={wide ? "true" : "false"}
     >
       <div
-        className="comma-coding-changes-rail-files"
+        className="tilde-coding-changes-rail-files"
         ref={filesPane}
         style={
           !wide && filesHeight !== null
@@ -411,9 +411,9 @@ export function CodingChangesPanel({
   const diffsView = (
     <>
       {changes ? (
-        <p className="comma-coding-changes-summary">
+        <p className="tilde-coding-changes-summary">
           {scope !== "all" ? (
-            <span className="comma-coding-changes-scope">
+            <span className="tilde-coding-changes-scope">
               {scope === "uncommitted"
                 ? messages.coding_changes_uncommitted()
                 : scope.slice(0, 7)}
@@ -428,24 +428,24 @@ export function CodingChangesPanel({
             <CodingLineCounts additions={additions} deletions={deletions} />
           ) : null}
           {changes.source === "github" ? (
-            <span className="comma-coding-changes-note">
+            <span className="tilde-coding-changes-note">
               {messages.coding_changes_pushed()}
             </span>
           ) : null}
         </p>
       ) : null}
       {failed ? (
-        <p className="comma-task-panel-feedback" role="alert">
+        <p className="tilde-task-panel-feedback" role="alert">
           {messages.coding_changes_failed()}
         </p>
       ) : null}
       {!changes && !failed ? (
-        <output className="comma-coding-changes-loading">
+        <output className="tilde-coding-changes-loading">
           <LoadingIndicator label={messages.common_loading()} />
         </output>
       ) : null}
       {changes && files.length === 0 ? (
-        <p className="comma-task-panel-empty">{messages.coding_changes_none()}</p>
+        <p className="tilde-task-panel-empty">{messages.coding_changes_none()}</p>
       ) : null}
       {files.map((file) => {
         const open = !folded.has(file.path);
@@ -455,7 +455,7 @@ export function CodingChangesPanel({
         const url = fileOnGithub(file.path);
         return (
           <section
-            className="comma-coding-changes-file"
+            className="tilde-coding-changes-file"
             data-open={open ? "true" : "false"}
             data-testid="coding-changes-panel-file"
             key={file.path}
@@ -464,11 +464,11 @@ export function CodingChangesPanel({
               else sections.current.delete(file.path);
             }}
           >
-            <div className="comma-coding-changes-file-head">
+            <div className="tilde-coding-changes-file-head">
               <button
                 aria-expanded={open}
                 aria-label={messages.coding_changes_fold_file({ name })}
-                className="comma-coding-changes-fold"
+                className="tilde-coding-changes-fold"
                 data-no-press-feedback
                 onClick={() => toggleFile(file.path)}
                 type="button"
@@ -477,13 +477,13 @@ export function CodingChangesPanel({
               </button>
               <CodingFileName path={file.path} />
               {status ? (
-                <span className="comma-task-coding-status">{status}</span>
+                <span className="tilde-task-coding-status">{status}</span>
               ) : null}
               <CodingLineCounts additions={file.additions} deletions={file.deletions} />
               {url ? (
                 <button
                   aria-label={`${name} · ${messages.coding_repo_open()}`}
-                  className="comma-coding-changes-file-open"
+                  className="tilde-coding-changes-file-open"
                   data-no-press-feedback
                   onClick={() => void openNativePlatformExternalUrl(url)}
                   title={messages.coding_repo_open()}
@@ -497,7 +497,7 @@ export function CodingChangesPanel({
               file.patch ? (
                 <DiffBlock diff={file.patch} wrap={wrap} />
               ) : (
-                <p className="comma-coding-changes-omitted">
+                <p className="tilde-coding-changes-omitted">
                   {messages.coding_changes_truncated()}
                 </p>
               )
@@ -511,22 +511,22 @@ export function CodingChangesPanel({
   return (
     <section
       aria-label={messages.coding_changes()}
-      className="comma-coding-changes"
+      className="tilde-coding-changes"
       data-testid="coding-changes-panel"
       ref={setElement}
     >
-      <header className="comma-coding-changes-bar">
-        <span className="comma-coding-changes-ref">
-          <BranchIcon aria-hidden className="comma-coding-changes-ref-icon" />
+      <header className="tilde-coding-changes-bar">
+        <span className="tilde-coding-changes-ref">
+          <BranchIcon aria-hidden className="tilde-coding-changes-ref-icon" />
           {base ? (
             <>
-              <span className="comma-coding-changes-base">{base}</span>
-              <ArrowRightIcon aria-hidden className="comma-coding-changes-arrow" />
+              <span className="tilde-coding-changes-base">{base}</span>
+              <ArrowRightIcon aria-hidden className="tilde-coding-changes-arrow" />
             </>
           ) : null}
-          <span className="comma-coding-changes-branch">{branch}</span>
+          <span className="tilde-coding-changes-branch">{branch}</span>
         </span>
-        <span className="comma-coding-changes-bar-end">
+        <span className="tilde-coding-changes-bar-end">
           {pr ? <PullRequestLink pr={pr} /> : null}
           {canPropose ? (
             <CreatePullRequestButton
@@ -540,7 +540,7 @@ export function CodingChangesPanel({
           <AriaButton
             aria-label={messages.coding_changes_show_files()}
             aria-pressed={showRail}
-            className="comma-task-coding-more comma-coding-changes-rail-toggle"
+            className="tilde-task-coding-more tilde-coding-changes-rail-toggle"
             data-testid="coding-changes-panel-rail-toggle"
             onPress={() => setShowRail((shown) => !shown)}
           >
@@ -549,7 +549,7 @@ export function CodingChangesPanel({
           <MenuTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
             <AriaButton
               aria-label={messages.coding_changes_menu()}
-              className="comma-task-coding-more"
+              className="tilde-task-coding-more"
               data-testid="coding-changes-panel-menu"
             >
               <MoreHorizontalIcon />
@@ -563,7 +563,7 @@ export function CodingChangesPanel({
         </span>
       </header>
       {showRail ? (
-        <div className="comma-coding-changes-main" data-wide={wide ? "true" : "false"}>
+        <div className="tilde-coding-changes-main" data-wide={wide ? "true" : "false"}>
           {wide ? null : rail}
           {wide ? null : commitsSection ? (
             commitsHandle
@@ -578,17 +578,17 @@ export function CodingChangesPanel({
             />
           )}
           <ScrollArea
-            className="comma-coding-changes-diffs"
+            className="tilde-coding-changes-diffs"
             edgeEffect="none"
             ref={diffsPane}
           >
-            <div className="comma-coding-changes-body">{diffsView}</div>
+            <div className="tilde-coding-changes-body">{diffsView}</div>
           </ScrollArea>
           {wide ? rail : null}
         </div>
       ) : (
-        <ScrollArea className="comma-coding-changes-diffs" edgeEffect="none">
-          <div className="comma-coding-changes-body">{diffsView}</div>
+        <ScrollArea className="tilde-coding-changes-diffs" edgeEffect="none">
+          <div className="tilde-coding-changes-body">{diffsView}</div>
         </ScrollArea>
       )}
       {actions.dialogs}
@@ -621,26 +621,26 @@ function CommitsSection({
   paneRef: RefObject<HTMLElement | null>;
   uncommitted: boolean;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const now = uiClock.now();
   const row = (key: ChangesScope, title: string, meta: string | null) => (
     <li key={key}>
       <button
         aria-current={scope === key ? "true" : undefined}
-        className="comma-coding-changes-commit"
+        className="tilde-coding-changes-commit"
         data-no-press-feedback
         data-testid="coding-changes-panel-commit"
         onClick={() => onSelect(key)}
         type="button"
       >
-        <span className="comma-coding-changes-commit-title">{title}</span>
-        {meta ? <span className="comma-coding-changes-commit-meta">{meta}</span> : null}
+        <span className="tilde-coding-changes-commit-title">{title}</span>
+        {meta ? <span className="tilde-coding-changes-commit-meta">{meta}</span> : null}
       </button>
     </li>
   );
   const list = (
-    <ol className="comma-coding-changes-commits-list">
+    <ol className="tilde-coding-changes-commits-list">
       {row("all", messages.coding_changes_all(), null)}
       {uncommitted
         ? row("uncommitted", messages.coding_changes_uncommitted(), null)
@@ -662,7 +662,7 @@ function CommitsSection({
   );
   return (
     <section
-      className="comma-coding-changes-commits"
+      className="tilde-coding-changes-commits"
       data-open={open ? "true" : "false"}
       ref={paneRef}
       style={open && height !== null ? { height, maxHeight: "none" } : undefined}
@@ -670,24 +670,24 @@ function CommitsSection({
       <button
         aria-expanded={open}
         aria-label={messages.coding_changes_commits_fold()}
-        className="comma-coding-changes-commits-head"
+        className="tilde-coding-changes-commits-head"
         data-no-press-feedback
         onClick={onToggle}
         type="button"
       >
         <ChevronDownSmallIcon
           aria-hidden
-          className="comma-coding-changes-commits-chevron"
+          className="tilde-coding-changes-commits-chevron"
         />
-        <span className="comma-coding-changes-commits-label">
+        <span className="tilde-coding-changes-commits-label">
           {messages.coding_changes_commits()}
         </span>
-        <span className="comma-coding-changes-commits-count">
+        <span className="tilde-coding-changes-commits-count">
           {formatNumber(commits.length, locale)}
         </span>
       </button>
       {open ? (
-        <ScrollArea className="comma-coding-changes-commits-scroll" edgeEffect="none">
+        <ScrollArea className="tilde-coding-changes-commits-scroll" edgeEffect="none">
           {list}
         </ScrollArea>
       ) : null}
@@ -783,7 +783,7 @@ function PaneSplitter({
     <button
       aria-label={label}
       aria-orientation="horizontal"
-      className="comma-coding-changes-splitter"
+      className="tilde-coding-changes-splitter"
       data-testid="coding-changes-panel-splitter"
       onDoubleClick={() => {
         const target = pane.current;

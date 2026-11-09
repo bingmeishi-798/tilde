@@ -12,13 +12,13 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { MeetingAnswer, MeetingEvent } from "@comma/core/utility-protocol";
+import type { MeetingAnswer, MeetingEvent } from "@tilde/core/utility-protocol";
 import {
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   type MeetingPresenceMeeting,
-} from "@comma/native-bridge";
-import { sessionProductLease } from "@comma/session-contract";
-import { testEpoch } from "@comma/test-utils/test-clock";
+} from "@tilde/native-bridge";
+import { sessionProductLease } from "@tilde/session-contract";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { realMainClock, type MainClock } from "../clock";
 import { AudioCaptureService } from "../modules/audio-capture";
@@ -69,7 +69,7 @@ const meeting = {
 /** `clock`: the capture's clock, when a test sets the times its recordings start and stop. */
 async function setup({ clock }: { clock?: MainClock } = {}) {
   const directory = await realpath(
-    await mkdtemp(join(tmpdir(), "comma-meeting-main-"))
+    await mkdtemp(join(tmpdir(), "tilde-meeting-main-"))
   );
   directories.push(directory);
   const localRoot = join(directory, "Drive");
@@ -184,7 +184,7 @@ async function setup({ clock }: { clock?: MainClock } = {}) {
       return { status: "done" };
     },
     preferences: () => ({
-      meetingStartRecording: defaultCommaClientSettings.meetingStartRecording,
+      meetingStartRecording: defaultTildeClientSettings.meetingStartRecording,
       meetingHideRecorder: true,
       meetingSmartSummary: true,
     }),

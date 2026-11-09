@@ -116,7 +116,7 @@ defmodule SalixIM.Provider.OperationRegistry do
       },
       "example_params" => %{
         "channel" => "C123",
-        "location" => "Comma Shanghai office",
+        "location" => "Tilde Shanghai office",
         "latitude" => "31.2304",
         "longitude" => "121.4737",
         "locale" => "zh-CN"

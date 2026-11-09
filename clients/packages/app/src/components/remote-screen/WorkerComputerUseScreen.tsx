@@ -5,7 +5,7 @@ import {
   useOptionalChatSidebar,
 } from "../chat-sidebar/ChatSidebarContext";
 import { useChatProductLease } from "../chat/ChatProvider";
-import { useOptionalCommaClientSettings } from "../commaClientSettings";
+import { useOptionalTildeClientSettings } from "../tildeClientSettings";
 import { usePresentedRecords } from "../chat/session-history/SessionHistory";
 import { sessionHistoryEntries } from "../chat/session-history/model/sessionHistoryEntries";
 import { useHistoryRecords } from "../chat/session-history/model/sessionHistoryLive";
@@ -23,7 +23,7 @@ export const FocusComputerUseScreen = memo(function FocusComputerUseScreen(
 ) {
   const lease = useChatProductLease();
   // Off unless the person turned it on in Settings.
-  const settings = useOptionalCommaClientSettings();
+  const settings = useOptionalTildeClientSettings();
   return lease && settings?.computerUseScreenEnabled ? (
     <WorkerComputerUseScreen history={history} />
   ) : null;
@@ -61,7 +61,7 @@ function WorkerComputerUseScreen({ history }: { history: SessionHistoryInput }) 
   if (inPanel) return null;
   return (
     <DeviceScreenCard
-      containment={document.querySelector<HTMLElement>(".comma-route-outlet")}
+      containment={document.querySelector<HTMLElement>(".tilde-route-outlet")}
       apps={appList}
       device={device}
       key={key}

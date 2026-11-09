@@ -1,15 +1,15 @@
 import XCTest
 import CUShared
-@testable import CommaComputerUseDaemon
+@testable import TildeComputerUseDaemon
 
 final class PermissionAuthorizationTests: XCTestCase {
     func testInstallsOutsideContainingAppAndUpdatesWithoutChangingIdentity() throws {
         let files = FileManager.default
         let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? files.removeItem(at: root) }
-        let source = root.appendingPathComponent("Comma.app/Contents/Resources/Comma Computer Use.app")
+        let source = root.appendingPathComponent("Tilde.app/Contents/Resources/Tilde Computer Use.app")
         let directory = root.appendingPathComponent("Application Support/Computer Use")
-        let codeFiles = ["Contents/MacOS/CommaComputerUseDaemon", "Contents/Info.plist",
+        let codeFiles = ["Contents/MacOS/TildeComputerUseDaemon", "Contents/Info.plist",
                          "Contents/_CodeSignature/CodeResources"]
         for path in codeFiles {
             let file = source.appendingPathComponent(path)

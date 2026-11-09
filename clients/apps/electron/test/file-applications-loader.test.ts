@@ -12,10 +12,10 @@ describe("file applications native adapter", () => {
         cwd: "/untrusted/check-out",
         environmentPath: "/untrusted/addon.node",
         isPackaged: true,
-        resourcesPath: "/Applications/Comma.app/Contents/Resources",
+        resourcesPath: "/Applications/Tilde.app/Contents/Resources",
       })
     ).toEqual([
-      "/Applications/Comma.app/Contents/Resources/native/macos/comma-file-applications.node",
+      "/Applications/Tilde.app/Contents/Resources/native/macos/tilde-file-applications.node",
     ]);
   });
 

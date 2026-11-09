@@ -57,7 +57,7 @@ defmodule SalixIM.SlackThreadRouteOwnerTest do
                "effect"
              ])
 
-    assert claimed["schema"] == "comma.slack-thread-route-owner.v4"
+    assert claimed["schema"] == "tilde.slack-thread-route-owner.v4"
     assert claimed["owner"] == "triage"
     assert claimed["tenant_id"] == scope["tenant_id"]
     assert claimed["group_id"] == scope["group_id"]
@@ -251,7 +251,7 @@ defmodule SalixIM.SlackThreadRouteOwnerTest do
                key,
                fn current ->
                  put_in(current, ["effect"], %{
-                   "schema" => "comma.slack-thread-route-effect.v2",
+                   "schema" => "tilde.slack-thread-route-effect.v2",
                    "identity" => effect_identity,
                    "reservation_identity" => newer_reservation_identity,
                    "state" => "inflight",

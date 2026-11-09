@@ -8,12 +8,12 @@ import type { StopNotice } from "./fundingStops";
 export function StopNoticeContent({ notice }: { notice: StopNotice }) {
   return (
     <>
-      <span className="comma-chat-notice-card-detail">{notice.detail}</span>
-      <div className="comma-chat-funding-actions" data-testid="chat-funding-actions">
+      <span className="tilde-chat-notice-card-detail">{notice.detail}</span>
+      <div className="tilde-chat-funding-actions" data-testid="chat-funding-actions">
         {notice.actions.map((action, index) => (
           <button
-            className={`comma-chat-notice-card-action${
-              index > 0 ? " comma-chat-notice-card-action-quiet" : ""
+            className={`tilde-chat-notice-card-action${
+              index > 0 ? " tilde-chat-notice-card-action-quiet" : ""
             }`}
             key={action.label}
             onClick={action.run}

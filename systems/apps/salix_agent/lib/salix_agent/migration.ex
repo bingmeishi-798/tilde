@@ -3,7 +3,7 @@ defmodule SalixAgent.Migration do
   Reads an export of another agent platform (a zip of its home or workspace
   folder) and sorts every file into one kind. Pure: no workspace access.
 
-  The kinds say where a file goes in Comma:
+  The kinds say where a file goes in Tilde:
 
     * `instructions` — persona and identity, appended to the Router's
       instructions by the `agent-migration` skill.

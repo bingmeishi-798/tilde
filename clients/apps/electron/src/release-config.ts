@@ -1,21 +1,21 @@
 import {
-  getCommaConfig,
-  parseCommaChannelStrict,
-  type CommaChannel,
-} from "@comma/config";
+  getTildeConfig,
+  parseTildeChannelStrict,
+  type TildeChannel,
+} from "@tilde/config";
 
-export type CommaBuildFlavor = CommaChannel;
-export type CommaReleaseChannel = "prod" | "staging" | "personal";
+export type TildeBuildFlavor = TildeChannel;
+export type TildeReleaseChannel = "prod" | "staging" | "personal";
 
-declare const COMMA_DEFINED_BUILD_FLAVOR: string | undefined;
-declare const COMMA_DEFINED_R2_PUBLIC_BASE_URL: string | undefined;
-declare const COMMA_DEFINED_UPDATE_URL: string | undefined;
-declare const COMMA_DEFINED_API_BASE_URL: string | undefined;
+declare const TILDE_DEFINED_BUILD_FLAVOR: string | undefined;
+declare const TILDE_DEFINED_R2_PUBLIC_BASE_URL: string | undefined;
+declare const TILDE_DEFINED_UPDATE_URL: string | undefined;
+declare const TILDE_DEFINED_API_BASE_URL: string | undefined;
 
-export interface CommaReleaseConfig {
-  flavor: CommaBuildFlavor;
+export interface TildeReleaseConfig {
+  flavor: TildeBuildFlavor;
   runtimeNamespace: string;
-  releaseChannel?: CommaReleaseChannel;
+  releaseChannel?: TildeReleaseChannel;
   packageName: string;
   productName: string;
   executableName: string;
@@ -28,91 +28,91 @@ export interface CommaReleaseConfig {
   updateUrl?: string;
 }
 
-export type CommaPackableReleaseConfig = CommaReleaseConfig & {
-  releaseChannel: CommaReleaseChannel;
+export type TildePackableReleaseConfig = TildeReleaseConfig & {
+  releaseChannel: TildeReleaseChannel;
   r2Path: string;
 };
 
-const configs: Record<CommaBuildFlavor, Omit<CommaReleaseConfig, "updateUrl">> = {
+const configs: Record<TildeBuildFlavor, Omit<TildeReleaseConfig, "updateUrl">> = {
   prod: {
     flavor: "prod",
-    runtimeNamespace: "@comma",
+    runtimeNamespace: "@tilde",
     releaseChannel: "prod",
-    packageName: "comma",
-    productName: "Comma",
-    executableName: "comma",
-    packId: "surf.comma.desktop",
-    appBundleId: "surf.comma.desktop",
-    appUserModelId: "surf.comma.desktop",
-    urlScheme: getCommaConfig("prod").urlScheme,
-    apiBaseUrl: getCommaConfig("prod").apiBaseUrl,
-    r2Path: "comma/electron/prod",
+    packageName: "tilde",
+    productName: "Tilde",
+    executableName: "tilde",
+    packId: "local.tilde.desktop",
+    appBundleId: "local.tilde.desktop",
+    appUserModelId: "local.tilde.desktop",
+    urlScheme: getTildeConfig("prod").urlScheme,
+    apiBaseUrl: getTildeConfig("prod").apiBaseUrl,
+    r2Path: "tilde/electron/prod",
   },
   staging: {
     flavor: "staging",
-    runtimeNamespace: "@comma-staging",
+    runtimeNamespace: "@tilde-staging",
     releaseChannel: "staging",
-    packageName: "comma-staging",
-    productName: "Comma Staging",
-    executableName: "comma-staging",
-    packId: "surf.comma.desktop.staging",
-    appBundleId: "surf.comma.desktop.staging",
-    appUserModelId: "surf.comma.desktop.staging",
-    urlScheme: getCommaConfig("staging").urlScheme,
-    apiBaseUrl: getCommaConfig("staging").apiBaseUrl,
-    r2Path: "comma/electron/staging",
+    packageName: "tilde-staging",
+    productName: "Tilde Staging",
+    executableName: "tilde-staging",
+    packId: "local.tilde.desktop.staging",
+    appBundleId: "local.tilde.desktop.staging",
+    appUserModelId: "local.tilde.desktop.staging",
+    urlScheme: getTildeConfig("staging").urlScheme,
+    apiBaseUrl: getTildeConfig("staging").apiBaseUrl,
+    r2Path: "tilde/electron/staging",
   },
   dev: {
     flavor: "dev",
-    runtimeNamespace: "@comma-dev",
-    packageName: "comma-dev",
-    productName: "Comma Dev",
-    executableName: "comma-dev",
-    packId: "surf.comma.desktop.dev",
-    appBundleId: "surf.comma.desktop.dev",
-    appUserModelId: "surf.comma.desktop.dev",
-    urlScheme: getCommaConfig("dev").urlScheme,
-    apiBaseUrl: getCommaConfig("dev").apiBaseUrl,
+    runtimeNamespace: "@tilde-dev",
+    packageName: "tilde-dev",
+    productName: "Tilde Dev",
+    executableName: "tilde-dev",
+    packId: "local.tilde.desktop.dev",
+    appBundleId: "local.tilde.desktop.dev",
+    appUserModelId: "local.tilde.desktop.dev",
+    urlScheme: getTildeConfig("dev").urlScheme,
+    apiBaseUrl: getTildeConfig("dev").apiBaseUrl,
   },
   /**
    * This checkout's own build. Every identity below differs from `prod` on
    * purpose: a personal install must not replace, upgrade, or share state with
-   * the released Comma app on the same machine.
+   * the released Tilde app on the same machine.
    */
   personal: {
     flavor: "personal",
-    runtimeNamespace: "@comma-personal",
+    runtimeNamespace: "@tilde-personal",
     releaseChannel: "personal",
-    packageName: "comma-personal",
-    productName: "Comma Personal",
-    executableName: "comma-personal",
-    packId: "local.comma.personal",
-    appBundleId: "local.comma.personal",
-    appUserModelId: "local.comma.personal",
-    urlScheme: getCommaConfig("personal").urlScheme,
-    apiBaseUrl: getCommaConfig("personal").apiBaseUrl,
-    r2Path: "comma/electron/personal",
+    packageName: "tilde-personal",
+    productName: "Tilde Personal",
+    executableName: "tilde-personal",
+    packId: "local.tilde.personal",
+    appBundleId: "local.tilde.personal",
+    appUserModelId: "local.tilde.personal",
+    urlScheme: getTildeConfig("personal").urlScheme,
+    apiBaseUrl: getTildeConfig("personal").apiBaseUrl,
+    r2Path: "tilde/electron/personal",
   },
 };
 
 function readDefinedValue(name: string) {
   switch (name) {
-    case "COMMA_BUILD_FLAVOR":
-      return typeof COMMA_DEFINED_BUILD_FLAVOR === "undefined"
+    case "TILDE_BUILD_FLAVOR":
+      return typeof TILDE_DEFINED_BUILD_FLAVOR === "undefined"
         ? undefined
-        : COMMA_DEFINED_BUILD_FLAVOR;
-    case "COMMA_R2_PUBLIC_BASE_URL":
-      return typeof COMMA_DEFINED_R2_PUBLIC_BASE_URL === "undefined"
+        : TILDE_DEFINED_BUILD_FLAVOR;
+    case "TILDE_R2_PUBLIC_BASE_URL":
+      return typeof TILDE_DEFINED_R2_PUBLIC_BASE_URL === "undefined"
         ? undefined
-        : COMMA_DEFINED_R2_PUBLIC_BASE_URL;
-    case "COMMA_UPDATE_URL":
-      return typeof COMMA_DEFINED_UPDATE_URL === "undefined"
+        : TILDE_DEFINED_R2_PUBLIC_BASE_URL;
+    case "TILDE_UPDATE_URL":
+      return typeof TILDE_DEFINED_UPDATE_URL === "undefined"
         ? undefined
-        : COMMA_DEFINED_UPDATE_URL;
-    case "COMMA_API_BASE_URL":
-      return typeof COMMA_DEFINED_API_BASE_URL === "undefined"
+        : TILDE_DEFINED_UPDATE_URL;
+    case "TILDE_API_BASE_URL":
+      return typeof TILDE_DEFINED_API_BASE_URL === "undefined"
         ? undefined
-        : COMMA_DEFINED_API_BASE_URL;
+        : TILDE_DEFINED_API_BASE_URL;
     default:
       return undefined;
   }
@@ -127,11 +127,11 @@ function joinUrl(baseUrl: string, path: string) {
 }
 
 function assertPackableReleaseConfig(
-  config: CommaReleaseConfig
-): asserts config is CommaPackableReleaseConfig {
+  config: TildeReleaseConfig
+): asserts config is TildePackableReleaseConfig {
   if (!config.releaseChannel || !config.r2Path) {
     throw new Error(
-      "Velopack releases are only enabled for COMMA_BUILD_FLAVOR=prod or staging."
+      "Velopack releases are only enabled for TILDE_BUILD_FLAVOR=prod or staging."
     );
   }
 }
@@ -147,19 +147,19 @@ function platformR2Path(
   return platform === "win32" && r2Path ? `${r2Path}/win32` : r2Path;
 }
 
-export function getCommaReleaseConfig(
-  flavor = parseCommaChannelStrict(readEnv("COMMA_BUILD_FLAVOR"))
-): CommaReleaseConfig {
+export function getTildeReleaseConfig(
+  flavor = parseTildeChannelStrict(readEnv("TILDE_BUILD_FLAVOR"))
+): TildeReleaseConfig {
   const base = configs[flavor];
   const r2Path = platformR2Path(base.r2Path);
-  const apiBaseUrl = readEnv("COMMA_API_BASE_URL") || base.apiBaseUrl;
-  const explicitUpdateUrl = readEnv("COMMA_UPDATE_URL");
+  const apiBaseUrl = readEnv("TILDE_API_BASE_URL") || base.apiBaseUrl;
+  const explicitUpdateUrl = readEnv("TILDE_UPDATE_URL");
   const r2BaseUrl =
-    readEnv("COMMA_R2_PUBLIC_BASE_URL") || readEnv("CLOUDFLARE_R2_PUBLIC_BASE_URL");
+    readEnv("TILDE_R2_PUBLIC_BASE_URL") || readEnv("CLOUDFLARE_R2_PUBLIC_BASE_URL");
   const updateUrl =
     explicitUpdateUrl || (r2Path && r2BaseUrl ? joinUrl(r2BaseUrl, r2Path) : undefined);
 
-  const config: CommaReleaseConfig = {
+  const config: TildeReleaseConfig = {
     ...base,
     apiBaseUrl,
   };
@@ -172,8 +172,8 @@ export function getCommaReleaseConfig(
   return config;
 }
 
-export function getPackableReleaseConfig(): CommaPackableReleaseConfig {
-  const config = getCommaReleaseConfig();
+export function getPackableReleaseConfig(): TildePackableReleaseConfig {
+  const config = getTildeReleaseConfig();
 
   assertPackableReleaseConfig(config);
 
@@ -182,6 +182,6 @@ export function getPackableReleaseConfig(): CommaPackableReleaseConfig {
 
 export function getPublishedAssetUrl(path: string): string {
   const baseUrl =
-    readEnv("COMMA_R2_PUBLIC_BASE_URL") || readEnv("CLOUDFLARE_R2_PUBLIC_BASE_URL");
+    readEnv("TILDE_R2_PUBLIC_BASE_URL") || readEnv("CLOUDFLARE_R2_PUBLIC_BASE_URL");
   return baseUrl ? joinUrl(baseUrl, path) : "";
 }

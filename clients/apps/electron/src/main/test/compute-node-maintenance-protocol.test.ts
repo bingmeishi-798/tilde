@@ -49,7 +49,7 @@ it.each(["repair", "enable", "install", "resume"] as const)(
 );
 
 it("does not replay a legacy pending update through an old installed helper", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "comma-old-update-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-old-update-"));
   try {
     const config = resolveHostConfiguration("prod", {}, directory);
     await mkdir(join(config.appPath, "Contents", "Helpers"), { recursive: true });

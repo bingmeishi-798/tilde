@@ -16,7 +16,7 @@ theorem read_input_submission_current_work {framing : CodecFraming} {objects : O
       .tuple [.binary agent, .binary session]]) =
       (some pending, SessionDomain.ReadRevision.response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (loaded : SessionDomain.ReadRevision.LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",
@@ -26,7 +26,7 @@ theorem read_input_submission_current_work {framing : CodecFraming} {objects : O
     (sourceValue : RoundQuery.atomFirst entry "source_message_id" = .binary source) :
     objectKey = StorageAddress.key agent session ∧
     ∃ committed snapshotAfter encodedBytes event now first last item,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshotAfter]) = .ok encodedBytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshotAfter]) = .ok encodedBytes ∧
       (.tuple [a "cas", trace.requestedKey, trace.requestedBytes, trace.requestedBase] : Term) =
         .tuple [a "cas", objectKey, .binary encodedBytes, .binary etag] ∧
       afterCAS.current objectKey committed snapshotAfter ∧
@@ -35,7 +35,7 @@ theorem read_input_submission_current_work {framing : CodecFraming} {objects : O
         (RoundQuery.atomFirst entry "payload") now first = .ok (event, last) ∧
       MainInputFact event source item ∧ CanonicalQueueItem item ∧
       ∀ decodedAfter,
-        ETF.decode encodedBytes = .ok (.tuple [a "comma_internal_session", i 3, decodedAfter]) →
+        ETF.decode encodedBytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedAfter]) →
         ValueSemantics.Equivalent snapshotAfter decodedAfter →
         afterCAS.work objects objectKey item ∧
           ∀ old, beforeCAS.work objects objectKey old → afterCAS.work objects objectKey old := by

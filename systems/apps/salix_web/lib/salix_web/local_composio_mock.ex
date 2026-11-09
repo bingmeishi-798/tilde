@@ -1,10 +1,10 @@
 if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, false) do
   defmodule SalixWeb.LocalComposioMock do
     @moduledoc """
-    Build-gated Composio adapter used by Comma's local recommendation flow.
+    Build-gated Composio adapter used by Tilde's local recommendation flow.
 
     It replaces the external Composio settings/client boundary for connected
-    accounts, auth configuration, and read-only tool execution. Comma Web keeps
+    accounts, auth configuration, and read-only tool execution. Tilde Web keeps
     production source discovery, fixed-recipe selection, bounded server-side
     collection, recommendation orchestration, renderer delivery, validation,
     persistence, and client rendering. The hidden recommendation renderer sees

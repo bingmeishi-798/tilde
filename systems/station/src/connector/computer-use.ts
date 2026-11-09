@@ -54,9 +54,9 @@ const isImageName = (name: string) => basename(name) === name && name.startsWith
 export const normalizeComputerUseAction = (action: string) => action.trim().replaceAll("-", "_");
 
 export function computerUseHelperOpenArgs(helperApp: string, socketPath: string, runtimePath: string, authToken: string): string[] {
-  const args = ["-n", "-g", "--env", `COMMA_COMPUTER_USE_SOCKET_PATH=${socketPath}`];
-  if (runtimePath) args.push("--env", `COMMA_COMPUTER_USE_RUNTIME_PATH=${runtimePath}`);
-  return [...args, "--env", `COMMA_COMPUTER_USE_AUTH_TOKEN=${authToken}`, helperApp];
+  const args = ["-n", "-g", "--env", `TILDE_COMPUTER_USE_SOCKET_PATH=${socketPath}`];
+  if (runtimePath) args.push("--env", `TILDE_COMPUTER_USE_RUNTIME_PATH=${runtimePath}`);
+  return [...args, "--env", `TILDE_COMPUTER_USE_AUTH_TOKEN=${authToken}`, helperApp];
 }
 
 export function makeComputerUse(cfg: ComputerUseConfig, fork: (effect: Effect.Effect<void>) => void) {
@@ -176,7 +176,7 @@ export function makeComputerUse(cfg: ComputerUseConfig, fork: (effect: Effect.Ef
   /** `open` for the application `--prepare-app` names. */
   const helperCommand = (authToken: string): Effect.Effect<{ command: string; args: string[] }, Error> =>
     Effect.gen(function* () {
-      const executable = join(cfg.computerUseHelperApp, "Contents", "MacOS", "CommaComputerUseDaemon");
+      const executable = join(cfg.computerUseHelperApp, "Contents", "MacOS", "TildeComputerUseDaemon");
       const run = yield* runBounded(executable, ["--prepare-app"], { env, timeout: Duration.seconds(15), stdoutLimit: 64 * 1024 });
       if (run.timedOut || run.exit.error || run.exit.code !== 0) {
         const reason = run.timedOut ? "signal: killed" : run.exit.error ? run.exit.error.message : `exit status ${run.exit.code}`;
@@ -718,7 +718,7 @@ Rules:
 Session:
 - start: args.mode? = "background" (default) or "foreground", args.apps? = [app names]
 - status or permissions-status: inspect permissions and session state
-- open-permission-flow: open CommaComputerUse's guided permission flow
+- open-permission-flow: open TildeComputerUse's guided permission flow
 - end or stop: end the session
 
 Inspection:
@@ -745,7 +745,7 @@ Use action names exactly as shown below. Pass action-specific inputs under args,
 Session:
 - start: args.apps? = [app names], args.display? = display number
 - status or permissions-status: inspect permissions, display metadata, and session state
-- open-permission-flow: open CommaComputerUse's guided permission flow
+- open-permission-flow: open TildeComputerUse's guided permission flow
 - end or stop: end the session and restore hidden apps
 - wait: wait while the user is operating the screen
 

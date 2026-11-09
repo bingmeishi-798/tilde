@@ -1,8 +1,8 @@
 // The core in the phone apps (apps/android/core, apps/apple/iOS/Core): one script (scripts/mobile-bundle.ts) run by
-// Hermes on a thread of its own, the engine the two share (native/engine.cpp). The engine gives the script `commaNative`; the script gives the engine `commaCore`: `start(config)`, then
+// Hermes on a thread of its own, the engine the two share (native/engine.cpp). The engine gives the script `tildeNative`; the script gives the engine `tildeCore`: `start(config)`, then
 // `receive(json)` for what the app's UI says, `rejected(lease, status)` when the app saw the server refuse a request
 // of its own, and `complete(id, json, error, bytes)` with the app's answers. What the core says to the UI goes out
-// through `commaNative.emit`.
+// through `tildeNative.emit`.
 //
 // Each app is to this core what Main is to Electron's: it keeps the bearer (the core names credentials by reference),
 // makes every request (adding the credential of the lease a request names, refusing one whose lease its gate does not
@@ -24,7 +24,7 @@
 //     session.googleDone {grant, ok} (Android); session.apple {clientId, nonce} → {identityToken} (iOS); abort {id}
 //     (an operation given up: never answered)
 //   mesh.* (mobile-mesh.ts): this phone's iroh, which the engine answers itself where the app carries it
-//     (`commaNative.mesh`); the app never sees them
+//     (`tildeNative.mesh`); the app never sees them
 // And at once (`callSync`, answering {value} or {error}): session.gate {snapshot, lease}; sql.open {name} → id
 //   (`:memory:` one in memory); sql.exec {id, sql}; sql.run {id, sql, params} → changes; sql.all {id, sql, params} →
 //   rows; sql.close {id}; sql.delete {name}. A blob goes as {"$bytes": base64}, as bytes do in what the UI says and hears.
@@ -37,8 +37,8 @@ import {
   type Sql,
   type SqlRow,
   type SqlValue,
-} from "@comma/core-kernel";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+} from "@tilde/core-kernel";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import { Effect, type Scope } from "effect";
 import { Core } from "../core.ts";
 import { base64, fromBase64 } from "../record.ts";
@@ -211,7 +211,7 @@ const failed = (e: unknown) =>
 export interface MobileStart {
   /** Which app runs the core: what its sign-ins name, and whether it signs in with Google or Apple. */
   platform: "android" | "ios";
-  /** The Comma API's origin: the only audience whose credentials are used. */
+  /** The Tilde API's origin: the only audience whose credentials are used. */
   apiOrigin: string;
   /** Where the app's gate is: the core continues its authority (the gate follows no other). */
   resumed: SessionAuthorityResume;
@@ -466,7 +466,7 @@ class MobileHost implements Host {
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the engine's global object
 const g = globalThis as any;
-const native = g.commaNative as MobileNative;
+const native = g.tildeNative as MobileNative;
 const bridge = new Bridge(native);
 let core: Core | null = null;
 /**
@@ -475,7 +475,7 @@ let core: Core | null = null;
  */
 let app: ClientId = 0;
 
-g.commaCore = {
+g.tildeCore = {
   start(config: string): void {
     core = new Core(new MobileHost(bridge, JSON.parse(config) as MobileStart));
     // A fiber that failed with a bug leaves the core in a state nobody chose: the app starts another.

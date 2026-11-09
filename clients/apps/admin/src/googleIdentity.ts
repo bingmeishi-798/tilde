@@ -2,9 +2,9 @@
 // again), then Google draws its own sign-in button, which returns an ID token for the attempt's nonce in a popup.
 import { Effect, Layer } from "effect";
 import { GoogleIdentity, GoogleUnavailable } from "./auth";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
-const scriptId = "comma-google-identity-services";
+const scriptId = "tilde-google-identity-services";
 const scriptSrc = "https://accounts.google.com/gsi/client";
 
 interface GoogleIdApi {

@@ -1,9 +1,9 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   type NotchHostEvent,
   type NotchTaskItem,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useNavigate } from "@tanstack/react-router";
 import {
   useCallback,
@@ -53,7 +53,7 @@ const noSubscription = () => () => undefined;
 export function NotchTaskSync() {
   const bridge = getNativeBridge();
   const isDesktop = bridge.platform === "electron";
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   // This authenticated-session owner retains the same projection for Web and
   // Electron. Only the native Notch side effect remains Electron-specific.

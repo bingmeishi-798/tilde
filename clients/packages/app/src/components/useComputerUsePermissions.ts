@@ -1,7 +1,7 @@
 import {
   getNativeBridge,
   type ComputerUsePermissionFlowResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useComputerUsePermissions(active: boolean) {

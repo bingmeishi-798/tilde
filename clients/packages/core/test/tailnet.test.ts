@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TailnetValue } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const tailnetPath = (ws: string) => `/v1/comma/workspaces/${ws}/integrations/tailnet`;
+const tailnetPath = (ws: string) => `/v1/tilde/workspaces/${ws}/integrations/tailnet`;
 const status = (extra: Record<string, unknown> = {}) => ({
   enabled: false,
   state: "disabled",
@@ -23,14 +23,14 @@ const status = (extra: Record<string, unknown> = {}) => ({
   addresses: [],
   key_expiry: null,
   error: null,
-  settings: { tags: ["tag:comma-agent"], accept_routes: false, expected_tailnet: null },
+  settings: { tags: ["tag:tilde-agent"], accept_routes: false, expected_tailnet: null },
   updated_at: null,
   ...extra,
 });
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "ws-1", group_id: "g-1", name: "One" }],
   });
   const core = startTestCore(host);
@@ -81,14 +81,14 @@ describe("tailnet", () => {
 
     const connected = t.client.call("tailnet.connect", {
       workspace: "ws-1",
-      tags: ["tag:comma-agent"],
+      tags: ["tag:tilde-agent"],
       accept_routes: true,
       expected_tailnet: " acme.com ",
     });
     await t.time.pass(100);
     expect(await connected).toMatchObject({ state: "needs_login" });
     expect(t.api.seen("PUT", tailnetPath("ws-1"))[0]!.body).toEqual({
-      tags: ["tag:comma-agent"],
+      tags: ["tag:tilde-agent"],
       accept_routes: true,
       expected_tailnet: "acme.com",
     });

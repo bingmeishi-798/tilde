@@ -474,14 +474,14 @@ defmodule SalixLlm.StreamWatchdogTest do
     into = fn {:data, _data}, acc -> {:cont, acc} end
 
     assert {:ok, %Req.Response{status: 200}} =
-             SystemsObservability.Context.with_surface("comma", fn ->
+             SystemsObservability.Context.with_surface("tilde", fn ->
                StreamWatchdog.post("http://provider.invalid/v1/messages",
                  adapter: adapter,
                  into: into
                )
              end)
 
-    assert_received {:relay_context, relay_pid, "comma"}
+    assert_received {:relay_context, relay_pid, "tilde"}
     refute relay_pid == owner
     assert SystemsObservability.Context.current_surface() == "system"
   end
@@ -499,7 +499,7 @@ defmodule SalixLlm.StreamWatchdogTest do
           {"/partial", "streaming", byte_size(private)}
         ] do
       log =
-        capture_log([format: {CommaLog.Formatter, :format}, metadata: :all], fn ->
+        capture_log([format: {TildeLog.Formatter, :format}, metadata: :all], fn ->
           assert {:error, {:stream_idle_timeout, _}, _} =
                    StreamWatchdog.post(
                      base <> path <> "?api_key=query-secret",
@@ -539,7 +539,7 @@ defmodule SalixLlm.StreamWatchdogTest do
     into = fn {:data, _data}, acc -> {:cont, acc} end
 
     {result, log} =
-      with_log([format: {CommaLog.Formatter, :format}, metadata: :all], fn ->
+      with_log([format: {TildeLog.Formatter, :format}, metadata: :all], fn ->
         Logger.warning("unrelated background log")
 
         StreamWatchdog.post(
@@ -558,7 +558,7 @@ defmodule SalixLlm.StreamWatchdogTest do
     refute log =~ "query-secret"
 
     log =
-      capture_log([format: {CommaLog.Formatter, :format}, metadata: :all], fn ->
+      capture_log([format: {TildeLog.Formatter, :format}, metadata: :all], fn ->
         Logger.warning("unrelated background log")
 
         assert_raise RuntimeError, "provider adapter failed: token=private-token", fn ->
@@ -591,7 +591,7 @@ defmodule SalixLlm.StreamWatchdogTest do
     end
 
     {result, log} =
-      with_log([format: {CommaLog.Formatter, :format}, metadata: :all], fn ->
+      with_log([format: {TildeLog.Formatter, :format}, metadata: :all], fn ->
         Logger.warning("unrelated background log")
         StreamWatchdog.post("http://provider.invalid/request", adapter: adapter, into: into)
       end)

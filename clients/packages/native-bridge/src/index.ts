@@ -5,8 +5,8 @@ import {
 } from "./generated/native-capability-artifacts";
 import {
   nativePeerPortMessageSchema,
-  type CommaOperatingSystem,
-  type CommaPlatform,
+  type TildeOperatingSystem,
+  type TildePlatform,
   type NativePeerCloseReason,
   type NativePeerConnectInput,
   type NativePeerConnectionSide,
@@ -30,8 +30,8 @@ export type NativePeerCommandBridge = GeneratedNativeBridge["peers"];
 export interface ConnectorConfig {
   server?: string | undefined;
   token?: string | undefined;
-  commaApiBaseUrl?: string | undefined;
-  commaSessionToken?: string | undefined;
+  tildeApiBaseUrl?: string | undefined;
+  tildeSessionToken?: string | undefined;
   workspaceId?: string | undefined;
   name?: string | undefined;
   alias?: string | undefined;
@@ -159,14 +159,14 @@ export interface NativePeersBridge {
  * The system material Main drew this window over, if any: macOS vibrancy, or
  * Windows 11 acrylic. The page then leaves its window ground translucent.
  */
-export type CommaWindowMaterial = "vibrancy" | "acrylic";
+export type TildeWindowMaterial = "vibrancy" | "acrylic";
 
-export type CommaNativeBridge = Omit<GeneratedNativeBridge, "peers" | "surfaces"> & {
-  platform: CommaPlatform;
-  windowMaterial?: CommaWindowMaterial;
+export type TildeNativeBridge = Omit<GeneratedNativeBridge, "peers" | "surfaces"> & {
+  platform: TildePlatform;
+  windowMaterial?: TildeWindowMaterial;
   /** Product state lives outside this view. Native APIs remain platform-specific. */
   runtimeHost?: "shared-worker";
-  os: CommaOperatingSystem;
+  os: TildeOperatingSystem;
   self: NativeRendererIdentity;
   surfaces: SurfacesBridge;
   peers: NativePeersBridge;
@@ -175,12 +175,12 @@ export type CommaNativeBridge = Omit<GeneratedNativeBridge, "peers" | "surfaces"
 
 declare global {
   // eslint-disable-next-line no-var
-  var commaNative: CommaNativeBridge | undefined;
+  var tildeNative: TildeNativeBridge | undefined;
 }
 
-export function getNativeBridge(): CommaNativeBridge {
-  if (globalThis.commaNative) {
-    return globalThis.commaNative;
+export function getNativeBridge(): TildeNativeBridge {
+  if (globalThis.tildeNative) {
+    return globalThis.tildeNative;
   }
 
   return webNativeBridge;
@@ -235,7 +235,7 @@ export const unavailablePeersBridge: NativePeersBridge = {
   },
 };
 
-export const webNativeBridge: CommaNativeBridge = {
+export const webNativeBridge: TildeNativeBridge = {
   platform: "web",
   os: "unknown",
   self: webRendererIdentity,

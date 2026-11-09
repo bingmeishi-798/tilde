@@ -10,15 +10,15 @@ theorem Staging.retained_landed {framing : CodecFraming} {objects nextObjects : 
     {state snapshot key etag continuation result : Term} {sealed journal rest : List Term} {next : Revision.Cursor}
     (history : PhysicalHistory framing objects owner session state sealed)
     (persisted : Lifecycle.persistable state journal = .ok (snapshot, rest))
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes)
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes)
     (stored : HotRead observed key bytes etag) (presentToken : etag ≠ nil)
     (address : key = StorageAddress.key owner session)
     (staging : Staging objects (.committed state etag) nextObjects next)
     (write : WriteSubmission next.candidate continuation)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (currentLineage : before.lineage framing objects)
     (observedVersioned : observed.versioned versions) (currentVersioned : before.versioned versions)
     (cas : HotCAS before

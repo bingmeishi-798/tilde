@@ -4,9 +4,9 @@ import {
   type RecommendationDocumentPart,
   type RecommendationEnvelope,
   type RecommendationGeneratedCard,
-} from "@comma/recommendation-contract";
+} from "@tilde/recommendation-contract";
 import previewImage from "../../../../ui/src/components/chat-panel/assets/generated-image-preview.png";
-import type { CommaRecommendationLinkPreview } from "@comma/core/api-schemas";
+import type { TildeRecommendationLinkPreview } from "@tilde/core/api-schemas";
 import type React from "react";
 import { RailStoryCore } from "./RailStoryCore";
 import "../../styles.css";
@@ -24,13 +24,13 @@ const performAction = (_action: RecommendationAction) => undefined;
 const previewImageUrl = new URL(previewImage, window.location.href).href;
 
 // A routine card: one source, a stable id, the app's own name as title, and
-// pre-task rows - the thing you would hand to Comma next, phrased like a Task
+// pre-task rows - the thing you would hand to Tilde next, phrased like a Task
 // title with the entity chip inside; the row's action is that task.
 const textListCard = {
-  fallbackText: "Review PR #365 and PR #375; Check Comma/repo status",
+  fallbackText: "Review PR #365 and PR #375; Check Tilde/repo status",
   footerAction: {
-    label: "Check Comma/repo status",
-    prompt: "Check Comma/repo status",
+    label: "Check Tilde/repo status",
+    prompt: "Check Tilde/repo status",
     requiresConfirmation: false,
     type: "open_task_form",
   },
@@ -40,17 +40,17 @@ const textListCard = {
       action: {
         label: "Review #365",
         prompt:
-          "Dana asked for your review before the release cut. Review AFK-surf/Comma #365.",
+          "Dana asked for your review before the release cut. Review AFK-surf/Tilde #365.",
         requiresConfirmation: true,
-        type: "send_to_comma",
+        type: "send_to_tilde",
       },
       id: "review-365",
       parts: [
-        { kind: "markdown", text: "Review AFK-surf/Comma " },
+        { kind: "markdown", text: "Review AFK-surf/Tilde " },
         {
           kind: "inline-link",
           link: {
-            href: "https://github.com/AFK-surf/Comma/pull/365",
+            href: "https://github.com/AFK-surf/Tilde/pull/365",
             label: "#365",
             sourceId: "github",
           },
@@ -62,17 +62,17 @@ const textListCard = {
       action: {
         label: "Give #375 a final look",
         prompt:
-          "CI went green overnight; it only needs a final look. Review AFK-surf/Comma #375.",
+          "CI went green overnight; it only needs a final look. Review AFK-surf/Tilde #375.",
         requiresConfirmation: true,
-        type: "send_to_comma",
+        type: "send_to_tilde",
       },
       id: "review-375",
       parts: [
-        { kind: "markdown", text: "Give AFK-surf/Comma " },
+        { kind: "markdown", text: "Give AFK-surf/Tilde " },
         {
           kind: "inline-link",
           link: {
-            href: "https://github.com/AFK-surf/Comma/pull/375",
+            href: "https://github.com/AFK-surf/Tilde/pull/375",
             label: "#375",
             sourceId: "github",
           },
@@ -131,7 +131,7 @@ const summary = [
   {
     kind: "inline-link",
     link: {
-      href: "https://github.com/AFK-surf/Comma/pull/15436",
+      href: "https://github.com/AFK-surf/Tilde/pull/15436",
       label: "#15436",
       sourceId: "github",
     },
@@ -143,8 +143,8 @@ const summary = [
   {
     kind: "inline-task",
     task: {
-      conversationId: "comma-143",
-      label: "COMMA-143",
+      conversationId: "tilde-143",
+      label: "TILDE-143",
       sourceId: "linear",
     },
   },
@@ -156,7 +156,7 @@ const summary = [
     kind: "inline-link",
     link: {
       href: "https://calendar.google.com",
-      label: "Comma Team’s Meeting",
+      label: "Tilde Team’s Meeting",
       sourceId: "google-calendar",
     },
   },
@@ -215,10 +215,10 @@ const pullRequestPreview = {
   author: { avatarUrl: null, login: "CatsJuice" },
   changedFiles: 147,
   deletions: 829,
-  href: "https://github.com/AFK-surf/Comma/pull/845",
+  href: "https://github.com/AFK-surf/Tilde/pull/845",
   kind: "github_pull_request" as const,
   number: 845,
-  repository: "AFK-surf/Comma",
+  repository: "AFK-surf/Tilde",
   state: "merged" as const,
   title: "feat(chat): add inline task elements",
   updatedAt: Date.now() - 8 * 24 * 60 * 60_000,
@@ -226,14 +226,14 @@ const pullRequestPreview = {
 
 const linearIssuePreview = {
   assignee: { avatarUrl: null, name: "alex" },
-  href: "https://linear.app/comma/issue/COMMA-143",
-  identifier: "COMMA-143",
+  href: "https://linear.app/tilde/issue/TILDE-143",
+  identifier: "TILDE-143",
   kind: "linear_issue" as const,
   priority: 2,
   priorityLabel: "High",
   project: "Launch",
   state: { color: "#f2c94c", name: "In Progress", type: "started" as const },
-  team: "COMMA",
+  team: "TILDE",
   title: "Fix onboarding crash on first launch",
   updatedAt: Date.now() - 3 * 60 * 60_000,
 };
@@ -241,7 +241,7 @@ const linearIssuePreview = {
 const notionPagePreview = {
   archived: false,
   createdAt: Date.now() - 21 * 24 * 60 * 60_000,
-  href: "https://www.notion.so/comma/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
+  href: "https://www.notion.so/tilde/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
   icon: "🗺️",
   kind: "notion_page" as const,
   parent: "database" as const,
@@ -267,7 +267,7 @@ const calendarEventPreview = {
 const slackMessagePreview = {
   author: { avatarUrl: null, name: "Dana Wu" },
   channel: { id: "C01234567", name: "eng-core" },
-  href: "https://comma-local.slack.com/archives/C01234567/p1786900000000000",
+  href: "https://tilde-local.slack.com/archives/C01234567/p1786900000000000",
   kind: "slack_message" as const,
   postedAt: Date.now() - 2 * 60 * 60_000,
   text: "Deploy is green — canary at 2% and holding. Rollout continues after lunch; ping me if the error budget moves.",
@@ -284,7 +284,7 @@ const driveFilePreview = {
 };
 
 // The rich previews the story core answers hovers with.
-const previewOf = (href: string): CommaRecommendationLinkPreview | undefined => {
+const previewOf = (href: string): TildeRecommendationLinkPreview | undefined => {
   const link = { href };
   {
     if (link.href.includes("linear.app/"))
@@ -380,7 +380,7 @@ export default {
     docs: {
       description: {
         component:
-          "Comma Center recommendation templates and rail composition. Card examples follow the Comma-App sidebar reference; the summary follows Figma node 929:13114.",
+          "Tilde Center recommendation templates and rail composition. Card examples follow the Tilde-App sidebar reference; the summary follows Figma node 929:13114.",
       },
     },
   },
@@ -445,7 +445,7 @@ export const LinkPreviews = {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://github.com/AFK-surf/Comma/pull/1003",
+                  href: "https://github.com/AFK-surf/Tilde/pull/1003",
                   label: "#1003",
                   sourceId: "github",
                 },
@@ -454,8 +454,8 @@ export const LinkPreviews = {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://linear.app/comma/issue/COMMA-143",
-                  label: "COMMA-143",
+                  href: "https://linear.app/tilde/issue/TILDE-143",
+                  label: "TILDE-143",
                   sourceId: "linear",
                 },
               },
@@ -463,7 +463,7 @@ export const LinkPreviews = {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://www.notion.so/comma/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
+                  href: "https://www.notion.so/tilde/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
                   label: "Q3 plan",
                   sourceId: "notion",
                 },
@@ -481,7 +481,7 @@ export const LinkPreviews = {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://comma-local.slack.com/archives/C01234567/p1786900000000000",
+                  href: "https://tilde-local.slack.com/archives/C01234567/p1786900000000000",
                   label: "the deploy update",
                   sourceId: "slack",
                 },

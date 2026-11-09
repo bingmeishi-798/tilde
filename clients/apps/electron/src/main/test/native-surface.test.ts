@@ -1,4 +1,4 @@
-import type { NativeInfo, NotchStatus, SurfaceList } from "@comma/native-bridge";
+import type { NativeInfo, NotchStatus, SurfaceList } from "@tilde/native-bridge";
 import { describe, expect, it, vi } from "vitest";
 import { NativeSurfaceService, NativeWindowCommandService } from "../modules/surfaces";
 

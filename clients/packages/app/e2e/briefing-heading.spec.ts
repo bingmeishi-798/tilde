@@ -71,11 +71,11 @@ function envelope() {
 async function openBriefing(page: import("@playwright/test").Page, baseUrl: string) {
   await installBrowserTestSession(page, {
     apiBaseUrl: baseUrl,
-    email: "briefing-heading@comma.local",
-    token: "comma_sess_briefing_heading",
+    email: "briefing-heading@tilde.local",
+    token: "tilde_sess_briefing_heading",
   });
   await page.route(
-    `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
+    `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
     async (route) => {
       if (route.request().method() === "GET") {
         await route.fulfill({ contentType: "application/json", json: envelope() });
@@ -95,7 +95,7 @@ test("adjacent briefing paragraphs render as separated blocks", async ({ page })
     await page.clock.setFixedTime(new Date("2026-08-27T09:15:00Z"));
     await openBriefing(page, stub.baseUrl);
 
-    const body = page.locator(".comma-recommendations-summary-body");
+    const body = page.locator(".tilde-recommendations-summary-body");
     await expect(body).toBeVisible();
 
     // Two authored blocks, not one run-together paragraph.
@@ -127,7 +127,7 @@ test("the briefing scroll area takes keyboard focus without the browser's focus 
     await openBriefing(page, stub.baseUrl);
 
     const viewport = page.locator(
-      ".comma-recommendations-scroll > .comma-scroll-area__viewport"
+      ".tilde-recommendations-scroll > .tilde-scroll-area__viewport"
     );
     await expect(viewport).toBeVisible();
 

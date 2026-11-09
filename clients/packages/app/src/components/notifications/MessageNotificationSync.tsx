@@ -1,4 +1,4 @@
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 

@@ -12,7 +12,7 @@ defmodule SalixAgent.TurnOutcome do
       "reply" => %{
         "type" => "object",
         "description" =>
-          "Optional current-source reply to send before settlement. Use the same disclosed IM or Comma operation and its provider params. A failed or refused send leaves the turn open.",
+          "Optional current-source reply to send before settlement. Use the same disclosed IM or Tilde operation and its provider params. A failed or refused send leaves the turn open.",
         "properties" => %{
           "tool" => %{"type" => "string"},
           "params" => %{"type" => "object"},

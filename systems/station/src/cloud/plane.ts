@@ -1,6 +1,6 @@
 // The station's control plane: what it is told by, and tells, whoever keeps its workspace (docs/cloud.md, "Control planes").
 // One shape for every provider (provider.ts): cloud.json and its changes, the presence socket, notices, traces, where
-// its releases are and which member credentials it takes. still.fail cloud's is what the station always did; Comma's
+// its releases are and which member credentials it takes. still.fail cloud's is what the station always did; Tilde's
 // speaks its contract (v1). The service (services.ts `ControlPlane`) follows cloud.json's provider, read anew at each
 // use, so a station enrolled elsewhere while it runs follows without a restart.
 import { Effect, Stream, type SubscriptionRef } from "effect";

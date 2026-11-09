@@ -1,6 +1,6 @@
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useEffect, useRef, useState } from "react";
-import { useCommaAppPreferences } from "../../commaAppPreferences";
+import { useTildeAppPreferences } from "../../tildeAppPreferences";
 import { useComputerUsePermissions } from "../../useComputerUsePermissions";
 import { permissionIds, type PermissionId } from "../onboardingSetup";
 
@@ -65,7 +65,7 @@ export function usePermissionsStepAvailable(): boolean {
  */
 export function usePermissionsStep(): PermissionsStep {
   const computerUse = useComputerUsePermissions(true);
-  const appPreferences = useCommaAppPreferences();
+  const appPreferences = useTildeAppPreferences();
   const available = computerUse.available && appPreferences.availability.notifications;
   const [pendingId, setPendingId] = useState<PermissionId>();
   const pendingGrant = useRef<{ id: PermissionId; opened: Promise<boolean> }>(
@@ -130,9 +130,9 @@ export function usePermissionsStep(): PermissionsStep {
       setPendingId(id);
       try {
         if (id === "notifications") {
-          // macOS asks the user itself while it has not asked about Comma yet.
+          // macOS asks the user itself while it has not asked about Tilde yet.
           // After a refusal only System Settings › Notifications can allow it,
-          // so that pane opens on Comma's own entry.
+          // so that pane opens on Tilde's own entry.
           if (systemNotificationsStatus === "undetermined") {
             // Still undetermined afterwards: macOS answered without asking.
             const status = await appPreferences.requestNotificationAuthorization();

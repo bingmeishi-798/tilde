@@ -33,7 +33,7 @@ defmodule SalixIM.IMIdentityAuditTest do
           "ok" => true,
           "bot_id" => "B-mat",
           "user_id" => "U-mat",
-          "user" => "comma-mat-bot",
+          "user" => "tilde-mat-bot",
           "team_id" => "T-mat",
           "team" => "Mat WS"
         })
@@ -157,12 +157,12 @@ defmodule SalixIM.IMIdentityAuditTest do
 
     assert {:ok, reused} = SalixIM.SlackMaterialization.materialize(tenant, group_id, attrs)
     assert reused["connect_id"] == legacy["connect_id"]
-    assert reused["bot_username"] == "comma-mat-bot"
+    assert reused["bot_username"] == "tilde-mat-bot"
 
     assert {:ok, stored} =
              SalixStore.CasRecord.get(Keys.ctl_im_connect(group_id, legacy["connect_id"]))
 
-    assert stored["bot_username"] == "comma-mat-bot"
+    assert stored["bot_username"] == "tilde-mat-bot"
   end
 
   test "certification judges the full physical address, never body claims",

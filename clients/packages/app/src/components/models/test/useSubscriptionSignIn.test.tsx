@@ -1,11 +1,11 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { useSubscriptionSignIn } from "../useSubscriptionSignIn";
 
-vi.mock("@comma/native-bridge", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@comma/native-bridge")>()),
+vi.mock("@tilde/native-bridge", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tilde/native-bridge")>()),
   getNativeBridge: () => ({ platform: "electron" }),
 }));
 

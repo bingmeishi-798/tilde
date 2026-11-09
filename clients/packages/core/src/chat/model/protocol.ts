@@ -1,9 +1,9 @@
-const COMMA_CONTEXT_MARKER = "[[comma-context]]";
-/** What follows it in a message is for the model alone: no page shows it (`stripCommaProtocolMarkers`). */
-export const COMMA_PROTOCOL_MARKER = "[[comma-protocol]]";
+const TILDE_CONTEXT_MARKER = "[[tilde-context]]";
+/** What follows it in a message is for the model alone: no page shows it (`stripTildeProtocolMarkers`). */
+export const TILDE_PROTOCOL_MARKER = "[[tilde-protocol]]";
 // A private fence is fail-closed: if transport truncation drops its closing
 // marker, everything from the opener to EOF remains non-display content.
-const COMMA_FENCE_PATTERN = /```comma:[\s\S]*?(?:```|$)/g;
+const TILDE_FENCE_PATTERN = /```tilde:[\s\S]*?(?:```|$)/g;
 const ATTACHED_FILE_LINE_PATTERN =
   /^- (.+?) \(workspace file: (\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+)\)$/;
 
@@ -81,17 +81,17 @@ export type AttachedText = {
   text: string;
 };
 
-export function stripCommaProtocolMarkers(text: string) {
-  return stripCommaProtocolMarkersPreservingWhitespace(text).trimEnd().trim();
+export function stripTildeProtocolMarkers(text: string) {
+  return stripTildeProtocolMarkersPreservingWhitespace(text).trimEnd().trim();
 }
 
-export function stripCommaProtocolMarkersPreservingWhitespace(text: string) {
-  const beforeProtocol = text.split(COMMA_PROTOCOL_MARKER)[0] ?? "";
-  return beforeProtocol.replace(COMMA_FENCE_PATTERN, "");
+export function stripTildeProtocolMarkersPreservingWhitespace(text: string) {
+  const beforeProtocol = text.split(TILDE_PROTOCOL_MARKER)[0] ?? "";
+  return beforeProtocol.replace(TILDE_FENCE_PATTERN, "");
 }
 
-export function isCommaContextMessage(text: string) {
-  return text.trimStart().startsWith(COMMA_CONTEXT_MARKER);
+export function isTildeContextMessage(text: string) {
+  return text.trimStart().startsWith(TILDE_CONTEXT_MARKER);
 }
 
 export function composeMessageWithAttachments(

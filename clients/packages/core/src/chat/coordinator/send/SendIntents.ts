@@ -4,10 +4,10 @@ import type {
   ChatLeasedBeginSendIntentInput,
   ChatLeasedSendInput,
   ChatTarget,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { Effect } from "effect";
 import { ChatError } from "../../api";
-import type { CommaGroupFile } from "../../../comma/api-schemas";
+import type { TildeGroupFile } from "../../../tilde/api-schemas";
 import type { AttachmentUploadInput } from "../../model/conversationChannel";
 import type { ChatEntries } from "../entries/ChatEntries";
 import { chatKey } from "../entries/chatEntry";
@@ -88,7 +88,7 @@ export class SendIntents {
   uploadDetached(
     groupId: string,
     file: AttachmentUploadInput
-  ): Effect.Effect<CommaGroupFile, Error> {
+  ): Effect.Effect<TildeGroupFile, Error> {
     return Effect.suspend(() => {
       const boundary = this.#entries.openBoundary();
       boundary.assertCurrent();

@@ -3,7 +3,7 @@ import {
   scheduleLayoutRead,
   type CancelUiTimer,
   type LayoutRead,
-} from "@comma/ui/clock";
+} from "@tilde/ui/clock";
 
 /**
  * Reads a laid-out bubble: whether its content overflows the clamp, and the
@@ -35,7 +35,7 @@ function readBubbleBlock(bubble: HTMLElement, content: HTMLElement) {
     Number.parseFloat(bubbleStyle.paddingBottom);
   const contentBlockSize = content.scrollHeight;
   const collapsedBlockSize = Number.parseFloat(
-    bubbleStyle.getPropertyValue("--comma-chat-user-bubble-collapsed-block-size")
+    bubbleStyle.getPropertyValue("--tilde-chat-user-bubble-collapsed-block-size")
   );
   return {
     contentBlockSize,
@@ -76,7 +76,7 @@ export function setUserBubbleExpandedSize(
   blockSize = content.scrollHeight
 ) {
   content.style.setProperty(
-    "--comma-chat-user-bubble-expanded-block-size",
+    "--tilde-chat-user-bubble-expanded-block-size",
     `${blockSize}px`
   );
 }

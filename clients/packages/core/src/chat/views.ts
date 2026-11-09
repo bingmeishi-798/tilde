@@ -19,14 +19,14 @@ import {
   type ChatPickAttachmentsResult,
   type ChatRetainInput,
   type ConversationProjection,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import {
   CoreError,
   type Call,
   type ClientId,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Deferred, Effect, Exit, Fiber } from "effect";
 import { z } from "zod";
 import type { ChatSessionIdentity, ChatViewValue } from "../contract.ts";

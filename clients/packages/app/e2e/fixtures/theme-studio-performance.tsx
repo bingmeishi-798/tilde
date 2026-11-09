@@ -1,26 +1,26 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import {
-  CommaWebClientSettingsProvider,
-  CommaClientSettingsI18nProvider,
-} from "../../src/components/commaClientSettings";
-import { CommaAppearanceProvider } from "../../src/components/commaAppearance";
+  TildeWebClientSettingsProvider,
+  TildeClientSettingsI18nProvider,
+} from "../../src/components/tildeClientSettings";
+import { TildeAppearanceProvider } from "../../src/components/tildeAppearance";
 import {
   CustomThemeStudio,
   ThemePicker,
-} from "../../src/components/commaCustomThemeStudio";
+} from "../../src/components/tildeCustomThemeStudio";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 
 function Fixture() {
   const [open, setOpen] = useState(true);
   const picker = new URLSearchParams(location.search).has("picker");
   return (
-    <CommaWebClientSettingsProvider>
-      <CommaClientSettingsI18nProvider>
-        <CommaAppearanceProvider>
+    <TildeWebClientSettingsProvider>
+      <TildeClientSettingsI18nProvider>
+        <TildeAppearanceProvider>
           {!picker && (
             <button type="button" onClick={() => setOpen((current) => !current)}>
               {open ? "Close studio" : "Open studio"}
@@ -29,9 +29,9 @@ function Fixture() {
           <div style={{ width: "min(400px, calc(100vw - 80px))", margin: 40 }}>
             {picker ? <ThemePicker /> : open ? <CustomThemeStudio /> : null}
           </div>
-        </CommaAppearanceProvider>
-      </CommaClientSettingsI18nProvider>
-    </CommaWebClientSettingsProvider>
+        </TildeAppearanceProvider>
+      </TildeClientSettingsI18nProvider>
+    </TildeWebClientSettingsProvider>
   );
 }
 

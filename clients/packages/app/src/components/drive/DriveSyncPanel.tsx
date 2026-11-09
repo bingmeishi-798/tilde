@@ -1,14 +1,14 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   CloudCheckIcon,
   CloudOffIcon,
   FolderOpenIcon,
   HistoryIcon,
-} from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
-import { menuSurfaceClasses } from "@comma/ui/components/menu";
-import { Toggle } from "@comma/ui/components/toggle";
+} from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
+import { menuSurfaceClasses } from "@tilde/ui/components/menu";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useState } from "react";
 import {
   Button as AriaButton,
@@ -41,7 +41,7 @@ export function DriveSyncPanel({
   onOpenHistory: () => void;
   onOpenLocally: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [open, setOpen] = useState(false);
 
   return (
@@ -92,7 +92,7 @@ export function DriveSyncPanel({
             </p>
           </div>
           <div className="flex items-center gap-lg rounded-md bg-quaternary px-lg py-md">
-            <span className="comma-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
+            <span className="tilde-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
               {enabled ? <CloudCheckIcon /> : <CloudOffIcon />}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
@@ -118,7 +118,7 @@ export function DriveSyncPanel({
             />
           </div>
           <div className="flex items-center gap-lg px-lg">
-            <span className="comma-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
+            <span className="tilde-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
               <FolderOpenIcon />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
@@ -139,7 +139,7 @@ export function DriveSyncPanel({
             </Button>
           </div>
           <div className="flex items-center gap-lg px-lg">
-            <span className="comma-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
+            <span className="tilde-icon-slot flex size-2xl shrink-0 items-center justify-center text-quaternary [&_svg]:size-full">
               <HistoryIcon />
             </span>
             <span className="min-w-0 flex-1 text-sm font-medium text-primary">

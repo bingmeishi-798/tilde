@@ -15,7 +15,7 @@
  * configured API origin — the URL never contributes a destination.
  */
 
-export const oauthResumeStorageKey = "comma.oauth_resume_handle";
+export const oauthResumeStorageKey = "tilde.oauth_resume_handle";
 
 const oauthHandleParam = "oauth_handle";
 

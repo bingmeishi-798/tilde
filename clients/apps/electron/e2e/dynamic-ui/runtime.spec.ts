@@ -99,15 +99,15 @@ test.beforeAll(async () => {
       // No quit sequence of its own: Node's exit is its finished close.
       process.on('exit',()=>fs.writeSync(1,${JSON.stringify(`${MAIN_SHUTDOWN_COMPLETE_LINE}\n`)}));
       // Startup milestones in a file, so a launch that never shows its window says how far it got.
-      const report=(line)=>fs.appendFileSync(process.env.COMMA_UI_FIXTURE_LOG,line+'\\n');
+      const report=(line)=>fs.appendFileSync(process.env.TILDE_UI_FIXTURE_LOG,line+'\\n');
       process.on('unhandledRejection',(error)=>report('startup failed: '+(error&&error.stack||error)));
       app.on('child-process-gone',(_event,details)=>report('child process gone: '+details.type+' '+details.reason+' '+details.exitCode));
-      protocol.registerSchemesAsPrivileged([{scheme:'comma-ui',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
+      protocol.registerSchemesAsPrivileged([{scheme:'tilde-ui',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
       app.whenReady().then(async()=>{
         report('ready');
-        protocol.handle('comma-ui', request=>new Response(fs.readFileSync(${JSON.stringify(join(output, "runtime.html"))}),{headers:{'content-type':'text/html','content-security-policy':${JSON.stringify(dynamicUiCsp)}}}));
+        protocol.handle('tilde-ui', request=>new Response(fs.readFileSync(${JSON.stringify(join(output, "runtime.html"))}),{headers:{'content-type':'text/html','content-security-policy':${JSON.stringify(dynamicUiCsp)}}}));
         installSessionSecurity(session.defaultSession);installDynamicUiNetworkSecurity(session.defaultSession);
-        // Shown, as Comma's windows are: a hidden window stops sending the
+        // Shown, as Tilde's windows are: a hidden window stops sending the
         // compositor's hit-test data, so input meant for the moved widget frame
         // (its own process) is routed by stale regions and never reaches it.
         const window=new BrowserWindow({show:true,webPreferences:{backgroundThrottling:false,sandbox:true,contextIsolation:true,nodeIntegration:false,preload:${JSON.stringify(join(output, "preload.cjs"))}}});
@@ -127,7 +127,7 @@ test.beforeAll(async () => {
 });
 
 test.beforeEach(async () => {
-  directory = await electronTestDirectory("comma-ui-test-");
+  directory = await electronTestDirectory("tilde-ui-test-");
   requests = [];
   server = await startElectronTestServer((request, response) => {
     requests.push(request.url ?? "");
@@ -146,7 +146,7 @@ async function launch(main?: ElectronMainSetup) {
     args: [join(built, "main.cjs")],
     env: {
       ...(process.env as Record<string, string>),
-      COMMA_UI_FIXTURE_LOG: join(directory, "fixture.log"),
+      TILDE_UI_FIXTURE_LOG: join(directory, "fixture.log"),
     },
     main,
   });
@@ -198,7 +198,7 @@ async function mount(
         const frame = document.querySelector("iframe")!;
         if (
           event.source !== frame.contentWindow ||
-          event.data?.type !== "comma-ui:ready"
+          event.data?.type !== "tilde-ui:ready"
         )
           return;
         const channel = new MessageChannel();
@@ -211,7 +211,7 @@ async function mount(
         channel.port1.start();
         frame.contentWindow!.postMessage(
           {
-            type: "comma-ui:init",
+            type: "tilde-ui:init",
             payload: {
               version: 1,
               html,
@@ -229,7 +229,7 @@ async function mount(
       });
       const frame = document.createElement("iframe");
       frame.sandbox.add("allow-scripts");
-      frame.src = "comma-ui://runtime/";
+      frame.src = "tilde-ui://runtime/";
       frame.style.width = "300px";
       frame.style.border = "0";
       (slot ? document.querySelector(slot)! : document.body).append(frame);
@@ -264,7 +264,7 @@ test("loads HTTPS presentation resources while external scripts stay inside the 
           return new Response(
             `
         globalThis.libraryValue = typeof document + ':' + typeof Worker;
-        fetch('https://widget.test/forbidden').then(()=>comma.text('result','LEAK'),()=>comma.text('result',libraryValue));
+        fetch('https://widget.test/forbidden').then(()=>tilde.text('result','LEAK'),()=>tilde.text('result',libraryValue));
       `,
             {
               headers: {
@@ -362,8 +362,8 @@ test("loads declared HTTPS resources but blocks dependency and authored script e
             }
             return blocked === 2;
           };
-          comma.request('dependency:' + probeImports('dependency-private'));
-          comma.text("result",typeof document);
+          tilde.request('dependency:' + probeImports('dependency-private'));
+          tilde.text("result",typeof document);
         `);
       return;
     }
@@ -380,8 +380,8 @@ test("loads declared HTTPS resources but blocks dependency and authored script e
       sameSite: "no_restriction",
     });
     await mount(
-      `comma.request('authored:' + probeImports(comma.data.city));
-       comma.on('secret', 'input', event => comma.request('input:' + probeImports(event.value)));`,
+      `tilde.request('authored:' + probeImports(tilde.data.city));
+       tilde.on('secret', 'input', event => tilde.request('input:' + probeImports(event.value)));`,
       `<link rel="stylesheet" href="${origin}/style"><script src="${origin}/script"></script><img id="photo" src="${origin}/redirect" alt="Image"><img src="${origin}/downgrade" alt="Blocked"><p id="result">Loading</p><input id="secret" type="text">`
     );
     await expect(page.frameLocator("iframe").locator("#result")).toHaveText(
@@ -466,13 +466,13 @@ test("bounds simultaneous resource loading without blocking the chat", async () 
 // e2e/app-shell/dynamic-ui-runtime.chromium.test.ts.)
 test("the widget frame has no native bridge or preload", async () => {
   await launch();
-  await mount("comma.text('result', comma.data.city);");
+  await mount("tilde.text('result', tilde.data.city);");
   await expect(page.frameLocator("iframe").locator("#result")).toHaveText("Singapore");
   expect(
     await page.frames()[1]!.evaluate(() => ({
-      bridge: typeof (window as unknown as { commaNative?: unknown }).commaNative,
-      preload: typeof (window as unknown as { __commaNativePreload?: unknown })
-        .__commaNativePreload,
+      bridge: typeof (window as unknown as { tildeNative?: unknown }).tildeNative,
+      preload: typeof (window as unknown as { __tildeNativePreload?: unknown })
+        .__tildeNativePreload,
     }))
   ).toEqual({ bridge: "undefined", preload: "undefined" });
 });
@@ -494,12 +494,12 @@ test("terminates a stuck worker and keeps the transcript responsive", async () =
 // Main refuses the widget frame's own navigation (installWindowSecurity).
 test("the widget frame cannot navigate itself away", async () => {
   await launch();
-  await mount("comma.text('result', comma.data.city);");
+  await mount("tilde.text('result', tilde.data.city);");
   await expect(page.frameLocator("iframe").locator("#result")).toHaveText("Singapore");
   await page.frames()[1]!.evaluate((url) => {
     location.href = url;
   }, target);
-  expect(page.frames()[1]!.url()).toBe("comma-ui://runtime/");
+  expect(page.frames()[1]!.url()).toBe("tilde-ui://runtime/");
   expect(requests).toEqual([]);
 });
 
@@ -511,7 +511,7 @@ test("the widget frame cannot navigate itself away", async () => {
 test("a trusted click reaches the widget in its own process once it has drawn", async () => {
   await launch();
   await mount(
-    "let n=0; comma.on('add','click',()=>comma.text('count',String(++n)));",
+    "let n=0; tilde.on('add','click',()=>tilde.text('count',String(++n)));",
     '<section class="card"><strong id="count" class="metric">0</strong><button id="add">Add</button></section>'
   );
   const frame = page.frameLocator("iframe");

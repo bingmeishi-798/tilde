@@ -1,7 +1,7 @@
-import { HostError } from "@comma/core-kernel";
-import { CoreClient, type Opener } from "@comma/core-kernel/client";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient, type Opener } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
-import type { ChatRuntimeSnapshot } from "@comma/chat-contract";
+import type { ChatRuntimeSnapshot } from "@tilde/chat-contract";
 import type { Core } from "../../src/core.ts";
 import type { ChatPickAnswer } from "../../src/host.ts";
 import { FakeDesktop } from "../../src/testing/fake-desktop.ts";
@@ -13,8 +13,8 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
-const files = "/v1/comma/groups/grp_1/files";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
+const files = "/v1/tilde/groups/grp_1/files";
 const ref = `lfi1_${"A".repeat(43)}`;
 
 /** A channel whose loss the test says (`lose`): the window's client hears its core's process went. */
@@ -34,7 +34,7 @@ function setup(host = new FakeHost(), withDesktop = true) {
   if (withDesktop) host.desktop = desktop;
   host.api
     .onStream(`${base}/events`)
-    .onStream("/v1/comma/groups/grp_1/conversations/events");
+    .onStream("/v1/tilde/groups/grp_1/conversations/events");
   host.api.on("GET", base, {
     group_id: "grp_1",
     id: "cnv_1",
@@ -160,7 +160,7 @@ describe("a window's file pick", () => {
       })
     ).toEqual({ error: "local_file_unavailable" });
     expect(
-      t.host.api.seen("POST", "/v1/comma/workspaces/wsp_1/local-file-refs")
+      t.host.api.seen("POST", "/v1/tilde/workspaces/wsp_1/local-file-refs")
     ).toEqual([]);
 
     answer({

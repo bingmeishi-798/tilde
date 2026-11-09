@@ -1,24 +1,24 @@
 defmodule SalixIM.Release do
   @moduledoc """
-  Release-native maintenance entrypoints for `bin/comma eval` — the
+  Release-native maintenance entrypoints for `bin/tilde eval` — the
   production runtime image ships the OTP release only (no Mix), and the
   identity-audit maintenance window asserts "no writers". Audit and flat-state
   cutover start only `:salix_store`. Legacy conversation cutover additionally
   starts a local Registry + owner fleet with recovery wake disabled; it never
   starts the `:salix_im` application, provider runtime, recovery scanner, or web.
 
-      bin/comma eval 'SalixIM.Release.identity_audit()'
-      bin/comma eval 'SalixIM.Release.identity_audit(fix: true, confirm_no_writers: true)'
-      bin/comma eval 'SalixIM.Release.identity_audit(assert_clean: true)'
-      bin/comma eval 'SalixIM.Release.migrate_conversation_storage(confirm_no_writers: true)'
-      bin/comma eval 'SalixIM.Release.migrate_conversation_participant_states(confirm_no_writers: true)'
-      bin/comma eval 'SalixIM.Release.migrate_conversation_pins(confirm_no_writers: true)'
-      bin/comma eval 'SalixIM.Release.migrate_task_statuses(confirm_no_writers: true)'
-      bin/comma eval 'SalixIM.Release.migrate_participant_notification_filters(confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.identity_audit()'
+      bin/tilde eval 'SalixIM.Release.identity_audit(fix: true, confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.identity_audit(assert_clean: true)'
+      bin/tilde eval 'SalixIM.Release.migrate_conversation_storage(confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.migrate_conversation_participant_states(confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.migrate_conversation_pins(confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.migrate_task_statuses(confirm_no_writers: true)'
+      bin/tilde eval 'SalixIM.Release.migrate_participant_notification_filters(confirm_no_writers: true)'
 
   `eval` runs the release config providers (runtime.exs → config.json)
   before this code, so the S3 backend is fully configured. Failures
-  raise, which `bin/comma eval` surfaces as a nonzero exit for the
+  raise, which `bin/tilde eval` surfaces as a nonzero exit for the
   runbook's gate steps — `assert_clean: true` makes a read-only audit
   itself a GATE: any deprecated key (or unsettled duplicate group)
   raises, so "re-audit clean" is an enforced exit status, not prose.
@@ -243,7 +243,7 @@ defmodule SalixIM.Release do
   end
 
   @doc """
-  The "re-audit clean" gate: raises (→ nonzero `bin/comma eval` exit)
+  The "re-audit clean" gate: raises (→ nonzero `bin/tilde eval` exit)
   while ANY deprecated key, unsettled duplicate group, or misaddressed
   canonical record remains — a misaddressed record is exactly the state
   the mutation path refuses to touch (round-12), so a corpus carrying

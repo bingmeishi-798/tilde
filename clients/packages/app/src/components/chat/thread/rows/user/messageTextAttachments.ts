@@ -1,5 +1,5 @@
-import type { ChatAttachment } from "@comma/core/chat";
-import { isImageAttachment } from "@comma/core/chat";
+import type { ChatAttachment } from "@tilde/core/chat";
+import { isImageAttachment } from "@tilde/core/chat";
 
 export function textAttachmentsToPills(
   attachments: { name: string; path: string }[]

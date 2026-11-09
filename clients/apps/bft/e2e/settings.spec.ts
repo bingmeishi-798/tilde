@@ -772,7 +772,7 @@ test("X app setup shows deployment settings and saves write-only client credenti
     configured: false,
     setup_href: "https://console.x.com",
     setup_config: {
-      app_name: "Comma Bridge for Teams",
+      app_name: "Tilde Bridge for Teams",
       callback_url: "https://salix.example/v1/oauth/x/callback",
       website_url: "https://bft.example",
     },

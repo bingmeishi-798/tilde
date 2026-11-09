@@ -39,16 +39,16 @@ test("a page over Home keeps Home as it was and out of reach", async ({ page }) 
     await page.setViewportSize({ width: 1600, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-retention@comma.local",
-      token: "comma_sess_home_retention",
+      email: "home-retention@tilde.local",
+      token: "tilde_sess_home_retention",
     });
     await page.goto("/");
-    const home = page.locator(".comma-home-chat");
+    const home = page.locator(".tilde-home-chat");
     await expect(
       home.locator('[data-message-id="retention-assistant-11"]')
     ).toBeVisible();
     // The reader scrolls back, which ends the thread's follow of its tail.
-    const viewport = home.locator(".comma-chat-scroll-viewport");
+    const viewport = home.locator(".tilde-chat-scroll-viewport");
     await viewport.evaluate((element) => {
       (window as unknown as { scrolled: Promise<number> }).scrolled = new Promise(
         (resolve) =>
@@ -65,7 +65,7 @@ test("a page over Home keeps Home as it was and out of reach", async ({ page }) 
     expect(scrollTop).toBeGreaterThan(0);
     const card = page
       .getByTestId("home-tasks-rail")
-      .locator(".comma-home-tasks-item")
+      .locator(".tilde-home-tasks-item")
       .first();
     await expect(card).toBeVisible();
     const cardElement = await card.elementHandle();

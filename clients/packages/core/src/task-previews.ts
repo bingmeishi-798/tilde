@@ -3,10 +3,10 @@
 // 404) is `revoked`; another failure is kept for nothing, so the next card asks again.
 //
 // Bounds: one read in flight per task; at most 128 tasks kept (the least recently shown go first, never one shown now).
-import type { CoreError, Topic, Value } from "@comma/core-kernel";
+import type { CoreError, Topic, Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
-import { commaConversationPreviewSchema } from "./comma/api-schemas.ts";
+import { tildeConversationPreviewSchema } from "./tilde/api-schemas.ts";
 import type { TaskPreviewValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -78,8 +78,8 @@ export class TaskPreviews {
         .request(
           account.value,
           "GET",
-          `${route`/v1/comma/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`}/preview`,
-          commaConversationPreviewSchema
+          `${route`/v1/tilde/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`}/preview`,
+          tildeConversationPreviewSchema
         )
         .pipe(Effect.result);
       const now = ctx.now();

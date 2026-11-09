@@ -41,7 +41,7 @@ import {
 import { makeSearchModel, type SearchModel } from "./adminSearch";
 import { localDateTime } from "./adminUi";
 import { canApplyCredits } from "./UserWorkspaceBillingModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export type CatalogState =
   | { readonly status: "loading" }

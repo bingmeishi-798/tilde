@@ -1,11 +1,11 @@
 import {
-  type CommaLocale,
+  type TildeLocale,
   formatDate,
   formatDateRange,
   formatNumber,
   formatRelativeDate,
-} from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   CircleCheckIcon,
   CircleDashedIcon,
@@ -16,10 +16,10 @@ import {
   PullRequestClosedIcon,
   PullRequestIcon,
   PuzzleIcon,
-} from "@comma/ui/components/icons";
-import { resolveProviderBrandLogo } from "@comma/ui/components/provider-brand-logos";
+} from "@tilde/ui/components/icons";
+import { resolveProviderBrandLogo } from "@tilde/ui/components/provider-brand-logos";
 import { type ReactNode, useEffect, useState } from "react";
-import type { CommaRecommendationLinkPreview } from "@comma/core/api-schemas";
+import type { TildeRecommendationLinkPreview } from "@tilde/core/api-schemas";
 import { loadRecommendationMedia } from "../recommendations/recommendationMedia";
 
 // One card language for every rich link (Figma 1211-13555 … 1211-13953): a
@@ -30,7 +30,7 @@ import { loadRecommendationMedia } from "../recommendations/recommendationMedia"
 // so the cards only ever depend on the preview payload plus a structural
 // source descriptor, never on rail state.
 
-export type { CommaRecommendationLinkPreview };
+export type { TildeRecommendationLinkPreview };
 
 /**
  * The slice of a connected source the cards actually read.
@@ -45,27 +45,27 @@ export type LinkPreviewSourceLike = {
 };
 
 export type PullRequestPreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "github_pull_request" }
 >;
 export type LinearIssuePreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "linear_issue" }
 >;
 export type NotionPagePreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "notion_page" }
 >;
 export type CalendarEventPreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "google_calendar_event" }
 >;
 export type SlackMessagePreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "slack_message" }
 >;
 export type DriveFilePreview = Extract<
-  CommaRecommendationLinkPreview,
+  TildeRecommendationLinkPreview,
   { kind: "google_drive_file" }
 >;
 
@@ -73,7 +73,7 @@ export function LinkPreviewCard({
   preview,
   source,
 }: {
-  preview: CommaRecommendationLinkPreview;
+  preview: TildeRecommendationLinkPreview;
   source?: LinkPreviewSourceLike | undefined;
 }) {
   switch (preview.kind) {
@@ -99,23 +99,23 @@ function OutlookPreviewCard({
   preview,
 }: {
   preview: Extract<
-    CommaRecommendationLinkPreview,
+    TildeRecommendationLinkPreview,
     { kind: "outlook_message" | "outlook_event" }
   >;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   return (
     <LinkCard kind={preview.kind}>
-      <div className="comma-recommendation-link-card-stack">
-        <span className="comma-recommendation-link-card-title">{preview.title}</span>
+      <div className="tilde-recommendation-link-card-stack">
+        <span className="tilde-recommendation-link-card-title">{preview.title}</span>
         {preview.sender ? (
-          <span className="comma-recommendation-link-card-detail">
+          <span className="tilde-recommendation-link-card-detail">
             {preview.sender}
           </span>
         ) : null}
         {preview.startsAt === null ? null : (
           <time
-            className="comma-recommendation-link-card-detail"
+            className="tilde-recommendation-link-card-detail"
             dateTime={new Date(preview.startsAt).toISOString()}
           >
             {formatDate(preview.startsAt, locale, {
@@ -128,7 +128,7 @@ function OutlookPreviewCard({
           </time>
         )}
         {preview.excerpt ? (
-          <span className="comma-recommendation-link-card-detail">
+          <span className="tilde-recommendation-link-card-detail">
             {preview.excerpt}
           </span>
         ) : null}
@@ -142,11 +142,11 @@ function LinkCard({
   kind,
 }: {
   children: ReactNode;
-  kind: CommaRecommendationLinkPreview["kind"];
+  kind: TildeRecommendationLinkPreview["kind"];
 }) {
   return (
     <div
-      className="comma-recommendation-link-card"
+      className="tilde-recommendation-link-card"
       data-kind={kind}
       data-testid="recommendation-link-card"
     >
@@ -157,11 +157,11 @@ function LinkCard({
 
 // Relative only within today ("6h ago", "in 5h"), then "yesterday" /
 // "tomorrow", then the plain date.
-function LinkCardTime({ at, locale }: { at: number | null; locale: CommaLocale }) {
+function LinkCardTime({ at, locale }: { at: number | null; locale: TildeLocale }) {
   if (at === null) return null;
   return (
     <time
-      className="comma-recommendation-link-card-time"
+      className="tilde-recommendation-link-card-time"
       dateTime={new Date(at).toISOString()}
     >
       {formatRelativeDate(at, locale)}
@@ -181,8 +181,8 @@ function LinkCardState({
   state: string;
 }) {
   return (
-    <span className="comma-recommendation-link-card-state" data-state={state}>
-      <span aria-hidden="true" className="comma-recommendation-link-card-state-icon">
+    <span className="tilde-recommendation-link-card-state" data-state={state}>
+      <span aria-hidden="true" className="tilde-recommendation-link-card-state-icon">
         {icon}
       </span>
       {children}
@@ -193,7 +193,7 @@ function LinkCardState({
 function LinkCardChip({ children, tone }: { children: ReactNode; tone?: "diff" }) {
   return (
     <span
-      className="comma-recommendation-link-card-chip"
+      className="tilde-recommendation-link-card-chip"
       {...(tone ? { "data-tone": tone } : {})}
     >
       {children}
@@ -220,25 +220,25 @@ function LinkCardPerson({
   const safeAvatarUrl = useLinkPreviewMediaUrl(avatarUrl ?? undefined);
   return (
     <span
-      className="comma-recommendation-link-card-person"
+      className="tilde-recommendation-link-card-person"
       title={title}
       {...(gap ? { "data-gap": gap } : {})}
     >
       {source ? (
-        <span aria-hidden="true" className="comma-recommendation-link-card-mark">
+        <span aria-hidden="true" className="tilde-recommendation-link-card-mark">
           <LinkProviderIcon source={source} />
         </span>
       ) : null}
       {safeAvatarUrl ? (
         <img
           alt=""
-          className="comma-recommendation-link-card-avatar"
+          className="tilde-recommendation-link-card-avatar"
           src={safeAvatarUrl}
         />
       ) : (
-        <span aria-hidden="true" className="comma-recommendation-link-card-avatar" />
+        <span aria-hidden="true" className="tilde-recommendation-link-card-avatar" />
       )}
-      <span className="comma-recommendation-link-card-person-name">{name}</span>
+      <span className="tilde-recommendation-link-card-person-name">{name}</span>
     </span>
   );
 }
@@ -257,8 +257,8 @@ function PullRequestPreviewCard({
   preview: PullRequestPreview;
   source: LinkPreviewSourceLike | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const Icon = pullRequestStateIcons[preview.state];
   const stateLabel = {
     closed: messages.recommendations_pr_state_closed(),
@@ -271,19 +271,19 @@ function PullRequestPreviewCard({
 
   return (
     <LinkCard kind="github_pull_request">
-      <div className="comma-recommendation-link-card-meta">
+      <div className="tilde-recommendation-link-card-meta">
         <LinkCardState icon={<Icon />} state={preview.state}>
           {stateLabel}
         </LinkCardState>
-        <span className="comma-recommendation-link-card-ref">
+        <span className="tilde-recommendation-link-card-ref">
           {preview.repository} #{preview.number}
         </span>
         <LinkCardTime at={preview.updatedAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-title">{preview.title}</span>
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-title">{preview.title}</span>
         {preview.author || hasChips ? (
-          <div className="comma-recommendation-link-card-facts">
+          <div className="tilde-recommendation-link-card-facts">
             {preview.author ? (
               <LinkCardPerson
                 avatarUrl={preview.author.avatarUrl}
@@ -295,7 +295,7 @@ function PullRequestPreviewCard({
               />
             ) : null}
             {hasChips ? (
-              <span className="comma-recommendation-link-card-chips">
+              <span className="tilde-recommendation-link-card-chips">
                 {hasDiff ? (
                   <LinkCardChip tone="diff">
                     <span data-tone="additions">
@@ -354,30 +354,30 @@ function LinearIssuePreviewCard({
   preview: LinearIssuePreview;
   source: LinkPreviewSourceLike | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const showPriority = preview.priorityLabel !== null && (preview.priority ?? 0) > 0;
   const stateKey = preview.state ? linearStateKey(preview.state) : undefined;
   const StateIcon = stateKey ? linearStateIcons[stateKey] : undefined;
 
   return (
     <LinkCard kind="linear_issue">
-      <div className="comma-recommendation-link-card-meta">
+      <div className="tilde-recommendation-link-card-meta">
         {preview.state && stateKey && StateIcon ? (
           <LinkCardState icon={<StateIcon />} state={stateKey}>
             {preview.state.name}
           </LinkCardState>
         ) : null}
-        <span className="comma-recommendation-link-card-ref">
+        <span className="tilde-recommendation-link-card-ref">
           {preview.identifier}
           {preview.project ? ` · ${preview.project}` : ""}
         </span>
         <LinkCardTime at={preview.updatedAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-title">{preview.title}</span>
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-title">{preview.title}</span>
         {preview.assignee || showPriority ? (
-          <div className="comma-recommendation-link-card-facts">
+          <div className="tilde-recommendation-link-card-facts">
             {preview.assignee ? (
               <LinkCardPerson
                 avatarUrl={preview.assignee.avatarUrl}
@@ -389,7 +389,7 @@ function LinearIssuePreviewCard({
               />
             ) : null}
             {showPriority ? (
-              <span className="comma-recommendation-link-card-chips">
+              <span className="tilde-recommendation-link-card-chips">
                 <LinkCardChip>{preview.priorityLabel}</LinkCardChip>
               </span>
             ) : null}
@@ -407,8 +407,8 @@ function NotionPagePreviewCard({
   preview: NotionPagePreview;
   source: LinkPreviewSourceLike | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const parentLabel = {
     database: messages.recommendations_notion_database_page(),
     page: messages.recommendations_notion_subpage(),
@@ -417,27 +417,27 @@ function NotionPagePreviewCard({
 
   return (
     <LinkCard kind="notion_page">
-      <div className="comma-recommendation-link-card-meta">
-        <span aria-hidden="true" className="comma-recommendation-link-card-mark">
+      <div className="tilde-recommendation-link-card-meta">
+        <span aria-hidden="true" className="tilde-recommendation-link-card-mark">
           <LinkProviderIcon source={source} />
         </span>
-        <span className="comma-recommendation-link-card-ref">
+        <span className="tilde-recommendation-link-card-ref">
           {source?.appName ?? "Notion"} · {parentLabel}
         </span>
         <LinkCardTime at={preview.updatedAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-title">
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-title">
           {preview.icon ? (
-            <span aria-hidden="true" className="comma-recommendation-link-card-emoji">
+            <span aria-hidden="true" className="tilde-recommendation-link-card-emoji">
               {preview.icon}
             </span>
           ) : null}
           {preview.title}
         </span>
         {preview.archived ? (
-          <div className="comma-recommendation-link-card-facts">
-            <span className="comma-recommendation-link-card-chips">
+          <div className="tilde-recommendation-link-card-facts">
+            <span className="tilde-recommendation-link-card-chips">
               <LinkCardChip>{messages.recommendations_notion_archived()}</LinkCardChip>
             </span>
           </div>
@@ -448,8 +448,8 @@ function NotionPagePreviewCard({
 }
 
 function CalendarEventPreviewCard({ preview }: { preview: CalendarEventPreview }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const statusLabel = {
     cancelled: messages.recommendations_event_status_cancelled(),
     confirmed: messages.recommendations_event_status_confirmed(),
@@ -465,19 +465,19 @@ function CalendarEventPreviewCard({ preview }: { preview: CalendarEventPreview }
   // range, then the organizer.
   return (
     <LinkCard kind="google_calendar_event">
-      <div className="comma-recommendation-link-card-meta">
+      <div className="tilde-recommendation-link-card-meta">
         <span
-          className="comma-recommendation-link-card-state"
+          className="tilde-recommendation-link-card-state"
           data-state={preview.status}
         >
           {statusLabel}
         </span>
         <LinkCardTime at={preview.startsAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-stack">
-        <span className="comma-recommendation-link-card-title">{preview.title}</span>
+      <div className="tilde-recommendation-link-card-stack">
+        <span className="tilde-recommendation-link-card-title">{preview.title}</span>
         {when ? (
-          <span className="comma-recommendation-link-card-detail">{when}</span>
+          <span className="tilde-recommendation-link-card-detail">{when}</span>
         ) : null}
       </div>
       {preview.organizer ? (
@@ -504,24 +504,24 @@ function SlackMessagePreviewCard({
   preview: SlackMessagePreview;
   source: LinkPreviewSourceLike | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
 
   return (
     <LinkCard kind="slack_message">
-      <div className="comma-recommendation-link-card-meta">
-        <span aria-hidden="true" className="comma-recommendation-link-card-mark">
+      <div className="tilde-recommendation-link-card-meta">
+        <span aria-hidden="true" className="tilde-recommendation-link-card-mark">
           <LinkProviderIcon source={source} />
         </span>
-        <span className="comma-recommendation-link-card-ref">
+        <span className="tilde-recommendation-link-card-ref">
           #{preview.channel.name ?? preview.channel.id}
         </span>
         <LinkCardTime at={preview.postedAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-excerpt">{preview.text}</span>
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-excerpt">{preview.text}</span>
         {preview.author ? (
-          <div className="comma-recommendation-link-card-facts">
+          <div className="tilde-recommendation-link-card-facts">
             <LinkCardPerson
               avatarUrl={preview.author.avatarUrl}
               gap="sm"
@@ -547,8 +547,8 @@ function DriveFilePreviewCard({
   preview: DriveFilePreview;
   source: LinkPreviewSourceLike | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const kindLabel = {
     document: messages.recommendations_drive_kind_document(),
     file: messages.recommendations_drive_kind_file(),
@@ -561,17 +561,17 @@ function DriveFilePreviewCard({
 
   return (
     <LinkCard kind="google_drive_file">
-      <div className="comma-recommendation-link-card-meta">
-        <span aria-hidden="true" className="comma-recommendation-link-card-mark">
+      <div className="tilde-recommendation-link-card-meta">
+        <span aria-hidden="true" className="tilde-recommendation-link-card-mark">
           <LinkProviderIcon source={source} />
         </span>
-        <span className="comma-recommendation-link-card-ref">{kindLabel}</span>
+        <span className="tilde-recommendation-link-card-ref">{kindLabel}</span>
         <LinkCardTime at={preview.modifiedAt} locale={locale} />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-title">{preview.title}</span>
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-title">{preview.title}</span>
         {preview.owner ? (
-          <div className="comma-recommendation-link-card-facts">
+          <div className="tilde-recommendation-link-card-facts">
             <LinkCardPerson
               avatarUrl={preview.owner.avatarUrl}
               gap="sm"
@@ -590,7 +590,7 @@ function DriveFilePreviewCard({
 // "Mon, Aug 24 · 9:00 – 9:45 AM" (all-day: "Mon, Aug 24 · All day").
 function describeEventTime(
   preview: CalendarEventPreview,
-  locale: CommaLocale,
+  locale: TildeLocale,
   allDayLabel: string
 ) {
   if (preview.startsAt === null) return null;
@@ -635,19 +635,19 @@ export function isPrivateMailLink(
 export function LinkPreviewSkeleton() {
   return (
     <div
-      className="comma-recommendation-link-card comma-recommendation-link-card-skeleton"
+      className="tilde-recommendation-link-card tilde-recommendation-link-card-skeleton"
       data-testid="recommendation-link-card-skeleton"
     >
-      <div className="comma-recommendation-link-card-meta">
-        <span className="comma-recommendation-link-card-bar" data-bar="state" />
-        <span className="comma-recommendation-link-card-bar" data-bar="time" />
+      <div className="tilde-recommendation-link-card-meta">
+        <span className="tilde-recommendation-link-card-bar" data-bar="state" />
+        <span className="tilde-recommendation-link-card-bar" data-bar="time" />
       </div>
-      <div className="comma-recommendation-link-card-body">
-        <span className="comma-recommendation-link-card-bar" data-bar="title" />
-        <span className="comma-recommendation-link-card-bar" data-bar="detail" />
-        <div className="comma-recommendation-link-card-facts">
-          <span className="comma-recommendation-link-card-bar" data-bar="person" />
-          <span className="comma-recommendation-link-card-bar" data-bar="chip" />
+      <div className="tilde-recommendation-link-card-body">
+        <span className="tilde-recommendation-link-card-bar" data-bar="title" />
+        <span className="tilde-recommendation-link-card-bar" data-bar="detail" />
+        <div className="tilde-recommendation-link-card-facts">
+          <span className="tilde-recommendation-link-card-bar" data-bar="person" />
+          <span className="tilde-recommendation-link-card-bar" data-bar="chip" />
         </div>
       </div>
     </div>
@@ -707,7 +707,7 @@ export function providerFromHref(href: string): LinkPreviewSourceLike | undefine
   return undefined;
 }
 
-// The provider's brand logo when @comma/ui ships one, else the connection's
+// The provider's brand logo when @tilde/ui ships one, else the connection's
 // own icon, else the puzzle mark.
 export function LinkProviderIcon({
   source,

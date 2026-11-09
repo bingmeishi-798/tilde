@@ -26,7 +26,7 @@ jq -e '
   (all(.images[]; . as $image |
     ($image.inputDigest | test("^sha256:[0-9a-f]{64}$")) and
     ($image.manifestDigest | test("^sha256:[0-9a-f]{64}$")) and
-    $image.reference == ("comma.local/runtime/" + $image.class + "@" + $image.manifestDigest) and
+    $image.reference == ("tilde.local/runtime/" + $image.class + "@" + $image.manifestDigest) and
     (.archiveSha256 | test("^[0-9a-f]{64}$")) and
     (.archiveSize | type == "number" and . > 0 and floor == .)))
 ' "$manifest" >/dev/null

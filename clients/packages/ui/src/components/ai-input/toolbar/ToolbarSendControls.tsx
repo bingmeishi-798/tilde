@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import { ArrowUpIcon, MicrophoneFilledIcon } from "../../icons";
 import { cx } from "../../utils";
@@ -40,7 +40,7 @@ export const ToolbarSendControls = ({
   voice,
   voiceLabel,
 }: ToolbarSendControlsProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { canStartVoiceRecording, startVoiceRecording, voiceTriggerRef } = voice;
   const resolvedVoiceLabel = voiceLabel ?? messages.ui_ai_voice_input();
   const resolvedSendLabel = sendLabel ?? messages.ui_ai_send_message();

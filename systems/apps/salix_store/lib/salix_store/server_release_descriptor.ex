@@ -1,7 +1,7 @@
 defmodule SalixStore.ServerReleaseDescriptor do
   @moduledoc false
 
-  @default_root "/opt/comma/install-artifacts"
+  @default_root "/opt/tilde/install-artifacts"
   @descriptor "release-descriptor.json"
   @max_descriptor_bytes 262_144
   @root_fields ~w(server_build_id artifacts)
@@ -18,8 +18,8 @@ defmodule SalixStore.ServerReleaseDescriptor do
     {"salix-connect", "darwin-arm64", "salix-connect"},
     {"agent-vmm-host", "darwin-arm64", "Agent-VMM-Host.zip"},
     {"agent-vmm-host", "linux-arm64", "Agent-VMM-Host.tar.gz"},
-    {"computer-use-helper", "darwin-amd64", "comma-computer-use.tar.gz"},
-    {"computer-use-helper", "darwin-arm64", "comma-computer-use.tar.gz"}
+    {"computer-use-helper", "darwin-amd64", "tilde-computer-use.tar.gz"},
+    {"computer-use-helper", "darwin-arm64", "tilde-computer-use.tar.gz"}
   ]
   @target_files MapSet.new(@targets)
   # Optional delivery targets do not gate existing installation surfaces.

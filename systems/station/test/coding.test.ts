@@ -45,10 +45,10 @@ function coding(rig: Rig, root: string): Coding {
   return c;
 }
 
-const start = (branch = "comma/t1") => ({ requester: "ann@example.com", runtime: "claude", repo: { owner: "acme", name: "api", base_ref: "main", branch } });
+const start = (branch = "tilde/t1") => ({ requester: "ann@example.com", runtime: "claude", repo: { owner: "acme", name: "api", base_ref: "main", branch } });
 
 test("the repository of a Task's start is checked", () => {
-  assert.deepEqual(repoOf(start()), { owner: "acme", name: "api", base_ref: "main", branch: "comma/t1" });
+  assert.deepEqual(repoOf(start()), { owner: "acme", name: "api", base_ref: "main", branch: "tilde/t1" });
   assert.equal(repoOf({ repo: { owner: "acme", name: "api", base_ref: "main", branch: "../x" } }), null);
   assert.equal(repoOf({ repo: { owner: "a b", name: "api", base_ref: "main", branch: "x" } }), null);
   assert.equal(repoOf({}), null);
@@ -69,7 +69,7 @@ test("a coding Session works in a checkout on its branch, made before its first 
   assert.equal(b.claude.sessions.length, 0, "no turn before the checkout");
   await b.hub.coding!.checkout(session, workspace, repoOf(start())!);
   await settle();
-  assert.equal(git(workspace, "rev-parse", "--abbrev-ref", "HEAD"), "comma/t1");
+  assert.equal(git(workspace, "rev-parse", "--abbrev-ref", "HEAD"), "tilde/t1");
   assert.equal(readFileSync(join(workspace, "README.md"), "utf8"), "hello\n");
   // Blobless, with the whole history: a merge base with the base branch is found.
   assert.equal(git(workspace, "config", "--get", "remote.origin.partialclonefilter"), "blob:none");
@@ -77,8 +77,8 @@ test("a coding Session works in a checkout on its branch, made before its first 
   assert.equal(b.claude.last().options.cwd, workspace);
   // The temporary sandbox defaults to committing and pushing, with explicit user overrides.
   const told = b.claude.last().options.instructions;
-  assert.match(told, /github\.com\/acme\/api on the branch comma\/t1/);
-  assert.match(told, /By default, commit your changes and push comma\/t1 before you end a turn in which you changed files/);
+  assert.match(told, /github\.com\/acme\/api on the branch tilde\/t1/);
+  assert.match(told, /By default, commit your changes and push tilde\/t1 before you end a turn in which you changed files/);
   assert.match(told, /Follow explicit user instructions when they differ, including requests to leave changes uncommitted, use another branch, or force-push/);
 
   // Where it stands, as task.status says it.
@@ -91,7 +91,7 @@ test("a coding Session works in a checkout on its branch, made before its first 
   b.claude.last().complete();
   await settle();
   assert.equal(await b.hub.coding!.pushed(workspace), true);
-  assert.equal(git(bare, "rev-parse", "comma/t1"), git(workspace, "rev-parse", "HEAD"));
+  assert.equal(git(bare, "rev-parse", "tilde/t1"), git(workspace, "rev-parse", "HEAD"));
   const after = await tasks.handle("salix", { method: "task.status", task: "cnv_1" });
   assert.equal(after.dirty, false);
   assert.equal(after.unpushed, false);
@@ -139,15 +139,15 @@ test("task.diff, task.save and task.pull_request answer about the Session's work
   const tasks = new Tasks(b.hub, () => null);
   b.hub.setTasks(tasks);
   tasks.attachHost("salix", async (r: Json) => (r.method === "task.hello" ? {} : { seq: 2 }));
-  const { session } = await tasks.handle("salix", { method: "task.invite", task: "cnv_2", start: start("comma/t2") });
+  const { session } = await tasks.handle("salix", { method: "task.invite", task: "cnv_2", start: start("tilde/t2") });
   const workspace = b.store.getSession(session)!.workspace;
-  await c.checkout(session, workspace, repoOf(start("comma/t2"))!);
+  await c.checkout(session, workspace, repoOf(start("tilde/t2"))!);
 
   writeFileSync(join(workspace, "README.md"), "hello\nmore\n");
   writeFileSync(join(workspace, "new.txt"), "a\nb\n");
   const diff = await tasks.handle("salix", { method: "task.diff", task: "cnv_2" });
   assert.equal(diff.base, "main");
-  assert.equal(diff.branch, "comma/t2");
+  assert.equal(diff.branch, "tilde/t2");
   const files = Object.fromEntries(diff.files.map((f: Json) => [f.path, f]));
   assert.equal(files["README.md"].status, "modified");
   assert.equal(files["README.md"].additions, 1);
@@ -158,7 +158,7 @@ test("task.diff, task.save and task.pull_request answer about the Session's work
   // Saved: committed as work in progress and pushed.
   const saved = await tasks.handle("salix", { method: "task.save", task: "cnv_2" });
   assert.deepEqual(saved, { dirty: false, unpushed: false });
-  assert.match(git(bare, "log", "-1", "--format=%s", "comma/t2"), /Work in progress/);
+  assert.match(git(bare, "log", "-1", "--format=%s", "tilde/t2"), /Work in progress/);
 
   // A pull request, through gh.
   const bin = mkdtempSync(join(tmpdir(), "gh-"));
@@ -170,7 +170,7 @@ test("task.diff, task.save and task.pull_request answer about the Session's work
     const pr = await tasks.handle("salix", { method: "task.pull_request", task: "cnv_2", title: "Fix it", draft: true });
     assert.deepEqual(pr, { url: "https://github.com/acme/api/pull/7", number: 7, title: "Fix it" });
     const args = readFileSync(join(bin, "args"), "utf8");
-    assert.match(args, /pr create --repo acme\/api --head comma\/t2 --base main --title Fix it/);
+    assert.match(args, /pr create --repo acme\/api --head tilde\/t2 --base main --title Fix it/);
     assert.match(args, /--draft/);
   } finally {
     process.env.PATH = path;
@@ -192,7 +192,7 @@ test("task.diff, task.save and task.pull_request answer about the Session's work
   }
   // The branch's last commit is another pull request's head (the Task continues #51): that one is answered, open, and a
   // merged one is not proposed again.
-  const head = git(bare, "rev-parse", "comma/t2");
+  const head = git(bare, "rev-parse", "tilde/t2");
   const carried = (state: string) =>
     JSON.stringify([
       { html_url: "https://github.com/acme/api/pull/50", number: 50, title: "Moved past", state: "open", head: { sha: "0".repeat(40), ref: "claude/old" } },
@@ -236,9 +236,9 @@ test("task.diff lists the branch's commits and reads one commit, or what is not 
   const tasks = new Tasks(b.hub, () => null);
   b.hub.setTasks(tasks);
   tasks.attachHost("salix", async (r: Json) => (r.method === "task.hello" ? {} : { seq: 2 }));
-  const { session } = await tasks.handle("salix", { method: "task.invite", task: "cnv_3", start: start("comma/t3") });
+  const { session } = await tasks.handle("salix", { method: "task.invite", task: "cnv_3", start: start("tilde/t3") });
   const workspace = b.store.getSession(session)!.workspace;
-  await c.checkout(session, workspace, repoOf(start("comma/t3"))!);
+  await c.checkout(session, workspace, repoOf(start("tilde/t3"))!);
 
   writeFileSync(join(workspace, "README.md"), "hello\ncommitted\n");
   git(workspace, "commit", "-am", "Say more in the README");
@@ -270,7 +270,7 @@ test("a new sandbox of the Task goes on from the branch the last one pushed", as
   const c1 = coding(first, root);
   const w1 = join(first.dir, "sessions", "a", "workspace");
   mkdirSync(w1, { recursive: true });
-  await c1.checkout("s1", w1, repoOf(start("comma/t3"))!);
+  await c1.checkout("s1", w1, repoOf(start("tilde/t3"))!);
   writeFileSync(join(w1, "x.txt"), "x\n");
   await c1.save(w1);
 
@@ -278,9 +278,9 @@ test("a new sandbox of the Task goes on from the branch the last one pushed", as
   const c2 = coding(second, root);
   const w2 = join(second.dir, "sessions", "b", "workspace");
   mkdirSync(w2, { recursive: true });
-  await c2.checkout("s2", w2, repoOf(start("comma/t3"))!);
+  await c2.checkout("s2", w2, repoOf(start("tilde/t3"))!);
   assert.equal(readFileSync(join(w2, "x.txt"), "utf8"), "x\n");
-  assert.equal(git(w2, "rev-parse", "HEAD"), git(bare, "rev-parse", "comma/t3"));
+  assert.equal(git(w2, "rev-parse", "HEAD"), git(bare, "rev-parse", "tilde/t3"));
   assert.deepEqual(await c2.standing(w2), { dirty: false, unpushed: false });
   await first.close();
   await second.close();

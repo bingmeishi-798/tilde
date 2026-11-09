@@ -1,13 +1,13 @@
-import type { GlobalShortcut } from "@comma/native-bridge";
-import { isMediaMuteShortcut } from "@comma/ui/components/chat-panel";
+import type { GlobalShortcut } from "@tilde/native-bridge";
+import { isMediaMuteShortcut } from "@tilde/ui/components/chat-panel";
 import {
   detectAppKeybindingPlatform,
   type AppKeybindingPlatform,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 
 export type OnboardingKeycapId = "control" | "alt" | "shift" | "meta" | "key";
 
-/** One key of the Open Comma shortcut, as this machine's keyboard prints it. */
+/** One key of the Open Tilde shortcut, as this machine's keyboard prints it. */
 export type OnboardingKeycap = {
   id: OnboardingKeycapId;
   /** The `KeyboardEvent.code` positions that press it. */
@@ -88,12 +88,12 @@ const modifierCodes = new Set<string>(modifierKeycaps.flatMap(({ codes }) => cod
 
 /**
  * The shortcut's keys in the order macOS writes them (⌃ ⌥ ⇧ ⌘, then the
- * key), one keycap each. The space bar's and the comma's names, which the
+ * key), one keycap each. The space bar's and the tilde's names, which the
  * words around the keys use, come from the catalog.
  */
 export function onboardingKeycaps(
   shortcut: GlobalShortcut,
-  { comma: commaName, space: spaceName }: { comma: string; space: string },
+  { tilde: tildeName, space: spaceName }: { tilde: string; space: string },
   platform: AppKeybindingPlatform = detectAppKeybindingPlatform()
 ): OnboardingKeycap[] {
   const key: OnboardingKeycap =
@@ -107,13 +107,13 @@ export function onboardingKeycaps(
           wide: true,
           bar: true,
         }
-      : shortcut.key === "comma"
+      : shortcut.key === "tilde"
         ? {
             id: "key",
-            codes: ["Comma"],
+            codes: ["Tilde"],
             glyph: undefined,
             label: ",",
-            name: commaName,
+            name: tildeName,
             wide: false,
             bar: false,
           }

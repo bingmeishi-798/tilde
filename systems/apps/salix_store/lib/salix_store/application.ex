@@ -24,7 +24,7 @@ defmodule SalixStore.Application do
           {Phoenix.PubSub, name: SalixStore.Stations.Events.pubsub()},
           SalixStore.Ids,
           SalixStore.Inflight.Poller,
-          # The shared CommaLog JSONL logger is started by the :comma_log application
+          # The shared TildeLog JSONL logger is started by the :tilde_log application
           # (a dependency), so it is already up before this app boots.
           {Finch,
            name: SalixStore.Finch,
@@ -44,9 +44,9 @@ defmodule SalixStore.Application do
   # with_repo already started the repo before this application boots.
   #
   # The readiness probes start right after the repo: they are the signals
-  # `Comma.PodLifecycle.ready(:salix)` consults, so the pod stays out of service
-  # until each control-metadata cutover marker exists (mirrors how comma_core
-  # starts Comma.SchemaReadiness after Comma.Repo). One probe per migrated dataset.
+  # `Tilde.PodLifecycle.ready(:salix)` consults, so the pod stays out of service
+  # until each control-metadata cutover marker exists (mirrors how tilde_core
+  # starts Tilde.SchemaReadiness after Tilde.Repo). One probe per migrated dataset.
   defp repo_children do
     if SystemsRuntime.get_env(:salix_store, :start_repo, false) and
          is_nil(SystemsRuntime.Proc.whereis(SalixStore.Repo)) do

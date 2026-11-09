@@ -141,7 +141,7 @@ export async function startChatSmokeStub({
   priorAssistantReply,
   workspaceTranscript,
   priorUserMessage,
-  sessionEmail = "smoke@comma.local",
+  sessionEmail = "smoke@tilde.local",
   sessionHistory,
   sessionHistoryEvents,
   port: listenPort = 0,
@@ -235,7 +235,7 @@ export async function startChatSmokeStub({
   includeTaskInInbox?: boolean;
   /** Match the production list projection, which does not carry transcript bodies. */
   taskInboxSummaryOnly?: boolean;
-  /** Opt-in escape hatch; the canonical unscoped Comma list is Task-only. */
+  /** Opt-in escape hatch; the canonical unscoped Tilde list is Task-only. */
   includeWorkspaceChatInInboxList?: boolean;
   inlineTaskBoundaryCases?: boolean;
   inlineTaskReference?: boolean;
@@ -439,7 +439,7 @@ export async function startChatSmokeStub({
       "access-control-allow-headers",
       reflectedCorsRequestHeaders(
         req.headers["access-control-request-headers"],
-        "authorization,content-type,accept,if-none-match,x-comma-session-transport"
+        "authorization,content-type,accept,if-none-match,x-tilde-session-transport"
       )
     );
     res.setHeader("access-control-allow-methods", "DELETE,GET,OPTIONS,PATCH,POST,PUT");
@@ -467,7 +467,7 @@ export async function startChatSmokeStub({
       return;
     }
     const path = url.pathname;
-    const conversationPathPrefix = `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/`;
+    const conversationPathPrefix = `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/`;
     const additionalTaskPath = path.startsWith(conversationPathPrefix)
       ? path.slice(conversationPathPrefix.length).split("/")
       : [];
@@ -476,7 +476,7 @@ export async function startChatSmokeStub({
         ? additionalTaskById.get(additionalTaskPath[0] ?? "")
         : undefined;
     const additionalTaskOperation = additionalTaskPath[1];
-    if (req.method === "GET" && path === "/v1/comma/auth/session") {
+    if (req.method === "GET" && path === "/v1/tilde/auth/session") {
       const projection = readBrowserSessionFixture(
         origin ?? `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
         req.headers.cookie
@@ -491,7 +491,7 @@ export async function startChatSmokeStub({
 
     // The email sign-in, for an app that starts signed out (an Electron worker's shared app): any code signs in as
     // the stub's account.
-    if (req.method === "POST" && path === "/v1/comma/auth/email/login") {
+    if (req.method === "POST" && path === "/v1/tilde/auth/email/login") {
       req.resume();
       writeJson(res, {
         challenge_id: "smoke-email-challenge",
@@ -500,7 +500,7 @@ export async function startChatSmokeStub({
       });
       return;
     }
-    if (req.method === "POST" && path === "/v1/comma/auth/email/verify") {
+    if (req.method === "POST" && path === "/v1/tilde/auth/email/verify") {
       req.resume();
       writeJson(res, {
         ...createE2eSessionProjection({ email: sessionEmail }),
@@ -509,19 +509,19 @@ export async function startChatSmokeStub({
       return;
     }
 
-    if (req.method === "POST" && path === "/v1/comma/me/bootstrap") {
+    if (req.method === "POST" && path === "/v1/tilde/me/bootstrap") {
       writeJson(res, { status: "ready", workspace: chatSmokeWorkspace });
       return;
     }
 
-    if (req.method === "GET" && path === "/v1/comma/workspaces") {
+    if (req.method === "GET" && path === "/v1/tilde/workspaces") {
       writeJson(res, { data: [chatSmokeWorkspace, ...additionalWorkspaces] });
       return;
     }
 
     if (
       req.method === "GET" &&
-      /^\/v1\/comma\/workspaces\/[^/]+\/recommendations$/.test(path)
+      /^\/v1\/tilde\/workspaces\/[^/]+\/recommendations$/.test(path)
     ) {
       writeJson(res, emptyRoutineEnvelope);
       return;
@@ -529,7 +529,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/workspaces/${chatSmokeWorkspace.id}/skills`
+      path === `/v1/tilde/workspaces/${chatSmokeWorkspace.id}/skills`
     ) {
       writeJson(res, {
         data: [
@@ -548,7 +548,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/task-summaries`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/task-summaries`
     ) {
       const ids = new Set((url.searchParams.get("ids") ?? "").split(","));
       const body = {
@@ -615,7 +615,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations`
     ) {
       conversationListRequestCount += 1;
       notifyInitialInboxList?.();
@@ -675,7 +675,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "PATCH" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
     ) {
       const body = (await readJson(req)) as { title?: string; labels?: string[] };
       currentTaskTitle = body.title?.trim() || currentTaskTitle;
@@ -686,7 +686,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/events` &&
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/events` &&
       url.searchParams.get("changes") === "1"
     ) {
       // The group's change feed the client core follows for the conversations it keeps: open, and quiet.
@@ -707,7 +707,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/events`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/events`
     ) {
       taskListEventStreamRequestCount += 1;
       taskListEventStreams.add(res);
@@ -824,7 +824,7 @@ export async function startChatSmokeStub({
       agentImage &&
       req.method === "POST" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/agents/${agentImage.agentId}/resources`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/agents/${agentImage.agentId}/resources`
     ) {
       res.writeHead(200, { "content-type": agentImage.contentType });
       const request = JSON.parse((await readBuffer(req)).toString()) as {
@@ -836,7 +836,7 @@ export async function startChatSmokeStub({
 
     const groupFilePath =
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/files`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/files`
         ? url.searchParams.get("path")
         : null;
     const uploadedFile =
@@ -863,7 +863,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/files` &&
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/files` &&
       url.searchParams.get("path") === "/uploads/AAAAAAAAAAAAAAAAAAAAAA-diagram.png"
     ) {
       res.writeHead(200, { "content-type": "image/png" });
@@ -878,7 +878,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "POST" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/assistant-chat`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/assistant-chat`
     ) {
       const resolutionRequestNumber = ++workspaceChatRequestCount;
       await beforeWorkspaceChat?.();
@@ -906,7 +906,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}`
     ) {
       await beforeWorkspaceChatDetail?.();
       if (workspaceChatCreated) {
@@ -921,7 +921,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
     ) {
       if (url.searchParams.has("message_limit")) {
         taskPreparationRequestCount += 1;
@@ -959,7 +959,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/preview`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/preview`
     ) {
       // A failed read: the connection drops before any answer.
       if (taskPreviewsFail) {
@@ -974,7 +974,7 @@ export async function startChatSmokeStub({
     if (
       taskLabels &&
       req.method === "GET" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/task-labels`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/task-labels`
     ) {
       writeJson(res, { colors: [], proposals: [], labels: taskLabels });
       return;
@@ -1013,7 +1013,7 @@ export async function startChatSmokeStub({
 
     if (
       req.method === "POST" &&
-      path === `/v1/comma/groups/${chatSmokeWorkspace.group_id}/files`
+      path === `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/files`
     ) {
       const contentType = req.headers["content-type"] ?? "";
       if (!String(contentType).startsWith("multipart/form-data")) {
@@ -1060,7 +1060,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/messages`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/messages`
     ) {
       writeJson(res, { data: messages() });
       return;
@@ -1069,7 +1069,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/messages`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/messages`
     ) {
       res.setHeader("etag", '"task-smoke-v1"');
       writeJson(res, { data: taskMessages() });
@@ -1079,7 +1079,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "POST" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/messages`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/messages`
     ) {
       const body = (await readJson(req)) as {
         client_request_id?: string;
@@ -1087,7 +1087,7 @@ export async function startChatSmokeStub({
         skills?: { location?: string }[];
       };
       const nextUserText = body.message?.text ?? "";
-      if (nextUserText.startsWith("Comma Center")) {
+      if (nextUserText.startsWith("Tilde Center")) {
         chatMessageBodies.push(body);
       } else {
         messageBodies.push(body);
@@ -1126,7 +1126,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "POST" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/messages`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/messages`
     ) {
       const body = (await readJson(req)) as {
         message?: { text?: string };
@@ -1142,7 +1142,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "POST" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/accept`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/accept`
     ) {
       const body = (await readJson(req)) as { review_version?: number };
       taskAcceptRequestCount += 1;
@@ -1164,7 +1164,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "POST" &&
       path ===
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/status`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/status`
     ) {
       const body = (await readJson(req)) as {
         expected_updated_at?: number;
@@ -1199,7 +1199,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path.startsWith(
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/events`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeWorkspaceChat.id}/events`
       )
     ) {
       const snapshot = {
@@ -1435,7 +1435,7 @@ export async function startChatSmokeStub({
     if (
       req.method === "GET" &&
       path.startsWith(
-        `/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/events`
+        `/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}/events`
       )
     ) {
       writeJson(
@@ -1543,7 +1543,7 @@ export async function startChatSmokeStub({
     disconnectTaskStatusStreams: () => void;
     setWorkspaceChatHidden: (hidden: boolean) => void;
     waitForDraft: () => Promise<void>;
-    /** Resolves once `count` messages (other than Comma Center's) were sent. */
+    /** Resolves once `count` messages (other than Tilde Center's) were sent. */
     waitForMessageBodies: (count: number) => Promise<void>;
     /** Resolves once `count` files were uploaded. */
     waitForUploads: (count: number) => Promise<void>;
@@ -2052,7 +2052,7 @@ export async function startChatSmokeStub({
             ),
             inlineBoundaryMessage(
               "msg-assistant-inline-private",
-              "Visible\n```comma:hidden\nsecret before ",
+              "Visible\n```tilde:hidden\nsecret before ",
               " secret after"
             ),
             inlineBoundaryMessage(
@@ -2191,7 +2191,7 @@ export async function startChatSmokeStub({
       return userText;
     }
 
-    return `${userText}\n\n[[comma-protocol]]\nThe user mentioned these skills:\n${taggedSkills
+    return `${userText}\n\n[[tilde-protocol]]\nThe user mentioned these skills:\n${taggedSkills
       .map((skill) => `- ${skill.name} — ${skill.location}`)
       .join("\n")}`;
   }

@@ -144,9 +144,9 @@ const errorGo = `2026-10-11T20:11:32.9422996Z --- FAIL: TestDisposableNamespaceR
 2026-10-11T20:11:32.9511842Z     --- PASS: TestDisposableNamespaceRecoveryMatrix/exclusive_candidate_startup_follows_ordered-ready_zero_then_one (12.78s)
 2026-10-11T20:11:32.9512781Z     --- PASS: TestDisposableNamespaceRecoveryMatrix/recovery_does_not_persist_recovered_before_restored_workloads_are_ready (80.25s)
 2026-10-11T20:11:32.9513608Z FAIL
-2026-10-11T20:11:32.9516760Z FAIL	github.com/AFK-surf/comma/systems/ops/comma-release/release	438.347s
+2026-10-11T20:11:32.9516760Z FAIL	github.com/AFK-local/tilde/systems/ops/tilde-release/release	438.347s
 2026-10-11T20:11:32.9517360Z FAIL
-2026-10-11T20:11:33.6775413Z make: *** [Makefile:122: test-comma-release-kubernetes-e2e] Error 1
+2026-10-11T20:11:33.6775413Z make: *** [Makefile:122: test-tilde-release-kubernetes-e2e] Error 1
 2026-10-11T20:11:33.6777342Z make: Leaving directory '/home/runner/_work/Cue/Cue'
 2026-10-11T20:11:33.6823024Z ##[error]Process completed with exit code 2.
 2026-10-11T20:11:33.7057342Z Cleaning up orphan processes`;

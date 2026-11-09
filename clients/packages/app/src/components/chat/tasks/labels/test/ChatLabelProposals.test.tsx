@@ -1,6 +1,6 @@
-import type { TaskLabelProposal } from "@comma/core/contract";
-import { flush } from "@comma/test-utils/fake-clock";
-import { render as renderBase, screen, within } from "@comma/test-utils/render";
+import type { TaskLabelProposal } from "@tilde/core/contract";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { render as renderBase, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { labelCatalog, labelsCore } from "../../../../../test/labelsCore";
@@ -146,7 +146,7 @@ function renderCard(replyKey: string) {
 
 function chipNames(element: HTMLElement) {
   return Array.from(
-    element.querySelectorAll(".comma-task-label-chip"),
+    element.querySelectorAll(".tilde-task-label-chip"),
     (chip) => chip.textContent
   );
 }
@@ -174,14 +174,14 @@ describe("ChatLabelProposals", () => {
     const applyRow = within(card).getByTestId("chat-label-proposal-prp_apply");
     expect(applyRow).toHaveTextContent("Set the labels on");
     expect(applyRow).toHaveTextContent("冒烟任务");
-    const applyChip = applyRow.querySelector(".comma-task-label-chip");
+    const applyChip = applyRow.querySelector(".tilde-task-label-chip");
     expect(applyChip).toHaveTextContent("Research");
     expect(applyChip).toHaveAttribute("data-size", "sm");
     const createRow = within(card).getByTestId("chat-label-proposal-create");
     expect(createRow).toHaveTextContent("Create");
     expect(createRow).not.toHaveTextContent("Create label");
     expect(chipNames(createRow)).toEqual(["Urgent"]);
-    expect(createRow.querySelector(".comma-label-dot")).toHaveAttribute(
+    expect(createRow.querySelector(".tilde-label-dot")).toHaveAttribute(
       "data-color",
       "orange"
     );
@@ -189,7 +189,7 @@ describe("ChatLabelProposals", () => {
     const createCard = within(card).getByTestId("chat-label-proposals-create");
     const applyCard = within(card).getByTestId("chat-label-proposals-apply");
     // The card carries no rule text of its own.
-    expect(createCard.querySelector(".comma-chat-label-proposals-rules")).toBeNull();
+    expect(createCard.querySelector(".tilde-chat-label-proposals-rules")).toBeNull();
     expect(createCard).not.toHaveTextContent("Label rules");
     expect(createCard).not.toHaveTextContent(
       "Add when someone waits on it today; skip otherwise."
@@ -250,11 +250,11 @@ describe("ChatLabelProposals", () => {
     expect(
       within(approvedCard).getByRole("checkbox", { name: "Auto approve" })
     ).toBeChecked();
-    expect(localStorage.getItem("comma.labelProposalPolicy")).toBeNull();
+    expect(localStorage.getItem("tilde.labelProposalPolicy")).toBeNull();
   });
 
   it("does not treat a saved local Auto approve value as permission", async () => {
-    localStorage.setItem("comma.labelProposalPolicy", "auto");
+    localStorage.setItem("tilde.labelProposalPolicy", "auto");
     const { policyWrites, resolved } = stubGroup([createProposal("prp_create", CHAT)]);
     render(renderCard("m1"));
     await flush();
@@ -304,7 +304,7 @@ describe("ChatLabelProposals", () => {
     expect(checkbox).not.toBeChecked();
     expect(policyWrites()).toEqual([{ group: GROUP, policy: "ask" }]);
     expect(resolved()).toEqual([]);
-    expect(localStorage.getItem("comma.labelProposalPolicy")).toBeNull();
+    expect(localStorage.getItem("tilde.labelProposalPolicy")).toBeNull();
   });
 
   it("keeps Auto approve unchecked and shows the error when the policy write fails", async () => {

@@ -7,7 +7,7 @@ defmodule SalixIM.Provider.Slack.MessageRenderer do
   alias SalixIM.MessageRenderer.{Input, Surface}
   alias SalixIM.Provider.Slack.RichCard
 
-  @action_prefix "comma_md_tasks_v1_"
+  @action_prefix "tilde_md_tasks_v1_"
   @block_limit 50
   @markdown_limit 12_000
   @table_character_limit 10_000
@@ -396,7 +396,7 @@ defmodule SalixIM.Provider.Slack.MessageRenderer do
   defp surface_block_id(%Surface{render_id: render_id} = surface) do
     case if(is_binary(render_id), do: String.trim(render_id), else: "") do
       "" ->
-        "comma_#{surface.kind}_" <>
+        "tilde_#{surface.kind}_" <>
           digest(:erlang.term_to_binary(surface, [:deterministic]))
 
       id ->

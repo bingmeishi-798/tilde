@@ -1,10 +1,10 @@
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { uiClock } from "@comma/ui/clock";
-import { CallIcon, MicrophoneOffIcon } from "@comma/ui/components/icons";
-import { toast } from "@comma/ui/components/toast";
-import { cx } from "@comma/ui/components/utils";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { uiClock } from "@tilde/ui/clock";
+import { CallIcon, MicrophoneOffIcon } from "@tilde/ui/components/icons";
+import { toast } from "@tilde/ui/components/toast";
+import { cx } from "@tilde/ui/components/utils";
 import {
   useEffect,
   useLayoutEffect,
@@ -14,8 +14,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Button as AriaButton } from "react-aria-components";
-import { CommaProductMark } from "../CommaProductMark";
-import { useOptionalCommaClientSettings } from "../commaClientSettings";
+import { TildeProductMark } from "../TildeProductMark";
+import { useOptionalTildeClientSettings } from "../tildeClientSettings";
 import { useRouterDisplayName } from "../router-identity/RouterIdentityProvider";
 import { CallAudio } from "./callAudio";
 import "./desktopCall.css";
@@ -26,7 +26,7 @@ import "./desktopCall.css";
 
 /** Whether this app can call the Router: the desktop, with voice labs on. */
 export function useDesktopCallEnabled(): boolean {
-  const settings = useOptionalCommaClientSettings();
+  const settings = useOptionalTildeClientSettings();
   return (
     getNativeBridge().platform === "electron" && settings?.voiceLabsEnabled === true
   );
@@ -41,7 +41,7 @@ export function useDesktopCall() {
 
 /** The phone button and the call card, for Home's chat of `workspaceId`. */
 export function HomeCallControl({ workspaceId }: { workspaceId: string | undefined }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const enabled = useDesktopCallEnabled();
   const call = useCall();
   const { value: voiceCall } = useTopic(enabled ? { topic: "voiceCall" } : null);
@@ -53,10 +53,10 @@ export function HomeCallControl({ workspaceId }: { workspaceId: string | undefin
   if (voiceCall.phase !== "idle") return <CallCardAt />;
   if (!workspaceId || !ready) return null;
   return (
-    <div className="comma-call-anchor">
+    <div className="tilde-call-anchor">
       <AriaButton
         aria-label={m.voice_call_start()}
-        className="comma-call-button comma-icon-press"
+        className="tilde-call-button tilde-icon-press"
         data-testid="voice-call-start"
         onPress={() => {
           void call("voiceCall.start", { workspace: workspaceId }).catch(() =>
@@ -87,11 +87,11 @@ function CallCardAt() {
     });
   }, []);
   return (
-    <div className="comma-call-anchor" ref={anchor}>
+    <div className="tilde-call-anchor" ref={anchor}>
       {corner
         ? createPortal(
             <div
-              className="comma-call-float"
+              className="tilde-call-float"
               style={{ top: corner.top, right: corner.right }}
             >
               <CallCard />
@@ -104,7 +104,7 @@ function CallCardAt() {
 }
 
 function CallCard() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const routerName = useRouterDisplayName();
   const voiceCall = useDesktopCall();
@@ -114,29 +114,29 @@ function CallCard() {
   const muted = voiceCall.muted;
   return (
     <div
-      className="comma-call-card"
+      className="tilde-call-card"
       data-phase={voiceCall.phase}
       data-testid="voice-call-card"
       {...drag}
     >
-      <div className="comma-call-card-who">
-        <span aria-hidden className="comma-call-card-avatar">
-          <CommaProductMark />
+      <div className="tilde-call-card-who">
+        <span aria-hidden className="tilde-call-card-avatar">
+          <TildeProductMark />
         </span>
         <div className="min-w-0">
-          <div className="comma-call-card-name">{routerName}</div>
-          <div className="comma-call-card-status" data-testid="voice-call-status">
+          <div className="tilde-call-card-name">{routerName}</div>
+          <div className="tilde-call-card-status" data-testid="voice-call-status">
             {voiceCall.phase === "connected" && elapsed !== null
               ? formatElapsed(elapsed)
               : m.voice_call_calling()}
           </div>
         </div>
       </div>
-      <div className="comma-call-card-actions">
+      <div className="tilde-call-card-actions">
         <AriaButton
           aria-label={muted ? m.voice_call_unmute() : m.voice_call_mute()}
           aria-pressed={muted}
-          className={cx("comma-call-card-mute", muted && "comma-call-card-mute-on")}
+          className={cx("tilde-call-card-mute", muted && "tilde-call-card-mute-on")}
           data-testid="voice-call-mute"
           onPress={() => void call("voiceCall.setMuted", { muted: !muted })}
         >
@@ -145,11 +145,11 @@ function CallCard() {
         </AriaButton>
         <AriaButton
           aria-label={m.voice_call_end()}
-          className="comma-call-card-end"
+          className="tilde-call-card-end"
           data-testid="voice-call-end"
           onPress={() => void call("voiceCall.end", {})}
         >
-          <CallIcon aria-hidden className="comma-call-hang-up-icon size-5" />
+          <CallIcon aria-hidden className="tilde-call-hang-up-icon size-5" />
         </AriaButton>
       </div>
     </div>

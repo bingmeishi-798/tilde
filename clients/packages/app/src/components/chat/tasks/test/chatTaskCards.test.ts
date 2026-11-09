@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { expect, it, vi } from "vitest";
 import { ChatTaskCards, taskAnnouncements } from "../chatTaskCards";
 

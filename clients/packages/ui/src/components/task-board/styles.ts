@@ -1,11 +1,11 @@
-/* Task board card + column styling tokens (Comma-App Tasks / board view). */
+/* Task board card + column styling tokens (Tilde-App Tasks / board view). */
 
-/** Default kanban column width from Comma-App Tasks board (Figma 439:6719). */
+/** Default kanban column width from Tilde-App Tasks board (Figma 439:6719). */
 export const TASK_BOARD_COLUMN_WIDTH = 345;
 
 /* The 0.5px design stroke is an inset shadow, not a border: Chromium lays a
    fractional border width out as a full CSS pixel, which would eat into the
-   card's 12/8 padding and shift every row inside it (same reason .comma-content
+   card's 12/8 padding and shift every row inside it (same reason .tilde-content
    paints its outline this way). The inset shadow sits in --tw-inset-shadow, so
    the selected/focus rings can swap --tw-shadow without erasing the stroke. */
 export const taskCardRoot =
@@ -35,7 +35,7 @@ export const taskCardRow = "flex w-full min-w-0 items-start gap-md";
 export const taskCardIconSlot = "flex shrink-0 pt-xxs";
 
 export const taskCardIcon =
-  "comma-icon-slot inline-flex size-[18px] items-center justify-center [&_svg]:size-full";
+  "tilde-icon-slot inline-flex size-[18px] items-center justify-center [&_svg]:size-full";
 
 /** Mirrors the icon slot width so meta content aligns under the title text. */
 export const taskCardMetaSpacer = "size-[18px] shrink-0 pt-xxs";
@@ -91,7 +91,7 @@ export const taskBoardColumnHeader =
   "box-border flex w-full min-w-0 shrink-0 items-center gap-md px-lg pt-lg pb-2xl";
 
 export const taskBoardColumnHeaderIcon =
-  "comma-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-full";
+  "tilde-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-full";
 
 export const taskBoardColumnHeaderLabel =
   "truncate text-sm font-medium leading-5 tracking-[-0.14px] text-primary";

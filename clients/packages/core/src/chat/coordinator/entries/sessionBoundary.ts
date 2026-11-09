@@ -1,9 +1,9 @@
-import type { CommaApiClient } from "../../api";
+import type { TildeApiClient } from "../../api";
 import type { ChatCoordinatorOptions, ChatSessionBoundApi } from "../hostContract";
 
 /** The API a command runs against and the currency checks of its session. */
 export type ChatSessionBoundary = {
-  api: CommaApiClient;
+  api: TildeApiClient;
   assertCurrent: () => void;
   isCurrent: () => boolean;
   key: string;

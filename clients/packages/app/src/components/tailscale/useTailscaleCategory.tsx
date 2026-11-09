@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
-import { useCall, useTopic, type TailnetStatus } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
+import { useCall, useTopic, type TailnetStatus } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
 import type {
   SettingsCategoryDefinition,
   SettingsCategoryDetail,
-} from "@comma/ui/components/settings";
+} from "@tilde/ui/components/settings";
 import type {
   SettingsControl,
   SettingsPanelItem,
-} from "@comma/ui/components/settings-panel";
+} from "@tilde/ui/components/settings-panel";
 import { useWorkspacePreference } from "../activeWorkspace";
 import {
   nativePlatformClipboard,
   openNativePlatformExternalUrl,
 } from "../../nativePlatformActions";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 type Draft = { tags: string; expected: string; acceptRoutes: boolean };
 
 const WAITING = new Set<TailnetStatus["state"]>([
@@ -28,7 +28,7 @@ const WAITING = new Set<TailnetStatus["state"]>([
   "needs_approval",
 ]);
 
-/** Tags as typed in one field: comma- or space-separated. */
+/** Tags as typed in one field: tilde- or space-separated. */
 export function tailnetTags(text: string): string[] {
   return text
     .split(/[\s,]+/)
@@ -62,8 +62,8 @@ function stateLabel(state: TailnetStatus["state"], m: Messages): string {
  * storage: whoever opens it adds the node to their tailnet.
  */
 export function useTailscaleCategory(active: boolean): SettingsCategoryDefinition {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   // The active workspace, as the Models category resolves it: the remembered
   // choice, else the first workspace the API lists.
@@ -104,7 +104,7 @@ export function useTailscaleCategory(active: boolean): SettingsCategoryDefinitio
   const edit = () =>
     status &&
     setDraft({
-      tags: (status.enabled ? status.settings.tags : ["tag:comma-agent"]).join(", "),
+      tags: (status.enabled ? status.settings.tags : ["tag:tilde-agent"]).join(", "),
       expected: status.settings.expected_tailnet ?? "",
       acceptRoutes: status.settings.accept_routes,
     });
@@ -314,7 +314,7 @@ export function useTailscaleCategory(active: boolean): SettingsCategoryDefinitio
               hint={m.settings_tailscale_tags_hint()}
               label={m.settings_tailscale_tags()}
               onChange={(event) => setDraft({ ...draft, tags: event.target.value })}
-              placeholder="tag:comma-agent"
+              placeholder="tag:tilde-agent"
               value={draft.tags}
               {...(saveError
                 ? { errorMessage: m.settings_tailscale_save_failed() }

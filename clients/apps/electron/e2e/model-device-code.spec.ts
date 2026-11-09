@@ -10,9 +10,9 @@ test(
   { tag: "@shared-app" },
   async ({ sharedElectron }) => {
     const stub = await startChatSmokeStub();
-    const base = `/v1/comma/workspaces/${chatSmokeWorkspace.id}`;
+    const base = `/v1/tilde/workspaces/${chatSmokeWorkspace.id}`;
     const responses: Record<string, unknown> = {
-      "/v1/comma/model-catalog": {
+      "/v1/tilde/model-catalog": {
         sources: { "github-copilot": { name: "GitHub Copilot", kind: "subscription" } },
         models: [],
       },
@@ -61,7 +61,7 @@ test(
     const { app, mainWindow: page } = sharedElectron;
     try {
       sharedElectron.useApi(server.server);
-      await sharedElectron.signIn({ email: "smoke@comma.local", userId: stub.userId });
+      await sharedElectron.signIn({ email: "smoke@tilde.local", userId: stub.userId });
       // Main's clipboard and browser are the test's until it ends.
       await app.evaluate(async ({ clipboard, shell }) => {
         const scope = globalThis as typeof globalThis & {

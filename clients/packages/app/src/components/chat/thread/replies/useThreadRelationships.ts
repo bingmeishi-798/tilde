@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
-import type { CommaConversationKind } from "@comma/core/api-schemas";
-import type { ChatAssistantDraft, ChatMessage } from "@comma/core/chat";
-import { visibleReplyIdentityKey } from "@comma/core/chat";
+import type { TildeConversationKind } from "@tilde/core/api-schemas";
+import type { ChatAssistantDraft, ChatMessage } from "@tilde/core/chat";
+import { visibleReplyIdentityKey } from "@tilde/core/chat";
 import type { ConversationLayout } from "../layout/conversationLayout";
 import type { ThreadTurnWindow } from "../navigation/useThreadTurnWindow";
 import type { RevealTurn } from "../navigation/useTurnReveal";
@@ -34,7 +34,7 @@ export function useThreadRelationships({
   assistantDraft: ChatAssistantDraft | undefined;
   canonicalLayout: ConversationLayout;
   conversationId: string | undefined;
-  conversationKind: CommaConversationKind;
+  conversationKind: TildeConversationKind;
   /** The streaming draft opens a timestamp, so it starts its own group. */
   draftTimestamped: boolean;
   defaultAssistantActorRole: ChatMessage["actorRole"];

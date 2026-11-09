@@ -5,7 +5,7 @@ defmodule SalixStore.CodingSandboxes do
 
   Each coding Task owns one Compute Environment (`owner_type` `task`, its
   conversation id as owner). The Environment holds the provider binding (the
-  Comma Workspace's L4ES workspace), one Allocation per sandbox run and the
+  Tilde Workspace's L4ES workspace), one Allocation per sandbox run and the
   one Workload. The Environment's generation counts the runs the Task has
   had: starting its sandbox again advances it, releases the old Allocation and
   moves the Workload to a new one, so the old station's connect credential,
@@ -52,7 +52,7 @@ defmodule SalixStore.CodingSandboxes do
   a Task that has one answers it.
 
   `attrs`: `tenant_id`, `group_id`, `conversation_id`, `workspace` (the L4ES
-  workspace reference, `comma:<id>`) and optional `repo` (a map; a coding
+  workspace reference, `tilde:<id>`) and optional `repo` (a map; a coding
   Task's repository), `size`, `account_id` and `requester`.
   """
   def create(%{tenant_id: tenant, group_id: group, conversation_id: conversation} = attrs)

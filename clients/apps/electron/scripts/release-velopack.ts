@@ -31,13 +31,13 @@ const packageJson = JSON.parse(
   readFileSync(resolve(appDir, "package.json"), "utf-8")
 ) as PackageJson;
 const releaseConfig = getPackableReleaseConfig();
-const forgePlatform = process.env.COMMA_FORGE_PLATFORM ?? hostPlatform;
-const forgeArch = process.env.COMMA_FORGE_ARCH ?? hostArch;
-const outDir = process.env.COMMA_FORGE_OUT_DIR ?? resolve(appDir, "out");
-const packVersion = process.env.COMMA_PACK_VERSION ?? packageJson.version ?? "0.0.0";
+const forgePlatform = process.env.TILDE_FORGE_PLATFORM ?? hostPlatform;
+const forgeArch = process.env.TILDE_FORGE_ARCH ?? hostArch;
+const outDir = process.env.TILDE_FORGE_OUT_DIR ?? resolve(appDir, "out");
+const packVersion = process.env.TILDE_PACK_VERSION ?? packageJson.version ?? "0.0.0";
 const releaseOutputDir = resolve(
   appDir,
-  process.env.COMMA_RELEASES_DIR ?? "Releases",
+  process.env.TILDE_RELEASES_DIR ?? "Releases",
   releaseConfig.releaseChannel
 );
 
@@ -138,21 +138,21 @@ function findExtractedApp(root: string) {
 }
 
 async function createSignedDmg() {
-  if (forgePlatform !== "darwin" || process.env.COMMA_MACOS_SIGN !== "1") {
+  if (forgePlatform !== "darwin" || process.env.TILDE_MACOS_SIGN !== "1") {
     return;
   }
 
-  const identity = process.env.COMMA_MACOS_SIGN_IDENTITY;
-  const keychain = process.env.COMMA_MACOS_KEYCHAIN;
-  const keychainProfile = process.env.COMMA_MACOS_NOTARY_PROFILE;
+  const identity = process.env.TILDE_MACOS_SIGN_IDENTITY;
+  const keychain = process.env.TILDE_MACOS_KEYCHAIN;
+  const keychainProfile = process.env.TILDE_MACOS_NOTARY_PROFILE;
 
   if (!identity || !keychain || !keychainProfile) {
     throw new Error(
-      "DMG creation requires COMMA_MACOS_SIGN_IDENTITY, COMMA_MACOS_KEYCHAIN, and COMMA_MACOS_NOTARY_PROFILE."
+      "DMG creation requires TILDE_MACOS_SIGN_IDENTITY, TILDE_MACOS_KEYCHAIN, and TILDE_MACOS_NOTARY_PROFILE."
     );
   }
 
-  const tempDir = mkdtempSync(join(tmpdir(), "comma-dmg-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "tilde-dmg-"));
   const stagingDir = resolve(tempDir, "staging");
   const portableDir = resolve(tempDir, "portable");
   const tempDmgPath = resolve(tempDir, `${releaseConfig.productName}.dmg`);
@@ -232,7 +232,7 @@ async function main() {
     cwd: appDir,
     env: {
       ...process.env,
-      COMMA_PACK_DIR: packDir,
+      TILDE_PACK_DIR: packDir,
     },
     // pnpm is pnpm.cmd on Windows, which only a shell runs.
     shell: hostPlatform === "win32",

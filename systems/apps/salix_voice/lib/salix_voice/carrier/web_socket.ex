@@ -1,12 +1,12 @@
 defmodule SalixVoice.Carrier.WebSocket do
   @moduledoc """
-  `comma.voice.v1` WebSocket voice codec (docs/messaging-voice.md).
+  `tilde.voice.v1` WebSocket voice codec (docs/messaging-voice.md).
 
   Every text frame is a JSON object that names its message in `type`. Binary
   frames are raw audio in the agreed format, at most 16 KB each; paced silence
   frames are audio too. The first client frame must be `session.start`
   `{audio_format, client, display_name?}`, where `client` names the client and
-  version (for example `comma-voice/1.0.0`). `error.code` is the integer close
+  version (for example `tilde-voice/1.0.0`). `error.code` is the integer close
   code that follows the error. Unknown fields and message types are ignored in
   both directions.
 
@@ -23,7 +23,7 @@ defmodule SalixVoice.Carrier.WebSocket do
 
   @behaviour SalixVoice.Carrier
 
-  @subprotocol "comma.voice.v1"
+  @subprotocol "tilde.voice.v1"
   @max_frame_bytes 16 * 1024
   @max_text_bytes 16 * 1024
   @formats %{"pcmu_8k" => :pcmu_8k, "pcm16_24k" => :pcm16_24k}

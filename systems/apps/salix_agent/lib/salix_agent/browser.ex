@@ -220,7 +220,7 @@ defmodule SalixAgent.Browser do
       {:ok,
        %{
          "message" =>
-           "Open Browser in Comma and take control. Browser actions remain paused until you return control."
+           "Open Browser in Tilde and take control. Browser actions remain paused until you return control."
        }, %{control: "handoff_pending"}}
     end
   end

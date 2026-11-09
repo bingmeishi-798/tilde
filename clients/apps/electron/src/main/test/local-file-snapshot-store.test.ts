@@ -17,13 +17,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   chatAttachmentUploadMaxBytes,
   chatImagePreviewMaxBytes,
-} from "@comma/chat-contract";
-import { sessionProductLease } from "@comma/session-contract";
-import { testEpoch } from "@comma/test-utils/test-clock";
+} from "@tilde/chat-contract";
+import { sessionProductLease } from "@tilde/session-contract";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 import {
   localFilesPickCapability,
   localFilesPreviewCapability,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   LOCAL_FILE_BOUND_TTL_MS,
   LOCAL_FILE_CHUNK_BYTES,
@@ -94,7 +94,7 @@ describe("LocalFilePickerService", () => {
 
   it("takes a dropped screenshot from the system temporary folder, under macOS's /var link", async () => {
     // Not realpath'd: on macOS tmpdir() is /var/folders/…, where screenshot thumbnails and capture tools drag from.
-    const root = mkdtempSync(join(tmpdir(), "comma-dropped-screenshot-"));
+    const root = mkdtempSync(join(tmpdir(), "tilde-dropped-screenshot-"));
     temporaryDirectories.push(root);
     const sourcePath = join(root, "截屏2026-10-27 10.00.00.png");
     await writeFile(sourcePath, tinyPng());
@@ -180,12 +180,12 @@ describe("LocalFilePickerService", () => {
     });
     const authority = new MainCredentialGate({
       authorityInstanceId: "authority-same-user-preview",
-      trustedAudience: "https://api.comma.example",
+      trustedAudience: "https://api.tilde.example",
     });
     const guard = new MainNativeSessionAdmissionGuard(authority);
     const openSession = (sessionId: string) => {
       const state = acceptVerified(authority, {
-        audience: "https://api.comma.example",
+        audience: "https://api.tilde.example",
         email: "preview@example.com",
         expiresAtEpochSeconds: 1_900_000_000,
         sessionId,
@@ -781,10 +781,10 @@ describe("LocalFilePickerService", () => {
     });
     const authority = new MainCredentialGate({
       authorityInstanceId: "authority-1",
-      trustedAudience: "https://api.comma.example",
+      trustedAudience: "https://api.tilde.example",
     });
     const signedIn = acceptVerified(authority, {
-      audience: "https://api.comma.example",
+      audience: "https://api.tilde.example",
       email: "user@example.com",
       expiresAtEpochSeconds: 1_900_000_000,
       sessionId: "session-1",
@@ -839,7 +839,7 @@ describe("LocalFilePickerService", () => {
       rejectedRef = (params as { localFileRef: string }).localFileRef;
       throw Object.assign(
         new Error(
-          "Reconnect this workspace's Comma Connector with a newly issued token, then select the file again."
+          "Reconnect this workspace's Tilde Connector with a newly issued token, then select the file again."
         ),
         {
           code: "local_file_unavailable",
@@ -865,10 +865,10 @@ describe("LocalFilePickerService", () => {
     });
     const authority = new MainCredentialGate({
       authorityInstanceId: "authority-ownerless-connector",
-      trustedAudience: "https://api.comma.example",
+      trustedAudience: "https://api.tilde.example",
     });
     const signedIn = acceptVerified(authority, {
-      audience: "https://api.comma.example",
+      audience: "https://api.tilde.example",
       email: "user@example.com",
       expiresAtEpochSeconds: 1_900_000_000,
       sessionId: "session-ownerless-connector",
@@ -900,7 +900,7 @@ describe("LocalFilePickerService", () => {
       {
         errorClass: "connector_reconfiguration_required",
         message:
-          "Reconnect this workspace's Comma Connector with a newly issued token, then select the file again.",
+          "Reconnect this workspace's Tilde Connector with a newly issued token, then select the file again.",
         retryable: true,
       },
     ]);
@@ -984,7 +984,7 @@ describe("LocalFilePickerService", () => {
 
 function tempDirectory() {
   const directory = mkdtempSync(
-    join(realpathSync(tmpdir()), "comma-local-file-snapshot-")
+    join(realpathSync(tmpdir()), "tilde-local-file-snapshot-")
   );
   temporaryDirectories.push(directory);
   return directory;
@@ -2465,10 +2465,10 @@ function webpWithDimensions(width: number, height: number) {
 function createAdmittedPicker(picker: LocalFilePickerService) {
   const authority = new MainCredentialGate({
     authorityInstanceId: "authority-preview",
-    trustedAudience: "https://api.comma.example",
+    trustedAudience: "https://api.tilde.example",
   });
   const signedIn = acceptVerified(authority, {
-    audience: "https://api.comma.example",
+    audience: "https://api.tilde.example",
     email: "preview@example.com",
     expiresAtEpochSeconds: 1_900_000_000,
     sessionId: "session-preview",
@@ -2495,7 +2495,7 @@ function createAdmittedPicker(picker: LocalFilePickerService) {
         })
       ),
     pickForChat: async (input: {
-      sources?: import("@comma/chat-contract").ChatAttachmentSource[];
+      sources?: import("@tilde/chat-contract").ChatAttachmentSource[];
       assertLocalFileRegistrationAllowed: () => void;
       localFileIntakeId?: string;
       maxFiles: number;

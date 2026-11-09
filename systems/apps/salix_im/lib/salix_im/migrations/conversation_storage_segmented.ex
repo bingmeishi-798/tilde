@@ -41,7 +41,7 @@ defmodule SalixIM.Migrations.ConversationStorageSegmented do
   @spec run() :: {:ok, stats()} | {:error, {:conversation_storage_migration_failed, stats()}}
   def run do
     with {:ok, stats} <- reduce_legacy_conversation_pages(nil, zero_stats()) do
-      CommaLog.log("migrate_conversation_storage_segmented", stats)
+      TildeLog.log("migrate_conversation_storage_segmented", stats)
 
       if stats.failed == 0 and stats.dispatches.failed == 0,
         do: {:ok, stats},

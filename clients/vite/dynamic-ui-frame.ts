@@ -57,7 +57,7 @@ export function dynamicUiFrameDocument(alias: Record<string, string>) {
   document ??= (async () => {
     const worker = await bundle("e2e/ui-runtime/worker-prelude.ts", alias);
     const frame = await bundle("e2e/ui-runtime/frame-realm.ts", alias, {
-      COMMA_FRAME_WORKER_PRELUDE: JSON.stringify(worker),
+      TILDE_FRAME_WORKER_PRELUDE: JSON.stringify(worker),
     });
     // An inline script ends at the first `</script`, wherever it is.
     const inline = frame.replaceAll("</script", "<\\/script");
@@ -66,7 +66,7 @@ export function dynamicUiFrameDocument(alias: Record<string, string>) {
     // reads it (e2e/app-shell/support/frames.ts): the test cannot reach the
     // frame's console.
     const errors =
-      "<script>addEventListener('error',(e)=>{document.documentElement.dataset.commaFrameError=String(e.message)})</script>";
+      "<script>addEventListener('error',(e)=>{document.documentElement.dataset.tildeFrameError=String(e.message)})</script>";
     return dynamicUiDocument().replace(
       "<head>",
       `<head>${errors}<script>${inline}</script>`

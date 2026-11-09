@@ -3,10 +3,10 @@ defmodule SalixAgent.TaskModel do
   A Group's default Task model: the Model Choice (`SalixAgent.ModelChoice`) a
   Task of the Group runs when it names no model and no station. It is a value
   on the Group record (`default_task_model`), which the Group's product sets
-  (Comma Settings > Models, the BridgeForTeams swarm settings).
+  (Tilde Settings > Models, the BridgeForTeams swarm settings).
 
     * The value is a catalog choice, or the platform model of the `worker`
-      tier (`%{"kind" => "platform", "tier" => "worker"}`, Comma's built-in
+      tier (`%{"kind" => "platform", "tier" => "worker"}`, Tilde's built-in
       model).
     * A Group that has set none, or cleared it, leaves a Task's model to its
       Worker: the platform model, unless the Worker has its own (a

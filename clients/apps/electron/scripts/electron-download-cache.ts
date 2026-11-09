@@ -11,5 +11,5 @@ export function electronDownloadCache(
   }
 
   // Each runner executes one job at a time. Separate its writes from other VMs.
-  return join(sharedDirectory, "comma-electron", encodeURIComponent(env.RUNNER_NAME));
+  return join(sharedDirectory, "tilde-electron", encodeURIComponent(env.RUNNER_NAME));
 }

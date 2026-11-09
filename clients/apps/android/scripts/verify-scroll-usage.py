@@ -47,7 +47,7 @@ def main():
                 fixture(f'res/layout/short_view_{i}.xml', f'<?xml version="1.0"?>\n<view class="{simple}" />\n', 2)
         fixture('java/ModuleAlias.kt',
                 'import androidx.recyclerview.widget.*\n'
-                'import surf.comma.android.scroll.widget.RecyclerView as CommaList\n'
+                'import local.tilde.android.scroll.widget.RecyclerView as TildeList\n'
                 'val view = RecyclerView(context)\n', 3)
         # Lint must actually run the guard, not merely declare it as an unrelated task.
         result = gradle(':app:lintDevDebug')
@@ -59,7 +59,7 @@ def main():
         print(f'PASS: lint rejected all {len(expected)} forbidden fixtures with file and line diagnostics')
     with tempfile.TemporaryDirectory(prefix='scroll_usage_probe_', dir=ROOT / 'app/src') as directory:
         path = Path(directory) / 'Allowed.kt'
-        path.write_text('''import surf.comma.android.scroll.widget.RecyclerView
+        path.write_text('''import local.tilde.android.scroll.widget.RecyclerView
 import android.widget.*
 // android.widget.ScrollView is forbidden.
 /* androidx.recyclerview.widget.RecyclerView is forbidden. */
@@ -68,9 +68,9 @@ val editor = EditText(context)
 val url = "https://example.test/"
 ''')
         (Path(directory) / 'AllowedAlias.kt').write_text('''import androidx.recyclerview.widget.*
-import surf.comma.android.scroll.widget.RecyclerView as CommaList
-val list = CommaList(context)
-val another = surf.comma.android.scroll.widget.RecyclerView(context)
+import local.tilde.android.scroll.widget.RecyclerView as TildeList
+val list = TildeList(context)
+val another = local.tilde.android.scroll.widget.RecyclerView(context)
 ''')
         result = gradle(':app:checkScrollUsage')
         assert result.returncode == 0, result.stdout

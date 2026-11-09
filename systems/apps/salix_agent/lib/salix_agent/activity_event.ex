@@ -16,7 +16,7 @@ defmodule SalixAgent.ActivityEvent do
   and ordered `source_message_ids`; partial owner scopes are never projected.
 
   Execution `action` / `summary` text is an English fallback for consumers
-  that cannot localize. Comma clients word tool activity in the reader's
+  that cannot localize. Tilde clients word tool activity in the reader's
   language from `tool_name`, and show `goal` (the model's own label for an
   `env.exec` call) when present. A tool identifier is never user copy.
 
@@ -115,7 +115,7 @@ defmodule SalixAgent.ActivityEvent do
 
   defp reasoning_summary(_reasoning), do: nil
 
-  # Comma and every client enforce the public wire budget in Unicode code
+  # Tilde and every client enforce the public wire budget in Unicode code
   # points. Preserve the existing human-facing grapheme truncation above, then
   # close the producer boundary for pathological combining-mark clusters too.
   defp bound_public_activity_prose(nil), do: nil
@@ -315,7 +315,7 @@ defmodule SalixAgent.ActivityEvent do
   defp bound_public_activity_attrs(attrs), do: attrs
 
   # Activity v2 is an all-or-nothing source-activation projection. Never copy a
-  # partial scope: Comma's conversation SSE accepts only this complete composite.
+  # partial scope: Tilde's conversation SSE accepts only this complete composite.
   defp activity_v2_scope(scope, producer_epoch) when is_map(scope) do
     if SalixAgent.VisibleReplyScope.valid_activation_scope?(scope) and
          is_binary(producer_epoch) and producer_epoch != "" and byte_size(producer_epoch) <= 128 do

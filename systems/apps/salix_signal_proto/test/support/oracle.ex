@@ -1,14 +1,14 @@
 defmodule SalixSignalProto.Test.Oracle do
   @moduledoc false
   # Client for the black-box oracle in function mode (ORACLE_INTERFACE.md):
-  # one JSON request per line over TCP at COMMA_SIGNAL_ORACLE (host:port).
+  # one JSON request per line over TCP at TILDE_SIGNAL_ORACLE (host:port).
   # Tests that use it carry the :signal_oracle tag, which test_helper.exs
   # excludes by default.
 
   @timeout 30_000
 
   def connect! do
-    [host, port] = "COMMA_SIGNAL_ORACLE" |> System.fetch_env!() |> String.split(":")
+    [host, port] = "TILDE_SIGNAL_ORACLE" |> System.fetch_env!() |> String.split(":")
 
     {:ok, socket} =
       :gen_tcp.connect(String.to_charlist(host), String.to_integer(port), [

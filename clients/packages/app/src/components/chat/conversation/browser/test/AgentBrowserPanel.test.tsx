@@ -1,12 +1,12 @@
-import { render, screen, waitFor, fireEvent, act } from "@comma/test-utils/render";
+import { render, screen, waitFor, fireEvent, act } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { initializeCommaI18n } from "@comma/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
 import { AgentBrowserPanel, AgentBrowserTrigger } from "../AgentBrowserPanel";
 import { useSessionBrowser } from "../useSessionBrowser";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import type { ReactNode } from "react";
 
 const text = () => screen.getByRole("textbox", { name: "Text to type in the browser" });
@@ -161,7 +161,7 @@ it("words the header trigger and the panel in the reader's language", () => {
   try {
     render(
       core.wrap(
-        <CommaI18nProvider locale="zh-CN">
+        <TildeI18nProvider locale="zh-CN">
           <AgentBrowserTrigger
             open={false}
             panelId="browser-panel"
@@ -173,7 +173,7 @@ it("words the header trigger and the panel in the reader's language", () => {
             binding={binding}
             onRefresh={() => {}}
           />
-        </CommaI18nProvider>
+        </TildeI18nProvider>
       )
     );
     expect(screen.getByRole("button", { name: "浏览器" })).toBeInTheDocument();
@@ -185,6 +185,6 @@ it("words the header trigger and the panel in the reader's language", () => {
       screen.getByRole("textbox", { name: "要在浏览器中输入的文字" })
     ).toHaveAttribute("placeholder", "输入或粘贴文字，支持中文输入");
   } finally {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   }
 });

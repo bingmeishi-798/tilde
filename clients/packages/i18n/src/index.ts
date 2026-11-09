@@ -10,16 +10,16 @@ export {
 export {
   baseLocale,
   detectLocale,
-  legacyCommaLocaleStorageKey,
-  readLegacyCommaLocalePreference,
+  legacyTildeLocaleStorageKey,
+  readLegacyTildeLocalePreference,
   resolveLocale,
   resolveLocalePreference,
   setDocumentLocale,
   supportedLocales,
-  type CommaLocale,
-  type CommaLocalePreference,
+  type TildeLocale,
+  type TildeLocalePreference,
 } from "./locale";
-export { initializeCommaI18n } from "./runtime";
+export { initializeTildeI18n } from "./runtime";
 export {
   normalizeTaskStatus,
   taskActivityLabel,

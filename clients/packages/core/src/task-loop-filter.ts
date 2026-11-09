@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { TaskLoop, TaskLoopCadence } from "./contract.ts";
-import { readCadence } from "./comma/task-loop.ts";
+import { readCadence } from "./tilde/task-loop.ts";
 
 // A filter value, not a Loop identity. Match the saved trigger, never display
 // text, execution progress or stop conditions. Two crons share a key only when

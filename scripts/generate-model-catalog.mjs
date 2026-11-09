@@ -20,7 +20,7 @@ const piRoot = join(root, "node_modules/@earendil-works/pi-ai");
 const piVersion = JSON.parse(readFileSync(join(piRoot, "package.json"), "utf8")).version;
 const dataDir = join(piRoot, "dist", "providers", "data");
 const output = join(root, "systems/apps/salix_agent/priv/model_catalog.json");
-// The sources as the Profiles of Comma and its stations both use them (systems/profiles).
+// The sources as the Profiles of Tilde and its stations both use them (systems/profiles).
 const profilesOutput = join(root, "systems/profiles/sources.json");
 
 // pi wire APIs that Salix speaks, as Salix template protocols.
@@ -92,7 +92,7 @@ const sources = {
 };
 
 // Sources only a station reaches: an address on the station's own network, and
-// the decision endpoint its automatic decisions ask. Not offered to Comma.
+// the decision endpoint its automatic decisions ask. Not offered to Tilde.
 const stationSources = {
   jev: { name: "Jev", kind: "api_key", endpoints: { decision: "https://api.typesafe.ai/v1" }, protocols: [] },
   ollama: { name: "Ollama", kind: "api_key", endpoints: {}, protocols: ["chat_completions"], endpoint_required: true, key_optional: true },

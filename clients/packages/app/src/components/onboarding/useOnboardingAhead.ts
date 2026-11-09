@@ -1,10 +1,10 @@
 import { useContext } from "react";
-import { CommaAuthContext } from "../auth-context";
+import { TildeAuthContext } from "../auth-context";
 import { needsDesktopApp } from "../DesktopAppPrompt";
 import {
-  useCommaClientSettingsPending,
-  useOptionalCommaClientSettings,
-} from "../commaClientSettings";
+  useTildeClientSettingsPending,
+  useOptionalTildeClientSettings,
+} from "../tildeClientSettings";
 import { useOnboardingOpen } from "./onboardingPresence";
 
 /**
@@ -19,9 +19,9 @@ import { useOnboardingOpen } from "./onboardingPresence";
  */
 export function useOnboardingAhead(): boolean {
   const open = useOnboardingOpen();
-  const auth = useContext(CommaAuthContext);
-  const settings = useOptionalCommaClientSettings();
-  const settingsPending = useCommaClientSettingsPending();
+  const auth = useContext(TildeAuthContext);
+  const settings = useOptionalTildeClientSettings();
+  const settingsPending = useTildeClientSettingsPending();
   if (open) return true;
   if (!auth?.userId || auth.isGuest || !settings || needsDesktopApp()) return false;
   return settingsPending || !settings.onboardingCompletedUserIds.includes(auth.userId);

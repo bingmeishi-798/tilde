@@ -1,9 +1,9 @@
 {
- "userId": "e2e-user:smoke@comma.local",
+ "userId": "e2e-user:smoke@tilde.local",
  "seed": 2904510372,
  "start": {
   "session": {
-   "email": "smoke@comma.local",
+   "email": "smoke@tilde.local",
    "token": "web-app-session"
   },
   "stub": {
@@ -101,7 +101,7 @@
       "path": [
        "audience"
       ],
-      "set": "http://comma-stub.test"
+      "set": "http://tilde-stub.test"
      },
      {
       "path": [
@@ -123,8 +123,8 @@
        "principal"
       ],
       "set": {
-       "email": "smoke@comma.local",
-       "userId": "e2e-user:smoke@comma.local"
+       "email": "smoke@tilde.local",
+       "userId": "e2e-user:smoke@tilde.local"
       }
      },
      {
@@ -140,9 +140,9 @@
        "session"
       ],
       "set": {
-       "audience": "http://comma-stub.test",
+       "audience": "http://tilde-stub.test",
        "expiresAtEpochSeconds": 4102444800,
-       "sessionId": "e2e-session:smoke@comma.local"
+       "sessionId": "e2e-session:smoke@tilde.local"
       }
      },
      {
@@ -155,13 +155,13 @@
       "path": [
        "sessionId"
       ],
-      "set": "e2e-session:smoke@comma.local"
+      "set": "e2e-session:smoke@tilde.local"
      },
      {
       "path": [
        "userId"
       ],
-      "set": "e2e-user:smoke@comma.local"
+      "set": "e2e-user:smoke@tilde.local"
      }
     ]
    }
@@ -303,9 +303,9 @@
     "id": 3,
     "value": {
      "phase": "signed_in",
-     "userId": "e2e-user:smoke@comma.local",
-     "audience": "http://comma-stub.test",
-     "sessionId": "e2e-session:smoke@comma.local",
+     "userId": "e2e-user:smoke@tilde.local",
+     "audience": "http://tilde-stub.test",
+     "sessionId": "e2e-session:smoke@tilde.local",
      "lifecycle": {
       "authority": {
        "authorityInstanceId": "5bb0ecbd-3939-072f-9bc3-6cd52d030182",
@@ -319,13 +319,13 @@
       "revision": 1,
       "phase": "signed_in",
       "principal": {
-       "email": "smoke@comma.local",
-       "userId": "e2e-user:smoke@comma.local"
+       "email": "smoke@tilde.local",
+       "userId": "e2e-user:smoke@tilde.local"
       },
       "session": {
-       "audience": "http://comma-stub.test",
+       "audience": "http://tilde-stub.test",
        "expiresAtEpochSeconds": 4102444800,
-       "sessionId": "e2e-session:smoke@comma.local"
+       "sessionId": "e2e-session:smoke@tilde.local"
       }
      },
      "attempt": null,
@@ -584,8 +584,8 @@
      "status": "ready",
      "profile": {
       "avatar_id": null,
-      "email": "smoke@comma.local",
-      "id": "e2e-user:smoke@comma.local",
+      "email": "smoke@tilde.local",
+      "id": "e2e-user:smoke@tilde.local",
       "name": null
      }
     }
@@ -748,8 +748,8 @@
      "conversation": "cnv_public_chat_smoke",
      "surface": "web:70cc1e70-40ae-4d59-95ed-c82deaaa26f5",
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      }
     }
    }
@@ -960,8 +960,8 @@
     "id": 26,
     "value": {
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      },
      "revision": 3,
      "draftEpoch": 1,
@@ -1030,8 +1030,8 @@
     "id": 19,
     "ok": {
      "avatar_id": null,
-     "email": "smoke@comma.local",
-     "id": "e2e-user:smoke@comma.local",
+     "email": "smoke@tilde.local",
+     "id": "e2e-user:smoke@tilde.local",
      "name": null,
      "locale": "en"
     }
@@ -1252,11 +1252,11 @@
        "error"
       ],
       "set": {
-       "code": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins",
-       "message": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins",
+       "code": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins",
+       "message": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins",
        "status": 404,
        "detail": {
-        "error": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins"
+        "error": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins"
        }
       }
      },
@@ -1430,8 +1430,8 @@
      "conversation": "cnv_public_chat_smoke",
      "surface": "web:70cc1e70-40ae-4d59-95ed-c82deaaa26f5",
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      }
     }
    }
@@ -1728,7 +1728,7 @@
           [
            "我已经创建了任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -1790,7 +1790,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -1852,7 +1852,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -1914,7 +1914,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -1976,7 +1976,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2038,7 +2038,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2172,7 +2172,7 @@
           [
            "我已经创建了任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2234,7 +2234,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2296,7 +2296,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2358,7 +2358,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2420,7 +2420,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2482,7 +2482,7 @@
           [
            "已创建任务 ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2825,11 +2825,11 @@
    "data": {
     "id": 34,
     "error": {
-     "code": "unhandled GET /v1/comma/groups/grp-smoke/task-labels",
-     "message": "unhandled GET /v1/comma/groups/grp-smoke/task-labels",
+     "code": "unhandled GET /v1/tilde/groups/grp-smoke/task-labels",
+     "message": "unhandled GET /v1/tilde/groups/grp-smoke/task-labels",
      "status": 404,
      "detail": {
-      "error": "unhandled GET /v1/comma/groups/grp-smoke/task-labels"
+      "error": "unhandled GET /v1/tilde/groups/grp-smoke/task-labels"
      }
     }
    }

@@ -1,4 +1,4 @@
-# Contribute to Comma
+# Contribute to Tilde
 
 Use the development commands in [README.md](README.md).
 Follow [AGENTS.md](AGENTS.md) and the instructions for each changed package.
@@ -16,8 +16,8 @@ The CLA preserves your ownership. It permits Tilde project to distribute your co
 
 ## License
 
-Comma's original code is licensed under AGPL-3.0-only. See [LICENSE](LICENSE).
-Copyright (c) 2026 Tilde project and Comma contributors.
+The original code is licensed under AGPL-3.0-only. See [LICENSE](LICENSE).
+Copyright (c) 2026 Tilde project and contributors.
 Third-party code, fonts, icons, and other assets retain their own licenses.
 External programs and services have their own terms. This repository's license does not replace those terms.
 

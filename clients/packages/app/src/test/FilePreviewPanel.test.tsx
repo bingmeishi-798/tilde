@@ -1,6 +1,6 @@
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FilePreviewPanel } from "../components/chat-sidebar/FilePreviewPanel";
 import { textPreviewLimit } from "../components/file-preview/FilePreviewContent";

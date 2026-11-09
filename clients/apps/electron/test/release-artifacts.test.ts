@@ -13,7 +13,7 @@ import {
 const releaseDirectories: string[] = [];
 
 function createReleaseDirectory() {
-  const directory = mkdtempSync(resolve(tmpdir(), "comma-release-artifacts-"));
+  const directory = mkdtempSync(resolve(tmpdir(), "tilde-release-artifacts-"));
   releaseDirectories.push(directory);
   return directory;
 }
@@ -37,7 +37,7 @@ function getReleaseAsset({
   version: string;
 }) {
   return {
-    PackageId: "surf.comma.desktop.staging",
+    PackageId: "local.tilde.desktop.staging",
     Version: version,
     Type: type,
     FileName: fileName,
@@ -53,12 +53,12 @@ afterEach(() => {
 });
 
 describe("getDmgArtifactName", () => {
-  it("uses the public Comma release artifact name", () => {
+  it("uses the public Tilde release artifact name", () => {
     const name = getDmgArtifactName({
       packVersion: "1.2.3-staging.abcdef0",
     });
 
-    expect(name).toBe("Comma-1.2.3-staging.abcdef0.dmg");
+    expect(name).toBe("Tilde-1.2.3-staging.abcdef0.dmg");
     expect(name).not.toMatch(/[a-f0-9]{64}\.dmg$/);
   });
 });
@@ -66,9 +66,12 @@ describe("getDmgArtifactName", () => {
 describe("Windows installer pointer", () => {
   it("keeps Velopack's installer and names a copy under the version", () => {
     const directory = createReleaseDirectory();
-    writeFileSync(resolve(directory, "surf.comma.desktop-prod-Setup.exe"), "installer");
+    writeFileSync(
+      resolve(directory, "local.tilde.desktop-prod-Setup.exe"),
+      "installer"
+    );
     // An earlier version's copy left in the directory is not the installer.
-    writeFileSync(resolve(directory, "Comma-1.2.2-Setup.exe"), "older");
+    writeFileSync(resolve(directory, "Tilde-1.2.2-Setup.exe"), "older");
 
     const name = writeWindowsInstallerPointer({
       releaseOutputDir: directory,
@@ -76,9 +79,9 @@ describe("Windows installer pointer", () => {
       releaseChannel: "prod",
     });
 
-    expect(name).toBe("Comma-1.2.3-Setup.exe");
+    expect(name).toBe("Tilde-1.2.3-Setup.exe");
     expect(readFileSync(resolve(directory, name), "utf8")).toBe("installer");
-    expect(existsSync(resolve(directory, "surf.comma.desktop-prod-Setup.exe"))).toBe(
+    expect(existsSync(resolve(directory, "local.tilde.desktop-prod-Setup.exe"))).toBe(
       true
     );
     expect(readFileSync(resolve(directory, "setup.prod.txt"), "utf8").trim()).toBe(
@@ -92,14 +95,14 @@ describe("release artifact normalization", () => {
     const releaseOutputDir = createReleaseDirectory();
     const releaseChannel = "staging";
     const packVersion = "1.2.3-staging.456";
-    const originalFullName = "surf.comma.desktop.staging-1.2.3-staging.456-full.nupkg";
+    const originalFullName = "local.tilde.desktop.staging-1.2.3-staging.456-full.nupkg";
     const originalDeltaName =
-      "surf.comma.desktop.staging-1.2.3-staging.456-delta.nupkg";
-    const originalPortableName = "surf.comma.desktop.staging-Portable.zip";
-    const normalizedFullName = "Comma-1.2.3-staging.456-full.nupkg";
-    const normalizedDeltaName = "Comma-1.2.3-staging.456-delta.nupkg";
-    const normalizedPortableName = "Comma-1.2.3-staging.456.zip";
-    const dmgName = "Comma-1.2.3-staging.456.dmg";
+      "local.tilde.desktop.staging-1.2.3-staging.456-delta.nupkg";
+    const originalPortableName = "local.tilde.desktop.staging-Portable.zip";
+    const normalizedFullName = "Tilde-1.2.3-staging.456-full.nupkg";
+    const normalizedDeltaName = "Tilde-1.2.3-staging.456-delta.nupkg";
+    const normalizedPortableName = "Tilde-1.2.3-staging.456.zip";
+    const dmgName = "Tilde-1.2.3-staging.456.dmg";
     const fullContent = "full package";
     const deltaContent = "delta package";
 
@@ -205,7 +208,7 @@ describe("release artifact normalization", () => {
         releaseChannel: "staging",
       })
     ).toThrow(
-      `Release artifact name collision: ${firstName} and ${secondName} both normalize to Comma-${packVersion}-full.nupkg`
+      `Release artifact name collision: ${firstName} and ${secondName} both normalize to Tilde-${packVersion}-full.nupkg`
     );
     expect(existsSync(resolve(releaseOutputDir, firstName))).toBe(true);
     expect(existsSync(resolve(releaseOutputDir, secondName))).toBe(true);
@@ -215,7 +218,7 @@ describe("release artifact normalization", () => {
 describe("release artifact validation", () => {
   it("rejects a stale feed without the version being published", async () => {
     const releaseOutputDir = createReleaseDirectory();
-    const fileName = "Comma-1.2.3-staging.455-full.nupkg";
+    const fileName = "Tilde-1.2.3-staging.455-full.nupkg";
     const content = "previous full package";
 
     writeFileSync(resolve(releaseOutputDir, fileName), content);
@@ -246,7 +249,7 @@ describe("release artifact validation", () => {
 
   it("rejects a feed where full and delta point at the same physical file", async () => {
     const releaseOutputDir = createReleaseDirectory();
-    const fileName = "Comma-1.2.3-staging.456.nupkg";
+    const fileName = "Tilde-1.2.3-staging.456.nupkg";
     const content = "full package";
     const fullAsset = getReleaseAsset({
       fileName,
@@ -276,7 +279,7 @@ describe("release artifact validation", () => {
 
   it("rejects an artifact whose hash does not match the release feed", async () => {
     const releaseOutputDir = createReleaseDirectory();
-    const fileName = "Comma-1.2.3-staging.456-full.nupkg";
+    const fileName = "Tilde-1.2.3-staging.456-full.nupkg";
     const content = "full package";
     const asset = getReleaseAsset({
       fileName,

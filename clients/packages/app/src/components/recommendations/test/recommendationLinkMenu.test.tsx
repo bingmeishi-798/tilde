@@ -15,9 +15,9 @@ describe("resolveRecommendationLinkFromEventTarget", () => {
   it.each([
     {
       name: "reads the destination off an inline chip, which is a button and has no href",
-      html: `<button ${recommendationLinkHrefAttribute}="https://linear.app/comma/issue/COMMA-151"><span>COMMA-151</span></button>`,
+      html: `<button ${recommendationLinkHrefAttribute}="https://linear.app/tilde/issue/TILDE-151"><span>TILDE-151</span></button>`,
       target: "span",
-      expected: "https://linear.app/comma/issue/COMMA-151",
+      expected: "https://linear.app/tilde/issue/TILDE-151",
     },
     {
       name: "reads an ordinary anchor in prose",

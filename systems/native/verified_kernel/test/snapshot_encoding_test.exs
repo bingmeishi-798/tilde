@@ -13,7 +13,7 @@ defmodule SalixVerifiedKernel.SnapshotEncodingTest do
       |> Enum.map(fn {:ok, bytes} -> bytes end)
 
     assert Enum.all?(results, &(&1 == expected))
-    assert {:comma_internal_session, 3, decoded} = :erlang.binary_to_term(expected)
+    assert {:tilde_internal_session, 3, decoded} = :erlang.binary_to_term(expected)
     assert decoded.messages == before.messages
     assert decoded.context_provider_states == %{}
     assert Session.export(state) == before
@@ -48,7 +48,7 @@ defmodule SalixVerifiedKernel.SnapshotEncodingTest do
       |> Session.open()
 
     bytes = Session.persist(state)
-    assert {:comma_internal_session, 3, decoded} = :erlang.binary_to_term(bytes)
+    assert {:tilde_internal_session, 3, decoded} = :erlang.binary_to_term(bytes)
     assert [%{metadata: ^values}] = decoded.messages
     assert {:ok, restored} = Session.load(bytes)
     assert [%{metadata: ^values}] = Session.get(restored, :messages)

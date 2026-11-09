@@ -127,9 +127,9 @@ defmodule SalixIM.Provider.Telegram do
   defp do_call_telegram(_agent_id, _connect, _api, _params),
     do: {:error, "unsupported Telegram provider api"}
 
-  # A Comma-managed chat shows no app cards, so the Router gives an app's Comma URL (`internal.apps.*`). Each such
+  # A Tilde-managed chat shows no app cards, so the Router gives an app's Tilde URL (`internal.apps.*`). Each such
   # URL gets a button under the message that opens the app inside Telegram (`SalixIM.MiniApps.telegram_buttons/2`).
-  defp app_buttons(placement, %{"managed_by" => "comma_product", "group_id" => group_id}, text)
+  defp app_buttons(placement, %{"managed_by" => "tilde_product", "group_id" => group_id}, text)
        when is_binary(group_id) and group_id != "" do
     case SalixIM.MiniApps.telegram_buttons(group_id, text) do
       [] ->
@@ -228,7 +228,7 @@ defmodule SalixIM.Provider.Telegram do
   defp send_outcome(_response), do: :error
 
   defp emit_send(connect, outcome, started) do
-    surface = if connect["managed_by"] == "comma_product", do: "comma", else: "salix"
+    surface = if connect["managed_by"] == "tilde_product", do: "tilde", else: "salix"
 
     SystemsRuntime.Telemetry.execute(
       [:salix, :operation, :stop],
@@ -246,7 +246,7 @@ defmodule SalixIM.Provider.Telegram do
     _, _ -> :ok
   end
 
-  defp authorize_managed_call(%{"managed_by" => "comma_product"} = connect, api, params) do
+  defp authorize_managed_call(%{"managed_by" => "tilde_product"} = connect, api, params) do
     peer_id = str(connect["managed_peer_id"])
 
     cond do
@@ -257,10 +257,10 @@ defmodule SalixIM.Provider.Telegram do
         "telegram.send_document",
         "telegram.get_chat"
       ] ->
-        {:error, "unsupported Telegram API for a Comma-managed direct message"}
+        {:error, "unsupported Telegram API for a Tilde-managed direct message"}
 
       peer_id == "" or str(params["chat_id"]) != peer_id ->
-        {:error, "Telegram chat_id is outside this Comma-managed direct message"}
+        {:error, "Telegram chat_id is outside this Tilde-managed direct message"}
 
       true ->
         :ok

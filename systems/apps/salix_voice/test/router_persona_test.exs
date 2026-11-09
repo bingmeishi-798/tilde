@@ -138,7 +138,7 @@ defmodule SalixVoice.RouterPersonaTest do
            ]
   end
 
-  test "a Router nobody named speaks as Comma; history keeps the newest texts in bounds", ctx do
+  test "a Router nobody named speaks as Tilde; history keeps the newest texts in bounds", ctx do
     old = String.duplicate("a", 1_400)
 
     seed!(
@@ -148,7 +148,7 @@ defmodule SalixVoice.RouterPersonaTest do
     )
 
     assert {:ok, persona} = RouterPersona.resolve(ctx.group_id, @audience)
-    assert persona.name == "Comma"
+    assert persona.name == "Tilde"
     assert persona.persona == nil
     assert persona.notes == nil
     assert List.last(persona.input) == %{"role" => "assistant", "text" => "Newest."}

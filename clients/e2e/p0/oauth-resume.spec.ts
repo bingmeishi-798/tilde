@@ -11,14 +11,14 @@ import { installBrowserTestSession } from "../helpers/browser-auth";
  * Covers the review blocker on #1052: between the moment the session
  * becomes signed-in and the top-level navigation back to
  * /oauth2/authorize?resume={handle}, the client must not mount the
- * product tree or fire any product API call — POST /v1/comma/me/bootstrap
+ * product tree or fire any product API call — POST /v1/tilde/me/bootstrap
  * provisions a default Workspace, so a single stray render is a
  * server-side mutation, not just wasted work.
  */
 
 const apiBaseUrl = "http://127.0.0.1:65535";
 const handle = "7b1f4c3a-9d2e-4f5b-8a6c-1e2d3f4a5b6c";
-const email = "oauth-e2e@comma.local";
+const email = "oauth-e2e@tilde.local";
 const otpCode = "424242";
 const sessionToken = "oauth-e2e-session-token";
 
@@ -30,7 +30,7 @@ function corsHeaders(origin: string | undefined, requested: string | undefined) 
     "access-control-allow-credentials": "true",
     "access-control-allow-headers": reflectedCorsRequestHeaders(
       requested,
-      "authorization,content-type,x-comma-session-transport"
+      "authorization,content-type,x-tilde-session-transport"
     ),
     "access-control-allow-methods": "GET,POST,OPTIONS",
     "cache-control": "no-store",
@@ -58,7 +58,7 @@ async function installOauthHarness(page: Page): Promise<HarnessState> {
   const projection = createE2eSessionProjection({ email });
 
   await page.addInitScript((baseUrl) => {
-    localStorage.setItem("comma.apiBaseUrl", baseUrl);
+    localStorage.setItem("tilde.apiBaseUrl", baseUrl);
   }, apiBaseUrl);
 
   await page.route(`${apiBaseUrl}/**`, async (route) => {
@@ -94,7 +94,7 @@ async function installOauthHarness(page: Page): Promise<HarnessState> {
       return;
     }
 
-    if (url.pathname === "/v1/comma/auth/email/login" && request.method() === "POST") {
+    if (url.pathname === "/v1/tilde/auth/email/login" && request.method() === "POST") {
       await route.fulfill({
         status: 200,
         headers,
@@ -103,20 +103,20 @@ async function installOauthHarness(page: Page): Promise<HarnessState> {
       return;
     }
 
-    if (url.pathname === "/v1/comma/auth/email/verify" && request.method() === "POST") {
+    if (url.pathname === "/v1/tilde/auth/email/verify" && request.method() === "POST") {
       await route.fulfill({
         status: 200,
         headers: {
           ...headers,
-          "set-cookie": `comma_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax`,
+          "set-cookie": `tilde_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax`,
         },
         body: JSON.stringify(projection),
       });
       return;
     }
 
-    if (url.pathname === "/v1/comma/auth/session" && request.method() === "GET") {
-      const authed = request.headers().cookie?.includes("comma_session=") ?? false;
+    if (url.pathname === "/v1/tilde/auth/session" && request.method() === "GET") {
+      const authed = request.headers().cookie?.includes("tilde_session=") ?? false;
       await route.fulfill({
         status: authed ? 200 : 401,
         headers,
@@ -148,7 +148,7 @@ test("logged-out OAuth round trip: login resumes to authorize without product ca
   await expect(page).not.toHaveURL(/oauth_handle/);
   await expect
     .poll(() =>
-      page.evaluate(() => sessionStorage.getItem("comma.oauth_resume_handle"))
+      page.evaluate(() => sessionStorage.getItem("tilde.oauth_resume_handle"))
     )
     .toBe(handle);
 
@@ -165,12 +165,12 @@ test("logged-out OAuth round trip: login resumes to authorize without product ca
   // The session cookie set by the verify response rode along on the
   // top-level resume navigation (Lax + host-only on the API origin).
   expect(state.resumeRequests).toHaveLength(1);
-  expect(state.resumeRequests[0]?.cookie).toContain(`comma_session=${sessionToken}`);
+  expect(state.resumeRequests[0]?.cookie).toContain(`tilde_session=${sessionToken}`);
 
   // Single use: the handle did not survive the handoff.
   await expect
     .poll(() =>
-      page.evaluate(() => sessionStorage.getItem("comma.oauth_resume_handle"))
+      page.evaluate(() => sessionStorage.getItem("tilde.oauth_resume_handle"))
     )
     .toBeNull();
 

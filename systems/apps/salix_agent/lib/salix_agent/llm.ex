@@ -835,7 +835,7 @@ defmodule SalixAgent.LLM do
 
   defp metering_disabled?(llm_opts), do: opt(llm_opts, :metering_disabled) == true
 
-  # A provider account that has run out cannot be fixed by retrying or by Comma
+  # A provider account that has run out cannot be fixed by retrying or by Tilde
   # credits. When the member funds it (their own key, which every tenant-scoped
   # template carries, or a subscription pool), the stop names that account. Any
   # other route is platform-funded: the member cannot top up that account, so the

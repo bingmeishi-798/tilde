@@ -767,7 +767,7 @@ defmodule SalixIM.TaskWorkerWatch do
            "metadata" => %{"message_type" => type, "task_worker_watch" => facts}
          }) do
       {:ok, _message} ->
-        CommaLog.log("task_worker_watch_message", %{
+        TildeLog.log("task_worker_watch_message", %{
           group_id: state.group_id,
           conversation_id: state.conversation_id,
           message_type: type,
@@ -831,7 +831,7 @@ defmodule SalixIM.TaskWorkerWatch do
   def notify_content("provider_quota_exhausted", _activity) do
     "The Worker for this Task is blocked (provider_quota_exhausted): the model provider " <>
       "account it uses, the workspace's own API key or subscription, is out of credits or " <>
-      "quota. Tell the requester to add funds or raise the limit with that provider; Comma " <>
+      "quota. Tell the requester to add funds or raise the limit with that provider; Tilde " <>
       "credits do not fix this. Do not wait_for it again or retry it until that changes. " <>
       "The Task has not completed; use im_api.internal.update_conversation to mark it failed."
   end

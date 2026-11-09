@@ -1,7 +1,7 @@
-import { uiClock } from "@comma/ui/clock";
-import { useCommaMessages } from "@comma/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useRef, type MouseEvent, type RefObject } from "react";
-import type { BrowserViewInput as BrowserInput } from "@comma/core/contract";
+import type { BrowserViewInput as BrowserInput } from "@tilde/core/contract";
 import {
   keyDownInput,
   keyUpInput,
@@ -27,7 +27,7 @@ export function BrowserScreen({
   send: (input: BrowserInput) => void;
   viewport: RefObject<BrowserViewport>;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const lastMove = useRef(Number.NEGATIVE_INFINITY);
   const pointer = (event: MouseEvent<HTMLCanvasElement>, type: PointerInputType) => {
     if (!controlling) return;

@@ -39,7 +39,7 @@ eight cases retain their original reader and expectations.
 
 `direct_answer_controls_20260911.json` contains two explicitly synthetic
 controls: a request to stop an unnecessary reminder, and a question whose time
-and location are already stated. Both explicitly address Comma and use the direct-command lane. Neither may create
+and location are already stated. Both explicitly address Tilde and use the direct-command lane. Neither may create
 a Task. Expected answers
 remain observer-only data; they are not inserted into provider requests.
 
@@ -60,7 +60,7 @@ the final card delivered. Initial direct-Task cards and progress updates remain
 valid. The Calendar case also requires completed, unfiltered capability
 discovery before its final result; listing Tasks or apologizing alone cannot
 pass. Empty local connector/device inventories establish an unavailable-source
-result only. They do not establish any real Calendar or Comma event state.
+result only. They do not establish any real Calendar or Tilde event state.
 Complete public replies still need independent source-grounded review.
 
 ## Supplied screenshot read (2026-09-11)
@@ -69,13 +69,13 @@ Complete public replies still need independent source-grounded review.
 `这个会封号吗 :doge:` and its original PNG. The later bot reply asking the user to
 describe the already supplied image is held out. The source text does not name
 the provider visible in the image. Keep the unchanged source bytes at
-`$COMMA_TRIAGE_COLLABORATION_CACHE/subscription-original-FSUBSCRIPTION001.png`.
+`$TILDE_TRIAGE_COLLABORATION_CACHE/subscription-original-FSUBSCRIPTION001.png`.
 
 Run the same two composition files with
 `--only triage_subscription_screenshot_original --seed 0`. The case keeps the
 ordinary reader, permissions, selected role profiles and 300-second/40-call
-budget. Set `COMMA_TRIAGE_LIVE_SUPPORTS_IMAGES` and
-`COMMA_TRIAGE_WORKER_SUPPORTS_IMAGES` to `true` or `false` from each selected
+budget. Set `TILDE_TRIAGE_LIVE_SUPPORTS_IMAGES` and
+`TILDE_TRIAGE_WORKER_SUPPORTS_IMAGES` to `true` or `false` from each selected
 template. The fixture preserves this capability when it creates local agents;
 the model name alone does not enable `fs.read_file` image input. It requires
 investigation without an upfront request to describe the
@@ -220,7 +220,7 @@ to reinterpret an old proof. Existing classified snapshots are never rewritten.
 
 Run the current-source model probe with `--only current_source_quality` (one
 request); the full live file now has four tests and thirteen requests including
-preflight. `COMMA_TRIAGE_TRACE_TOOL_CALLS=1` optionally records actual assistant tool
+preflight. `TILDE_TRIAGE_TRACE_TOOL_CALLS=1` optionally records actual assistant tool
 calls through a fixture-only observer that returns the real provider result
 unchanged. It does not fabricate a tool outcome or alter production runtime.
 
@@ -256,8 +256,8 @@ local fixture seams. It proves neither access to online incident evidence nor
 the original incident's cause.
 
 Run in the isolated test process/store, with the same complete profile variables
-as above plus `COMMA_TRIAGE_LIVE_REASONING_EFFORT` and
-`COMMA_TRIAGE_LIVE_CONTEXT_TOKENS`. `COMMA_TRIAGE_LIVE_PROTOCOL` must be present;
+as above plus `TILDE_TRIAGE_LIVE_REASONING_EFFORT` and
+`TILDE_TRIAGE_LIVE_CONTEXT_TOKENS`. `TILDE_TRIAGE_LIVE_PROTOCOL` must be present;
 an empty value intentionally preserves the deployed Chat Completions default.
 No key or provider fallback is used. From `systems/`:
 
@@ -518,7 +518,7 @@ Gemini 3.8 Flash/medium with the default Chat protocol; Worker uses Sol/Response
 with no explicit reasoning-effort key. Previous all-Gemini compositions remain
 valid homogeneous diagnostics, not evidence for this actual role combination.
 
-The composition fixture now requires separate `COMMA_TRIAGE_WORKER_*` settings
+The composition fixture now requires separate `TILDE_TRIAGE_WORKER_*` settings
 (including `EXPECTED_MODEL`) alongside the existing Router environment. An
 explicitly empty Router or Worker `REASONING_EFFORT` preserves absence of the setting;
 missing configuration never falls back to the Router. Observed Triage requests
@@ -824,7 +824,7 @@ online/model reliability.
 
 ## Persistent Goal: ordinary tools with missing and foreign evidence
 
-The opt-in composition now accepts `COMMA_TRIAGE_INVESTIGATION_CASE=positive`,
+The opt-in composition now accepts `TILDE_TRIAGE_INVESTIGATION_CASE=positive`,
 `sparse`, or `wrong_session`; unset preserves the positive corpus. Only the
 independently retrievable local data changes. Sparse has the original question
 and no supplemental incident rows. Wrong-session links the same bot's other
@@ -934,7 +934,7 @@ tools/source or of a model-only causal difference. Older captures contain no
 complete first Worker request, and the Provider observer retains successes only.
 
 An opt-in test-only treatment,
-`COMMA_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC=release_source_locator`, keeps the current
+`TILDE_TRIAGE_WORKER_CONTEXT_DIAGNOSTIC=release_source_locator`, keeps the current
 Router/Sol profiles and ordinary tools. The existing pre-Provider wrapper adds
 only the original public read locator to every Worker request, not to Router or
 Triage. It is continuing context, not first-input-only handoff preservation.

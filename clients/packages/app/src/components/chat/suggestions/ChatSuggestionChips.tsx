@@ -1,9 +1,9 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { spacing } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { spacing } from "@tilde/ui/tokens";
 import { memo, type CSSProperties } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import type { ChatSuggestion } from "@comma/core/contract";
+import type { ChatSuggestion } from "@tilde/core/contract";
 
 /**
  * The capsule row under the newest assistant turn: model-written openers for
@@ -22,13 +22,13 @@ export const ChatSuggestionChips = memo(function ChatSuggestionChips({
   items: readonly ChatSuggestion[];
   onSelect: (suggestion: ChatSuggestion) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   if (items.length === 0) return null;
 
   return (
     <ScrollArea
       aria-label={messages.chat_suggestions_label()}
-      className="comma-chat-suggestions"
+      className="tilde-chat-suggestions"
       contentClassName="flex w-max items-center gap-md py-xxs"
       data-testid="chat-suggestions"
       edgeEffect="mask"
@@ -40,11 +40,11 @@ export const ChatSuggestionChips = memo(function ChatSuggestionChips({
     >
       {items.map((suggestion, index) => (
         <AriaButton
-          className="comma-chat-suggestion"
+          className="tilde-chat-suggestion"
           data-testid={`chat-suggestion-${suggestion.id}`}
           key={suggestion.id}
           onPress={() => onSelect(suggestion)}
-          style={{ "--comma-chat-suggestion-index": index } as CSSProperties}
+          style={{ "--tilde-chat-suggestion-index": index } as CSSProperties}
         >
           {suggestion.label}
         </AriaButton>

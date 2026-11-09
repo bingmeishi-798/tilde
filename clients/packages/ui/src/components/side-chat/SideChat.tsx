@@ -2,8 +2,8 @@ import {
   TaskArchiveMenu,
   type TaskArchiveAction,
 } from "../task-workspace/TaskArchiveMenu";
-import { formatDate, taskActivityLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { formatDate, taskActivityLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   useCallback,
   useEffect,
@@ -80,7 +80,7 @@ export const SideChatSurface = forwardRef<HTMLElement, SideChatSurfaceProps>(
     };
     return (
       <main
-        className={["comma-side-chat-host", className].filter(Boolean).join(" ")}
+        className={["tilde-side-chat-host", className].filter(Boolean).join(" ")}
         data-phase={phase}
         data-presentation-ready={presentationReady}
         data-progress={progress}
@@ -107,14 +107,14 @@ export function SideChatPanel({
   children,
 }: SideChatPanelProps) {
   return (
-    <div className="comma-side-chat-panel">
+    <div className="tilde-side-chat-panel">
       <div
-        className="comma-side-chat-conversation"
+        className="tilde-side-chat-conversation"
         data-content-mode={cardsVisible ? "cards" : "messages"}
       >
         <div
           aria-hidden={cardsVisible}
-          className="comma-side-chat-messages"
+          className="tilde-side-chat-messages"
           inert={cardsVisible ? true : undefined}
         >
           {children}
@@ -150,9 +150,9 @@ export function SideChatStatus({
     return () => observer.disconnect();
   }, [onRequiredHeight]);
   return (
-    <div className="comma-side-chat-status">
-      <div className="comma-side-chat-status-content" ref={contentRef}>
-        <div className="comma-side-chat-empty-mark" aria-hidden>
+    <div className="tilde-side-chat-status">
+      <div className="tilde-side-chat-status-content" ref={contentRef}>
+        <div className="tilde-side-chat-empty-mark" aria-hidden>
           <SparklesIcon className="size-4" />
         </div>
         <strong>{title}</strong>
@@ -185,7 +185,7 @@ export function SideChatComposer({
   placeholder,
   value,
 }: SideChatComposerProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [multiline, setMultiline] = useState(false);
 
@@ -230,7 +230,7 @@ export function SideChatComposer({
 
   return (
     <div
-      className="comma-side-chat-input"
+      className="tilde-side-chat-input"
       data-disabled={disabled || undefined}
       data-multiline={multiline}
     >
@@ -290,7 +290,7 @@ const STATUS_COLUMN_DEFINITIONS = [
 ] as const;
 
 function useStatusColumns() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return [
     {
       ...STATUS_COLUMN_DEFINITIONS[0],
@@ -335,7 +335,7 @@ export function SideChatCardsPanel({
   onOpenTask?: (task: SideChatTask, event: ReactMouseEvent<HTMLButtonElement>) => void;
   onRequiredHeight?: (height: number) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [selectedBucket, setSelectedBucket] =
     useState<SideChatTaskStatus>("in_progress");
   const [selectedTaskId, setSelectedTaskId] = useState<string>();
@@ -370,12 +370,12 @@ export function SideChatCardsPanel({
   return (
     <section
       aria-label={messages.side_chat_task_cards()}
-      className="comma-side-chat-cards"
+      className="tilde-side-chat-cards"
       data-capability={
         capability.status === "planned" ? "needs-capability" : capability.status
       }
     >
-      <div className="comma-side-chat-cards-deck">
+      <div className="tilde-side-chat-cards-deck">
         {selectedTask ? (
           <SideChatTaskDetail
             onContentHeightChange={setDeckRequiredHeight}
@@ -384,7 +384,7 @@ export function SideChatCardsPanel({
           />
         ) : (
           <div
-            className="comma-side-chat-cards-column"
+            className="tilde-side-chat-cards-column"
             data-bucket={selectedBucket}
             key={`${selectedBucket}:${capability.status}`}
             role="tabpanel"
@@ -401,7 +401,7 @@ export function SideChatCardsPanel({
         )}
       </div>
       {!selectedTask ? (
-        <div className="comma-side-chat-cards-tabs">
+        <div className="tilde-side-chat-cards-tabs">
           <StatusIndicator
             aria-label={messages.side_chat_task_status()}
             value={taskStatusToIndicatorId(selectedBucket)}
@@ -430,7 +430,7 @@ function SideChatCardsColumn({
   onSelectTask: (id: string) => void;
   tasks: readonly SideChatTask[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const column = useStatusColumns().find((item) => item.bucket === bucket)!;
   const emptyTitle = {
     cancelled: messages.side_chat_no_cancelled_tasks(),
@@ -491,8 +491,8 @@ function SideChatCardsColumn({
   return (
     <>
       <ScrollArea
-        className="comma-side-chat-cards-scroll"
-        contentClassName="comma-side-chat-cards-list"
+        className="tilde-side-chat-cards-scroll"
+        contentClassName="tilde-side-chat-cards-list"
         edgeEffect="none"
         onContentResize={reportScrollHeight}
         orientation="vertical"
@@ -506,12 +506,12 @@ function SideChatCardsColumn({
           >
             <button
               aria-label={messages.side_chat_open_task({ title: task.title })}
-              className="comma-side-chat-task-card-button"
+              className="tilde-side-chat-task-card-button"
               key={task.id}
               onClick={(event) =>
                 onOpenTask ? onOpenTask(task, event) : onSelectTask(task.id)
               }
-              style={{ "--comma-side-chat-card-index": index } as CSSProperties}
+              style={{ "--tilde-side-chat-card-index": index } as CSSProperties}
               type="button"
             >
               <SideChatTaskCard task={task} />
@@ -520,7 +520,7 @@ function SideChatCardsColumn({
         ))}
       </ScrollArea>
       {capability.refreshing ? (
-        <output aria-live="polite" className="comma-side-chat-cards-refreshing">
+        <output aria-live="polite" className="tilde-side-chat-cards-refreshing">
           <LoaderIcon className="size-3.5 animate-spin" />{" "}
           {messages.side_chat_refreshing_tasks()}
         </output>
@@ -542,10 +542,10 @@ function CardsState({
   onRefresh?: () => unknown;
   title: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
-    <output className="comma-side-chat-cards-state" data-capability={capability}>
-      <span className="comma-side-chat-cards-state-icon" aria-hidden>
+    <output className="tilde-side-chat-cards-state" data-capability={capability}>
+      <span className="tilde-side-chat-cards-state-icon" aria-hidden>
         {icon}
       </span>
       <strong>{title}</strong>
@@ -560,8 +560,8 @@ function CardsState({
 }
 
 function SideChatTaskCard({ task }: { task: SideChatTask }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const createdAt = useFormattedCreatedAt(task.createdAt);
   const activityLabel = taskActivityLabel(task.activityStatus, locale);
   // Same progress-line rule as the Task card: a running task always reports
@@ -571,7 +571,7 @@ function SideChatTaskCard({ task }: { task: SideChatTask }) {
   const meta =
     task.statusBucket !== "in_progress" ? undefined : (
       <TaskCardMeta>
-        <TaskProgressText className="comma-shiny-text">
+        <TaskProgressText className="tilde-shiny-text">
           {task.lastMessage?.content || activityLabel || messages.tasks_in_progress()}
         </TaskProgressText>
       </TaskCardMeta>
@@ -597,8 +597,8 @@ function SideChatTaskDetail({
   onBack: () => void;
   task: SideChatTask;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const column = useStatusColumns().find((item) => item.bucket === task.statusBucket);
   const createdAt = useFormattedCreatedAt(task.createdAt);
   const activityLabel = taskActivityLabel(task.activityStatus, locale);
@@ -611,7 +611,7 @@ function SideChatTaskDetail({
   }, [onContentHeightChange]);
   useLayoutEffect(reportScrollHeight, [reportScrollHeight, task]);
   return (
-    <article className="comma-side-chat-task-detail" data-task-id={task.id}>
+    <article className="tilde-side-chat-task-detail" data-task-id={task.id}>
       <header>
         <button
           aria-label={messages.side_chat_back_to_cards()}
@@ -623,20 +623,20 @@ function SideChatTaskDetail({
         <span>{column?.label ?? messages.side_chat_task_fallback()}</span>
       </header>
       <ScrollArea
-        className="comma-side-chat-task-detail-scroll"
-        contentClassName="comma-side-chat-task-detail-content"
+        className="tilde-side-chat-task-detail-scroll"
+        contentClassName="tilde-side-chat-task-detail-content"
         edgeEffect="none"
         onContentResize={reportScrollHeight}
         orientation="vertical"
         ref={scrollViewportRef}
       >
-        <div className="comma-side-chat-task-detail-title">
+        <div className="tilde-side-chat-task-detail-title">
           <span aria-hidden>{taskStatusIcon(task.statusBucket)}</span>
           <h2>{task.title}</h2>
         </div>
         {task.lastMessage?.content ? <p>{task.lastMessage.content}</p> : null}
         {task.activityStatus !== "idle" ? (
-          <p className="comma-side-chat-task-detail-activity">
+          <p className="tilde-side-chat-task-detail-activity">
             {activityLabel ?? messages.side_chat_task_fallback()}
           </p>
         ) : null}
@@ -658,8 +658,8 @@ function normalizeTimestamp(timestamp: number) {
   return timestamp < 10_000_000_000 ? timestamp * 1_000 : timestamp;
 }
 function useFormattedCreatedAt(timestamp: number) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   if (!timestamp) return messages.tasks_created_recently();
   return messages.tasks_created_date({
     date: formatDate(new Date(normalizeTimestamp(timestamp)), locale, {
@@ -718,7 +718,7 @@ export function SideChatDiagnostics({
   return (
     <main
       aria-label="Side Chat test window"
-      className="comma-side-chat-test-window"
+      className="tilde-side-chat-test-window"
       data-content-visible={contentVisible}
       data-expanded={expanded}
       data-source-height={sourceFrame.height}
@@ -732,16 +732,16 @@ export function SideChatDiagnostics({
       <dialog
         aria-label="Side Chat diagnostics"
         aria-modal="true"
-        className="comma-side-chat-test-shell"
+        className="tilde-side-chat-test-shell"
         open
       >
-        <div className="comma-side-chat-test-content">
-          <header className="comma-side-chat-test-header">
-            <PanelRightIcon aria-hidden className="comma-side-chat-test-title-icon" />
+        <div className="tilde-side-chat-test-content">
+          <header className="tilde-side-chat-test-header">
+            <PanelRightIcon aria-hidden className="tilde-side-chat-test-title-icon" />
             <h1>测试窗口</h1>
             <button
               aria-label="Close test window"
-              className="comma-side-chat-test-close"
+              className="tilde-side-chat-test-close"
               onClick={onDismiss}
               title="Close"
               type="button"
@@ -749,9 +749,9 @@ export function SideChatDiagnostics({
               <XIcon aria-hidden />
             </button>
           </header>
-          <div className="comma-side-chat-test-divider" />
+          <div className="tilde-side-chat-test-divider" />
           {metrics ? (
-            <dl className="comma-side-chat-test-metrics">
+            <dl className="tilde-side-chat-test-metrics">
               <MetricRow
                 label="Window"
                 value={`${metrics.viewportSize.width} × ${metrics.viewportSize.height} pt`}
@@ -775,12 +775,12 @@ export function SideChatDiagnostics({
               />
             </dl>
           ) : (
-            <output className="comma-side-chat-test-status">
+            <output className="tilde-side-chat-test-status">
               {error ?? "Reading native metrics…"}
             </output>
           )}
           <button
-            className="comma-side-chat-test-refresh"
+            className="tilde-side-chat-test-refresh"
             onClick={onRefresh}
             type="button"
           >
@@ -793,7 +793,7 @@ export function SideChatDiagnostics({
 }
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="comma-side-chat-test-metric-row">
+    <div className="tilde-side-chat-test-metric-row">
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>

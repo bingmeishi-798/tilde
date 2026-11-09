@@ -61,15 +61,15 @@ function envelope() {
         {
           kind: "inline-link",
           link: {
-            href: "https://linear.app/comma/issue/COMMA-242",
-            label: "COMMA-242",
+            href: "https://linear.app/tilde/issue/TILDE-242",
+            label: "TILDE-242",
             sourceId: "local-linear",
           },
         },
         {
           kind: "inline-link",
           link: {
-            href: "https://linear.app/comma/issue/BRI-1655",
+            href: "https://linear.app/tilde/issue/BRI-1655",
             label: "BRI-1655",
             sourceId: "local-linear",
           },
@@ -80,7 +80,7 @@ function envelope() {
         {
           kind: "inline-link",
           link: {
-            href: "https://linear.app/comma/issue/DEV-9",
+            href: "https://linear.app/tilde/issue/DEV-9",
             label: "DEV-9",
             sourceId: "local-linear",
           },
@@ -102,11 +102,11 @@ test("briefing paragraphs own their citations, and chips share the prose grid", 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "briefing-chips@comma.local",
-      token: "comma_sess_briefing_chips",
+      email: "briefing-chips@tilde.local",
+      token: "tilde_sess_briefing_chips",
     });
     await page.route(
-      `**/v1/comma/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
+      `**/v1/tilde/workspaces/${chatSmokeWorkspace.id}/recommendations**`,
       async (route) => {
         if (route.request().method() === "GET") {
           await route.fulfill({ contentType: "application/json", json: envelope() });
@@ -118,7 +118,7 @@ test("briefing paragraphs own their citations, and chips share the prose grid", 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    const body = page.locator(".comma-recommendations-summary-body");
+    const body = page.locator(".tilde-recommendations-summary-body");
     await expect(body).toBeVisible();
 
     // A paragraph that ends in its citations still starts a new block, and
@@ -129,17 +129,17 @@ test("briefing paragraphs own their citations, and chips share the prose grid", 
       "The Router opened the circuit and the external worker never started.Slack diagnosis"
     );
     await expect(paragraphs.nth(1)).toHaveText(
-      "Bridge is off.COMMA-242BRI-1655, while DEV-9 is still open."
+      "Bridge is off.TILDE-242BRI-1655, while DEV-9 is still open."
     );
 
     // Adjacent citation chips sit 4px apart on one line.
-    const chips = body.locator(".comma-recommendation-inline");
+    const chips = body.locator(".tilde-recommendation-inline");
     await expect(chips).toHaveCount(4);
     const gap = await chips.evaluateAll((nodes) => {
       const first = nodes[1]!.getBoundingClientRect();
       const second = nodes[2]!.getBoundingClientRect();
       if (Math.round(first.top) !== Math.round(second.top)) {
-        throw new Error("expected COMMA-242 and BRI-1655 to share a line");
+        throw new Error("expected TILDE-242 and BRI-1655 to share a line");
       }
       return second.left - first.right;
     });
@@ -149,7 +149,7 @@ test("briefing paragraphs own their citations, and chips share the prose grid", 
     // same paragraph. The rule's `+` reads past text nodes, so it holds only
     // because MarkdownStream gives prose its own element: pin that here, or a
     // renderer that emitted bare text would silently prise every following
-    // comma off its word.
+    // tilde off its word.
     const trailing = await chips.evaluateAll((nodes) =>
       nodes.map((node) => getComputedStyle(node).marginInlineEnd)
     );
@@ -173,7 +173,7 @@ test("briefing paragraphs own their citations, and chips share the prose grid", 
       const targets = [
         { element: node.querySelector("span"), what: "the prose span" },
         {
-          element: node.querySelector(".comma-recommendation-inline span:last-child"),
+          element: node.querySelector(".tilde-recommendation-inline span:last-child"),
           what: "the chip label",
         },
       ];

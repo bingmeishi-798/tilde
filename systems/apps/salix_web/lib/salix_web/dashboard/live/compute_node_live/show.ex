@@ -22,7 +22,7 @@ defmodule SalixWeb.Dashboard.ComputeNodeLive.Show do
        workload_command_id: SystemsRuntime.Proc.uuid(),
        operations: [],
        activity: [],
-       comma_admin_url: nil,
+       tilde_admin_url: nil,
        read_at: nil,
        read_error: nil
      )}
@@ -85,7 +85,7 @@ defmodule SalixWeb.Dashboard.ComputeNodeLive.Show do
          {:ok, socket} <- load_tab(socket, tenant_id, id) do
       assign(socket,
         node: node,
-        comma_admin_url: comma_admin_url(tenant_id, id),
+        tilde_admin_url: tilde_admin_url(tenant_id, id),
         page_title: node["device_id"],
         read_at: SystemsClock.utc_now(),
         read_error: nil
@@ -158,8 +158,8 @@ defmodule SalixWeb.Dashboard.ComputeNodeLive.Show do
   defp maybe_put_cursor(params, nil), do: params
   defp maybe_put_cursor(params, cursor), do: Map.put(params, "cursor", cursor)
 
-  defp comma_admin_url(tenant_id, registration_id) do
-    origin = SystemsRuntime.get_env(:comma_web, :admin_cookie_origin, "http://127.0.0.1:4175")
+  defp tilde_admin_url(tenant_id, registration_id) do
+    origin = SystemsRuntime.get_env(:tilde_web, :admin_cookie_origin, "http://127.0.0.1:4175")
 
     origin <>
       "/?" <>
@@ -183,7 +183,7 @@ defmodule SalixWeb.Dashboard.ComputeNodeLive.Show do
           <p class="mt-1 font-mono text-xs text-neutral-500">{@node["id"]}</p>
         </div>
         <div class="flex gap-2">
-          <a class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50" href={@comma_admin_url} rel="noreferrer" target="_blank">Open in Comma Admin</a>
+          <a class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50" href={@tilde_admin_url} rel="noreferrer" target="_blank">Open in Tilde Admin</a>
           <.button size="sm" phx-click="refresh">Refresh</.button>
         </div>
       </div>

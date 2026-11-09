@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ReactElement, ReactNode } from "react";
 import { isValidElement } from "react";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 
 const { showToast } = vi.hoisted(() => ({
   showToast: vi.fn<(title: ReactNode, data?: unknown) => string | number>(
@@ -24,7 +24,7 @@ describe("toast", () => {
     expect(resolveToastVariant({ actions: [{ label: "Undo" }] })).toBe("action");
   });
 
-  it("renders comma toast content through sonner toast", () => {
+  it("renders tilde toast content through sonner toast", () => {
     toast("Copied to clipboard", { description: "Ready to paste" });
 
     expect(showToast).toHaveBeenCalledTimes(1);

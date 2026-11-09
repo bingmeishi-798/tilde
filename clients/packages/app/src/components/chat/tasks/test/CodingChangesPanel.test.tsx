@@ -1,10 +1,10 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { render, screen, within } from "@comma/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { beforeEach, expect, it, vi } from "vitest";
-import { act } from "@comma/test-utils/render";
+import { act } from "@tilde/test-utils/render";
 import { CodingChangesPanel } from "../CodingChangesPanel";
 import {
   forgetCodingRecords,
@@ -25,7 +25,7 @@ const page = {
   id: "p1",
   workspaceId: "w1",
   taskId: "cnv_1",
-  branch: "comma/abc",
+  branch: "tilde/abc",
   base: "main",
   repo: { owner: "acme", name: "api" },
   ready: true,
@@ -69,7 +69,7 @@ function changesCalls(source: "sandbox" | "github") {
       ? {
           source,
           base: "main",
-          branch: "comma/abc",
+          branch: "tilde/abc",
           truncated: false,
           files: scope.commit
             ? [RETRY]
@@ -116,7 +116,7 @@ it("names the base and branch, lists every file, and shows each diff whole with 
   ]);
   const panel = within(screen.getByTestId("coding-changes-panel"));
   expect(panel.getByText("main")).toBeVisible();
-  expect(panel.getByText("comma/abc")).toBeVisible();
+  expect(panel.getByText("tilde/abc")).toBeVisible();
   expect(panel.getByText("2 files")).toBeVisible();
   expect(panel.getAllByTestId("coding-changes-panel-index-row")).toHaveLength(2);
   const files = panel.getAllByTestId("coding-changes-panel-file");
@@ -306,7 +306,7 @@ it("follows the Task as its conversation knows it: waits through the Worker's tu
   expect(core.sentTo("coding.changes")).toHaveLength(2);
   expect(create).not.toHaveAttribute("aria-disabled");
 
-  // The sandbox stopped since: Comma opens the branch it pushed on GitHub, so the chip still works.
+  // The sandbox stopped since: Tilde opens the branch it pushed on GitHub, so the chip still works.
   act(() => publishCodingTaskFacts("cnv_1", { placeState: "stopped", working: false }));
   expect(create).not.toHaveAttribute("aria-disabled");
 });

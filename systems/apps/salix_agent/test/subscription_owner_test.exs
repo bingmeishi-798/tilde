@@ -1046,7 +1046,7 @@ defmodule SalixAgent.SubscriptionOwnerTest do
 
     log =
       ExUnit.CaptureLog.capture_log(
-        [level: :info, format: {CommaLog.Formatter, :format}, metadata: :all],
+        [level: :info, format: {TildeLog.Formatter, :format}, metadata: :all],
         fn ->
           assert {:error, %{"status" => 429}} =
                    AccountPool.dispatch(

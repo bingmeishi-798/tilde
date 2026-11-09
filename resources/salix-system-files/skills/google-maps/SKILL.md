@@ -30,7 +30,7 @@ The Composio `google_maps` toolkit is the fallback:
 
 google.com/maps works in the cloud browser without login for search and
 directions. Saved places and lists need the user's Google login, so use the
-Comma in-app browser. For table booking, see `restaurant-reservations`.
+Tilde in-app browser. For table booking, see `restaurant-reservations`.
 
 Do not store Maps content for later reuse. Google's terms forbid caching it.
 In mainland China, use `amap` or `baidu-maps` instead.

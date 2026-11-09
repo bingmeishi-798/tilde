@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
@@ -9,7 +9,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const view = {
   workspace: "wsp_1",
   group: "grp_1",
@@ -65,7 +65,7 @@ describe("a Task's model on the core protocol", () => {
     const host = new FakeHost();
     host.api
       .on("GET", base, { ...task(1, [command]), run })
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const core = startTestCore(host, { coalesceMs: 0 });
     const client = new CoreClient(inProcessOpener(core, host, view.surface), {
       schedule: () => undefined,
@@ -89,7 +89,7 @@ describe("a Task's model on the core protocol", () => {
     const run = {
       place: {
         kind: "sandbox",
-        repo: { owner: "acme", name: "api", base_ref: "main", branch: "comma/abc" },
+        repo: { owner: "acme", name: "api", base_ref: "main", branch: "tilde/abc" },
         state: "ready",
       },
       model: {
@@ -103,7 +103,7 @@ describe("a Task's model on the core protocol", () => {
     const host = new FakeHost();
     host.api
       .on("GET", base, sandbox(1))
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const core = startTestCore(host, { coalesceMs: 0 });
     const client = new CoreClient(inProcessOpener(core, host, view.surface), {
       schedule: () => undefined,
@@ -120,7 +120,7 @@ describe("a Task's model on the core protocol", () => {
     expect(shown?.state?.taskRun).toMatchObject({
       place: {
         kind: "sandbox",
-        repo: { owner: "acme", name: "api", baseRef: "main", branch: "comma/abc" },
+        repo: { owner: "acme", name: "api", baseRef: "main", branch: "tilde/abc" },
         state: "ready",
       },
       model: { kind: "runtime", provider: "claude", name: "claude-opus-4-5" },
@@ -132,7 +132,7 @@ describe("a Task's model on the core protocol", () => {
     const again = new FakeHost();
     again.api
       .on("GET", base, task(2, [command]))
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const secondCore = startTestCore(again, { coalesceMs: 0 });
     const secondClient = new CoreClient(
       inProcessOpener(secondCore, again, view.surface),
@@ -156,7 +156,7 @@ describe("a Task's model on the core protocol", () => {
     const run = {
       place: {
         kind: "sandbox",
-        repo: { owner: "acme", name: "api", base_ref: "main", branch: "comma/abc" },
+        repo: { owner: "acme", name: "api", base_ref: "main", branch: "tilde/abc" },
         state: "stopped",
       },
       facts: {
@@ -183,7 +183,7 @@ describe("a Task's model on the core protocol", () => {
     const host = new FakeHost();
     host.api
       .on("GET", base, { ...task(1, [command]), run })
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const core = startTestCore(host, { coalesceMs: 0 });
     const client = new CoreClient(inProcessOpener(core, host, view.surface), {
       schedule: () => undefined,
@@ -218,7 +218,7 @@ describe("a Task's model on the core protocol", () => {
     const host = new FakeHost();
     host.api
       .on("GET", base, task(1, [command, blocked]))
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const core = startTestCore(host, { coalesceMs: 0 });
     const client = new CoreClient(inProcessOpener(core, host, view.surface), {
       schedule: () => undefined,
@@ -260,7 +260,7 @@ describe("a Task's model on the core protocol", () => {
       detail: { code: "task_run_refused", reason: "device_offline" },
     });
 
-    // Inside Comma with a catalog model: the Task is read again, and its model no longer stands in the way.
+    // Inside Tilde with a catalog model: the Task is read again, and its model no longer stands in the way.
     host.api.on("PUT", `${base}/run`, json(200, task(2, [command, blocked, switched])));
     host.api.on("GET", base, task(2, [command, blocked, switched]));
     await client.call("chatView.setTaskRun", {

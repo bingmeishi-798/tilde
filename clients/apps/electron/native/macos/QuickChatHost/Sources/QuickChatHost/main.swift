@@ -1,4 +1,4 @@
-// QuickChatHost: Comma's Quick Chat on macOS.
+// QuickChatHost: Tilde's Quick Chat on macOS.
 //
 // A double tap of ⌘ (or the modifier the person chose) anywhere, the global shortcut Main holds instead, or the
 // menu-bar menu's Quick Chat row shows NameDrop's connection hint above the Dock and sends the microphone to the
@@ -6,7 +6,7 @@
 // away and Main creates a Task for the Worker from them.
 //
 // Protocol (one JSON object per line):
-//   stdin  ← {"type":"configure","strings":{…},"tap"}    interface text, Comma's language; the tapped modifier or null
+//   stdin  ← {"type":"configure","strings":{…},"tap"}    interface text, Tilde's language; the tapped modifier or null
 //            {"type":"result","requestId","ok","message"?} the Task for a submit
 //            {"type":"transcript","clipId","text"?}       the server's words for a transcribe
 //            {"type":"dictationTicket","requestId","url"?,"ticket"?}  live dictation's socket, if any

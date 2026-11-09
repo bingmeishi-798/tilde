@@ -21,7 +21,7 @@ defmodule BillingCommerce.RedeemCodesTest do
       SystemsRuntime.delete_env(:billing_commerce, :billing_source_typed_sink)
     end)
 
-    seed_package("comma_redeem_once", "comma", "one_time")
+    seed_package("tilde_redeem_once", "tilde", "one_time")
     seed_package("bridge_redeem_sub", "bridge", "subscription")
     :ok
   end
@@ -29,19 +29,19 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "admin creates, lists, disables, and audits hash-only redeem codes" do
     assert {:ok, %{code: code, id: code_id} = redeem_code} =
              RedeemCodes.create_code(%{
-               code: "comma-free-month",
-               package_code: "comma_redeem_once",
+               code: "tilde-free-month",
+               package_code: "tilde_redeem_once",
                package_version: "2026-06",
                code_type: "one_time_package",
-               surface: "comma",
+               surface: "tilde",
                max_redemptions: 10,
                valid_from: ~U[2026-06-01 00:00:00Z],
                metadata: %{"campaign" => "support"}
              })
 
-    assert code == "COMMA-FREE-MONTH"
-    assert redeem_code.display_prefix == "COMMA-FR"
-    assert redeem_code.package_code == "comma_redeem_once"
+    assert code == "TILDE-FREE-MONTH"
+    assert redeem_code.display_prefix == "TILDE-FR"
+    assert redeem_code.package_code == "tilde_redeem_once"
     assert redeem_code.code_hash != code
     refute stored_code_hash(code_id) == code
     assert {:ok, %{data: [listed | _]}} = RedeemCodes.list_codes()
@@ -56,15 +56,15 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "admin command id deduplicates code creation without replaying plaintext" do
     attrs = %{
       admin_command_id: SystemsRuntime.Proc.uuid(),
-      code: "comma-admin-command-once",
-      package_code: "comma_redeem_once",
+      code: "tilde-admin-command-once",
+      package_code: "tilde_redeem_once",
       package_version: "2026-06",
       code_type: "one_time_package",
-      surface: "comma",
+      surface: "tilde",
       valid_from: ~U[2026-06-01 00:00:00Z]
     }
 
-    assert {:ok, %{id: code_id, code: "COMMA-ADMIN-COMMAND-ONCE"}} =
+    assert {:ok, %{id: code_id, code: "TILDE-ADMIN-COMMAND-ONCE"}} =
              RedeemCodes.create_code(attrs)
 
     assert {:already_applied, replay} = RedeemCodes.create_code(attrs)
@@ -76,10 +76,10 @@ defmodule BillingCommerce.RedeemCodesTest do
     assert {:error, :invalid_redeem_code} =
              RedeemCodes.create_code(%{
                code: "free",
-               package_code: "comma_redeem_once",
+               package_code: "tilde_redeem_once",
                package_version: "2026-06",
                code_type: "one_time_package",
-               surface: "comma",
+               surface: "tilde",
                valid_from: ~U[2026-06-01 00:00:00Z]
              })
 
@@ -91,10 +91,10 @@ defmodule BillingCommerce.RedeemCodesTest do
     assert {:error, :invalid_redeem_code} =
              RedeemCodes.create_code(%{
                code: "密码密码密码密码",
-               package_code: "comma_redeem_once",
+               package_code: "tilde_redeem_once",
                package_version: "2026-06",
                code_type: "one_time_package",
-               surface: "comma",
+               surface: "tilde",
                valid_from: ~U[2026-06-01 00:00:00Z]
              })
 
@@ -103,10 +103,10 @@ defmodule BillingCommerce.RedeemCodesTest do
     assert {:ok, created} =
              RedeemCodes.create_code(%{
                code: "密码密码密码密码锁",
-               package_code: "comma_redeem_once",
+               package_code: "tilde_redeem_once",
                package_version: "2026-06",
                code_type: "one_time_package",
-               surface: "comma",
+               surface: "tilde",
                valid_from: ~U[2026-06-01 00:00:00Z]
              })
 
@@ -120,10 +120,10 @@ defmodule BillingCommerce.RedeemCodesTest do
       assert {:error, :invalid_redeem_code} =
                RedeemCodes.create_code(%{
                  code: code,
-                 package_code: "comma_redeem_once",
+                 package_code: "tilde_redeem_once",
                  package_version: "2026-06",
                  code_type: "one_time_package",
-                 surface: "comma",
+                 surface: "tilde",
                  valid_from: ~U[2026-06-01 00:00:00Z]
                })
     end
@@ -147,11 +147,11 @@ defmodule BillingCommerce.RedeemCodesTest do
                RedeemCodes.create_code(
                  Map.merge(
                    %{
-                     code: "comma-valid-create-code",
-                     package_code: "comma_redeem_once",
+                     code: "tilde-valid-create-code",
+                     package_code: "tilde_redeem_once",
                      package_version: "2026-06",
                      code_type: "one_time_package",
-                     surface: "comma",
+                     surface: "tilde",
                      valid_from: ~U[2026-06-01 00:00:00Z]
                    },
                    attrs
@@ -165,11 +165,11 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "an applied redemption remains recoverable after its code is disabled or expires" do
     {:ok, %{code: code, id: code_id}} =
       RedeemCodes.create_code(%{
-        code: "comma-recovery-apply",
-        package_code: "comma_redeem_once",
+        code: "tilde-recovery-apply",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z],
         expires_at: ~U[2026-07-01 00:00:00Z]
       })
@@ -206,11 +206,11 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "one-time package redeem creates one redemption and redeem_one_time grant" do
     {:ok, %{code: code, id: code_id}} =
       RedeemCodes.create_code(%{
-        code: "comma-once-1",
-        package_code: "comma_redeem_once",
+        code: "tilde-once-1",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
@@ -219,7 +219,7 @@ defmodule BillingCommerce.RedeemCodesTest do
                apply_attrs(%{
                  code: code,
                  billing_account_id: "example-ba-wsp_redeem_once",
-                 surface: "comma",
+                 surface: "tilde",
                  product_owner_type: "workspace",
                  product_owner_id: "wsp_redeem_once",
                  idempotency_key: "redeem:once:1"
@@ -246,7 +246,7 @@ defmodule BillingCommerce.RedeemCodesTest do
                apply_attrs(%{
                  code: code,
                  billing_account_id: "example-ba-wsp_redeem_once",
-                 surface: "comma",
+                 surface: "tilde",
                  product_owner_type: "workspace",
                  product_owner_id: "wsp_redeem_once",
                  idempotency_key: "redeem:once:1"
@@ -266,7 +266,7 @@ defmodule BillingCommerce.RedeemCodesTest do
                apply_attrs(%{
                  code: code,
                  billing_account_id: "example-ba-wsp_redeem_once",
-                 surface: "comma",
+                 surface: "tilde",
                  product_owner_type: "workspace",
                  product_owner_id: "wsp_redeem_once",
                  idempotency_key: "redeem:once:2"
@@ -277,11 +277,11 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     {:ok, %{code: other_code, id: other_code_id}} =
       RedeemCodes.create_code(%{
-        code: "comma-once-2",
-        package_code: "comma_redeem_once",
+        code: "tilde-once-2",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
@@ -290,7 +290,7 @@ defmodule BillingCommerce.RedeemCodesTest do
                apply_attrs(%{
                  code: other_code,
                  billing_account_id: "example-ba-wsp_redeem_other",
-                 surface: "comma",
+                 surface: "tilde",
                  product_owner_type: "workspace",
                  product_owner_id: "wsp_redeem_other",
                  idempotency_key: "redeem:other:1"
@@ -342,11 +342,11 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "redeem codes reject package surface mismatches" do
     assert {:error, :package_surface_mismatch} =
              RedeemCodes.create_code(%{
-               code: "comma-bridge-mismatch",
+               code: "tilde-bridge-mismatch",
                package_code: "bridge_redeem_sub",
                package_version: "2026-06",
                code_type: "internal_subscription",
-               surface: "comma",
+               surface: "tilde",
                valid_from: ~U[2026-06-01 00:00:00Z]
              })
   end
@@ -354,7 +354,7 @@ defmodule BillingCommerce.RedeemCodesTest do
   test "redeem apply cannot mutate an existing account to another surface" do
     {:ok, %{code: code}} =
       RedeemCodes.create_code(%{
-        code: "bridge-existing-comma",
+        code: "bridge-existing-tilde",
         package_code: "bridge_redeem_sub",
         package_version: "2026-06",
         code_type: "internal_subscription",
@@ -364,7 +364,7 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     insert_billing_account!(
       "example-ba-wsp_existing_redeem",
-      "comma",
+      "tilde",
       "workspace",
       "wsp_existing"
     )
@@ -381,18 +381,18 @@ defmodule BillingCommerce.RedeemCodesTest do
                })
              )
 
-    assert account_surface("example-ba-wsp_existing_redeem") == "comma"
+    assert account_surface("example-ba-wsp_existing_redeem") == "tilde"
     assert grant_count("example-ba-wsp_existing_redeem") == 0
   end
 
   test "apply rejects expired, disabled, scope mismatch, maxed, and duplicate account redemptions" do
     {:ok, %{code: expired}} =
       RedeemCodes.create_code(%{
-        code: "comma-expired-1",
-        package_code: "comma_redeem_once",
+        code: "tilde-expired-1",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-05-01 00:00:00Z],
         expires_at: ~U[2026-06-01 00:00:00Z]
       })
@@ -402,11 +402,11 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     {:ok, %{code: disabled, id: disabled_id}} =
       RedeemCodes.create_code(%{
-        code: "comma-disabled-1",
-        package_code: "comma_redeem_once",
+        code: "tilde-disabled-1",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
@@ -417,11 +417,11 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     {:ok, %{code: scoped}} =
       RedeemCodes.create_code(%{
-        code: "comma-scoped-1",
-        package_code: "comma_redeem_once",
+        code: "tilde-scoped-1",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         scope_product_owner_type: "workspace",
         scope_product_owner_id: "wsp_allowed",
         valid_from: ~U[2026-06-01 00:00:00Z]
@@ -432,11 +432,11 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     {:ok, %{code: maxed}} =
       RedeemCodes.create_code(%{
-        code: "comma-maxed-1",
-        package_code: "comma_redeem_once",
+        code: "tilde-maxed-1",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         max_redemptions: 1,
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
@@ -456,21 +456,21 @@ defmodule BillingCommerce.RedeemCodesTest do
 
     {:ok, %{code: first_code}} =
       RedeemCodes.create_code(%{
-        code: "comma-idem-first",
-        package_code: "comma_redeem_once",
+        code: "tilde-idem-first",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
     {:ok, %{code: second_code}} =
       RedeemCodes.create_code(%{
-        code: "comma-idem-second",
-        package_code: "comma_redeem_once",
+        code: "tilde-idem-second",
+        package_code: "tilde_redeem_once",
         package_version: "2026-06",
         code_type: "one_time_package",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
@@ -503,15 +503,15 @@ defmodule BillingCommerce.RedeemCodesTest do
   end
 
   test "annual subscription redemption issues twelve monthly grants without replaying credits" do
-    seed_package("comma_redeem_annual", "comma", "subscription", "year")
+    seed_package("tilde_redeem_annual", "tilde", "subscription", "year")
 
     {:ok, %{code: code}} =
       RedeemCodes.create_code(%{
-        code: "comma-review-year",
-        package_code: "comma_redeem_annual",
+        code: "tilde-review-year",
+        package_code: "tilde_redeem_annual",
         package_version: "2026-06",
         code_type: "internal_subscription",
-        surface: "comma",
+        surface: "tilde",
         valid_from: ~U[2026-06-01 00:00:00Z]
       })
 
@@ -567,7 +567,7 @@ defmodule BillingCommerce.RedeemCodesTest do
     Map.merge(
       %{
         billing_account_id: "example-ba-wsp_redeem_guard",
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: "workspace",
         product_owner_id: "wsp_redeem_guard",
         at: ~U[2026-06-15 00:00:00Z],

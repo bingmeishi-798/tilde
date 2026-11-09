@@ -414,18 +414,18 @@ defmodule BridgeForTeams.TriageInvestigationReasoningProbeTest do
       value
     end
 
-    model = required.("COMMA_TRIAGE_LIVE_MODEL")
-    assert model == required.("COMMA_TRIAGE_EXPECTED_MODEL")
-    key_env = required.("COMMA_TRIAGE_LIVE_API_KEY_ENV")
+    model = required.("TILDE_TRIAGE_LIVE_MODEL")
+    assert model == required.("TILDE_TRIAGE_EXPECTED_MODEL")
+    key_env = required.("TILDE_TRIAGE_LIVE_API_KEY_ENV")
     _ = required.(key_env)
-    protocol = System.get_env("COMMA_TRIAGE_LIVE_PROTOCOL")
+    protocol = System.get_env("TILDE_TRIAGE_LIVE_PROTOCOL")
     assert is_binary(protocol), "empty protocol is the explicit current Chat Completions default"
-    {max_tokens, ""} = Integer.parse(required.("COMMA_TRIAGE_LIVE_MAX_TOKENS"))
-    {context_tokens, ""} = Integer.parse(required.("COMMA_TRIAGE_LIVE_CONTEXT_TOKENS"))
+    {max_tokens, ""} = Integer.parse(required.("TILDE_TRIAGE_LIVE_MAX_TOKENS"))
+    {context_tokens, ""} = Integer.parse(required.("TILDE_TRIAGE_LIVE_CONTEXT_TOKENS"))
     assert max_tokens > 0 and context_tokens >= 0
 
     reasoning_effort =
-      case System.fetch_env("COMMA_TRIAGE_LIVE_REASONING_EFFORT") do
+      case System.fetch_env("TILDE_TRIAGE_LIVE_REASONING_EFFORT") do
         {:ok, ""} -> nil
         {:ok, value} -> value
         :error -> flunk("reasoning effort must be explicit; empty preserves an absent setting")
@@ -433,9 +433,9 @@ defmodule BridgeForTeams.TriageInvestigationReasoningProbeTest do
 
     %{
       "model" => model,
-      "provider" => required.("COMMA_TRIAGE_LIVE_PROVIDER"),
+      "provider" => required.("TILDE_TRIAGE_LIVE_PROVIDER"),
       "protocol" => protocol,
-      "base_url" => required.("COMMA_TRIAGE_LIVE_BASE_URL"),
+      "base_url" => required.("TILDE_TRIAGE_LIVE_BASE_URL"),
       "api_key_env" => key_env,
       "max_tokens" => max_tokens,
       "context_tokens" => context_tokens,

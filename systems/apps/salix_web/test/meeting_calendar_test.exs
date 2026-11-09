@@ -2494,7 +2494,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
   } do
     recurring =
       recurring_master()
-      |> Map.put("summary", "Comma Team's Stand-up Meeting")
+      |> Map.put("summary", "Tilde Team's Stand-up Meeting")
       |> Map.put("recurrence", ["RRULE:FREQ=WEEKLY;WKST=SU;BYDAY=MO,TH,FR"])
 
     assert {:ok, normalized} = GoogleCalendarSource.normalize(recurring)
@@ -2518,7 +2518,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
     assert {:ok, _} = sync_source(group)
 
     assert {:ok, [event]} = MeetingCalendar.list(group, range_start(), range_end())
-    assert event["title"] == "Comma Team's Stand-up Meeting"
+    assert event["title"] == "Tilde Team's Stand-up Meeting"
     assert event["start_ms"] == unix_ms("2030-01-14T10:00:00Z")
     assert Ids.valid_meeting_plan_id?(event["meeting_plan_id"])
 
@@ -2548,7 +2548,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
 
     recurring =
       recurring_master()
-      |> Map.put("summary", "Comma Team's Stand-up Meeting")
+      |> Map.put("summary", "Tilde Team's Stand-up Meeting")
       |> Map.put("recurrence", ["RRULE:FREQ=WEEKLY;WKST=SU;BYDAY=MO,TH,FR"])
 
     source_attrs = %{
@@ -2618,7 +2618,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
 
     current_group = select_source(group, current_source["source_id"])
     assert {:ok, [event]} = MeetingCalendar.list(current_group, range_start(), range_end())
-    assert event["title"] == "Comma Team's Stand-up Meeting"
+    assert event["title"] == "Tilde Team's Stand-up Meeting"
 
     assert {:ok, %{"status" => "planned"}} =
              MeetingPlan.get(group["group_id"], event["meeting_plan_id"])
@@ -3058,7 +3058,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
       |> Map.merge(%{"etag" => "\"version-1\"", "description" => "<p>Human agenda</p>"})
 
     {item, event} = writeback_fixture(group, raw)
-    report = "**Read** the proposal.\n\n- [PR #1507](https://github.com/AFK-surf/Comma/pull/1507)"
+    report = "**Read** the proposal.\n\n- [PR #1507](https://github.com/AFK-surf/Tilde/pull/1507)"
 
     assert {:ok, expected} =
              SalixMeet.CalendarPreparation.merge(raw["description"], report)
@@ -3084,7 +3084,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
     assert patch.body["body"] == %{"description" => expected}
     assert expected =~ "<strong>Read</strong>"
     assert expected =~ "<ul>"
-    assert expected =~ ~s(<a href="https://github.com/AFK-surf/Comma/pull/1507">PR #1507</a>)
+    assert expected =~ ~s(<a href="https://github.com/AFK-surf/Tilde/pull/1507">PR #1507</a>)
     refute expected =~ "\\n"
 
     assert patch.body["endpoint"] ==
@@ -3386,7 +3386,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
                group["group_id"],
                plan["meeting_plan_id"],
                preparation["dispatch_revision"],
-               "1. **发布准备**\n查看 <https://github.com/AFK-surf/Comma/pull/1507|PR #1507> <@UATTACKER>",
+               "1. **发布准备**\n查看 <https://github.com/AFK-surf/Tilde/pull/1507|PR #1507> <@UATTACKER>",
                now: preparation["publish_start_at"]
              )
 
@@ -3405,7 +3405,7 @@ defmodule Salix.Bindings.MeetingCalendarTest do
     [post] = personal_posts()
     assert post.body["channel"] == group["channel_id"]
     rendered = post.body["blocks"]
-    assert rendered =~ ~s("url":"https://github.com/AFK-surf/Comma/pull/1507")
+    assert rendered =~ ~s("url":"https://github.com/AFK-surf/Tilde/pull/1507")
     assert rendered =~ ~s("text":"PR #1507")
     assert rendered =~ ~s("bold":true)
     assert post.body["text"] =~ "[Open event](<https://"

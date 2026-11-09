@@ -29,8 +29,8 @@ test("mentions Drive files through @ and attaches the chosen one", async ({ page
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "composer-drive-mention@comma.local",
-      token: "comma_sess_composer_drive_mention",
+      email: "composer-drive-mention@tilde.local",
+      token: "tilde_sess_composer_drive_mention",
     });
     await page.goto("/#/");
     const content = page.getByRole("region", { name: "Content" });

@@ -6,7 +6,7 @@ import type {
   ReactElement,
   ReactNode,
 } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   createContext,
   memo,
@@ -57,7 +57,7 @@ import {
   type MarkdownDocumentFragment,
   type MarkdownDocumentNodes,
   type MarkdownNode as ParsedMarkdownNode,
-} from "@comma/core/markdown";
+} from "@tilde/core/markdown";
 import { createTextReveal, type TextReveal, type TextRevealLeaf } from "./textReveal";
 
 type MarkdownNode = {
@@ -67,7 +67,7 @@ type MarkdownNode = {
   children?: MarkdownNode[];
 } & Record<string, unknown>;
 
-type CommaNodeProps<TNode extends MarkdownNode = MarkdownNode> =
+type TildeNodeProps<TNode extends MarkdownNode = MarkdownNode> =
   NodeComponentProps<TNode>;
 
 type MathBlockRenderNode = ComponentProps<typeof MathBlockNode>["node"];
@@ -91,8 +91,8 @@ type MermaidModuleRecord = {
   initialize?: unknown;
   render?: unknown;
 };
-type CommaNodeComponent<TNode extends MarkdownNode = MarkdownNode> = (
-  props: CommaNodeProps<TNode>
+type TildeNodeComponent<TNode extends MarkdownNode = MarkdownNode> = (
+  props: TildeNodeProps<TNode>
 ) => ReactNode;
 
 type MarkdownStreamAnimation = "blur" | "fade" | "reveal" | "none";
@@ -121,7 +121,7 @@ export interface MarkdownStreamClipboard {
  */
 export type MarkdownStreamInlineElements = ReadonlyMap<string, ReactNode>;
 
-// The document's parse is the client core's (`@comma/core/markdown`), the one every client uses.
+// The document's parse is the client core's (`@tilde/core/markdown`), the one every client uses.
 export type MarkdownStreamDocumentFragment = MarkdownDocumentFragment;
 export type MarkdownStreamNodes = MarkdownDocumentNodes;
 export const createMarkdownStreamDocumentNodes = documentNodes;
@@ -232,19 +232,19 @@ const MarkdownStreamInsideLinkContext = createContext(false);
 // Inline elements live in their own context: nearly every markdown node
 // component subscribes to MarkdownStreamContext, so an inlineElements identity
 // change must not invalidate the shared context value and re-render the whole
-// document — only CommaInlineElementNode consumes this.
+// document — only TildeInlineElementNode consumes this.
 const MarkdownStreamInlineElementsContext =
   createContext<MarkdownStreamInlineElements>(emptyInlineElements);
 
 /**
- * Wraps the anchor CommaLinkNode renders for an external http(s) link, e.g. in a
+ * Wraps the anchor TildeLinkNode renders for an external http(s) link, e.g. in a
  * hover-preview trigger. `anchor` is the exact `<a>` element the node renders
  * without a decorator; returning it unchanged is the identity decoration.
  *
  * Finality guarantee: the decorator is only invoked once the stream is final,
  * so every `href` it sees is complete and never changes afterwards. While the
- * stream is still emitting, a partially-received href (e.g. `.../COMMA-1` en
- * route to `.../COMMA-151`) can already look like a valid link, so decorating it
+ * stream is still emitting, a partially-received href (e.g. `.../TILDE-1` en
+ * route to `.../TILDE-151`) can already look like a valid link, so decorating it
  * would preview the wrong resource — and the wrap/no-wrap flip would remount
  * the anchor mid-hover. Streaming links always render as the bare anchor.
  */
@@ -254,7 +254,7 @@ export type MarkdownStreamLinkDecorator = (args: {
 }) => ReactNode;
 
 // Like inline elements, the decorator lives in its own context: only
-// CommaLinkNode consumes it, so a decorator identity change re-renders link
+// TildeLinkNode consumes it, so a decorator identity change re-renders link
 // nodes alone instead of invalidating MarkdownStreamContext for the whole
 // document.
 export const MarkdownStreamLinkDecoratorContext = createContext<
@@ -344,37 +344,37 @@ const nodeRenderSignature = (node: MarkdownNode) => {
   return signature;
 };
 
-const areCommaNodePropsEqual = (
-  previous: CommaNodeProps<MarkdownNode>,
-  next: CommaNodeProps<MarkdownNode>
+const areTildeNodePropsEqual = (
+  previous: TildeNodeProps<MarkdownNode>,
+  next: TildeNodeProps<MarkdownNode>
 ) =>
   previous.indexKey === next.indexKey &&
   nodeRenderSignature(previous.node) === nodeRenderSignature(next.node) &&
   previous.ctx === next.ctx;
 
-const memoCommaNode = <TNode extends MarkdownNode>(
-  Component: CommaNodeComponent<TNode>
+const memoTildeNode = <TNode extends MarkdownNode>(
+  Component: TildeNodeComponent<TNode>
 ) =>
   memo(
-    function CommaRegisteredNode(props: CommaNodeProps<TNode>) {
-      // Markstream tries a fence language before its code_block mapping. Comma's
+    function TildeRegisteredNode(props: TildeNodeProps<TNode>) {
+      // Markstream tries a fence language before its code_block mapping. Tilde's
       // built-in AST names (notably `text`) are not custom language renderers.
       // Leave deliberate diagram/language registrations alone, and use the
       // document's code component when a fence collides with another AST name.
       if (
         props.node.type === "code_block" &&
-        Component !== CommaCodeBlockNode &&
-        Component !== CommaMermaidNode
+        Component !== TildeCodeBlockNode &&
+        Component !== TildeMermaidNode
       ) {
         const CodeComponent = (props.ctx?.customComponents?.code_block ??
-          CommaCodeBlockNode) as CommaNodeComponent;
+          TildeCodeBlockNode) as TildeNodeComponent;
         return <CodeComponent {...props} />;
       }
       return <Component {...props} />;
     },
-    areCommaNodePropsEqual as (
-      previous: CommaNodeProps<TNode>,
-      next: CommaNodeProps<TNode>
+    areTildeNodePropsEqual as (
+      previous: TildeNodeProps<TNode>,
+      next: TildeNodeProps<TNode>
     ) => boolean
   );
 
@@ -594,7 +594,7 @@ const renderNode = (
 };
 
 const renderChildren = (
-  props: CommaNodeProps,
+  props: TildeNodeProps,
   children: MarkdownNode[],
   keyPrefix: string
 ) =>
@@ -602,7 +602,7 @@ const renderChildren = (
     renderNode(props.renderNode, props.ctx, child, `${keyPrefix}-${index}`)
   );
 
-const childKeyPrefix = (props: CommaNodeProps, fallback: string) =>
+const childKeyPrefix = (props: TildeNodeProps, fallback: string) =>
   String(props.indexKey ?? fallback);
 
 const blockChildTypes = new Set([
@@ -635,7 +635,7 @@ const shikiLanguageAliases: Record<string, string> = {
   zsh: "bash",
 };
 
-const commaSupportedShikiLanguages = new Set([
+const tildeSupportedShikiLanguages = new Set([
   "astro",
   "bash",
   "c",
@@ -674,7 +674,7 @@ const commaSupportedShikiLanguages = new Set([
 
 const normalizeHighlightLanguage = (language: string) => {
   const normalized = shikiLanguageAliases[language] ?? language;
-  return commaSupportedShikiLanguages.has(normalized) ? normalized : "plaintext";
+  return tildeSupportedShikiLanguages.has(normalized) ? normalized : "plaintext";
 };
 
 const asStringArray = (value: unknown): readonly string[] | undefined =>
@@ -810,7 +810,7 @@ const safeHref = (href: unknown) => {
 
 const commonTextClasses = "whitespace-pre-wrap break-words";
 
-interface CommaAnimatedTextProps {
+interface TildeAnimatedTextProps {
   className?: string;
   content: string;
   streamState?: RenderContext["textStreamState"];
@@ -1069,7 +1069,7 @@ const renderCharacterRuns = (
   return runs;
 };
 
-type CommaCompleteBlurCharacterProps = {
+type TildeCompleteBlurCharacterProps = {
   children: string;
   clearOnInactive?: boolean | undefined;
   onAnimationComplete?: (() => void) | undefined;
@@ -1084,9 +1084,9 @@ type CommaCompleteBlurCharacterProps = {
  * `shouldAnimate` changes nothing: each frame then renders only the characters
  * it added.
  */
-const CommaCompleteBlurCharacter = memo(
-  CommaCompleteBlurCharacterView,
-  (previous: CommaCompleteBlurCharacterProps, next: CommaCompleteBlurCharacterProps) =>
+const TildeCompleteBlurCharacter = memo(
+  TildeCompleteBlurCharacterView,
+  (previous: TildeCompleteBlurCharacterProps, next: TildeCompleteBlurCharacterProps) =>
     previous.children === next.children &&
     previous.clearOnInactive === next.clearOnInactive &&
     previous.onAnimationComplete === next.onAnimationComplete &&
@@ -1095,14 +1095,14 @@ const CommaCompleteBlurCharacter = memo(
     (next.clearOnInactive === false || previous.shouldAnimate === next.shouldAnimate)
 );
 
-function CommaCompleteBlurCharacterView({
+function TildeCompleteBlurCharacterView({
   children,
   clearOnInactive = true,
   shouldAnimate,
   style,
   timeoutMs,
   onAnimationComplete,
-}: CommaCompleteBlurCharacterProps) {
+}: TildeCompleteBlurCharacterProps) {
   const animationStartedRef = useRef(shouldAnimate);
   const animating = clearOnInactive ? shouldAnimate : animationStartedRef.current;
 
@@ -1113,13 +1113,13 @@ function CommaCompleteBlurCharacterView({
       style={style}
     >
       {onAnimationComplete ? (
-        <CommaTrackedCompleteBlurGlyph
+        <TildeTrackedCompleteBlurGlyph
           animating={animating}
           onAnimationComplete={onAnimationComplete}
           timeoutMs={timeoutMs}
         >
           {children}
-        </CommaTrackedCompleteBlurGlyph>
+        </TildeTrackedCompleteBlurGlyph>
       ) : (
         <span
           className={cx(
@@ -1164,7 +1164,7 @@ const clearCompleteBlurAnimationClassesInNode = (node: Node) => {
   clearCompleteBlurAnimationClasses(node);
 };
 
-function CommaTrackedCompleteBlurGlyph({
+function TildeTrackedCompleteBlurGlyph({
   animating,
   children,
   onAnimationComplete,
@@ -1222,7 +1222,7 @@ function CommaTrackedCompleteBlurGlyph({
   );
 }
 
-type CommaCompleteBlurWordProps = {
+type TildeCompleteBlurWordProps = {
   animatedTextBoundary: number;
   text: string;
   textStart: number;
@@ -1234,19 +1234,19 @@ type CommaCompleteBlurWordProps = {
  * renders again only when its text grows: its characters' animations are fixed
  * when they mount, so a frame that only slides the window renders no word.
  */
-const CommaCompleteBlurWord = memo(
-  function CommaCompleteBlurWord({
+const TildeCompleteBlurWord = memo(
+  function TildeCompleteBlurWord({
     animatedTextBoundary,
     text,
     textStart,
     visibleTextCharacters,
-  }: CommaCompleteBlurWordProps) {
+  }: TildeCompleteBlurWordProps) {
     return (
       <span className="markdown-stream-char-word">
         {stringCharacters(text).map((character, index) => {
           const textIndex = textStart + index;
           return (
-            <CommaCompleteBlurCharacter
+            <TildeCompleteBlurCharacter
               key={`${textIndex}:${character}`}
               clearOnInactive={false}
               shouldAnimate={
@@ -1254,7 +1254,7 @@ const CommaCompleteBlurWord = memo(
               }
             >
               {character}
-            </CommaCompleteBlurCharacter>
+            </TildeCompleteBlurCharacter>
           );
         })}
       </span>
@@ -1282,7 +1282,7 @@ const renderCompleteBlurRuns = (
     if (wordStart < 0) return;
     const start = textStart + wordStart;
     runs.push(
-      <CommaCompleteBlurWord
+      <TildeCompleteBlurWord
         animatedTextBoundary={animatedTextBoundary}
         key={`word:${start}`}
         text={characters.slice(wordStart, end).join("")}
@@ -1303,7 +1303,7 @@ const renderCompleteBlurRuns = (
       flushWord(index);
       const textIndex = textStart + index;
       runs.push(
-        <CommaCompleteBlurCharacter
+        <TildeCompleteBlurCharacter
           key={`${textIndex}:${character}`}
           clearOnInactive={false}
           shouldAnimate={
@@ -1311,7 +1311,7 @@ const renderCompleteBlurRuns = (
           }
         >
           {character}
-        </CommaCompleteBlurCharacter>
+        </TildeCompleteBlurCharacter>
       );
       return;
     }
@@ -1322,7 +1322,7 @@ const renderCompleteBlurRuns = (
   return runs;
 };
 
-function CommaCompleteBlurText({
+function TildeCompleteBlurText({
   className,
   content,
   queue,
@@ -1367,7 +1367,7 @@ function CommaCompleteBlurText({
   );
 }
 
-function CommaAnimatedText(props: CommaAnimatedTextProps) {
+function TildeAnimatedText(props: TildeAnimatedTextProps) {
   const { animation, completeBlurTextQueue } = useContext(MarkdownStreamContext);
 
   if (animation !== "blur") {
@@ -1378,7 +1378,7 @@ function CommaAnimatedText(props: CommaAnimatedTextProps) {
 
   if (completeBlurTextQueue) {
     return (
-      <CommaCompleteBlurText
+      <TildeCompleteBlurText
         className={props.className}
         content={props.content}
         queue={completeBlurTextQueue}
@@ -1387,15 +1387,15 @@ function CommaAnimatedText(props: CommaAnimatedTextProps) {
     );
   }
 
-  return <CommaLocalAnimatedText {...props} />;
+  return <TildeLocalAnimatedText {...props} />;
 }
 
-function CommaLocalAnimatedText({
+function TildeLocalAnimatedText({
   className,
   content,
   streamKey,
   streamState,
-}: CommaAnimatedTextProps) {
+}: TildeAnimatedTextProps) {
   const { animation, blurAnimation, final, maxAnimatedCharacters, settled } =
     useContext(MarkdownStreamContext);
   const animationInputVersion = useContext(MarkdownStreamAnimationVersionContext);
@@ -1578,7 +1578,7 @@ function CommaLocalAnimatedText({
             const delayMs =
               Math.min(index, maxDelayIndex) * blurAnimation.characterDelayMs;
             return (
-              <CommaCompleteBlurCharacter
+              <TildeCompleteBlurCharacter
                 key={`${segment.id}-${index}`}
                 onAnimationComplete={
                   last || lastAnimated ? () => settleSegment(segment.id) : undefined
@@ -1592,7 +1592,7 @@ function CommaLocalAnimatedText({
                 timeoutMs={delayMs + blurAnimation.durationMs}
               >
                 {character}
-              </CommaCompleteBlurCharacter>
+              </TildeCompleteBlurCharacter>
             );
           },
           `${segment.id}`
@@ -1602,7 +1602,7 @@ function CommaLocalAnimatedText({
   );
 }
 
-function CommaTextNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeTextNode(props: TildeNodeProps<MarkdownNode>) {
   const content = firstString(props.node.content, props.node.raw);
   const config = useContext(MarkdownStreamContext);
 
@@ -1611,11 +1611,11 @@ function CommaTextNode(props: CommaNodeProps<MarkdownNode>) {
   }
 
   if (config.animation === "reveal") {
-    return <CommaRevealingText content={content ?? ""} />;
+    return <TildeRevealingText content={content ?? ""} />;
   }
 
   return (
-    <CommaAnimatedText
+    <TildeAnimatedText
       content={content ?? ""}
       streamKey={String(props.indexKey ?? "")}
       streamState={props.ctx?.textStreamState}
@@ -1623,7 +1623,7 @@ function CommaTextNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaRevealingText({ content }: { content: string }) {
+function TildeRevealingText({ content }: { content: string }) {
   const painter = useContext(MarkdownStreamTextRevealContext);
   const root = useContext(MarkdownStreamRevealRootContext);
   const { final, settled, isDark } = useContext(MarkdownStreamContext);
@@ -1651,18 +1651,18 @@ function CommaRevealingText({ content }: { content: string }) {
     // Only a leaf the painter can paint matches the stream's highlight rules.
     // Settled and final text stays unmarked, so adding or removing those rules
     // restyles the live tail instead of every reply in the transcript.
-    element.toggleAttribute("data-comma-text-reveal", enabled);
+    element.toggleAttribute("data-tilde-text-reveal", enabled);
     if (enabled) {
       if (colorTheme.current !== isDark) {
         colorTheme.current = isDark;
         element.style.setProperty(
-          "--comma-stream-text-color",
+          "--tilde-stream-text-color",
           getComputedStyle(element).color
         );
       }
     } else {
       colorTheme.current = undefined;
-      element.style.removeProperty("--comma-stream-text-color");
+      element.style.removeProperty("--tilde-stream-text-color");
     }
     if (!text) return;
     previousNode.current = text;
@@ -1686,7 +1686,7 @@ function CommaRevealingText({ content }: { content: string }) {
   );
 }
 
-function CommaTextRevealRoot({
+function TildeTextRevealRoot({
   rootKey,
   children,
 }: {
@@ -1723,7 +1723,7 @@ function CommaTextRevealRoot({
   );
 }
 
-function CommaParagraphNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeParagraphNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -1784,7 +1784,7 @@ function CommaParagraphNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaHeadingNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeHeadingNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -1825,8 +1825,8 @@ function CommaHeadingNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaInlineChildrenNode(
-  props: CommaNodeProps<MarkdownNode> & {
+function TildeInlineChildrenNode(
+  props: TildeNodeProps<MarkdownNode> & {
     as: "strong" | "em" | "del" | "mark" | "ins" | "sub" | "sup";
     className?: string;
   }
@@ -1856,7 +1856,7 @@ function CommaInlineChildrenNode(
   );
 }
 
-function CommaInlineCodeNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeInlineCodeNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content =
     firstString(props.node.code, props.node.content, props.node.raw) ?? "";
@@ -1873,7 +1873,7 @@ function CommaInlineCodeNode(props: CommaNodeProps<MarkdownNode>) {
 
   return (
     <code className="markdown-stream-inline-code bg-markdown-bg-inline-code font-mono text-markdown-text-inline-code">
-      <CommaAnimatedText
+      <TildeAnimatedText
         content={content}
         streamKey={`${String(props.indexKey ?? "inline-code")}:inline-code`}
         streamState={props.ctx?.textStreamState}
@@ -1882,7 +1882,7 @@ function CommaInlineCodeNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaHardBreakNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeHardBreakNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = nodeTextContent(props.node);
   if (
@@ -1898,7 +1898,7 @@ function CommaHardBreakNode(props: CommaNodeProps<MarkdownNode>) {
   return <br />;
 }
 
-function CommaThematicBreakNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeThematicBreakNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = nodeTextContent(props.node) || "\n";
   if (
@@ -1916,7 +1916,7 @@ function CommaThematicBreakNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaBlockquoteNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeBlockquoteNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -1939,7 +1939,7 @@ function CommaBlockquoteNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaListNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeListNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -1974,7 +1974,7 @@ function CommaListNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaListItemNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeListItemNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -2009,7 +2009,7 @@ function CommaListItemNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaLinkNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeLinkNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const documentPolicy = useContext(MarkdownDocumentResourceContext);
   const linkDecorator = useContext(MarkdownStreamLinkDecoratorContext);
@@ -2037,7 +2037,7 @@ function CommaLinkNode(props: CommaNodeProps<MarkdownNode>) {
     children.length > 0 ? (
       renderChildren(props, children, childKeyPrefix(props, "link"))
     ) : (
-      <CommaAnimatedText
+      <TildeAnimatedText
         content={text}
         streamKey={`${String(props.indexKey ?? "link")}:link-text`}
         streamState={props.ctx?.textStreamState}
@@ -2081,9 +2081,9 @@ function CommaLinkNode(props: CommaNodeProps<MarkdownNode>) {
   return anchor;
 }
 
-function CommaImageNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeImageNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const documentPolicy = useContext(MarkdownDocumentResourceContext);
   const insideLink = useContext(MarkdownStreamInsideLinkContext);
   if (
@@ -2132,7 +2132,7 @@ function CommaImageNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaTableNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeTableNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -2245,7 +2245,7 @@ function CommaTableNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaDefinitionListNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeDefinitionListNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   if (
     !shouldRenderCompleteBlurNode(
@@ -2295,7 +2295,7 @@ function CommaDefinitionListNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaFootnoteNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeFootnoteNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const id = asString(props.node.id);
   const hiddenContent = `[${id}]${nodeTextContent(props.node)}^`;
@@ -2324,7 +2324,7 @@ function CommaFootnoteNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaFootnoteReferenceNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeFootnoteReferenceNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const id = asString(props.node.id);
   const content = `[${id}]`;
@@ -2342,7 +2342,7 @@ function CommaFootnoteReferenceNode(props: CommaNodeProps<MarkdownNode>) {
   return (
     <sup className="ml-0.5 text-[0.75em] leading-none">
       <a className="text-markdown-text-link hover:underline" href={`#footnote-${id}`}>
-        <CommaAnimatedText
+        <TildeAnimatedText
           content={content}
           streamKey={`${String(props.indexKey ?? "footnote-reference")}:footnote-ref`}
           streamState={props.ctx?.textStreamState}
@@ -2352,7 +2352,7 @@ function CommaFootnoteReferenceNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaFootnoteAnchorNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeFootnoteAnchorNode(props: TildeNodeProps<MarkdownNode>) {
   const id = asString(props.node.id);
 
   return (
@@ -2362,7 +2362,7 @@ function CommaFootnoteAnchorNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaAdmonitionNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeAdmonitionNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const kind = asString(props.node.kind) || asString(props.node.name) || "note";
   const title = asString(props.node.title) || kind;
@@ -2379,7 +2379,7 @@ function CommaAdmonitionNode(props: CommaNodeProps<MarkdownNode>) {
   return (
     <section className="markdown-stream-surface m-0 border-[0.5px] border-markdown-border-table bg-markdown-bg-message p-xl text-markdown-text-primary">
       <div className="mb-lg text-sm font-semibold capitalize text-markdown-text-tool-primary">
-        <CommaAnimatedText
+        <TildeAnimatedText
           content={title}
           streamKey={`${String(props.indexKey ?? "admonition")}:title`}
           streamState={props.ctx?.textStreamState}
@@ -2394,7 +2394,7 @@ function CommaAdmonitionNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaVmrContainerNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeVmrContainerNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const title = asString(props.node.name) || "container";
   if (
@@ -2410,7 +2410,7 @@ function CommaVmrContainerNode(props: CommaNodeProps<MarkdownNode>) {
   return (
     <section className="markdown-stream-surface m-0 border-[0.5px] border-markdown-border-table bg-markdown-bg-tool p-xl text-markdown-text-primary">
       <div className="mb-lg text-sm font-semibold capitalize text-markdown-text-tool-primary">
-        <CommaAnimatedText
+        <TildeAnimatedText
           content={title}
           streamKey={`${String(props.indexKey ?? "container")}:title`}
           streamState={props.ctx?.textStreamState}
@@ -2425,7 +2425,7 @@ function CommaVmrContainerNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaMathInlineNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeMathInlineNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = asString(props.node.content) || asString(props.node.raw);
   const completeBlurRange = getCompleteBlurTextRange(
@@ -2446,7 +2446,7 @@ function CommaMathInlineNode(props: CommaNodeProps<MarkdownNode>) {
   if (config.completeBlurTextQueue && !completeBlurRange.complete) {
     return (
       <code className="markdown-stream-inline-code bg-markdown-bg-inline-code font-mono text-markdown-text-inline-code">
-        <CommaAnimatedText
+        <TildeAnimatedText
           content={content}
           streamKey={`${String(props.indexKey ?? "math-inline")}:math-inline`}
           streamState={props.ctx?.textStreamState}
@@ -2473,7 +2473,7 @@ function CommaMathInlineNode(props: CommaNodeProps<MarkdownNode>) {
   return <MathInlineNode node={node} />;
 }
 
-function CommaMathBlockNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeMathBlockNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = asString(props.node.content) || asString(props.node.raw);
   const completeBlurRange = getCompleteBlurTextRange(
@@ -2501,7 +2501,7 @@ function CommaMathBlockNode(props: CommaNodeProps<MarkdownNode>) {
       >
         <pre className="m-0 p-lg font-mono text-sm leading-5 text-markdown-text-primary">
           <code>
-            <CommaAnimatedText
+            <TildeAnimatedText
               content={content}
               streamKey={`${String(props.indexKey ?? "math-block")}:math-block`}
               streamState={props.ctx?.textStreamState}
@@ -2539,7 +2539,7 @@ function CommaMathBlockNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaEmojiNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeEmojiNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = asString(props.node.name) || asString(props.node.markup);
   if (
@@ -2553,7 +2553,7 @@ function CommaEmojiNode(props: CommaNodeProps<MarkdownNode>) {
   }
 
   return (
-    <CommaAnimatedText
+    <TildeAnimatedText
       content={content}
       streamKey={`${String(props.indexKey ?? "emoji")}:emoji`}
       streamState={props.ctx?.textStreamState}
@@ -2561,7 +2561,7 @@ function CommaEmojiNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaReferenceNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeReferenceNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = asString(props.node.id);
   if (
@@ -2576,7 +2576,7 @@ function CommaReferenceNode(props: CommaNodeProps<MarkdownNode>) {
 
   return (
     <span className="mx-xxs rounded-xs bg-markdown-bg-inline-code px-sm py-xxs text-xs text-markdown-text-inline-primary">
-      <CommaAnimatedText
+      <TildeAnimatedText
         content={content}
         streamKey={`${String(props.indexKey ?? "reference")}:reference`}
         streamState={props.ctx?.textStreamState}
@@ -2585,7 +2585,7 @@ function CommaReferenceNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaHtmlNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeHtmlNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const content = asString(props.node.content) || asString(props.node.raw);
   if (
@@ -2600,7 +2600,7 @@ function CommaHtmlNode(props: CommaNodeProps<MarkdownNode>) {
 
   return (
     <code className="markdown-stream-inline-code bg-markdown-bg-inline-code font-mono text-markdown-text-inline-code">
-      <CommaAnimatedText
+      <TildeAnimatedText
         content={content}
         streamKey={`${String(props.indexKey ?? "html")}:html`}
         streamState={props.ctx?.textStreamState}
@@ -2690,7 +2690,7 @@ export function codeTokenStyle(token: ShikiHighlightToken): CSSProperties {
   };
 }
 
-function CommaHighlightedCodeBlock({
+function TildeHighlightedCodeBlock({
   animateFallback,
   code,
   deferHighlight,
@@ -2838,7 +2838,7 @@ function CommaHighlightedCodeBlock({
           >
             <code>
               {animateFallback && !visibleHighlight && config.animation === "blur" ? (
-                <CommaAnimatedText
+                <TildeAnimatedText
                   content={code}
                   streamKey={streamKey}
                   streamState={streamState}
@@ -2863,16 +2863,16 @@ function CommaHighlightedCodeBlock({
   );
 }
 
-function CommaCodeBlockNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeCodeBlockNode(props: TildeNodeProps<MarkdownNode>) {
   const language = normalizeLanguage(props.node.language);
   if (language === "mermaid") {
-    return <CommaMermaidNode {...props} />;
+    return <TildeMermaidNode {...props} />;
   }
 
-  return <CommaStandardCodeBlockNode {...props} />;
+  return <TildeStandardCodeBlockNode {...props} />;
 }
 
-function CommaStandardCodeBlockNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeStandardCodeBlockNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const code = codeBlockContent(props.node);
   const language = normalizeLanguage(props.node.language);
@@ -2903,7 +2903,7 @@ function CommaStandardCodeBlockNode(props: CommaNodeProps<MarkdownNode>) {
   }
 
   return (
-    <CommaStandardCodeBlock
+    <TildeStandardCodeBlock
       animateFallback={!config.completeBlurTextQueue || !blockComplete}
       code={code}
       config={config}
@@ -2916,7 +2916,7 @@ function CommaStandardCodeBlockNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-interface CommaStandardCodeBlockProps {
+interface TildeStandardCodeBlockProps {
   animateFallback: boolean;
   code: string;
   config: MarkdownStreamContextValue;
@@ -2927,7 +2927,7 @@ interface CommaStandardCodeBlockProps {
   loading: boolean;
 }
 
-function CommaCopyStateIcon({ copied }: { copied: boolean }) {
+function TildeCopyStateIcon({ copied }: { copied: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -2945,8 +2945,8 @@ function CommaCopyStateIcon({ copied }: { copied: boolean }) {
   );
 }
 
-const CommaStandardCodeBlock = memo(
-  function CommaStandardCodeBlock({
+const TildeStandardCodeBlock = memo(
+  function TildeStandardCodeBlock({
     animateFallback,
     code,
     config,
@@ -2955,8 +2955,8 @@ const CommaStandardCodeBlock = memo(
     indexKey,
     language,
     loading,
-  }: CommaStandardCodeBlockProps) {
-    const messages = useCommaMessages();
+  }: TildeStandardCodeBlockProps) {
+    const messages = useTildeMessages();
     const [copied, setCopied] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [collapsible, setCollapsible] = useState(false);
@@ -3072,7 +3072,7 @@ const CommaStandardCodeBlock = memo(
                 }
                 type="button"
               >
-                <CommaCopyStateIcon copied={copied} />
+                <TildeCopyStateIcon copied={copied} />
               </button>
             ) : null}
           </figcaption>
@@ -3111,7 +3111,7 @@ const CommaStandardCodeBlock = memo(
               </Button>
             </>
           ) : null}
-          <CommaHighlightedCodeBlock
+          <TildeHighlightedCodeBlock
             {...codeHighlightProps}
             animateFallback={animateFallback}
             code={highlightedCode}
@@ -3140,7 +3140,7 @@ const CommaStandardCodeBlock = memo(
     previous.ctx === next.ctx
 );
 
-function CommaMermaidNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeMermaidNode(props: TildeNodeProps<MarkdownNode>) {
   const config = useContext(MarkdownStreamContext);
   const documentPolicy = useContext(MarkdownDocumentResourceContext);
   const code = codeBlockContent(props.node);
@@ -3177,7 +3177,7 @@ function CommaMermaidNode(props: CommaNodeProps<MarkdownNode>) {
   }
 
   return (
-    <CommaMermaidBlock
+    <TildeMermaidBlock
       animateFallback={!config.completeBlurTextQueue || !blockComplete}
       code={code}
       config={config}
@@ -3189,7 +3189,7 @@ function CommaMermaidNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-interface CommaMermaidBlockProps {
+interface TildeMermaidBlockProps {
   animateFallback: boolean;
   code: string;
   config: MarkdownStreamContextValue;
@@ -3199,8 +3199,8 @@ interface CommaMermaidBlockProps {
   loading: boolean;
 }
 
-const CommaMermaidBlock = memo(
-  function CommaMermaidBlock({
+const TildeMermaidBlock = memo(
+  function TildeMermaidBlock({
     animateFallback,
     code,
     config,
@@ -3208,8 +3208,8 @@ const CommaMermaidBlock = memo(
     deferPreview,
     indexKey,
     loading,
-  }: CommaMermaidBlockProps) {
-    const messages = useCommaMessages();
+  }: TildeMermaidBlockProps) {
+    const messages = useTildeMessages();
     const language = "mermaid";
     const [mode, setMode] = useState<MermaidMode>("preview");
     const [svg, setSvg] = useState("");
@@ -3223,7 +3223,7 @@ const CommaMermaidBlock = memo(
     const showHeader = config.showCodeBlockHeader || config.showCodeBlockCopy;
     const canRenderPreview = code.trim().length > 0;
     const renderIdPrefix = useMemo(
-      () => `comma-mermaid-${reactId.replace(/[^a-zA-Z0-9_-]/g, "")}`,
+      () => `tilde-mermaid-${reactId.replace(/[^a-zA-Z0-9_-]/g, "")}`,
       [reactId]
     );
 
@@ -3373,7 +3373,7 @@ const CommaMermaidBlock = memo(
                   }
                   type="button"
                 >
-                  <CommaCopyStateIcon copied={copied} />
+                  <TildeCopyStateIcon copied={copied} />
                 </button>
               ) : null}
             </div>
@@ -3389,7 +3389,7 @@ const CommaMermaidBlock = memo(
             <pre className="markdown-stream-code-source m-0 font-mono text-markdown-text-primary">
               <code>
                 {animateFallback ? (
-                  <CommaAnimatedText
+                  <TildeAnimatedText
                     content={code}
                     streamKey={`${String(indexKey ?? "mermaid")}:mermaid:source`}
                     streamState={ctx?.textStreamState}
@@ -3418,7 +3418,7 @@ const CommaMermaidBlock = memo(
               <pre className="markdown-stream-code-preview-fallback m-0 whitespace-pre-wrap font-mono text-markdown-text-tool-primary">
                 <code>
                   {animateFallback ? (
-                    <CommaAnimatedText
+                    <TildeAnimatedText
                       content={code}
                       streamKey={`${String(indexKey ?? "mermaid")}:mermaid:preview`}
                       streamState={ctx?.textStreamState}
@@ -3454,7 +3454,7 @@ const CommaMermaidBlock = memo(
     previous.ctx === next.ctx
 );
 
-function CommaCheckboxNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeCheckboxNode(props: TildeNodeProps<MarkdownNode>) {
   return (
     <input
       checked={Boolean(props.node.checked)}
@@ -3466,17 +3466,17 @@ function CommaCheckboxNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaUnknownNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeUnknownNode(props: TildeNodeProps<MarkdownNode>) {
   return <span>{asString(props.node.raw)}</span>;
 }
 
-function CommaEmphasisNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="em" />;
+function TildeEmphasisNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="em" />;
 }
 
-function CommaHighlightNode(props: CommaNodeProps<MarkdownNode>) {
+function TildeHighlightNode(props: TildeNodeProps<MarkdownNode>) {
   return (
-    <CommaInlineChildrenNode
+    <TildeInlineChildrenNode
       {...props}
       as="mark"
       className="rounded-xxs bg-warning-100 px-xs"
@@ -3484,27 +3484,27 @@ function CommaHighlightNode(props: CommaNodeProps<MarkdownNode>) {
   );
 }
 
-function CommaInsertNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="ins" />;
+function TildeInsertNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="ins" />;
 }
 
-function CommaStrikethroughNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="del" />;
+function TildeStrikethroughNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="del" />;
 }
 
-function CommaStrongNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="strong" className="font-semibold" />;
+function TildeStrongNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="strong" className="font-semibold" />;
 }
 
-function CommaSubscriptNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="sub" />;
+function TildeSubscriptNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="sub" />;
 }
 
-function CommaSuperscriptNode(props: CommaNodeProps<MarkdownNode>) {
-  return <CommaInlineChildrenNode {...props} as="sup" />;
+function TildeSuperscriptNode(props: TildeNodeProps<MarkdownNode>) {
+  return <TildeInlineChildrenNode {...props} as="sup" />;
 }
 
-function CommaInlineElementNode({ node }: CommaNodeProps<MarkdownNode>) {
+function TildeInlineElementNode({ node }: TildeNodeProps<MarkdownNode>) {
   const inlineElements = useContext(MarkdownStreamInlineElementsContext);
   const key = markdownNodeAttribute(node, "data-key");
   return key ? (inlineElements.get(key) ?? null) : null;
@@ -3535,50 +3535,50 @@ function markdownNodeAttribute(node: MarkdownNode, name: string) {
   return typeof value === "string" ? value : undefined;
 }
 
-const commaMarkdownComponents = {
-  admonition: memoCommaNode(CommaAdmonitionNode),
-  blockquote: memoCommaNode(CommaBlockquoteNode),
-  checkbox: memoCommaNode(CommaCheckboxNode),
-  checkbox_input: memoCommaNode(CommaCheckboxNode),
-  code_block: memoCommaNode(CommaCodeBlockNode),
-  "comma-inline": memoCommaNode(CommaInlineElementNode),
-  d2: memoCommaNode(CommaCodeBlockNode),
-  definition_list: memoCommaNode(CommaDefinitionListNode),
-  emphasis: memoCommaNode(CommaEmphasisNode),
-  emoji: memoCommaNode(CommaEmojiNode),
-  footnote: memoCommaNode(CommaFootnoteNode),
-  footnote_anchor: memoCommaNode(CommaFootnoteAnchorNode),
-  footnote_reference: memoCommaNode(CommaFootnoteReferenceNode),
-  hardbreak: memoCommaNode(CommaHardBreakNode),
-  heading: memoCommaNode(CommaHeadingNode),
-  highlight: memoCommaNode(CommaHighlightNode),
-  image: memoCommaNode(CommaImageNode),
-  html_block: memoCommaNode(CommaHtmlNode),
-  html_inline: memoCommaNode(CommaHtmlNode),
-  infographic: memoCommaNode(CommaCodeBlockNode),
-  inline_code: memoCommaNode(CommaInlineCodeNode),
-  insert: memoCommaNode(CommaInsertNode),
-  link: memoCommaNode(CommaLinkNode),
-  list: memoCommaNode(CommaListNode),
-  list_item: memoCommaNode(CommaListItemNode),
-  math_block: memoCommaNode(CommaMathBlockNode),
-  math_inline: memoCommaNode(CommaMathInlineNode),
-  mermaid: memoCommaNode(CommaMermaidNode),
-  paragraph: memoCommaNode(CommaParagraphNode),
-  reference: memoCommaNode(CommaReferenceNode),
-  strikethrough: memoCommaNode(CommaStrikethroughNode),
-  strong: memoCommaNode(CommaStrongNode),
-  subscript: memoCommaNode(CommaSubscriptNode),
-  superscript: memoCommaNode(CommaSuperscriptNode),
-  table: memoCommaNode(CommaTableNode),
-  text: memoCommaNode(CommaTextNode),
-  text_special: memoCommaNode(CommaTextNode),
-  thematic_break: memoCommaNode(CommaThematicBreakNode),
-  unknown: memoCommaNode(CommaUnknownNode),
-  vmr_container: memoCommaNode(CommaVmrContainerNode),
+const tildeMarkdownComponents = {
+  admonition: memoTildeNode(TildeAdmonitionNode),
+  blockquote: memoTildeNode(TildeBlockquoteNode),
+  checkbox: memoTildeNode(TildeCheckboxNode),
+  checkbox_input: memoTildeNode(TildeCheckboxNode),
+  code_block: memoTildeNode(TildeCodeBlockNode),
+  "tilde-inline": memoTildeNode(TildeInlineElementNode),
+  d2: memoTildeNode(TildeCodeBlockNode),
+  definition_list: memoTildeNode(TildeDefinitionListNode),
+  emphasis: memoTildeNode(TildeEmphasisNode),
+  emoji: memoTildeNode(TildeEmojiNode),
+  footnote: memoTildeNode(TildeFootnoteNode),
+  footnote_anchor: memoTildeNode(TildeFootnoteAnchorNode),
+  footnote_reference: memoTildeNode(TildeFootnoteReferenceNode),
+  hardbreak: memoTildeNode(TildeHardBreakNode),
+  heading: memoTildeNode(TildeHeadingNode),
+  highlight: memoTildeNode(TildeHighlightNode),
+  image: memoTildeNode(TildeImageNode),
+  html_block: memoTildeNode(TildeHtmlNode),
+  html_inline: memoTildeNode(TildeHtmlNode),
+  infographic: memoTildeNode(TildeCodeBlockNode),
+  inline_code: memoTildeNode(TildeInlineCodeNode),
+  insert: memoTildeNode(TildeInsertNode),
+  link: memoTildeNode(TildeLinkNode),
+  list: memoTildeNode(TildeListNode),
+  list_item: memoTildeNode(TildeListItemNode),
+  math_block: memoTildeNode(TildeMathBlockNode),
+  math_inline: memoTildeNode(TildeMathInlineNode),
+  mermaid: memoTildeNode(TildeMermaidNode),
+  paragraph: memoTildeNode(TildeParagraphNode),
+  reference: memoTildeNode(TildeReferenceNode),
+  strikethrough: memoTildeNode(TildeStrikethroughNode),
+  strong: memoTildeNode(TildeStrongNode),
+  subscript: memoTildeNode(TildeSubscriptNode),
+  superscript: memoTildeNode(TildeSuperscriptNode),
+  table: memoTildeNode(TildeTableNode),
+  text: memoTildeNode(TildeTextNode),
+  text_special: memoTildeNode(TildeTextNode),
+  thematic_break: memoTildeNode(TildeThematicBreakNode),
+  unknown: memoTildeNode(TildeUnknownNode),
+  vmr_container: memoTildeNode(TildeVmrContainerNode),
 };
 
-setCustomComponents(commaMarkdownComponents);
+setCustomComponents(tildeMarkdownComponents);
 
 // Smooth playback reveals a sixteenth of what is left per 60Hz frame, at
 // least 1 and at most 28 characters, as a function of time: the count at a
@@ -4111,7 +4111,7 @@ export const MarkdownStream = ({
   // retained only when a caller explicitly requests it.
   const animation = animationOption ?? (ensureBlurAnimation ? "blur" : "none");
   const generatedId = useId().replace(/:/g, "");
-  const customId = streamId ?? `comma-markdown-stream-${generatedId}`;
+  const customId = streamId ?? `tilde-markdown-stream-${generatedId}`;
   // Normalize so an empty Map (or a caller re-creating equivalent empty Maps)
   // behaves exactly like "no inline elements": the parse pipeline and the
   // element context must not churn when a message carries no elements.
@@ -4123,7 +4123,7 @@ export const MarkdownStream = ({
   const customHtmlTags = useMemo(() => {
     const tags = props.customHtmlTags;
     if (!hasInlineElements) return tags;
-    return Array.from(new Set([...(tags ?? []), "comma-inline"]));
+    return Array.from(new Set([...(tags ?? []), "tilde-inline"]));
   }, [hasInlineElements, props.customHtmlTags]);
   const blurAnimation = useMemo(
     () => normalizeBlurAnimation(blurAnimationOptions),
@@ -4322,9 +4322,9 @@ export const MarkdownStream = ({
       );
       if (!textReveal) return renderedRoot;
       return (
-        <CommaTextRevealRoot rootKey={revealRootKeys[index]!}>
+        <TildeTextRevealRoot rootKey={revealRootKeys[index]!}>
           {renderedRoot}
-        </CommaTextRevealRoot>
+        </TildeTextRevealRoot>
       );
     },
     [
@@ -4369,7 +4369,7 @@ export const MarkdownStream = ({
     const updateReducedMotion = () => {
       const matches =
         Boolean(reducedMotionQuery?.matches) ||
-        document.documentElement.getAttribute("data-comma-reduced-motion") === "true";
+        document.documentElement.getAttribute("data-tilde-reduced-motion") === "true";
       if (reducedMotionActive) {
         clearCompleteBlurAnimationClasses(root);
       }
@@ -4408,7 +4408,7 @@ export const MarkdownStream = ({
         ? undefined
         : new MutationObserver(updateReducedMotion);
     manualReducedMotionObserver?.observe(document.documentElement, {
-      attributeFilter: ["data-comma-reduced-motion"],
+      attributeFilter: ["data-tilde-reduced-motion"],
       attributes: true,
     });
     updateReducedMotion();

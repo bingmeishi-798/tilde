@@ -1,19 +1,19 @@
 import { useApplicationMenu } from "./application-menu/useApplicationMenu";
-import { useCall, useTopic, type CallFn } from "@comma/core-client";
-import { messages, type CommaLocale } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { toast } from "@comma/ui/components/toast";
+import { useCall, useTopic, type CallFn } from "@tilde/core-client";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { toast } from "@tilde/ui/components/toast";
 import { useEffect, useRef, useState } from "react";
 import {
   useSessionHostController,
   useSessionLifecycleSnapshot,
 } from "../session/react";
 
-const manualUpdateProgressToastId = "comma-manual-update-progress";
-const updateReadyToastId = "comma-update-ready";
+const manualUpdateProgressToastId = "tilde-manual-update-progress";
+const updateReadyToastId = "tilde-update-ready";
 
-function showApplyFailure(productName: string, locale: CommaLocale) {
+function showApplyFailure(productName: string, locale: TildeLocale) {
   toast.info(messages.update_install_failed_title(undefined, { locale }), {
     id: updateReadyToastId,
     description: messages.update_install_failed_description(
@@ -26,7 +26,7 @@ function showApplyFailure(productName: string, locale: CommaLocale) {
 function showUpdateReady(
   { productName, version }: { productName: string; version: string },
   call: CallFn,
-  locale: CommaLocale
+  locale: TildeLocale
 ) {
   let applying = false;
 
@@ -66,7 +66,7 @@ function showUpdateReady(
  * its own clock): the restart offer, and the menu's Check for Updates with its progress.
  */
 export function AutomaticUpdates() {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const call = useCall();
   const controller = useSessionHostController();
   const signedIn =

@@ -1,4 +1,4 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { describe, expect, it } from "vitest";
 import { testProductLease } from "../../../test/productInboxProjectionHarness";
 import { resolveWorkspaceChat } from "../useWorkspaceChat";

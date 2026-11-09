@@ -1,11 +1,11 @@
 export const supportedLocales = ["en", "zh-CN"] as const;
-export type CommaLocale = (typeof supportedLocales)[number];
-export type CommaLocalePreference = CommaLocale | "system";
+export type TildeLocale = (typeof supportedLocales)[number];
+export type TildeLocalePreference = TildeLocale | "system";
 
-export const baseLocale: CommaLocale = "en";
-export const legacyCommaLocaleStorageKey = "comma.locale";
+export const baseLocale: TildeLocale = "en";
+export const legacyTildeLocaleStorageKey = "tilde.locale";
 
-export function resolveLocale(languages: readonly string[]): CommaLocale {
+export function resolveLocale(languages: readonly string[]): TildeLocale {
   for (const language of languages) {
     const normalized = language.trim().toLowerCase().replaceAll("_", "-");
     if (
@@ -28,7 +28,7 @@ export function resolveLocale(languages: readonly string[]): CommaLocale {
   return baseLocale;
 }
 
-export function detectLocale(): CommaLocale {
+export function detectLocale(): TildeLocale {
   if (typeof navigator === "undefined") {
     return baseLocale;
   }
@@ -38,23 +38,23 @@ export function detectLocale(): CommaLocale {
 }
 
 export function resolveLocalePreference(
-  preference: CommaLocalePreference
-): CommaLocale {
+  preference: TildeLocalePreference
+): TildeLocale {
   return preference === "system" ? detectLocale() : preference;
 }
 
-export function readLegacyCommaLocalePreference(): CommaLocalePreference {
+export function readLegacyTildeLocalePreference(): TildeLocalePreference {
   try {
-    const stored = globalThis.localStorage?.getItem(legacyCommaLocaleStorageKey);
-    return supportedLocales.includes(stored as CommaLocale)
-      ? (stored as CommaLocale)
+    const stored = globalThis.localStorage?.getItem(legacyTildeLocaleStorageKey);
+    return supportedLocales.includes(stored as TildeLocale)
+      ? (stored as TildeLocale)
       : "system";
   } catch {
     return "system";
   }
 }
 
-export function setDocumentLocale(locale: CommaLocale) {
+export function setDocumentLocale(locale: TildeLocale) {
   if (typeof document === "undefined") return;
   // Writing the same value still invalidates every :lang() style on the page.
   if (document.documentElement.lang !== locale) {

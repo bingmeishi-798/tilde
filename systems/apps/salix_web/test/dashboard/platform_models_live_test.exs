@@ -46,7 +46,7 @@ defmodule SalixWeb.Dashboard.PlatformModelsLiveTest do
 
     view
     |> form("#platform-models-form", %{
-      "name" => "Comma",
+      "name" => "Tilde",
       "tiers" => %{
         "worker" => %{
           "profile_id" => profile["id"],
@@ -63,7 +63,7 @@ defmodule SalixWeb.Dashboard.PlatformModelsLiveTest do
 
     assert {:ok,
             %{
-              "name" => "Comma",
+              "name" => "Tilde",
               "tiers" =>
                 %{
                   "worker" => %{

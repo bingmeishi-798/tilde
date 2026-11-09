@@ -1,7 +1,7 @@
 import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { advance } from "@comma/test-utils/fake-clock";
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { installUiClock } from "../../../clock";
 import { createVirtualUiClock } from "../../../clock/virtual";
 import { NotchWidthSetting } from "../NotchWidthSetting";
@@ -50,7 +50,7 @@ async function flingPastTheEnd(timeStamps: [number, number, number, number]) {
   await advance(16);
   field.dispatchEvent(pointer("pointerup", 130, timeStamps[3]));
   await advance(48);
-  const shell = view.container.querySelector<HTMLElement>(".comma-notch-width__shell");
+  const shell = view.container.querySelector<HTMLElement>(".tilde-notch-width__shell");
   const width = shell?.style.width;
   view.unmount();
   return width;
@@ -87,7 +87,7 @@ describe("NotchWidthSetting", () => {
         });
         act(() => clock.advance(ms));
         const width = view.container.querySelector<HTMLElement>(
-          ".comma-notch-width__shell"
+          ".tilde-notch-width__shell"
         )?.style.width;
         view.unmount();
         return width;

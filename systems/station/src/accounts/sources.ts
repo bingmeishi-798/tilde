@@ -4,7 +4,7 @@
 // `workspace` (the profiles the Workspace's Salix lends this station's instance for it). A model server on the person's
 // own computer or network is reached only from here: Salix never has its address. The source is a value in
 // config.json (`accountSources: {<workspace>: {<runtime>: {source, by, at}}}`), set only by a person's choice; none is
-// picked for them. A Workspace is the one a desktop connection (connector/instances/<id>.json, `comma.workspace_id`)
+// picked for them. A Workspace is the one a desktop connection (connector/instances/<id>.json, `tilde.workspace_id`)
 // names; its Tasks come through the instance's host `salix:<id>`.
 //
 // The machine's own login of a runtime is read and used only while some Workspace has `local` for it.
@@ -74,9 +74,9 @@ export class AccountSources {
   private instance(id: string): Instance | null {
     try {
       const file = JSON.parse(readFileSync(join(this.dir, `${id}.json`), "utf8"));
-      const workspaceId = String(file?.comma?.workspace_id ?? file?.connector?.workspace_id ?? "").trim();
+      const workspaceId = String(file?.tilde?.workspace_id ?? file?.connector?.workspace_id ?? "").trim();
       if (workspaceId === "") return null;
-      const name = typeof file?.comma?.workspace_name === "string" && file.comma.workspace_name.trim() !== "" ? file.comma.workspace_name.trim() : null;
+      const name = typeof file?.tilde?.workspace_name === "string" && file.tilde.workspace_name.trim() !== "" ? file.tilde.workspace_name.trim() : null;
       return { id, workspaceId, name };
     } catch {
       return null;

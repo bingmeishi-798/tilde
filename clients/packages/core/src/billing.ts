@@ -13,7 +13,7 @@ import {
   type Topic,
   topicKey,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Deferred, Effect, Fiber, Option } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -25,7 +25,7 @@ import {
   billingSessionSchema,
   billingSummarySchema,
   redemptionResultSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   BillingChangePreview,
   BillingPlan,
@@ -200,7 +200,7 @@ function returnUrl(
   status: "cancel" | "portal" | "subscription" | "success"
 ) {
   const query = new URLSearchParams({ environment: to.environment, status });
-  return `${to.apiBase.replace(/\/+$/, "")}/v1/comma/billing/stripe/checkout/return?${query}`;
+  return `${to.apiBase.replace(/\/+$/, "")}/v1/tilde/billing/stripe/checkout/return?${query}`;
 }
 
 export class Billing {
@@ -287,7 +287,7 @@ export class Billing {
           const plan = params.string(p, "plan");
           const to = params.return(p);
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/checkout`,
+            route`/v1/tilde/workspaces/${workspace}/billing/checkout`,
             billingSessionSchema,
             {
               plan_key: plan,
@@ -304,7 +304,7 @@ export class Billing {
           const workspace = params.string(p, "workspace");
           const to = params.return(p);
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/portal`,
+            route`/v1/tilde/workspaces/${workspace}/billing/portal`,
             billingSessionSchema,
             {
               return_url: returnUrl(to, "portal"),
@@ -319,7 +319,7 @@ export class Billing {
           const workspace = params.string(p, "workspace");
           const plan = params.string(p, "plan");
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/subscription/preview`,
+            route`/v1/tilde/workspaces/${workspace}/billing/subscription/preview`,
             billingChangePreviewSchema,
             { plan_key: plan, client_request_id: this.#requestId() }
           ).pipe(Effect.map((preview) => ({ preview, request: this.#requestId() })));
@@ -334,7 +334,7 @@ export class Billing {
           const request = params.string(p, "request");
           const to = params.return(p);
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/subscription/change`,
+            route`/v1/tilde/workspaces/${workspace}/billing/subscription/change`,
             billingChangeSchema,
             {
               plan_key: plan,
@@ -355,7 +355,7 @@ export class Billing {
         run: (p) => {
           const workspace = params.string(p, "workspace");
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/subscription/cancel`,
+            route`/v1/tilde/workspaces/${workspace}/billing/subscription/cancel`,
             billingChangeSchema,
             { client_request_id: this.#requestId() }
           ).pipe(
@@ -371,7 +371,7 @@ export class Billing {
           const code = params.string(p, "code").trim();
           if (code.length < 3) throw CoreError.invalid("code is too short");
           return this.#post(
-            route`/v1/comma/workspaces/${workspace}/billing/redeem`,
+            route`/v1/tilde/workspaces/${workspace}/billing/redeem`,
             redemptionResultSchema,
             { code, client_request_id: this.#requestId() }
           ).pipe(
@@ -506,7 +506,7 @@ export class Billing {
             .request(
               account,
               "GET",
-              "/v1/comma/billing/plans",
+              "/v1/tilde/billing/plans",
               z.object({ data: z.array(billingPlanSchema) })
             )
             .pipe(
@@ -541,7 +541,7 @@ export class Billing {
               .request(
                 account,
                 "GET",
-                route`/v1/comma/workspaces/${workspace}/billing/summary`,
+                route`/v1/tilde/workspaces/${workspace}/billing/summary`,
                 billingSummarySchema
               )
               .pipe(

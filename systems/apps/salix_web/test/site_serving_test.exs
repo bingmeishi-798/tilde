@@ -394,7 +394,7 @@ defmodule SalixWeb.SiteServingTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn event, measurements, metadata, _ ->
           SystemsRuntime.Proc.send(parent, {event, measurements, metadata})
         end,
@@ -405,7 +405,7 @@ defmodule SalixWeb.SiteServingTest do
 
     assert request("GET", site_host("docs", encoded), "/").status == 200
 
-    settle_receive({[:comma_system, :http, :stop], %{duration: duration}, metadata})
+    settle_receive({[:tilde_system, :http, :stop], %{duration: duration}, metadata})
     assert duration >= 0
     assert metadata.route == "/_site/content"
     assert metadata.endpoint == :salix_api

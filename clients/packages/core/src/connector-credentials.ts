@@ -5,18 +5,18 @@
 // (`hostOnlyCalls`): their answers are credentials.
 //
 // Bounds: one request per call, given up after 10 s on the Clock (a revocation: what the caller gives, at most 10 s).
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect, Result } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
 import {
-  commaConnectorTokenRevocationSchema,
-  commaConnectorTokenSchema,
-  commaDeviceInstallSchema,
-} from "./comma/api-schemas.ts";
+  tildeConnectorTokenRevocationSchema,
+  tildeConnectorTokenSchema,
+  tildeDeviceInstallSchema,
+} from "./tilde/api-schemas.ts";
 import type { Account } from "./account.ts";
 import type { Ctx } from "./ctx.ts";
-import { voiceKeyCreatedSchema, voiceKeySchema } from "./comma/schemas.ts";
+import { voiceKeyCreatedSchema, voiceKeySchema } from "./tilde/schemas.ts";
 import { accountForLease, hostLeaseSchema } from "./host-lease.ts";
 import type { SessionLease } from "./host.ts";
 
@@ -30,13 +30,13 @@ export const CONNECTOR_HOST_CALLS = [
   "connector.unprovisionDevice",
 ] as const;
 
-/** A Comma device has to connect for the first time within this window. */
+/** A Tilde device has to connect for the first time within this window. */
 const DEVICE_REGISTRATION_SECONDS = 10 * 60;
 /** The longest voice key name the server keeps. */
 const VOICE_KEY_NAME_MAX = 80;
 
 /**
- * A Comma device's voice key is named after it and ends with its id, so that any of the account's phones can find and
+ * A Tilde device's voice key is named after it and ends with its id, so that any of the account's phones can find and
  * delete it when the device is removed.
  */
 export function deviceVoiceKeyName(name: string, deviceId: string): string {
@@ -80,10 +80,10 @@ const parse = <S extends z.ZodType>(schema: S, raw: unknown): z.output<S> => {
 };
 
 const voiceKeysPath = (workspaceId: string) =>
-  route`/v1/comma/workspaces/${workspaceId}/voice-api-keys`;
+  route`/v1/tilde/workspaces/${workspaceId}/voice-api-keys`;
 
 const tokenPath = (workspaceId: string) =>
-  route`/v1/comma/workspaces/${workspaceId}/connector-token`;
+  route`/v1/tilde/workspaces/${workspaceId}/connector-token`;
 
 export function registerConnectorCredentials(ctx: Ctx) {
   const accountFor = (lease: SessionLease) => accountForLease(ctx, lease);
@@ -130,7 +130,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                 account,
                 "POST",
                 tokenPath(input.workspaceId),
-                commaConnectorTokenSchema,
+                tildeConnectorTokenSchema,
                 {
                   ...(input.name !== undefined ? { name: input.name } : {}),
                   ...(input.registrationExpiresInSeconds !== undefined
@@ -175,7 +175,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                 account,
                 "DELETE",
                 tokenPath(input.workspaceId),
-                commaConnectorTokenRevocationSchema,
+                tildeConnectorTokenRevocationSchema,
                 { token: input.token },
                 input.timeoutMs ?? CONNECTOR_TIMEOUT_MS
               )
@@ -185,7 +185,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
         }),
     },
     /**
-     * A Comma device's two credentials, for the phone that sets it up: a Connector token it must first connect with
+     * A Tilde device's two credentials, for the phone that sets it up: a Connector token it must first connect with
      * within ten minutes, and a voice key named after it. All or nothing: what was made before a failure is revoked.
      * `offer`: the setup offer it answers, told the device once there is one (`offerUpdated` whether that worked).
      */
@@ -208,7 +208,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                   account,
                   "POST",
                   tokenPath(input.workspaceId),
-                  commaConnectorTokenSchema,
+                  tildeConnectorTokenSchema,
                   {
                     name: input.name,
                     registration_expires_in_seconds: DEVICE_REGISTRATION_SECONDS,
@@ -220,7 +220,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                     account,
                     "DELETE",
                     tokenPath(input.workspaceId),
-                    commaConnectorTokenRevocationSchema,
+                    tildeConnectorTokenRevocationSchema,
                     { token: token.token },
                     CONNECTOR_TIMEOUT_MS
                   )
@@ -241,7 +241,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                       .request(
                         account,
                         "POST",
-                        route`/v1/comma/workspaces/${input.workspaceId}/nearby-devices/offers/${input.offer}`,
+                        route`/v1/tilde/workspaces/${input.workspaceId}/nearby-devices/offers/${input.offer}`,
                         z.object({}).passthrough(),
                         { action: "started", device_id: deviceId }
                       )
@@ -290,7 +290,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
         }),
     },
     /**
-     * Revokes a Comma device's credentials: its Connector token when the caller kept it, and its voice key by id or,
+     * Revokes a Tilde device's credentials: its Connector token when the caller kept it, and its voice key by id or,
      * without one, by its name. Each is tried; the first failure is answered once both were.
      */
     "connector.unprovisionDevice": {
@@ -313,7 +313,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                     account,
                     "DELETE",
                     tokenPath(input.workspaceId),
-                    commaConnectorTokenRevocationSchema,
+                    tildeConnectorTokenRevocationSchema,
                     { token: input.connectorToken },
                     CONNECTOR_TIMEOUT_MS
                   )
@@ -377,7 +377,7 @@ export function registerConnectorCredentials(ctx: Ctx) {
                 account,
                 "POST",
                 tokenPath(input.workspaceId),
-                commaDeviceInstallSchema,
+                tildeDeviceInstallSchema,
                 { name: input.name, alias: input.alias, installation: true },
                 CONNECTOR_TIMEOUT_MS
               )

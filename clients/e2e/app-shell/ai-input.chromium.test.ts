@@ -183,7 +183,7 @@ test("AI Input insets every attachment's close control inside its tile", async (
 
   const placements = await tiles.evaluateAll((elements) =>
     elements.map((tile) => {
-      const close = tile.querySelector<HTMLElement>(".comma-ai-input-attachment-close");
+      const close = tile.querySelector<HTMLElement>(".tilde-ai-input-attachment-close");
       if (!close) throw new Error("Attachment tile has no close control.");
       const inset = parseFloat(
         getComputedStyle(tile).getPropertyValue("--spacing-xxs")
@@ -213,7 +213,7 @@ test("AI Input insets every attachment's close control inside its tile", async (
   const fileTile = tiles.and(page.locator('[data-slot="file-attachment"]'));
   const clearance = await fileTile.evaluate((tile) => {
     const name = tile.querySelector<HTMLElement>('[data-slot="file-name"]');
-    const close = tile.querySelector<HTMLElement>(".comma-ai-input-attachment-close");
+    const close = tile.querySelector<HTMLElement>(".tilde-ai-input-attachment-close");
     if (!name || !close)
       throw new Error("File attachment is missing its name or close.");
     const nameTextRight =
@@ -235,7 +235,7 @@ test("AI Input keeps attachment close motion scoped and respects both reduced-mo
     await page.waitForFunction(() => Boolean(window.aiInputFixture));
     if (mode === "manual") {
       await page.evaluate(() =>
-        document.documentElement.setAttribute("data-comma-reduced-motion", "true")
+        document.documentElement.setAttribute("data-tilde-reduced-motion", "true")
       );
     }
 
@@ -502,7 +502,7 @@ test("AI Input draws its 16px plus at the design's 1.5px stroke", async ({ page 
   const glyph = page
     .getByRole("button", { name: "Add attachment" })
     .first()
-    .locator("svg[data-comma-icon]");
+    .locator("svg[data-tilde-icon]");
   const box = await glyph.boundingBox();
   if (!box) throw new Error("The plus has no box.");
   expect(box.width).toBe(16);

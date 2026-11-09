@@ -22,7 +22,7 @@ defmodule SalixAgent.CondensedWorkspace.Suitability do
   Agent may write without any check by design.
 
   A check that cannot run (no provider, refused budget, timeout or error)
-  does not block the update. Humans editing in Comma are not checked.
+  does not block the update. Humans editing in Tilde are not checked.
   """
 
   alias SalixAgent.Decide

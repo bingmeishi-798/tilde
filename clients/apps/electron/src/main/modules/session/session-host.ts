@@ -3,12 +3,12 @@ import {
   type SessionLifecycleSnapshot,
   type SessionPresenceExpectation,
   type SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import type {
   BearerVault,
   BearerVaultChange,
   GoogleGrant,
-} from "@comma/core/utility-protocol";
+} from "@tilde/core/utility-protocol";
 import { z } from "zod";
 import { clockTimeoutSignal, realMainClock, type MainClock } from "../../clock";
 import type { DesktopGoogleAuthProvider } from "../../google-desktop-auth";
@@ -217,7 +217,7 @@ export class MainSessionHost {
     options: { requestId?: number; signal?: AbortSignal } = {}
   ): Promise<MainAuthResponse> {
     if (this.#closed) throw new Error("Main's session host is closed.");
-    if (!request.path.startsWith("/v1/comma/auth/"))
+    if (!request.path.startsWith("/v1/tilde/auth/"))
       throw new Error("Only the auth endpoints are made for the session lifecycle.");
     const url = new URL(request.path, this.#trustedAudience);
     if (url.origin !== this.#trustedAudience)
@@ -225,7 +225,7 @@ export class MainSessionHost {
     const headers = new Headers();
     for (const [name, value] of request.headers)
       if (authRequestHeaders.has(name.toLowerCase())) headers.set(name, value);
-    headers.set("x-comma-session-transport", "bearer");
+    headers.set("x-tilde-session-transport", "bearer");
     if (request.credential !== undefined) {
       const token = this.#tokenFor(request.credential);
       if (!token) throw new Error("The credential named is not kept.");
@@ -519,7 +519,7 @@ export class MainSessionHost {
     if (!issued) return;
     try {
       const response = await this.#fetch(
-        new URL("/v1/comma/auth/logout", this.#trustedAudience),
+        new URL("/v1/tilde/auth/logout", this.#trustedAudience),
         {
           body: "{}",
           credentials: "omit",
@@ -527,7 +527,7 @@ export class MainSessionHost {
             accept: "application/json",
             authorization: `Bearer ${issued.token}`,
             "content-type": "application/json",
-            "x-comma-session-transport": "bearer",
+            "x-tilde-session-transport": "bearer",
           },
           method: "POST",
           redirect: "manual",

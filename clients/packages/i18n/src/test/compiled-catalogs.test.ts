@@ -15,7 +15,7 @@ import { ensureCompiled, viteIsServer } from "../../scripts/compiled-catalogs.mj
 
 /** A checkout with one catalog, and a compiler that writes what it was asked for. */
 function checkout() {
-  const root = mkdtempSync(join(tmpdir(), "comma-i18n-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-i18n-"));
   const directory = join(root, "clients/packages/i18n");
   mkdirSync(join(directory, "messages"), { recursive: true });
   mkdirSync(join(directory, "project.inlang"), { recursive: true });
@@ -111,7 +111,7 @@ describe("compiled message catalogs", () => {
   });
 
   it("leaves the output whole for its readers while it compiles or restores another", async () => {
-    const cache = join(mkdtempSync(join(tmpdir(), "comma-i18n-cache-")), "comma-i18n");
+    const cache = join(mkdtempSync(join(tmpdir(), "tilde-i18n-cache-")), "tilde-i18n");
     const first = checkout();
     await first.ensure({ cache, isServer: viteIsServer });
 
@@ -151,7 +151,7 @@ describe("compiled message catalogs", () => {
   });
 
   it("gives a host's next checkout the output from the cache, each variant its own", async () => {
-    const cache = join(mkdtempSync(join(tmpdir(), "comma-i18n-cache-")), "comma-i18n");
+    const cache = join(mkdtempSync(join(tmpdir(), "tilde-i18n-cache-")), "tilde-i18n");
     const first = checkout();
     expect(await first.ensure({ cache })).toBe("compiled");
     expect(await first.ensure({ cache, isServer: viteIsServer })).toBe("compiled");
@@ -170,7 +170,7 @@ describe("compiled message catalogs", () => {
   });
 
   it("restores into the output directory a build reads, file by file", async () => {
-    const cache = join(mkdtempSync(join(tmpdir(), "comma-i18n-cache-")), "comma-i18n");
+    const cache = join(mkdtempSync(join(tmpdir(), "tilde-i18n-cache-")), "tilde-i18n");
     const first = checkout();
     await first.ensure({ cache, isServer: viteIsServer });
 
@@ -194,7 +194,7 @@ describe("compiled message catalogs", () => {
   });
 
   it("compiles over a cache entry that is not whole and replaces it", async () => {
-    const cache = mkdtempSync(join(tmpdir(), "comma-i18n-cache-"));
+    const cache = mkdtempSync(join(tmpdir(), "tilde-i18n-cache-"));
     const first = checkout();
     await first.ensure({ cache });
     const [entry] = readdirSync(cache);

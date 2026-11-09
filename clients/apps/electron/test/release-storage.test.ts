@@ -33,7 +33,7 @@ interface ReleaseHarness {
 }
 
 function createHarness(prefix: string): ReleaseHarness {
-  const root = mkdtempSync(resolve(tmpdir(), "comma-release-storage-"));
+  const root = mkdtempSync(resolve(tmpdir(), "tilde-release-storage-"));
   const fakeBin = resolve(root, "bin");
   const releaseDir = resolve(root, "release");
   const remoteRoot = resolve(root, "r2");
@@ -72,7 +72,7 @@ function writeRemote(harness: ReleaseHarness, fileName: string, content: string)
 
 function getReleaseAsset(fileName: string, content: string) {
   return {
-    PackageId: "surf.comma.desktop",
+    PackageId: "local.tilde.desktop",
     Version: "1.2.3",
     Type: "Full",
     FileName: fileName,
@@ -132,10 +132,10 @@ afterEach(() => {
 
 describe("release storage publication", () => {
   it("keeps the old staging feed active until every referenced asset exists", () => {
-    const harness = createHarness("comma/electron/staging");
-    const packageName = "Comma-1.2.3-staging.456-full.nupkg";
-    const portableName = "Comma-1.2.3-staging.456.zip";
-    const dmgName = "Comma-1.2.3-staging.456.dmg";
+    const harness = createHarness("tilde/electron/staging");
+    const packageName = "Tilde-1.2.3-staging.456-full.nupkg";
+    const portableName = "Tilde-1.2.3-staging.456.zip";
+    const dmgName = "Tilde-1.2.3-staging.456.dmg";
     const packageContent = "full package";
     const oldFeed = '{"release":"old"}\n';
     const newFeed = `${JSON.stringify({
@@ -167,7 +167,7 @@ describe("release storage publication", () => {
     // portable zip, not the package.
     const listing = failed.stderr.slice(failed.stderr.indexOf("The bucket holds"));
     expect(listing).toContain(
-      `The bucket holds under ${harness.prefix}/Comma-1.2.3-staging.456*:`
+      `The bucket holds under ${harness.prefix}/Tilde-1.2.3-staging.456*:`
     );
     expect(listing).toContain(`${harness.prefix}/${portableName} 8 bytes`);
     expect(listing).not.toContain(packageName);
@@ -210,10 +210,10 @@ describe("release storage publication", () => {
   });
 
   it("does not promote production when a feed asset is missing or corrupted", () => {
-    const harness = createHarness("comma/electron/prod");
-    const packageName = "Comma-1.2.3-full.nupkg";
+    const harness = createHarness("tilde/electron/prod");
+    const packageName = "Tilde-1.2.3-full.nupkg";
     const packageContent = "verified full package";
-    const dmgName = "Comma-1.2.3.dmg";
+    const dmgName = "Tilde-1.2.3.dmg";
     const oldFeed = '{"release":"old"}\n';
     const pendingFeed = `${JSON.stringify({
       Assets: [getReleaseAsset(packageName, packageContent)],
@@ -265,10 +265,10 @@ describe("release storage publication", () => {
   });
 
   it("promotes a Windows production feed, which has an installer and no DMG", () => {
-    const harness = createHarness("comma/electron/prod/win32");
-    const packageName = "Comma-1.2.3-full.nupkg";
+    const harness = createHarness("tilde/electron/prod/win32");
+    const packageName = "Tilde-1.2.3-full.nupkg";
     const packageContent = "windows full package";
-    const installer = "Comma-1.2.3-Setup.exe";
+    const installer = "Tilde-1.2.3-Setup.exe";
     const pendingFeed = `${JSON.stringify({
       Assets: [getReleaseAsset(packageName, packageContent)],
     })}\n`;

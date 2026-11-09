@@ -16,9 +16,9 @@ with Markdown results. It is query-only: it does not book, pay, or read orders.
   `jq -n --rawfile t ~/.config/ctrip-wendao/token --arg q "<question>" '{token: ($t|rtrimstr("\n")), query: $q}' | curl -s -X POST https://wendao-skill-prod.ctrip.com/skill/query -H 'Content-Type: application/json' -d @-`
 - `Invalid token.` means the token is missing or expired.
 
-## Booking: Comma in-app browser
+## Booking: Tilde in-app browser
 
-Use `https://m.ctrip.com` (or www.ctrip.com) in the Comma in-app browser.
+Use `https://m.ctrip.com` (or www.ctrip.com) in the Tilde in-app browser.
 1. The user logs in with an SMS code or the Ctrip app QR code.
 2. Search, then compare price, times, and refund and change rules.
 3. Choose real-name passengers or guests saved in the account.

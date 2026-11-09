@@ -101,7 +101,7 @@ defmodule SalixIM.Triage.Bucketing do
           {:ok, map()} | {:error, :not_found | :invalid_bucket | term()}
   def load_sealed_generation(namespace, scope, generation) do
     with {:ok, bucket} <- load(namespace, scope),
-         true <- bucket["schema"] == "comma.triage-durable-bucket.v1",
+         true <- bucket["schema"] == "tilde.triage-durable-bucket.v1",
          true <- bucket["bucket_scope"] == scope,
          sealed_generations when is_list(sealed_generations) <- bucket["sealed_generations"],
          %{} = sealed <- Enum.find(sealed_generations, &(&1["generation"] == generation)),
@@ -293,7 +293,7 @@ defmodule SalixIM.Triage.Bucketing do
     key = SalixStore.TriageKeys.ctl_im_triage_projection_marker(namespace, receipt["receipt_ref"])
 
     marker = %{
-      "schema" => "comma.triage-receipt-projection.v1",
+      "schema" => "tilde.triage-receipt-projection.v1",
       "receipt_ref" => receipt["receipt_ref"],
       "event_id" => receipt["event_id"]
     }
@@ -310,7 +310,7 @@ defmodule SalixIM.Triage.Bucketing do
     key = SalixStore.TriageKeys.ctl_im_triage_source_alias(namespace, source_key(receipt))
 
     desired = %{
-      "schema" => "comma.triage-source-alias.v1",
+      "schema" => "tilde.triage-source-alias.v1",
       "source_message_ref" => receipt["source_message_ref"],
       "canonical_receipt_ref" => receipt["receipt_ref"]
     }
@@ -348,7 +348,7 @@ defmodule SalixIM.Triage.Bucketing do
   defp valid_source_alias?(alias_record) do
     is_map(alias_record) and
       exact_keys?(alias_record, ~w(schema source_message_ref canonical_receipt_ref)) and
-      alias_record["schema"] == "comma.triage-source-alias.v1" and
+      alias_record["schema"] == "tilde.triage-source-alias.v1" and
       canonical_nonblank?(alias_record["source_message_ref"]) and
       canonical_nonblank?(alias_record["canonical_receipt_ref"])
   end
@@ -381,7 +381,7 @@ defmodule SalixIM.Triage.Bucketing do
           map() | {:unchanged, map()} | {:error, :invalid_triage_bucket}
   def append_durable(nil, receipt, initial_generation) do
     %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope_key(receipt),
       "open_generation" => initial_generation,
       "open_first_at" => receipt["created_at"],
@@ -507,7 +507,7 @@ defmodule SalixIM.Triage.Bucketing do
 
     valid? =
       exact_keys?(bucket, @durable_bucket_keys) and
-        bucket["schema"] == "comma.triage-durable-bucket.v1" and
+        bucket["schema"] == "tilde.triage-durable-bucket.v1" and
         bucket["bucket_scope"] == scope and canonical_nonblank?(bucket["open_generation"]) and
         is_boolean(bucket["open_fast_path"]) and is_list(bucket["open_receipts"]) and
         is_list(sealed_generations) and

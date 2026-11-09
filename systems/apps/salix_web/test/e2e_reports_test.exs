@@ -158,14 +158,14 @@ defmodule SalixWeb.E2EReportsTest do
 
     run = %{
       "schemaVersion" => 1,
-      "repository" => "AFK-surf/Comma",
+      "repository" => "AFK-surf/Tilde",
       "branch" => "main",
       "commitSha" => "abcdef123",
       "workflowName" => "Client Checks",
       "workflowRunId" => run_id,
       "workflowRunAttempt" => attempt,
       "workflowUrl" =>
-        "https://github.com/AFK-surf/Comma/actions/runs/#{run_id}/attempts/#{attempt}",
+        "https://github.com/AFK-surf/Tilde/actions/runs/#{run_id}/attempts/#{attempt}",
       "runId" => run_id,
       "attempt" => attempt,
       "status" => status,

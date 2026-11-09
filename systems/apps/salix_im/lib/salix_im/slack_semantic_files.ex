@@ -91,7 +91,7 @@ defmodule SalixIM.SlackSemanticFiles do
   defp download_origin?(_), do: false
 
   defp download(installation, url, mime, consumer, cancelled) do
-    path = Path.join(System.tmp_dir!(), "comma-semantic-#{SalixStore.ULID.generate()}")
+    path = Path.join(System.tmp_dir!(), "tilde-semantic-#{SalixStore.ULID.generate()}")
     {:ok, output} = File.open(path, [:write, :binary, :exclusive])
     File.chmod!(path, 0o600)
     deadline = SystemsClock.monotonic_time(:millisecond) + 300_000

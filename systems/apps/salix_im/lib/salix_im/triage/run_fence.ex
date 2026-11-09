@@ -366,7 +366,7 @@ defmodule SalixIM.Triage.RunFence do
   @doc "Whether one stored identity fence was released for a new run."
   @spec released?(term()) :: boolean()
   def released?(%{
-        "schema" => "comma.triage-bucket-fence.v2",
+        "schema" => "tilde.triage-bucket-fence.v2",
         "terminal" => nil,
         "identity_observation" => %{"state" => "released"}
       }),
@@ -582,8 +582,8 @@ defmodule SalixIM.Triage.RunFence do
 
   defp finalize_terminal_for_commit(
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
-           "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+           "schema" => "tilde.triage-bucket-fence.v2",
+           "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
            "identity_observation" => %{"state" => "snapshot_bound"} = observation,
            "terminal" => terminal
          } = fence
@@ -604,7 +604,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp finalize_terminal_for_commit(%{"terminal" => terminal} = fence) when is_map(terminal) do
-    if fence["schema"] == "comma.triage-bucket-fence.v1" or valid_record?(fence),
+    if fence["schema"] == "tilde.triage-bucket-fence.v1" or valid_record?(fence),
       do: {:ok, fence},
       else: {:error, :identity_diagnostic_invalid_fence}
   end
@@ -627,17 +627,17 @@ defmodule SalixIM.Triage.RunFence do
       released?(current) ->
         {:error, :identity_fence_released}
 
-      current["schema"] == "comma.triage-bucket-fence.v2" and not valid_record?(current) ->
+      current["schema"] == "tilde.triage-bucket-fence.v2" and not valid_record?(current) ->
         {:error, :identity_diagnostic_invalid_fence}
 
-      current["schema"] == "comma.triage-bucket-fence.v2" and
+      current["schema"] == "tilde.triage-bucket-fence.v2" and
           validate_chain(current, active[:identity_winning_input]) != :ok ->
         {:error, :identity_diagnostic_invalid_fence}
 
       current["terminal"] != nil ->
         {:unchanged, current}
 
-      current["schema"] == "comma.triage-bucket-fence.v2" and deadline_reached?(current) ->
+      current["schema"] == "tilde.triage-bucket-fence.v2" and deadline_reached?(current) ->
         case interruption_terminal(
                current["identity_observation"],
                timeout_terminal["terminal_id"]
@@ -652,7 +652,7 @@ defmodule SalixIM.Triage.RunFence do
       authority == :timeout ->
         {:error, :deadline_not_reached}
 
-      current["schema"] == "comma.triage-bucket-fence.v2" ->
+      current["schema"] == "tilde.triage-bucket-fence.v2" ->
         put_identity_terminal(current, requested_terminal)
 
       true ->
@@ -683,14 +683,14 @@ defmodule SalixIM.Triage.RunFence do
 
   @doc "Classifies one stored fence for Runtime recovery without exposing schema dispatch."
   @spec recovery_view(map()) :: recovery_view()
-  def recovery_view(%{"schema" => "comma.triage-bucket-fence.v1", "terminal" => nil}),
+  def recovery_view(%{"schema" => "tilde.triage-bucket-fence.v1", "terminal" => nil}),
     do: {:legacy, :open}
 
-  def recovery_view(%{"schema" => "comma.triage-bucket-fence.v1", "terminal" => terminal})
+  def recovery_view(%{"schema" => "tilde.triage-bucket-fence.v1", "terminal" => terminal})
       when is_map(terminal),
       do: {:legacy, :terminal}
 
-  def recovery_view(%{"schema" => "comma.triage-bucket-fence.v2", "terminal" => terminal} = fence)
+  def recovery_view(%{"schema" => "tilde.triage-bucket-fence.v2", "terminal" => terminal} = fence)
       when is_nil(terminal) or is_map(terminal) do
     cond do
       not valid_record?(fence) -> :invalid
@@ -838,7 +838,7 @@ defmodule SalixIM.Triage.RunFence do
         %{
           "bucket_scope" => scope,
           "generation" => generation,
-          "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+          "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
           "identity_observation" => %{"state" => "snapshot_bound"} = observation,
           "terminal" => terminal
         } = fence
@@ -880,8 +880,8 @@ defmodule SalixIM.Triage.RunFence do
           :ok | {:error, :snapshot_freeze_lost_authority}
   def bind_compatibility_snapshot(
         fence_key,
-        %{"schema" => "comma.triage-input-snapshot.v1"} = base_input,
-        %{"schema" => "comma.triage-model-input.v1"} = model_input
+        %{"schema" => "tilde.triage-input-snapshot.v1"} = base_input,
+        %{"schema" => "tilde.triage-model-input.v1"} = model_input
       )
       when is_binary(fence_key) and fence_key != "" do
     case CasRecord.update(
@@ -942,7 +942,7 @@ defmodule SalixIM.Triage.RunFence do
          true <- valid_sha256?(identity_revision) do
       {:ok,
        %{
-         "schema" => "comma.triage-model-runtime-authorization.v1",
+         "schema" => "tilde.triage-model-runtime-authorization.v1",
          "agent_id" => agent_id,
          "identity_revision_sha256" => identity_revision
        }}
@@ -1033,7 +1033,7 @@ defmodule SalixIM.Triage.RunFence do
         } = fence
       )
       when is_binary(namespace) and namespace != "" and
-             schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] do
+             schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] do
     with true <- valid_record?(fence),
          true <- authoritative_stage?(fence),
          {:ok, winning_input} <- load_winning_input(namespace, fence),
@@ -1087,7 +1087,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp bind_compatibility_snapshot_transition(
          %{
-           "schema" => "comma.triage-bucket-fence.v1",
+           "schema" => "tilde.triage-bucket-fence.v1",
            "terminal" => nil,
            "input_snapshot" => current_input
          } = current,
@@ -1203,7 +1203,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp initial_record(scope, run_id, input, created_at, deadline_at, true) do
     %{
-      "schema" => "comma.triage-bucket-fence.v2",
+      "schema" => "tilde.triage-bucket-fence.v2",
       "bucket_scope" => scope,
       "public_bucket_ref" => "bucket://run/scope",
       "generation" => input["generation"],
@@ -1212,7 +1212,7 @@ defmodule SalixIM.Triage.RunFence do
       "deadline_at" => deadline_at,
       "input_snapshot" => base_projection(input),
       "identity_observation" => %{
-        "schema" => "comma.triage-identity-observation.v1",
+        "schema" => "tilde.triage-identity-observation.v1",
         "state" => "unused"
       },
       "terminal" => nil
@@ -1221,7 +1221,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp initial_record(scope, run_id, input, created_at, deadline_at, false) do
     %{
-      "schema" => "comma.triage-bucket-fence.v1",
+      "schema" => "tilde.triage-bucket-fence.v1",
       "bucket_scope" => scope,
       "generation" => input["generation"],
       "run_id" => run_id,
@@ -1233,7 +1233,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp identity_run?(%{
-         "schema" => "comma.triage-input-snapshot.v2",
+         "schema" => "tilde.triage-input-snapshot.v2",
          "source_mode" => source_mode
        })
        when source_mode in [
@@ -1252,11 +1252,11 @@ defmodule SalixIM.Triage.RunFence do
          {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "unused"
                                             } ->
              Map.put(current, "identity_observation", %{
-               "schema" => "comma.triage-identity-observation.v1",
+               "schema" => "tilde.triage-identity-observation.v1",
                "state" => "claimed",
                "claim" => claim,
                "claimed_at_ms" => now()
@@ -1275,13 +1275,13 @@ defmodule SalixIM.Triage.RunFence do
     with {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "claimed",
                                               "claim" => claim,
                                               "claimed_at_ms" => claimed_at
                                             } ->
              Map.put(current, "identity_observation", %{
-               "schema" => "comma.triage-identity-observation.v1",
+               "schema" => "tilde.triage-identity-observation.v1",
                "state" => "transport_maybe_started",
                "claim" => claim,
                "claimed_at_ms" => claimed_at,
@@ -1301,7 +1301,7 @@ defmodule SalixIM.Triage.RunFence do
          {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "transport_maybe_started",
                                               "claim" => claim,
                                               "claimed_at_ms" => claimed_at,
@@ -1312,7 +1312,7 @@ defmodule SalixIM.Triage.RunFence do
                                                    active.identity_transport_attempt_id ->
              if transport_result_matches_claim?(transport_result, claim) do
                Map.put(current, "identity_observation", %{
-                 "schema" => "comma.triage-identity-observation.v1",
+                 "schema" => "tilde.triage-identity-observation.v1",
                  "state" => "committed",
                  "claim" => claim,
                  "claimed_at_ms" => claimed_at,
@@ -1343,7 +1343,7 @@ defmodule SalixIM.Triage.RunFence do
          {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "committed",
                                               "claim" => claim,
                                               "claimed_at_ms" => claimed_at,
@@ -1363,7 +1363,7 @@ defmodule SalixIM.Triage.RunFence do
                   ) do
                {:ok, %{sha256: ^context_sha256}} ->
                  Map.put(current, "identity_observation", %{
-                   "schema" => "comma.triage-identity-observation.v1",
+                   "schema" => "tilde.triage-identity-observation.v1",
                    "state" => "projection_bound",
                    "claim" => claim,
                    "claimed_at_ms" => claimed_at,
@@ -1391,13 +1391,13 @@ defmodule SalixIM.Triage.RunFence do
     with {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "projection_bound"
                                             } ->
              bind_snapshot_transition(current, active, model_input)
            end),
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
+           "schema" => "tilde.triage-bucket-fence.v2",
            "terminal" => nil,
            "input_snapshot" => ^model_input,
            "identity_observation" => %{"state" => "snapshot_bound"}
@@ -1413,7 +1413,7 @@ defmodule SalixIM.Triage.RunFence do
          {:ok, fence} <-
            update_identity_fence(active, fn current,
                                             %{
-                                              "schema" => "comma.triage-identity-observation.v1",
+                                              "schema" => "tilde.triage-identity-observation.v1",
                                               "state" => "snapshot_bound"
                                             } = observation ->
              next =
@@ -1437,12 +1437,12 @@ defmodule SalixIM.Triage.RunFence do
 
   defp bind_snapshot_transition(
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
+           "schema" => "tilde.triage-bucket-fence.v2",
            "terminal" => nil,
            "input_snapshot" => stored_base,
            "identity_observation" =>
              %{
-               "schema" => "comma.triage-identity-observation.v1",
+               "schema" => "tilde.triage-identity-observation.v1",
                "state" => "projection_bound",
                "claim" => claim,
                "transport_result" => transport_result,
@@ -1452,7 +1452,7 @@ defmodule SalixIM.Triage.RunFence do
          } = current,
          active,
          %{
-           "schema" => "comma.triage-model-input.v3",
+           "schema" => "tilde.triage-model-input.v3",
            "snapshot" => snapshot,
            "canonical_snapshot_bytes" => snapshot_bytes,
            "canonical_snapshot_sha256" => snapshot_sha256
@@ -1556,7 +1556,7 @@ defmodule SalixIM.Triage.RunFence do
     authority = input["source_authority"] || %{}
 
     %{
-      "schema" => "comma.triage-ledger-input-projection.v2",
+      "schema" => "tilde.triage-ledger-input-projection.v2",
       "source_mode" => input["source_mode"],
       "event_count" => length(events),
       "receipt_count" => length(receipt_refs),
@@ -1603,7 +1603,7 @@ defmodule SalixIM.Triage.RunFence do
     authority = input["source_authority"] || %{}
 
     %{
-      "schema" => "comma.triage-ledger-input-projection.v1",
+      "schema" => "tilde.triage-ledger-input-projection.v1",
       "source_mode" => input["source_mode"],
       "event_count" => length(events),
       "receipt_count" => length(receipt_refs),
@@ -1620,7 +1620,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp base_projection_matches?(
-         %{"schema" => "comma.triage-ledger-input-projection.v1"} = stored,
+         %{"schema" => "tilde.triage-ledger-input-projection.v1"} = stored,
          winning_input
        ),
        do: stored == legacy_base_projection(winning_input)
@@ -1746,13 +1746,13 @@ defmodule SalixIM.Triage.RunFence do
 
   defp predecessor_fence_authoritative?(
          _namespace,
-         %{"schema" => "comma.triage-bucket-fence.v1", "terminal" => terminal}
+         %{"schema" => "tilde.triage-bucket-fence.v1", "terminal" => terminal}
        ),
        do: is_map(terminal)
 
   defp predecessor_fence_authoritative?(
          namespace,
-         %{"schema" => "comma.triage-bucket-fence.v2"} = fence
+         %{"schema" => "tilde.triage-bucket-fence.v2"} = fence
        ) do
     match?({:ok, %AuthorizedProjection{}}, authorize_projection_from_storage(namespace, fence))
   end
@@ -1779,8 +1779,8 @@ defmodule SalixIM.Triage.RunFence do
   defp prepare_projection(
          namespace,
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
-           "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+           "schema" => "tilde.triage-bucket-fence.v2",
+           "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
            "identity_observation" => %{"state" => "snapshot_bound"},
            "terminal" => terminal
          } = fence
@@ -1791,8 +1791,8 @@ defmodule SalixIM.Triage.RunFence do
   defp prepare_projection(
          _namespace,
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
-           "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+           "schema" => "tilde.triage-bucket-fence.v2",
+           "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
            "identity_observation" => %{"state" => "finalized"},
            "terminal" => terminal
          } = fence
@@ -1802,7 +1802,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp prepare_projection(
          _namespace,
-         %{"schema" => "comma.triage-bucket-fence.v2", "terminal" => terminal} = fence
+         %{"schema" => "tilde.triage-bucket-fence.v2", "terminal" => terminal} = fence
        )
        when is_map(terminal) do
     if valid_record?(fence),
@@ -1812,7 +1812,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp prepare_projection(
          _namespace,
-         %{"schema" => "comma.triage-bucket-fence.v1", "terminal" => terminal} = fence
+         %{"schema" => "tilde.triage-bucket-fence.v1", "terminal" => terminal} = fence
        )
        when is_map(terminal),
        do: {:ok, fence}
@@ -1877,13 +1877,13 @@ defmodule SalixIM.Triage.RunFence do
     do: {:error, :identity_diagnostic_invalid_fence}
 
   defp authoritative_stage?(%{
-         "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"},
+         "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"},
          "identity_observation" => %{"state" => "finalized"}
        }),
        do: true
 
   defp authoritative_stage?(%{
-         "input_snapshot" => %{"schema" => "comma.triage-model-input.v3"}
+         "input_snapshot" => %{"schema" => "tilde.triage-model-input.v3"}
        }),
        do: false
 
@@ -1960,8 +1960,8 @@ defmodule SalixIM.Triage.RunFence do
   defp stored_decision_mode(
          namespace,
          %{
-           "terminal" => %{"decision" => %{"schema" => "comma.triage-product-decision.v2"}},
-           "input_snapshot" => %{"snapshot" => %{"schema" => "comma.triage-context-snapshot.v5"}}
+           "terminal" => %{"decision" => %{"schema" => "tilde.triage-product-decision.v2"}},
+           "input_snapshot" => %{"snapshot" => %{"schema" => "tilde.triage-context-snapshot.v5"}}
          } = fence
        ) do
     case CasRecord.get(projection_key(namespace, fence)) do
@@ -1973,7 +1973,7 @@ defmodule SalixIM.Triage.RunFence do
   defp stored_decision_mode(_namespace, _fence), do: :current
 
   defp validate_evaluation_binding(
-         %{"schema" => "comma.triage-worker-assignment.v1"},
+         %{"schema" => "tilde.triage-worker-assignment.v1"},
          input,
          decision,
          observation
@@ -1997,7 +1997,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp validate_model_tool_binding(
-         %{"schema" => "comma.triage-model-proof.v1"},
+         %{"schema" => "tilde.triage-model-proof.v1"},
          payload,
          observation
        ) do
@@ -2009,7 +2009,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp validate_model_tool_binding(
          %{
-           "schema" => "comma.triage-model-proof.v2",
+           "schema" => "tilde.triage-model-proof.v2",
            "provider_payload_chain" => [first_payload_receipt, second_payload_receipt],
            "tool_receipts" => [receipt]
          },
@@ -2040,14 +2040,14 @@ defmodule SalixIM.Triage.RunFence do
 
   defp validate_model_tool_binding(
          %{
-           "schema" => "comma.triage-model-proof.v2",
+           "schema" => "tilde.triage-model-proof.v2",
            "provider_payload_chain" => [first_payload_receipt, second_payload_receipt],
            "tool_receipts" => [receipt]
          },
          payload,
          %{
            "read_tool_result" => %{
-             "schema" => "comma.triage-history-read-observation.v1",
+             "schema" => "tilde.triage-history-read-observation.v1",
              "tool_name" => "triage_run.get",
              "run_ref" => run_ref,
              "receipt" => receipt
@@ -2070,7 +2070,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp validate_model_tool_binding(
-         %{"schema" => "comma.triage-model-proof.v3", "provider_payload_chain" => chain} = proof,
+         %{"schema" => "tilde.triage-model-proof.v3", "provider_payload_chain" => chain} = proof,
          _payload,
          observation
        ) do
@@ -2085,8 +2085,8 @@ defmodule SalixIM.Triage.RunFence do
       |> Map.put(
         "schema",
         if(length(prefix) == 1,
-          do: "comma.triage-model-proof.v1",
-          else: "comma.triage-model-proof.v2"
+          do: "tilde.triage-model-proof.v1",
+          else: "tilde.triage-model-proof.v2"
         )
       )
       |> Map.put("provider_payload_chain", prefix)
@@ -2308,7 +2308,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp winning_source_anchor(input) do
     %{
-      "schema" => "comma.triage-winning-source-anchor.v1",
+      "schema" => "tilde.triage-winning-source-anchor.v1",
       "generation" => input["generation"],
       "source_mode" => input["source_mode"],
       "sealed_events" => input["events"],
@@ -2319,7 +2319,7 @@ defmodule SalixIM.Triage.RunFence do
   defp fence_base_projection(%{
          "input_snapshot" =>
            %{
-             "schema" => "comma.triage-ledger-input-projection.v2"
+             "schema" => "tilde.triage-ledger-input-projection.v2"
            } = input
        }),
        do: input
@@ -2327,19 +2327,19 @@ defmodule SalixIM.Triage.RunFence do
   defp fence_base_projection(%{
          "input_snapshot" =>
            %{
-             "schema" => "comma.triage-ledger-input-projection.v1"
+             "schema" => "tilde.triage-ledger-input-projection.v1"
            } = input
        }),
        do: input
 
   defp fence_base_projection(%{
          "input_snapshot" => %{
-           "schema" => "comma.triage-model-input.v3",
+           "schema" => "tilde.triage-model-input.v3",
            "snapshot" => snapshot
          }
        }) do
     %{
-      "schema" => "comma.triage-ledger-input-projection.v2",
+      "schema" => "tilde.triage-ledger-input-projection.v2",
       "source_mode" => get_in(snapshot, ["identity_context", "source_mode"]),
       "event_count" => length(snapshot["events"]),
       "receipt_count" => length(snapshot["receipt_refs"]),
@@ -2388,7 +2388,7 @@ defmodule SalixIM.Triage.RunFence do
 
   def valid_record?(fence) do
     is_map(fence) and exact_identity_fence_outer?(fence) and
-      fence["schema"] == "comma.triage-bucket-fence.v2" and
+      fence["schema"] == "tilde.triage-bucket-fence.v2" and
       is_binary(fence["bucket_scope"]) and String.trim(fence["bucket_scope"]) != "" and
       fence["public_bucket_ref"] == "bucket://run/scope" and
       ULID.valid?(fence["generation"]) and ULID.valid?(fence["run_id"]) and
@@ -2458,14 +2458,14 @@ defmodule SalixIM.Triage.RunFence do
       ) do
     exact_map_keys?(terminal, ~w(terminal_id status decision evaluator settled_at)) and
       decision == %{"action" => "silence"} and
-      evaluator == %{"schema" => "comma.triage-answered-skip.v1"} and
+      evaluator == %{"schema" => "tilde.triage-answered-skip.v1"} and
       ULID.valid?(terminal_id) and positive_integer?(settled_at)
   end
 
   def valid_terminal?(_terminal), do: false
 
   def valid_decision?(%{"schema" => schema} = decision)
-      when schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"],
+      when schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"],
       do: ProductDecision.structurally_valid?(decision)
 
   def valid_decision?(%{"action" => action} = decision)
@@ -2538,7 +2538,7 @@ defmodule SalixIM.Triage.RunFence do
   observation seam is invisible here.
   """
   @spec valid_model_proof?(term()) :: boolean()
-  def valid_model_proof?(%{"schema" => "comma.triage-worker-assignment.v1"} = proof) do
+  def valid_model_proof?(%{"schema" => "tilde.triage-worker-assignment.v1"} = proof) do
     keys = ~w(schema canonical_snapshot_sha256 source_refs_sha256 request_count)
 
     (exact_map_keys?(proof, keys) or
@@ -2547,13 +2547,13 @@ defmodule SalixIM.Triage.RunFence do
       valid_sha256?(proof["source_refs_sha256"]) and valid_identity_review_proof?(proof)
   end
 
-  def valid_model_proof?(%{"schema" => "comma.triage-model-proof.v1"} = proof) do
+  def valid_model_proof?(%{"schema" => "tilde.triage-model-proof.v1"} = proof) do
     payload_bytes = proof["provider_payload_bytes"]
     payload_sha256 = if(is_binary(payload_bytes), do: CanonicalJSON.sha256(payload_bytes))
 
     (exact_map_keys?(proof, @identity_model_proof_keys) or
        exact_map_keys?(proof, @identity_model_proof_review_keys)) and
-      proof["schema"] == "comma.triage-model-proof.v1" and nonempty?(proof["provider"]) and
+      proof["schema"] == "tilde.triage-model-proof.v1" and nonempty?(proof["provider"]) and
       nonempty?(proof["model"]) and
       proof["provider_sha256"] == CanonicalJSON.sha256(proof["provider"]) and
       proof["model_sha256"] == CanonicalJSON.sha256(proof["model"]) and
@@ -2565,7 +2565,7 @@ defmodule SalixIM.Triage.RunFence do
       valid_sha256?(proof["source_refs_sha256"]) and valid_identity_review_proof?(proof)
   end
 
-  def valid_model_proof?(%{"schema" => "comma.triage-model-proof.v2"} = proof) do
+  def valid_model_proof?(%{"schema" => "tilde.triage-model-proof.v2"} = proof) do
     payload_bytes = proof["provider_payload_bytes"]
     payload_sha256 = if(is_binary(payload_bytes), do: CanonicalJSON.sha256(payload_bytes))
     payload_chain = proof["provider_payload_chain"]
@@ -2590,13 +2590,13 @@ defmodule SalixIM.Triage.RunFence do
       valid_identity_review_proof?(proof)
   end
 
-  def valid_model_proof?(%{"schema" => "comma.triage-model-proof.v3"} = proof) do
+  def valid_model_proof?(%{"schema" => "tilde.triage-model-proof.v3"} = proof) do
     # The final request uses the same header validation as an ordinary request.
     # The actual v3 count and complete request/read chain are checked below.
     header =
       proof
       |> Map.take(@identity_model_proof_review_keys)
-      |> Map.put("schema", "comma.triage-model-proof.v1")
+      |> Map.put("schema", "tilde.triage-model-proof.v1")
       |> Map.put("request_count", 1)
 
     (exact_map_keys?(proof, @identity_model_proof_v3_keys) or
@@ -2662,7 +2662,7 @@ defmodule SalixIM.Triage.RunFence do
 
   @doc false
   def participation_result_matches?(
-        %{"schema" => "comma.triage-model-proof.v3"} = proof,
+        %{"schema" => "tilde.triage-model-proof.v3"} = proof,
         decision
       ),
       do: ParticipationDecision.validate_result(proof["participation_decision"], decision) == :ok
@@ -2670,7 +2670,7 @@ defmodule SalixIM.Triage.RunFence do
   def participation_result_matches?(_proof, _decision), do: true
 
   @doc false
-  def participation_snapshot_matches?(%{"schema" => "comma.triage-model-proof.v3"} = proof, bytes) do
+  def participation_snapshot_matches?(%{"schema" => "tilde.triage-model-proof.v3"} = proof, bytes) do
     Enum.all?(proof["provider_payload_chain"], fn receipt ->
       case Jason.decode(receipt["payload_bytes"]) do
         {:ok, payload} -> payload_has_exact_message_content?(payload, bytes)
@@ -2746,7 +2746,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_observation?(
          %{
-           "schema" => "comma.triage-identity-observation.v1",
+           "schema" => "tilde.triage-identity-observation.v1",
            "state" => "unused"
          } = observation
        ),
@@ -2754,7 +2754,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_observation?(
          %{
-           "schema" => "comma.triage-identity-observation.v1",
+           "schema" => "tilde.triage-identity-observation.v1",
            "state" => "released",
            "released_from" => released_from,
            "released_at_ms" => released_at
@@ -2766,7 +2766,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_observation?(
          %{
-           "schema" => "comma.triage-identity-observation.v1",
+           "schema" => "tilde.triage-identity-observation.v1",
            "state" => "claimed",
            "claim" => claim,
            "claimed_at_ms" => claimed_at
@@ -2778,7 +2778,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_observation?(
          %{
-           "schema" => "comma.triage-identity-observation.v1",
+           "schema" => "tilde.triage-identity-observation.v1",
            "state" => "transport_maybe_started",
            "claim" => claim,
            "claimed_at_ms" => claimed_at,
@@ -2795,7 +2795,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_observation?(
          %{
-           "schema" => "comma.triage-identity-observation.v1",
+           "schema" => "tilde.triage-identity-observation.v1",
            "state" => "committed",
            "claim" => claim,
            "claimed_at_ms" => claimed_at,
@@ -2872,7 +2872,7 @@ defmodule SalixIM.Triage.RunFence do
 
   def valid_read_tool_observation?(
         %{
-          "schema" => "comma.triage-history-read-observation.v1",
+          "schema" => "tilde.triage-history-read-observation.v1",
           "tool_name" => "triage_run.get",
           "run_ref" => "triage-run://current/r" <> ordinal,
           "receipt" => receipt,
@@ -2890,7 +2890,7 @@ defmodule SalixIM.Triage.RunFence do
     exact_map_keys?(
       observation,
       ~w(schema tool_name link_ref source_refs receipt committed_at_ms)
-    ) and observation["schema"] == "comma.triage-read-tool-observation.v1" and
+    ) and observation["schema"] == "tilde.triage-read-tool-observation.v1" and
       observation["tool_name"] in @link_read_tools and
       match?("link://run/l" <> _, observation["link_ref"]) and
       is_list(observation["source_refs"]) and observation["source_refs"] != [] and
@@ -2909,7 +2909,7 @@ defmodule SalixIM.Triage.RunFence do
     exact_map_keys?(
       receipt,
       ~w(schema call_id tool_name canonical_call_bytes call_sha256 status error error_class canonical_result_bytes result_sha256)
-    ) and receipt["schema"] == "comma.triage-read-tool-receipt.v1" and
+    ) and receipt["schema"] == "tilde.triage-read-tool-receipt.v1" and
       nonempty?(receipt["call_id"]) and receipt["tool_name"] in @identity_read_tools and
       is_binary(call_bytes) and receipt["call_sha256"] == CanonicalJSON.sha256(call_bytes) and
       valid_identity_read_tool_call_bytes?(call_bytes) and
@@ -2994,7 +2994,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_base_projection?(
          %{
-           "schema" => "comma.triage-ledger-input-projection.v2",
+           "schema" => "tilde.triage-ledger-input-projection.v2",
            "source_mode" => source_mode,
            "event_count" => event_count,
            "receipt_count" => receipt_count,
@@ -3038,7 +3038,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_base_projection?(
          %{
-           "schema" => "comma.triage-ledger-input-projection.v1",
+           "schema" => "tilde.triage-ledger-input-projection.v1",
            "source_mode" => source_mode,
            "event_count" => event_count,
            "receipt_count" => receipt_count,
@@ -3119,7 +3119,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_identity_model_input?(
          %{
-           "schema" => "comma.triage-model-input.v3",
+           "schema" => "tilde.triage-model-input.v3",
            "snapshot" => snapshot,
            "canonical_snapshot_bytes" => snapshot_bytes,
            "canonical_snapshot_sha256" => snapshot_sha256,
@@ -3173,12 +3173,12 @@ defmodule SalixIM.Triage.RunFence do
   defp exact_identity_context_snapshot_outer?(snapshot, bundle_schema) do
     expected_snapshot_schema =
       case bundle_schema do
-        "comma.triage-private-source-bundle.v3" -> "comma.triage-context-snapshot.v5"
-        "comma.triage-private-source-bundle.v4" -> "comma.triage-context-snapshot.v6"
-        "comma.triage-private-source-bundle.v5" -> "comma.triage-context-snapshot.v7"
-        "comma.triage-private-source-bundle.v6" -> "comma.triage-context-snapshot.v8"
-        "comma.triage-private-source-bundle.v7" -> "comma.triage-context-snapshot.v9"
-        "comma.triage-private-source-bundle.v8" -> "comma.triage-context-snapshot.v10"
+        "tilde.triage-private-source-bundle.v3" -> "tilde.triage-context-snapshot.v5"
+        "tilde.triage-private-source-bundle.v4" -> "tilde.triage-context-snapshot.v6"
+        "tilde.triage-private-source-bundle.v5" -> "tilde.triage-context-snapshot.v7"
+        "tilde.triage-private-source-bundle.v6" -> "tilde.triage-context-snapshot.v8"
+        "tilde.triage-private-source-bundle.v7" -> "tilde.triage-context-snapshot.v9"
+        "tilde.triage-private-source-bundle.v8" -> "tilde.triage-context-snapshot.v10"
         _invalid -> nil
       end
 
@@ -3187,9 +3187,9 @@ defmodule SalixIM.Triage.RunFence do
 
     keys =
       if bundle_schema in [
-           "comma.triage-private-source-bundle.v6",
-           "comma.triage-private-source-bundle.v7",
-           "comma.triage-private-source-bundle.v8"
+           "tilde.triage-private-source-bundle.v6",
+           "tilde.triage-private-source-bundle.v7",
+           "tilde.triage-private-source-bundle.v8"
          ],
          do: keys,
          else: keys ++ ["answered_recheck"]
@@ -3205,7 +3205,7 @@ defmodule SalixIM.Triage.RunFence do
 
     is_list(events) and is_list(receipt_refs) and
       valid_identity_base_projection?(%{
-        "schema" => "comma.triage-ledger-input-projection.v2",
+        "schema" => "tilde.triage-ledger-input-projection.v2",
         "source_mode" => get_in(snapshot, ["identity_context", "source_mode"]),
         "event_count" => length(events),
         "receipt_count" => length(receipt_refs),
@@ -3322,7 +3322,7 @@ defmodule SalixIM.Triage.RunFence do
          events = Enum.map(receipts, & &1["triage_event"]),
          {:ok, source_mode} <- SourceMode.resolve(events),
          input = %{
-           "schema" => "comma.triage-input-snapshot.v2",
+           "schema" => "tilde.triage-input-snapshot.v2",
            "generation" => sealed["generation"],
            "events" => events,
            "receipt_refs" => receipt_refs,
@@ -3337,7 +3337,7 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp validate_source_preflight(%{
-         "schema" => "comma.triage-input-snapshot.v2",
+         "schema" => "tilde.triage-input-snapshot.v2",
          "events" => events,
          "source_mode" => input_source_mode
        }) do
@@ -3409,7 +3409,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_slack_identity_claim?(claim) when is_map(claim) do
     exact_map_keys?(claim, @identity_claim_keys) and
-      claim["schema"] == "comma.triage-identity-observation-claim.v1" and
+      claim["schema"] == "tilde.triage-identity-observation-claim.v1" and
       Enum.all?(@identity_claim_keys -- ["schema"], &valid_sha256?(claim[&1]))
   end
 
@@ -3417,7 +3417,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_source_identity_claim?(claim) when is_map(claim) do
     exact_map_keys?(claim, @identity_source_claim_keys) and
-      claim["schema"] == "comma.triage-source-observation-claim.v2" and
+      claim["schema"] == "tilde.triage-source-observation-claim.v2" and
       Enum.all?(@identity_source_claim_keys -- ["schema"], &valid_sha256?(claim[&1]))
   end
 
@@ -3431,7 +3431,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v1",
+           "schema" => "tilde.triage-identity-transport-result.v1",
            "kind" => "success",
            "receipt" => receipt,
            "canonical_page_bytes" => page_bytes,
@@ -3448,7 +3448,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v1",
+           "schema" => "tilde.triage-identity-transport-result.v1",
            "kind" => "attempted_error",
            "receipt" => receipt,
            "canonical_page_bytes" => nil,
@@ -3464,7 +3464,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v1",
+           "schema" => "tilde.triage-identity-transport-result.v1",
            "kind" => "local_rejected",
            "receipt" => receipt,
            "canonical_page_bytes" => nil,
@@ -3481,7 +3481,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v2",
+           "schema" => "tilde.triage-identity-transport-result.v2",
            "kind" => "success",
            "receipt" => receipt,
            "canonical_page_bytes" => page_bytes,
@@ -3503,7 +3503,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v2",
+           "schema" => "tilde.triage-identity-transport-result.v2",
            "kind" => "attempted_error",
            "receipt" => receipt,
            "canonical_page_bytes" => nil,
@@ -3520,7 +3520,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v2",
+           "schema" => "tilde.triage-identity-transport-result.v2",
            "kind" => "local_rejected",
            "receipt" => receipt,
            "canonical_page_bytes" => nil,
@@ -3540,7 +3540,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-source-read-result.v1",
+           "schema" => "tilde.triage-source-read-result.v1",
            "kind" => "success",
            "receipt" => receipt,
            "canonical_snapshot_bytes" => snapshot_bytes,
@@ -3558,7 +3558,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp exact_identity_transport_result?(
          %{
-           "schema" => "comma.triage-source-read-result.v1",
+           "schema" => "tilde.triage-source-read-result.v1",
            "kind" => "attempted_error",
            "receipt" => receipt,
            "canonical_snapshot_bytes" => nil,
@@ -3578,10 +3578,10 @@ defmodule SalixIM.Triage.RunFence do
   # result smuggle in a chain receipt whose per-exchange page coverage is only
   # ever validated for v2 results.
   defp unchained_receipt?(receipt),
-    do: is_map(receipt) and receipt["schema"] != "comma.slack-read-receipt-chain.v1"
+    do: is_map(receipt) and receipt["schema"] != "tilde.slack-read-receipt-chain.v1"
 
   defp valid_slack_read_receipt?(
-         %{"schema" => "comma.slack-read-receipt-chain.v1"} = receipt,
+         %{"schema" => "tilde.slack-read-receipt-chain.v1"} = receipt,
          outcome
        ),
        do: valid_slack_read_chain_receipt?(receipt, outcome)
@@ -3599,7 +3599,7 @@ defmodule SalixIM.Triage.RunFence do
   defp valid_slack_read_exchange_receipt?(receipt, "success") do
     # No authorized read can return more than its own logical ceiling, so a
     # receipt claiming more objects than that is a forgery, not a big thread.
-    receipt["schema"] == "comma.slack-read-receipt.v1" and
+    receipt["schema"] == "tilde.slack-read-receipt.v1" and
       valid_slack_read_receipt_base?(receipt) and receipt["outcome"] == "success" and
       is_nil(receipt["typed_reason"]) and receipt["http_status"] in 200..299 and
       valid_sha256?(receipt["canonical_page_sha256"]) and
@@ -3721,24 +3721,24 @@ defmodule SalixIM.Triage.RunFence do
   end
 
   defp valid_slack_read_receipt_schema_for_error?(
-         %{"schema" => "comma.slack-read-receipt.v1"},
+         %{"schema" => "tilde.slack-read-receipt.v1"},
          _reason
        ),
        do: true
 
   defp valid_slack_read_receipt_schema_for_error?(
-         %{"schema" => "comma.slack-read-receipt.v2"},
+         %{"schema" => "tilde.slack-read-receipt.v2"},
          "decode_error"
        ),
        do: true
 
   defp valid_slack_read_receipt_schema_for_error?(_receipt, _reason), do: false
 
-  defp valid_slack_read_receipt_schema?(%{"schema" => "comma.slack-read-receipt.v1"} = receipt),
+  defp valid_slack_read_receipt_schema?(%{"schema" => "tilde.slack-read-receipt.v1"} = receipt),
     do: exact_map_keys?(receipt, @slack_read_receipt_keys)
 
   defp valid_slack_read_receipt_schema?(
-         %{"schema" => "comma.slack-read-receipt.v2", "rejection" => rejection} = receipt
+         %{"schema" => "tilde.slack-read-receipt.v2", "rejection" => rejection} = receipt
        ),
        do:
          exact_map_keys?(receipt, @slack_read_receipt_v2_keys) and
@@ -3748,7 +3748,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_slack_read_rejection?(
          %{
-           "schema" => "comma.slack-read-rejection.v1",
+           "schema" => "tilde.slack-read-rejection.v1",
            "stage" => stage,
            "path" => path,
            "unknown_keys" => unknown_keys
@@ -3780,10 +3780,10 @@ defmodule SalixIM.Triage.RunFence do
 
     receipt["request_selector_sha256"] == claim["request_selector_sha256"] and
       case claim["schema"] do
-        "comma.triage-identity-observation-claim.v1" ->
+        "tilde.triage-identity-observation-claim.v1" ->
           receipt["slack_api_origin_sha256"] == claim["slack_api_origin_sha256"]
 
-        "comma.triage-source-observation-claim.v2" ->
+        "tilde.triage-source-observation-claim.v2" ->
           receipt["source_origin_sha256"] == claim["source_origin_sha256"]
 
         _other ->
@@ -3793,7 +3793,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_clickhouse_read_receipt?(receipt, "success") when is_map(receipt) do
     exact_map_keys?(receipt, @clickhouse_read_receipt_keys) and
-      receipt["schema"] == "comma.clickhouse-thread-read-receipt.v1" and
+      receipt["schema"] == "tilde.clickhouse-thread-read-receipt.v1" and
       receipt["operation"] in ~w(clickhouse.thread_current clickhouse.channel_current) and
       valid_sha256?(receipt["request_selector_sha256"]) and
       valid_sha256?(receipt["source_origin_sha256"]) and receipt["outcome"] == "success" and
@@ -3805,7 +3805,7 @@ defmodule SalixIM.Triage.RunFence do
 
   defp valid_clickhouse_read_receipt?(receipt, "source_unavailable") when is_map(receipt) do
     exact_map_keys?(receipt, @clickhouse_read_receipt_keys) and
-      receipt["schema"] == "comma.clickhouse-thread-read-receipt.v1" and
+      receipt["schema"] == "tilde.clickhouse-thread-read-receipt.v1" and
       receipt["operation"] in ~w(clickhouse.thread_current clickhouse.channel_current) and
       valid_sha256?(receipt["request_selector_sha256"]) and
       valid_sha256?(receipt["source_origin_sha256"]) and
@@ -3822,7 +3822,7 @@ defmodule SalixIM.Triage.RunFence do
       is_map(projection) and
         Enum.sort(Map.keys(Map.delete(projection, "raw_deny_literals"))) ==
           Enum.sort(@identity_private_projection_keys) and
-        projection["schema"] == "comma.triage-private-projection-control.v1" and
+        projection["schema"] == "tilde.triage-private-projection-control.v1" and
         Enum.all?(
           ~w(raw_source_bundle_sha256 raw_context_sha256 alias_map_sha256 projection_policy_sha256 projected_context_sha256),
           &valid_sha256?(projection[&1])

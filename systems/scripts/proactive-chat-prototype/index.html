@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comma 主动提醒 · 本地流程模拟器</title>
+<title>Tilde 主动提醒 · 本地流程模拟器</title>
 <style>
 :root{color-scheme:light dark;font-family:system-ui,sans-serif;background:light-dark(#f5f5f3,#161817);color:light-dark(#252824,#e6e9e3)}
 body{max-width:1080px;margin:auto;padding:32px 24px}h1{font-size:25px;font-weight:600}h2{font-size:16px;font-weight:600;margin:0 0 12px}p{line-height:1.6;color:light-dark(#62665e,#aeb5ab)}
@@ -10,7 +10,7 @@ button,select{font:inherit;padding:10px 14px;border:1px solid light-dark(#cbd0c5
 .controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{padding:20px;background:light-dark(#fff,#20241e);border-radius:10px;min-width:0}.wide{grid-column:1/-1}.status{font-weight:600}.steps{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}.steps li{padding:8px 10px;border-bottom:3px solid light-dark(#d9ddd4,#46503e)}.steps .done{border-color:light-dark(#467b40,#8ab77e)}.steps .failed{border-color:light-dark(#b66b2d,#d89d60)}
 pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}article{padding:15px;margin:12px 0;border-left:3px solid light-dark(#6e8862,#91b980);background:light-dark(#f2f5ef,#283022);white-space:pre-wrap;overflow-wrap:anywhere}.small{font-size:12px}.empty{padding:24px 0;color:light-dark(#6d7467,#a0aa99)}details{margin:18px 0}summary{cursor:pointer}.history{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:700px){body{padding:20px 14px}.layout{grid-template-columns:1fr}}
 </style>
-<h1>Comma 主动提醒</h1>
+<h1>Tilde 主动提醒</h1>
 <p>本地流程模拟器 · 使用真实 Loop、工具调用、Session 和 Conversation。邮件与模型响应来自本地桩。</p>
 <div class="controls">
 <select id="scenario" aria-label="模拟场景">
@@ -31,7 +31,7 @@ pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anyw
 <ol class="steps" id="steps"><li>事件入口</li><li>读取正文</li><li>判断是否提醒</li><li>唤醒 Session</li><li>消息可见</li></ol>
 <div class="layout">
 <section class="panel"><h2>源邮件 → 实际判断输入</h2><pre id="source">选择一个场景，查看送入判断接口的正文。</pre></section>
-<section class="panel"><h2>Router Conversation · 实际写入的消息</h2><div id="chat" class="empty">尚无提醒</div><p class="small">隔离的 Salix Router Conversation。尚未覆盖 Comma 登录、Workspace 绑定和客户端订阅。</p></section>
+<section class="panel"><h2>Router Conversation · 实际写入的消息</h2><div id="chat" class="empty">尚无提醒</div><p class="small">隔离的 Salix Router Conversation。尚未覆盖 Tilde 登录、Workspace 绑定和客户端订阅。</p></section>
 <section class="panel wide"><h2>运行记录</h2><div class="history" id="history"></div><details><summary>证据：HTTP 调用、检查点、Session 唤醒和消息</summary><pre id="evidence">尚无记录</pre></details><p class="small">判断桩读取正文中的 “before 17:00” / “No action”；其他正文返回 defer。它验证数据传递和分支，不衡量真实模型质量。只有消息已经写入 Conversation 才显示“消息可见”。</p></section>
 </div>
 <script>

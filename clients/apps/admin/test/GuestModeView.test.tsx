@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type {
@@ -107,7 +107,7 @@ it("loads guest mode and saves the edited policy with its revision", async () =>
       revision: 3,
     },
     expect.objectContaining({
-      confirmation: "update-guest-policy:comma",
+      confirmation: "update-guest-policy:tilde",
       reason: "Open trial",
     })
   );
@@ -200,7 +200,7 @@ it("creates a new guest tenant after an explained confirmation", async () => {
   expect(create).toHaveBeenCalledWith(
     3,
     expect.objectContaining({
-      confirmation: "create-guest-tenant:comma",
+      confirmation: "create-guest-tenant:tilde",
       reason: "Rotate",
     })
   );

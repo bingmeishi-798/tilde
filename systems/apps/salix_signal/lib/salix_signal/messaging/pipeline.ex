@@ -67,7 +67,7 @@ defmodule SalixSignal.Messaging.Pipeline do
 
   ## Trust
 
-  Comma trusts a peer identity key on first use and accepts a later change in
+  Tilde trusts a peer identity key on first use and accepts a later change in
   both directions without blocking (CRS-04 §8.6 item 3, owner decision). A
   change is stored and reported as an `{:identity_changed, name}` event.
 
@@ -271,7 +271,7 @@ defmodule SalixSignal.Messaging.Pipeline do
     case Envelope.decode(bytes) do
       {:error, :malformed} ->
         # One client answers 500 here, which returns the envelope on every
-        # connection; Comma acknowledges it (CRS-07 §5.3).
+        # connection; Tilde acknowledges it (CRS-07 §5.3).
         {:ack, [{:dropped, :malformed_envelope}], pipeline}
 
       {:ok, %Envelope{server_guid: guid} = envelope} ->
@@ -740,7 +740,7 @@ defmodule SalixSignal.Messaging.Pipeline do
   # sender's retry requests (`:retry_answers`) are limited: after
   # `retry_request_limit` of them without a quiet period of
   # `retry_request_quiet_ms`, no more are sent (CRS-07 §6.1; the limits are
-  # Comma's, open question 4). Senders whose quiet period has passed are
+  # Tilde's, open question 4). Senders whose quiet period has passed are
   # forgotten, so each map holds only senders seen recently.
   defp count_recent(pipeline, field, sender) do
     now = now(pipeline)
@@ -768,7 +768,7 @@ defmodule SalixSignal.Messaging.Pipeline do
     end)
   end
 
-  # Comma sends a delivery receipt for every stored data message and edit
+  # Tilde sends a delivery receipt for every stored data message and edit
   # (CRS-07 §7.2).
   defp run_action(pipeline, {:receipt, author, timestamp}) do
     case send_receipt(pipeline, author, :delivery, [timestamp]) do
@@ -1137,7 +1137,7 @@ defmodule SalixSignal.Messaging.Pipeline do
   end
 
   # GET /v2/keys (CRS-03 §9.5), then a new session per bundle (CRS-04 §8.2).
-  # The fetch uses the recipient's access key when Comma has it; a refused
+  # The fetch uses the recipient's access key when Tilde has it; a refused
   # key (401) falls back to the account's own credentials.
   defp fetch_bundles(pipeline, recipient, device) do
     path = Api.keys_path(recipient, device)
@@ -1633,7 +1633,7 @@ defmodule SalixSignal.Messaging.Pipeline do
   The account's PNI key signs its ACI key with the existing Signal protocol.
   The peer verifies the proof with the PNI public key obtained from Signal.
   An invalid proof must leave the peer's identities separate.
-  This protocol reply grants no access to a Comma Group.
+  This protocol reply grants no access to a Tilde Group.
   """
   def send_pni_signature(pipeline, recipient) do
     alias SalixSignalProto.{Keys, Message.Wire}

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { isReducedMotionEnabled } from "@comma/ui/tokens";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { isCommaSurfacePaused } from "../../../commaSurfacePause";
+import { isReducedMotionEnabled } from "@tilde/ui/tokens";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { isTildeSurfacePaused } from "../../../tildeSurfacePause";
 import {
   transcriptGlideOffset,
   transcriptHeld,
@@ -9,7 +9,7 @@ import {
 
 const BOTTOM_EPSILON_PX = 1;
 const INTERACTION_SETTLE_MS = 1_000;
-const TURN_TOP_INSET_PROPERTY = "--comma-chat-thread-top-inset";
+const TURN_TOP_INSET_PROPERTY = "--tilde-chat-thread-top-inset";
 
 type FollowMode = "away" | "following";
 type ScrollIntentDirection = "away" | "toward";
@@ -905,7 +905,7 @@ export function useStickToBottom(
 
   const reconcilePassiveLayout = useCallback(
     (refreshAnchor = false) => {
-      if (isCommaSurfacePaused(viewport()) || transcriptHeld(viewport())) return;
+      if (isTildeSurfacePaused(viewport()) || transcriptHeld(viewport())) return;
       const state = stateRef.current;
       if (state.followMode === "away") {
         ensureFocusedTargetVisible();
@@ -1091,7 +1091,7 @@ function findTurnAnchor(node: HTMLElement, turnKey: string) {
 }
 
 function readTurnTopInset(anchor: HTMLElement, viewport: HTMLElement) {
-  const propertyOwner = anchor.closest<HTMLElement>(".comma-chat-thread") ?? viewport;
+  const propertyOwner = anchor.closest<HTMLElement>(".tilde-chat-thread") ?? viewport;
   const value = Number.parseFloat(
     getComputedStyle(propertyOwner).getPropertyValue(TURN_TOP_INSET_PROPERTY)
   );

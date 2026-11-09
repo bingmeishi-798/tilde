@@ -2,7 +2,7 @@ defmodule SalixSignalProto.ProfileAttachmentOracleTest do
   # Level 2 differential tests of layer C6 (CRS-08, CRS-10) against the
   # oracle's function mode (ORACLE_INTERFACE.md sections 6.4, 6.11 and 6.13),
   # on the same random inputs. Run with `--include signal_oracle` and
-  # COMMA_SIGNAL_ORACLE=host:port.
+  # TILDE_SIGNAL_ORACLE=host:port.
   #
   # The oracle has no attachment or profile-field encryption operation
   # (ORACLE_INTERFACE.md section 7); those checks build the expected bytes

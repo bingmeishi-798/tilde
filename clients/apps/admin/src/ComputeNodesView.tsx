@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import type { AgentVmmEnvironment, AgentVmmNode } from "./adminApi";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import {
@@ -18,7 +18,7 @@ import type {
   ComputeNodesModel,
   FleetState,
 } from "./ComputeNodesModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 type BeginCommand = (command: ComputeNodeCommand) => void;
 

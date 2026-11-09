@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@comma/test-utils/render";
+import { act, render, screen } from "@tilde/test-utils/render";
 import { toastLayout } from "../../../tokens";
 import { Toaster } from "../Toaster";
 import {

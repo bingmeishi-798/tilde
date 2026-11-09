@@ -1,8 +1,8 @@
 // Files a window's media element (audio, video, image) reads in ranges (`fileStream`), so a file of any size plays or
 // shows without being held whole.
 // A message's attachment plays from its media URL (`POST …/attachments/:index/media`): a URL the blob store signed, so
-// its bytes never pass through the Comma server. It expires on its own, so it is minted again before it does. On the desktop app the host opens a URL for the file (Main's
-// `comma-file://stream/<token>`) and forgets it once no window shows the topic: for an attachment Main reads the media
+// its bytes never pass through the Tilde server. It expires on its own, so it is minted again before it does. On the desktop app the host opens a URL for the file (Main's
+// `tilde-file://stream/<token>`) and forgets it once no window shows the topic: for an attachment Main reads the media
 // URL with no credential; for any other file whose bytes are a GET it adds the session's credential to each range the
 // element asks for. An attachment of a Task a station hosts (`hosted`), which only the core reaches, Main asks the core
 // for a range at a time (`core`: `files.readRange`, its station's part). Elsewhere (the web) the window reads the media
@@ -14,7 +14,7 @@
 // media URL is minted again a minute before it expires, while shown; signing out, or in as another account, or a new
 // lease of the same account (Main renewed the session: it refuses reads under the old one) closes every URL and opens
 // what is still shown again.
-import type { Topic, Value } from "@comma/core-kernel";
+import type { Topic, Value } from "@tilde/core-kernel";
 import { Effect, type Fiber } from "effect";
 import type { FileStreamValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
@@ -34,7 +34,7 @@ type Open =
   | { status: "failed" | "unsupported" };
 
 export class FileStreams {
-  /** Tasks Comma's server does not keep: their attachments are read whole. */
+  /** Tasks Tilde's server does not keep: their attachments are read whole. */
   hosted: { owns(conversation: string): boolean } | undefined;
   readonly #ctx: Ctx;
   readonly #ports: Pick<DesktopPorts, "openStream" | "closeStream"> | undefined;

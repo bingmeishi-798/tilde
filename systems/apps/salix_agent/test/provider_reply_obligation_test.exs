@@ -117,7 +117,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
              "name" => "internal.task.create",
              "roles" => ["router"],
              "safety" => "write",
-             "description" => "Create a durable internal Comma Task.",
+             "description" => "Create a durable internal Tilde Task.",
              "required_params" => ["content"],
              "parameters" => %{"content" => "task command"}
            }
@@ -226,7 +226,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       {:ok,
        %{
          "conversation_id" => get_in(args, ["params", "conversation_id"]),
-         "task_id" => "comma_test_task",
+         "task_id" => "tilde_test_task",
          "delivery_status" => "queued"
        }}
     end
@@ -644,7 +644,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
   for adapter <- [:call, :model_failure] do
     @tag :unified_reply
     @tag model_failure_reply: adapter == :model_failure
-    test "Comma #{adapter} reply creates one canonical Message and completes separately", %{
+    test "Tilde #{adapter} reply creates one canonical Message and completes separately", %{
       agent_id: agent_id,
       session_id: session_id
     } do
@@ -664,7 +664,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
                  group_id,
                  %{
                    "content" => "Prepare a holiday calendar",
-                   "client_request_id" => "unified-comma"
+                   "client_request_id" => "unified-tilde"
                  }
                )
 
@@ -686,7 +686,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
           do: LLM.Error.http("openai_responses", 402, "private credit details"),
           else:
             {:assistant, "",
-             [%{id: "comma-final", name: Atom.to_string(unquote(adapter)), args: args}]}
+             [%{id: "tilde-final", name: Atom.to_string(unquote(adapter)), args: args}]}
 
       SystemsRuntime.Proc.send(pid, {:reply_obligation_llm_response, response})
 
@@ -698,7 +698,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
 
         SystemsRuntime.Proc.send(
           next,
-          {:reply_obligation_llm_response, end_turn("comma-explicit-finish")}
+          {:reply_obligation_llm_response, end_turn("tilde-explicit-finish")}
         )
       end
 
@@ -1347,7 +1347,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     origin = %{
       "provider" => "internal",
       "source_actor_type" => "user",
-      "source_message_id" => "old-comma-source"
+      "source_message_id" => "old-tilde-source"
     }
 
     assert {:ok, _} =
@@ -1365,7 +1365,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
                  "input" => "{}",
                  "trusted_origin" => origin,
                  "trusted_origins" => [origin],
-                 "trusted_origin_source_message_ids" => ["old-comma-source"],
+                 "trusted_origin_source_message_ids" => ["old-tilde-source"],
                  "started_at" => 1
                }
              ])
@@ -1442,8 +1442,8 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     settle_refute_receive({:telegram_call, ^agent_id, _}, 100)
   end
 
-  @tag :comma_reply_delivery
-  test "Comma answer is explicitly delivered after query and session-only prose", %{
+  @tag :tilde_reply_delivery
+  test "Tilde answer is explicitly delivered after query and session-only prose", %{
     agent_id: agent_id,
     session_id: session_id
   } do
@@ -1461,13 +1461,13 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     question = "读取当前对话，解释 codex://threads/example 是什么链接。"
     answer = "这是 Codex 桌面应用用于打开指定会话的链接。"
 
-    assert {:ok, comma_message} =
+    assert {:ok, tilde_message} =
              SalixIM.RouterConversationInput.append_user_message(group_id, %{
                "content" => question,
-               "client_request_id" => "comma-query-answer"
+               "client_request_id" => "tilde-query-answer"
              })
 
-    conversation_id = comma_message["conversation_id"]
+    conversation_id = tilde_message["conversation_id"]
     {query_pid, _, _} = await_request!()
 
     SystemsRuntime.Proc.send(query_pid, {
@@ -1475,7 +1475,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       {:assistant, "",
        [
          %{
-           id: "read-comma-source",
+           id: "read-tilde-source",
            name: "call",
            args: %{
              "tool" => "im_api.internal.read_conversation",
@@ -1493,7 +1493,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     assert request_text(query_messages) =~ "codex://threads/example"
 
     assert Enum.any?(read_session!(agent_id, session_id).messages, fn message ->
-             message[:source_tool_call_id] == "read-comma-source" and
+             message[:source_tool_call_id] == "read-tilde-source" and
                get_in(message, [:source_refs, "status"]) == "completed"
            end)
 
@@ -1507,7 +1507,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     # Reproduce the incident boundary: generation has not authored any Message.
     assert {:ok, []} =
              SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
-               after_id: comma_message["message_id"]
+               after_id: tilde_message["message_id"]
              )
 
     assert request_text(messages) =~ conversation_id
@@ -1517,7 +1517,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       {:assistant, "",
        [
          %{
-           id: "send-comma-answer",
+           id: "send-tilde-answer",
            name: "call",
            args: %{
              "tool" => "im_api.internal.send_message",
@@ -1535,7 +1535,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
 
     assert {:ok, [delivered]} =
              SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
-               after_id: comma_message["message_id"]
+               after_id: tilde_message["message_id"]
              )
 
     assert delivered["actor_type"] == "agent"
@@ -1543,7 +1543,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
 
     SystemsRuntime.Proc.send(
       end_pid,
-      {:reply_obligation_llm_response, end_turn("comma-answer-done")}
+      {:reply_obligation_llm_response, end_turn("tilde-answer-done")}
     )
 
     await_settled!(agent_id, session_id)
@@ -1551,7 +1551,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
 
     assert {:ok, [^delivered]} =
              SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
-               after_id: comma_message["message_id"]
+               after_id: tilde_message["message_id"]
              )
   end
 
@@ -1594,7 +1594,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
   end
 
   @tag :terminal_reply
-  test "a restored mixed Comma and Telegram transcript retires with both sources audited", %{
+  test "a restored mixed Tilde and Telegram transcript retires with both sources audited", %{
     agent_id: agent_id,
     session_id: session_id
   } do
@@ -1667,8 +1667,8 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       ] do
   end
 
-  @tag :comma_reply_delivery
-  test "a Router delivers a Worker result to the original Comma user despite final metadata", %{
+  @tag :tilde_reply_delivery
+  test "a Router delivers a Worker result to the original Tilde user despite final metadata", %{
     agent_id: agent_id,
     session_id: session_id
   } do
@@ -1683,13 +1683,13 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       put_or_delete_env(:salix_im, :agent_delivery_mod, previous_delivery)
     end)
 
-    assert {:ok, comma_message} =
+    assert {:ok, tilde_message} =
              SalixIM.RouterConversationInput.append_user_message(group_id, %{
                "content" => "Plan my week",
-               "client_request_id" => "comma-deferred-result"
+               "client_request_id" => "tilde-deferred-result"
              })
 
-    conversation_id = comma_message["conversation_id"]
+    conversation_id = tilde_message["conversation_id"]
     {delegate_pid, _, _} = await_request!()
 
     SystemsRuntime.Proc.send(
@@ -1748,7 +1748,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
 
     assert {:ok, [delivered]} =
              SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
-               after_id: comma_message["message_id"]
+               after_id: tilde_message["message_id"]
              )
 
     assert delivered["content"] == answer
@@ -2137,7 +2137,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
   for {label, origin, owes_card?} <- [
         {"a Worker report", internal_origin.("agent"), false},
         {"a schedule", nil, false},
-        {"a Comma user", internal_origin.("user"), true},
+        {"a Tilde user", internal_origin.("user"), true},
         {"a provider user in a Task conversation", internal_origin.("provider_user"), true}
       ] do
     test "a Task created for #{label} #{if owes_card?, do: "keeps", else: "owes no"} Slack card candidate",

@@ -1,5 +1,5 @@
-import { render, screen } from "@comma/test-utils/render";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+import { render, screen } from "@tilde/test-utils/render";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import { describe, expect, it } from "vitest";
 import { compileTrustedInlineDocument } from "../compileTrustedInlineDocument";
 
@@ -174,7 +174,7 @@ describe("compileTrustedInlineDocument", () => {
   it("breaks between two inline elements through a blank-line markdown part", () => {
     const { container } = renderDocument([
       { kind: "markdown", text: "Both issues are open." },
-      { kind: "inline", label: "COMMA-242" },
+      { kind: "inline", label: "TILDE-242" },
       { kind: "markdown", text: "\n\n" },
       { kind: "inline", label: "BRI-1655" },
       { kind: "markdown", text: " needs review first." },
@@ -182,7 +182,7 @@ describe("compileTrustedInlineDocument", () => {
 
     const paragraphs = container.querySelectorAll("p");
     expect(paragraphs).toHaveLength(2);
-    expect(paragraphs[0]).toHaveTextContent("Both issues are open.COMMA-242");
+    expect(paragraphs[0]).toHaveTextContent("Both issues are open.TILDE-242");
     // The next paragraph opens with its chip and stays inline prose.
     expect(paragraphs[1]).toHaveTextContent("BRI-1655 needs review first.");
   });

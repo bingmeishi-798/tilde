@@ -5,7 +5,7 @@ defmodule SalixMCP.Provider do
 
   alias SalixMCP.{Credentials, Gateway, Store}
 
-  # Targets of MCP servers in the Comma desktop app, reached through the device's
+  # Targets of MCP servers in the Tilde desktop app, reached through the device's
   # Connector (SalixMCP.Connection client_mcp).
   @client_target_prefix "client:"
   # Written only by a plugin's setup, never by an Agent's mcp_manager.
@@ -103,7 +103,7 @@ defmodule SalixMCP.Provider do
     end
   end
 
-  # A Comma desktop app's own MCPs (the Mac apps) are connected only by their
+  # A Tilde desktop app's own MCPs (the Mac apps) are connected only by their
   # plugin's install from that device (Salix.Control.PluginSetup.connect_device/5).
   defp not_client_binding(attrs) do
     mcp_id = attrs["mcp_id"] || attrs[:mcp_id]
@@ -113,7 +113,7 @@ defmodule SalixMCP.Provider do
       do:
         {:error,
          {:bad_request,
-          "The Mac apps connect from Comma > Plugins on the Mac they run on, not through mcp_manager."}},
+          "The Mac apps connect from Tilde > Plugins on the Mac they run on, not through mcp_manager."}},
       else: :ok
   end
 
@@ -160,7 +160,7 @@ defmodule SalixMCP.Provider do
     end
   end
 
-  # A Comma desktop app's own MCP (the Mac apps: a person's calendar, messages
+  # A Tilde desktop app's own MCP (the Mac apps: a person's calendar, messages
   # and mail) runs only for the requests of the member who owns the device it
   # reaches, never for another member's turn or for work no person asked for.
   # The device's owner decides, not a field of the binding.
@@ -211,12 +211,12 @@ defmodule SalixMCP.Provider do
   end
 
   # The product that owns the Group maps provider users (Slack, WeChat, ...) to
-  # its users; without one, only a direct Comma user counts.
+  # its users; without one, only a direct Tilde user counts.
   defp requester(ctx) do
     case SystemsRuntime.get_env(:salix_mcp, :requester_mod) do
       nil ->
         case SalixAgent.IFC.principal(ctx[:trusted_origin]) do
-          {:comma_user, user_id} -> {:ok, user_id}
+          {:tilde_user, user_id} -> {:ok, user_id}
           _ -> {:error, :requester_required}
         end
 
@@ -344,7 +344,7 @@ defmodule SalixMCP.Provider do
   # is an app turned off, which reconnecting cannot change.
   defp tool_not_found(%{"target_ref" => "client:" <> _}),
     do:
-      "This app is turned off on the user's Mac. Ask the user to turn it on in Comma > Plugins > Mac apps on that Mac."
+      "This app is turned off on the user's Mac. Ask the user to turn it on in Tilde > Plugins > Mac apps on that Mac."
 
   defp tool_not_found(_binding),
     do:

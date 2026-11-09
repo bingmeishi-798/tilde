@@ -13,8 +13,8 @@ import { SettingsPage } from "./SettingsPage";
 import { createSettingsRegistry } from "./settingsRegistry";
 
 const defaultGeneralBindings = {
-  "go-settings": chordKeybinding("Comma", { meta: true }),
-  "go-comma-assistant": sequenceKeybinding("KeyG", "KeyC"),
+  "go-settings": chordKeybinding("Tilde", { meta: true }),
+  "go-tilde-assistant": sequenceKeybinding("KeyG", "KeyC"),
   "go-inbox": sequenceKeybinding("KeyG", "KeyI"),
   "toggle-left-sidebar": chordKeybinding("KeyB", { meta: true }),
   "toggle-right-sidebar": chordKeybinding("KeyB", { alt: true, meta: true }),
@@ -32,13 +32,13 @@ const generalShortcutRows: {
     id: "go-settings",
     settingsItemId: "keyboard.go-settings",
     title: "Go to Settings",
-    description: "Open Comma Settings.",
+    description: "Open Tilde Settings.",
   },
   {
-    id: "go-comma-assistant",
-    settingsItemId: "keyboard.go-comma-assistant",
-    title: "Go to Comma assistant",
-    description: "Open Comma assistant.",
+    id: "go-tilde-assistant",
+    settingsItemId: "keyboard.go-tilde-assistant",
+    title: "Go to Tilde assistant",
+    description: "Open Tilde assistant.",
   },
   {
     id: "go-inbox",
@@ -116,9 +116,9 @@ const SettingsStory = () => {
                       },
                       {
                         id: "app.launch-at-login",
-                        title: "Launch Comma at login",
+                        title: "Launch Tilde at login",
                         description:
-                          "Automatically start Comma when you log in to your computer.",
+                          "Automatically start Tilde when you log in to your computer.",
                         keywords: ["startup", "boot"],
                         control: {
                           type: "toggle",
@@ -130,13 +130,13 @@ const SettingsStory = () => {
                         id: "app.menu-bar",
                         title: "Show in menu bar",
                         description:
-                          "Keep Comma in the macOS menu bar when the main window is closed.",
+                          "Keep Tilde in the macOS menu bar when the main window is closed.",
                         control: { type: "toggle" },
                       },
                       {
                         id: "app.dock",
                         title: "Show in dock",
-                        description: "Keep Comma available in the macOS Dock.",
+                        description: "Keep Tilde available in the macOS Dock.",
                         control: { type: "toggle" },
                       },
                     ],
@@ -266,8 +266,8 @@ const SettingsStory = () => {
                     title: "Commands",
                     items: [
                       {
-                        id: "keyboard.open-comma",
-                        title: "Open Comma",
+                        id: "keyboard.open-tilde",
+                        title: "Open Tilde",
                         description: "View and customize the global shortcut.",
                         keywords: ["hotkey", "command"],
                       },
@@ -324,7 +324,7 @@ const SettingsStory = () => {
                       {
                         id: "devices.current",
                         title: "This device",
-                        description: "Review devices connected to your Comma account.",
+                        description: "Review devices connected to your Tilde account.",
                         control: { type: "button", label: "View" },
                       },
                     ],
@@ -344,7 +344,7 @@ const SettingsStory = () => {
                         id: "computer-use.enabled",
                         title: "Allow computer use",
                         description:
-                          "Let Comma interact with applications on this computer.",
+                          "Let Tilde interact with applications on this computer.",
                         control: { type: "toggle" },
                       },
                     ],
@@ -445,12 +445,12 @@ export const Search: Story = {
     );
     await expect(results).not.toBeNull();
     const resultList = within(results as HTMLElement);
-    await expect(resultList.getByText("Launch Comma at login")).toBeInTheDocument();
+    await expect(resultList.getByText("Launch Tilde at login")).toBeInTheDocument();
     await expect(resultList.getByText("General")).toBeInTheDocument();
     await expect(resultList.getByText("startup")).not.toHaveClass("font-semibold");
 
     await userEvent.click(
-      resultList.getByRole("button", { name: /Launch Comma at login/ })
+      resultList.getByRole("button", { name: /Launch Tilde at login/ })
     );
     await expect(search).toHaveValue("");
     await expect(

@@ -2,9 +2,9 @@ defmodule SalixStore.TenantApiKeyReadiness do
   @moduledoc """
   Process-local proof that the tenant-api-key cutover has completed on this pod.
 
-  Mirrors `Comma.SchemaReadiness`: the bounded check starts after `SalixStore.Repo`
+  Mirrors `Tilde.SchemaReadiness`: the bounded check starts after `SalixStore.Repo`
   and stays false until the `salix_cutover_markers` row exists. Kubernetes keeps
-  the pod out of service (via `Comma.PodLifecycle.ready(:salix)`) until it is true,
+  the pod out of service (via `Tilde.PodLifecycle.ready(:salix)`) until it is true,
   so request handlers never re-check the marker or query migration state
   themselves — once serving, Postgres is authoritative.
   """

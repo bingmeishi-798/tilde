@@ -486,7 +486,7 @@ defmodule SalixMeet.LarkProvider do
   defp meeting_id(connect, ref, meet_url) do
     digest =
       Crypto.hex([
-        "comma30-lark-meeting-v1",
+        "tilde30-lark-meeting-v1",
         <<0>>,
         trim(connect["tenant_id"]),
         <<0>>,

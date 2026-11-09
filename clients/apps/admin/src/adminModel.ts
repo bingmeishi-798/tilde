@@ -11,7 +11,7 @@ import {
   type AdminRedeemTarget,
 } from "./adminApi";
 import type { AdminSection } from "./adminNavigation";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** The Admin shell, as views reach it. */
 export class AdminShellLinks extends Context.Service<

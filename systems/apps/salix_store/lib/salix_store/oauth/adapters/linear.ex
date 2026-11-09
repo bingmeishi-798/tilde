@@ -12,9 +12,9 @@ defmodule SalixStore.OAuth.Adapters.Linear do
 
   Behavior ported from the Go source:
 
-    * Authorization URL: comma-joined `scope` (default `read` when none),
+    * Authorization URL: tilde-joined `scope` (default `read` when none),
       `prompt=consent`, PKCE S256 challenge when provided.
-    * Token responses may carry scopes as a `scopes` array or a comma- or space-separated
+    * Token responses may carry scopes as a `scopes` array or a tilde- or space-separated
       `scope` string; the array wins when non-empty.
     * Account metadata comes from a GraphQL `viewer`/`organization` query;
       organization id/name are the primary account identity with viewer

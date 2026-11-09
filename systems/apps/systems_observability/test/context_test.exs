@@ -7,8 +7,8 @@ defmodule SystemsObservability.ContextTest do
   test "local surface context is finite, nestable, and restored" do
     assert Context.current_surface() == "system"
 
-    assert Context.with_surface("comma", fn ->
-             assert Context.current_surface() == "comma"
+    assert Context.with_surface("tilde", fn ->
+             assert Context.current_surface() == "tilde"
              Context.with_surface("tenant-123", fn -> Context.current_surface() end)
            end) == "other"
 
@@ -18,9 +18,9 @@ defmodule SystemsObservability.ContextTest do
   test "with_surface restores pre-existing Logger metadata" do
     Logger.metadata(existing: "before")
 
-    Context.with_surface("comma", fn ->
+    Context.with_surface("tilde", fn ->
       assert Logger.metadata()[:existing] == "before"
-      assert Logger.metadata()[:surface] == "comma"
+      assert Logger.metadata()[:surface] == "tilde"
       assert is_binary(Logger.metadata()[:correlation_id])
     end)
 
@@ -62,7 +62,7 @@ defmodule SystemsObservability.ContextTest do
   test "Task capture-attach and persisted links keep the trace without implicit process inheritance" do
     Tracer.with_span "context_test.parent" do
       parent = OpenTelemetry.Tracer.current_span_ctx()
-      captured = Context.with_surface("comma", &Context.capture/0)
+      captured = Context.with_surface("tilde", &Context.capture/0)
 
       task =
         SystemsRuntime.Task.async(fn ->

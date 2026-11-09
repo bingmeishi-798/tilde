@@ -24,7 +24,7 @@ defmodule SalixAgent.ToolDisclosure do
   # Staging usage, 2026-09-19..26: >=100 calls OR >=20 distinct sessions.
   # 42 catalog tools plus the direct wait_for control cover 19,984/21,695 calls.
   # Other IM provider operations (`im_api.*`) are left out: the model finds
-  # them with `im.provider_apis_list` and `help`. The Comma reply path,
+  # them with `im.provider_apis_list` and `help`. The Tilde reply path,
   # im_api.internal.send_message, stays: most activations send through it.
   # Selection affects presentation only, after session capability filtering.
   @common_tools ~w(

@@ -181,7 +181,7 @@ theorem persist_load_history_numbers {s snapshot decodedState loaded : Term} {by
     {resident : Option Term} {rest : List Term}
     (ready : QueueReady s) (sorted : SeqSorted s) (numbers : HistoryNumbers s)
     (persisted : Lifecycle.persistable s [] = .ok (snapshot, rest))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (reload : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -205,7 +205,7 @@ inductive HistoryReachable : Term → Prop where
       (persisted : Lifecycle.persistable s [] = .ok (snapshot, rest))
       (exported : SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
         (some s, .tuple [i 1, a "ok", .binary bytes]))
-      (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+      (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
       (codec : ValueSemantics.Equivalent snapshot decodedState)
       (reload : ReloadTrace
         (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

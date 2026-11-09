@@ -1,21 +1,21 @@
-// Stations at Comma's control plane (`/v1/comma/stations/*`, `/v1/comma/workspaces/:id/stations*`): who the account
+// Stations at Tilde's control plane (`/v1/tilde/stations/*`, `/v1/tilde/workspaces/:id/stations*`): who the account
 // is to its stations and in which workspaces, each workspace's stations and their presence, the enrollment of a new
 // one, and the member credential a station takes on its direct connection.
 import { z } from "zod";
 import { route } from "../api.ts";
 
-export const mePath = "/v1/comma/stations/me";
-export const listPath = (ws: string) => route`/v1/comma/workspaces/${ws}/stations`;
+export const mePath = "/v1/tilde/stations/me";
+export const listPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/stations`;
 export const eventsPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/stations/events`;
+  route`/v1/tilde/workspaces/${ws}/stations/events`;
 export const enrollmentsPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/stations/enrollments`;
+  route`/v1/tilde/workspaces/${ws}/stations/enrollments`;
 export const stationPath = (ws: string, station: string) =>
-  route`/v1/comma/workspaces/${ws}/stations/${station}`;
+  route`/v1/tilde/workspaces/${ws}/stations/${station}`;
 export const credentialPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/station-credential`;
+  route`/v1/tilde/workspaces/${ws}/station-credential`;
 export const relayPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/station-relay`;
+  route`/v1/tilde/workspaces/${ws}/station-relay`;
 
 const text = z.string().max(4_096);
 

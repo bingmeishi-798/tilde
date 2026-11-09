@@ -27,7 +27,7 @@ defmodule SalixIM.WeChatAPI do
       else: headers
   end
 
-  def base_info, do: %{"channel_version" => @version, "bot_agent" => "Comma/1.0"}
+  def base_info, do: %{"channel_version" => @version, "bot_agent" => "Tilde/1.0"}
 
   def start_login do
     request(:post, base_url(), "/ilink/bot/get_bot_qrcode",

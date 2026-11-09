@@ -1,5 +1,5 @@
 import { useRef, useSyncExternalStore } from "react";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 
 // A shared presentation clock, not a refresh loop: no network or record mutation.
 // At most one timer per renderer, stopped when no visible history view needs it.

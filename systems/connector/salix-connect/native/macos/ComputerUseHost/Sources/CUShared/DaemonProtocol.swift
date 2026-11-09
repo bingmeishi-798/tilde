@@ -175,7 +175,7 @@ public enum DaemonPaths {
     /// Runtime directory for ComputerUse artifacts such as screenshots and
     /// workspace-isolation snapshots.
     public static var runtimeDirectory: URL {
-        if let configured = ProcessInfo.processInfo.environment["COMMA_COMPUTER_USE_RUNTIME_PATH"]?
+        if let configured = ProcessInfo.processInfo.environment["TILDE_COMPUTER_USE_RUNTIME_PATH"]?
             .trimmingCharacters(in: .whitespacesAndNewlines),
            !configured.isEmpty {
             return URL(fileURLWithPath: configured, isDirectory: true)
@@ -186,7 +186,7 @@ public enum DaemonPaths {
         ).first ?? FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support", isDirectory: true)
         return base
-            .appendingPathComponent("surf.comma", isDirectory: true)
+            .appendingPathComponent("local.tilde", isDirectory: true)
             .appendingPathComponent("computer-use", isDirectory: true)
     }
 

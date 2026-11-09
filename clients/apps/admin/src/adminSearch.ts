@@ -1,7 +1,7 @@
 // The search behind ⌘K: an operator types an email or any id an account is known by (user, Workspace, Salix tenant,
-// Agent group), and the server names the accounts (GET /v1/comma/admin/lookup). Each query waits a moment for the
+// Agent group), and the server names the accounts (GET /v1/tilde/admin/lookup). Each query waits a moment for the
 // operator to stop typing; a newer query stops the one before.
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 import { Duration, Effect, FiberHandle, SubscriptionRef } from "effect";
 import { AdminApi, type AdminLookupResult } from "./adminApi";
 

@@ -3,7 +3,7 @@ import {
   chatGroupImagePreviewSchema,
   chatReadGroupImageInputSchema,
   type ChatReadGroupImageInput,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { Effect } from "effect";
 import { ChatError } from "../../api";
 import type { AttachmentUploadInput } from "../../model/conversationChannel";

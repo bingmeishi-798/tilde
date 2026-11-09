@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HostMaintenanceInput } from "@comma/native-bridge";
+import type { HostMaintenanceInput } from "@tilde/native-bridge";
 import {
   LocalHostMaintenance,
   type HostProcessControl,
@@ -30,7 +30,7 @@ async function fixture(
     "currentDisposalRequest" | "supersedeAfterHostReset"
   >
 ) {
-  const home = await mkdtemp(join(tmpdir(), "comma-maintenance-"));
+  const home = await mkdtemp(join(tmpdir(), "tilde-maintenance-"));
   directories.push(home);
   const config = resolveHostConfiguration("prod", {}, home);
   const journalDirectory = join(home, "maintenance");
@@ -303,7 +303,7 @@ async function fixture(
         retryable: true,
       });
       await writeFile(
-        join(journalDirectory, "comma.json"),
+        join(journalDirectory, "tilde.json"),
         JSON.stringify({
           version: 1,
           requestId: STUCK,
@@ -334,9 +334,9 @@ async function fixture(
   };
 }
 
-/** Main's receipt, as a previous Comma froze it on its own pinned release. */
+/** Main's receipt, as a previous Tilde froze it on its own pinned release. */
 const freezeOnPreviousRelease = async (journalDirectory: string) => {
-  const path = join(journalDirectory, "comma.json");
+  const path = join(journalDirectory, "tilde.json");
   const journal = JSON.parse(await readFile(path, "utf8"));
   journal.artifact = { ...journal.artifact, release_id: "agent-vmm-previous" };
   journal.selectedReleaseId = "agent-vmm-previous";
@@ -398,7 +398,7 @@ describe("shared Host maintenance", () => {
     const first = await f
       .operator()
       .maintain({ action: "reinstall", dataPolicy: "reset" });
-    const original = await readFile(join(f.journalDirectory, "comma.json"), "utf8");
+    const original = await readFile(join(f.journalDirectory, "tilde.json"), "utf8");
     await writeFile(
       join(f.journalDirectory, "state.json"),
       JSON.stringify({
@@ -411,7 +411,7 @@ describe("shared Host maintenance", () => {
     );
     expect((await f.operator().state()).operation).toBeUndefined();
     await expect(f.operator().assertInstallationAllowed()).resolves.toBeUndefined();
-    expect(await readFile(join(f.journalDirectory, "comma.json"), "utf8")).toBe(
+    expect(await readFile(join(f.journalDirectory, "tilde.json"), "utf8")).toBe(
       original
     );
     expect(local.supersedeAfterHostReset).not.toHaveBeenCalled();
@@ -548,7 +548,7 @@ describe("shared Host maintenance", () => {
     expect(f.stage).toHaveBeenCalledTimes(1);
     expect(f.nativeRequests).toHaveLength(0);
     await expect(
-      readFile(join(f.journalDirectory, "comma.json"))
+      readFile(join(f.journalDirectory, "tilde.json"))
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
   it.each(actions)(
@@ -572,7 +572,7 @@ describe("shared Host maintenance", () => {
         await readFile(
           join(
             f.journalDirectory,
-            "comma-history",
+            "tilde-history",
             `${first.operation!.requestId}.json`
           ),
           "utf8"
@@ -605,7 +605,7 @@ describe("shared Host maintenance", () => {
     expect(f.nativeRequests).toHaveLength(1);
     await expect(
       readFile(
-        join(f.journalDirectory, "comma-history", `${first.operation!.requestId}.json`)
+        join(f.journalDirectory, "tilde-history", `${first.operation!.requestId}.json`)
       )
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -747,7 +747,7 @@ describe("shared Host maintenance", () => {
         );
         expect(f.signals).toEqual([]);
         const journal = JSON.parse(
-          await readFile(join(f.journalDirectory, "comma.json"), "utf8")
+          await readFile(join(f.journalDirectory, "tilde.json"), "utf8")
         );
         expect(journal.requestId).toBe(f.nativeRequests[1]!.requestId);
       } else {
@@ -783,7 +783,7 @@ describe("shared Host maintenance", () => {
         input.action === "uninstall" ? "not_installed" : "installed"
       );
       const journal = JSON.parse(
-        await readFile(join(f.journalDirectory, "comma.json"), "utf8")
+        await readFile(join(f.journalDirectory, "tilde.json"), "utf8")
       );
       expect(journal.requestId).toBe(f.nativeRequests[0]!.requestId);
       if (input.action === "uninstall")
@@ -804,7 +804,7 @@ describe("shared Host maintenance", () => {
     expect(f.stage).not.toHaveBeenCalled();
     expect(f.nativeRequests).toHaveLength(0);
     await expect(
-      readFile(join(f.journalDirectory, "comma.json"))
+      readFile(join(f.journalDirectory, "tilde.json"))
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
@@ -869,7 +869,7 @@ describe("shared Host maintenance", () => {
     expect(f.nativeRequests).toHaveLength(0);
   });
 
-  it("uses current native policy rather than a historical Comma uninstall to gate setup", async () => {
+  it("uses current native policy rather than a historical Tilde uninstall to gate setup", async () => {
     const f = await fixture();
     await f.operator().maintain({ action: "uninstall", dataPolicy: "preserve" });
     const path = join(f.journalDirectory, "state.json");
@@ -878,7 +878,7 @@ describe("shared Host maintenance", () => {
       "explicitly reinstall"
     );
     // A separate local owner explicitly reinstalled; Main missed its own final receipt write.
-    const journalPath = join(f.journalDirectory, "comma.json");
+    const journalPath = join(f.journalDirectory, "tilde.json");
     const journal = JSON.parse(await readFile(journalPath, "utf8"));
     journal.operation.outcome = "pending";
     journal.operation.phase = "checking";
@@ -930,7 +930,7 @@ describe("shared Host maintenance", () => {
       f.operator().maintain({ action: "reinstall", dataPolicy: "reset" })
     ).rejects.toThrow("marker IO failed");
     const old = JSON.parse(
-      await readFile(join(f.journalDirectory, "comma.json"), "utf8")
+      await readFile(join(f.journalDirectory, "tilde.json"), "utf8")
     );
     expect(old.operation.outcome).toBe("succeeded");
     await f.operator().maintain({ action: "update", dataPolicy: "preserve" });
@@ -1012,7 +1012,7 @@ describe("shared Host maintenance", () => {
     const done = await f
       .operator()
       .maintain({ action: "update", dataPolicy: "preserve" });
-    const path = join(f.journalDirectory, "comma.json");
+    const path = join(f.journalDirectory, "tilde.json");
     const saved = JSON.parse(await readFile(path, "utf8"));
     await writeFile(path, JSON.stringify({ ...saved, futureField: { any: 1 } }));
     expect((await f.operator().state()).operation?.requestId).toBe(
@@ -1168,10 +1168,10 @@ describe("stuck Host maintenance recovery", () => {
       const f = await fixture();
       await f.stuckRequest(helper);
       const journal = JSON.parse(
-        await readFile(join(f.journalDirectory, "comma.json"), "utf8")
+        await readFile(join(f.journalDirectory, "tilde.json"), "utf8")
       );
       await writeFile(
-        join(f.journalDirectory, "comma.json"),
+        join(f.journalDirectory, "tilde.json"),
         JSON.stringify({ ...journal, ...f.staged })
       );
       f.setStatus({ hostHealthy: healthy, dataSchema: 35 });

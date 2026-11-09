@@ -26,7 +26,7 @@ interface ReleaseAssetManifestEntry {
 }
 
 export function getReleaseArtifactBaseName(packVersion: string) {
-  return `Comma-${packVersion}`;
+  return `Tilde-${packVersion}`;
 }
 
 export function getDmgArtifactName({ packVersion }: { packVersion: string }) {
@@ -59,7 +59,7 @@ export function writeWindowsInstallerPointer({
     name.endsWith("-Setup.exe")
   );
   const versioned = getWindowsInstallerArtifactName({ packVersion });
-  const source = installers.filter((name) => !name.startsWith("Comma-"));
+  const source = installers.filter((name) => !name.startsWith("Tilde-"));
   if (source.length !== 1) {
     throw new Error(
       `Expected one Velopack installer in ${releaseOutputDir}; found ${source.join(", ") || "none"}`

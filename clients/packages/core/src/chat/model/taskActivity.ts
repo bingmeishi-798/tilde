@@ -4,7 +4,7 @@ import type {
   ChatTaskActivity,
   ChatTaskActivityEntry,
   ChatTaskActivityGroup,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 
 const MILESTONE = "milestone";
 

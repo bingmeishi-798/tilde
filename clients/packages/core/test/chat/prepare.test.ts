@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import { base64, fromBase64 } from "../../src/record.ts";
 import {
@@ -9,8 +9,8 @@ import {
 } from "../../src/testing/index.ts";
 import { comparable, replay } from "../../src/testing/replay.ts";
 
-const path = "/v1/comma/groups/grp_1/conversations/cnv_1";
-const session = { audience: "https://api.comma.test", sessionId: "session-user-1" };
+const path = "/v1/tilde/groups/grp_1/conversations/cnv_1";
+const session = { audience: "https://api.tilde.test", sessionId: "session-user-1" };
 const ask = { session, groupId: "grp_1", conversationId: "cnv_1" };
 const conversation = (messages: unknown[], extra: Record<string, unknown> = {}) => ({
   group_id: "grp_1",

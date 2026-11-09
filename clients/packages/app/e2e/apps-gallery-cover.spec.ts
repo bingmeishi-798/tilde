@@ -12,7 +12,7 @@ const app = (id: string, name: string, cover: boolean) => ({
   name,
   description: "",
   icon_url: null,
-  cover_url: cover ? `/v1/comma/apps/${id}/cover?v=2` : null,
+  cover_url: cover ? `/v1/tilde/apps/${id}/cover?v=2` : null,
   repo: null,
   visibility: "workspace",
   status: "active",
@@ -41,7 +41,7 @@ test("the Apps gallery shows covers, read once and shown at once after a page sw
   let coverReads = 0;
   const stub = await startChatSmokeStub({
     extraRoutes: async (_req, url, res) => {
-      if (url.pathname === `/v1/comma/workspaces/${chatSmokeWorkspace.id}/apps`) {
+      if (url.pathname === `/v1/tilde/workspaces/${chatSmokeWorkspace.id}/apps`) {
         res.writeHead(200, { "content-type": "application/json" });
         res.end(
           JSON.stringify({
@@ -53,7 +53,7 @@ test("the Apps gallery shows covers, read once and shown at once after a page sw
         );
         return true;
       }
-      if (url.pathname === "/v1/comma/apps/app_wheel000/cover") {
+      if (url.pathname === "/v1/tilde/apps/app_wheel000/cover") {
         coverReads += 1;
         res.writeHead(200, { "content-type": "image/png" });
         res.end(png);
@@ -65,8 +65,8 @@ test("the Apps gallery shows covers, read once and shown at once after a page sw
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     await page.goto("/#/apps");
     const cards = page.getByTestId("apps-card");

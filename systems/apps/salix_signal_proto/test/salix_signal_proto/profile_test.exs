@@ -141,7 +141,7 @@ defmodule SalixSignalProto.ProfileTest do
 
   test "a reader with another profile key or a short input gets an error" do
     key = Profile.generate()
-    {:ok, encrypted} = Profile.encrypt_name(key, "Comma", nil)
+    {:ok, encrypted} = Profile.encrypt_name(key, "Tilde", nil)
 
     assert Profile.decrypt_name(Profile.generate(), encrypted) == {:error, :invalid}
     assert Profile.decrypt(key, :binary.copy(<<0>>, 28)) == {:error, :too_short}

@@ -11,7 +11,7 @@ defmodule SalixSignalProto.Group.Elligator do
 
   `preimages/1` implements the informative method of CRS-09a section 8.4 in
   plain Elixir field arithmetic. It is **variable time**. It runs only when
-  Comma decrypts a group member's service ID or profile key from group state,
+  Tilde decrypts a group member's service ID or profile key from group state,
   which the storage service and every group member already hold in
   encrypted form. See the module notes in `SalixSignalProto.Group.Uid`.
   """

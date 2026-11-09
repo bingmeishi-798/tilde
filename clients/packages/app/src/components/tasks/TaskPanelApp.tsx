@@ -1,9 +1,9 @@
-import { taskStatusBucketLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ChevronLeftSmallIcon } from "@comma/ui/components/icons";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import { taskStatusBucketLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronLeftSmallIcon } from "@tilde/ui/components/icons";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   normalizeTaskStatus,
   taskProgressLabel,
@@ -12,13 +12,13 @@ import {
   taskUpdatedAtLabel,
   type TaskStatusBucket,
   type TaskSummaryViewModel,
-} from "@comma/ui/components/task-workspace";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { taskRun } from "@comma/core/chat";
-import { useCall, useTopic, type GroupTask } from "@comma/core-client";
+} from "@tilde/ui/components/task-workspace";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { taskRun } from "@tilde/core/chat";
+import { useCall, useTopic, type GroupTask } from "@tilde/core-client";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { CommaAuthGate, useCommaAuth } from "../AuthGate";
-import { CommaAppearanceProvider } from "../commaAppearance";
+import { TildeAuthGate, useTildeAuth } from "../AuthGate";
+import { TildeAppearanceProvider } from "../tildeAppearance";
 import { ShellIconButton } from "../ShellIconButton";
 import { TaskDetailsPanel } from "../chat/tasks/TaskDetailsPanel";
 import { panelTabButton } from "../panelTabButton";
@@ -31,7 +31,7 @@ const TaskPanelReport = lazy(() =>
 );
 
 function TaskPanelReportUnavailable() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <p className="text-sm text-tertiary" role="alert">
       {messages.task_panel_messages_unavailable()}
@@ -56,8 +56,8 @@ const TASK_STATUSES: readonly (TaskStatusBucket | "all")[] = [
   "cancelled",
 ];
 
-/** The same Task in the full Comma Web app, served from the panel's origin. */
-function commaWebTaskUrl(workspaceId: string, groupId: string, conversationId: string) {
+/** The same Task in the full Tilde Web app, served from the panel's origin. */
+function tildeWebTaskUrl(workspaceId: string, groupId: string, conversationId: string) {
   const path = [workspaceId, groupId, conversationId].map(encodeURIComponent).join("/");
   return new URL(`/#/tasks/${path}`, window.location.origin).href;
 }
@@ -80,12 +80,12 @@ export type TaskPanelHost = {
   close?: (() => void) | undefined;
   /**
    * Set when the chat signed the reader in. Its session renews only through a
-   * new launch, so an ended session offers to reopen before a Comma sign-in.
+   * new launch, so an ended session offers to reopen before a Tilde sign-in.
    */
   reopen?: (() => void) | undefined;
 };
 
-/** A read-only Comma Task view for an external chat's browser. */
+/** A read-only Tilde Task view for an external chat's browser. */
 export function TaskPanelApp({
   host,
   target,
@@ -93,20 +93,20 @@ export function TaskPanelApp({
   host?: TaskPanelHost | undefined;
   target: TaskPanelTarget;
 }) {
-  const [commaSignIn, setCommaSignIn] = useState(false);
+  const [tildeSignIn, setTildeSignIn] = useState(false);
   const reopen = host?.reopen;
   return (
-    <CommaAppearanceProvider colorScheme={host?.colorScheme}>
-      <CommaAuthGate
+    <TildeAppearanceProvider colorScheme={host?.colorScheme}>
+      <TildeAuthGate
         signedOutFallback={
-          reopen && !commaSignIn ? (
-            <TaskPanelReopen onReopen={reopen} onSignIn={() => setCommaSignIn(true)} />
+          reopen && !tildeSignIn ? (
+            <TaskPanelReopen onReopen={reopen} onSignIn={() => setTildeSignIn(true)} />
           ) : undefined
         }
       >
         <AuthenticatedTaskPanel host={host} target={target} />
-      </CommaAuthGate>
-    </CommaAppearanceProvider>
+      </TildeAuthGate>
+    </TildeAppearanceProvider>
   );
 }
 
@@ -118,10 +118,10 @@ function TaskPanelReopen({
   onReopen: () => void;
   onSignIn: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
-    <main className="comma-embedded-task-panel bg-main-panel-bg text-primary">
-      <div className="comma-embedded-task-panel-content flex flex-1 flex-col justify-center gap-xl">
+    <main className="tilde-embedded-task-panel bg-main-panel-bg text-primary">
+      <div className="tilde-embedded-task-panel-content flex flex-1 flex-col justify-center gap-xl">
         <h1 className="text-xl font-semibold text-balance">
           {messages.task_panel_reopen_title()}
         </h1>
@@ -132,11 +132,11 @@ function TaskPanelReopen({
           {messages.task_panel_reopen_action()}
         </Button>
         <button
-          className="comma-embedded-task-open-in-comma"
+          className="tilde-embedded-task-open-in-tilde"
           onClick={onSignIn}
           type="button"
         >
-          {messages.task_panel_sign_in_with_comma()}
+          {messages.task_panel_sign_in_with_tilde()}
         </button>
       </div>
     </main>
@@ -150,7 +150,7 @@ function AuthenticatedTaskPanel({
   host: TaskPanelHost | undefined;
   target: TaskPanelTarget;
 }) {
-  const { productLease } = useCommaAuth();
+  const { productLease } = useTildeAuth();
 
   if (target.appId && target.workspaceId)
     return (
@@ -182,7 +182,7 @@ function TaskPanelReader({
   host: TaskPanelHost | undefined;
   target: TaskPanelTarget;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const backButton = host?.backButton;
   // The direction drives a push or pop transition; the first screen does not animate.
   const [navigation, setNavigation] = useState<{
@@ -257,14 +257,14 @@ function TaskPanelReader({
   const canRefresh = screen === "details" && previewStatus !== "loading";
 
   return (
-    <main className="comma-embedded-task-panel bg-main-panel-bg text-primary">
-      <header className="comma-embedded-task-panel-header">
-        <div className="comma-embedded-task-panel-bar">
+    <main className="tilde-embedded-task-panel bg-main-panel-bg text-primary">
+      <header className="tilde-embedded-task-panel-header">
+        <div className="tilde-embedded-task-panel-bar">
           {screen === "tasks" || backButton ? (
-            <span className="comma-embedded-task-panel-title">
-              <CommaLogoAnimation
+            <span className="tilde-embedded-task-panel-title">
+              <TildeLogoAnimation
                 aria-hidden="true"
-                className="comma-embedded-task-panel-logo"
+                className="tilde-embedded-task-panel-logo"
                 paused
                 size={20}
               />
@@ -272,7 +272,7 @@ function TaskPanelReader({
             </span>
           ) : (
             <Button
-              className="comma-embedded-task-back"
+              className="tilde-embedded-task-back"
               hierarchy="tertiary-gray"
               iconLeading={<ChevronLeftSmallIcon />}
               onPress={back}
@@ -290,10 +290,10 @@ function TaskPanelReader({
           ) : null}
         </div>
       </header>
-      <div className="comma-embedded-task-panel-stage">
+      <div className="tilde-embedded-task-panel-stage">
         {listShown ? (
           <div
-            className="comma-embedded-task-screen"
+            className="tilde-embedded-task-screen"
             data-direction={screen === "tasks" ? navigation.direction : undefined}
             data-inactive={screen === "tasks" ? undefined : ""}
             // Hidden without `display: none`, so the list keeps its scroll position.
@@ -308,19 +308,19 @@ function TaskPanelReader({
         ) : null}
         {screen === "tasks" ? null : (
           <div
-            className="comma-embedded-task-screen"
+            className="tilde-embedded-task-screen"
             data-direction={navigation.direction}
             key={screen}
           >
             <ScrollArea className="min-h-0 flex-1" edgeEffect="none">
-              <div className="comma-embedded-task-panel-content">
+              <div className="tilde-embedded-task-panel-content">
                 {conversation && previewStatus === "ready" ? (
                   <>
                     <h1 className="break-words text-xl font-semibold text-balance">
                       {conversation.title}
                     </h1>
                     {target.workspaceId ? (
-                      <div className="comma-embedded-task-report">
+                      <div className="tilde-embedded-task-report">
                         <Suspense
                           fallback={
                             <LoadingIndicator label={messages.common_loading()} />
@@ -363,8 +363,8 @@ function TaskPanelReader({
               </div>
             </ScrollArea>
             {conversation && previewStatus === "ready" ? (
-              <footer className="comma-embedded-task-panel-footer">
-                <div className="comma-embedded-task-panel-bar comma-embedded-task-panel-actions">
+              <footer className="tilde-embedded-task-panel-footer">
+                <div className="tilde-embedded-task-panel-bar tilde-embedded-task-panel-actions">
                   {host?.close ? (
                     <Button
                       className="w-full"
@@ -377,8 +377,8 @@ function TaskPanelReader({
                   ) : null}
                   {target.workspaceId ? (
                     <a
-                      className="comma-embedded-task-open-in-comma"
-                      href={commaWebTaskUrl(
+                      className="tilde-embedded-task-open-in-tilde"
+                      href={tildeWebTaskUrl(
                         target.workspaceId,
                         groupId,
                         conversation.id
@@ -386,7 +386,7 @@ function TaskPanelReader({
                       rel="noopener"
                       target="_blank"
                     >
-                      {messages.task_panel_open_in_comma_web()}
+                      {messages.task_panel_open_in_tilde_web()}
                     </a>
                   ) : null}
                 </div>
@@ -408,8 +408,8 @@ function TaskPanelList({
   onFilterChange: (() => void) | undefined;
   onOpenTask: (id: string) => void;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const [filter, setFilter] = useState<TaskStatusBucket | "all">("all");
   const [revision, setRevision] = useState(0);
@@ -435,14 +435,14 @@ function TaskPanelList({
     <>
       {state.status === "ready" ? (
         <ScrollArea
-          className="comma-embedded-task-filter-bar"
+          className="tilde-embedded-task-filter-bar"
           edgeEffect="mask"
           orientation="horizontal"
           scrollbarVisibility="scrollbar-hover"
         >
           <fieldset
             aria-label={messages.tasks_filter_status()}
-            className="comma-embedded-task-filters"
+            className="tilde-embedded-task-filters"
           >
             {TASK_STATUSES.map((bucket) => (
               <button
@@ -466,12 +466,12 @@ function TaskPanelList({
       ) : null}
       <ScrollArea className="min-h-0 flex-1" edgeEffect="none">
         <div
-          className="comma-embedded-task-panel-content"
+          className="tilde-embedded-task-panel-content"
           data-below-filters={state.status === "ready" ? "" : undefined}
         >
           {state.status === "ready" ? (
             <>
-              <ul className="comma-embedded-task-list">
+              <ul className="tilde-embedded-task-list">
                 {visibleTasks.map((task) => (
                   <li key={task.id}>
                     <TaskPanelRow
@@ -512,9 +512,9 @@ function TaskPanelList({
           ) : state.status === "loading" ? (
             <output
               aria-label={messages.common_loading()}
-              className="comma-embedded-task-loading"
+              className="tilde-embedded-task-loading"
             >
-              <CommaLogoAnimation aria-hidden="true" size={40} />
+              <TildeLogoAnimation aria-hidden="true" size={40} />
             </output>
           ) : (
             <div className="flex flex-col items-start gap-xl" role="alert">
@@ -557,12 +557,12 @@ function TaskPanelRow({
   status: string;
   task: TaskSummaryViewModel;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const progress = taskProgressLabel(task, locale);
   return (
     <button
       aria-label={task.title}
-      className="comma-embedded-task-row"
+      className="tilde-embedded-task-row"
       // A cancelled Task stopped on purpose; only a failed one reads as an error.
       data-quiet-status={
         ["cancelled", "canceled"].includes(normalizeTaskStatus(status)) ? "" : undefined
@@ -570,17 +570,17 @@ function TaskPanelRow({
       onClick={onOpen}
       type="button"
     >
-      <span aria-hidden className="comma-embedded-task-row-icon">
+      <span aria-hidden className="tilde-embedded-task-row-icon">
         {taskStatusIcon(task.statusBucket)}
       </span>
-      <span className="comma-embedded-task-row-body">
-        <span className="comma-embedded-task-row-title">{task.title}</span>
+      <span className="tilde-embedded-task-row-body">
+        <span className="tilde-embedded-task-row-title">{task.title}</span>
         {progress ? (
-          <span className="comma-embedded-task-row-meta comma-shiny-text">
+          <span className="tilde-embedded-task-row-meta tilde-shiny-text">
             {progress}
           </span>
         ) : null}
-        <span className="comma-embedded-task-row-meta">
+        <span className="tilde-embedded-task-row-meta">
           {taskUpdatedAtLabel(task.updatedAt, locale)}
         </span>
       </span>

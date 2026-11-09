@@ -711,7 +711,7 @@ defmodule SalixIM.ConversationActor do
                end),
              true <- Map.keys(ref) -- ~w(connection_id thread_id message_id url) == [],
              :ok <- SalixIM.TaskArchive.ordinary_update(rec, %{"source_refs" => %{}}) do
-          refs = Map.put(rec["source_refs"] || %{}, "comma_mail", ref)
+          refs = Map.put(rec["source_refs"] || %{}, "tilde_mail", ref)
 
           with :ok <- SourceRefProtection.validate_update(rec["source_refs"] || %{}, refs) do
             rec |> Map.put("source_refs", refs) |> Map.put("updated_at", next_updated_at(rec))
@@ -961,7 +961,7 @@ defmodule SalixIM.ConversationActor do
            "was_enabled" => SalixIM.MailInteraction.enabled?(previous, owner_id)
          }}
       else
-        false -> {:error, :comma_home_required}
+        false -> {:error, :tilde_home_required}
         error -> error
       end
 
@@ -2382,7 +2382,7 @@ defmodule SalixIM.ConversationActor do
         {reply, state}
       end
     else
-      false -> {{:error, :comma_home_required}, state}
+      false -> {{:error, :tilde_home_required}, state}
       error -> {error, state}
     end
   end
@@ -2395,7 +2395,7 @@ defmodule SalixIM.ConversationActor do
     with :ok <- delete_mail_schedule(obsolete) do
       if command["action"] == "snooze" do
         params = %{
-          "receiver" => "comma_mail",
+          "receiver" => "tilde_mail",
           "run_at" => value["run_at"],
           "payload" => %{
             "group_id" => state.group_id,
@@ -2434,7 +2434,7 @@ defmodule SalixIM.ConversationActor do
   defp mail_task_effect(_state, _value, _command, _router_id), do: :ok
 
   # The Task owns its association; a read recipe does not change that type.
-  defp task_followup_source?(%{"source_refs" => %{"comma_mail" => mail}}, ref)
+  defp task_followup_source?(%{"source_refs" => %{"tilde_mail" => mail}}, ref)
        when is_map(mail) do
     is_binary(mail["connection_id"]) and mail["connection_id"] == ref["account_id"] and
       is_binary(mail["thread_id"]) and mail["thread_id"] == ref["thread_id"]
@@ -4310,7 +4310,7 @@ defmodule SalixIM.ConversationActor do
              ) do
           {:ok, connect} ->
             {:ok,
-             connect["managed_by"] == "comma_product" and
+             connect["managed_by"] == "tilde_product" and
                Enum.any?(
                  participants,
                  &(get_in(&1, ["payload", "chat_id"]) == connect["managed_peer_id"])

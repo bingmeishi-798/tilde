@@ -1,5 +1,5 @@
-import { useCall, useTopic, useTopicSelect } from "@comma/core-client";
-import type { MarkKind } from "@comma/core/contract";
+import { useCall, useTopic, useTopicSelect } from "@tilde/core-client";
+import type { MarkKind } from "@tilde/core/contract";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 /**

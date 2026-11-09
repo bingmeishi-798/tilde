@@ -1,6 +1,6 @@
 // The whole Admin app in a test: its real services over a fake `fetch` (test/http.ts), a fake Google button and a
 // TestClock.
-import { render as renderDom } from "@comma/test-utils/render";
+import { render as renderDom } from "@tilde/test-utils/render";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { TestClock } from "effect/testing";
 import { AdminApp } from "../src/AdminApp";
@@ -48,26 +48,26 @@ export async function mountAdminApp(
   const session = () => adminTestSession(email);
   const routed: FakeFetch = async (input, init) => {
     const path = new URL(input).pathname;
-    if (!path.startsWith("/v1/comma/auth/")) return fetch(input, init);
+    if (!path.startsWith("/v1/tilde/auth/")) return fetch(input, init);
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     const headers = (init?.headers ?? {}) as Record<string, string>;
     authRequests.push({
       body,
-      expected: headers["x-comma-expected-auth-session-id"],
+      expected: headers["x-tilde-expected-auth-session-id"],
       path,
     });
     const answer = options.auth?.(path, body);
     if (answer) {
-      if (answer.ok && path !== "/v1/comma/auth/email/login") signedIn = true;
+      if (answer.ok && path !== "/v1/tilde/auth/email/login") signedIn = true;
       return answer;
     }
     switch (path) {
-      case "/v1/comma/auth/session":
+      case "/v1/tilde/auth/session":
         return signedIn ? session() : jsonResponse({ error: "unauthorized" }, 401);
-      case "/v1/comma/auth/logout":
+      case "/v1/tilde/auth/logout":
         signedIn = false;
         return jsonResponse({ signed_out: true });
-      case "/v1/comma/auth/google/attempt":
+      case "/v1/tilde/auth/google/attempt":
         return options.googleCredential
           ? jsonResponse({
               attempt_id: "google_attempt",
@@ -76,7 +76,7 @@ export async function mountAdminApp(
               platform: "web",
             })
           : jsonResponse({ error: "google_unavailable" }, 503);
-      case "/v1/comma/auth/google":
+      case "/v1/tilde/auth/google":
         signedIn = true;
         return session();
       default:

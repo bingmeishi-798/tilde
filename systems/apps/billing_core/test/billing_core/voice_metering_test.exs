@@ -54,7 +54,7 @@ defmodule BillingCore.VoiceMeteringTest do
         carrier: "twilio",
         owner_snapshot: %{
           "billing_account_id" => "ba_1",
-          "surface" => "comma",
+          "surface" => "tilde",
           "product_owner_type" => "workspace",
           "product_owner_id" => "ws_1"
         },

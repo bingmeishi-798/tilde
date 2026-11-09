@@ -102,7 +102,7 @@ describe("Session tool lifecycle entries", () => {
           {
             id: "file",
             name: "fs.read_file",
-            args: { environment: "dev-linux", path: "/workspace/Comma/README.md" },
+            args: { environment: "dev-linux", path: "/workspace/Tilde/README.md" },
           },
         ],
       }),
@@ -117,7 +117,7 @@ describe("Session tool lifecycle entries", () => {
     expect(rows[0]!.item).toMatchObject({ kind: "model", tools: [], summary: "" });
     expect(rows[1]!.item).toMatchObject({
       tools: ["fs.read_file"],
-      operation: "dev-linux · /workspace/Comma/README.md",
+      operation: "dev-linux · /workspace/Tilde/README.md",
       summary: "File contents",
       kind: "success",
     });
@@ -152,13 +152,13 @@ describe("Session tool lifecycle entries", () => {
         input: {
           description: "Run tests",
           environment: "dev-linux",
-          working_dir: "/workspace/Comma",
+          working_dir: "/workspace/Tilde",
           command: "pnpm test",
         },
       })
     )[0]!;
     expect(item.action).toBe("Run tests");
-    expect(item.operation).toBe("dev-linux · /workspace/Comma · pnpm test");
+    expect(item.operation).toBe("dev-linux · /workspace/Tilde · pnpm test");
   });
   const request = record("assistant", {
     tool_calls: [

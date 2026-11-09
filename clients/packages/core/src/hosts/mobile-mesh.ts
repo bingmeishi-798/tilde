@@ -1,6 +1,6 @@
 // This phone's endpoint on the mesh (host.ts `StationMeshPorts`): the iroh the core's engine carries
 // (clients/packages/mesh/native, its `mesh.*` operations: native/engine.cpp sends them there, not to the app) as
-// @comma/mesh's link surface, and Salix as the relay of last resort on the sockets it opens. What Electron's host has
+// @tilde/mesh's link surface, and Salix as the relay of last resort on the sockets it opens. What Electron's host has
 // from the station's addon (node.ts `nativeStations`), with the same links over it (mesh.ts).
 //
 // Operations: mesh.bind {relayUrls, salixRelay} + key → {id, endpoint}; mesh.connect {id, addr} + alpn → {id, remote};
@@ -8,7 +8,7 @@
 // mesh.close {id, code, reason}; mesh.nextVia {id, last} → {via, closed}; mesh.read {id} → bytes or {end};
 // mesh.write {id} + bytes; mesh.finish {id}; mesh.reset {id, code}; mesh.carry {id, url, ticket} → {id};
 // mesh.carried {id} once that socket closed; mesh.uncarry {id}.
-import type { HostError } from "@comma/core-kernel";
+import type { HostError } from "@tilde/core-kernel";
 import type {
   BiStream,
   CloseInfo,
@@ -16,7 +16,7 @@ import type {
   MeshEndpoint,
   MeshVia,
   PeerAddr,
-} from "@comma/mesh";
+} from "@tilde/mesh";
 import { Effect } from "effect";
 import type { StationMeshPorts } from "../host.ts";
 import { meshStationLinks, type SalixCarrier } from "./mesh.ts";

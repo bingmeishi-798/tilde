@@ -4,8 +4,8 @@ defmodule BridgeForTeams.LoginLinks.Delivery.SMTP do
 
   The hosted profile sends magic links through Postmark
   (`BridgeForTeams.LoginLinks.Delivery.Postmark`). A self-hosted instance
-  already has SMTP settings for Comma's own login codes (`:comma_core, :mail`,
-  generated from `comma.email.smtp`), so this implementation reuses them and
+  already has SMTP settings for Tilde's own login codes (`:tilde_core, :mail`,
+  generated from `tilde.email.smtp`), so this implementation reuses them and
   delivers the same link through `gen_smtp`. Select it with
   `bridge_for_teams.login_link_delivery = "smtp"` in `config.json`; anything
   else keeps the upstream default.
@@ -65,13 +65,13 @@ defmodule BridgeForTeams.LoginLinks.Delivery.SMTP do
   end
 
   defp mail do
-    :comma_core
+    :tilde_core
     |> SystemsRuntime.get_env(:mail, [])
     |> List.wrap()
   end
 
   defp from(mail) do
-    System.get_env("COMMA_MAIL_FROM") || Keyword.get(mail, :from, "no-reply@comma.local")
+    System.get_env("TILDE_MAIL_FROM") || Keyword.get(mail, :from, "no-reply@tilde.local")
   end
 
   defp options(mail) do

@@ -1,6 +1,6 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
-import type { ChatRuntimeSnapshot } from "@comma/chat-contract";
+import type { ChatRuntimeSnapshot } from "@tilde/chat-contract";
 import {
   FakeHost,
   inProcessOpener,
@@ -13,9 +13,9 @@ import {
 import { comparable, replay } from "../../src/testing/replay.ts";
 import type { WorkspaceChatValue } from "../../src/contract.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const events = `${base}/events`;
-const feed = "/v1/comma/groups/grp_1/conversations/events";
+const feed = "/v1/tilde/groups/grp_1/conversations/events";
 const target = { workspaceId: "wsp_1", groupId: "grp_1", conversationId: "cnv_1" };
 
 const message = (
@@ -332,7 +332,7 @@ describe("one session reported by several windows", () => {
 });
 
 describe("a window's session", () => {
-  const current = { audience: "https://api.comma.test", sessionId: "session-user-1" };
+  const current = { audience: "https://api.tilde.test", sessionId: "session-user-1" };
 
   it("refuses a window of a session the core is no longer on, and keeps its own", async () => {
     const t = setup();
@@ -463,7 +463,7 @@ describe("a workspace image", () => {
         expect(input).toEqual({ bytes: source, mediaType: "image/png" });
         return preview;
       });
-    host.api.on("GET", "/v1/comma/groups/grp_1/files", {
+    host.api.on("GET", "/v1/tilde/groups/grp_1/files", {
       status: 200,
       headers: [["content-type", "image/png"]],
       body: source,
@@ -478,7 +478,7 @@ describe("a workspace image", () => {
     });
     await t.time.pass(100);
     expect(new Uint8Array((await read) as Uint8Array)).toEqual(preview);
-    expect(t.api.seen("GET", "/v1/comma/groups/grp_1/files")[0]!.path).toContain(
+    expect(t.api.seen("GET", "/v1/tilde/groups/grp_1/files")[0]!.path).toContain(
       encodeURIComponent(path)
     );
   });
@@ -575,7 +575,7 @@ const groupChat = (group: string) => ({
 /** The workspace's Task create as the server keeps it: one Task per request id, or a refusal. */
 function makingTasks(api: ReturnType<typeof setup>["api"], refusal?: string) {
   const made = new Map<string, string>();
-  api.on("POST", "/v1/comma/workspaces/wsp_1/tasks", (request) => {
+  api.on("POST", "/v1/tilde/workspaces/wsp_1/tasks", (request) => {
     if (refusal) return json(409, { error: "refused", message: refusal });
     const id = (request.body as { client_request_id: string }).client_request_id;
     if (!made.has(id)) made.set(id, `cnv_task_${made.size + 1}`);
@@ -590,12 +590,12 @@ describe("the workspace's chat", () => {
   ];
   function resolving() {
     const t = setup();
-    t.api.on("POST", "/v1/comma/me/bootstrap", {
+    t.api.on("POST", "/v1/tilde/me/bootstrap", {
       status: "ready",
       workspace: workspaces[0],
     });
-    t.api.on("GET", "/v1/comma/workspaces", { data: workspaces });
-    t.api.on("POST", "/v1/comma/groups/*", (request) =>
+    t.api.on("GET", "/v1/tilde/workspaces", { data: workspaces });
+    t.api.on("POST", "/v1/tilde/groups/*", (request) =>
       json(200, groupChat(request.path.split("/")[4]!))
     );
     t.core.observeSession(signedIn());
@@ -624,7 +624,7 @@ describe("the workspace's chat", () => {
     });
     expect(
       t.api
-        .seen("POST", "/v1/comma/workspaces/wsp_1/tasks")
+        .seen("POST", "/v1/tilde/workspaces/wsp_1/tasks")
         .map((request) => request.body)
     ).toEqual([
       {
@@ -635,7 +635,7 @@ describe("the workspace's chat", () => {
     ]);
     expect(
       t.api
-        .seen("POST", "/v1/comma/groups/*")
+        .seen("POST", "/v1/tilde/groups/*")
         .filter((request) => request.path.endsWith("/messages"))
     ).toEqual([]);
   });
@@ -661,7 +661,7 @@ describe("the workspace's chat", () => {
     ]);
     expect(
       t.api
-        .seen("POST", "/v1/comma/workspaces/wsp_1/tasks")
+        .seen("POST", "/v1/tilde/workspaces/wsp_1/tasks")
         .map((request) => request.body)
         .map((body) => (body as { client_request_id: string }).client_request_id)
     ).toEqual(["task-key-1", "task-key-1"]);
@@ -671,7 +671,7 @@ describe("the workspace's chat", () => {
     const t = resolving();
     makingTasks(t.api);
     const path = `/uploads/${"f".repeat(22)}-spec.pdf`;
-    t.api.on("POST", "/v1/comma/groups/grp_1/files", {
+    t.api.on("POST", "/v1/tilde/groups/grp_1/files", {
       path,
       name: "spec.pdf",
       size: 3,
@@ -696,7 +696,7 @@ describe("the workspace's chat", () => {
     await expect(started).resolves.toMatchObject({ conversationId: "cnv_task_1" });
     expect(
       t.api
-        .seen("POST", "/v1/comma/workspaces/wsp_1/tasks")
+        .seen("POST", "/v1/tilde/workspaces/wsp_1/tasks")
         .map((request) => request.body)
     ).toEqual([
       {
@@ -745,17 +745,17 @@ describe("the workspace's chat", () => {
       code: "invalid_params",
       message: "This file type is not supported",
     });
-    expect(t.api.seen("POST", "/v1/comma/groups/grp_1/files")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/groups/grp_1/files")).toHaveLength(0);
   });
 
   it("is resolved for a window that asks before the core heard of its sign-in", async () => {
     const t = setup();
-    t.api.on("POST", "/v1/comma/me/bootstrap", {
+    t.api.on("POST", "/v1/tilde/me/bootstrap", {
       status: "ready",
       workspace: workspaces[0],
     });
-    t.api.on("GET", "/v1/comma/workspaces", { data: workspaces });
-    t.api.on("POST", "/v1/comma/groups/*", (request) =>
+    t.api.on("GET", "/v1/tilde/workspaces", { data: workspaces });
+    t.api.on("POST", "/v1/tilde/groups/*", (request) =>
       json(200, groupChat(request.path.split("/")[4]!))
     );
     const answer = t.client.call("chat.resolveWorkspaceChat", {});
@@ -772,12 +772,12 @@ describe("the workspace's chat", () => {
     const host = new FakeHost();
     host.openDbMs = 500;
     const t = setup(host);
-    t.api.on("POST", "/v1/comma/me/bootstrap", {
+    t.api.on("POST", "/v1/tilde/me/bootstrap", {
       status: "ready",
       workspace: workspaces[0],
     });
-    t.api.on("GET", "/v1/comma/workspaces", { data: workspaces });
-    t.api.on("POST", "/v1/comma/groups/*", (request) =>
+    t.api.on("GET", "/v1/tilde/workspaces", { data: workspaces });
+    t.api.on("POST", "/v1/tilde/groups/*", (request) =>
       json(200, groupChat(request.path.split("/")[4]!))
     );
     t.core.observeSession(signedIn());
@@ -796,13 +796,13 @@ describe("the workspace's chat", () => {
       t.client.call("chat.resolveWorkspaceChat", { afterProvisioning });
     const answer = ask(60);
     await t.time.pass(9_900, 100);
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(0);
     await t.time.pass(200);
     await expect(answer).resolves.toMatchObject({
       status: "ready",
       workspaceId: "wsp_1",
     });
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(1);
   });
 
   it("is the server's default workspace's, made by the server, whatever was selected on the device", async () => {
@@ -813,9 +813,9 @@ describe("the workspace's chat", () => {
       workspaceId: "wsp_1",
       conversationId: "cnv_public_grp_1",
     });
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(1);
-    expect(t.api.seen("GET", "/v1/comma/workspaces")).toHaveLength(0);
-    expect(t.api.seen("POST", "/v1/comma/groups/grp_1/assistant-chat")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(1);
+    expect(t.api.seen("GET", "/v1/tilde/workspaces")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/groups/grp_1/assistant-chat")).toHaveLength(1);
   });
 
   it("is only the asked workspace's on an explicit route scope, and none when there is no such", async () => {
@@ -829,13 +829,13 @@ describe("the workspace's chat", () => {
     await expect(t.resolve({ workspaceId: "wsp_missing" })).resolves.toEqual({
       status: "hidden",
     });
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(0);
-    expect(t.api.seen("POST", "/v1/comma/groups/grp_1/assistant-chat")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/groups/grp_1/assistant-chat")).toHaveLength(0);
   });
 
   it("says a workspace is still being made, without entering a chat", async () => {
     const t = resolving();
-    t.api.on("POST", "/v1/comma/me/bootstrap", {
+    t.api.on("POST", "/v1/tilde/me/bootstrap", {
       status: "provisioning",
       retry_after_seconds: 2,
       workspace: {
@@ -852,7 +852,7 @@ describe("the workspace's chat", () => {
       workspaceId: "wsp_reserved",
     });
     expect(
-      t.api.seen("POST", "/v1/comma/groups/grp_reserved/assistant-chat")
+      t.api.seen("POST", "/v1/tilde/groups/grp_reserved/assistant-chat")
     ).toHaveLength(0);
   });
 
@@ -863,7 +863,7 @@ describe("the workspace's chat", () => {
       [404, "hidden"],
     ] as const) {
       const t = resolving();
-      t.api.on("POST", "/v1/comma/groups/*", json(status, { error: "request_failed" }));
+      t.api.on("POST", "/v1/tilde/groups/*", json(status, { error: "request_failed" }));
       await expect(t.resolve()).resolves.toEqual({ status: expected });
     }
   });
@@ -879,12 +879,12 @@ const watchChat = (t: ReturnType<typeof setup>, workspace?: string) => {
   return () => value;
 };
 
-describe("the account's chat with Comma", () => {
+describe("the account's chat with Tilde", () => {
   const main = { group_id: "grp_1", id: "wsp_1", name: "Main", status: "ready" };
   const serve = (host: FakeHost) => {
-    host.api.on("POST", "/v1/comma/me/bootstrap", { status: "ready", workspace: main });
-    host.api.on("GET", "/v1/comma/workspaces", { data: [main] });
-    host.api.on("POST", "/v1/comma/groups/*", (request) =>
+    host.api.on("POST", "/v1/tilde/me/bootstrap", { status: "ready", workspace: main });
+    host.api.on("GET", "/v1/tilde/workspaces", { data: [main] });
+    host.api.on("POST", "/v1/tilde/groups/*", (request) =>
       json(200, groupChat(request.path.split("/")[4]!))
     );
   };
@@ -910,7 +910,7 @@ describe("the account's chat with Comma", () => {
     first.client.close();
     first.core.close();
 
-    host.api.on("POST", "/v1/comma/me/bootstrap", offline());
+    host.api.on("POST", "/v1/tilde/me/bootstrap", offline());
     const again = setup(host);
     const kept = watchChat(again);
     again.core.observeSession(signedIn());
@@ -930,7 +930,7 @@ describe("the account's chat with Comma", () => {
   it("waits as long as the server says while the workspace is made, then opens its chat", async () => {
     const host = new FakeHost();
     serve(host);
-    host.api.on("POST", "/v1/comma/me/bootstrap", {
+    host.api.on("POST", "/v1/tilde/me/bootstrap", {
       status: "provisioning",
       retry_after_seconds: 3,
       workspace: { ...main, status: "provisioning" },
@@ -945,11 +945,11 @@ describe("the account's chat with Comma", () => {
       kept: false,
       provisioning: { workspaceId: "wsp_1", groupId: "grp_1", retryAfterSeconds: 3 },
     });
-    host.api.on("POST", "/v1/comma/me/bootstrap", { status: "ready", workspace: main });
+    host.api.on("POST", "/v1/tilde/me/bootstrap", { status: "ready", workspace: main });
     await t.time.pass(2_800);
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(1);
     await t.time.pass(300);
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(2);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(2);
     expect(shown()).toMatchObject({
       status: "ready",
       chat: { conversationId: "cnv_public_grp_1" },
@@ -959,13 +959,13 @@ describe("the account's chat with Comma", () => {
   it("is asked again on a retry after the server refused it", async () => {
     const host = new FakeHost();
     serve(host);
-    host.api.on("POST", "/v1/comma/groups/*", json(403, { error: "forbidden" }));
+    host.api.on("POST", "/v1/tilde/groups/*", json(403, { error: "forbidden" }));
     const t = setup(host);
     const shown = watchChat(t);
     t.core.observeSession(signedIn());
     await t.time.pass(100);
     expect(shown()).toEqual({ status: "hidden", chat: null, kept: false });
-    host.api.on("POST", "/v1/comma/groups/*", (request) =>
+    host.api.on("POST", "/v1/tilde/groups/*", (request) =>
       json(200, groupChat(request.path.split("/")[4]!))
     );
     await t.client.call("workspaceChat.retry", {});

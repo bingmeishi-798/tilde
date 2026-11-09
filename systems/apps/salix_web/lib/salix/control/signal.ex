@@ -1,12 +1,12 @@
 defmodule Salix.Control.Signal do
   @moduledoc """
   Signal bindings and numbers (docs/messaging-voice.md), for the Salix
-  control API, the Comma settings and admin APIs, the Salix dashboard and the
+  control API, the Tilde settings and admin APIs, the Salix dashboard and the
   BFT dashboard (over erpc).
 
   A Group's Signal peers bind with a claim code: `start_claim/3` creates one
   on the tenant's effective Signal account (`SalixSignal.Settings`), and the
-  user sends `comma connect <code>` to that account's number. The connect
+  user sends `tilde connect <code>` to that account's number. The connect
   record, its reservations and the claim contract stay owned by
   `SalixIM.SignalConnects`; this module adds the account choice and a
   projection. Code digests never leave `salix_im`, and the plaintext code

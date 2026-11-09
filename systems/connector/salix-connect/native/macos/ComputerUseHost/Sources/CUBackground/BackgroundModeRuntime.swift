@@ -4,7 +4,7 @@ import Foundation
 import OSLog
 
 private let backgroundBorderLogger = Logger(
-    subsystem: "surf.comma.CommaComputerUse",
+    subsystem: "local.tilde.TildeComputerUse",
     category: "BackgroundModeRuntime.Border"
 )
 

@@ -6,7 +6,7 @@ import EventKit
 import Foundation
 
 /// Reads and requests macOS privacy permissions. `status` never prompts and never
-/// launches an app; only `request` may show a system prompt, and only Comma's
+/// launches an app; only `request` may show a system prompt, and only Tilde's
 /// Main asks for it, when the user turns an app on.
 public protocol PermissionAuthority: Sendable {
     func status(_ requirement: Requirement) async -> PermissionState
@@ -109,7 +109,7 @@ public final class SystemPermissions: PermissionAuthority, @unchecked Sendable {
             _ = try? await CNContactStore().requestAccess(for: .contacts)
         case .screenRecording:
             if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
-            // macOS also asks once whether Comma may capture the screen without its
+            // macOS also asks once whether Tilde may capture the screen without its
             // window picker; one capture now puts that question here, not in a tool call.
             if CGPreflightScreenCaptureAccess() { _ = try? await ScreenPicture.mainDisplay() }
         case let .automation(bundleID):
@@ -149,7 +149,7 @@ enum Automation {
     private static let wildcard: FourCharCode = 0x2A2A_2A2A  // '****'
     private static let wouldRequireConsent: OSStatus = -1744  // errAEEventWouldRequireUserConsent
 
-    /// Asks macOS whether Comma may send Apple Events to the app. With `ask`, macOS
+    /// Asks macOS whether Tilde may send Apple Events to the app. With `ask`, macOS
     /// may show its Automation prompt and this blocks until the user answers.
     static func state(_ bundleID: String, ask: Bool) -> PermissionState {
         let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)

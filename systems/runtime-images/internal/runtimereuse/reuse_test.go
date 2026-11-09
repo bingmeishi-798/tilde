@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimeinputs"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimeinputs"
 )
 
 func TestCopyReusesOnlyUnchangedApprovedInputs(t *testing.T) {

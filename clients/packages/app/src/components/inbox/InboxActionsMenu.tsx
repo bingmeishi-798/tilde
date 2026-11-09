@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { InboxDeleteIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { spacing } from "@comma/ui/tokens";
-import { taskToolbarIconButtonClassName } from "@comma/ui/components/task-workspace";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { InboxDeleteIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { spacing } from "@tilde/ui/tokens";
+import { taskToolbarIconButtonClassName } from "@tilde/ui/components/task-workspace";
 import { Button as AriaButton } from "react-aria-components";
 
 export interface InboxActionsMenuProps {
@@ -22,7 +22,7 @@ export function InboxActionsMenu({
   onDeleteAll,
   onDeleteRead,
 }: InboxActionsMenuProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const disabledKeys = [
     ...(canDeleteAll ? [] : ["delete-all"]),
     ...(canDeleteRead ? [] : ["delete-read"]),

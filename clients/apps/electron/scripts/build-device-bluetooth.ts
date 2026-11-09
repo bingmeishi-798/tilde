@@ -8,7 +8,7 @@ const output = resolve(app, "dist/native/macos");
 mkdirSync(output, { recursive: true });
 const localHeaders = resolve(dirname(process.execPath), "../include/node");
 const headers =
-  process.env.COMMA_NODE_HEADERS ??
+  process.env.TILDE_NODE_HEADERS ??
   (existsSync(resolve(localHeaders, "node_api.h"))
     ? localHeaders
     : resolve(
@@ -30,16 +30,16 @@ execFileSync(
     "-parse-as-library",
     "-emit-library",
     "-module-name",
-    "CommaDeviceBluetooth",
+    "TildeDeviceBluetooth",
     "-target",
     `${process.arch === "arm64" ? "arm64" : "x86_64"}-apple-macosx13.0`,
     "-Xlinker",
     "-install_name",
     "-Xlinker",
-    "@loader_path/libCommaDeviceBluetooth.dylib",
+    "@loader_path/libTildeDeviceBluetooth.dylib",
     resolve(app, "../apple/Shared/Bluetooth/DeviceBluetooth.swift"),
     "-o",
-    resolve(output, "libCommaDeviceBluetooth.dylib"),
+    resolve(output, "libTildeDeviceBluetooth.dylib"),
   ],
   { stdio: "inherit" }
 );
@@ -55,9 +55,9 @@ execFileSync(
     `-I${headers}`,
     resolve(app, "native/macos/DeviceBluetooth/bridge.cc"),
     `-L${output}`,
-    "-lCommaDeviceBluetooth",
+    "-lTildeDeviceBluetooth",
     "-o",
-    resolve(output, "comma-device-bluetooth.node"),
+    resolve(output, "tilde-device-bluetooth.node"),
   ],
   { stdio: "inherit" }
 );

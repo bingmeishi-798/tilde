@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/commands"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/commands"
 )
 
 func main() {

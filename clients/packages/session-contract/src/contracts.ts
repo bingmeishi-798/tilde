@@ -185,7 +185,7 @@ export const sessionLifecycleSnapshotSchema = z
     signedInSessionSnapshotSchema,
     indeterminateSessionSnapshotSchema,
   ])
-  .meta({ id: "CommaSessionLifecycleSnapshot" });
+  .meta({ id: "TildeSessionLifecycleSnapshot" });
 
 export const sessionVersionExpectationSchema = z.strictObject({
   authorityInstanceId: boundedIdSchema,
@@ -202,7 +202,7 @@ export const sessionPresenceExpectationSchema = sessionVersionExpectationSchema.
 });
 
 export const sessionPresenceExpectationHeader =
-  "x-comma-main-session-expectation" as const;
+  "x-tilde-main-session-expectation" as const;
 
 export const sessionLifecycleExpectationSchema = z.union([
   sessionAbsenceExpectationSchema,

@@ -30,7 +30,7 @@ defmodule BillingCommerce.ManualGrantsTest do
     end)
 
     seed_package("bridge_contract", "bridge")
-    seed_package("comma_support", "comma")
+    seed_package("tilde_support", "tilde")
     :ok
   end
 
@@ -156,18 +156,18 @@ defmodule BillingCommerce.ManualGrantsTest do
     end
   end
 
-  test "Comma support account can receive the same BillingCore grant lot shape" do
+  test "Tilde support account can receive the same BillingCore grant lot shape" do
     attrs =
       manual_attrs(%{
         billing_account_id: "example-ba-wsp_1",
         workspace_id: "wsp_1",
-        package_code: "comma_support",
+        package_code: "tilde_support",
         package_version: "2026-06",
         idempotency_key: "manual:wsp_1:2026-06"
       })
 
     assert {:ok, %{grant: grant, manual_grant: source}} =
-             ManualGrants.issue_comma_support_grant(attrs)
+             ManualGrants.issue_tilde_support_grant(attrs)
 
     assert grant.billing_account_id == "example-ba-wsp_1"
     assert grant.remaining_credits == 500
@@ -185,7 +185,7 @@ defmodule BillingCommerce.ManualGrantsTest do
       ).rows
       |> hd()
 
-    assert ["comma_support", "2026-06", package_snapshot, policy_snapshot] = row
+    assert ["tilde_support", "2026-06", package_snapshot, policy_snapshot] = row
     package_snapshot = decode_json(package_snapshot)
     policy_snapshot = decode_json(policy_snapshot)
 
@@ -193,7 +193,7 @@ defmodule BillingCommerce.ManualGrantsTest do
     assert policy_snapshot["storage_hard_cap"]["mode"] == "unrestricted"
   end
 
-  test "Comma support grants cannot issue Bridge unlimited package" do
+  test "Tilde support grants cannot issue Bridge unlimited package" do
     assert {:ok, _synced} = BillingCommerce.sync_bridge_default_entitlements()
 
     attrs =
@@ -205,12 +205,12 @@ defmodule BillingCommerce.ManualGrantsTest do
         idempotency_key: "manual:wsp_bridge_pkg:bridge-unlimited"
       })
 
-    assert {:error, :package_surface_mismatch} = BillingCommerce.issue_comma_support_grant(attrs)
+    assert {:error, :package_surface_mismatch} = BillingCommerce.issue_tilde_support_grant(attrs)
     assert grant_count("example-ba-wsp_bridge_pkg") == 0
   end
 
-  test "BFT default entitlement cannot mutate an existing Comma account" do
-    insert_billing_account!("example-ba-wsp_existing", "comma", "workspace", "wsp_existing")
+  test "BFT default entitlement cannot mutate an existing Tilde account" do
+    insert_billing_account!("example-ba-wsp_existing", "tilde", "workspace", "wsp_existing")
 
     assert {:error, :billing_account_surface_mismatch} =
              BillingCommerce.issue_bridge_platform_unlimited(%{
@@ -218,7 +218,7 @@ defmodule BillingCommerce.ManualGrantsTest do
                organization_id: "org_existing"
              })
 
-    assert account_surface("example-ba-wsp_existing") == "comma"
+    assert account_surface("example-ba-wsp_existing") == "tilde"
     assert grant_count("example-ba-wsp_existing") == 0
   end
 
@@ -227,7 +227,7 @@ defmodule BillingCommerce.ManualGrantsTest do
       manual_attrs(%{
         billing_account_id: "example-ba-wsp_adjustment",
         workspace_id: "wsp_adjustment",
-        package_code: "comma_support",
+        package_code: "tilde_support",
         package_version: "2026-06",
         idempotency_key: "manual:wsp_adjustment:adjustment",
         source_type: "manual_adjustment",
@@ -236,20 +236,20 @@ defmodule BillingCommerce.ManualGrantsTest do
       })
 
     assert {:ok, %{grant: grant, manual_grant: source}} =
-             ManualGrants.issue_comma_support_grant(attrs)
+             ManualGrants.issue_tilde_support_grant(attrs)
 
     assert grant.remaining_credits == 500
     assert source.source_type == "manual_adjustment"
   end
 
-  test "Comma Admin recovery validates the immutable owner command tuple" do
+  test "Tilde Admin recovery validates the immutable owner command tuple" do
     billing_account_id = "example-ba-wsp_admin_recovery"
     workspace_id = "wsp_admin_recovery"
     source_event_id = "audit-admin-recovery"
 
     insert_billing_account!(
       billing_account_id,
-      "comma",
+      "tilde",
       "workspace",
       workspace_id
     )
@@ -257,16 +257,16 @@ defmodule BillingCommerce.ManualGrantsTest do
     attrs = %{
       billing_account_id: billing_account_id,
       workspace_id: workspace_id,
-      package_code: "comma_support",
+      package_code: "tilde_support",
       package_version: "2026-06",
       idempotency_key:
         BillingCommerce.ManualGrantCommands.billing_idempotency_key(source_event_id),
       source_type: "manual_adjustment",
-      source_id: "comma_admin:#{workspace_id}",
+      source_id: "tilde_admin:#{workspace_id}",
       source_event_id: source_event_id,
       operator: %{
         "id" => "usr_admin",
-        "type" => "comma_admin_user",
+        "type" => "tilde_admin_user",
         "reason" => "Approved support grant"
       },
       valid_from: ~U[2026-06-01 00:00:00Z],
@@ -281,15 +281,15 @@ defmodule BillingCommerce.ManualGrantsTest do
     assert {:error, :invalid_manual_grant} =
              attrs
              |> Map.put(:expires_at, DateTime.add(SystemsClock.utc_now(), -1, :second))
-             |> ManualGrants.issue_comma_admin_support_grant()
+             |> ManualGrants.issue_tilde_admin_support_grant()
 
-    assert {:ok, issued} = ManualGrants.issue_comma_admin_support_grant(attrs)
+    assert {:ok, issued} = ManualGrants.issue_tilde_admin_support_grant(attrs)
     assert issued.idempotent == false
 
     assert {:ok, recovered} =
              attrs
              |> Map.put(:valid_from, ~U[2026-08-01 00:00:00Z])
-             |> ManualGrants.issue_comma_admin_support_grant()
+             |> ManualGrants.issue_tilde_admin_support_grant()
 
     assert recovered.idempotent == true
     assert recovered.manual_grant.id == issued.manual_grant.id
@@ -301,7 +301,7 @@ defmodule BillingCommerce.ManualGrantsTest do
           Map.put(attrs, :package_version, "missing-version")
         ] do
       assert {:error, :admin_idempotency_key_conflict} =
-               ManualGrants.issue_comma_admin_support_grant(conflicting_attrs)
+               ManualGrants.issue_tilde_admin_support_grant(conflicting_attrs)
     end
 
     assert grant_count(billing_account_id) == 1
@@ -310,7 +310,7 @@ defmodule BillingCommerce.ManualGrantsTest do
   test "owner-fenced manual adjustment cannot relink an existing Billing account" do
     insert_billing_account!(
       "example-ba-wsp_owner_fence",
-      "comma",
+      "tilde",
       "workspace",
       "wsp_authoritative"
     )
@@ -319,7 +319,7 @@ defmodule BillingCommerce.ManualGrantsTest do
       manual_attrs(%{
         billing_account_id: "example-ba-wsp_owner_fence",
         workspace_id: "wsp_spoofed",
-        package_code: "comma_support",
+        package_code: "tilde_support",
         package_version: "2026-06",
         idempotency_key: "manual:wsp_owner_fence:adjustment",
         source_type: "manual_adjustment",
@@ -329,16 +329,16 @@ defmodule BillingCommerce.ManualGrantsTest do
       })
 
     assert {:error, :billing_account_owner_mismatch} =
-             ManualGrants.issue_comma_support_grant(attrs)
+             ManualGrants.issue_tilde_support_grant(attrs)
 
     assert account_owner("example-ba-wsp_owner_fence") == {"workspace", "wsp_authoritative"}
     assert grant_count("example-ba-wsp_owner_fence") == 0
   end
 
   test "manual grant rejects inactive, future, and expired package versions" do
-    seed_package("inactive_support", "comma", status: "inactive")
-    seed_package("future_support", "comma", effective_at: ~U[2026-08-01 00:00:00Z])
-    seed_package("expired_support", "comma", expires_at: ~U[2026-06-01 00:00:00Z])
+    seed_package("inactive_support", "tilde", status: "inactive")
+    seed_package("future_support", "tilde", effective_at: ~U[2026-08-01 00:00:00Z])
+    seed_package("expired_support", "tilde", expires_at: ~U[2026-06-01 00:00:00Z])
 
     base = %{
       billing_account_id: "example-ba-wsp_pkg_guard",
@@ -365,7 +365,7 @@ defmodule BillingCommerce.ManualGrantsTest do
       manual_attrs(%{
         billing_account_id: "example-ba-wsp_missing_period",
         workspace_id: "wsp_missing_period",
-        package_code: "comma_support",
+        package_code: "tilde_support",
         package_version: "2026-06",
         idempotency_key: "manual:wsp_missing_period:2026-06"
       })
@@ -373,7 +373,7 @@ defmodule BillingCommerce.ManualGrantsTest do
     attrs = Map.delete(attrs, :expires_at)
 
     assert {:error, :explicit_valid_from_and_expires_at_required} =
-             ManualGrants.issue_comma_support_grant(attrs)
+             ManualGrants.issue_tilde_support_grant(attrs)
   end
 
   test "unsupported manual source types are rejected before grant issuance" do
@@ -381,13 +381,13 @@ defmodule BillingCommerce.ManualGrantsTest do
       manual_attrs(%{
         billing_account_id: "example-ba-wsp_bad_source",
         workspace_id: "wsp_bad_source",
-        package_code: "comma_support",
+        package_code: "tilde_support",
         package_version: "2026-06",
         idempotency_key: "manual:wsp_bad_source:2026-06",
         source_type: "stripe_invoice"
       })
 
-    assert {:error, :invalid_manual_source_type} = ManualGrants.issue_comma_support_grant(attrs)
+    assert {:error, :invalid_manual_source_type} = ManualGrants.issue_tilde_support_grant(attrs)
     assert grant_count("example-ba-wsp_bad_source") == 0
   end
 
@@ -431,7 +431,7 @@ defmodule BillingCommerce.ManualGrantsTest do
     attrs
     |> Map.put(:idempotency_key, "manual:#{attrs.package_code}:pkg_guard")
     |> manual_attrs()
-    |> ManualGrants.issue_comma_support_grant()
+    |> ManualGrants.issue_tilde_support_grant()
   end
 
   defp manual_attrs(attrs) do

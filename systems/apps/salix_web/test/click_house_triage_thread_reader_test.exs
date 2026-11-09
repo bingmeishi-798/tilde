@@ -25,7 +25,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReaderTest do
     assert_snapshot_keys(reply)
 
     assert snapshot == %{
-             "schema" => "comma.triage-clickhouse-thread-snapshot.v2",
+             "schema" => "tilde.triage-clickhouse-thread-snapshot.v2",
              "complete" => true,
              "message_count" => 2,
              "reaction_count" => 1

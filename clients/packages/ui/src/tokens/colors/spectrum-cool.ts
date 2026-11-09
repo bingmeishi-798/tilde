@@ -1,5 +1,5 @@
 /**
- * Cool spectrum palettes (greens → blues) — Comma Design System.
+ * Cool spectrum palettes (greens → blues) — Tilde Design System.
  * Source: Figma "Colors" page (node 1023:36350).
  */
 export const moss = {

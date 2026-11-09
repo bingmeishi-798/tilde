@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
+import localGroupSelectors from "../../vite/tilde-tailwind";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +28,8 @@ test.beforeAll(async () => {
     plugins: [react(), tailwindcss({ optimize: false }), localGroupSelectors()],
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
-        "@comma/ui": resolve(clientsRoot, "packages/ui/src"),
+        "@tilde/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
+        "@tilde/ui": resolve(clientsRoot, "packages/ui/src"),
       },
     },
     root: fixtureRoot,
@@ -75,7 +75,7 @@ const box = async (locator: Locator) => {
 };
 
 async function logoEdgeGlow(page: Page) {
-  const mark = await box(page.locator(".comma-notch-width__mark"));
+  const mark = await box(page.locator(".tilde-notch-width__mark"));
   const scale = await page.evaluate(() => window.devicePixelRatio);
   const clip = {
     x: Math.floor(mark.x) - 2,
@@ -125,7 +125,7 @@ test.describe("on a Retina display", () => {
       let settled = -1;
       await expect
         .poll(async () => {
-          const x = (await box(page.locator(".comma-notch-width__mark"))).x;
+          const x = (await box(page.locator(".tilde-notch-width__mark"))).x;
           const still = x === settled;
           settled = x;
           return still;

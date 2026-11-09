@@ -1,8 +1,8 @@
 {
-  "name": "@comma/station",
+  "name": "@tilde/station",
   "private": true,
   "type": "module",
-  "description": "The Comma station: still.fail's station extended with the connector's environment work (systems/station/README.md)",
+  "description": "The Tilde station: still.fail's station extended with the connector's environment work (systems/station/README.md)",
   "scripts": {
     "check": "tsgo --noEmit",
     "build": "esbuild src/main.ts src/read/worker.ts --outbase=src --bundle --platform=node --format=esm --target=node24 --outdir=dist --external:*.node --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" && node scripts/skills.mjs",
@@ -10,7 +10,7 @@
     "test:side": "node scripts/native.ts run mesh runner archive-rs -- node --import ../../scripts/test-network-guard.mjs --test side/*.test.ts"
   },
   "dependencies": {
-    "@comma/mesh": "workspace:*",
+    "@tilde/mesh": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "effect": "4.0.0",
     "ws": "8.22.0"

@@ -99,7 +99,7 @@ test("responsive surfaces use window width through nested containers and portals
   await page.goto(`${resizeBaseURL}?surfaces`);
   for (const fontSize of ["small", "default", "large"]) {
     await page.evaluate((size) => {
-      document.documentElement.dataset.commaFontSize = size;
+      document.documentElement.dataset.tildeFontSize = size;
     }, fontSize);
     for (const width of [
       1024, 1023, 861, 860, 721, 720, 641, 640, 601, 600, 599, 481, 480, 479, 384, 383,
@@ -109,7 +109,7 @@ test("responsive surfaces use window width through nested containers and portals
         "padding-top",
         width <= 720 ? "28px" : "48px"
       );
-      await expect(page.locator(".comma-meeting-recorder")).toHaveCSS(
+      await expect(page.locator(".tilde-meeting-recorder")).toHaveCSS(
         "flex-wrap",
         width <= 480 ? "wrap" : "nowrap"
       );
@@ -125,7 +125,7 @@ test("responsive surfaces use window width through nested containers and portals
         "height",
         width <= 640 ? "640px" : "560px"
       );
-      await expect(page.locator(".comma-settings-sidebar")).toHaveCSS(
+      await expect(page.locator(".tilde-settings-sidebar")).toHaveCSS(
         "min-width",
         width <= 860 ? "196px" : "0px"
       );
@@ -133,7 +133,7 @@ test("responsive surfaces use window width through nested containers and portals
     await page.getByRole("button", { name: "Open search" }).click();
     for (const width of [481, 480, 479, 384, 383]) {
       await page.setViewportSize({ width, height: 800 });
-      await expect(page.locator(".comma-command-palette-overlay")).toHaveCSS(
+      await expect(page.locator(".tilde-command-palette-overlay")).toHaveCSS(
         "padding-top",
         width < 480 ? "8px" : "16px"
       );
@@ -144,7 +144,7 @@ test("responsive surfaces use window width through nested containers and portals
       await expect
         .poll(async () =>
           Math.round(
-            (await page.locator(".comma-command-palette-modal").boundingBox())!.width
+            (await page.locator(".tilde-command-palette-modal").boundingBox())!.width
           )
         )
         .toBe(width - (width < 480 ? 16 : 32));
@@ -157,7 +157,7 @@ test("responsive surfaces use window width through nested containers and portals
   await expect(notification).toBeVisible();
   for (const width of [601, 600, 599, 480, 360]) {
     await page.setViewportSize({ width, height: 800 });
-    // Both Sonner's mobile row and Comma's card must end at the window inset.
+    // Both Sonner's mobile row and Tilde's card must end at the window inset.
     await expect
       .poll(async () => {
         const box = await page.getByTestId("notification").boundingBox();

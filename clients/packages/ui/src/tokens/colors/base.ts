@@ -1,5 +1,5 @@
 /**
- * Base colors — Comma Design System.
+ * Base colors — Tilde Design System.
  * Source: Figma "Colors" page (node 1023:36350).
  */
 export const base = {

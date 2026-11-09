@@ -1,7 +1,7 @@
-import { CoreClient } from "@comma/core-kernel/client";
-import { NodeSql } from "@comma/core-kernel/node-sql";
-import { settle } from "@comma/core-kernel/testing";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+import { CoreClient } from "@tilde/core-kernel/client";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
+import { settle } from "@tilde/core-kernel/testing";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import { Effect } from "effect";
 import { EventEmitter } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -18,7 +18,7 @@ import {
 import { FakeMain } from "../src/testing/fake-main.ts";
 import { FakeHost, json } from "../src/testing/index.ts";
 
-const PATH = "/v1/comma/me/recordings/transcribe?purpose=dictation";
+const PATH = "/v1/tilde/me/recordings/transcribe?purpose=dictation";
 const words = { transcript: "Book the room", duration_seconds: 2, chunks: [] };
 const audio = new Uint8Array([1, 2, 3]);
 
@@ -31,7 +31,7 @@ async function setup() {
     databases.push(database);
     return database;
   });
-  const dataDir = mkdtempSync(join(tmpdir(), "comma-utility-stream-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "tilde-utility-stream-"));
   const host = new FakeHost({ sessionSource: "core" });
   const main = new FakeMain(host);
   main.active = {
@@ -44,7 +44,7 @@ async function setup() {
   };
   host.api.on(
     "GET",
-    "/v1/comma/auth/session",
+    "/v1/tilde/auth/session",
     json(200, {
       expires_at: 1_900_000_000,
       session_id: "session-1",

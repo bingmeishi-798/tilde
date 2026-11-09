@@ -1,6 +1,6 @@
 defmodule Salix.Runtime do
   @moduledoc """
-  Internal Salix runtime facade used by Comma business contexts.
+  Internal Salix runtime facade used by Tilde business contexts.
   """
 
   def deliver(agent_id, payload, opts \\ []), do: SalixAgent.deliver(agent_id, payload, opts)

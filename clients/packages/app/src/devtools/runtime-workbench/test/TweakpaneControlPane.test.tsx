@@ -1,4 +1,4 @@
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { TweakpaneControlPane } from "../TweakpaneControlPane";
 
@@ -36,7 +36,7 @@ describe("TweakpaneControlPane", () => {
     );
 
     expect(screen.getByTestId("runtime-workbench-tweakpane")).toHaveClass(
-      "comma-workbench-pane"
+      "tilde-workbench-pane"
     );
     expect(screen.getByText("Show window")).toHaveAttribute(
       "data-control-status",

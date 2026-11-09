@@ -215,7 +215,7 @@ export function applyState(s: CloudState, text: string) {
       if (Array.isArray(body.relay_urls)) st.relay_urls = body.relay_urls.filter((u: unknown) => typeof u === "string");
       if (body.grant_keys && typeof body.grant_keys === "object" && !Array.isArray(body.grant_keys)) st.grant_keys = body.grant_keys;
       if (Array.isArray(body.revocations) && body.revocations.every(isRevocation)) st.revocations = body.revocations;
-      // Who may call the device tools (Comma's gateways): only from a control plane that names them.
+      // Who may call the device tools (Tilde's gateways): only from a control plane that names them.
       if (Array.isArray(body.gateway_keys)) st.gateway_keys = body.gateway_keys.filter((k: unknown): k is string => typeof k === "string");
     });
   } else if (body?.type === "revoke" && isRevocation(body)) {

@@ -177,7 +177,7 @@ async function openDraft(
 ) {
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: "text-reveal@comma.local",
+    email: "text-reveal@tilde.local",
     token: "text_reveal_browser",
   });
   await page.goto("/");

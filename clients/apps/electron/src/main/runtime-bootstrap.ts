@@ -1,27 +1,27 @@
 import { app } from "electron";
 import log from "electron-log/main";
-import { getCommaReleaseConfig, type CommaReleaseConfig } from "../release-config";
+import { getTildeReleaseConfig, type TildeReleaseConfig } from "../release-config";
 import { resolveElectronE2eHooks, type ElectronE2eHooks } from "./e2e-hooks";
 import {
   hasElectronUserDataOverride,
-  installCommaElectronRuntimePaths,
-  initializeCommaElectronLog,
-  resolveCommaElectronRuntimePaths,
-  type CommaElectronRuntimePaths,
+  installTildeElectronRuntimePaths,
+  initializeTildeElectronLog,
+  resolveTildeElectronRuntimePaths,
+  type TildeElectronRuntimePaths,
 } from "./runtime-paths";
 
-export interface CommaElectronRuntime {
+export interface TildeElectronRuntime {
   e2eHooks: ElectronE2eHooks;
-  paths: CommaElectronRuntimePaths;
-  releaseConfig: CommaReleaseConfig;
+  paths: TildeElectronRuntimePaths;
+  releaseConfig: TildeReleaseConfig;
 }
 
-let activeRuntime: CommaElectronRuntime | undefined;
+let activeRuntime: TildeElectronRuntime | undefined;
 
-export function bootstrapCommaElectronRuntime(): CommaElectronRuntime {
+export function bootstrapTildeElectronRuntime(): TildeElectronRuntime {
   if (activeRuntime) return activeRuntime;
 
-  const releaseConfig = getCommaReleaseConfig();
+  const releaseConfig = getTildeReleaseConfig();
   const e2eHooks = resolveElectronE2eHooks({
     isPackaged: app.isPackaged,
   });
@@ -30,7 +30,7 @@ export function bootstrapCommaElectronRuntime(): CommaElectronRuntime {
     hasElectronUserDataOverride(process.argv)
       ? app.getPath("userData")
       : undefined;
-  const paths = resolveCommaElectronRuntimePaths({
+  const paths = resolveTildeElectronRuntimePaths({
     appData: app.getPath("appData"),
     releaseConfig,
     // A declared Electron profile is authoritative. The test-only temporary
@@ -38,9 +38,9 @@ export function bootstrapCommaElectronRuntime(): CommaElectronRuntime {
     userDataOverride: commandLineUserDataPath ?? e2eHooks.fallbackUserDataPath,
   });
 
-  installCommaElectronRuntimePaths(app, paths);
+  installTildeElectronRuntimePaths(app, paths);
   app.setName(releaseConfig.productName);
   activeRuntime = Object.freeze({ e2eHooks, paths, releaseConfig });
-  initializeCommaElectronLog(log, paths);
+  initializeTildeElectronLog(log, paths);
   return activeRuntime;
 }

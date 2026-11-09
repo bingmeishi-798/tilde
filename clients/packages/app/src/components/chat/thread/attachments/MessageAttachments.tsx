@@ -1,15 +1,15 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   ChatPanelFile,
   ChatPanelImage,
   ChatPanelImageGroup,
-} from "@comma/ui/components/chat-panel";
+} from "@tilde/ui/components/chat-panel";
 import { useContext, useState } from "react";
 import type {
   ChatAttachment,
   ChatImagePreviewRef,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { copyImageBlob } from "../../../../runtime-files/imageClipboard";
 import { MessageInlineVideo } from "../inline/MessageInlineVideo";
 import { ThreadFileSourceContext } from "../threadContexts";
@@ -40,8 +40,8 @@ export function MessageAttachments({
    */
   section?: "all" | "files" | "images" | undefined;
 }) {
-  const locale = useCommaLocale();
-  const messagesApi = useCommaMessages();
+  const locale = useTildeLocale();
+  const messagesApi = useTildeMessages();
   const showImages = section !== "files";
   // Only an agent's message paints in the undivided section. There, a file
   // block the inline-media allowlist admits joins the image group or plays in
@@ -102,7 +102,7 @@ export function MessageAttachments({
   return (
     <div
       aria-label={messagesApi.chat_attachments_label()}
-      className="comma-chat-attachments"
+      className="tilde-chat-attachments"
       onErrorCapture={handlePreviewImageError}
       ref={previewElementRef}
     >
@@ -112,11 +112,11 @@ export function MessageAttachments({
             // An agent's image keeps the ratio it was produced at: the frame
             // only bounds how large it may paint, so the whole picture stays
             // visible instead of a cropped fixed-ratio card.
-            <div className="comma-chat-inline-images">
+            <div className="tilde-chat-inline-images">
               {groupedPreviews.map(({ image, key, read }) => (
                 <ChatPanelImage
                   alt={image.alt}
-                  className="comma-chat-inline-image"
+                  className="tilde-chat-inline-image"
                   // The desktop renderer may not write the clipboard itself.
                   onCopy={async () => copyImageBlob(await read())}
                   {...(image.onContextMenu
@@ -161,7 +161,7 @@ export function MessageAttachments({
           })
         : null}
       {fileAttachments.length > 0 ? (
-        <div className="comma-chat-file-card-column">
+        <div className="tilde-chat-file-card-column">
           {fileAttachments.map(({ attachment, position }) => {
             const label = attachmentLabel(attachment, messagesApi);
             return (
@@ -185,7 +185,7 @@ export function MessageAttachments({
         </div>
       ) : null}
       {pillAttachments.length > 0 ? (
-        <div className="comma-chat-attachment-row">
+        <div className="tilde-chat-attachment-row">
           {pillAttachments.map(({ attachment, position }) => {
             const label = attachmentLabel(attachment, messagesApi);
             return (

@@ -1,6 +1,6 @@
 defmodule SalixAgent.DriveMount do
   @moduledoc """
-  The `/drive/...` mount of `SalixAgent.FileBackend`: the user's Comma Drive,
+  The `/drive/...` mount of `SalixAgent.FileBackend`: the user's Tilde Drive,
   through `SalixAgent.Drive`.
 
   Unlike the workspace and skill mounts, a write here is an effect on a
@@ -303,23 +303,23 @@ defmodule SalixAgent.DriveMount do
   defp refusal({:error, reason}), do: {:error, describe(reason)}
 
   @doc false
-  def describe(:drive_not_configured), do: "the Comma Drive is not available on this deployment"
+  def describe(:drive_not_configured), do: "the Tilde Drive is not available on this deployment"
 
   def describe(:not_configured),
     do: "this agent's group has no Drive binding; an operator can add one"
 
   def describe(:unavailable), do: "the Drive binding store is temporarily unavailable; try again"
-  def describe(:workspace_not_found), do: "this agent's Workspace has no Comma Drive"
-  def describe(:missing_group_id), do: "this agent's Workspace has no Comma Drive"
+  def describe(:workspace_not_found), do: "this agent's Workspace has no Tilde Drive"
+  def describe(:missing_group_id), do: "this agent's Workspace has no Tilde Drive"
 
   def describe(:not_provisioned),
-    do: "the Comma Drive is still being set up for this Workspace; try again later"
+    do: "the Tilde Drive is still being set up for this Workspace; try again later"
 
   def describe(:agent_key_missing),
-    do: "the Comma Drive is still being set up for this Workspace; try again later"
+    do: "the Tilde Drive is still being set up for this Workspace; try again later"
 
   def describe(:auth),
-    do: "the Comma Drive refused this agent's credential; ask the Workspace owner"
+    do: "the Tilde Drive refused this agent's credential; ask the Workspace owner"
 
   def describe(:browse_disabled),
     do: "browsing is turned off for this Workspace's Drive in Synchronicity"
@@ -330,7 +330,7 @@ defmodule SalixAgent.DriveMount do
 
   def describe(:no_device_attached),
     do:
-      "no Drive replica is attached right now (the space may not exist yet: open Comma Drive on a device first)"
+      "no Drive replica is attached right now (the space may not exist yet: open Tilde Drive on a device first)"
 
   def describe(:no_cloud_attached),
     do: "the Drive's hosted replica is not attached right now; try again in a minute"
@@ -339,10 +339,10 @@ defmodule SalixAgent.DriveMount do
   def describe(:over_budget), do: "the Workspace's Drive storage budget is exhausted"
 
   def describe({:retryable, _reason}),
-    do: "the Comma Drive is temporarily unavailable; try again in a minute"
+    do: "the Tilde Drive is temporarily unavailable; try again in a minute"
 
   def describe({:invalid, {:bad_request, code}}) when is_binary(code),
-    do: "the Comma Drive refused the request: #{code}"
+    do: "the Tilde Drive refused the request: #{code}"
 
-  def describe(reason), do: "Comma Drive error: #{inspect(reason)}"
+  def describe(reason), do: "Drive error: #{inspect(reason)}"
 end

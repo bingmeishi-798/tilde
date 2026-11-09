@@ -1,5 +1,5 @@
 [package]
-name = "comma-mesh-native"
+name = "tilde-mesh-native"
 edition = "2024"
 version = "0.1.0"
 publish = false
@@ -7,7 +7,7 @@ description = "The client core's iroh on the phones (the core's engine, clients/
 
 [lib]
 crate-type = ["staticlib"]
-name = "comma_mesh"
+name = "tilde_mesh"
 
 [dependencies]
 base64 = "0.22"

@@ -4,17 +4,17 @@ import { isAuthorizationReturnUrl } from "../authorization-return";
 describe("authorization return protocol", () => {
   it("returns only to the current app flavor and fixed route", () => {
     expect(
-      isAuthorizationReturnUrl("comma-dev://authorization/return", "comma-dev")
+      isAuthorizationReturnUrl("tilde-dev://authorization/return", "tilde-dev")
     ).toBe(true);
     for (const url of [
-      "comma://authorization/return",
-      "comma-staging://authorization/return",
-      "comma-dev://authorization/return?code=secret",
-      "comma-dev://authorization/return#redirect",
-      "comma-dev://user@authorization/return",
+      "tilde://authorization/return",
+      "tilde-staging://authorization/return",
+      "tilde-dev://authorization/return?code=secret",
+      "tilde-dev://authorization/return#redirect",
+      "tilde-dev://user@authorization/return",
       "https://authorization/return",
       "invalid",
     ])
-      expect(isAuthorizationReturnUrl(url, "comma-dev")).toBe(false);
+      expect(isAuthorizationReturnUrl(url, "tilde-dev")).toBe(false);
   });
 });

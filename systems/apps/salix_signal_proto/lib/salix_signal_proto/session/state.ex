@@ -27,7 +27,7 @@ defmodule SalixSignalProto.Session.State do
   | Sending on a pending session | 30 days after creation |
 
   CRS-04 §5.4 lifts the forward-jump limit for a session between devices of
-  one account. Comma keeps the limit for those sessions too: Comma registers
+  one account. Tilde keeps the limit for those sessions too: Tilde registers
   primary devices only (PLAN scope), and an unlimited jump is an unbounded
   number of chain steps for one received message.
   """

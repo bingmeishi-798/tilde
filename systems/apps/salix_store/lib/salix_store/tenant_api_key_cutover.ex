@@ -16,11 +16,11 @@ defmodule SalixStore.TenantApiKeyCutover do
 
   Serving does not check the marker per request. Readiness does: a pod stays
   out of service until `marker_present?/0` is true (wired through
-  `Comma.PodLifecycle.ready(:salix)` and the `SalixStore.TenantApiKeyReadiness`
-  probe), exactly like `Comma.SchemaReadiness` gates the comma_product surface.
+  `Tilde.PodLifecycle.ready(:salix)` and the `SalixStore.TenantApiKeyReadiness`
+  probe), exactly like `Tilde.SchemaReadiness` gates the tilde_product surface.
   Once ready, request handlers read Postgres directly — the migration is a
   deploy-time fact, not a runtime protocol. The marker is only ever written by
-  `run/0` (the exclusive release ceremony in production, or `Comma.Release.migrate/0`
+  `run/0` (the exclusive release ceremony in production, or `Tilde.Release.migrate/0`
   in dev/compose/test); the request path never mints it.
 
   Enumeration is fail-closed end to end: full pagination via `S3.list_all/1`,
@@ -113,7 +113,7 @@ defmodule SalixStore.TenantApiKeyCutover do
   True once the cutover marker exists; false when it is absent or unreadable.
 
   This is the readiness signal consumed by `SalixStore.TenantApiKeyReadiness`
-  and, through it, `Comma.PodLifecycle.ready(:salix)`. A `false` result keeps the
+  and, through it, `Tilde.PodLifecycle.ready(:salix)`. A `false` result keeps the
   pod out of service (probe retries), which correctly covers both "cutover not
   run yet" and "DB not reachable yet" — neither may serve key operations.
   """

@@ -204,7 +204,7 @@ export const AgentsLive = (control: Control, managed: boolean) =>
       if (coding.begin()) {
         hub.coding = coding;
         void coding
-          .identity(process.env.COMMA_GIT_USER_NAME, process.env.COMMA_GIT_USER_EMAIL)
+          .identity(process.env.TILDE_GIT_USER_NAME, process.env.TILDE_GIT_USER_EMAIL)
           .catch((error) => log.warn("coding", "the git identity was not set", { error: (error as Error).message }));
       }
 
@@ -226,7 +226,7 @@ export const AgentsLive = (control: Control, managed: boolean) =>
         app,
         data,
         config,
-        // Where its releases are: still.fail cloud's origin, Comma's `/stations` (ControlPlane.releaseBase).
+        // Where its releases are: still.fail cloud's origin, Tilde's `/stations` (ControlPlane.releaseBase).
         origin: () => plane.releaseBase(),
         running: () => hub.running(),
         inUse: () => events.inUse(),

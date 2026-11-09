@@ -1,4 +1,4 @@
-import { getNativeBridge, type MeetingPresenceState } from "@comma/native-bridge";
+import { getNativeBridge, type MeetingPresenceState } from "@tilde/native-bridge";
 import { useCallback, useEffect, useState } from "react";
 
 /**

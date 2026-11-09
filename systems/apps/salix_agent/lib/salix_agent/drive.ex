@@ -1,6 +1,6 @@
 defmodule SalixAgent.Drive do
   @moduledoc """
-  Port to the user's Comma Drive: the files a Workspace's members sync through
+  Port to the user's Tilde Drive: the files a Workspace's members sync through
   Synchronicity, reached server-side through its control plane rather than
   through any device of theirs.
 
@@ -46,6 +46,11 @@ defmodule SalixAgent.Drive do
   @doc "The entries of one directory (`\"\"` for the root)."
   @callback list(group_id :: String.t(), path :: String.t()) ::
               {:ok, [entry()]} | {:error, term()}
+
+  @doc "One page of the group's flat file listing, with the store's continuation token."
+  @callback list_page(group_id :: String.t(), cursor :: String.t() | nil) ::
+              {:ok, [entry()], String.t() | nil} | {:error, term()}
+  @optional_callbacks list_page: 2
 
   @doc "Metadata of one path, file or directory."
   @callback stat(group_id :: String.t(), path :: String.t()) ::

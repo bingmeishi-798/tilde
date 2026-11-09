@@ -1,17 +1,17 @@
-import { Button } from "@comma/ui/components/Button";
-import { ChevronDownSmallIcon, SearchIcon } from "@comma/ui/components/icons";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronDownSmallIcon, SearchIcon } from "@tilde/ui/components/icons";
 import {
   CommandPalette,
   type CommandPaletteGroup,
-} from "@comma/ui/components/command-palette";
+} from "@tilde/ui/components/command-palette";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { BftOrgContext } from "./api";
 import { FlashNotice } from "./flash";

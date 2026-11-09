@@ -10,7 +10,7 @@ def prepare (state args : Term) : KernelM Term := do
   if !StorageAddress.agrees state key then fail "session_key_mismatch"
   else do
     let snapshot ← Lifecycle.persistable state
-    match ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) with
+    match ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) with
     | .ok bytes => pure (.tuple [a "cas", key, .binary bytes, base])
     | .error reason => fail "wire" [b reason]
 

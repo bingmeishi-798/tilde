@@ -562,7 +562,7 @@ defmodule BillingCoreTest do
                provider: "openai",
                model: "gpt-x",
                billing_account_id: "ba_1",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "ws_1",
                tenant_id: "tenant_1",
@@ -801,7 +801,7 @@ defmodule BillingCoreTest do
                sql_runner: FakeSQL,
                typed_sink: TypedSinkFake,
                billing_account_id: "ba_repo_charge",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "ws_charge",
                tenant_id: "tenant_charge",
@@ -838,7 +838,7 @@ defmodule BillingCoreTest do
                sql_runner: FakeSQL,
                typed_sink: RepoRaisingSink,
                billing_account_id: "ba_repo_rollback",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "ws_rollback",
                tenant_id: "tenant_rollback",
@@ -892,7 +892,7 @@ defmodule BillingCoreTest do
                provider: "openai",
                model: "gpt-x",
                billing_account_id: "ba_repo",
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "ws_repo",
                tenant_id: "tenant_repo",
@@ -1258,7 +1258,7 @@ defmodule BillingCoreTest do
       typed_sink: TypedSinkFake,
       row_context: %{
         "billing_account_id" => "ba_1",
-        "surface" => "comma",
+        "surface" => "tilde",
         "product_owner_type" => "workspace",
         "product_owner_id" => "w_1",
         "tenant_id" => "tenant_1",
@@ -1364,7 +1364,7 @@ defmodule BillingCoreTest do
                provider: "aws",
                sku: "standard",
                quantity: 10,
-               bucket: "comma-storage",
+               bucket: "tilde-storage",
                prefix: "agents/a1/",
                metered_at: @now
              })
@@ -1375,7 +1375,7 @@ defmodule BillingCoreTest do
          %{
            "resource_kind" => "storage",
            "byte_seconds" => 10,
-           "bucket" => "comma-storage",
+           "bucket" => "tilde-storage",
            "prefix" => "agents/a1/"
          }
        ]}
@@ -1399,7 +1399,7 @@ defmodule BillingCoreTest do
                provider: "aws",
                sku: "unknown",
                quantity: 10,
-               bucket: "comma-storage",
+               bucket: "tilde-storage",
                prefix: "agents/a1/",
                metered_at: @now,
                owner_snapshot: owner()
@@ -1488,7 +1488,7 @@ defmodule BillingCoreTest do
       source: "test",
       source_key: "run:timeout",
       entrypoint: "agent_run",
-      surface: "comma",
+      surface: "tilde",
       tenant_id: "tenant_1",
       group_id: "group_1",
       actor_type: "user",

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-export const keychainPasswordAddonFileName = "comma-keychain-password.node";
+export const keychainPasswordAddonFileName = "tilde-keychain-password.node";
 
 export type KeychainPasswordRead =
   | { status: "found"; password: string }
@@ -42,7 +42,7 @@ function isNativeAddon(value: unknown): value is NativeKeychainPasswordAddon {
 
 export function keychainPasswordCandidateBinaryPaths({
   cwd = process.cwd(),
-  environmentPath = process.env.COMMA_KEYCHAIN_PASSWORD_PATH,
+  environmentPath = process.env.TILDE_KEYCHAIN_PASSWORD_PATH,
   explicitPath,
   isPackaged = false,
   resourcesPath = (process as NodeJS.Process & { resourcesPath?: string })
@@ -55,7 +55,7 @@ export function keychainPasswordCandidateBinaryPaths({
   resourcesPath?: string;
 } = {}) {
   // Explicit/test and environment overrides are exclusive, as for the other
-  // Node-API addons: a binary Comma is pointed at answers alone.
+  // Node-API addons: a binary Tilde is pointed at answers alone.
   if (explicitPath) return [explicitPath];
   if (!isPackaged && environmentPath) return [environmentPath];
 
@@ -70,13 +70,13 @@ export function keychainPasswordCandidateBinaryPaths({
     resolve(cwd, "dist/native/macos", keychainPasswordAddonFileName),
     resolve(cwd, "apps/electron/dist/native/macos", keychainPasswordAddonFileName),
     ...["Debug", "Release"].flatMap((configuration) => [
-      resolve(cwd, gypOutput, configuration, "comma_keychain_password.node"),
+      resolve(cwd, gypOutput, configuration, "tilde_keychain_password.node"),
       resolve(
         cwd,
         "apps/electron",
         gypOutput,
         configuration,
-        "comma_keychain_password.node"
+        "tilde_keychain_password.node"
       ),
     ]),
   ];
@@ -105,7 +105,7 @@ export function loadKeychainPasswordAddon(
   // Forge bundles Main as CommonJS, where Vite empties `import.meta`; the
   // candidate paths are absolute, so any absolute base resolves them.
   const require = createRequire(
-    resolve(process.cwd(), "comma-keychain-password-loader.cjs")
+    resolve(process.cwd(), "tilde-keychain-password-loader.cjs")
   );
   const candidates = keychainPasswordCandidateBinaryPaths({
     ...(options.binaryPath !== undefined ? { explicitPath: options.binaryPath } : {}),

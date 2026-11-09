@@ -6,10 +6,10 @@ import { build, preview as createPreviewServer } from "vite";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 
 // An opt-in local experiment: repeated sends profiled on real time, with and
-// without a native window recording (COMMA_PROFILE_SEND=1). The send's
+// without a native window recording (TILDE_PROFILE_SEND=1). The send's
 // behaviour is e2e/app-shell/response-handoff.chromium.test.ts.
 // Compile the real renderer fixture once per run; each worker serves that
 // build. Each test still gets an isolated browser context, but does not reload
@@ -75,10 +75,10 @@ const test = baseTest.extend<{}, { handoffBaseURL: string }>({
   ],
 });
 
-if (process.env.COMMA_PROFILE_SEND === "1") test.use({ video: "off", trace: "off" });
+if (process.env.TILDE_PROFILE_SEND === "1") test.use({ video: "off", trace: "off" });
 test.describe("outgoing motion performance", () => {
   test.skip(
-    process.env.COMMA_PROFILE_SEND !== "1",
+    process.env.TILDE_PROFILE_SEND !== "1",
     "Opt-in local performance experiment"
   );
   test("profiles repeated sends with and without native window recording", async ({
@@ -88,7 +88,7 @@ test.describe("outgoing motion performance", () => {
     await openSurface(page, handoffBaseURL);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => {
-      document.title = "Comma send performance";
+      document.title = "Tilde send performance";
     });
     const history = Array.from({ length: 24 }, (_, index) => ({
       ...message(
@@ -112,7 +112,7 @@ test.describe("outgoing motion performance", () => {
         "devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline",
       transferMode: "ReportEvents",
     });
-    const cli = process.env.COMMA_PROFILE_RECORDER;
+    const cli = process.env.TILDE_PROFILE_RECORDER;
     const run = promisify(execFile);
     const recordingPath = info.outputPath("native-recording.cam");
     const results: unknown[] = [];
@@ -124,7 +124,7 @@ test.describe("outgoing motion performance", () => {
         if (phase === "recording") {
           await page.bringToFront();
           await page.evaluate(() => {
-            document.title = "Comma send performance";
+            document.title = "Tilde send performance";
           });
           const status = JSON.parse(
             (await run(cli!, ["recording", "status", "--no-interaction"])).stdout
@@ -143,7 +143,7 @@ test.describe("outgoing motion performance", () => {
           );
           const target = targets.output.recordingTargets.find(
             (value: { windowTitle?: string }) =>
-              value.windowTitle?.includes("Comma send performance")
+              value.windowTitle?.includes("Tilde send performance")
           );
           expect(target, "headed test window is available to ScreenCam").toBeTruthy();
           await run(cli!, [
@@ -165,11 +165,11 @@ test.describe("outgoing motion performance", () => {
         for (
           let sample = 0;
           sample <
-          (phase === "warmup" ? 1 : Number(process.env.COMMA_PROFILE_SAMPLES ?? 5));
+          (phase === "warmup" ? 1 : Number(process.env.TILDE_PROFILE_SAMPLES ?? 5));
           sample++
         ) {
           await show(page, { messages: history });
-          const composer = page.locator(".comma-chat-composer");
+          const composer = page.locator(".tilde-chat-composer");
           await composer
             .getByRole("textbox")
             .fill(

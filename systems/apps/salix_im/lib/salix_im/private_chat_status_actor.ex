@@ -181,13 +181,13 @@ defmodule SalixIM.PrivateChatStatusActor do
         :idle
 
       activity["state"] == "error" ->
-        {:error, "Comma couldn't finish this request. Please try again."}
+        {:error, "Tilde couldn't finish this request. Please try again."}
 
       is_map(activity["wait"]) ->
         :waiting
 
       activity["state"] == "active" and is_binary(activity["status"]) and activity["status"] != "" ->
-        {:thinking, "Comma " <> String.slice(activity["status"], 0, 160)}
+        {:thinking, "Tilde " <> String.slice(activity["status"], 0, 160)}
 
       true ->
         :unknown

@@ -1,4 +1,4 @@
-import { act, cleanup, render } from "@comma/test-utils/render";
+import { act, cleanup, render } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { installUiClock } from "../../../../clock";
 import { createVirtualUiClock } from "../../../../clock/virtual";

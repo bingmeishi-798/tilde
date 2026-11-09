@@ -69,7 +69,7 @@ describe("e2e report publisher", () => {
   });
 
   it("collects report and test-result files with stable R2 paths", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "comma-e2e-report-"));
+    const dir = await mkdtemp(join(tmpdir(), "tilde-e2e-report-"));
     tempDirs.push(dir);
     const reportDir = join(dir, "playwright-report", "web");
     const resultsDir = join(dir, "test-results", "playwright-web");
@@ -102,7 +102,7 @@ describe("e2e report publisher", () => {
       projects: [{ name: "electron", passed: 0, failed: 1, flaky: 0, skipped: 0 }],
       failedTests: [{ title: "opens app", project: "electron", error: "Timeout" }],
       env: {
-        GITHUB_REPOSITORY: "AFK-surf/Comma",
+        GITHUB_REPOSITORY: "AFK-surf/Tilde",
         GITHUB_REF_NAME: "feature/e2e",
         GITHUB_SHA: "abcdef123456",
         GITHUB_WORKFLOW: "Client Checks",
@@ -115,18 +115,18 @@ describe("e2e report publisher", () => {
       },
     });
 
-    expect(metadata.repository).toBe("AFK-surf/Comma");
+    expect(metadata.repository).toBe("AFK-surf/Tilde");
     expect(metadata.durationMs).toBe(60_000);
     expect(metadata.prNumber).toBe(11);
     expect(metadata.failureTypes).toEqual({ timeout: 1 });
     expect(metadata.workflowUrl).toBe(
-      "https://github.com/AFK-surf/Comma/actions/runs/9001/attempts/3"
+      "https://github.com/AFK-surf/Tilde/actions/runs/9001/attempts/3"
     );
     expect(metadata.commitMessage).toBe("Add E2E report publisher");
   });
 
   it("builds target manifests and R2 keys using the agreed layout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "comma-e2e-report-"));
+    const dir = await mkdtemp(join(tmpdir(), "tilde-e2e-report-"));
     tempDirs.push(dir);
     const reportDir = join(dir, "playwright-report", "web");
     const resultsDir = join(dir, "test-results", "playwright-web");
@@ -154,7 +154,7 @@ describe("e2e report publisher", () => {
         },
       ],
       env: {
-        GITHUB_REPOSITORY: "AFK-surf/Comma",
+        GITHUB_REPOSITORY: "AFK-surf/Tilde",
         GITHUB_REF_NAME: "main",
         GITHUB_SHA: "abc123",
         GITHUB_WORKFLOW: "Client Checks",
@@ -207,7 +207,7 @@ describe("e2e report publisher", () => {
     };
     const electronManifest = {
       schemaVersion: 1,
-      repository: "AFK-surf/Comma",
+      repository: "AFK-surf/Tilde",
       branch: "main",
       commitSha: "abc123",
       workflowName: "Client Checks",

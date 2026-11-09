@@ -1,4 +1,4 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
 import "./styles.css";
 
@@ -11,7 +11,7 @@ import {
   downloadMediaSource,
   type ChatPanelMediaDownloadCapability,
   type ChatPanelMessage,
-} from "@comma/ui/components/chat-panel";
+} from "@tilde/ui/components/chat-panel";
 import { StrictMode, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";

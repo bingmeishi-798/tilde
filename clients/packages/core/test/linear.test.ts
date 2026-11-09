@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { LinearValue } from "../src/contract.ts";
 import {
@@ -10,10 +10,10 @@ import {
 } from "../src/testing/index.ts";
 
 const WS = "ws-1";
-const path = `/v1/comma/workspaces/${WS}/integrations/linear`;
+const path = `/v1/tilde/workspaces/${WS}/integrations/linear`;
 const topic: Topic = { topic: "linear", workspace: WS };
 
-/** The workspace's link: its person in the organization, which this workspace installed Comma into. */
+/** The workspace's link: its person in the organization, which this workspace installed Tilde into. */
 type Link = {
   id: string;
   updated_at: string;
@@ -53,7 +53,7 @@ const integration = (link: Link | null) => ({
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: WS, group_id: "g-1", name: "Main" }],
   });
   const core = startTestCore(host);
@@ -270,7 +270,7 @@ describe("Linear", () => {
       state: { member: null },
     });
 
-    // The installer removes Comma from the organization itself.
+    // The installer removes Tilde from the organization itself.
     await t.client.call("linear.disconnect", { workspace: WS, scope: "organization" });
     await t.time.pass(100);
     expect(t.api.seen("DELETE", path)[1]!.path).toBe(`${path}?scope=organization`);

@@ -7,7 +7,7 @@ interface PageHelpers {
 }
 
 // The global the page script keeps its helpers and ref table in.
-const HELPERS = "__commaAgent";
+const HELPERS = "__tildeAgent";
 const pageGlobal = globalThis as unknown as Record<string, unknown>;
 
 function helpers() {

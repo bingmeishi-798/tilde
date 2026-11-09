@@ -89,8 +89,8 @@ fn main() {
             std::process::exit(run::run(run::Options { data, app: PathBuf::from(app), port, named, with_parent, rest }));
         }
         Some("handoff-version") => println!("{HANDOFF_VERSION}"),
-        // The connector's commands (`comma` for the agents, Computer Use for the app) are Node's too.
-        Some("enroll" | "status" | "id" | "channel" | "comma-client" | "computer-use") => {
+        // The connector's commands (`tilde` for the agents, Computer Use for the app) are Node's too.
+        Some("enroll" | "status" | "id" | "channel" | "tilde-client" | "computer-use") => {
             let app = app.map(PathBuf::from).or_else(app_of_this_binary).unwrap_or_else(|| {
                 eprintln!("the release this binary belongs to (with {MAIN_IN_APP}) was not found; give it as --app DIR");
                 std::process::exit(1);

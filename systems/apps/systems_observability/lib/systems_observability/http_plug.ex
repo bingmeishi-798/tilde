@@ -69,7 +69,7 @@ defmodule SystemsObservability.HTTPPlug do
   end
 
   defp surface(endpoint) when endpoint in [:bft_dashboard, :bridge_for_teams], do: "bft"
-  defp surface(endpoint) when endpoint in [:comma_product_api, :comma_product], do: "comma"
+  defp surface(endpoint) when endpoint in [:tilde_product_api, :tilde_product], do: "tilde"
   defp surface(endpoint) when endpoint in [:salix_api, :salix_dashboard], do: "salix"
   defp surface(_), do: "system"
 
@@ -123,7 +123,7 @@ defmodule SystemsObservability.HTTPPlug do
   defp finite_status(_status), do: 500
 
   defp safe_execute(measurements, metadata) do
-    SystemsRuntime.Telemetry.execute([:comma_system, :http, :stop], measurements, metadata)
+    SystemsRuntime.Telemetry.execute([:tilde_system, :http, :stop], measurements, metadata)
   rescue
     _exception -> handler_failure()
   catch

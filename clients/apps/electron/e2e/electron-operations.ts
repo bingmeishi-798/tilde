@@ -457,7 +457,7 @@ interface ElectronContentsRecord {
 }
 
 type ElectronContentsRecords = typeof globalThis & {
-  commaE2eContents?: Map<number, ElectronContentsRecord>;
+  tildeE2eContents?: Map<number, ElectronContentsRecord>;
 };
 
 /**
@@ -486,7 +486,7 @@ export async function expectElectronContents(
           webContents.getAllWebContents().map(async (contents) => {
             const record = (
               globalThis as ElectronContentsRecords
-            ).commaE2eContents?.get(contents.id);
+            ).tildeE2eContents?.get(contents.id);
             const atUrl = contents.getURL() === page.url;
             return {
               id: contents.id,
@@ -525,9 +525,9 @@ export async function expectElectronContents(
           ] as const;
           // For a failed test's report: what each WebContents loaded since this first wait.
           const scope = globalThis as ElectronContentsRecords;
-          if (!scope.commaE2eContents) {
+          if (!scope.tildeE2eContents) {
             const records = new Map<number, ElectronContentsRecord>();
-            scope.commaE2eContents = records;
+            scope.tildeE2eContents = records;
             const record = (contents: Electron.WebContents) => {
               const kept: ElectronContentsRecord = { loadsEnded: 0, navigation: [] };
               records.set(contents.id, kept);

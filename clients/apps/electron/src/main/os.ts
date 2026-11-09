@@ -1,9 +1,9 @@
 import { platform } from "node:process";
-import type { CommaOperatingSystem } from "@comma/native-bridge";
+import type { TildeOperatingSystem } from "@tilde/native-bridge";
 
-export function toCommaOperatingSystem(
+export function toTildeOperatingSystem(
   value: NodeJS.Platform | string
-): CommaOperatingSystem {
+): TildeOperatingSystem {
   switch (value) {
     case "darwin":
       return "macos";
@@ -16,8 +16,8 @@ export function toCommaOperatingSystem(
   }
 }
 
-export function getOperatingSystem(): CommaOperatingSystem {
-  return toCommaOperatingSystem(platform);
+export function getOperatingSystem(): TildeOperatingSystem {
+  return toTildeOperatingSystem(platform);
 }
 
 export function isMacOS(value: NodeJS.Platform | string = platform) {

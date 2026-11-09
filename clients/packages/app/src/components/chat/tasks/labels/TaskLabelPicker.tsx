@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-autofocus -- Search is the picker's primary keyboard interaction when it opens. */
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { InputField } from "@comma/ui/components/input";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { InputField } from "@tilde/ui/components/input";
 import {
   Menu,
   MenuItem,
@@ -8,11 +8,11 @@ import {
   MenuSeparator,
   menuFilterFieldClasses,
   menuSurfaceClasses,
-} from "@comma/ui/components/menu";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/menu";
+import { cx } from "@tilde/ui/components/utils";
 import { useMemo, useState, type RefObject } from "react";
 import { Dialog as AriaDialog } from "react-aria-components";
-import type { CommaTaskLabel } from "@comma/core/api-schemas";
+import type { TildeTaskLabel } from "@tilde/core/api-schemas";
 import { LabelDot } from "../../../tasks/labelColor";
 
 export interface TaskLabelPickerProps {
@@ -22,7 +22,7 @@ export interface TaskLabelPickerProps {
   appliedIds: readonly string[];
   isDisabled: boolean;
   isOpen: boolean;
-  labels: readonly CommaTaskLabel[];
+  labels: readonly TildeTaskLabel[];
   /** The next full set of label ids, applied ones first in their existing order. */
   onChange: (labelIds: string[]) => void;
   onOpenChange: (isOpen: boolean) => void;
@@ -43,12 +43,12 @@ export function TaskLabelPicker({
   onChange,
   onOpenChange,
 }: TaskLabelPickerProps) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const { applied, rest } = useMemo(() => {
-    const matches = (label: CommaTaskLabel) =>
+    const matches = (label: TildeTaskLabel) =>
       label.name.toLocaleLowerCase(locale).includes(normalizedQuery);
     const byId = new Map(labels.map((label) => [label.id, label]));
     return {
@@ -57,7 +57,7 @@ export function TaskLabelPicker({
     };
   }, [appliedIds, labels, locale, normalizedQuery]);
 
-  const row = (label: CommaTaskLabel) => (
+  const row = (label: TildeTaskLabel) => (
     <MenuItem
       activeClassName="bg-secondary-hover"
       contentClassName="h-8"

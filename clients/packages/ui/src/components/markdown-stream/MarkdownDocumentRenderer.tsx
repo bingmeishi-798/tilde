@@ -41,7 +41,7 @@ export interface MarkdownDocumentRendererProps extends PresentationProps {
   sourceMode?: "content" | "nodes";
   /** First root that is still receiving visible text. Earlier roots stay settled. */
   liveRootStart?: number;
-  /** Comma's presentation contexts wrap each root without owning its React identity. */
+  /** Tilde's presentation contexts wrap each root without owning its React identity. */
   wrapRoot?: (element: ReactNode, index: number) => ReactNode;
   /** Group prose roots and isolate rich blocks without splitting the document. */
   blockPresentation?: MarkdownBlockPresentation;
@@ -237,15 +237,15 @@ export function MarkdownDocumentRenderer({
         const node = nodes[slot.rootIndices[0]!]!;
         return slot.kind
           ? {
-              type: "comma_document_bubble",
+              type: "tilde_document_bubble",
               raw: node.raw,
-              commaDocumentSlotIndex: slotIndex,
+              tildeDocumentSlotIndex: slotIndex,
             }
-          : { ...node, commaDocumentSlotIndex: slotIndex };
+          : { ...node, tildeDocumentSlotIndex: slotIndex };
       }),
     [nodes, slots]
   );
-  const hostScope = `comma-document-layout-${generatedId}`;
+  const hostScope = `tilde-document-layout-${generatedId}`;
   const componentNames = [
     ...new Set([
       ...nodes.map((node) => node.type),
@@ -267,7 +267,7 @@ export function MarkdownDocumentRenderer({
       "mermaid",
       "d2",
       "infographic",
-      "comma_document_bubble",
+      "tilde_document_bubble",
     ]),
   ]
     .toSorted()
@@ -320,14 +320,14 @@ interface DocumentSnapshot {
 
 const DocumentSnapshotContext = createContext<DocumentSnapshot | null>(null);
 
-type ScheduledNode = BaseNode & { commaDocumentSlotIndex: number };
+type ScheduledNode = BaseNode & { tildeDocumentSlotIndex: number };
 
 function DocumentSlot({ node: scheduled, ctx }: NodeComponentProps<ScheduledNode>) {
   const snapshot = useContext(DocumentSnapshotContext)!;
-  const slot = snapshot.slots[scheduled.commaDocumentSlotIndex];
+  const slot = snapshot.slots[scheduled.tildeDocumentSlotIndex];
   if (!slot) return null;
   const contexts = snapshot.resolveContexts(ctx);
-  if (slot.kind && slot.kind !== "comma-inline") {
+  if (slot.kind && slot.kind !== "tilde-inline") {
     return (
       <div
         className="markdown-stream-bubble"
@@ -335,7 +335,7 @@ function DocumentSlot({ node: scheduled, ctx }: NodeComponentProps<ScheduledNode
         // Styles find the reply's end by this marker, not by a `:has()` over
         // sibling slots (GUIDE.md, "Mixed blocks and media").
         data-last-slot={
-          scheduled.commaDocumentSlotIndex === snapshot.slots.length - 1 || undefined
+          scheduled.tildeDocumentSlotIndex === snapshot.slots.length - 1 || undefined
         }
       >
         {slot.rootIndices.map((index) => (

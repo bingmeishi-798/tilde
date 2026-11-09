@@ -2,7 +2,7 @@ import {
   chatRuntimeSessionSchema,
   type ChatRuntimeSession,
   type ConversationProjection,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { toConversationProjection } from "../../runtime";
 import { REJECTED_PROJECTION, type ChatEntry } from "../entries/chatEntry";
 import { unresolvedIntakeFailureRows } from "../intake/intakeOutcomes";

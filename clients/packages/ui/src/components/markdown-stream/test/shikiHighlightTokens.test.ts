@@ -54,7 +54,7 @@ describe("React-owned Shiki token projection", () => {
   it("keeps unsupported languages readable and surfaces invalid themes", async () => {
     const result = await renderCodeHighlightTokens(
       "<custom>text</custom>",
-      "comma-unknown-language",
+      "tilde-unknown-language",
       "vitesse-dark"
     );
     expect(
@@ -64,7 +64,7 @@ describe("React-owned Shiki token projection", () => {
         .join("")
     ).toBe("<custom>text</custom>");
     await expect(
-      renderCodeHighlightTokens("text", "plaintext", "comma-unknown-theme")
+      renderCodeHighlightTokens("text", "plaintext", "tilde-unknown-theme")
     ).rejects.toThrow();
   });
 });

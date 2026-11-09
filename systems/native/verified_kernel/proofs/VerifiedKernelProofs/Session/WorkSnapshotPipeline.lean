@@ -12,7 +12,7 @@ theorem prepared_snapshot_preserves {s prepared : Term} {bytes : ByteArray} {j r
     (prepare : Lifecycle.prepareWrite s j = .ok (.tuple [a "ok", prepared], r))
     (persist : SessionDomain.dispatch (some prepared) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some prepared, .tuple [i 1, a "ok", .binary bytes])) :
-    ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+    ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       QueueReady snapshot ∧ snapshot.get (a "storage_format") = i 3 ∧
       ∀ sealed item, ConcreteRepresented s sealed item → ConcreteRepresented snapshot sealed item := by
   obtain ⟨next, same, nextFormat, nextReady, preserved⟩ := prepareWrite_modern format (Or.inr rfl) ready prepare
@@ -31,7 +31,7 @@ theorem materialize_snapshot_preserves {s t prepared : Term} {bytes : ByteArray}
     (prepare : Lifecycle.prepareWrite t first = .ok (.tuple [a "ok", prepared], last))
     (persist : SessionDomain.dispatch (some prepared) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
       (some prepared, .tuple [i 1, a "ok", .binary bytes])) :
-    ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+    ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       QueueReady snapshot ∧ snapshot.get (a "storage_format") = i 3 ∧
       ∀ sealed item, ConcreteRepresented s sealed item → ConcreteRepresented snapshot sealed item := by
   obtain ⟨snapshot, encoded, valid, modern, kept⟩ := prepared_snapshot_preserves
@@ -55,7 +55,7 @@ theorem input_command_snapshot {s entry born result : Term} {source : ByteArray}
         Lifecycle.prepareWrite t before = .ok (.tuple [a "ok", prepared], after) →
         SessionDomain.dispatch (some prepared) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
           (some prepared, .tuple [i 1, a "ok", .binary bytes]) →
-        ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+        ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
           QueueReady snapshot ∧ snapshot.get (a "storage_format") = i 3 ∧
           (∀ sealed item, ConcreteRepresented s sealed item → ConcreteRepresented snapshot sealed item) ∧
           ∃ item, MainInputFact event source item ∧ CanonicalQueueItem item ∧

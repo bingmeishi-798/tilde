@@ -47,14 +47,14 @@ const openDrive = async (
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
     email: "drive-e2e@example.com",
-    token: "comma_sess_drive_e2e",
+    token: "tilde_sess_drive_e2e",
   });
   await page.goto("/#/drive");
   await expect(page.getByTestId("drive-route")).toBeVisible();
 };
 
 const screenshotRow = (page: Page) =>
-  page.getByTestId("drive-file-synch:comma-drive:Screenshot 2026-08-29 at 10.47.png");
+  page.getByTestId("drive-file-synch:tilde-drive:Screenshot 2026-08-29 at 10.47.png");
 
 test("file timestamps stay clear of reserved actions at wide and narrow list widths", async ({
   page,
@@ -62,10 +62,10 @@ test("file timestamps stay clear of reserved actions at wide and narrow list wid
   await page.setViewportSize({ width: 1800, height: 1000 });
   await openDrive(page);
   const row = page.getByTestId(
-    "drive-file-synch:comma-drive:Screenshot 2026-08-29 at 10.47.png"
+    "drive-file-synch:tilde-drive:Screenshot 2026-08-29 at 10.47.png"
   );
   const modified = page.getByTestId(
-    "drive-file-modified-synch:comma-drive:Screenshot 2026-08-29 at 10.47.png"
+    "drive-file-modified-synch:tilde-drive:Screenshot 2026-08-29 at 10.47.png"
   );
   const download = row.getByRole("button", { name: /^Download / });
   const more = row.getByRole("button", { name: /^More actions/ });
@@ -132,7 +132,7 @@ test("the web rail opens Drive, read-only, with nothing to sync or filter", asyn
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
     email: "drive-e2e@example.com",
-    token: "comma_sess_drive_e2e",
+    token: "tilde_sess_drive_e2e",
   });
   await page.goto("/#/");
   await page
@@ -150,16 +150,16 @@ test("the web rail opens Drive, read-only, with nothing to sync or filter", asyn
   await expect(page.getByTestId("drive-transfer-toggle")).toBeVisible();
   await expect(page.getByTestId("drive-add-files")).toBeDisabled();
 
-  await expect(page.getByTestId("drive-space-comma-drive")).toHaveAttribute(
+  await expect(page.getByTestId("drive-space-tilde-drive")).toHaveAttribute(
     "data-selected",
     "true"
   );
   await expect(screenshotRow(page)).toBeVisible();
   await page
-    .getByTestId("drive-file-synch:comma-drive:Openai.pdf")
+    .getByTestId("drive-file-synch:tilde-drive:Openai.pdf")
     .click({ button: "right" });
   await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
-    "Ask Comma",
+    "Ask Tilde",
     "Download",
   ]);
 });
@@ -169,7 +169,7 @@ test("a previewed file becomes a tab of the shell's one right sidebar", async ({
 }) => {
   await openDrive(page);
 
-  const pdfRow = page.getByTestId("drive-file-synch:comma-drive:Openai.pdf");
+  const pdfRow = page.getByTestId("drive-file-synch:tilde-drive:Openai.pdf");
   await pdfRow.click();
 
   // The preview belongs to the shared sidebar, so the shell still has exactly
@@ -283,11 +283,11 @@ test("a click joins the selection under way instead of opening the file", async 
   page,
 }) => {
   await openDrive(page);
-  const pdfRow = page.getByTestId("drive-file-synch:comma-drive:Openai.pdf");
+  const pdfRow = page.getByTestId("drive-file-synch:tilde-drive:Openai.pdf");
   const pngRow = page.getByTestId(
-    "drive-file-synch:comma-drive:Screenshot 2026-08-29 at 10.47.png"
+    "drive-file-synch:tilde-drive:Screenshot 2026-08-29 at 10.47.png"
   );
-  const svgRow = page.getByTestId("drive-file-synch:comma-drive:logo-mark.svg");
+  const svgRow = page.getByTestId("drive-file-synch:tilde-drive:logo-mark.svg");
 
   // With nothing checked, a click is still the open gesture.
   await pdfRow.click();
@@ -329,7 +329,7 @@ test.describe("clipboard", () => {
   }) => {
     await openDrive(page);
     await page
-      .getByTestId("drive-file-synch:comma-drive:Screenshot 2026-08-29 at 10.47.png")
+      .getByTestId("drive-file-synch:tilde-drive:Screenshot 2026-08-29 at 10.47.png")
       .click();
     await expect(
       page.locator(
@@ -338,10 +338,10 @@ test.describe("clipboard", () => {
     ).toBeVisible();
 
     await page.getByTestId("drive-preview-copy").click();
-    await expect(page.getByTestId("comma-drive-preview-copy")).toContainText(
+    await expect(page.getByTestId("tilde-drive-preview-copy")).toContainText(
       "Image copied"
     );
-    await expect(page.getByTestId("comma-drive-preview-copy")).toContainText(
+    await expect(page.getByTestId("tilde-drive-preview-copy")).toContainText(
       "is on the clipboard"
     );
     await expect(
@@ -381,12 +381,12 @@ test("transfer panel shows empty states, and a download toasts once and lands in
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("Screenshot 2026-08-29 at 10.47.png");
   await expect(
-    page.locator('[data-testid^="comma-drive-download-"]', {
+    page.locator('[data-testid^="tilde-drive-download-"]', {
       hasText: "Download complete",
     })
   ).toBeVisible();
   // The single-file outcome replaces progress in the same notification.
-  await expect(page.locator('[data-testid^="comma-drive-download-"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="tilde-drive-download-"]')).toHaveCount(1);
   await expect(page.getByText("Downloading…", { exact: true })).toHaveCount(0);
   await page.getByTestId("drive-transfer-tab-download").click();
   await expect(page.getByTestId("drive-transfer-tab-download")).toHaveText(
@@ -457,7 +457,7 @@ test("a transfer list longer than the panel scrolls inside it", async ({ page })
   );
 });
 
-test("Ask Comma attaches the readable selection to the Comma assistant chat", async ({
+test("Ask Tilde attaches the readable selection to the Tilde assistant chat", async ({
   page,
 }) => {
   const stub = await startChatSmokeStub({
@@ -466,8 +466,8 @@ test("Ask Comma attaches the readable selection to the Comma assistant chat", as
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "drive-ask-comma@comma.local",
-      token: "comma_sess_drive_ask_comma",
+      email: "drive-ask-tilde@tilde.local",
+      token: "tilde_sess_drive_ask_tilde",
     });
     await page.goto("/#/drive");
     await expect(page.getByTestId("drive-route")).toBeVisible();
@@ -476,7 +476,7 @@ test("Ask Comma attaches the readable selection to the Comma assistant chat", as
       .getByRole("checkbox", { name: "Select all files" })
       .click({ force: true });
     await expect(page.getByTestId("drive-selection-bar")).toContainText("3 selected");
-    await page.getByTestId("drive-ask-comma-agent").click();
+    await page.getByTestId("drive-ask-tilde-agent").click();
 
     // The screenshot and SVG ride along; the PDF the server no longer has is
     // reported, not lost silently.
@@ -488,7 +488,7 @@ test("Ask Comma attaches the readable selection to the Comma assistant chat", as
     await expect(
       content.getByRole("button", { name: "Remove logo-mark.svg" })
     ).toBeVisible();
-    await expect(page.getByTestId("comma-drive-ask-comma-skipped")).toContainText(
+    await expect(page.getByTestId("tilde-drive-ask-tilde-skipped")).toContainText(
       "1 files were left out"
     );
 
@@ -501,9 +501,9 @@ test("Ask Comma attaches the readable selection to the Comma assistant chat", as
     await page.goto("/#/drive");
     await expect(page.getByTestId("drive-route")).toBeVisible();
     await page
-      .getByTestId("drive-file-synch:comma-drive:logo-mark.svg")
+      .getByTestId("drive-file-synch:tilde-drive:logo-mark.svg")
       .click({ button: "right" });
-    await page.getByRole("menuitem", { name: "Ask Comma" }).click();
+    await page.getByRole("menuitem", { name: "Ask Tilde" }).click();
     await expect(page).toHaveURL(/#\/$/);
     await expect(removeSvg).toHaveCount(2);
   } finally {
@@ -540,7 +540,7 @@ test("a folder of the Drive is a row, entered by single click and left by breadc
   await expect(page.getByTestId("drive-breadcrumb-current")).toHaveText("clips");
   await expect(page.getByTestId("drive-folder-raw")).toBeVisible();
   await expect(
-    page.getByTestId("drive-file-synch:comma-drive:clips/cover.txt")
+    page.getByTestId("drive-file-synch:tilde-drive:clips/cover.txt")
   ).toBeVisible();
 
   // The breadcrumb walks back without touching the app's route.
@@ -607,7 +607,7 @@ test("dragging the right sidebar hides the folder rail only while the selection 
   const sidebar = page.getByTestId("chat-sidebar");
   if ((await sidebar.getAttribute("data-open")) !== "true") {
     await page
-      .getByTestId("comma-window-bar")
+      .getByTestId("tilde-window-bar")
       .getByRole("button", { name: "New tab", exact: true })
       .click();
   }
@@ -633,7 +633,7 @@ test("dragging the right sidebar hides the folder rail only while the selection 
   };
   // Observe the fold commit before a delayed transition event can arrive
   // after the animation finishes, then inspect the real transition halfway.
-  await page.locator(".comma-drive-space-rail-slot").evaluate((slot) => {
+  await page.locator(".tilde-drive-space-rail-slot").evaluate((slot) => {
     const observer = new MutationObserver(() => {
       if (slot.getAttribute("data-folded") !== "true") return;
       observer.disconnect();
@@ -664,7 +664,7 @@ test("dragging the right sidebar hides the folder rail only while the selection 
   await expect(rail).toBeHidden();
   const sample = JSON.parse(
     (await page
-      .locator(".comma-drive-space-rail-slot")
+      .locator(".tilde-drive-space-rail-slot")
       .getAttribute("data-motion-sample"))!
   );
   expect(sample.width).toBeGreaterThan(0);
@@ -688,7 +688,7 @@ test("dragging the right sidebar hides the folder rail only while the selection 
         await new Promise(requestAnimationFrame);
         if (
           document
-            .querySelector(".comma-drive-space-rail-slot")
+            .querySelector(".tilde-drive-space-rail-slot")
             ?.getAttribute("data-folded") !== "true"
         )
           return false;
@@ -713,7 +713,7 @@ test("dragging the right sidebar hides the folder rail only while the selection 
       // Mutating its output attribute can be overwritten by a pending media
       // change and makes the next iteration's readiness check pass too early.
       await page.evaluate(() => {
-        const key = "comma.client-settings";
+        const key = "tilde.client-settings";
         const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(
           key,
@@ -726,14 +726,14 @@ test("dragging the right sidebar hides the folder rail only while the selection 
       });
     }
     await expect(page.locator("html")).toHaveAttribute(
-      "data-comma-reduced-motion",
+      "data-tilde-reduced-motion",
       "true"
     );
     await page
       .getByRole("checkbox", { name: "Select all files" })
       .click({ force: true });
     await expect(rail).toBeHidden();
-    await expect(page.locator(".comma-drive-space-rail-slot")).toHaveCSS(
+    await expect(page.locator(".tilde-drive-space-rail-slot")).toHaveCSS(
       "transition-duration",
       "0s"
     );
@@ -784,7 +784,7 @@ test("Drive opens PDF, Markdown, HTML and media through the same file reader as 
     return route.abort();
   });
   const select = (name: string) =>
-    page.getByTestId(`drive-file-synch:comma-drive:${name}`).click();
+    page.getByTestId(`drive-file-synch:tilde-drive:${name}`).click();
   const panel = page.getByTestId("drive-preview-panel");
   await select("shared-reader.pdf");
   await expectCompactPreviewToolbar(panel, "shared-reader.pdf");

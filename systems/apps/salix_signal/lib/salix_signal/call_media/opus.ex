@@ -13,7 +13,7 @@ defmodule SalixSignal.CallMedia.Opus do
   valid Opus packet duration, conceals lost packets and uses the in-band FEC
   of the next packet when one arrived.
 
-  Why a Comma-owned NIF, not `membrane_opus_plugin`: that plugin's public
+  Why a Tilde-owned NIF, not `membrane_opus_plugin`: that plugin's public
   interface is a Membrane pipeline element (it brings `membrane_core`,
   `bundlex` and `unifex`), its direct codec functions are private, and they
   do not expose the FEC, DTX and CBR settings above.

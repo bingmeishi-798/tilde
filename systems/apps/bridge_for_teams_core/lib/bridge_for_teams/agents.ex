@@ -575,7 +575,7 @@ defmodule BridgeForTeams.Agents do
   end
 
   @doc """
-  The stations of a project its Tasks can run on: its devices whose Comma
+  The stations of a project its Tasks can run on: its devices whose Tilde
   station takes Tasks (`capabilities.tasks` 2), each with the models its
   profiles enable per runtime (`task_models`), and whether the project's
   Cloud VM is enabled. Each station's `station` is "ready", or why it cannot

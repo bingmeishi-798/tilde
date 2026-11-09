@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskOrderValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,7 +12,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const order = "/v1/comma/groups/g/task-order";
+const order = "/v1/tilde/groups/g/task-order";
 
 function setup(host = new FakeHost()) {
   const core = startTestCore(host);
@@ -56,11 +56,11 @@ function task(id: string, status: string) {
 describe("a Group's Task-board arrangement", () => {
   it("puts the list's Tasks in board order: new ones first, then the bucket's order", async () => {
     const host = new FakeHost();
-    host.api.on("GET", "/v1/comma/workspaces", {
+    host.api.on("GET", "/v1/tilde/workspaces", {
       data: [{ group_id: "g", id: "w", name: "W", status: "ready" }],
     });
-    host.api.onStream("/v1/comma/groups/g/conversations/events");
-    host.api.on("GET", "/v1/comma/groups/g/conversations", {
+    host.api.onStream("/v1/tilde/groups/g/conversations/events");
+    host.api.on("GET", "/v1/tilde/groups/g/conversations", {
       data: [
         task("new", "running"),
         task("a", "running"),

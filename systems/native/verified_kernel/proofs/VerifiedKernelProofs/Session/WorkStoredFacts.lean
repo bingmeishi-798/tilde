@@ -9,12 +9,12 @@ set_option Elab.async false
 /-- A current object's decoded bytes and archive objects contain this work fact. -/
 def HotStore.work (store : HotStore) (objects : Objects) (key item : Term) : Prop :=
   ∃ etag bytes state, HotRead store key bytes etag ∧
-    ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state]) ∧
+    ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state]) ∧
     PhysicalIdentityFact objects state (.work item)
 
 theorem HotRead.work {store : HotStore} {objects : Objects} {key etag state item : Term} {bytes : ByteArray}
     (read : HotRead store key bytes etag)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state])) :
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state])) :
     store.work objects key item ↔ PhysicalIdentityFact objects state (.work item) := by
   constructor
   · rintro ⟨otherEtag, otherBytes, otherState, otherRead, otherDecode, present⟩
@@ -63,8 +63,8 @@ theorem HotStore.current_work {framing : CodecFraming} {objects : Objects} {stor
     {owner session bytes : ByteArray} {key etag state decodedState item : Term} {sealed : List Term}
     (history : PhysicalHistory framing objects owner session state sealed)
     (current : store.current key etag state)
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, state]) = .ok bytes)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, state]) = .ok bytes)
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent state decodedState)
     (present : PhysicalIdentityFact objects state (.work item)) : store.work objects key item := by
   obtain ⟨storedBytes, read, storedEncoding⟩ := current
@@ -78,7 +78,7 @@ theorem HotRead.snapshot_work {framing : CodecFraming} {objects : Objects} {stor
     {owner session bytes : ByteArray} {key etag state decodedState item : Term} {sealed : List Term}
     (history : PhysicalHistory framing objects owner session state sealed)
     (read : HotRead store key bytes etag)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent state decodedState)
     (present : store.work objects key item) : PhysicalIdentityFact objects state (.work item) :=
   (history.decode decoded codec).decode_physical codec.symm item ((read.work decoded).mp present)

@@ -9,27 +9,27 @@ import {
 describe("billing return deep links", () => {
   it("accepts only the exact channel scheme and billing return route", () => {
     expect(
-      parseBillingReturnUrl("comma-dev://billing/return?status=success", "comma-dev")
+      parseBillingReturnUrl("tilde-dev://billing/return?status=success", "tilde-dev")
     ).toEqual({
       status: "success",
-      url: "comma-dev://billing/return?status=success",
+      url: "tilde-dev://billing/return?status=success",
     });
     expect(
-      parseBillingReturnUrl("comma://billing/return?status=success", "comma-dev")
+      parseBillingReturnUrl("tilde://billing/return?status=success", "tilde-dev")
     ).toBeUndefined();
     expect(
-      parseBillingReturnUrl("comma-dev://plugins/return?status=success", "comma-dev")
+      parseBillingReturnUrl("tilde-dev://plugins/return?status=success", "tilde-dev")
     ).toBeUndefined();
     expect(
-      parseBillingReturnUrl("comma-dev://billing/return?status=unknown", "comma-dev")
+      parseBillingReturnUrl("tilde-dev://billing/return?status=unknown", "tilde-dev")
     ).toBeUndefined();
     expect(
-      parseBillingReturnUrl("comma-dev://billing/return?status=portal", "comma-dev")
+      parseBillingReturnUrl("tilde-dev://billing/return?status=portal", "tilde-dev")
     ).toMatchObject({ status: "portal" });
     expect(
       parseBillingReturnUrl(
-        "comma-dev://billing/return?status=subscription",
-        "comma-dev"
+        "tilde-dev://billing/return?status=subscription",
+        "tilde-dev"
       )
     ).toMatchObject({ status: "subscription" });
   });
@@ -37,8 +37,8 @@ describe("billing return deep links", () => {
   it("finds a billing return among second-instance arguments", () => {
     expect(
       findBillingReturnUrl(
-        ["/Applications/Comma Dev.app", "comma-dev://billing/return?status=cancel"],
-        "comma-dev"
+        ["/Applications/Tilde Dev.app", "tilde-dev://billing/return?status=cancel"],
+        "tilde-dev"
       )
     ).toMatchObject({ status: "cancel" });
     expect(billingSettingsRoute).toBe("/settings?category=usage-billing");

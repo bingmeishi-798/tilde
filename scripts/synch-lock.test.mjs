@@ -182,7 +182,7 @@ test("a lock still held when the wait runs out does not hold the job", async () 
   await new Promise((resolve) => gw.server.listen(0, "127.0.0.1", resolve));
   try {
     const { clones, env } = await fixture(root, gw.server.address().port, "locks");
-    gw.locks.set(`locks/comma-git/v1/${Buffer.from("fixture/repo").toString("hex")}/${env.GITHUB_SHA}.shallow.tar`, "elsewhere");
+    gw.locks.set(`locks/tilde-git/v1/${Buffer.from("fixture/repo").toString("hex")}/${env.GITHUB_SHA}.shallow.tar`, "elsewhere");
     const { stdout } = await run("bash", [checkout, "publish"], {
       cwd: clones[0],
       env: { ...env, SYNCH_LOCK_WAIT: "1" },

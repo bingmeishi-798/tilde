@@ -1,9 +1,9 @@
-import type { ChatInlineTask } from "@comma/chat-contract";
-import type { ChatMessage } from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
-import { TaskSummaryCard, taskStatusBucket } from "@comma/ui/components/task-workspace";
-import { TaskArchiveMenu } from "@comma/ui/components/task-workspace/TaskArchiveMenu";
-import { cx } from "@comma/ui/components/utils";
+import type { ChatInlineTask } from "@tilde/chat-contract";
+import type { ChatMessage } from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { TaskSummaryCard, taskStatusBucket } from "@tilde/ui/components/task-workspace";
+import { TaskArchiveMenu } from "@tilde/ui/components/task-workspace/TaskArchiveMenu";
+import { cx } from "@tilde/ui/components/utils";
 import {
   cloneElement,
   memo,
@@ -61,7 +61,7 @@ export const MessageTaskCards = memo(function MessageTaskCards({
   }, [id, message.parts]);
   if (!cards || !task) return null;
   return (
-    <div className="comma-chat-task-cards" data-testid="chat-task-cards">
+    <div className="tilde-chat-task-cards" data-testid="chat-task-cards">
       <MessageTaskCard
         cards={cards}
         groupId={groupId}
@@ -83,7 +83,7 @@ function MessageTaskCard({
   task: ChatInlineTask;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const adapter = useInlineTaskLinkAdapter();
   const conversationId = task.conversationId!;
   const canonical = useTaskSummary(groupId, conversationId);
@@ -130,7 +130,7 @@ function MessageTaskCard({
       {cloneElement(
         link as ReactElement<{ className?: string }>,
         {
-          className: cx("comma-chat-task-card", link.props.className),
+          className: cx("tilde-chat-task-card", link.props.className),
           "data-testid": `chat-task-card-${conversationId}`,
           children: (
             <>

@@ -2541,7 +2541,7 @@ defmodule SalixAgent.InternalSessionActor do
   end
 
   defp log_wait_extended(agent_id, session_id, wait, path) do
-    CommaLog.log("wait_timeout_extended", %{
+    TildeLog.log("wait_timeout_extended", %{
       agent_id: agent_id,
       session_id: session_id,
       wait_id: wait["wait_id"],
@@ -3525,7 +3525,7 @@ defmodule SalixAgent.InternalSessionActor do
             "identical background results in a row from #{tool}; ending model continuation"
         )
 
-        CommaLog.log("session_repeated_tool_result_parked", %{
+        TildeLog.log("session_repeated_tool_result_parked", %{
           agent_id: data.agent_id,
           session_id: pending.session_id,
           tool_name: tool,
@@ -3540,7 +3540,7 @@ defmodule SalixAgent.InternalSessionActor do
             "rounds on one input without fresh input; ending model continuation"
         )
 
-        CommaLog.log("session_input_round_budget_parked", %{
+        TildeLog.log("session_input_round_budget_parked", %{
           agent_id: data.agent_id,
           session_id: pending.session_id,
           rounds_since_fresh_input: rounds,

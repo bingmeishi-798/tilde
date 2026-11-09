@@ -1,21 +1,21 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import type { MeetingTaskReference } from "@comma/core/contract";
-import { getNativeBridge, type AudioCaptureRecording } from "@comma/native-bridge";
-import { toast } from "@comma/ui/components/toast";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { MeetingTaskReference } from "@tilde/core/contract";
+import { getNativeBridge, type AudioCaptureRecording } from "@tilde/native-bridge";
+import { toast } from "@tilde/ui/components/toast";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useContext, useRef, useState } from "react";
-import { CommaAuthContext } from "./auth-context";
+import { TildeAuthContext } from "./auth-context";
 import { openTaskTarget } from "./tasks/openTaskTarget";
 
 let revealSequence = 0;
 
 /** The card and both recording completion paths act on Main's saved target. */
 export function useRecordingFileActions() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // Composers also render in isolated previews without a route or session.
   const router = useRouter({ warn: false });
-  const productLease = useContext(CommaAuthContext)?.productLease;
+  const productLease = useContext(TildeAuthContext)?.productLease;
   const [pending, setPending] = useState<"reveal" | "open">();
   const [error, setError] = useState<string>();
   const busy = useRef(false);

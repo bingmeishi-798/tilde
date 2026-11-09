@@ -1,6 +1,6 @@
 defmodule SalixCalendar.LocalItems do
   @moduledoc """
-  Sole owner of Comma-local CalendarItem write persistence.
+  Sole owner of Tilde-local CalendarItem write persistence.
 
   Analogous to `SalixCalendar.SourceActor` for source items; `SalixCalendar.LocalStore`
   is the matching read-only helper.
@@ -73,7 +73,7 @@ defmodule SalixCalendar.LocalItems do
   # reduced to the 19-digit body space; a retried request yields the same id.
   defp item_id(creation_request_id) do
     body =
-      :crypto.hash(:sha256, "comma-local-item/v1\0" <> creation_request_id)
+      :crypto.hash(:sha256, "tilde-local-item/v1\0" <> creation_request_id)
       |> :binary.decode_unsigned()
       |> rem(@id_space)
       |> Integer.to_string()

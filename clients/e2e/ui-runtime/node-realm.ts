@@ -22,8 +22,8 @@ import type { AddressInfo } from "node:net";
 import { syncBuiltinESMExports } from "node:module";
 import { Readable } from "node:stream";
 import timers from "node:timers";
-import { testEpoch } from "@comma/test-utils/test-epoch";
-import type { RealmReport } from "@comma/test-utils/world/world";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
+import type { RealmReport } from "@tilde/test-utils/world/world";
 import {
   createTestUiRuntime,
   installTestUiHost,

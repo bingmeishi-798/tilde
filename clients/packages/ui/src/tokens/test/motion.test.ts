@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  commaReducedMotionAttribute,
+  tildeReducedMotionAttribute,
   cssTimeMs,
   isReducedMotionEnabled,
   loopEasing,
@@ -11,20 +11,20 @@ import {
 
 describe("reduced motion preference", () => {
   afterEach(() => {
-    document.documentElement.removeAttribute(commaReducedMotionAttribute);
+    document.documentElement.removeAttribute(tildeReducedMotionAttribute);
     vi.unstubAllGlobals();
   });
 
-  it("combines the system preference with Comma's manual setting", () => {
+  it("combines the system preference with Tilde's manual setting", () => {
     const matchMedia = vi.fn(() => ({ matches: false }));
     vi.stubGlobal("matchMedia", matchMedia);
 
     expect(isReducedMotionEnabled()).toBe(false);
 
-    document.documentElement.setAttribute(commaReducedMotionAttribute, "true");
+    document.documentElement.setAttribute(tildeReducedMotionAttribute, "true");
     expect(isReducedMotionEnabled()).toBe(true);
 
-    document.documentElement.setAttribute(commaReducedMotionAttribute, "false");
+    document.documentElement.setAttribute(tildeReducedMotionAttribute, "false");
     matchMedia.mockReturnValue({ matches: true });
     expect(isReducedMotionEnabled()).toBe(true);
   });
@@ -47,7 +47,7 @@ describe("reduced motion preference", () => {
     const onChange = vi.fn();
     const unsubscribe = subscribeToReducedMotion(onChange);
 
-    document.documentElement.setAttribute(commaReducedMotionAttribute, "true");
+    document.documentElement.setAttribute(tildeReducedMotionAttribute, "true");
     await vi.waitFor(() => expect(onChange).toHaveBeenCalledOnce());
 
     changeListeners.forEach((listener) => listener());

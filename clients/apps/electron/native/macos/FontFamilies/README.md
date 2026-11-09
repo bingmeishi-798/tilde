@@ -26,5 +26,5 @@ The full native build and the from-source start hook build this addon. A
 focused build is available with:
 
 ```sh
-pnpm --dir clients --filter @comma/electron exec node --import tsx scripts/build-native.ts --font-families-only
+pnpm --dir clients --filter @tilde/electron exec node --import tsx scripts/build-native.ts --font-families-only
 ```

@@ -1,6 +1,6 @@
-import { formatDate, messages, type CommaLocale } from "@comma/i18n";
-import type { ApplicationMenuCommand } from "@comma/native-bridge";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { formatDate, messages, type TildeLocale } from "@tilde/i18n";
+import type { ApplicationMenuCommand } from "@tilde/native-bridge";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   CommandPalette,
   CommandPaletteHighlight,
@@ -8,12 +8,12 @@ import {
   type CommandPaletteActiveChangeSource,
   type CommandPaletteGroup,
   type CommandPaletteItem,
-} from "@comma/ui/components/command-palette";
-import { appKeybindingKeycaps } from "@comma/ui/components/settings-shortcut";
-import { taskStatusIcon } from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/command-palette";
+import { appKeybindingKeycaps } from "@tilde/ui/components/settings-shortcut";
+import { taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useCall, type TaskSearchResult } from "@comma/core-client";
+import { useCall, type TaskSearchResult } from "@tilde/core-client";
 import {
   runApplicationMenuCommand,
   useEnabledApplicationMenuCommands,
@@ -24,7 +24,7 @@ import type { AppShortcutId } from "../shortcuts/appShortcutRegistry";
 import {
   useOptionalAppShortcutBinding,
   useOptionalAppShortcutBindings,
-} from "../shortcuts/commaAppShortcuts";
+} from "../shortcuts/tildeAppShortcuts";
 import { useWorkspaceTasks, type TaskViewModel } from "../tasks/useWorkspaceTasks";
 import { normalizeUnixTimestampMs } from "./normalizeUnixTimestampMs";
 import { TaskConversationPreview } from "./TaskConversationPreview";
@@ -44,7 +44,7 @@ const taskSearchMaxQueryCodepoints = 128;
 // The app commands the palette offers beside Tasks, in the order it lists them.
 // Search is the palette itself; history steps are left to the window bar.
 const paletteActions = [
-  { icon: "home", id: "go-comma-assistant" },
+  { icon: "home", id: "go-tilde-assistant" },
   { icon: "inbox", id: "go-inbox" },
   { icon: "tasks", id: "go-tasks" },
   { icon: "drive", id: "go-drive" },
@@ -54,7 +54,7 @@ const paletteActions = [
   { icon: "layout-right", id: "toggle-right-sidebar" },
 ] as const satisfies readonly { icon: AppIconName; id: AppShortcutId }[];
 
-type Message = (inputs?: undefined, options?: { locale?: CommaLocale }) => string;
+type Message = (inputs?: undefined, options?: { locale?: TildeLocale }) => string;
 
 // The application menu's commands the palette offers after those, in this
 // order, each while a mounted surface has it enabled (the desktop app's menu:
@@ -226,7 +226,7 @@ function highlightedText(
 
 function taskUpdatedAt(
   updatedAt: number | undefined,
-  locale: ReturnType<typeof useCommaLocale>
+  locale: ReturnType<typeof useTildeLocale>
 ) {
   if (!updatedAt || !Number.isFinite(updatedAt)) return undefined;
   const milliseconds = normalizeUnixTimestampMs(updatedAt);
@@ -257,8 +257,8 @@ export function AppCommandPalette({
   /** Runs an app command; without it the palette offers only Tasks. */
   runShortcut?: (id: AppShortcutId) => void;
 }) {
-  const locale = useCommaLocale();
-  const m = useCommaMessages();
+  const locale = useTildeLocale();
+  const m = useTildeMessages();
   const navigate = useNavigate();
   const searchShortcut = useOptionalAppShortcutBinding("go-search");
   const searchShortcutKeycaps = appKeybindingKeycaps(searchShortcut);

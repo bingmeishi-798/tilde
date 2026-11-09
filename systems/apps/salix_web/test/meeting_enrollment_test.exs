@@ -81,7 +81,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     ])
 
     stub_calendars([
-      %{"id" => "cal-comma", "summary" => "Comma Event"},
+      %{"id" => "cal-tilde", "summary" => "Tilde Event"},
       %{"id" => "me@x", "summary" => "me@x", "primary" => true}
     ])
 
@@ -92,7 +92,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
              MeetingEnrollment.resolve(%{
                "connect_id" => "slack-primary",
                "channel" => "#botarena",
-               "calendars" => ["Comma Event"]
+               "calendars" => ["Tilde Event"]
              })
 
     assert resolved["tenant_id"] == context.tenant_id
@@ -106,7 +106,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     assert [
              %{
                "account_id" => "ca-cal",
-               "calendar_id" => "cal-comma",
+               "calendar_id" => "cal-tilde",
                "source_id" => source_id
              }
            ] = resolved["calendars"]
@@ -128,7 +128,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
       account("ca-cal", context.group_id, "ACTIVE", "googlecalendar")
     ])
 
-    stub_calendars([%{"id" => "cal-comma", "summary" => "Comma Event"}])
+    stub_calendars([%{"id" => "cal-tilde", "summary" => "Tilde Event"}])
     stub_channels([%{"id" => "C0BOTARENA", "name" => "botarena", "is_member" => true}])
     stub_source_lifecycle(context.group_id, "ca-cal")
 
@@ -137,9 +137,9 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     assert {:ok, policy} = MeetingCalendarPolicy.get(agent_id, "slack-primary")
     assert policy["connect_id"] == "slack-primary"
     assert policy["connected_account_ids"] == ["ca-cal"]
-    assert policy["calendar_ids"] == ["cal-comma"]
+    assert policy["calendar_ids"] == ["cal-tilde"]
     assert Ids.valid_calendar_id?(policy["meeting_calendar_id"])
-    assert policy["watched_calendars"] == ["Comma Event"]
+    assert policy["watched_calendars"] == ["Tilde Event"]
     assert policy["mode"] == "join"
     assert policy["channel"] == "#botarena"
     assert policy["channel_id"] == "C0BOTARENA"
@@ -189,11 +189,11 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     ])
 
     stub_calendars([
-      %{"id" => "a", "summary" => "Comma Event"},
-      %{"id" => "b", "summary" => "Comma Event"}
+      %{"id" => "a", "summary" => "Tilde Event"},
+      %{"id" => "b", "summary" => "Tilde Event"}
     ])
 
-    assert {:error, {:calendar_ambiguous, "Comma Event"}} = MeetingEnrollment.resolve(entry())
+    assert {:error, {:calendar_ambiguous, "Tilde Event"}} = MeetingEnrollment.resolve(entry())
   end
 
   for {label, channel, expected} <- [
@@ -215,7 +215,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     ])
 
     stub_calendars([
-      %{"id" => "cal-comma", "summary" => "Comma Event"},
+      %{"id" => "cal-tilde", "summary" => "Tilde Event"},
       %{"id" => "cal-company", "summary" => "Company"}
     ])
 
@@ -226,8 +226,8 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
                "connect_id" => "feishu-primary",
                "mode" => "notify",
                "chat_id" => "oc_team",
-               "calendars" => ["Comma Event", "Company"],
-               "create_calendar" => "Comma Event",
+               "calendars" => ["Tilde Event", "Company"],
+               "create_calendar" => "Tilde Event",
                "mentions" => %{"mode" => "all", "users" => []}
              })
 
@@ -240,8 +240,8 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     assert resolved["mentions"] == %{"mode" => "all", "users" => []}
     assert Ids.valid_calendar_id?(resolved["calendar_id"])
     assert Enum.all?(resolved["calendars"], &Ids.valid_calendar_source_id?(&1["source_id"]))
-    assert resolved["create_calendar"]["name"] == "Comma Event"
-    assert resolved["create_calendar"]["calendar_id"] == "cal-comma"
+    assert resolved["create_calendar"]["name"] == "Tilde Event"
+    assert resolved["create_calendar"]["calendar_id"] == "cal-tilde"
     assert Ids.valid_calendar_source_id?(resolved["create_calendar"]["source_id"])
   end
 
@@ -253,7 +253,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     ])
 
     stub_calendars([
-      %{"id" => "cal-comma", "summary" => "Comma Event"},
+      %{"id" => "cal-tilde", "summary" => "Tilde Event"},
       %{"id" => "cal-company", "summary" => "Company"}
     ])
 
@@ -264,8 +264,8 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
                "connect_id" => "lark-primary",
                "mode" => "notify",
                "chat_id" => "oc_team",
-               "calendars" => ["Comma Event", "Company"],
-               "create_calendar" => "Comma Event",
+               "calendars" => ["Tilde Event", "Company"],
+               "create_calendar" => "Tilde Event",
                "mentions" => %{"mode" => "all", "users" => []}
              })
 
@@ -278,8 +278,8 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     assert resolved["mentions"] == %{"mode" => "all", "users" => []}
     assert Ids.valid_calendar_id?(resolved["calendar_id"])
     assert Enum.all?(resolved["calendars"], &Ids.valid_calendar_source_id?(&1["source_id"]))
-    assert resolved["create_calendar"]["name"] == "Comma Event"
-    assert resolved["create_calendar"]["calendar_id"] == "cal-comma"
+    assert resolved["create_calendar"]["name"] == "Tilde Event"
+    assert resolved["create_calendar"]["calendar_id"] == "cal-tilde"
     assert Ids.valid_calendar_source_id?(resolved["create_calendar"]["source_id"])
 
     # The durable enrollment proof keeps the Lark target, and the policy reads it.
@@ -287,8 +287,8 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
       "connect_id" => "lark-primary",
       "mode" => "notify",
       "chat_id" => "oc_team",
-      "calendars" => ["Comma Event", "Company"],
-      "create_calendar" => "Comma Event",
+      "calendars" => ["Tilde Event", "Company"],
+      "create_calendar" => "Tilde Event",
       "mentions" => %{"mode" => "all", "users" => []}
     }
 
@@ -298,7 +298,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     assert {:ok, evidence} = MeetingCalendarPolicy.get(agent_id, "lark-primary")
     assert evidence["mode"] == "notify"
     assert evidence["chat_id"] == "oc_team"
-    assert evidence["calendar_name"] == "Comma Event"
+    assert evidence["calendar_name"] == "Tilde Event"
     assert evidence["readiness"] == "ACTIVE"
   end
 
@@ -340,7 +340,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
       }
     )
 
-    entry = feishu_entry(["Comma Event"], "Comma Event")
+    entry = feishu_entry(["Tilde Event"], "Tilde Event")
     SystemsRuntime.put_env(:salix_meet, :calendar_autojoin_channels, [entry])
 
     expected =
@@ -453,7 +453,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
     do: %{
       "connect_id" => "slack-primary",
       "channel" => "#botarena",
-      "calendars" => ["Comma Event"]
+      "calendars" => ["Tilde Event"]
     }
 
   defp feishu_entry(calendars, create_calendar),
@@ -639,7 +639,7 @@ defmodule Salix.Bindings.MeetingEnrollmentTest do
         "status" => 200,
         "data" => %{
           "id" => URI.decode(calendar_id),
-          "summary" => "Comma Event",
+          "summary" => "Tilde Event",
           "timeZone" => "UTC"
         }
       }

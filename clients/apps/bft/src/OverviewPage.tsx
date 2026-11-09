@@ -1,10 +1,10 @@
-import { Button } from "@comma/ui/components/Button";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ChevronRightSmallIcon,
   ExclamationTriangleIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/icons";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useState } from "react";
 import type {
   BftOnboarding,

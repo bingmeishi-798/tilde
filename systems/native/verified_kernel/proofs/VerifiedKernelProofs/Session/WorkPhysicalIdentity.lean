@@ -47,7 +47,7 @@ theorem loaded_duplicate_physical {resident : Option Term}
     {bytes source : ByteArray} {observations sealed live : List Term}
     {durable : HotSnapshots} {objects : Objects}
     (durableSnapshot : durable key etag snapshot)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, snapshot]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, snapshot]))
     (ready : QueueReady snapshot) (messages : snapshot.get (a "messages") = list live)
     (header : LedgerHeader snapshot) (supported : LedgerSupported snapshot sealed)
     (backed : SealedImagesBacked objects snapshot sealed)

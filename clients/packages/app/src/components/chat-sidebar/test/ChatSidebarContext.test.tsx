@@ -1,5 +1,5 @@
-import { act, renderHook } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
@@ -56,7 +56,7 @@ const tabCases: {
       sidebar.openCodingChanges(host, {
         workspaceId: host.workspaceId,
         taskId: "child",
-        branch: "comma/abc",
+        branch: "tilde/abc",
       }),
     close: (sidebar) =>
       sidebar.closeChangesPage(host, sidebar.activeSession!.changesPages![0]!.id),

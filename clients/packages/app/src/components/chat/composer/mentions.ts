@@ -1,4 +1,4 @@
-import type { CommaSkill } from "@comma/core/api-schemas";
+import type { TildeSkill } from "@tilde/core/api-schemas";
 
 export type MentionTrigger = {
   query: string;
@@ -28,7 +28,7 @@ export function detectMentionTrigger(
 
 export function filterSkills(
   query: string,
-  skills: CommaSkill[],
+  skills: TildeSkill[],
   excludedLocations: Set<string>
 ) {
   const normalizedQuery = query.trim().toLowerCase();
@@ -36,7 +36,7 @@ export function filterSkills(
   return skills
     .map((skill, index) => ({ index, rank: skillRank(skill, normalizedQuery), skill }))
     .filter(
-      (entry): entry is { index: number; rank: number; skill: CommaSkill } =>
+      (entry): entry is { index: number; rank: number; skill: TildeSkill } =>
         entry.rank !== undefined && !excludedLocations.has(entry.skill.location)
     )
     .toSorted((a, b) => (a.rank === b.rank ? a.index - b.index : a.rank - b.rank))
@@ -48,7 +48,7 @@ export function insertMention(
   text: string,
   trigger: MentionTrigger,
   caret: number,
-  skill: CommaSkill
+  skill: TildeSkill
 ) {
   const inserted = `/${skill.skill_id} `;
   const nextText = text.slice(0, trigger.start) + inserted + text.slice(caret);
@@ -59,7 +59,7 @@ export function insertMention(
   };
 }
 
-export function deriveMentionedSkills(text: string, skills: CommaSkill[]) {
+export function deriveMentionedSkills(text: string, skills: TildeSkill[]) {
   const byId = new Map(skills.map((skill) => [skill.skill_id.toLowerCase(), skill]));
   const seen = new Set<string>();
   const selected: { location: string }[] = [];
@@ -81,7 +81,7 @@ export function deriveMentionedSkills(text: string, skills: CommaSkill[]) {
   return selected;
 }
 
-function skillRank(skill: CommaSkill, query: string) {
+function skillRank(skill: TildeSkill, query: string) {
   if (!query) {
     return 0;
   }

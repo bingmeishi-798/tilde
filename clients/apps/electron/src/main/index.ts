@@ -3,9 +3,9 @@ import { advanceTestClocks, ManualMainClock } from "./test-clock";
 import { isAuthorizationReturnUrl } from "./authorization-return";
 import { installApplicationMenu } from "./application-menu";
 import { applicationMenuProvider } from "./application-menu-provider";
-import { applicationMenuCommandEvent } from "@comma/native-bridge";
-import { OpenCommaShortcut } from "./open-comma-shortcut";
-import { sitePermissionMenuChangedEvent } from "@comma/native-bridge";
+import { applicationMenuCommandEvent } from "@tilde/native-bridge";
+import { OpenTildeShortcut } from "./open-tilde-shortcut";
+import { sitePermissionMenuChangedEvent } from "@tilde/native-bridge";
 import { SitePermissionMenuWindow } from "./site-permission-menu-window";
 import { createSitePermissionPlatform } from "./modules/browser-sidebar/site-permissions-platform";
 import { existsSync, readFileSync } from "node:fs";
@@ -35,8 +35,8 @@ import {
   type Rectangle,
 } from "electron";
 import log from "electron-log/main";
-import type { ConnectorConfig, SystemNotificationsStatus } from "@comma/native-bridge";
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import type { ConnectorConfig, SystemNotificationsStatus } from "@tilde/native-bridge";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 import {
   notchHostEvent,
   onboardingHandoffEvent,
@@ -44,7 +44,7 @@ import {
   surfacesWindowFullScreenChangedEvent,
   surfacesWindowMaximizedChangedEvent,
   surfacesWindowResizeSettledEvent,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   ConnectorService,
   resolveComputerUseHelperApp,
@@ -87,7 +87,7 @@ import type { ManagedWindowBinding } from "./managed-window";
 import type { ElectronE2eStartHookEnv } from "./e2e-start-hooks";
 import { bindRecorderClientVisibility } from "./recorder-client-visibility";
 import { MeetingRecorderWindow } from "./meeting-recorder-window";
-import type { MeetingRecorderValue } from "@comma/core/contract";
+import type { MeetingRecorderValue } from "@tilde/core/contract";
 import { initializeElectronMainI18n } from "./main-locale";
 import { readStoredLocalePreference } from "./app-preferences";
 import { WebContentsRegistry, createSenderPolicy } from "./modules/ipc";
@@ -138,10 +138,10 @@ import {
   installDynamicUiNetworkSecurity,
   installWindowSecurity,
 } from "./security";
-import { bootstrapCommaElectronRuntime } from "./runtime-bootstrap";
+import { bootstrapTildeElectronRuntime } from "./runtime-bootstrap";
 import {
-  createCommaStatusTray,
-  createCommaStatusTrayIcon,
+  createTildeStatusTray,
+  createTildeStatusTrayIcon,
   electronStatusTrayHost,
   fallbackStatusTrayHost,
   helperStatusTrayHost,
@@ -168,7 +168,7 @@ import { readMacOutputVolume } from "./output-volume";
 import { getCurrentNativeSessionAdmission } from "./modules/session/native-session-admission";
 import { installWindowViewportSync } from "./window-viewport-sync";
 import { OpaqueWindowBackgroundController } from "./window-background";
-import { applyCommaDockVisibility } from "./dock-visibility";
+import { applyTildeDockVisibility } from "./dock-visibility";
 import { openOrCreateMainWindow } from "./open-main-window";
 import { createElectronMessageNotificationsPlatform } from "./message-notifications-platform";
 import { configureElectronAboutPanel, getElectronDisplayVersion } from "../app-version";
@@ -186,7 +186,7 @@ const {
   e2eHooks,
   paths: runtimePaths,
   releaseConfig,
-} = bootstrapCommaElectronRuntime();
+} = bootstrapTildeElectronRuntime();
 registerPrivilegedSchemes();
 const displayVersion = getElectronDisplayVersion({
   flavor: releaseConfig.flavor,
@@ -224,13 +224,13 @@ const notch = new NotchService({ clock: mainClock, locale: () => electronMainLoc
 const opaqueWindowBackgrounds = new OpaqueWindowBackgroundController(
   nativeTheme.shouldUseDarkColors
 );
-let electronMainLocale: CommaLocale = baseLocale;
+let electronMainLocale: TildeLocale = baseLocale;
 const authApiBaseUrl = e2eHooks.apiBaseUrl ?? releaseConfig.apiBaseUrl;
 const startupSession = resolveElectronStartupSession({
   apiBaseUrl: authApiBaseUrl,
   defaultFilePath:
     releaseConfig.flavor === "dev" && process.env.NODE_ENV !== "test"
-      ? join(app.getAppPath(), "../../../.local/comma-dev-session.json")
+      ? join(app.getAppPath(), "../../../.local/tilde-dev-session.json")
       : undefined,
   isPackaged: app.isPackaged,
 });
@@ -296,7 +296,7 @@ let runtimeWorkbenchWindow: BrowserWindow | undefined;
 let meetingRecorderWindow: MeetingRecorderWindow | undefined;
 /** The client core's meeting recorder as it last said it. */
 let meetingRecorderState: MeetingRecorderValue | undefined;
-let statusTray: ReturnType<typeof createCommaStatusTray> | undefined;
+let statusTray: ReturnType<typeof createTildeStatusTray> | undefined;
 let statusTrayContent: StatusTrayContent = { inProgressTasks: [] };
 let fontFamiliesAddon: FontFamiliesAddon | undefined;
 let statusTrayInteractionsEnabled = false;
@@ -324,14 +324,12 @@ function resolveWindowIconPath() {
 }
 
 function resolveStatusTrayIconPath() {
-  // The template glyph is macOS's menu bar mark, black for the system to tint:
-  // a Windows or Linux tray shows it as it is, all but invisible on a dark
-  // taskbar. There the app's own colour icon reads on either.
-  if (process.platform !== "darwin") return resolveWindowIconPath();
+  // macOS tints its template. Windows and Linux display the compact color mark.
+  const icon = process.platform === "darwin" ? "TildeTemplate.png" : "TildeTray.png";
   if (app.isPackaged) {
-    return join(process.resourcesPath, "CommaTemplate.png");
+    return join(process.resourcesPath, icon);
   }
-  return resolve(__dirname, "../../build/icons/tray/CommaTemplate.png");
+  return resolve(__dirname, "../../build/icons/tray", icon);
 }
 
 /**
@@ -401,7 +399,7 @@ function createStatusTrayHost(toolTip: string, reinstall: () => void): StatusTra
       buildMenu: (template) => Menu.buildFromTemplate(template),
       createTray: () =>
         new Tray(
-          createCommaStatusTrayIcon({
+          createTildeStatusTrayIcon({
             iconPath: resolveStatusTrayIconPath(),
             nativeImage,
             platform: process.platform,
@@ -443,7 +441,7 @@ function createStatusTrayHost(toolTip: string, reinstall: () => void): StatusTra
 
 function installStatusTray() {
   if (statusTray) return;
-  const installedTray = createCommaStatusTray({
+  const installedTray = createTildeStatusTray({
     clock: mainClock,
     content: statusTrayContent,
     createHost: createStatusTrayHost,
@@ -464,7 +462,7 @@ function installStatusTray() {
     if (closingMainServices || statusTray !== installedTray) return;
     requestOpenMainApp();
   }).catch((error: unknown) => {
-    log.error(`status tray Open Comma e2e hook failed: ${errorMessage(error)}`);
+    log.error(`status tray Open Tilde e2e hook failed: ${errorMessage(error)}`);
   });
 }
 
@@ -505,7 +503,7 @@ async function onboardingPendingAtLaunch(context: ElectronMainContext) {
 
 function requestOpenMainApp() {
   if (!mainWindowInteractionsEnabled) return;
-  // While the first-launch onboarding holds the main window, opening Comma
+  // While the first-launch onboarding holds the main window, opening Tilde
   // (the Dock, the shortcut, the status item) brings the onboarding forward,
   // or shows the main window when no onboarding window is open.
   if (mainWindowOnboardingHold.openRequested()) return;
@@ -660,7 +658,7 @@ function resetStatusTrayInteractions() {
 async function setDockVisible(visible: boolean) {
   if (!visible) await awaitElectronE2eDockUpdateRelease(e2eHooks);
   if (process.platform !== "darwin" || !app.dock) return;
-  await applyCommaDockVisibility({
+  await applyTildeDockVisibility({
     dock: app.dock,
     visible,
   });
@@ -668,6 +666,15 @@ async function setDockVisible(visible: boolean) {
 
 function operatingSystem() {
   return e2eHooks.operatingSystem ?? getOperatingSystem();
+}
+
+/** The microphone helper beside the packaged resources, or in the build's native output. */
+function microphoneHelperPath(isPackaged: boolean, appPath: string) {
+  const parts = process.platform === "win32" ? ["win32", process.arch] : ["macos"];
+  const name = process.platform === "win32" ? "MicCaptureHost.exe" : "MicCaptureHost";
+  return isPackaged
+    ? join(process.resourcesPath, "native", ...parts, name)
+    : join(appPath, "dist", "native", ...parts, name);
 }
 
 function readLaunchAtLogin(): LaunchAtLoginReadback {
@@ -688,8 +695,8 @@ function readLaunchAtLogin(): LaunchAtLoginReadback {
   return resolveLaunchAtLoginReadback(os, app.getLoginItemSettings());
 }
 
-// Whether the OS will show Comma's notifications. macOS answers through its
-// authorization status (an in-process query, so it is Comma's own status, not a
+// Whether the OS will show Tilde's notifications. macOS answers through its
+// authorization status (an in-process query, so it is Tilde's own status, not a
 // helper's); elsewhere support itself is the only thing the platform reports.
 const notificationAuthorization = loadNotificationAuthorizationAddon({
   isPackaged: app.isPackaged,
@@ -751,7 +758,7 @@ async function authorizeSystemNotifications(): Promise<boolean> {
       // every other checkout, an unsigned package shares its id with the
       // installed app — and would refuse the banner the same way.
       log.warn(
-        "[notification-authorization] the OS left the authorization request undecided without prompting; this build cannot post notifications — run the packaged, signed Comma"
+        "[notification-authorization] the OS left the authorization request undecided without prompting; this build cannot post notifications — run the packaged, signed Tilde"
       );
       return false;
     case "unavailable":
@@ -856,7 +863,7 @@ async function createWindow({
     mainWindow.on("closed", () => {
       if (primaryWindow === mainWindow) primaryWindow = undefined;
     });
-    // Activating Comma lands on this window; an open onboarding moves back above it.
+    // Activating Tilde lands on this window; an open onboarding moves back above it.
     mainWindow.on("focus", () => onboardingWindow.mainWindowFocused());
   }
 
@@ -994,10 +1001,10 @@ function createOnboardingWindowPresenter() {
     },
     onWindowChanged: (state) => {
       appContext?.nativeEventBus.emit(onboardingWindowChangedEvent, state);
-      // The onboarding's last step teaches the Open Comma shortcut: while it is
+      // The onboarding's last step teaches the Open Tilde shortcut: while it is
       // open the keys reach its page.
-      if (!openCommaShortcut.setSuspended(state.open)) {
-        log.warn("the Open Comma shortcut was taken during the onboarding");
+      if (!openTildeShortcut.setSuspended(state.open)) {
+        log.warn("the Open Tilde shortcut was taken during the onboarding");
       }
       // The onboarding comes before the product; once it is over, finished or
       // closed, the product comes up.
@@ -1013,8 +1020,8 @@ function createOnboardingWindowPresenter() {
 }
 
 /**
- * Comma is the active app while one of its windows has focus (Electron reports
- * app activation only on macOS). Focus moving between Comma's own windows blurs
+ * Tilde is the active app while one of its windows has focus (Electron reports
+ * app activation only on macOS). Focus moving between Tilde's own windows blurs
  * one before it focuses the other, so the answer is read once both happened.
  */
 function followWindowFocus(listener: (active: boolean) => void) {
@@ -1095,28 +1102,28 @@ type LegacyIpcDeps = {
 };
 
 function registerLegacyIpc(deps: LegacyIpcDeps) {
-  ipcMain.handle("comma:connector:status", (event) => {
-    requireLegacyMainWindowSender(event, "comma:connector:status", deps);
+  ipcMain.handle("tilde:connector:status", (event) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:status", deps);
     return connector.status();
   });
-  ipcMain.handle("comma:connector:configure", (event, config) => {
-    requireLegacyMainWindowSender(event, "comma:connector:configure", deps);
+  ipcMain.handle("tilde:connector:configure", (event, config) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:configure", deps);
     return connector.configure(config as ConnectorConfig);
   });
-  ipcMain.handle("comma:connector:start", (event, config) => {
-    requireLegacyMainWindowSender(event, "comma:connector:start", deps);
+  ipcMain.handle("tilde:connector:start", (event, config) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:start", deps);
     return connector.start(config as ConnectorConfig | undefined);
   });
-  ipcMain.handle("comma:connector:stop", (event) => {
-    requireLegacyMainWindowSender(event, "comma:connector:stop", deps);
+  ipcMain.handle("tilde:connector:stop", (event) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:stop", deps);
     return connector.stop();
   });
-  ipcMain.handle("comma:connector:restart", (event, config) => {
-    requireLegacyMainWindowSender(event, "comma:connector:restart", deps);
+  ipcMain.handle("tilde:connector:restart", (event, config) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:restart", deps);
     return connector.restart(config as ConnectorConfig | undefined);
   });
-  ipcMain.handle("comma:connector:uninstall", (event) => {
-    requireLegacyMainWindowSender(event, "comma:connector:uninstall", deps);
+  ipcMain.handle("tilde:connector:uninstall", (event) => {
+    requireLegacyMainWindowSender(event, "tilde:connector:uninstall", deps);
     return connector.uninstall();
   });
 }
@@ -1163,13 +1170,13 @@ function ensureMeetingRecorderWindow() {
   return meetingRecorderWindow;
 }
 
-const openCommaShortcut = new OpenCommaShortcut(globalShortcut, requestOpenMainApp);
+const openTildeShortcut = new OpenTildeShortcut(globalShortcut, requestOpenMainApp);
 // Quick Chat set to a chord: it listens as after the menu-bar row.
-const quickChatShortcut = new OpenCommaShortcut(globalShortcut, () => {
+const quickChatShortcut = new OpenTildeShortcut(globalShortcut, () => {
   appContext?.startQuickChat();
 });
 app.on("will-quit", () => {
-  openCommaShortcut.dispose();
+  openTildeShortcut.dispose();
   quickChatShortcut.dispose();
   statusMenu.dispose();
 });
@@ -1209,7 +1216,7 @@ async function createElectronMainContext() {
         : releaseConfig.appBundleId,
     // Main applies native effects and publishes from one preferences queue.
     appPreferencesPlatform: {
-      setOpenCommaShortcut: (shortcut) => openCommaShortcut.set(shortcut),
+      setOpenTildeShortcut: (shortcut) => openTildeShortcut.set(shortcut),
       setQuickChatShortcut: (shortcut) => quickChatShortcut.set(shortcut),
       authorizeSystemNotifications,
       getLaunchAtLogin: readLaunchAtLogin,
@@ -1297,7 +1304,7 @@ async function createElectronMainContext() {
         title: "Resume meeting",
         message: `Continue the previous ${name} meeting?`,
         detail:
-          "Comma restarted. Resume its existing Task, or create a Task for a new meeting.",
+          "Tilde restarted. Resume its existing Task, or create a Task for a new meeting.",
         buttons: ["Resume this meeting", "New meeting"],
         defaultId: 0,
         cancelId: 1,
@@ -1338,7 +1345,7 @@ async function createElectronMainContext() {
               window.webContents.id
             )
           : undefined;
-        // Only Comma app windows mount a toast stack.
+        // Only Tilde app windows mount a toast stack.
         return registration?.role === "main-window" ? registration.id : undefined;
       },
       onFocusChanged: (listener) => {
@@ -1418,7 +1425,7 @@ async function createElectronMainContext() {
         ? createElectronE2eUpdateFeed()
         : velopackUpdateFeed
     ),
-    legacyTasksDatabasePath: join(app.getPath("userData"), "comma.sqlite"),
+    legacyTasksDatabasePath: join(app.getPath("userData"), "tilde.sqlite"),
     localFileIndexRoot: join(app.getPath("userData"), "local-file-index"),
     logger: log,
     nativeAudioLogger: log,
@@ -1594,9 +1601,7 @@ async function createElectronMainContext() {
     ...(process.env.NODE_ENV === "test"
       ? { loadMeetingPresenceNative: async () => undefined }
       : {}),
-    microphoneHostPath: app.isPackaged
-      ? join(process.resourcesPath, "native", "macos", "MicCaptureHost")
-      : join(app.getAppPath(), "dist", "native", "macos", "MicCaptureHost"),
+    microphoneHostPath: microphoneHelperPath(app.isPackaged, app.getAppPath()),
     // Quick Chat watches ⌘ and takes the microphone on the machine running the
     // suite, so launched test apps run without it.
     ...(process.env.NODE_ENV === "test"
@@ -1837,7 +1842,7 @@ async function startMainServices(kept?: NonNullable<typeof primaryWindowLaunch>)
 function registerBillingReturnProtocol() {
   // Packaged apps own their URL scheme through CFBundleURLTypes. In development,
   // registering the bare Electron.app makes macOS open Electron's welcome page
-  // without Comma's project path. `pnpm dev:protocol` installs a tiny environment-
+  // without Tilde's project path. `pnpm dev:protocol` installs a tiny environment-
   // specific bridge app that forwards the URL to this single-instance process.
   if (!process.defaultApp) {
     app.setAsDefaultProtocolClient(releaseConfig.urlScheme);
@@ -2016,13 +2021,13 @@ async function stopMainServices({
 /**
  * Main's own process-wide services back to how a launch finds them, and what the preferences did to this Mac taken
  * back, as a new install has none of it: the Notch's host and scene, the station and its data, the login item, the lid sleep guard, the menu-bar item's content and a suspended
- * Open Comma shortcut. The services
+ * Open Tilde shortcut. The services
  * started next apply the new install's preferences (the dock, the menu-bar item, the shortcut).
  */
 async function resetProcessServices(keptAwake: boolean) {
   notch.reset();
   await station.reset();
-  openCommaShortcut.setSuspended(false);
+  openTildeShortcut.setSuspended(false);
   statusTrayContent = {
     inProgressTasks: [],
     settingsAccelerator: statusTrayContent.settingsAccelerator,
@@ -2031,7 +2036,7 @@ async function resetProcessServices(keptAwake: boolean) {
   if (keptAwake) await lidSleepGuard.set(false);
 }
 
-/** The start hooks a shared e2e app's next reset takes (`commaE2eCore.reset`); none outside e2e. */
+/** The start hooks a shared e2e app's next reset takes (`tildeE2eCore.reset`); none outside e2e. */
 let nextStartHooks: ElectronE2eStartHookEnv | undefined;
 
 /** The reset under way, if one is (`resetMain`). */

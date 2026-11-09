@@ -8,7 +8,7 @@ defmodule SalixAnalytics.AgentPhaseEventTest do
     source: "salix_agent.phase",
     source_key: "round-1:prepare",
     entrypoint: "agent_phase",
-    surface: "comma",
+    surface: "tilde",
     tenant_id: "t1",
     group_id: "g1",
     actor_type: "user",

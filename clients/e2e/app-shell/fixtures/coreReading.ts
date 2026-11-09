@@ -8,8 +8,8 @@ import {
   type ChatAssistantDraft,
   type ChatMessage,
   type ConversationChannelState,
-} from "@comma/core/chat";
-import { draftMarkdown } from "@comma/core/markdown";
+} from "@tilde/core/chat";
+import { draftMarkdown } from "@tilde/core/markdown";
 
 const readMessages = new WeakMap<ChatMessage, ChatMessage>();
 

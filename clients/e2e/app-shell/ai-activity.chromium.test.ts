@@ -68,7 +68,7 @@ async function readShimmerFallback(page: Page) {
         !glyphsAreTransparent &&
         !foregroundIsTransparent,
       rootReducedMotion: document.documentElement.getAttribute(
-        "data-comma-reduced-motion"
+        "data-tilde-reduced-motion"
       ),
       textFillColor: style.webkitTextFillColor,
       visibility: style.visibility,
@@ -85,12 +85,12 @@ test("AI activity keeps keyboard focus visible and collapsed details inert", asy
   const fixture = page.getByTestId("ai-activity-fixture");
   const activity = fixture.locator('[data-slot="ai-activity"]').first();
   const disclosure = activity.getByRole("button", { name: "Thinking" });
-  const text = activity.locator(".comma-ai-activity-text");
-  const panelShell = activity.locator(".comma-ai-activity-panel-shell");
-  const summaryShell = activity.locator(".comma-ai-activity-summary-shell");
+  const text = activity.locator(".tilde-ai-activity-text");
+  const panelShell = activity.locator(".tilde-ai-activity-panel-shell");
+  const summaryShell = activity.locator(".tilde-ai-activity-summary-shell");
 
   await expect(disclosure).toBeVisible();
-  await expect(text.locator(".comma-ai-activity-text-layer")).toHaveCount(1);
+  await expect(text.locator(".tilde-ai-activity-text-layer")).toHaveCount(1);
   const shimmer = text.locator('[data-shimmer="true"]');
   await expect(shimmer).toHaveText("Thinking");
   const initialShimmerTime = await shimmer.evaluate((element) => {
@@ -156,7 +156,7 @@ test("AI activity keeps keyboard focus visible and collapsed details inert", asy
   ).toBeVisible();
   await expect(fixture.locator("code")).toHaveText("1-compressed.mp4");
   const fontSizes = await fixture.evaluate((element) => ({
-    activity: getComputedStyle(element.querySelector(".comma-ai-activity")!).fontSize,
+    activity: getComputedStyle(element.querySelector(".tilde-ai-activity")!).fontSize,
     markdown: getComputedStyle(element.querySelector(".markdown-renderer")!).fontSize,
   }));
   expect(fontSizes.activity).toBe(fontSizes.markdown);
@@ -237,17 +237,17 @@ test("AI activity reveals Thought history downward from the summary edge", async
       '[data-slot="ai-activity"]'
     );
     const summary = activityRoot?.querySelector<HTMLElement>(
-      ".comma-ai-activity-summary-shell"
+      ".tilde-ai-activity-summary-shell"
     );
     const shell = activityRoot?.querySelector<HTMLElement>(
-      ".comma-ai-activity-panel-shell"
+      ".tilde-ai-activity-panel-shell"
     );
     const wrapper = activityRoot?.querySelector<HTMLElement>(
       ".collapse-content-wrapper"
     );
     const content = activityRoot?.querySelector<HTMLElement>(".collapse-content");
     const firstRow = activityRoot?.querySelector<HTMLElement>(
-      ".comma-ai-activity-event"
+      ".tilde-ai-activity-event"
     );
     if (!activityRoot || !summary || !shell || !wrapper || !content || !firstRow) {
       throw new Error("Thought disclosure geometry is unavailable.");
@@ -389,7 +389,7 @@ test("AI activity shows eight history rows before scrolling", async ({ page }) =
 
   const history = page.getByTestId("long-history");
   const viewport = history.locator('[data-slot="scroll-area-viewport"]');
-  const rows = history.locator(".comma-ai-activity-event");
+  const rows = history.locator(".tilde-ai-activity-event");
 
   await expect(rows).toHaveCount(9);
   await expect(viewport).toBeVisible();
@@ -400,8 +400,8 @@ test("AI activity shows eight history rows before scrolling", async ({ page }) =
     }, rootFontSize);
 
     const geometry = await viewport.evaluate((element) => {
-      const firstRow = element.querySelector<HTMLElement>(".comma-ai-activity-event");
-      const list = element.querySelector<HTMLElement>(".comma-ai-activity-events");
+      const firstRow = element.querySelector<HTMLElement>(".tilde-ai-activity-event");
+      const list = element.querySelector<HTMLElement>(".tilde-ai-activity-events");
       const listStyles = getComputedStyle(list!);
 
       return {
@@ -429,7 +429,7 @@ test("AI activity keeps text readable throughout the crossfade", async ({ page }
     for (let frame = 0; frame < 60; frame += 1) {
       await testClock().advanceFrames(1);
       const layers = [
-        ...activity.querySelectorAll<HTMLElement>(".comma-ai-activity-text-layer"),
+        ...activity.querySelectorAll<HTMLElement>(".tilde-ai-activity-text-layer"),
       ];
       const fades = layers
         .flatMap((layer) => layer.getAnimations())
@@ -474,7 +474,7 @@ test("AI activity keeps rapid same-phase updates readable and exits without blur
     }
 
     const initialLayer = activity.querySelector<HTMLElement>(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"])'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"])'
     );
     let publicShimmerSamples = 0;
     let filteredLayerSamples = 0;
@@ -499,7 +499,7 @@ test("AI activity keeps rapid same-phase updates readable and exits without blur
         const startedAt = performance.now();
         const readFrame = () => {
           const layers = [
-            ...activity.querySelectorAll<HTMLElement>(".comma-ai-activity-text-layer"),
+            ...activity.querySelectorAll<HTMLElement>(".tilde-ai-activity-text-layer"),
           ];
           const current = layers.find(
             (layer) => layer.getAttribute("aria-hidden") !== "true"
@@ -663,7 +663,7 @@ test("AI activity honors browser reduced motion during rapid updates", async ({
         const startedAt = performance.now();
         const readFrame = () => {
           const layers = [
-            ...activity.querySelectorAll<HTMLElement>(".comma-ai-activity-text-layer"),
+            ...activity.querySelectorAll<HTMLElement>(".tilde-ai-activity-text-layer"),
           ];
           maxLayers = Math.max(maxLayers, layers.length);
           if (!layers.some((layer) => layer.innerText.trim())) samplesWithoutText += 1;
@@ -970,8 +970,8 @@ test("a shining line draws its strokes as heavy as the line at rest", async ({
   const summary = activity.locator('[data-shimmer="true"]');
   await expect(summary).toHaveAttribute("data-shimmer-ready", "true");
   await activity.getByRole("button", { name: "Thinking" }).click();
-  const workerCopy = activity.locator(".comma-ai-worker-activity-copy");
-  await expect(workerCopy).toHaveClass(/\bcomma-shine\b/);
+  const workerCopy = activity.locator(".tilde-ai-worker-activity-copy");
+  await expect(workerCopy).toHaveClass(/\btilde-shine\b/);
   // The details finish opening.
   await testClock().advance(1_000);
 
@@ -979,7 +979,7 @@ test("a shining line draws its strokes as heavy as the line at rest", async ({
   // colour for both states compares stroke weight alone: a light text colour
   // draws a little lighter through a glyph mask than as text.
   await page.evaluate(() =>
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true")
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true")
   );
   const lines = [
     [
@@ -988,7 +988,7 @@ test("a shining line draws its strokes as heavy as the line at rest", async ({
         delete element.dataset.shimmerReady;
       },
     ],
-    [workerCopy, (element: HTMLElement) => element.classList.remove("comma-shine")],
+    [workerCopy, (element: HTMLElement) => element.classList.remove("tilde-shine")],
   ] as const;
   for (const [line, rest] of lines) {
     await line.evaluate((element) => {
@@ -1022,7 +1022,7 @@ test("exact Participant active status uses the WAAPI shimmer", async ({ page }) 
       stage
     );
     const visibleSummary = fixture.locator(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
     );
     await expect(visibleSummary).toHaveText(summary);
     await expect(visibleSummary).not.toContainText("is executing a tool");
@@ -1090,7 +1090,7 @@ test("exact Participant active status uses the WAAPI shimmer", async ({ page }) 
     "data-active",
     "false"
   );
-  await expect(fixture.locator(".comma-chat-activity-row")).toHaveAttribute(
+  await expect(fixture.locator(".tilde-chat-activity-row")).toHaveAttribute(
     "aria-hidden",
     "true"
   );
@@ -1111,7 +1111,7 @@ test("projected main-process shimmer becomes static readable text with reduced m
       stage
     );
     const visibleSummary = fixture.locator(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
     );
     await expect(visibleSummary).toHaveAttribute("data-shimmer", "true");
     const fallback = await visibleSummary.evaluate((element) => {
@@ -1258,12 +1258,12 @@ test("failed activity card wears the chat notice frame at every copy length", as
   const readCard = (testId: string) =>
     page
       .getByTestId(testId)
-      .locator(".comma-ai-activity-summary-shell")
+      .locator(".tilde-ai-activity-summary-shell")
       .evaluate((shell) => {
         const column = shell.closest<HTMLElement>(
           '[data-testid="failed-card-fixture"]'
         );
-        const icon = shell.querySelector<SVGElement>(".comma-chat-notice-card-icon");
+        const icon = shell.querySelector<SVGElement>(".tilde-chat-notice-card-icon");
         const copy = shell.querySelector<HTMLElement>(":scope > span");
         if (!column || !icon || !copy) {
           throw new Error("Failed card geometry is unavailable.");

@@ -1,5 +1,5 @@
-import { advance } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import {
   Outlet,
   RouterProvider,
@@ -16,10 +16,10 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { Toaster, toast } from "@comma/ui/components/toast";
+} from "@tilde/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import {
   useMemo,
   useState,
@@ -30,8 +30,8 @@ import {
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CommaSkill } from "@comma/core/api-schemas";
-import type { TaskLoop } from "@comma/core-client";
+import type { TildeSkill } from "@tilde/core/api-schemas";
+import type { TaskLoop } from "@tilde/core-client";
 import { Composer } from "../../composer/Composer";
 import type { ComposerMentionSources } from "../../composer/useComposerMentionSources";
 import {
@@ -56,24 +56,24 @@ import type {
   ChatParticipantStatus,
   ConversationChannelState,
   PendingSend,
-} from "@comma/core/chat";
-import { composeMessageWithAttachments, decodeUserMessage } from "@comma/core/chat";
-import { messageMarkdown } from "@comma/core/markdown";
+} from "@tilde/core/chat";
+import { composeMessageWithAttachments, decodeUserMessage } from "@tilde/core/chat";
+import { messageMarkdown } from "@tilde/core/markdown";
 import {
   initialResponseOwnerTurnKey,
   replyState,
   visibleReplyIdentityKey,
-} from "@comma/core/chat";
-import { stubProperty } from "@comma/test-utils/stub-property";
+} from "@tilde/core/chat";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const { markdownRenderSpy } = vi.hoisted(() => ({
   markdownRenderSpy: vi.fn(),
 }));
 const analytics = vi.hoisted(() => ({ begin: vi.fn(), finish: vi.fn() }));
 vi.mock("../../../../analytics/client", () => ({
-  commaAnalyticsIdentity: () => "test-user",
-  captureCommaExperience: vi.fn(),
-  beginCommaMessageSend: (surface: string) => {
+  tildeAnalyticsIdentity: () => "test-user",
+  captureTildeExperience: vi.fn(),
+  beginTildeMessageSend: (surface: string) => {
     analytics.begin(surface);
     return analytics.finish;
   },
@@ -109,9 +109,9 @@ vi.mock("../../dynamic-ui/DynamicUiWidget", async (importOriginal) => {
   };
 });
 
-vi.mock("@comma/ui/components/markdown-stream", async (importOriginal) => {
+vi.mock("@tilde/ui/components/markdown-stream", async (importOriginal) => {
   const [actual, React] = await Promise.all([
-    importOriginal<typeof import("@comma/ui/components/markdown-stream")>(),
+    importOriginal<typeof import("@tilde/ui/components/markdown-stream")>(),
     import("react"),
   ]);
 
@@ -147,7 +147,7 @@ vi.mock("@comma/ui/components/markdown-stream", async (importOriginal) => {
     }) => {
       markdownRenderSpy(content);
       // Honor the real link-decorator context so decorator wiring is
-      // observable through this mock, exactly as CommaLinkNode would apply it
+      // observable through this mock, exactly as TildeLinkNode would apply it
       // to an external anchor.
       const decorator = React.useContext(actual.MarkdownStreamLinkDecoratorContext);
       const markdownLink = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(content);
@@ -240,7 +240,7 @@ describe("ConversationView", () => {
 
   afterEach(() => {
     toast.dismissAll();
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     markdownRenderSpy.mockClear();
     vi.unstubAllGlobals();
   });
@@ -267,7 +267,7 @@ describe("ConversationView", () => {
     expect(loadingStatus).toHaveAttribute("aria-busy", "true");
     expect(screen.getByTestId("chat-title-loading")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Chat" })).not.toBeInTheDocument();
-    expect(loading.container.querySelector(".comma-chat-route")).toHaveClass(
+    expect(loading.container.querySelector(".tilde-chat-route")).toHaveClass(
       "bg-main-panel-bg"
     );
     loading.unmount();
@@ -292,7 +292,7 @@ describe("ConversationView", () => {
     );
     expect(screen.queryByTestId("chat-title-loading")).not.toBeInTheDocument();
     expect(
-      await screen.findByText("You start. Comma does the rest.")
+      await screen.findByText("You start. Tilde does the rest.")
     ).toBeInTheDocument();
     expect(
       screen.getByText("Every conversation starts and happens here")
@@ -300,12 +300,12 @@ describe("ConversationView", () => {
     empty.unmount();
 
     renderConversation(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ConversationViewWithDraft actions={actions} state={state({ messages: [] })} />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(
-      await screen.findByRole("heading", { name: "你起个头，剩下的交给 Comma" })
+      await screen.findByRole("heading", { name: "你起个头，剩下的交给 Tilde" })
     ).toBeInTheDocument();
   });
 
@@ -338,9 +338,9 @@ describe("ConversationView", () => {
     }
   );
 
-  it("uses the localized Comma assistant identity instead of the persisted Home chat title", async () => {
+  it("uses the localized Tilde assistant identity instead of the persisted Home chat title", async () => {
     renderConversation(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <ConversationViewWithDraft
           actions={createActions()}
           state={state({
@@ -354,11 +354,11 @@ describe("ConversationView", () => {
           })}
           variant="home"
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(
-      await screen.findByRole("region", { name: "Comma assistant" })
+      await screen.findByRole("region", { name: "Tilde assistant" })
     ).toBeInTheDocument();
     // Home has no route header: the identity lives on the region, not a title.
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
@@ -367,7 +367,7 @@ describe("ConversationView", () => {
 
   it("keeps the localized fallback for an unnamed non-Home conversation", async () => {
     renderConversation(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ConversationViewWithDraft
           actions={createActions()}
           state={state({
@@ -380,7 +380,7 @@ describe("ConversationView", () => {
             },
           })}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(
@@ -392,7 +392,7 @@ describe("ConversationView", () => {
   it("labels task conversations with the canonical localized header status", async () => {
     const actions = createActions();
     renderConversation(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ConversationViewWithDraft
           actions={actions}
           state={state({
@@ -405,7 +405,7 @@ describe("ConversationView", () => {
             },
           })}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     const metadata = await screen.findByTestId("task-conversation-status");
@@ -420,7 +420,7 @@ describe("ConversationView", () => {
   it("renders ready-for-review metadata from the canonical status bucket", async () => {
     const actions = createActions();
     renderConversation(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ConversationViewWithDraft
           actions={actions}
           state={state({
@@ -433,7 +433,7 @@ describe("ConversationView", () => {
             },
           })}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     const metadata = await screen.findByTestId("task-conversation-status");
@@ -823,7 +823,7 @@ describe("ConversationView", () => {
         />
       );
       const notice = await screen.findByTestId("out-of-credits");
-      expect(notice).toHaveTextContent("Out of Comma credits");
+      expect(notice).toHaveTextContent("Out of Tilde credits");
       const failed = screen.getByTestId("chat-failed-row");
       fireEvent.click(within(failed).getByRole("button", { name: "Retry" }));
       fireEvent.click(within(failed).getByRole("button", { name: "Discard" }));
@@ -877,14 +877,14 @@ describe("ConversationView", () => {
       const provider = await screen.findByTestId("provider-quota");
       expect(provider).toHaveTextContent("Anthropic API key is out of funds");
       expect(provider).toHaveTextContent(
-        "“Team Claude key” has no balance left at Anthropic, and Comma credits don’t cover it."
+        "“Team Claude key” has no balance left at Anthropic, and Tilde credits don’t cover it."
       );
       expect(screen.queryByTestId("out-of-credits")).toBeNull();
       // The status line's card names the stop as the toast does.
       const card = screen.getByTestId("participant-status-slot");
       expect(card).toHaveTextContent("Anthropic API key is out of funds");
       expect(card).toHaveTextContent(
-        "“Team Claude key” has no balance left at Anthropic, and Comma credits don’t cover it."
+        "“Team Claude key” has no balance left at Anthropic, and Tilde credits don’t cover it."
       );
       fireEvent.click(
         within(provider).getByRole("button", { name: "Open Anthropic billing" })
@@ -917,7 +917,7 @@ describe("ConversationView", () => {
 
       act(() => control.setStop?.({ issue: "insufficient_credits" }));
       expect(await screen.findByTestId("out-of-credits")).toHaveTextContent(
-        "Out of Comma credits"
+        "Out of Tilde credits"
       );
       expect(
         within(screen.getByTestId("chat-funding-actions")).getByRole("button", {
@@ -1104,7 +1104,7 @@ describe("ConversationView", () => {
     expect(failedToast).toHaveTextContent("3 attachments failed to upload");
     // Identical failure reasons collapse into the shared detail line.
     expect(failedToast).toHaveTextContent(
-      "Reconnect this workspace's Comma Connector."
+      "Reconnect this workspace's Tilde Connector."
     );
     fireEvent.click(within(failedToast).getByRole("button", { name: "Retry upload" }));
     expect(actions.retryAttachment).toHaveBeenCalledTimes(3);
@@ -1187,7 +1187,7 @@ describe("ConversationView", () => {
       );
       const firstOutgoingBubble = await waitFor(() => {
         const bubble = view.container.querySelector<HTMLElement>(
-          '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+          '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
         );
         expect(bubble).not.toBeNull();
         return bubble!;
@@ -1215,11 +1215,11 @@ describe("ConversationView", () => {
       await waitFor(() =>
         expect(
           view.container.querySelectorAll(
-            '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+            '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
           )
         ).toHaveLength(2)
       );
-      expect(view.container.querySelectorAll(".comma-chat-user-bubble")).toHaveLength(
+      expect(view.container.querySelectorAll(".tilde-chat-user-bubble")).toHaveLength(
         2
       );
       expect(textbox).toHaveTextContent(/^$/);
@@ -1248,7 +1248,7 @@ describe("ConversationView", () => {
         "pending:req_web_failure"
       );
       const pendingBubble = pendingArticle.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       await waitFor(() =>
         expect(pendingBubble).toHaveAttribute("data-outgoing-presentation", "flying")
@@ -1266,11 +1266,11 @@ describe("ConversationView", () => {
       expect(containerArticle(view.container, "pending:req_web_failure")).toBe(
         pendingArticle
       );
-      expect(pendingArticle.querySelector(".comma-chat-user-bubble")).toBe(
+      expect(pendingArticle.querySelector(".tilde-chat-user-bubble")).toBe(
         pendingBubble
       );
       expect(pendingBubble).toHaveAttribute("data-outgoing-presentation", "flying");
-      expect(view.container.querySelectorAll(".comma-chat-user-bubble")).toHaveLength(
+      expect(view.container.querySelectorAll(".tilde-chat-user-bubble")).toHaveLength(
         1
       );
     } finally {
@@ -1279,9 +1279,9 @@ describe("ConversationView", () => {
   });
 
   // Neither another platform's message nor Quick Chat's came from this composer.
-  it("keeps the Comma outgoing transition through ACK when an external user message arrives first", () =>
+  it("keeps the Tilde outgoing transition through ACK when an external user message arrives first", () =>
     keepsOutgoingTransitionPast({ platformSource: "wechat" }));
-  it("keeps the Comma outgoing transition through ACK when a Quick Chat user message arrives first", () =>
+  it("keeps the Tilde outgoing transition through ACK when a Quick Chat user message arrives first", () =>
     keepsOutgoingTransitionPast({ messageType: "quick_chat" }));
 
   async function keepsOutgoingTransitionPast(origin: Partial<ChatMessage>) {
@@ -1338,7 +1338,7 @@ describe("ConversationView", () => {
       );
       const pendingArticle = containerArticle(view.container, "pending:req_motion");
       const pendingBubble = pendingArticle.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
 
       expect(pendingBubble).not.toBeNull();
@@ -1347,16 +1347,16 @@ describe("ConversationView", () => {
       );
       expect(pendingBubble).toHaveAttribute("popover", "manual");
       const pendingSlot = pendingBubble?.closest<HTMLElement>(
-        ".comma-chat-user-bubble-slot"
+        ".tilde-chat-user-bubble-slot"
       );
       expect(pendingSlot).toHaveAttribute("data-outgoing-presentation-slot", "true");
       expect(pendingSlot).toHaveStyle({ height: "64px", width: "220px" });
-      expect(view.container.querySelectorAll(".comma-chat-user-bubble")).toHaveLength(
+      expect(view.container.querySelectorAll(".tilde-chat-user-bubble")).toHaveLength(
         2
       );
       expect(
         containerArticle(view.container, external.messageId).querySelector(
-          ".comma-chat-user-bubble"
+          ".tilde-chat-user-bubble"
         )
       ).not.toHaveAttribute("data-outgoing-presentation");
       // The bubble, its material plane, and text share one playback clock.
@@ -1372,7 +1372,7 @@ describe("ConversationView", () => {
           expect(animation.play).toHaveBeenCalledOnce();
         }
       });
-      const content = pendingBubble?.querySelector(".comma-chat-user-bubble-content");
+      const content = pendingBubble?.querySelector(".tilde-chat-user-bubble-content");
       const textAnimationIndex = animate.mock.contexts.indexOf(content);
       expect(textAnimationIndex).toBeGreaterThanOrEqual(0);
       const textFrames = animate.mock.calls[textAnimationIndex]![0];
@@ -1403,11 +1403,11 @@ describe("ConversationView", () => {
 
       const acknowledgedArticle = containerArticle(view.container, "msg_server");
       expect(acknowledgedArticle).toBe(pendingArticle);
-      expect(acknowledgedArticle.querySelector(".comma-chat-user-bubble")).toBe(
+      expect(acknowledgedArticle.querySelector(".tilde-chat-user-bubble")).toBe(
         pendingBubble
       );
       expect(pendingBubble).toHaveAttribute("data-outgoing-presentation", "flying");
-      expect(view.container.querySelectorAll(".comma-chat-user-bubble")).toHaveLength(
+      expect(view.container.querySelectorAll(".tilde-chat-user-bubble")).toHaveLength(
         2
       );
       expect(animate).toHaveBeenCalledTimes(3);
@@ -1439,7 +1439,7 @@ describe("ConversationView", () => {
       configurable: true,
       value: animate,
     });
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
 
     const pending = message("pending:req_reduced_motion", "user", "平静地进入", {
       clientRequestId: "req_reduced_motion",
@@ -1477,10 +1477,10 @@ describe("ConversationView", () => {
         "pending:req_reduced_motion"
       );
       const pendingBubble = pendingArticle.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       const pendingSlot = pendingBubble?.closest<HTMLElement>(
-        ".comma-chat-user-bubble-slot"
+        ".tilde-chat-user-bubble-slot"
       );
 
       expect(pendingBubble).not.toBeNull();
@@ -1528,12 +1528,12 @@ describe("ConversationView", () => {
         "msg_reduced_motion"
       );
       expect(acknowledgedArticle).toBe(pendingArticle);
-      expect(acknowledgedArticle.querySelector(".comma-chat-user-bubble")).toBe(
+      expect(acknowledgedArticle.querySelector(".tilde-chat-user-bubble")).toBe(
         pendingBubble
       );
       expect(animate).toHaveBeenCalledTimes(1);
     } finally {
-      document.documentElement.removeAttribute("data-comma-reduced-motion");
+      document.documentElement.removeAttribute("data-tilde-reduced-motion");
       geometry.mockRestore();
     }
   });
@@ -1659,7 +1659,7 @@ describe("ConversationView", () => {
     const previousHash = window.location.hash;
     try {
       renderConversation(
-        <CommaI18nProvider locale="zh-CN">
+        <TildeI18nProvider locale="zh-CN">
           <ConversationViewWithDraft
             actions={createActions()}
             state={state({
@@ -1674,7 +1674,7 @@ describe("ConversationView", () => {
               },
             })}
           />
-        </CommaI18nProvider>
+        </TildeI18nProvider>
       );
 
       const title = await screen.findByText("这个模型现在用不了");
@@ -1694,7 +1694,7 @@ describe("ConversationView", () => {
 
   it("words a participant error from its issue code, never the runtime's text", async () => {
     renderConversation(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ConversationViewWithDraft
           actions={createActions()}
           state={state({
@@ -1709,7 +1709,7 @@ describe("ConversationView", () => {
             },
           })}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     const status = await screen.findByText("请求太频繁，请稍后再试。");
@@ -2026,7 +2026,7 @@ describe("ConversationView", () => {
     const fileCard = await screen.findByTestId("chat-attachment-file-msg_photo-0");
     expect(fileCard).toHaveTextContent("tilt-y-10.jpg");
     expect(
-      rendered.container.querySelector("[data-comma-image-group-placeholder]")
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]")
     ).toBeNull();
   });
 
@@ -2069,13 +2069,13 @@ describe("ConversationView", () => {
     expect(screen.queryByTestId("routed-conversation")).toBeNull();
   });
 
-  it("opens an external markdown link in Comma's browser sidebar", async () => {
+  it("opens an external markdown link in Tilde's browser sidebar", async () => {
     const actions = createActions();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewWithDraft
         actions={actions}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({
           messages: [
             message(
@@ -2090,8 +2090,8 @@ describe("ConversationView", () => {
 
     const link = await screen.findByRole("link", { name: "Open docs" });
     expect(fireEvent.click(link)).toBe(false);
-    expect(onOpenInCommaBrowser).toHaveBeenCalledOnce();
-    expect(onOpenInCommaBrowser).toHaveBeenCalledWith("https://example.com/docs");
+    expect(onOpenInTildeBrowser).toHaveBeenCalledOnce();
+    expect(onOpenInTildeBrowser).toHaveBeenCalledWith("https://example.com/docs");
     expect(screen.queryByTestId("routed-conversation")).toBeNull();
   });
 
@@ -2102,10 +2102,10 @@ describe("ConversationView", () => {
       author: { avatarUrl: null, login: "CatsJuice" },
       changedFiles: 3,
       deletions: 4,
-      href: "https://github.com/AFK-surf/Comma/pull/845",
+      href: "https://github.com/AFK-surf/Tilde/pull/845",
       kind: "github_pull_request",
       number: 845,
-      repository: "AFK-surf/Comma",
+      repository: "AFK-surf/Tilde",
       state: "merged",
       title: "feat(chat): add inline task elements",
       updatedAt: null,
@@ -2129,7 +2129,7 @@ describe("ConversationView", () => {
             message(
               "msg_rich_link",
               "assistant",
-              "[PR #845](https://github.com/AFK-surf/Comma/pull/845)"
+              "[PR #845](https://github.com/AFK-surf/Tilde/pull/845)"
             ),
           ],
         })}
@@ -2141,7 +2141,7 @@ describe("ConversationView", () => {
     // The hover wrapper decorates the same single anchor — link semantics and
     // counts stay exactly as without it.
     const link = await screen.findByRole("link", { name: "PR #845" });
-    expect(link).toHaveAttribute("href", "https://github.com/AFK-surf/Comma/pull/845");
+    expect(link).toHaveAttribute("href", "https://github.com/AFK-surf/Tilde/pull/845");
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(asked).toEqual([]);
 
@@ -2154,7 +2154,7 @@ describe("ConversationView", () => {
       {
         topic: "linkPreview",
         workspace: "wsp_1",
-        href: "https://github.com/AFK-surf/Comma/pull/845",
+        href: "https://github.com/AFK-surf/Tilde/pull/845",
         source: "",
       },
     ]);
@@ -2166,11 +2166,11 @@ describe("ConversationView", () => {
 
   it("leaves same-origin links to the app router", async () => {
     const actions = createActions();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewWithDraft
         actions={actions}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({
           messages: [
             message(
@@ -2185,13 +2185,13 @@ describe("ConversationView", () => {
 
     const link = await screen.findByRole("link", { name: "Open Inbox" });
     expect(fireEvent.click(link)).toBe(true);
-    expect(onOpenInCommaBrowser).not.toHaveBeenCalled();
+    expect(onOpenInTildeBrowser).not.toHaveBeenCalled();
   });
 
-  it("opens a link context menu with external, Comma, and copy actions", async () => {
+  it("opens a link context menu with external, Tilde, and copy actions", async () => {
     const user = userEvent.setup();
     const actions = createActions();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     const writeText = vi.fn().mockResolvedValue(undefined);
     stubProperty(navigator, "clipboard", {
       configurable: true,
@@ -2202,7 +2202,7 @@ describe("ConversationView", () => {
     renderConversation(
       <ConversationViewWithDraft
         actions={actions}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({
           messages: [
             message(
@@ -2229,12 +2229,12 @@ describe("ConversationView", () => {
     expect(
       await screen.findByRole("menuitem", { name: "Open in External Browser" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Open in Comma" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Open in Tilde" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Copy Link" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("menuitem", { name: "Open in Comma" }));
-    expect(onOpenInCommaBrowser).toHaveBeenCalledWith(expectedUrl);
+    await user.click(screen.getByRole("menuitem", { name: "Open in Tilde" }));
+    expect(onOpenInTildeBrowser).toHaveBeenCalledWith(expectedUrl);
 
     fireEvent(
       link,
@@ -2283,11 +2283,11 @@ describe("ConversationView", () => {
 
   it("opens the same link menu for a link inside a widget frame", async () => {
     const user = userEvent.setup();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewWithDraft
         actions={createActions()}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({
           messages: [
             message("msg_widget_link", "assistant", "PR review", {
@@ -2318,8 +2318,8 @@ describe("ConversationView", () => {
       await screen.findByRole("menuitem", { name: "Open in External Browser" })
     ).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Copy Link" })).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Open in Comma" }));
-    expect(onOpenInCommaBrowser).toHaveBeenCalledWith("https://example.com/pr/2300");
+    await user.click(screen.getByRole("menuitem", { name: "Open in Tilde" }));
+    expect(onOpenInTildeBrowser).toHaveBeenCalledWith("https://example.com/pr/2300");
 
     // A press inside the frame only shows as the window losing focus.
     await user.click(screen.getByRole("button", { name: "Right-click widget link" }));
@@ -2335,7 +2335,7 @@ describe("ConversationView", () => {
     renderConversation(
       <ConversationViewWithDraft
         actions={actions}
-        onOpenInCommaBrowser={vi.fn()}
+        onOpenInTildeBrowser={vi.fn()}
         state={state({
           messages: [
             message(
@@ -2412,8 +2412,8 @@ describe("ConversationView", () => {
     const actions = createActions();
     const accepted = Promise.resolve();
     actions.send = vi.fn(() => Object.assign(accepted, { accepted }));
-    const onOpenInCommaBrowser = vi.fn();
-    const issueUrl = "https://linear.app/comma/issue/COMMA-1";
+    const onOpenInTildeBrowser = vi.fn();
+    const issueUrl = "https://linear.app/tilde/issue/TILDE-1";
     const snippet = createChatDraftSnippet({
       kind: "routine",
       source: {
@@ -2431,7 +2431,7 @@ describe("ConversationView", () => {
       <ConversationViewWithSnippets
         actions={actions}
         initial={[snippet]}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({ draft: "Start with the backend", messages: [] })}
       />
     );
@@ -2452,8 +2452,8 @@ describe("ConversationView", () => {
       { skills: [] }
     );
     expect(document.querySelector('[data-slot="snippet-attachment"]')).toBeNull();
-    expect(onOpenInCommaBrowser).toHaveBeenCalledOnce();
-    expect(onOpenInCommaBrowser).toHaveBeenCalledWith(issueUrl);
+    expect(onOpenInTildeBrowser).toHaveBeenCalledOnce();
+    expect(onOpenInTildeBrowser).toHaveBeenCalledWith(issueUrl);
   });
 
   it("sends a snippet alone, moves it to the text field, or drops it", async () => {
@@ -2464,7 +2464,7 @@ describe("ConversationView", () => {
         actions={actions}
         initial={[
           createChatDraftSnippet({ kind: "routine", text: "Help me reply to Dana" }),
-          createChatDraftSnippet({ kind: "routine", text: "Help me review COMMA-1" }),
+          createChatDraftSnippet({ kind: "routine", text: "Help me review TILDE-1" }),
         ]}
         state={state({ draft: "Thanks", messages: [] })}
       />
@@ -2482,7 +2482,7 @@ describe("ConversationView", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Remove Help me review COMMA-1" })
+      screen.getByRole("button", { name: "Remove Help me review TILDE-1" })
     );
     expect(document.querySelector('[data-slot="snippet-attachment"]')).toBeNull();
   });
@@ -2584,7 +2584,7 @@ describe("ConversationView", () => {
   });
 
   it("opens a sent snippet's source only once the runtime accepts the send", async () => {
-    const issueUrl = "https://linear.app/comma/issue/COMMA-1";
+    const issueUrl = "https://linear.app/tilde/issue/TILDE-1";
     const snippet = () =>
       createChatDraftSnippet({
         kind: "routine",
@@ -2604,7 +2604,7 @@ describe("ConversationView", () => {
       <ConversationViewWithSnippets
         actions={refused}
         initial={[snippet()]}
-        onOpenInCommaBrowser={onOpenAfterRefusal}
+        onOpenInTildeBrowser={onOpenAfterRefusal}
         state={state({ messages: [] })}
       />
     );
@@ -2624,37 +2624,37 @@ describe("ConversationView", () => {
       accept = resolve;
     });
     actions.send = vi.fn(() => sendWithAdmission(acceptance));
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewWithSnippets
         actions={actions}
         initial={[snippet()]}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({ messages: [] })}
       />
     );
     fireEvent.click(await screen.findByRole("button", { name: "Send message" }));
-    expect(onOpenInCommaBrowser).not.toHaveBeenCalled();
+    expect(onOpenInTildeBrowser).not.toHaveBeenCalled();
     await act(async () => {
       accept();
       await acceptance;
     });
-    expect(onOpenInCommaBrowser).toHaveBeenCalledExactlyOnceWith(issueUrl);
+    expect(onOpenInTildeBrowser).toHaveBeenCalledExactlyOnceWith(issueUrl);
   });
 
   it("opens the source of a snippet moved to the text field while the draft names it", async () => {
     const user = userEvent.setup();
-    const issueUrl = "https://linear.app/comma/issue/COMMA-1";
+    const issueUrl = "https://linear.app/tilde/issue/TILDE-1";
     const text = `Help me investigate the P0 latency\n\n${issueUrl}`;
     const actions = createActions();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewWithSnippets
         actions={actions}
         initial={[
           createChatDraftSnippet({ kind: "routine", sourceUrl: issueUrl, text }),
         ]}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
         state={state({ draft: "Before", messages: [] })}
       />
     );
@@ -2668,22 +2668,22 @@ describe("ConversationView", () => {
     // The reader cut the URL out of the draft, so the source stays closed.
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     expect(actions.send).toHaveBeenCalledWith("Before", { skills: [] });
-    expect(onOpenInCommaBrowser).not.toHaveBeenCalled();
+    expect(onOpenInTildeBrowser).not.toHaveBeenCalled();
   });
 
   it("opens the source of a snippet moved to the text field when it is sent", async () => {
     const user = userEvent.setup();
-    const issueUrl = "https://linear.app/comma/issue/COMMA-1";
+    const issueUrl = "https://linear.app/tilde/issue/TILDE-1";
     const text = `Help me investigate the P0 latency\n\n${issueUrl}`;
     const actions = createActions();
-    const onOpenInCommaBrowser = vi.fn();
+    const onOpenInTildeBrowser = vi.fn();
     renderConversation(
       <ConversationViewOwningDraft
         actions={actions}
         initial={[
           createChatDraftSnippet({ kind: "routine", sourceUrl: issueUrl, text }),
         ]}
-        onOpenInCommaBrowser={onOpenInCommaBrowser}
+        onOpenInTildeBrowser={onOpenInTildeBrowser}
       />
     );
 
@@ -2699,7 +2699,7 @@ describe("ConversationView", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     expect(actions.send).toHaveBeenCalledWith(text, { skills: [] });
-    expect(onOpenInCommaBrowser).toHaveBeenCalledExactlyOnceWith(issueUrl);
+    expect(onOpenInTildeBrowser).toHaveBeenCalledExactlyOnceWith(issueUrl);
   });
 
   it("replies inside a message's thread from its context menu", async () => {
@@ -3174,7 +3174,7 @@ describe("ConversationView", () => {
             message(
               "msg_attached_text",
               "user",
-              "Attached text from Linear:\n> Help me review COMMA-1\n>\n> https://linear.app/c/COMMA-1\n\nStart with the API"
+              "Attached text from Linear:\n> Help me review TILDE-1\n>\n> https://linear.app/c/TILDE-1\n\nStart with the API"
             ),
           ],
         })}
@@ -3184,9 +3184,9 @@ describe("ConversationView", () => {
     const pill = await screen.findByTestId("chat-attached-text-msg_attached_text-0");
     // The pill shows the text's first line; the rest shows on hover, and the
     // bubble keeps only the typed words.
-    expect(pill).toHaveAccessibleName("Help me review COMMA-1");
-    expect(pill).toHaveTextContent("Help me review COMMA-1");
-    expect(pill).not.toHaveTextContent("https://linear.app/c/COMMA-1");
+    expect(pill).toHaveAccessibleName("Help me review TILDE-1");
+    expect(pill).toHaveTextContent("Help me review TILDE-1");
+    expect(pill).not.toHaveTextContent("https://linear.app/c/TILDE-1");
     const bubble = screen.getByTestId("chat-user-bubble-content");
     expect(bubble).toHaveTextContent("Start with the API");
     expect(bubble.textContent).not.toContain("Attached text");
@@ -3195,7 +3195,7 @@ describe("ConversationView", () => {
     await userEvent.setup().hover(pill);
     const tooltip = await screen.findByRole("tooltip", {}, { timeout: 3_000 });
     expect(tooltip).toHaveTextContent("Linear");
-    expect(tooltip).toHaveTextContent("https://linear.app/c/COMMA-1");
+    expect(tooltip).toHaveTextContent("https://linear.app/c/TILDE-1");
   });
 
   it("stacks a companioned user turn as images, quote, file pills, then bubble", async () => {
@@ -3239,7 +3239,7 @@ describe("ConversationView", () => {
     const children = Array.from(article!.children) as HTMLElement[];
 
     const imageExtras = children[0]!;
-    expect(imageExtras.className).toContain("comma-chat-block-extras");
+    expect(imageExtras.className).toContain("tilde-chat-block-extras");
     expect(imageExtras).toHaveAttribute("data-placement", "leading");
     expect(imageExtras.querySelector(".chat-panel-image-group")).not.toBeNull();
     expect(
@@ -3257,7 +3257,7 @@ describe("ConversationView", () => {
     ).toHaveTextContent("Openai.pdf");
     expect(fileExtras.querySelector(".chat-panel-image-group")).toBeNull();
 
-    expect(children[3]!.querySelector(".comma-chat-user-bubble-slot")).not.toBeNull();
+    expect(children[3]!.querySelector(".tilde-chat-user-bubble-slot")).not.toBeNull();
   });
 
   it("opens a text context menu with Copy on assistant output", async () => {
@@ -3353,7 +3353,7 @@ describe("ConversationView", () => {
             message(
               "msg_user_task_mention",
               "user",
-              "Check [Fix login](comma:task/cnv1_menu) today"
+              "Check [Fix login](tilde:task/cnv1_menu) today"
             ),
           ],
         })}
@@ -3362,7 +3362,7 @@ describe("ConversationView", () => {
 
     const output = await screen.findByTestId("chat-user-bubble-content");
     expect(output).toHaveTextContent("Check Fix login today");
-    expect(output.textContent).not.toContain("comma:task");
+    expect(output.textContent).not.toContain("tilde:task");
     expect(within(output).getByTestId("chat-inline-task-cnv1_menu")).toHaveTextContent(
       "Fix login"
     );
@@ -3379,7 +3379,7 @@ describe("ConversationView", () => {
           onOpenConversationRef={onOpenConversationRef}
           state={state({
             messages: [
-              message("msg_mention", "user", "Check [Fix login](comma:task/cnv1_menu)"),
+              message("msg_mention", "user", "Check [Fix login](tilde:task/cnv1_menu)"),
             ],
           })}
           variant={variant}
@@ -3754,7 +3754,7 @@ describe("ConversationThread", () => {
         if (this.getAttribute("data-slot") === "scroll-area-viewport") {
           return sizedElementRect(0, 480);
         }
-        if (this.classList.contains("comma-chat-attachments")) {
+        if (this.classList.contains("tilde-chat-attachments")) {
           return sizedElementRect(120, 100);
         }
         return originalGetBoundingClientRect.call(this);
@@ -4128,7 +4128,7 @@ describe("ConversationThread", () => {
     );
     const group = rendered.container.querySelector(".chat-panel-image-group");
     expect(group).not.toBeNull();
-    expect(group).toHaveAttribute("data-comma-image-group-placeholder");
+    expect(group).toHaveAttribute("data-tilde-image-group-placeholder");
     expect(group!.querySelectorAll(".chat-panel-image-group-card")).toHaveLength(1);
     expect(
       screen.queryByTestId("chat-attachment-image-msg_5_placeholder_images-0")
@@ -4160,7 +4160,7 @@ describe("ConversationThread", () => {
       />
     );
     const placeholder = () =>
-      rendered.container.querySelector("[data-comma-image-group-placeholder]");
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]");
     const groups = () => rendered.container.querySelectorAll(".chat-panel-image-group");
 
     await waitFor(() => expect(previewLocalFile).toHaveBeenCalledTimes(3));
@@ -4231,7 +4231,7 @@ describe("ConversationThread", () => {
     );
     const observed = observer.firstObserved();
     const placeholder = () =>
-      rendered.container.querySelector("[data-comma-image-group-placeholder]");
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]");
     const settle = async (index: number, url: string | undefined) => {
       await act(async () => {
         resolvers.get(attachments[index]!.localFileRef!)!(
@@ -4312,7 +4312,7 @@ describe("ConversationThread", () => {
       />
     );
     const placeholder = () =>
-      rendered.container.querySelector("[data-comma-image-group-placeholder]");
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]");
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
@@ -4379,7 +4379,7 @@ describe("ConversationThread", () => {
     );
     const observed = observer.firstObserved();
     const placeholder = () =>
-      rendered.container.querySelector("[data-comma-image-group-placeholder]");
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]");
 
     observer.notify("inner", observed, true);
     await waitForNamedImageSrc(
@@ -4426,7 +4426,7 @@ describe("ConversationThread", () => {
         if (this.getAttribute("data-slot") === "scroll-area-viewport") {
           return sizedElementRect(0, 480);
         }
-        if (this.classList.contains("comma-chat-attachments")) {
+        if (this.classList.contains("tilde-chat-attachments")) {
           return sizedElementRect(24, 100);
         }
         return originalGetBoundingClientRect.call(this);
@@ -4468,7 +4468,7 @@ describe("ConversationThread", () => {
       expect(observer.firstObserved()).toBeTruthy();
       expect(previewLocalFile).not.toHaveBeenCalled();
       expect(
-        rendered.container.querySelector("[data-comma-image-group-placeholder]")
+        rendered.container.querySelector("[data-tilde-image-group-placeholder]")
       ).not.toBeNull();
 
       scrollTop.mockReturnValue(1920);
@@ -4494,7 +4494,7 @@ describe("ConversationThread", () => {
         if (this.getAttribute("data-slot") === "scroll-area-viewport") {
           return sizedElementRect(0, 480);
         }
-        if (this.classList.contains("comma-chat-attachments")) {
+        if (this.classList.contains("tilde-chat-attachments")) {
           return sizedElementRect(24, 100);
         }
         return originalGetBoundingClientRect.call(this);
@@ -4644,7 +4644,7 @@ describe("ConversationThread", () => {
       expect(previewLocalFile.mock.calls[0]?.[1]?.aborted).toBe(false);
       expect(firstRelease).not.toHaveBeenCalled();
       expect(
-        rendered.container.querySelector("[data-comma-image-group-placeholder]")
+        rendered.container.querySelector("[data-tilde-image-group-placeholder]")
       ).toBeNull();
       expect(screen.getByRole("img", { name: attachment.fileName! })).toBe(image);
       observer.notify("inner", observed, true);
@@ -4696,7 +4696,7 @@ describe("ConversationThread", () => {
     observer.notify("inner", observed, true);
     await waitForNamedImageSrc(attachment.fileName!, "blob:visible-before-overlay");
 
-    rendered.rerender(<div data-comma-surface-paused="true">{thread}</div>);
+    rendered.rerender(<div data-tilde-surface-paused="true">{thread}</div>);
     observer.notify("inner", observed, false);
     observer.notify("outer", observed, false);
 
@@ -4721,7 +4721,7 @@ describe("ConversationThread", () => {
         if (this.getAttribute("data-slot") === "scroll-area-viewport") {
           return sizedElementRect(0, 480);
         }
-        if (this.classList.contains("comma-chat-attachments")) {
+        if (this.classList.contains("tilde-chat-attachments")) {
           return sizedElementRect(120, 100);
         }
         return originalGetBoundingClientRect.call(this);
@@ -4745,12 +4745,12 @@ describe("ConversationThread", () => {
         workspaceId="wsp_1"
       />
     );
-    const rendered = render(<div data-comma-surface-paused="true">{thread}</div>);
+    const rendered = render(<div data-tilde-surface-paused="true">{thread}</div>);
     expect(previewLocalFile).not.toHaveBeenCalled();
 
     act(() => {
       (rendered.container.firstElementChild as HTMLElement).removeAttribute(
-        "data-comma-surface-paused"
+        "data-tilde-surface-paused"
       );
     });
     await waitFor(() =>
@@ -4980,7 +4980,7 @@ describe("ConversationThread", () => {
     await waitFor(() => expect(firstRelease).toHaveBeenCalledOnce());
     expect(rendered.container.querySelector(".chat-panel-image-group")).not.toBeNull();
     expect(
-      rendered.container.querySelector("[data-comma-image-group-placeholder]")
+      rendered.container.querySelector("[data-tilde-image-group-placeholder]")
     ).not.toBeNull();
     expect(screen.queryByRole("img", { name: attachment.fileName! })).toBeNull();
 
@@ -5004,9 +5004,9 @@ describe("ConversationThread", () => {
       />
     );
 
-    const thread = rendered.container.querySelector(".comma-chat-thread");
+    const thread = rendered.container.querySelector(".tilde-chat-thread");
     expect(thread).toHaveAttribute(
-      "data-comma-hidden-older-count",
+      "data-tilde-hidden-older-count",
       String(20 - CONVERSATION_TURN_WINDOW.initialTurns)
     );
     expect(
@@ -5029,7 +5029,7 @@ describe("ConversationThread", () => {
 
     await waitFor(() =>
       expect(thread).toHaveAttribute(
-        "data-comma-hidden-older-count",
+        "data-tilde-hidden-older-count",
         String(
           20 -
             CONVERSATION_TURN_WINDOW.initialTurns -
@@ -5070,7 +5070,7 @@ describe("ConversationThread", () => {
       expect(screen.queryByText("Progress 0")).toBeNull();
       expect(screen.getByText("Progress 95")).toBeInTheDocument();
       expect(
-        rendered.container.querySelectorAll(".comma-chat-turn-shell")
+        rendered.container.querySelectorAll(".tilde-chat-turn-shell")
       ).toHaveLength(1);
       const viewport = rendered.container.querySelector<HTMLElement>(
         '[data-slot="scroll-area-viewport"]'
@@ -5082,7 +5082,7 @@ describe("ConversationThread", () => {
       expect(screen.queryByText("Progress 0")).toBeNull();
       expect(screen.getByText("Progress 95")).toBeInTheDocument();
       expect(
-        rendered.container.querySelectorAll(".comma-chat-turn-shell")
+        rendered.container.querySelectorAll(".tilde-chat-turn-shell")
       ).toHaveLength(1);
     }
   );
@@ -5118,8 +5118,8 @@ describe("ConversationThread", () => {
     expect(
       rendered.container.querySelector('[data-message-id="msg_hist_20"]')
     ).not.toBeNull();
-    expect(rendered.container.querySelector(".comma-chat-thread")).toHaveAttribute(
-      "data-comma-hidden-older-count",
+    expect(rendered.container.querySelector(".tilde-chat-thread")).toHaveAttribute(
+      "data-tilde-hidden-older-count",
       String(21 - CONVERSATION_TURN_WINDOW.initialTurns)
     );
   });
@@ -5367,7 +5367,7 @@ describe("ConversationThread", () => {
     expect(screen.getAllByTestId("copy-feedback")).toHaveLength(1);
   });
 
-  it("shows the Comma Copy tooltip for an assistant message action", async () => {
+  it("shows the Tilde Copy tooltip for an assistant message action", async () => {
     const user = userEvent.setup();
     render(
       <ConversationThread
@@ -5390,7 +5390,7 @@ describe("ConversationThread", () => {
     expect(tooltip).toHaveAttribute("data-side", "bottom");
   });
 
-  it("copies only the visible body of a user message from the Comma action", async () => {
+  it("copies only the visible body of a user message from the Tilde action", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
@@ -5734,13 +5734,13 @@ describe("ConversationThread", () => {
 
     expect(routerMessage).toHaveAttribute("data-actor-role", "router");
     expect(
-      routerMessage?.querySelector('[data-slot="comma-product-mark"]')
+      routerMessage?.querySelector('[data-slot="tilde-product-mark"]')
     ).not.toBeNull();
     expect(workerMessage).toHaveAttribute("data-actor-role", "worker");
-    expect(workerMessage?.querySelector('[data-slot="comma-product-mark"]')).toBeNull();
+    expect(workerMessage?.querySelector('[data-slot="tilde-product-mark"]')).toBeNull();
     // The Worker's messages carry the mark of the Task model's maker.
     const workerAvatar = workerMessage?.querySelector(
-      ".comma-chat-assistant-source-avatar"
+      ".tilde-chat-assistant-source-avatar"
     );
     expect(workerAvatar).toHaveAttribute("data-model-vendor", "anthropic");
     expect(workerAvatar?.querySelector("img")).not.toBeNull();
@@ -5928,7 +5928,7 @@ describe("ConversationThread", () => {
     );
 
     expect(pendingRow).not.toBeNull();
-    const bubble = pendingRow?.querySelector(".comma-chat-user-bubble");
+    const bubble = pendingRow?.querySelector(".tilde-chat-user-bubble");
     expect(bubble).toHaveTextContent("带动画进入");
     expect(bubble).not.toHaveAttribute("data-outgoing-presentation");
   });
@@ -5987,7 +5987,7 @@ describe("ConversationThread", () => {
     const latestTurn = screen.getByTestId("chat-latest-turn");
     const currentTurn = screen.getByTestId("chat-current-turn");
     const content = view.container.querySelector('[data-slot="scroll-area-content"]');
-    const thread = view.container.querySelector<HTMLElement>(".comma-chat-thread");
+    const thread = view.container.querySelector<HTMLElement>(".tilde-chat-thread");
     const verticalScrollbars = () =>
       view.container.querySelectorAll(
         '[data-slot="scroll-area-scrollbar"][data-axis="vertical"]'
@@ -6023,7 +6023,7 @@ describe("ConversationThread", () => {
       );
     });
 
-    expect(latestTurn).toHaveClass("comma-chat-latest-turn");
+    expect(latestTurn).toHaveClass("tilde-chat-latest-turn");
     expect(verticalScrollbars()).toHaveLength(1);
 
     scrollTopWrites = 0;
@@ -6046,7 +6046,7 @@ describe("ConversationThread", () => {
       );
     });
 
-    expect(latestTurn).not.toHaveClass("comma-chat-latest-turn");
+    expect(latestTurn).not.toHaveClass("tilde-chat-latest-turn");
     expect(verticalScrollbars()).toHaveLength(0);
     expect(scrollTopWrites).toBeGreaterThan(0);
 
@@ -6090,7 +6090,7 @@ describe("ConversationThread", () => {
     expect(latestTurn).not.toContainElement(screen.getByText("旧回答"));
     expect(container.querySelector('[data-message-id="msg_user_1"]')).not.toBeNull();
     expect(latestTurn.closest('[data-chat-latest-turn="true"]')).not.toBeNull();
-    expect(latestTurn.closest(".comma-chat-latest-turn")).toBeNull();
+    expect(latestTurn.closest(".tilde-chat-latest-turn")).toBeNull();
   });
 
   it("groups assistant messages in transcript order under the current user turn", () => {
@@ -6137,7 +6137,7 @@ describe("ConversationThread", () => {
       />
     );
 
-    const turnShells = container.querySelectorAll(".comma-chat-turn-shell");
+    const turnShells = container.querySelectorAll(".tilde-chat-turn-shell");
     const latestTurn = screen.getByTestId("chat-current-turn");
     expect(turnShells).toHaveLength(1);
     expect(latestTurn).toContainElement(screen.getByText("Task started"));
@@ -6257,7 +6257,7 @@ describe("ConversationThread", () => {
       createActions()
     );
     const slot = await screen.findByTestId("participant-status-slot");
-    const mark = slot.querySelector('[data-slot="comma-logo-animation"]');
+    const mark = slot.querySelector('[data-slot="tilde-logo-animation"]');
     expect(slot).toHaveAttribute("data-active", "true");
     const draft = {
       conversationId: "cnv_1",
@@ -6270,7 +6270,7 @@ describe("ConversationThread", () => {
     act(() => view.setState(state({ ...base, assistantDraft: draft })));
     expect(screen.queryByTestId("chat-assistant-draft")).toBeNull();
     expect(slot).toHaveAttribute("data-active", "true");
-    expect(slot.querySelector('[data-slot="comma-logo-animation"]')).toBe(mark);
+    expect(slot.querySelector('[data-slot="tilde-logo-animation"]')).toBe(mark);
     act(() =>
       view.setState(
         state({ ...base, assistantDraft: { ...draft, text: "First reply" } })
@@ -6770,12 +6770,12 @@ describe("Composer", () => {
     const rendered = renderStatefulConversation(state(), actions);
     const zone = await waitFor(() => {
       const element = rendered.container.querySelector<HTMLElement>(
-        ".comma-chat-drop-zone"
+        ".tilde-chat-drop-zone"
       );
       expect(element).not.toBeNull();
       return element!;
     });
-    const thread = zone.querySelector<HTMLElement>(".comma-chat-thread-zone");
+    const thread = zone.querySelector<HTMLElement>(".tilde-chat-thread-zone");
     expect(thread).not.toBeNull();
     const file = new File(["png"], "shot.png", { type: "image/png" });
     const dataTransfer = { types: ["Files"], files: [file], dropEffect: "none" };
@@ -6822,11 +6822,11 @@ describe("Composer", () => {
       actions
     );
     const card = await waitFor(() => {
-      const element = document.querySelector<HTMLElement>(".comma-agent-card");
+      const element = document.querySelector<HTMLElement>(".tilde-agent-card");
       expect(element).not.toBeNull();
       return element!;
     });
-    const thread = document.querySelector<HTMLElement>(".comma-chat-thread-zone")!;
+    const thread = document.querySelector<HTMLElement>(".tilde-chat-thread-zone")!;
     const overlay = within(screen.getByTestId("ai-input-shell")).getByTestId(
       "ai-input-drop-overlay"
     );
@@ -6854,7 +6854,7 @@ describe("Composer", () => {
     const actions = createActions();
     renderStatefulConversation(state(), actions);
     const thread = await waitFor(() => {
-      const element = document.querySelector<HTMLElement>(".comma-chat-thread-zone");
+      const element = document.querySelector<HTMLElement>(".tilde-chat-thread-zone");
       expect(element).not.toBeNull();
       return element!;
     });
@@ -6976,7 +6976,7 @@ describe("Composer", () => {
     );
 
     const shell = view.container.querySelector<HTMLElement>(
-      ".comma-chat-composer-shell"
+      ".tilde-chat-composer-shell"
     );
     const attachButton = screen.getByRole("button", { name: "Add attachment" });
     const leadingToolbar = attachButton.closest(
@@ -7062,7 +7062,7 @@ describe("Composer", () => {
   it("preserves the focused editor and caret when workspace skills load", () => {
     const onDraftChange = vi.fn();
     const onSend = vi.fn();
-    const renderComposer = (skills: CommaSkill[]) => (
+    const renderComposer = (skills: TildeSkill[]) => (
       <Composer
         draftSource={fixedDraftSource("review this")}
         onDraftChange={onDraftChange}
@@ -7245,7 +7245,7 @@ describe("Composer", () => {
     expect(textbox.querySelector("[data-ai-input-token]")).toHaveTextContent("GPT 5.5");
     fireEvent.keyDown(textbox, { key: "Enter" });
     expect(onSend).toHaveBeenLastCalledWith(
-      "Draft the notes [GPT 5.5](comma:model/gpt-5.5) ",
+      "Draft the notes [GPT 5.5](tilde:model/gpt-5.5) ",
       {
         skills: [],
       }
@@ -7260,7 +7260,7 @@ describe("Composer", () => {
     );
     fireEvent.keyDown(textbox, { key: "Enter" });
     expect(onSend).toHaveBeenLastCalledWith(
-      "Review it [GPT 5.5 · high](comma:model/gpt-5.5?effort=high) ",
+      "Review it [GPT 5.5 · high](tilde:model/gpt-5.5?effort=high) ",
       { skills: [] }
     );
   });
@@ -7302,7 +7302,7 @@ describe("Composer", () => {
     );
     fireEvent.keyDown(textbox, { key: "Enter" });
     expect(onSend).toHaveBeenCalledWith(
-      "Check [Fix login flow](comma:task/cnv1_task123) ",
+      "Check [Fix login flow](tilde:task/cnv1_task123) ",
       { skills: [] }
     );
   });
@@ -7549,7 +7549,7 @@ describe("Composer", () => {
     } finally {
       nowSpy.mockRestore();
     }
-    expect(onSend).toHaveBeenCalledWith("[翻译这句话](comma:task/cnv1_zh) ", {
+    expect(onSend).toHaveBeenCalledWith("[翻译这句话](tilde:task/cnv1_zh) ", {
       skills: [],
     });
   });
@@ -7594,7 +7594,7 @@ describe("Composer", () => {
     fireEvent.keyDown(textbox, { key: "Enter" });
     // The fullwidth alias is replaced along with the query.
     expect(onSend).toHaveBeenCalledWith(
-      "看 [Fix login flow](comma:task/cnv1_task123) ",
+      "看 [Fix login flow](tilde:task/cnv1_task123) ",
       {
         skills: [],
       }
@@ -7626,7 +7626,7 @@ describe("Composer", () => {
   });
 });
 
-const composerSkills: CommaSkill[] = [
+const composerSkills: TildeSkill[] = [
   {
     skill_id: "weekly-summary",
     name: "Weekly Summary",
@@ -7650,7 +7650,7 @@ function ComposerHarness({
   mentionSources?: ComposerMentionSources;
   onAttachFiles?: (files: AttachmentUploadInput[]) => void;
   onSend: (draft: string, options: { skills: { location: string }[] }) => void;
-  skills: CommaSkill[];
+  skills: TildeSkill[];
 }) {
   const [draft, setDraft] = useState("");
   return (
@@ -7908,7 +7908,7 @@ function StreamingLifecycleHarness({
 
 function failedImageAttachment(id: string, name: string) {
   return {
-    error: "Reconnect this workspace's Comma Connector.",
+    error: "Reconnect this workspace's Tilde Connector.",
     id,
     isImage: true,
     name,
@@ -8073,7 +8073,7 @@ function mockOutgoingBubbleGeometry() {
   return vi
     .spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockImplementation(function (this: HTMLElement) {
-      if (this.classList.contains("comma-chat-user-bubble")) {
+      if (this.classList.contains("tilde-chat-user-bubble")) {
         return {
           bottom: 264,
           height: 64,

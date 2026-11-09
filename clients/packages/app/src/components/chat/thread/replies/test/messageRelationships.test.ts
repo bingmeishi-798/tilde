@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "@comma/chat-contract";
+import type { ChatMessage } from "@tilde/chat-contract";
 import { messageRelationships, messageThreadRoots } from "../messageRelationships";
 
 const message = (

@@ -1,12 +1,12 @@
-# Comma systems 鈥?one image and one `comma` umbrella release containing every
-# subsystem. Each pod starts only the subset selected by `COMMA_SUBSYSTEMS`.
+# Tilde systems 鈥?one image and one `tilde` umbrella release containing every
+# subsystem. Each pod starts only the subset selected by `TILDE_SUBSYSTEMS`.
 # The built-in Docker healthcheck below targets Salix; deployments that omit
 # Salix must override it with the selected subsystem's health endpoint.
 #
 # Stage 1 builds the OTP release; stage 2 is the slim runtime. Build from the
 # systems/ repository root:
 #
-#   docker build -f systems/Dockerfile -t comma .
+#   docker build -f systems/Dockerfile -t tilde .
 #
 # See DEPLOYMENT.md for required environment and topology.
 
@@ -52,7 +52,7 @@ COPY systems/account-proxy/cmd ./cmd
 RUN CGO_ENABLED=0 go build -trimpath -o /subscription_worker ./cmd/salix-account-proxy
 
 # ---- Profiles NIF builder --------------------------------------------------
-# The Profiles' logic Comma and its stations share (systems/profiles), as
+# The Profiles' logic Tilde and its stations share (systems/profiles), as
 # SalixAgent.Profiles.Native loads it. Only its sources are copied, so the
 # layer is rebuilt when they change and not otherwise.
 FROM rust:1.95.0-slim-trixie AS profiles-nif-builder
@@ -62,7 +62,7 @@ COPY systems/profiles/src profiles/src
 COPY systems/profiles/nif/Cargo.toml systems/profiles/nif/Cargo.lock profiles/nif/
 COPY systems/profiles/nif/src profiles/nif/src
 RUN cargo build --release --locked --manifest-path profiles/nif/Cargo.toml \
-    && cp profiles/nif/target/release/libcomma_profiles_nif.so /comma_profiles_nif.so
+    && cp profiles/nif/target/release/libtilde_profiles_nif.so /tilde_profiles_nif.so
 
 # ---- Tailcat gateway builder ----------------------------------------------
 # One process per Salix node for outbound SSH over Tailcat
@@ -145,14 +145,14 @@ RUN set -eu; \
 # same-origin. Only the app's workspace dependency graph is installed.
 FROM node:24-trixie-slim AS bft-dashboard-builder
 WORKDIR /src
-RUN corepack enable
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+RUN npm install -g pnpm@10.25.0 --registry "$NPM_REGISTRY"
 # A slow link drops individual package downloads while the rest of the graph is
 # in flight. The defaults (10 s connection, 60 s total, 2 retries) are sized for
 # a registry on the same network as the builder, not for a cross-border one.
 ARG PNPM_FETCH_RETRIES=6
 ARG PNPM_FETCH_TIMEOUT=180000
 ARG PNPM_FETCH_RETRY_MAXTIMEOUT=600000
-ARG NPM_REGISTRY=https://registry.npmjs.org/
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY patches ./patches
 COPY clients ./clients
@@ -160,14 +160,14 @@ RUN pnpm config set registry "$NPM_REGISTRY" \
     && pnpm config set fetch-retries "$PNPM_FETCH_RETRIES" \
     && pnpm config set fetch-timeout "$PNPM_FETCH_TIMEOUT" \
     && pnpm config set fetch-retry-maxtimeout "$PNPM_FETCH_RETRY_MAXTIMEOUT" \
-    && pnpm install --frozen-lockfile --ignore-scripts --filter "@comma/bft..."
-RUN pnpm --filter @comma/i18n compile && pnpm --filter @comma/bft build
+    && pnpm install --frozen-lockfile --ignore-scripts --filter "@tilde/bft..."
+RUN pnpm --filter @tilde/i18n compile && pnpm --filter @tilde/bft build
 
 FROM hexpm/elixir:1.20.1-erlang-29.0.2-debian-trixie-20260610-slim AS elixir-builder
 
 ARG DEBIAN_MIRROR
 
-ARG COMMA_LOCAL_RECOMMENDATION_MOCK=false
+ARG TILDE_LOCAL_RECOMMENDATION_MOCK=false
 
 ENV MIX_ENV=prod \
     LANG=C.UTF-8
@@ -216,23 +216,23 @@ RUN chmod +x /usr/local/bin/install-mix-tools && install-mix-tools
 
 # Delay the capability input until after the OS/toolchain layer so toggling a
 # local-only compile feature does not invalidate package installation.
-ENV COMMA_LOCAL_RECOMMENDATION_MOCK=${COMMA_LOCAL_RECOMMENDATION_MOCK}
+ENV TILDE_LOCAL_RECOMMENDATION_MOCK=${TILDE_LOCAL_RECOMMENDATION_MOCK}
 
 # Dependency layer (cached on mix.lock + per-app mix.exs).
 COPY systems/mix.exs systems/mix.lock ./
 COPY systems/apps/alert_router/mix.exs apps/alert_router/
-COPY systems/apps/comma/mix.exs apps/comma/
-COPY systems/apps/comma_log/mix.exs apps/comma_log/
-COPY systems/apps/comma_ssh/mix.exs apps/comma_ssh/
-COPY systems/apps/comma_tui/mix.exs apps/comma_tui/
+COPY systems/apps/tilde/mix.exs apps/tilde/
+COPY systems/apps/tilde_log/mix.exs apps/tilde_log/
+COPY systems/apps/tilde_ssh/mix.exs apps/tilde_ssh/
+COPY systems/apps/tilde_tui/mix.exs apps/tilde_tui/
 COPY systems/apps/systems_observability/mix.exs apps/systems_observability/
 COPY systems/apps/systems_clock/mix.exs apps/systems_clock/
 COPY systems/apps/systems_runtime/mix.exs apps/systems_runtime/
 COPY systems/apps/billing_core/mix.exs apps/billing_core/
 COPY systems/apps/billing_commerce/mix.exs apps/billing_commerce/
 COPY systems/apps/billing_stripe/mix.exs apps/billing_stripe/
-COPY systems/apps/comma_core/mix.exs apps/comma_core/
-COPY systems/apps/comma_web/mix.exs apps/comma_web/
+COPY systems/apps/tilde_core/mix.exs apps/tilde_core/
+COPY systems/apps/tilde_web/mix.exs apps/tilde_web/
 COPY systems/apps/salix_store/mix.exs apps/salix_store/
 COPY systems/apps/salix_calendar/mix.exs apps/salix_calendar/
 COPY systems/apps/salix_agent/mix.exs apps/salix_agent/
@@ -247,6 +247,7 @@ COPY systems/apps/salix_migrate/mix.exs apps/salix_migrate/
 COPY systems/apps/salix_media/mix.exs apps/salix_media/
 COPY systems/apps/salix_meet/mix.exs apps/salix_meet/
 COPY systems/apps/salix_meet_native/mix.exs apps/salix_meet_native/
+COPY systems/apps/tilde_sherpa_asr/mix.exs apps/tilde_sherpa_asr/
 COPY systems/apps/salix_voice/mix.exs apps/salix_voice/
 COPY systems/apps/salix_signal/mix.exs apps/salix_signal/
 COPY systems/apps/salix_signal_proto/mix.exs apps/salix_signal_proto/
@@ -282,7 +283,7 @@ RUN mkdir -p native/verified_kernel/priv \
 # reconfigures CMake (deps.compile, assets.setup, mix compile) reads this, so it
 # is an image-wide env var rather than a prefix on one command. Staged archives
 # are keyed by the URL digest; a missing entry falls back to a download.
-ENV COMMA_TOOL_CACHE=/app/native/verified_kernel/.tool-cache
+ENV TILDE_TOOL_CACHE=/app/native/verified_kernel/.tool-cache
 # Hex fetches dependencies over the same CDN that drops connections; retry the
 # fetch rather than the whole dependency layer.
 RUN set -eu; ok=0; \
@@ -300,8 +301,8 @@ COPY --from=subscription-worker-builder /subscription_worker apps/salix_agent/pr
 COPY --from=tailcat-gateway-builder /tailcat_gateway apps/salix_agent/priv/tailcat_gateway
 COPY --from=tailnet-gateway-builder /tailnet_gateway apps/salix_agent/priv/tailnet_gateway
 COPY --from=spinfoam-fetcher /out/spinfoam apps/salix_agent/priv/spinfoam
-COPY --from=profiles-nif-builder /comma_profiles_nif.so apps/salix_agent/priv/native/comma_profiles_nif.so
-# CommaWeb.RecommendationRuntime embeds the versioned recommendation template
+COPY --from=profiles-nif-builder /tilde_profiles_nif.so apps/salix_agent/priv/native/tilde_profiles_nif.so
+# TildeWeb.RecommendationRuntime embeds the versioned recommendation template
 # catalog at compile time. Keep the repository-level catalog as the SSOT and
 # make that external resource available at the same absolute path produced by
 # its source-tree-relative lookup inside this builder (`/resources/...`).
@@ -322,7 +323,7 @@ RUN if [ -f build-assets/tailwindcss-linux-x64-3.4.13 ]; then \
       && chmod +x _build/tailwind-linux-x64-3.4.13; \
     fi
 RUN mix assets.setup && mix assets.deploy
-RUN mix compile && mix release comma
+RUN mix compile && mix release tilde
 
 # ---- Stage 2: runtime ------------------------------------------------------
 # MUST track the builder's Debian release. mdex_native ships a precompiled NIF
@@ -353,13 +354,13 @@ COPY --from=silk-decoder-builder /out/silk-v3-decoder /usr/local/bin/silk-v3-dec
 # Non-root runtime identity. Keep the UID/GID explicit because the same image is
 # also used by Kubernetes sidecars whose runAsNonRoot policy cannot validate a
 # named USER before the container starts.
-RUN groupadd --gid 10001 comma \
-    && useradd --uid 10001 --gid 10001 --create-home --home-dir /opt/comma comma
-WORKDIR /opt/comma
+RUN groupadd --gid 10001 tilde \
+    && useradd --uid 10001 --gid 10001 --create-home --home-dir /opt/tilde tilde
+WORKDIR /opt/tilde
 USER 10001:10001
 
-COPY --from=elixir-builder --chown=comma /app/_build/prod/rel/comma ./
-COPY --chown=comma resources/salix-system-files /etc/salix-system
+COPY --from=elixir-builder --chown=tilde /app/_build/prod/rel/tilde ./
+COPY --chown=tilde resources/salix-system-files /etc/salix-system
 
 ARG SALIX_APP_REVISION=unknown
 
@@ -380,14 +381,14 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=20s \
 
 # `start` runs in the foreground. This image-level healthcheck targets Salix on
 # `SALIX_HTTP_PORT`; non-Salix deployments must replace it. On Salix pods, the
-# deployment pre-stop hook calls bin/comma rpc
+# deployment pre-stop hook calls bin/tilde rpc
 # "SalixCluster.Drain.drain([])" before SIGTERM.
-ENTRYPOINT ["bin/comma"]
+ENTRYPOINT ["bin/tilde"]
 CMD ["start"]
 
 # Production releases carry the complete Agent VMM runtime bundle. Local
 # compose targets the runtime stage above so ordinary backend development does
 # not build browser and agent images that it cannot consume.
 FROM runtime AS release
-COPY --chown=comma systems/runtime-images/dist/manifest.json /opt/comma/runtime-images/manifest.json
-COPY --chown=comma systems/install-artifacts/release-descriptor.json /opt/comma/install-artifacts/release-descriptor.json
+COPY --chown=tilde systems/runtime-images/dist/manifest.json /opt/tilde/runtime-images/manifest.json
+COPY --chown=tilde systems/install-artifacts/release-descriptor.json /opt/tilde/install-artifacts/release-descriptor.json

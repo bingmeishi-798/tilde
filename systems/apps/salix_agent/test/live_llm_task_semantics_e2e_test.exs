@@ -81,7 +81,7 @@ defmodule SalixAgent.LiveLlmTaskSemanticsE2eTest do
   defmodule ObservedProactive do
     @moduledoc false
 
-    # Comma's proactive controls, reduced to an accepted enrollment.
+    # Tilde's proactive controls, reduced to an accepted enrollment.
     def observe(owner), do: SystemsRuntime.PersistentTerm.put({__MODULE__, :owner}, owner)
     def clear, do: SystemsRuntime.PersistentTerm.erase({__MODULE__, :owner})
 
@@ -337,7 +337,7 @@ defmodule SalixAgent.LiveLlmTaskSemanticsE2eTest do
     assert Live.conversation_ref_ids([visible_reply]) == [newer_task_id, older_task_id]
     assert Live.inline_task_ref_ids([visible_reply]) == [newer_task_id, older_task_id]
 
-    # A plain follow-up must also become a canonical Comma Message, not merely
+    # A plain follow-up must also become a canonical Tilde Message, not merely
     # generated prose in the settled Session. Keep the production Router prompt.
     assert {:ok, follow_up} =
              SalixIM.RouterConversationInput.append_user_message(group_id, %{
@@ -706,9 +706,9 @@ defmodule SalixAgent.LiveLlmTaskSemanticsE2eTest do
     Live.await_session_settled!(router, Live.router_session_id!(router))
   end
 
-  # Comma Home shows a Task only through an inline reference in a Router Message.
+  # Tilde Home shows a Task only through an inline reference in a Router Message.
   # Without it the person sees no Task while the Worker runs.
-  test "live LLM: a delegated Comma request shows its Task inline before the Worker result",
+  test "live LLM: a delegated Tilde request shows its Task inline before the Worker result",
        %{llm: llm} do
     suffix = Live.unique_suffix()
 

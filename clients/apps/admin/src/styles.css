@@ -2416,7 +2416,7 @@ code.admin-row-value,
 }
 
 /*
- * Sections, as Comma's settings lay them out: a quiet title above one card, and rows inside the card separated by
+ * Sections, as Tilde's settings lay them out: a quiet title above one card, and rows inside the card separated by
  * hairlines. A card never holds another card.
  */
 .admin-page-sections {
@@ -2603,7 +2603,7 @@ code.admin-row-value,
   margin-bottom: 8px;
 }
 
-/* Pages of settings and facts sit in one centered column, as Comma's settings do. */
+/* Pages of settings and facts sit in one centered column, as Tilde's settings do. */
 .admin-user-page > :not(.admin-page-scroll, dialog),
 .admin-settings-page > :not(.admin-page-scroll, dialog),
 .admin-user-page .admin-page-scroll-content,

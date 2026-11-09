@@ -7,8 +7,8 @@ import type {
   OnboardingPresentWindowInput,
   OnboardingPresentWindowResult,
   OnboardingWindowState,
-} from "@comma/native-bridge";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
 import { realMainClock, type MainClock } from "./clock";
 
 /** The route the onboarding renderer loads; its window role picks the app. */
@@ -34,8 +34,8 @@ export const unavailableOnboardingWindow: OnboardingWindowProvider = {
 
 /**
  * Where the window can step down for the browser and System Settings when
- * Comma stops being the active app: macOS by its app activation, Windows by the
- * focus of Comma's windows. Elsewhere the in-window overlay presents the
+ * Tilde stops being the active app: macOS by its app activation, Windows by the
+ * focus of Tilde's windows. Elsewhere the in-window overlay presents the
  * onboarding.
  */
 const onboardingWindowSystems: readonly string[] = ["macos", "windows"];
@@ -63,7 +63,7 @@ export interface OnboardingDisplay {
 }
 
 /**
- * The window level of the sheet while Comma is the active app: the menu bar's
+ * The window level of the sheet while Tilde is the active app: the menu bar's
  * own level (NSMainMenuWindowLevel, 24), the lowest level Electron names above
  * the Dock (kCGDockWindowLevel, 20). The sheet never overlaps the menu bar, and
  * the higher system surfaces (menu bar extras at 25, menus at 101, Spotlight,
@@ -105,7 +105,7 @@ export interface MainWindowOnboardingHoldOptions {
   showMainWindow(): void;
   timeoutMs: number;
   /**
-   * How long a request for Comma waits for the onboarding window to open
+   * How long a request for Tilde waits for the onboarding window to open
    * before it shows the main window instead. macOS itself asks for the app as
    * it launches with no window on screen, which lands in this span.
    */
@@ -119,7 +119,7 @@ export interface MainWindowOnboardingHoldOptions {
  * onboarding window opens over a main window already on screen (the account
  * signed in just now, or the Debug replay), which then steps aside. Bound:
  * released by the onboarding window closing (closed by hand or after Start
- * chatting), the session leaving its account, the user asking for Comma
+ * chatting), the session leaving its account, the user asking for Tilde
  * while no onboarding window has opened `graceMs` after the hold began, or,
  * if none opened at all, `timeoutMs` after it began.
  */
@@ -174,7 +174,7 @@ export class MainWindowOnboardingHold {
   }
 
   /**
-   * The user asked for Comma (the Dock, the shortcut, the status item). An
+   * The user asked for Tilde (the Dock, the shortcut, the status item). An
    * open onboarding comes forward. With none open yet, a request in the first
    * `graceMs` waits for it (macOS asks for the app itself as it launches with
    * no window on screen); a later one ends the wait and the main window
@@ -233,7 +233,7 @@ export interface OnboardingBrowserWindowLike {
 export interface OnboardingWindowPresenterOptions {
   /** Whether presenting may take focus; an automated background launch may not. */
   activate: boolean;
-  /** Whether Comma is the active app now. */
+  /** Whether Tilde is the active app now. */
   appActive(): boolean;
   /** The user of the session the calling renderer was admitted with. */
   admittedUserId(): string;
@@ -257,7 +257,7 @@ export interface OnboardingWindowPresenterOptions {
   /** The app's main window while it exists. */
   mainWindow(): { getBounds(): WindowBounds } | undefined;
   /**
-   * Calls `listener` each time Comma becomes or stops being the active app;
+   * Calls `listener` each time Tilde becomes or stops being the active app;
    * returns the unsubscribe.
    */
   onAppActiveChanged(listener: (active: boolean) => void): () => void;
@@ -295,11 +295,11 @@ interface Presentation {
 /**
  * Owns the one full-screen onboarding window: a transparent sheet over the
  * display that holds the main window, from below the menu bar down to the
- * display's bottom edge, so it covers the Dock. While Comma is the active app
- * the sheet sits above the Dock (`onboardingSheetLevel`). When Comma resigns
+ * display's bottom edge, so it covers the Dock. While Tilde is the active app
+ * the sheet sits above the Dock (`onboardingSheetLevel`). When Tilde resigns
  * active it drops back to the normal window level, so the browser (plugin
  * authorization), System Settings, and the Computer Use helper (permission
- * grants) come in front of it. Activating Comma raises it again; activation
+ * grants) come in front of it. Activating Tilde raises it again; activation
  * lands on the main window, and the open onboarding then moves back above it
  * and takes focus.
  *
@@ -337,7 +337,7 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
     // Read inside the calling renderer's admission, before any await.
     const userId = this.#options.admittedUserId();
     if (this.#disposed) {
-      throw new Error("The onboarding window is unavailable while Comma quits.");
+      throw new Error("The onboarding window is unavailable while Tilde quits.");
     }
     const open = this.#presentation;
     if (open) {
@@ -354,7 +354,7 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
     // A transparent window lets AppKit pass a click through any pixel it
     // finds clear, to the app behind. Chromium may drop the sheet's frame
     // while the browser covers it for a plugin's authorization, so a click
-    // on the card that brings Comma back would land on another app. Set
+    // on the card that brings Tilde back would land on another app. Set
     // explicitly, the whole sheet takes every click.
     window.setIgnoreMouseEvents(false);
     const presentation: Presentation = {
@@ -399,13 +399,13 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
     this.#end(presentation, "session");
   }
 
-  /** Comma was activated onto its main window: the onboarding goes back above it. */
+  /** Tilde was activated onto its main window: the onboarding goes back above it. */
   mainWindowFocused() {
     const presentation = this.#presentation;
     if (presentation) this.#bringToFront(presentation);
   }
 
-  /** Comma is quitting: close without recording completion or moving focus. */
+  /** Tilde is quitting: close without recording completion or moving focus. */
   dispose() {
     this.#disposed = true;
     const presentation = this.#presentation;
@@ -438,7 +438,7 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
     const stopFollowingDisplays = this.#options.onDisplaysChanged(() =>
       this.#fit(presentation)
     );
-    // App activation, not the window's own focus: focus moves between Comma's
+    // App activation, not the window's own focus: focus moves between Tilde's
     // windows (activation lands on the main window first), and only another
     // app coming to the front must see the sheet stand down.
     const stopFollowingActivation = this.#options.onAppActiveChanged((active) =>
@@ -450,7 +450,7 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
     };
   }
 
-  /** Above the Dock while Comma is active; the normal level while another app is. */
+  /** Above the Dock while Tilde is active; the normal level while another app is. */
   #raise(presentation: Presentation, active: boolean) {
     const { ending, window } = presentation;
     if (ending || window.isDestroyed() || presentation.raised === active) return;
@@ -534,7 +534,7 @@ export class OnboardingWindowPresenter implements OnboardingWindowProvider {
   }
 
   /**
-   * Publishes each open or close to the main window. Quitting Comma publishes
+   * Publishes each open or close to the main window. Quitting Tilde publishes
    * nothing: the main window closes with it.
    */
   #setPresentation(next: Presentation | undefined) {

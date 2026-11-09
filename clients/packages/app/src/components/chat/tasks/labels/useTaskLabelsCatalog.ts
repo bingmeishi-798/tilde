@@ -1,9 +1,9 @@
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import { useCallback, useEffect, useRef } from "react";
-import type { CommaTaskLabelCatalog } from "@comma/core/api-schemas";
+import type { TildeTaskLabelCatalog } from "@tilde/core/api-schemas";
 
 export type TaskLabelsCatalogState = {
-  catalog: CommaTaskLabelCatalog | undefined;
+  catalog: TildeTaskLabelCatalog | undefined;
   /** Reads the catalog again now. */
   refresh: () => Promise<void>;
 };

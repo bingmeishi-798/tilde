@@ -1,4 +1,4 @@
-//! Profiles as Comma (Salix's AccountPool) and its stations both use them: one data structure and one logic, loaded by
+//! Profiles as Tilde (Salix's AccountPool) and its stations both use them: one data structure and one logic, loaded by
 //! Salix as a NIF (`nif/`) and by a station in its mesh addon (`systems/station/native/mesh`). What stays with each side
 //! is storage and the network: Salix keeps the credentials sealed, signs accounts in and reads their allowances; a
 //! station runs the runtimes (Claude Code, Codex).

@@ -1,9 +1,9 @@
-import { useCall, useDoing, useTopic } from "@comma/core-client";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
-import { taskActivityLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { type SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { useCall, useDoing, useTopic } from "@tilde/core-client";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
+import { taskActivityLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { type SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { useActiveWorkspace } from "../activeWorkspace";
 import { useTaskArchive } from "./useTaskArchive";
 
@@ -12,8 +12,8 @@ import { useTaskArchive } from "./useTaskArchive";
  * the core reads them a page at a time (`archivedTasks`), each with Unarchive.
  */
 export function useArchivedTasksCategory(enabled: boolean): SettingsCategoryDefinition {
-  const messages = useCommaMessages(),
-    locale = useCommaLocale();
+  const messages = useTildeMessages(),
+    locale = useTildeLocale();
   const call = useCall();
   const resolved = useActiveWorkspace(enabled);
   const workspace = resolved?.workspace?.id ?? "";

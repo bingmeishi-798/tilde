@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { uiClock } from "@comma/ui/clock";
-import { IMessageProviderLogo } from "@comma/ui/components/provider-brand-logos";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
+import { IMessageProviderLogo } from "@tilde/ui/components/provider-brand-logos";
 import {
   type SettingsControl,
   type SettingsPanelItem,
-} from "@comma/ui/components/settings-panel";
+} from "@tilde/ui/components/settings-panel";
 import { IMessageCodePanel, IMessageAccountForm } from "./IMessageSettings";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** A refused start, in words the person can act on. */
 function startErrorMessage(error: unknown, m: Messages): string {
@@ -43,7 +43,7 @@ export function useIMessageIntegration(
   workspaceId: string | undefined,
   active: boolean
 ): SettingsPanelItem | null {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const { value } = useTopic(
     active && workspaceId ? { topic: "imessage", workspace: workspaceId } : null

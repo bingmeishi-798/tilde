@@ -1,9 +1,9 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { CommaLocale } from "@comma/i18n";
-import { AiActivity } from "@comma/ui/components/ai-activity";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
-import { HoverPanel } from "@comma/ui/components/hover-card";
-import { uiClock } from "@comma/ui/clock";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { TildeLocale } from "@tilde/i18n";
+import { AiActivity } from "@tilde/ui/components/ai-activity";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
+import { HoverPanel } from "@tilde/ui/components/hover-card";
+import { uiClock } from "@tilde/ui/clock";
 import {
   cloneElement,
   memo,
@@ -13,7 +13,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import type { ChatActivity, ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatActivity, ChatParticipantStatus } from "@tilde/core/chat";
 import { FocusComputerUseScreen } from "../../../remote-screen/WorkerComputerUseScreen";
 import { useRouterDisplayName } from "../../../router-identity/RouterIdentityProvider";
 import { routerDisplayName } from "../../../router-identity/routerDisplayName";
@@ -34,7 +34,7 @@ import { WorkerModelMark } from "./WorkerModelMark";
 import wechatActivityLogo from "../../assets/wechat-activity.svg";
 import telegramActivityLogo from "../../assets/telegram-activity.svg";
 import signalActivityLogo from "../../assets/signal-activity.svg";
-import commaActivityLogo from "../../assets/comma-activity.svg";
+import tildeActivityLogo from "../../assets/tilde-activity.svg";
 
 type SlotPresentation = {
   key: string;
@@ -82,8 +82,8 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
   /** In a Task the viewer may switch to another model: a way out of its Worker's stops. */
   onSwitchRun?: (() => void) | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const routerName = useRouterDisplayName();
   const generationFailed = messages.chat_generation_failed();
   const participant = participantPresentation(participantStatus, messages, locale);
@@ -302,11 +302,11 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
     markedFocus?.tasks.some((task) => task.title)
       ? markedFocus
       : undefined;
-  // A Worker on Comma's own model shows the Comma mark, so the Task's avatars
+  // A Worker on Tilde's own model shows the Tilde mark, so the Task's avatars
   // draw that mark once: the Router's while it works, else the Worker's.
-  const commaAvatar = presentations.find(isRouterAvatar) ?? presentations[0];
+  const tildeAvatar = presentations.find(isRouterAvatar) ?? presentations[0];
   const avatars =
-    workerVendor === "comma" && commaAvatar ? [commaAvatar] : presentations;
+    workerVendor === "tilde" && tildeAvatar ? [tildeAvatar] : presentations;
   // A Worker at work may drive a computer; each one's screen shows beside the chat.
   const screenTasks = focus?.tasks.filter((task) => task.worker) ?? [];
   const detail = cardFocus
@@ -317,7 +317,7 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
 
   return (
     <div
-      className="comma-chat-activity-slot"
+      className="tilde-chat-activity-slot"
       data-active={visible ? "true" : "false"}
       data-reserve-space={reserveSpace ? "true" : "false"}
       data-state={
@@ -332,11 +332,11 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
       data-testid="participant-status-slot"
       title={detail || undefined}
     >
-      <div className="comma-chat-activity-row" aria-hidden={!visible} inert={!visible}>
+      <div className="tilde-chat-activity-row" aria-hidden={!visible} inert={!visible}>
         {taskPresentations && active.length > 0 && errors.length === 0 ? (
           <div
-            className="comma-chat-activity-avatars"
-            style={{ "--comma-status-count": avatars.length } as CSSProperties}
+            className="tilde-chat-activity-avatars"
+            style={{ "--tilde-status-count": avatars.length } as CSSProperties}
             aria-hidden
           >
             {avatars.map((item, index) => {
@@ -349,16 +349,16 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
                 "data-participant-key": item.key,
                 "data-actor-role": item.actorRole ?? (isRouter ? "router" : undefined),
                 className:
-                  "comma-chat-assistant-source-avatar comma-chat-activity-avatar",
-                style: { "--comma-status-index": index } as CSSProperties,
+                  "tilde-chat-assistant-source-avatar tilde-chat-activity-avatar",
+                style: { "--tilde-status-index": index } as CSSProperties,
               };
               return isRouter ? (
                 <span
                   key={avatarKey}
                   {...avatarProps}
-                  className={`${avatarProps.className} comma-chat-assistant-router-mark`}
+                  className={`${avatarProps.className} tilde-chat-assistant-router-mark`}
                 >
-                  <CommaLogoAnimation />
+                  <TildeLogoAnimation />
                 </span>
               ) : (
                 <WorkerModelMark
@@ -375,16 +375,16 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
           label={summary}
           className={
             thinkingBubble
-              ? "comma-chat-thinking-bubble"
-              : "comma-chat-activity-content"
+              ? "tilde-chat-thinking-bubble"
+              : "tilde-chat-activity-content"
           }
           taskLink={taskLink}
           workingProvider={workingProvider}
         >
           {thinkingBubble && !taskPresentations ? (
             workingProvider ? (
-              <span className="comma-chat-channel-logos" aria-hidden>
-                <span className="comma-chat-channel-logo">
+              <span className="tilde-chat-channel-logos" aria-hidden>
+                <span className="tilde-chat-channel-logo">
                   <img
                     src={
                       {
@@ -396,26 +396,26 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
                     alt=""
                   />
                 </span>
-                <span className="comma-chat-channel-comma">
-                  <img src={commaActivityLogo} alt="" />
+                <span className="tilde-chat-channel-tilde">
+                  <img src={tildeActivityLogo} alt="" />
                 </span>
               </span>
             ) : (
               <>
                 {markedFocus?.mode !== "working" ? (
                   <span
-                    className="comma-chat-thinking-logo"
+                    className="tilde-chat-thinking-logo"
                     data-participant-key={presentations[0]?.key}
                     aria-hidden
                   >
-                    <CommaLogoAnimation paused={!visible || active.length === 0} />
+                    <TildeLogoAnimation paused={!visible || active.length === 0} />
                   </span>
                 ) : null}
                 {focusWorkers(markedFocus, markedFocus?.mode !== "working").map(
                   (worker) => (
                     <WorkerModelMark
                       key={worker.avatarId}
-                      className="comma-chat-thinking-worker"
+                      className="tilde-chat-thinking-worker"
                       data-worker-avatar={worker.avatarId}
                       vendor={worker.vendor}
                     />
@@ -429,7 +429,7 @@ export const ParticipantStatusSlot = memo(function ParticipantStatusSlot({
             // changes. Its existing text swap animates only a changed summary;
             // the time a wait has lasted ticks in place.
             activityKey={summary}
-            className="comma-chat-activity-line"
+            className="tilde-chat-activity-line"
             events={[]}
             notice={notice ? <StopNoticeContent notice={notice} /> : undefined}
             shimmer={active.length > 0 && errors.length === 0}
@@ -487,7 +487,7 @@ function ActivityBubble({
   taskLink: TaskLink | undefined;
   workingProvider: ChatParticipantStatus["workingProvider"];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const named = cardFocus && titledTasks(cardFocus)[0];
   const link = named && taskLink?.(named);
   if (!cardFocus || !link) {
@@ -518,17 +518,17 @@ function isRouterAvatar(item: SlotPresentation) {
 }
 
 // At most two Worker avatars sit beside the Router mark, as in the channel capsule.
-// A Worker on Comma's own model shows the Comma mark, so the bubble draws that
-// mark once: beside the Router's mark, or a second Comma Worker, it would only
+// A Worker on Tilde's own model shows the Tilde mark, so the bubble draws that
+// mark once: beside the Router's mark, or a second Tilde Worker, it would only
 // repeat it.
 function focusWorkers(focus: ActivityFocus | undefined, routerMark: boolean) {
   const workers = new Map<string, NonNullable<ActivityFocusTask["worker"]>>();
-  let commaMark = routerMark;
+  let tildeMark = routerMark;
   for (const task of focus ? titledTasks(focus) : []) {
     if (!task.worker || workers.has(task.worker.avatarId)) continue;
-    if (task.worker.vendor === "comma") {
-      if (commaMark) continue;
-      commaMark = true;
+    if (task.worker.vendor === "tilde") {
+      if (tildeMark) continue;
+      tildeMark = true;
     }
     workers.set(task.worker.avatarId, task.worker);
   }
@@ -541,7 +541,7 @@ function focusWorkers(focus: ActivityFocus | undefined, routerMark: boolean) {
  * out of the line: the avatars stand for them and the card names them.
  */
 function focusLabel(
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   focus: ActivityFocus
 ): string | undefined {
   // A Task without a title is one this reader cannot see yet: it is not named
@@ -583,7 +583,7 @@ function focusLabel(
 const WAITED_SHOWN_AFTER_SECONDS = 5;
 
 function withWaited(
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   label: string,
   seconds: number | undefined
 ): string {
@@ -598,7 +598,7 @@ function withWaited(
 
 // A tool call that runs long shows how long it has run.
 function withElapsed(
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   label: string,
   seconds: number | undefined
 ): string {
@@ -680,8 +680,8 @@ function failedTurnPresentation(
 // stable issue code, never from the runtime's own status text.
 function participantPresentation(
   participantStatus: ChatParticipantStatus | undefined,
-  messages: ReturnType<typeof useCommaMessages>,
-  locale: CommaLocale
+  messages: ReturnType<typeof useTildeMessages>,
+  locale: TildeLocale
 ): SlotPresentation | undefined {
   const label =
     participantStatus && participantStatusLabel(messages, participantStatus, locale);

@@ -3,7 +3,7 @@ defmodule SalixSignalProto.Test.FieldWalk do
   # Compares a decoded protobuf struct with a CRS field list of the form
   # [%{"field" => n, "type" => "varint" | "bytes" | "string" | "message",
   # "value" => ...}] (vectors/CRS-05/*-encoding.json). The field numbers are
-  # looked up in the Comma schema, so a mismatch shows a wrong field number or
+  # looked up in the Tilde schema, so a mismatch shows a wrong field number or
   # type in the schema. Returns a list of differences; empty means equal.
 
   def diff(module, struct, fields, path \\ []) do

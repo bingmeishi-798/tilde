@@ -5,7 +5,7 @@ const app = useWebApp(
   {},
   {
     responses: () => ({
-      "/v1/comma/workspaces/other/apps/a1": {
+      "/v1/tilde/workspaces/other/apps/a1": {
         body: {
           id: "a1",
           slug: "linked-app",
@@ -20,8 +20,8 @@ const app = useWebApp(
           versions: [],
         },
       },
-      "/v1/comma/workspaces/other/apps/a1/link": { body: { link: null } },
-      "/v1/comma/workspaces/gone/apps/deleted": {
+      "/v1/tilde/workspaces/other/apps/a1/link": { body: { link: null } },
+      "/v1/tilde/workspaces/gone/apps/deleted": {
         status: 404,
         body: { error: "not_found" },
       },
@@ -36,7 +36,7 @@ test("a web App link reaches its workspace and opens the App panel", async ({
   // Exercise the document's navigation boundary, including target=_blank and the full hash URL.
   await page.evaluate(() => {
     const anchor = document.createElement("a");
-    anchor.href = "https://app-staging.comma.surf/#/apps/other/a1/run";
+    anchor.href = "http://127.0.0.1:8080/#/apps/other/a1/run";
     anchor.target = "_blank";
     document.body.append(anchor);
     anchor.click();
@@ -44,7 +44,7 @@ test("a web App link reaches its workspace and opens the App panel", async ({
   });
   await expect(page.getByRole("tab", { name: "Linked app" })).toBeVisible();
   const requests = await app.stub().call("requests");
-  expect(requests).toContain("GET /v1/comma/workspaces/other/apps/a1");
+  expect(requests).toContain("GET /v1/tilde/workspaces/other/apps/a1");
 });
 
 test("a link to an unavailable workspace or deleted App shows a message", async ({
@@ -53,7 +53,7 @@ test("a link to an unavailable workspace or deleted App shows a message", async 
   await app.open(page);
   await page.evaluate(() => {
     const anchor = document.createElement("a");
-    anchor.href = "https://app.comma.surf/#/apps/gone/deleted/run";
+    anchor.href = "http://127.0.0.1:8080/#/apps/gone/deleted/run";
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -62,7 +62,7 @@ test("a link to an unavailable workspace or deleted App shows a message", async 
     page.getByText("This app is not available", { exact: true })
   ).toBeVisible();
   const requests = await app.stub().call("requests");
-  expect(requests).toContain("GET /v1/comma/workspaces/gone/apps/deleted");
+  expect(requests).toContain("GET /v1/tilde/workspaces/gone/apps/deleted");
 });
 
 test("an incomplete run address at startup returns to Apps with an error", async ({

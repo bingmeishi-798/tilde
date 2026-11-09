@@ -1,9 +1,9 @@
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
-  COMMA_SURFACE_PAUSED_ATTRIBUTE,
-  COMMA_SURFACE_PAUSED_SELECTOR,
-  isCommaSurfacePaused,
-} from "../../../commaSurfacePause";
+  TILDE_SURFACE_PAUSED_ATTRIBUTE,
+  TILDE_SURFACE_PAUSED_SELECTOR,
+  isTildeSurfacePaused,
+} from "../../../tildeSurfacePause";
 
 type LocalImagePreviewObserverGroup = {
   activation: IntersectionObserver;
@@ -31,7 +31,7 @@ export function observeLocalImagePreview(
   // their intended distance in production Chromium.
   const root = element.closest('[data-slot="scroll-area-viewport"]');
   const syncNearViewport = () => {
-    if (isCommaSurfacePaused(element)) return;
+    if (isTildeSurfacePaused(element)) return;
     if (shouldDeferLocalImagePreviewSync(element, root)) return;
     onNearViewport(isWithinLocalImagePreviewActivationBand(element, root));
   };
@@ -59,7 +59,7 @@ export function observeLocalImagePreview(
     const activation = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (isCommaSurfacePaused(entry.target)) continue;
+          if (isTildeSurfacePaused(entry.target)) continue;
           if (shouldDeferLocalImagePreviewSync(entry.target, root)) continue;
           if (!entry.isIntersecting && entry.intersectionRatio <= 0) continue;
           targets.get(entry.target)?.(true);
@@ -89,11 +89,11 @@ export function observeLocalImagePreview(
   group.retention.observe(element);
   const observerGroup = group;
 
-  const pauseHost = element.closest(COMMA_SURFACE_PAUSED_SELECTOR);
+  const pauseHost = element.closest(TILDE_SURFACE_PAUSED_SELECTOR);
   const pauseObserver =
     pauseHost && typeof MutationObserver === "function"
       ? new MutationObserver(() => {
-          if (isCommaSurfacePaused(element)) return;
+          if (isTildeSurfacePaused(element)) return;
           syncNearViewport();
           observerGroup.activation.unobserve(element);
           observerGroup.retention.unobserve(element);
@@ -104,7 +104,7 @@ export function observeLocalImagePreview(
   if (pauseHost && pauseObserver) {
     pauseObserver.observe(pauseHost, {
       attributes: true,
-      attributeFilter: [COMMA_SURFACE_PAUSED_ATTRIBUTE],
+      attributeFilter: [TILDE_SURFACE_PAUSED_ATTRIBUTE],
     });
   }
 
@@ -124,7 +124,7 @@ export function observeLocalImagePreview(
 
 function shouldRetainLocalImagePreview(element: Element, root: Element | null) {
   return (
-    isCommaSurfacePaused(element) ||
+    isTildeSurfacePaused(element) ||
     isWithinLocalImagePreviewActivationBand(element, root)
   );
 }
@@ -148,7 +148,7 @@ function isWithinLocalImagePreviewActivationBand(
 
 function shouldDeferLocalImagePreviewSync(element: Element, root: Element | null) {
   // Reports do not pin to the latest turn. Their first screen can load immediately.
-  if (!(root instanceof HTMLElement) || !element.closest(".comma-chat-thread"))
+  if (!(root instanceof HTMLElement) || !element.closest(".tilde-chat-thread"))
     return false;
   if (root.scrollTop > 1 || root.scrollHeight <= root.clientHeight + 1) {
     return false;

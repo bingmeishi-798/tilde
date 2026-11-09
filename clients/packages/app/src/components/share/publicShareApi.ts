@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Credential-free reads of one public Task Share. The link token is the only
- * authority; these requests never send cookies or the Comma session.
+ * authority; these requests never send cookies or the Tilde session.
  */
 
 const artifactSchema = z
@@ -86,7 +86,7 @@ export function createPublicShareClient(
   token: string,
   fetchImpl: typeof fetch = (input, init) => fetch(input, init)
 ) {
-  const root = `${baseUrl.replace(/\/+$/, "")}/v1/comma/public/shares/${encodeURIComponent(token)}`;
+  const root = `${baseUrl.replace(/\/+$/, "")}/v1/tilde/public/shares/${encodeURIComponent(token)}`;
 
   async function get(path: string, signal?: AbortSignal) {
     let response: Response;

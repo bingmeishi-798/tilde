@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { settle } from "@comma/test-utils/settle";
-import { HostError } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+import { settle } from "@tilde/test-utils/settle";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import {
   FakeDesktop,
   FakeHost,
@@ -9,7 +9,7 @@ import {
   json,
   signedIn,
   startTestCore,
-} from "@comma/core/testing";
+} from "@tilde/core/testing";
 import type { ChatAttachmentPickInput } from "../modules/local-files/picker";
 import { MainChat } from "../modules/chat";
 import { createCoreChatPick } from "../modules/chat/pick";
@@ -37,7 +37,7 @@ const file = {
  */
 function harness(options: { windowOpen?: boolean } = {}) {
   const host = new FakeHost({ time: null });
-  host.api.on("GET", "/v1/comma/groups/grp_1/conversations/cnv_1", {
+  host.api.on("GET", "/v1/tilde/groups/grp_1/conversations/cnv_1", {
     id: "cnv_1",
     group_id: "grp_1",
     kind: "user_chat",
@@ -45,10 +45,10 @@ function harness(options: { windowOpen?: boolean } = {}) {
     title: "Current chat",
     messages: [],
   });
-  host.api.onStream("/v1/comma/groups/grp_1/conversations/cnv_1/events");
+  host.api.onStream("/v1/tilde/groups/grp_1/conversations/cnv_1/events");
   host.api.on(
     "POST",
-    "/v1/comma/groups/grp_1/files",
+    "/v1/tilde/groups/grp_1/files",
     json(200, {
       name: "photo.png",
       path: `/uploads/${"u".repeat(22)}-photo.png`,

@@ -8,7 +8,7 @@ defmodule SalixStore.TriagePatrolScanState do
   before the committed watermark so late-visible rows can still be observed.
   """
 
-  @schema "comma.triage-clickhouse-scan-state.v2"
+  @schema "tilde.triage-clickhouse-scan-state.v2"
   @cursor_keys ~w(ingest_at message_ts_us version)
   @pass_keys ~w(lower_bound page_after tail)
   @state_keys ~w(committed floor pass schema)

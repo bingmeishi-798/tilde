@@ -5,7 +5,7 @@ defmodule SalixSignal.Settings do
   The platform account is the default for every tenant. It is one JSON
   object at `ctl/system/signal.json` (`platform_account_id`), set in the
   Salix dashboard. A tenant may override it with its own account: the
-  tenant config `signal_account` (`account_id`), set from Comma admin, Comma
+  tenant config `signal_account` (`account_id`), set from Tilde admin, Tilde
   Settings, the Salix dashboard or the BFT dashboard. There are no
   environment variables or `config.json` entries for Signal.
 

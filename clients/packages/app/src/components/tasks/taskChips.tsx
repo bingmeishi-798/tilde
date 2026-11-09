@@ -1,7 +1,7 @@
-import type { TaskStatusBucket } from "@comma/ui/components/task-workspace";
-import { useCommaMessages } from "@comma/i18n/react";
-import type { ProductInboxItem, TaskLoop } from "@comma/core-client";
-import type { TaskFilterOption } from "@comma/ui/components/task-workspace";
+import type { TaskStatusBucket } from "@tilde/ui/components/task-workspace";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { ProductInboxItem, TaskLoop } from "@tilde/core-client";
+import type { TaskFilterOption } from "@tilde/ui/components/task-workspace";
 import {
   CalendarIcon,
   EyeIcon,
@@ -10,10 +10,10 @@ import {
   MergedIcon,
   PullRequestClosedIcon,
   PullRequestIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, type MouseEvent, type ReactElement, type ReactNode } from "react";
-import { HoverCard, type HoverCardProps } from "@comma/ui/components/hover-card";
+import { HoverCard, type HoverCardProps } from "@tilde/ui/components/hover-card";
 import { TaskLoopHoverDetails } from "./TaskLoopHoverDetails";
 import {
   TASK_LOOP_FILTER_KEYS,
@@ -158,7 +158,7 @@ export function TaskLabelChip({
 }) {
   return (
     <Chip
-      className="comma-task-label-chip"
+      className="tilde-task-label-chip"
       kind="label"
       nested={nested}
       onOpen={onOpen}
@@ -166,7 +166,7 @@ export function TaskLabelChip({
       testId={testId}
     >
       <LabelDot color={color} />
-      <span className="comma-task-label-chip-text">{name}</span>
+      <span className="tilde-task-label-chip-text">{name}</span>
     </Chip>
   );
 }
@@ -195,7 +195,7 @@ export function TaskPullRequestChip({
   onOpen?: (() => void) | undefined;
   pullRequest: TaskPullRequest;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const Icon = pullRequestStateIcons[pullRequest.state];
   const name = messages.coding_pr_link({ number: String(pullRequest.number) });
   const state = {
@@ -206,7 +206,7 @@ export function TaskPullRequestChip({
   }[pullRequest.state];
   return (
     <Chip
-      className="comma-task-label-chip comma-task-pull-request-chip"
+      className="tilde-task-label-chip tilde-task-pull-request-chip"
       kind="pull-request"
       nested={nested}
       onOpen={onOpen}
@@ -215,7 +215,7 @@ export function TaskPullRequestChip({
       <span aria-hidden data-state={pullRequest.state} title={state}>
         <Icon />
       </span>
-      <span className="comma-task-label-chip-text">{name}</span>
+      <span className="tilde-task-label-chip-text">{name}</span>
       {/* A chip inside a card is a plain span, which carries no aria-label: the state is words in its text. */}
       <span className="app-sr-only">{`, ${state}`}</span>
     </Chip>
@@ -237,14 +237,14 @@ export function TaskPlatformChip({
 }) {
   return (
     <Chip
-      className="comma-task-label-chip comma-task-platform-chip"
+      className="tilde-task-label-chip tilde-task-platform-chip"
       kind="platform"
       nested={nested}
       onOpen={onOpen}
       testId={testId}
     >
       <TaskOriginIcon origin={origin} />
-      <span className="comma-task-label-chip-text">{label}</span>
+      <span className="tilde-task-label-chip-text">{label}</span>
     </Chip>
   );
 }
@@ -262,17 +262,17 @@ export function TaskHostChip({
   nested?: boolean;
   testId?: string | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const where = [host.machine, host.model].filter(Boolean).join(" · ");
   return (
     <Chip
-      className="comma-task-label-chip comma-task-platform-chip"
+      className="tilde-task-label-chip tilde-task-platform-chip"
       kind="platform"
       nested={nested}
       testId={testId}
     >
       <MacbookIcon />
-      <span className="comma-task-label-chip-text">
+      <span className="tilde-task-label-chip-text">
         {where ? messages.station_task_on({ where }) : messages.station_task_hosted()}
         {host.online === false ? ` · ${messages.station_task_offline()}` : ""}
       </span>
@@ -294,24 +294,24 @@ export function TaskScheduleChip({
   onOpen?: (() => void) | undefined;
   testId?: string | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const label = taskLoopLabel(loop, messages);
   return (
     <Chip
-      className={`comma-task-label-chip comma-task-schedule-chip${iconOnly ? " comma-task-schedule-chip-icon" : ""}`}
+      className={`tilde-task-label-chip tilde-task-schedule-chip${iconOnly ? " tilde-task-schedule-chip-icon" : ""}`}
       kind="schedule"
       nested={nested}
       onOpen={onOpen}
       testId={testId}
       ariaLabel={iconOnly ? label : undefined}
-      hoverClassName="comma-task-loop-hover-card"
+      hoverClassName="tilde-task-loop-hover-card"
       hoverContent={<TaskLoopHoverDetails loop={loop} />}
       // In the Inbox the icons stack one row apart: the preview opens beside
       // the icon, so it never covers the icon of the row below.
       hoverPlacement={iconOnly ? "end" : undefined}
     >
       <TaskLoopTypeIcon kind={taskLoopFilterKey(loop)} />
-      {iconOnly ? null : <span className="comma-task-label-chip-text">{label}</span>}
+      {iconOnly ? null : <span className="tilde-task-label-chip-text">{label}</span>}
     </Chip>
   );
 }
@@ -326,7 +326,7 @@ function TaskLoopTypeIcon({ kind }: { kind: TaskLoopFilterKey }) {
 /** Tasks and Inbox offer the same cadence choices and keep unknown cadences separate. */
 export function taskLoopFilterOptions(
   counts: TaskLoopFilterCounts,
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   selected?: ReadonlySet<string>
 ): TaskFilterOption[] {
   return TASK_LOOP_FILTER_KEYS.filter(
@@ -345,10 +345,10 @@ export function taskLoopFilterOptions(
  * state shows it (cards wrap their chips and never need it).
  */
 export function TaskLabelOverflowChip({ count }: { count: number }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
-    <span className="comma-task-label-chip comma-task-chip-more" data-chip="more">
-      <span className="comma-task-label-chip-text">
+    <span className="tilde-task-label-chip tilde-task-chip-more" data-chip="more">
+      <span className="tilde-task-label-chip-text">
         {messages.tasks_labels_more({ count })}
       </span>
     </span>

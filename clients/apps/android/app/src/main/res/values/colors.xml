@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="canvas_grey">#FFF1F1F1</color>
-    <color name="comma_black">#FF191919</color>
-    <color name="comma_accent">#FFD71920</color>
+    <color name="tilde_black">#FF191919</color>
+    <color name="tilde_accent">#FFD71920</color>
     <color name="ink">#FF111111</color>
     <color name="ink_muted">#FF6B6B6B</color>
     <color name="scrim">#66000000</color>

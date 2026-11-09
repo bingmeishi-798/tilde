@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-export const sleepGuardAddonFileName = "comma-sleep-guard.node";
+export const sleepGuardAddonFileName = "tilde-sleep-guard.node";
 
 /** `SMAppService.Status` by name, as System Settings › Login Items sees it. */
 export type SleepGuardDaemonStatus =
@@ -64,7 +64,7 @@ export function loadSleepGuardAddon({
         ),
       ];
   // See NotificationAuthorization: Vite empties `import.meta` in bundled Main.
-  const require = createRequire(resolve(process.cwd(), "comma-sleep-guard-loader.cjs"));
+  const require = createRequire(resolve(process.cwd(), "tilde-sleep-guard-loader.cjs"));
   for (const path of candidates) {
     if (!path || !existsSync(path)) continue;
     try {

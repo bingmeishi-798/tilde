@@ -1,5 +1,5 @@
-import { COALESCE_MS } from "@comma/core-kernel";
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { COALESCE_MS } from "@tilde/core-kernel";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { DriveFileVersion, DriveValue } from "../src/contract.ts";
 import { DRIVE_POLL_MS, DRIVE_REFRESH_MS, HOSTED_SPACE } from "../src/drive/index.ts";
@@ -14,20 +14,24 @@ import {
 } from "../src/testing/index.ts";
 
 const file = FakeLocalDrive.file;
-const WORKSPACES = "/v1/comma/workspaces";
-const SYSTEM = "/v1/comma/groups/grp_w1/system-files";
-const STATUS = "/v1/comma/me/synchronicity/status";
-const DEVICE = "/v1/comma/me/synchronicity/devices/current";
+const WORKSPACES = "/v1/tilde/workspaces";
+const SYSTEM = "/v1/tilde/groups/grp_w1/system-files";
+const STATUS = "/v1/tilde/me/synchronicity/status";
+const DEVICE = "/v1/tilde/me/synchronicity/devices/current";
 
-function setup(drive: FakeLocalDrive | null = new FakeLocalDrive()) {
+function setup(
+  drive: FakeLocalDrive | null = new FakeLocalDrive(),
+  uploadsLocalFiles = false
+) {
   const host = new FakeHost();
+  host.uploadsLocalFiles = uploadsLocalFiles;
   /** The memory file's hash on the server. */
   const memory = { hash: "h1" };
   if (drive) host.localDrive = drive;
   host.api.on("GET", WORKSPACES, {
     data: [{ id: "w1", group_id: "grp_w1", name: "One" }],
   });
-  host.api.on("GET", "/v1/comma/workspaces/w1/skills", {
+  host.api.on("GET", "/v1/tilde/workspaces/w1/skills", {
     data: [{ skill_id: "sk1", name: "Write/notes", location: "x" }],
   });
   host.api.on("GET", SYSTEM, (request) =>
@@ -40,10 +44,10 @@ function setup(drive: FakeLocalDrive | null = new FakeLocalDrive()) {
             ],
             next_cursor: null,
           }
-        : request.path.includes("Comma")
+        : request.path.includes("Tilde")
           ? {
               files: [
-                { path: "/Comma/Notebook.md", size: 11, hash: "n1", modified_at: 10 },
+                { path: "/Tilde/Notebook.md", size: 11, hash: "n1", modified_at: 10 },
               ],
               next_cursor: null,
             }
@@ -118,11 +122,11 @@ describe("Drive on a device with a node", () => {
     // The workspace's System Files, beside the node's spaces.
     expect(t.paths(SYSTEM_SPACE)).toEqual([
       "memory/index.md",
-      "Comma/Notebook.md",
+      "Tilde/Notebook.md",
       "Skills/Write-notes.md",
       "Instructions.md",
     ]);
-    // Memory files and the instructions are written; Comma's notebook and the skills are read-only.
+    // Memory files and the instructions are written; Tilde's notebook and the skills are read-only.
     expect(
       t
         .value()
@@ -379,16 +383,38 @@ describe("Drive on a device with a node", () => {
 });
 
 describe("Drive on the web", () => {
+  it("lists hosted files beyond the first object-store page", async () => {
+    const t = setup(null);
+    const tree = "/v1/tilde/groups/grp_w1/drive/tree";
+    t.host.api.on("GET", tree, (request) => {
+      const cursor = new URL(request.path, "https://api.tilde.test").searchParams.get(
+        "cursor"
+      );
+      return json(
+        200,
+        cursor === "page+2/="
+          ? { entries: [{ path: "later/z.txt", name: "z.txt", kind: "file" }] }
+          : {
+              entries: [{ path: "a.txt", name: "a.txt", kind: "file" }],
+              next_cursor: "page+2/=",
+            }
+      );
+    });
+    t.watch();
+    await t.settle();
+    expect(t.paths(HOSTED_SPACE)).toEqual(["a.txt", "later/z.txt"]);
+  });
+
   it("shows the Workspace's hosted Drive, read-only, and reads its files", async () => {
     const t = setup(null);
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", {
       entries: [
         { path: "docs", name: "docs", kind: "dir", size: 0 },
         { path: "docs/a.md", name: "a.md", kind: "file", size: 2, modified_at: 5 },
       ],
       truncated: false,
     });
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/file", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/file", {
       status: 200,
       headers: [],
       body: new Uint8Array([104, 105]),
@@ -409,13 +435,71 @@ describe("Drive on the web", () => {
     await expect(t.client.call("drive.delete", { files: [id] })).rejects.toMatchObject({
       code: "unavailable",
     });
+    expect(t.host.api.seen("DELETE", "/v1/tilde/groups/grp_w1/drive/file")).toEqual([]);
+  });
+
+  it("marks a hosted desktop file deletable and refreshes its folder after removal", async () => {
+    const t = setup(null, true);
+    const path = "/v1/tilde/groups/grp_w1/drive/file";
+    let entries = [{ path: "docs/a.md", name: "a.md", kind: "file", size: 2 }];
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", () =>
+      json(200, { entries })
+    );
+    t.host.api.on("DELETE", path, () => {
+      entries = [];
+      return json(200, {});
+    });
+    t.watch();
+    await t.settle();
+    const hosted = t.value().files.find((entry) => entry.spaceId === HOSTED_SPACE)!;
+    expect(hosted.writable).toBe(true);
+
+    await t.client.call("drive.delete", { files: [hosted.id] });
+    await t.settle();
+    expect(t.host.api.seen("DELETE", path)[0]?.path).toBe(`${path}?path=docs%2Fa.md`);
+    expect(t.paths(HOSTED_SPACE)).toEqual([]);
+  });
+
+  it("keeps a hosted deletion batch in its group and removes only acknowledged files", async () => {
+    const t = setup(null, true);
+    const path = "/v1/tilde/groups/grp_w1/drive/file";
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", {
+      entries: ["a", "b", "c"].map((name) => ({
+        path: `docs/${name}.md`,
+        name: `${name}.md`,
+        kind: "file",
+        size: 2,
+      })),
+    });
+    t.host.api.on("DELETE", path, (request) =>
+      request.path.endsWith("a.md") ? json(200, {}) : json(409, {})
+    );
+    t.watch();
+    await t.settle();
+    const files = t.value().files.filter((entry) => entry.spaceId === HOSTED_SPACE);
+    const ids = files.map((entry) => entry.id);
+
+    await expect(
+      t.client.call("drive.delete", { files: ids, group: "grp_other" })
+    ).rejects.toMatchObject({ code: "unavailable" });
+    expect(t.host.api.seen("DELETE", path)).toEqual([]);
+
+    await expect(
+      t.client.call("drive.delete", { files: ids, group: "grp_w1" })
+    ).rejects.toBeDefined();
+    await t.settle();
+    expect(t.host.api.seen("DELETE", path).map((request) => request.path)).toEqual([
+      `${path}?path=docs%2Fa.md`,
+      `${path}?path=docs%2Fb.md`,
+    ]);
+    expect(t.paths(HOSTED_SPACE)).toEqual(["docs/b.md", "docs/c.md"]);
   });
 });
 
 describe("Drive's System Files", () => {
   it("saves a memory file if it still holds what was read, and says when the Router changed it", async () => {
     const t = setup(null);
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", { entries: [] });
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", { entries: [] });
     t.host.api.on("PUT", `${SYSTEM}/content`, (request) => {
       const body = request.body as { expected_hash?: string };
       if (body.expected_hash !== t.memory.hash) return json(409, { code: "conflict" });
@@ -464,7 +548,7 @@ describe("Drive's System Files", () => {
   it("replaces the Router's instructions if they still hold what was read, and clears them on delete", async () => {
     const t = setup(null);
     const instructions = { content: "Be kind.", hash: "i1" };
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", { entries: [] });
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", { entries: [] });
     t.host.api.on("GET", `${SYSTEM}/instructions`, () => json(200, instructions));
     t.host.api.on("PUT", `${SYSTEM}/instructions`, (request) => {
       const body = request.body as { content: string; expected_hash?: string };

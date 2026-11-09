@@ -4,7 +4,7 @@ import { appendEvidence, redactEvidenceValue } from "../evidence-store";
 describe("runtime workbench evidence store", () => {
   it("appends newest evidence first with stable metadata", () => {
     const entries = appendEvidence([], {
-      channel: "comma:native:info",
+      channel: "tilde:native:info",
       input: undefined,
       label: "native.info",
       output: { platform: "electron" },
@@ -14,7 +14,7 @@ describe("runtime workbench evidence store", () => {
 
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({
-      channel: "comma:native:info",
+      channel: "tilde:native:info",
       label: "native.info",
       status: "success",
       type: "result",
@@ -25,7 +25,7 @@ describe("runtime workbench evidence store", () => {
   it("redacts raw bearer values and absolute paths", () => {
     expect(redactEvidenceValue("Bearer sk_agent_123")).toBe("Bearer [redacted]");
     expect(
-      redactEvidenceValue("/Users/example-user/Library/Application Support/Comma")
+      redactEvidenceValue("/Users/example-user/Library/Application Support/Tilde")
     ).toBe("[redacted-path]");
   });
 });

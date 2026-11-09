@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConnectorService, type ConnectorStation } from "../connector";
-import { getCommaReleaseConfig } from "../../release-config";
+import { getTildeReleaseConfig } from "../../release-config";
 
 vi.mock("electron", () => ({
   app: {
-    getAppPath: () => "/Applications/Comma.app",
-    getPath: (name: string) => (name === "userData" ? "/tmp/comma-user" : "/tmp"),
+    getAppPath: () => "/Applications/Tilde.app",
+    getPath: (name: string) => (name === "userData" ? "/tmp/tilde-user" : "/tmp"),
   },
 }));
 
@@ -18,7 +18,7 @@ let stationDir = "";
 let station: ConnectorStation & { events: string[] };
 
 beforeEach(async () => {
-  tempDir = await mkdtemp(join(tmpdir(), "comma-connector-service-"));
+  tempDir = await mkdtemp(join(tmpdir(), "tilde-connector-service-"));
   stationDir = join(tempDir, "station-release");
   await mkdir(join(stationDir, "mesh", "target", "release"), { recursive: true });
   await writeFile(
@@ -45,7 +45,7 @@ afterEach(async () => {
 describe("ConnectorService", () => {
   it("returns unavailable on unsupported platforms", async () => {
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
+      appBundleId: "local.tilde.desktop.test",
       platform: "linux",
       station,
     });
@@ -61,13 +61,13 @@ describe("ConnectorService", () => {
 
   it("writes the static connection and has launchd run the station before starting", async () => {
     const configPath = join(tempDir, "connector.json");
-    const plistPath = join(tempDir, "surf.comma.desktop.test.salix-connect.plist");
+    const plistPath = join(tempDir, "local.tilde.desktop.test.salix-connect.plist");
     const logDir = join(tempDir, "logs");
     const commands: string[] = [];
 
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
-      runtimeNamespace: "@comma-staging",
+      appBundleId: "local.tilde.desktop.test",
+      runtimeNamespace: "@tilde-staging",
       station,
       configPath,
       legacyConfigPath: undefined,
@@ -85,7 +85,7 @@ describe("ConnectorService", () => {
     });
 
     const status = await service.start({
-      server: "https://api.comma.test",
+      server: "https://api.tilde.test",
       token: "connector-token",
       name: "dev machine",
       root: "/tmp/salix-root",
@@ -96,8 +96,8 @@ describe("ConnectorService", () => {
       configured: true,
       installed: true,
       running: true,
-      serviceLabel: "surf.comma.desktop.test.salix-connect",
-      server: "https://api.comma.test",
+      serviceLabel: "local.tilde.desktop.test.salix-connect",
+      server: "https://api.tilde.test",
       name: "dev machine",
       root: "/tmp/salix-root",
       connectorBinaryHash: sha256("release-1\n"),
@@ -106,12 +106,12 @@ describe("ConnectorService", () => {
     expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
       connector: { connector_token: "connector-token" },
       electron: {
-        runtime_namespace: "@comma-staging",
-        runtime_root: "/tmp/comma-user",
+        runtime_namespace: "@tilde-staging",
+        runtime_root: "/tmp/tilde-user",
       },
     });
     expect(await readFile(plistPath, "utf8")).toContain(
-      "<string>surf.comma.desktop.test.salix-connect</string>"
+      "<string>local.tilde.desktop.test.salix-connect</string>"
     );
     const plist = await readFile(plistPath, "utf8");
     expect(plist).toContain(
@@ -126,7 +126,7 @@ describe("ConnectorService", () => {
     expect(station.events).toEqual(["release"]);
     expect(commands).toContain(`launchctl bootstrap gui/501 ${plistPath}`);
     expect(commands).toContain(
-      "launchctl kickstart -k gui/501/surf.comma.desktop.test.salix-connect"
+      "launchctl kickstart -k gui/501/local.tilde.desktop.test.salix-connect"
     );
   });
 
@@ -135,9 +135,9 @@ describe("ConnectorService", () => {
       tempDir,
       "native",
       "macos",
-      `${getCommaReleaseConfig().productName} Computer Use.app`
+      `${getTildeReleaseConfig().productName} Computer Use.app`
     );
-    const executable = join(helperApp, "Contents", "MacOS", "CommaComputerUseDaemon");
+    const executable = join(helperApp, "Contents", "MacOS", "TildeComputerUseDaemon");
     await mkdir(join(helperApp, "Contents", "MacOS"), { recursive: true });
     await writeFile(executable, "#!/bin/sh\n");
     const standaloneApp = join(tempDir, "installed", "Computer Use.app");
@@ -147,7 +147,7 @@ describe("ConnectorService", () => {
       stderr: "",
     }));
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
+      appBundleId: "local.tilde.desktop.test",
       computerUseHelperApp: helperApp,
       platform: "darwin",
       runCommand,
@@ -221,10 +221,10 @@ describe("ConnectorService", () => {
 
   it("reports the static connection's status from the station's status file", async () => {
     const configPath = join(tempDir, "connector.json");
-    const plistPath = join(tempDir, "surf.comma.desktop.test.salix-connect.plist");
+    const plistPath = join(tempDir, "local.tilde.desktop.test.salix-connect.plist");
 
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
+      appBundleId: "local.tilde.desktop.test",
       station,
       configPath,
       legacyConfigPath: undefined,
@@ -240,8 +240,8 @@ describe("ConnectorService", () => {
     });
 
     await service.configure({
-      commaApiBaseUrl: "https://api.comma.test",
-      commaSessionToken: "comma_sess_test",
+      tildeApiBaseUrl: "https://api.tilde.test",
+      tildeSessionToken: "tilde_sess_test",
       workspaceId: "wsp_1",
       name: "dev machine",
       root: "/tmp/salix-root",
@@ -273,10 +273,10 @@ describe("ConnectorService", () => {
   it("retires a legacy managed launch agent and moves a legacy static config onto the station", async () => {
     const legacyConfigPath = join(tempDir, "connector.json");
     const configPath = join(station.instancesDir, "static.json");
-    const plistPath = join(tempDir, "surf.comma.desktop.test.salix-connect.plist");
+    const plistPath = join(tempDir, "local.tilde.desktop.test.salix-connect.plist");
     const commands: string[] = [];
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
+      appBundleId: "local.tilde.desktop.test",
       configPath,
       legacyConfigPath,
       logDir: join(tempDir, "logs"),
@@ -291,12 +291,12 @@ describe("ConnectorService", () => {
     });
     const legacy = (
       connector: Record<string, unknown>,
-      comma?: Record<string, unknown>
+      tilde?: Record<string, unknown>
     ) =>
       writeFile(
         legacyConfigPath,
         JSON.stringify({
-          ...(comma ? { comma } : {}),
+          ...(tilde ? { tilde } : {}),
           connector: {
             name: "machine",
             root: "/tmp/salix-root",
@@ -324,8 +324,8 @@ describe("ConnectorService", () => {
     await legacy(
       {},
       {
-        api_base_url: "https://api.comma.test",
-        session_token: "comma_sess_test",
+        api_base_url: "https://api.tilde.test",
+        session_token: "tilde_sess_test",
         workspace_id: "wsp_1",
       }
     );
@@ -350,12 +350,12 @@ describe("ConnectorService", () => {
 
   it("restarts an installed service when the bundled station changes", async () => {
     const configPath = join(tempDir, "connector.json");
-    const plistPath = join(tempDir, "surf.comma.desktop.test.salix-connect.plist");
+    const plistPath = join(tempDir, "local.tilde.desktop.test.salix-connect.plist");
     const logDir = join(tempDir, "logs");
     const commands: string[] = [];
 
     const service = new ConnectorService({
-      appBundleId: "surf.comma.desktop.test",
+      appBundleId: "local.tilde.desktop.test",
       station,
       configPath,
       legacyConfigPath: undefined,
@@ -373,7 +373,7 @@ describe("ConnectorService", () => {
     });
 
     await service.start({
-      server: "https://api.comma.test",
+      server: "https://api.tilde.test",
       token: "connector-token",
       name: "dev machine",
       root: "/tmp/salix-root",
@@ -391,7 +391,7 @@ describe("ConnectorService", () => {
     expect(commands).toContain(`launchctl bootout gui/501 ${plistPath}`);
     expect(commands).toContain(`launchctl bootstrap gui/501 ${plistPath}`);
     expect(commands).toContain(
-      "launchctl kickstart -k gui/501/surf.comma.desktop.test.salix-connect"
+      "launchctl kickstart -k gui/501/local.tilde.desktop.test.salix-connect"
     );
   });
 });

@@ -1,6 +1,6 @@
 import { cancel } from "../../env";
-import type { ChatLeasedTarget, ChatTarget } from "@comma/chat-contract";
-import { baseLocale } from "@comma/i18n";
+import type { ChatLeasedTarget, ChatTarget } from "@tilde/chat-contract";
+import { baseLocale } from "@tilde/i18n";
 import { isDraftOnlyChange } from "../../runtime";
 import type { ChatCoordinatorOptions } from "../hostContract";
 import { withSessionDraft } from "../projection/draftProjection";

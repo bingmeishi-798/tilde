@@ -3,7 +3,7 @@ import {
   getNativeBridge,
   type NativeTransportStatus,
   type SurfaceList,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { WorkbenchControlDescriptor } from "./control-descriptors";
 
 export type WorkbenchTabId = "runtime" | "session" | "notch" | "windows" | "transport";

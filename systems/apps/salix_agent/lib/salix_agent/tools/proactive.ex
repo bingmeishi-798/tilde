@@ -1,5 +1,5 @@
 defmodule SalixAgent.Tools.Proactive do
-  @moduledoc "Comma-owned attention state. Reads and decisions use existing tools."
+  @moduledoc "Tilde-owned attention state. Reads and decisions use existing tools."
 
   def defs do
     read = %{
@@ -31,7 +31,7 @@ defmodule SalixAgent.Tools.Proactive do
       ),
       tool(
         "watch",
-        "Follow one matter the user asked about, such as a pull request, issue, page or thread, with the bundled proactive Loop. Slack, GitHub, Linear and Notion reads use the connected plugin MCP tool (mcp.slack.*, mcp.github.*, mcp.linear.*, mcp.notion.*) with a poll interval. Confirm the follow only after success. Comma already checks connected sources for new work; do not watch them again.\n\nDiscover read schemas with existing tools. Supply a stable key, source_ref, exact read recipe with a pinned account (or internal conversation), and either a provider trigger or a bounded poll interval of 5 minutes to 24 hours. Plugin MCP, internal and Routine reads have no provider trigger. Optional related read binds a field from the primary result for a thread/context read. This is enrollment, not another Task or permission to write to a source.",
+        "Follow one matter the user asked about, such as a pull request, issue, page or thread, with the bundled proactive Loop. Slack, GitHub, Linear and Notion reads use the connected plugin MCP tool (mcp.slack.*, mcp.github.*, mcp.linear.*, mcp.notion.*) with a poll interval. Confirm the follow only after success. Tilde already checks connected sources for new work; do not watch them again.\n\nDiscover read schemas with existing tools. Supply a stable key, source_ref, exact read recipe with a pinned account (or internal conversation), and either a provider trigger or a bounded poll interval of 5 minutes to 24 hours. Plugin MCP, internal and Routine reads have no provider trigger. Optional related read binds a field from the primary result for a thread/context read. This is enrollment, not another Task or permission to write to a source.",
         %{
           "key" => string(),
           "intent" => string(),
@@ -87,7 +87,7 @@ defmodule SalixAgent.Tools.Proactive do
 
   defp call(operation, args, ctx) do
     module = SystemsRuntime.get_env(:salix_agent, :proactive_adapter)
-    if is_nil(module), do: raise("Comma proactive controls are unavailable")
+    if is_nil(module), do: raise("Tilde proactive controls are unavailable")
 
     case apply(module, operation, [args, ctx]) do
       {:ok, result} ->
@@ -101,7 +101,7 @@ defmodule SalixAgent.Tools.Proactive do
   # The Router must tell the owner why a follow is not active and what fixes it.
   defp hint(:consented_source_required),
     do:
-      ". The user has not connected this source through its Comma plugin, or the pinned account is not theirs. An account from composio.request_connection cannot be watched; ask the user to connect the plugin in Plugins."
+      ". The user has not connected this source through its Tilde plugin, or the pinned account is not theirs. An account from composio.request_connection cannot be watched; ask the user to connect the plugin in Plugins."
 
   defp hint(:proactive_source_required),
     do:
@@ -110,7 +110,7 @@ defmodule SalixAgent.Tools.Proactive do
   defp hint(:proactive_trigger_unavailable),
     do: ". This source has no provider trigger here; use poll_interval_ms instead."
 
-  defp hint(:comma_home_router_required),
+  defp hint(:tilde_home_router_required),
     do: ". Only the user's Home Router session can enroll a watch."
 
   defp hint(:invalid_proactive_watch),

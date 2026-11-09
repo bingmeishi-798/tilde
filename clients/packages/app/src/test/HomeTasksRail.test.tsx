@@ -1,15 +1,15 @@
-import type { CoreClient } from "@comma/core-client";
-import { CoreProvider } from "@comma/core-client";
-import { delegateScriptedCore } from "@comma/test-utils/scripted-core";
-import { advance, flush } from "@comma/test-utils/fake-clock";
+import type { CoreClient } from "@tilde/core-client";
+import { CoreProvider } from "@tilde/core-client";
+import { delegateScriptedCore } from "@tilde/test-utils/scripted-core";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
 import { labelCatalog, labelsCore } from "./labelsCore";
 import userEvent from "@testing-library/user-event";
-import { initializeCommaI18n } from "@comma/i18n";
-import type { ProductInboxItem, ProductInboxListResult } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render } from "@comma/test-utils/render";
-import { loadStatusIndicatorElement } from "@comma/ui/components/status-indicator";
-import { motionDuration } from "@comma/ui/tokens";
+import { initializeTildeI18n } from "@tilde/i18n";
+import type { ProductInboxItem, ProductInboxListResult } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render } from "@tilde/test-utils/render";
+import { loadStatusIndicatorElement } from "@tilde/ui/components/status-indicator";
+import { motionDuration } from "@tilde/ui/tokens";
 import {
   Outlet,
   RouterProvider,
@@ -19,12 +19,12 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { CommaAuthContext } from "../components/auth-context";
+import { TildeAuthContext } from "../components/auth-context";
 import { ChatProvider } from "../components/chat/ChatProvider";
 import { HomeTasksRail } from "../components/home/HomeTasksRail";
 import {
   createProductInboxProjectionHarness,
-  createTestCommaAuthValue,
+  createTestTildeAuthValue,
 } from "./productInboxProjectionHarness";
 
 // The status indicator registers its element on a dynamic import: real I/O
@@ -33,7 +33,7 @@ beforeAll(() => loadStatusIndicatorElement());
 
 describe("HomeTasksRail", () => {
   afterEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     localStorage.clear();
   });
 
@@ -209,7 +209,7 @@ describe("HomeTasksRail", () => {
     await flush();
     expect(currentCard()).toHaveTextContent("Task finished");
 
-    // A Task created from the Comma assistant arrives active; the rail follows it.
+    // A Task created from the Tilde assistant arrives active; the rail follows it.
     act(() => {
       projection.emit(liveResult([taskItem("created", 2, "active"), finished]));
     });
@@ -240,16 +240,16 @@ function currentCard() {
 /** The rail over the scripted task list, its labels from `labels` (by default a catalog the core has not read). */
 function renderHomeTasksRail(controller: CoreClient, labels = labelsCore()) {
   delegateScriptedCore(controller, labels.client);
-  const auth = createTestCommaAuthValue();
+  const auth = createTestTildeAuthValue();
   const rootRoute = createRootRoute({
     component: () => (
-      <CommaAuthContext.Provider value={auth}>
+      <TildeAuthContext.Provider value={auth}>
         <CoreProvider client={controller}>
           <ChatProvider productLease={auth.productLease}>
             <Outlet />
           </ChatProvider>
         </CoreProvider>
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     ),
   });
   const homeRoute = createRoute({

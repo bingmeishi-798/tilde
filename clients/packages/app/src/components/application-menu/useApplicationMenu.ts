@@ -1,11 +1,11 @@
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTildeLocale } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   type ApplicationMenuCommand,
   type ApplicationMenuItems,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { toast } from "@comma/ui/components/toast";
+import { toast } from "@tilde/ui/components/toast";
 import {
   isOnboardingOpen,
   subscribeOnboardingOpen,
@@ -64,7 +64,7 @@ function publishCurrentOwners() {
 
 /** Mounted surfaces own commands; unmount withdraws them from the native menu. */
 export function useApplicationMenu(actions: readonly MenuAction[]) {
-  const currentLocale = useCommaLocale();
+  const currentLocale = useTildeLocale();
   const owner = useRef(Symbol("application-menu"));
   const current = useRef(actions);
   current.current = actions;

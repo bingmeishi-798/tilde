@@ -9,7 +9,7 @@
 //
 // Bounds: at most 300 seen, acknowledged and closed-prompt marks and 500 of each Inbox kind; past that the oldest
 // revisions go first (a lost mark only shows a row, a dot or a prompt again).
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { MarkKind, MarksValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";

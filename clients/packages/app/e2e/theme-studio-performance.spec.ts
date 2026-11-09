@@ -85,7 +85,7 @@ test("Theme studio sleeps after settling in either motion preference", async ({
   await expect
     .poll(() => hue.evaluate((element) => element.style.transform))
     .not.toBe(reopenedTransform);
-  const canvas = studio.locator(".comma-custom-theme-studio__canvas");
+  const canvas = studio.locator(".tilde-custom-theme-studio__canvas");
   const oldCanvas = (await canvas.boundingBox())!;
   const oldTransform = await hue.evaluate((element) => element.style.transform);
   await page.setViewportSize({ width: 400, height: 800 });
@@ -112,7 +112,7 @@ test("Theme studio sleeps after settling in either motion preference", async ({
   await page.goto(new URL("/theme-studio-performance.html?picker", themeBaseURL).href);
   await page.getByRole("button", { name: /Select theme/ }).click();
   await page.getByRole("option", { name: "Custom", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-comma-theme", "custom");
+  await expect(page.locator("html")).toHaveAttribute("data-tilde-theme", "custom");
   await expect(studio).toBeVisible();
   await page.waitForTimeout(750);
   await expect.poll(() => countStyleMutations(studio, 300)).toBe(0);
@@ -120,11 +120,11 @@ test("Theme studio sleeps after settling in either motion preference", async ({
     hue.evaluate((element) => {
       const pad = element
         .closest('[data-slot="custom-theme-studio"]')!
-        .querySelector(".comma-custom-theme-studio__canvas")!
+        .querySelector(".tilde-custom-theme-studio__canvas")!
         .getBoundingClientRect();
       const indicator = element.getBoundingClientRect();
       const value = Number.parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--comma-theme-h")
+        getComputedStyle(document.documentElement).getPropertyValue("--tilde-theme-h")
       );
       return Math.abs(
         indicator.x + indicator.width / 2 - pad.x - (value / 360) * pad.width
@@ -134,7 +134,7 @@ test("Theme studio sleeps after settling in either motion preference", async ({
   const rootHue = () =>
     page.evaluate(() =>
       Number.parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--comma-theme-h")
+        getComputedStyle(document.documentElement).getPropertyValue("--tilde-theme-h")
       )
     );
   const popupValue = await rootHue();

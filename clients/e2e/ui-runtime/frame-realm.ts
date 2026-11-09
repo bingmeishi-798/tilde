@@ -7,9 +7,9 @@
 // on its window or on a port the page sent it, is held until the world hands
 // it over, each line in the order it was sent; what it posts the page is
 // reported to the world. Its workers (blob scripts) are realms too: their
-// scripts start with the worker realm's modules (COMMA_FRAME_WORKER_PRELUDE).
+// scripts start with the worker realm's modules (TILDE_FRAME_WORKER_PRELUDE).
 
-import { testEpoch } from "@comma/test-utils/test-epoch";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
 import {
   createTestUiRuntime,
   installTestUiHost,
@@ -29,12 +29,12 @@ import {
 import { routePlatform } from "./realm-platform";
 import { frameHello, workerPeerParameter, workerRealmParameter } from "./realm-names";
 
-declare const COMMA_FRAME_WORKER_PRELUDE: string;
+declare const TILDE_FRAME_WORKER_PRELUDE: string;
 
 /** What the page's side sends a frame before anything else: the frame's name in the world, and its seed. */
 export type FrameNamed = { frame: string; seed: number };
 /** A message the page posted a frame with ports of its own: each port is a line of its own (`lines`). */
-export type FrameEnvelope = { commaFrameLines: string[]; data: unknown };
+export type FrameEnvelope = { tildeFrameLines: string[]; data: unknown };
 /** What the frame tells its page when trusted input reached it (the page's input waits for it). */
 export type FrameInput = { frameInput: string };
 
@@ -105,8 +105,8 @@ const parentWindow = {
 realm.route("page", windowLine, (message) => onWorld(message), {
   received(event) {
     const envelope = event.data as FrameEnvelope | null;
-    const lines = Array.isArray(envelope?.commaFrameLines)
-      ? envelope.commaFrameLines
+    const lines = Array.isArray(envelope?.tildeFrameLines)
+      ? envelope.tildeFrameLines
       : [];
     // What the frame's code reads of a message event: not one the browser made.
     return {
@@ -166,7 +166,7 @@ for (const type of [
   "input",
   "wheel",
 ])
-  rawAdd(type, () => rawPost({ commaWorld: { frameInput: type } }), true);
+  rawAdd(type, () => rawPost({ tildeWorld: { frameInput: type } }), true);
 
 // --- the frame's workers ----------------------------------------------------
 
@@ -201,7 +201,7 @@ window.Worker = function (url: string | URL, options?: WorkerOptions) {
     );
   const workerName = `${name} worker ${workers.size + 1}`;
   const script = hostCreateUrl(
-    new HostBlob([COMMA_FRAME_WORKER_PRELUDE, ";\n", ...parts], {
+    new HostBlob([TILDE_FRAME_WORKER_PRELUDE, ";\n", ...parts], {
       type: "text/javascript",
     })
   );
@@ -243,7 +243,7 @@ window.Worker = function (url: string | URL, options?: WorkerOptions) {
         }
         calls += 1;
         replies.set(calls, resolve);
-        post({ commaWorld: { call: calls, ...body } as WorldCall });
+        post({ tildeWorld: { call: calls, ...body } as WorldCall });
       }),
   });
   return worker;
@@ -263,7 +263,7 @@ function onWorld(message: WorldMessage | FrameNamed) {
   if (!("call" in message)) return;
   const call = message as FrameCall;
   const answer = (reply: Omit<WorldReply, "reply">) =>
-    rawPost({ commaWorld: { ...reply, reply: call.call } });
+    rawPost({ tildeWorld: { ...reply, reply: call.call } });
   let done: Promise<Omit<WorldReply, "reply">>;
   if (call.realm && call.realm !== name) {
     const worker = workers.get(call.realm);
@@ -291,4 +291,4 @@ function onWorld(message: WorldMessage | FrameNamed) {
   done.then(answer, (error: unknown) => answer({ error: String(error) }));
 }
 
-rawPost({ commaWorld: { frameHello } });
+rawPost({ tildeWorld: { frameHello } });

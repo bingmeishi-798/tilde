@@ -69,7 +69,7 @@ export function skipRegenerableArchiveCache(path: string, isDirectory: boolean, 
     if (!isDirectory && ARCHIVE_HOME_CACHE_FILES.has(rel)) return true;
   }
   if (!isDirectory) return false;
-  const workspaces = `${connectorHome}.comma/workspaces/`;
+  const workspaces = `${connectorHome}.tilde/workspaces/`;
   if (!clean.startsWith(workspaces)) return false;
   const parts = clean.slice(workspaces.length).split("/");
   if (parts.length < 2 || parts.slice(1).includes(".git")) return false;

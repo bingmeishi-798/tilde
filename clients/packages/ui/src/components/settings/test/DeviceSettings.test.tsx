@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@comma/test-utils/render";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import {
   DeviceSettings,
@@ -33,7 +33,7 @@ const labels = {
   offlineLabel: (count: number) => `Offline (${count})`,
   accessLevels,
   closeLabel: "Done",
-  guidedLabel: "Ask Comma",
+  guidedLabel: "Ask Tilde",
   addLabel: "Add device",
   localLabel: "This device",
   loadingLabel: "Loading",
@@ -145,7 +145,7 @@ describe("Device settings", () => {
     expect(screen.getByRole("dialog", { name: "Add device" })).toHaveTextContent(
       "curl install"
     );
-    await userEvent.click(screen.getByRole("button", { name: "Ask Comma" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ask Tilde" }));
     expect(guided).toHaveBeenCalledOnce();
   });
 
@@ -203,7 +203,7 @@ describe("Device settings", () => {
     expect(follows(access, sandbox)).toBe(true);
     // The sandbox is the VMM's: its own part of the card, not inside the agents or with access.
     expect(agents).not.toContainElement(sandbox);
-    expect(sandbox.parentElement).toHaveClass("comma-device__sandbox");
+    expect(sandbox.parentElement).toHaveClass("tilde-device__sandbox");
   });
 
   it("chooses an agent's source in a dropdown that chooses nothing by itself, and says when it cannot read it", async () => {
@@ -291,7 +291,7 @@ describe("Device settings", () => {
     );
     const agents = within(local.getByRole("region", { name: "Agents" }));
     const note = agents.getByRole("alert");
-    expect(note).toHaveClass("comma-device__note");
+    expect(note).toHaveClass("tilde-device__note");
     expect(note).toHaveTextContent("Cannot read the agent settings of this device.");
     expect(screen.getAllByRole("alert")).toHaveLength(1);
     await userEvent.click(within(note).getByRole("button", { name: "Try again" }));

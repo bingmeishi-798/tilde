@@ -1,5 +1,5 @@
-import { act, render, screen } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { act, render, screen } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useProfileAvatarUrl } from "../components/useProfileAvatarUrl";
 

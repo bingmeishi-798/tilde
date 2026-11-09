@@ -163,19 +163,19 @@ defmodule Salix.Bindings.TriageReceiptConsumerTest do
     assert {:ok, bucket} = CasRecord.get(bucket_key)
 
     assert marker == %{
-             "schema" => "comma.triage-receipt-projection.v1",
+             "schema" => "tilde.triage-receipt-projection.v1",
              "receipt_ref" => receipt["receipt_ref"],
              "event_id" => receipt["event_id"]
            }
 
     assert source_alias == %{
-             "schema" => "comma.triage-source-alias.v1",
+             "schema" => "tilde.triage-source-alias.v1",
              "source_message_ref" => receipt["source_message_ref"],
              "canonical_receipt_ref" => receipt["receipt_ref"],
              "recipient_key" => Crypto.hex(connect["connect_id"])
            }
 
-    assert bucket["schema"] == "comma.triage-durable-bucket.v1"
+    assert bucket["schema"] == "tilde.triage-durable-bucket.v1"
     assert bucket["bucket_scope"] == scope
     assert bucket["open_receipts"] == [receipt]
     assert bucket["sealed_generations"] == []
@@ -231,7 +231,7 @@ defmodule Salix.Bindings.TriageReceiptConsumerTest do
              CasRecord.get(bucket_key) ==
                {:ok,
                 %{
-                  "schema" => "comma.triage-durable-bucket.v1",
+                  "schema" => "tilde.triage-durable-bucket.v1",
                   "bucket_scope" => Bucketing.scope_key(receipt),
                   "open_generation" => bucket_generation(CasRecord.get(bucket_key)),
                   "open_first_at" => receipt["created_at"],
@@ -476,7 +476,7 @@ defmodule Salix.Bindings.TriageReceiptConsumerTest do
 
   defp seed_empty_bucket!(bucket_key, scope) do
     bucket = %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => ULID.generate(),
       "open_first_at" => nil,

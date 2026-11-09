@@ -1,8 +1,8 @@
 import type {
   SessionLifecycleSnapshot,
   TerminalSessionSnapshot,
-} from "@comma/session-contract";
-import type { CommaApiSessionTransport } from "../session/controller";
+} from "@tilde/session-contract";
+import type { TildeApiSessionTransport } from "../session/controller";
 import type { SessionHostController } from "../session/controller";
 
 const testSessionPublishers = new WeakMap<
@@ -27,7 +27,7 @@ export function createTestSessionHostController({
   let recovers = 0;
   const listeners = new Set<(value: SessionLifecycleSnapshot) => void>();
   const signal = new AbortController().signal;
-  const transport: CommaApiSessionTransport = {
+  const transport: TildeApiSessionTransport = {
     credentials: "omit",
     signal,
     applyHeaders: () => undefined,
@@ -155,7 +155,7 @@ export const signedInSessionSnapshot = {
   },
   revision: 1,
   session: {
-    audience: "https://api.comma.test",
+    audience: "https://api.tilde.test",
     expiresAtEpochSeconds: 2_000_000_000,
     sessionId: "11111111-1111-4111-8111-111111111111",
   },

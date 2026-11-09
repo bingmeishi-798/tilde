@@ -1,5 +1,5 @@
 /**
- * Semantic color tokens (dark mode) — Comma Design System.
+ * Semantic color tokens (dark mode) — Tilde Design System.
  * Source: Figma [data-theme="Dark mode"] variable collection.
  */
 import { base } from "./base";

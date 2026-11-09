@@ -33,7 +33,7 @@ public struct SpeechText: Equatable, Sendable {
         }
     }
 
-    /// Joined in Comma's Chinese style (`needsSpace`): Latin words keep a
+    /// Joined in Tilde's Chinese style (`needsSpace`): Latin words keep a
     /// space between segments, and so does an English sentence's end before
     /// the next ("reply. Then"); Chinese and a Latin word or digit get one,
     /// CJK text has none.
@@ -45,7 +45,7 @@ public struct SpeechText: Equatable, Sendable {
     }
 
     /// The recognizer separates its phrases with spaces, also inside Chinese
-    /// ("清单 ，然后"), and spaces Chinese and English unevenly ("用Comma",
+    /// ("清单 ，然后"), and spaces Chinese and English unevenly ("用Tilde",
     /// "Figma里的"). Spaces follow `needsSpace`, runs of spaces become one,
     /// and fillers are left out.
     static func normalized(_ text: String) -> String {
@@ -65,7 +65,7 @@ public struct SpeechText: Equatable, Sendable {
         return result
     }
 
-    /// Comma's Chinese style, as in its zh-CN text: one space between Chinese
+    /// Tilde's Chinese style, as in its zh-CN text: one space between Chinese
     /// and a Latin word or digit, and after English punctuation before
     /// Chinese ("tonight. 这个"); none between two CJK characters or next to
     /// full-width punctuation. Elsewhere a space stays where it was heard.
@@ -80,8 +80,8 @@ public struct SpeechText: Equatable, Sendable {
     /// Fillers as words of their own; inside a word they are words (金额, 好啊).
     static let fillerWords: Set<String> = ["额", "啊", "um", "umm", "uh", "uhh", "uhm", "er", "erm", "hm", "hmm"]
 
-    /// `text` without fillers. A comma after one goes with it ("然后，呃，看"
-    /// becomes "然后，看"), and so does a comma before one that ends a sentence.
+    /// `text` without fillers. A tilde after one goes with it ("然后，呃，看"
+    /// becomes "然后，看"), and so does a tilde before one that ends a sentence.
     static func withoutFillers(_ text: String) -> String {
         let characters = Array(text)
         var result = ""
@@ -107,10 +107,10 @@ public struct SpeechText: Equatable, Sendable {
             }
             var next = end
             while next < characters.count, characters[next].isWhitespace { next += 1 }
-            if next < characters.count, characters[next].isComma {
+            if next < characters.count, characters[next].isTilde {
                 next += 1
             } else if next == characters.count || characters[next].isPunctuation,
-                      let last = result.lastIndex(where: { !$0.isWhitespace }), result[last].isComma {
+                      let last = result.lastIndex(where: { !$0.isWhitespace }), result[last].isTilde {
                 result.removeSubrange(last...)
             }
             index = next
@@ -139,7 +139,7 @@ extension Character {
         !isCJK && (isLetter || isNumber)
     }
 
-    var isComma: Bool {
+    var isTilde: Bool {
         "，,、".contains(self)
     }
 

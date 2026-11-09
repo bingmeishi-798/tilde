@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_cable_scanner",
+      "target_name": "tilde_cable_scanner",
       "sources": ["src/cable_scanner.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

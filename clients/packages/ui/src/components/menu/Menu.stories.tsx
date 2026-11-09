@@ -201,7 +201,7 @@ const LinkContextMenuDemo = () => {
           ariaLabel: "Link menu",
           copyLink: "Copy Link",
           copyMessage: "Copy message",
-          openInComma: "Open in Comma",
+          openInTilde: "Open in Tilde",
           openInExternalBrowser: "Open in External Browser",
         }}
         onAction={(action) => {
@@ -228,7 +228,7 @@ export const Link: Story = {
     expect(
       await page.findByRole("menuitem", { name: "Open in External Browser" })
     ).toBeInTheDocument();
-    expect(page.getByRole("menuitem", { name: "Open in Comma" })).toBeInTheDocument();
+    expect(page.getByRole("menuitem", { name: "Open in Tilde" })).toBeInTheDocument();
     expect(page.getByRole("menuitem", { name: "Copy Link" })).toBeInTheDocument();
     expect(page.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument();
     expect(page.getByRole("separator")).toBeInTheDocument();

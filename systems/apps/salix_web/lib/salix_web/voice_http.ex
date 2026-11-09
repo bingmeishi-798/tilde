@@ -2,7 +2,7 @@ defmodule SalixWeb.VoiceHTTP do
   require SystemsRuntime.Proc
 
   @moduledoc """
-  HTTPS carrier for comma.voice.v1. The streaming request owns the existing
+  HTTPS carrier for tilde.voice.v1. The streaming request owns the existing
   VoiceSocket session state. Short uploads reach that process on its original
   node. A handle locates a transport, and never grants access to a call.
   """
@@ -10,7 +10,7 @@ defmodule SalixWeb.VoiceHTTP do
   alias SalixWeb.VoiceSocket
 
   @registry SalixWeb.VoiceHTTP.Registry
-  @content_type "application/x-comma-voice"
+  @content_type "application/x-tilde-voice"
   @max_batch 32 * 1024
   @max_frame 16 * 1024
 

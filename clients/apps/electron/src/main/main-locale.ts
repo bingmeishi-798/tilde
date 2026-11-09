@@ -1,8 +1,8 @@
 import {
-  initializeCommaI18n,
-  type CommaLocale,
-  type CommaLocalePreference,
-} from "@comma/i18n";
+  initializeTildeI18n,
+  type TildeLocale,
+  type TildeLocalePreference,
+} from "@tilde/i18n";
 
 /**
  * Main's language. The app language is an account setting that the renderer
@@ -15,10 +15,10 @@ export function initializeElectronMainI18n({
   preferredSystemLanguages,
 }: {
   appLocale: string;
-  localePreference?: CommaLocalePreference | undefined;
+  localePreference?: TildeLocalePreference | undefined;
   preferredSystemLanguages: readonly string[];
-}): CommaLocale {
-  return initializeCommaI18n(
+}): TildeLocale {
+  return initializeTildeI18n(
     localePreference && localePreference !== "system"
       ? [localePreference]
       : [appLocale, ...preferredSystemLanguages]
@@ -26,8 +26,8 @@ export function initializeElectronMainI18n({
 }
 
 /** A constructor's language: a fixed value, or Main's current one at each use. */
-export type MainLocaleSource = CommaLocale | (() => CommaLocale);
+export type MainLocaleSource = TildeLocale | (() => TildeLocale);
 
-export function readMainLocale(source: MainLocaleSource): CommaLocale {
+export function readMainLocale(source: MainLocaleSource): TildeLocale {
   return typeof source === "function" ? source() : source;
 }

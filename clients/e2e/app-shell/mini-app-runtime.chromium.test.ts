@@ -4,7 +4,7 @@ import { expect, test, useFixture, type Page } from "./support/page";
 import { stepUntil } from "./support/virtual-time";
 import { useNodeRealm } from "./support/world";
 
-// The Comma app runtime (packages/chat-contract/src/mini-app/runtime.ts) as a
+// The Tilde app runtime (packages/chat-contract/src/mini-app/runtime.ts) as a
 // host runs it: its document in a sandboxed frame with its policy, the app
 // bundle sent over the frame's port. The app's calls come back over the port
 // to the host, which answers them. A request the app leaks to the world's
@@ -26,7 +26,7 @@ useFixture(
 type Host = {
   appMessages: Record<string, unknown>[];
   appPort?: MessagePort;
-  commaFrames: {
+  tildeFrames: {
     post(target: unknown, message: unknown, transfer?: Transferable[]): void;
   };
 };
@@ -54,11 +54,11 @@ async function mount(files: Record<string, { mime: string; text: string }>) {
       const frame = document.querySelector("iframe")!;
       if (
         event.source !== frame.contentWindow ||
-        event.data?.type !== "comma-app:ready" ||
+        event.data?.type !== "tilde-app:ready" ||
         host.appMessages.length
       )
         return;
-      host.appMessages.push({ type: "comma-app:ready" });
+      host.appMessages.push({ type: "tilde-app:ready" });
       const channel = new MessageChannel();
       const port = channel.port1;
       port.addEventListener("message", (incoming) => {
@@ -86,10 +86,10 @@ async function mount(files: Record<string, { mime: string; text: string }>) {
           });
       });
       port.start();
-      host.commaFrames.post(
+      host.tildeFrames.post(
         frame,
         {
-          type: "comma-app:init",
+          type: "tilde-app:init",
           init: {
             app: { id: "app-1", name: "Test app", version: 3 },
             viewer: null,
@@ -164,15 +164,15 @@ test("runs a bundle from the port, round-trips calls, and has no network or orig
         document.body.append(form);
         results.submit = await new Promise((resolve) => { form.addEventListener("submit", (event) => { event.preventDefault(); resolve("handled"); }); form.requestSubmit(); setTimeout(() => resolve("blocked"), 1000); });
         results.origin = self.origin;
-        results.app = comma.app;
+        results.app = tilde.app;
         results.theme = document.documentElement.dataset.theme;
-        results.asset = comma.asset("./assets/logo.svg") === document.getElementById("logo").src;
-        results.put = await comma.storage.user.put("notes", ["a"]);
-        try { await comma.notify("Title", "Body"); } catch (error) { results.notify = error.name + ":" + error.code; }
-        try { await comma.storage.app.get("x"); } catch (error) { results.appStore = error.code; }
-        results.backend = comma.supports("backend.fetch");
+        results.asset = tilde.asset("./assets/logo.svg") === document.getElementById("logo").src;
+        results.put = await tilde.storage.user.put("notes", ["a"]);
+        try { await tilde.notify("Title", "Body"); } catch (error) { results.notify = error.name + ":" + error.code; }
+        try { await tilde.storage.app.get("x"); } catch (error) { results.appStore = error.code; }
+        results.backend = tilde.supports("backend.fetch");
         document.getElementById("out").textContent = "Started";
-        await comma.chat.draft(JSON.stringify(results));
+        await tilde.chat.draft(JSON.stringify(results));
       `,
     },
   });
@@ -194,7 +194,7 @@ test("runs a bundle from the port, round-trips calls, and has no network or orig
     theme: "dark",
     asset: true,
     put: { version: 1 },
-    notify: "CommaError:not_granted",
+    notify: "TildeError:not_granted",
     appStore: "unsupported",
     backend: false,
   });

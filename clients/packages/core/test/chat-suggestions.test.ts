@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatSuggestion } from "../src/contract.ts";
 import {
@@ -9,7 +9,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const path = "/v1/comma/groups/grp_1/conversations/cnv_1/suggestions";
+const path = "/v1/tilde/groups/grp_1/conversations/cnv_1/suggestions";
 const suggestions = [
   { id: "sug_1", label: "Ship it", prompt: "Open a PR", rank: 1 },
   { id: "sug_2", label: "Add tests", prompt: "Add tests" },

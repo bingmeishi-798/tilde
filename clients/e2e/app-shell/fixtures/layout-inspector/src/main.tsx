@@ -1,9 +1,9 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import "./styles.css";
 
-import { LayoutInspector } from "@comma/layout-inspector";
-import { Button } from "@comma/ui/components/Button";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
+import { LayoutInspector } from "@tilde/layout-inspector";
+import { Button } from "@tilde/ui/components/Button";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { fixtureSearch } from "../../../support/search";

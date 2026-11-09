@@ -44,7 +44,7 @@ defmodule SalixAgent.PhaseTelemetryTest do
     trace_id: "trace-abc",
     app_revision: "rev-1",
     actor_type: "user",
-    billing_context: %{"surface" => "comma"}
+    billing_context: %{"surface" => "tilde"}
   }
 
   setup do

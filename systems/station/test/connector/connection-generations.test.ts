@@ -203,9 +203,9 @@ test("TestVMReplacementDuringComputerUseLaunchDoesNotPoisonConnector", { skip: p
   scoped(
     Effect.gen(function* () {
       const root = tempDir();
-      const helperApp = join(root, "Comma Computer Use.app");
+      const helperApp = join(root, "Tilde Computer Use.app");
       execFileSync("mkdir", ["-p", join(helperApp, "Contents", "MacOS"), join(root, "bin")]);
-      writeFileSync(join(helperApp, "Contents", "MacOS", "CommaComputerUseDaemon"), `#!/bin/sh\nprintf "%s\\n" "$0.app"\n`, { mode: 0o755 });
+      writeFileSync(join(helperApp, "Contents", "MacOS", "TildeComputerUseDaemon"), `#!/bin/sh\nprintf "%s\\n" "$0.app"\n`, { mode: 0o755 });
       const started = join(root, "open-started");
       writeFileSync(join(root, "bin", "open"), `#!/bin/sh\nprintf started > '${started}'\nexec /bin/sleep 30\n`, { mode: 0o755 });
       const c = makeConnector({ root, testClock: true, env: { HOME: tempDir(), PATH: join(root, "bin") }, computerUseHelperApp: helperApp, computerUseSocketPath: join(root, "computer-use.sock") });

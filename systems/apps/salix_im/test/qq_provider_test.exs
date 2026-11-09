@@ -736,7 +736,7 @@ defmodule SalixIM.QQProviderTest do
   end
 
   defp timing_logs(fun) do
-    ExUnit.CaptureLog.capture_log([format: {CommaLog.Formatter, :format}, metadata: :all], fun)
+    ExUnit.CaptureLog.capture_log([format: {TildeLog.Formatter, :format}, metadata: :all], fun)
     |> String.split("\n", trim: true)
     |> Enum.flat_map(fn line ->
       case Jason.decode(line) do
@@ -842,7 +842,7 @@ defmodule SalixIM.QQProviderTest do
           ctx.tenant,
           ctx.group_id,
           ctx.router_id,
-          "介绍 Comma"
+          "介绍 Tilde"
         )
 
       settle_receive({:qq_activity_subscribed, ^worker, session})
@@ -854,7 +854,7 @@ defmodule SalixIM.QQProviderTest do
       assert created["msg_type"] == 2
       assert created["markdown"]["content"] =~ "任务已接收"
       assert created["markdown"]["content"] =~ task
-      assert created["markdown"]["content"] =~ "介绍 Comma"
+      assert created["markdown"]["content"] =~ "介绍 Tilde"
       refute created["markdown"]["content"] =~ "Worker 已开始"
 
       CardActivity.set(worker, session, "active")
@@ -1389,7 +1389,7 @@ defmodule SalixIM.QQProviderTest do
          ctx do
       # Normal chatter is searchable but does not wake the Router.
       for n <- 1..12 do
-        text = if n == 12, do: "帮我写个 Word 文档，介绍 Comma", else: "request #{n}"
+        text = if n == 12, do: "帮我写个 Word 文档，介绍 Tilde", else: "request #{n}"
 
         event =
           group_mention("ROBOT1.0_context_#{n}", text)
@@ -1440,7 +1440,7 @@ defmodule SalixIM.QQProviderTest do
       assert input["provider_context"]["from_user_id"] == @user
       content = Enum.map_join(message["content"], "\n", & &1["text"])
       assert content =~ "same second request"
-      assert content =~ "帮我写个 Word 文档，介绍 Comma"
+      assert content =~ "帮我写个 Word 文档，介绍 Tilde"
       assert content =~ "request 4"
       refute content =~ "ROBOT1.0_context_3"
       refute content =~ "unrelated group secret"
@@ -1453,14 +1453,14 @@ defmodule SalixIM.QQProviderTest do
       mention =
         group_mention("ROBOT1.0_attached_history", "")
         |> put_in(["d", "msg_elements"], [
-          %{"content" => "[消息内容] 帮我写个 Word 文档，介绍 Comma"}
+          %{"content" => "[消息内容] 帮我写个 Word 文档，介绍 Tilde"}
         ])
 
       assert {:ok, _} = deliver(ctx, mention)
       source = "im_provider:qq:#{ctx.connect["connect_id"]}:ROBOT1.0_attached_history"
       assert [message] = router_inputs(ctx.group_id, source)
       content = Enum.map_join(message["content"], "\n", & &1["text"])
-      assert content =~ "帮我写个 Word 文档，介绍 Comma"
+      assert content =~ "帮我写个 Word 文档，介绍 Tilde"
       refute Map.has_key?(message["agent_input"]["trusted_origin"], "source_text")
       refute_received {:history_reader, _}
     end

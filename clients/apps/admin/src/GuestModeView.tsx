@@ -1,8 +1,8 @@
-import { Button } from "@comma/ui/components/Button";
-import { CopyIcon } from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { CopyIcon } from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import {
   AdminConfirmationDialog,
@@ -19,7 +19,7 @@ import {
   guestPolicyChanges,
   type GuestModeModel,
 } from "./GuestModeModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export function GuestModeView({ model }: { model: GuestModeModel }) {
   const run = useAdminCommand();

@@ -1,11 +1,11 @@
 /*
- * Inline Task mention (Figma: Comma Design System 7976:24426 default,
+ * Inline Task mention (Figma: Tilde Design System 7976:24426 default,
  * 7976:24417 hover/press). Text stays in the surrounding prose color at
  * regular weight with no decoration; the pill sits on bg-tertiary at rest and
  * deepens to bg-quaternary on hover/press. Vertical padding is pulled back so
  * the pill hugs the 20px content row without growing the line.
  */
-.comma-inline-task {
+.tilde-inline-task {
   display: inline-flex;
   max-width: min(28rem, 100%);
   align-items: baseline;
@@ -39,26 +39,26 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .comma-inline-task:not(.comma-inline-task--unavailable):not(
-      .comma-inline-task--archived
-    ):not(.comma-inline-task--passive):hover {
+  .tilde-inline-task:not(.tilde-inline-task--unavailable):not(
+      .tilde-inline-task--archived
+    ):not(.tilde-inline-task--passive):hover {
     background-color: var(--color-bg-quaternary);
   }
 }
 
-.comma-inline-task:not(.comma-inline-task--unavailable):not(
-    .comma-inline-task--archived
-  ):not(.comma-inline-task--passive):active {
+.tilde-inline-task:not(.tilde-inline-task--unavailable):not(
+    .tilde-inline-task--archived
+  ):not(.tilde-inline-task--passive):active {
   background-color: var(--color-bg-quaternary);
   transform: scale(var(--motion-scale-pressed));
 }
 
-.comma-inline-task:focus-visible {
+.tilde-inline-task:focus-visible {
   outline: 2px solid var(--color-border-brand);
   outline-offset: 2px;
 }
 
-.comma-inline-task-icon {
+.tilde-inline-task-icon {
   display: inline-flex;
   width: 20px;
   height: 20px;
@@ -68,36 +68,36 @@
   justify-content: center;
 }
 
-.comma-inline-task-icon svg {
+.tilde-inline-task-icon svg {
   width: 100%;
   height: 100%;
 }
 
-.comma-inline-task-title {
+.tilde-inline-task-title {
   overflow: hidden;
   max-width: 24rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.comma-inline-task--unavailable {
+.tilde-inline-task--unavailable {
   color: var(--color-text-tertiary);
   cursor: default;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-inline-task {
+  .tilde-inline-task {
     transition-property: background-color;
   }
 
-  .comma-inline-task:not(.comma-inline-task--unavailable):not(
-      .comma-inline-task--archived
-    ):not(.comma-inline-task--passive):active {
+  .tilde-inline-task:not(.tilde-inline-task--unavailable):not(
+      .tilde-inline-task--archived
+    ):not(.tilde-inline-task--passive):active {
     transform: none;
   }
 }
 
-.comma-inline-task--archived {
+.tilde-inline-task--archived {
   color: var(--color-text-disabled);
   cursor: default;
 }

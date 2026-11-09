@@ -45,7 +45,7 @@ defmodule Salix.App.RouterInbox do
   @doc """
   The URL an external service posts one message to, for `group_id`.
 
-  Every surface that hands someone this address — the Comma app, the Salix
+  Every surface that hands someone this address — the Tilde app, the Salix
   dashboard, the Router's own `inbound_api` tools — reads it from here, so the
   route and the address people are given cannot drift apart.
   """

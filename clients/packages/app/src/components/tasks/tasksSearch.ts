@@ -1,4 +1,4 @@
-import { readTaskLoopRuleKey } from "@comma/core/task-loop-filter";
+import { readTaskLoopRuleKey } from "@tilde/core/task-loop-filter";
 import { isTaskLoopFilterKey, type TaskLoopFilterKey } from "./taskLoopLabels";
 
 /** The query fields that a link to Tasks can carry. */

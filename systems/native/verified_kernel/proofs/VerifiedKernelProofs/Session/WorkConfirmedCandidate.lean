@@ -29,7 +29,7 @@ theorem confirmed_input_snapshot {s entry born result final : Term} {source : By
         (∀ event ∈ metadata, CommitMetadata event) →
         SessionDomain.dispatch (some stamped) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
           (some stamped, .tuple [i 1, a "ok", .binary bytes]) →
-        ∃ snapshot, ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+        ∃ snapshot, ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
           QueueReady snapshot ∧ snapshot.get (a "storage_format") = i 3 ∧
           (∀ sealed item, Represented s sealed item → Represented snapshot sealed item) ∧
           ∃ item, MainInputFact event source item ∧ CanonicalQueueItem item ∧

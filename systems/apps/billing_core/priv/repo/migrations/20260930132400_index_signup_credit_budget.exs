@@ -5,7 +5,7 @@ defmodule BillingCore.Repo.Migrations.IndexSignupCreditBudget do
     create(
       index(:credit_grants, [:inserted_at],
         name: :credit_grants_signup_budget_idx,
-        where: "source_type = 'comma_signup'"
+        where: "source_type = 'tilde_signup'"
       )
     )
   end

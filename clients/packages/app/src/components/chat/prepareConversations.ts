@@ -1,4 +1,4 @@
-import type { CallFn } from "@comma/core-client";
+import type { CallFn } from "@tilde/core-client";
 import type { ChatContextValue } from "./ChatProvider";
 
 export type ConversationPreparationTarget = {

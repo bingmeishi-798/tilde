@@ -6,13 +6,13 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
-QQ Music has no public API or MCP. Use the web player in the Comma in-app
+QQ Music has no public API or MCP. Use the web player in the Tilde in-app
 browser. QQ Music blocks many songs for IPs outside mainland China, and audio
 in the cloud browser does not reach the user, so do not use `browser.*`.
 
 ## Flow
 
-1. Open `https://y.qq.com` with `comma call in-app-browser open-tab`.
+1. Open `https://y.qq.com` with `tilde call in-app-browser open-tab`.
 2. If "我的音乐" or a play action needs login, ask the user to click 登录 and
    scan the QR code with QQ or WeChat.
 3. Search with `https://y.qq.com/n/ryqq/search?w=<url-encoded query>`, read

@@ -16,7 +16,7 @@ args = parser.parse_args()
 out = pathlib.Path(args.output)
 out.mkdir(parents=True, exist_ok=True)
 adb = [args.adb, '-s', args.serial]
-remote = '/sdcard/Android/data/surf.comma.android.dev/files/chat-images-check'
+remote = '/sdcard/Android/data/local.tilde.android.dev/files/chat-images-check'
 def call(*command):
     return subprocess.check_output(adb + list(command), text=True).strip()
 
@@ -32,8 +32,8 @@ for name in ['ready', 'done', 'stopped']:
     call('shell', 'rm', '-f', f'{remote}/{name}')
 log = (out / 'instrumentation.txt').open('w')
 process = subprocess.Popen(adb + ['shell', 'am', 'instrument', '-w', '-e', 'class',
-    'surf.comma.android.chat.live.ChatImagesDeviceTest', '-e', 'imagesMode', args.mode, '-e', 'imagesTheme', args.theme, '-e', 'imagesAnimationsOff', str(args.animations_off).lower(),
-    'surf.comma.android.dev.test/androidx.test.runner.AndroidJUnitRunner'], stdout=log, stderr=log)
+    'local.tilde.android.chat.live.ChatImagesDeviceTest', '-e', 'imagesMode', args.mode, '-e', 'imagesTheme', args.theme, '-e', 'imagesAnimationsOff', str(args.animations_off).lower(),
+    'local.tilde.android.dev.test/androidx.test.runner.AndroidJUnitRunner'], stdout=log, stderr=log)
 pid = None
 recording = f'{remote}/images.mp4'
 def exists(name):

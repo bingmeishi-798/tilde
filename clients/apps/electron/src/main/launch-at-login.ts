@@ -1,7 +1,7 @@
 import type {
   AppLaunchAtLoginStatus,
-  CommaOperatingSystem,
-} from "@comma/native-bridge";
+  TildeOperatingSystem,
+} from "@tilde/native-bridge";
 
 export type LaunchAtLoginStatus = AppLaunchAtLoginStatus;
 
@@ -17,7 +17,7 @@ export interface LoginItemSettingsReadback {
 }
 
 export function resolveLaunchAtLoginReadback(
-  os: CommaOperatingSystem,
+  os: TildeOperatingSystem,
   settings: LoginItemSettingsReadback
 ): LaunchAtLoginReadback {
   // Native read-back, not the requested value, is the authoritative

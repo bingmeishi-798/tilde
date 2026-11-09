@@ -573,7 +573,7 @@ function promoteOptionalMetadataFile(storage, pendingName, activeName) {
 }
 
 async function promoteProduction(storage, { requireDmg }) {
-  const verificationDir = await mkdtemp(join(tmpdir(), "comma-prod-signoff-"));
+  const verificationDir = await mkdtemp(join(tmpdir(), "tilde-prod-signoff-"));
 
   try {
     const pendingFeedName = "releases.prod.pending.json";

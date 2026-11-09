@@ -1,5 +1,5 @@
 defmodule AlertRouter do
-  @moduledoc "Comma notification router entrypoint."
+  @moduledoc "Tilde notification router entrypoint."
 
   alias AlertRouter.CanonicalEvent
 

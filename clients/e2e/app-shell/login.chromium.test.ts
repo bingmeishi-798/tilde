@@ -13,7 +13,7 @@ type ControlledAnimationFrame = {
 
 declare global {
   interface Window {
-    commaControlledAnimationFrame: ControlledAnimationFrame;
+    tildeControlledAnimationFrame: ControlledAnimationFrame;
   }
 }
 
@@ -23,7 +23,7 @@ test("the app reduced-motion override keeps focused popping OTP cells untransfor
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(fixtureUrl);
   await page.evaluate(() => {
-    document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+    document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
   });
 
   expect(

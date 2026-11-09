@@ -6,7 +6,7 @@
    centres the glyph on the title's first line, and --spacing-lg less
    --spacing-xxs from the right ends the glyph at the content edge, where
    the card's text ends. */
-.comma-task-card-action {
+.tilde-task-card-action {
   position: absolute;
   top: var(--spacing-md);
   right: calc(var(--spacing-lg) - var(--spacing-xxs));
@@ -32,13 +32,13 @@
    filter move. Reduced motion zeroes every duration (src/styles.css), so the
    words then change in place. */
 
-.comma-task-progress-text {
+.tilde-task-progress-text {
   display: grid;
   min-width: 0;
   overflow: hidden;
 }
 
-.comma-task-progress-line {
+.tilde-task-progress-line {
   grid-area: 1 / 1;
   transition:
     opacity var(--motion-duration-state-swap-enter) var(--motion-easing-calm-out),
@@ -46,7 +46,7 @@
     filter var(--motion-duration-state-swap-enter) var(--motion-easing-calm-out);
 }
 
-.comma-task-progress-line[data-state="entering"] {
+.tilde-task-progress-line[data-state="entering"] {
   @starting-style {
     opacity: 0;
     translate: 0 var(--motion-distance-reveal-item);
@@ -54,7 +54,7 @@
   }
 }
 
-.comma-task-progress-line[data-state="leaving"] {
+.tilde-task-progress-line[data-state="leaving"] {
   opacity: 0;
   translate: 0 calc(var(--motion-distance-reveal-item) * -1);
   filter: blur(var(--motion-blur-menu-enter));

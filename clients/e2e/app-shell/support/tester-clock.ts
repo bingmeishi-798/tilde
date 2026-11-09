@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { page } from "vitest/browser";
-import { testEpoch } from "@comma/test-utils/test-epoch";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
 import {
   driveAnimations,
   installAnimationHold,
@@ -46,7 +46,7 @@ const during = <T>(work: () => T | PromiseLike<T>): Promise<T> => {
 };
 
 const messagesIdle = () => {
-  const messages = window.commaPendingMessages;
+  const messages = window.tildePendingMessages;
   return !messages || messages.count === 0
     ? Promise.resolve()
     : new Promise<void>((resolve) => messages.idle.push(resolve));
@@ -60,8 +60,8 @@ const waitsOnClock = () => running && busy === 0 && clockDue();
 // frame callback, a held animation.
 const clockDue = () =>
   vi.getTimerCount() > 1 ||
-  (window.commaVirtualTime?.requested() ?? 0) > 0 ||
-  (window.commaHeldAnimations?.size ?? 0) > 0;
+  (window.tildeVirtualTime?.requested() ?? 0) > 0 ||
+  (window.tildeHeldAnimations?.size ?? 0) > 0;
 
 let animationsFinished = false;
 let stepping = false;
@@ -74,7 +74,7 @@ let nativeChannel: MessageChannel;
 function wake() {
   if (woken) return;
   woken = true;
-  window.commaNativeFrame!(() => nativeChannel.port2.postMessage(undefined));
+  window.tildeNativeFrame!(() => nativeChannel.port2.postMessage(undefined));
 }
 
 // A frame of page time waits for Chromium's next frame (runFrame).
@@ -89,13 +89,13 @@ let realFrameArmed = false;
 function armRealFrame() {
   if (realFrameArmed || !running) return;
   realFrameArmed = true;
-  window.commaNativeFrame!(onRealFrame);
+  window.tildeNativeFrame!(onRealFrame);
 }
 function onRealFrame() {
   realFrameArmed = false;
   if (!running) return;
-  if (!frameDue) window.commaVirtualTime?.runRequested();
-  if ((window.commaVirtualTime?.requested() ?? 0) > 0) armRealFrame();
+  if (!frameDue) window.tildeVirtualTime?.runRequested();
+  if ((window.tildeVirtualTime?.requested() ?? 0) > 0) armRealFrame();
 }
 
 /**
@@ -114,18 +114,18 @@ async function runFrame() {
   await messagesIdle();
   if (running) await vi.advanceTimersByTimeAsync(virtualFrameMs - 1);
   await messagesIdle();
-  const clock = window.commaVirtualTime;
+  const clock = window.tildeVirtualTime;
   const renders =
     clock &&
     (clock.dirty ||
       clock.requested() > 0 ||
       animationsFinished ||
-      (window.commaHeldAnimations?.size ?? 0) > 0);
+      (window.tildeHeldAnimations?.size ?? 0) > 0);
   animationsFinished = false;
   if (renders) {
     frameDue = true;
     await new Promise<void>((resolve) =>
-      window.commaNativeFrame!(() => {
+      window.tildeNativeFrame!(() => {
         frameDue = false;
         advance(1);
         clock.dirty = false;
@@ -156,7 +156,7 @@ async function untilHolds<T>(
   timeout = 1000
 ): Promise<T> {
   await messagesIdle();
-  await window.commaVirtualTime?.render(true);
+  await window.tildeVirtualTime?.render(true);
   const frames = Math.ceil(timeout / virtualFrameMs);
   for (let frame = 0; ; frame += 1) {
     try {
@@ -187,7 +187,7 @@ function checkChain(
   });
 }
 
-// Vitest's input commands and ours (@comma/test-utils/browser-commands).
+// Vitest's input commands and ours (@tilde/test-utils/browser-commands).
 const inputCommand =
   /^(__vitest_(click|dblClick|tripleClick|hover|clear|fill|wheel|upload|dragAndDrop|selectOptions|keyboard|type|tab)|mouse|keyboard)/;
 
@@ -285,7 +285,7 @@ export function installTesterClock() {
       // in a test's page (./virtual-time, afterInput).
       if (running && inputCommand.test(String(args[0]))) {
         await messagesIdle();
-        await window.commaVirtualTime?.render(true);
+        await window.tildeVirtualTime?.render(true);
         await runFrame();
       }
       return result;
@@ -350,7 +350,7 @@ export function installTesterClock() {
     markAttached(true);
     // ast-grep-ignore: ts-test-clock -- the fake clock's Date: page time.
     installAnimationHold(() => Date.now() - testEpoch);
-    window.commaAnimationFrame = () => {
+    window.tildeAnimationFrame = () => {
       animationsFinished = driveAnimations(virtualFrameMs) || animationsFinished;
     };
     // What may leave the test waiting on the clock wakes it (wake); a frame
@@ -374,9 +374,9 @@ export function installTesterClock() {
   });
   afterEach(() => {
     running = false;
-    delete window.commaAnimationFrame;
+    delete window.tildeAnimationFrame;
     releaseAnimations();
-    window.commaVirtualTime?.stop();
+    window.tildeVirtualTime?.stop();
     vi.useRealTimers();
   });
 }

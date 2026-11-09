@@ -1,6 +1,6 @@
-// Canary RP for the Comma OAuth/OIDC IdP (docs/identity-security.md PR 10).
+// Canary RP for the Tilde OAuth/OIDC IdP (docs/identity-security.md PR 10).
 //
-// Boots the real comma_web HTTP surface via scripts/oauth_idp_canary_server.exs,
+// Boots the real tilde_web HTTP surface via scripts/oauth_idp_canary_server.exs,
 // then drives the full authorization-code + PKCE + OIDC flow with the
 // UNMODIFIED openid-client library (the OpenID-certified RP engine of the
 // NextAuth/Auth.js family): discovery, authorization URL, token exchange,
@@ -79,7 +79,7 @@ test("OAuth IdP canary: an unmodified OIDC client completes discovery, PKCE, id_
       state,
     });
 
-    // 3. The human's part: load the consent page with the Comma session
+    // 3. The human's part: load the consent page with the Tilde session
     // cookie (top-level GET), approve via a same-origin form POST.
     const consent = await fetch(authUrl, {
       redirect: "manual",
@@ -99,7 +99,7 @@ test("OAuth IdP canary: an unmodified OIDC client completes discovery, PKCE, id_
     // own `Referrer-Policy: no-referrer` made browsers send `Origin: null`,
     // which the same-origin check rejected, while this line kept the suite
     // green. Header-level regressions are guarded by the response-header
-    // assertions in comma_web's oauth_idp_consent_test.exs, not here.
+    // assertions in tilde_web's oauth_idp_consent_test.exs, not here.
     const decision = await fetch(`${ready.base_url}/oauth2/authorize`, {
       method: "POST",
       redirect: "manual",
@@ -140,7 +140,7 @@ test("OAuth IdP canary: an unmodified OIDC client completes discovery, PKCE, id_
     assertEquals(claims.email, ready.user_email, "id_token email");
     assertEquals(claims.iss, ready.base_url, "id_token iss");
     if (!String(claims.sub).startsWith("usr_")) {
-      throw new Error(`sub is not a comma user id: ${claims.sub}`);
+      throw new Error(`sub is not a tilde user id: ${claims.sub}`);
     }
     if (tokens.refresh_token !== undefined) {
       throw new Error("v1 must not issue refresh tokens");

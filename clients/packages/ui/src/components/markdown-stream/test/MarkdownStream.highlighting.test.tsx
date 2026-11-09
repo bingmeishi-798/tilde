@@ -1,4 +1,4 @@
-import { act, render } from "@comma/test-utils/render";
+import { act, render } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import type { ShikiHighlightResult } from "../shikiHighlightTokens";
 

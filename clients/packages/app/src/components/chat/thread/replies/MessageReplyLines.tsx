@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { scheduleLayoutRead, type CancelUiTimer } from "@comma/ui/clock";
+import { scheduleLayoutRead, type CancelUiTimer } from "@tilde/ui/clock";
 import type { MessageReply } from "./messageRelationships";
 
 export function MessageReplyLines({
@@ -61,7 +61,7 @@ export function MessageReplyLines({
         const row = rows.get(id);
         if (row?.dataset.routerIdentityHidden === "true") {
           const bubbles = row.querySelectorAll<HTMLElement>(
-            ".markdown-stream-bubble, .comma-chat-block-extras"
+            ".markdown-stream-bubble, .tilde-chat-block-extras"
           );
           const bubble = edge === "start" ? bubbles[0] : [...bubbles].at(-1);
           if (!bubble) return;
@@ -74,14 +74,14 @@ export function MessageReplyLines({
           };
         }
         const avatar = row?.querySelector<HTMLElement>(
-          ":scope > .comma-chat-assistant-source-avatar"
+          ":scope > .tilde-chat-assistant-source-avatar"
         );
         const element =
           avatar ??
-          row?.querySelector<HTMLElement>(".comma-chat-user-bubble") ??
+          row?.querySelector<HTMLElement>(".tilde-chat-user-bubble") ??
           [
             ...(row?.querySelectorAll<HTMLElement>(
-              ".markdown-stream-bubble, .comma-chat-block-extras"
+              ".markdown-stream-bubble, .tilde-chat-block-extras"
             ) ?? []),
           ].at(-1);
         if (!element) return;
@@ -106,13 +106,13 @@ export function MessageReplyLines({
             : (() => {
                 const preview = rows
                   .get(reply.messageId)
-                  ?.querySelector<HTMLElement>(".comma-chat-reply-preview");
+                  ?.querySelector<HTMLElement>(".tilde-chat-reply-preview");
                 if (!preview) return;
                 const hideAvatar = preview.dataset.previewAvatarHidden === "true";
                 const element = preview.querySelector<HTMLElement>(
                   hideAvatar
-                    ? ".comma-chat-reply-preview-bubble"
-                    : ".comma-chat-reply-preview-avatar"
+                    ? ".tilde-chat-reply-preview-bubble"
+                    : ".tilde-chat-reply-preview-avatar"
                 );
                 if (!element) return;
                 const rect = element.getBoundingClientRect();
@@ -143,7 +143,7 @@ export function MessageReplyLines({
           // A member's reply sits on the other side: drop from under the
           // message it answers and turn toward the reply at its height in a
           // short arm, the mirror of an Agent's hook to a member's prompt.
-          const bubble = row?.querySelector<HTMLElement>(".comma-chat-user-bubble");
+          const bubble = row?.querySelector<HTMLElement>(".tilde-chat-user-bubble");
           if (!bubble) continue;
           const rect = bubble.getBoundingClientRect();
           const y = rect.top - bounds.top + rect.height / 2;
@@ -213,7 +213,7 @@ export function MessageReplyLines({
     };
   }, [columnRef, replies, openedAt, initialDraftId]);
   return (
-    <svg ref={svgRef} aria-hidden className="comma-chat-reply-lines">
+    <svg ref={svgRef} aria-hidden className="tilde-chat-reply-lines">
       {paths.map((path) => (
         <path
           key={path.key}

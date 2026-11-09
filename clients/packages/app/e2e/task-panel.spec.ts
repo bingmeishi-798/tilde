@@ -1,4 +1,4 @@
-import { defaultCommaClientSettings } from "@comma/native-bridge";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
 import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -8,7 +8,7 @@ import {
 } from "../../../e2e/helpers/session-fixture";
 
 const target = "group_id=grp_panel&conversation_id=cnv_panel";
-const previewPath = "/v1/comma/groups/grp_panel/conversations/cnv_panel/preview";
+const previewPath = "/v1/tilde/groups/grp_panel/conversations/cnv_panel/preview";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://telegram.org/js/telegram-web-app.js?63", (route) =>
@@ -23,7 +23,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
   let status = "active";
   let forbidden = false;
   const stub = await startSessionProjectionStub({
-    email: "task-panel@comma.local",
+    email: "task-panel@tilde.local",
     profile: { name: "Task panel reader" },
     handleRequest(request, response, path) {
       requests.push(`${request.method} ${request.url}`);
@@ -50,7 +50,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
                 model: { kind: "catalog", name: "Claude Sonnet" },
               },
             }
-          : path === "/v1/comma/groups/grp_panel/task-labels"
+          : path === "/v1/tilde/groups/grp_panel/task-labels"
             ? {
                 labels: [{ id: "lbl_launch", name: "Launch", color: "blue" }],
                 colors: [],
@@ -66,7 +66,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
 
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       // Embedded browsers need no SharedWorker to read this auxiliary page.
       Object.defineProperty(window, "SharedWorker", { value: undefined });
     }, stub.baseUrl);
@@ -93,7 +93,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBeLessThanOrEqual(390);
-    await page.screenshot({ path: "/tmp/comma-task-panel-mobile.png" });
+    await page.screenshot({ path: "/tmp/tilde-task-panel-mobile.png" });
 
     status = "ready_for_review";
     await page.getByRole("button", { name: "Refresh", exact: true }).click();
@@ -104,7 +104,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
       0
     );
     await page.setViewportSize({ width: 920, height: 740 });
-    await page.screenshot({ path: "/tmp/comma-task-panel-wide.png" });
+    await page.screenshot({ path: "/tmp/tilde-task-panel-wide.png" });
 
     forbidden = true;
     await page.getByRole("button", { name: "Refresh", exact: true }).click();
@@ -118,7 +118,7 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
       requests.filter(
         (request) =>
           request !== `GET ${previewPath}?include_worker=true` &&
-          request !== "GET /v1/comma/groups/grp_panel/task-labels"
+          request !== "GET /v1/tilde/groups/grp_panel/task-labels"
       )
     ).toEqual([]);
   } finally {
@@ -126,17 +126,17 @@ test("the chat-hosted Task panel reads and refreshes one Task without starting c
   }
 });
 
-test("unsigned Telegram launch data cannot skip Comma sign-in", async ({ page }) => {
-  const stub = await startSessionProjectionStub({ email: "signed-out@comma.local" });
+test("unsigned Telegram launch data cannot skip Tilde sign-in", async ({ page }) => {
+  const stub = await startSessionProjectionStub({ email: "signed-out@tilde.local" });
   const productReads: string[] = [];
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "Telegram", {
         value: { WebApp: { initDataUnsafe: { user: { id: 42001 } } } },
       });
     }, stub.baseUrl);
-    await page.route(`${stub.baseUrl}/v1/comma/auth/session`, (route) =>
+    await page.route(`${stub.baseUrl}/v1/tilde/auth/session`, (route) =>
       route.fulfill({
         status: 401,
         contentType: "application/json",
@@ -148,7 +148,7 @@ test("unsigned Telegram launch data cannot skip Comma sign-in", async ({ page })
       })
     );
     page.on("request", (request) => {
-      if (request.url().includes("/v1/comma/groups/")) productReads.push(request.url());
+      if (request.url().includes("/v1/tilde/groups/")) productReads.push(request.url());
     });
     await page.goto(`/task-panel.html?${target}&source=telegram`);
     await expect(page.getByRole("textbox", { name: /email/i })).toBeVisible();
@@ -162,12 +162,12 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
   const requests: string[] = [];
   let sessionId = "panel-first";
   const projection = () =>
-    createE2eSessionProjection({ email: "telegram-panel@comma.local", sessionId });
+    createE2eSessionProjection({ email: "telegram-panel@tilde.local", sessionId });
   const stub = await startSessionProjectionStub({
-    email: "telegram-panel@comma.local",
+    email: "telegram-panel@tilde.local",
     handleRequest(request, response, path) {
       requests.push(`${request.method} ${path}`);
-      if (request.method === "POST" && path === "/v1/comma/auth/telegram-miniapp") {
+      if (request.method === "POST" && path === "/v1/tilde/auth/telegram-miniapp") {
         response.writeHead(201, { "content-type": "application/json" });
         response.end(JSON.stringify(projection()));
         return true;
@@ -192,7 +192,7 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
       }
       if (
         request.method === "GET" &&
-        path === "/v1/comma/groups/grp_panel/task-labels"
+        path === "/v1/tilde/groups/grp_panel/task-labels"
       ) {
         response.writeHead(200, { "content-type": "application/json" });
         response.end(JSON.stringify({ labels: [], colors: [], proposals: [] }));
@@ -209,14 +209,14 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
   });
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "SharedWorker", { value: undefined });
       Object.defineProperty(window, "Telegram", {
         value: { WebApp: { initData: "signed-launch", ready: () => {} } },
       });
     }, stub.baseUrl);
-    await page.route(stub.baseUrl + "/v1/comma/auth/session", (route) => {
-      const expected = route.request().headers()["x-comma-expected-auth-session-id"];
+    await page.route(stub.baseUrl + "/v1/tilde/auth/session", (route) => {
+      const expected = route.request().headers()["x-tilde-expected-auth-session-id"];
       const matches = expected === "unknown" || expected === sessionId;
       return route.fulfill({
         status: matches ? 200 : 409,
@@ -226,7 +226,7 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
     await page.goto(`/task-panel.html?${target}&source=telegram`, {
       waitUntil: "commit",
     });
-    await expect.poll(() => requests).toContain("POST /v1/comma/auth/telegram-miniapp");
+    await expect.poll(() => requests).toContain("POST /v1/tilde/auth/telegram-miniapp");
     expect(requests).not.toContain(`GET ${previewPath}`);
     releaseStyles();
     await expect(
@@ -237,7 +237,7 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
     await expect(
       page.getByRole("heading", { name: "Verified Telegram Task" })
     ).toBeVisible();
-    expect(requests[0]).toBe("POST /v1/comma/auth/telegram-miniapp");
+    expect(requests[0]).toBe("POST /v1/tilde/auth/telegram-miniapp");
     expect(requests).toContain(`GET ${previewPath}`);
   } finally {
     releaseStyles();
@@ -245,7 +245,7 @@ test("Telegram Mini App reopens after its short session expires", async ({ page 
   }
 });
 
-test("an ended Telegram panel session asks to reopen before offering Comma sign-in", async ({
+test("an ended Telegram panel session asks to reopen before offering Tilde sign-in", async ({
   page,
 }) => {
   let ended = false;
@@ -263,19 +263,19 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
     labels: [],
   };
   const stub = await startSessionProjectionStub({
-    email: "telegram-ended@comma.local",
+    email: "telegram-ended@tilde.local",
     handleRequest(request, response, path) {
       reads.push(`${request.method} ${path}`);
-      if (request.method === "POST" && path === "/v1/comma/auth/telegram-miniapp") {
+      if (request.method === "POST" && path === "/v1/tilde/auth/telegram-miniapp") {
         response.writeHead(201, { "content-type": "application/json" });
         response.end(
           JSON.stringify(
-            createE2eSessionProjection({ email: "telegram-ended@comma.local" })
+            createE2eSessionProjection({ email: "telegram-ended@tilde.local" })
           )
         );
         return true;
       }
-      if (ended && path.startsWith("/v1/comma/")) {
+      if (ended && path.startsWith("/v1/tilde/")) {
         response.writeHead(401, { "content-type": "application/json" });
         response.end('{"error":"unauthorized"}');
         return true;
@@ -283,9 +283,9 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
       const body =
         path === previewPath
           ? task
-          : path === "/v1/comma/groups/grp_panel/conversations/cnv_panel"
+          : path === "/v1/tilde/groups/grp_panel/conversations/cnv_panel"
             ? { ...task, messages: [] }
-            : path === "/v1/comma/groups/grp_panel/task-labels"
+            : path === "/v1/tilde/groups/grp_panel/task-labels"
               ? { labels: [], colors: [], proposals: [] }
               : undefined;
       if (!body) return false;
@@ -296,7 +296,7 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
   });
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "SharedWorker", { value: undefined });
       const calls: string[] = [];
       Object.assign(window, { telegramCalls: calls });
@@ -329,14 +329,14 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
       .toEqual(
         expect.arrayContaining([
           `GET ${previewPath}`,
-          "GET /v1/comma/groups/grp_panel/task-labels",
-          "GET /v1/comma/groups/grp_panel/conversations/cnv_panel",
+          "GET /v1/tilde/groups/grp_panel/task-labels",
+          "GET /v1/tilde/groups/grp_panel/conversations/cnv_panel",
         ])
       );
 
     // The session ends while the panel stays open; the next read finds it gone.
     ended = true;
-    await page.route(`${stub.baseUrl}/v1/comma/auth/session`, (route) =>
+    await page.route(`${stub.baseUrl}/v1/tilde/auth/session`, (route) =>
       route.fulfill({ status: 401, json: { error: "unauthorized" } })
     );
     await page.getByRole("button", { name: "Refresh", exact: true }).click();
@@ -346,7 +346,7 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
     ).toBeVisible();
     await expect(page.getByRole("textbox", { name: /email/i })).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 740 });
-    await page.screenshot({ path: "/tmp/comma-task-panel-reopen.png" });
+    await page.screenshot({ path: "/tmp/tilde-task-panel-reopen.png" });
     await page.getByRole("button", { name: "Close panel" }).click();
     expect(
       await page.evaluate(
@@ -354,8 +354,8 @@ test("an ended Telegram panel session asks to reopen before offering Comma sign-
       )
     ).toContain("close");
 
-    // A Comma account remains available for readers who prefer it.
-    await page.getByRole("button", { name: "Sign in with Comma" }).click();
+    // A Tilde account remains available for readers who prefer it.
+    await page.getByRole("button", { name: "Sign in with Tilde" }).click();
     await expect(page.getByRole("textbox", { name: /email/i })).toBeVisible();
   } finally {
     await stub.close();
@@ -369,13 +369,13 @@ test("a focused tab keeps its Task while Telegram renews the session in another 
   let sessionId = "panel-original";
   let exchanges = 0;
   const projection = () =>
-    createE2eSessionProjection({ email: "peer-panel@comma.local", sessionId });
+    createE2eSessionProjection({ email: "peer-panel@tilde.local", sessionId });
   const { promise: exchangeHeld, resolve: releaseExchange } =
     Promise.withResolvers<void>();
   const { promise: exchangeStarted, resolve: markExchangeStarted } =
     Promise.withResolvers<void>();
   const stub = await startSessionProjectionStub({
-    email: "peer-panel@comma.local",
+    email: "peer-panel@tilde.local",
     sessionId,
     handleRequest(request, response, path) {
       if (path === previewPath) {
@@ -396,7 +396,7 @@ test("a focused tab keeps its Task while Telegram renews the session in another 
         );
         return true;
       }
-      if (path === "/v1/comma/groups/grp_panel/task-labels") {
+      if (path === "/v1/tilde/groups/grp_panel/task-labels") {
         response.writeHead(200, { "content-type": "application/json" });
         response.end(JSON.stringify({ labels: [], colors: [], proposals: [] }));
         return true;
@@ -407,7 +407,7 @@ test("a focused tab keeps its Task while Telegram renews the session in another 
   const heading = page.getByRole("heading", { name: "Shared Telegram Task" });
   try {
     await context.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "Telegram", {
         value: { WebApp: { initData: "signed-launch", ready: () => {} } },
       });
@@ -416,7 +416,7 @@ test("a focused tab keeps its Task while Telegram renews the session in another 
       route.fulfill({ status: 200, contentType: "application/javascript", body: "" })
     );
     await context.route(
-      `${stub.baseUrl}/v1/comma/auth/telegram-miniapp`,
+      `${stub.baseUrl}/v1/tilde/auth/telegram-miniapp`,
       async (route) => {
         exchanges += 1;
         markExchangeStarted();
@@ -425,8 +425,8 @@ test("a focused tab keeps its Task while Telegram renews the session in another 
         await route.fulfill({ status: 201, json: projection() });
       }
     );
-    await context.route(`${stub.baseUrl}/v1/comma/auth/session`, async (route) => {
-      const expected = route.request().headers()["x-comma-expected-auth-session-id"];
+    await context.route(`${stub.baseUrl}/v1/tilde/auth/session`, async (route) => {
+      const expected = route.request().headers()["x-tilde-expected-auth-session-id"];
       const matches = expected === "unknown" || expected === sessionId;
       await route.fulfill({
         status: matches ? 200 : 409,
@@ -461,7 +461,7 @@ test("Telegram Web iframe keeps its restricted Task session across requests", as
   page,
   baseURL,
 }) => {
-  const panelCookie = "comma_panel_session=iframe-panel-session";
+  const panelCookie = "tilde_panel_session=iframe-panel-session";
   const readCookies: string[] = [];
   const api = createServer((request, response) => {
     const origin = request.headers.origin ?? "*";
@@ -478,7 +478,7 @@ test("Telegram Web iframe keeps its restricted Task session across requests", as
     }
 
     const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
-    if (path === "/v1/comma/auth/telegram-miniapp" && request.method === "POST") {
+    if (path === "/v1/tilde/auth/telegram-miniapp" && request.method === "POST") {
       response.setHeader(
         "set-cookie",
         `${panelCookie}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/`
@@ -487,7 +487,7 @@ test("Telegram Web iframe keeps its restricted Task session across requests", as
       response.end(
         JSON.stringify(
           createE2eSessionProjection({
-            email: "panel@comma.local",
+            email: "panel@tilde.local",
             userId: "telegram-user",
             sessionId: "iframe-panel-session",
           })
@@ -497,17 +497,17 @@ test("Telegram Web iframe keeps its restricted Task session across requests", as
     }
 
     const hasPanelCookie = request.headers.cookie?.includes(panelCookie) ?? false;
-    if (path === "/v1/comma/auth/session" || path.startsWith("/v1/comma/groups/")) {
+    if (path === "/v1/tilde/auth/session" || path.startsWith("/v1/tilde/groups/")) {
       readCookies.push(request.headers.cookie ?? "");
       const status = hasPanelCookie ? 200 : 401;
       const body =
-        path === "/v1/comma/auth/session"
+        path === "/v1/tilde/auth/session"
           ? {
               session_id: "iframe-panel-session",
               expires_at: 4_102_444_800,
               user: {
                 id: "telegram-user",
-                email: "panel@comma.local",
+                email: "panel@tilde.local",
                 status: "active",
               },
             }
@@ -545,7 +545,7 @@ test("Telegram Web iframe keeps its restricted Task session across requests", as
 
   try {
     await page.addInitScript((apiBaseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", apiBaseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", apiBaseUrl);
       Object.defineProperty(window, "SharedWorker", { value: undefined });
       Object.defineProperty(window, "Telegram", {
         value: { WebApp: { initData: "signed-launch", ready: () => {} } },
@@ -568,12 +568,12 @@ for (const failure of [
   {
     status: 401,
     heading: "Telegram sign-in could not be verified",
-    action: "Sign in with Comma",
+    action: "Sign in with Tilde",
   },
   {
     status: 409,
-    heading: "A different Comma account is signed in",
-    action: "Open Comma",
+    heading: "A different Tilde account is signed in",
+    action: "Open Tilde",
   },
 ] as const) {
   test(`${failure.status} Telegram Mini App launch does not read Task data`, async ({
@@ -581,10 +581,10 @@ for (const failure of [
   }) => {
     const requests: string[] = [];
     const stub = await startSessionProjectionStub({
-      email: "telegram-panel@comma.local",
+      email: "telegram-panel@tilde.local",
       handleRequest(request, response, path) {
         requests.push(`${request.method} ${path}`);
-        if (request.method === "POST" && path === "/v1/comma/auth/telegram-miniapp") {
+        if (request.method === "POST" && path === "/v1/tilde/auth/telegram-miniapp") {
           response.writeHead(failure.status, { "content-type": "application/json" });
           response.end('{"error":"invalid_telegram_miniapp_login"}');
           return true;
@@ -595,7 +595,7 @@ for (const failure of [
 
     try {
       await page.addInitScript((baseUrl) => {
-        localStorage.setItem("comma.apiBaseUrl", baseUrl);
+        localStorage.setItem("tilde.apiBaseUrl", baseUrl);
         Object.defineProperty(window, "SharedWorker", { value: undefined });
         Object.defineProperty(window, "Telegram", {
           value: { WebApp: { initData: "launch-data", ready: () => {} } },
@@ -604,7 +604,7 @@ for (const failure of [
       await page.goto(`/task-panel.html?${target}&source=telegram`);
       await expect(page.getByRole("heading", { name: failure.heading })).toBeVisible();
       await expect(page.getByText(failure.action, { exact: true })).toBeVisible();
-      expect(requests).toEqual(["POST /v1/comma/auth/telegram-miniapp"]);
+      expect(requests).toEqual(["POST /v1/tilde/auth/telegram-miniapp"]);
     } finally {
       await stub.close();
     }
@@ -616,23 +616,23 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
 }) => {
   const requests: string[] = [];
   const stub = await startSessionProjectionStub({
-    email: "task-list@comma.local",
+    email: "task-list@tilde.local",
     handleRequest(request, response, path) {
       requests.push(`${request.method} ${request.url}`);
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
       let body: unknown;
-      if (path === "/v1/comma/groups/grp_panel/conversations") {
+      if (path === "/v1/tilde/groups/grp_panel/conversations") {
         body = url.searchParams.get("cursor")
           ? {
               data: [
                 {
-                  id: "cnv_comma",
+                  id: "cnv_tilde",
                   group_id: "grp_panel",
                   kind: "agent_task",
-                  title: "Comma follow-up",
+                  title: "Tilde follow-up",
                   status: "completed",
                   updated_at: 1790100002,
-                  origin: "comma",
+                  origin: "tilde",
                 },
               ],
               has_more: false,
@@ -671,7 +671,7 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
               next_cursor: "next-page",
             };
       } else if (
-        path === "/v1/comma/groups/grp_panel/conversations/cnv_slack/preview"
+        path === "/v1/tilde/groups/grp_panel/conversations/cnv_slack/preview"
       ) {
         body = {
           id: "cnv_slack",
@@ -690,7 +690,7 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
             name: "Mira",
           },
         };
-      } else if (path === "/v1/comma/groups/grp_panel/conversations/cnv_slack") {
+      } else if (path === "/v1/tilde/groups/grp_panel/conversations/cnv_slack") {
         body = {
           id: "cnv_slack",
           group_id: "grp_panel",
@@ -709,15 +709,15 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
             },
             {
               actor_type: "agent",
-              content: [{ type: "text", text: "Comma follow-up on the same Task" }],
+              content: [{ type: "text", text: "Tilde follow-up on the same Task" }],
               created_at: 1790100001,
               kind: "message",
-              message_id: "comma-agent",
+              message_id: "tilde-agent",
               agent_id: "worker-1",
             },
           ],
         };
-      } else if (path === "/v1/comma/groups/grp_panel/task-labels") {
+      } else if (path === "/v1/tilde/groups/grp_panel/task-labels") {
         body = { labels: [], colors: [], proposals: [] };
       }
       if (!body) return false;
@@ -729,7 +729,7 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
 
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "SharedWorker", { value: undefined });
     }, stub.baseUrl);
     await page.setViewportSize({ width: 390, height: 740 });
@@ -739,13 +739,13 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
     await expect(page.getByRole("button", { name: "Private router chat" })).toHaveCount(
       0
     );
-    await page.screenshot({ path: "/tmp/comma-task-panel-list-mobile.png" });
+    await page.screenshot({ path: "/tmp/tilde-task-panel-list-mobile.png" });
     await page.getByRole("button", { name: "Needs Review" }).click();
     await expect(page.getByRole("button", { name: "Telegram launch" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Slack report" })).toHaveCount(0);
     await page.getByRole("button", { name: "All tasks" }).click();
     await page.getByRole("button", { name: "Load more" }).click();
-    await expect(page.getByRole("button", { name: "Comma follow-up" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tilde follow-up" })).toBeVisible();
     await page.getByRole("button", { name: "Slack report" }).click();
     await expect(
       page.getByRole("complementary", { name: "Task details" })
@@ -754,7 +754,7 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
     await expect(
       page
         .getByRole("region", { name: "Latest reply from Mira" })
-        .getByText("Comma follow-up on the same Task")
+        .getByText("Tilde follow-up on the same Task")
     ).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Progress" }).getByRole("button", {
@@ -766,7 +766,7 @@ test("the Telegram Task list opens a bounded, read-only report of the same Task"
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBeLessThanOrEqual(390);
     expect(requests).toContain(
-      "GET /v1/comma/groups/grp_panel/conversations/cnv_slack?message_limit=20"
+      "GET /v1/tilde/groups/grp_panel/conversations/cnv_slack?message_limit=20"
     );
     expect(requests.every((request) => request.startsWith("GET "))).toBe(true);
 
@@ -792,7 +792,7 @@ test("Task panel shows progress while the Telegram SDK is loading", async ({
     waitUntil: "domcontentloaded",
   });
   await expect(page.getByRole("status")).toContainText("Opening Task panel");
-  await page.screenshot({ path: "/tmp/comma-task-panel-startup.png" });
+  await page.screenshot({ path: "/tmp/tilde-task-panel-startup.png" });
 });
 
 test("Task panel shows progress before its JavaScript downloads", async ({ page }) => {
@@ -900,19 +900,19 @@ test("Telegram's dark scheme and back button drive the Task panel chrome", async
   };
   let listReads = 0;
   const stub = await startSessionProjectionStub({
-    email: "telegram-dark@comma.local",
+    email: "telegram-dark@tilde.local",
     handleRequest(request, response, path) {
-      if (path === "/v1/comma/groups/grp_panel/conversations") listReads += 1;
+      if (path === "/v1/tilde/groups/grp_panel/conversations") listReads += 1;
       const body =
-        request.method === "POST" && path === "/v1/comma/auth/telegram-miniapp"
-          ? createE2eSessionProjection({ email: "telegram-dark@comma.local" })
-          : path === "/v1/comma/groups/grp_panel/conversations"
+        request.method === "POST" && path === "/v1/tilde/auth/telegram-miniapp"
+          ? createE2eSessionProjection({ email: "telegram-dark@tilde.local" })
+          : path === "/v1/tilde/groups/grp_panel/conversations"
             ? { data: [task], has_more: false }
             : path === previewPath
               ? task
-              : path === "/v1/comma/groups/grp_panel/conversations/cnv_panel"
+              : path === "/v1/tilde/groups/grp_panel/conversations/cnv_panel"
                 ? transcript
-                : path === "/v1/comma/groups/grp_panel/task-labels"
+                : path === "/v1/tilde/groups/grp_panel/task-labels"
                   ? { labels: [], colors: [], proposals: [] }
                   : undefined;
       if (!body) return false;
@@ -925,7 +925,7 @@ test("Telegram's dark scheme and back button drive the Task panel chrome", async
   });
   try {
     await page.addInitScript((baseUrl) => {
-      localStorage.setItem("comma.apiBaseUrl", baseUrl);
+      localStorage.setItem("tilde.apiBaseUrl", baseUrl);
       Object.defineProperty(window, "SharedWorker", { value: undefined });
       const calls: string[] = [];
       let backHandler: (() => void) | undefined;
@@ -1006,9 +1006,9 @@ test("Telegram's dark scheme and back button drive the Task panel chrome", async
     // Review actions live on the Telegram card, so the panel hands back to the chat.
     await page.getByRole("button", { name: "Back to Telegram" }).click();
     expect(await calls()).toContain("close");
-    // Deeper work continues in Comma Web on the same Task.
-    const openInComma = page.getByRole("link", { name: "Open in Comma Web" });
-    await expect(openInComma).toHaveAttribute(
+    // Deeper work continues in Tilde Web on the same Task.
+    const openInTilde = page.getByRole("link", { name: "Open in Tilde Web" });
+    await expect(openInTilde).toHaveAttribute(
       "href",
       new URL("/#/tasks/wsp_panel/grp_panel/cnv_panel", page.url()).href
     );
@@ -1020,7 +1020,7 @@ test("Telegram's dark scheme and back button drive the Task panel chrome", async
     expect((await calls()).at(-1)).toBe("back hide");
     // Returning shows the list already loaded instead of fetching it again.
     expect(listReads).toBe(1);
-    // The host scheme is shown without replacing the reader's stored Comma theme.
+    // The host scheme is shown without replacing the reader's stored Tilde theme.
     expect(
       await page.evaluate(() => JSON.stringify({ ...localStorage }))
     ).not.toContain('\\"theme\\":\\"dark\\"');
@@ -1074,7 +1074,7 @@ test("Task reports preserve structured replies and earlier attachments without w
     ],
   });
   const stub = await startSessionProjectionStub({
-    email: "task-report-content@comma.local",
+    email: "task-report-content@tilde.local",
     handleRequest(request, response, path) {
       requests.push(`${request.method} ${request.url}`);
       if (/\/messages\/(latest|earlier)\/attachments\/2$/.test(path)) {
@@ -1090,7 +1090,7 @@ test("Task reports preserve structured replies and earlier attachments without w
       const body =
         path === previewPath
           ? task
-          : path === "/v1/comma/groups/grp_panel/conversations/cnv_panel"
+          : path === "/v1/tilde/groups/grp_panel/conversations/cnv_panel"
             ? {
                 ...task,
                 messages: [
@@ -1106,7 +1106,7 @@ test("Task reports preserve structured replies and earlier attachments without w
                   ),
                 ],
               }
-            : path === "/v1/comma/groups/grp_panel/task-labels"
+            : path === "/v1/tilde/groups/grp_panel/task-labels"
               ? { labels: [], colors: [], proposals: [] }
               : undefined;
       if (!body) return false;
@@ -1118,15 +1118,15 @@ test("Task reports preserve structured replies and earlier attachments without w
   try {
     await page.addInitScript(
       ({ baseUrl, settings }) => {
-        localStorage.setItem("comma.apiBaseUrl", baseUrl);
-        localStorage.setItem("comma.client-settings", JSON.stringify(settings));
+        localStorage.setItem("tilde.apiBaseUrl", baseUrl);
+        localStorage.setItem("tilde.client-settings", JSON.stringify(settings));
         Object.defineProperty(window, "SharedWorker", { value: undefined });
       },
       {
         baseUrl: stub.baseUrl,
         settings: {
-          ...defaultCommaClientSettings,
-          appearance: { ...defaultCommaClientSettings.appearance, theme: "light" },
+          ...defaultTildeClientSettings,
+          appearance: { ...defaultTildeClientSettings.appearance, theme: "light" },
         },
       }
     );
@@ -1168,7 +1168,7 @@ test("Task reports preserve structured replies and earlier attachments without w
       animations: "disabled",
     });
     await page.evaluate(() => {
-      const key = "comma.client-settings";
+      const key = "tilde.client-settings";
       const current = JSON.parse(localStorage.getItem(key)!);
       const newValue = JSON.stringify({
         ...current,

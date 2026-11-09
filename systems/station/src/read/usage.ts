@@ -56,7 +56,7 @@ export function priceTable(lang: Lang): Json {
 }
 
 /// What a model is, however it is spelled: lower case, without its provider's prefix, region, version stamp or date; a
-/// `[1m]` context stays (systems/profiles model.rs `model_key`, Comma's too).
+/// `[1m]` context stays (systems/profiles model.rs `model_key`, Tilde's too).
 export function modelKey(spelled: string): string {
   return loadMesh().modelKey(spelled);
 }

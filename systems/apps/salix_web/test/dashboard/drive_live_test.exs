@@ -81,7 +81,7 @@ defmodule SalixWeb.Dashboard.DriveLiveTest do
     |> form("#drive-binding-form", %{
       "org_slug" => "acme",
       "network" => "default",
-      "space" => "comma-drive",
+      "space" => "tilde-drive",
       "api_key" => "synch_operator",
       "base_url" => "",
       "enabled" => "true"

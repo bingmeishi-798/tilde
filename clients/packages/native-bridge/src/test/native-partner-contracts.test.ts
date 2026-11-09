@@ -10,7 +10,7 @@ import {
   chatLeasedPickAttachmentsInputSchema,
   statusMenuClientFrameSchema,
   statusMenuHostFrameSchema,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -26,7 +26,7 @@ import {
 const packageRoot = resolve(import.meta.dirname, "../..");
 const generatedSwift = resolve(
   packageRoot,
-  "../chat-contract/generated/CommaChatWire.generated.swift"
+  "../chat-contract/generated/TildeChatWire.generated.swift"
 );
 const swiftRoundTripFixture = resolve(
   packageRoot,
@@ -60,7 +60,7 @@ describe("native partner protocol generation", () => {
         direction: "main-to-native" as const,
         id: "probe.version-two",
         schema: versionTwoSchema,
-        swiftType: "CommaVersionTwoProbe",
+        swiftType: "TildeVersionTwoProbe",
       },
     ];
 
@@ -73,7 +73,7 @@ describe("native partner protocol generation", () => {
     expect(swift).toContain("case v2 = 2");
     expect(swift).not.toContain("case v1 = 1");
     expect(swift).toContain(
-      "container.encode(CommaChatProtocolVersion.v2, forKey: .protocolVersion)"
+      "container.encode(TildeChatProtocolVersion.v2, forKey: .protocolVersion)"
     );
   });
 
@@ -86,7 +86,7 @@ describe("native partner protocol generation", () => {
           z.object({ kind: z.literal("probe.alpha") }),
           z.object({ kind: z.literal("probe.beta") }),
         ]),
-        swiftType: "CommaUnversionedProbe",
+        swiftType: "TildeUnversionedProbe",
       },
     ];
 
@@ -129,7 +129,7 @@ describe("native partner protocol generation", () => {
     ) as { $defs: Record<string, unknown> };
 
     expect(parsed).not.toHaveProperty("unexpected");
-    expect(JSON.stringify(schema.$defs.CommaStatusMenuHostFrame)).not.toContain(
+    expect(JSON.stringify(schema.$defs.TildeStatusMenuHostFrame)).not.toContain(
       '"additionalProperties":false'
     );
 
@@ -149,7 +149,7 @@ describe("native partner protocol generation", () => {
       ],
     });
     expect(notch.tasks?.[0]).not.toHaveProperty("unexpected");
-    expect(JSON.stringify(schema.$defs.CommaNotchScenePayload)).not.toContain(
+    expect(JSON.stringify(schema.$defs.TildeNotchScenePayload)).not.toContain(
       '"additionalProperties":false'
     );
   });
@@ -168,12 +168,12 @@ describe("native partner protocol generation", () => {
       protocolVersion: chatProtocolVersion,
     };
     const narrowMenu = {
-      iconPath: "/resources/CommaTemplate.png",
+      iconPath: "/resources/TildeTemplate.png",
       kind: "status-menu.show",
       protocolVersion: chatProtocolVersion,
       requestId: "request-narrow",
       rows: [],
-      toolTip: "Comma",
+      toolTip: "Tilde",
       width: 119,
     };
 
@@ -188,7 +188,7 @@ describe("native partner protocol generation", () => {
       // A fresh module cache rebuilds the Swift and Foundation modules on every
       // run, about 2 s of the compile. swiftc locks and validates its cache, so
       // runs share one.
-      const moduleCache = resolve(tmpdir(), "comma-swift-module-cache");
+      const moduleCache = resolve(tmpdir(), "tilde-swift-module-cache");
       mkdirSync(moduleCache, { recursive: true });
       // Compiling the generated Swift takes 2-4 s; the binary depends only on
       // the compiler and these two sources, so reuse it while they are unchanged.

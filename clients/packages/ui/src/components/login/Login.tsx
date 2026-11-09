@@ -18,7 +18,7 @@ import { uiClock } from "../../clock";
 import { motionDuration } from "../../tokens/motion";
 import { cx, isImeKeyEvent } from "../utils";
 import { LoadingCircleIcon } from "../icons";
-import { AppleBrandMark, CommaMark, GoogleBrandMark } from "./BrandMarks";
+import { AppleBrandMark, TildeMark, GoogleBrandMark } from "./BrandMarks";
 import { useErrorShake } from "./useErrorShake";
 
 export type LoginCopy = {
@@ -46,9 +46,9 @@ export type LoginCopy = {
 };
 
 const DEFAULT_LOGIN_COPY: LoginCopy = {
-  regionLabel: "Comma login",
+  regionLabel: "Tilde login",
   email: {
-    title: "Welcome to Comma",
+    title: "Welcome to Tilde",
     subtitle: "Work anywhere with your agents",
     googleAction: "Sign in with Google",
     appleAction: "Sign in with Apple",
@@ -155,7 +155,7 @@ export const Login = (props: LoginProps) => {
         props.className
       )}
     >
-      <CommaMark className="size-6xl shrink-0 text-primary" />
+      <TildeMark className="size-6xl shrink-0 text-primary" />
       <div className="login-stage-viewport">
         {exitingStage && (
           <div

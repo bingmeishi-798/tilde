@@ -16,8 +16,8 @@ test("archive hides a task everywhere and Settings restores its status", async (
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "archive@comma.local",
-      token: "comma_sess_archive",
+      email: "archive@tilde.local",
+      token: "tilde_sess_archive",
     });
     // The icon rail holds no task list, so the card's own menu is where a task
     // is archived from.
@@ -64,7 +64,7 @@ test("archive hides a task everywhere and Settings restores its status", async (
     await page.goto("/#/tasks");
     await expect(page.locator('[data-slot="task-card"]').first()).toBeVisible();
     const response = await page.request.get(
-      `${stub.baseUrl}/v1/comma/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
+      `${stub.baseUrl}/v1/tilde/groups/${chatSmokeWorkspace.group_id}/conversations/${chatSmokeTaskConversation.id}`
     );
     expect((await response.json()).status).toBe("failed");
   } finally {
@@ -80,8 +80,8 @@ test("running tasks hide Archive in the card menu", async ({ page }) => {
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "archive-running@comma.local",
-      token: "comma_sess_archive_running",
+      email: "archive-running@tilde.local",
+      token: "tilde_sess_archive_running",
     });
     await page.goto("/#/tasks");
     const card = page.locator('[data-slot="task-card"]').first();
@@ -110,12 +110,12 @@ test("inline task keeps prose geometry and archives from its own context menu", 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "archive-inline@comma.local",
-      token: "comma_sess_archive_inline",
+      email: "archive-inline@tilde.local",
+      token: "tilde_sess_archive_inline",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     await composer.getByRole("textbox", { name: "AI prompt" }).fill("Show the task");
     await composer.getByRole("button", { name: "Send" }).click();
     const message = content.locator('[data-message-id="msg-assistant-smoke"]');
@@ -171,10 +171,10 @@ test("Archived tasks pages past an empty filtered page on its own", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "archive-pages@comma.local",
-      token: "comma_sess_archive_pages",
+      email: "archive-pages@tilde.local",
+      token: "tilde_sess_archive_pages",
     });
-    await page.route("**/v1/comma/groups/*/conversations?*", async (route) => {
+    await page.route("**/v1/tilde/groups/*/conversations?*", async (route) => {
       const url = new URL(route.request().url());
       if (url.searchParams.get("archive") !== "only") return route.continue();
       archivePages++;

@@ -1,4 +1,4 @@
-import type { BrowserPageMenuItem } from "@comma/native-bridge";
+import type { BrowserPageMenuItem } from "@tilde/native-bridge";
 import type { SitePermissionMenuProvider } from "../../site-permission-menu-window";
 import type { Session } from "electron";
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
@@ -104,7 +104,7 @@ export class BrowserSitePermissions {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
         this.#sites.clear();
         this.#storageError =
-          "Website permissions could not be read. Repair or remove browser-site-permissions.json in the Comma profile, then restart Comma.";
+          "Website permissions could not be read. Repair or remove browser-site-permissions.json in the app's profile, then restart Tilde.";
       }
     }
   }

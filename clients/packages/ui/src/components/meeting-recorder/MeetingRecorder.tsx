@@ -1,10 +1,10 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- A floating status card groups controls rather than forming a page landmark. */
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The recording group is a keyboard entry point: focusing it reveals its otherwise hover-only controls. */
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useEffect, useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { Button } from "../Button";
-import { CommaMark } from "../login/BrandMarks";
+import { TildeMark } from "../login/BrandMarks";
 import {
   CircleCheckIcon,
   CircleXIcon,
@@ -47,7 +47,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
     className,
     testId,
   } = props;
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [canHover, setCanHover] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
@@ -124,7 +124,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
         ref={cardRef}
         aria-label={m.ui_meeting_recorder_label()}
         role="group"
-        className={cx("comma-meeting-recorder", className)}
+        className={cx("tilde-meeting-recorder", className)}
         data-phase={phase}
         data-compact={compact || undefined}
         tabIndex={phase === "recording" ? 0 : undefined}
@@ -187,12 +187,12 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
       >
         <div
           aria-hidden
-          className="comma-recorder-surface"
+          className="tilde-recorder-surface"
           data-recorder-motion="surface"
         />
         <div
           aria-hidden
-          className="comma-recorder-logo"
+          className="tilde-recorder-logo"
           data-slot="meeting-recorder-leading"
           data-recorder-motion="logo"
         >
@@ -201,19 +201,19 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           ) : phase === "error" ? (
             <CircleXIcon className="size-2xl text-fg-error-primary" />
           ) : (
-            <CommaMark
+            <TildeMark
               className="text-primary"
-              viewBox="3.75 4.44 40.56 40.56"
+              viewBox="1.5 1.5 17 17"
               data-slot="meeting-recorder-static-logo"
             />
           )}
         </div>
-        <div className="comma-recorder-copy">
+        <div className="tilde-recorder-copy">
           <p
             aria-live="polite"
             className={cx(
-              "comma-recorder-title",
-              (busy || phase === "recording") && "comma-shiny-text"
+              "tilde-recorder-title",
+              (busy || phase === "recording") && "tilde-shiny-text"
             )}
             data-slot="meeting-recorder-title"
             data-recorder-motion="title"
@@ -223,13 +223,13 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           </p>
           {phase === "detected" && (
             <p
-              className="comma-recorder-subtitle"
+              className="tilde-recorder-subtitle"
               data-slot="meeting-recorder-subtitle"
               data-recorder-motion="subtitle"
               data-recorder-presence
             >
               {appName && (
-                <span className="comma-recorder-product" aria-hidden>
+                <span className="tilde-recorder-product" aria-hidden>
                   {appIconUrl ? (
                     <img src={appIconUrl} alt="" width={16} height={16} />
                   ) : (
@@ -244,7 +244,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           )}
           {phase === "saved" && (
             <p
-              className="comma-recorder-subtitle break-words [overflow-wrap:anywhere]"
+              className="tilde-recorder-subtitle break-words [overflow-wrap:anywhere]"
               data-slot="meeting-recorder-subtitle"
             >
               {[fileName, timer].filter(Boolean).join(" · ")}
@@ -252,7 +252,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           )}
           {phase === "error" && errorMessage && (
             <p
-              className="comma-recorder-subtitle text-error-primary"
+              className="tilde-recorder-subtitle text-error-primary"
               data-tone="error"
               role="alert"
             >
@@ -299,7 +299,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           )}
           {phase === "saved" && fileActionError && (
             <p
-              className="comma-recorder-subtitle mt-xs text-error-primary"
+              className="tilde-recorder-subtitle mt-xs text-error-primary"
               role="alert"
             >
               {fileActionError}
@@ -307,11 +307,11 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
           )}
         </div>
         {live && (
-          <div className="comma-recorder-live-controls">
+          <div className="tilde-recorder-live-controls">
             <span
               aria-label={m.ui_meeting_recorder_elapsed({ time: timer })}
               role="timer"
-              className="comma-recorder-timer"
+              className="tilde-recorder-timer"
               data-recorder-motion="timer"
               data-recorder-presence
             >
@@ -329,7 +329,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
                     ? m.ui_meeting_recorder_resume()
                     : m.ui_meeting_recorder_pause()
                 }
-                className="comma-recorder-control comma-recorder-pause"
+                className="tilde-recorder-control tilde-recorder-pause"
                 data-slot={
                   phase === "paused"
                     ? "meeting-recorder-resume"
@@ -341,7 +341,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
                 aria-hidden={compact || undefined}
                 onPress={() => (phase === "paused" ? onResume : onPause)?.()}
               >
-                <span key={phase} className="comma-recorder-icon-swap">
+                <span key={phase} className="tilde-recorder-icon-swap">
                   {phase === "paused" ? (
                     <PlayIcon className="size-4" />
                   ) : (
@@ -352,33 +352,33 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
             )}
             {onStop && (
               <div
-                className="comma-recorder-stop"
+                className="tilde-recorder-stop"
                 data-recorder-motion="stop"
                 data-recorder-presence
               >
                 <span
                   aria-hidden
-                  className="comma-recorder-stop-surface"
+                  className="tilde-recorder-stop-surface"
                   data-recorder-motion="stop-surface"
                 />
                 <AriaButton
                   aria-label={m.ui_meeting_recorder_stop()}
-                  className="comma-recorder-control comma-recorder-stop-main"
+                  className="tilde-recorder-control tilde-recorder-stop-main"
                   data-slot="meeting-recorder-stop"
                   onPress={onStop}
                 >
                   <span
-                    className="comma-recorder-stop-icon"
+                    className="tilde-recorder-stop-icon"
                     data-recorder-motion="stop-icon"
                   >
                     <VoiceRecordIcon className="size-4" />
                   </span>
                   <span
-                    className="comma-recorder-stop-label-wrap"
+                    className="tilde-recorder-stop-label-wrap"
                     aria-hidden={compact || undefined}
                   >
                     <span
-                      className="comma-recorder-stop-label"
+                      className="tilde-recorder-stop-label"
                       data-recorder-motion="stop-label"
                       data-recorder-presence=""
                     >
@@ -397,7 +397,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
         )}
         {phase === "detected" && (
           <div
-            className="comma-recorder-actions"
+            className="tilde-recorder-actions"
             data-recorder-motion="actions"
             data-recorder-presence
           >
@@ -405,7 +405,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
               <Button
                 size="xs"
                 hierarchy="secondary-gray"
-                className="comma-recorder-start"
+                className="tilde-recorder-start"
                 data-slot="meeting-recorder-start"
                 onPress={onStart}
               >
@@ -415,7 +415,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
             {onDismiss && (
               <AriaButton
                 aria-label={m.ui_meeting_recorder_not_now()}
-                className="comma-recorder-control comma-recorder-close"
+                className="tilde-recorder-control tilde-recorder-close"
                 onPress={onDismiss}
               >
                 <XIcon className="size-4" />
@@ -426,7 +426,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
         {(phase === "saved" || phase === "error") && onClose && (
           <AriaButton
             aria-label={m.ui_meeting_recorder_dismiss()}
-            className="comma-recorder-control comma-recorder-close self-start"
+            className="tilde-recorder-control tilde-recorder-close self-start"
             data-slot="meeting-recorder-close"
             onPress={onClose}
           >
@@ -435,7 +435,7 @@ export const MeetingRecorder = (props: MeetingRecorderProps) => {
         )}
         {notice && (
           <p
-            className="comma-recorder-notice"
+            className="tilde-recorder-notice"
             data-slot="meeting-recorder-subtitle"
             data-tone="warning"
             role="status"

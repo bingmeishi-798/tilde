@@ -1,7 +1,7 @@
-import type { ComputeValue, ComputeWorkload, DevicesValue } from "@comma/core/contract";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import type { ComputeValue, ComputeWorkload, DevicesValue } from "@tilde/core/contract";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { SettingsCategory } from "../../test/settingsHarness";
@@ -109,7 +109,7 @@ const shell = (id: string, fields: Partial<ComputeWorkload> = {}): ComputeWorklo
 
 beforeEach(() => {
   installNativeBridgeMock({ platform: "web" });
-  localStorage.setItem("comma.activeWorkspaceId", workspace);
+  localStorage.setItem("tilde.activeWorkspaceId", workspace);
 });
 
 it("asks for a Shell once, however often Confirm is pressed", async () => {

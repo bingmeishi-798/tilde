@@ -87,7 +87,7 @@ defmodule SalixSignal.ProfilesTest do
       %{
         profile_key: :binary.copy(<<7>>, 32),
         aci: @aci,
-        given_name: "Comma",
+        given_name: "Tilde",
         family_name: "Assistant",
         about: "Answers calls for the team.",
         about_emoji: "🤖"
@@ -110,7 +110,7 @@ defmodule SalixSignal.ProfilesTest do
     assert Base.decode64!(body["commitment"]) == ProfileKey.commitment(key, @aci_bytes)
 
     assert Profile.decrypt_name(key, Base.decode64!(body["name"])) ==
-             {:ok, {"Comma", "Assistant"}}
+             {:ok, {"Tilde", "Assistant"}}
 
     assert byte_size(Base.decode64!(body["name"])) == 81
     assert Profile.decrypt_text(key, Base.decode64!(body["about"])) == {:ok, fields.about}

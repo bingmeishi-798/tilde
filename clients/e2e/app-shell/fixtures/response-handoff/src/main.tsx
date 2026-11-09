@@ -9,35 +9,35 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { CoreProvider } from "@comma/core-client";
+import { CoreProvider } from "@tilde/core-client";
 // A fixture page builds with the web app's aliases, which leave test packages out.
 import { createScriptedCore } from "../../../../../packages/test-utils/src/scripted-core";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import { fixtureSearch } from "../../../support/search";
 import {
   ConversationView,
   type ConversationViewActions,
 } from "../../../../../packages/app/src/components/chat/conversation/ConversationView";
-import type { CommaApiSessionTransport } from "../../../../../packages/app/src/session/controller";
-import type { ConversationChannelState } from "@comma/core/chat";
+import type { TildeApiSessionTransport } from "../../../../../packages/app/src/session/controller";
+import type { ConversationChannelState } from "@tilde/core/chat";
 import { readState } from "../../coreReading";
 import { fixedDraftSource } from "../../../../../packages/app/src/components/chat/composer/conversationDraft";
 import {
-  CommaAuthContext,
-  type CommaAuthContextValue,
+  TildeAuthContext,
+  type TildeAuthContextValue,
 } from "../../../../../packages/app/src/components/auth-context";
 import "../../../../../packages/app/src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 const search = new URLSearchParams(fixtureSearch());
 const profileSignal = new AbortController().signal;
-const profileTransport: CommaApiSessionTransport = {
+const profileTransport: TildeApiSessionTransport = {
   credentials: "include",
   signal: profileSignal,
   applyHeaders: () => undefined,
   reportSessionRejection: () => undefined,
 };
-const profile: CommaAuthContextValue | undefined = search.has("profile")
+const profile: TildeAuthContextValue | undefined = search.has("profile")
   ? {
       apiBaseUrl: location.origin,
       avatarRevision: "reply-avatar",
@@ -185,9 +185,9 @@ const router = createRouter({
   history: createMemoryHistory({ initialEntries: ["/"] }),
 });
 createRoot(document.getElementById("root")!).render(
-  <CommaAuthContext.Provider value={profile}>
+  <TildeAuthContext.Provider value={profile}>
     <CoreProvider client={core.client}>
       <RouterProvider router={router} />
     </CoreProvider>
-  </CommaAuthContext.Provider>
+  </TildeAuthContext.Provider>
 );

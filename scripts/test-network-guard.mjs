@@ -6,14 +6,14 @@
 // A connection to a host that is not this machine throws, naming the host,
 // and the run fails: Vitest fails the test that made it, other runners exit
 // non-zero. This machine is loopback, `localhost` and `*.localhost`, its own
-// host name and interface addresses, and the hosts in COMMA_TEST_NETWORK_ALLOW
+// host name and interface addresses, and the hosts in TILDE_TEST_NETWORK_ALLOW
 // (comma-separated). Unix sockets are not checked. Subprocesses inherit an
 // environment that keeps them offline (proxies on a closed local port, npm,
 // pip, uv, cargo, Go and git offline).
 //
-// COMMA_TEST_NETWORK=report lets connections through and only reports them,
-// to stderr and, with COMMA_TEST_NETWORK_REPORT naming a file, as JSON lines.
-// COMMA_TEST_NETWORK=live turns the guard off: only for a test of an external
+// TILDE_TEST_NETWORK=report lets connections through and only reports them,
+// to stderr and, with TILDE_TEST_NETWORK_REPORT naming a file, as JSON lines.
+// TILDE_TEST_NETWORK=live turns the guard off: only for a test of an external
 // service on purpose, which PR CI does not run.
 import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -21,8 +21,8 @@ import { hostname, networkInterfaces } from "node:os";
 
 const require = createRequire(import.meta.url);
 const net = require("node:net");
-const stateKey = Symbol.for("comma.test.networkGuard");
-const mode = process.env.COMMA_TEST_NETWORK ?? "enforce";
+const stateKey = Symbol.for("tilde.test.networkGuard");
+const mode = process.env.TILDE_TEST_NETWORK ?? "enforce";
 const closedProxy = "http://127.0.0.1:9";
 
 /** Environment variables that keep subprocesses offline. */
@@ -47,7 +47,7 @@ export function offlineEnv(allow = allowed()) {
 }
 
 function allowed() {
-  return (process.env.COMMA_TEST_NETWORK_ALLOW ?? "")
+  return (process.env.TILDE_TEST_NETWORK_ALLOW ?? "")
     .split(",")
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
@@ -119,7 +119,7 @@ function refuse(what) {
     process.stderr.write(
       `[network guard] report: ${what}${test ? ` from "${test}"` : ""}\n`
     );
-    const file = process.env.COMMA_TEST_NETWORK_REPORT;
+    const file = process.env.TILDE_TEST_NETWORK_REPORT;
     if (file)
       appendFileSync(
         file,

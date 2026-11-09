@@ -347,7 +347,7 @@ defmodule AlertRouter.CanonicalEvent do
          source_identity: ["alert-router.v1", "posthog", account, issue_id, occurred_at],
          policy_identity: ["posthog", policy]
        })
-       when policy in ["comma_client_critical_issue", "comma_client_login_unavailable"] do
+       when policy in ["tilde_client_critical_issue", "tilde_client_login_unavailable"] do
     with :ok <- bounded_identity_strings([account, issue_id, occurred_at]),
          {:ok, _id} <- Ecto.UUID.cast(issue_id),
          {:ok, _time, 0} <- DateTime.from_iso8601(occurred_at) do

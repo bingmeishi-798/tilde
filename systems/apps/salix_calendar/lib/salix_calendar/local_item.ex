@@ -1,6 +1,6 @@
 defmodule SalixCalendar.LocalItem do
   @moduledoc """
-  Validates a human-authored Comma-local Event proposal and builds its stored
+  Validates a human-authored Tilde-local Event proposal and builds its stored
   envelope.
 
   A local Event is `origin.kind=local` and carries an immutable
@@ -161,7 +161,7 @@ defmodule SalixCalendar.LocalItem do
                "name" => String.trim(attendee["display_name"]),
                "roles" => ["attendee"],
                "participationStatus" => "needs-action",
-               "x-comma-resolution" => "unresolved"
+               "x-tilde-resolution" => "unresolved"
              }}
           end)
 
@@ -181,7 +181,7 @@ defmodule SalixCalendar.LocalItem do
   defp put_participants(object, participants) when map_size(participants) == 0, do: object
   defp put_participants(object, participants), do: Map.put(object, "participants", participants)
 
-  defp uid(item_id), do: "urn:comma:calendar-item:#{item_id}"
+  defp uid(item_id), do: "urn:tilde:calendar-item:#{item_id}"
 
   defp present?(value), do: is_binary(value) and value != ""
 

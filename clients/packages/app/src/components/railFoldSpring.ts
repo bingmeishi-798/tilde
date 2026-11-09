@@ -1,4 +1,4 @@
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   createSpring,
   placeSpring,
@@ -6,8 +6,8 @@ import {
   springAtRest,
   springStateAt,
   type Spring,
-} from "@comma/ui/motion";
-import { isReducedMotionEnabled, motionRailFold } from "@comma/ui/tokens";
+} from "@tilde/ui/motion";
+import { isReducedMotionEnabled, motionRailFold } from "@tilde/ui/tokens";
 import { useLayoutEffect, useRef, useState } from "react";
 
 /**
@@ -26,7 +26,7 @@ import { useLayoutEffect, useRef, useState } from "react";
  */
 
 // The spring's state at a frame is computed from the time since it started
-// (@comma/ui/motion): the curve is the same at any frame rate, and a frame
+// (@tilde/ui/motion): the curve is the same at any frame rate, and a frame
 // after a long stall finds the fold where its time puts it.
 // Rest thresholds in pixels of the fold's own span. The tail of a spring
 // moves by fractions of a pixel; each of those frames would still cost a

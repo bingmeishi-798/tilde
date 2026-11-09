@@ -1,24 +1,24 @@
 import userEvent from "@testing-library/user-event";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import {
   fireEvent,
   render as renderUI,
   screen,
   within,
-} from "@comma/test-utils/render";
-import { advance, flush } from "@comma/test-utils/fake-clock";
+} from "@tilde/test-utils/render";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
 import {
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
+} from "@tilde/test-utils/native-bridge";
 import {
   macAppIds,
   type MacAppState,
   type MacAppsSnapshot,
-} from "@comma/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import type {
-  Plugin as CommaPlugin,
+  Plugin as TildePlugin,
   PluginActivity,
   PluginCategory,
   PluginInstallAnswer,
@@ -28,8 +28,8 @@ import type {
   Skill,
   SkillDetail,
   SkillsValue,
-} from "@comma/core-client";
-import { Toaster } from "@comma/ui/components/toast";
+} from "@tilde/core-client";
+import { Toaster } from "@tilde/ui/components/toast";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { useOnboardingPlugins } from "../components/onboarding/useOnboardingPlugins";
@@ -61,7 +61,7 @@ const UNLISTED = new Set(["feishu", "lark", "mac-apps"]);
  * for it, the installed ones, and the rest by category.
  */
 function catalogValue(
-  plugins: readonly CommaPlugin[],
+  plugins: readonly TildePlugin[],
   activity: Record<string, PluginActivity>
 ): PluginsValue {
   const listed = plugins.filter((plugin) => !UNLISTED.has(plugin.id));
@@ -95,7 +95,7 @@ function catalogValue(
 /** What the scripted core says now; a test changes it with `say`. */
 type Script = {
   /** The catalog as read, or the `plugins` value before there is one. */
-  catalog: readonly CommaPlugin[] | Exclude<PluginsValue, { status: "ready" }>;
+  catalog: readonly TildePlugin[] | Exclude<PluginsValue, { status: "ready" }>;
   activity: Record<string, PluginActivity>;
   notices: PluginNotice[];
   skills: SkillsValue;
@@ -113,7 +113,7 @@ let nextNotice = 0;
 const signedIn = (userId: string): SessionValue => ({
   phase: "signed_in",
   userId,
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   sessionId: `session-${userId}`,
 });
 
@@ -129,13 +129,13 @@ function notify(notice: Omit<PluginNotice, "id">) {
   say({ notices: [...script.notices, { ...notice, id: ++nextNotice }] });
 }
 
-function installed(plugin: CommaPlugin): CommaPlugin {
+function installed(plugin: TildePlugin): TildePlugin {
   return { ...plugin, installed: true };
 }
 
 /** The catalog with `plugin` as the core last read it. */
-function withPlugin(plugin: CommaPlugin) {
-  const catalog = script.catalog as readonly CommaPlugin[];
+function withPlugin(plugin: TildePlugin) {
+  const catalog = script.catalog as readonly TildePlugin[];
   return catalog.map((p) => (p.id === plugin.id ? plugin : p));
 }
 
@@ -205,7 +205,7 @@ function OnboardingConnectLinear() {
   );
 }
 
-const notionPlugin: CommaPlugin = {
+const notionPlugin: TildePlugin = {
   brand: "notion",
   category: "Integrations",
   description: "Search and update your workspace",
@@ -218,7 +218,7 @@ const notionPlugin: CommaPlugin = {
   summary: "Search and update your workspace",
 };
 
-const linearPlugin: CommaPlugin = {
+const linearPlugin: TildePlugin = {
   brand: "linear",
   category: "Integrations",
   description: "Plan and track product work",
@@ -281,7 +281,7 @@ const availablePlugins = [
     name: "Release Coordination",
     summary: "Keep launch communication in sync",
   },
-] satisfies readonly CommaPlugin[];
+] satisfies readonly TildePlugin[];
 
 const skills: Skill[] = [
   {
@@ -770,7 +770,7 @@ describe("PluginsRoute", () => {
     // authorize it (core test: "has one window open the next attempt a check
     // finds, and checks that one").
     const user = setupUser();
-    const google: CommaPlugin = {
+    const google: TildePlugin = {
       ...linearPlugin,
       brand: "google",
       id: "google",
@@ -1092,14 +1092,14 @@ describe("PluginsRoute", () => {
 
     expect(screen.getByRole("heading", { name: "Plugins" })).toBeVisible();
     expect(container.querySelector('[data-slot="plugin-catalog"]')).toHaveClass(
-      "comma-plugins-route"
+      "tilde-plugins-route"
     );
 
     await user.click(
       screen.getByRole("button", { name: "View Notion plugin details" })
     );
     expect(container.querySelector('[data-slot="plugin-detail"]')).toHaveClass(
-      "comma-plugins-route"
+      "tilde-plugins-route"
     );
     expect(screen.getByRole("heading", { level: 1, name: "Notion" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
@@ -1115,7 +1115,7 @@ describe("PluginsRoute", () => {
     expect(core.sentTo("plugin.uninstall")).toEqual([
       { plugin: "notion", workspace: WS },
     ]);
-    expect(screen.getByRole("button", { name: "Add to Comma Notion" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add to Tilde Notion" })).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Back to plugins" }));
     expect(screen.getByRole("heading", { name: "Plugins" })).toBeVisible();
@@ -1226,9 +1226,9 @@ describe("PluginsRoute", () => {
     script.catalog = [notionPlugin, ...availablePlugins.slice(0, 5)];
 
     render(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <PluginsRoute />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     await flush();
 
@@ -1263,7 +1263,7 @@ describe("PluginsRoute", () => {
     await flush();
 
     expect(
-      screen.getByRole("button", { name: "将 Notion 添加到 Comma" })
+      screen.getByRole("button", { name: "将 Notion 添加到 Tilde" })
     ).toBeVisible();
   });
 });
@@ -1285,7 +1285,7 @@ const macSnapshot = (
 });
 
 /** The workspace's Mac apps plugin as Salix lists it; the core keeps it off every list. */
-const macAppsPlugin: CommaPlugin = {
+const macAppsPlugin: TildePlugin = {
   brand: null,
   category: "Mac",
   description: "Mac apps on your own Mac.",
@@ -1357,7 +1357,7 @@ describe("PluginsRoute Mac apps", () => {
     expect(screen.getByText("Calendar")).toBeVisible();
     expect(screen.queryByRole("switch")).toBeNull();
 
-    await press(screen.getByRole("button", { name: "Add to Comma Mac apps" }));
+    await press(screen.getByRole("button", { name: "Add to Tilde Mac apps" }));
     expect(core.sentTo("plugin.install")).toEqual([
       { workspace: WS, plugin: "mac-apps", deviceId: "dev_mac" },
     ]);
@@ -1452,7 +1452,7 @@ describe("PluginsRoute Mac apps", () => {
     ).not.toBeChecked();
     expect(
       screen.getByText(
-        "macOS did not allow Calendar. Allow Comma in System Settings, then turn Calendar on again."
+        "macOS did not allow Calendar. Allow Tilde in System Settings, then turn Calendar on again."
       )
     ).toBeVisible();
     expect(screen.getByText("Denied")).toBeVisible();

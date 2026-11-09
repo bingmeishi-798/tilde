@@ -3,7 +3,7 @@ import { app, Menu, nativeImage, type MenuItemConstructorOptions } from "electro
 import type {
   ApplicationMenuCommand,
   ApplicationMenuItems,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { applicationMenuProvider } from "./application-menu-provider";
 
 type Options = {
@@ -57,7 +57,7 @@ export function installApplicationMenu(options: Options) {
     Forward: "前进",
     "Show Left Sidebar": "显示左侧栏",
     "Show Right Sidebar": "显示右侧栏",
-    "Show Comma": "显示 Comma",
+    "Show Tilde": "显示 Tilde",
     "Keyboard Shortcuts…": "快捷键…",
     "Check for Updates…": "检查更新…",
   };
@@ -162,7 +162,7 @@ export function installApplicationMenu(options: Options) {
       {
         label: t("View"),
         submenu: [
-          command("go-comma-assistant", "Home"),
+          command("go-tilde-assistant", "Home"),
           command("go-inbox", "Inbox"),
           command("go-drive", "Drive"),
           command("go-tasks", "Tasks"),
@@ -190,7 +190,7 @@ export function installApplicationMenu(options: Options) {
         label: t("Window"),
         submenu: [
           {
-            label: t("Show Comma"),
+            label: t("Show Tilde"),
             click: () => {
               void options.openMain();
             },

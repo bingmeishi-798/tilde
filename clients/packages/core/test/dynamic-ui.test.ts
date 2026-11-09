@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { DynamicUiValue } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const path = "/v1/comma/groups/g/conversations/c/messages/m/attachments/0";
+const path = "/v1/tilde/groups/g/conversations/c/messages/m/attachments/0";
 const ui = { version: 1, html: "<p>Weather</p>", script: "", data: {} };
 const widget = (read = 0): Topic => ({
   topic: "dynamicUi",

@@ -1,7 +1,7 @@
-import type { WeChatConnection, WeChatValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import type { WeChatConnection, WeChatValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { jsonResponse, WebSettings } from "./settingsHarness";

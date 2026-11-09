@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   createNativePeerAsyncCall,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   generatedNativeMainBindingsById,
   nativeCorePortChannel,
   nativePeerPortChannel,
@@ -10,11 +10,11 @@ import {
   nativeStateRegistry,
   type NativePeerMessagePort,
   type NativeStateBridge,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { createNativeBridgePreload, NativeBridgeCommandError } from "../native-bridge";
 
 const TEST_SESSION_PRODUCT_LEASE = {
-  audience: "https://api.comma.example",
+  audience: "https://api.tilde.example",
   authorityInstanceId: "authority-1",
   generation: 3,
   sessionId: "session-1",
@@ -51,7 +51,7 @@ describe("createNativeBridgePreload", () => {
     });
     expect(arrayBuffer).not.toHaveBeenCalled();
     expect(invoke).toHaveBeenCalledWith(
-      "comma:chat:pick-attachments",
+      "tilde:chat:pick-attachments",
       expect.objectContaining({
         sources: [{ kind: "path", sourcePath: "/Users/me/report.pdf" }],
       })
@@ -99,9 +99,9 @@ describe("createNativeBridgePreload", () => {
     const { invoke, invoked } = createInvokeHarness(async (channel) => ({
       ok: true,
       value:
-        channel === "comma:peers:connect"
+        channel === "tilde:peers:connect"
           ? { channelId: "peer_test" }
-          : channel === "comma:core:open"
+          : channel === "tilde:core:open"
             ? { channelId: "core_test" }
             : {},
     }));
@@ -165,7 +165,7 @@ describe("createNativeBridgePreload", () => {
         });
         await expect(open).resolves.toEqual({ channelId: "core_test" });
         expect(postMessage).toHaveBeenCalledWith(
-          { commaCorePort: "core_test" },
+          { tildeCorePort: "core_test" },
           "assets://.",
           [corePort]
         );
@@ -234,12 +234,12 @@ describe("createNativeBridgePreload", () => {
     });
     const bridge = createNativeBridgePreload({ invoke, on, off: vi.fn() });
 
-    const requested = invoked("comma:peers:connect");
+    const requested = invoked("tilde:peers:connect");
     const connectionPromise = bridge.peers.connect<PeerApi>({
       target: { windowId: "win_peer" },
     });
     await requested;
-    expect(invoke).toHaveBeenCalledWith("comma:peers:connect", {
+    expect(invoke).toHaveBeenCalledWith("tilde:peers:connect", {
       target: { windowId: "win_peer" },
     });
     emitIpcMessage(nativePeerPortChannel, {
@@ -315,13 +315,13 @@ describe("createNativeBridgePreload", () => {
     const { emitIpcMessage, on } = createIpcListenerHarness();
     const [localPort] = createLinkedPeerPorts();
     const bridge = createNativeBridgePreload({ invoke, on, off: vi.fn() });
-    const requested = invoked("comma:peers:connect");
+    const requested = invoked("tilde:peers:connect");
     const connectionPromise = bridge.peers.connect({
       target: { windowId: "win_peer" },
     });
 
     await requested;
-    expect(invoke).toHaveBeenCalledWith("comma:peers:connect", {
+    expect(invoke).toHaveBeenCalledWith("tilde:peers:connect", {
       target: { windowId: "win_peer" },
     });
     emitIpcMessage(nativePeerPortChannel, {
@@ -358,13 +358,13 @@ describe("createNativeBridgePreload", () => {
       ok: true,
       permissions,
     });
-    expect(invoke).toHaveBeenCalledWith("comma:computer-use:permissions", undefined);
+    expect(invoke).toHaveBeenCalledWith("tilde:computer-use:permissions", undefined);
     await expect(bridge.computerUse.openPermissionFlow()).resolves.toEqual({
       ok: true,
       permissions,
     });
     expect(invoke).toHaveBeenLastCalledWith(
-      "comma:computer-use:open-permission-flow",
+      "tilde:computer-use:open-permission-flow",
       undefined
     );
     invoke.mockResolvedValue({
@@ -386,7 +386,7 @@ describe("createNativeBridgePreload", () => {
       os: "macos",
       platform: "electron",
     });
-    expect(invoke).toHaveBeenCalledWith("comma:native:info", undefined);
+    expect(invoke).toHaveBeenCalledWith("tilde:native:info", undefined);
   });
 
   it("keeps surfaces.list as a thin alias for the generated state channel", async () => {
@@ -409,8 +409,8 @@ describe("createNativeBridgePreload", () => {
     await expect(bridge.surfaces.list()).resolves.toMatchObject({
       windows: [],
     });
-    expect(invoke).toHaveBeenNthCalledWith(1, "comma:notch:status", undefined);
-    expect(invoke).toHaveBeenNthCalledWith(2, "comma:surfaces:state", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(1, "tilde:notch:status", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(2, "tilde:surfaces:state", undefined);
   });
 
   it("exposes state leaves with get plus replaying subscribe helpers", async () => {
@@ -458,24 +458,24 @@ describe("createNativeBridgePreload", () => {
 
     const unsubscribeSurfaces = bridge.surfaces.state.subscribe(surfacesListener);
     const ipcListener = on.mock.calls.find(
-      ([channel]) => channel === "comma:surfaces:changed"
+      ([channel]) => channel === "tilde:surfaces:changed"
     )?.[1] as (event: unknown, payload: unknown) => void;
     ipcListener({}, surfaceState);
     unsubscribeSurfaces();
 
-    expect(invoke).toHaveBeenNthCalledWith(1, "comma:surfaces:state", undefined);
-    expect(invoke).toHaveBeenNthCalledWith(2, "comma:session:state", undefined);
-    expect(invoke).toHaveBeenNthCalledWith(3, "comma:surfaces:state", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(1, "tilde:surfaces:state", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(2, "tilde:session:state", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(3, "tilde:surfaces:state", undefined);
     expect(on).toHaveBeenCalledWith(
-      "comma:session:state-changed",
+      "tilde:session:state-changed",
       expect.any(Function)
     );
-    expect(on).toHaveBeenCalledWith("comma:surfaces:changed", expect.any(Function));
+    expect(on).toHaveBeenCalledWith("tilde:surfaces:changed", expect.any(Function));
     expect(off).toHaveBeenCalledWith(
-      "comma:session:state-changed",
+      "tilde:session:state-changed",
       expect.any(Function)
     );
-    expect(off).toHaveBeenCalledWith("comma:surfaces:changed", ipcListener);
+    expect(off).toHaveBeenCalledWith("tilde:surfaces:changed", ipcListener);
     expect(surfacesListener).toHaveBeenCalledWith(surfaceState);
   });
 
@@ -509,11 +509,11 @@ describe("createNativeBridgePreload", () => {
     const listener = vi.fn();
     const debug = vi.spyOn(console, "debug").mockImplementation(() => undefined);
 
-    const requested = invoked("comma:app-preferences:state");
+    const requested = invoked("tilde:app-preferences:state");
     const unsubscribe = bridge.appPreferences.state.subscribe(listener);
     await requested;
-    expect(invoke).toHaveBeenCalledWith("comma:app-preferences:state", undefined);
-    emitIpcMessage("comma:app-preferences:changed", {
+    expect(invoke).toHaveBeenCalledWith("tilde:app-preferences:state", undefined);
+    emitIpcMessage("tilde:app-preferences:changed", {
       payload: newerPreferences,
     });
 
@@ -528,11 +528,11 @@ describe("createNativeBridgePreload", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).not.toHaveBeenCalledWith(replayedPreferences);
     expect(debug).toHaveBeenCalledWith(
-      "[native-bridge] comma:app-preferences:state replay superseded by a live event"
+      "[native-bridge] tilde:app-preferences:state replay superseded by a live event"
     );
     unsubscribe();
     expect(off).toHaveBeenCalledWith(
-      "comma:app-preferences:changed",
+      "tilde:app-preferences:changed",
       expect.any(Function)
     );
   });
@@ -554,14 +554,14 @@ describe("createNativeBridgePreload", () => {
     const unsubscribe = bridge.session.state.subscribe(listener);
     await reported.promise;
     expect(error).toHaveBeenCalledWith(
-      "[native-bridge] comma:session:state replay failed",
+      "[native-bridge] tilde:session:state replay failed",
       replayError
     );
     expect(listener).not.toHaveBeenCalled();
 
     unsubscribe();
     expect(off).toHaveBeenCalledWith(
-      "comma:session:state-changed",
+      "tilde:session:state-changed",
       expect.any(Function)
     );
   });
@@ -596,13 +596,13 @@ describe("createNativeBridgePreload", () => {
       payload: { method: "hide" },
     });
 
-    expect(invoke).toHaveBeenNthCalledWith(1, "comma:notch:show", {
+    expect(invoke).toHaveBeenNthCalledWith(1, "tilde:notch:show", {
       title: "Focus",
     });
-    expect(invoke).toHaveBeenNthCalledWith(2, "comma:notch:update", {
+    expect(invoke).toHaveBeenNthCalledWith(2, "tilde:notch:update", {
       hasActivity: true,
     });
-    expect(invoke).toHaveBeenNthCalledWith(3, "comma:notch:hide", undefined);
+    expect(invoke).toHaveBeenNthCalledWith(3, "tilde:notch:hide", undefined);
   });
 
   it("throws the typed error message when a contract command returns an error envelope", async () => {
@@ -675,14 +675,14 @@ describe("createNativeBridgePreload", () => {
 
     const unsubscribe = bridge.surfaces.onChanged(listener);
     const ipcListener = on.mock.calls.find(
-      ([channel]) => channel === "comma:surfaces:changed"
+      ([channel]) => channel === "tilde:surfaces:changed"
     )?.[1] as (event: unknown, payload: unknown) => void;
     ipcListener({}, payload);
     unsubscribe();
 
-    expect(on).toHaveBeenCalledWith("comma:surfaces:changed", expect.any(Function));
+    expect(on).toHaveBeenCalledWith("tilde:surfaces:changed", expect.any(Function));
     expect(listener).toHaveBeenCalledWith(payload);
-    expect(off).toHaveBeenCalledWith("comma:surfaces:changed", ipcListener);
+    expect(off).toHaveBeenCalledWith("tilde:surfaces:changed", ipcListener);
   });
 
   it("subscribes to generated notch host events and returns an unsubscribe function", () => {
@@ -701,14 +701,14 @@ describe("createNativeBridgePreload", () => {
 
     const unsubscribe = bridge.notch.onEvent(listener);
     const ipcListener = on.mock.calls.find(
-      ([channel]) => channel === "comma:notch:event"
+      ([channel]) => channel === "tilde:notch:event"
     )?.[1] as (event: unknown, payload: unknown) => void;
     ipcListener({}, payload);
     unsubscribe();
 
-    expect(on).toHaveBeenCalledWith("comma:notch:event", expect.any(Function));
+    expect(on).toHaveBeenCalledWith("tilde:notch:event", expect.any(Function));
     expect(listener).toHaveBeenCalledWith(payload);
-    expect(off).toHaveBeenCalledWith("comma:notch:event", ipcListener);
+    expect(off).toHaveBeenCalledWith("tilde:notch:event", ipcListener);
   });
 });
 
@@ -750,7 +750,7 @@ function sampleCommandInput(id: string) {
     case "audioCapture.openSaved":
       return {
         session: TEST_SESSION_PRODUCT_LEASE,
-        driveFile: { space: "comma-drive", path: "recording/test.wav" },
+        driveFile: { space: "tilde-drive", path: "recording/test.wav" },
       };
     case "audioCapture.stop":
       return { session: TEST_SESSION_PRODUCT_LEASE };
@@ -784,7 +784,7 @@ function sampleCommandInput(id: string) {
     case "appearance.setResolvedTheme":
       return "light";
     case "appPreferences.initializeClientSettings":
-      return structuredClone(defaultCommaClientSettings);
+      return structuredClone(defaultTildeClientSettings);
     case "appPreferences.update":
       return { showInDock: false };
     case "connectorRuntime.scope":
@@ -856,37 +856,37 @@ function sampleCommandInput(id: string) {
     case "driveCatalog.query":
       return { query: "", limit: 5 };
     case "synchronicity.list":
-      return { limit: 10, space: "comma-drive" };
+      return { limit: 10, space: "tilde-drive" };
     case "synchronicity.read":
       return {
         length: 1024,
         offset: 0,
         path: "notes/today.md",
-        space: "comma-drive",
+        space: "tilde-drive",
       };
     case "synchronicity.saveDownload":
       return {
         fileName: "today.md",
         path: "notes/today.md",
         policy: "origin=key:abc",
-        space: "comma-drive",
+        space: "tilde-drive",
       };
     case "synchronicity.openStream":
       return {
         contentType: "audio/mp4",
         path: "recording.m4a",
         policy: "origin=key:abc",
-        space: "comma-drive",
+        space: "tilde-drive",
       };
     case "synchronicity.versions":
     case "synchronicity.delete":
-      return { path: "notes/today.md", space: "comma-drive" };
+      return { path: "notes/today.md", space: "tilde-drive" };
     case "synchronicity.write":
-      return { content: "aGk=", path: "notes/today.md", space: "comma-drive" };
+      return { content: "aGk=", path: "notes/today.md", space: "tilde-drive" };
     case "synchronicity.stageImport":
       return { source: new File(["sample"], "sample.mov") };
     case "synchronicity.adopt":
-      return { path: "notes/today.md", select: "origin=key:abc", space: "comma-drive" };
+      return { path: "notes/today.md", select: "origin=key:abc", space: "tilde-drive" };
     case "synchronicity.setDomain":
       return { domain: "default.acme.example" };
     case "synchronicity.sourceAdd":
@@ -895,11 +895,11 @@ function sampleCommandInput(id: string) {
     case "synchronicity.replicaSync":
       return { space: "recordings" };
     case "synchronicity.replicaSet":
-      return { checkoutPath: "/Users/me/Comma Spaces/recordings", space: "recordings" };
+      return { checkoutPath: "/Users/me/Tilde Spaces/recordings", space: "recordings" };
     case "synchronicity.pin":
-      return { action: "add", path: "notes/today.md", space: "comma-drive" };
+      return { action: "add", path: "notes/today.md", space: "tilde-drive" };
     case "synchronicity.adoptTree":
-      return { dryRun: true, replace: false, space: "comma-drive" };
+      return { dryRun: true, replace: false, space: "tilde-drive" };
     case "synchronicity.setSpaceSettings":
       return { label: "Recordings", space: "recordings" };
     case "chat.acknowledgeIntakeFailures":

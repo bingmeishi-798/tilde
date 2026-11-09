@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import { Toaster, toast } from "../../toast";
 import { describe, expect, it, vi } from "vitest";
 import { motionDuration } from "../../../tokens";
@@ -23,7 +23,7 @@ function iconSvgMarkup(icon: React.ReactElement) {
 
 function containsIconGlyph(root: Element | null | undefined, icon: React.ReactElement) {
   const reference = iconSvgMarkup(icon);
-  return [...(root?.querySelectorAll("svg[data-comma-icon]") ?? [])].some(
+  return [...(root?.querySelectorAll("svg[data-tilde-icon]") ?? [])].some(
     (svg) => svg.innerHTML === reference
   );
 }
@@ -110,14 +110,14 @@ describe("TaskWorkspace", () => {
   });
 
   it("renders the designed empty state without status sections", async () => {
-    const onChatWithComma = vi.fn();
+    const onChatWithTilde = vi.fn();
     const onCreateTask = vi.fn();
     const { container } = render(
       <>
         <Toaster />
         <TaskWorkspace
           capabilityState="planned"
-          onChatWithComma={onChatWithComma}
+          onChatWithTilde={onChatWithTilde}
           onCreateTask={onCreateTask}
         />
       </>
@@ -142,7 +142,7 @@ describe("TaskWorkspace", () => {
     expect(container.querySelector('[data-slot="task-board-column"]')).toBeNull();
     expect(
       screen.getByText(
-        "You can create tasks directly through the worker or use the Comma assistant to intelligently create and assign tasks."
+        "You can create tasks directly through the worker or use the Tilde assistant to intelligently create and assign tasks."
       )
     ).toBeInTheDocument();
     expect(await screen.findByTestId("tasks-not-connected")).toHaveTextContent(
@@ -150,10 +150,10 @@ describe("TaskWorkspace", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "New task" }));
-    await userEvent.click(screen.getByRole("button", { name: "Chat with Comma" }));
+    await userEvent.click(screen.getByRole("button", { name: "Chat with Tilde" }));
 
     expect(onCreateTask).toHaveBeenCalledOnce();
-    expect(onChatWithComma).toHaveBeenCalledOnce();
+    expect(onChatWithTilde).toHaveBeenCalledOnce();
   });
 
   it("omits empty-state actions that do not have a real callback", () => {
@@ -161,7 +161,7 @@ describe("TaskWorkspace", () => {
 
     expect(screen.getByText("No tasks")).toBeVisible();
     expect(screen.queryByRole("button", { name: "New task" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Chat with Comma" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chat with Tilde" })).toBeNull();
   });
 
   it("opens the view panel and switches to the complete status list", async () => {
@@ -389,13 +389,13 @@ describe("TaskWorkspace", () => {
     ).toBeTruthy();
   });
 
-  it("shift-clicks cards into a selection the bar hands to Comma, and clears it", async () => {
+  it("shift-clicks cards into a selection the bar hands to Tilde, and clears it", async () => {
     const user = userEvent.setup();
-    const onAskComma = vi.fn();
+    const onAskTilde = vi.fn();
     const onOpenTask = vi.fn();
     render(
       <TaskWorkspace
-        onAskComma={onAskComma}
+        onAskTilde={onAskTilde}
         onOpenTask={onOpenTask}
         tasks={[
           taskFixture({ id: "task-a", title: "Task A" }),
@@ -424,10 +424,10 @@ describe("TaskWorkspace", () => {
     expect(bar).toHaveTextContent("1 selected");
     await user.click(card("Task C"));
 
-    await user.click(within(bar).getByRole("button", { name: "Ask Comma" }));
-    expect(onAskComma).toHaveBeenCalledTimes(1);
+    await user.click(within(bar).getByRole("button", { name: "Ask Tilde" }));
+    expect(onAskTilde).toHaveBeenCalledTimes(1);
     expect(
-      onAskComma.mock.calls[0]![0].map((task: TaskWorkspaceTask) => task.id)
+      onAskTilde.mock.calls[0]![0].map((task: TaskWorkspaceTask) => task.id)
     ).toEqual(["task-a", "task-c"]);
     expect(screen.queryByTestId("tasks-selection-bar")).toBeNull();
 
@@ -441,11 +441,11 @@ describe("TaskWorkspace", () => {
 
   it("selects list rows through their checkbox and closes from the bar", async () => {
     const user = userEvent.setup();
-    const onAskComma = vi.fn();
+    const onAskTilde = vi.fn();
     const onOpenTask = vi.fn();
     render(
       <TaskWorkspace
-        onAskComma={onAskComma}
+        onAskTilde={onAskTilde}
         onOpenTask={onOpenTask}
         tasks={[
           taskFixture({ id: "task-a", title: "Task A" }),
@@ -480,7 +480,7 @@ describe("TaskWorkspace", () => {
       <>
         <Toaster />
         <TaskWorkspace
-          onAskComma={vi.fn()}
+          onAskTilde={vi.fn()}
           onOpenTask={vi.fn()}
           tasks={[
             taskFixture({ archiveAction: { run }, id: "task-a", title: "Task A" }),
@@ -519,7 +519,7 @@ describe("TaskWorkspace", () => {
     const run = vi.fn();
     render(
       <TaskWorkspace
-        onAskComma={vi.fn()}
+        onAskTilde={vi.fn()}
         onOpenTask={vi.fn()}
         tasks={[
           taskFixture({
@@ -566,7 +566,7 @@ describe("TaskWorkspace", () => {
             onChange: vi.fn(),
             options: [
               { count: 1, id: "slack", label: "Slack" },
-              { count: 1, id: "comma", label: "Comma" },
+              { count: 1, id: "tilde", label: "Tilde" },
             ],
             selected: new Set(["slack"]),
           },
@@ -877,12 +877,12 @@ describe("TaskWorkspace", () => {
     expect(
       within(workerMenu)
         .getByRole("menuitemcheckbox", { name: "Codex" })
-        .querySelector('[data-slot="menu-item-icon"] [data-comma-icon]')
+        .querySelector('[data-slot="menu-item-icon"] [data-tilde-icon]')
     ).toBeInTheDocument();
     expect(
       within(workerMenu)
         .getByRole("menuitemcheckbox", { name: "Claude" })
-        .querySelector('[data-slot="menu-item-icon"] [data-comma-icon]')
+        .querySelector('[data-slot="menu-item-icon"] [data-tilde-icon]')
     ).toBeInTheDocument();
     await user.click(
       within(workerMenu).getByRole("menuitemcheckbox", { name: "Claude" })
@@ -982,14 +982,14 @@ function taskFixture(overrides: Partial<TaskWorkspaceTask> = {}): TaskWorkspaceT
       content: "I am checking it now.",
       id: "msg_1",
       role: "assistant",
-      roleLabel: "Comma",
+      roleLabel: "Tilde",
     },
     messages: [
       {
         content: "I am checking it now.",
         id: "msg_1",
         role: "assistant",
-        roleLabel: "Comma",
+        roleLabel: "Tilde",
       },
     ],
     statusBucket: "in_progress",

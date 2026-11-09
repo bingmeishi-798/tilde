@@ -10,7 +10,7 @@ import {
   ShieldCheckIcon,
   SquareGridCircleIcon,
   SunIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import type { ComponentType } from "react";
 import type { NavIconName } from "./navSpec";
 

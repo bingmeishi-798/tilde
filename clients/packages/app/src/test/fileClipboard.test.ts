@@ -1,4 +1,4 @@
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { describe, expect, it } from "vitest";
 import { canCopyFile } from "../runtime-files/fileClipboard";
 

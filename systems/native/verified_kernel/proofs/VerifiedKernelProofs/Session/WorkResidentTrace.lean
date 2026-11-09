@@ -14,8 +14,8 @@ theorem ResidentTrace.preserves {framing : CodecFraming} {versions : VersionByte
     {before after : ResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before) (trace : ResidentTrace versions before after) :
     ResidentInvariant framing versions after ∧
       ∀ key fact, before.store.fact key fact → after.store.fact key fact := by
@@ -43,8 +43,8 @@ theorem resident_input_confirmation {framing : CodecFraming} {versions : Version
     {captured : CapturedRevision} {entry born checkpoint outcome : Term} {source etag : ByteArray}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (episode : InputEpisode captured.cursor entry born checkpoint)
     (reply : episode.result = .tuple [a "ok", .binary etag, outcome])

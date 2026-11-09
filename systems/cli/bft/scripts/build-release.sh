@@ -25,7 +25,7 @@ build_one() {
     GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
       go build \
         -trimpath \
-        -ldflags "-s -w -X github.com/AFK-surf/comma/systems/cli/bft/internal/commands.version=$version" \
+        -ldflags "-s -w -X github.com/AFK-local/tilde/systems/cli/bft/internal/commands.version=$version" \
         -o "$out" \
         ./cmd/bft
   )

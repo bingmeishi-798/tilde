@@ -1,16 +1,16 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import {
   appPreferencesSchema,
   type AppPreferences,
   type ComputerUsePermissionFlowResult,
   type SystemNotificationsStatus,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
-import { act, render, renderHook, screen, waitFor } from "@comma/test-utils/render";
+} from "@tilde/test-utils/native-bridge";
+import { act, render, renderHook, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LivePermissionsPanel } from "../PermissionsPanel";
@@ -51,7 +51,7 @@ function installMac({
     async (): Promise<ComputerUsePermissionFlowResult> => ({ ok: true })
   );
   const openNotificationSettings = vi.fn(async () => ({ opened: true }));
-  // The user allows Comma in macOS's own prompt; Main reads the answer back
+  // The user allows Tilde in macOS's own prompt; Main reads the answer back
   // and publishes it before resolving.
   const requestNotificationAuthorization = vi.fn(
     async (): Promise<SystemNotificationsStatus> => {
@@ -82,9 +82,9 @@ function installMac({
 
 const renderPanel = (onAdvance = vi.fn()) => {
   render(
-    <CommaI18nProvider locale="en">
+    <TildeI18nProvider locale="en">
       <LivePermissionsPanel assistantName="Atlas" onAdvance={onAdvance} />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
   return { onAdvance };
 };
@@ -97,7 +97,7 @@ const shown = { ignore: '[aria-hidden="true"], [aria-hidden="true"] *' };
 
 describe("onboarding permissions", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
 
   it("opens the Computer Use helper for computer grants and System Settings for refused notifications", async () => {
@@ -116,7 +116,7 @@ describe("onboarding permissions", () => {
     expect(allow("Screen Recording")).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByText("Waiting…", shown)).toBeInTheDocument();
 
-    // Once macOS has refused, only System Settings can allow Comma again.
+    // Once macOS has refused, only System Settings can allow Tilde again.
     await user.click(screen.getByRole("button", { name: "Open Settings" }));
     expect(openNotificationSettings).toHaveBeenCalledOnce();
     expect(requestNotificationAuthorization).not.toHaveBeenCalled();
@@ -125,7 +125,7 @@ describe("onboarding permissions", () => {
     expect(openPermissionFlow).toHaveBeenCalledTimes(2);
   });
 
-  it("lets macOS ask about notifications itself while it has not asked about Comma yet", async () => {
+  it("lets macOS ask about notifications itself while it has not asked about Tilde yet", async () => {
     const user = userEvent.setup();
     const { openNotificationSettings, requestNotificationAuthorization } = installMac({
       notifications: "undetermined",
@@ -142,7 +142,7 @@ describe("onboarding permissions", () => {
     expect(await screen.findByText("Allowed", shown)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Allow Notifications" })).toBeNull();
 
-    // One grant allowed: the others can still be skipped, and Comma cannot
+    // One grant allowed: the others can still be skipped, and Tilde cannot
     // work on the Mac without the Computer Use grants, which it names as
     // still missing.
     await user.click(screen.getByRole("button", { name: "Skip for now" }));

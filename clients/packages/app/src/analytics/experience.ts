@@ -1,9 +1,9 @@
 import type { ConversationViewState } from "../components/chat/composer/conversationDraft";
-import { sourceOwnerTurnKey } from "@comma/core/chat";
-import { uiClock } from "@comma/ui/clock";
+import { sourceOwnerTurnKey } from "@tilde/core/chat";
+import { uiClock } from "@tilde/ui/clock";
 import {
-  captureCommaExperience,
-  commaAnalyticsIdentity,
+  captureTildeExperience,
+  tildeAnalyticsIdentity,
   type ChatSurface,
 } from "./client";
 
@@ -13,7 +13,7 @@ import {
  */
 export function createConversationAnalytics(surface: ChatSurface) {
   let previous: ConversationViewState | undefined;
-  let identity = commaAnalyticsIdentity();
+  let identity = tildeAnalyticsIdentity();
   let openedAt = uiClock.monotonic();
   let ready = false;
   let reconnectAt: number | undefined;
@@ -22,7 +22,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
     | undefined;
 
   return (state: ConversationViewState, visible: boolean) => {
-    const currentIdentity = commaAnalyticsIdentity();
+    const currentIdentity = tildeAnalyticsIdentity();
     if (
       !visible ||
       currentIdentity !== identity ||
@@ -41,7 +41,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
     const wasReady = ready;
     if (!ready && state.status === "ready") {
       ready = true;
-      captureCommaExperience("comma_conversation_ready", {
+      captureTildeExperience("tilde_conversation_ready", {
         surface,
         duration_ms: Math.round(now - openedAt),
       });
@@ -50,7 +50,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
     if (previous && wasReady) {
       if (state.connection !== previous.connection) {
         if (state.connection === "reconnecting") reconnectAt = now;
-        captureCommaExperience("comma_connection_state_changed", {
+        captureTildeExperience("tilde_connection_state_changed", {
           surface,
           state: state.connection,
           duration_ms:
@@ -80,7 +80,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
           sourceOwnerTurnKey(state.messages, draft.sourceMessageIds) === awaiting.key
         ) {
           awaiting.firstVisible = true;
-          captureCommaExperience("comma_reply_first_visible", {
+          captureTildeExperience("tilde_reply_first_visible", {
             surface,
             source_message_id: draft.sourceMessageIds
               .toReversed()
@@ -99,7 +99,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
           state.awaitingTurnKey === awaiting.key
         ) {
           awaiting.timedOut = true;
-          captureCommaExperience("comma_reply_wait_timed_out", {
+          captureTildeExperience("tilde_reply_wait_timed_out", {
             surface,
             duration_ms: Math.round(now - awaiting.startedAt),
           });
@@ -111,7 +111,7 @@ export function createConversationAnalytics(surface: ChatSurface) {
         (previous.participantStatus?.state !== "error" ||
           previous.participantStatus.updatedAt !== participant.updatedAt)
       ) {
-        captureCommaExperience("comma_participant_failed", {
+        captureTildeExperience("tilde_participant_failed", {
           surface,
           error_kind:
             participant.issue === "runtime_failed" ? "runtime_failed" : "other",

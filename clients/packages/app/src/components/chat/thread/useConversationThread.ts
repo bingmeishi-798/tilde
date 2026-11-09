@@ -1,4 +1,4 @@
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTildeLocale } from "@tilde/i18n/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useReplyChainHighlight } from "./replies/useReplyChainHighlight";
 import type { ConversationThreadProps } from "./conversationThreadProps";
@@ -63,7 +63,7 @@ export function useConversationThread({
     live,
   });
   const { messages } = history;
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   // Attachment bytes come from the conversation the transcript was read from, so an attachment is addressed by where it arrived rather than by
   // any locator of its own. Keep this context stable across transcript updates.
   const fileSourceContext = useMemo(

@@ -1,13 +1,13 @@
-import { CoreError } from "@comma/core-client";
+import { CoreError } from "@tilde/core-client";
 import {
   act,
   render as baseRender,
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import {
   createMemoryHistory,
@@ -98,7 +98,7 @@ describe("a Task's app card", () => {
     expect(screen.queryByRole("menuitem", { name: "Publish" })).toBeNull();
   });
 
-  // The app's own window shows the app alone: its route is outside Comma's shell, not the full-width page.
+  // The app's own window shows the app alone: its route is outside Tilde's shell, not the full-width page.
   it("opens the app in a window of its own on Mac", async () => {
     const bridge = installNativeBridgeMock({ platform: "electron", os: "macos" });
     render(<MiniAppMessageCard groupId="g" live part={part} workspaceId="wsp" />);

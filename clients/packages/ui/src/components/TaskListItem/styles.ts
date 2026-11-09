@@ -30,7 +30,7 @@ export const taskListItemContentMain =
 export const taskListItemContentHandle = "size-[18px] shrink-0 opacity-0";
 
 export const taskListItemIconSlot =
-  "comma-icon-slot task-list-item-icon-stage inline-flex shrink-0 items-center justify-center [&_svg]:size-full";
+  "tilde-icon-slot task-list-item-icon-stage inline-flex shrink-0 items-center justify-center [&_svg]:size-full";
 
 export const taskListItemIconSlotByLayout: Record<TaskListItemLayout, string> = {
   content: "size-[18px]",
@@ -96,12 +96,12 @@ export const taskListGroupHeaderAccent: Record<TaskListGroupAccent, string> = {
 export const taskListGroupHeaderInner = "flex min-w-0 items-center gap-md";
 
 export const taskListGroupChevron =
-  "comma-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center text-quaternary transition-transform [&_svg]:size-full";
+  "tilde-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center text-quaternary transition-transform [&_svg]:size-full";
 
 export const taskListGroupChevronCollapsed = "rotate-180";
 
 export const taskListGroupIcon =
-  "comma-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-full";
+  "tilde-icon-slot inline-flex size-[18px] shrink-0 items-center justify-center [&_svg]:size-full";
 
 export const taskListGroupLabel =
   "truncate text-sm font-medium leading-5 tracking-[-0.14px] text-primary";

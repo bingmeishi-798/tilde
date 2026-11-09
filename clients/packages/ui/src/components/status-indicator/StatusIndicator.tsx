@@ -2,11 +2,11 @@ import {
   messages,
   taskStatusBucketLabel,
   visibleTaskStatusBuckets as taskStatusBuckets,
-  type CommaLocale,
+  type TildeLocale,
   type VisibleTaskStatusBucket as TaskStatusBucket,
-} from "@comma/i18n";
+} from "@tilde/i18n";
 import { BUCKET_TO_STATUS_ID } from "./statusMapping";
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTildeLocale } from "@tilde/i18n/react";
 import {
   createElement,
   type CSSProperties,
@@ -28,7 +28,7 @@ import { Tooltip } from "../tooltip";
 import { statusIconMarkup } from "./statusIconMarkup";
 
 /* The web component registers itself on import. Importing it lazily on first
-   mount keeps the @comma/ui barrel free of module side effects — every window
+   mount keeps the @tilde/ui barrel free of module side effects — every window
    bundles the barrel, including ones that never render an indicator. */
 let elementRegistration: Promise<unknown> | undefined;
 
@@ -123,7 +123,7 @@ const BUCKET_PRESENTATION: Record<TaskStatusBucket, { color: string; icon: strin
 };
 
 // Order, ids, and labels all derive from the canonical bucket vocabulary.
-function commaStatusDefinitions(locale: CommaLocale): StatusDefinition[] {
+function tildeStatusDefinitions(locale: TildeLocale): StatusDefinition[] {
   return taskStatusBuckets.map((bucket) => ({
     id: BUCKET_TO_STATUS_ID[bucket],
     label: taskStatusBucketLabel(bucket, locale),
@@ -131,7 +131,7 @@ function commaStatusDefinitions(locale: CommaLocale): StatusDefinition[] {
   }));
 }
 
-const commaStatusIndicatorTokens: StatusIndicatorTokens = {
+const tildeStatusIndicatorTokens: StatusIndicatorTokens = {
   "--si-dot": "var(--color-fg-disabled)",
   "--si-dot-hover": "var(--color-markdown-icon-primary)",
   "--si-dot-hover-bg": "var(--color-bg-quaternary)",
@@ -178,7 +178,7 @@ export function StatusIndicator({
   onChange,
   value,
 }: StatusIndicatorProps) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const [elementReady, setElementReady] = useState(isStatusIndicatorElementDefined);
   const [indicator, setIndicator] = useState<StatusIndicatorElement | null>(null);
   const [focusedShortcutIndex, setFocusedShortcutIndex] = useState<number>();
@@ -198,7 +198,7 @@ export function StatusIndicator({
   }, [elementReady]);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  const statuses = useMemo(() => commaStatusDefinitions(locale), [locale]);
+  const statuses = useMemo(() => tildeStatusDefinitions(locale), [locale]);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     isReducedMotionEnabled,
@@ -319,7 +319,7 @@ export function StatusIndicator({
     if (!indicator?.shadowRoot) return undefined;
 
     const style = document.createElement("style");
-    style.dataset.commaReducedMotion = "true";
+    style.dataset.tildeReducedMotion = "true";
     style.textContent = reducedMotionStyle;
 
     const snapToSelectedStatus = () => {
@@ -377,7 +377,7 @@ export function StatusIndicator({
     className,
     ref: setIndicator,
     statuses,
-    style: commaStatusIndicatorTokens,
+    style: tildeStatusIndicatorTokens,
     value,
   });
 

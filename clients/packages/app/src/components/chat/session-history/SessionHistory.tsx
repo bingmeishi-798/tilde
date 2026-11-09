@@ -1,14 +1,14 @@
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@comma/ui/components/Button";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
-import { HoverCard } from "@comma/ui/components/hover-card";
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
+import { HoverCard } from "@tilde/ui/components/hover-card";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import type { SessionHistoryInput, SessionHistoryRecord } from "./useSessionHistory";
 import { useSessionHistory } from "./useSessionHistory";
 import { useChatProductLease } from "../ChatProvider";
-import type { ChatParticipantStatus, ChatTaskRun } from "@comma/core/chat";
+import type { ChatParticipantStatus, ChatTaskRun } from "@tilde/core/chat";
 import { taskRunLabel } from "../tasks/taskRunLabel";
 import { WorkerModelMark } from "../thread/activity/WorkerModelMark";
 import { useRouterDisplayName } from "../../router-identity/RouterIdentityProvider";
@@ -28,7 +28,7 @@ import { useHistoryRecords } from "./model/sessionHistoryLive";
 import { useSessionHistoryClock } from "./timeline/sessionHistoryClock";
 import { useSessionToolLabel } from "./model/sessionHistoryToolLabel";
 import { SessionModelMetrics } from "./SessionModelMetrics";
-import { useCommaClientSettings } from "../../commaClientSettings";
+import { useTildeClientSettings } from "../../tildeClientSettings";
 import {
   SessionOperationContext,
   useSessionOperation,
@@ -43,7 +43,7 @@ import {
 export function usePresentedRecords(
   records: readonly SessionHistoryRecord[] | undefined
 ) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   // Items depend on the labels, so each labels object gets its own cache.
   // Unchanged records keep their items: a snapshot that appends one record
   // must not present the whole loaded window again.
@@ -78,7 +78,7 @@ export function usePresentedRecords(
             {
               agent: m.session_source_agent(),
               system: m.session_source_system(),
-              user: "Comma",
+              user: "Tilde",
             }[source.actor_type];
           const name = {
             internal: actor || m.session_source_internal(),
@@ -143,13 +143,13 @@ export function ConversationParticipants({
   onOpen(participant: ChatParticipantStatus): void;
 }) {
   const productLease = useChatProductLease();
-  const { settings } = useCommaClientSettings();
-  const messages = useCommaMessages();
+  const { settings } = useTildeClientSettings();
+  const messages = useTildeMessages();
   if (!productLease || !settings.sessionHistoryEnabled) return null;
   const runName = taskRun ? taskRunLabel(messages, taskRun) : undefined;
   const vendor = taskRun?.vendor;
   return (
-    <div className="comma-session-participants">
+    <div className="tilde-session-participants">
       {participants.map((listed) => {
         const participant =
           runName && listed.actorRole === "worker"
@@ -200,7 +200,7 @@ function ParticipantHistoryLink({
   onOpen(): void;
 }) {
   const [hovered, setHovered] = useState(false);
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const routerName = useRouterDisplayName();
   const router = participant.actorRole !== "worker";
   const name = sessionParticipantName(
@@ -210,27 +210,27 @@ function ParticipantHistoryLink({
   );
   return (
     <HoverCard
-      className="comma-session-hover"
+      className="tilde-session-hover"
       onOpenChange={setHovered}
       content={hovered ? <SessionHistoryPreview input={input} name={name} /> : null}
     >
       <button
         type="button"
-        className="comma-session-participant"
+        className="tilde-session-participant"
         onClick={onOpen}
         aria-label={withRouterNameSpacing(messages.session_history_open({ name }))}
         data-testid="session-history-participant"
       >
         {router ? (
-          <span aria-hidden className="comma-session-avatar">
-            <CommaLogoAnimation />
+          <span aria-hidden className="tilde-session-avatar">
+            <TildeLogoAnimation />
           </span>
         ) : (
-          <WorkerModelMark className="comma-session-avatar" vendor={vendor} />
+          <WorkerModelMark className="tilde-session-avatar" vendor={vendor} />
         )}
         <span>{name}</span>
         <span
-          className="comma-session-participant-state"
+          className="tilde-session-participant-state"
           data-state={participant.state}
           aria-hidden
         />
@@ -247,12 +247,12 @@ function SessionHistoryPreview({
   name: string;
 }) {
   const { snapshot, transportError } = useSessionHistory(input, "preview");
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const records = useHistoryRecords(snapshot);
   const presentations = usePresentedRecords(records);
   const recentRecords = useHistoryRecords(snapshot, true);
   const recentPresentations = usePresentedRecords(recentRecords);
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const entries = sessionHistoryEntries(records ?? [], presentations);
   return (
     <SessionOperationContext
@@ -260,7 +260,7 @@ function SessionHistoryPreview({
       conversationId={input.conversationId}
     >
       <div data-testid="session-history-preview">
-        <div className="comma-session-preview-heading">
+        <div className="tilde-session-preview-heading">
           <strong>{name}</strong>
           <span>{messages.session_history_title()}</span>
         </div>
@@ -288,7 +288,7 @@ function SessionHistoryPreview({
                       ? "model"
                       : entry.item.kind
                   }
-                  className="comma-session-preview-row"
+                  className="tilde-session-preview-row"
                 >
                   <SessionRecordSummary
                     entry={entry}
@@ -300,7 +300,7 @@ function SessionHistoryPreview({
             </ol>
           </>
         )}
-        <span className="comma-session-hint">
+        <span className="tilde-session-hint">
           {messages.session_history_view_all()}
         </span>
       </div>
@@ -341,8 +341,8 @@ export function SessionHistoryPage({
   participant: Pick<ChatParticipantStatus, "conversationId" | "participantId" | "name">;
   active?: boolean;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const { snapshot, transportError, load } = useSessionHistory(
     {
       groupId,
@@ -450,7 +450,7 @@ export function SessionHistoryPage({
       conversationId={participant.conversationId}
     >
       <section
-        className="comma-session-history"
+        className="tilde-session-history"
         aria-label={messages.session_history_title()}
         data-testid="session-history-page"
       >
@@ -463,14 +463,14 @@ export function SessionHistoryPage({
           onSelect={selectRecord}
           onRange={setFocusedIds}
         />
-        <div className="comma-session-ledger-heading" aria-hidden>
+        <div className="tilde-session-ledger-heading" aria-hidden>
           <span>{messages.session_timeline_event()}</span>
           <span>{messages.session_timeline_summary()}</span>
           <span>{messages.session_timeline_timing()}</span>
         </div>
         <ScrollArea
           ref={viewport}
-          className="comma-session-scroll"
+          className="tilde-session-scroll"
           edgeEffect="none"
           onScroll={(event) => {
             const element = event.currentTarget;
@@ -491,8 +491,8 @@ export function SessionHistoryPage({
             style: { overflowAnchor: "none" },
           }}
         >
-          <div className="comma-session-timeline">
-            <div className="comma-session-page-state">
+          <div className="tilde-session-timeline">
+            <div className="tilde-session-page-state">
               {snapshot?.status === "loading" || (!snapshot && !transportError) ? (
                 <output>
                   <LoadingIndicator label={messages.session_history_loading()} />
@@ -590,7 +590,7 @@ const SessionRecord = memo(function SessionRecord({
   outside,
   onSelect,
 }: SessionRecordProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const toolLabel = useSessionToolLabel();
   const { record, item } = entry;
   const label =
@@ -600,7 +600,7 @@ const SessionRecord = memo(function SessionRecord({
   const [expanded, setExpanded] = useState(false);
   return (
     <article
-      className="comma-session-record"
+      className="tilde-session-record"
       data-record-id={entry.id}
       data-kind={!entry.tool && record.kind === "assistant" ? "model" : item.kind}
       data-selected={selected}
@@ -619,7 +619,7 @@ const SessionRecord = memo(function SessionRecord({
           />
         </summary>
         {expanded && (
-          <div className="comma-session-debug">
+          <div className="tilde-session-debug">
             <strong>{messages.session_item_debug()}</strong>
             <p>{item.summary}</p>
             <SessionDebugRecords records={entry.debugRecords} />
@@ -640,7 +640,7 @@ function SessionRecordSummary({
   locale: string;
   clockOffsetMs: number;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const toolLabel = useSessionToolLabel();
   const { record, item } = entry;
   const executionTime = sessionRecordStartTime(record);
@@ -659,17 +659,17 @@ function SessionRecordSummary({
   return (
     <>
       <strong
-        className="comma-session-kind"
+        className="tilde-session-kind"
         title={item.tools.join(" · ") || undefined}
       >
         <span>{action}</span>
       </strong>
-      <span className="comma-session-row-content">
+      <span className="tilde-session-row-content">
         {!entry.tool &&
           (record.kind === "assistant" || record.execution?.lane === "model") && (
             <SessionModelMetrics record={record} />
           )}
-        <span className="comma-session-summary">
+        <span className="tilde-session-summary">
           {item.destination ? (
             <SessionRecordDestination item={item} fallback={summary} />
           ) : (
@@ -677,12 +677,12 @@ function SessionRecordSummary({
           )}
         </span>
         {item.source && (
-          <span className="comma-session-operation-result">{item.source}</span>
+          <span className="tilde-session-operation-result">{item.source}</span>
         )}
         {item.tools.length > 0 &&
           ["running", "success", "error", "cancelled"].includes(item.kind) && (
-            <span className="comma-session-operation-result">
-              <span className="comma-session-operation-status">{label}</span>
+            <span className="tilde-session-operation-result">
+              <span className="tilde-session-operation-status">{label}</span>
               {item.operation &&
                 item.summary !== item.operation &&
                 item.summary !== label && <span>{item.summary}</span>}
@@ -690,7 +690,7 @@ function SessionRecordSummary({
           )}
       </span>
       <span
-        className="comma-session-meta"
+        className="tilde-session-meta"
         title={formatRecordTime(executionTime, locale)}
       >
         <time>{formatRecordTime(executionTime, locale, true)}</time>
@@ -739,15 +739,15 @@ function SessionRecordDuration({
           record.execution!.started_at_ms
       : duration
   );
-  return label ? <span className="comma-session-duration">{label}</span> : null;
+  return label ? <span className="tilde-session-duration">{label}</span> : null;
 }
 
 function SessionDebugRecords({ records }: { records: SessionHistoryRecord[] }) {
   const items = usePresentedRecords(records);
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   if (records.length === 1) return <SessionJson value={records[0]} />;
   return (
-    <div className="comma-session-debug-stages">
+    <div className="tilde-session-debug-stages">
       {records.map((record, index) => (
         <SessionDebugStage
           key={record.id}
@@ -770,7 +770,7 @@ function SessionDebugStage({
   const [open, setOpen] = useState(false);
   return (
     <details
-      className="comma-session-debug-stage"
+      className="tilde-session-debug-stage"
       data-source-id={record.id}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >

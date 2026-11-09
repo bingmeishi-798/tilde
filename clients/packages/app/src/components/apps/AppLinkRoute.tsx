@@ -1,26 +1,26 @@
-import { useCall, type MiniApp } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { MiniAppNotice } from "@comma/ui/components/mini-apps";
-import { toast } from "@comma/ui/components/toast";
-import { getActiveCommaConfig } from "@comma/config";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useCall, type MiniApp } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { MiniAppNotice } from "@tilde/ui/components/mini-apps";
+import { toast } from "@tilde/ui/components/toast";
+import { getActiveTildeConfig } from "@tilde/config";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useActiveWorkspaceId } from "../activeWorkspace";
-import { useCommaAuth } from "../auth-context";
+import { useTildeAuth } from "../auth-context";
 import { MiniAppFrame } from "./MiniAppFrame";
 
 /**
  * An app opened from its link: it runs here through the link (a guest too), and a registered viewer can add it to
- * their Comma or remix it. A link that does not resolve says so.
+ * their Tilde or remix it. A link that does not resolve says so.
  */
 export function AppLinkRoute({ token }: { token: string }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const navigate = useNavigate();
-  const { isGuest = false } = useCommaAuth();
+  const { isGuest = false } = useTildeAuth();
   const workspace = useActiveWorkspaceId(!isGuest);
   const [resolved, setResolved] = useState<
     { status: "loading" } | { status: "ready"; app: MiniApp } | { status: "invalid" }
@@ -100,7 +100,7 @@ export function AppLinkRoute({ token }: { token: string }) {
                 hierarchy="tertiary-gray"
                 onPress={() =>
                   window.location.assign(
-                    `${getActiveCommaConfig().urlScheme}://apps/link/${token}`
+                    `${getActiveTildeConfig().urlScheme}://apps/link/${token}`
                   )
                 }
                 size="xs"

@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { AccountSessionsValue } from "../src/contract.ts";
 import {
@@ -10,8 +10,8 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const CURRENT = "/v1/comma/auth/session";
-const LIST = "/v1/comma/auth/sessions";
+const CURRENT = "/v1/tilde/auth/session";
+const LIST = "/v1/tilde/auth/sessions";
 
 function setup() {
   const host = new FakeHost();
@@ -133,7 +133,7 @@ describe("the account's signed-in devices", () => {
 
   it("asks for a one-time Apple Watch pairing for this session", async () => {
     const t = setup();
-    t.api.on("POST", "/v1/comma/auth/watch/pairing", () =>
+    t.api.on("POST", "/v1/tilde/auth/watch/pairing", () =>
       json(201, {
         pairing_id: "pair-1",
         pairing_secret: "secret-1",
@@ -147,7 +147,7 @@ describe("the account's signed-in devices", () => {
       pairingSecret: "secret-1",
       expiresAt: t.now + 300,
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/watch/pairing")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/watch/pairing")).toHaveLength(1);
   });
 
   it("says a first read that failed, and reads again on refresh", async () => {

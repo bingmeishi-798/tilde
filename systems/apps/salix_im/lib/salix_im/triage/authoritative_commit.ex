@@ -154,10 +154,10 @@ defmodule SalixIM.Triage.AuthoritativeCommit do
     %{generation: sealed["generation"], sources: sources, attach: attach}
   end
 
-  defp authorize_projection(namespace, %{"schema" => "comma.triage-bucket-fence.v2"} = fence),
+  defp authorize_projection(namespace, %{"schema" => "tilde.triage-bucket-fence.v2"} = fence),
     do: RunFence.authorize_projection_from_storage(namespace, fence)
 
-  defp authorize_projection(_namespace, %{"schema" => "comma.triage-bucket-fence.v1"} = fence),
+  defp authorize_projection(_namespace, %{"schema" => "tilde.triage-bucket-fence.v1"} = fence),
     do: {:ok, fence}
 
   defp authorize_projection(_namespace, _fence),
@@ -173,7 +173,7 @@ defmodule SalixIM.Triage.AuthoritativeCommit do
            }
          } = fence
        )
-       when schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] do
+       when schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] do
     with {:ok, authorization} <-
            RunFence.authorize_product_effects_from_storage(namespace, fence),
          {:ok, obligations} <-

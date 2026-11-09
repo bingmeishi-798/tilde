@@ -8,7 +8,7 @@ defmodule SalixAnalytics.LlmAttemptEventTest do
     source: "salix_agent.llm_attempt",
     source_key: "req-1:2",
     entrypoint: "llm_attempt",
-    surface: "comma",
+    surface: "tilde",
     tenant_id: "t1",
     group_id: "g1",
     actor_type: "user",

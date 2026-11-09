@@ -1,4 +1,4 @@
-import type { ChatMessage, ConversationChannelState } from "@comma/core/chat";
+import type { ChatMessage, ConversationChannelState } from "@tilde/core/chat";
 import { fixtureMount } from "./support/fixture";
 import { waitForSettledMotion } from "./support/motion";
 import { expect, test, type Page, useFixture } from "./support/page";
@@ -96,7 +96,7 @@ test("Salix slash commands insert editable text and send only on confirmation", 
     ).toBeVisible();
   }
   const statusRow = page.getByRole("option", { name: /^\/status\b/ });
-  await waitForSettledMotion(page.locator(".comma-ai-input-menu"));
+  await waitForSettledMotion(page.locator(".tilde-ai-input-menu"));
   const spacing = await statusRow.evaluate((row) => {
     const [label, description] = Array.from(row.children);
     const style = getComputedStyle(row);
@@ -127,7 +127,7 @@ test("Salix slash commands insert editable text and send only on confirmation", 
     )
     .toBe("<salix-command>status</salix-command>");
   await expect(
-    page.locator('[data-message-id="sent-0"] .comma-chat-user-bubble')
+    page.locator('[data-message-id="sent-0"] .tilde-chat-user-bubble')
   ).toHaveText("/status");
 
   await editor.fill("/cat");
@@ -148,7 +148,7 @@ test("Salix sent commands display like skills after history reload", async ({
     ],
   });
   const bubble = page.locator(
-    '[data-message-id="saved-command"] .comma-chat-user-bubble'
+    '[data-message-id="saved-command"] .tilde-chat-user-bubble'
   );
   await expect(bubble).toHaveText("/compact");
 });
@@ -206,7 +206,7 @@ for (const [inputLayout, inputText] of [
         message("previous-reply", "assistant", "Previous context. ".repeat(160)),
       ],
     });
-    const composer = page.locator(".comma-chat-composer");
+    const composer = page.locator(".tilde-chat-composer");
     await composer.getByRole("textbox").fill(inputText);
     await composer.getByRole("button", { name: /Send/ }).click({ trial: true });
     await waitForSettledMotion(composer);
@@ -263,7 +263,7 @@ for (const [inputLayout, inputText] of [
       let frame = 0;
       const captureFrame = () => {
         const bubble = document.querySelector<HTMLElement>(
-          '[data-message-id="sent-1"] .comma-chat-user-bubble'
+          '[data-message-id="sent-1"] .tilde-chat-user-bubble'
         );
         if (bubble) {
           const rect = bubble.getBoundingClientRect();
@@ -271,7 +271,7 @@ for (const [inputLayout, inputText] of [
           const matrix = new DOMMatrixReadOnly(style.transform);
           const animation = bubble.getAnimations()[0];
           const content = bubble.querySelector<HTMLElement>(
-            ".comma-chat-user-bubble-content"
+            ".tilde-chat-user-bubble-content"
           )!;
           const text = document
             .createTreeWalker(content, NodeFilter.SHOW_TEXT)
@@ -304,7 +304,7 @@ for (const [inputLayout, inputText] of [
                 rect.right - 10.5 * matrix.a,
                 rect.bottom + 4 * matrix.d
               )
-              ?.closest(".comma-chat-user-bubble") === bubble;
+              ?.closest(".tilde-chat-user-bubble") === bubble;
           bubble.style.pointerEvents = previousPointerEvents;
           samples.push({
             time: performance.now(),
@@ -339,11 +339,11 @@ for (const [inputLayout, inputText] of [
             bottom: rect.bottom - bottom * matrix.d,
             slotHeight:
               bubble
-                .closest<HTMLElement>(".comma-chat-user-bubble-slot")
+                .closest<HTMLElement>(".tilde-chat-user-bubble-slot")
                 ?.getBoundingClientRect().height ?? 0,
             turnHeight:
               bubble
-                .closest<HTMLElement>(".comma-chat-turn-shell")
+                .closest<HTMLElement>(".tilde-chat-turn-shell")
                 ?.getBoundingClientRect().height ?? 0,
           });
         }
@@ -579,7 +579,7 @@ test("route: visible time separators restart consecutive bubble tail groups", as
       .evaluate((node) => getComputedStyle(node, "::before").content)
   ).toBe("none");
   const userBubbleLocator = page.locator(
-    `[data-message-id="${userTails[0]![0]}"] .comma-chat-user-bubble`
+    `[data-message-id="${userTails[0]![0]}"] .tilde-chat-user-bubble`
   );
   // WeChat's light bubble needs its dark ink on every surface.
   await expect(userBubbleLocator).toHaveCSS("color", "rgb(8, 45, 7)");
@@ -652,9 +652,9 @@ test("route: router replies omit identity and connect above the first bubble", a
   await show(page, { messages: [root, reply, continuation] });
   const row = page.locator('article[data-message-id="compact-reply"]');
   await expect(row).toContainText("First block.");
-  await expect(page.locator(".comma-chat-assistant-source-label")).toHaveCount(0);
+  await expect(page.locator(".tilde-chat-assistant-source-label")).toHaveCount(0);
   await expect(
-    page.locator("article > .comma-chat-assistant-source-avatar")
+    page.locator("article > .tilde-chat-assistant-source-avatar")
   ).toHaveCount(0);
   for (const width of [800, 600]) {
     await page.setViewportSize({ width, height: 720 });
@@ -685,8 +685,8 @@ test("route: router replies omit identity and connect above the first bubble", a
       status: "completed",
     },
   });
-  await expect(row.locator(".comma-chat-assistant-source-label")).toHaveText("Router");
-  await expect(page.locator("article > .comma-chat-assistant-router-mark")).toHaveCount(
+  await expect(row.locator(".tilde-chat-assistant-source-label")).toHaveText("Router");
+  await expect(page.locator("article > .tilde-chat-assistant-router-mark")).toHaveCount(
     1
   );
 });
@@ -786,7 +786,7 @@ test("route: a collapsed tailed user bubble keeps its rounded bottom corners", a
   });
   const row = page.locator('[data-message-id="collapsed-user"]');
   await expect(row).toHaveAttribute("data-bubble-tail", "right");
-  const bubble = row.locator(".comma-chat-user-bubble");
+  const bubble = row.locator(".tilde-chat-user-bubble");
   await expect(bubble).toHaveAttribute("data-overflowing", "true");
   const box = (await bubble.boundingBox())!;
   const color = await bubble.evaluate((node) =>
@@ -840,7 +840,7 @@ test("route: short messages keep a minimum bubble width and centered text", asyn
   for (const id of ["short-user", "short-assistant"]) {
     const bubble = page
       .locator(`[data-message-id="${id}"]`)
-      .locator(".comma-chat-user-bubble, .markdown-stream-bubble");
+      .locator(".tilde-chat-user-bubble, .markdown-stream-bubble");
     await expect(bubble).toBeVisible();
     const geometry = await bubble.evaluate((node) => {
       const box = node.getBoundingClientRect();
@@ -884,7 +884,7 @@ for (const historySize of [0, 40]) {
         { ...owner, participantId: "worker", actorRole: "worker", name: "Worker" },
       ],
     });
-    const composer = page.locator(".comma-chat-composer");
+    const composer = page.locator(".tilde-chat-composer");
     for (let attempt = 0; attempt < 2; attempt++) {
       await composer.getByRole("textbox").fill("A message while thinking.");
       const probe = await page.evaluateHandle(() => {
@@ -898,7 +898,7 @@ for (const historySize of [0, 40]) {
         let frame = 0;
         const sample = () => {
           const turn = document.querySelector<HTMLElement>(
-            '.comma-chat-turn-shell[data-chat-latest-turn="true"]'
+            '.tilde-chat-turn-shell[data-chat-latest-turn="true"]'
           );
           if (turn) {
             const style = getComputedStyle(turn);
@@ -910,7 +910,7 @@ for (const historySize of [0, 40]) {
               minimum: parseFloat(style.minHeight),
               padding: parseFloat(style.paddingBottom),
               tailHeight:
-                turn.closest(".comma-chat-column")!.getBoundingClientRect().bottom -
+                turn.closest(".tilde-chat-column")!.getBoundingClientRect().bottom -
                 document
                   .querySelector('article[data-message-id="user-1"]')!
                   .getBoundingClientRect().top,
@@ -941,7 +941,7 @@ for (const historySize of [0, 40]) {
       expect(destinations.length).toBeGreaterThan(5);
       const landed = await page
         .locator(
-          '.comma-chat-turn-shell[data-chat-latest-turn="true"] .comma-chat-user-bubble-slot'
+          '.tilde-chat-turn-shell[data-chat-latest-turn="true"] .tilde-chat-user-bubble-slot'
         )
         .last()
         .boundingBox();
@@ -1254,7 +1254,7 @@ test("route: a wheel gesture interrupts reply navigation and another click can r
   // and the clicked preview, back under the resting pointer, where hovering
   // lights the chain again. Rest the pointer off the transcript: only the
   // cancelled reveal can clear the highlight the click started.
-  await page.locator(".comma-chat-composer").getByRole("textbox").hover();
+  await page.locator(".tilde-chat-composer").getByRole("textbox").hover();
   await expect(page.locator("[data-reply-chain-state]")).toHaveCount(0);
   expect(samples.slice(-8).every((sample) => Math.abs(sample.y - last.y) < 1)).toBe(
     true
@@ -1303,7 +1303,7 @@ test("route: a tall reply target lands at its beginning without focus bouncing",
   await expect(target).toBeFocused();
   const inset = await target.evaluate(
     (node) =>
-      node.querySelector(".comma-chat-assistant-response-body")!.getBoundingClientRect()
+      node.querySelector(".tilde-chat-assistant-response-body")!.getBoundingClientRect()
         .top - node.closest('[role="log"]')!.getBoundingClientRect().top
   );
   expect(inset).toBeGreaterThanOrEqual(23);
@@ -1342,7 +1342,7 @@ test("route: thread lines draw downward once, loop on long spans, and respect re
     replyToMessageId: root.messageId,
     threadRootMessageId: root.messageId,
   };
-  const column = page.locator(".comma-chat-column");
+  const column = page.locator(".tilde-chat-column");
   await column.evaluate((node) => {
     (node as HTMLElement).style.transform = "translateX(-200vw)";
   });
@@ -1460,19 +1460,19 @@ test("route: sibling and nested replies share one thread spine and sender group"
     );
   }
   await expect(
-    page.locator('[data-message-id="thread-E"] > .comma-chat-assistant-source-avatar')
+    page.locator('[data-message-id="thread-E"] > .tilde-chat-assistant-source-avatar')
   ).toHaveCount(0);
   await expect(
-    page.locator('[data-message-id="thread-F"] > .comma-chat-assistant-source-avatar')
+    page.locator('[data-message-id="thread-F"] > .tilde-chat-assistant-source-avatar')
   ).toHaveCount(1);
   await expect(
-    page.locator('[data-message-id="thread-E"] .comma-chat-assistant-source-label')
+    page.locator('[data-message-id="thread-E"] .tilde-chat-assistant-source-label')
   ).toHaveCount(1);
   await expect(
-    page.locator('[data-message-id="thread-F"] .comma-chat-assistant-source-label')
+    page.locator('[data-message-id="thread-F"] .tilde-chat-assistant-source-label')
   ).toHaveCount(0);
   const intervals = await page
-    .locator(".comma-chat-reply-lines path")
+    .locator(".tilde-chat-reply-lines path")
     .evaluateAll((paths) =>
       paths.map((node) => {
         const box = (node as unknown as SVGPathElement).getBBox();
@@ -1547,7 +1547,7 @@ test("route: replies connect messages, quote crossings, and group each sender", 
           const svg = path.ownerSVGElement!;
           const bubble = svg
             .parentElement!.querySelector(
-              '[data-message-id="reply-A"] .comma-chat-user-bubble'
+              '[data-message-id="reply-A"] .tilde-chat-user-bubble'
             )!
             .getBoundingClientRect();
           const reply = svg.parentElement!.querySelector(
@@ -1579,26 +1579,26 @@ test("route: replies connect messages, quote crossings, and group each sender", 
   const preview = page.locator('[data-reply-preview-target="reply-B"]');
   await expect(preview).toContainText(b.text);
   await expect(
-    row(d.messageId).locator(":scope > .comma-chat-assistant-source-avatar")
+    row(d.messageId).locator(":scope > .tilde-chat-assistant-source-avatar")
   ).toHaveCount(0);
   await expect(
-    row(d.messageId).locator(".comma-chat-assistant-source-label")
+    row(d.messageId).locator(".tilde-chat-assistant-source-label")
   ).toHaveCount(1);
   await expect(
-    row(e.messageId).locator(".comma-chat-assistant-source-label")
+    row(e.messageId).locator(".tilde-chat-assistant-source-label")
   ).toHaveCount(0);
   await expect(
-    row(e.messageId).locator(":scope > .comma-chat-assistant-source-avatar")
+    row(e.messageId).locator(":scope > .tilde-chat-assistant-source-avatar")
   ).toHaveCount(1);
   await expect(
-    row(f.messageId).locator(".comma-chat-assistant-source-label")
+    row(f.messageId).locator(".tilde-chat-assistant-source-label")
   ).toHaveCount(1);
   await expect(
-    row(f.messageId).locator(":scope > .comma-chat-assistant-source-avatar")
+    row(f.messageId).locator(":scope > .tilde-chat-assistant-source-avatar")
   ).toHaveCount(1);
-  await expect(preview.locator(".comma-chat-reply-preview-avatar")).toHaveCount(0);
+  await expect(preview.locator(".tilde-chat-reply-preview-avatar")).toHaveCount(0);
   const avatar = await row(e.messageId)
-    .locator(":scope > .comma-chat-assistant-source-avatar")
+    .locator(":scope > .tilde-chat-assistant-source-avatar")
     .boundingBox();
   const bubble = await row(e.messageId)
     .locator(".markdown-stream-bubble")
@@ -1667,15 +1667,15 @@ test("route: contained replies omit chat avatars and retain Task sender identity
   for (const id of ["Slack", "Linear"]) {
     const preview = page.locator(`[data-reply-preview-target="${id}"]`);
     await expect(preview).toHaveCount(1);
-    await expect(preview.locator(".comma-chat-reply-preview-avatar")).toHaveCount(0);
+    await expect(preview.locator(".tilde-chat-reply-preview-avatar")).toHaveCount(0);
     await expect(preview).toContainText(
       id === "Slack" ? "Check my Slack messages." : "Check my Linear issues."
     );
   }
-  await expect(page.locator(".comma-chat-reply-lines path")).toHaveCount(3);
+  await expect(page.locator(".tilde-chat-reply-lines path")).toHaveCount(3);
   await expect
     .poll(() =>
-      page.locator(".comma-chat-reply-lines path").evaluateAll((paths) => {
+      page.locator(".tilde-chat-reply-lines path").evaluateAll((paths) => {
         const intervals = paths
           .map((path) => (path as unknown as SVGPathElement).getBBox())
           .toSorted((left, right) => left.y - right.y);
@@ -1722,7 +1722,7 @@ test("route: sent long filename attachments align with the user bubble without o
 }) => {
   await openSurface(page);
   const recordingName =
-    "comma-recording-2026-09-08T13-12-38-785-50c17926-0b27-4f0d-9500-411c2317034e.wav";
+    "tilde-recording-2026-09-08T13-12-38-785-50c17926-0b27-4f0d-9500-411c2317034e.wav";
   for (const names of [
     [recordingName],
     [recordingName, `second-${recordingName}`, "notes.txt"],
@@ -1740,9 +1740,9 @@ test("route: sent long filename attachments align with the user bubble without o
       ],
     });
     const article = page.locator(
-      '.comma-chat-message-user[data-message-id="user-attachment"]'
+      '.tilde-chat-message-user[data-message-id="user-attachment"]'
     );
-    await expect(article.locator(".comma-chat-attachment-pill")).toHaveCount(
+    await expect(article.locator(".tilde-chat-attachment-pill")).toHaveCount(
       names.length
     );
     await expect
@@ -1750,11 +1750,11 @@ test("route: sent long filename attachments align with the user bubble without o
         article.evaluate((element) => {
           const bounds = element.getBoundingClientRect();
           const bubble = element
-            .querySelector(".comma-chat-user-bubble")!
+            .querySelector(".tilde-chat-user-bubble")!
             .getBoundingClientRect();
           const rowRights = new Map<number, number>();
           let overflow = 0;
-          for (const pill of element.querySelectorAll(".comma-chat-attachment-pill")) {
+          for (const pill of element.querySelectorAll(".tilde-chat-attachment-pill")) {
             const rect = pill.getBoundingClientRect();
             overflow = Math.max(
               overflow,
@@ -1788,17 +1788,17 @@ test("route: a first reply keeps working feedback until the owner stops", async 
   await expect(slot).toBeVisible();
   await expect(slot).toHaveAttribute("data-active", "true");
   await expect(slot).toContainText("Working");
-  await expect(slot.locator(".comma-chat-activity-avatars")).toHaveCount(0);
+  await expect(slot.locator(".tilde-chat-activity-avatars")).toHaveCount(0);
   await expect(
-    slot.locator(".comma-chat-thinking-bubble [data-slot='comma-logo-animation']")
+    slot.locator(".tilde-chat-thinking-bubble [data-slot='tilde-logo-animation']")
   ).toHaveCount(1);
-  const thinking = slot.locator(".comma-chat-thinking-bubble");
+  const thinking = slot.locator(".tilde-chat-thinking-bubble");
   await expect(thinking).toHaveCSS("height", "40px");
   await expect
     .poll(() =>
       thinking.evaluate((node) => getComputedStyle(node, "::before").animationName)
     )
-    .toBe("comma-chat-thinking-breathe");
+    .toBe("tilde-chat-thinking-breathe");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect
     .poll(() =>
@@ -1810,7 +1810,7 @@ test("route: a first reply keeps working feedback until the owner stops", async 
   expect((await slot.boundingBox())!.y).toBeGreaterThanOrEqual(
     (await body.boundingBox())!.y + (await body.boundingBox())!.height
   );
-  await expect(slot.locator('[data-slot="comma-logo-animation"]')).toHaveCount(1);
+  await expect(slot.locator('[data-slot="tilde-logo-animation"]')).toHaveCount(1);
 
   // A replacement snapshot can have no source-bound Activity after reply.
   await show(page, { ...base, participantStatus: { ...owner, updatedAt: 2 } });
@@ -1858,14 +1858,14 @@ for (const first of [
     const slot = page.getByTestId("participant-status-slot");
     await expect(slot).toHaveAttribute("data-active", "true");
     const initialMark = await slot
-      .locator('[data-slot="comma-logo-animation"]')
+      .locator('[data-slot="tilde-logo-animation"]')
       .elementHandle();
     const waitingTop = await rowTop(slot, false);
     await show(page, { ...base, assistantDraft: draft });
     await expect(page.getByTestId("chat-assistant-draft")).toHaveCount(0);
     expect(
       await slot
-        .locator('[data-slot="comma-logo-animation"]')
+        .locator('[data-slot="tilde-logo-animation"]')
         .evaluate((e, before) => e === before, initialMark)
     ).toBe(true);
     await page.waitForTimeout(350);
@@ -1981,11 +1981,11 @@ for (const phase of ["waiting", "after-reply", "task-participants"] as const) {
     await expect(slot).toHaveAttribute("data-active", "true");
     if (phase === "task-participants") {
       await expect(
-        slot.locator(".comma-chat-activity-avatars .comma-chat-activity-avatar")
+        slot.locator(".tilde-chat-activity-avatars .tilde-chat-activity-avatar")
       ).toHaveCount(2);
-      await expect(slot.locator(".comma-chat-thinking-logo")).toHaveCount(0);
-      const avatars = await slot.locator(".comma-chat-activity-avatars").boundingBox();
-      const bubble = await slot.locator(".comma-chat-thinking-bubble").boundingBox();
+      await expect(slot.locator(".tilde-chat-thinking-logo")).toHaveCount(0);
+      const avatars = await slot.locator(".tilde-chat-activity-avatars").boundingBox();
+      const bubble = await slot.locator(".tilde-chat-thinking-bubble").boundingBox();
       expect(bubble!.x).toBeGreaterThan(avatars!.x + avatars!.width);
     }
     await status(false);
@@ -2022,7 +2022,7 @@ test("route: reply drawing starts with streaming text and survives completion", 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openSurface(page);
   await show(page, { messages: [user], assistantDraft: draft });
-  await expect(page.locator(".comma-chat-reply-lines path")).toHaveCount(0);
+  await expect(page.locator(".tilde-chat-reply-lines path")).toHaveCount(0);
   await show(page, {
     messages: [user],
     assistantDraft: { ...draft, text: "First words" },
@@ -2179,7 +2179,7 @@ function replyHighlightMessages(): ChatMessage[] {
 async function observeReplyChain(page: Page, targetId: string, unrelatedId: string) {
   return page.evaluateHandle(
     ({ targetId: observedId, unrelatedId: dimmedId }) => {
-      const column = document.querySelector<HTMLElement>(".comma-chat-column")!;
+      const column = document.querySelector<HTMLElement>(".tilde-chat-column")!;
       const viewport = column.closest<HTMLElement>('[role="log"]')!;
       const target = column.querySelector<HTMLElement>(
         `article[data-message-id="${observedId}"]`
@@ -2309,7 +2309,7 @@ test("a cold conversation keeps loading local to its history until data arrives"
   await expect(page.getByRole("heading", { name: "Chat", exact: true })).toHaveCount(0);
   const loading = page.getByRole("status", { name: "Loading…", exact: true });
   await expect(loading).toHaveAttribute("aria-busy", "true");
-  await expect(loading.locator('[data-slot="comma-logo-animation"]')).toBeVisible();
+  await expect(loading.locator('[data-slot="tilde-logo-animation"]')).toBeVisible();
   await expect(page.getByText("Loading…", { exact: true })).toHaveCount(0);
   await show(page, {});
   await expect(page.getByRole("heading", { name: "Reply handoff" })).toBeVisible();
@@ -2321,7 +2321,7 @@ async function rowTop(row: ReturnType<Page["locator"]>, relativeToTurn: boolean)
   return row.evaluate(
     (node, relative) =>
       node.getBoundingClientRect().y -
-      (relative ? node.closest(".comma-chat-turn")!.getBoundingClientRect().y : 0),
+      (relative ? node.closest(".tilde-chat-turn")!.getBoundingClientRect().y : 0),
     relativeToTurn
   );
 }
@@ -2385,7 +2385,7 @@ async function observeBody(body: ReturnType<Page["locator"]>) {
       const box = article.getBoundingClientRect();
       const currentTop = top();
       if (currentTop !== lastTop && geometryChanges.length < 16) {
-        const turn = article.closest(".comma-chat-turn");
+        const turn = article.closest(".tilde-chat-turn");
         const viewport = article.closest('[data-slot="scroll-area-viewport"]');
         const code = article.querySelector(".markdown-stream-code-block");
         geometryChanges.push({

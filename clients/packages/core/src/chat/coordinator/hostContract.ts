@@ -24,10 +24,10 @@ import type {
   ChatTarget,
   ChatWorkspaceResolution,
   ChatWorkspaceSkillsInput,
-} from "@comma/chat-contract";
-import type { CommaLocale } from "@comma/i18n";
-import type { SessionProductLease } from "@comma/session-contract";
-import type { CommaApiClient, CommaConversation, CommaLocalFileRef } from "../api";
+} from "@tilde/chat-contract";
+import type { TildeLocale } from "@tilde/i18n";
+import type { SessionProductLease } from "@tilde/session-contract";
+import type { TildeApiClient, TildeConversation, TildeLocalFileRef } from "../api";
 import type {
   AttachmentTranscoder,
   ChatMessage,
@@ -37,7 +37,7 @@ import type { ChatEnv } from "../env";
 
 /** Host-owned API binding: Main bearer or SharedWorker HttpOnly cookie. */
 export interface ChatSessionBoundApi {
-  readonly api: CommaApiClient;
+  readonly api: TildeApiClient;
   readonly session: SessionProductLease;
   assertCurrent(): void;
   isCurrent(): boolean;
@@ -47,17 +47,17 @@ export interface ChatSessionBoundApi {
 export type ChatCoordinatorOptions = {
   /** Timers, time and randomness: the core's Clock and host (chat/clock.ts), or a test's. */
   env: ChatEnv;
-  createApi?: () => CommaApiClient;
+  createApi?: () => TildeApiClient;
   createSessionBoundApi?: () => ChatSessionBoundApi;
   getClientDeviceId?: (workspaceId: string) => string | undefined;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   onCanonicalMessagesAppended?: (input: {
-    conversation: CommaConversation;
+    conversation: TildeConversation;
     messages: readonly ChatMessage[];
     target: ChatTarget;
   }) => void;
   onLocalFilesCommitted?: (
-    files: readonly CommaLocalFileRef[],
+    files: readonly TildeLocalFileRef[],
     committedAtMs: number | undefined
   ) => void;
   onStateChanged?: (snapshot: ChatRuntimeSnapshot) => Promise<void> | void;

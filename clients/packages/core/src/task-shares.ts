@@ -11,12 +11,12 @@ import {
   topicKey,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { taskSharePageSchema, taskShareSchema } from "./comma/schemas.ts";
+import { taskSharePageSchema, taskShareSchema } from "./tilde/schemas.ts";
 import type {
   SharedTask,
   TaskShare,
@@ -49,7 +49,7 @@ const listKey = (topic: Topic) => String(topic.workspace ?? "");
 const linkKey = (group: string, conversation: string) =>
   `${group}\u0000${conversation}`;
 const sharePath = (group: string, conversation: string) =>
-  `${route`/v1/comma/groups/${group}/conversations/${conversation}`}/share`;
+  `${route`/v1/tilde/groups/${group}/conversations/${conversation}`}/share`;
 
 export class TaskShares {
   readonly #ctx: Ctx;
@@ -314,7 +314,7 @@ export class TaskShares {
         .request(
           account.value,
           "GET",
-          `${route`/v1/comma/groups/${workspace.group_id}/task-shares`}${query}`,
+          `${route`/v1/tilde/groups/${workspace.group_id}/task-shares`}${query}`,
           taskSharePageSchema
         )
         .pipe(Effect.result);

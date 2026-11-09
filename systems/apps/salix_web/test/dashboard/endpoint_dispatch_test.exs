@@ -34,7 +34,7 @@ defmodule SalixWeb.Dashboard.EndpointDispatchTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn event, measurements, metadata, _config ->
           SystemsRuntime.Proc.send(parent, {event, measurements, metadata})
         end,
@@ -48,7 +48,7 @@ defmodule SalixWeb.Dashboard.EndpointDispatchTest do
     assert conn.resp_body =~ "Admin token"
 
     settle_receive(
-      {[:comma_system, :http, :stop], %{duration: duration}, %{route: "/dash/login"}}
+      {[:tilde_system, :http, :stop], %{duration: duration}, %{route: "/dash/login"}}
     )
 
     assert duration >= 0
@@ -61,7 +61,7 @@ defmodule SalixWeb.Dashboard.EndpointDispatchTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn event, measurements, metadata, _config ->
           SystemsRuntime.Proc.send(parent, {event, measurements, metadata})
         end,
@@ -76,7 +76,7 @@ defmodule SalixWeb.Dashboard.EndpointDispatchTest do
     assert conn.resp_body =~ "ok"
 
     settle_receive(
-      {[:comma_system, :http, :stop], %{duration: health_duration},
+      {[:tilde_system, :http, :stop], %{duration: health_duration},
        %{
          endpoint: :salix_api,
          method: "GET",
@@ -91,7 +91,7 @@ defmodule SalixWeb.Dashboard.EndpointDispatchTest do
     assert unauthorized.status == 401
 
     settle_receive(
-      {[:comma_system, :http, :stop], %{duration: admin_duration},
+      {[:tilde_system, :http, :stop], %{duration: admin_duration},
        %{
          endpoint: :salix_api,
          method: "GET",

@@ -133,8 +133,8 @@ final class MacAppsServiceTests: XCTestCase {
         XCTAssertNil(DateText.parse("next Tuesday"))
     }
 
-    /// Vision reads only Comma Drive: no other path on the Mac, and no symlink out of Drive.
-    func testVisionReadsOnlyCommaDrive() throws {
+    /// Vision reads only Tilde Drive: no other path on the Mac, and no symlink out of Drive.
+    func testVisionReadsOnlyTildeDrive() throws {
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let drive = scratch.appendingPathComponent("drive")
         let outside = scratch.appendingPathComponent("outside.png")
@@ -158,9 +158,9 @@ final class MacAppsServiceTests: XCTestCase {
         }
 
         XCTAssertNil(failure("/drive/inside.png"))
-        XCTAssertEqual(failure(outside.path), "path must be a Comma Drive path (/drive/...).")
-        XCTAssertEqual(failure("/drive/link.png"), "The path leaves Comma Drive.")
-        XCTAssertEqual(failure("/drive/../outside.png"), "The path leaves Comma Drive.")
+        XCTAssertEqual(failure(outside.path), "path must be a Tilde Drive path (/drive/...).")
+        XCTAssertEqual(failure("/drive/link.png"), "The path leaves Tilde Drive.")
+        XCTAssertEqual(failure("/drive/../outside.png"), "The path leaves Tilde Drive.")
     }
 
     @MainActor

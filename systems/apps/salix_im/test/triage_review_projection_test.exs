@@ -5,7 +5,7 @@ defmodule SalixIM.TriageReviewProjectionTest do
 
   test "v3 projected review evidence preserves every valid decision without executable requests" do
     input = %{
-      "schema" => "comma.triage-model-input.v3",
+      "schema" => "tilde.triage-model-input.v3",
       "snapshot" => %{
         "source_authority" => %{
           "provider" => "slack",
@@ -56,7 +56,7 @@ defmodule SalixIM.TriageReviewProjectionTest do
 
     Enum.each(decisions, fn decision ->
       assert {:ok, artifact} = ReviewProjection.slack(input, decision)
-      assert artifact["schema"] == "comma.triage-review-artifact.v2"
+      assert artifact["schema"] == "tilde.triage-review-artifact.v2"
       assert artifact["decision"] == decision
       assert artifact["proposed_slack_request"] == nil
       assert artifact["executed_actions"] == []

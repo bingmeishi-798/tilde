@@ -8,7 +8,7 @@ defmodule SalixAgent.Profiles.Native do
   def load_nif do
     :salix_agent
     |> :code.priv_dir()
-    |> :filename.join(~c"native/comma_profiles_nif")
+    |> :filename.join(~c"native/tilde_profiles_nif")
     |> :erlang.load_nif(0)
   end
 

@@ -6,7 +6,7 @@ import {
   onboardingHandoffEvent,
   onboardingWindowChangedEvent,
   type NativeCommandResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("electron", () => ({
@@ -97,11 +97,11 @@ describe("Electron onboarding window surface isolation", () => {
       }
       registerNativeBridgeHandlersFromContext(context);
 
-      await expect(invoke("comma:session:state", onboarding)).resolves.toMatchObject({
+      await expect(invoke("tilde:session:state", onboarding)).resolves.toMatchObject({
         ok: true,
       });
       await expect(
-        invoke("comma:shell:open-external", onboarding, {
+        invoke("tilde:shell:open-external", onboarding, {
           url: "https://accounts.example.com/authorize",
         })
       ).resolves.toEqual({ ok: true, value: { ok: true } });
@@ -109,27 +109,27 @@ describe("Electron onboarding window surface isolation", () => {
         "https://accounts.example.com/authorize"
       );
       await expect(
-        invoke("comma:onboarding:close-window", onboarding, {})
+        invoke("tilde:onboarding:close-window", onboarding, {})
       ).resolves.toMatchObject({ ok: true });
       expect(onboardingWindow.closeWindow).toHaveBeenCalledExactlyOnceWith({});
 
       // Main records its completion; the onboarding window may do nothing else.
       for (const [channel, input] of [
         [
-          "comma:app-preferences:update",
+          "tilde:app-preferences:update",
           { clientSettings: { onboardingCompletedUserIds: ["usr_1"] } },
         ],
-        ["comma:app-preferences:initialize-client-settings", undefined],
-        ["comma:onboarding:present-window", undefined],
-        ["comma:windows:create", { route: "/" }],
-        ["comma:clipboard:read-text", undefined],
-        ["comma:chat:pick-attachments", undefined],
+        ["tilde:app-preferences:initialize-client-settings", undefined],
+        ["tilde:onboarding:present-window", undefined],
+        ["tilde:windows:create", { route: "/" }],
+        ["tilde:clipboard:read-text", undefined],
+        ["tilde:chat:pick-attachments", undefined],
       ] as const) {
         await expect(invoke(channel, onboarding, input)).resolves.toEqual(forbidden);
       }
       for (const channel of [
-        "comma:onboarding:present-window",
-        "comma:onboarding:close-window",
+        "tilde:onboarding:present-window",
+        "tilde:onboarding:close-window",
       ]) {
         await expect(invoke(channel, meetingRecorder)).resolves.toEqual(forbidden);
       }
@@ -138,7 +138,7 @@ describe("Electron onboarding window surface isolation", () => {
       // Every window that shows the Router's name reads the name again once
       // it closes; only the main window's Home takes the hand-off.
       for (const event of [main, onboarding]) {
-        await expect(invoke("comma:onboarding:window", event)).resolves.toEqual({
+        await expect(invoke("tilde:onboarding:window", event)).resolves.toEqual({
           ok: true,
           value: { open: true },
         });
@@ -153,9 +153,9 @@ describe("Electron onboarding window surface isolation", () => {
 
       // The main window may present it, for its current signed-in session only.
       await expect(
-        invoke("comma:onboarding:present-window", main, {
+        invoke("tilde:onboarding:present-window", main, {
           session: {
-            audience: "https://api.comma.invalid",
+            audience: "https://api.tilde.invalid",
             authorityInstanceId: "unavailable-authority",
             generation: 1,
             sessionId: "unavailable-session",
@@ -173,7 +173,7 @@ describe("Electron onboarding window surface isolation", () => {
 });
 
 function createTestContext(overrides: Partial<ElectronMainRuntimeDeps> = {}) {
-  const root = mkdtempSync(join(tmpdir(), "comma-onboarding-surface-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-onboarding-surface-"));
   tempRoots.push(root);
 
   return createElectronMainContext({

@@ -1,10 +1,10 @@
-import { commaReducedMotionAttribute } from "../tokens";
+import { tildeReducedMotionAttribute } from "../tokens";
 
 export type StorybookMotionPreference = "full" | "reduced";
 
 export const applyDocumentReducedMotion = (preference: StorybookMotionPreference) => {
   document.documentElement.setAttribute(
-    commaReducedMotionAttribute,
+    tildeReducedMotionAttribute,
     String(preference === "reduced")
   );
 };

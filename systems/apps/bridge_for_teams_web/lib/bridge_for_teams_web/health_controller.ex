@@ -12,7 +12,7 @@ defmodule BridgeForTeamsWeb.HealthController do
       SystemsRuntime.get_env(
         :bridge_for_teams_web,
         :lifecycle_module,
-        Module.concat([Comma, PodLifecycle])
+        Module.concat([Tilde, PodLifecycle])
       )
 
     result =

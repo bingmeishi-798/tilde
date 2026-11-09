@@ -67,10 +67,10 @@ defmodule SalixWeb.ConnectorAbandonedDeviceTest do
       credential["device_id"]
     end
 
-    # Every comma mint by usr_a also sweeps, so what it must keep comes first.
-    live = mint.("usr_a", "comma")["device_id"]
+    # Every tilde mint by usr_a also sweeps, so what it must keep comes first.
+    live = mint.("usr_a", "tilde")["device_id"]
 
-    connected = mint.("usr_a", "comma")
+    connected = mint.("usr_a", "tilde")
     {:ok, pid} = Client.start(connected["token"], SystemsRuntime.Proc.self())
 
     on_exit(fn ->
@@ -80,15 +80,15 @@ defmodule SalixWeb.ConnectorAbandonedDeviceTest do
     settle_receive({:connected, _run})
     revoke.(connected)
 
-    other_owner = mint.("usr_b", "comma") |> revoke.()
+    other_owner = mint.("usr_b", "tilde") |> revoke.()
     other_surface = mint.("usr_a", "cli") |> revoke.()
-    abandoned = [mint.("usr_a", "comma") |> revoke.()]
+    abandoned = [mint.("usr_a", "tilde") |> revoke.()]
 
     # A mint that names no surface deletes nothing.
     mint.("usr_a", nil)
     assert Enum.all?(abandoned, &present?(tenant_id, group_id, &1))
 
-    current = mint.("usr_a", "comma")["device_id"]
+    current = mint.("usr_a", "tilde")["device_id"]
 
     refute Enum.any?(abandoned, &present?(tenant_id, group_id, &1))
 
@@ -100,7 +100,7 @@ defmodule SalixWeb.ConnectorAbandonedDeviceTest do
     assert {:error, :stable_device_unavailable} =
              ConnectorTokens.create_group_connector_token(group_id, tenant_id, %{
                "stable_device_id" => hd(abandoned),
-               "meta" => %{"owner_user_id" => "usr_a", "surface" => "comma"}
+               "meta" => %{"owner_user_id" => "usr_a", "surface" => "tilde"}
              })
   end
 
@@ -146,7 +146,7 @@ defmodule SalixWeb.ConnectorAbandonedDeviceTest do
 
     {:ok, _} =
       ConnectorTokens.create_group_connector_token(group_id, tenant_id, %{
-        "meta" => %{"owner_user_id" => "usr_a", "surface" => "comma"}
+        "meta" => %{"owner_user_id" => "usr_a", "surface" => "tilde"}
       })
 
     refute present?(tenant_id, group_id, expired["device_id"])

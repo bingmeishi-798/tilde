@@ -8,7 +8,7 @@ defmodule SalixIM.WeChatStatusTransport do
   alias SalixIM.WeChatAPI
 
   def authorized?(connect, target) do
-    connect["provider"] == "wechat" and connect["managed_by"] == "comma_product" and
+    connect["provider"] == "wechat" and connect["managed_by"] == "tilde_product" and
       connect["status"] == "connected" and is_nil(connect["deleted_at"]) and
       is_nil(connect["disabled_at"]) and nonblank?(connect["token"]) and
       nonblank?(connect["wechat_id"]) and target["wechat_id"] == connect["wechat_id"]
@@ -53,7 +53,7 @@ defmodule SalixIM.WeChatStatusTransport do
       %{
         component: "salix_im",
         operation: "private_chat_status",
-        surface: "comma",
+        surface: "tilde",
         outcome: outcome
       }
     )

@@ -9,10 +9,10 @@ import {
   type CSSProperties,
 } from "react";
 import type { SessionHistoryRecord } from "../useSessionHistory";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Tooltip } from "@comma/ui/components/tooltip";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import type { SessionItemPresentation } from "../model/sessionHistoryPresentation";
 import { useSessionHistoryClock } from "./sessionHistoryClock";
 import { useSessionTimelineHover } from "./SessionTimelineHover";
@@ -43,8 +43,8 @@ export function SessionHistoryTimeline({
   onRange(ids: ReadonlySet<string> | undefined): void;
   clockOffsetMs?: number;
 }) {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const [range, setRange] = useState<{ start: number; end: number }>();
   const [activeIdle, setActiveIdle] = useState<number>();
   const drag = useRef<number | undefined>(undefined);
@@ -206,11 +206,11 @@ export function SessionHistoryTimeline({
     return () => track.removeEventListener("wheel", wheel);
   }, [baseAxis, onRange, zoomable]);
   return (
-    <section className="comma-session-overview" aria-label={m.session_timeline_title()}>
-      <div className="comma-session-overview-toolbar">
+    <section className="tilde-session-overview" aria-label={m.session_timeline_title()}>
+      <div className="tilde-session-overview-toolbar">
         <strong>{m.session_timeline_title()}</strong>
         <span title={m.session_timeline_time_hint()}>{m.session_timeline_time()}</span>
-        <div className="comma-session-zoom">
+        <div className="tilde-session-zoom">
           <button
             type="button"
             disabled={!zoomable}
@@ -253,7 +253,7 @@ export function SessionHistoryTimeline({
         )}
       </div>
       <div
-        className="comma-session-overview-axis"
+        className="tilde-session-overview-axis"
         aria-label={m.session_timeline_scale()}
       >
         {model.spans.length ? (
@@ -273,13 +273,13 @@ export function SessionHistoryTimeline({
       </div>
       <ScrollArea
         edgeEffect="none"
-        className="comma-session-overview-scroll"
+        className="tilde-session-overview-scroll"
         style={{ height: Math.min(plotHeight, 280) }}
         onViewportResize={measure}
         notifyViewportResizeDuringWindowResize
       >
-        <div className="comma-session-overview-plot" style={{ height: plotHeight }}>
-          <div className="comma-session-overview-labels" aria-hidden>
+        <div className="tilde-session-overview-plot" style={{ height: plotHeight }}>
+          <div className="tilde-session-overview-labels" aria-hidden>
             {[
               m.session_timeline_input(),
               m.session_timeline_model(),
@@ -291,7 +291,7 @@ export function SessionHistoryTimeline({
             ))}
           </div>
           <div
-            className="comma-session-overview-track"
+            className="tilde-session-overview-track"
             ref={trackRef}
             data-testid="session-timeline-track"
             data-start-ms={model.start}
@@ -351,7 +351,7 @@ export function SessionHistoryTimeline({
           >
             {range && (
               <div
-                className="comma-session-overview-selection"
+                className="tilde-session-overview-selection"
                 style={{
                   left: `${range.start * 100}%`,
                   width: `${(range.end - range.start) * 100}%`,
@@ -361,7 +361,7 @@ export function SessionHistoryTimeline({
             {heights.map((height, lane) => (
               <div
                 key={lane}
-                className="comma-session-lane"
+                className="tilde-session-lane"
                 data-lane-background={lane}
                 aria-hidden="true"
                 style={{ top: offsets[lane], height }}
@@ -370,7 +370,7 @@ export function SessionHistoryTimeline({
             {highlightedIdle?.intervals.map((interval) => (
               <div
                 key={interval.start}
-                className="comma-session-idle-range"
+                className="tilde-session-idle-range"
                 data-testid="session-timeline-idle-range"
                 data-start-ms={interval.start}
                 data-end-ms={interval.end}
@@ -413,7 +413,7 @@ export function SessionHistoryTimeline({
               return (
                 <div
                   key={gap.start}
-                  className="comma-session-idle"
+                  className="tilde-session-idle"
                   data-testid="session-timeline-idle-divider"
                   style={{ left: `${gap.position * 100}%` }}
                 >
@@ -430,7 +430,7 @@ export function SessionHistoryTimeline({
                   >
                     <Button
                       hierarchy="tertiary-gray"
-                      className="comma-session-idle-dot"
+                      className="tilde-session-idle-dot"
                       aria-label={label}
                       data-testid="session-timeline-idle"
                       data-duration-ms={duration}
@@ -458,7 +458,7 @@ export function SessionHistoryTimeline({
         </div>
       </ScrollArea>
       {inspector.tooltip}
-      <div className="comma-session-overview-caption">
+      <div className="tilde-session-overview-caption">
         <span>{m.session_timeline_loaded({ count: records.length })}</span>
         {model.unknown.length > 0 ? (
           <button type="button" onClick={() => onSelect(model.unknown[0]!.id)}>
@@ -473,7 +473,7 @@ export function SessionHistoryTimeline({
         )}
       </div>
       {unmeasuredModels.length > 0 && (
-        <div className="comma-session-overview-caption">
+        <div className="tilde-session-overview-caption">
           <button type="button" onClick={() => onSelect(unmeasuredModels[0]!.id)}>
             {m.session_timeline_unmeasured_models({ count: unmeasuredModels.length })}
           </button>
@@ -632,7 +632,7 @@ const SessionTimelineBar = memo(function SessionTimelineBar({
   dismiss(): void;
   onSelect(id: string): void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const execution = record.execution;
   const now =
     useSessionHistoryClock(active && execution?.live === true) + clockOffsetMs;
@@ -683,7 +683,7 @@ const SessionTimelineBar = memo(function SessionTimelineBar({
   return (
     <button
       type="button"
-      className="comma-session-overview-span"
+      className="tilde-session-overview-span"
       data-kind={request ? "model" : kind}
       data-display-shape={unknownEnd ? "open" : shape}
       data-record-target={targetId}
@@ -708,14 +708,14 @@ const SessionTimelineBar = memo(function SessionTimelineBar({
         <>
           {startVisible && (
             <span
-              className="comma-session-request-phase"
+              className="tilde-session-request-phase"
               data-phase="start"
               title={m.session_request_start()}
             />
           )}
           {firstTokenShare !== undefined && firstToken != null && (
             <span
-              className="comma-session-request-phase"
+              className="tilde-session-request-phase"
               data-phase="ttft"
               data-time-ms={firstToken}
               title={m.session_request_ttft({
@@ -726,7 +726,7 @@ const SessionTimelineBar = memo(function SessionTimelineBar({
           )}
           {endVisible && (
             <span
-              className="comma-session-request-phase"
+              className="tilde-session-request-phase"
               data-phase="end"
               title={m.session_request_end()}
             />

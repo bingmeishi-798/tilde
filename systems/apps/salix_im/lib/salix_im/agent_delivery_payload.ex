@@ -101,7 +101,7 @@ defmodule SalixIM.AgentDeliveryPayload do
       {:ok,
        %{
          "participant_payload" => %{"session_id" => session_id},
-         "delivery_session_name" => Keyword.get(opts, :session_name, "Comma"),
+         "delivery_session_name" => Keyword.get(opts, :session_name, "Tilde"),
          "content" => task_creation_context(group) <> provider_message_content(content, metadata),
          "trusted_origin" => trusted_origin,
          "source_sent_at_ms" => provider_source_time(metadata),
@@ -155,7 +155,7 @@ defmodule SalixIM.AgentDeliveryPayload do
 
     valid? =
       Enum.sort(Map.keys(handoff)) == Enum.sort(expected_keys) and
-        handoff["schema"] == "comma.triage-delegation-origin.v1" and index in 0..1 and
+        handoff["schema"] == "tilde.triage-delegation-origin.v1" and index in 0..1 and
         is_binary(obligation_id) and
         Regex.match?(~r/\Atriage-product-[0-9a-f]{64}\z/, obligation_id) and
         is_binary(handoff["namespace_key"]) and
@@ -344,7 +344,7 @@ defmodule SalixIM.AgentDeliveryPayload do
   end
 
   defp conversation_session_name(%{"role" => "router"}, conversation),
-    do: conversation["title"] || "Comma"
+    do: conversation["title"] || "Tilde"
 
   defp conversation_session_name(_agent, conversation),
     do: conversation["title"] || "Conversation"
@@ -533,7 +533,7 @@ defmodule SalixIM.AgentDeliveryPayload do
 
   defp provider_reply_help_hint("telegram", _metadata),
     do:
-      "Reply in the source chat and topic. In Comma private chats, General (no message_thread_id) is the Router entry point. Ordinary chat does not require a Task or topic. A new Task from this source automatically opens a Task topic when the bot supports topics. Check task_topic.status. A ready topic receives future Task messages, and user follow-ups there continue that Task. Acknowledge the new Task at the source and summarize its final result there. Legacy unbound topics still share the Router conversation; they are not separate Tasks. If topic setup fails, the Task still exists: use its conversation_id, never create another Task to repair delivery."
+      "Reply in the source chat and topic. In Tilde private chats, General (no message_thread_id) is the Router entry point. Ordinary chat does not require a Task or topic. A new Task from this source automatically opens a Task topic when the bot supports topics. Check task_topic.status. A ready topic receives future Task messages, and user follow-ups there continue that Task. Acknowledge the new Task at the source and summarize its final result there. Legacy unbound topics still share the Router conversation; they are not separate Tasks. If topic setup fails, the Task still exists: use its conversation_id, never create another Task to repair delivery."
 
   defp provider_reply_help_hint("feishu", metadata),
     do: ProviderRouterGuidance.feishu(metadata)
@@ -542,7 +542,7 @@ defmodule SalixIM.AgentDeliveryPayload do
   defp provider_reply_help_hint("voice", %{"event_type" => "voice.call_ended"}),
     do:
       "This voice call has ended. The caller cannot hear anything more: do not use im_api.voice operations for it. " <>
-        "Continue any open work in the Comma conversation."
+        "Continue any open work in the Tilde conversation."
 
   # A live call: the caller hears only what voice.say hands the call's voice
   # model, so a visible reply anywhere else never reaches them.
@@ -583,7 +583,7 @@ defmodule SalixIM.AgentDeliveryPayload do
   # through the channels the group already has.
   defp provider_reply_help_hint("api", _metadata),
     do:
-      "This message was posted by an external system holding one of this group's named inbound API keys. There is no reply channel to that system. To inform people, use the group's existing channels (the Comma conversation, Slack, Feishu); to act, create a Task as for any other message."
+      "This message was posted by an external system holding one of this group's named inbound API keys. There is no reply channel to that system. To inform people, use the group's existing channels (the Tilde conversation, Slack, Feishu); to act, create a Task as for any other message."
 
   defp provider_reply_help_hint(_provider, _metadata),
     do: "Use provider operation help before first calling a hidden provider API."

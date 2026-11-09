@@ -7,7 +7,7 @@ import type { NativeObservationEvent } from "../modules/ipc";
 
 describe("JsonlNativeObservabilitySink", () => {
   it("writes redacted JSONL observations for agent-readable traces", () => {
-    const dir = mkdtempSync(join(tmpdir(), "comma-observability-"));
+    const dir = mkdtempSync(join(tmpdir(), "tilde-observability-"));
     const filePath = join(dir, "native-events.jsonl");
     const sink = new JsonlNativeObservabilitySink({ filePath });
     const event: NativeObservationEvent = {
@@ -18,10 +18,10 @@ describe("JsonlNativeObservabilitySink", () => {
         windowId: "win_main",
       },
       capabilityId: "session.proxyProbe",
-      channel: "comma:session:proxy-probe",
+      channel: "tilde:session:proxy-probe",
       durationMs: 1,
       error: new Error(
-        "Authorization Bearer secret-token failed at /Users/example-user/Comma/.env"
+        "Authorization Bearer secret-token failed at /Users/example-user/Tilde/.env"
       ),
       kind: "native-command",
       payloadClass: "control",
@@ -42,7 +42,7 @@ describe("JsonlNativeObservabilitySink", () => {
       sink.record(event);
 
       const line = readFileSync(filePath, "utf8").trim();
-      expect(line).toContain('"channel":"comma:session:proxy-probe"');
+      expect(line).toContain('"channel":"tilde:session:proxy-probe"');
       expect(line).toContain("[redacted:secret]");
       expect(line).toContain("[redacted-path]");
       expect(line).not.toContain("secret-token");

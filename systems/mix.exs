@@ -1,9 +1,9 @@
-defmodule Comma.MixProject do
+defmodule Tilde.MixProject do
   use Mix.Project
 
-  # The Comma systems umbrella. One mix project and one `mix release` ship the
-  # Salix, Comma product, and Bridge For Teams subsystems. New subsystems add
-  # their OTP apps under apps/, register them in Comma's subsystem map, and add
+  # The Tilde systems umbrella. One mix project and one `mix release` ship the
+  # Salix, Tilde product, and Bridge For Teams subsystems. New subsystems add
+  # their OTP apps under apps/, register them in Tilde's subsystem map, and add
   # them to the release in releases/0 below.
   def project do
     [
@@ -42,7 +42,7 @@ defmodule Comma.MixProject do
       # applications' processes compete with the code server for the load,
       # with its atoms made in one order on every run (`SystemsSim.Preload`).
       # Only the first app.config of a run counts. The test aliases of
-      # salix_store, comma_core, alert_router and bridge_for_teams_core run
+      # salix_store, tilde_core, alert_router and bridge_for_teams_core run
       # ecto.create, whose app.config would otherwise come first.
       test: &run_tests/1,
       "deps.get": ["deps.get", &install_git_hooks/1],
@@ -94,24 +94,24 @@ defmodule Comma.MixProject do
     SystemsSim.Preload.modules()
   end
 
-  # One release (`comma`), one Docker image — but a pod runs only the subsystems
-  # selected for it (COMMA_SUBSYSTEMS; default all). To make that selection real
+  # One release (`tilde`), one Docker image — but a pod runs only the subsystems
+  # selected for it (TILDE_SUBSYSTEMS; default all). To make that selection real
   # in the release, every subsystem's apps ship in `:load` mode (loaded, not
-  # started); the `:comma` launcher app (:permanent) starts the selected ones at
-  # boot. See Comma / Comma.Application and config/runtime.exs.
+  # started); the `:tilde` launcher app (:permanent) starts the selected ones at
+  # boot. See Tilde / Tilde.Application and config/runtime.exs.
   #
   # Within a subsystem there are still no build-time roles: every node that
   # runs Salix runs all `salix_*` apps, and cluster singletons are lease-gated
   # at runtime.
   defp releases do
     [
-      comma: [
+      tilde: [
         applications:
           [
             opentelemetry_exporter: :temporary,
             opentelemetry: :temporary,
             systems_observability: :temporary,
-            comma: :permanent
+            tilde: :permanent
           ] ++ subsystem_apps(),
         include_executables_for: [:unix]
       ]
@@ -120,9 +120,9 @@ defmodule Comma.MixProject do
 
   # All subsystem applications, in :load mode, grouped by subsystem so adding a
   # subsystem is a localized edit: define its app list and concatenate it (and
-  # register it in Comma's @subsystems map).
+  # register it in Tilde's @subsystems map).
   defp subsystem_apps do
-    alert_router_apps() ++ salix_apps() ++ comma_product_apps() ++ bridge_for_teams_apps()
+    alert_router_apps() ++ salix_apps() ++ tilde_product_apps() ++ bridge_for_teams_apps()
   end
 
   # Alert Router is independently selectable and deployable, while reusing the
@@ -133,17 +133,17 @@ defmodule Comma.MixProject do
     ]
   end
 
-  # Comma product backend subsystem. The :comma launcher app stays separate from
+  # Tilde product backend subsystem. The :tilde launcher app stays separate from
   # the product domain so release boot selection remains dependency-light.
-  defp comma_product_apps do
+  defp tilde_product_apps do
     [
       billing_core: :load,
       billing_commerce: :load,
       billing_stripe: :load,
-      comma_core: :load,
-      comma_web: :load,
-      comma_tui: :load,
-      comma_ssh: :load
+      tilde_core: :load,
+      tilde_web: :load,
+      tilde_tui: :load,
+      tilde_ssh: :load
     ]
   end
 
@@ -172,6 +172,7 @@ defmodule Comma.MixProject do
       salix_migrate: :load,
       salix_media: :load,
       salix_meet_native: :load,
+      tilde_sherpa_asr: :load,
       salix_meet: :load,
       salix_voice: :load,
       salix_signal_proto: :load,

@@ -39,9 +39,9 @@ export async function findElectronWindowByNativeRole(
         window,
         () => {
           const rendererWindow = globalThis as typeof globalThis & {
-            commaNative?: { self?: { role?: string } };
+            tildeNative?: { self?: { role?: string } };
           };
-          return rendererWindow.commaNative?.self?.role;
+          return rendererWindow.tildeNative?.self?.role;
         },
         deadline
       );
@@ -69,9 +69,9 @@ export async function findElectronWindowByNativeId(
         window,
         () => {
           const rendererWindow = globalThis as typeof globalThis & {
-            commaNative?: { self?: { windowId?: string } };
+            tildeNative?: { self?: { windowId?: string } };
           };
-          return rendererWindow.commaNative?.self?.windowId;
+          return rendererWindow.tildeNative?.self?.windowId;
         },
         deadline
       );

@@ -1,20 +1,20 @@
 // What a UI sees of the core: its topics (what each one's value is) and its calls (what each takes and answers). The
-// one source for both sides: the core checks what UIs send against it, and the React binding (@comma/core-client) is
+// one source for both sides: the core checks what UIs send against it, and the React binding (@tilde/core-client) is
 // typed by it. No Effect and no zod here, so a UI package can import it.
-import type { TaskStatusBucket, VisibleTaskStatusBucket } from "@comma/i18n";
-import type { RecommendationEnvelope } from "@comma/recommendation-contract";
+import type { TaskStatusBucket, VisibleTaskStatusBucket } from "@tilde/i18n";
+import type { RecommendationEnvelope } from "@tilde/recommendation-contract";
 import type {
-  CommaConnectorToken,
-  CommaConversation,
-  CommaConversationKind,
-  CommaConversationPreview,
-  CommaDeviceInstall,
+  TildeConnectorToken,
+  TildeConversation,
+  TildeConversationKind,
+  TildeConversationPreview,
+  TildeDeviceInstall,
   ComputeLocalMapping,
   ComputeLocalWorkloadTarget,
   ComputeLocalWorkloads,
   ComputeRecoveredBinding,
   ComputeRecoveryChallenge,
-} from "./comma/api-schemas.ts";
+} from "./tilde/api-schemas.ts";
 import type {
   ChatCommandReceipt,
   ChatDeviceSetupOffer,
@@ -32,7 +32,7 @@ import type {
   ChatTaskRunChoice,
   ChatWorkspaceResolution,
   ChatWorkspaceSkillsInput,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type {
   SessionAbsenceExpectation,
   SessionAuthAttemptRef,
@@ -42,7 +42,7 @@ import type {
   SignedInSessionSnapshot,
   SignedOutSessionSnapshot,
   TerminalSessionSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import type { ConversationChannelState } from "./chat/model/conversationChannel.ts";
 
 /** How a topic's params are kept (the kernel's ParamSpec): `req` must be given; `def` is "" when absent. */
@@ -57,7 +57,7 @@ export const TOPICS = {
   session: {},
   /** The account's default workspace while it is provisioned (the onboarding waits for it). */
   onboardingWorkspace: {},
-  /** The account's chat with Comma: its default workspace's Group chat, or with `workspace` that workspace's. */
+  /** The account's chat with Tilde: its default workspace's Group chat, or with `workspace` that workspace's. */
   workspaceChat: { workspace: ["string", "def"] },
   /** The onboarding's apps step: the workspace's integrations, most-connected first. */
   onboardingApps: {},
@@ -142,13 +142,13 @@ export const TOPICS = {
     visit: ["string", "def"],
   },
   /**
-   * Stations: the Comma account as its stations know it and its workspaces (read once while shown), or why this app
+   * Stations: the Tilde account as its stations know it and its workspaces (read once while shown), or why this app
    * reaches no station.
    */
   stationsHome: {},
   /**
-   * A workspace's stations (`workspace`): each one's name and presence at Comma, kept current by the workspace's
-   * station events while shown, and this device's own connection to it (`comma/mesh/1`).
+   * A workspace's stations (`workspace`): each one's name and presence at Tilde, kept current by the workspace's
+   * station events while shown, and this device's own connection to it (`tilde/mesh/1`).
    */
   stations: { workspace: ["string", "req"] },
   /**
@@ -432,7 +432,7 @@ export const TOPICS = {
 
 export type TopicName = keyof typeof TOPICS;
 
-/** A plugin as the Comma API describes it. */
+/** A plugin as the Tilde API describes it. */
 export interface Plugin {
   id: string;
   name: string;
@@ -735,7 +735,7 @@ export interface TaskLoopCadence {
 }
 
 /**
- * A Loop Task's Loop (`taskLoop` reads it from the Comma API's `loop`): what the person asked for and how its Background
+ * A Loop Task's Loop (`taskLoop` reads it from the Tilde API's `loop`): what the person asked for and how its Background
  * Loop stands. Times are unix ms.
  */
 export interface TaskLoop {
@@ -847,7 +847,7 @@ export interface ProductInboxListResult {
   workspaces?: TaskWorkspace[] | undefined;
 }
 
-/** A plan or credit pack on sale, as the Comma API describes it. */
+/** A plan or credit pack on sale, as the Tilde API describes it. */
 export interface BillingPlan {
   plan_key: string;
   package_code: string;
@@ -989,15 +989,15 @@ export interface TelegramValue {
   busy: boolean;
 }
 
-/** Comma installed as an agent in one Linear organization (docs/architecture/DOMAIN_CONCEPTS.md#linear-agent-installation). */
+/** Tilde installed as an agent in one Linear organization (docs/architecture/DOMAIN_CONCEPTS.md#linear-agent-installation). */
 export interface LinearInstallation {
   id: string;
   organization_id: string;
   organization_name: string | null;
   organization_url_key: string | null;
-  /** This workspace installed Comma there and can remove it for everyone. */
+  /** This workspace installed Tilde there and can remove it for everyone. */
   installer: boolean;
-  /** Linear uninstalled Comma; connecting again installs it. */
+  /** Linear uninstalled Tilde; connecting again installs it. */
   revoked: boolean;
   installed_at: string;
   updated_at: string;
@@ -1454,7 +1454,7 @@ export type DeviceAccess = "off" | "read" | "full";
 
 /** A computer as shown: each runtime says whether its readiness still holds now (`fresh`). */
 export type ShownDevice = Omit<Device, "device_runtimes"> & {
-  isCommaDevice?: boolean;
+  isTildeDevice?: boolean;
   device_runtimes: (DeviceRuntime & { fresh: boolean })[];
 };
 
@@ -1473,7 +1473,7 @@ export interface DevicesValue {
   checks: Record<string, "pending" | "failed">;
 }
 
-/** The Comma account as stations know it, and its workspaces. */
+/** The Tilde account as stations know it, and its workspaces. */
 export interface StationsHomeValue {
   /**
    * unavailable: this app reaches no station; signed_out: no one is signed in; loading: the first read is under way
@@ -1499,7 +1499,7 @@ export interface StationRow {
   id: string;
   name: string;
   version: string | null;
-  /** Connected to Comma now (its presence). */
+  /** Connected to Tilde now (its presence). */
   present: boolean;
   /** When it was enrolled (Unix seconds), and by whom. */
   enrolledAt: number | null;
@@ -1544,7 +1544,7 @@ export interface StationChatItem {
   id: string;
   station: string;
   stationName: string;
-  /** Reached now (this device's connection to it is open, or it is connected to Comma). */
+  /** Reached now (this device's connection to it is open, or it is connected to Tilde). */
   stationOnline: boolean;
   thread: number | null;
   title: string | null;
@@ -1657,7 +1657,7 @@ export interface StationAttachment {
   size: number;
 }
 
-/** What a station's device tools allow Comma's agents: nothing, reading files, or everything. */
+/** What a station's device tools allow Tilde's agents: nothing, reading files, or everything. */
 export type StationToolsAccess = "off" | "read" | "full";
 
 /** A one-time enrollment for a new station: the command that installs and enrolls it, until `expiresAt` (Unix s). */
@@ -1687,7 +1687,7 @@ export interface ComputeWorkload {
         provider: string;
         registration_id?: string | undefined;
         allocation_id?: string | undefined;
-        /** The Comma Device of an Agent VMM registration (the devices list's `device_id`). */
+        /** The Tilde Device of an Agent VMM registration (the devices list's `device_id`). */
         device_id?: string | undefined;
       }
     | undefined;
@@ -1929,7 +1929,7 @@ export interface TaskWorker {
   active: boolean;
   /** Stopped with an error and not working again yet, so the Task waits on nobody until it is retried or reported. */
   failed?: boolean;
-  /** The maker of the model it runs (`comma` for Comma's own), whose mark stands for it; absent when not known. */
+  /** The maker of the model it runs (`tilde` for Tilde's own), whose mark stands for it; absent when not known. */
   vendor?: string;
 }
 
@@ -2139,7 +2139,7 @@ export interface GroupTask {
   activityStatus: string;
 }
 
-/** A Task a station hosts (a chat on the station's own page), as the station last reported it to Comma. */
+/** A Task a station hosts (a chat on the station's own page), as the station last reported it to Tilde. */
 export interface StationTask {
   /** `station:<station>:<thread>`. */
   id: string;
@@ -2158,7 +2158,7 @@ export interface StationTask {
   labels: string[];
   /**
    * The machine that hosts it, as this device knows the workspace's stations (a desktop keeps them linked): its name,
-   * and whether it is online (connected to Comma, or reached by this device). Null where none is known (an app that
+   * and whether it is online (connected to Tilde, or reached by this device). Null where none is known (an app that
    * reaches no station).
    */
   machine: { name: string; online: boolean } | null;
@@ -2190,12 +2190,12 @@ export type GroupTasksValue =
 /** `groupTask`'s value: null while read; `failed`, it could not be read now. */
 export type GroupTaskValue =
   | null
-  | { status: "ready"; preview: CommaConversationPreview; loop?: TaskLoop }
+  | { status: "ready"; preview: TildeConversationPreview; loop?: TaskLoop }
   | { status: "failed" };
 
 export type TaskPreviewValue =
   | { status: "loading" }
-  | { status: "ready"; preview: CommaConversationPreview }
+  | { status: "ready"; preview: TildeConversationPreview }
   | { status: "revoked" }
   | { status: "failed" };
 
@@ -2335,7 +2335,11 @@ export type ProactiveValue =
   | { kind: "owner-only" }
   | { kind: "failed" }
   | { kind: "ready"; groupId: string; enabled: boolean };
-export type ModelProtocol = "anthropic" | "chat_completions" | "responses";
+export type ModelProtocol =
+  | "anthropic"
+  | "chat_completions"
+  | "responses"
+  | "audio_transcriptions";
 
 /** A source in the model catalog: a provider API, or a consumer subscription. */
 export interface ModelSource {
@@ -2347,7 +2351,7 @@ export interface ModelSource {
   protocols?: ModelProtocol[] | undefined;
 }
 
-/** A model Comma can route, and the request id and protocol each source expects for it. */
+/** A model Tilde can route, and the request id and protocol each source expects for it. */
 export interface CatalogModel {
   id: string;
   name: string;
@@ -2380,11 +2384,11 @@ export type AgentSelection =
   /** The model a compute runtime runs with its own sign-in, such as Codex on a VM; no profile serves it. */
   | { kind: "runtime"; model: string; reasoning_effort: string | null };
 
-/** The model a Task runs when it names none: Comma's own, or a catalog model. */
+/** The model a Task runs when it names none: Tilde's own, or a catalog model. */
 export type TaskModelSelection = Exclude<AgentSelection, { kind: "runtime" }>;
 
 /**
- * Where a Task runs when the Router names no place: inside Comma's cloud (`salix`, the default), the workspace's Cloud
+ * Where a Task runs when the Router names no place: inside Tilde's cloud (`salix`, the default), the workspace's Cloud
  * VM, or one of the workspace's computers (a station).
  */
 export type TaskPlace =
@@ -2561,7 +2565,7 @@ export interface AgentModels {
   agents: { router: SettingsAgent };
   /** The workspace's default Task model. */
   task_model: { selection: TaskModelSelection };
-  /** The workspace's default place to run Tasks; Comma's cloud when a server does not say. */
+  /** The workspace's default place to run Tasks; Tilde's cloud when a server does not say. */
   task_place: { place: TaskPlace };
 }
 
@@ -2833,7 +2837,7 @@ export interface DoingItem {
 /** A Mini App's visibility: only its Workspace's members (`private`), the Workspace, or anyone with its link. */
 export type MiniAppVisibility = "private" | "workspace" | "link";
 
-/** A Mini App as the Comma API describes it to one Workspace (`grants` are that Workspace's). */
+/** A Mini App as the Tilde API describes it to one Workspace (`grants` are that Workspace's). */
 export interface MiniApp {
   id: string;
   slug: string;
@@ -3633,7 +3637,7 @@ export interface Calls {
       registrationExpiresInSeconds?: number;
       lease: HostSessionLease;
     };
-    result: CommaConnectorToken;
+    result: TildeConnectorToken;
   };
   /** Revokes a Connector credential, given up after `timeoutMs` (at most 10 s). The app's own channel only. */
   "connector.revokeToken": {
@@ -3646,7 +3650,7 @@ export interface Calls {
     result: null;
   };
   /**
-   * A Comma device's Connector token and voice key, for the phone that sets it up (all or nothing). `offer`: the setup
+   * A Tilde device's Connector token and voice key, for the phone that sets it up (all or nothing). `offer`: the setup
    * offer it answers. The app's own channel only.
    */
   "connector.provisionDevice": {
@@ -3667,7 +3671,7 @@ export interface Calls {
       offerUpdated: boolean;
     };
   };
-  /** Revokes a Comma device's Connector token (when given) and voice key (by id, or by its name). The app's only. */
+  /** Revokes a Tilde device's Connector token (when given) and voice key (by id, or by its name). The app's only. */
   "connector.unprovisionDevice": {
     params: {
       workspaceId: string;
@@ -3686,7 +3690,7 @@ export interface Calls {
       alias: string;
       lease: HostSessionLease;
     };
-    result: CommaDeviceInstall;
+    result: TildeDeviceInstall;
   };
   /** Shows `tab` of a shown `browserView`; control of the tab before it is let go. */
   "browserView.selectTab": {
@@ -3728,7 +3732,7 @@ export interface Calls {
   /** Takes the cluster's newest copy of paths into this device's folder. */
   "drive.adoptNewest": { params: { files: string[] }; result: null };
   /** Deletes files; a System Files entry only if it still holds what was read (`changed` when it did not). */
-  "drive.delete": { params: { files: string[] }; result: null };
+  "drive.delete": { params: { files: string[]; group?: string }; result: null };
   "drive.keepOffline": {
     params: { files: string[]; keepOffline: boolean };
     result: null;
@@ -3792,6 +3796,8 @@ export interface Calls {
     params: {
       space: string;
       folderPath?: string;
+      group?: string;
+      deferRefresh?: boolean;
       files: { bytes: Uint8Array; name: string; relativeDir?: string }[];
     };
     result: { uploaded: number; failed: number };
@@ -4176,7 +4182,7 @@ export interface Calls {
     params: { workspace: string; device: string };
     result: Device | null;
   };
-  /** A Comma device found nearby (`reporter`: this installation): whether the server offers, or offered, it. */
+  /** A Tilde device found nearby (`reporter`: this installation): whether the server offers, or offered, it. */
   "devices.reportNearby": {
     params: {
       workspace: string;
@@ -4346,7 +4352,7 @@ export interface Calls {
   };
   /** Stops following the connect under way; `closed` when its window was closed (shown as a failure). */
   "linear.cancel": { params: { workspace: string; closed?: boolean }; result: null };
-  /** `member` (default) removes this workspace's link; `organization` removes Comma from the organization (installer only). */
+  /** `member` (default) removes this workspace's link; `organization` removes Tilde from the organization (installer only). */
   "linear.disconnect": {
     params: { workspace: string; scope?: "member" | "organization" };
     result: null;
@@ -4586,7 +4592,7 @@ export interface Calls {
   };
   /**
    * Runs the Task on another model, perhaps in another place (`taskRunChoices` lists them). Refused with why: the
-   * place or model is not usable, or its computer did not take the Task (`CommaApiError` 422 `task_run_refused`,
+   * place or model is not usable, or its computer did not take the Task (`TildeApiError` 422 `task_run_refused`,
    * whose body's `reason` clients word and `message` says otherwise). Where it runs comes with the next values.
    */
   "chatView.setTaskRun": {
@@ -4687,7 +4693,7 @@ export interface Calls {
       groupId: string;
       conversationId: string;
     };
-    result: { conversation: CommaConversation; messages: ChatMessage[] } | null;
+    result: { conversation: TildeConversation; messages: ChatMessage[] } | null;
   };
   /**
    * The messages around `messageId` (it among them), as a window shows them; read once for each call. A reply that
@@ -4698,7 +4704,7 @@ export interface Calls {
       groupId: string;
       conversationId: string;
       messageId: string;
-      conversationKind: CommaConversationKind;
+      conversationKind: TildeConversationKind;
     };
     result: ChatMessage[];
   };
@@ -4759,7 +4765,7 @@ export interface Calls {
     result: { name: string; path: string; size: number };
   };
   /**
-   * A Task in Comma's cloud with `model`, its first message `text`, owned by the person. The message names the files
+   * A Task in Tilde's cloud with `model`, its first message `text`, owned by the person. The message names the files
    * `uploads` (`chat.uploadTaskFile`), and may be them alone. Made once under `key`: made again with it (a call that
    * failed), it is the same Task. Answers the Task as soon as it is made; nothing is posted to Home. A refusal fails
    * `refused` with why.
@@ -4827,7 +4833,7 @@ export interface Calls {
   };
   /**
    * Opens a pull request of the session branch into its base (or answers the open one): the sandbox pushes and opens
-   * it while it runs, Comma opens the pushed branch on GitHub once it is gone. Titled for the Task and described with
+   * it while it runs, Tilde opens the pushed branch on GitHub once it is gone. Titled for the Task and described with
    * what it was asked unless `title` and `body` say otherwise. One pull request request runs at a time per Task
    * (`codingPullRequest`'s `busy`); another fails `busy`. What each answers is learned for `codingPullRequest`.
    */
@@ -5145,7 +5151,7 @@ export interface ChatAppendedValue {
   target: ChatTarget;
   notices: {
     messageId: string;
-    /** The banner's title: Comma in Home chat, the Task's title in a Task. */
+    /** The banner's title: Tilde in Home chat, the Task's title in a Task. */
     title: string;
     /** The message's words, as a banner shows them. */
     body: string;
@@ -5207,9 +5213,11 @@ export interface DriveDevice {
 export interface DriveSpace {
   id: string;
   name: string;
+  /** The workspace Group for a hosted Drive destination. */
+  groupId?: string | undefined;
   /** False when this node only keeps a copy of the space and publishes none of it. */
   writable?: boolean | undefined;
-  /** Served by Comma rather than a device (System Files): no sync switch, no rename or removal. */
+  /** Served by Tilde rather than a device (System Files): no sync switch, no rename or removal. */
   remote?: boolean | undefined;
   /** Where this device publishes the space from, when it does. */
   originPath?: string | undefined;
@@ -5306,6 +5314,10 @@ export interface DriveValue {
   /** This device's uploads and downloads, newest first. */
   transfers: DriveTransfer[];
 }
+
+/** The server's limit for a file read in the window for upload. */
+export const DRIVE_UPLOAD_BYTES_MAX = 100 * 1024 * 1024;
+export const DRIVE_FILE_REQUEST_MAX = 1000;
 
 /** An upload or download of Drive files on this device. */
 export interface DriveTransfer {

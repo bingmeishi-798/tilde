@@ -18,7 +18,7 @@ defmodule SalixIM.ProviderPrincipalRef do
       when is_binary(group_id) and is_binary(subject_id) and subject_id != "" do
     if Ids.valid_group_id?(group_id),
       do: %{
-        "namespace" => "comma_user",
+        "namespace" => "tilde_user",
         "tenant_id" => Ids.tenant_id_from_group!(group_id),
         "subject_id" => subject_id
       }

@@ -495,7 +495,7 @@ defmodule BridgeForTeams.Salix.OutboxE2ETest do
 
     assert {:ok, connect} =
              ProjectIMConnects.create_project_connect(org.id, project.id, "slack", %{
-               "app_name" => "Comma",
+               "app_name" => "Tilde",
                "app_id" => "A0E2E",
                "client_id" => "cid",
                "client_secret" => "csecret",

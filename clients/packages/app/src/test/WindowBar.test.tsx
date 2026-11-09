@@ -1,8 +1,8 @@
 import userEvent from "@testing-library/user-event";
 import {
-  commaClientAppShortcutOverridesSchema,
-  defaultCommaClientSettings,
-} from "@comma/native-bridge";
+  tildeClientAppShortcutOverridesSchema,
+  defaultTildeClientSettings,
+} from "@tilde/native-bridge";
 import {
   Outlet,
   RouterProvider,
@@ -15,18 +15,18 @@ import { act } from "react";
 import {
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
-import { render, screen, waitFor, within } from "@comma/test-utils/render";
-import { sequenceKeybinding } from "@comma/ui/components/settings-shortcut";
+} from "@tilde/test-utils/native-bridge";
+import { render, screen, waitFor, within } from "@tilde/test-utils/render";
+import { sequenceKeybinding } from "@tilde/ui/components/settings-shortcut";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WindowBar } from "../components/WindowBar";
 import { ChatSidebarProvider } from "../components/chat-sidebar/ChatSidebarContext";
 import {
-  CommaWebClientSettingsProvider,
-  commaClientSettingsStorageKey,
-} from "../components/commaClientSettings";
-import { CommaSidebarProvider } from "../components/sidebar/SidebarContext";
-import { CommaAppShortcutsProvider } from "../components/shortcuts/commaAppShortcuts";
+  TildeWebClientSettingsProvider,
+  tildeClientSettingsStorageKey,
+} from "../components/tildeClientSettings";
+import { TildeSidebarProvider } from "../components/sidebar/SidebarContext";
+import { TildeAppShortcutsProvider } from "../components/shortcuts/tildeAppShortcuts";
 import type { TaskViewModel } from "../components/tasks/useWorkspaceTasks";
 
 const mocks = vi.hoisted(() => ({
@@ -92,8 +92,8 @@ describe("WindowBar", () => {
       vi.spyOn(window.navigator, "platform", "get").mockReturnValue(platform);
       const router = renderWindowBar();
 
-      const hint = await screen.findByTestId("comma-window-bar-search");
-      expect(screen.getByTestId("comma-window-bar")).toContainElement(hint);
+      const hint = await screen.findByTestId("tilde-window-bar-search");
+      expect(screen.getByTestId("tilde-window-bar")).toContainElement(hint);
       expect(hint).toHaveTextContent(expectedHint);
 
       await userEvent.click(hint);
@@ -110,7 +110,7 @@ describe("WindowBar", () => {
     });
     renderWindowBar();
 
-    expect(await screen.findByTestId("comma-window-bar-search")).toHaveTextContent(
+    expect(await screen.findByTestId("tilde-window-bar-search")).toHaveTextContent(
       "Use G F for search"
     );
   });
@@ -119,7 +119,7 @@ describe("WindowBar", () => {
     seedAppShortcutOverrides({ "go-search": null });
     renderWindowBar();
 
-    const hint = await screen.findByTestId("comma-window-bar-search");
+    const hint = await screen.findByTestId("tilde-window-bar-search");
     expect(hint).toHaveTextContent("Search");
     expect(hint).not.toHaveTextContent("for search");
   });
@@ -128,7 +128,7 @@ describe("WindowBar", () => {
     renderWindowBar();
 
     const toggle = await screen.findByRole("button", { name: "New tab" });
-    expect(toggle).toHaveClass("comma-chat-sidebar-toggle");
+    expect(toggle).toHaveClass("tilde-chat-sidebar-toggle");
     expect(toggle).toHaveAttribute("aria-expanded", "false");
 
     await userEvent.click(toggle);
@@ -171,7 +171,7 @@ describe("WindowBar", () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveAccessibleName("Newer task");
     expect(items[1]).toHaveAccessibleName("Older task");
-    expect(within(menu).queryByTestId("comma-recent-tasks-empty")).toBeNull();
+    expect(within(menu).queryByTestId("tilde-recent-tasks-empty")).toBeNull();
 
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Newer task" }));
 
@@ -187,7 +187,7 @@ describe("WindowBar", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Recent tasks" }));
 
     const menu = await screen.findByRole("menu", { name: "Recent tasks" });
-    const emptyState = within(menu).getByTestId("comma-recent-tasks-empty");
+    const emptyState = within(menu).getByTestId("tilde-recent-tasks-empty");
     expect(emptyState).toHaveTextContent("No recent tasks");
     // react-aria announces the empty state as the menu's only item; no task
     // row and no "Recent tasks" section render beside it.
@@ -206,11 +206,11 @@ describe("WindowBar", () => {
     });
     renderWindowBar();
 
-    const buttons = await screen.findByTestId("comma-window-buttons");
-    expect(screen.getByTestId("comma-window-bar")).toContainElement(buttons);
+    const buttons = await screen.findByTestId("tilde-window-buttons");
+    expect(screen.getByTestId("tilde-window-bar")).toContainElement(buttons);
     // The divider leads, between the bar's own icons and the window's.
     expect(buttons.firstElementChild).toBe(
-      within(buttons).getByTestId("comma-window-buttons-divider")
+      within(buttons).getByTestId("tilde-window-buttons-divider")
     );
 
     await userEvent.click(within(buttons).getByRole("button", { name: "Minimize" }));
@@ -234,7 +234,7 @@ describe("WindowBar", () => {
     });
     renderWindowBar();
 
-    const buttons = await screen.findByTestId("comma-window-buttons");
+    const buttons = await screen.findByTestId("tilde-window-buttons");
     expect(
       await within(buttons).findByRole("button", { name: "Restore" })
     ).toBeInTheDocument();
@@ -252,7 +252,7 @@ describe("WindowBar", () => {
     renderWindowBar();
     await screen.findByRole("button", { name: "Back" });
     await waitFor(() =>
-      expect(screen.queryByTestId("comma-window-buttons")).toBeNull()
+      expect(screen.queryByTestId("tilde-window-buttons")).toBeNull()
     );
   });
 
@@ -260,17 +260,17 @@ describe("WindowBar", () => {
     installNativeBridgeMock({ os: "macos", platform: "electron" });
     renderWindowBar();
     await screen.findByRole("button", { name: "Back" });
-    expect(screen.queryByTestId("comma-window-buttons")).toBeNull();
+    expect(screen.queryByTestId("tilde-window-buttons")).toBeNull();
   });
 });
 
 function seedAppShortcutOverrides(appShortcutOverrides: Record<string, unknown>) {
   localStorage.setItem(
-    commaClientSettingsStorageKey,
+    tildeClientSettingsStorageKey,
     JSON.stringify({
-      ...structuredClone(defaultCommaClientSettings),
+      ...structuredClone(defaultTildeClientSettings),
       appShortcutOverrides:
-        commaClientAppShortcutOverridesSchema.parse(appShortcutOverrides),
+        tildeClientAppShortcutOverridesSchema.parse(appShortcutOverrides),
     })
   );
 }
@@ -305,15 +305,15 @@ function renderWindowBar() {
   });
 
   render(
-    <CommaWebClientSettingsProvider>
-      <CommaAppShortcutsProvider>
-        <CommaSidebarProvider>
+    <TildeWebClientSettingsProvider>
+      <TildeAppShortcutsProvider>
+        <TildeSidebarProvider>
           <ChatSidebarProvider>
             <RouterProvider router={router} />
           </ChatSidebarProvider>
-        </CommaSidebarProvider>
-      </CommaAppShortcutsProvider>
-    </CommaWebClientSettingsProvider>
+        </TildeSidebarProvider>
+      </TildeAppShortcutsProvider>
+    </TildeWebClientSettingsProvider>
   );
   return router;
 }

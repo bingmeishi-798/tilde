@@ -4,10 +4,10 @@ import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   appPreferencesPatchSchema,
-  commaClientSettingsPatchSchema,
-  defaultCommaClientSettings,
+  tildeClientSettingsPatchSchema,
+  defaultTildeClientSettings,
   type AppPreferences,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import { realMainClock } from "../../clock";
 import type { AirDropService } from "../airdrop";
@@ -61,7 +61,7 @@ interface ApiDeclaration {
   handler(input: unknown): Promise<unknown> | unknown;
   id: string;
   input: z.ZodType;
-  /** Answers invalid input with its issues instead of HTTP 400, which the comma CLI shows without a body. */
+  /** Answers invalid input with its issues instead of HTTP 400, which the tilde CLI shows without a body. */
   invalidInputResult?: boolean;
   usage: string;
 }
@@ -72,7 +72,7 @@ interface ModuleDeclaration {
   id: string;
 }
 
-export class CommaClientControlRegistry {
+export class TildeClientControlRegistry {
   readonly #modules: Map<string, ModuleDeclaration>;
 
   constructor(modules: ModuleDeclaration[]) {
@@ -180,7 +180,7 @@ const cdpInputSchema = browserTabInputSchema
   })
   .strict();
 
-export function createCommaClientControlRegistry({
+export function createTildeClientControlRegistry({
   airdrop,
   airdropSender,
   appPreferences,
@@ -255,7 +255,7 @@ export function createCommaClientControlRegistry({
     return task;
   };
 
-  return new CommaClientControlRegistry([
+  return new TildeClientControlRegistry([
     ...(airdrop
       ? [
           {
@@ -266,9 +266,9 @@ export function createCommaClientControlRegistry({
               {
                 id: "status",
                 description:
-                  "Check helper availability and receiver state. Only receiving means users can send to Comma now.",
+                  "Check helper availability and receiver state. Only receiving means users can send to Tilde now.",
                 input: emptyInputSchema,
-                usage: "comma call airdrop status",
+                usage: "tilde call airdrop status",
                 handler: () => ({
                   ...airdrop.status(),
                   sender: airdropSender?.status(),
@@ -281,7 +281,7 @@ export function createCommaClientControlRegistry({
                       description:
                         "Start a bounded nearby-device scan. Returns an operationId immediately. Query operation until succeeded, then select the exact peer ID. Device names are not verified identities.",
                       input: emptyInputSchema,
-                      usage: "comma call airdrop find",
+                      usage: "tilde call airdrop find",
                       handler: () => airDropResult(() => airdropSender.find()),
                     },
                     {
@@ -289,7 +289,7 @@ export function createCommaClientControlRegistry({
                       description:
                         "Send 1 to 50 distinct regular files, at most 1 GiB in total, to a peer from a successful scan within two minutes. The recipient gets them as one AirDrop request. Each path can be an absolute Mac file path or /drive/...; /drive uses Synch's existing local Drive mapping. Files must already be available locally. Copy Task VFS files into /drive with fs.copy_file first and allow Drive to sync. Requires the user's intended files and recipient. Use a UUID requestId and reuse it for the same API call. Returns immediately. Only a succeeded send operation confirms acknowledged delivery. No automatic retries.",
                       input: airDropSendInputSchema,
-                      usage: `comma call airdrop send --json '{"requestId":"<UUID>","peerId":"<peer ID>","paths":["/drive/photo.png","/drive/report.pdf"]}'`,
+                      usage: `tilde call airdrop send --json '{"requestId":"<UUID>","peerId":"<peer ID>","paths":["/drive/photo.png","/drive/report.pdf"]}'`,
                       handler: (input: unknown) =>
                         airDropResult(() =>
                           airdropSender.send(input as AirDropSendInput)
@@ -300,7 +300,7 @@ export function createCommaClientControlRegistry({
                       description:
                         "Query scan or send progress by operationId. Poll at most once every five seconds. Terminal states: succeeded, failed, cancelled, timed_out. Recent operations expire on sign-out or after 20 newer operations.",
                       input: z.object({ operationId: z.string().uuid() }).strict(),
-                      usage: `comma call airdrop operation --json '{"operationId":"<operationId>"}'`,
+                      usage: `tilde call airdrop operation --json '{"operationId":"<operationId>"}'`,
                       handler: (input: unknown) =>
                         airDropResult(() =>
                           airdropSender.operation(
@@ -313,7 +313,7 @@ export function createCommaClientControlRegistry({
                       description:
                         "Cancel the active scan or send. This cannot recall files already delivered. Check the recipient before retrying an unconfirmed transfer.",
                       input: z.object({ operationId: z.string().uuid() }).strict(),
-                      usage: `comma call airdrop cancel --json '{"operationId":"<operationId>"}'`,
+                      usage: `tilde call airdrop cancel --json '{"operationId":"<operationId>"}'`,
                       handler: (input: unknown) =>
                         airDropResult(() =>
                           airdropSender.cancel(
@@ -334,7 +334,7 @@ export function createCommaClientControlRegistry({
                     limit: z.number().int().min(1).max(100).default(50),
                   })
                   .strict(),
-                usage: `comma call airdrop files --json '{"receiverId":"<receiverId>","after":0}'`,
+                usage: `tilde call airdrop files --json '{"receiverId":"<receiverId>","after":0}'`,
                 handler: (input: unknown) => {
                   const args = input as {
                     receiverId: string;
@@ -364,7 +364,7 @@ export function createCommaClientControlRegistry({
                   })
                   .strict(),
                 usage:
-                  'comma call devices set-access --json \'{"workspaceId":"...","allow_operations":false}\'',
+                  'tilde call devices set-access --json \'{"workspaceId":"...","allow_operations":false}\'',
                 handler: (input: unknown) => {
                   const value = input as {
                     workspaceId: string;
@@ -388,7 +388,7 @@ export function createCommaClientControlRegistry({
           },
           id: "get",
           input: emptyInputSchema,
-          usage: `comma call global-settings get`,
+          usage: `tilde call global-settings get`,
         },
         {
           description:
@@ -396,18 +396,18 @@ export function createCommaClientControlRegistry({
             "keepAwakeWhenLidClosed keeps the user's Mac awake with the lid closed. " +
             "That drains the battery and can overheat a Mac in a bag, so turn it on " +
             "only when the user asks, and turn it off when that work ends. macOS runs " +
-            "it only after the user allows Comma in System Settings › General › Login " +
+            "it only after the user allows Tilde in System Settings › General › Login " +
             'Items. If the result has keepAwakeWhenLidClosedStatus "requires-approval", ' +
-            "tell the user to allow Comma there. Only the user can give that approval.",
+            "tell the user to allow Tilde there. Only the user can give that approval.",
           handler: (input) =>
             appPreferences.update(input as z.output<typeof appPreferencesPatchSchema>),
           id: "update",
           input: globalSettingsPatchSchema,
-          usage: `comma call global-settings update --json '{"showInDock":false}'`,
+          usage: `tilde call global-settings update --json '{"showInDock":false}'`,
         },
       ],
       description:
-        "Read or update Comma's global desktop settings through Electron Main.",
+        "Read or update Tilde's global desktop settings through Electron Main.",
       id: "global-settings",
     },
     {
@@ -417,36 +417,36 @@ export function createCommaClientControlRegistry({
             "Read Main's current language, appearance, and shortcut settings.",
           handler: async () =>
             (await appPreferences.state()).clientSettings ??
-            structuredClone(defaultCommaClientSettings),
+            structuredClone(defaultTildeClientSettings),
           id: "get",
           input: emptyInputSchema,
-          usage: `comma call client-settings get`,
+          usage: `tilde call client-settings get`,
         },
         {
           description:
-            "Update language, appearance, the Open Comma shortcut, or the complete application shortcut override map.",
+            "Update language, appearance, the Open Tilde shortcut, or the complete application shortcut override map.",
           handler: async (input) =>
             (
               await appPreferences.update({
                 clientSettings: input as z.output<
-                  typeof commaClientSettingsPatchSchema
+                  typeof tildeClientSettingsPatchSchema
                 >,
               })
-            ).clientSettings ?? structuredClone(defaultCommaClientSettings),
+            ).clientSettings ?? structuredClone(defaultTildeClientSettings),
           id: "update",
-          input: commaClientSettingsPatchSchema,
-          usage: `comma call client-settings update --json '{"appearance":{"theme":"dark"}}'`,
+          input: tildeClientSettingsPatchSchema,
+          usage: `tilde call client-settings update --json '{"appearance":{"theme":"dark"}}'`,
         },
       ],
       description:
-        "Read or update Comma's Main-owned language, appearance, and shortcuts.",
+        "Read or update Tilde's Main-owned language, appearance, and shortcuts.",
       id: "client-settings",
     },
     {
       apis: [
         {
           description:
-            "Open a real Comma in-app browser tab and return its stable tab id once its native page is ready.",
+            "Open a real Tilde in-app browser tab and return its stable tab id once its native page is ready.",
           handler: async (input) => ({
             target: await browser.openClientTab(
               input as z.output<typeof browserOpenTabInputSchema>
@@ -454,14 +454,14 @@ export function createCommaClientControlRegistry({
           }),
           id: "open-tab",
           input: browserOpenTabInputSchema,
-          usage: `comma call in-app-browser open-tab --json '{"url":"https://example.com/"}'`,
+          usage: `tilde call in-app-browser open-tab --json '{"url":"https://example.com/"}'`,
         },
         {
           description: "List live in-app browser tabs and their stable tab ids.",
           handler: () => ({ targets: browser.listClientTargets() }),
           id: "list-targets",
           input: emptyInputSchema,
-          usage: `comma call in-app-browser list-targets`,
+          usage: `tilde call in-app-browser list-targets`,
         },
         ...browserAgentApis(browser),
         {
@@ -474,7 +474,7 @@ export function createCommaClientControlRegistry({
           }),
           id: "send-cdp-command",
           input: cdpInputSchema,
-          usage: `comma call in-app-browser send-cdp-command --json '{"tabId":"...","method":"Runtime.evaluate","params":{"expression":"document.title"}}'`,
+          usage: `tilde call in-app-browser send-cdp-command --json '{"tabId":"...","method":"Runtime.evaluate","params":{"expression":"document.title"}}'`,
         },
         {
           description:
@@ -487,11 +487,11 @@ export function createCommaClientControlRegistry({
             ),
           id: "capture-screenshot",
           input: browserTabInputSchema,
-          usage: `comma call in-app-browser capture-screenshot --json '{"tabId":"..."}'`,
+          usage: `tilde call in-app-browser capture-screenshot --json '{"tabId":"..."}'`,
         },
       ],
       description:
-        "Open, inspect, and control Comma's retained in-app browser tabs by stable tab id.",
+        "Open, inspect, and control Tilde's retained in-app browser tabs by stable tab id.",
       id: "in-app-browser",
     },
   ]);
@@ -531,7 +531,7 @@ const browserAgentUsages: Record<BrowserAgentOperation, string> = {
   dialog: `{"tabId":"...","action":"accept"}`,
 };
 
-// Every agent command answers with a result, failures included: the comma
+// Every agent command answers with a result, failures included: the tilde
 // CLI hides HTTP error bodies, and the agent needs the reason to continue.
 function browserAgentApis(browser: ClientControlBrowser): ApiDeclaration[] {
   return (Object.keys(browserAgentInputSchemas) as BrowserAgentOperation[]).map(
@@ -553,7 +553,7 @@ function browserAgentApis(browser: ClientControlBrowser): ApiDeclaration[] {
       id: op,
       input: browserAgentInputSchemas[op],
       invalidInputResult: true,
-      usage: `comma call in-app-browser ${op} --json '${browserAgentUsages[op]}'`,
+      usage: `tilde call in-app-browser ${op} --json '${browserAgentUsages[op]}'`,
     })
   );
 }
@@ -567,7 +567,7 @@ class ClientControlError extends Error {
   }
 }
 
-// Preserve actionable local errors for the comma CLI, which hides HTTP error bodies.
+// Preserve actionable local errors for the tilde CLI, which hides HTTP error bodies.
 async function airDropResult(operation: () => unknown) {
   try {
     return await operation();
@@ -602,7 +602,7 @@ export class ClientControlApiServer {
     token,
     mcpServers = {},
   }: {
-    registry: CommaClientControlRegistry;
+    registry: TildeClientControlRegistry;
     token: string;
     mcpServers?: Record<string, ClientControlMcpServer>;
   }) {
@@ -655,7 +655,7 @@ export class ClientControlApiServer {
 async function handleRequest(
   request: IncomingMessage,
   response: ServerResponse,
-  registry: CommaClientControlRegistry,
+  registry: TildeClientControlRegistry,
   token: string,
   mcpServers: Record<string, ClientControlMcpServer>
 ) {

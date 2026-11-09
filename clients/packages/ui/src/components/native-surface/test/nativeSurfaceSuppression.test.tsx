@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { act, render } from "@comma/test-utils/render";
+import { act, render } from "@tilde/test-utils/render";
 import { NativeSurfaceSuppressor } from "../NativeSurfaceSuppressor";
 import {
   claimNativeSurfaceSuppression,

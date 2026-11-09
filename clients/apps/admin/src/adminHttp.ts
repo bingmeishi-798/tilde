@@ -1,10 +1,10 @@
-// Every request Comma Admin makes goes through `AdminFetch.send`: one wrapper around Effect's fetch client, with the
+// Every request Tilde Admin makes goes through `AdminFetch.send`: one wrapper around Effect's fetch client, with the
 // session Cookie (`credentials: "include"`) and no tracing headers (the API's CORS policy does not allow them). An
 // interrupted request aborts its fetch. The answer comes back read: its status and its JSON body (`undefined` when the
 // body is not JSON). A request that got no answer fails `AdminNetworkError`.
 import { Context, Data, Effect, Layer } from "effect";
 import { FetchHttpClient, HttpBody, HttpClient, HttpClientRequest } from "effect/http";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** Where the Admin API is: the build injects it (runtime.ts). */
 export class AdminConfig extends Context.Service<
@@ -53,7 +53,7 @@ export interface HttpSend {
   readonly body?: unknown;
   readonly headers: Readonly<Record<string, string>>;
   readonly method: "GET" | "PATCH" | "POST" | "PUT";
-  /** A path under the API base URL, such as `/v1/comma/admin/users`. */
+  /** A path under the API base URL, such as `/v1/tilde/admin/users`. */
   readonly path: string;
 }
 

@@ -197,7 +197,7 @@ defmodule AlertRouter.LifecycleDeliveryTest do
     assert List.last(notifications).body["text"] =~ "<!channel> P0"
 
     assert Jason.encode!(List.last(notifications).body) =~
-             "https://comma-test.slack.com/archives/"
+             "https://tilde-test.slack.com/archives/"
 
     assert List.last(requests).path == "/api/conversations.history"
     assert {:ok, %{disposition: :duplicate}} = AlertRouter.ingest(escalation, route_mode: :live)
@@ -635,16 +635,16 @@ defmodule AlertRouter.LifecycleDeliveryTest do
     assert is_binary(firing_thread.body["thread_ts"])
   end
 
-  test "GKE OOM push reaches the alert channel once without claiming recovery or Comma attribution" do
+  test "GKE OOM push reaches the alert channel once without claiming recovery or Tilde attribution" do
     previous_mode = SystemsRuntime.fetch_env!(:alert_router, :mode)
     SystemsRuntime.put_env(:alert_router, :mode, :live)
     on_exit(fn -> SystemsRuntime.put_env(:alert_router, :mode, previous_mode) end)
 
     labels = %{
-      "comma_policy_id" => "gke_oom_kill",
-      "comma_priority" => "p2",
-      "comma_domain" => "capacity",
-      "managed_by" => "comma_alerting",
+      "tilde_policy_id" => "gke_oom_kill",
+      "tilde_priority" => "p2",
+      "tilde_domain" => "capacity",
+      "managed_by" => "tilde_alerting",
       "policy_version" => "v1",
       "environment" => "staging",
       "service" => "gke"
@@ -831,7 +831,7 @@ defmodule AlertRouter.LifecycleDeliveryTest do
     attrs =
       firing
       |> Map.from_struct()
-      |> Map.put(:policy_identity, ["gcp_monitoring", "comma_rfc11", "workload_unavailable"])
+      |> Map.put(:policy_identity, ["gcp_monitoring", "tilde_rfc11", "workload_unavailable"])
       |> put_in([:evidence_values, "observed"], "9.1%")
 
     assert {:ok, conflicting_identity} = AlertRouter.CanonicalEvent.build(attrs)
@@ -1623,7 +1623,7 @@ defmodule AlertRouter.LifecycleDeliveryTest do
     assert incident.delivery_state == "posted"
 
     assert [root, timeline] = AlertRouter.MockSlackAPI.requests()
-    assert Jason.encode!(root.body["blocks"]) =~ "Comma staging 部署失败"
+    assert Jason.encode!(root.body["blocks"]) =~ "Tilde staging 部署失败"
     assert Jason.encode!(root.body["blocks"]) =~ "failure"
     assert Jason.encode!(timeline.body["blocks"]) =~ "失败或取消"
 

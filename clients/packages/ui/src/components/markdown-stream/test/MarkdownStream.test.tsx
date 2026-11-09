@@ -38,7 +38,7 @@ vi.mock("../shikiHighlightWorkerClient", () => ({
   ),
 }));
 
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import { StrictMode } from "react";
 import { componentsDark } from "../../../tokens/colors";
 import { ChevronDownSmallIcon, ChevronTopSmallIcon } from "../../icons";
@@ -47,7 +47,7 @@ import {
   MarkdownStream,
   MarkdownStreamLinkDecoratorContext,
 } from "../MarkdownStream";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 // Icons render in raw mode (paths only, no <mask id>), so glyph identity is
 // asserted by comparing against a reference render of the icon component.
@@ -77,7 +77,7 @@ const decoratedLinkStream = (final: boolean) => (
     )}
   >
     <MarkdownStream
-      content="See [docs](https://comma.ai/docs)."
+      content="See [docs](https://tilde.ai/docs)."
       final={final}
       streamId="markdown-stream-streaming-link-test"
     />
@@ -170,19 +170,19 @@ describe("MarkdownStream", () => {
   it("keeps linked image previews inside one navigable link", () => {
     const { container, rerender } = render(
       <MarkdownStream
-        content="[![Diagram](/diagram.png)](https://comma.ai/docs)"
+        content="[![Diagram](/diagram.png)](https://tilde.ai/docs)"
         streamId="linked-image"
       />
     );
     const image = screen.getByAltText("Diagram");
     const anchor = image.closest("a");
-    expect(anchor).toHaveAttribute("href", "https://comma.ai/docs");
+    expect(anchor).toHaveAttribute("href", "https://tilde.ai/docs");
     expect(container.querySelectorAll("a")).toHaveLength(1);
     expect(container.querySelector("a a")).toBeNull();
 
     rerender(
       <MarkdownStream
-        content="[![Diagram](/diagram.png)](https://comma.ai/docs)\n\nMore text."
+        content="[![Diagram](/diagram.png)](https://tilde.ai/docs)\n\nMore text."
         final
         streamId="linked-image"
       />
@@ -221,13 +221,13 @@ describe("MarkdownStream", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders markdown with Comma-owned text, links, table, and code block header", () => {
+  it("renders markdown with Tilde-owned text, links, table, and code block header", () => {
     render(
       <MarkdownStream
         content={[
           "# Release notes",
           "",
-          "Use **Comma** with [docs](https://comma.ai).",
+          "Use **Tilde** with [docs](https://tilde.ai).",
           "",
           "| Feature | Status |",
           "| --- | --- |",
@@ -245,7 +245,7 @@ describe("MarkdownStream", () => {
     expect(screen.getByRole("heading", { name: "Release notes" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "docs" })).toHaveAttribute(
       "href",
-      "https://comma.ai"
+      "https://tilde.ai"
     );
     expect(screen.getByText("Streaming")).toBeInTheDocument();
     expect(screen.getByText("Ready")).toBeInTheDocument();
@@ -256,14 +256,14 @@ describe("MarkdownStream", () => {
   it("renders plain anchors when no link decorator is provided", () => {
     const { container } = render(
       <MarkdownStream
-        content="See [docs](https://comma.ai/docs), [Inbox](/inbox) and [top](#top)."
+        content="See [docs](https://tilde.ai/docs), [Inbox](/inbox) and [top](#top)."
         final
         streamId="markdown-stream-undecorated-link-test"
       />
     );
 
     const docs = screen.getByRole("link", { name: "docs" });
-    expect(docs).toHaveAttribute("href", "https://comma.ai/docs");
+    expect(docs).toHaveAttribute("href", "https://tilde.ai/docs");
     expect(docs).toHaveAttribute("target", "_blank");
     expect(screen.getByRole("link", { name: "Inbox" })).toHaveAttribute(
       "href",
@@ -283,7 +283,7 @@ describe("MarkdownStream", () => {
         )}
       >
         <MarkdownStream
-          content="See [docs](https://comma.ai/docs), [Inbox](/inbox) and [top](#top)."
+          content="See [docs](https://tilde.ai/docs), [Inbox](/inbox) and [top](#top)."
           final
           streamId="markdown-stream-decorated-link-test"
         />
@@ -291,10 +291,10 @@ describe("MarkdownStream", () => {
     );
 
     // The decorator receives the exact anchor MarkdownStream renders today.
-    const wrapper = screen.getByTestId("decorated:https://comma.ai/docs");
+    const wrapper = screen.getByTestId("decorated:https://tilde.ai/docs");
     const docs = screen.getByRole("link", { name: "docs" });
     expect(wrapper).toContainElement(docs);
-    expect(docs).toHaveAttribute("href", "https://comma.ai/docs");
+    expect(docs).toHaveAttribute("href", "https://tilde.ai/docs");
     expect(docs).toHaveAttribute("target", "_blank");
     expect(docs).toHaveAttribute("rel", "noopener noreferrer");
     expect(docs).toHaveClass("markdown-stream-link");
@@ -313,7 +313,7 @@ describe("MarkdownStream", () => {
 
     // While streaming the anchor renders bare: the decorator must never
     // observe a possibly-truncated href, and the anchor keeps one identity.
-    const streamingAnchor = container.querySelector('a[href="https://comma.ai/docs"]');
+    const streamingAnchor = container.querySelector('a[href="https://tilde.ai/docs"]');
     expect(streamingAnchor).not.toBeNull();
     expect(streamingAnchor?.closest("[data-decorated-href]")).toBeNull();
     expect(container.querySelector("[data-decorated-href]")).toBeNull();
@@ -321,8 +321,8 @@ describe("MarkdownStream", () => {
     rerender(decoratedLinkStream(true));
 
     const finalAnchor = screen.getByRole("link", { name: "docs" });
-    expect(finalAnchor).toHaveAttribute("href", "https://comma.ai/docs");
-    expect(screen.getByTestId("decorated:https://comma.ai/docs")).toContainElement(
+    expect(finalAnchor).toHaveAttribute("href", "https://tilde.ai/docs");
+    expect(screen.getByTestId("decorated:https://tilde.ai/docs")).toContainElement(
       finalAnchor
     );
   });
@@ -358,19 +358,19 @@ describe("MarkdownStream", () => {
     expect(container.innerHTML).not.toContain("element-1</");
   });
 
-  it("keeps an unregistered comma-inline tag inert as literal text", () => {
+  it("keeps an unregistered tilde-inline tag inert as literal text", () => {
     const { container } = render(
       <MarkdownStream
-        content={'Untrusted <comma-inline data-key="element-1"></comma-inline> text.'}
+        content={'Untrusted <tilde-inline data-key="element-1"></tilde-inline> text.'}
         final
         streamId="markdown-stream-untrusted-inline-element-test"
       />
     );
 
     expect(container).toHaveTextContent(
-      'Untrusted <comma-inline data-key="element-1"></comma-inline> text.'
+      'Untrusted <tilde-inline data-key="element-1"></tilde-inline> text.'
     );
-    expect(container.querySelector("comma-inline")).toBeNull();
+    expect(container.querySelector("tilde-inline")).toBeNull();
   });
 
   it("exposes stable Codex styling hooks for prose blocks", () => {
@@ -817,7 +817,7 @@ describe("MarkdownStream", () => {
     ).toBeInTheDocument();
   });
 
-  it("uses Comma dark tokens for Mermaid connectors and arrow markers", async () => {
+  it("uses Tilde dark tokens for Mermaid connectors and arrow markers", async () => {
     const mermaidModule = await import("mermaid");
     const mermaidRender = vi.mocked(mermaidModule.default.render);
     mermaidRender.mockClear();
@@ -1477,7 +1477,7 @@ describe("MarkdownStream", () => {
     const content = [
       "# Heading",
       "",
-      "Read [the docs](https://comma.ai).",
+      "Read [the docs](https://tilde.ai).",
       "",
       "- List item",
       "",
@@ -1510,7 +1510,7 @@ describe("MarkdownStream", () => {
     await finishCompleteBlur(content.length);
 
     expect(screen.getByRole("heading", { name: "Heading" })).toBeInTheDocument();
-    expect(container.querySelector('a[href="https://comma.ai"]')).toHaveTextContent(
+    expect(container.querySelector('a[href="https://tilde.ai"]')).toHaveTextContent(
       "the docs"
     );
     expect(container.textContent).toContain("List item");
@@ -1563,7 +1563,7 @@ describe("MarkdownStream", () => {
   it("does not replay complete blur when markdown syntax resolves into inline nodes", async () => {
     const { container, rerender } = render(
       <MarkdownStream
-        content="Comma renders _emphasis"
+        content="Tilde renders _emphasis"
         ensureBlurAnimation
         final={false}
         smoothStreaming={false}
@@ -1571,11 +1571,11 @@ describe("MarkdownStream", () => {
       />
     );
 
-    await finishCompleteBlur("Comma renders _emphasis".length);
+    await finishCompleteBlur("Tilde renders _emphasis".length);
 
     rerender(
       <MarkdownStream
-        content="Comma renders _emphasis_"
+        content="Tilde renders _emphasis_"
         ensureBlurAnimation
         final={false}
         smoothStreaming={false}
@@ -1583,7 +1583,7 @@ describe("MarkdownStream", () => {
       />
     );
 
-    await finishCompleteBlur("Comma renders _emphasis_".length);
+    await finishCompleteBlur("Tilde renders _emphasis_".length);
 
     expect(container.querySelector("em")).toHaveTextContent("emphasis");
     expect(container.querySelector("em .markdown-stream-char-enter")).toBeNull();
@@ -1623,7 +1623,7 @@ describe("MarkdownStream", () => {
   it("does not replay complete blur when settled text resolves into highlight", async () => {
     const { container, rerender } = render(
       <MarkdownStream
-        content="Comma renders ==highlighted text"
+        content="Tilde renders ==highlighted text"
         ensureBlurAnimation
         final={false}
         smoothStreaming={false}
@@ -1631,13 +1631,13 @@ describe("MarkdownStream", () => {
       />
     );
 
-    await finishCompleteBlur("Comma renders ==highlighted text".length);
+    await finishCompleteBlur("Tilde renders ==highlighted text".length);
 
     expect(container.textContent).toContain("highlighted text");
 
     rerender(
       <MarkdownStream
-        content="Comma renders ==highlighted text=="
+        content="Tilde renders ==highlighted text=="
         ensureBlurAnimation
         final={false}
         smoothStreaming={false}
@@ -1645,14 +1645,14 @@ describe("MarkdownStream", () => {
       />
     );
 
-    await finishCompleteBlur("Comma renders ==highlighted text==".length);
+    await finishCompleteBlur("Tilde renders ==highlighted text==".length);
 
     expect(container.querySelector("mark")).toHaveTextContent("highlighted text");
     expect(container.querySelector("mark .markdown-stream-char-enter")).toBeNull();
   });
 
   it("keeps text decoration targets for complete blur inline nodes", async () => {
-    const content = "Comma renders ~~deleted text~~ and ++inserted text++.";
+    const content = "Tilde renders ~~deleted text~~ and ++inserted text++.";
     const { container } = render(
       <MarkdownStream
         blurAnimation={{
@@ -1689,7 +1689,7 @@ describe("MarkdownStream", () => {
   });
 
   it("keeps complete blur word runs atomic while preserving normal space breaks", async () => {
-    const content = "Comma renders ~~deleted text~~ before wrapping.";
+    const content = "Tilde renders ~~deleted text~~ before wrapping.";
     const { container } = render(
       <MarkdownStream
         content={content}
@@ -1713,7 +1713,7 @@ describe("MarkdownStream", () => {
   });
 
   it("does not split a word when complete blur trims the active tail window", async () => {
-    const content = "Comma renders antidisestablishmentarianism";
+    const content = "Tilde renders antidisestablishmentarianism";
     const { container } = render(
       <MarkdownStream
         content={content}
@@ -2306,7 +2306,7 @@ describe("MarkdownStream", () => {
           characterDelayMs: 18,
           durationMs: 20,
         }}
-        content="Comma renders _emphasis_, **strong text**"
+        content="Tilde renders _emphasis_, **strong text**"
         ensureBlurAnimation
         final={false}
         smoothStreaming={false}

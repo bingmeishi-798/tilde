@@ -34,10 +34,10 @@ defmodule SalixIM.TelegramTaskTopics do
   def append(connect, content, metadata, source_id, opts) do
     topic = to_string(metadata["message_thread_id"] || "")
 
-    # Telegram addresses survive a Comma reconnect or Workspace switch. Resolve
+    # Telegram addresses survive a Tilde reconnect or Workspace switch. Resolve
     # the provider address before checking its connection owner, so an old Task
     # topic cannot become a fresh Router request in another Workspace.
-    if connect["managed_by"] == "comma_product" and topic != "" do
+    if connect["managed_by"] == "tilde_product" and topic != "" do
       key =
         Keys.ctl_im_telegram_topic_route(
           connect["bot_user_id"],
@@ -187,7 +187,7 @@ defmodule SalixIM.TelegramTaskTopics do
     name = String.trim(task["title"] || "")
 
     if name == "",
-      do: "Comma Task",
+      do: "Tilde Task",
       else: name |> String.codepoints() |> Enum.take(128) |> Enum.join()
   end
 
@@ -199,7 +199,7 @@ defmodule SalixIM.TelegramTaskTopics do
              "telegram"
            ),
          true <-
-           current["managed_by"] == "comma_product" and
+           current["managed_by"] == "tilde_product" and
              current["managed_peer_id"] not in [nil, ""] do
       {:ok, current}
     else

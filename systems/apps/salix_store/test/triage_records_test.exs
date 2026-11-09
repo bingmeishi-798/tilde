@@ -382,7 +382,7 @@ defmodule SalixStore.TriageRecordsTest do
   end
 
   @worker_expression %{
-    "schema" => "comma.triage-expression-context.v1",
+    "schema" => "tilde.triage-expression-context.v1",
     "mode" => "project",
     "allow_reactions" => true,
     "allowed_emojis" => ["party_parrot"],
@@ -563,7 +563,7 @@ defmodule SalixStore.TriageRecordsTest do
 
   test "intent settlement is a separate append-only exact record" do
     settlement = %{
-      "schema" => "comma.slack-intent-settlement.v1",
+      "schema" => "tilde.slack-intent-settlement.v1",
       "connect_id" => "connect-a",
       "event_id" => "event-without-principal",
       "reason" => "missing_actor_id",
@@ -593,7 +593,7 @@ defmodule SalixStore.TriageRecordsTest do
       fence_key: fence_key,
       expected_etag: "pg:1",
       fence: %{
-        "schema" => "comma.triage-bucket-fence.v1",
+        "schema" => "tilde.triage-bucket-fence.v1",
         "run_id" => run_id,
         "terminal" => %{"status" => "replied"}
       },
@@ -601,13 +601,13 @@ defmodule SalixStore.TriageRecordsTest do
       run: run(run_id),
       replay_key: replay_key,
       replay: %{
-        "schema" => "comma.triage-replay.v1",
+        "schema" => "tilde.triage-replay.v1",
         "run_id" => run_id,
         "ledger_ref" => "triage-record://" <> run_key,
         "run_sha256" => String.duplicate("a", 64)
       },
       obligation: %{
-        "schema" => "comma.triage-projection-obligation.v1",
+        "schema" => "tilde.triage-projection-obligation.v1",
         "namespace" => namespace,
         "fence_key" => fence_key,
         "run_id" => run_id,
@@ -621,7 +621,7 @@ defmodule SalixStore.TriageRecordsTest do
 
   defp product_obligation(commit, namespace) do
     %{
-      "schema" => "comma.triage-product-obligation.v1",
+      "schema" => "tilde.triage-product-obligation.v1",
       "obligation_id" => "triage-product-" <> String.duplicate("a", 64),
       "namespace" => namespace,
       "fence_key" => commit.fence_key,
@@ -672,7 +672,7 @@ defmodule SalixStore.TriageRecordsTest do
     key = "ctl/im/receipts/slack/#{connect_id}/#{event_id}.json"
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => connect_id,
       "event_id" => event_id,
       "connect_generation" => generation,
@@ -726,7 +726,7 @@ defmodule SalixStore.TriageRecordsTest do
 
   defp bucket(scope, generation) do
     %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => generation,
       "open_first_at" => nil,
@@ -739,7 +739,7 @@ defmodule SalixStore.TriageRecordsTest do
 
   defp run(run_id) do
     %{
-      "schema" => "comma.triage-run.v1",
+      "schema" => "tilde.triage-run.v1",
       "run_id" => run_id,
       "authoritative" => true,
       "created_at" => 1,

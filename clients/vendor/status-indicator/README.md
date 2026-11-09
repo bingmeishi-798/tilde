@@ -26,7 +26,7 @@ transport to GitHub.
 2. Replace `status-indicator.js`, `LICENSE` and `UPSTREAM-README.md`; update the
    commit above.
 3. Run `pnpm install` at the repository root to refresh the lockfile.
-4. Run the `@comma/ui` status-indicator tests and the `status-indicator` e2e
+4. Run the `@tilde/ui` status-indicator tests and the `status-indicator` e2e
    spec before committing.
 
 Do not edit `status-indicator.js`: it is upstream source, and the status

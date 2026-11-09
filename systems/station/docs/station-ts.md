@@ -70,7 +70,7 @@ launchd / 桌面 app
 - 数据目录：`mesh/secret.key`、`mesh/cloud.json`（字段和权限）、`config.json`（保留未知字段，0600）、`stillfail.db`、`slack-names.json`、`sessions/`、`jobs/`、`thumbs/`、`uploads/`、`archive/`、`remote/`。
 - `stillfail.db` 的 `user_version` 是 12。station 拒绝打开别的版本。
 - mesh：ALPN（`stillfail/admin/1`，含旧名 `ember/admin/1`）、首个流的 credential/续期、请求头行格式、关闭码、mDNS 两个名字、DHT、keeper、peer 协议。
-- cloud：still.fail cloud 的 `/v1/stations/enroll|connect|notify`、`/v1/feedback`、`/v1/feedback/fixed`、`/v1/telemetry/traces`，Comma 控制面的 `/v1/comma/stations/enroll|connect|notify`，以及它们的签名和头。
+- cloud：still.fail cloud 的 `/v1/stations/enroll|connect|notify`、`/v1/feedback`、`/v1/feedback/fixed`、`/v1/telemetry/traces`，Tilde 控制面的 `/v1/tilde/stations/enroll|connect|notify`，以及它们的签名和头。
 - admin API：全部路由与字段（含给老客户端留的 `decision`、`declared` 旧词、`footprint`、`follows`）、幂等、语言头。
 - MCP：全部工具名和参数、旧写法。
 - 本地管理接口：`run/local-admin.sock`（Windows：`\\.\pipe\stillfail-local-admin-<hash>`）、`run/local-admin.address`、`local-admin.token`（0600）、`/local/accounts` 的路由和视图（RFC43 §3.3）。

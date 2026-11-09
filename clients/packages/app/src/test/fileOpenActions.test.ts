@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { getNativeBridge } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import type { CallFn } from "@comma/core-client";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import type { CallFn } from "@tilde/core-client";
 import {
   createFileOpenInAction,
   createResolvedFileOpenInAction,

@@ -2,8 +2,8 @@ defmodule SalixStore.Stations.Credential do
   @moduledoc """
   The member credential (contract §4): a compact EdDSA JWS that stations verify
   offline with the presence `grant_keys`, exactly as still.fail's
-  `station/src/mesh/credential.ts` does with `iss = "comma"` and
-  `typ = "comma-member+jwt"`. It binds the account, the Group (`ws`: the
+  `station/src/mesh/credential.ts` does with `iss = "tilde"` and
+  `typ = "tilde-member+jwt"`. It binds the account, the Group (`ws`: the
   workspace id the Group's stations are told), the role, the client's iroh
   key and the session that asked for it, so ending that session revokes it.
   It never outlives that session: `exp` is capped at the session's expiry.
@@ -11,8 +11,8 @@ defmodule SalixStore.Stations.Credential do
 
   alias SalixStore.Stations.SigningKeys
 
-  @issuer "comma"
-  @type_header "comma-member+jwt"
+  @issuer "tilde"
+  @type_header "tilde-member+jwt"
   @ttl_seconds 30 * 24 * 60 * 60
 
   def issuer, do: @issuer

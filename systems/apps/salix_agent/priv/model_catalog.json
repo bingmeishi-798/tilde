@@ -356,7 +356,8 @@
    "protocols": [
     "chat_completions",
     "responses",
-    "anthropic"
+    "anthropic",
+    "audio_transcriptions"
    ],
    "endpoint_required": true
   }

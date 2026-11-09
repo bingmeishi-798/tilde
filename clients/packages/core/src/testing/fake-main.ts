@@ -1,15 +1,15 @@
 // Electron's Main as the core's session lifecycle sees it, in memory: the credential store (an active credential and
 // the queue of credentials to revoke), the bearers it keeps out of the core (it attaches the one a request names, and
 // takes any bearer out of an answer, keeping it and answering a reference), its gate (what the core told it last, and
-// whether a request for a lease would be let through), and its Google window. The server behind it is a FakeCommaApi
+// whether a request for a lease would be let through), and its Google window. The server behind it is a FakeTildeApi
 // whose handlers see the bearer as the real server would (`authorization: Bearer …`). A test makes a store write
 // fail, or not commit, with `failNext`.
-import { HostError, fromUtf8, toJsonBytes } from "@comma/core-kernel";
+import { HostError, fromUtf8, toJsonBytes } from "@tilde/core-kernel";
 import {
   sessionProductLease,
   type SessionCleanup,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { Effect } from "effect";
 import type {
   ApiResponse,
@@ -23,7 +23,7 @@ import type {
   SessionAuthorityResume,
   SessionLease,
 } from "../host.ts";
-import { type FakeCommaApi, type FakeHost, json, NO_LEASE } from "./index.ts";
+import { type FakeTildeApi, type FakeHost, json, NO_LEASE } from "./index.ts";
 
 /** A credential as Main keeps it: the bearer, and whose it is. */
 export interface StoredCredential {
@@ -39,7 +39,7 @@ type ChangeKind = BearerVaultChange["kind"] | "read";
 
 export class FakeMain {
   readonly host: FakeHost;
-  readonly api: FakeCommaApi;
+  readonly api: FakeTildeApi;
   readonly origin: string;
   active: StoredCredential | null = null;
   pending: StoredCredential[] = [];
@@ -91,7 +91,7 @@ export class FakeMain {
   ) {
     this.host = host;
     this.api = host.api;
-    this.origin = options.origin ?? "https://api.comma.test";
+    this.origin = options.origin ?? "https://api.tilde.test";
     const ports: BearerSessionPorts = {
       apiOrigin: this.origin,
       clientPlatform: options.clientPlatform ?? "macos",
@@ -204,7 +204,7 @@ export class FakeMain {
         path: request.path,
         headers: [
           ...request.headers,
-          ["x-comma-session-transport", "bearer"],
+          ["x-tilde-session-transport", "bearer"],
           ...(credential
             ? ([["authorization", `Bearer ${credential.token}`]] as [string, string][])
             : []),

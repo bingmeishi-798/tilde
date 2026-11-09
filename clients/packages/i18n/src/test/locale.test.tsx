@@ -2,19 +2,19 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatNumber,
-  initializeCommaI18n,
-  legacyCommaLocaleStorageKey,
+  initializeTildeI18n,
+  legacyTildeLocaleStorageKey,
   messages,
-  readLegacyCommaLocalePreference,
+  readLegacyTildeLocalePreference,
   resolveLocale,
   resolveLocalePreference,
   taskActivityLabel,
 } from "../index";
-import { CommaI18nProvider, useCommaI18n, useCommaMessages } from "../react";
+import { TildeI18nProvider, useTildeI18n, useTildeMessages } from "../react";
 
 function LocaleProbe() {
-  const { locale, localePreference, setLocalePreference } = useCommaI18n();
-  const localizedMessages = useCommaMessages();
+  const { locale, localePreference, setLocalePreference } = useTildeI18n();
+  const localizedMessages = useTildeMessages();
   return (
     <>
       <span>
@@ -28,7 +28,7 @@ function LocaleProbe() {
 }
 
 afterEach(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
   localStorage.clear();
 });
 
@@ -59,7 +59,7 @@ describe("resolveLocale", () => {
   });
 });
 
-describe("initializeCommaI18n", () => {
+describe("initializeTildeI18n", () => {
   it.each(
     [
       {
@@ -76,17 +76,17 @@ describe("initializeCommaI18n", () => {
       },
     ].map((row) => [row.name, row] as [string, typeof row])
   )("%s", (_name, { language, expected, inbox }) => {
-    expect(initializeCommaI18n([language])).toBe(expected);
+    expect(initializeTildeI18n([language])).toBe(expected);
     expect(document.documentElement.lang).toBe(expected);
     expect(messages.nav_inbox()).toBe(inbox);
   });
 
   it("leaves an unchanged document language untouched", () => {
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     const writes: MutationRecord[] = [];
     const observer = new MutationObserver((records) => writes.push(...records));
     observer.observe(document.documentElement, { attributeFilter: ["lang"] });
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     writes.push(...observer.takeRecords());
     observer.disconnect();
     expect(writes).toHaveLength(0);
@@ -94,20 +94,20 @@ describe("initializeCommaI18n", () => {
 
   it("keeps the page's own document language when asked to", () => {
     document.documentElement.lang = "ja";
-    expect(initializeCommaI18n(["en"], { documentLanguage: false })).toBe("en");
+    expect(initializeTildeI18n(["en"], { documentLanguage: false })).toBe("en");
     expect(document.documentElement.lang).toBe("ja");
     expect(messages.nav_inbox()).toBe("Inbox");
     render(
-      <CommaI18nProvider documentLanguage={false} locale="zh-CN">
+      <TildeI18nProvider documentLanguage={false} locale="zh-CN">
         <LocaleProbe />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(screen.getByText(/^zh-CN:/)).toBeTruthy();
     expect(document.documentElement.lang).toBe("ja");
   });
 
   it("formats count-sensitive messages in both locales", () => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     expect(messages.tasks_filter_task_count({ count: 1, formattedCount: "1" })).toBe(
       "1 task"
     );
@@ -121,7 +121,7 @@ describe("initializeCommaI18n", () => {
       })
     ).toBe("10,000 tasks");
 
-    initializeCommaI18n(["zh-CN"]);
+    initializeTildeI18n(["zh-CN"]);
     expect(messages.tasks_filter_task_count({ count: 1, formattedCount: "1" })).toBe(
       "1 个任务"
     );
@@ -145,25 +145,25 @@ describe("initializeCommaI18n", () => {
 
 describe("locale preferences", () => {
   it("reads an explicit locale from the legacy migration key", () => {
-    expect(readLegacyCommaLocalePreference()).toBe("system");
+    expect(readLegacyTildeLocalePreference()).toBe("system");
 
-    localStorage.setItem(legacyCommaLocaleStorageKey, "zh-CN");
-    expect(readLegacyCommaLocalePreference()).toBe("zh-CN");
+    localStorage.setItem(legacyTildeLocaleStorageKey, "zh-CN");
+    expect(readLegacyTildeLocalePreference()).toBe("zh-CN");
     expect(resolveLocalePreference("zh-CN")).toBe("zh-CN");
   });
 
   it("ignores an unsupported stored locale", () => {
-    localStorage.setItem(legacyCommaLocaleStorageKey, "fr");
-    expect(readLegacyCommaLocalePreference()).toBe("system");
+    localStorage.setItem(legacyTildeLocaleStorageKey, "fr");
+    expect(readLegacyTildeLocalePreference()).toBe("system");
   });
 });
 
-describe("CommaI18nProvider", () => {
+describe("TildeI18nProvider", () => {
   it("owns the generated locale for standalone renderer roots", () => {
     render(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <LocaleProbe />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(screen.getByText("zh-CN:zh-CN:设置")).toBeTruthy();
@@ -172,16 +172,16 @@ describe("CommaI18nProvider", () => {
 
   it("updates the generated locale when the renderer locale changes", () => {
     const view = render(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <LocaleProbe />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     expect(screen.getByText("en:en:Settings")).toBeTruthy();
 
     view.rerender(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <LocaleProbe />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(screen.getByText("zh-CN:zh-CN:设置")).toBeTruthy();
@@ -190,16 +190,16 @@ describe("CommaI18nProvider", () => {
 
   it("updates an uncontrolled renderer locale in memory", async () => {
     render(
-      <CommaI18nProvider>
+      <TildeI18nProvider>
         <LocaleProbe />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
 
     expect(screen.getByText("en:system:Settings")).toBeTruthy();
     screen.getByRole("button", { name: "中文" }).click();
 
     expect(await screen.findByText("zh-CN:zh-CN:设置")).toBeTruthy();
-    expect(localStorage.getItem(legacyCommaLocaleStorageKey)).toBeNull();
+    expect(localStorage.getItem(legacyTildeLocaleStorageKey)).toBeNull();
     expect(document.documentElement.lang).toBe("zh-CN");
   });
 });

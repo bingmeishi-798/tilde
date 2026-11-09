@@ -1,4 +1,4 @@
-import { useTopic, type TaskConversationValue } from "@comma/core-client";
+import { useTopic, type TaskConversationValue } from "@tilde/core-client";
 import { useRef } from "react";
 import { normalizeUnixTimestampMs } from "./normalizeUnixTimestampMs";
 

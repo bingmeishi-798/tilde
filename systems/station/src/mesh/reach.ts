@@ -1,5 +1,5 @@
 // Where the station's endpoint may be reached (its home relay, its direct addresses), kept in memory as it changes:
-// the presence socket tells the control plane (cloud/presence.ts), and Comma gives it to the workspace's stations and
+// the presence socket tells the control plane (cloud/presence.ts), and Tilde gives it to the workspace's stations and
 // members as hints for dialing. iroh still authenticates the station by its key, whatever address was dialed.
 import { Effect } from "effect";
 import type { Cloud } from "../cloud/state.ts";

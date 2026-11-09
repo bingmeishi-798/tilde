@@ -4,8 +4,8 @@ FROM ${GO_IMAGE} AS builder
 
 WORKDIR /src
 COPY systems/runtime-images/go.mod ./go.mod
-COPY systems/runtime-images/cmd/comma-shell-runtime ./cmd/comma-shell-runtime
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /out/comma-shell-runtime ./cmd/comma-shell-runtime
+COPY systems/runtime-images/cmd/tilde-shell-runtime ./cmd/tilde-shell-runtime
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /out/tilde-shell-runtime ./cmd/tilde-shell-runtime
 
 FROM ${SHELL_IMAGE}
 
@@ -20,8 +20,8 @@ RUN echo "packages as of ${PACKAGE_SNAPSHOT}" \
       'musl>=1.2.5-r24' \
     && addgroup -g 10001 runtime \
     && adduser -D -u 10001 -G runtime -h /workspace runtime
-COPY --from=builder /out/comma-shell-runtime /usr/local/bin/comma-shell-runtime
+COPY --from=builder /out/tilde-shell-runtime /usr/local/bin/tilde-shell-runtime
 
 WORKDIR /workspace
 USER 10001:10001
-ENTRYPOINT ["/usr/local/bin/comma-shell-runtime"]
+ENTRYPOINT ["/usr/local/bin/tilde-shell-runtime"]

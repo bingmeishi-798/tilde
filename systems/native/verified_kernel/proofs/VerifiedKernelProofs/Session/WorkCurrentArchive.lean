@@ -26,7 +26,7 @@ theorem archive_current_facts {framing : CodecFraming} {objects nextObjects : Ob
       (a "encode") nil = (some saved, request))
     (cas : HotCAS before request result after) :
     key = StorageAddress.key owner session ∧ ∃ dropped etag snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, cursor.etag] ∧ after.current key etag snapshot ∧
       PhysicalHistory framing nextObjects owner session snapshot (sealed ++ dropped) ∧
       ∀ item, PhysicalIdentityFact objects cursor.working (.work item) →

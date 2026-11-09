@@ -3,7 +3,7 @@ import type {
   ChatQuestionAnswerPart,
   ChatQuestionPart,
   ChatQuestionState,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { sameQuestionState } from "./inlineElementContract";
 
 const OPEN: ChatQuestionState = { status: "open" };

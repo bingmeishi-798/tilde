@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { getNativeBridge, type ComputeRecoveryCandidates } from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
-import { CommaAuthContext } from "./auth-context";
+import { getNativeBridge, type ComputeRecoveryCandidates } from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { TildeAuthContext } from "./auth-context";
 import { computeOperationMessage } from "./useComputeNode";
 
 /** Manual bounded recovery discovery. A candidate key is valid only in Main's current Session. */
@@ -10,9 +10,9 @@ export function useComputeRecoverySection(
   confirmationId: string | undefined,
   onRecovered: () => void
 ) {
-  const m = useCommaMessages(),
+  const m = useTildeMessages(),
     bridge = getNativeBridge();
-  const auth = useContext(CommaAuthContext);
+  const auth = useContext(TildeAuthContext);
   const [page, setPage] = useState<ComputeRecoveryCandidates>();
   const [selection, setSelection] = useState<string>();
   const [pending, setPending] = useState(false),

@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Salix.Im.IdentityAudit do
 
   @moduledoc """
   Development entrypoint for the identity audit (production runs the
-  release-native `SalixIM.Release.identity_audit/1` via `bin/comma eval` —
+  release-native `SalixIM.Release.identity_audit/1` via `bin/tilde eval` —
   see the runbook in docs/identity-security.md).
 
   Certifies every `ctl/im_provider_identities/...` authority key against

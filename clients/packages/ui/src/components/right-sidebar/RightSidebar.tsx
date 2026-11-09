@@ -1,5 +1,5 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- The adjustable separator must be focusable and operable, while an hr is non-interactive. */
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   useCallback,
   useEffect,
@@ -87,7 +87,7 @@ const clampWidth = (width: number, minWidth: number, maxWidth: number) =>
 
 // The sidebar never renders wider than the window minus its insets.
 const renderedWidthExpression = (width: number) =>
-  `min(${width}px, calc(100vw - var(--comma-window-inset, 0px) - var(--comma-window-inset, 0px)))`;
+  `min(${width}px, calc(100vw - var(--tilde-window-inset, 0px) - var(--tilde-window-inset, 0px)))`;
 
 const resizeTooltipShowDelay = 300;
 const resizeTooltipPointerOffset = 14;
@@ -134,7 +134,7 @@ export const RightSidebarToolbarButton = ({
 }: RightSidebarToolbarButtonProps) => (
   <button
     className={cx(
-      "comma-chat-sidebar-toolbar-button inline-flex size-7 items-center justify-center rounded-sm border-0 bg-transparent p-0 text-tertiary outline-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-app-region:no-drag] focus-visible:shadow-focus-gray",
+      "tilde-chat-sidebar-toolbar-button inline-flex size-7 items-center justify-center rounded-sm border-0 bg-transparent p-0 text-tertiary outline-none transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [-webkit-app-region:no-drag] focus-visible:shadow-focus-gray",
       className
     )}
     type={type}
@@ -230,9 +230,9 @@ export const RightSidebar = <TabId extends string = string>({
     if (resizing) return;
     const sidebar = sidebarRef.current;
     if (!sidebar) return;
-    sidebar.style.setProperty("--comma-chat-sidebar-width", `${renderedWidth}px`);
+    sidebar.style.setProperty("--tilde-chat-sidebar-width", `${renderedWidth}px`);
     sidebar.style.setProperty(
-      "--comma-right-sidebar-rendered-width",
+      "--tilde-right-sidebar-rendered-width",
       renderedWidthExpression(renderedWidth)
     );
   }, [renderedWidth, resizing]);
@@ -398,9 +398,9 @@ export const RightSidebar = <TabId extends string = string>({
       pendingWidth = null;
       if (onWidthPreview) {
         previewedWidth = next;
-        sidebar?.style.setProperty("--comma-chat-sidebar-width", `${next}px`);
+        sidebar?.style.setProperty("--tilde-chat-sidebar-width", `${next}px`);
         sidebar?.style.setProperty(
-          "--comma-right-sidebar-rendered-width",
+          "--tilde-right-sidebar-rendered-width",
           renderedWidthExpression(next)
         );
         resizeHandle.setAttribute("aria-valuenow", String(next));
@@ -425,9 +425,9 @@ export const RightSidebar = <TabId extends string = string>({
       if (resizeWidthMultiplier === 1) {
         previewedWidth = next;
         moved = true;
-        sidebar?.style.setProperty("--comma-chat-sidebar-width", `${next}px`);
+        sidebar?.style.setProperty("--tilde-chat-sidebar-width", `${next}px`);
         sidebar?.style.setProperty(
-          "--comma-right-sidebar-rendered-width",
+          "--tilde-right-sidebar-rendered-width",
           renderedWidthExpression(next)
         );
         resizeHandle.setAttribute("aria-valuenow", String(next));
@@ -550,8 +550,8 @@ export const RightSidebar = <TabId extends string = string>({
 
   const sidebarStyle = {
     ...style,
-    "--comma-chat-sidebar-width": `${renderedWidth}px`,
-    "--comma-right-sidebar-rendered-width": renderedWidthExpression(renderedWidth),
+    "--tilde-chat-sidebar-width": `${renderedWidth}px`,
+    "--tilde-right-sidebar-rendered-width": renderedWidthExpression(renderedWidth),
   } as CSSProperties;
 
   // The aside takes its width in one step, so the content beside it lays out
@@ -566,7 +566,7 @@ export const RightSidebar = <TabId extends string = string>({
       aria-hidden={!open}
       aria-label={open ? ariaLabel : undefined}
       className={cx(
-        "comma-chat-sidebar group/right-sidebar relative z-[7] flex max-w-full min-w-0 flex-[0_0_auto] overflow-visible [width:var(--comma-right-sidebar-rendered-width)] [-webkit-app-region:no-drag] data-[open=false]:pointer-events-none data-[open=false]:w-0",
+        "tilde-chat-sidebar group/right-sidebar relative z-[7] flex max-w-full min-w-0 flex-[0_0_auto] overflow-visible [width:var(--tilde-right-sidebar-rendered-width)] [-webkit-app-region:no-drag] data-[open=false]:pointer-events-none data-[open=false]:w-0",
         className
       )}
       data-active-tab={resolvedActiveTab}
@@ -590,7 +590,7 @@ export const RightSidebar = <TabId extends string = string>({
       style={sidebarStyle}
     >
       <div
-        className="comma-chat-sidebar-surface absolute inset-y-0 right-0 flex flex-col border-l-[0.5px] border-primary bg-main-panel-bg [--comma-right-sidebar-rendered-width:inherit] [width:var(--comma-right-sidebar-rendered-width)] [min-width:var(--comma-right-sidebar-rendered-width)]"
+        className="tilde-chat-sidebar-surface absolute inset-y-0 right-0 flex flex-col border-l-[0.5px] border-primary bg-main-panel-bg [--tilde-right-sidebar-rendered-width:inherit] [width:var(--tilde-right-sidebar-rendered-width)] [min-width:var(--tilde-right-sidebar-rendered-width)]"
         ref={surfaceRef}
       >
         <RightSidebarResizeHandle
@@ -612,7 +612,7 @@ export const RightSidebar = <TabId extends string = string>({
           className={cx(
             // pr-lg matches the window bar's trailing inset, so the header's
             // trailing actions share the Chat Sidebar toggle's column.
-            "comma-chat-sidebar-header flex h-11 shrink-0 items-center justify-between gap-sm border-b-[0.5px] border-primary py-0 pr-lg [-webkit-app-region:no-drag]",
+            "tilde-chat-sidebar-header flex h-11 shrink-0 items-center justify-between gap-sm border-b-[0.5px] border-primary py-0 pr-lg [-webkit-app-region:no-drag]",
             tabs.length === 0 ? "pl-xs" : "pl-lg"
           )}
         >
@@ -627,12 +627,12 @@ export const RightSidebar = <TabId extends string = string>({
             ref={tabStripRef}
           >
             <ScrollArea
-              className="comma-chat-sidebar-tabs min-w-0 [-webkit-app-region:no-drag]"
+              className="tilde-chat-sidebar-tabs min-w-0 [-webkit-app-region:no-drag]"
               contentClassName="flex items-center gap-sm"
               // Past this width every tab sits at its minimum and the strip
               // scrolls; below it the tabs share the strip.
               contentStyle={{
-                minWidth: `calc(${tabs.length} * var(--comma-right-sidebar-tab-min-width) + ${Math.max(tabs.length - 1, 0)} * var(--spacing-sm))`,
+                minWidth: `calc(${tabs.length} * var(--tilde-right-sidebar-tab-min-width) + ${Math.max(tabs.length - 1, 0)} * var(--spacing-sm))`,
               }}
               data-tab-width-locked={tabWidthLock === null ? undefined : "true"}
               edgeEffect="mask"
@@ -651,7 +651,7 @@ export const RightSidebar = <TabId extends string = string>({
                 const lockedWidth = tabWidthLock?.get(tab.id);
                 return (
                   <div
-                    className="comma-right-sidebar-tab-item group/tab relative flex items-center"
+                    className="tilde-right-sidebar-tab-item group/tab relative flex items-center"
                     data-closable={tab.closable ? "true" : "false"}
                     data-tab-item={tab.id}
                     key={tab.id}
@@ -666,8 +666,8 @@ export const RightSidebar = <TabId extends string = string>({
                       aria-controls={tab.panelId}
                       aria-selected={selected}
                       className={cx(
-                        "comma-right-sidebar-tab relative flex w-full max-w-[180px] min-w-0 items-center gap-xs rounded-xs border-0 bg-transparent py-xs pl-xs pr-md text-left text-sm font-medium leading-5 tracking-[-0.14px] text-quaternary outline-none transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray",
-                        selected && "comma-right-sidebar-tab-selected"
+                        "tilde-right-sidebar-tab relative flex w-full max-w-[180px] min-w-0 items-center gap-xs rounded-xs border-0 bg-transparent py-xs pl-xs pr-md text-left text-sm font-medium leading-5 tracking-[-0.14px] text-quaternary outline-none transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray",
+                        selected && "tilde-right-sidebar-tab-selected"
                       )}
                       data-tab={tab.id}
                       onAuxClick={(event) => {
@@ -696,7 +696,7 @@ export const RightSidebar = <TabId extends string = string>({
                     {tab.closable ? (
                       <button
                         aria-label={`Close ${tab.label}`}
-                        className="comma-right-sidebar-tab-close pointer-events-none absolute top-1/2 right-xs inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-colors duration-150 focus-visible:shadow-focus-gray"
+                        className="tilde-right-sidebar-tab-close pointer-events-none absolute top-1/2 right-xs inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-colors duration-150 focus-visible:shadow-focus-gray"
                         onClick={(event) => {
                           event.stopPropagation();
                           if (
@@ -715,7 +715,7 @@ export const RightSidebar = <TabId extends string = string>({
                       >
                         <XIcon
                           aria-hidden
-                          className="comma-right-sidebar-tab-close-icon size-5 text-tertiary opacity-0"
+                          className="tilde-right-sidebar-tab-close-icon size-5 text-tertiary opacity-0"
                         />
                       </button>
                     ) : null}
@@ -726,7 +726,7 @@ export const RightSidebar = <TabId extends string = string>({
             {onAddTab ? (
               <button
                 aria-label="New tab"
-                className="comma-right-sidebar-add-tab inline-flex size-7 shrink-0 items-center justify-center rounded-sm border-0 bg-transparent p-xs text-sidebar-icon-primary outline-none transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray"
+                className="tilde-right-sidebar-add-tab inline-flex size-7 shrink-0 items-center justify-center rounded-sm border-0 bg-transparent p-xs text-sidebar-icon-primary outline-none transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:shadow-focus-gray"
                 onClick={onAddTab}
                 type="button"
               >
@@ -741,7 +741,7 @@ export const RightSidebar = <TabId extends string = string>({
           </div>
         </header>
 
-        <div className="comma-chat-sidebar-panels flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="tilde-chat-sidebar-panels flex min-h-0 min-w-0 flex-1 flex-col">
           {children}
         </div>
       </div>
@@ -776,7 +776,7 @@ function RightSidebarResizeHandle({
   resizeEdge: "left" | "right";
   appearance: "divider" | "invisible";
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const pointerPosition = useRef({ x: 0, y: 0 });
@@ -856,9 +856,9 @@ function RightSidebarResizeHandle({
         aria-valuenow={constrainedWidth}
         // Most of the hit area sits outside the sidebar: a native browser view (Electron
         // WebContentsView) covers the sidebar surface and would swallow presses on it.
-        className={`${appearance === "invisible" ? "comma-chat-sidebar-resize-hotspot pointer-events-auto outline-none" : "comma-chat-sidebar-resize-handle"} absolute inset-y-0 z-[8] w-4 cursor-col-resize border-0 bg-transparent p-0 [-webkit-app-region:no-drag]`}
+        className={`${appearance === "invisible" ? "tilde-chat-sidebar-resize-hotspot pointer-events-auto outline-none" : "tilde-chat-sidebar-resize-handle"} absolute inset-y-0 z-[8] w-4 cursor-col-resize border-0 bg-transparent p-0 [-webkit-app-region:no-drag]`}
         style={resizeEdge === "right" ? { right: -12 } : { left: -12 }}
-        data-comma-functional-cursor=""
+        data-tilde-functional-cursor=""
         onDoubleClick={() =>
           onWidthChange(clampWidth(defaultWidth, minWidth, maxWidth))
         }
@@ -891,7 +891,7 @@ function RightSidebarResizeHandle({
         ? createPortal(
             <div
               aria-hidden="true"
-              className="comma-chat-sidebar-resize-cursor-overlay"
+              className="tilde-chat-sidebar-resize-cursor-overlay"
             />,
             document.body
           )
@@ -900,11 +900,11 @@ function RightSidebarResizeHandle({
         ? createPortal(
             <div
               aria-hidden="true"
-              className="comma-chat-sidebar-resize-tooltip"
-              data-testid="comma-chat-sidebar-resize-tooltip"
+              className="tilde-chat-sidebar-resize-tooltip"
+              data-testid="tilde-chat-sidebar-resize-tooltip"
               ref={tooltipRef}
             >
-              <div className="comma-chat-sidebar-resize-tooltip-bubble">
+              <div className="tilde-chat-sidebar-resize-tooltip-bubble">
                 <TooltipBubble content={dragToResize} />
               </div>
             </div>,

@@ -20,7 +20,7 @@ cleanup() {
 trap cleanup EXIT
 
 container_id="$(docker create "${server_image}")"
-docker cp "${container_id}:/opt/comma/runtime-images/." "${verification_dir}/"
+docker cp "${container_id}:/opt/tilde/runtime-images/." "${verification_dir}/"
 
 test -f "${verification_dir}/manifest.json"
 jq -e --arg revision "${expected_revision}" '
@@ -31,7 +31,7 @@ jq -e --arg revision "${expected_revision}" '
     $image.platform == "linux/arm64" and
     ($image.inputDigest | test("^sha256:[0-9a-f]{64}$")) and
     ($image.manifestDigest | test("^sha256:[0-9a-f]{64}$")) and
-    $image.reference == ("comma.local/runtime/" + $image.class + "@" + $image.manifestDigest) and
+    $image.reference == ("tilde.local/runtime/" + $image.class + "@" + $image.manifestDigest) and
     ($image.archiveSize | type == "number" and . > 0 and floor == .) and
     ($image.archiveSha256 | test("^[0-9a-f]{64}$")) and
     ($image | keys | sort == ["archiveSha256", "archiveSize", "class", "inputDigest", "manifestDigest", "platform", "reference"]))

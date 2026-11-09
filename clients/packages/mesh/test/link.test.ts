@@ -19,7 +19,7 @@ import {
   type NativeStream,
 } from "../src/station-native.ts";
 
-const CONTRACT_ALPN = "comma/contract/1";
+const CONTRACT_ALPN = "tilde/contract/1";
 
 /** Two endpoints that reach each other: `station` serves CONTRACT_ALPN at `stationAddr`, `app` only connects. */
 interface LinkPair {
@@ -102,7 +102,7 @@ function linkContract(name: string, make: () => Promise<LinkPair>) {
 
     it("refuses a protocol the peer does not serve", async () => {
       const { app, stationAddr } = await make();
-      await expect(app.connect(stationAddr, "comma/other/1")).rejects.toThrow();
+      await expect(app.connect(stationAddr, "tilde/other/1")).rejects.toThrow();
     });
   });
 }

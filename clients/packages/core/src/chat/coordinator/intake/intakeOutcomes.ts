@@ -1,4 +1,4 @@
-import type { ConversationProjection } from "@comma/chat-contract";
+import type { ConversationProjection } from "@tilde/chat-contract";
 import type { ChatAttachmentIntakeOutcome } from "../hostContract";
 
 /** A claimed native intake whose outcome a send may still have to wait for. */

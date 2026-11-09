@@ -7,12 +7,12 @@
 //
 // Bounds: one sign-in of each kind at a time per device; a subscription waits 15 minutes for the browser, TokenDance
 // 10; one request per step (begin, finish; TokenDance: the key's exchange, the model list, the profile).
-import { CoreError, fromUtf8, utf8 } from "@comma/core-kernel";
+import { CoreError, fromUtf8, utf8 } from "@tilde/core-kernel";
 import { Effect, Option, Semaphore, Stream, type Scope } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { modelProfileSchema, subscriptionSignInSchema } from "./comma/schemas.ts";
+import { modelProfileSchema, subscriptionSignInSchema } from "./tilde/schemas.ts";
 import type { ModelProfile } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 import type { DesktopPorts, Loopback } from "./host.ts";
@@ -262,7 +262,7 @@ export class LoopbackSignIns {
   ): Effect.Effect<ModelProfile, CoreError> {
     const ctx = this.#ctx;
     const callback = subscriptionCallbacks[provider];
-    const oauth = route`/v1/comma/workspaces/${workspace}/subscription-accounts/oauth`;
+    const oauth = route`/v1/tilde/workspaces/${workspace}/subscription-accounts/oauth`;
     return this.#one("subscription", (desktop, account) =>
       Effect.scoped(
         Effect.gen({ self: this }, function* () {
@@ -410,7 +410,7 @@ export class LoopbackSignIns {
             .request(
               account,
               "POST",
-              route`/v1/comma/workspaces/${workspace}/model-discovery`,
+              route`/v1/tilde/workspaces/${workspace}/model-discovery`,
               listedSchema,
               { base_url: TOKENDANCE_GATEWAY, api_key: key, protocol: "responses" }
             )
@@ -442,7 +442,7 @@ export class LoopbackSignIns {
             .request(
               account,
               "POST",
-              route`/v1/comma/workspaces/${workspace}/subscription-accounts`,
+              route`/v1/tilde/workspaces/${workspace}/subscription-accounts`,
               modelProfileSchema,
               {
                 credential_kind: "provider_api_key",

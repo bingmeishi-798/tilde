@@ -6,7 +6,7 @@ import { join } from "node:path";
 import {
   sessionProductLease,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const electronMocks = vi.hoisted(() => ({
@@ -35,14 +35,14 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 
-const audience = "https://api-a.comma.example";
+const audience = "https://api-a.tilde.example";
 
 describe("MainSessionHost", () => {
   let dir: string;
 
   beforeEach(async () => {
     electronMocks.encryptionAvailable = true;
-    dir = await mkdtemp(join(tmpdir(), "comma-main-session-host-"));
+    dir = await mkdtemp(join(tmpdir(), "tilde-main-session-host-"));
   });
 
   afterEach(async () => {
@@ -57,8 +57,8 @@ describe("MainSessionHost", () => {
       electronMocks.encryptionAvailable = available;
       const store = await openStore();
       const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        expect(new URL(String(input)).pathname).toBe("/v1/comma/auth/email/verify");
-        expect(new Headers(init?.headers).get("x-comma-session-transport")).toBe(
+        expect(new URL(String(input)).pathname).toBe("/v1/tilde/auth/email/verify");
+        expect(new Headers(init?.headers).get("x-tilde-session-transport")).toBe(
           "bearer"
         );
         expect(new Headers(init?.headers).get("authorization")).toBeNull();
@@ -66,7 +66,7 @@ describe("MainSessionHost", () => {
       });
       const host = createHost(store, fetchMock);
       const answer = await host.authFetch(
-        authRequest("POST", "/v1/comma/auth/email/verify")
+        authRequest("POST", "/v1/tilde/auth/email/verify")
       );
       const body = JSON.parse(new TextDecoder().decode(answer.body)) as Record<
         string,
@@ -114,19 +114,19 @@ describe("MainSessionHost", () => {
     expect(JSON.stringify(vault)).not.toContain("main_secret");
 
     await host.authFetch({
-      ...authRequest("GET", "/v1/comma/auth/session"),
+      ...authRequest("GET", "/v1/tilde/auth/session"),
       credential: vault.active.ref,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
     await expect(
       host.authFetch({
-        ...authRequest("GET", "/v1/comma/workspaces"),
+        ...authRequest("GET", "/v1/tilde/workspaces"),
         credential: vault.active.ref,
       })
     ).rejects.toThrow("auth endpoints");
     await expect(
       host.authFetch({
-        ...authRequest("GET", "/v1/comma/auth/session"),
+        ...authRequest("GET", "/v1/tilde/auth/session"),
         credential: "made-up",
       })
     ).rejects.toThrow("not kept");
@@ -142,7 +142,7 @@ describe("MainSessionHost", () => {
     );
     const vault = await host.vault();
     const answer = await host.authFetch({
-      ...authRequest("GET", "/v1/comma/auth/session"),
+      ...authRequest("GET", "/v1/tilde/auth/session"),
       credential: vault.status === "readable" ? vault.active!.ref : "",
     });
     const body = JSON.parse(new TextDecoder().decode(answer.body)) as {
@@ -221,7 +221,7 @@ describe("MainSessionHost", () => {
       store,
       vi.fn(async () => jsonResponse(issuedSession()))
     );
-    await host.authFetch(authRequest("POST", "/v1/comma/auth/email/verify"));
+    await host.authFetch(authRequest("POST", "/v1/tilde/auth/email/verify"));
     await host.coreExited();
     expect(store.getVaultSnapshot()).toMatchObject({
       pendingRevocations: [
@@ -237,7 +237,7 @@ describe("MainSessionHost", () => {
       store,
       vi.fn(async () => jsonResponse(issuedSession()))
     );
-    await host.authFetch(authRequest("POST", "/v1/comma/auth/email/verify"), {
+    await host.authFetch(authRequest("POST", "/v1/tilde/auth/email/verify"), {
       requestId: 7,
     });
     await host.dropped(6);
@@ -252,14 +252,14 @@ describe("MainSessionHost", () => {
     const store = await openStore();
     const logouts: string[] = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (new URL(String(input)).pathname === "/v1/comma/auth/logout") {
+      if (new URL(String(input)).pathname === "/v1/tilde/auth/logout") {
         logouts.push(new Headers(init?.headers).get("authorization") ?? "");
         throw new Error("injected direct cleanup failure");
       }
       return jsonResponse(issuedSession({ token: "secret-a" }));
     });
     const host = createHost(store, fetchMock);
-    await host.authFetch(authRequest("POST", "/v1/comma/auth/email/verify"));
+    await host.authFetch(authRequest("POST", "/v1/tilde/auth/email/verify"));
     const queueRevocation = vi.spyOn(store, "queueRevocation").mockResolvedValue(false);
 
     await expect(host.close()).rejects.toThrow(
@@ -277,9 +277,9 @@ describe("MainSessionHost", () => {
     const store = await openStore();
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const path = new URL(String(input)).pathname;
-      if (path === "/v1/comma/auth/email/login")
+      if (path === "/v1/tilde/auth/email/login")
         return jsonResponse({ challenge_id: "challenge-1" });
-      if (path === "/v1/comma/auth/email/verify") return jsonResponse(issuedSession());
+      if (path === "/v1/tilde/auth/email/verify") return jsonResponse(issuedSession());
       return jsonResponse({ error: "not_found" }, 404);
     });
     // The core publishes signed_out once it has read the empty vault.

@@ -12,17 +12,17 @@ defmodule SalixAgent.Migrations.GroupCloudVMSwitch do
       one of its live Agents has VM access (`vm.enabled`) or is a Worker bound
       to the Group's Cloud VM (`SalixAgent.StationBinding.cloud_vm?/1`), so
       every Agent that could use the Group's Cloud VM keeps it while new nodes
-      replace old ones. A Comma Workspace's or BFT Project's Group counts only
+      replace old ones. A Tilde Workspace's or BFT Project's Group counts only
       `vm.enabled`, the copy of the product's own switch its products wrote
       onto every Agent. Agent records keep their `vm`, which old nodes still
       read.
     * After the rollout (`page/2` with `after_rollout: true`, from the release's
-      post-rollout job `Comma.Release.transfer_agent_configuration_page/1`):
+      post-rollout job `Tilde.Release.transfer_agent_configuration_page/1`):
       no server of the release before is left to write an Agent's `vm`. The
       pass turns on the switch of each Group no product owns from its Agents
-      once more, then removes `vm` from every Agent record. A Comma Workspace's
+      once more, then removes `vm` from every Agent record. A Tilde Workspace's
       Group and a BFT Project's Group take their switch from the product
-      (`Comma.Workspaces.converge_group_cloud_vm_page/1`,
+      (`Tilde.Workspaces.converge_group_cloud_vm_page/1`,
       `BridgeForTeams.Projects.converge_group_cloud_vm_page/1`), which runs
       after this pass.
 
@@ -43,7 +43,7 @@ defmodule SalixAgent.Migrations.GroupCloudVMSwitch do
   @marker "group_cloud_vm_switch_v1"
 
   # Billing surfaces whose product decides its Groups' switch after the rollout.
-  @product_surfaces ~w(comma bridge)
+  @product_surfaces ~w(tilde bridge)
 
   @doc "The whole pass before the rollout."
   def run(opts \\ []), do: run(nil, opts, %{groups: 0, agents: 0})

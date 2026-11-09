@@ -1,4 +1,4 @@
-import { getNativeBridge, type CommaNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge, type TildeNativeBridge } from "@tilde/native-bridge";
 
 export type RendererRecommendationMediaResult =
   | { bytes: Uint8Array; mediaType: "image/png"; status: "ready" }
@@ -15,7 +15,7 @@ export async function loadRecommendationMedia(
     bridge = getNativeBridge(),
     signal,
   }: {
-    bridge?: Pick<CommaNativeBridge, "platform" | "recommendationMedia">;
+    bridge?: Pick<TildeNativeBridge, "platform" | "recommendationMedia">;
     signal?: AbortSignal | undefined;
   } = {}
 ): Promise<RendererRecommendationMediaResult> {

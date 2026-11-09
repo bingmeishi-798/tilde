@@ -7,7 +7,7 @@ import {
   type AdminWorkspaceSignalNumber,
 } from "./adminApi";
 import { makeConfirmation, makeFailures, type Confirmation } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 

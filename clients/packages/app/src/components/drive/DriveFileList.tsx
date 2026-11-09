@@ -1,4 +1,4 @@
-import { PageLoading } from "@comma/ui/components/PageLoading";
+import { PageLoading } from "@tilde/ui/components/PageLoading";
 import {
   defaultRangeExtractor,
   useVirtualizer,
@@ -6,8 +6,8 @@ import {
 } from "@tanstack/react-virtual";
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- A file row hosts its checkbox and hover actions, so the open-preview surface cannot itself be a button element. */
 /* oxlint-disable jsx-a11y/no-static-element-interactions -- The checkbox cell only fences clicks so a selection toggle never doubles as the row's open gesture. */
-import { formatDate } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { formatDate } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   ArrowUpIcon,
   BranchIcon,
@@ -18,12 +18,12 @@ import {
   Folder1Icon,
   FolderOpenIcon,
   MoreHorizontalIcon,
-} from "@comma/ui/components/icons";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { cx } from "@comma/ui/components/utils";
-import { getMenuPointerOffsets } from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/icons";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { cx } from "@tilde/ui/components/utils";
+import { getMenuPointerOffsets } from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import {
   memo,
   useCallback,
@@ -106,7 +106,7 @@ function DriveSortHeader({
   label: string;
   onSort: (column: DriveSortColumn) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <button
       aria-label={messages.drive_sort_by({ column: label })}
@@ -150,7 +150,7 @@ function DriveListHeader({
   onToggleAll: (selected: boolean) => void;
   sort: DriveSort;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const header = (column: DriveSortColumn, label: string, className?: string) => (
     <DriveSortHeader
       active={sort.column === column}
@@ -230,7 +230,7 @@ function DriveFolderRow({
   /** How much of the folder's contents is selected: its checkbox mirrors that. */
   selection: "all" | "none" | "some";
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <div
       aria-label={messages.drive_folder_row_open({ name })}
@@ -334,8 +334,8 @@ const DriveFileRow = memo(function DriveFileRow({
   selectionKeptOffline: boolean;
   writable: boolean;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const modifiedAt = formatDate(file.modifiedAt, locale, {
     dateStyle: "medium",
     hourCycle: "h23",
@@ -541,7 +541,7 @@ const DriveFileRow = memo(function DriveFileRow({
       </div>
       {onSelectionMenuAction ? (
         <DriveSelectionMenuPopover
-          askCommaAgentLabel={messages.drive_ask_comma_agent()}
+          askTildeAgentLabel={messages.drive_ask_tilde_agent()}
           deleteLabel={messages.drive_delete_selected()}
           downloadAllLabel={messages.drive_download_all()}
           isOpen={menu.isOpen}
@@ -560,7 +560,7 @@ const DriveFileRow = memo(function DriveFileRow({
         />
       ) : (
         <DriveFileMenuPopover
-          askCommaAgentLabel={messages.drive_ask_comma_agent()}
+          askTildeAgentLabel={messages.drive_ask_tilde_agent()}
           deleteLabel={messages.drive_file_menu_delete()}
           downloadLabel={messages.drive_file_menu_download()}
           isOpen={menu.isOpen}
@@ -594,7 +594,7 @@ function DriveNodeState({
   node: DriveSnapshot["node"];
   onRetry: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const starting = node.status === "starting";
   return (
     <div
@@ -645,7 +645,7 @@ function DriveEmptyFolder({
   onUploadFiles: () => void;
   writable: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-xl">
       <div className="flex w-[295px] max-w-full flex-col items-center gap-md text-center">
@@ -747,7 +747,7 @@ export function DriveFileList({
   spaceName: string;
   writable: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [sort, setSort] = useState<DriveSort>(defaultDriveSort);
   const here = folderPath.join("/");
   const filesHere = useMemo(

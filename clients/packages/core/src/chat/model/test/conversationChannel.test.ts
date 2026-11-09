@@ -1,6 +1,6 @@
-import type { CommaLocale } from "@comma/i18n";
-import { conversationProjectionSchema } from "@comma/chat-contract";
-import { Runner, TurnScheduler } from "@comma/core-kernel";
+import type { TildeLocale } from "@tilde/i18n";
+import { conversationProjectionSchema } from "@tilde/chat-contract";
+import { Runner, TurnScheduler } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import {
   type PromiseChatApi,
@@ -8,14 +8,14 @@ import {
 } from "../../../testing/promise-chat-api.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
-  CommaConversation,
-  CommaConversationKind,
-  CommaConversationEvent,
-  CommaConversationListEvent,
+  TildeConversation,
+  TildeConversationKind,
+  TildeConversationEvent,
+  TildeConversationListEvent,
   SalixMessage,
 } from "../../api";
-import { CommaApiError } from "../../api";
-import type { CommaGroupFile } from "../../../comma/api-schemas";
+import { TildeApiError } from "../../api";
+import type { TildeGroupFile } from "../../../tilde/api-schemas";
 import {
   ConversationChannel,
   normalizeServerMessages,
@@ -415,7 +415,7 @@ describe("ConversationChannel", () => {
       platform_message: {
         provider: "wechat",
         role: "user",
-        content: [{ type: "text", text: "[[comma-context]] is part of my question" }],
+        content: [{ type: "text", text: "[[tilde-context]] is part of my question" }],
       },
     };
     const outgoing: SalixMessage = {
@@ -436,7 +436,7 @@ describe("ConversationChannel", () => {
         messageId: "wechat-input",
         role: "user",
         platformSource: "wechat",
-        text: "[[comma-context]] is part of my question",
+        text: "[[tilde-context]] is part of my question",
       },
       {
         messageId: "telegram-output",
@@ -446,7 +446,7 @@ describe("ConversationChannel", () => {
       },
     ]);
     expect(projected[0]?.parts).toEqual([
-      { kind: "markdown", text: "[[comma-context]] is part of my question" },
+      { kind: "markdown", text: "[[tilde-context]] is part of my question" },
     ]);
     expect(normalizeServerMessages([incoming, outgoing], projected, "user_chat")).toBe(
       projected
@@ -465,7 +465,7 @@ describe("ConversationChannel", () => {
     expect(corrected[1]?.platformSource).toBe("signal");
   });
 
-  it("names the Comma app a user message was sent from", () => {
+  it("names the Tilde app a user message was sent from", () => {
     const projected = normalizeServerMessages(
       [
         sentFromClient("from-iphone", { client_kind: "ios", client_platform: "ios" }),
@@ -836,10 +836,10 @@ describe("ConversationChannel", () => {
 
   it("refreshes a conflicting review and ignores a result from a stopped session", async () => {
     const api = createConversationApi();
-    let resolve!: (value: CommaConversation) => void;
+    let resolve!: (value: TildeConversation) => void;
     api.client.acceptTaskReview = vi.fn(
       () =>
-        new Promise<CommaConversation>((settle) => {
+        new Promise<TildeConversation>((settle) => {
           resolve = settle;
         })
     );
@@ -1166,12 +1166,12 @@ describe("ConversationChannel", () => {
       model: { kind: "runtime", provider: "claude" },
       vendor: "anthropic",
     });
-    // Comma's own model is Comma's.
+    // Tilde's own model is Tilde's.
     options.onParticipantStatuses?.({
       ...status,
       run: { place: { kind: "cloud_vm" }, model: { kind: "platform" } },
     });
-    expect(channel.getSnapshot().taskRun?.vendor).toBe("comma");
+    expect(channel.getSnapshot().taskRun?.vendor).toBe("tilde");
     options.onParticipantStatuses?.({
       ...status,
       conversation_id: "other",
@@ -1241,7 +1241,7 @@ describe("ConversationChannel", () => {
         options().onParticipantStatuses?.({ ...snapshot, participants: [] });
         expect(channel.getSnapshot().participantStatuses).toEqual([]);
         options().onParticipantStatuses?.(snapshot);
-        api.taskStreams[1]!.reject(new CommaApiError(401, "unauthorized"));
+        api.taskStreams[1]!.reject(new TildeApiError(401, "unauthorized"));
         await flushMicrotasks();
         expect(channel.getSnapshot().participantStatuses).toBeUndefined();
         options().onParticipantStatuses?.(snapshot);
@@ -1778,7 +1778,7 @@ describe("ConversationChannel", () => {
     });
   });
 
-  it("projects a user message's comma:task mention link as an inline Task part", () => {
+  it("projects a user message's tilde:task mention link as an inline Task part", () => {
     const api = createConversationApi();
     const channel = createChannel(api);
 
@@ -1791,12 +1791,12 @@ describe("ConversationChannel", () => {
           message(
             "msg_user_mention",
             "user",
-            "Check [Fix login](comma:task/cnv1_menu) today"
+            "Check [Fix login](tilde:task/cnv1_menu) today"
           ),
           message(
             "msg_assistant_plain",
             "assistant",
-            "Mentioning [Fix login](comma:task/cnv1_menu) as text"
+            "Mentioning [Fix login](tilde:task/cnv1_menu) as text"
           ),
         ],
       },
@@ -1821,7 +1821,7 @@ describe("ConversationChannel", () => {
     expect(assistantMessage?.parts).toEqual([
       {
         kind: "markdown",
-        text: "Mentioning [Fix login](comma:task/cnv1_menu) as text",
+        text: "Mentioning [Fix login](tilde:task/cnv1_menu) as text",
       },
     ]);
   });
@@ -2097,7 +2097,7 @@ describe("ConversationChannel", () => {
     const billingSend = start(channel.send("hello"));
     api.rejectSend(
       0,
-      new CommaApiError(402, "billing_unavailable", {
+      new TildeApiError(402, "billing_unavailable", {
         error: "billing_unavailable",
         reason: "insufficient_credits",
       })
@@ -2107,7 +2107,7 @@ describe("ConversationChannel", () => {
     expect(channel.getSnapshot().pending).toMatchObject([
       {
         clientRequestId: "req_billing",
-        error: "Out of Comma credits. Add credits, then send again.",
+        error: "Out of Tilde credits. Add credits, then send again.",
         failureAction: "billing",
         status: "failed",
       },
@@ -2122,7 +2122,7 @@ describe("ConversationChannel", () => {
     const internalSend = start(channel.send("again"));
     api.rejectSend(
       1,
-      new CommaApiError(500, "private_internal_detail", {
+      new TildeApiError(500, "private_internal_detail", {
         error: "private_internal_detail",
       })
     );
@@ -2145,7 +2145,7 @@ describe("ConversationChannel", () => {
     const zhSend = start(zhChannel.send("你好"));
     zhApi.rejectSend(
       0,
-      new CommaApiError(402, "billing_unavailable", {
+      new TildeApiError(402, "billing_unavailable", {
         error: "billing_unavailable",
         reason: "insufficient_credits",
       })
@@ -2153,7 +2153,7 @@ describe("ConversationChannel", () => {
     await expect(zhSend).rejects.toThrow("billing_unavailable");
     expect(zhChannel.getSnapshot().pending).toMatchObject([
       {
-        error: "Comma 额度已用完，充值后重新发送。",
+        error: "Tilde 额度已用完，充值后重新发送。",
         status: "failed",
       },
     ]);
@@ -2426,7 +2426,7 @@ describe("ConversationChannel", () => {
     const api = createConversationApi();
     const localUploads: {
       attrs: { localFileRef: string; name: string; size: number };
-      resolve: (file: CommaGroupFile) => void;
+      resolve: (file: TildeGroupFile) => void;
       reject: (error: unknown) => void;
     }[] = [];
     Object.assign(api.client, {
@@ -2435,7 +2435,7 @@ describe("ConversationChannel", () => {
           _groupId: string,
           attrs: { localFileRef: string; name: string; size: number }
         ) =>
-          new Promise<CommaGroupFile>((resolve, reject) => {
+          new Promise<TildeGroupFile>((resolve, reject) => {
             localUploads.push({
               attrs: {
                 localFileRef: attrs.localFileRef,
@@ -2456,16 +2456,16 @@ describe("ConversationChannel", () => {
     const localFile = {
       localFileRef: `lfi1_${"u".repeat(43)}`,
       mediaType: "video/mp4",
-      name: "comma.mp4",
+      name: "tilde.mp4",
       size: 57_900_000,
     };
 
     channel.attachLocalFiles([localFile]);
     expect(channel.getSnapshot().draftAttachments).toMatchObject([
-      { name: "comma.mp4", status: "uploading" },
+      { name: "tilde.mp4", status: "uploading" },
     ]);
     expect(localUploads.map((upload) => upload.attrs)).toEqual([
-      { localFileRef: localFile.localFileRef, name: "comma.mp4", size: 57_900_000 },
+      { localFileRef: localFile.localFileRef, name: "tilde.mp4", size: 57_900_000 },
     ]);
     expect(api.uploadCalls).toHaveLength(0);
 
@@ -2475,8 +2475,8 @@ describe("ConversationChannel", () => {
     expect(channel.getSnapshot().draftAttachments).toEqual([]);
 
     localUploads[0]!.resolve({
-      name: "comma.mp4",
-      path: "/uploads/AAAAAAAAAAAAAAAAAAAAAA-comma.mp4",
+      name: "tilde.mp4",
+      path: "/uploads/AAAAAAAAAAAAAAAAAAAAAA-tilde.mp4",
       size: 57_900_000,
     });
     await flushMicrotasks();
@@ -2485,7 +2485,7 @@ describe("ConversationChannel", () => {
       localFiles: undefined,
     });
     expect(api.sendCalls[0]?.text).toContain(
-      "comma.mp4 (workspace file: /uploads/AAAAAAAAAAAAAAAAAAAAAA-comma.mp4)"
+      "tilde.mp4 (workspace file: /uploads/AAAAAAAAAAAAAAAAAAAAAA-tilde.mp4)"
     );
     api.resolveSend(0, conversation({ status: "waiting" }, []));
     await send;
@@ -2497,12 +2497,12 @@ describe("ConversationChannel", () => {
     const stored: {
       groupId: string;
       file: unknown;
-      resolve: (file: CommaGroupFile) => void;
+      resolve: (file: TildeGroupFile) => void;
     }[] = [];
     Object.assign(api.client, {
       storeConversationFile: vi.fn(
         (groupId: string, file: unknown) =>
-          new Promise<CommaGroupFile>((resolve) =>
+          new Promise<TildeGroupFile>((resolve) =>
             stored.push({ groupId, file, resolve })
           )
       ),
@@ -2541,7 +2541,7 @@ describe("ConversationChannel", () => {
   it("counts message attachments toward the files one message takes", () => {
     const api = createConversationApi();
     Object.assign(api.client, {
-      storeConversationFile: vi.fn(() => new Promise<CommaGroupFile>(() => undefined)),
+      storeConversationFile: vi.fn(() => new Promise<TildeGroupFile>(() => undefined)),
     });
     const channel = createChannel(api);
 
@@ -2568,7 +2568,7 @@ describe("ConversationChannel", () => {
     Object.assign(api.client, {
       uploadLocalFile: vi.fn(
         () =>
-          new Promise<CommaGroupFile>((resolve, reject) => {
+          new Promise<TildeGroupFile>((resolve, reject) => {
             answers.push((ok) =>
               ok
                 ? resolve({
@@ -2823,7 +2823,7 @@ describe("ConversationChannel", () => {
     });
 
     channel.attachFiles([{ name: "fail.txt", size: 5, data: new Blob(["hello"]) }]);
-    api.rejectUpload(0, new CommaApiError(413, "file_too_large"));
+    api.rejectUpload(0, new TildeApiError(413, "file_too_large"));
     await flushMicrotasks();
     expect(channel.getSnapshot().draftAttachments).toMatchObject([
       { error: "The file exceeds the 10 MB limit", status: "failed" },
@@ -3030,7 +3030,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "thinking",
         messages: [message("msg_1", "user", "create a task")],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot().awaitingReply).toBe(true);
@@ -3041,7 +3041,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "idle",
         messages: [message("msg_1", "user", "create a task")],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot()).toMatchObject({
@@ -3064,7 +3064,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "thinking",
         messages: [message("msg_user", "user", "question", "req_earlier"), quick],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(answering.getSnapshot()).toMatchObject({
@@ -3097,7 +3097,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "idle",
         messages: [quick],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     now += 151_000;
@@ -3128,7 +3128,7 @@ describe("ConversationChannel", () => {
           working_conversation_ids: ["cnv_task", "", "cnv_task", "cnv_other"],
           updated_at: 1_780_000_000_123,
         },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -3161,7 +3161,7 @@ describe("ConversationChannel", () => {
         status: "is waiting: async tool call still running: cloud_vm.start",
         wait_tool: "cloud_vm.start",
         updated_at: 1_780_000_000_234,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
     expect(channel.getSnapshot().participantStatus).toMatchObject({
@@ -3183,7 +3183,7 @@ describe("ConversationChannel", () => {
         wait_started_at: 1_780_000_000_000,
         working_conversation_ids: ["cnv_task"],
         updated_at: 1_780_000_000_456,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
 
@@ -3206,7 +3206,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "idle",
         messages: [message("msg_1", "user", "create a task")],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     api.emit(
@@ -3225,7 +3225,7 @@ describe("ConversationChannel", () => {
           working_provider: "wechat",
           updated_at: 1_780_000_000_123,
         },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -3282,7 +3282,7 @@ describe("ConversationChannel", () => {
         state: "stopped",
         status: "",
         updated_at: 1_780_000_000_456,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
 
@@ -3318,7 +3318,7 @@ describe("ConversationChannel", () => {
           updated_at: 1,
           loop_wake: true,
         },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot().participantStatus?.loopWake).toBe(true);
@@ -3345,7 +3345,7 @@ describe("ConversationChannel", () => {
           message("msg_1", "user", "Earlier request"),
           message("msg_2", "assistant", "Earlier reply"),
         ],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot().participantStatus?.state).toBe("active");
@@ -3360,7 +3360,7 @@ describe("ConversationChannel", () => {
         state: "active",
         status: "is thinking...",
         updated_at: 2,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
     expect(channel.getSnapshot().participantStatus?.loopWake).toBeUndefined();
@@ -3383,7 +3383,7 @@ describe("ConversationChannel", () => {
         state: "active",
         status: "is executing a tool...",
         updated_at: 1_780_000_000_123,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
     api.emit(0, activityEvent(), "activity");
@@ -3400,7 +3400,7 @@ describe("ConversationChannel", () => {
         conversation_id: "cnv_1",
         participant_id: "ptp_1",
         reason: "owner_unavailable",
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status_cleared"
     );
 
@@ -3432,7 +3432,7 @@ describe("ConversationChannel", () => {
         state: "error",
         status: "error: stopped",
         updated_at: 1_780_000_000_123,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
 
@@ -3462,7 +3462,7 @@ describe("ConversationChannel", () => {
         state: "error",
         status: "error: the model request failed",
         updated_at: 1_780_000_000_123,
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "participant_status"
     );
 
@@ -3493,7 +3493,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "idle",
         messages: [],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -3566,7 +3566,7 @@ describe("ConversationChannel", () => {
             content: [{ type: "milestone", title: "Read the request" }],
           },
         ],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot()).toMatchObject({
@@ -3606,7 +3606,7 @@ describe("ConversationChannel", () => {
           message("msg_local_idle_reply", "assistant", "Streaming complete"),
         ],
         status: "waiting",
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -3632,7 +3632,7 @@ describe("ConversationChannel", () => {
         state,
         status: state === "error" ? "previous turn failed" : "",
         updated_at: 10,
-      } as CommaConversationEvent;
+      } as TildeConversationEvent;
       api.emit(0, status, "participant_status");
 
       const send = start(channel.send("new question"));
@@ -3697,7 +3697,7 @@ describe("ConversationChannel", () => {
           state: "stopped",
           status: "",
           updated_at: 10,
-        } as CommaConversationEvent,
+        } as TildeConversationEvent,
         "participant_status"
       );
       expect(channel.getSnapshot().locallyAwaitingReply).toBe(false);
@@ -4784,7 +4784,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         activity_status: "thinking",
         messages: [message("msg_user", "user", "hello")],
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     api.emit(
@@ -4830,7 +4830,7 @@ describe("ConversationChannel", () => {
       {
         type: "conversation_invalidated",
         conversation_id: "cnv_1",
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "conversation_invalidated"
     );
     await flushMicrotasks();
@@ -4859,7 +4859,7 @@ describe("ConversationChannel", () => {
           status: "",
           updated_at: 2,
         },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -5098,7 +5098,7 @@ describe("ConversationChannel", () => {
           status: "error: the model request failed",
           updated_at: 1_780_000_000_123,
         },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     expect(channel.getSnapshot()).toMatchObject({
@@ -5146,7 +5146,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         messages: [],
         stream: { drafts: true, window_ms: 30_000 },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     api.emit(
@@ -5197,7 +5197,7 @@ describe("ConversationChannel", () => {
 
     api.emit(
       0,
-      { type: "conversation_invalidated" } as CommaConversationEvent,
+      { type: "conversation_invalidated" } as TildeConversationEvent,
       "conversation_invalidated"
     );
     await flushMicrotasks();
@@ -5335,7 +5335,7 @@ describe("ConversationChannel", () => {
         conversation_id: "cnv_1",
         message_id: "msg_D2_final",
         role: "assistant",
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "message_created"
     );
     await flushMicrotasks();
@@ -5367,7 +5367,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         messages: [],
         stream: { drafts: true, window_ms: 30_000 },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     api.emit(
@@ -5413,7 +5413,7 @@ describe("ConversationChannel", () => {
 
     api.emit(
       0,
-      { type: "conversation_invalidated" } as CommaConversationEvent,
+      { type: "conversation_invalidated" } as TildeConversationEvent,
       "conversation_invalidated"
     );
     expect(assistantDraft(channel)?.text).toBe("Hello");
@@ -5509,7 +5509,7 @@ describe("ConversationChannel", () => {
         type: "snapshot",
         messages: [],
         stream: { drafts: true, window_ms: 30_000 },
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
     api.emit(
@@ -5523,7 +5523,7 @@ describe("ConversationChannel", () => {
 
     api.emit(
       0,
-      { type: "conversation_invalidated" } as CommaConversationEvent,
+      { type: "conversation_invalidated" } as TildeConversationEvent,
       "conversation_invalidated"
     );
     await flushMicrotasks();
@@ -5540,7 +5540,7 @@ describe("ConversationChannel", () => {
           message("asst_1", "assistant", "Done"),
         ],
         title: "Titled from snapshot",
-      } as CommaConversationEvent,
+      } as TildeConversationEvent,
       "snapshot"
     );
 
@@ -5589,7 +5589,7 @@ describe("ConversationChannel", () => {
     });
 
     await vi.advanceTimersByTimeAsync(3_000);
-    api.rejectStream(8, new CommaApiError(401, "unauthorized"));
+    api.rejectStream(8, new TildeApiError(401, "unauthorized"));
     await flushMicrotasks();
 
     expect(channel.getSnapshot()).toMatchObject({
@@ -5707,9 +5707,9 @@ function defectRecordingRunner() {
 function createChannel(
   api: ReturnType<typeof createConversationApi>,
   opts: {
-    initialKind?: CommaConversationKind;
+    initialKind?: TildeConversationKind;
     getClientDeviceId?: () => string | undefined;
-    locale?: CommaLocale;
+    locale?: TildeLocale;
     now?: () => number;
     onCanonicalMessagesAppended?: ConversationChannelOptions["onCanonicalMessagesAppended"];
     onLocalFilesCommitted?: ConversationChannelOptions["onLocalFilesCommitted"];
@@ -5747,12 +5747,12 @@ function createChannel(
 
 function createConversationApi() {
   type TaskStreamCall = {
-    onEvent: (event: CommaConversationListEvent) => void;
+    onEvent: (event: TildeConversationListEvent) => void;
     resolve: () => void;
     reject: (error: unknown) => void;
   };
   type StreamCall = {
-    onEvent: (event: CommaConversationEvent, eventName: string) => void;
+    onEvent: (event: TildeConversationEvent, eventName: string) => void;
     resolve: () => void;
     reject: (error: unknown) => void;
     waitMs: number | undefined;
@@ -5763,7 +5763,7 @@ function createConversationApi() {
     clientRequestId: string | undefined;
     localFiles: Parameters<PromiseChatApi["sendMessage"]>[2]["localFiles"];
     skills: { location: string }[] | undefined;
-    resolve: (conversation: CommaConversation) => void;
+    resolve: (conversation: TildeConversation) => void;
     reject: (error: unknown) => void;
   };
   type PollCall = {
@@ -5880,7 +5880,7 @@ function createConversationApi() {
         _conversationId,
         attrs: Parameters<PromiseChatApi["sendMessage"]>[2]
       ) =>
-        new Promise<CommaConversation>((resolve, reject) => {
+        new Promise<TildeConversation>((resolve, reject) => {
           sendCalls.push({
             text: attrs.text,
             clientDeviceId: attrs.clientDeviceId,
@@ -5914,7 +5914,7 @@ function createConversationApi() {
     taskStreams,
     sendCalls,
     uploadCalls,
-    emit(index: number, event: CommaConversationEvent, eventName: string) {
+    emit(index: number, event: TildeConversationEvent, eventName: string) {
       streams[index]?.onEvent(event, eventName);
     },
     emitTaskInvalidation(index: number, version: string) {
@@ -5943,7 +5943,7 @@ function createConversationApi() {
     rejectStream(index: number, error: unknown) {
       streams[index]?.reject(error);
     },
-    resolveSend(index: number, value: CommaConversation) {
+    resolveSend(index: number, value: TildeConversation) {
       sendCalls[index]?.resolve(value);
     },
     rejectSend(index: number, error: unknown) {
@@ -5979,8 +5979,8 @@ function message(
 let nextActivitySequence = 1;
 
 function activityEvent(
-  attrs: Partial<CommaConversationEvent> & Record<string, unknown> = {}
-): CommaConversationEvent {
+  attrs: Partial<TildeConversationEvent> & Record<string, unknown> = {}
+): TildeConversationEvent {
   return {
     type: "activity",
     conversation_id: "cnv_1",
@@ -5999,7 +5999,7 @@ function activityEvent(
     summary_class: "public",
     updated_at: 1,
     ...attrs,
-  } as CommaConversationEvent;
+  } as TildeConversationEvent;
 }
 
 type AssistantDraftSnapshot = {
@@ -6026,7 +6026,7 @@ function assistantDraft(channel: ConversationChannel) {
 function draftEvent(
   type: string,
   attrs: Record<string, unknown> = {}
-): CommaConversationEvent {
+): TildeConversationEvent {
   const sourceMessageIds = Object.hasOwn(attrs, "source_message_ids")
     ? (attrs.source_message_ids as string[])
     : ["msg_user"];
@@ -6039,7 +6039,7 @@ function draftEvent(
     status: type.replace("message_draft_", ""),
     text: "",
     ...attrs,
-  } as CommaConversationEvent;
+  } as TildeConversationEvent;
 }
 
 function responseKey(sourceMessageIds: readonly string[]) {
@@ -6047,9 +6047,9 @@ function responseKey(sourceMessageIds: readonly string[]) {
 }
 
 function conversation(
-  attrs: Partial<CommaConversation> = {},
+  attrs: Partial<TildeConversation> = {},
   messages = attrs.messages ?? []
-): CommaConversation {
+): TildeConversation {
   return {
     group_id: "grp_1",
     id: "cnv_1",

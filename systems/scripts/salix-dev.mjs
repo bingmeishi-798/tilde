@@ -30,7 +30,7 @@ export function deriveSandbox({ repoRoot, env = process.env }) {
   const fallbackName = `${path.basename(path.dirname(root))}-${path.basename(root)}`;
   const requestedName = env.SALIX_DEV_ID || fallbackName;
   const id = normalizeId(requestedName);
-  const project = `comma-salix-${id.slice(0, 32)}-${digest.slice(0, 6)}`;
+  const project = `tilde-salix-${id.slice(0, 32)}-${digest.slice(0, 6)}`;
   const httpPort = parsePort(env.SALIX_DEV_HTTP_PORT, 20_000 + slot, "SALIX_DEV_HTTP_PORT");
   const transferPort = parsePort(
     env.SALIX_DEV_TRANSFER_PORT,
@@ -47,12 +47,12 @@ export function deriveSandbox({ repoRoot, env = process.env }) {
   return {
     id,
     project,
-    image: `comma-systems-dev:${project}`,
+    image: `tilde-systems-dev:${project}`,
     httpPort,
     transferPort,
     stateDir,
     configPath: path.join(stateDir, "config.json"),
-    releaseCookie: `comma-dev-${digest}`,
+    releaseCookie: `tilde-dev-${digest}`,
   };
 }
 

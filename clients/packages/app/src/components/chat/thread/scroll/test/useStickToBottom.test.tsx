@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
 import { useCallback, useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useStickToBottom } from "../useStickToBottom";
@@ -759,7 +759,7 @@ describe("useStickToBottom", () => {
       right: 400,
       top: 500 - viewport.scrollTop,
     }));
-    viewport.style.setProperty("--comma-chat-thread-top-inset", "20px");
+    viewport.style.setProperty("--tilde-chat-thread-top-inset", "20px");
 
     fireEvent.click(screen.getByTestId("anchor-turn"));
     expect(viewport.scrollTop).toBe(380);
@@ -836,7 +836,7 @@ describe("useStickToBottom", () => {
       right: 400,
       top: 380 - viewport.scrollTop,
     }));
-    viewport.style.setProperty("--comma-chat-thread-top-inset", "20px");
+    viewport.style.setProperty("--tilde-chat-thread-top-inset", "20px");
 
     fireEvent.click(screen.getByTestId("content-resize"));
 
@@ -900,7 +900,7 @@ describe("useStickToBottom", () => {
       right: 400,
       top: 380 - viewport.scrollTop,
     }));
-    viewport.style.setProperty("--comma-chat-thread-top-inset", "20px");
+    viewport.style.setProperty("--tilde-chat-thread-top-inset", "20px");
 
     // The reader asked for the tail. Streamed growth must not haul them back
     // up to the turn's top on the next resize.
@@ -931,7 +931,7 @@ describe("useStickToBottom", () => {
       right: 400,
       top: 420 - viewport.scrollTop,
     }));
-    viewport.style.setProperty("--comma-chat-thread-top-inset", "20px");
+    viewport.style.setProperty("--tilde-chat-thread-top-inset", "20px");
 
     fireEvent.click(screen.getByTestId("content-resize"));
 
@@ -1024,11 +1024,11 @@ function StickHarness({
           content
           {withTurn ? (
             <>
-              <div className="comma-chat-turn" data-turn-key="req_1">
+              <div className="tilde-chat-turn" data-turn-key="req_1">
                 non-anchor presentation wrapper
               </div>
               <div
-                className="comma-chat-turn"
+                className="tilde-chat-turn"
                 data-chat-turn-anchor="true"
                 data-testid="turn-anchor"
                 data-turn-key="req_1"

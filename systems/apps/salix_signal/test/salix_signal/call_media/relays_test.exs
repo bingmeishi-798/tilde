@@ -3,7 +3,7 @@ defmodule SalixSignal.CallMedia.RelaysTest do
 
   alias SalixSignal.CallMedia.Relays
 
-  # Shape of CRS-13 section 2.2; the values are Comma test data.
+  # Shape of CRS-13 section 2.2; the values are Tilde test data.
   @body Jason.encode!(%{
           "relays" => [
             %{

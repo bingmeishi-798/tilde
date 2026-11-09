@@ -98,8 +98,8 @@ describe("a chat message's Markdown", () => {
       } as never,
     ]);
     expect(tree).toEqual([
-      ["p", ["Started ", ["comma-inline", { key: "element-1" }], " for you."]],
-      ["comma-inline", { key: "element-3" }],
+      ["p", ["Started ", ["tilde-inline", { key: "element-1" }], " for you."]],
+      ["tilde-inline", { key: "element-3" }],
     ]);
   });
 

@@ -5,17 +5,17 @@
 //
 // Bounds: pages of 20 conversations (the agent Tasks among them shown), one next page in flight per list; each request
 // given up after 10 s.
-import { CoreError, topicKey, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, topicKey, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
 import {
-  commaConversationPreviewSchema,
-  commaConversationSchema,
+  tildeConversationPreviewSchema,
+  tildeConversationSchema,
   taskLoop,
-  type CommaConversation,
-  type CommaConversationPreview,
-} from "./comma/api-schemas.ts";
-import { taskPageSchema } from "./comma/schemas.ts";
+  type TildeConversation,
+  type TildeConversationPreview,
+} from "./tilde/api-schemas.ts";
+import { taskPageSchema } from "./tilde/schemas.ts";
 import type { GroupTask, GroupTaskValue, GroupTasksValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -25,12 +25,12 @@ const TIMEOUT_MS = 10_000;
 type Listed = Extract<GroupTasksValue, { status: "ready" }> & { cursor?: string };
 
 /** A read preview, with its Loop when the Task is a Loop Task. */
-function readyPreview(preview: CommaConversationPreview): NonNullable<GroupTaskValue> {
+function readyPreview(preview: TildeConversationPreview): NonNullable<GroupTaskValue> {
   const loop = taskLoop(preview.loop);
   return { status: "ready", preview, ...(loop ? { loop } : {}) };
 }
 
-function groupTask(conversation: CommaConversation): GroupTask {
+function groupTask(conversation: TildeConversation): GroupTask {
   return {
     id: conversation.id,
     title: conversation.title,
@@ -116,7 +116,7 @@ export class GroupTasks {
 
   #page(group: string, cursor: string | undefined) {
     const query = `${cursor ? `cursor=${encodeURIComponent(cursor)}&` : ""}limit=${GROUP_TASKS_PAGE}`;
-    return `${route`/v1/comma/groups/${group}/conversations`}?${query}`;
+    return `${route`/v1/tilde/groups/${group}/conversations`}?${query}`;
   }
 
   /** The first page. */
@@ -137,7 +137,7 @@ export class GroupTasks {
           account.value,
           "GET",
           this.#page(group, undefined),
-          taskPageSchema(commaConversationSchema),
+          taskPageSchema(tildeConversationSchema),
           undefined,
           TIMEOUT_MS
         )
@@ -183,7 +183,7 @@ export class GroupTasks {
               account,
               "GET",
               this.#page(String(topic.group), cursor),
-              taskPageSchema(commaConversationSchema),
+              taskPageSchema(tildeConversationSchema),
               undefined,
               TIMEOUT_MS
             )
@@ -217,7 +217,7 @@ export class GroupTasks {
   #preview(topic: Topic): Effect.Effect<void> {
     const ctx = this.#ctx;
     const key = topicKey(topic);
-    const path = `${route`/v1/comma/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`}/preview?include_worker=true`;
+    const path = `${route`/v1/tilde/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`}/preview?include_worker=true`;
     return Effect.gen({ self: this }, function* () {
       const account = yield* ctx.session.account().pipe(Effect.option);
       if (Option.isNone(account)) return;
@@ -226,7 +226,7 @@ export class GroupTasks {
           account.value,
           "GET",
           path,
-          commaConversationPreviewSchema,
+          tildeConversationPreviewSchema,
           undefined,
           TIMEOUT_MS
         )

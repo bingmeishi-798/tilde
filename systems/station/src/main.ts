@@ -3,7 +3,7 @@
 // interrupting it: every part's scope closes, and with it what it opened. Commands as the Rust station takes them:
 //
 //   run --app DIR [--port N] [--data DIR] [--with-parent] [--launcher-fds a,b,c]
-//   enroll <cloud> <token> [--provider stillfail|comma] [--data DIR]   status [--data DIR]   id [--data DIR]
+//   enroll <cloud> <token> [--provider stillfail|tilde] [--data DIR]   status [--data DIR]   id [--data DIR]
 //   restore-archive [--data DIR]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -50,7 +50,7 @@ try {
 } catch {}
 
 function usage(): never {
-  console.error("usage: stillfail-station run --app DIR [--port N] [--data DIR] [-- CONNECTOR FLAGS] | comma-client ... | computer-use ACTION [--config PATH] [--json OBJECT] | enroll <cloud> <token> [--provider stillfail|comma] | status | id");
+  console.error("usage: stillfail-station run --app DIR [--port N] [--data DIR] [-- CONNECTOR FLAGS] | tilde-client ... | computer-use ACTION [--config PATH] [--json OBJECT] | enroll <cloud> <token> [--provider stillfail|tilde] | status | id");
   process.exit(2);
 }
 
@@ -189,10 +189,10 @@ switch (command) {
     process.exitCode = code;
     break;
   }
-  // `comma` for the agents (Main's client control API, src/connector/comma-client-cli.ts).
-  case "comma-client": {
-    const { commaClientCommand } = await import("./connector/cli.ts");
-    process.exitCode = await commaClientCommand(args.slice(args.indexOf("comma-client") + 1));
+  // `tilde` for the agents (Main's client control API, src/connector/tilde-client-cli.ts).
+  case "tilde-client": {
+    const { tildeClientCommand } = await import("./connector/cli.ts");
+    process.exitCode = await tildeClientCommand(args.slice(args.indexOf("tilde-client") + 1));
     break;
   }
   // Computer Use, as the app asks for its permissions and the agents for its actions (src/connector/computer-use.ts).

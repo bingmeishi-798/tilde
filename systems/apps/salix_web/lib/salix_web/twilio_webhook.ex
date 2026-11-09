@@ -99,15 +99,15 @@ defmodule SalixWeb.TwilioWebhook do
     with_signed(conn, fn settings, params ->
       cond do
         params["To"] not in List.wrap(settings["twilio_numbers"]) ->
-          say(conn, "This number is not configured for Comma voice calls.")
+          say(conn, "This number is not configured for Tilde voice calls.")
 
         settings["enabled"] != true ->
-          say(conn, "Comma voice calls are not available right now.")
+          say(conn, "Tilde voice calls are not available right now.")
 
         true ->
           case find_connect(params) do
             {:ok, connect} -> authenticate_caller(conn, settings, params, connect)
-            {:error, :not_found} -> say(conn, "This number is not registered with Comma.")
+            {:error, :not_found} -> say(conn, "This number is not registered with Tilde.")
             {:error, _reason} -> say(conn, unavailable_text())
           end
       end
@@ -149,14 +149,14 @@ defmodule SalixWeb.TwilioWebhook do
             say(conn, unverified_text())
 
           {:error, :not_found} ->
-            say(conn, "This number is not registered with Comma.")
+            say(conn, "This number is not registered with Tilde.")
 
           {:error, _reason} ->
             say(conn, unavailable_text())
         end
       else
-        false -> say(conn, "This number is not configured for Comma voice calls.")
-        {:error, :not_found} -> say(conn, "This number is not registered with Comma.")
+        false -> say(conn, "This number is not configured for Tilde voice calls.")
+        {:error, :not_found} -> say(conn, "This number is not registered with Tilde.")
         {:error, _reason} -> say(conn, unavailable_text())
       end
     end)
@@ -195,7 +195,7 @@ defmodule SalixWeb.TwilioWebhook do
         say(conn, locked_text())
 
       number["pin_configured"] == true ->
-        gather_pin(conn, settings, "Enter your Comma PIN, then press pound.")
+        gather_pin(conn, settings, "Enter your Tilde PIN, then press pound.")
 
       true ->
         say(conn, unverified_text())
@@ -346,18 +346,18 @@ defmodule SalixWeb.TwilioWebhook do
   defp admit_error_text(:draining),
     do: "The service is restarting. Please call back in a minute."
 
-  defp admit_error_text(:disabled), do: "Comma voice calls are not available right now."
+  defp admit_error_text(:disabled), do: "Tilde voice calls are not available right now."
   defp admit_error_text(_reason), do: unavailable_text()
 
   defp unavailable_text,
-    do: "Comma voice calls are not available right now. Please try again later."
+    do: "Tilde voice calls are not available right now. Please try again later."
 
   defp locked_text,
     do: "Too many wrong PIN entries. PIN entry is locked for now. Please try again later."
 
   defp unverified_text,
     do:
-      "This call could not be verified. Set a PIN for this number in Comma settings to call from it."
+      "This call could not be verified. Set a PIN for this number in Tilde settings to call from it."
 
   defp limit(bucket, count) do
     case RateLimit.admit("twilio-voice:" <> bucket, 60_000, count) do

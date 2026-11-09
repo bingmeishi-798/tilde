@@ -1,6 +1,6 @@
 defmodule SalixAgent.Profiles do
   @moduledoc """
-  The Profiles' logic Comma and its stations share (systems/profiles): the
+  The Profiles' logic Tilde and its stations share (systems/profiles): the
   sources, which Profiles serve a request and in what order, and how a runtime
   is given a Profile. Salix keeps the Profiles: an AccountPool record is the
   Profile as stored, with the server's own fields beside it.

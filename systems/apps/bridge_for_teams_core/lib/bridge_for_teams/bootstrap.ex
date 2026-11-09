@@ -6,7 +6,7 @@ defmodule BridgeForTeams.Bootstrap do
   member of an existing organization, so a fresh database has no way in. Run
   this from the release shell after the subsystem is up:
 
-      bin/comma rpc 'BridgeForTeams.Bootstrap.run()'
+      bin/tilde rpc 'BridgeForTeams.Bootstrap.run()'
 
   Invoked through `docker compose exec`, pass the release cookie explicitly
   (`RELEASE_COOKIE=$(cat /config/release-cookie)`) because the entrypoint's
@@ -14,8 +14,8 @@ defmodule BridgeForTeams.Bootstrap do
 
   It is idempotent: an existing slug, account, or membership is reused. Pass a
   map to override the defaults (`email`, `slug`, `name`), or set
-  `COMMA_BFT_BOOTSTRAP_EMAIL`, `COMMA_BFT_BOOTSTRAP_ORG`, and
-  `COMMA_BFT_BOOTSTRAP_NAME`.
+  `TILDE_BFT_BOOTSTRAP_EMAIL`, `TILDE_BFT_BOOTSTRAP_ORG`, and
+  `TILDE_BFT_BOOTSTRAP_NAME`.
   """
 
   alias BridgeForTeams.{Accounts, Memberships, Orgs}
@@ -23,9 +23,9 @@ defmodule BridgeForTeams.Bootstrap do
   @spec run(map() | keyword()) :: {:ok, map()} | {:error, term()}
   def run(attrs \\ %{}) do
     attrs = Map.new(attrs)
-    email = value(attrs, "email", "COMMA_BFT_BOOTSTRAP_EMAIL", "owner@comma.local")
-    slug = value(attrs, "slug", "COMMA_BFT_BOOTSTRAP_ORG", "personal")
-    name = value(attrs, "name", "COMMA_BFT_BOOTSTRAP_NAME", "Personal")
+    email = value(attrs, "email", "TILDE_BFT_BOOTSTRAP_EMAIL", "owner@tilde.local")
+    slug = value(attrs, "slug", "TILDE_BFT_BOOTSTRAP_ORG", "personal")
+    name = value(attrs, "name", "TILDE_BFT_BOOTSTRAP_NAME", "Personal")
 
     with {:ok, org} <- ensure_org(slug, name),
          {:ok, user} <- ensure_user(email),

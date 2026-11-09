@@ -1,5 +1,5 @@
 import type { ServerResponse } from "node:http";
-import type { SessionHistoryRecord } from "@comma/core-client";
+import type { SessionHistoryRecord } from "@tilde/core-client";
 import { sessionStressRecords } from "./fixtures/session-history-stress-records";
 import { chatSmokeWorkspaceChat, startChatSmokeStub } from "../../../e2e/p0/chat-stub";
 
@@ -33,7 +33,7 @@ export async function startSessionStressStub(
   let live: SessionHistoryRecord[] | undefined;
   const stub = await startChatSmokeStub({
     port,
-    sessionEmail: "session-stress@comma.local",
+    sessionEmail: "session-stress@tilde.local",
     priorUserMessage: `Session 分页压测 · ${records.length} 条模拟记录（测试数据）`,
     priorAssistantReply:
       "打开 Router 的 Session。每页 50 条，点击加载更早记录；包含并行工具、异步回执、错误和 migration notice。",

@@ -4,9 +4,9 @@ import {
   getNativeBridge,
   type LocalComputeWorkloads,
   type LocalComputeOverview,
-} from "@comma/native-bridge";
-import { useTopicListener } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/native-bridge";
+import { useTopicListener } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
 // One visible clock. A tick reads one native page, one disk total, at most one receipt and one cloud mapping batch.
 // Workload detail pages are user-triggered; each read path permits one request in flight.
 export type ComputePanelDetail =
@@ -27,7 +27,7 @@ export function useLocalComputeCategory(
   }
 ) {
   const bridge = getNativeBridge();
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const available = bridge.platform === "electron";
   const [cloudWorkloads, setCloudWorkloads] = useState<LocalComputeWorkloads>();
   const [overview, setOverview] = useState<LocalComputeOverview>();

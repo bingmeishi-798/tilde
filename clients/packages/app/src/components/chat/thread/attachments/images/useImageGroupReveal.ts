@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ChatAttachment } from "@comma/core/chat";
+import type { ChatAttachment } from "@tilde/core/chat";
 import type { ImagePreviews } from "./useImagePreviews";
 import type { ImagePreviewTargets } from "./useImagePreviewTargets";
 

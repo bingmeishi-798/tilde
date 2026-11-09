@@ -13,7 +13,7 @@ import type { LocalDriveSpace, LocalDriveState, LocalDriveVersion } from "../hos
 
 export const DRIVE_DEFAULT_SPACE_LABEL = "Drive";
 /** Where spaces other devices publish are checked out on this one, beside the install's own folder. */
-export const DRIVE_SPACES_FOLDER = "Comma Spaces";
+export const DRIVE_SPACES_FOLDER = "Tilde Spaces";
 
 /** `key:mk6tw5zohh…` → "mk6tw5zohh"; a zone-named origin keeps its label. */
 export function driveDeviceLabel(
@@ -51,7 +51,7 @@ export const driveFolderName = (path: string) =>
     .split(/[/\\]/)
     .pop() ?? path;
 
-/** `~/Drive` → `~/Comma Spaces`. */
+/** `~/Drive` → `~/Tilde Spaces`. */
 export const driveSpacesRoot = (localRoot: string) =>
   `${localRoot.replace(/[/\\][^/\\]+$/, "")}/${DRIVE_SPACES_FOLDER}`;
 

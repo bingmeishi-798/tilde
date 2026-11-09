@@ -1,34 +1,34 @@
 defmodule SalixWeb.VoiceCliE2ETest do
   @moduledoc """
-  Drives the real `comma-voice` CLI (systems/voice/comma-voice, `nodevice` build)
+  Drives the real `tilde-voice` CLI (systems/voice/tilde-voice, `nodevice` build)
   in file mode against the voice WebSocket API with a fake GPT-Live model
   (docs/messaging-voice.md). Needs a Go toolchain, so it is excluded by
   default; run it with
 
-      mix test apps/salix_web/test/voice_cli_e2e_test.exs --include comma_voice_cli
+      mix test apps/salix_web/test/voice_cli_e2e_test.exs --include tilde_voice_cli
   """
   use SystemsClock.Case, async: false
 
   use SalixAgent.TestSupport.Settle,
     scope: ["Elixir.SalixWeb", "Elixir.SalixEnv", "Elixir.SalixMeet"]
 
-  @moduletag :comma_voice_cli
+  @moduletag :tilde_voice_cli
   @moduletag timeout: 300_000
 
   alias SalixIM.Provider
   alias SalixVoice.Model.Fake
 
-  @cli_dir Path.expand("../../../voice/comma-voice", __DIR__)
+  @cli_dir Path.expand("../../../voice/tilde-voice", __DIR__)
 
   setup_all do
     dir =
       Path.join(
         System.tmp_dir!(),
-        "comma-voice-e2e-#{SystemsRuntime.Proc.unique_integer([:positive])}"
+        "tilde-voice-e2e-#{SystemsRuntime.Proc.unique_integer([:positive])}"
       )
 
     File.mkdir_p!(dir)
-    bin = Path.join(dir, "comma-voice")
+    bin = Path.join(dir, "tilde-voice")
 
     {output, status} =
       System.cmd("go", ["build", "-tags", "nodevice", "-o", bin, "."],
@@ -37,7 +37,7 @@ defmodule SalixWeb.VoiceCliE2ETest do
         stderr_to_stdout: true
       )
 
-    assert status == 0, "comma-voice build failed:\n" <> output
+    assert status == 0, "tilde-voice build failed:\n" <> output
     on_exit(fn -> File.rm_rf(dir) end)
     {:ok, bin: bin, dir: dir}
   end
@@ -101,9 +101,9 @@ defmodule SalixWeb.VoiceCliE2ETest do
 
     env = fn key ->
       [
-        {"COMMA_VOICE_SERVER", SalixWeb.Application.base_url()},
-        {"COMMA_VOICE_GROUP", group_id},
-        {"COMMA_VOICE_API_KEY", key}
+        {"TILDE_VOICE_SERVER", SalixWeb.Application.base_url()},
+        {"TILDE_VOICE_GROUP", group_id},
+        {"TILDE_VOICE_API_KEY", key}
       ]
     end
 

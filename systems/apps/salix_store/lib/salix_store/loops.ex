@@ -271,7 +271,7 @@ defmodule SalixStore.Loops do
         where:
           r.agent_id == ^agent_id and
             fragment(
-              "(?->'comma_proactive' IS NOT NULL OR ?->'comma_mail' IS NOT NULL)",
+              "(?->'tilde_proactive' IS NOT NULL OR ?->'tilde_mail' IS NOT NULL)",
               r.config,
               r.config
             ),

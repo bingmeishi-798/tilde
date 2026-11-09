@@ -1,7 +1,7 @@
 /* oxlint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The keep cell only fences clicks so pressing the button never doubles as the row's own selection gesture; the button inside it carries the keyboard behaviour. */
-import { formatDate } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { cx } from "@comma/ui/components/utils";
+import { formatDate } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { cx } from "@tilde/ui/components/utils";
 import { useState } from "react";
 import { Button as AriaButton, Radio, RadioGroup } from "react-aria-components";
 import { driveSecondaryButton } from "./driveButtonStyles";
@@ -36,8 +36,8 @@ function DriveVersionRow({
   version: DriveFileVersion;
   writable: boolean;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   return (
     <span className="flex min-w-0 flex-1 items-center gap-md">
       <span
@@ -123,7 +123,7 @@ export function DriveVersionsPanel({
   ownDeviceId?: string | undefined;
   writable: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const versions = file.versions ?? [];
   const head = versions[0];
   // The shown copy is the default pick, and it resets when the panel moves to

@@ -1,5 +1,5 @@
 /**
- * Meeting recorder layout tokens — Comma Design System.
+ * Meeting recorder layout tokens — Tilde Design System.
  *
  * The recorder is a single-row floating card pinned to the top centre of the
  * main window, in the spirit of Notion's "Meeting detected" popup: wide

@@ -1,4 +1,4 @@
-import type { RecommendationQuoteLine } from "@comma/recommendation-contract";
+import type { RecommendationQuoteLine } from "@tilde/recommendation-contract";
 import { recommendationLinkHrefAttribute } from "./recommendationLinkMenu";
 
 // A quote as the recommendation contract reads it (recommendationSourceQuote):
@@ -15,7 +15,7 @@ export function SourceContext({
     <>
       {lines.map((line, index) => (
         <span
-          className="comma-recommendation-source-line"
+          className="tilde-recommendation-source-line"
           data-list-item={line.listItem ? "true" : undefined}
           key={index}
         >
@@ -23,7 +23,7 @@ export function SourceContext({
             if (run.kind === "text") return run.text;
             const mention = run.kind === "mention";
             const className =
-              "comma-recommendation-inline comma-recommendation-inline-source comma-recommendation-context-link";
+              "tilde-recommendation-inline tilde-recommendation-inline-source tilde-recommendation-context-link";
             const href = run.href;
             // An anchor, not a button: a button is one box, so a long link would
             // move to its own line and leave the words around it behind.

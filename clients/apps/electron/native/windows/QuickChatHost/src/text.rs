@@ -1,4 +1,4 @@
-//! Quick Chat's text, drawn with Direct2D and DirectWrite over the effect as the overlay page set it: Inter (Comma's
+//! Quick Chat's text, drawn with Direct2D and DirectWrite over the effect as the overlay page set it: Inter (Tilde's
 //! own face, the nearest to SF Pro) at weight 500, Chinese in Microsoft YaHei UI, white with a soft dark halo. Inter
 //! comes from `InterVariable.woff2` beside the executable; without it the text is Segoe UI Variable.
 //!
@@ -299,7 +299,7 @@ impl Ink {
         Ok(())
     }
 
-    /// A text format of `size` px: Comma's face at weight 500, wrapping, its lines `line` px apart with the baseline
+    /// A text format of `size` px: Tilde's face at weight 500, wrapping, its lines `line` px apart with the baseline
     /// where CSS puts it; centered, or from the left.
     pub fn format(&self, size: f32, line: f32, centered: bool) -> Result<IDWriteTextFormat> {
         unsafe {

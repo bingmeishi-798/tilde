@@ -765,7 +765,7 @@ defmodule SalixStore.Keys do
   def ctl_calendar_query_spanning(group_id, calendar_id, item_id),
     do: ctl_calendar_query_spanning_prefix(group_id, calendar_id) <> "#{item_id}.json"
 
-  # ---- Comma-local item indexes ----
+  # ---- Tilde-local item indexes ----
   # Owner/time markers bound a personal Feed query to one principal without
   # scanning the whole group Calendar. The marker filename is the item id; its
   # body is empty. Markers are rebuildable and are never authorization authority:

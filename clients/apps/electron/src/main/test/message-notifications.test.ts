@@ -1,8 +1,8 @@
-// Main's part of message notifications: showing the banners the core worded while the person is away and Comma's
+// Main's part of message notifications: showing the banners the core worded while the person is away and Tilde's
 // switches allow, their sound and badge, and a banner's click and reply. Which messages get a banner and its words
 // are the core's (packages/core/test/chat/notices.test.ts).
-import type { ChatTarget } from "@comma/chat-contract";
-import type { ChatAppendedValue } from "@comma/core/contract";
+import type { ChatTarget } from "@tilde/chat-contract";
+import type { ChatAppendedValue } from "@tilde/core/contract";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -25,7 +25,7 @@ function notice(
 ): ChatAppendedValue["notices"][number] {
   return {
     messageId: "msg_1",
-    title: "Comma",
+    title: "Tilde",
     body: "Router replied.",
     replyPlaceholder: "Reply",
     ...overrides,
@@ -156,7 +156,7 @@ describe("MessageNotificationsService", () => {
     expect(shown).toEqual([]);
     expect(emitted).toEqual([]);
     expect(setBadgeCount).not.toHaveBeenCalled();
-    // Comma's own gates are not an OS refusal: nothing to re-read.
+    // Tilde's own gates are not an OS refusal: nothing to re-read.
     expect(onDeliveryRefused).not.toHaveBeenCalled();
   });
 
@@ -182,7 +182,7 @@ describe("MessageNotificationsService", () => {
     expect(onDeliveryRefused).not.toHaveBeenCalled();
   });
 
-  it("dismisses every delivered banner once the user is back in Comma", async () => {
+  it("dismisses every delivered banner once the user is back in Tilde", async () => {
     const { dismissAll, focusApp, service } = createHarness();
     await service.show(arrival());
     expect(dismissAll).not.toHaveBeenCalled();
@@ -192,7 +192,7 @@ describe("MessageNotificationsService", () => {
     expect(dismissAll).toHaveBeenCalledOnce();
   });
 
-  it("cancels the rest of an arrival when Comma gains focus during delivery", async () => {
+  it("cancels the rest of an arrival when Tilde gains focus during delivery", async () => {
     const delivery = Promise.withResolvers<boolean>();
     const { focusApp, service, setBadgeCount, shown } = createHarness({
       deliver: delivery.promise,
@@ -231,7 +231,7 @@ describe("MessageNotificationsService", () => {
     expect(setBadgeCount).not.toHaveBeenCalled();
   });
 
-  it("clears a badge a previous run left on the first return to Comma, once", () => {
+  it("clears a badge a previous run left on the first return to Tilde, once", () => {
     const { focusApp, setBadgeCount } = createHarness();
 
     focusApp();
@@ -240,7 +240,7 @@ describe("MessageNotificationsService", () => {
     expect(setBadgeCount.mock.calls).toEqual([[0]]);
   });
 
-  it("leaves the banner silent when Comma's sound preference is off", async () => {
+  it("leaves the banner silent when Tilde's sound preference is off", async () => {
     const { service, shown } = createHarness({ notificationSound: false });
 
     await service.show(arrival());

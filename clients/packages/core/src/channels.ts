@@ -5,7 +5,7 @@
 // Bounds, per workspace whose topic is live: one request at a time (a read, a check or what a person asked); a WeChat
 // attempt is checked every 3 s until it connects, stops or expires; Signal is read every 3 s while it has an unused
 // code (the server drops a code after ten minutes). A failure stops the checks until the person refreshes.
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -14,7 +14,7 @@ import {
   signalNumberSchema,
   wechatConnectionSchema,
   wechatIntegrationSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   SignalCode,
   SignalIntegration,
@@ -36,9 +36,9 @@ const STOPPED = new Set([
 ]);
 
 const wechatPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/wechat`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/wechat`;
 const signalPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/signal`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/signal`;
 
 const params = {
   string(raw: unknown, name: string): string {

@@ -16,7 +16,7 @@ describe("createSenderPolicy", () => {
           webContentsId: 1,
           windowId: "win_main",
         },
-        channel: "comma:native:info",
+        channel: "tilde:native:info",
         event: {},
       })
     ).toBe(true);
@@ -24,24 +24,24 @@ describe("createSenderPolicy", () => {
 
   it("allows configured dev server origins only in development", () => {
     const devPolicy = createSenderPolicy({
-      devOrigins: ["https://vite.comma.test"],
+      devOrigins: ["https://vite.tilde.test"],
       isDevelopment: true,
     });
     const prodPolicy = createSenderPolicy({
-      devOrigins: ["https://vite.comma.test"],
+      devOrigins: ["https://vite.tilde.test"],
       isDevelopment: false,
     });
     const caller = {
-      origin: "https://vite.comma.test",
+      origin: "https://vite.tilde.test",
       role: "main-window" as const,
       webContentsId: 1,
       windowId: "win_main",
     };
 
-    expect(devPolicy.allow({ caller, channel: "comma:native:info", event: {} })).toBe(
+    expect(devPolicy.allow({ caller, channel: "tilde:native:info", event: {} })).toBe(
       true
     );
-    expect(prodPolicy.allow({ caller, channel: "comma:native:info", event: {} })).toBe(
+    expect(prodPolicy.allow({ caller, channel: "tilde:native:info", event: {} })).toBe(
       false
     );
   });

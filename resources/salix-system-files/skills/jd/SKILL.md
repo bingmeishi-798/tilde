@@ -9,7 +9,7 @@ Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 JD has no consumer ordering API. JD Union returns product and affiliate data
 only, and needs signed requests and permission approval, so do not use it for
 shopping. JD search often requires login, and the cloud browser gets 安全验证
-checks. Use the Comma in-app browser.
+checks. Use the Tilde in-app browser.
 
 ## Flow
 

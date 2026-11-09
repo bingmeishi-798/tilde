@@ -52,7 +52,7 @@ defmodule SalixIM.AgentDeliveryPayloadReminderTest do
     request_id = "triage-delegation:#{obligation_id}:0"
 
     handoff = %{
-      "schema" => "comma.triage-delegation-origin.v1",
+      "schema" => "tilde.triage-delegation-origin.v1",
       "namespace_key" => String.duplicate("b", 64),
       "obligation_id" => obligation_id,
       "index" => 0,

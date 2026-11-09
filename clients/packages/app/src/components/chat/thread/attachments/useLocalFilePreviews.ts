@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { ChatImagePreviewRef, LocalFilePreview } from "@comma/core/chat";
+import type { ChatImagePreviewRef, LocalFilePreview } from "@tilde/core/chat";
 
 const LOCAL_FILE_REF_PATTERN = /^lfi1_[A-Za-z0-9_-]{43}$/;
 

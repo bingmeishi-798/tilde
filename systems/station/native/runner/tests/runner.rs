@@ -434,7 +434,7 @@ fn done_after_the_exit_removes_the_files_and_ends_the_runner() {
 fn a_directory_too_long_for_a_socket_keeps_it_under_tmp() {
     // As a station's data directory under ~/Library/Application Support does: past the 104 bytes of a socket's path.
     let root = tmpdir("long");
-    let dir = root.join("Library/Application Support/@comma-staging/station/run/runners");
+    let dir = root.join("Library/Application Support/@tilde-staging/station/run/runners");
     let id = "claude-ember_c-27019641bb-9cdfc301a9";
     assert!(dir.join(format!("{id}.sock")).as_os_str().len() > 104);
     let mut child = Command::new(BIN)

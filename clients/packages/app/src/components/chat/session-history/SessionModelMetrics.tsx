@@ -1,4 +1,4 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import type { SessionHistoryRecord } from "./useSessionHistory";
 import { formatSessionDuration } from "./model/sessionHistoryPresentation";
 import { sessionModelMetrics } from "./model/sessionHistoryModelMetrics";
@@ -10,8 +10,8 @@ export function SessionModelMetrics({
   record: SessionHistoryRecord;
   detail?: boolean;
 }) {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const metrics = sessionModelMetrics(record);
   const formatTokens = (value: number) =>
     new Intl.NumberFormat(
@@ -71,12 +71,12 @@ export function SessionModelMetrics({
   if (!values.length && !metrics.model) return null;
   return (
     <span
-      className="comma-session-model-metrics"
+      className="tilde-session-model-metrics"
       data-detail={detail || undefined}
       data-testid="session-model-metrics"
     >
       {metrics.model && (
-        <span className="comma-session-model-name">{metrics.model}</span>
+        <span className="tilde-session-model-name">{metrics.model}</span>
       )}
       {values.map(({ label, value, title }) => (
         <span key={label} title={title}>

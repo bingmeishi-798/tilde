@@ -155,7 +155,7 @@ defmodule Salix.Control.Plugins do
       "plugin_id" => "core-internal-im",
       "name" => "Core Internal IM",
       "description" =>
-        "Internal Comma conversations, participant status, visible replies and Task lifecycle controls.",
+        "Internal Tilde conversations, participant status, visible replies and Task lifecycle controls.",
       "locked" => true,
       "default_enabled" => true,
       "refs" => %{
@@ -358,10 +358,10 @@ defmodule Salix.Control.Plugins do
       }
     },
     %{
-      # The Mac apps (Calendar, Messages, ...) on one member's Mac. Only the Comma
+      # The Mac apps (Calendar, Messages, ...) on one member's Mac. Only the Tilde
       # desktop app on a Mac lists it; installing it connects that Mac, and the
-      # per-app switches inside it stay on that Mac. Comma offers it only to
-      # clients that install plugins on their own device (`Comma.ClientCapabilities`).
+      # per-app switches inside it stay on that Mac. Tilde offers it only to
+      # clients that install plugins on their own device (`Tilde.ClientCapabilities`).
       "plugin_id" => "mac-apps",
       "name" => "Mac apps",
       "description" =>

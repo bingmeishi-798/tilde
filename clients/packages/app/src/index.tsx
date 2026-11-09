@@ -7,27 +7,27 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { Suspense, lazy, useEffect, useMemo } from "react";
-import { captureCommaPageView } from "./analytics/client";
+import { captureTildePageView } from "./analytics/client";
 import {
-  CommaAuthenticatedLayout,
-  CommaProductLayout,
-  CommaRootLayout,
-  CommaWorkbenchHost,
+  TildeAuthenticatedLayout,
+  TildeProductLayout,
+  TildeRootLayout,
+  TildeWorkbenchHost,
 } from "./components/AppLayout";
 import {
-  CommaAppearanceProvider,
-  CommaReducedMotionRootSync,
-} from "./components/commaAppearance";
-import { CommaAppShortcutsProvider } from "./components/shortcuts/commaAppShortcuts";
+  TildeAppearanceProvider,
+  TildeReducedMotionRootSync,
+} from "./components/tildeAppearance";
+import { TildeAppShortcutsProvider } from "./components/shortcuts/tildeAppShortcuts";
 import { ConversationRoute } from "./components/chat/conversation/ConversationRoute";
 import { DriveRoute } from "./components/drive/DriveRoute";
 import { InboxWorkspace } from "./components/inbox/InboxRoute";
 import { PluginsRoute } from "./components/plugins/PluginsRoute";
 import {
-  commaDefaultPrimaryContentMinWidth,
-  commaDriveSpaceRailWidth,
-  commaHomeContentMinWidth,
-  commaInboxConversationRailWidth,
+  tildeDefaultPrimaryContentMinWidth,
+  tildeDriveSpaceRailWidth,
+  tildeHomeContentMinWidth,
+  tildeInboxConversationRailWidth,
 } from "./components/shellGeometry";
 import { TasksRoute } from "./components/tasks/TasksRoute";
 import { validateTasksSearch } from "./components/tasks/tasksSearch";
@@ -36,44 +36,44 @@ import { AppLinkRoute } from "./components/apps/AppLinkRoute";
 import { AppWindowRoute } from "./components/apps/AppWindowRoute";
 import { adoptMiniAppLinkLocation } from "./miniAppLink";
 
-export { CommaAnalyticsLifecycle } from "./analytics/CommaAnalyticsLifecycle";
+export { TildeAnalyticsLifecycle } from "./analytics/TildeAnalyticsLifecycle";
 export { miniAppLinkTokenFromLocation } from "./miniAppLink";
-export { startCommaAnalytics, reportCommaClientError } from "./analytics/client";
+export { startTildeAnalytics, reportTildeClientError } from "./analytics/client";
 
 declare module "@tanstack/router-core" {
   interface StaticDataRouteOption {
-    commaPrimaryContentMinWidth?: number;
+    tildePrimaryContentMinWidth?: number;
   }
 }
 
 export {
   apiBaseUrlStorageKey,
   defaultApiBaseUrl,
-  storeCommaApiBaseUrl,
+  storeTildeApiBaseUrl,
 } from "./apiBaseUrl";
-export type { CommaApiSessionTransport } from "./session/controller";
+export type { TildeApiSessionTransport } from "./session/controller";
 export {
-  commaLogoUrl,
-  getActiveCommaConfig,
-  getCommaConfig,
-  parseCommaChannel,
-  parseCommaChannelStrict,
-  type CommaChannel,
-  type CommaConfig,
-} from "@comma/config";
-export { CommaSidebarPanel } from "./components/sidebar/SidebarPanel";
+  tildeLogoUrl,
+  getActiveTildeConfig,
+  getTildeConfig,
+  parseTildeChannel,
+  parseTildeChannelStrict,
+  type TildeChannel,
+  type TildeConfig,
+} from "@tilde/config";
+export { TildeSidebarPanel } from "./components/sidebar/SidebarPanel";
 export {
-  CommaSidebarProvider,
-  useCommaSidebar,
-  type CommaSidebarContextValue,
+  TildeSidebarProvider,
+  useTildeSidebar,
+  type TildeSidebarContextValue,
 } from "./components/sidebar/SidebarContext";
 export {
-  CommaAuthGate,
-  useCommaAuth,
-  type CommaAuthContextValue,
+  TildeAuthGate,
+  useTildeAuth,
+  type TildeAuthContextValue,
 } from "./components/AuthGate";
 export {
-  CommaSessionHostProvider,
+  TildeSessionHostProvider,
   useSessionHostController,
   useSessionLifecycleSnapshot,
   type SessionAuthenticatorController,
@@ -82,15 +82,15 @@ export {
   type SessionLoginChallenge,
 } from "./session/react";
 export {
-  CommaClientSettingsI18nProvider,
-  CommaElectronClientSettingsProvider,
-  CommaWebClientSettingsProvider,
-  commaClientSettingsStorageKey,
-  readWebCommaClientSettings,
-  useCommaClientSettings,
-  useCommaClientSettingsPending,
-} from "./components/commaClientSettings";
-export { readLegacyCommaClientSettings } from "./components/readLegacyCommaClientSettings";
+  TildeClientSettingsI18nProvider,
+  TildeElectronClientSettingsProvider,
+  TildeWebClientSettingsProvider,
+  tildeClientSettingsStorageKey,
+  readWebTildeClientSettings,
+  useTildeClientSettings,
+  useTildeClientSettingsPending,
+} from "./components/tildeClientSettings";
+export { readLegacyTildeClientSettings } from "./components/readLegacyTildeClientSettings";
 export { createCoreSessionHostController } from "./session/core-session-host-controller";
 export {
   productInboxErrorMessage,
@@ -104,13 +104,13 @@ export {
 export { BrowserInspectionComposer } from "./components/chat-sidebar/BrowserInspectionComposer";
 export { OnboardingWindowApp } from "./components/onboarding/window/OnboardingWindowApp";
 // Re-exported so an Electron renderer can declare, at its entry point, whether
-// its window has a toast surface at all. Only CommaApp and OnboardingWindowApp
+// its window has a toast surface at all. Only TildeApp and OnboardingWindowApp
 // mount a <Toaster />.
-export { setToastsEnabled } from "@comma/ui/components/toast";
-export { CommaAppearanceProvider, CommaReducedMotionRootSync };
+export { setToastsEnabled } from "@tilde/ui/components/toast";
+export { TildeAppearanceProvider, TildeReducedMotionRootSync };
 
 const rootRoute = createRootRoute({
-  component: CommaRootLayout,
+  component: TildeRootLayout,
 });
 
 // Pathless authenticated session: AuthGate and the stable chat-session owner
@@ -121,7 +121,7 @@ const rootRoute = createRootRoute({
 const authedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "_authed",
-  component: CommaAuthenticatedLayout,
+  component: TildeAuthenticatedLayout,
 });
 
 // Pathless product session: the window bar, icon rail and content panel.
@@ -130,7 +130,7 @@ const authedRoute = createRoute({
 const shellRoute = createRoute({
   getParentRoute: () => authedRoute,
   id: "_shell",
-  component: CommaProductLayout,
+  component: TildeProductLayout,
 });
 
 const indexRoute = createRoute({
@@ -145,7 +145,7 @@ const indexRoute = createRoute({
     workspace: typeof search.workspace === "string" ? search.workspace : undefined,
   }),
   staticData: {
-    commaPrimaryContentMinWidth: commaHomeContentMinWidth,
+    tildePrimaryContentMinWidth: tildeHomeContentMinWidth,
   },
 });
 
@@ -154,7 +154,7 @@ const inboxRoute = createRoute({
   path: "inbox",
   component: InboxWorkspace,
   staticData: {
-    commaPrimaryContentMinWidth: commaInboxConversationRailWidth,
+    tildePrimaryContentMinWidth: tildeInboxConversationRailWidth,
   },
 });
 
@@ -163,8 +163,8 @@ const conversationRoute = createRoute({
   path: "$workspaceId/$groupId/$conversationId",
   component: ConversationRoute,
   staticData: {
-    commaPrimaryContentMinWidth:
-      commaInboxConversationRailWidth + commaDefaultPrimaryContentMinWidth,
+    tildePrimaryContentMinWidth:
+      tildeInboxConversationRailWidth + tildeDefaultPrimaryContentMinWidth,
   },
 });
 
@@ -190,8 +190,8 @@ const driveRoute = createRoute({
   staticData: {
     // The space rail is fixed, so the file list beside it is what a widening
     // sidebar would otherwise eat into.
-    commaPrimaryContentMinWidth:
-      commaDriveSpaceRailWidth + commaDefaultPrimaryContentMinWidth,
+    tildePrimaryContentMinWidth:
+      tildeDriveSpaceRailWidth + tildeDefaultPrimaryContentMinWidth,
   },
 });
 
@@ -261,7 +261,7 @@ const appRunRoute = createRoute({
 });
 
 // An app in its own window (Mac "Open in window"): inside the signed-in session, outside the product shell, so the
-// window shows the app alone rather than another Comma.
+// window shows the app alone rather than another Tilde.
 const appWindowRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "apps/$workspaceId/$appId/window",
@@ -316,16 +316,16 @@ const routeTree = (() => {
     );
 
     // Dev-only: a sibling of the authenticated tree (not a child), so it
-    // renders bare — no auth gate, no product chrome — via CommaWorkbenchHost.
+    // renders bare — no auth gate, no product chrome — via TildeWorkbenchHost.
     const runtimeWorkbenchRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "dev/workbench",
       component: () => (
-        <CommaWorkbenchHost>
+        <TildeWorkbenchHost>
           <Suspense fallback={null}>
             <RuntimeWorkbenchRoute />
           </Suspense>
-        </CommaWorkbenchHost>
+        </TildeWorkbenchHost>
       ),
     });
 
@@ -340,7 +340,7 @@ const routeTree = (() => {
   });
 })();
 
-function createCommaRouter() {
+function createTildeRouter() {
   return createRouter({
     routeTree,
     history: createHashHistory(),
@@ -348,15 +348,15 @@ function createCommaRouter() {
   });
 }
 
-type CommaRouter = ReturnType<typeof createCommaRouter>;
+type TildeRouter = ReturnType<typeof createTildeRouter>;
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: CommaRouter;
+    router: TildeRouter;
   }
 }
 
-export function CommaApp() {
+export function TildeApp() {
   // The current document owns its hash route, including when served from a preview path.
   const initialUrl = useMemo(
     () => new URL(`/${window.location.hash}`, window.location.href).href,
@@ -365,20 +365,20 @@ export function CommaApp() {
   const router = useMemo(() => {
     // A page opened at an app link continues at its hash route.
     adoptMiniAppLinkLocation(window.location, window.history);
-    return createCommaRouter();
+    return createTildeRouter();
   }, []);
   useEffect(() => installMiniAppRunLinkClicks(document), []);
   useEffect(() => {
     openMiniAppRunLink(initialUrl);
   }, [initialUrl]);
-  useEffect(() => router.subscribe("onResolved", captureCommaPageView), [router]);
+  useEffect(() => router.subscribe("onResolved", captureTildePageView), [router]);
 
   return (
-    <CommaAppearanceProvider>
-      <CommaAppShortcutsProvider>
+    <TildeAppearanceProvider>
+      <TildeAppShortcutsProvider>
         <RouterProvider router={router} />
-      </CommaAppShortcutsProvider>
-    </CommaAppearanceProvider>
+      </TildeAppShortcutsProvider>
+    </TildeAppearanceProvider>
   );
 }
 

@@ -39,14 +39,14 @@ defmodule SalixAgent.TailnetTest do
     # Before approval the Group has a login link and nothing to dial.
     {:ok, pending} = Tailnet.connect(group_id, %{}, "salix_admin")
     assert pending["state"] == "needs_login"
-    assert pending["settings"]["tags"] == ["tag:comma-agent"]
+    assert pending["settings"]["tags"] == ["tag:tilde-agent"]
     assert pending["updated_by"] == "salix_admin"
     assert {:error, %{"code" => "tailnet_needs_login"}} = Tailnet.dial(group_id, "nas", 7, 5_000)
 
     TailnetTestPeer.approve!(peer, pending["login_url"])
     running = TailnetTestPeer.await_state!(group_id, "running")
     assert running["approved"]
-    assert running["node_name"] =~ "comma-"
+    assert running["node_name"] =~ "tilde-"
     assert running["login_url"] == nil
     assert_echo(group_id)
 

@@ -86,12 +86,12 @@ describe("configureElectronAboutPanel", () => {
       { setAboutPanelOptions },
       {
         displayVersion: "1.2.4-staging.280",
-        productName: "Comma Staging",
+        productName: "Tilde Staging",
       }
     );
 
     expect(setAboutPanelOptions).toHaveBeenCalledWith({
-      applicationName: "Comma Staging",
+      applicationName: "Tilde Staging",
       applicationVersion: "1.2.4-staging.280",
       version: "",
     });

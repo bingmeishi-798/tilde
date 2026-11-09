@@ -1,7 +1,7 @@
 import {
   normalizeProviderBrandName,
   resolveProviderBrandLogo,
-} from "@comma/ui/components/provider-brand-logos";
+} from "@tilde/ui/components/provider-brand-logos";
 
 export function PluginBrandArtwork({
   brand,

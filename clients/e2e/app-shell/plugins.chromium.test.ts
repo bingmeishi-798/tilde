@@ -73,9 +73,9 @@ test("large plugin expansion reveals rows in order at an intermediate frame", as
 
     (
       window as typeof window & {
-        commaPluginRevealAnimations?: Animation[];
+        tildePluginRevealAnimations?: Animation[];
       }
-    ).commaPluginRevealAnimations = revealAnimations;
+    ).tildePluginRevealAnimations = revealAnimations;
     Element.prototype.animate = function (
       keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
       options?: number | KeyframeAnimationOptions
@@ -106,9 +106,9 @@ test("large plugin expansion reveals rows in order at an intermediate frame", as
     const revealAnimations =
       (
         window as typeof window & {
-          commaPluginRevealAnimations?: Animation[];
+          tildePluginRevealAnimations?: Animation[];
         }
-      ).commaPluginRevealAnimations ?? [];
+      ).tildePluginRevealAnimations ?? [];
     for (const animation of revealAnimations) {
       animation.currentTime = 60;
     }
@@ -116,7 +116,7 @@ test("large plugin expansion reveals rows in order at an intermediate frame", as
 
     const rows = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '.comma-plugin-reveal [data-slot="plugin-list-item"]'
+        '.tilde-plugin-reveal [data-slot="plugin-list-item"]'
       )
     );
     const opacities = rows.map((row) => Number(getComputedStyle(row).opacity));

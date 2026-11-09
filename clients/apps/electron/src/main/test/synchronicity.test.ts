@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SynchronicityState } from "@comma/native-bridge";
+import type { SynchronicityState } from "@tilde/native-bridge";
 import {
   SynchronicityNodeService,
   parseSynchAdoptTree,
@@ -100,7 +100,7 @@ function entry(overrides: Partial<SynchControlEntry> = {}): SynchControlEntry {
     origin: "key:one",
     path: "docs/a.md",
     size: 5,
-    space: "comma-drive",
+    space: "tilde-drive",
     versions: 1,
     ...overrides,
   };
@@ -108,7 +108,7 @@ function entry(overrides: Partial<SynchControlEntry> = {}): SynchControlEntry {
 
 function defaultRun(command: SynchControlCommand) {
   if ("id" in command) return idOutput;
-  if ("sourceLs" in command) return "comma-drive fs /x\n";
+  if ("sourceLs" in command) return "tilde-drive fs /x\n";
   return "";
 }
 
@@ -187,7 +187,7 @@ const pendingIdOutput = [
 describe("parseSynchVersions", () => {
   it("reads one version per indented inspector row, tombstones included", () => {
     const text = [
-      "comma-drive/notes.md",
+      "tilde-drive/notes.md",
       "    6019afd609cb9521   file               20  seq 1      key:7fme4gjwoh, key:aaa",
       "    (deleted)          deleted             0  seq 4      key:qmpmjtrw6w",
       "not a version row",
@@ -210,7 +210,7 @@ describe("SynchronicityNodeService", () => {
   let binaryPath: string;
 
   beforeEach(async () => {
-    dataDir = await mkdtemp(join(tmpdir(), "comma-synch-test-"));
+    dataDir = await mkdtemp(join(tmpdir(), "tilde-synch-test-"));
     binaryPath = join(dataDir, "synch");
     await writeFile(binaryPath, "#!/bin/sh\n");
   });
@@ -223,7 +223,7 @@ describe("SynchronicityNodeService", () => {
     const commands = fakeRunCommand({});
     const service = new SynchronicityNodeService({
       dataDir: join(dataDir, "node"),
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: commands.run,
     });
     await service.start();
@@ -245,19 +245,19 @@ describe("SynchronicityNodeService", () => {
       spaces: () => [
         {
           graceSecs: 0n,
-          id: "comma-drive",
+          id: "tilde-drive",
           sourceKind: "fs",
-          sourcePath: join(dataDir, "Comma Drive"),
+          sourcePath: join(dataDir, "Tilde Drive"),
         },
       ],
     });
     const nodeDir = join(dataDir, "node");
-    const root = join(dataDir, "Comma Drive");
+    const root = join(dataDir, "Tilde Drive");
     const service = new SynchronicityNodeService({
       binaryPath,
       control,
       dataDir: nodeDir,
-      defaultSpace: { id: "comma-drive", root },
+      defaultSpace: { id: "tilde-drive", root },
       runCommand: commands.run,
     });
     await service.start();
@@ -273,11 +273,11 @@ describe("SynchronicityNodeService", () => {
     const state = await service.state();
     expect(state).toMatchObject({
       dataDir: nodeDir,
-      defaultSpace: "comma-drive",
+      defaultSpace: "tilde-drive",
       domain: "",
       localRoot: root,
       origin: "key:mk6tw5zohhabc",
-      spaces: [{ id: "comma-drive", sourcePath: root }],
+      spaces: [{ id: "tilde-drive", sourcePath: root }],
       status: "ready",
     });
 
@@ -294,8 +294,8 @@ describe("SynchronicityNodeService", () => {
       const legacy = join(dataDir, "Drive");
       const root =
         scenario === "rename failure"
-          ? join(dataDir, "missing-parent", "Comma Drive")
-          : join(dataDir, "Comma Drive");
+          ? join(dataDir, "missing-parent", "Tilde Drive")
+          : join(dataDir, "Tilde Drive");
       const published = scenario === "custom source" ? join(legacy, "custom") : legacy;
       await mkdir(published, { recursive: true });
       await writeFile(join(published, "notes.md"), "kept\n");
@@ -307,7 +307,7 @@ describe("SynchronicityNodeService", () => {
       const control = new FakeSynchControl({
         run: (command) =>
           "sourceLs" in command
-            ? `comma-drive   fs   ${published}\n`
+            ? `tilde-drive   fs   ${published}\n`
             : defaultRun(command),
       });
       const opened: string[] = [];
@@ -315,7 +315,7 @@ describe("SynchronicityNodeService", () => {
         binaryPath,
         control,
         dataDir,
-        defaultSpace: { id: "comma-drive", legacyRoots: [legacy], root },
+        defaultSpace: { id: "tilde-drive", legacyRoots: [legacy], root },
         openLocalRoot: async (path) => {
           opened.push(path);
           return "";
@@ -344,20 +344,20 @@ describe("SynchronicityNodeService", () => {
 
   it("re-points a folder the node still publishes under its legacy name", async () => {
     const legacy = join(dataDir, "Drive");
-    const root = join(dataDir, "Comma Drive");
+    const root = join(dataDir, "Tilde Drive");
     await mkdir(legacy);
     await writeFile(join(legacy, "notes.md"), "kept\n");
     const commands = fakeRunCommand({ "daemon status": { code: 0 } });
     await writeFile(join(dataDir, "synchronicity.db"), "");
     const control = new FakeSynchControl({
       run: (command) =>
-        "sourceLs" in command ? `comma-drive   fs   ${legacy}\n` : defaultRun(command),
+        "sourceLs" in command ? `tilde-drive   fs   ${legacy}\n` : defaultRun(command),
     });
     const service = new SynchronicityNodeService({
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", legacyRoots: [legacy], root },
+      defaultSpace: { id: "tilde-drive", legacyRoots: [legacy], root },
       runCommand: commands.run,
     });
     await service.start();
@@ -370,9 +370,9 @@ describe("SynchronicityNodeService", () => {
       .filter((input) => Object.keys(input)[0]?.startsWith("source"));
     expect(sourceCalls).toEqual([
       { sourceLs: { space: "" } },
-      { sourceRm: { space: "comma-drive" } },
-      { sourceAdd: { api: false, path: root, space: "comma-drive" } },
-      { sourceScan: { space: "comma-drive" } },
+      { sourceRm: { space: "tilde-drive" } },
+      { sourceAdd: { api: false, path: root, space: "tilde-drive" } },
+      { sourceScan: { space: "tilde-drive" } },
     ]);
     await service.close();
   });
@@ -386,7 +386,7 @@ describe("SynchronicityNodeService", () => {
           "default.acme.example (zone)"
         ),
       },
-      "source ls": { stdout: "comma-drive   fs   /somewhere\n" },
+      "source ls": { stdout: "tilde-drive   fs   /somewhere\n" },
     });
     await writeFile(join(dataDir, "synchronicity.db"), "");
     const control = new FakeSynchControl({
@@ -402,7 +402,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: commands.run,
     });
     await service.start();
@@ -427,7 +427,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: commands.run,
     });
     await service.start();
@@ -445,7 +445,7 @@ describe("SynchronicityNodeService", () => {
     const service = new SynchronicityNodeService({
       binaryPath,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: commands.run,
     });
     await service.start();
@@ -463,7 +463,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: async (_binary, args) => {
         const marker = args.indexOf("--data-dir");
         const bare = marker === -1 ? args : args.slice(0, marker);
@@ -505,7 +505,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control: new FakeSynchControl(),
       dataDir: join(dataDir, "node"),
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: async (_binary, args, options?: { signal?: AbortSignal }) => {
         const marker = args.indexOf("--data-dir");
         const bare = marker === -1 ? args : args.slice(0, marker);
@@ -542,7 +542,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control: new FakeSynchControl(),
       dataDir: join(dataDir, "node"),
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: async (_binary, args) => {
         calls.push(args);
         return { code: 0, stderr: "", stdout: "" };
@@ -572,7 +572,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: async (_binary, args, options?: { signal?: AbortSignal }) => {
         const marker = args.indexOf("--data-dir");
         const bare = marker === -1 ? args : args.slice(0, marker);
@@ -639,7 +639,7 @@ describe("SynchronicityNodeService", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       runCommand: commands.run,
     });
     await service.start();
@@ -671,7 +671,7 @@ describe("SynchronicityNodeService", () => {
         binaryPath,
         control: new FakeSynchControl(),
         dataDir,
-        defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+        defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
         runCommand: async (_binary, args, options?: { signal?: AbortSignal }) => {
           const marker = args.indexOf("--data-dir");
           const bare = marker === -1 ? args : args.slice(0, marker);
@@ -724,7 +724,7 @@ describe("SynchronicityNodeService", () => {
         binaryPath,
         control,
         dataDir,
-        defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+        defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
         runCommand: commands.run,
         ...serviceOptions,
       });
@@ -748,7 +748,7 @@ describe("SynchronicityNodeService", () => {
                 nextCursor: "docs/a.md",
               },
       });
-      const first = await service.list({ limit: 1, space: "comma-drive" });
+      const first = await service.list({ limit: 1, space: "tilde-drive" });
       expect(first).toEqual({
         entries: [
           {
@@ -766,7 +766,7 @@ describe("SynchronicityNodeService", () => {
       const second = await service.list({
         cursor: first.nextCursor,
         limit: 1,
-        space: "comma-drive",
+        space: "tilde-drive",
       });
       expect(second).toEqual({ entries: [], nextCursor: "" });
       expect(
@@ -776,14 +776,14 @@ describe("SynchronicityNodeService", () => {
           limit: 1,
           policy: undefined,
           prefix: "",
-          space: "comma-drive",
+          space: "tilde-drive",
           startAfter: undefined,
         },
         {
           limit: 1,
           policy: undefined,
           prefix: "",
-          space: "comma-drive",
+          space: "tilde-drive",
           startAfter: "docs/a.md",
         },
       ]);
@@ -801,7 +801,7 @@ describe("SynchronicityNodeService", () => {
         offset: 0,
         path: "docs/a.md",
         policy: "origin=key:one",
-        space: "comma-drive",
+        space: "tilde-drive",
       });
       expect(Buffer.from(result.content, "base64").toString("utf8")).toBe("abc");
       expect(result).toMatchObject({
@@ -820,7 +820,7 @@ describe("SynchronicityNodeService", () => {
         len: 3,
         path: "docs/a.md",
         policy: "origin=key:one",
-        space: "comma-drive",
+        space: "tilde-drive",
         start: 0,
       });
       service.close();
@@ -850,7 +850,7 @@ describe("SynchronicityNodeService", () => {
         fileName: "a.md",
         path: "docs/a.md",
         policy: "origin=key:one",
-        space: "comma-drive",
+        space: "tilde-drive",
       });
 
       expect(saved.status).toBe("saved");
@@ -886,7 +886,7 @@ describe("SynchronicityNodeService", () => {
           fileName: "a.md",
           path: "docs/a.md",
           policy: "origin=key:one",
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).rejects.toThrow("changed content root");
       service.close();
@@ -894,7 +894,7 @@ describe("SynchronicityNodeService", () => {
 
     it("opens only the configured local Drive root", async () => {
       const opened: string[] = [];
-      const root = join(dataDir, "Comma Drive");
+      const root = join(dataDir, "Tilde Drive");
       const { service } = readyService(
         {},
         {
@@ -911,7 +911,7 @@ describe("SynchronicityNodeService", () => {
     });
 
     it("streams a local import file to control Put without base64 payloads", async () => {
-      const tempDir = await mkdtemp(join(tmpdir(), "comma-synch-import-"));
+      const tempDir = await mkdtemp(join(tmpdir(), "tilde-synch-import-"));
       const sourcePath = join(tempDir, "large.bin");
       await writeFile(
         sourcePath,
@@ -933,7 +933,7 @@ describe("SynchronicityNodeService", () => {
         service.importFile({
           path: "clips/large.bin",
           sourcePath,
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).resolves.toEqual({ status: "done" });
       expect(observed.byteLength).toBe(256 * 1024 + 4);
@@ -943,7 +943,7 @@ describe("SynchronicityNodeService", () => {
     });
 
     it("imports a staged file by its reference, and refuses one released or never a file", async () => {
-      const tempDir = await mkdtemp(join(tmpdir(), "comma-synch-stage-"));
+      const tempDir = await mkdtemp(join(tmpdir(), "tilde-synch-stage-"));
       const sourcePath = join(tempDir, "notes.txt");
       await writeFile(sourcePath, "staged");
       const put: string[] = [];
@@ -972,17 +972,17 @@ describe("SynchronicityNodeService", () => {
         service.importStaged({
           path: "docs/notes.txt",
           ref: staged.ref,
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).resolves.toEqual({ status: "done" });
-      expect(put).toEqual(["comma-drive/docs/notes.txt:staged"]);
+      expect(put).toEqual(["tilde-drive/docs/notes.txt:staged"]);
 
       await service.releaseStaged({ refs: [staged.ref] });
       await expect(
         service.importStaged({
           path: "again.txt",
           ref: staged.ref,
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).rejects.toThrow("no longer kept");
       await expect(service.stageImport({ sourcePath: tempDir })).resolves.toEqual({
@@ -1002,7 +1002,7 @@ describe("SynchronicityNodeService", () => {
         service.importFile({
           path: "clips/missing.bin",
           sourcePath: join(dataDir, "missing.bin"),
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).rejects.toThrow(/ENOENT|no such file/i);
       service.close();
@@ -1017,7 +1017,7 @@ describe("SynchronicityNodeService", () => {
         service.importFile({
           path: "clips/large.bin",
           sourcePath: join(dataDir, "missing-before-admission.bin"),
-          space: "comma-drive",
+          space: "tilde-drive",
         })
       ).rejects.toThrow("admission denied");
       service.close();
@@ -1026,7 +1026,7 @@ describe("SynchronicityNodeService", () => {
     it("parses versions from typed Run frames and surfaces Put errors", async () => {
       const { service } = readyService({
         put: () => {
-          throw new Error("space comma-drive is read-only here");
+          throw new Error("space tilde-drive is read-only here");
         },
         run: (command) =>
           "status" in command
@@ -1035,15 +1035,15 @@ describe("SynchronicityNodeService", () => {
       });
       const versions = await service.versions({
         path: "docs/a.md",
-        space: "comma-drive",
+        space: "tilde-drive",
       });
       expect(versions.versions.map((version) => version.attestors)).toEqual([
         ["key:one"],
         ["key:two"],
       ]);
       await expect(
-        service.write({ content: "aGk=", path: "docs/a.md", space: "comma-drive" })
-      ).rejects.toThrow("space comma-drive is read-only here");
+        service.write({ content: "aGk=", path: "docs/a.md", space: "tilde-drive" })
+      ).rejects.toThrow("space tilde-drive is read-only here");
       service.close();
     });
   });
@@ -1066,12 +1066,12 @@ describe("synch output parsers", () => {
   it("keeps only the operator's own pins", () => {
     const text = [
       "175a857e7a448bc8e8a929cc95bcc1cbb438ce5a793f3370f6e49b11d888b697  16 B  replica:notes  notes/todo.md",
-      "4e78b9f426a05bd3aa0c226d3ce62db44423faf54be69c17ea3e42d180b550bc  20 B  operator, source:comma-drive  comma-drive/from-node2.txt",
+      "4e78b9f426a05bd3aa0c226d3ce62db44423faf54be69c17ea3e42d180b550bc  20 B  operator, source:tilde-drive  tilde-drive/from-node2.txt",
       "5e78b9f426a05bd3aa0c226d3ce62db44423faf54be69c17ea3e42d180b550bd  9 B  operator  notes/a  b.md",
-      "6d1dbe14549278755b3329d463ad187bf42262182c97678e2b8b47c7195acc4c  22429 B  source:comma-drive  comma-drive/Screenshot 2026.png",
+      "6d1dbe14549278755b3329d463ad187bf42262182c97678e2b8b47c7195acc4c  22429 B  source:tilde-drive  tilde-drive/Screenshot 2026.png",
     ].join("\n");
     expect(parseSynchPins(text)).toEqual([
-      "comma-drive/from-node2.txt",
+      "tilde-drive/from-node2.txt",
       "notes/a  b.md",
     ]);
   });
@@ -1115,7 +1115,7 @@ describe("synch output parsers", () => {
 const spaces = (): SynchControlSpace[] => [
   {
     graceSecs: 0n,
-    id: "comma-drive",
+    id: "tilde-drive",
     sourceKind: "filesystem",
     sourcePath: "/x",
   },
@@ -1133,7 +1133,7 @@ describe("SynchronicityNodeService space management", () => {
   let binaryPath: string;
 
   beforeEach(async () => {
-    dataDir = await mkdtemp(join(tmpdir(), "comma-synch-spaces-"));
+    dataDir = await mkdtemp(join(tmpdir(), "tilde-synch-spaces-"));
     binaryPath = join(dataDir, "synch");
     await writeFile(binaryPath, "#!/bin/sh\n");
     await writeFile(join(dataDir, "synchronicity.db"), "");
@@ -1150,7 +1150,7 @@ describe("SynchronicityNodeService space management", () => {
     const table: Record<string, string> = {
       id: idOutput,
       pinLs: "",
-      sourceLs: "comma-drive fs /x\n",
+      sourceLs: "tilde-drive fs /x\n",
     };
     const bootstrapTable: Record<
       string,
@@ -1169,7 +1169,7 @@ describe("SynchronicityNodeService space management", () => {
       binaryPath,
       control,
       dataDir,
-      defaultSpace: { id: "comma-drive", root: join(dataDir, "Comma Drive") },
+      defaultSpace: { id: "tilde-drive", root: join(dataDir, "Tilde Drive") },
       deviceName: "Studio",
       pickFolder: async () => join(dataDir, "Recordings"),
       runCommand: commands.run,
@@ -1206,11 +1206,11 @@ describe("SynchronicityNodeService space management", () => {
     await service.start();
     expect((await service.state()).spaces[0]?.autoAdopt).toBe(true);
     const pause = service.setSpaceSettings({
-      space: "comma-drive",
+      space: "tilde-drive",
       syncEnabled: false,
     });
     const automatic = service.adopt({
-      space: "comma-drive",
+      space: "tilde-drive",
       path: "incoming.txt",
       select: "newest",
       automatic: true,
@@ -1239,7 +1239,7 @@ describe("SynchronicityNodeService space management", () => {
     expect(
       (
         await again.service.setSpaceSettings({
-          space: "comma-drive",
+          space: "tilde-drive",
           syncEnabled: true,
         })
       ).spaces[0]
@@ -1248,7 +1248,7 @@ describe("SynchronicityNodeService space management", () => {
       (call) => call.method === "listSpaces"
     ).length;
     await again.service.adopt({
-      space: "comma-drive",
+      space: "tilde-drive",
       path: "incoming.txt",
       select: "newest",
       automatic: true,
@@ -1268,13 +1268,13 @@ describe("SynchronicityNodeService space management", () => {
     const { service } = readyService();
     await service.start();
     await expect(
-      service.setSpaceSettings({ space: "comma-drive", syncEnabled: false })
+      service.setSpaceSettings({ space: "tilde-drive", syncEnabled: false })
     ).rejects.toThrow("cannot pause local sync");
     expect((await service.state()).spaces[0]).toMatchObject({
       autoAdopt: true,
       sourcePaused: false,
     });
-    expect(existsSync(join(dataDir, "comma-drive-settings.json"))).toBe(false);
+    expect(existsSync(join(dataDir, "tilde-drive-settings.json"))).toBe(false);
     await service.close();
   });
 
@@ -1282,20 +1282,20 @@ describe("SynchronicityNodeService space management", () => {
     const { service } = readyService({
       run: (command) =>
         "pinLs" in command
-          ? "abc  20 B  operator  comma-drive/a.txt\nabd  1 B  source:comma-drive  comma-drive/b.txt\n"
+          ? "abc  20 B  operator  tilde-drive/a.txt\nabd  1 B  source:tilde-drive  tilde-drive/b.txt\n"
           : defaultRun(command),
     });
     await service.start();
     await service.setSpaceSettings({ label: "Field notes", space: "notes" });
     const state = await service.state();
     expect(state.deviceName).toBe("Studio");
-    expect(state.pins).toEqual(["comma-drive/a.txt"]);
+    expect(state.pins).toEqual(["tilde-drive/a.txt"]);
     expect(state.spaces).toEqual([
       {
         autoAdopt: true,
         checkoutPath: "",
         heldSize: 0,
-        id: "comma-drive",
+        id: "tilde-drive",
         label: "",
         replica: false,
         sourcePaused: false,
@@ -1371,11 +1371,11 @@ describe("SynchronicityNodeService space management", () => {
     const { control, service } = readyService();
     await service.start();
     await service.replicaSet({
-      checkoutPath: join(dataDir, "Comma Spaces", "photos"),
+      checkoutPath: join(dataDir, "Tilde Spaces", "photos"),
       space: "photos",
     });
     await service.replicaSet({
-      checkoutPath: join(dataDir, "Comma Spaces", "notes"),
+      checkoutPath: join(dataDir, "Tilde Spaces", "notes"),
       space: "notes",
     });
     await service.replicaSet({ checkoutPath: "", space: "notes" });
@@ -1389,14 +1389,14 @@ describe("SynchronicityNodeService space management", () => {
     expect(replicaCommands).toEqual([
       {
         replicaAdd: {
-          checkout: join(dataDir, "Comma Spaces", "photos"),
+          checkout: join(dataDir, "Tilde Spaces", "photos"),
           retention: "current",
           space: "photos",
         },
       },
       {
         replicaSet: {
-          checkout: join(dataDir, "Comma Spaces", "notes"),
+          checkout: join(dataDir, "Tilde Spaces", "notes"),
           noBudget: false,
           noCheckout: false,
           space: "notes",
@@ -1420,9 +1420,9 @@ describe("SynchronicityNodeService space management", () => {
       },
     });
     await service.start();
-    await service.pin({ action: "add", path: "a.txt", space: "comma-drive" });
+    await service.pin({ action: "add", path: "a.txt", space: "tilde-drive" });
     expect(
-      await service.adoptTree({ dryRun: true, replace: false, space: "comma-drive" })
+      await service.adoptTree({ dryRun: true, replace: false, space: "tilde-drive" })
     ).toEqual({
       adopt: 2,
       current: 1,
@@ -1431,7 +1431,7 @@ describe("SynchronicityNodeService space management", () => {
       status: "done",
     });
     expect(
-      await service.adoptTree({ dryRun: false, replace: true, space: "comma-drive" })
+      await service.adoptTree({ dryRun: false, replace: true, space: "tilde-drive" })
     ).toMatchObject({ adopt: 2, status: "done" });
     const relevant = control.calls
       .filter(
@@ -1443,12 +1443,12 @@ describe("SynchronicityNodeService space management", () => {
       )
       .map((call) => call.input);
     expect(relevant).toEqual([
-      { pinAdd: { target: "comma-drive/a.txt" } },
+      { pinAdd: { target: "tilde-drive/a.txt" } },
       {
-        adoptTree: { dryRun: true, reference: "comma-drive", replace: false },
+        adoptTree: { dryRun: true, reference: "tilde-drive", replace: false },
       },
       {
-        adoptTree: { dryRun: false, reference: "comma-drive", replace: true },
+        adoptTree: { dryRun: false, reference: "tilde-drive", replace: true },
       },
     ]);
     await service.close();
@@ -1607,7 +1607,7 @@ describe("SynchronicityNodeService space management", () => {
         "daemon start": { code: 0 },
         "daemon stop": {
           code: 1,
-          stderr: "synch: no daemon is running for the Comma data directory",
+          stderr: "synch: no daemon is running for the Tilde data directory",
         },
       }
     );

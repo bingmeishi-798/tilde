@@ -11,7 +11,7 @@ import {
 } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
-import { fakeTimersStepWhenIdle } from "@comma/test-utils/settle";
+import { fakeTimersStepWhenIdle } from "@tilde/test-utils/settle";
 import { AdminApi, AdminApiLive } from "../src/adminApi";
 import { AdminBrowser } from "../src/adminBrowser";
 import { AdminAuth, AdminAuthLive, GoogleIdentity, type AuthState } from "../src/auth";
@@ -62,7 +62,7 @@ function authHarness(server: Server) {
     const request: Sent = {
       body: typeof init.body === "string" ? JSON.parse(init.body) : undefined,
       credentials: init.credentials,
-      expected: headers["x-comma-expected-auth-session-id"],
+      expected: headers["x-tilde-expected-auth-session-id"],
       headers,
       method: init.method ?? "GET",
       path: url.pathname,
@@ -177,7 +177,7 @@ const leaseOf = (state: AuthState) => {
 describe("AdminAuth", () => {
   it("reads the Cookie's Session once at startup and makes product requests for it", async () => {
     const admin = authHarness((request) =>
-      request.path === "/v1/comma/auth/session"
+      request.path === "/v1/tilde/auth/session"
         ? sessionOf(firstSession)
         : jsonResponse({ data: [], has_more: false, next_cursor: null })
     );
@@ -196,11 +196,11 @@ describe("AdminAuth", () => {
       expected: "unknown",
       headers: expect.objectContaining({
         accept: "application/json",
-        "x-comma-session-lifecycle-version": "1",
-        "x-comma-session-transport": "cookie",
+        "x-tilde-session-lifecycle-version": "1",
+        "x-tilde-session-transport": "cookie",
       }),
       method: "GET",
-      path: "/v1/comma/auth/session",
+      path: "/v1/tilde/auth/session",
     });
 
     await admin.run(admin.api.listUsers());
@@ -208,17 +208,17 @@ describe("AdminAuth", () => {
       credentials: "include",
       expected: firstSession,
       headers: expect.objectContaining({
-        "x-comma-session-lifecycle-version": "1",
-        "x-comma-session-transport": "cookie",
+        "x-tilde-session-lifecycle-version": "1",
+        "x-tilde-session-transport": "cookie",
       }),
-      path: "/v1/comma/admin/users",
+      path: "/v1/tilde/admin/users",
     });
   });
 
   it("signs out through the server and ends the lease", async () => {
     const admin = authHarness((request) => {
-      if (request.path === "/v1/comma/auth/session") return sessionOf(firstSession);
-      if (request.path === "/v1/comma/auth/logout") {
+      if (request.path === "/v1/tilde/auth/session") return sessionOf(firstSession);
+      if (request.path === "/v1/tilde/auth/logout") {
         return jsonResponse({ signed_out: true });
       }
       return jsonResponse({ error: "unavailable" }, 503);
@@ -232,7 +232,7 @@ describe("AdminAuth", () => {
       body: {},
       expected: firstSession,
       method: "POST",
-      path: "/v1/comma/auth/logout",
+      path: "/v1/tilde/auth/logout",
     });
     expect(admin.phases).toEqual([
       "initializing",
@@ -247,19 +247,19 @@ describe("AdminAuth", () => {
     expect(JSON.stringify(afterSignOut)).toContain("AdminSessionClosed");
     expect(
       admin.sent.slice(requestsBefore).map((request) => request.path)
-    ).not.toContain("/v1/comma/admin/users");
+    ).not.toContain("/v1/tilde/admin/users");
   });
 
   it("signs in with an emailed code", async () => {
     const admin = authHarness((request) => {
       switch (request.path) {
-        case "/v1/comma/auth/session":
+        case "/v1/tilde/auth/session":
           return unauthorized();
-        case "/v1/comma/auth/google/attempt":
+        case "/v1/tilde/auth/google/attempt":
           return jsonResponse({ error: "unavailable" }, 503);
-        case "/v1/comma/auth/email/login":
+        case "/v1/tilde/auth/email/login":
           return jsonResponse({ challenge_id: "challenge_email" });
-        case "/v1/comma/auth/email/verify":
+        case "/v1/tilde/auth/email/verify":
           return (request.body as { code: string }).code === "123456"
             ? sessionOf(firstSession)
             : jsonResponse({ error: "invalid_challenge" }, 401);
@@ -269,14 +269,14 @@ describe("AdminAuth", () => {
     });
     await admin.run(admin.auth.start);
     expect(
-      admin.sent.filter((request) => request.path === "/v1/comma/auth/session")
+      admin.sent.filter((request) => request.path === "/v1/tilde/auth/session")
     ).toHaveLength(1);
     expect(signedOutLogin(admin.state())).toMatchObject({
       google: "unavailable",
       step: { kind: "email" },
     });
     expect(
-      admin.sent.find((request) => request.path === "/v1/comma/auth/google/attempt")
+      admin.sent.find((request) => request.path === "/v1/tilde/auth/google/attempt")
     ).toMatchObject({ body: { platform: "web" }, expected: "none", method: "POST" });
 
     await admin.run(admin.auth.requestCode);
@@ -288,7 +288,7 @@ describe("AdminAuth", () => {
       body: { email: "owner@example.com" },
       expected: "none",
       method: "POST",
-      path: "/v1/comma/auth/email/login",
+      path: "/v1/tilde/auth/email/login",
     });
     expect(signedOutLogin(admin.state())).toMatchObject({
       email: "owner@example.com",
@@ -306,7 +306,7 @@ describe("AdminAuth", () => {
       },
       expected: "none",
       method: "POST",
-      path: "/v1/comma/auth/email/verify",
+      path: "/v1/tilde/auth/email/verify",
     });
     expect(signedOutLogin(admin.state())).toMatchObject({
       busy: false,
@@ -323,9 +323,9 @@ describe("AdminAuth", () => {
     let challenges = 0;
     const admin = authHarness((request) => {
       switch (request.path) {
-        case "/v1/comma/auth/session":
+        case "/v1/tilde/auth/session":
           return unauthorized();
-        case "/v1/comma/auth/email/login":
+        case "/v1/tilde/auth/email/login":
           challenges += 1;
           // The first answer says when to resend; the second leaves it to the default.
           return jsonResponse(
@@ -338,7 +338,7 @@ describe("AdminAuth", () => {
       }
     });
     const logins = () =>
-      admin.sent.filter((request) => request.path === "/v1/comma/auth/email/login");
+      admin.sent.filter((request) => request.path === "/v1/tilde/auth/email/login");
     await admin.run(admin.auth.start);
     await admin.run(admin.auth.setEmail("owner@example.com"));
     await admin.run(admin.auth.requestCode);
@@ -378,9 +378,9 @@ describe("AdminAuth", () => {
     let limited = true;
     const admin = authHarness((request) => {
       switch (request.path) {
-        case "/v1/comma/auth/session":
+        case "/v1/tilde/auth/session":
           return unauthorized();
-        case "/v1/comma/auth/email/login":
+        case "/v1/tilde/auth/email/login":
           return limited
             ? new Response(JSON.stringify({ error: "rate_limited" }), {
                 headers: { "content-type": "application/json", "retry-after": "5" },
@@ -392,7 +392,7 @@ describe("AdminAuth", () => {
       }
     });
     const logins = () =>
-      admin.sent.filter((request) => request.path === "/v1/comma/auth/email/login");
+      admin.sent.filter((request) => request.path === "/v1/tilde/auth/email/login");
     await admin.run(admin.auth.start);
     await admin.run(admin.auth.setEmail("owner@example.com"));
 
@@ -432,23 +432,23 @@ describe("AdminAuth", () => {
   it("signs in with Google and links the account by an emailed code when asked", async () => {
     const admin = authHarness((request) => {
       switch (request.path) {
-        case "/v1/comma/auth/session":
+        case "/v1/tilde/auth/session":
           return unauthorized();
-        case "/v1/comma/auth/google/attempt":
+        case "/v1/tilde/auth/google/attempt":
           return jsonResponse({
             attempt_id: "google_attempt",
             client_id: "google-client",
             nonce: "nonce-1",
             platform: "web",
           });
-        case "/v1/comma/auth/google":
+        case "/v1/tilde/auth/google":
           return jsonResponse({
             challenge_id: "challenge_link",
             code: "246810",
             email: "owner@gmail.com",
             status: "otp_required",
           });
-        case "/v1/comma/auth/google/link/verify":
+        case "/v1/tilde/auth/google/link/verify":
           return sessionOf(firstSession, "owner@gmail.com");
         default:
           return jsonResponse({ error: "unexpected" }, 500);
@@ -473,7 +473,7 @@ describe("AdminAuth", () => {
       },
       expected: "none",
       method: "POST",
-      path: "/v1/comma/auth/google",
+      path: "/v1/tilde/auth/google",
     });
     expect(signedOutLogin(admin.state())).toMatchObject({
       code: "246810",
@@ -485,7 +485,7 @@ describe("AdminAuth", () => {
     await admin.run(admin.auth.verifyCode);
     expect(admin.sent.at(-1)).toMatchObject({
       body: { challenge_id: "challenge_link", code: "246810" },
-      path: "/v1/comma/auth/google/link/verify",
+      path: "/v1/tilde/auth/google/link/verify",
     });
     expect(leaseOf(admin.state()).email).toBe("owner@gmail.com");
   });
@@ -494,9 +494,9 @@ describe("AdminAuth", () => {
     let attempts = 0;
     const admin = authHarness((request) => {
       switch (request.path) {
-        case "/v1/comma/auth/session":
+        case "/v1/tilde/auth/session":
           return unauthorized();
-        case "/v1/comma/auth/google/attempt":
+        case "/v1/tilde/auth/google/attempt":
           attempts += 1;
           return jsonResponse({
             attempt_id: `google_attempt_${attempts}`,
@@ -504,7 +504,7 @@ describe("AdminAuth", () => {
             nonce: `nonce-${attempts}`,
             platform: "web",
           });
-        case "/v1/comma/auth/google":
+        case "/v1/tilde/auth/google":
           return jsonResponse({ error: "unauthorized" }, 401);
         default:
           return jsonResponse({ error: "unexpected" }, 500);
@@ -536,7 +536,7 @@ describe("AdminAuth", () => {
   it("asks an unreachable server again on the Clock, then waits for the operator", async () => {
     const admin = authHarness(() => unreachable());
     const probes = () =>
-      admin.sent.filter((request) => request.path === "/v1/comma/auth/session").length;
+      admin.sent.filter((request) => request.path === "/v1/tilde/auth/session").length;
 
     // Startup waits on the Clock between its probes, so it runs on its own.
     await admin.fork(admin.auth.start);
@@ -574,7 +574,7 @@ describe("AdminAuth", () => {
 
     // Back online: the server is asked again.
     admin.serve((request) =>
-      request.path === "/v1/comma/auth/session"
+      request.path === "/v1/tilde/auth/session"
         ? sessionOf(firstSession)
         : unreachable()
     );
@@ -600,29 +600,29 @@ describe("AdminAuth", () => {
     const check = Promise.withResolvers<Response>();
     let probes = 0;
     const admin = authHarness((request) => {
-      if (request.path === "/v1/comma/auth/session") {
+      if (request.path === "/v1/tilde/auth/session") {
         probes += 1;
         return probes === 1 ? sessionOf(firstSession) : check.promise;
       }
-      if (request.path === "/v1/comma/admin/users") return unauthorized();
+      if (request.path === "/v1/tilde/admin/users") return unauthorized();
       return silent(request);
     });
     await admin.run(admin.auth.start);
     const lease = leaseOf(admin.state());
     await admin.fork(admin.api.listAuditEvents());
-    expect(admin.sent.at(-1)?.path).toBe("/v1/comma/admin/audit-events");
+    expect(admin.sent.at(-1)?.path).toBe("/v1/tilde/admin/audit-events");
 
     await admin.run(admin.api.listUsers());
 
     expect(Deferred.isDoneUnsafe(lease.closed)).toBe(true);
     expect(
-      admin.sent.find((request) => request.path === "/v1/comma/admin/audit-events")
+      admin.sent.find((request) => request.path === "/v1/tilde/admin/audit-events")
         ?.signal?.aborted
     ).toBe(true);
     expect(admin.state().phase).toBe("invalidating");
     expect(admin.sent.at(-1)).toMatchObject({
       expected: firstSession,
-      path: "/v1/comma/auth/session",
+      path: "/v1/tilde/auth/session",
     });
 
     check.resolve(sessionOf(firstSession));
@@ -635,11 +635,11 @@ describe("AdminAuth", () => {
   it("signs out when the server says a product 401's Session is gone", async () => {
     let probes = 0;
     const admin = authHarness((request) => {
-      if (request.path === "/v1/comma/auth/session") {
+      if (request.path === "/v1/tilde/auth/session") {
         probes += 1;
         return probes === 1 ? sessionOf(firstSession) : unauthorized();
       }
-      if (request.path === "/v1/comma/admin/users") return unauthorized();
+      if (request.path === "/v1/tilde/admin/users") return unauthorized();
       return jsonResponse({ error: "unavailable" }, 503);
     });
     await admin.run(admin.auth.start);
@@ -658,7 +658,7 @@ describe("AdminAuth", () => {
   it("rebinds to the Cookie's new Session on a product 409 without leaving the dashboard", async () => {
     let cookieSession = firstSession;
     const admin = authHarness((request) => {
-      if (request.path === "/v1/comma/auth/session") {
+      if (request.path === "/v1/tilde/auth/session") {
         return request.expected === "unknown" || request.expected === cookieSession
           ? sessionOf(cookieSession)
           : jsonResponse({ error: "session_changed" }, 409);
@@ -674,7 +674,7 @@ describe("AdminAuth", () => {
     await admin.run(admin.api.listUsers());
 
     const probes = admin.sent
-      .filter((request) => request.path === "/v1/comma/auth/session")
+      .filter((request) => request.path === "/v1/tilde/auth/session")
       .map((request) => request.expected);
     expect(probes).toEqual(["unknown", firstSession, "unknown"]);
     expect(leaseOf(admin.state()).sessionId).toBe(secondSession);
@@ -684,14 +684,14 @@ describe("AdminAuth", () => {
     await admin.run(admin.api.listUsers());
     expect(admin.sent.at(-1)).toMatchObject({
       expected: secondSession,
-      path: "/v1/comma/admin/users",
+      path: "/v1/tilde/admin/users",
     });
   });
 
   it("stays signed in when a 409 check cannot reach the server, and checks again on the Clock", async () => {
     let probes = 0;
     const admin = authHarness((request) => {
-      if (request.path === "/v1/comma/auth/session") {
+      if (request.path === "/v1/tilde/auth/session") {
         probes += 1;
         return probes === 2 ? unreachable() : sessionOf(firstSession);
       }

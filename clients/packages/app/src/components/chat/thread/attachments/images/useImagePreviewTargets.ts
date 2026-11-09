@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { ChatAttachment, ChatImagePreviewRef } from "@comma/core/chat";
-import { draftUploadPreviewRef, isGroupImagePreviewPath } from "@comma/core/chat";
+import type { ChatAttachment, ChatImagePreviewRef } from "@tilde/core/chat";
+import { draftUploadPreviewRef, isGroupImagePreviewPath } from "@tilde/core/chat";
 import {
   isLocalFilePreviewRef,
   type LocalFilePreviewLoader,

@@ -31,7 +31,7 @@ Salix stores only credential digests and fences command results and session obse
 Registry signing keys stay behind the Salix signer seam. Neither the gateway nor Postgres receives a device or mesh private key.
 
 Local builds use the sibling `agent-vmm` checkout through `go.mod replace`.
-Release builds use a two-root context with the selected Comma and Agent VMM revisions.
+Release builds use a two-root context with the selected Tilde and Agent VMM revisions.
 The published OCI image digest is the deployment identity. Source revisions are diagnostics only.
 
 ## Wire changes and release order
@@ -40,7 +40,7 @@ The Gateway parses Salix command JSON with the Agent VMM protobuf version in its
 
 1. Promote a mainline Gateway image and a formal Host bundle that know the new command fields before Salix sends those fields.
 2. Test a command on staging.
-3. Promote the same Gateway image and chart to production before the Comma release.
+3. Promote the same Gateway image and chart to production before the Tilde release.
 4. Update each Host through its state-preserving lifecycle path.
 
 If Salix already sends a field that the production Gateway cannot parse:
@@ -88,8 +88,8 @@ Build a current Linux arm64 Guest bundle from the sibling VMM checkout. From thi
 
 ```sh
 python3 testdata/pressure-relay/build.py --vmm /path/to/agent-vmm \
-  --guest-bundle /path/to/guest-bundle --output /tmp/comma-pressure-fixture
-. /tmp/comma-pressure-fixture/env.sh
+  --guest-bundle /path/to/guest-bundle --output /tmp/tilde-pressure-fixture
+. /tmp/tilde-pressure-fixture/env.sh
 cd ../..
 # Set the repository's test database ports and Redis URL to isolated Docker services.
 mix test apps/salix_web/test/compute_pressure_e2e_test.exs

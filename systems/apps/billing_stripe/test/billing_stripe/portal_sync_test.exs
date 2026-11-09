@@ -44,7 +44,7 @@ defmodule BillingStripe.PortalSyncTest do
   end
 
   test "management convergence preserves disabled plan changes and repairs configuration drift" do
-    catalog = Comma.Billing.PricingV1.catalog()
+    catalog = Tilde.Billing.PricingV1.catalog()
     SystemsRuntime.put_env(:billing_stripe, :stripe_api, BillingStripe.TestAPI)
 
     start_supervised!(%{
@@ -75,7 +75,7 @@ defmodule BillingStripe.PortalSyncTest do
     default = %{id: "bpc_bft", is_default: true, metadata: %{}}
     Agent.update(__MODULE__.State, &Map.put(&1, default.id, default))
 
-    assert {:error, :portal_not_comma} =
+    assert {:error, :portal_not_tilde} =
              BillingStripe.PortalSync.sync(%{}, configuration_id: default.id, bootstrap: true)
 
     assert Agent.get(__MODULE__.State, & &1[default.id]) == default
@@ -93,7 +93,7 @@ defmodule BillingStripe.PortalSyncTest do
     def create_portal_configuration(params, _) do
       portal =
         Map.merge(params, %{
-          id: "bpc_comma",
+          id: "bpc_tilde",
           active: true,
           is_default: false
         })

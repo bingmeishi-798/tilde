@@ -7,8 +7,8 @@ as the "<browser> Safe Storage" item, for example `Chrome Safe Storage`.
 
 ## Why Main asks the Security framework
 
-When Comma reads the item, macOS asks the user to allow it, and the prompt names
-Comma. Do not use the `security` command-line tool for this read. Its prompt
+When Tilde reads the item, macOS asks the user to allow it, and the prompt names
+Tilde. Do not use the `security` command-line tool for this read. Its prompt
 names `security`. If the user selects "Always Allow", every process that runs
 `security` can then read the key without a prompt.
 
@@ -33,5 +33,5 @@ The full native build and the from-source start hook build this addon. A
 focused build is available with:
 
 ```sh
-pnpm --dir clients --filter @comma/electron exec node --import tsx scripts/build-native.ts --keychain-password-only
+pnpm --dir clients --filter @tilde/electron exec node --import tsx scripts/build-native.ts --keychain-password-only
 ```

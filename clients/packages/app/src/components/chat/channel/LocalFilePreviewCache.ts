@@ -1,4 +1,4 @@
-import type { ChatImagePreviewRef, LocalFilePreview } from "@comma/core/chat";
+import type { ChatImagePreviewRef, LocalFilePreview } from "@tilde/core/chat";
 
 const MAX_CONCURRENT_LOCAL_FILE_PREVIEW_LOADS = 4;
 const MAX_PENDING_LOCAL_FILE_PREVIEWS = 50;

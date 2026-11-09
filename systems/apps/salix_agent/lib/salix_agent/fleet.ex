@@ -229,7 +229,7 @@ defmodule SalixAgent.Fleet do
         # the observed epoch are superseded.
         _ = stop_session_actors_at_or_below(agent_id, observed_epoch)
 
-        CommaLog.log("agent_runtime_abort_partial", %{
+        TildeLog.log("agent_runtime_abort_partial", %{
           agent_id: agent_id,
           observed_epoch: observed_epoch,
           current_epoch: current,
@@ -300,7 +300,7 @@ defmodule SalixAgent.Fleet do
           :ok = SalixAgent.OwnershipCell.clear_superseded(agent_id)
         end
 
-        CommaLog.log("agent_runtime_aborted", %{
+        TildeLog.log("agent_runtime_aborted", %{
           agent_id: agent_id,
           observed_epoch: observed_epoch,
           bound: bound,

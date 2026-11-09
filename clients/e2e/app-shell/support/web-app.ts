@@ -1,6 +1,6 @@
 import { beforeEach } from "vitest";
 import { commands } from "vitest/browser";
-import { defaultCommaClientSettings } from "@comma/native-bridge";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
 import type { WebAppStubOptions } from "../fixtures/web-app/stub";
 import { useFixture, type Page } from "./page";
 import { onTestPageClose, pageWindow, testPage } from "./virtual-time";
@@ -29,7 +29,7 @@ declare module "vitest/browser" {
   }
 }
 
-const session = { email: "smoke@comma.local", token: "web-app-session" };
+const session = { email: "smoke@tilde.local", token: "web-app-session" };
 
 // The entries of `options` that have a value.
 const defined = <T extends object>(options: T) =>
@@ -51,7 +51,7 @@ type WorldRecord = {
   start: WebAppStubOptions;
   entries: Exchanged[];
 };
-const recordedOrigin = "http://comma-stub.test";
+const recordedOrigin = "http://tilde-stub.test";
 type StubInfo = { origin: string; userId: string };
 
 /**
@@ -67,7 +67,7 @@ type StubInfo = { origin: string; userId: string };
  *
  * With `records`, a test whose scenario has a record runs the view alone:
  * no core worker and no server, the core's part played from the record, and
- * the view must send the core what the record has. `COMMA_WORLD_RECORDS=record`
+ * the view must send the core what the record has. `TILDE_WORLD_RECORDS=record`
  * runs the whole world and writes the records; `=check` runs the whole world
  * and fails where it parts from them.
  */
@@ -113,7 +113,7 @@ export function useWebApp(
     if (run === "record") mode = "record";
     else if (!record)
       throw new Error(
-        `No record ${file}: run the spec once with COMMA_WORLD_RECORDS=record.`
+        `No record ${file}: run the spec once with TILDE_WORLD_RECORDS=record.`
       );
     else mode = run === "check" ? "check" : "alone";
   });
@@ -194,7 +194,7 @@ export function useWebApp(
           ) as Exchanged[];
           const made: WorldRecord = {
             userId: server().info.userId,
-            seed: (pageWindow() as { commaRandomSeed?: number }).commaRandomSeed ?? 0,
+            seed: (pageWindow() as { tildeRandomSeed?: number }).tildeRandomSeed ?? 0,
             start: started!,
             entries,
           };
@@ -223,7 +223,7 @@ export function useWebApp(
       });
       // The session is an HttpOnly cookie of the server: the app never reads it.
       await commands.cdpSend("Network.setCookie", {
-        name: "comma_session",
+        name: "tilde_session",
         value: session.token,
         url: stub().origin,
         httpOnly: true,
@@ -233,9 +233,9 @@ export function useWebApp(
       // the settings a page saved stay, with the introduction seen.
       await page.addInitScript(
         ({ origin, userId, defaults, seen }) => {
-          localStorage.setItem("comma.apiBaseUrl", origin);
+          localStorage.setItem("tilde.apiBaseUrl", origin);
           if (!seen) return;
-          const key = "comma.client-settings";
+          const key = "tilde.client-settings";
           const stored = localStorage.getItem(key);
           const settings = stored ? JSON.parse(stored) : defaults;
           const completed: string[] = settings.onboardingCompletedUserIds ?? [];
@@ -251,7 +251,7 @@ export function useWebApp(
         {
           origin: stub().origin,
           userId: stub().info.userId,
-          defaults: defaultCommaClientSettings,
+          defaults: defaultTildeClientSettings,
           seen: onboardingCompleted,
         }
       );
@@ -289,16 +289,16 @@ export function useWebApp(
       if (mode === "alone")
         await page.addInitScript(
           ({ origin, userId, defaults }) => {
-            localStorage.setItem("comma.apiBaseUrl", origin);
+            localStorage.setItem("tilde.apiBaseUrl", origin);
             localStorage.setItem(
-              "comma.client-settings",
+              "tilde.client-settings",
               JSON.stringify({ ...defaults, onboardingCompletedUserIds: [userId] })
             );
           },
           {
             origin: recordedOrigin,
             userId: record!.userId,
-            defaults: defaultCommaClientSettings,
+            defaults: defaultTildeClientSettings,
           }
         );
       await page.goto(path);

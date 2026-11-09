@@ -18,7 +18,7 @@ import { startChatSmokeStub } from "../../../e2e/p0/chat-stub";
 
 const electronAppDir = resolve(process.cwd(), "apps/electron");
 const electronMain = resolve(electronAppDir, ".vite/build/main.js");
-const SHELL_E2E_TOKEN = "comma_sess_shell_e2e";
+const SHELL_E2E_TOKEN = "tilde_sess_shell_e2e";
 const SHELL_E2E_EMAIL = "shell-e2e@example.com";
 
 interface ElectronTestEnvOptions {
@@ -36,11 +36,11 @@ function electronTestEnv({ apiBaseUrl, signedIn = true }: ElectronTestEnvOptions
     // token. The hook only seeds when BOTH a base URL and token are present; the
     // Main verifies the seeded credential against this fixture before exposing
     // the signed-in projection to any renderer.
-    COMMA_API_BASE_URL: apiBaseUrl ?? shellSessionStub.baseUrl,
+    TILDE_API_BASE_URL: apiBaseUrl ?? shellSessionStub.baseUrl,
     ...(signedIn
       ? {
-          COMMA_ELECTRON_STARTUP_SESSION_TOKEN: SHELL_E2E_TOKEN,
-          COMMA_ELECTRON_STARTUP_SESSION_EMAIL: SHELL_E2E_EMAIL,
+          TILDE_ELECTRON_STARTUP_SESSION_TOKEN: SHELL_E2E_TOKEN,
+          TILDE_ELECTRON_STARTUP_SESSION_EMAIL: SHELL_E2E_EMAIL,
         }
       : {}),
   };
@@ -51,8 +51,8 @@ async function expectWindowDragRegions(page: Page) {
   // so a drag at the top of the window grabs the bar itself.
   await expect
     .poll(() =>
-      page.locator(".comma-window-bar").evaluate((element) => {
-        const shell = document.querySelector<HTMLElement>(".comma-app-shell")!;
+      page.locator(".tilde-window-bar").evaluate((element) => {
+        const shell = document.querySelector<HTMLElement>(".tilde-app-shell")!;
         return {
           appRegion: getComputedStyle(element).getPropertyValue("-webkit-app-region"),
           shellAppRegion:
@@ -69,7 +69,7 @@ async function expectWindowDragRegions(page: Page) {
   // The panel below the bar is no-drag and paints no drag strip of its own.
   await expect
     .poll(() =>
-      page.locator(".comma-content").evaluate((element) => ({
+      page.locator(".tilde-content").evaluate((element) => ({
         appRegion: getComputedStyle(element).getPropertyValue("-webkit-app-region"),
         dragStrip: getComputedStyle(element, "::before").content,
       }))
@@ -81,10 +81,10 @@ async function expectWindowDragRegions(page: Page) {
   // the bar with no no-drag ancestor between it and the bar.
   await expect
     .poll(() =>
-      page.getByTestId("comma-window-bar").evaluate((bar) => {
-        const history = bar.querySelector<HTMLElement>(".comma-window-history")!;
+      page.getByTestId("tilde-window-bar").evaluate((bar) => {
+        const history = bar.querySelector<HTMLElement>(".tilde-window-history")!;
         const search = bar.querySelector<HTMLElement>(
-          '[data-testid="comma-window-bar-search"]'
+          '[data-testid="tilde-window-bar-search"]'
         )!;
         const barRect = bar.getBoundingClientRect();
         const x =
@@ -120,7 +120,7 @@ async function expectWindowDragRegions(page: Page) {
   // with controls, as chat cards and page titles carry, stands in for the
   // content this page does not show.
   const scrollContents = page.locator(
-    '.comma-content [data-slot="scroll-area-content"]'
+    '.tilde-content [data-slot="scroll-area-content"]'
   );
   await expect(scrollContents.first()).toBeAttached();
   expect(
@@ -145,7 +145,7 @@ async function expectWindowDragRegions(page: Page) {
   await expect
     .poll(() =>
       page
-        .getByTestId("comma-window-bar")
+        .getByTestId("tilde-window-bar")
         .getByRole("button", { exact: true, name: "New tab" })
         .evaluate((button) => {
           const rect = button.getBoundingClientRect();
@@ -154,7 +154,7 @@ async function expectWindowDragRegions(page: Page) {
             ?.closest("button");
           return {
             appRegion: getComputedStyle(button).getPropertyValue("-webkit-app-region"),
-            inWindowBar: button.closest('[data-testid="comma-window-bar"]') !== null,
+            inWindowBar: button.closest('[data-testid="tilde-window-bar"]') !== null,
             isTopmost: topmostButton === button,
           };
         })
@@ -200,7 +200,7 @@ const isNearNeutralDarkRgb = ({ b, g, r }: CssRgb) => {
 
 async function readShellContentSurface(page: Page, accessibleName: string) {
   return page.getByRole("region", { name: accessibleName }).evaluate((element) => {
-    const shell = element.closest<HTMLElement>(".comma-app-shell");
+    const shell = element.closest<HTMLElement>(".tilde-app-shell");
     if (!shell) throw new Error("App shell is unavailable.");
 
     const rect = element.getBoundingClientRect();
@@ -260,10 +260,10 @@ async function installHomeReturnFrameProbe(page: Page) {
       sample: () => void;
     };
     const scope = window as typeof window & {
-      commaHomeReturnFrameProbe?: HomeReturnFrameProbe;
+      tildeHomeReturnFrameProbe?: HomeReturnFrameProbe;
     };
 
-    if (scope.commaHomeReturnFrameProbe) {
+    if (scope.tildeHomeReturnFrameProbe) {
       throw new Error("Home return frame probe is already installed.");
     }
 
@@ -311,7 +311,7 @@ async function installHomeReturnFrameProbe(page: Page) {
       frame.height > 0;
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- Playwright serializes this browser callback without outer functions.
     const isLegacyElement = (element: Element) =>
-      element.matches(".comma-home-route") ||
+      element.matches(".tilde-home-route") ||
       (element.matches("h1") &&
         ["What do you want to do", "你想做什么"].includes(
           element.textContent?.trim() ?? ""
@@ -320,14 +320,14 @@ async function installHomeReturnFrameProbe(page: Page) {
       if (!(node instanceof Element)) return false;
       return (
         isLegacyElement(node) ||
-        Array.from(node.querySelectorAll(".comma-home-route, h1")).some(isLegacyElement)
+        Array.from(node.querySelectorAll(".tilde-home-route, h1")).some(isLegacyElement)
       );
     };
 
     probe.sample = () => {
       const homeHash = window.location.hash === "" || window.location.hash === "#/";
       const routeOutlet = document.querySelector<HTMLElement>(
-        '[data-testid="comma-route-outlet"]'
+        '[data-testid="tilde-route-outlet"]'
       );
       if (!probe.homeSurfaceSeen) {
         if (!homeHash || !routeOutlet) return;
@@ -335,9 +335,9 @@ async function installHomeReturnFrameProbe(page: Page) {
       }
 
       probe.frameSamples += 1;
-      const composer = routeOutlet?.querySelector<HTMLElement>(".comma-chat-composer");
+      const composer = routeOutlet?.querySelector<HTMLElement>(".tilde-chat-composer");
       const homeRoute = routeOutlet?.querySelector<HTMLElement>(
-        '.comma-chat-route[data-variant="home"]'
+        '.tilde-chat-route[data-variant="home"]'
       );
       const layout = homeRoute?.querySelector<HTMLElement>(
         ':scope > [data-testid="home-responsive-layout"]'
@@ -345,7 +345,7 @@ async function installHomeReturnFrameProbe(page: Page) {
       const greet = layout?.querySelector<HTMLElement>(
         ':scope > [data-testid="home-greet-rail"]'
       );
-      const chat = layout?.querySelector<HTMLElement>(":scope > .comma-home-chat");
+      const chat = layout?.querySelector<HTMLElement>(":scope > .tilde-home-chat");
       const tasks = layout?.querySelector<HTMLElement>(
         ':scope > [data-testid="home-tasks-rail"]'
       );
@@ -365,7 +365,7 @@ async function installHomeReturnFrameProbe(page: Page) {
       const layoutChildren = Array.from(layout?.children ?? []);
       const overlays = layoutChildren.filter(
         (child) =>
-          child.classList.contains("comma-home-rail-handle") &&
+          child.classList.contains("tilde-home-rail-handle") &&
           getComputedStyle(child).position === "absolute"
       );
       const columns = layoutChildren.filter((child) => !overlays.includes(child));
@@ -382,7 +382,7 @@ async function installHomeReturnFrameProbe(page: Page) {
         '[data-message-id="msg-assistant-smoke"]'
       );
       const canonicalHome =
-        document.querySelectorAll('.comma-chat-route[data-variant="home"]').length ===
+        document.querySelectorAll('.tilde-chat-route[data-variant="home"]').length ===
           1 &&
         document.querySelectorAll('[data-testid="home-responsive-layout"]').length ===
           1 &&
@@ -413,7 +413,7 @@ async function installHomeReturnFrameProbe(page: Page) {
     };
 
     if (
-      document.querySelector(".comma-home-route") ||
+      document.querySelector(".tilde-home-route") ||
       Array.from(document.querySelectorAll("h1")).some(isLegacyElement)
     ) {
       probe.legacyAddedNodes += 1;
@@ -438,7 +438,7 @@ async function installHomeReturnFrameProbe(page: Page) {
       }
     };
     probe.rafId = window.requestAnimationFrame(sampleFrame);
-    scope.commaHomeReturnFrameProbe = probe;
+    scope.tildeHomeReturnFrameProbe = probe;
   });
 }
 
@@ -455,9 +455,9 @@ async function finishHomeReturnFrameProbe(page: Page) {
       sample: () => void;
     };
     const scope = window as typeof window & {
-      commaHomeReturnFrameProbe?: HomeReturnFrameProbe;
+      tildeHomeReturnFrameProbe?: HomeReturnFrameProbe;
     };
-    const probe = scope.commaHomeReturnFrameProbe;
+    const probe = scope.tildeHomeReturnFrameProbe;
     if (!probe) throw new Error("Home return frame probe was not installed.");
 
     probe.running = false;
@@ -470,7 +470,7 @@ async function finishHomeReturnFrameProbe(page: Page) {
       homeSurfaceSeen: probe.homeSurfaceSeen,
       legacyAddedNodes: probe.legacyAddedNodes,
     };
-    delete scope.commaHomeReturnFrameProbe;
+    delete scope.tildeHomeReturnFrameProbe;
     return result;
   });
 }
@@ -517,13 +517,13 @@ test.afterAll(async () => {
 });
 
 test.beforeEach(async () => {
-  userDataDir = await mkdtemp(join(tmpdir(), "comma-shell-e2e-"));
+  userDataDir = await mkdtemp(join(tmpdir(), "tilde-shell-e2e-"));
   // Every stub here signs the shell account in.
   recordElectronOnboardingCompleted(userDataDir, [shellSessionStub.userId]);
 });
 
 test(
-  "electron keeps native window backing aligned with Comma appearance while signed out",
+  "electron keeps native window backing aligned with Tilde appearance while signed out",
   { tag: "@shared-app" },
   async ({ sharedElectron: { app, mainWindow: appWindow } }) => {
     const mainWindowBacking = () =>
@@ -536,21 +536,21 @@ test(
       });
     try {
       await expect(
-        appWindow.getByRole("heading", { name: "Welcome to Comma" })
+        appWindow.getByRole("heading", { name: "Welcome to Tilde" })
       ).toBeVisible();
       // Over a system material (macOS vibrancy, Windows acrylic) the native
       // backing stays clear and the page paints the theme's opaque ground when
-      // Comma's theme differs from the system's (window-options.ts, styles.css).
+      // Tilde's theme differs from the system's (window-options.ts, styles.css).
       // Electron reports the clear #00000000 as #000000. The renderer marks the
       // material before it renders, so the welcome heading means it is set.
       const overMaterial = await appWindow.evaluate(
-        () => document.documentElement.dataset.commaWindowMaterial !== undefined
+        () => document.documentElement.dataset.tildeWindowMaterial !== undefined
       );
 
       await setElectronNativeTheme(app, "light");
 
       await appWindow.evaluate(() =>
-        window.commaNative!.appPreferences.update({
+        window.tildeNative!.appPreferences.update({
           clientSettings: { appearance: { theme: "dark" } },
         })
       );
@@ -573,7 +573,7 @@ test(
 
       await setElectronNativeTheme(app, "dark");
       await appWindow.evaluate(() =>
-        window.commaNative!.appPreferences.update({
+        window.tildeNative!.appPreferences.update({
           clientSettings: { appearance: { theme: "light" } },
         })
       );
@@ -610,7 +610,7 @@ test("electron Appearance lists installed font families", { tag: "@mac" }, async
     await expect(fontTrigger).toHaveText("Default");
     await fontTrigger.click();
 
-    // Main grants Comma's renderer the local-fonts check, so Chromium lists the
+    // Main grants Tilde's renderer the local-fonts check, so Chromium lists the
     // installed families; under a denied check the menu holds Default alone.
     // The first read in a renderer can take seconds.
     const options = appWindow.locator('[data-slot="dropdown-option"]');
@@ -637,10 +637,10 @@ test(
         // bar may reach into it.
         await expect
           .poll(() =>
-            appWindow.getByTestId("comma-window-bar").evaluate((bar) => {
+            appWindow.getByTestId("tilde-window-bar").evaluate((bar) => {
               const lights = { bottom: 27, left: 12, right: 64, top: 15 };
               const slot = bar
-                .querySelector('[data-testid="comma-native-window-controls"]')!
+                .querySelector('[data-testid="tilde-native-window-controls"]')!
                 .getBoundingClientRect();
               const overlapping = Array.from(bar.querySelectorAll("button"))
                 .filter((button) => {
@@ -668,18 +668,18 @@ test(
       await expect(
         appWindow.evaluate(() => {
           const rendererWindow = window as Window & {
-            commaNative?: unknown;
+            tildeNative?: unknown;
             require?: unknown;
             process?: unknown;
           };
           return {
-            hasCommaNative: typeof rendererWindow.commaNative === "object",
+            hasTildeNative: typeof rendererWindow.tildeNative === "object",
             connectorStatusType:
-              typeof rendererWindow.commaNative === "object" &&
-              rendererWindow.commaNative !== null &&
-              "connector" in rendererWindow.commaNative
+              typeof rendererWindow.tildeNative === "object" &&
+              rendererWindow.tildeNative !== null &&
+              "connector" in rendererWindow.tildeNative
                 ? typeof (
-                    rendererWindow.commaNative as {
+                    rendererWindow.tildeNative as {
                       connector?: { status?: unknown };
                     }
                   ).connector?.status
@@ -689,7 +689,7 @@ test(
           };
         })
       ).resolves.toEqual({
-        hasCommaNative: true,
+        hasTildeNative: true,
         connectorStatusType: "function",
         requireType: "undefined",
         processType: "undefined",
@@ -731,7 +731,7 @@ test(
           .toBe(hash);
 
         const toggle = appWindow
-          .getByTestId("comma-window-bar")
+          .getByTestId("tilde-window-bar")
           .getByRole("button", { name: "New tab" });
         await expect(toggle).toBeVisible();
         await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -748,14 +748,14 @@ test(
                   rect.top + rect.height / 2
                 )
                 ?.closest("button");
-              const content = document.querySelector(".comma-content")!;
+              const content = document.querySelector(".tilde-content")!;
               return {
                 appRegion:
                   getComputedStyle(button).getPropertyValue("-webkit-app-region"),
                 contentDragStrip: getComputedStyle(content, "::before").content,
-                inContent: button.closest(".comma-content") !== null,
+                inContent: button.closest(".tilde-content") !== null,
                 inWindowBar:
-                  button.closest('[data-testid="comma-window-bar"]') !== null,
+                  button.closest('[data-testid="tilde-window-bar"]') !== null,
                 isTopmost: topmostButton === button,
               };
             })
@@ -781,8 +781,8 @@ test(
       // The rail collapses as a whole from its border toggle (⌘B does the
       // same): its slot closes to the gutter and its controls leave the page,
       // then the next press brings the full rail back.
-      const railToggle = appWindow.locator(".comma-sidebar-edge-toggle");
-      const railSlot = appWindow.getByTestId("comma-sidebar-slot");
+      const railToggle = appWindow.locator(".tilde-sidebar-edge-toggle");
+      const railSlot = appWindow.getByTestId("tilde-sidebar-slot");
       const homeLink = appWindow.getByRole("link", { exact: true, name: "Home" });
       const railSlotWidth = () =>
         railSlot.evaluate((slot) => Math.round(slot.getBoundingClientRect().width));
@@ -833,8 +833,8 @@ test(
         name: "App sidebar",
       });
       await appWindow.waitForLoadState("domcontentloaded");
-      const bar = appWindow.getByTestId("comma-window-bar");
-      const slot = appWindow.getByTestId("comma-native-window-controls");
+      const bar = appWindow.getByTestId("tilde-window-bar");
+      const slot = appWindow.getByTestId("tilde-native-window-controls");
       const readBackInset = () =>
         bar.evaluate((element) => {
           const back = element.querySelector('button[aria-label="Back"]')!;
@@ -879,13 +879,13 @@ test(
       await setElectronWindowContentSize(app, appWindow, { width: 1_600, height: 900 });
 
       await expect(
-        appWindow.getByRole("region", { name: "Comma assistant" })
+        appWindow.getByRole("region", { name: "Tilde assistant" })
       ).toBeVisible();
       await expect(appWindow.getByTestId("home-responsive-layout")).toBeVisible();
       await expect
         .poll(() =>
           appWindow
-            .locator('.comma-chat-route[data-variant="home"]')
+            .locator('.tilde-chat-route[data-variant="home"]')
             .evaluate((element) => element.getBoundingClientRect().width)
         )
         .toBeGreaterThan(1_100);
@@ -911,10 +911,10 @@ test(
       await expect(
         appWindow.getByRole("heading", { level: 1, name: "General" })
       ).toBeVisible();
-      const settingsCard = appWindow.locator(".comma-settings-dialog");
+      const settingsCard = appWindow.locator(".tilde-settings-dialog");
       await expect(settingsCard).toBeVisible();
-      await expect(appWindow.getByTestId("comma-settings-layout")).toHaveCount(0);
-      await expect(appWindow.getByTestId("comma-window-bar")).toBeVisible();
+      await expect(appWindow.getByTestId("tilde-settings-layout")).toHaveCount(0);
+      await expect(appWindow.getByTestId("tilde-window-bar")).toBeVisible();
       await expect(
         appWindow.getByRole("complementary", { name: "App sidebar" })
       ).toBeVisible();
@@ -923,19 +923,19 @@ test(
       ).toHaveAttribute("aria-current", "page");
       await expect(
         appWindow
-          .getByTestId("comma-window-bar")
+          .getByTestId("tilde-window-bar")
           .getByRole("button", { exact: true, name: "New tab" })
       ).toBeVisible();
       await expect
         .poll(() =>
           settingsCard.evaluate((card) => {
             const panel = document
-              .querySelector<HTMLElement>(".comma-content")!
+              .querySelector<HTMLElement>(".tilde-content")!
               .getBoundingClientRect();
             const rect = card.getBoundingClientRect();
             return {
               hasContent: card.querySelector('[data-slot="settings-content"]') !== null,
-              hasSections: card.querySelector(".comma-settings-sidebar") !== null,
+              hasSections: card.querySelector(".tilde-settings-sidebar") !== null,
               insideWindow: rect.top >= 0 && rect.bottom <= window.innerHeight,
               overPanel: rect.width < panel.width,
             };
@@ -953,7 +953,7 @@ test(
       await appWindow.keyboard.press("Escape");
       await expect(settingsCard).toHaveCount(0);
       await expect(
-        appWindow.getByRole("region", { name: "Comma assistant" })
+        appWindow.getByRole("region", { name: "Tilde assistant" })
       ).toBeVisible();
       await expect(assistantMessage).toBeVisible();
       await expect(appWindow.getByTestId("chat-empty")).toHaveCount(0);
@@ -985,7 +985,7 @@ test(
         .getByRole("button", { exact: true, name: "Choose image" })
         .locator('img[alt="Shell Avatar"]');
       const sidebarAvatar = appWindow.locator(
-        '.comma-sidebar-body .comma-user-avatar img[alt="Shell Avatar"]'
+        '.tilde-sidebar-body .tilde-user-avatar img[alt="Shell Avatar"]'
       );
       for (const avatar of [profileAvatar, sidebarAvatar]) {
         await expect(avatar).toHaveAttribute("src", /^blob:/);

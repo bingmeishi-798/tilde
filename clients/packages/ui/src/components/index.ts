@@ -88,10 +88,10 @@ export type {
 } from "./checkbox";
 export { Avatar } from "./avatar";
 export type { AvatarProps, AvatarSize } from "./avatar";
-export { CommaMascot, commaMascotExpressions } from "./comma-mascot";
-export { CommaLogoAnimation } from "./comma-mascot";
-export type { CommaLogoAnimationProps } from "./comma-mascot";
-export type { CommaMascotExpression, CommaMascotProps } from "./comma-mascot";
+export { TildeMascot, tildeMascotExpressions } from "./tilde-mascot";
+export { TildeLogoAnimation } from "./tilde-mascot";
+export type { TildeLogoAnimationProps } from "./tilde-mascot";
+export type { TildeMascotExpression, TildeMascotProps } from "./tilde-mascot";
 export { Tooltip, TooltipBubble } from "./tooltip";
 export type {
   TooltipArrow,
@@ -139,7 +139,7 @@ export {
   toastTertiaryAction,
 } from "./toast";
 export type {
-  CommaToasterProps,
+  TildeToasterProps,
   FileTransferToastFile,
   FileTransferToastFileKind,
   FileTransferToastProps,

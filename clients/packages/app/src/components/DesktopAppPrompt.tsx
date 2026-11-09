@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useSyncExternalStore } from "react";
 import { openNativePlatformExternalUrl } from "../nativePlatformActions";
 
@@ -9,12 +9,10 @@ import { openNativePlatformExternalUrl } from "../nativePlatformActions";
  * `start=mac` also makes it begin the macOS download as it opens
  * (website/src/main.ts).
  */
-export function commaDesktopDownloadUrl(
+export function tildeDesktopDownloadUrl(
   userAgent = globalThis.navigator?.userAgent ?? ""
 ) {
-  return /Macintosh/.test(userAgent)
-    ? "https://comma.surf/download?start=mac"
-    : "https://comma.surf/download";
+  return /Macintosh/.test(userAgent) ? "/download?start=mac" : "/download";
 }
 
 export type DesktopAppFeature =
@@ -51,7 +49,7 @@ function subscribe(listener: () => void) {
 const read = () => prompt;
 
 /**
- * Tells a web user that a feature they tried needs the Comma desktop app.
+ * Tells a web user that a feature they tried needs the Tilde desktop app.
  * One dialog per window; a second request replaces the first. The desktop
  * app never shows it, whichever caller asks.
  */
@@ -60,7 +58,7 @@ export function requestDesktopApp(feature: DesktopAppFeature) {
   publish({ feature, open: true });
 }
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 const featureLabels: Record<DesktopAppFeature, (m: Messages) => string> = {
   browser: (m) => m.desktop_app_feature_browser(),
@@ -84,7 +82,7 @@ const macOnlyFeatures: ReadonlySet<DesktopAppFeature> = new Set([
 ]);
 
 export function DesktopAppPromptHost() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const current = useSyncExternalStore(subscribe, read, read);
   if (!current) return null;
   const close = () => publish({ ...current, open: false });
@@ -108,7 +106,7 @@ export function DesktopAppPromptHost() {
           hierarchy: "primary",
           onPress: () => {
             close();
-            void openNativePlatformExternalUrl(commaDesktopDownloadUrl());
+            void openNativePlatformExternalUrl(tildeDesktopDownloadUrl());
           },
         },
       ]}

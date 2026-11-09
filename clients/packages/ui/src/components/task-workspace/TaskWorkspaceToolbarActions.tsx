@@ -7,8 +7,8 @@ import {
   ListLayout,
   Virtualizer,
 } from "react-aria-components";
-import { formatNumber as formatLocalizedNumber, type CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { formatNumber as formatLocalizedNumber, type TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import { motionDuration, spacing, typeScale } from "../../tokens";
 import {
   BarsThreeIcon,
@@ -183,7 +183,7 @@ function TaskViewPicker({
   onChange: (view: TaskView) => void;
   view: TaskView;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const nextView = view === "board" ? "list" : "board";
   const [isOpen, setIsOpen] = useState(false);
   const { popoverRef, triggerRef } = useDismissableNonModalPopover(isOpen, setIsOpen);
@@ -271,7 +271,7 @@ function TaskStatusFilter({
   workerFilterOptions: readonly TaskWorker[];
   workerCounts: TaskWorkerCounts;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const isFiltered =
     selectedStatuses.size < TASK_STATUS_COLUMNS.length ||
     (workerFilterOptions.length > 0 &&
@@ -403,8 +403,8 @@ export function TaskStatusFilterPanel({
   renderCount?: ((count: number) => ReactNode) | undefined;
   selectedStatuses: ReadonlySet<TaskStatusBucket>;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const visibleStatuses = useMemo(
@@ -480,8 +480,8 @@ function WorkerFilterPanel({
   onChange: (workers: ReadonlySet<TaskWorker>) => void;
   selectedWorkers: ReadonlySet<TaskWorker>;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const workerOptions = [
@@ -561,7 +561,7 @@ export function TaskSectionFilterPanel({
   renderCount?: ((count: number) => ReactNode) | undefined;
   section: TaskFilterSection;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const visibleOptions = section.options.filter((option) =>
@@ -664,7 +664,7 @@ export function FilterOptionsPanel({
   onQueryChange: (query: string) => void;
   query: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <AriaDialog
       aria-label={label}
@@ -695,8 +695,8 @@ export function FilterOptionsPanel({
   );
 }
 
-function TaskCount({ count, locale }: { count: number; locale: CommaLocale }) {
-  const messages = useCommaMessages();
+function TaskCount({ count, locale }: { count: number; locale: TildeLocale }) {
+  const messages = useTildeMessages();
   return (
     <span className="tabular-nums">
       {messages.tasks_filter_task_count({

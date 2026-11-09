@@ -27,7 +27,7 @@ defmodule SalixIM.TelegramStatusTransport do
   end
 
   def authorized?(connect, target) do
-    connect["provider"] == "telegram" and connect["managed_by"] == "comma_product" and
+    connect["provider"] == "telegram" and connect["managed_by"] == "tilde_product" and
       connect["status"] == "connected" and is_nil(connect["deleted_at"]) and
       is_nil(connect["disabled_at"]) and target["chat_type"] == "private" and
       is_binary(connect["bot_token"]) and connect["bot_token"] != "" and
@@ -111,7 +111,7 @@ defmodule SalixIM.TelegramStatusTransport do
       %{
         component: "salix_im",
         operation: "private_chat_status",
-        surface: "comma",
+        surface: "tilde",
         outcome: outcome
       }
     )

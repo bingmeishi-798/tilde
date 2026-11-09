@@ -33,7 +33,7 @@ const stepUntilRotationRetires = async (time: VirtualTime): Promise<void> => {
   await time.advanceUntil(
     () =>
       !document
-        .querySelector(".comma-right-sidebar-browser-reload .comma-icon-press-refresh")
+        .querySelector(".tilde-right-sidebar-browser-reload .tilde-icon-press-refresh")
         ?.getAnimations()
         .some(
           (animation) =>
@@ -86,14 +86,14 @@ test("navigation arrows travel along the axis their own glyph points", async ({
     page,
     time,
     back,
-    back.locator(".comma-icon-press-back"),
+    back.locator(".tilde-icon-press-back"),
     "translate"
   );
   const forwardHeld = await readWhileHeld(
     page,
     time,
     forward,
-    forward.locator(".comma-icon-press-forward"),
+    forward.locator(".tilde-icon-press-forward"),
     "translate"
   );
 
@@ -103,9 +103,9 @@ test("navigation arrows travel along the axis their own glyph points", async ({
 
   // And both come home once the press ends.
   await time.advanceUntil(
-    () => document.querySelector(".comma-icon-press-back")?.getAnimations().length === 0
+    () => document.querySelector(".tilde-icon-press-back")?.getAnimations().length === 0
   );
-  expect(await readMotion(back.locator(".comma-icon-press-back"), "translate")).toBe(0);
+  expect(await readMotion(back.locator(".tilde-icon-press-back"), "translate")).toBe(0);
 });
 
 test("reload finishes its turn before the stop X takes over", async ({ page }) => {
@@ -117,7 +117,7 @@ test("reload finishes its turn before the stop X takes over", async ({ page }) =
   const reload = page.getByRole("button", { name: "Reload" });
   await expect(reload).toBeVisible();
   const glyph = page.locator(
-    ".comma-right-sidebar-browser-reload .comma-icon-press-refresh"
+    ".tilde-right-sidebar-browser-reload .tilde-icon-press-refresh"
   );
   await stepUntilRotationRetires(time);
   expect(await readMotion(glyph, "rotate")).toBe(0);
@@ -137,7 +137,7 @@ test("reload finishes its turn before the stop X takes over", async ({ page }) =
     const button = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Reload"]'
     );
-    const target = button?.querySelector<SVGElement>(".comma-icon-press-refresh");
+    const target = button?.querySelector<SVGElement>(".tilde-icon-press-refresh");
     const slot = target?.parentElement;
     if (!target || !slot) throw new Error("Reload glyph did not render");
 
@@ -145,7 +145,7 @@ test("reload finishes its turn before the stop X takes over", async ({ page }) =
       rotateEnds: [] as { rotate: number; time: number }[],
       swaps: [] as { rotate: number; time: number }[],
     };
-    Object.assign(window, { commaReloadPressMotion: capture });
+    Object.assign(window, { tildeReloadPressMotion: capture });
     const readRotate = () => Number.parseFloat(getComputedStyle(target).rotate) || 0;
     target.addEventListener("transitionend", (event) => {
       if (event.propertyName !== "rotate") return;
@@ -162,9 +162,9 @@ test("reload finishes its turn before the stop X takes over", async ({ page }) =
   await time.advanceUntil(() => {
     const capture = (
       window as unknown as {
-        commaReloadPressMotion: { rotateEnds: unknown[]; swaps: unknown[] };
+        tildeReloadPressMotion: { rotateEnds: unknown[]; swaps: unknown[] };
       }
-    ).commaReloadPressMotion;
+    ).tildeReloadPressMotion;
     return capture.rotateEnds.length >= 2 && capture.swaps.length > 0;
   });
 
@@ -172,12 +172,12 @@ test("reload finishes its turn before the stop X takes over", async ({ page }) =
     () =>
       (
         window as unknown as {
-          commaReloadPressMotion: {
+          tildeReloadPressMotion: {
             rotateEnds: { rotate: number; time: number }[];
             swaps: { rotate: number; time: number }[];
           };
         }
-      ).commaReloadPressMotion
+      ).tildeReloadPressMotion
   );
   // The sweep lands in full even though the press ended long before it would have.
   expect(capture.rotateEnds).toHaveLength(2);
@@ -199,8 +199,8 @@ for (const phase of ["travel", "recoil"] as const) {
     }) => {
       const time = await openBrowserStory(page);
       await page.getByRole("button", { name: "Stop loading" }).click();
-      const reload = page.locator(".comma-right-sidebar-browser-reload");
-      const glyph = reload.locator(".comma-icon-press-refresh");
+      const reload = page.locator(".tilde-right-sidebar-browser-reload");
+      const glyph = reload.locator(".tilde-icon-press-refresh");
       await stepUntilRotationRetires(time);
 
       await glyph.evaluate(
@@ -264,7 +264,7 @@ for (const phase of ["travel", "recoil"] as const) {
       await time.advanceUntil(
         () =>
           document.querySelector<HTMLElement>(
-            ".comma-right-sidebar-browser-reload .comma-icon-press-refresh"
+            ".tilde-right-sidebar-browser-reload .tilde-icon-press-refresh"
           )?.parentElement?.dataset.visible === "false"
       );
       expect(await readMotion(glyph, "rotate")).toBeCloseTo(0, 1);
@@ -280,7 +280,7 @@ test("keyboard reload swaps immediately without starting pointer motion", async 
   const reload = page.getByRole("button", { name: "Reload" });
   await expect(reload).toBeVisible();
   const glyph = page.locator(
-    ".comma-right-sidebar-browser-reload .comma-icon-press-refresh"
+    ".tilde-right-sidebar-browser-reload .tilde-icon-press-refresh"
   );
   await stepUntilRotationRetires(time);
   expect(await readMotion(glyph, "rotate")).toBe(0);

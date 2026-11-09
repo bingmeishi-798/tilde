@@ -2,14 +2,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   idleConversationChannelState,
   type ConversationChannelState,
-} from "@comma/core/chat";
-import { installUiClock, realUiClock } from "@comma/ui/clock";
+} from "@tilde/core/chat";
+import { installUiClock, realUiClock } from "@tilde/ui/clock";
 import { createConversationAnalytics } from "../experience";
 
 const analytics = vi.hoisted(() => ({ capture: vi.fn(), identity: "user-a" }));
 vi.mock("../client", () => ({
-  captureCommaExperience: analytics.capture,
-  commaAnalyticsIdentity: () => analytics.identity,
+  captureTildeExperience: analytics.capture,
+  tildeAnalyticsIdentity: () => analytics.identity,
 }));
 // The UI clock's monotonic time, which the observer reads.
 let now = 0;
@@ -74,7 +74,7 @@ it("measures readiness across loading without counting hydrated waits, drafts or
   observe(hydrated, true);
   observe(hydrated, true);
   expect(analytics.capture.mock.calls).toEqual([
-    ["comma_conversation_ready", { surface: "route", duration_ms: 200 }],
+    ["tilde_conversation_ready", { surface: "route", duration_ms: 200 }],
   ]);
 });
 
@@ -92,7 +92,7 @@ it("counts the first visible draft only for the exact new turn and deduplicates 
   observe({ ...waiting, assistantDraft: draft(["old-private"]) }, true);
   expect(
     analytics.capture.mock.calls.some(
-      ([event]) => event === "comma_reply_first_visible"
+      ([event]) => event === "tilde_reply_first_visible"
     )
   ).toBe(false);
   now = 350;
@@ -106,11 +106,11 @@ it("counts the first visible draft only for the exact new turn and deduplicates 
   observe(answer, true);
   expect(
     analytics.capture.mock.calls.filter(
-      ([event]) => event === "comma_reply_first_visible"
+      ([event]) => event === "tilde_reply_first_visible"
     )
   ).toEqual([
     [
-      "comma_reply_first_visible",
+      "tilde_reply_first_visible",
       {
         surface: "home",
         source_message_id: "msg1_1234567890123456789",
@@ -135,10 +135,10 @@ it("reports an existing wait timeout once, and connection recovery across a chan
   observe({ ...waiting, awaitingTimedOut: true, connection: "live" }, true);
   expect(
     analytics.capture.mock.calls.filter(
-      ([event]) => event === "comma_reply_wait_timed_out"
+      ([event]) => event === "tilde_reply_wait_timed_out"
     )
-  ).toEqual([["comma_reply_wait_timed_out", { surface: "rail", duration_ms: 60_000 }]]);
-  expect(analytics.capture).toHaveBeenCalledWith("comma_connection_state_changed", {
+  ).toEqual([["tilde_reply_wait_timed_out", { surface: "rail", duration_ms: 60_000 }]]);
+  expect(analytics.capture).toHaveBeenCalledWith("tilde_connection_state_changed", {
     surface: "rail",
     state: "live",
     duration_ms: 1000,
@@ -167,7 +167,7 @@ it.each(["hidden", "account"])(
       true
     );
     expect(
-      analytics.capture.mock.calls.some(([event]) => event.startsWith("comma_reply_"))
+      analytics.capture.mock.calls.some(([event]) => event.startsWith("tilde_reply_"))
     ).toBe(false);
   }
 );
@@ -189,9 +189,9 @@ it("captures a newly observed participant failure without transmitting its statu
   observe(failed, true);
   expect(
     analytics.capture.mock.calls.filter(
-      ([event]) => event === "comma_participant_failed"
+      ([event]) => event === "tilde_participant_failed"
     )
   ).toEqual([
-    ["comma_participant_failed", { surface: "route", error_kind: "runtime_failed" }],
+    ["tilde_participant_failed", { surface: "route", error_kind: "runtime_failed" }],
   ]);
 });

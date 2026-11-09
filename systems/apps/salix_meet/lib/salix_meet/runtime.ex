@@ -4,7 +4,7 @@ defmodule SalixMeet.Runtime do
 
   A meeting agent is a hidden meeting-role agent owned by exactly one group. It
   owns meeting sessions, artifacts, and provider outbound, but it does not run
-  the Comma LLM/tool round runtime.
+  the Tilde LLM/tool round runtime.
   """
 
   require Logger
@@ -99,7 +99,7 @@ defmodule SalixMeet.Runtime do
   Deliver a meeting provider/runtime event into the group's meeting agent.
 
   This commits directly to the meeting agent state and AgentWorkspace. It does not enqueue
-  a Comma LLM/tool round and does not create group/app/bridge conversations.
+  a Tilde LLM/tool round and does not create group/app/bridge conversations.
   """
   @spec deliver_event(String.t(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def deliver_event(tenant_id, group_id, event, opts \\ []) when is_map(event) do

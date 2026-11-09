@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { InputField } from "@comma/ui/components/input";
-import { isImeKeyEvent } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { InputField } from "@tilde/ui/components/input";
+import { isImeKeyEvent } from "@tilde/ui/components/utils";
 import {
   OnboardingCardFooter,
   OnboardingPrimaryButton,
@@ -45,7 +45,7 @@ export function OnboardingNamePanel({
   onSkip: () => void;
   save: AssistantNameSave;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const typed = value.trim();
   const busy = save.status === "saving" || save.status === "waiting";
   const suggestions = [
@@ -57,19 +57,19 @@ export function OnboardingNamePanel({
 
   return (
     <>
-      <div className="comma-onboarding-card__content comma-onboarding-name">
+      <div className="tilde-onboarding-card__content tilde-onboarding-name">
         <div data-onboarding-focus="">
           <InputField
             aria-label={messages.onboarding_name_label()}
             autoComplete="off"
-            className="comma-onboarding-name__field"
+            className="tilde-onboarding-name__field"
             maxLength={assistantNameMaxLength}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || isImeKeyEvent(event.nativeEvent)) return;
               event.preventDefault();
               // Return on an empty field does nothing: a key pressed to hurry
-              // Comma along never skips the naming. Skip for now does that.
+              // Tilde along never skips the naming. Skip for now does that.
               if (value.trim()) onSubmit();
             }}
             placeholder={messages.onboarding_name_placeholder()}
@@ -84,12 +84,12 @@ export function OnboardingNamePanel({
         </div>
         <fieldset
           aria-label={messages.onboarding_name_suggestions()}
-          className="comma-onboarding-name__suggestions"
+          className="tilde-onboarding-name__suggestions"
         >
           {suggestions.map((suggestion) => (
             <button
               aria-pressed={typed === suggestion}
-              className="comma-onboarding-chip"
+              className="tilde-onboarding-chip"
               key={suggestion}
               onClick={() => onChange(suggestion)}
               type="button"
@@ -101,7 +101,7 @@ export function OnboardingNamePanel({
       </div>
       <OnboardingCardFooter
         note={
-          <span aria-live="polite" className="comma-onboarding-card__note">
+          <span aria-live="polite" className="tilde-onboarding-card__note">
             <OnboardingSwap
               states={[
                 { key: "", label: null },
@@ -123,9 +123,9 @@ export function OnboardingNamePanel({
         }
         secondary={
           typed ? (
-            <span className="comma-onboarding-card__secondary">
+            <span className="tilde-onboarding-card__secondary">
               <Button
-                className="comma-onboarding-name__skip"
+                className="tilde-onboarding-name__skip"
                 hierarchy="tertiary-gray"
                 onPress={onSkip}
                 size="md"

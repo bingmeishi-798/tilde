@@ -998,7 +998,7 @@ defmodule SalixEnv.Control do
 
   defp public_value("capabilities", value), do: public_map(value, @capability_fields)
 
-  # `tasks` 2: a Comma station that takes Tasks as stations ask each other
+  # `tasks` 2: a Tilde station that takes Tasks as stations ask each other
   # (systems/station/docs/tasks.md); products list it as a station.
   defp public_value("tasks", version) when version in [1, 2], do: version
 
@@ -1109,7 +1109,7 @@ defmodule SalixEnv.Control do
        do: []
 
   # A token-scope-limited connector must never surface as a command
-  # environment. Full-token Comma desktop connectors are handled below by their
+  # environment. Full-token Tilde desktop connectors are handled below by their
   # separately generation-fenced, Connector-reported current scope.
   defp command_environments(
          %{"scope" => "local_file_read"},
@@ -1132,7 +1132,7 @@ defmodule SalixEnv.Control do
     end
   end
 
-  # Full-token Comma connectors report their local execution/readiness scope.
+  # Full-token Tilde connectors report their local execution/readiness scope.
   # Once this projection exists, only the exact current connection generation
   # may widen it; a predecessor's delayed full metadata fails closed. Legacy
   # unrestricted connectors without this field retain their existing behavior.
@@ -1161,7 +1161,7 @@ defmodule SalixEnv.Control do
     |> Map.put("status", "permission_required")
     |> Map.put(
       "permission_message",
-      "Device access is read-only. Ask the user to set Access to Full in Comma Settings > Devices, then retry."
+      "Device access is read-only. Ask the user to set Access to Full in Tilde Settings > Devices, then retry."
     )
   end
 
@@ -1455,7 +1455,7 @@ defmodule SalixEnv.Control do
 
         runtime["readiness_issue"] == "permission_required" ->
           {"unavailable", "permission_required",
-           "Set Access to Full in Comma Settings > Devices to use this agent."}
+           "Set Access to Full in Tilde Settings > Devices to use this agent."}
 
         checked_at == 0 or valid_until == 0 ->
           {"unavailable", "readiness_incomplete",

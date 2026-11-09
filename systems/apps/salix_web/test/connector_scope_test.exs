@@ -175,8 +175,8 @@ defmodule SalixWeb.ConnectorScopeTest do
     test "a full token projects only the connector-reported current-generation scope" do
       base = %{
         "connection_generation" => 9,
-        "connector_run_id" => "run_comma_dynamic",
-        "device_id" => "dev_comma_dynamic",
+        "connector_run_id" => "run_tilde_dynamic",
+        "device_id" => "dev_tilde_dynamic",
         "group_id" => "wsp_dynamic",
         "status" => "connected",
         "tenant_id" => "ten_dynamic"

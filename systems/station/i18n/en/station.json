@@ -123,7 +123,7 @@
   "station.files.tooLarge": "File too large (max 50 MB)",
   "station.files.tooLargeParts": "File too large (max 1 GB)",
   "station.files.noRoom": "Not enough disk space on the station for this file",
-  "station.list.comma": ", ",
+  "station.list.tilde": ", ",
   "station.list.labeled": "{name}: {note}",
   "station.list.semicolon": "; ",
   "station.list.separator": ", ",

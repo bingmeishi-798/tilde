@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { useNavigate } from "@tanstack/react-router";
-import { useCall, useTopic } from "@comma/core-client";
-import type { CommaTaskLabelApprovalPolicy } from "@comma/core/api-schemas";
+import { useCall, useTopic } from "@tilde/core-client";
+import type { TildeTaskLabelApprovalPolicy } from "@tilde/core/api-schemas";
 import { useProductInboxProjection } from "../../product-inbox";
 import { useActiveWorkspaceId } from "../activeWorkspace";
 import { useTaskLabelsCatalogStatus } from "../chat/tasks/labels/useTaskLabelsCatalog";
@@ -17,9 +17,9 @@ import { TaskLabelsPage, type TaskLabelDraft } from "./TaskLabelsSettings";
  * and server-owned approval policy.
  */
 export function useTaskLabelsCategory(enabled: boolean, policyEnabled = false) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const workspaceId = useActiveWorkspaceId();
   const { result } = useProductInboxProjection({
     enabled: enabled || policyEnabled,
@@ -177,7 +177,7 @@ export function useTaskLabelsCategory(enabled: boolean, policyEnabled = false) {
       value: catalog?.approval_policy ?? "ask",
       disabled: !groupId || !catalog || loading || busy !== undefined,
       error: error || saveError,
-      set: (policy: CommaTaskLabelApprovalPolicy) => {
+      set: (policy: TildeTaskLabelApprovalPolicy) => {
         if (!groupId) return;
         void mutate("policy", () =>
           call("taskLabels.setPolicy", { group: groupId, policy })

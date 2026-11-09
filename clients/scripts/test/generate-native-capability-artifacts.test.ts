@@ -12,7 +12,7 @@ describe("native capability artifact generator", () => {
     const entries = collectNativeCapabilityEntries(`
       export const nativeInfoCapability = defineNativeCapability({
         bridge: { method: "info", namespace: "native" },
-        channel: "comma:native:info",
+        channel: "tilde:native:info",
         id: "native.info",
         handler: {
           exportName: "NativeInfoProvider",
@@ -30,7 +30,7 @@ describe("native capability artifact generator", () => {
       });
 
       export const surfacesChangedEvent = defineNativeEvent({
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
         id: "surfaces.changed",
         mock: {},
         payload: surfaceListSchema,
@@ -39,7 +39,7 @@ describe("native capability artifact generator", () => {
 
       export const surfacesStateCapability = defineNativeCapability({
         bridge: { method: "state", namespace: "surfaces" },
-        channel: "comma:surfaces:state",
+        channel: "tilde:surfaces:state",
         id: "surfaces.state",
         handler: {
           exportName: "SurfaceListProvider",
@@ -73,7 +73,7 @@ describe("native capability artifact generator", () => {
     expect(entries.commands).toEqual([
       {
         bridge: { method: "info", namespace: "native" },
-        channel: "comma:native:info",
+        channel: "tilde:native:info",
         exportName: "nativeInfoCapability",
         generatedKey: "nativeInfo",
         handler: {
@@ -92,7 +92,7 @@ describe("native capability artifact generator", () => {
       },
       {
         bridge: { method: "state", namespace: "surfaces" },
-        channel: "comma:surfaces:state",
+        channel: "tilde:surfaces:state",
         exportName: "surfacesStateCapability",
         generatedKey: "surfacesState",
         handler: {
@@ -111,7 +111,7 @@ describe("native capability artifact generator", () => {
     ]);
     expect(entries.events).toEqual([
       {
-        channel: "comma:surfaces:changed",
+        channel: "tilde:surfaces:changed",
         exportName: "surfacesChangedEvent",
         generatedKey: "surfacesChanged",
         id: "surfaces.changed",
@@ -134,7 +134,7 @@ describe("native capability artifact generator", () => {
     const entries = collectNativeCapabilityEntries(`
       export const firstCapability = defineNativeCapability({
         bridge: { method: "first", namespace: "native" },
-        channel: "comma:test:first",
+        channel: "tilde:test:first",
         handler: {
           exportName: "FirstProvider",
           member: "first",
@@ -152,7 +152,7 @@ describe("native capability artifact generator", () => {
 
       export const secondCapability = defineNativeCapability({
         bridge: { method: "second", namespace: "native" },
-        channel: "comma:test:second",
+        channel: "tilde:test:second",
         handler: {
           exportName: "SecondProvider",
           member: "second",
@@ -186,7 +186,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const registeredCapability = defineNativeCapability({
           bridge: { method: "registered", namespace: "native" },
-          channel: "comma:test:registered",
+          channel: "tilde:test:registered",
           handler: {
             exportName: "RegisteredProvider",
             member: "registered",
@@ -204,7 +204,7 @@ describe("native capability artifact generator", () => {
 
         export const orphanCapability = defineNativeCapability({
           bridge: { method: "orphan", namespace: "native" },
-          channel: "comma:test:orphan",
+          channel: "tilde:test:orphan",
           handler: {
             exportName: "OrphanProvider",
             member: "orphan",
@@ -239,15 +239,15 @@ describe("native capability artifact generator", () => {
     [
       {
         name: "rejects duplicate command ids across registered leaves",
-        channels: ["comma:test:first", "comma:test:second"],
+        channels: ["tilde:test:first", "tilde:test:second"],
         ids: ["test.duplicate", "test.duplicate"],
         error: /duplicate native capability id.*test\.duplicate/,
       },
       {
         name: "rejects duplicate command channels across registered leaves",
-        channels: ["comma:test:duplicate", "comma:test:duplicate"],
+        channels: ["tilde:test:duplicate", "tilde:test:duplicate"],
         ids: ["test.first", "test.second"],
-        error: /duplicate native capability channel.*comma:test:duplicate/,
+        error: /duplicate native capability channel.*tilde:test:duplicate/,
       },
     ].map((row) => [row.name, row] as [string, typeof row])
   )("%s", (_name, { channels, ids, error }) => {
@@ -302,7 +302,7 @@ describe("native capability artifact generator", () => {
     expect(() =>
       collectNativeCapabilityEntries(`
         export const registeredEvent = defineNativeEvent({
-          channel: "comma:test:registered",
+          channel: "tilde:test:registered",
           id: "test.registered",
           mock: {},
           payload: testSchema,
@@ -310,7 +310,7 @@ describe("native capability artifact generator", () => {
         });
 
         export const orphanEvent = defineNativeEvent({
-          channel: "comma:test:orphan",
+          channel: "tilde:test:orphan",
           id: "test.orphan",
           mock: {},
           payload: testSchema,
@@ -328,7 +328,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const missingPermissionCapability = defineNativeCapability({
           bridge: { method: "bad", namespace: "native" },
-          channel: "comma:test:bad",
+          channel: "tilde:test:bad",
           handler: {
             exportName: "BadProvider",
             member: "bad",
@@ -351,7 +351,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const missingAdmissionCapability = defineNativeCapability({
           bridge: { method: "bad", namespace: "native" },
-          channel: "comma:test:bad",
+          channel: "tilde:test:bad",
           handler: {
             exportName: "BadProvider",
             member: "bad",
@@ -372,7 +372,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const invalidAdmissionCapability = defineNativeCapability({
           bridge: { method: "bad", namespace: "native" },
-          channel: "comma:test:bad",
+          channel: "tilde:test:bad",
           handler: {
             exportName: "BadProvider",
             member: "bad",
@@ -394,7 +394,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const localOnlyCapability = defineNativeCapability({
           bridge: { method: "local", namespace: "native" },
-          channel: "comma:test:local",
+          channel: "tilde:test:local",
           handler: {
             exportName: "LocalProvider",
             member: "local",
@@ -418,7 +418,7 @@ describe("native capability artifact generator", () => {
       collectNativeCapabilityEntries(`
         export const missingHandlerCapability = defineNativeCapability({
           bridge: { method: "bad", namespace: "native" },
-          channel: "comma:test:bad",
+          channel: "tilde:test:bad",
           id: "test.bad",
           input: z.void(),
           mock: {},
@@ -436,7 +436,7 @@ describe("native capability artifact generator", () => {
       commands: [
         {
           bridge: { method: "info", namespace: "native" },
-          channel: "comma:native:info",
+          channel: "tilde:native:info",
           exportName: "nativeInfoCapability",
           generatedKey: "nativeInfo",
           handler: {
@@ -454,7 +454,7 @@ describe("native capability artifact generator", () => {
         },
         {
           bridge: { method: "open", namespace: "dialog" },
-          channel: "comma:dialog:open",
+          channel: "tilde:dialog:open",
           exportName: "dialogOpenCapability",
           generatedKey: "dialogOpen",
           handler: {
@@ -474,7 +474,7 @@ describe("native capability artifact generator", () => {
       events: [
         {
           bridge: { method: "onEvent", namespace: "notch" },
-          channel: "comma:notch:event",
+          channel: "tilde:notch:event",
           exportName: "notchHostEvent",
           generatedKey: "notchHost",
           id: "notch.event",
@@ -552,7 +552,7 @@ describe("native capability artifact generator", () => {
       commands: [
         {
           bridge: { method: "state", namespace: "surfaces" },
-          channel: "comma:surfaces:state",
+          channel: "tilde:surfaces:state",
           exportName: "surfacesStateCapability",
           generatedKey: "surfacesState",
           handler: {
@@ -570,7 +570,7 @@ describe("native capability artifact generator", () => {
       ],
       events: [
         {
-          channel: "comma:surfaces:changed",
+          channel: "tilde:surfaces:changed",
           exportName: "surfacesChangedEvent",
           generatedKey: "surfacesChanged",
           id: "surfaces.changed",
@@ -630,7 +630,7 @@ describe("native capability artifact generator", () => {
         commands: [
           {
             bridge: { method: "configure", namespace: "connector" },
-            channel: "comma:connector:configure",
+            channel: "tilde:connector:configure",
             exportName: "connectorConfigureCapability",
             generatedKey: "connectorConfigure",
             handler: {
@@ -655,7 +655,7 @@ describe("native capability artifact generator", () => {
     const generated = executeGenerated<{
       registerGeneratedNativeMainBindings: (options: unknown) => void;
     }>(output, {
-      "@comma/native-bridge": {
+      "@tilde/native-bridge": {
         generatedNativeMainBindings: [{ id: contract.id, contract }],
       },
     });

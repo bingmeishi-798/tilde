@@ -3,7 +3,7 @@ import { resolveElectronStartupSession } from "../startup-session";
 
 const readLocalDevSessionFile = () =>
   JSON.stringify({
-    apiBaseUrl: "https://api.comma.test/",
+    apiBaseUrl: "https://api.tilde.test/",
     email: " Local@Example.com ",
     sessionToken: " local-session-token ",
     version: 1,
@@ -14,39 +14,39 @@ describe("Electron startup Session", () => {
     "uses the same unpackaged Session path in NODE_ENV=%s",
     (nodeEnv) => {
       const env = {
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: " Local@Example.com ",
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: " local-session-token ",
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: " Local@Example.com ",
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: " local-session-token ",
         NODE_ENV: nodeEnv,
       };
 
       expect(
         resolveElectronStartupSession({
-          apiBaseUrl: "https://api.comma.test",
+          apiBaseUrl: "https://api.tilde.test",
           env,
           isPackaged: false,
         })
       ).toEqual({
-        audience: "https://api.comma.test",
+        audience: "https://api.tilde.test",
         email: "local@example.com",
         expiresAtEpochSeconds: 4_102_444_800,
         sessionId: "startup-session:local@example.com",
         token: "local-session-token",
         userId: "startup-user:local@example.com",
       });
-      expect(env).not.toHaveProperty("COMMA_ELECTRON_STARTUP_SESSION_TOKEN");
+      expect(env).not.toHaveProperty("TILDE_ELECTRON_STARTUP_SESSION_TOKEN");
       expect(env.NODE_ENV).toBe(nodeEnv);
     }
   );
 
   it("fails closed in packaged runtimes while still consuming the token", () => {
     const env = {
-      COMMA_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/comma-dev-session.json",
-      COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "must-not-escape",
+      TILDE_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/tilde-dev-session.json",
+      TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "must-not-escape",
     };
 
     expect(
       resolveElectronStartupSession({
-        apiBaseUrl: "https://api.comma.test",
+        apiBaseUrl: "https://api.tilde.test",
         env,
         isPackaged: true,
         readFile: () => {
@@ -54,13 +54,13 @@ describe("Electron startup Session", () => {
         },
       })
     ).toBeUndefined();
-    expect(env).not.toHaveProperty("COMMA_ELECTRON_STARTUP_SESSION_TOKEN");
+    expect(env).not.toHaveProperty("TILDE_ELECTRON_STARTUP_SESSION_TOKEN");
   });
 
   it("does nothing without an explicit token", () => {
     expect(
       resolveElectronStartupSession({
-        apiBaseUrl: "https://api.comma.test",
+        apiBaseUrl: "https://api.tilde.test",
         env: {},
         isPackaged: false,
       })
@@ -68,11 +68,11 @@ describe("Electron startup Session", () => {
   });
 
   it("loads the fixed gitignored development Session file when it exists", () => {
-    const defaultFilePath = "/repo/.local/comma-dev-session.json";
+    const defaultFilePath = "/repo/.local/tilde-dev-session.json";
 
     expect(
       resolveElectronStartupSession({
-        apiBaseUrl: "https://api.comma.test",
+        apiBaseUrl: "https://api.tilde.test",
         defaultFilePath,
         env: {},
         fileExists: (path) => path === defaultFilePath,
@@ -88,8 +88,8 @@ describe("Electron startup Session", () => {
   it("does nothing when the fixed development Session file is absent", () => {
     expect(
       resolveElectronStartupSession({
-        apiBaseUrl: "https://api.comma.test",
-        defaultFilePath: "/repo/.local/comma-dev-session.json",
+        apiBaseUrl: "https://api.tilde.test",
+        defaultFilePath: "/repo/.local/tilde-dev-session.json",
         env: {},
         fileExists: () => false,
         isPackaged: false,
@@ -102,44 +102,44 @@ describe("Electron startup Session", () => {
 
   it("reuses a gitignored development Session file across Main relaunches", () => {
     const env = {
-      COMMA_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/comma-dev-session.json",
+      TILDE_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/tilde-dev-session.json",
     };
 
     const first = resolveElectronStartupSession({
-      apiBaseUrl: "https://api.comma.test",
+      apiBaseUrl: "https://api.tilde.test",
       env,
       isPackaged: false,
       readFile: readLocalDevSessionFile,
     });
     const relaunched = resolveElectronStartupSession({
-      apiBaseUrl: "https://api.comma.test",
+      apiBaseUrl: "https://api.tilde.test",
       env,
       isPackaged: false,
       readFile: readLocalDevSessionFile,
     });
 
     expect(relaunched).toEqual(first);
-    expect(env.COMMA_ELECTRON_STARTUP_SESSION_FILE).toBe(
-      "/repo/.local/comma-dev-session.json"
+    expect(env.TILDE_ELECTRON_STARTUP_SESSION_FILE).toBe(
+      "/repo/.local/tilde-dev-session.json"
     );
   });
 
   it("rejects a development Session file for another API", () => {
     expect(() =>
       resolveElectronStartupSession({
-        apiBaseUrl: "https://api.comma.test",
+        apiBaseUrl: "https://api.tilde.test",
         env: {
-          COMMA_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/comma-dev-session.json",
+          TILDE_ELECTRON_STARTUP_SESSION_FILE: "/repo/.local/tilde-dev-session.json",
         },
         isPackaged: false,
         readFile: () =>
           JSON.stringify({
-            apiBaseUrl: "https://other-api.comma.test",
-            email: "comma-local@example.com",
+            apiBaseUrl: "https://other-api.tilde.test",
+            email: "tilde-local@example.com",
             sessionToken: "local-session-token",
             version: 1,
           }),
       })
-    ).toThrow("targets https://other-api.comma.test");
+    ).toThrow("targets https://other-api.tilde.test");
   });
 });

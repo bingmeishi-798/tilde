@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type {
-  CommaOperatingSystem,
+  TildeOperatingSystem,
   SystemNotificationsStatus,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { WebSocket, type RawData } from "ws";
 import type { SleepGuardAddon } from "../../native/macos/SleepGuard";
 import type { CableScanner } from "./modules/browser-sidebar/hybrid";
@@ -33,11 +33,11 @@ export type ElectronE2eSynchronicityMode = "off" | "fake";
 
 /**
  * What a test reaches in Main with `app.evaluate` (see `clients/e2e/helpers/electron-test-clock.ts`):
- * `commaE2eCore.advanceClock(ms)` moves Main's and the core's test clocks together (`testClock`), and
- * `commaE2eUpdateFeed.script(feed)` says what the update feed answers (`updateFeed: "scripted"`).
+ * `tildeE2eCore.advanceClock(ms)` moves Main's and the core's test clocks together (`testClock`), and
+ * `tildeE2eUpdateFeed.script(feed)` says what the update feed answers (`updateFeed: "scripted"`).
  */
 export type ElectronE2eGlobals = typeof globalThis & {
-  commaE2eCore?: {
+  tildeE2eCore?: {
     advanceClock(ms: number): Promise<void>;
     /**
      * The core's `app.reset`; done once Main started again after it (`exposeElectronE2eCore`), with the start hooks
@@ -55,7 +55,7 @@ export type ElectronE2eGlobals = typeof globalThis & {
     /** Ends the core's process as a crash would; done once Main saw it go and set its restart. */
     crash(): Promise<void>;
   };
-  commaE2eUpdateFeed?: { script(feed: UpdateFeed): void };
+  tildeE2eUpdateFeed?: { script(feed: UpdateFeed): void };
 };
 
 export interface ElectronE2eHooks {
@@ -89,7 +89,7 @@ export interface ElectronE2eHooks {
   launchAtLoginStatus?: LaunchAtLoginStatus;
   mainReadyBlockedMarkerFilePath?: string;
   mainReadyReleaseFilePath?: string;
-  operatingSystem?: CommaOperatingSystem;
+  operatingSystem?: TildeOperatingSystem;
   menuBarHiddenMarkerFilePath?: string;
   rendererUrl?: string;
   secureSessionFilePath?: string;
@@ -97,7 +97,7 @@ export interface ElectronE2eHooks {
   /**
    * Stands in for the sleep guard daemon and Login Items: `registered` and
    * `approved` files model macOS's registration state, and the fake writes
-   * `held` while Comma holds the lid-closed flag.
+   * `held` while Tilde holds the lid-closed flag.
    */
   sleepGuardDirectory?: string;
   /** Receives the rows of every menu-bar menu Main installs, as JSON. */
@@ -114,63 +114,63 @@ export interface ElectronE2eHooks {
   synchronicityMode?: ElectronE2eSynchronicityMode;
   /**
    * Main's and the client core's clocks stand still from their start and move together only when the test says
-   * (`commaE2eCore.advanceClock`).
+   * (`tildeE2eCore.advanceClock`).
    */
   testClock?: boolean;
-  /** `scripted`: the app's update feed answers what the test scripts (`commaE2eUpdateFeed`), not Velopack. */
+  /** `scripted`: the app's update feed answers what the test scripts (`tildeE2eUpdateFeed`), not Velopack. */
   updateFeed?: "scripted";
   /** Where the test's stations listen, by endpoint id: the core reaches them there (loopback, no relays). */
   stationPeers?: Record<string, string[]>;
 }
 
 interface ElectronE2eHookEnv {
-  COMMA_API_BASE_URL?: string | undefined;
-  COMMA_ELECTRON_E2E_SYNCHRONICITY_MODE?: string | undefined;
-  COMMA_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH?:
+  TILDE_API_BASE_URL?: string | undefined;
+  TILDE_ELECTRON_E2E_SYNCHRONICITY_MODE?: string | undefined;
+  TILDE_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH?:
     | string
     | undefined;
-  COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH?:
+  TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH?:
     | string
     | undefined;
-  COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH?:
+  TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH?:
     | string
     | undefined;
-  COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS?: string | undefined;
-  COMMA_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY?: string | undefined;
-  COMMA_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD?: string | undefined;
-  COMMA_ELECTRON_E2E_CABLE_PHONE_ORIGIN?: string | undefined;
-  COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM?: string | undefined;
-  COMMA_ELECTRON_E2E_DEV_RENDERER_URL?: string | undefined;
-  COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN?: string | undefined;
-  COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS?: string | undefined;
-  COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_RENDERER_URL?: string | undefined;
-  COMMA_ELECTRON_E2E_SESSION_EMAIL?: string | undefined;
-  COMMA_ELECTRON_E2E_SECURE_SESSION_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_SESSION_TOKEN?: string | undefined;
-  COMMA_ELECTRON_E2E_OPERATING_SYSTEM?: string | undefined;
-  COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_SLEEP_GUARD_DIRECTORY?: string | undefined;
-  COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH?:
+  TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS?: string | undefined;
+  TILDE_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY?: string | undefined;
+  TILDE_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD?: string | undefined;
+  TILDE_ELECTRON_E2E_CABLE_PHONE_ORIGIN?: string | undefined;
+  TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM?: string | undefined;
+  TILDE_ELECTRON_E2E_DEV_RENDERER_URL?: string | undefined;
+  TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN?: string | undefined;
+  TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS?: string | undefined;
+  TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_RENDERER_URL?: string | undefined;
+  TILDE_ELECTRON_E2E_SESSION_EMAIL?: string | undefined;
+  TILDE_ELECTRON_E2E_SECURE_SESSION_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_SESSION_TOKEN?: string | undefined;
+  TILDE_ELECTRON_E2E_OPERATING_SYSTEM?: string | undefined;
+  TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_SLEEP_GUARD_DIRECTORY?: string | undefined;
+  TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH?:
     | string
     | undefined;
-  COMMA_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS?: string | undefined;
-  COMMA_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH?: string | undefined;
-  COMMA_ELECTRON_E2E_CONNECTOR_MODE?: string | undefined;
-  COMMA_ELECTRON_E2E_BACKGROUND_WINDOWS?: string | undefined;
-  COMMA_ELECTRON_E2E_TEST_CLOCK?: string | undefined;
-  COMMA_ELECTRON_E2E_STATION_PEERS?: string | undefined;
-  COMMA_ELECTRON_E2E_UPDATE_FEED?: string | undefined;
+  TILDE_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS?: string | undefined;
+  TILDE_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH?: string | undefined;
+  TILDE_ELECTRON_E2E_CONNECTOR_MODE?: string | undefined;
+  TILDE_ELECTRON_E2E_BACKGROUND_WINDOWS?: string | undefined;
+  TILDE_ELECTRON_E2E_TEST_CLOCK?: string | undefined;
+  TILDE_ELECTRON_E2E_STATION_PEERS?: string | undefined;
+  TILDE_ELECTRON_E2E_UPDATE_FEED?: string | undefined;
   NODE_ENV?: string | undefined;
 }
 
@@ -188,22 +188,22 @@ export function resolveElectronE2eHooks({
   }
 
   if (isPackaged) {
-    return env.COMMA_ELECTRON_E2E_BACKGROUND_WINDOWS === "1"
+    return env.TILDE_ELECTRON_E2E_BACKGROUND_WINDOWS === "1"
       ? { backgroundWindows: true }
       : {};
   }
 
-  const apiBaseUrl = env.COMMA_API_BASE_URL?.trim();
+  const apiBaseUrl = env.TILDE_API_BASE_URL?.trim();
   const appPreferencesDrainStartedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH?.trim();
   const appPreferencesStateBlockedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH?.trim();
   const appPreferencesStateReleaseFilePath =
-    env.COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH?.trim();
   const appPreferencesUpdateAckBlockedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH?.trim();
   const appPreferencesUpdateAckReleaseFilePath =
-    env.COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH?.trim();
   assertCompleteElectronE2eGate(
     "app-preferences state response",
     appPreferencesStateBlockedMarkerFilePath,
@@ -215,74 +215,74 @@ export function resolveElectronE2eHooks({
     appPreferencesUpdateAckReleaseFilePath
   );
   const dockUpdateBlockedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH?.trim();
   const dockUpdateReleaseFilePath =
-    env.COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH?.trim();
-  const devRendererUrl = env.COMMA_ELECTRON_E2E_DEV_RENDERER_URL?.trim();
-  const googleIdToken = env.COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN?.trim();
+    env.TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH?.trim();
+  const devRendererUrl = env.TILDE_ELECTRON_E2E_DEV_RENDERER_URL?.trim();
+  const googleIdToken = env.TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN?.trim();
   const launchAtLoginApprovedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH?.trim();
   const launchAtLoginDisabledMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH?.trim();
   const launchAtLoginRegisteredMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH?.trim();
   const launchAtLoginStatus = resolveLaunchAtLoginStatus(
-    env.COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS?.trim()
+    env.TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS?.trim()
   );
   const systemNotificationsStatus = resolveSystemNotificationsStatus(
-    env.COMMA_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS?.trim()
+    env.TILDE_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS?.trim()
   );
   const mainReadyBlockedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH?.trim();
   const mainReadyReleaseFilePath =
-    env.COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH?.trim();
-  const rendererUrl = env.COMMA_ELECTRON_RENDERER_URL?.trim();
-  const token = env.COMMA_ELECTRON_E2E_SESSION_TOKEN?.trim();
-  const secureSessionFilePath = env.COMMA_ELECTRON_E2E_SECURE_SESSION_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH?.trim();
+  const rendererUrl = env.TILDE_ELECTRON_RENDERER_URL?.trim();
+  const token = env.TILDE_ELECTRON_E2E_SESSION_TOKEN?.trim();
+  const secureSessionFilePath = env.TILDE_ELECTRON_E2E_SECURE_SESSION_FILE_PATH?.trim();
   const statusTrayMenuFilePath =
-    env.COMMA_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH?.trim();
   const activateStatusTrayMenuItem =
-    env.COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM?.trim();
+    env.TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM?.trim();
   const statusTrayOpenMainBlockedMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH?.trim();
   const statusTrayOpenMainReleaseFilePath =
-    env.COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH?.trim();
   assertCompleteElectronE2eGate(
-    "status tray Open Comma",
+    "status tray Open Tilde",
     statusTrayOpenMainBlockedMarkerFilePath,
     statusTrayOpenMainReleaseFilePath
   );
   const connectorMode = resolveConnectorMode(
-    env.COMMA_ELECTRON_E2E_CONNECTOR_MODE?.trim()
+    env.TILDE_ELECTRON_E2E_CONNECTOR_MODE?.trim()
   );
   const synchronicityMode = resolveSynchronicityMode(
-    env.COMMA_ELECTRON_E2E_SYNCHRONICITY_MODE?.trim()
+    env.TILDE_ELECTRON_E2E_SYNCHRONICITY_MODE?.trim()
   );
   const operatingSystem = resolveOperatingSystem(
-    env.COMMA_ELECTRON_E2E_OPERATING_SYSTEM?.trim()
+    env.TILDE_ELECTRON_E2E_OPERATING_SYSTEM?.trim()
   );
   const computeNodeLifecyclePath =
-    env.COMMA_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH?.trim();
+    env.TILDE_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH?.trim();
   const menuBarHiddenMarkerFilePath =
-    env.COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH?.trim();
-  const email = env.COMMA_ELECTRON_E2E_SESSION_EMAIL?.trim() || "e2e@example.com";
+    env.TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH?.trim();
+  const email = env.TILDE_ELECTRON_E2E_SESSION_EMAIL?.trim() || "e2e@example.com";
   const hooks: ElectronE2eHooks = {};
 
   // Electron's BrowserWindow.show() activates the native application. Keep
   // automated test windows non-activating by default; an individual focus-
   // ownership scenario may explicitly opt back in with "0".
-  if (env.COMMA_ELECTRON_E2E_BACKGROUND_WINDOWS === "1") {
+  if (env.TILDE_ELECTRON_E2E_BACKGROUND_WINDOWS === "1") {
     hooks.backgroundWindows = true;
   }
 
-  if (env.COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS === "1") {
+  if (env.TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS === "1") {
     hooks.activateStatusTraySettings = true;
   }
 
   const browserImportDirectory =
-    env.COMMA_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY?.trim();
+    env.TILDE_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY?.trim();
   const browserImportKeychainPassword =
-    env.COMMA_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD;
+    env.TILDE_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD;
   if (Boolean(browserImportDirectory) !== Boolean(browserImportKeychainPassword)) {
     throw new Error(
       "The browser import e2e fixture requires both a directory and a keychain password."
@@ -293,12 +293,12 @@ export function resolveElectronE2eHooks({
     hooks.browserImportKeychainPassword = browserImportKeychainPassword;
   }
 
-  if (env.COMMA_ELECTRON_E2E_TEST_CLOCK === "1") hooks.testClock = true;
-  if (env.COMMA_ELECTRON_E2E_UPDATE_FEED === "scripted") hooks.updateFeed = "scripted";
-  const stationPeers = env.COMMA_ELECTRON_E2E_STATION_PEERS?.trim();
+  if (env.TILDE_ELECTRON_E2E_TEST_CLOCK === "1") hooks.testClock = true;
+  if (env.TILDE_ELECTRON_E2E_UPDATE_FEED === "scripted") hooks.updateFeed = "scripted";
+  const stationPeers = env.TILDE_ELECTRON_E2E_STATION_PEERS?.trim();
   if (stationPeers) hooks.stationPeers = resolveStationPeers(stationPeers);
 
-  const cablePhoneOrigin = env.COMMA_ELECTRON_E2E_CABLE_PHONE_ORIGIN?.trim();
+  const cablePhoneOrigin = env.TILDE_ELECTRON_E2E_CABLE_PHONE_ORIGIN?.trim();
   if (cablePhoneOrigin) {
     if (!/^ws:\/\/127\.0\.0\.1:\d+$/u.test(cablePhoneOrigin)) {
       throw new Error("The e2e caBLE phone must listen on ws://127.0.0.1:<port>.");
@@ -354,7 +354,7 @@ export function resolveElectronE2eHooks({
     hooks.launchAtLoginStatus = launchAtLoginStatus;
   }
 
-  const sleepGuardDirectory = env.COMMA_ELECTRON_E2E_SLEEP_GUARD_DIRECTORY?.trim();
+  const sleepGuardDirectory = env.TILDE_ELECTRON_E2E_SLEEP_GUARD_DIRECTORY?.trim();
   if (sleepGuardDirectory) {
     hooks.sleepGuardDirectory = sleepGuardDirectory;
   }
@@ -631,17 +631,17 @@ export async function activateElectronE2eStatusTrayOpenMainAfterRelease(
   if (!hooks.statusTrayOpenMainReleaseFilePath) return;
   await awaitElectronE2eRelease({
     blockedMarkerFilePath: hooks.statusTrayOpenMainBlockedMarkerFilePath,
-    label: "status tray Open Comma",
+    label: "status tray Open Tilde",
     releaseFilePath: hooks.statusTrayOpenMainReleaseFilePath,
   });
   activate();
 }
 
 /**
- * The running core for an unpackaged test build: `commaE2eCore.advanceClock(ms)` moves Main's and its test clocks
- * together (`testClock`, `advanceClock`); `commaE2eCore.reset()` asks it to reset the app (`app.reset`) and waits until Main started
- * again; `commaE2eCore.started()` waits until Main's newest start (`started`: the launch's or a reset's) opened its
- * windows; `commaE2eCore.call(name, params)` makes a call on Main's own channel to the core. The core's process ends
+ * The running core for an unpackaged test build: `tildeE2eCore.advanceClock(ms)` moves Main's and its test clocks
+ * together (`testClock`, `advanceClock`); `tildeE2eCore.reset()` asks it to reset the app (`app.reset`) and waits until Main started
+ * again; `tildeE2eCore.started()` waits until Main's newest start (`started`: the launch's or a reset's) opened its
+ * windows; `tildeE2eCore.call(name, params)` makes a call on Main's own channel to the core. The core's process ends
  * with a reset, so its `app.reset` is never answered.
  */
 export function exposeElectronE2eCore(
@@ -655,7 +655,7 @@ export function exposeElectronE2eCore(
   advanceClock: (ms: number) => Promise<void>
 ) {
   if (!coreHost) return;
-  (globalThis as ElectronE2eGlobals).commaE2eCore = {
+  (globalThis as ElectronE2eGlobals).tildeE2eCore = {
     advanceClock,
     reset: async (env = {}) => {
       startHooks(env);
@@ -684,13 +684,13 @@ export function exposeElectronE2eCore(
 
 /**
  * The update feed a test scripts (`updateFeed: "scripted"`): what the core asks of it waits until the test says what
- * it answers (`commaE2eUpdateFeed.script`), and a later script replaces it.
+ * it answers (`tildeE2eUpdateFeed.script`), and a later script replaces it.
  */
 export function createElectronE2eUpdateFeed(): UpdateFeed {
   let scripted: UpdateFeed | undefined;
   let release!: () => void;
   const ready = new Promise<void>((resolve) => (release = resolve));
-  (globalThis as ElectronE2eGlobals).commaE2eUpdateFeed = {
+  (globalThis as ElectronE2eGlobals).tildeE2eUpdateFeed = {
     script(feed) {
       scripted = feed;
       release();
@@ -709,7 +709,7 @@ export function createElectronE2eUpdateFeed(): UpdateFeed {
 }
 
 function defaultE2eUserDataPath() {
-  return mkdtempSync(join(tmpdir(), "comma-electron-e2e-user-data-"));
+  return mkdtempSync(join(tmpdir(), "tilde-electron-e2e-user-data-"));
 }
 
 function hasAnyHook(hooks: ElectronE2eHooks) {
@@ -884,7 +884,7 @@ function resolveSystemNotificationsStatus(
 
 function resolveOperatingSystem(
   value: string | undefined
-): CommaOperatingSystem | undefined {
+): TildeOperatingSystem | undefined {
   if (
     value === "macos" ||
     value === "windows" ||

@@ -62,13 +62,13 @@ describe("Agent Swarm Connections", () => {
     expect(changed).toHaveBeenCalledTimes(1);
 
     const claim = apiAnswering({
-      claim: { number: "+1555", command: "comma connect A" },
+      claim: { number: "+1555", command: "tilde connect A" },
     });
     const claimed = vi.fn();
     claim.api.onWrite(claimed);
     await expect(claim.api.createSignalClaim("acme", "p1")).resolves.toEqual({
       number: "+1555",
-      command: "comma connect A",
+      command: "tilde connect A",
     });
     expect(claimed).not.toHaveBeenCalled();
 
@@ -98,7 +98,7 @@ describe("Agent Swarm Connections", () => {
   });
 
   it("shows evidence as text and follows only its own provider deep links", () => {
-    expect(evidenceText(["Comma Event", "Team"])).toBe("Comma Event, Team");
+    expect(evidenceText(["Tilde Event", "Team"])).toBe("Tilde Event, Team");
     expect(evidenceText({ app_id: "cli_1" })).toBe('{"app_id":"cli_1"}');
     expect(evidenceText(false)).toBe("false");
     expect(providerSection("?provider=slack")).toBe("slack");

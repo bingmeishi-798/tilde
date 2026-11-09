@@ -53,10 +53,10 @@ defmodule SalixEnv.DeviceConnectObserverTest do
 
   test "a committed connection reaches the product observer, which cannot fail it" do
     SystemsRuntime.put_env(:salix_env, :device_connect_observer, Observer)
-    assert {:ok, _transport, device} = connect("Comma-5D28")
+    assert {:ok, _transport, device} = connect("Tilde-5D28")
     assert_receive {:connected, observed}
     assert observed["device_id"] == device["device_id"]
-    assert observed["name"] == "Comma-5D28"
+    assert observed["name"] == "Tilde-5D28"
     assert observed["group_id"] == device["group_id"]
 
     # User-assigned names live outside the Connector metadata and survive reconnects.
@@ -75,10 +75,10 @@ defmodule SalixEnv.DeviceConnectObserverTest do
              )
 
     assert_receive {:connected, reconnected}
-    assert reconnected["name"] == "Comma-5D28"
+    assert reconnected["name"] == "Tilde-5D28"
     assert reconnected["display_name"] == "Kitchen"
 
     SystemsRuntime.put_env(:salix_env, :device_connect_observer, FailingObserver)
-    assert {:ok, _transport, _device} = connect("Comma-BEEF")
+    assert {:ok, _transport, _device} = connect("Tilde-BEEF")
   end
 end

@@ -9,11 +9,11 @@
    so a width that resolved against that column (100%, or min() with a percentage) would follow the card's
    content, and the other answer's field, which grows with its text, would resize the card at every keystroke.
    A definite width the column may only narrow keeps it still while it is answered. */
-.comma-agent-card {
+.tilde-agent-card {
   width: var(--container-md);
   max-width: 100%;
   margin-block: var(--spacing-lg)
-    calc(var(--spacing-lg) - var(--comma-chat-consecutive-message-gap));
+    calc(var(--spacing-lg) - var(--tilde-chat-consecutive-message-gap));
   border-radius: var(--radius-2xl);
   background: var(--color-bg-popup-secondary);
   box-shadow:
@@ -24,14 +24,14 @@
   line-height: var(--text-sm--line-height);
 }
 
-.comma-agent-card-head {
+.tilde-agent-card-head {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xxs);
   padding: var(--spacing-xl) var(--spacing-xl) 0;
 }
 
-.comma-agent-card-title {
+.tilde-agent-card-title {
   margin: 0;
   font-size: var(--text-md);
   line-height: var(--text-md--line-height);
@@ -39,14 +39,14 @@
   text-wrap: balance;
 }
 
-.comma-agent-card-meta {
+.tilde-agent-card-meta {
   margin: 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
 
-.comma-agent-card-note {
+.tilde-agent-card-note {
   display: block;
   margin: 0;
   padding: var(--spacing-md) var(--spacing-xl) 0;
@@ -55,11 +55,11 @@
   line-height: var(--text-xs--line-height);
 }
 
-.comma-agent-card-note:empty {
+.tilde-agent-card-note:empty {
   padding: 0;
 }
 
-.comma-agent-card-foot {
+.tilde-agent-card-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -67,7 +67,7 @@
   padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md) var(--spacing-xl);
 }
 
-.comma-agent-card-hint {
+.tilde-agent-card-hint {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -78,7 +78,7 @@
   line-height: var(--text-xs--line-height);
 }
 
-.comma-agent-card-hint kbd {
+.tilde-agent-card-hint kbd {
   display: inline-grid;
   min-width: var(--spacing-xl);
   height: var(--spacing-xl);
@@ -92,23 +92,23 @@
   line-height: 1;
 }
 
-.comma-agent-card-hint-sep {
+.tilde-agent-card-hint-sep {
   margin-inline: var(--spacing-xs);
   color: var(--color-fg-quinary);
 }
 
-.comma-agent-card-actions {
+.tilde-agent-card-actions {
   display: flex;
   flex: none;
   gap: var(--spacing-xs);
 }
 
-.comma-agent-receipt {
+.tilde-agent-receipt {
   display: flex;
   width: 100%;
   max-width: var(--container-md);
   margin-block: var(--spacing-lg)
-    calc(var(--spacing-lg) - var(--comma-chat-consecutive-message-gap));
+    calc(var(--spacing-lg) - var(--tilde-chat-consecutive-message-gap));
   align-items: flex-start;
   gap: var(--spacing-lg);
   padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-lg) var(--spacing-lg);
@@ -119,7 +119,7 @@
   line-height: var(--text-sm--line-height);
 }
 
-.comma-agent-receipt-icon {
+.tilde-agent-receipt-icon {
   display: grid;
   flex: none;
   width: var(--spacing-2xl);
@@ -131,47 +131,47 @@
   color: var(--color-text-white);
 }
 
-.comma-agent-receipt-icon.is-muted {
+.tilde-agent-receipt-icon.is-muted {
   background: var(--color-bg-tertiary);
   color: var(--color-fg-tertiary);
 }
 
-.comma-agent-receipt-icon svg {
+.tilde-agent-receipt-icon svg {
   width: var(--spacing-lg);
   height: var(--spacing-lg);
 }
 
-.comma-agent-receipt-text {
+.tilde-agent-receipt-text {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: var(--spacing-xxs);
 }
 
-.comma-agent-receipt-prompt {
+.tilde-agent-receipt-prompt {
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
 
-.comma-agent-receipt-answer {
+.tilde-agent-receipt-answer {
   color: var(--color-text-primary);
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
 
-.comma-agent-receipt-answer.is-muted {
+.tilde-agent-receipt-answer.is-muted {
   color: var(--color-text-secondary);
   font-weight: normal;
 }
 
-.comma-agent-receipt-note {
+.tilde-agent-receipt-note {
   color: var(--color-text-tertiary);
   font-weight: normal;
 }
 
 /* A request's mark beside its title: the account's or the capability's. */
-.comma-agent-card-head[data-mark] {
+.tilde-agent-card-head[data-mark] {
   display: grid;
   grid-template-columns: var(--spacing-3xl) minmax(0, 1fr);
   column-gap: var(--spacing-lg);
@@ -179,7 +179,7 @@
   align-items: start;
 }
 
-.comma-agent-card-mark {
+.tilde-agent-card-mark {
   display: grid;
   grid-row: span 2;
   width: var(--spacing-3xl);
@@ -190,18 +190,18 @@
   box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-secondary);
 }
 
-.comma-agent-card-mark svg {
+.tilde-agent-card-mark svg {
   width: var(--spacing-xl);
   height: var(--spacing-xl);
 }
 
-.comma-agent-card-reason {
+.tilde-agent-card-reason {
   margin: 0;
   color: var(--color-text-secondary);
 }
 
 /* What a request asks for, on the card's quiet surface: the account and its access. */
-.comma-agent-card-detail {
+.tilde-agent-card-detail {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--spacing-xs) var(--spacing-xl);
@@ -212,17 +212,17 @@
   box-shadow: inset 0 0 0 var(--border-width-default) var(--color-border-secondary);
 }
 
-.comma-agent-card-detail dt {
+.tilde-agent-card-detail dt {
   color: var(--color-text-tertiary);
 }
 
-.comma-agent-card-detail dd {
+.tilde-agent-card-detail dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 /* What is under way, in the foot's leading place. */
-.comma-agent-card-status {
+.tilde-agent-card-status {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -230,7 +230,7 @@
   color: var(--color-text-secondary);
 }
 
-.comma-agent-card-status svg {
+.tilde-agent-card-status svg {
   flex: none;
   width: var(--spacing-lg);
   height: var(--spacing-lg);
@@ -238,7 +238,7 @@
 }
 
 /* The time a request has left; its last 30 seconds read as soon. */
-.comma-agent-card-time {
+.tilde-agent-card-time {
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
@@ -246,6 +246,6 @@
   white-space: nowrap;
 }
 
-.comma-agent-card-time[data-soon] {
+.tilde-agent-card-time[data-soon] {
   color: var(--color-text-warning-primary);
 }

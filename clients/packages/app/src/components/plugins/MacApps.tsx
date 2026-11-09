@@ -1,5 +1,5 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   macAppIds,
@@ -8,8 +8,8 @@ import {
   type MacAppPermissionState,
   type MacAppState,
   type MacAppsSnapshot,
-} from "@comma/native-bridge";
-import { Button } from "@comma/ui/components/Button";
+} from "@tilde/native-bridge";
+import { Button } from "@tilde/ui/components/Button";
 import {
   AudioIcon,
   CalendarIcon,
@@ -22,27 +22,27 @@ import {
   PeopleCircleIcon,
   PinIcon,
   SettingsSliderHorizontalIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   PluginDetail,
   PluginDetailSection,
   PluginResourceRow,
   type PluginDefinition,
   type PluginDetailCopy,
-} from "@comma/ui/components/plugins";
-import { toast } from "@comma/ui/components/toast";
-import { Toggle } from "@comma/ui/components/toggle";
+} from "@tilde/ui/components/plugins";
+import { toast } from "@tilde/ui/components/toast";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * The Mac apps plugin in Comma on a Mac. Installing it connects this Mac to the
+ * The Mac apps plugin in Tilde on a Mac. Installing it connects this Mac to the
  * workspace (the `mac-apps` plugin with this device); inside it, one switch per
  * app, stored on this Mac by Main (`macApps.*`). Every app starts off.
  */
 
 export const MAC_APPS_PLUGIN_ID = "mac-apps";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** Shown when this Mac has no icon for an app. */
 const fallbackIcons: Record<MacAppId | "mac", ReactNode> = {
@@ -135,7 +135,7 @@ const refused = (state: MacAppPermissionState) =>
   state === "denied" || state === "restricted";
 
 export interface MacApps {
-  /** Comma on a Mac that serves the Mac apps. */
+  /** Tilde on a Mac that serves the Mac apps. */
   available: boolean;
   snapshot: MacAppsSnapshot | undefined;
   /** Undefined while they load. */
@@ -161,7 +161,7 @@ function macAppIcons(bridge: ReturnType<typeof getNativeBridge>) {
   return request;
 }
 
-/** The Mac apps' icons as this Mac draws them; undefined while they load and outside Comma on a Mac. */
+/** The Mac apps' icons as this Mac draws them; undefined while they load and outside Tilde on a Mac. */
 export function useMacAppIcons(): MacAppIcons | undefined {
   const bridge = getNativeBridge();
   const onMac = bridge.platform === "electron" && bridge.os === "macos";
@@ -190,7 +190,7 @@ export function useMacApps({
   const bridge = getNativeBridge();
   const onMac = bridge.platform === "electron" && bridge.os === "macos";
   const call = useCall();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [snapshot, setSnapshot] = useState<MacAppsSnapshot>();
   const [icons, setIcons] = useState<MacAppIcons>();
   const [deviceId, setDeviceId] = useState<string>();
@@ -223,7 +223,7 @@ export function useMacApps({
     };
   }, [available, bridge]);
 
-  // macOS permissions change in System Settings, behind Comma's back.
+  // macOS permissions change in System Settings, behind Tilde's back.
   useEffect(() => {
     if (!onMac) return;
     const refresh = () =>
@@ -394,7 +394,7 @@ export function MacAppsDetail({
   onTryInChat: () => void;
   uninstallPending: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const snapshot = macApps.snapshot;
   const apps: readonly MacAppState[] = snapshot?.apps.length
     ? snapshot.apps
@@ -408,7 +408,7 @@ export function MacAppsDetail({
 
   return (
     <PluginDetail
-      className="comma-plugins-route"
+      className="tilde-plugins-route"
       copy={copy}
       installed={installed}
       installPending={installPending}

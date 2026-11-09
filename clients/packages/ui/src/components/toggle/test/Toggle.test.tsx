@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { Toggle } from "../Toggle";
 
@@ -17,12 +17,12 @@ describe("Toggle", () => {
     // The knob's box comes from the track's own size variables, so a variant
     // never has to restate a travel distance.
     expect(track).toHaveClass(
-      "[--comma-toggle-thumb-size:18px]",
-      "[--comma-toggle-thumb-inset:2px]"
+      "[--tilde-toggle-thumb-size:18px]",
+      "[--tilde-toggle-thumb-inset:2px]"
     );
-    expect(motion).toHaveClass("comma-toggle-thumb-motion");
+    expect(motion).toHaveClass("tilde-toggle-thumb-motion");
     expect(motion).not.toHaveClass("size-4.5");
-    expect(thumb).toHaveClass("comma-toggle-thumb", "size-full");
+    expect(thumb).toHaveClass("tilde-toggle-thumb", "size-full");
 
     expect(track).toHaveAttribute("data-selected", "false");
     expect(track).toHaveAttribute("data-disabled", "false");

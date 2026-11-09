@@ -47,8 +47,8 @@ defmodule SystemsObservability.Metrics do
         :bridge_for_teams ->
           [BridgeForTeams.Telemetry, BillingTelemetry]
 
-        :comma_product ->
-          [CommaProduct.Telemetry, BillingTelemetry]
+        :tilde_product ->
+          [TildeProduct.Telemetry, BillingTelemetry]
 
         :salix ->
           [

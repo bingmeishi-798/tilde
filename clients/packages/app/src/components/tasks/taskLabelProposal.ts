@@ -1,7 +1,7 @@
-import type { CommaTaskLabelProposal } from "@comma/core/api-schemas";
+import type { TildeTaskLabelProposal } from "@tilde/core/api-schemas";
 
 /** New proposals contain a batch; previously saved single-label proposals remain readable. */
-export function taskLabelProposalLabels(proposal: CommaTaskLabelProposal) {
+export function taskLabelProposalLabels(proposal: TildeTaskLabelProposal) {
   const { payload } = proposal;
   if (payload.labels) return payload.labels;
   return [

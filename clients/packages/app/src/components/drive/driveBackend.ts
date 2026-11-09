@@ -1,5 +1,5 @@
-import type { CallFn } from "@comma/core-client";
-import { getNativeBridge } from "@comma/native-bridge";
+import type { CallFn } from "@tilde/core-client";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useEffect } from "react";
 import {
   drivePath,

@@ -41,7 +41,7 @@ function collectClientPackages() {
       const scopes = ["dependencies", "peerDependencies", "devDependencies"];
       const dependencies = scopes.flatMap((scope) =>
         Object.keys(manifest[scope] ?? {})
-          .filter((name) => name.startsWith("@comma/"))
+          .filter((name) => name.startsWith("@tilde/"))
           .map((name) => ({ name, scope })),
       );
       return {
@@ -90,7 +90,7 @@ function collectOtpApps() {
 }
 
 function collectSubsystems() {
-  const path = join(repositoryRoot, "systems/apps/comma/lib/comma.ex");
+  const path = join(repositoryRoot, "systems/apps/tilde/lib/tilde.ex");
   const source = read(path);
   const block = source.match(/@subsystems\s+%\{([\s\S]*?)\n\s*\}/)?.[1];
   if (!block) {
@@ -166,7 +166,7 @@ function collectNativeCapabilities() {
 }
 
 function collectDeployment() {
-  const path = join(repositoryRoot, "k8s/comma/chart/templates/application.yaml");
+  const path = join(repositoryRoot, "k8s/tilde/chart/templates/application.yaml");
   const source = read(path);
   const ports = [
     ...source.matchAll(
@@ -184,7 +184,7 @@ function collectDeployment() {
     .filter((service) => service.name && service.port && service.targetPort);
   const enabledSubsystems =
     source
-      .match(/- name:\s*COMMA_SUBSYSTEMS\s*\n\s*value:\s*([^\n]+)/)?.[1]
+      .match(/- name:\s*TILDE_SUBSYSTEMS\s*\n\s*value:\s*([^\n]+)/)?.[1]
       ?.trim()
       .split(",") ?? [];
   return {
@@ -198,22 +198,22 @@ function collectDeployment() {
 
 const productConceptAnchorSpecs = [
   {
-    concept: "Comma 用户",
+    concept: "Tilde 用户",
     layer: "产品身份",
-    implementation: "Comma.Accounts.User",
-    path: "systems/apps/comma_core/lib/comma/accounts/user.ex",
+    implementation: "Tilde.Accounts.User",
+    path: "systems/apps/tilde_core/lib/tilde/accounts/user.ex",
   },
   {
-    concept: "Comma Workspace",
+    concept: "Tilde Workspace",
     layer: "产品范围",
-    implementation: "Comma.Data.Workspace",
-    path: "systems/apps/comma_core/lib/comma/data/schemas.ex",
+    implementation: "Tilde.Data.Workspace",
+    path: "systems/apps/tilde_core/lib/tilde/data/schemas.ex",
   },
   {
-    concept: "Comma 当前 Assistant Chat",
+    concept: "Tilde 当前 Assistant Chat",
     layer: "产品入口",
-    implementation: "Comma.AssistantChats",
-    path: "systems/apps/comma_core/lib/comma/assistant_chats.ex",
+    implementation: "Tilde.AssistantChats",
+    path: "systems/apps/tilde_core/lib/tilde/assistant_chats.ex",
     supportingSources: [
       {
         label: "SalixIM.RouterConversationInput",
@@ -222,7 +222,7 @@ const productConceptAnchorSpecs = [
     ],
     tests: [
       {
-        path: "systems/apps/comma_core/test/comma_core_test.exs",
+        path: "systems/apps/tilde_core/test/tilde_core_test.exs",
         name: "assistant ensure resolves and reuses the Group fixed Router Conversation",
       },
     ],
@@ -366,20 +366,20 @@ const productConceptAnchorSpecs = [
     ],
   },
   {
-    concept: "Comma Workspace → Group scope revision",
+    concept: "Tilde Workspace → Group scope revision",
     layer: "产品授权",
-    implementation: "Comma.WorkspaceGroupBinding",
-    path: "systems/apps/comma_core/lib/comma/workspace_group_binding.ex",
+    implementation: "Tilde.WorkspaceGroupBinding",
+    path: "systems/apps/tilde_core/lib/tilde/workspace_group_binding.ex",
   },
   {
-    concept: "Comma 控制面显式重新指定 Group Router：固定 Conversation 发送",
+    concept: "Tilde 控制面显式重新指定 Group Router：固定 Conversation 发送",
     layer: "产品生命周期",
-    implementation: "Comma.Conversations.send_message/5",
-    path: "systems/apps/comma_core/lib/comma/conversations.ex",
+    implementation: "Tilde.Conversations.send_message/5",
+    path: "systems/apps/tilde_core/lib/tilde/conversations.ex",
     tests: [
       {
-        path: "systems/apps/comma_web/test/comma_api_test.exs",
-        name: "the next Comma Chat send follows an explicitly reassigned Group Router",
+        path: "systems/apps/tilde_web/test/tilde_api_test.exs",
+        name: "the next Tilde Chat send follows an explicitly reassigned Group Router",
       },
     ],
   },
@@ -396,27 +396,27 @@ const productConceptAnchorSpecs = [
     ],
   },
   {
-    concept: "Comma Center Recommendation 产品 Projection SSOT",
+    concept: "Tilde Center Recommendation 产品 Projection SSOT",
     layer: "产品 Projection",
-    implementation: "Comma.Recommendations",
-    path: "systems/apps/comma_core/lib/comma/recommendations.ex",
+    implementation: "Tilde.Recommendations",
+    path: "systems/apps/tilde_core/lib/tilde/recommendations.ex",
     supportingSources: [
       {
         label: "RecommendationProfile",
-        path: "systems/apps/comma_core/lib/comma/data/recommendation_profile.ex",
+        path: "systems/apps/tilde_core/lib/tilde/data/recommendation_profile.ex",
       },
       {
         label: "RecommendationRun",
-        path: "systems/apps/comma_core/lib/comma/data/recommendation_run.ex",
+        path: "systems/apps/tilde_core/lib/tilde/data/recommendation_run.ex",
       },
     ],
     tests: [
       {
-        path: "systems/apps/comma_core/test/comma/recommendations_test.exs",
+        path: "systems/apps/tilde_core/test/tilde/recommendations_test.exs",
         name: "a repeated manual refresh atomically supersedes the active run and clears its evidence",
       },
       {
-        path: "systems/apps/comma_core/test/comma/recommendations_test.exs",
+        path: "systems/apps/tilde_core/test/tilde/recommendations_test.exs",
         name: "source changes supersede an active run and stop exposing refreshing state",
       },
     ],
@@ -424,17 +424,17 @@ const productConceptAnchorSpecs = [
   {
     concept: "Recommendation 有界 Source Collector 与受限 Renderer",
     layer: "产品 Runtime",
-    implementation: "CommaWeb.RecommendationSourceCollector",
-    path: "systems/apps/comma_web/lib/comma_web/recommendation_source_collector.ex",
+    implementation: "TildeWeb.RecommendationSourceCollector",
+    path: "systems/apps/tilde_web/lib/tilde_web/recommendation_source_collector.ex",
     supportingSources: [
       {
         label: "RecommendationRuntime",
-        path: "systems/apps/comma_web/lib/comma_web/recommendation_runtime.ex",
+        path: "systems/apps/tilde_web/lib/tilde_web/recommendation_runtime.ex",
       },
     ],
     tests: [
       {
-        path: "systems/apps/comma_web/test/local_recommendation_flow_test.exs",
+        path: "systems/apps/tilde_web/test/local_recommendation_flow_test.exs",
         name: "HTTP refresh durably queues work before collection and publishes one stateless model response",
       },
     ],
@@ -442,7 +442,7 @@ const productConceptAnchorSpecs = [
   {
     concept: "Recommendation 版本化 Contract 与 Electron Media Intake",
     layer: "客户端边界",
-    implementation: "@comma/recommendation-contract",
+    implementation: "@tilde/recommendation-contract",
     path: "clients/packages/recommendation-contract/src/index.ts",
     supportingSources: [
       {
@@ -581,18 +581,18 @@ function renderRepositoryModel(inventory) {
       const inclusions = subsystem.apps
         .map(
           (app) =>
-            `    include comma_platform.source_inventory.otp_apps.${codeId(app)}`,
+            `    include tilde_platform.source_inventory.otp_apps.${codeId(app)}`,
         )
         .join("\n");
-      return `  view evidence_otp_${codeId(subsystem.name)} of comma_platform.source_inventory.otp_apps {\n    title ${quote(
+      return `  view evidence_otp_${codeId(subsystem.name)} of tilde_platform.source_inventory.otp_apps {\n    title ${quote(
         `${String(index + 2).padStart(2, "0")}E · ${subsystem.name} 子系统的 OTP 应用`,
-      )}\n    description '直接来自 Comma.@subsystems；线只表示生产 in_umbrella 源码依赖，不表示网络调用。'\n    autoLayout LeftRight\n\n${inclusions}\n  }`;
+      )}\n    description '直接来自 Tilde.@subsystems；线只表示生产 in_umbrella 源码依赖，不表示网络调用。'\n    autoLayout LeftRight\n\n${inclusions}\n  }`;
     })
     .join("\n\n");
 
-  return `// 由 scripts/generate-inventory.mjs 生成。请修改源清单，不要修改本文件。\nmodel {\n  extend comma_platform.source_inventory {\n    client_modules = source_group '客户端 Workspace 模块' {\n      description 'package.json 声明的 @comma/* 源码依赖；不是运行时调用图'\n\n${packageElements}\n\n${packageRelations}\n    }\n\n    otp_apps = source_group 'OTP 应用清单' {\n      description 'mix.exs 中的 umbrella 源码依赖；subsystem 决定运行时启动集合'\n\n${otpElements}\n\n${otpRelations}\n    }\n\n    native_contracts = source_group 'Native Capability Namespace' {\n      description 'leaf-first registry 的 namespace 聚合，并显式列出冻结的 raw IPC 例外'\n\n${namespaceElements}\n\n${legacyIpcElement}\n    }\n\n    deployment_surface = source_group '部署事实' {\n      description '当前 Helm template 的 workload、subsystem、container port 与 Service target'\n\n      workload = code_module ${quote(`${inventory.deployment.workload}: comma`)} {\n        description ${quote(
+  return `// 由 scripts/generate-inventory.mjs 生成。请修改源清单，不要修改本文件。\nmodel {\n  extend tilde_platform.source_inventory {\n    client_modules = source_group '客户端 Workspace 模块' {\n      description 'package.json 声明的 @tilde/* 源码依赖；不是运行时调用图'\n\n${packageElements}\n\n${packageRelations}\n    }\n\n    otp_apps = source_group 'OTP 应用清单' {\n      description 'mix.exs 中的 umbrella 源码依赖；subsystem 决定运行时启动集合'\n\n${otpElements}\n\n${otpRelations}\n    }\n\n    native_contracts = source_group 'Native Capability Namespace' {\n      description 'leaf-first registry 的 namespace 聚合，并显式列出冻结的 raw IPC 例外'\n\n${namespaceElements}\n\n${legacyIpcElement}\n    }\n\n    deployment_surface = source_group '部署事实' {\n      description '当前 Helm template 的 workload、subsystem、container port 与 Service target'\n\n      workload = code_module ${quote(`${inventory.deployment.workload}: tilde`)} {\n        description ${quote(
     `启动 ${inventory.deployment.enabledSubsystems.join(", ")}；端口 ${inventory.deployment.ports.map((port) => `${port.name}:${port.port}`).join(", ")}`,
-  )}\n        technology 'Kubernetes Workload'\n        link ../../../${inventory.deployment.path} 'Helm Template'\n      }\n\n${serviceElements}\n\n${serviceRelations}\n    }\n  }\n}\n\nviews {\n  view evidence_client_modules of comma_platform.source_inventory.client_modules {\n    title '01E · 客户端 Workspace 依赖证据'\n    description '程序化证据视图：只回答源码 package 的依赖方向，不回答运行时权威。'\n    autoLayout LeftRight\n\n    include *\n  }\n\n${subsystemViews}\n\n  view evidence_native_contracts of comma_platform.source_inventory.native_contracts {\n    title '05E · Native Capability Namespace 证据'\n    description '按 namespace 聚合 command/event/state；详细 leaf 仍以 registry 为准。'\n    autoLayout LeftRight\n\n    include *\n  }\n\n  view evidence_deployment_surface of comma_platform.source_inventory.deployment_surface {\n    title '06E · 部署表面证据'\n    description '从当前 Helm template 提取；用于复核手工部署图中的 workload 与端口事实。'\n    autoLayout LeftRight\n\n    include *\n  }\n}\n`;
+  )}\n        technology 'Kubernetes Workload'\n        link ../../../${inventory.deployment.path} 'Helm Template'\n      }\n\n${serviceElements}\n\n${serviceRelations}\n    }\n  }\n}\n\nviews {\n  view evidence_client_modules of tilde_platform.source_inventory.client_modules {\n    title '01E · 客户端 Workspace 依赖证据'\n    description '程序化证据视图：只回答源码 package 的依赖方向，不回答运行时权威。'\n    autoLayout LeftRight\n\n    include *\n  }\n\n${subsystemViews}\n\n  view evidence_native_contracts of tilde_platform.source_inventory.native_contracts {\n    title '05E · Native Capability Namespace 证据'\n    description '按 namespace 聚合 command/event/state；详细 leaf 仍以 registry 为准。'\n    autoLayout LeftRight\n\n    include *\n  }\n\n  view evidence_deployment_surface of tilde_platform.source_inventory.deployment_surface {\n    title '06E · 部署表面证据'\n    description '从当前 Helm template 提取；用于复核手工部署图中的 workload 与端口事实。'\n    autoLayout LeftRight\n\n    include *\n  }\n}\n`;
 }
 
 function renderInventoryMarkdown(inventory) {
@@ -651,14 +651,14 @@ function renderInventoryMarkdown(inventory) {
     })
     .join("\n");
 
-  return `# 程序生成的仓库架构事实清单\n\n> 从当前检出的源码确定性生成。这里是证据附录，不是架构叙事；相关源码变化后运行 \`pnpm architecture:validate\`。评审基线由 PR 或评审记录绑定，不写入生成物。\n\n## 产品概念实现锚点\n\n这张表提供人工维护的实现与测试链接，不检查源码字符串或测试名称，也不证明业务语义。行为证据以实际测试结果为准。\n\n| 产品/领域概念 | 层次 | 当前实现锚点 | 关键直接测试 |\n| --- | --- | --- | --- |\n${productConceptRows}\n\n## 客户端 Workspace 模块\n\n| 模块 | 类型 | 产品/Peer 依赖 | 开发依赖 |\n| --- | --- | --- | --- |\n${clientRows}\n\n## Release 子系统成员\n\n来源：${markdownLink("`Comma.@subsystems`", inventory.subsystemSource)}。成员关系表示“启用该子系统时按顺序启动”，不表示每个 OTP 应用都是独立部署的服务。\n\n| 子系统 | 按启动顺序排列的 OTP 应用 |\n| --- | --- |\n${subsystemRows}\n\n## OTP 源码依赖\n\n| OTP 应用 | 运行时子系统成员 | 生产 in_umbrella 依赖 |\n| --- | --- | --- |\n${otpRows}\n\n## Native Capability Namespace\n\n来源：${markdownLink("Leaf Registry", inventory.nativeCapabilities.path)}。同一 ID 的 command/event/state wrapper 按各自类型计数一次。\n\n| Namespace | Command | Event | State | ID |\n| --- | ---: | ---: | ---: | --- |\n${nativeRows}\n\n### 冻结的 raw IPC 例外\n\n来源：${markdownLink("Electron Main 入口", legacyRawIpc.path)}。这些是生成式 Gateway 的当前态例外，不是扩展点。\n\n${legacyRawIpc.channels.map((channel) => `- \`${channel}\``).join("\n")}\n\n## 当前部署表面\n\n来源：${markdownLink("Helm Application Template", inventory.deployment.path)}。\n\n- Workload 类型：\`${inventory.deployment.workload}\`\n- 启用的子系统：${inventory.deployment.enabledSubsystems.map((name) => `\`${name}\``).join(", ")}\n- Container 端口：${inventory.deployment.ports.map((port) => `\`${port.name}:${port.port}\``).join(", ")}\n\n| Service | 端口 | Target Port |\n| --- | ---: | --- |\n${serviceRows}\n`;
+  return `# 程序生成的仓库架构事实清单\n\n> 从当前检出的源码确定性生成。这里是证据附录，不是架构叙事；相关源码变化后运行 \`pnpm architecture:validate\`。评审基线由 PR 或评审记录绑定，不写入生成物。\n\n## 产品概念实现锚点\n\n这张表提供人工维护的实现与测试链接，不检查源码字符串或测试名称，也不证明业务语义。行为证据以实际测试结果为准。\n\n| 产品/领域概念 | 层次 | 当前实现锚点 | 关键直接测试 |\n| --- | --- | --- | --- |\n${productConceptRows}\n\n## 客户端 Workspace 模块\n\n| 模块 | 类型 | 产品/Peer 依赖 | 开发依赖 |\n| --- | --- | --- | --- |\n${clientRows}\n\n## Release 子系统成员\n\n来源：${markdownLink("`Tilde.@subsystems`", inventory.subsystemSource)}。成员关系表示“启用该子系统时按顺序启动”，不表示每个 OTP 应用都是独立部署的服务。\n\n| 子系统 | 按启动顺序排列的 OTP 应用 |\n| --- | --- |\n${subsystemRows}\n\n## OTP 源码依赖\n\n| OTP 应用 | 运行时子系统成员 | 生产 in_umbrella 依赖 |\n| --- | --- | --- |\n${otpRows}\n\n## Native Capability Namespace\n\n来源：${markdownLink("Leaf Registry", inventory.nativeCapabilities.path)}。同一 ID 的 command/event/state wrapper 按各自类型计数一次。\n\n| Namespace | Command | Event | State | ID |\n| --- | ---: | ---: | ---: | --- |\n${nativeRows}\n\n### 冻结的 raw IPC 例外\n\n来源：${markdownLink("Electron Main 入口", legacyRawIpc.path)}。这些是生成式 Gateway 的当前态例外，不是扩展点。\n\n${legacyRawIpc.channels.map((channel) => `- \`${channel}\``).join("\n")}\n\n## 当前部署表面\n\n来源：${markdownLink("Helm Application Template", inventory.deployment.path)}。\n\n- Workload 类型：\`${inventory.deployment.workload}\`\n- 启用的子系统：${inventory.deployment.enabledSubsystems.map((name) => `\`${name}\``).join(", ")}\n- Container 端口：${inventory.deployment.ports.map((port) => `\`${port.name}:${port.port}\``).join(", ")}\n\n| Service | 端口 | Target Port |\n| --- | ---: | --- |\n${serviceRows}\n`;
 }
 
 const inventory = {
   schemaVersion: 4,
   clientPackages: collectClientPackages(),
   otpApps: collectOtpApps(),
-  subsystemSource: "systems/apps/comma/lib/comma.ex",
+  subsystemSource: "systems/apps/tilde/lib/tilde.ex",
   subsystems: collectSubsystems(),
   nativeCapabilities: collectNativeCapabilities(),
   deployment: collectDeployment(),

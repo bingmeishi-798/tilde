@@ -10,8 +10,8 @@ import { startSessionProjectionStub } from "../../../e2e/helpers/session-fixture
 import { findElectronWindowByNativeRole } from "../src/test-support/electron-native-window";
 import { closeElectronTestApp } from "./close-electron-test-app";
 
-const configPath = process.env.COMMA_COMPUTE_HOST_CONFIG;
-test.skip(!configPath, "requires the isolated CommaWeb/Host fixture");
+const configPath = process.env.TILDE_COMPUTE_HOST_CONFIG;
+test.skip(!configPath, "requires the isolated TildeWeb/Host fixture");
 test(
   "creates two real Shells and completes an offline exact deletion through Main",
   { tag: "@mac" },
@@ -53,7 +53,7 @@ let stdin = ''; process.stdin.on('data', chunk => stdin += chunk); process.stdin
       userId: config.user_id,
       sessionId: config.session_id,
       handleRequest: (request, response, path) => {
-        if (!path.includes("/compute") && path !== "/v1/comma/workspaces") return false;
+        if (!path.includes("/compute") && path !== "/v1/tilde/workspaces") return false;
         const target = new URL(request.url!, config.api_base_url);
         const proxied = httpRequest(
           target,
@@ -84,10 +84,10 @@ let stdin = ''; process.stdin.on('data', chunk => stdin += chunk); process.stdin
       env: {
         ...env,
         HOME: directory,
-        COMMA_API_BASE_URL: session.baseUrl,
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: config.email,
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: config.token,
-        COMMA_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
+        TILDE_API_BASE_URL: session.baseUrl,
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: config.email,
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: config.token,
+        TILDE_ELECTRON_E2E_COMPUTE_NODE_LIFECYCLE_PATH: lifecycle,
         NODE_ENV: "test",
       },
     });
@@ -100,7 +100,7 @@ let stdin = ''; process.stdin.on('data', chunk => stdin += chunk); process.stdin
       });
     const projection = async () => {
       const response = await fetch(
-        `${config.api_base_url}/v1/comma/workspaces/${config.workspace_id}/compute`,
+        `${config.api_base_url}/v1/tilde/workspaces/${config.workspace_id}/compute`,
         { headers: { Authorization: `Bearer ${config.token}` } }
       );
       expect(response.status).toBe(200);

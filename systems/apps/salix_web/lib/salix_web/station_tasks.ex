@@ -106,7 +106,7 @@ defmodule SalixWeb.StationTasks do
   # and the backend's compressed size (3 MiB); the tar of a full bundle is a
   # little larger than its files.
   @app_files %{
-    "comma-app.json" => {:manifest, 64 * 1024},
+    "tilde-app.json" => {:manifest, 64 * 1024},
     "bundle.tar" => {:bundle, 28 * 1024 * 1024},
     "source.tar.gz" => {:source, 50 * 1024 * 1024},
     "worker.js" => {:worker, 10 * 1024 * 1024}
@@ -1412,9 +1412,9 @@ defmodule SalixWeb.StationTasks do
         length(names) != length(Enum.uniq(names)) ->
           {:refused, refusal("invalid", "each file of a deploy is named once")}
 
-        not Enum.all?(~w(comma-app.json bundle.tar source.tar.gz), &(&1 in names)) ->
+        not Enum.all?(~w(tilde-app.json bundle.tar source.tar.gz), &(&1 in names)) ->
           {:refused,
-           refusal("invalid", "a deploy needs comma-app.json, bundle.tar and source.tar.gz")}
+           refusal("invalid", "a deploy needs tilde-app.json, bundle.tar and source.tar.gz")}
 
         true ->
           {:ok, Map.new(roles, fn {:ok, role, file} -> {role, file} end)}

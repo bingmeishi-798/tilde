@@ -12,24 +12,24 @@ import * as messages from "#messages";
 import {
   baseLocale,
   resolveLocalePreference,
-  type CommaLocale,
-  type CommaLocalePreference,
+  type TildeLocale,
+  type TildeLocalePreference,
 } from "./locale";
-import { initializeCommaI18n } from "./runtime";
+import { initializeTildeI18n } from "./runtime";
 
-type CommaI18nContextValue = {
-  locale: CommaLocale;
-  localePreference: CommaLocalePreference;
-  setLocalePreference: (preference: CommaLocalePreference) => void;
+type TildeI18nContextValue = {
+  locale: TildeLocale;
+  localePreference: TildeLocalePreference;
+  setLocalePreference: (preference: TildeLocalePreference) => void;
 };
 
-const CommaI18nContext = createContext<CommaI18nContextValue>({
+const TildeI18nContext = createContext<TildeI18nContextValue>({
   locale: baseLocale,
   localePreference: "system",
   setLocalePreference: () => undefined,
 });
 
-export function CommaI18nProvider({
+export function TildeI18nProvider({
   children,
   documentLanguage = true,
   locale: requestedLocale,
@@ -37,21 +37,21 @@ export function CommaI18nProvider({
   onLocalePreferenceChange,
 }: {
   children: ReactNode;
-  /** False when the page around Comma's UI owns <html lang> (see CommaI18nOptions). */
+  /** False when the page around Tilde's UI owns <html lang> (see TildeI18nOptions). */
   documentLanguage?: boolean;
-  locale?: CommaLocale;
-  localePreference?: CommaLocalePreference;
+  locale?: TildeLocale;
+  localePreference?: TildeLocalePreference;
   onLocalePreferenceChange?: (
-    preference: CommaLocalePreference
+    preference: TildeLocalePreference
   ) => Promise<void> | void;
 }) {
   const initialize = useCallback(
-    (preference: CommaLocalePreference) =>
-      initializeCommaI18n([resolveLocalePreference(preference)], { documentLanguage }),
+    (preference: TildeLocalePreference) =>
+      initializeTildeI18n([resolveLocalePreference(preference)], { documentLanguage }),
     [documentLanguage]
   );
   const [localLocalePreference, setLocalLocalePreference] =
-    useState<CommaLocalePreference>(
+    useState<TildeLocalePreference>(
       () => requestedLocale ?? controlledLocalePreference ?? "system"
     );
   const localePreference =
@@ -66,7 +66,7 @@ export function CommaI18nProvider({
   }, [initialize, localePreference]);
 
   const setLocalePreference = useCallback(
-    (preference: CommaLocalePreference) => {
+    (preference: TildeLocalePreference) => {
       if (requestedLocale) {
         return;
       }
@@ -105,19 +105,19 @@ export function CommaI18nProvider({
   );
 
   return (
-    <CommaI18nContext.Provider value={value}>{children}</CommaI18nContext.Provider>
+    <TildeI18nContext.Provider value={value}>{children}</TildeI18nContext.Provider>
   );
 }
 
-export function useCommaI18n() {
-  return useContext(CommaI18nContext);
+export function useTildeI18n() {
+  return useContext(TildeI18nContext);
 }
 
-export function useCommaLocale() {
-  return useCommaI18n().locale;
+export function useTildeLocale() {
+  return useTildeI18n().locale;
 }
 
-export function useCommaMessages(): typeof messages {
-  useCommaLocale();
+export function useTildeMessages(): typeof messages {
+  useTildeLocale();
   return messages;
 }

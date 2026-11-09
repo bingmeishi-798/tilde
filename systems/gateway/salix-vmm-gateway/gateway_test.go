@@ -1116,7 +1116,7 @@ func TestImageImportSendsContentAddressedURLThroughCurrentSession(t *testing.T) 
 	key := sessionKey{registrationID: "registration", allocationID: "allocation", allocationGeneration: 7, connectionEpoch: 3}
 	digest := "sha256:" + strings.Repeat("a", 64)
 	runtime := &imageImportRuntime{response: &hostv1.Image{
-		Reference: "comma.local/runtime/external:revision", Digest: digest,
+		Reference: "tilde.local/runtime/external:revision", Digest: digest,
 		Platforms: []string{"linux/arm64"}, LogicalBytes: 42, GenerationId: "image-generation",
 	}}
 	grpcServer := grpc.NewServer()
@@ -1324,7 +1324,7 @@ func TestImageImportRejectsCompletionAfterSessionFenceChanges(t *testing.T) {
 	key := sessionKey{registrationID: "registration", allocationID: "allocation", allocationGeneration: 7, connectionEpoch: 3}
 	digest := "sha256:" + strings.Repeat("a", 64)
 	runtime := &imageImportRuntime{
-		response:    &hostv1.Image{Reference: "comma.local/runtime/external:revision", Digest: digest, Platforms: []string{"linux/arm64"}},
+		response:    &hostv1.Image{Reference: "tilde.local/runtime/external:revision", Digest: digest, Platforms: []string{"linux/arm64"}},
 		allReceived: make(chan struct{}), release: make(chan struct{}),
 	}
 	grpcServer := grpc.NewServer()
@@ -1363,13 +1363,13 @@ func imageImportHTTPRequest(t *testing.T, serverURL string, archiveSize int64, d
 	if err != nil {
 		t.Fatal(err)
 	}
-	request.Header.Set("X-Comma-Import-Request-ID", "revision-external-generation-7")
-	request.Header.Set("X-Comma-Image-Reference", "comma.local/runtime/external:revision")
-	request.Header.Set("X-Comma-Archive-SHA256", strings.Repeat("c", 64))
-	request.Header.Set("X-Comma-Archive-Size", strconv.FormatInt(archiveSize, 10))
-	request.Header.Set("X-Comma-Archive-URL", "https://releases.example.com/runtime-bundles/sha256/"+strings.Repeat("c", 64)+".oci.tar")
-	request.Header.Set("X-Comma-Manifest-Digest", digest)
-	request.Header.Set("X-Comma-Platform", "linux/arm64")
+	request.Header.Set("X-Tilde-Import-Request-ID", "revision-external-generation-7")
+	request.Header.Set("X-Tilde-Image-Reference", "tilde.local/runtime/external:revision")
+	request.Header.Set("X-Tilde-Archive-SHA256", strings.Repeat("c", 64))
+	request.Header.Set("X-Tilde-Archive-Size", strconv.FormatInt(archiveSize, 10))
+	request.Header.Set("X-Tilde-Archive-URL", "https://releases.example.com/runtime-bundles/sha256/"+strings.Repeat("c", 64)+".oci.tar")
+	request.Header.Set("X-Tilde-Manifest-Digest", digest)
+	request.Header.Set("X-Tilde-Platform", "linux/arm64")
 	return request
 }
 
@@ -1928,7 +1928,7 @@ func typedRuntimeRequest(t *testing.T, server *inMemoryHTTPServer, operation, bo
 
 func TestContainerCreateEmptyOverridesUseImageProcess(t *testing.T) {
 	request := containerCreateRequest(map[string]any{
-		"request_id": "create", "container_id": "container", "image": "comma.local/runtime/external:release",
+		"request_id": "create", "container_id": "container", "image": "tilde.local/runtime/external:release",
 		"entrypoint": []any{}, "command": []any{},
 	})
 	if request.EntrypointOverride != nil || request.CommandOverride != nil {
@@ -1936,7 +1936,7 @@ func TestContainerCreateEmptyOverridesUseImageProcess(t *testing.T) {
 	}
 
 	request = containerCreateRequest(map[string]any{
-		"request_id": "create", "container_id": "container", "image": "comma.local/runtime/external:release",
+		"request_id": "create", "container_id": "container", "image": "tilde.local/runtime/external:release",
 		"entrypoint": []any{"/runtime"}, "command": []any{"serve"},
 	})
 	if got := request.GetEntrypointOverride().GetValues(); !reflect.DeepEqual(got, []string{"/runtime"}) {

@@ -4,7 +4,7 @@ import OSLog
 import QuartzCore
 
 private let metalLogger = Logger(
-    subsystem: "surf.comma.CommaComputerUse",
+    subsystem: "local.tilde.TildeComputerUse",
     category: "ColorfulBorderMetal"
 )
 

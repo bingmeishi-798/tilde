@@ -1,5 +1,5 @@
-import { COALESCE_MS } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+import { COALESCE_MS } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { DriveDownloaded, DriveValue } from "../src/contract.ts";
 import { HOSTED_SPACE } from "../src/drive/index.ts";
@@ -14,7 +14,7 @@ import {
 } from "../src/testing/index.ts";
 
 const file = FakeLocalDrive.file;
-const SYSTEM = "/v1/comma/groups/grp_w1/system-files";
+const SYSTEM = "/v1/tilde/groups/grp_w1/system-files";
 
 /** Follows `drive` on a window: its latest value. */
 function watch(on: CoreClient) {
@@ -47,10 +47,10 @@ function setup({
     drive.domain = "w1.sync.test";
     if (driveStatus) drive.status = driveStatus;
   }
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "w1", group_id: "grp_w1", name: "One" }],
   });
-  host.api.on("GET", "/v1/comma/workspaces/w1/skills", { data: [] });
+  host.api.on("GET", "/v1/tilde/workspaces/w1/skills", { data: [] });
   host.api.on("GET", SYSTEM, (request) =>
     json(
       200,
@@ -132,10 +132,10 @@ describe("Drive downloads", () => {
 
   it("hands the page a hosted file's bytes on the web", async () => {
     const t = setup({ web: true });
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", {
       entries: [{ path: "a.md", name: "a.md", kind: "file", size: 2, modified_at: 5 }],
     });
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/file", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/file", {
       status: 200,
       headers: [],
       body: new Uint8Array([104, 105]),
@@ -150,6 +150,28 @@ describe("Drive downloads", () => {
     await t.settle();
     expect(t.value().transfers[0]).toMatchObject({ status: "success" });
     expect(t.value().files[0]!.spaceId).toBe(HOSTED_SPACE);
+  });
+
+  it("downloads a hosted desktop file beyond the preview limit", async () => {
+    const t = setup({ uploadsLocalFiles: true, driveStatus: "starting" });
+    const bytes = new Uint8Array(10_000_001);
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", {
+      entries: [{ path: "a.zip", name: "a.zip", kind: "file", size: bytes.length }],
+    });
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/file", {
+      status: 200,
+      headers: [],
+      body: bytes,
+    });
+    await t.settle();
+    const id = t.id("a.zip");
+    await expect(t.client.call("drive.read", { file: id })).rejects.toMatchObject({
+      code: "too_large",
+    });
+    expect(await t.client.call("drive.download", { file: id })).toMatchObject({
+      saved: { fileName: "a.zip" },
+    });
+    expect(t.desktop.saved[0]?.content.length).toBe(bytes.length);
   });
 
   it("moves two at a time, and the rest wait their turn", async () => {
@@ -273,8 +295,8 @@ describe("Drive uploads", () => {
 
   it("uploads window-read bytes to the hosted Drive when there is no node", async () => {
     const t = setup({ web: true, uploadsLocalFiles: true });
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", { entries: [] });
-    t.host.api.on("PUT", "/v1/comma/groups/grp_w1/drive/file", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", { entries: [] });
+    t.host.api.on("PUT", "/v1/tilde/groups/grp_w1/drive/file", {
       path: "a.txt",
       size: 2,
     });
@@ -291,20 +313,71 @@ describe("Drive uploads", () => {
       })
     ).toEqual({ uploaded: 1, failed: 0 });
     await t.settle();
-    const put = t.host.api.seen("PUT", "/v1/comma/groups/grp_w1/drive/file")[0];
+    const put = t.host.api.seen("PUT", "/v1/tilde/groups/grp_w1/drive/file")[0];
     expect(put?.body).toEqual(new Uint8Array([1, 2]));
     expect(put?.path).toContain("path=docs%2Fa.txt");
     expect(t.rows()).toEqual([["upload", "a.txt", "success"]]);
   });
 
+  it("refreshes the hosted listing once for a burst of successful uploads", async () => {
+    const t = setup({ web: true, uploadsLocalFiles: true });
+    const tree = "/v1/tilde/groups/grp_w1/drive/tree";
+    const entries: { path: string; name: string; kind: string; size: number }[] = [];
+    t.host.api.on("GET", tree, () => json(200, { entries }));
+    t.host.api.on("PUT", "/v1/tilde/groups/grp_w1/drive/file", (request) => {
+      const path = new URL(request.path, "https://api.tilde.test").searchParams.get(
+        "path"
+      )!;
+      entries.push({ path, name: path.split("/").at(-1)!, kind: "file", size: 1 });
+      return json(200, { path, size: 1 });
+    });
+    await t.settle();
+    const before = t.host.api.seen("GET", tree).length;
+    const files = ["a.txt", "b.txt", "c.txt", "d.txt"].map((name) => ({
+      name,
+      bytes: new Uint8Array([1]),
+    }));
+
+    expect(
+      await t.client.call("drive.uploadBytes", { space: HOSTED_SPACE, files })
+    ).toEqual({
+      uploaded: 4,
+      failed: 0,
+    });
+    await t.settle(150);
+
+    expect(t.host.api.seen("GET", tree).length - before).toBe(1);
+    expect(
+      t.value().files.filter((entry) => entry.spaceId === HOSTED_SPACE)
+    ).toHaveLength(4);
+  });
+
+  it("refuses queued uploads and retries for a different workspace", async () => {
+    const t = setup({ web: true, uploadsLocalFiles: true });
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", { entries: [] });
+    await t.settle();
+    expect(
+      await t.client.call("drive.uploadBytes", {
+        space: HOSTED_SPACE,
+        group: "grp_previous",
+        files: [{ name: "a.txt", bytes: new Uint8Array([1]) }],
+      })
+    ).toEqual({ uploaded: 0, failed: 1 });
+    await t.settle();
+    await expect(
+      t.client.call("drive.retryTransfer", { transfer: t.value().transfers[0]!.id })
+    ).rejects.toMatchObject({ code: "changed" });
+    expect(t.host.api.seen("PUT", "/v1/tilde/groups/grp_w1/drive/file")).toEqual([]);
+  });
+
   it("uploads window-read bytes to the hosted Drive when the node never became ready", async () => {
     const t = setup({ uploadsLocalFiles: true, driveStatus: "starting" });
-    t.host.api.on("GET", "/v1/comma/groups/grp_w1/drive/tree", {
+    t.host.api.on("GET", "/v1/tilde/groups/grp_w1/drive/tree", {
       entries: [
         { path: "docs/a.md", name: "a.md", kind: "file", size: 2, modified_at: 5 },
       ],
     });
-    t.host.api.on("PUT", "/v1/comma/groups/grp_w1/drive/file", {
+    t.host.api.on("PUT", "/v1/tilde/groups/grp_w1/drive/file", {
       path: "uploaded.txt",
       size: 3,
     });
@@ -322,9 +395,37 @@ describe("Drive uploads", () => {
     ).toEqual({ uploaded: 1, failed: 0 });
     await t.settle();
     expect(
-      t.host.api.seen("PUT", "/v1/comma/groups/grp_w1/drive/file")[0]?.body
+      t.host.api.seen("PUT", "/v1/tilde/groups/grp_w1/drive/file")[0]?.body
     ).toEqual(new Uint8Array([1, 2, 3]));
     expect(t.drive.ran.map(([op]) => op)).toEqual([]);
+  });
+
+  it("keeps the hosted Drive visible while checking a node that has not started", async () => {
+    const t = setup({ uploadsLocalFiles: true, driveStatus: "starting" });
+    const tree = "/v1/tilde/groups/grp_w1/drive/tree";
+    t.host.api.on("GET", tree, { entries: [] });
+    await t.settle();
+    expect(t.value().node.status).toBe("off");
+
+    let finish: (() => void) | undefined;
+    t.host.api.on(
+      "GET",
+      tree,
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve(json(200, { entries: [] }));
+        })
+    );
+    await t.client.call("drive.refresh", {});
+    await t.settle();
+    try {
+      expect(finish).toBeDefined();
+      expect(t.value().node.status).toBe("off");
+      expect(t.value().spaces.some((space) => space.id === HOSTED_SPACE)).toBe(true);
+    } finally {
+      finish?.();
+      await t.settle();
+    }
   });
 
   it("refuses a path that leaves the space, before any row", async () => {

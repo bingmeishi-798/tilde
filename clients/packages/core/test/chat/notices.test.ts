@@ -1,6 +1,6 @@
 // The notices the core words for messages a conversation gains (`chatAppended`), which Electron's Main shows as
 // system banners: which messages get one, its title, its body and the language of its reply field.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatAppendedValue } from "../../src/contract.ts";
 import { FakeDesktop } from "../../src/testing/fake-desktop.ts";
@@ -12,9 +12,9 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const events = `${base}/events`;
-const feed = "/v1/comma/groups/grp_1/conversations/events";
+const feed = "/v1/tilde/groups/grp_1/conversations/events";
 const target = { workspaceId: "wsp_1", groupId: "grp_1", conversationId: "cnv_1" };
 
 const message = (id: string, text: string, extra: Record<string, unknown> = {}) => ({
@@ -116,7 +116,7 @@ async function setup({
 }
 
 describe("the notices for messages a conversation gains", () => {
-  it("words a message the Router sends in Home chat as Comma, with the message's words", async () => {
+  it("words a message the Router sends in Home chat as Tilde, with the message's words", async () => {
     const t = await setup();
     await t.arrive(message("m1", "**Router** replied."));
 
@@ -128,7 +128,7 @@ describe("the notices for messages a conversation gains", () => {
         notices: [
           {
             messageId: "m1",
-            title: "Comma",
+            title: "Tilde",
             body: "Router replied.",
             replyPlaceholder: "Reply",
           },
@@ -146,11 +146,11 @@ describe("the notices for messages a conversation gains", () => {
 
     const untitled = await setup({ kind: "agent_task", title: "  " });
     await untitled.arrive(message("m1", "Done.", { role_label: "delegator" }));
-    expect(untitled.notices()).toMatchObject([{ title: "Comma Test" }]);
+    expect(untitled.notices()).toMatchObject([{ title: "Tilde Test" }]);
 
     const elsewhere = await setup({ kind: "agent_task", title: "", desktop: false });
     await elsewhere.arrive(message("m1", "Done.", { role_label: "delegator" }));
-    expect(elsewhere.notices()).toMatchObject([{ title: "Comma" }]);
+    expect(elsewhere.notices()).toMatchObject([{ title: "Tilde" }]);
   });
 
   it("words no notice for a Worker's step, the person's own message, or files without words", async () => {

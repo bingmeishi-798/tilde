@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { NativeInfo } from "@comma/native-bridge";
+import type { NativeInfo } from "@tilde/native-bridge";
 
 /** Observes a local profile, never a verified installation or reinstallation. */
 export async function observeDesktopLaunch({

@@ -9,9 +9,9 @@ import { join } from "node:path";
 import {
   nativeCorePortChannel,
   type NativePeerConnectResult,
-} from "@comma/native-bridge";
-import type { FileRange } from "@comma/core/contract";
-import { sessionPresenceExpectationHeader } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import type { FileRange } from "@tilde/core/contract";
+import { sessionPresenceExpectationHeader } from "@tilde/session-contract";
 import {
   CORE_START,
   type AppRelease,
@@ -30,14 +30,14 @@ import {
   type SavedStream,
   type UtilitySessionCall,
   type UtilitySessionStart,
-} from "@comma/core/utility-protocol";
-import { CoreClient, type Opener } from "@comma/core-kernel/client";
+} from "@tilde/core/utility-protocol";
+import { CoreClient, type Opener } from "@tilde/core-kernel/client";
 import { realMainClock, type MainClock } from "../../clock";
-import { proxyCommaApiRequest } from "../../protocol";
+import { proxyTildeApiRequest } from "../../protocol";
 import type { MainSessionHost } from "../session/session-host";
 import { getCurrentNativeCallerContext, type WebContentsRegistry } from "../ipc";
 import type { CoreProvider } from "../native";
-import type { FilesSaveDownloadResult } from "@comma/native-bridge";
+import type { FilesSaveDownloadResult } from "@tilde/native-bridge";
 
 /** What the core reads of Main's Drive node (the synchronicity service). */
 export type { LocalDriveSource } from "./local-drive";
@@ -113,7 +113,7 @@ interface Logger {
 }
 
 /**
- * The Comma client core in its utility process. Main gives it a data directory and its session ports, hands it one
+ * The Tilde client core in its utility process. Main gives it a data directory and its session ports, hands it one
  * end of each window's channel, and carries its requests. The core runs the session lifecycle; Main keeps the
  * credential (`MainSessionHost`): the core's auth requests, its changes of Main's credential store (by reference) and
  * its Google sign-in go to the session host, and each snapshot it publishes moves Main's gate before anything acts on
@@ -157,7 +157,7 @@ export class CoreHostService {
   readonly #requests = new Map<number, AbortController>();
   /** Session ports under way for the core, by id: `abort` gives them up. */
   readonly #sessionCalls = new Map<number, AbortController>();
-  /** The media streams the core opened for windows (`openStream`), served on `comma-file:`. */
+  /** The media streams the core opened for windows (`openStream`), served on `tilde-file:`. */
   /** A file only the core reaches streams by asking the core for each range, through Main's own client. */
   readonly #fileStreams = new FileStreamRegistry(
     (source, offset, length) =>
@@ -197,7 +197,7 @@ export class CoreHostService {
     /** The desktop ports Main answers (absent: the core has none). */
     desktop?: CoreDesktopHost | undefined;
     /**
-     * An Electron e2e's (`COMMA_ELECTRON_E2E_TEST_CLOCK`, never a release's): the core's clock stands still and
+     * An Electron e2e's (`TILDE_ELECTRON_E2E_TEST_CLOCK`, never a release's): the core's clock stands still and
      * moves only by `advanceClock`. It starts where Main's clock is (`clock`), so the two read one time.
      */
     testClock?: boolean | undefined;
@@ -263,7 +263,7 @@ export class CoreHostService {
   start() {
     if (this.#closed || this.#child) return;
     const child = utilityProcess.fork(this.#modulePath, [], {
-      serviceName: "Comma Core",
+      serviceName: "Tilde Core",
       stdio: "inherit",
     });
     this.#child = child;
@@ -277,17 +277,17 @@ export class CoreHostService {
       for (const call of this.#sessionCalls.values()) call.abort();
       this.#sessionCalls.clear();
       for (const move of this.#clockMoves.values())
-        move.reject(new Error("The Comma core's process went."));
+        move.reject(new Error("The Tilde core's process went."));
       this.#clockMoves.clear();
       // The gate keeps what the core confirmed; what the core had not settled is queued for revocation.
       void this.#session.coreExited().catch((error: unknown) =>
-        this.#logger?.warn("Comma core: an issued credential is still unsettled.", {
+        this.#logger?.warn("Tilde core: an issued credential is still unsettled.", {
           error: error instanceof Error ? error.message : String(error),
         })
       );
       for (const listener of this.#restartListeners) listener();
       if (this.#closed) return;
-      this.#logger?.warn(`Comma core exited with code ${code}; starting it again.`);
+      this.#logger?.warn(`Tilde core exited with code ${code}; starting it again.`);
       const pause =
         restartPausesMs[Math.min(this.#failures, restartPausesMs.length - 1)] ?? 0;
       this.#failures += 1;
@@ -333,7 +333,7 @@ export class CoreHostService {
   /** An e2e's crash of the core: done once its exit was handled (the restart is set), as a real crash's is. */
   crashForTest(): Promise<void> {
     const child = this.#child;
-    if (!child) return Promise.reject(new Error("The Comma core is not running."));
+    if (!child) return Promise.reject(new Error("The Tilde core is not running."));
     return new Promise<void>((resolve) => {
       const stop = this.onExit(() => {
         stop();
@@ -352,7 +352,7 @@ export class CoreHostService {
     if (!this.#testClock)
       return Promise.reject(new Error("The core has no test clock."));
     const child = this.#child;
-    if (!child) return Promise.reject(new Error("The Comma core is not running."));
+    if (!child) return Promise.reject(new Error("The Tilde core is not running."));
     const id = ++this.#nextClockMove;
     return new Promise<CoreClockPosition>((resolve, reject) => {
       this.#clockMoves.set(id, { resolve, reject });
@@ -411,7 +411,7 @@ export class CoreHostService {
    */
   client(): CoreClient {
     this.#client ??= new CoreClient(this.#mainOpener(), {
-      onFault: (error) => this.#logger?.warn(`Comma core: ${error.message}`),
+      onFault: (error) => this.#logger?.warn(`Tilde core: ${error.message}`),
     });
     return this.#client;
   }
@@ -422,11 +422,11 @@ export class CoreHostService {
       if (!this.attach(port2, undefined, true, true)) {
         port1.close();
         port2.close();
-        throw new Error("The Comma core is not running.");
+        throw new Error("The Tilde core is not running.");
       }
       port1.on("message", (event) => onMessage(event.data));
       port1.start();
-      const stop = this.onExit(() => onFail("The Comma core's process went."));
+      const stop = this.onExit(() => onFail("The Tilde core's process went."));
       return {
         // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a port has no target origin
         post: (message) => port1.postMessage(message),
@@ -557,7 +557,7 @@ export class CoreHostService {
     if (this.#child === child) this.#post(out, child);
   }
 
-  /** Answers a `comma-file:` read of a stream the core opened, through the `/v1` proxy under its session. */
+  /** Answers a `tilde-file:` read of a stream the core opened, through the `/v1` proxy under its session. */
   serveStream(request: Request): Promise<Response> {
     return this.#fileStreams.serve(request, this.#session);
   }
@@ -682,7 +682,7 @@ export class CoreHostService {
     try {
       return await run(updates);
     } catch (error) {
-      this.#logger?.warn(`Comma core: ${op} failed.`, {
+      this.#logger?.warn(`Tilde core: ${op} failed.`, {
         error: error instanceof Error ? error.message : String(error),
       });
       throw error;
@@ -793,7 +793,7 @@ export class CoreHostService {
         if (!this.#localFileUpload) throw new Error("Local files are unavailable.");
         upload = (await this.#localFileUpload(message.localFileRef)).stream;
       }
-      const response = await proxyCommaApiRequest(
+      const response = await proxyTildeApiRequest(
         request,
         url,
         authority,
@@ -891,7 +891,7 @@ export class CoreChannelService implements CoreProvider {
     ) {
       port1.close();
       port2.close();
-      throw new Error("The Comma core is not running.");
+      throw new Error("The Tilde core is not running.");
     }
     const channelId = `core_${this.#next++}`;
     this.#channels.set(channelId, { port: port1, windowId: registration.id });

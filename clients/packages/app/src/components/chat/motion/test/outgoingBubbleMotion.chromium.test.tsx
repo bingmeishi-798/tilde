@@ -1,8 +1,8 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import { installUiClock } from "@comma/ui/clock";
-import { createVirtualUiClock, type VirtualUiClock } from "@comma/ui/clock/virtual";
+import { installUiClock } from "@tilde/ui/clock";
+import { createVirtualUiClock, type VirtualUiClock } from "@tilde/ui/clock/virtual";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
   animateOutgoingBubble,
@@ -28,7 +28,7 @@ function transcript() {
   const viewport = document.createElement("div");
   viewport.dataset.slot = "scroll-area-viewport";
   const column = document.createElement("div");
-  column.className = "comma-chat-column";
+  column.className = "tilde-chat-column";
   viewport.append(column);
   document.body.append(viewport);
   return { column, viewport };
@@ -38,13 +38,13 @@ function transcript() {
 function sentRow(column: HTMLElement) {
   // The slot hugs the bubble at the row's end, as MessageRow lays it out.
   const line = document.createElement("div");
-  line.className = "comma-chat-user-bubble-row";
+  line.className = "tilde-chat-user-bubble-row";
   const slot = document.createElement("div");
-  slot.className = "comma-chat-user-bubble-slot";
+  slot.className = "tilde-chat-user-bubble-slot";
   const bubble = document.createElement("div");
-  bubble.className = "comma-chat-user-bubble";
+  bubble.className = "tilde-chat-user-bubble";
   const content = document.createElement("div");
-  content.className = "comma-chat-user-bubble-content";
+  content.className = "tilde-chat-user-bubble-content";
   content.textContent = "A message sent from the composer.";
   bubble.append(content);
   slot.append(bubble);
@@ -85,7 +85,7 @@ it("keeps a flight with its row while a later send holds the transcript", () => 
   const { column } = transcript();
   const above = document.createElement("div");
   const turn = document.createElement("div");
-  turn.className = "comma-chat-turn-shell";
+  turn.className = "tilde-chat-turn-shell";
   column.append(above, turn);
   const row = sentRow(turn);
   const flight = launch(row, 0);
@@ -122,7 +122,7 @@ it("moves a flight across with its row when the window resizes under it", () => 
 it("lets the transcript go when a held send does not launch", () => {
   const { column, viewport } = transcript();
   const turn = document.createElement("div");
-  turn.className = "comma-chat-turn-shell";
+  turn.className = "tilde-chat-turn-shell";
   column.append(turn);
   const hold = holdTranscript(turn, turn.getBoundingClientRect().top - 40);
   expect(transcriptHeld(viewport)).toBe(true);

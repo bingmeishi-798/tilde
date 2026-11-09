@@ -1,5 +1,5 @@
-import { Avatar, type AvatarSize } from "@comma/ui/components/avatar";
-import { cx } from "@comma/ui/components/utils";
+import { Avatar, type AvatarSize } from "@tilde/ui/components/avatar";
+import { cx } from "@tilde/ui/components/utils";
 
 export type UserAvatarSize = AvatarSize | "compact";
 
@@ -39,7 +39,7 @@ export function UserAvatar({
     <Avatar
       alt={name}
       className={cx(
-        "comma-user-avatar",
+        "tilde-user-avatar",
         compact && "[&>img]:size-5 [&>span]:size-5",
         className
       )}

@@ -9,11 +9,11 @@ import pageScript from "./page.js?raw";
  * tab's URL, title and a viewport snapshot after the action; element refs
  * (`e12`) come from snapshots and stay valid until the document navigates;
  * `actions` runs up to ten steps in one call. Page scripts run in the
- * "comma-agent" isolated world, which outlives the debugger attachment, so a
+ * "tilde-agent" isolated world, which outlives the debugger attachment, so a
  * ref from one call still names its element in the next.
  */
 
-const WORLD_NAME = "comma-agent";
+const WORLD_NAME = "tilde-agent";
 const RECEIPT_CHARS = 6_000;
 const SNAPSHOT_CHARS = 12_000;
 const MAX_SNAPSHOT_CHARS = 40_000;
@@ -390,7 +390,7 @@ export class BrowserAgentSession {
         }
         if (step.y === undefined) return fail("invalid_input");
         this.#noDialog();
-        await this.#evaluate(`__commaAgent.scrollBy(${step.x ?? 0}, ${step.y})`);
+        await this.#evaluate(`__tildeAgent.scrollBy(${step.x ?? 0}, ${step.y})`);
         return;
       }
       case "select": {
@@ -476,7 +476,7 @@ export class BrowserAgentSession {
       if (urlHolds && this.#phase !== "navigating") {
         if (!condition) return;
         const result = await this.#evaluate(
-          `__commaAgent.check(${JSON.stringify(condition)})`
+          `__tildeAgent.check(${JSON.stringify(condition)})`
         );
         if (result === true) return;
         if (isRecord(result) && typeof result.error === "string") fail(result.error);
@@ -493,7 +493,7 @@ export class BrowserAgentSession {
     const entry = this.#tab.refs;
     if ("ref" in target && entry?.document !== this.#document) fail("stale_element");
     const result = await this.#evaluate(
-      `__commaAgent.resolve(${JSON.stringify(target)}, ${JSON.stringify(this.#refOptions())})`
+      `__tildeAgent.resolve(${JSON.stringify(target)}, ${JSON.stringify(this.#refOptions())})`
     );
     if (!isRecord(result)) return fail("browser_operation_failed");
     if (typeof result.next === "number") this.#keepRefs(result.next);
@@ -583,7 +583,7 @@ export class BrowserAgentSession {
       options.root = refName(input.ref ?? fail("invalid_input"));
     }
     const result = await this.#evaluate(
-      `__commaAgent.snapshot(${JSON.stringify(options)})`
+      `__tildeAgent.snapshot(${JSON.stringify(options)})`
     );
     if (!isRecord(result)) return fail("browser_operation_failed");
     if (typeof result.error === "string") return fail(result.error);
@@ -701,9 +701,9 @@ export class BrowserAgentSession {
   async #elementCall(ref: string, method: string, args: unknown[] = []) {
     const call =
       ELEMENT_CALLS[method] ??
-      `__commaAgent.${method}(el${args.map((arg) => `, ${JSON.stringify(arg)}`).join("")})`;
+      `__tildeAgent.${method}(el${args.map((arg) => `, ${JSON.stringify(arg)}`).join("")})`;
     const result = await this.#evaluate(
-      `(async () => { const el = __commaAgent.element(${JSON.stringify(ref)}); if (!el) return { stale: true }; return { value: await ${call} }; })()`
+      `(async () => { const el = __tildeAgent.element(${JSON.stringify(ref)}); if (!el) return { stale: true }; return { value: await ${call} }; })()`
     );
     if (!isRecord(result) || result.stale) return fail("stale_element");
     return result.value;
@@ -837,13 +837,13 @@ const DIALOG_OPENED = Symbol("dialog opened");
 const ELEMENT_CALLS: Record<string, string> = {
   focus: "(el.focus(), null)",
   armClick:
-    "(() => { const win = el.ownerDocument.defaultView; const token = (__commaAgent.clickToken || 0) + 1; " +
-    "__commaAgent.clickToken = token; __commaAgent.pressed = false; " +
-    "const reached = () => { if (__commaAgent.clickToken === token) __commaAgent.pressed = true; }; " +
+    "(() => { const win = el.ownerDocument.defaultView; const token = (__tildeAgent.clickToken || 0) + 1; " +
+    "__tildeAgent.clickToken = token; __tildeAgent.pressed = false; " +
+    "const reached = () => { if (__tildeAgent.clickToken === token) __tildeAgent.pressed = true; }; " +
     "for (const type of ['pointerdown', 'mousedown', 'click']) win.addEventListener(type, reached, { capture: true, once: true }); " +
     "return null; })()",
   clickIfMissed:
-    "(() => { if (__commaAgent.pressed) return false; el.focus(); el.click(); return true; })()",
+    "(() => { if (__tildeAgent.pressed) return false; el.focus(); el.click(); return true; })()",
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -15,7 +15,7 @@ import (
 	"os"
 	"sync"
 
-	gateway "github.com/comma/salix-tailnet-gateway"
+	gateway "github.com/tilde/salix-tailnet-gateway"
 	"tailscale.com/envknob"
 )
 

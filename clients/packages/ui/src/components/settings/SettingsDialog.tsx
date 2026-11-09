@@ -75,7 +75,7 @@ const SettingsDialogFrame = memo(function SettingsDialogFrame({
           dialogOverlay,
           // Same weight as the command palette; the dialog scrim is meant for
           // the small dialogs raised over content, not for a full surface.
-          "comma-settings-overlay bg-transparent",
+          "tilde-settings-overlay bg-transparent",
           state.isEntering && overlayMotion.enter,
           state.isExiting && overlayMotion.exit
         )
@@ -89,7 +89,7 @@ const SettingsDialogFrame = memo(function SettingsDialogFrame({
       <Modal
         className={(state) =>
           cx(
-            "flex h-[750px] max-h-full w-[1180px] max-w-full outline-none [--comma-overlay-safe-top:2.75rem]",
+            "flex h-[750px] max-h-full w-[1180px] max-w-full outline-none [--tilde-overlay-safe-top:2.75rem]",
             state.isEntering && modalMotion.enter,
             state.isExiting && modalMotion.exit
           )
@@ -99,7 +99,7 @@ const SettingsDialogFrame = memo(function SettingsDialogFrame({
         <NativeSurfaceSuppressor />
         <RacDialog
           aria-label={ariaLabel}
-          className="comma-settings-dialog relative flex size-full min-h-0 min-w-0 overflow-hidden rounded-2xl border-[0.5px] border-primary bg-popup-primary shadow-lg outline-none"
+          className="tilde-settings-dialog relative flex size-full min-h-0 min-w-0 overflow-hidden rounded-2xl border-[0.5px] border-primary bg-popup-primary shadow-lg outline-none"
           data-slot="settings-dialog"
         >
           <OverlayPortalProvider getContainer={() => modalElement}>
@@ -109,7 +109,7 @@ const SettingsDialogFrame = memo(function SettingsDialogFrame({
                 standing rail keeps it on the card's lg inset. */}
             <Button
               aria-label={closeLabel}
-              className="absolute right-lg top-lg z-[1] data-[layout=tabs]:top-xs [&_.comma-icon-slot]:size-6"
+              className="absolute right-lg top-lg z-[1] data-[layout=tabs]:top-xs [&_.tilde-icon-slot]:size-6"
               data-layout={layout}
               data-slot="settings-close"
               hierarchy="tertiary-gray"
@@ -119,7 +119,7 @@ const SettingsDialogFrame = memo(function SettingsDialogFrame({
               size="md"
               style={
                 {
-                  "--comma-button-hover-bg": "var(--color-sidebar-bg-item)",
+                  "--tilde-button-hover-bg": "var(--color-sidebar-bg-item)",
                 } as CSSProperties
               }
             />

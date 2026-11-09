@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import { useState } from "react";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ import type {
   ChatPanelMediaDownloadResult,
 } from "../ChatPanelMediaDownload";
 import { useMediaPlaybackController } from "../ChatPanelMediaPlayer";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const imageSource =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'/%3E";
@@ -976,7 +976,7 @@ describe("ChatPanel generated media", () => {
       .mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     const { container, rerender } = render(
-      <ChatPanelAudio sourceKey="clip" src="comma-file://stream/1" />
+      <ChatPanelAudio sourceKey="clip" src="tilde-file://stream/1" />
     );
     const audio = container.querySelector("audio")!;
     stubProperty(audio, "duration", { value: 19 });
@@ -986,7 +986,7 @@ describe("ChatPanel generated media", () => {
     fireEvent.timeUpdate(audio);
     play.mockClear();
 
-    rerender(<ChatPanelAudio sourceKey="clip" src="comma-file://stream/2" />);
+    rerender(<ChatPanelAudio sourceKey="clip" src="tilde-file://stream/2" />);
     // The element reloads: it empties and reports its start before the new URL's metadata.
     fireEvent.emptied(audio);
     audio.currentTime = 0;

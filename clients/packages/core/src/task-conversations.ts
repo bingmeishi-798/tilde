@@ -4,14 +4,14 @@
 // preview of the last `limit` messages gives up after 10 seconds.
 //
 // Bounds: one read in flight per preview; at most 24 kept (the least recently shown go first, never one shown now).
-import { normalizeTaskStatus } from "@comma/i18n";
-import type { Topic, Value } from "@comma/core-kernel";
+import { normalizeTaskStatus } from "@tilde/i18n";
+import type { Topic, Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
 import { normalizeServerMessages } from "./chat/model/conversationChannel.ts";
 import { transcriptMessages } from "./chat/model/taskActivity.ts";
-import { commaConversationSchema } from "./comma/api-schemas.ts";
-import type { ChatMessage } from "@comma/chat-contract";
+import { tildeConversationSchema } from "./tilde/api-schemas.ts";
+import type { ChatMessage } from "@tilde/chat-contract";
 import type { TaskConversationValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -105,7 +105,7 @@ export class TaskConversations {
     const ctx = this.#ctx;
     const key = keyOf(topic);
     const limit = String(topic.limit ?? "");
-    const path = route`/v1/comma/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`;
+    const path = route`/v1/tilde/groups/${String(topic.group)}/conversations/${String(topic.conversation)}`;
     return Effect.gen({ self: this }, function* () {
       const account = yield* ctx.session.account().pipe(Effect.option);
       if (Option.isNone(account)) return;
@@ -115,11 +115,11 @@ export class TaskConversations {
               account.value,
               "GET",
               `${path}?message_limit=${encodeURIComponent(limit)}`,
-              commaConversationSchema,
+              tildeConversationSchema,
               undefined,
               LIMITED_TIMEOUT_MS
             )
-          : ctx.api.request(account.value, "GET", path, commaConversationSchema)
+          : ctx.api.request(account.value, "GET", path, tildeConversationSchema)
       ).pipe(Effect.result);
       if (Result.isSuccess(answer)) {
         const conversation = answer.success;

@@ -97,7 +97,7 @@ defmodule SalixSignal.GroupCall.Session do
   # Keys for devices that are not in the call yet (section 9.4), bounded.
   @max_held_keys 32
   # ICE agents started until their credentials use only letters and digits,
-  # as deployed clients' do (section 5.4). Comma decision D1 in CRS-14: this
+  # as deployed clients' do (section 5.4). Tilde decision D1 in CRS-14: this
   # stays until a live join shows that the SFU accepts other characters.
   @max_ice_attempts 32
 

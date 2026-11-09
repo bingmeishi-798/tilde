@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   TextEditContextMenu,
   type TextEditContextMenuAction,
@@ -19,7 +19,7 @@ export const AiInputEditMenu = ({
   onAction: (action: TextEditContextMenuAction) => Promise<void>;
   triggerRef: RefObject<Element | null>;
 }) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <TextEditContextMenu

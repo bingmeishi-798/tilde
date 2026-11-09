@@ -12,7 +12,7 @@ defmodule SalixStore.Repo.Migrations.TenantConfigsCutover do
 
   def up do
     # The migrator only starts the repo; the S3 client needs the :salix_store
-    # application (Finch pool + storage config). `bin/comma eval` contexts do not
+    # application (Finch pool + storage config). `bin/tilde eval` contexts do not
     # start applications on their own, so start it explicitly here.
     case Application.ensure_all_started(:salix_store) do
       {:ok, _} -> :ok

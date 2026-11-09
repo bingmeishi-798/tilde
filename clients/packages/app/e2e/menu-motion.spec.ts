@@ -88,8 +88,8 @@ for (const { name, triggerName, popupSelector, triggerSelector } of [
   {
     name: "inline text editor",
     triggerName: "Inline name",
-    popupSelector: ".comma-inline-editor-popover",
-    triggerSelector: ".comma-inline-editor-trigger",
+    popupSelector: ".tilde-inline-editor-popover",
+    triggerSelector: ".tilde-inline-editor-trigger",
   },
 ]) {
   test(`${name} opens opaque over its hidden trigger and fades only on exit`, async ({
@@ -434,7 +434,7 @@ test("composer menu enters from the caret with shared motion and remains keyboar
     const samples: string[] = [];
     Object.assign(window, { composerTravel: samples });
     new MutationObserver(() => {
-      const surface = document.querySelector(".comma-ai-input-menu");
+      const surface = document.querySelector(".tilde-ai-input-menu");
       if (surface) samples.push(getComputedStyle(surface).translate);
     }).observe(document.body, { childList: true, subtree: true });
   });

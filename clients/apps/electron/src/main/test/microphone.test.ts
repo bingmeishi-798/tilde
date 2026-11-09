@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { settle } from "@comma/test-utils/settle";
+import { settle } from "@tilde/test-utils/settle";
 
 import {
   HelperMicrophoneCapture,

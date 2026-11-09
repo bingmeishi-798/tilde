@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { BrowserSidebarInspectResult } from "@comma/native-bridge";
+import type { BrowserSidebarInspectResult } from "@tilde/native-bridge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { browserSidebarElementInspectorSource } from "../modules/browser-sidebar/element-inspector";
 
@@ -24,8 +24,8 @@ type SelectedInspection = Extract<BrowserSidebarInspectResult, { status: "select
 
 describe("browser sidebar element inspector", () => {
   afterEach(() => {
-    globalThis.commaBrowserSidebarElementInspector?.cancel();
-    globalThis.commaBrowserSidebarElementInspector = undefined;
+    globalThis.tildeBrowserSidebarElementInspector?.cancel();
+    globalThis.tildeBrowserSidebarElementInspector = undefined;
     inspectorShadow = undefined;
     vi.restoreAllMocks();
     document.documentElement.replaceChildren(
@@ -131,7 +131,7 @@ describe("browser sidebar element inspector", () => {
     globalThis.dispatchEvent(new Event("scroll"));
     expect(outlineDisplay()).toBe("none");
 
-    globalThis.commaBrowserSidebarElementInspector?.highlight();
+    globalThis.tildeBrowserSidebarElementInspector?.highlight();
     expect(outlineDisplay()).toBe("block");
   });
 
@@ -144,7 +144,7 @@ describe("browser sidebar element inspector", () => {
         new MouseEvent("click", { bubbles: true, cancelable: true, composed: true })
       );
 
-    globalThis.commaBrowserSidebarElementInspector?.cancel();
+    globalThis.tildeBrowserSidebarElementInspector?.cancel();
 
     expect(await settle(selection)).toEqual({ status: "cancelled" });
   });
@@ -178,7 +178,7 @@ describe("browser sidebar element inspector", () => {
     // The page scrolls after the click.
     place.mockReturnValue(DOMRect.fromRect({ height: 20, width: 40, x: 10, y: -30 }));
 
-    expect(globalThis.commaBrowserSidebarElementInspector?.rect()).toEqual({
+    expect(globalThis.tildeBrowserSidebarElementInspector?.rect()).toEqual({
       height: 20,
       width: 40,
       x: 10,
@@ -201,7 +201,7 @@ async function settle(selection: Promise<BrowserSidebarInspectResult>) {
 }
 
 function outlineDisplay() {
-  return inspectorShadow?.querySelector<HTMLElement>(".comma-inspector-box")?.style
+  return inspectorShadow?.querySelector<HTMLElement>(".tilde-inspector-box")?.style
     .display;
 }
 

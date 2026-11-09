@@ -1,5 +1,5 @@
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../utils";
 import { ScrollArea, type ScrollAreaProps } from "../scroll-area";
@@ -91,7 +91,7 @@ export const TaskBoardColumn = ({
   style,
   ...rest
 }: TaskBoardColumnProps) => {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const showEmptyState = emptyState != null && !hasChildren(children);
   const { viewportClassName: columnViewportClassName, ...columnScrollAreaProps } =
     scrollAreaProps ?? {};

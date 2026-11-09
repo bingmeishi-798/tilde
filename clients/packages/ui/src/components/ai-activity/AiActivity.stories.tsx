@@ -52,7 +52,7 @@ function LifecycleDemo({ scenario }: { scenario: LifecycleScenario }) {
     "Thinking"
   ) : (
     <>
-      <span aria-hidden className="comma-ai-activity-elapsed">
+      <span aria-hidden className="tilde-ai-activity-elapsed">
         Working in {elapsedSeconds} {elapsedSeconds === 1 ? "second" : "seconds"}
       </span>
       <span className="sr-only">Working</span>
@@ -83,7 +83,7 @@ function LifecycleDemo({ scenario }: { scenario: LifecycleScenario }) {
   };
 
   const lifecycleDetails = (
-    <div className="comma-ai-activity-flow" key={run}>
+    <div className="tilde-ai-activity-flow" key={run}>
       {scenario.segments
         .slice(0, activeStage.segmentIndex + 1)
         .map((segment, segmentIndex) => {
@@ -97,12 +97,12 @@ function LifecycleDemo({ scenario }: { scenario: LifecycleScenario }) {
 
             return (
               <div
-                className="comma-ai-activity-flow-turn"
+                className="tilde-ai-activity-flow-turn"
                 data-initial={segmentIndex === 0 ? "true" : "false"}
                 key={segment.id}
               >
                 {segment.publicSummary ? (
-                  <output className="comma-ai-activity-flow-summary">
+                  <output className="tilde-ai-activity-flow-summary">
                     <MarkdownStream
                       animation="none"
                       content={segment.publicSummary}
@@ -123,12 +123,12 @@ function LifecycleDemo({ scenario }: { scenario: LifecycleScenario }) {
 
           return (
             <div
-              className="comma-ai-activity-flow-turn"
+              className="tilde-ai-activity-flow-turn"
               data-initial={segmentIndex === 0 ? "true" : "false"}
               key={segment.id}
             >
               {segment.publicSummary ? (
-                <output className="comma-ai-activity-flow-summary">
+                <output className="tilde-ai-activity-flow-summary">
                   <MarkdownStream
                     animation="none"
                     content={segment.publicSummary}

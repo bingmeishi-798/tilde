@@ -21,7 +21,7 @@ test("Electron runtime is installed before native workers launch", () => {
 test("Electron has started once before the native workers launch", async () => {
   // A runner's first Electron start loads fonts and graphics libraries cold;
   // paying it here keeps it out of the first native test.
-  const directory = await mkdtemp(join(tmpdir(), "comma-electron-warmup-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-electron-warmup-"));
   try {
     const main = join(directory, "main.cjs");
     // As product Main does, the warmup reports Node's exit: the close then

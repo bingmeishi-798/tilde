@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   createContext,
   type CSSProperties,
@@ -344,7 +344,7 @@ function PictureInPictureWindow({
   containment: HTMLElement | null | undefined;
   session: ChatPanelVideoPictureInPictureSession;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const buttonPressFeedback = usePointerPressFeedback<HTMLButtonElement>();
   const rootRef = useRef<HTMLElement | null>(null);
   const frameSlotRef = useRef<HTMLDivElement | null>(null);

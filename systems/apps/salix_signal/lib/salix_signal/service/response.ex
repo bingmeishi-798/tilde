@@ -96,7 +96,7 @@ defmodule SalixSignal.Service.Response do
     end
   end
 
-  @doc "The longest `Retry-After` wait that Comma honours, in seconds (one hour)."
+  @doc "The longest `Retry-After` wait that Tilde honours, in seconds (one hour)."
   @spec max_retry_after_s() :: pos_integer()
   def max_retry_after_s, do: @max_retry_after_s
 

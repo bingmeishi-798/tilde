@@ -1,9 +1,9 @@
-// Requests to the Comma API, as the core makes them: for the account's session (the host adds its credential), each
+// Requests to the Tilde API, as the core makes them: for the account's session (the host adds its credential), each
 // answer read through its schema here, so nothing past this point sees the server's data unchecked. A request that got
 // no answer fails `network`; one the server refused fails with the server's code (`{error}` of its body) and status;
 // one refused for the session (401, or 409 naming the session) also tells the session. One whose lease closes while it
 // is under way (the web's lifecycle signed out, or is checking a refused session) is stopped and fails `signed_out`.
-import { CoreError, HostError, utf8, fromUtf8 } from "@comma/core-kernel";
+import { CoreError, HostError, utf8, fromUtf8 } from "@tilde/core-kernel";
 import { Effect, type Scope } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -29,7 +29,7 @@ const sessionRefusals = new Set([
 ]);
 
 /**
- * What this core can do that the server offers only to clients that can (`x-comma-client-capabilities`). A client that
+ * What this core can do that the server offers only to clients that can (`x-tilde-client-capabilities`). A client that
  * sends none was built before the header, and is offered nothing that needs one.
  * - `device-plugins`: lists and installs, itself, the plugins that run on the user's own device (the Mac apps).
  */
@@ -38,11 +38,11 @@ export const CLIENT_CAPABILITIES = ["device-plugins"] as const;
 /** The headers every request carries: what the app is (`kind/platform/version`) and what this core can do. */
 export function clientHeaders(client: ClientIdentity | undefined): [string, string][] {
   const headers: [string, string][] = [
-    ["x-comma-client-capabilities", CLIENT_CAPABILITIES.join(",")],
+    ["x-tilde-client-capabilities", CLIENT_CAPABILITIES.join(",")],
   ];
   if (client)
     headers.push([
-      "x-comma-client",
+      "x-tilde-client",
       [client.kind, client.platform, ...(client.version ? [client.version] : [])].join(
         "/"
       ),
@@ -125,7 +125,7 @@ export class Api {
     return Effect.suspend(() => {
       const random = new Uint8Array(12);
       this.#host.randomBytes(random);
-      const boundary = `comma-${[...random].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+      const boundary = `tilde-${[...random].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
       const head = utf8(
         `--${boundary}\r\nContent-Disposition: form-data; name="${quoted(file.field)}"; filename="${quoted(file.name)}"\r\nContent-Type: ${quoted(file.type)}\r\n\r\n`
       );
@@ -397,7 +397,7 @@ function readAll(body: Pull<Uint8Array>): Effect.Effect<Uint8Array, CoreError> {
   });
 }
 
-/** The route without identifiers, for messages: `/v1/comma/workspaces/:id/plugins`. */
+/** The route without identifiers, for messages: `/v1/tilde/workspaces/:id/plugins`. */
 export function pathShape(path: string): string {
   return path
     .split("?")[0]!

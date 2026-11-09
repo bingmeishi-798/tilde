@@ -21,7 +21,7 @@ const appDir = resolve(import.meta.dirname, "..");
 const releaseConfig = getPackableReleaseConfig();
 const feedDir = resolve(
   appDir,
-  process.env.COMMA_RELEASES_DIR ?? "Releases",
+  process.env.TILDE_RELEASES_DIR ?? "Releases",
   releaseConfig.releaseChannel
 );
 const metadataFiles = [

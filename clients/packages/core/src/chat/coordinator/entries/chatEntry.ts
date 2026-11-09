@@ -4,9 +4,9 @@ import type {
   ChatRuntimeSession,
   ChatTarget,
   ConversationProjection,
-} from "@comma/chat-contract";
-import type { CommaLocale } from "@comma/i18n";
-import type { CommaConversation } from "../../api";
+} from "@tilde/chat-contract";
+import type { TildeLocale } from "@tilde/i18n";
+import type { TildeConversation } from "../../api";
 import {
   ConversationChannel,
   channelEnv,
@@ -73,7 +73,7 @@ export type SurfaceProjectionState = {
 export type ChatChannelHost = {
   env: ChatEnv;
   getClientDeviceId: ChatCoordinatorOptions["getClientDeviceId"];
-  locale: CommaLocale;
+  locale: TildeLocale;
   onCanonicalMessagesAppended: ChatCoordinatorOptions["onCanonicalMessagesAppended"];
   onLocalFilesCommitted: ChatCoordinatorOptions["onLocalFilesCommitted"];
   transcodeAttachment: ChatCoordinatorOptions["transcodeAttachment"];
@@ -106,7 +106,7 @@ export function createChatEntry(
     ...(host.onCanonicalMessagesAppended
       ? {
           onCanonicalMessagesAppended: (input: {
-            conversation: CommaConversation;
+            conversation: TildeConversation;
             messages: readonly ChatMessage[];
           }) => {
             host.onCanonicalMessagesAppended?.({ ...input, target });

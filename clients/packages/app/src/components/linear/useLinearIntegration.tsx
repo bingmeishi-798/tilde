@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { getActiveCommaConfig } from "@comma/config";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { LinearProviderLogo } from "@comma/ui/components/provider-brand-logos";
+import { getActiveTildeConfig } from "@tilde/config";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { LinearProviderLogo } from "@tilde/ui/components/provider-brand-logos";
 import type {
   SettingsControl,
   SettingsPanelItem,
-} from "@comma/ui/components/settings-panel";
-import { Dropdown } from "@comma/ui/components/dropdown";
+} from "@tilde/ui/components/settings-panel";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import { openNativePlatformExternalUrlFromUserAction } from "../../nativePlatformActions";
 
 type Policy = "unchanged" | "in_review" | "done";
@@ -18,10 +18,10 @@ const POLICIES: readonly Policy[] = ["unchanged", "in_review", "done"];
 /**
  * Settings › Channels › Linear: connect the person's Linear account to this
  * workspace (an OAuth window Linear answers; the first person in an
- * organization also installs Comma there), see the link and the
+ * organization also installs Tilde there), see the link and the
  * organization, choose what happens to an issue when its Task completes (its
  * Task runs where and on what the workspace's defaults say), reconnect, disconnect,
- * or, as the installer, remove Comma from the organization
+ * or, as the installer, remove Tilde from the organization
  * (docs/architecture/DOMAIN_CONCEPTS.md#linear-agent-installation).
  *
  * The core follows the connect while this page is away; a login window this
@@ -31,7 +31,7 @@ export function useLinearIntegration(
   workspaceId: string | undefined,
   active: boolean
 ): { item: SettingsPanelItem; overlay: ReactNode } {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const { value: shown } = useTopic(
     active && workspaceId ? { topic: "linear", workspace: workspaceId } : null
@@ -69,7 +69,7 @@ export function useLinearIntegration(
       const popup = await openNativePlatformExternalUrlFromUserAction(async () => {
         const started = await call("linear.connect", {
           workspace,
-          environment: getActiveCommaConfig().channel,
+          environment: getActiveTildeConfig().channel,
         });
         return started.authorizationUrl;
       });

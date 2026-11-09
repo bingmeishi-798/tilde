@@ -1,4 +1,4 @@
-import type { TaskLoop } from "@comma/core-client";
+import type { TaskLoop } from "@tilde/core-client";
 import { useTaskLoopDetails } from "./useTaskLoopDetails";
 
 /** The card preview: the chip's trigger type over the same rows as Properties. */
@@ -11,11 +11,11 @@ export function TaskLoopHoverDetails({ loop }: { loop: TaskLoop }) {
         {details.map(({ key, Icon, text, title, tone }) => (
           <li
             key={key}
-            className="comma-task-loop-detail flex items-start gap-md text-sm text-secondary"
+            className="tilde-task-loop-detail flex items-start gap-md text-sm text-secondary"
             data-tone={tone}
             title={title}
           >
-            <span aria-hidden="true" className="comma-task-loop-detail-icon">
+            <span aria-hidden="true" className="tilde-task-loop-detail-icon">
               <Icon className="size-xl text-quaternary" />
             </span>
             <span className="min-w-0 break-words">{text}</span>

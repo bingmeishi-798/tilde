@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { SessionHistoryRecord } from "../useSessionHistory";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import type { SessionItemPresentation } from "../model/sessionHistoryPresentation";
 import { sessionTimeline } from "./sessionHistoryTimelineModel";
 import { useSessionHistoryClock } from "./sessionHistoryClock";
@@ -15,8 +15,8 @@ export function SessionHistoryMiniTimeline({
   items: readonly SessionItemPresentation[];
   clockOffsetMs?: number;
 }) {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const now = useSessionHistoryClock() + clockOffsetMs;
   const start = now - 180_000;
   const model = useMemo(
@@ -32,7 +32,7 @@ export function SessionHistoryMiniTimeline({
   );
   return (
     <div
-      className="comma-session-mini"
+      className="tilde-session-mini"
       data-testid="session-history-mini-timeline"
       data-start-ms={start}
       data-end-ms={now}
@@ -40,8 +40,8 @@ export function SessionHistoryMiniTimeline({
     >
       {
         <>
-          <div className="comma-session-mini-heading">{m.session_mini_window()}</div>
-          <div className="comma-session-mini-axis">
+          <div className="tilde-session-mini-heading">{m.session_mini_window()}</div>
+          <div className="tilde-session-mini-axis">
             {[0, 0.5, 1].map((fraction) => (
               <time key={fraction}>
                 {new Date(start + fraction * 180_000).toLocaleTimeString(locale, {
@@ -51,10 +51,10 @@ export function SessionHistoryMiniTimeline({
             ))}
           </div>
           <div
-            className="comma-session-mini-plot"
+            className="tilde-session-mini-plot"
             style={{ height: heights.reduce((a, b) => a + b, 0) }}
           >
-            <div className="comma-session-mini-labels" aria-hidden="true">
+            <div className="tilde-session-mini-labels" aria-hidden="true">
               {[
                 m.session_timeline_input(),
                 m.session_timeline_model(),
@@ -65,11 +65,11 @@ export function SessionHistoryMiniTimeline({
                 </span>
               ))}
             </div>
-            <div className="comma-session-mini-track">
+            <div className="tilde-session-mini-track">
               {heights.map((height, lane) => (
                 <div
                   key={lane}
-                  className="comma-session-lane"
+                  className="tilde-session-lane"
                   data-lane-background={lane}
                   aria-hidden="true"
                   style={{ top: offsets[lane], height }}
@@ -85,7 +85,7 @@ export function SessionHistoryMiniTimeline({
                   <button
                     type="button"
                     key={span.id}
-                    className="comma-session-overview-span"
+                    className="tilde-session-overview-span"
                     data-span-id={span.id}
                     data-lane={span.lane}
                     data-track={span.track}

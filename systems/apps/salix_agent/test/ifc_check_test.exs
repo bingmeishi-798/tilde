@@ -830,7 +830,7 @@ defmodule SalixAgent.IFCCheckTest do
         "agent_group_id" => "grp",
         "ifc" => %{"integrity" => "data", "label" => [@space]},
         "triage_delegation" => %{
-          "schema" => "comma.triage-delegation-origin.v1",
+          "schema" => "tilde.triage-delegation-origin.v1",
           "namespace_key" => "namespace",
           "obligation_id" => "triage-product-test",
           "index" => 0,

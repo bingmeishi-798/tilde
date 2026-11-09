@@ -2,24 +2,24 @@
 
 ## Authority and artifacts
 
-Use approved mainline artifacts with `comma-release reconcile`: the published image and chart on staging, a staging-proven promotion on production.
+Use approved mainline artifacts with `tilde-release reconcile`: the published image and chart on staging, a staging-proven promotion on production.
 Merge approval does not authorize deployment. Never deploy PR artifacts or use tag overrides to bypass mainline publication.
 Recovery can restore a historical branch snapshot. That snapshot is not a later release candidate.
 Read back the deployed revision before you claim a fix is live.
 
-Normal prepare requires a positive `deployed` Helm revision of `comma`. Installation and adoption are separate. Helm owns desired state. Do not change topology manually.
+Normal prepare requires a positive `deployed` Helm revision of `tilde`. Installation and adoption are separate. Helm owns desired state. Do not change topology manually.
 
 ## Marketing website
 
 Website CI builds and smoke-tests `website/`. Website-only edits skip client E2E and Electron builds. Shared build inputs select both.
 The CI build installs Chromium and Linux dependencies for the hero capture, which Workers Builds cannot do.
 Main deployment downloads that run's artifact and deploys with Wrangler. PR builds do not deploy.
-The `prod` environment's `COMMA_WEBSITE_CLOUDFLARE_API_TOKEN` needs Worker and custom-domain permissions for this account and zone.
+The `prod` environment's `TILDE_WEBSITE_CLOUDFLARE_API_TOKEN` needs Worker and custom-domain permissions for this account and zone.
 
 ```text
-Worker: comma-website-static
+Worker: tilde-website-static
 Account: 0367b0648b476f564267fd6f4c2d515e
-Domain: comma.surf
+Domain: none (local Workers development only)
 Artifact directory: website/dist
 Workflow: .github/workflows/client-build.yml
 Build command (from repository root): pnpm build:website:cloudflare
@@ -50,7 +50,7 @@ Online rolling releases do not create an issue or wait.
 The issue title and body contain `HUMAN APPROVAL REQUIRED - AGENTS MUST NOT APPROVE`.
 The body names the environment, release ID, image, chart, manifest, pending migrations, and Session hard-cut setting.
 
-1. Start Comma Deployment normally. No issue ID or comment ID is required.
+1. Start Tilde Deployment normally. No issue ID or comment ID is required.
 2. Open the issue link from the workflow log or Slack notice.
 3. Check the shutdown reason, durable facts, disposable scope, required backup evidence, and recovery procedure in the linked change.
 4. A human with repository write, maintain, or admin permission posts a standalone approval comment.
@@ -86,7 +86,7 @@ Record the preconditions. Verify the exact new body, V4 status, and V3 rejection
 After any V4 release mutation starts, do not restore V3 or run a V3 binary.
 Fresh environments create V4 directly. Normal commands never convert old state.
 
-The manifest is `systems/apps/comma/priv/release/migration-manifest-v2.json`.
+The manifest is `systems/apps/tilde/priv/release/migration-manifest-v2.json`.
 `stepDefaults` expands before validation, digest, planning, or execution.
 The complete plan carries digest, required mode, exact pending IDs, phases, compatibility, budgets, postconditions, and named repairs unchanged to the executor.
 Do not infer authority from migration filenames, version cutoffs, globs, SQL, or a V1 projection.
@@ -101,14 +101,14 @@ Declare owner, exact source, version and checksum, compatibility, idempotency, t
 Nontransactional steps need idempotent repair and explicit schema postconditions.
 Contract steps stay ledger facts but cannot run in an ordinary plan. A later contract operation needs exact selection and the required data and backup evidence.
 
-Comma, Billing, and BFT share `schema_migrations`. SalixStore uses `salix_schema_migrations` with its own owner allowlist.
+Tilde, Billing, and BFT share `schema_migrations`. SalixStore uses `salix_schema_migrations` with its own owner allowlist.
 Foreign ledger versions are contamination, not implicit completion.
 Manifest order is authoritative. Do not use numeric order to bypass cross-owner prerequisites.
 The executor permits manifest-required lower Ecto versions, not undeclared versions or automatic `down`.
 Use the named manifest repair for the exact failure. Do not clear ledger rows generically.
 
 Pending reserved legacy steps give `blocked_legacy` before workload mutation.
-Do not turn this into ordinary exclusive mode or scale Comma to zero.
+Do not turn this into ordinary exclusive mode or scale Tilde to zero.
 Only the dedicated legacy operation can select its three frozen Salix IDs. New migrations cannot declare `legacy`.
 That path keeps maintenance, writer absence, cutover fence, exact execution, and candidate verification.
 It does not authorize unrelated migration IDs or rollback after the fence.
@@ -136,8 +136,8 @@ Expiry does not authorize database `down`, PITR, or incompatible old writers.
 
 ### Pre-cutover runtime repair
 
-For a broken online snapshot, dispatch Comma Deployment with the recorded `repair_release_id` and approved mainline artifacts.
-CLI: `comma-release repair --replace-release OLD_ID` with a new `COMMA_RELEASE_ID`.
+For a broken online snapshot, dispatch Tilde Deployment with the recorded `repair_release_id` and approved mainline artifacts.
+CLI: `tilde-release repair --replace-release OLD_ID` with a new `TILDE_RELEASE_ID`.
 Repair requires `recovering`, no cutover, and no lifecycle hard cut. New plans must stay online.
 It settles attempts, saves the full previous state in an immutable ConfigMap, then transfers execution with compare-and-swap.
 The archived `recovering` state is evidence without execution authority.
@@ -150,26 +150,26 @@ Full verification and provider, Agent, and Runtime convergence stay required.
 
 Ordinary `prepare`, workflow reruns, and `reconcile` do not resume `forward_only`.
 Do not replace its durable release ID or candidate facts with a new attempt.
-Inspect `comma-release status` and resolve the named migration or candidate failure first.
-Use the same environment, immutable chart, candidate configuration, and recorded `COMMA_RELEASE_ID`.
+Inspect `tilde-release status` and resolve the named migration or candidate failure first.
+Use the same environment, immutable chart, candidate configuration, and recorded `TILDE_RELEASE_ID`.
 Keep the original Session hard-cut setting when that release requires it.
 Select the command from the recorded `forwardPhase`:
 
 | Recorded phase | Resume command |
 | --- | --- |
-| `cutover` | `comma-release migrate --resume-forward` |
-| `applying` | `comma-release apply --resume-forward` |
-| `verifying` | `comma-release verify --resume-forward` |
+| `cutover` | `tilde-release migrate --resume-forward` |
+| `applying` | `tilde-release apply --resume-forward` |
+| `verifying` | `tilde-release verify --resume-forward` |
 
 Add `--retry-failed` only after you repair a confirmed failed cutover attempt.
 After resume, run `apply` and `verify` in order without `--resume-forward`.
 Then run `sync-provider` and `finish-agent-configuration`, and verify completion.
 If a phase fails, run `recover` with the same release ID before further repair.
-For Staging `applying`, dispatch `Comma Forward Repair` from `main` with the recorded release ID. It checks the phase and runs the remaining steps with the recorded artifacts.
+For Staging `applying`, dispatch `Tilde Forward Repair` from `main` with the recorded release ID. It checks the phase and runs the remaining steps with the recorded artifacts.
 
 ## Hard budgets
 
-These budgets cover the Comma release coordinator. The Gateway Container image release uses one 75-minute Group drain budget. See the [Gateway release procedure](../systems/cloudflare/salix-vm-gateway/RELEASE.md).
+These budgets cover the Tilde release coordinator. The Gateway Container image release uses one 75-minute Group drain budget.
 
 | Operation | Staging | Production | Approval/response |
 | --- | --- | --- | --- |
@@ -193,20 +193,20 @@ A later reconcile resumes from durable facts in a fresh bounded window. No backg
 After core and provider success and old-writer exit, the serving RPC transfers Agent configuration, then Group Compute.
 Group transactions copy up to 20 objects and the cursor. Sources stay intact.
 The same handoff converts known legacy Cloudflare Group locations and pending start claims from old writers, up to 100 rows per page. Unknown locations stay for exact repair.
-Then it closes the station roster window, and moves the Cloud VM switch onto Groups: Salix's pass over Agent records, then Comma Workspaces', then BFT Projects', up to 100 each per page.
+Then it closes the station roster window, and moves the Cloud VM switch onto Groups: Salix's pass over Agent records, then Tilde Workspaces', then BFT Projects', up to 100 each per page.
 The marker `group_cloud_vm_switch_v1` records the next of these pages, so a run cut off resumes there and a run after the last does nothing.
 A Workspace whose switch Salix refuses for good is logged and passed; any other error stops the page for a retry.
 Agent admission gates mutations. Group admission gates reads and writes until the last page.
 Budget: staging 10 minutes, production 5 minutes.
-Failure exits nonzero and core stays `succeeded`. Repair, then run `comma-release finish-agent-configuration`.
+Failure exits nonzero and core stays `succeeded`. Repair, then run `tilde-release finish-agent-configuration`.
 After admission, keep old writers stopped. Group repair is forward-only. Agent rollback stays fence-aware.
 The local empty-store bootstrap is not a hosted repair path.
 
 ## Secrets and packaged files
 
-`comma-release` owns immutable content-addressed candidate Kubernetes Secrets, their references, and bounded garbage collection.
+`tilde-release` owns immutable content-addressed candidate Kubernetes Secrets, their references, and bounded garbage collection.
 Helm owns stable workload references and non-secret checksums, not Secret payloads.
-Gateway operations owns TLS inputs and the stable Gateway reference. Comma release materializes the selected TLS candidate.
+Gateway operations owns TLS inputs and the stable Gateway reference. Tilde release materializes the selected TLS candidate.
 Never put payloads in Helm values or history, rendered manifests, release state, logs, ConfigMaps, or chart artifacts.
 
 VMM gateway secrets have their own owner under `k8s/salix-vmm-gateway/`.
@@ -224,7 +224,7 @@ Read [the Compose guide](../systems/DEPLOYMENT.md#self-hosted-compose) before yo
 
 Stop serving containers before schema upgrades. Keep all named volumes.
 The offline initializer uses the existing migration and admission owners.
-It accepts an empty Comma import only after bounded table-emptiness checks. It refuses an unfinished Bridge configuration handoff.
+It accepts an empty Tilde import only after bounded table-emptiness checks. It refuses an unfinished Bridge configuration handoff.
 Existing installations keep users, workspaces, conversations, keys, and grants.
 
 Back up PostgreSQL, object storage, ClickHouse, Redis, and the configuration volume together while the instance is stopped.

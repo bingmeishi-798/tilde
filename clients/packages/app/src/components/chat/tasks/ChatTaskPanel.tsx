@@ -1,12 +1,12 @@
-import { formatNumber, taskStatusBucketLabel, taskStatusLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { ChevronDownSmallIcon } from "@comma/ui/components/icons";
-import { TitleSwap } from "@comma/ui/components/title-swap";
+import { formatNumber, taskStatusBucketLabel, taskStatusLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { ChevronDownSmallIcon } from "@tilde/ui/components/icons";
+import { TitleSwap } from "@tilde/ui/components/title-swap";
 import {
   TaskArchiveMenu,
   type TaskArchiveAction,
-} from "@comma/ui/components/task-workspace/TaskArchiveMenu";
-import { taskStatusIcon } from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace/TaskArchiveMenu";
+import { taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import {
   defaultRangeExtractor,
   useVirtualizer,
@@ -27,7 +27,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { Button as AriaButton } from "react-aria-components";
-import { scheduleLayoutRead } from "@comma/ui/clock";
+import { scheduleLayoutRead } from "@tilde/ui/clock";
 import {
   setChatTaskPanelCollapsed,
   useChatTaskPanelCollapsed,
@@ -79,8 +79,8 @@ export const ChatTaskPanel = memo(function ChatTaskPanel({
   onOpen,
   onReveal,
 }: ChatTaskActions & { items: readonly ChatCreatedTask[] }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const listId = useId();
   const collapsed = useChatTaskPanelCollapsed();
   // Expanding is the reader asking for the list back, not Tasks arriving: the
@@ -101,7 +101,7 @@ export const ChatTaskPanel = memo(function ChatTaskPanel({
     <div
       aria-label={messages.chat_task_panel_label()}
       aria-orientation="vertical"
-      className="comma-chat-task-panel"
+      className="tilde-chat-task-panel"
       data-collapsed={collapsed ? "true" : undefined}
       data-testid="chat-task-panel"
       role="toolbar"
@@ -111,7 +111,7 @@ export const ChatTaskPanel = memo(function ChatTaskPanel({
       <AriaButton
         {...(collapsed ? {} : { "aria-controls": listId })}
         aria-expanded={!collapsed}
-        className="comma-chat-task-panel-toggle"
+        className="tilde-chat-task-panel-toggle"
         data-no-press-feedback
         data-testid="chat-task-panel-toggle"
         onPress={() => {
@@ -119,13 +119,13 @@ export const ChatTaskPanel = memo(function ChatTaskPanel({
           setChatTaskPanelCollapsed(!collapsed);
         }}
       >
-        <span className="comma-chat-task-panel-count">
+        <span className="tilde-chat-task-panel-count">
           {messages.chat_task_panel_count({
             count: items.length,
             formattedCount: formatNumber(items.length, locale),
           })}
         </span>
-        <ChevronDownSmallIcon aria-hidden className="comma-chat-task-panel-chevron" />
+        <ChevronDownSmallIcon aria-hidden className="tilde-chat-task-panel-chevron" />
       </AriaButton>
       {collapsed ? null : (
         <ChatTaskList
@@ -265,7 +265,7 @@ function ChatTaskList({
   let arrivalOrder = 0;
   return (
     <div
-      className="comma-chat-task-panel-list"
+      className="tilde-chat-task-panel-list"
       data-arrival={arrival}
       data-testid="chat-task-panel-list"
       id={id}
@@ -285,9 +285,9 @@ function ChatTaskList({
       }}
       ref={scrollRef}
     >
-      <div aria-hidden className="comma-chat-task-panel-probe" ref={probeRef} />
+      <div aria-hidden className="tilde-chat-task-panel-probe" ref={probeRef} />
       <ul
-        className="comma-chat-task-panel-rows"
+        className="tilde-chat-task-panel-rows"
         style={{ blockSize: virtualizer.getTotalSize() }}
       >
         {virtualizer.getVirtualItems().map((virtual) => {
@@ -297,7 +297,7 @@ function ChatTaskList({
             <li
               aria-posinset={virtual.index + 1}
               aria-setsize={items.length}
-              className="comma-chat-task-panel-row"
+              className="tilde-chat-task-panel-row"
               data-chat-task-id={task.conversationId}
               key={virtual.key}
               style={{ transform: `translateY(${virtual.start}px)` }}
@@ -330,8 +330,8 @@ const ChatTaskRow = memo(function ChatTaskRow({
   arrivalOrder: number | undefined;
   task: ChatCreatedTask;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   // Arrival is decided once, when the row mounts: later renders of a row that
   // is still playing its arrival must not cut the motion short.
   const [arrival, setArrival] = useState(arrivalOrder);
@@ -342,7 +342,7 @@ const ChatTaskRow = memo(function ChatTaskRow({
     const clearArrival = (event: AnimationEvent) => {
       if (
         event.target === item &&
-        event.animationName === "comma-chat-task-item-reveal"
+        event.animationName === "tilde-chat-task-item-reveal"
       ) {
         setArrival(undefined);
       }
@@ -369,7 +369,7 @@ const ChatTaskRow = memo(function ChatTaskRow({
     <TaskArchiveMenu action={archiveAction}>
       {(archiveTrigger) => (
         <div
-          className="comma-chat-task-item"
+          className="tilde-chat-task-item"
           data-arriving={arrival === undefined ? undefined : "true"}
           data-status={task.statusBucket}
           data-testid={`chat-task-item-${task.conversationId}`}
@@ -377,31 +377,31 @@ const ChatTaskRow = memo(function ChatTaskRow({
           style={
             arrival === undefined
               ? undefined
-              : ({ "--comma-chat-task-arrival": arrival } as CSSProperties)
+              : ({ "--tilde-chat-task-arrival": arrival } as CSSProperties)
           }
         >
           {/* Opening the Task is the row's own answer to a press, so the shared
               button press scale would only add a shrink under that. */}
           <AriaButton
             aria-label={messages.tasks_open({ title })}
-            className="comma-chat-task-item-row"
+            className="tilde-chat-task-item-row"
             data-no-press-feedback
             onPress={(event) =>
               onOpen(task, event.metaKey || event.ctrlKey ? "page" : "chat")
             }
           >
-            <span aria-hidden className="comma-chat-task-item-icon">
+            <span aria-hidden className="tilde-chat-task-item-icon">
               {taskStatusIcon(task.statusBucket)}
             </span>
             <span
               aria-hidden
-              className="comma-chat-task-item-dot"
+              className="tilde-chat-task-item-dot"
               data-state={task.needsAttention ? "visible" : "hidden"}
             >
-              <span className="comma-chat-task-item-dot-inner" />
+              <span className="tilde-chat-task-item-dot-inner" />
             </span>
             <TitleSwap
-              className="comma-chat-task-item-title"
+              className="tilde-chat-task-item-title"
               // The placeholder giving way to the first title is no rename.
               identity={task.title ? task.conversationId : undefined}
               text={title}
@@ -409,8 +409,8 @@ const ChatTaskRow = memo(function ChatTaskRow({
             <span
               className={
                 settled
-                  ? "comma-chat-task-item-status"
-                  : "comma-chat-task-item-status comma-shiny-text"
+                  ? "tilde-chat-task-item-status"
+                  : "tilde-chat-task-item-status tilde-shiny-text"
               }
             >
               {task.needsInput
@@ -420,11 +420,11 @@ const ChatTaskRow = memo(function ChatTaskRow({
           </AriaButton>
           {/* A Task announced before any user turn has no turn to jump to. */}
           {(settled || canReveal || archiveTrigger) && (
-            <div className="comma-chat-task-item-actions">
+            <div className="tilde-chat-task-item-actions">
               {settled && (
                 <AriaButton
                   aria-label={messages.chat_task_dismiss_aria({ title })}
-                  className="comma-chat-task-item-action comma-chat-task-item-dismiss"
+                  className="tilde-chat-task-item-action tilde-chat-task-item-dismiss"
                   data-testid={`chat-task-dismiss-${task.conversationId}`}
                   onPress={() => onDismiss(task)}
                 >
@@ -434,7 +434,7 @@ const ChatTaskRow = memo(function ChatTaskRow({
               {canReveal && (
                 <AriaButton
                   aria-label={messages.chat_task_reveal_aria({ title })}
-                  className="comma-chat-task-item-action comma-chat-task-item-reveal"
+                  className="tilde-chat-task-item-action tilde-chat-task-item-reveal"
                   data-testid={`chat-task-reveal-${task.conversationId}`}
                   onPress={() => onReveal(task)}
                 >

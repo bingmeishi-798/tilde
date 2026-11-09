@@ -304,7 +304,7 @@ export class RecorderMotion extends Component<Props> {
     return (
       <div
         ref={this.root}
-        className="comma-recorder-motion t-resize"
+        className="tilde-recorder-motion t-resize"
         data-compact={this.props.compact || undefined}
         onKeyDownCapture={() => {
           if (this.root.current) this.root.current.dataset.motionInput = "keyboard";
@@ -317,7 +317,7 @@ export class RecorderMotion extends Component<Props> {
         }}
       >
         {this.props.children}
-        <div ref={this.exits} className="comma-recorder-exits" aria-hidden inert />
+        <div ref={this.exits} className="tilde-recorder-exits" aria-hidden inert />
       </div>
     );
   }

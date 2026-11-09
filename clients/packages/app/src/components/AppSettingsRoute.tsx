@@ -16,7 +16,7 @@ import { useSignalIntegration } from "./signal/useSignalIntegration";
 import { useIMessageIntegration } from "./imessage/useIMessageIntegration";
 import { useTailscaleCategory } from "./tailscale/useTailscaleCategory";
 import { useLinearIntegration } from "./linear/useLinearIntegration";
-import { supportedLocales, type CommaLocale } from "@comma/i18n";
+import { supportedLocales, type TildeLocale } from "@tilde/i18n";
 import {
   getNativeBridge,
   notchSideWidthRange,
@@ -24,47 +24,47 @@ import {
   resolveQuickChatShortcut,
   type GlobalShortcut,
   type QuickChatShortcut,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getActiveCommaConfig } from "@comma/config";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaI18n, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ChevronRightSmallIcon, VolumeFullIcon } from "@comma/ui/components/icons";
+import { getActiveTildeConfig } from "@tilde/config";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeI18n, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronRightSmallIcon, VolumeFullIcon } from "@tilde/ui/components/icons";
 import {
   createSettingsRegistry,
   NotchWidthSetting,
   SettingsDialog,
   type SettingsCategoryDefinition,
   type SettingsCategoryGroupDefinition,
-} from "@comma/ui/components/settings";
-import { Dialog } from "@comma/ui/components/dialog";
-import { fontFamily as fontFamilyTokens } from "@comma/ui/tokens";
-import { TelegramProviderLogo } from "@comma/ui/components/provider-brand-logos";
-import { toast } from "@comma/ui/components/toast";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/settings";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { fontFamily as fontFamilyTokens } from "@tilde/ui/tokens";
+import { TelegramProviderLogo } from "@tilde/ui/components/provider-brand-logos";
+import { toast } from "@tilde/ui/components/toast";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import {
   type AppKeybinding,
   detectAppKeybindingPlatform,
-} from "@comma/ui/components/settings-shortcut";
-import { type DropdownItem } from "@comma/ui/components/dropdown";
+} from "@tilde/ui/components/settings-shortcut";
+import { type DropdownItem } from "@tilde/ui/components/dropdown";
 import {
   type SettingsControl,
   type SettingsPanelItem,
-} from "@comma/ui/components/settings-panel";
+} from "@tilde/ui/components/settings-panel";
 import {
-  type CommaRecommendationEnvelope,
-  type CommaRecommendationSettingsPatch,
-} from "@comma/core/api-schemas";
-import { ThemePicker } from "./commaCustomThemeStudio";
+  type TildeRecommendationEnvelope,
+  type TildeRecommendationSettingsPatch,
+} from "@tilde/core/api-schemas";
+import { ThemePicker } from "./tildeCustomThemeStudio";
 import { WindowTransparencySetting } from "./WindowTransparencySetting";
 import {
-  commaFontFamilyStack,
-  useCommaAppearance,
-  type CommaFontSizePreference,
-} from "./commaAppearance";
+  tildeFontFamilyStack,
+  useTildeAppearance,
+  type TildeFontSizePreference,
+} from "./tildeAppearance";
 import { useLocalFontFamilies } from "./localFontFamilies";
-import { useCommaAppPreferences } from "./commaAppPreferences";
+import { useTildeAppPreferences } from "./tildeAppPreferences";
 import { isLabelProposalPolicy } from "./tasks/labelProposalPolicy";
 import {
   isReplyStyle,
@@ -73,12 +73,12 @@ import {
 import { RouterInstructionsDialog } from "./router-identity/RouterInstructionsDialog";
 import { useRouterInstructions } from "./router-identity/useRouterInstructions";
 import {
-  useCommaClientSettings,
-  useCommaClientSettingsPending,
-} from "./commaClientSettings";
+  useTildeClientSettings,
+  useTildeClientSettingsPending,
+} from "./tildeClientSettings";
 import { playNotificationSound } from "./notifications/notificationSound";
 import { ShellIconButtonControl } from "./ShellIconButton";
-import { useCommaAuth } from "./auth-context";
+import { useTildeAuth } from "./auth-context";
 import { useAppShortcutCopy } from "./shortcuts/appShortcutCopy";
 import { UserAvatar } from "./UserAvatar";
 import { LinkProviderIcon } from "./links/linkPreviewCards";
@@ -86,14 +86,14 @@ import { useProfileAvatarUrl } from "./useProfileAvatarUrl";
 import { AvatarCropDialog } from "./profile/AvatarCropDialog";
 import { avatarTypes, isAcceptedAvatarFile } from "./profile/avatarImage";
 import { useOptionalCommandPalette } from "./search/CommandPaletteContext";
-import { useCommaSettingsOverlay } from "./settingsOverlay";
+import { useTildeSettingsOverlay } from "./settingsOverlay";
 import { useOnboardingReplaySection } from "./onboarding/useOnboardingReplaySection";
 import { needsDesktopApp, requestDesktopApp } from "./DesktopAppPrompt";
 import {
   appShortcutDefinitions,
   type AppShortcutId,
 } from "./shortcuts/appShortcutRegistry";
-import { useCommaAppShortcuts } from "./shortcuts/commaAppShortcuts";
+import { useTildeAppShortcuts } from "./shortcuts/tildeAppShortcuts";
 import {
   appBindingConflictsWithGlobalShortcut,
   findAppShortcutConflictForGlobalShortcut,
@@ -107,7 +107,7 @@ import {
 } from "../nativePlatformActions";
 
 const fontSizePreferences = ["small", "default", "large"] as const;
-// Font menu keys. The prefix keeps a family named "default" apart from Comma's own.
+// Font menu keys. The prefix keeps a family named "default" apart from Tilde's own.
 const defaultFontFamilyKey = "default";
 const fontFamilyKeyPrefix = "family:";
 // Initial source discovery is one provider listing with an 8-second transport
@@ -121,11 +121,11 @@ function formatDeliveryTime(hour: number, minute: number) {
   return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 }
 
-function isLocale(value: string): value is CommaLocale {
+function isLocale(value: string): value is TildeLocale {
   return supportedLocales.some((locale) => locale === value);
 }
 
-function isFontSizePreference(value: string): value is CommaFontSizePreference {
+function isFontSizePreference(value: string): value is TildeFontSizePreference {
   return fontSizePreferences.some((preference) => preference === value);
 }
 
@@ -223,11 +223,11 @@ export function AppSettingsRoute({
   useEffect(() => {
     if (linkedCategoryId) setActiveCategoryId(linkedCategoryId);
   }, [linkedCategoryId]);
-  const m = useCommaMessages();
-  const clientSettings = useCommaClientSettings();
-  const clientSettingsPending = useCommaClientSettingsPending();
+  const m = useTildeMessages();
+  const clientSettings = useTildeClientSettings();
+  const clientSettingsPending = useTildeClientSettingsPending();
   const onboardingReplay = useOnboardingReplaySection();
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   const guest = auth.isGuest === true;
   // Every category reader below keys off this id, so a guest never loads the
   // account-wide categories it cannot open.
@@ -249,7 +249,7 @@ export function AppSettingsRoute({
       })
       .finally(() => setGuestSignUpPending(false));
   };
-  const { closeSettings } = useCommaSettingsOverlay();
+  const { closeSettings } = useTildeSettingsOverlay();
   // The palette opened over Settings renders inside the modal, so its focus
   // scope nests in the modal's rather than contending with it.
   const commandPalette = useOptionalCommandPalette();
@@ -317,7 +317,7 @@ export function AppSettingsRoute({
   const [nameError, setNameError] = useState<string>();
   // The core reads the briefing's settings while Routines shows; the first read waits out source discovery.
   const recommendationPreference = useWorkspacePreference();
-  const recommendationLocale = useCommaI18n().locale;
+  const recommendationLocale = useTildeI18n().locale;
   const { value: recommendationShown } = useTopic(
     activeCategoryId === "recommendations" && recommendationPreference !== undefined
       ? {
@@ -329,7 +329,7 @@ export function AppSettingsRoute({
       : null
   );
   const recommendationWorkspaceId = recommendationShown?.workspace ?? undefined;
-  const recommendations: CommaRecommendationEnvelope | undefined =
+  const recommendations: TildeRecommendationEnvelope | undefined =
     recommendationShown?.envelope && !recommendationShown.discovering
       ? recommendationShown.envelope
       : undefined;
@@ -390,7 +390,7 @@ export function AppSettingsRoute({
     ? (profile.avatar_id ?? undefined)
     : auth.avatarRevision;
   const avatarUrl = useProfileAvatarUrl(avatarRevision);
-  const { locale, setLocalePreference } = useCommaI18n();
+  const { locale, setLocalePreference } = useTildeI18n();
   const {
     fontFamily,
     fontSize,
@@ -402,7 +402,7 @@ export function AppSettingsRoute({
     setReducedMotion,
     setWindowTranslucency,
     windowTranslucency,
-  } = useCommaAppearance();
+  } = useTildeAppearance();
   const localFonts = useLocalFontFamilies(activeCategoryId === "appearance");
   const fontFamilyItems = useMemo((): DropdownItem[] => {
     const families = localFonts.families ?? [];
@@ -420,7 +420,7 @@ export function AppSettingsRoute({
       ...listed.map((family) => ({
         id: `${fontFamilyKeyPrefix}${family}`,
         label: family,
-        fontFamily: commaFontFamilyStack(family),
+        fontFamily: tildeFontFamilyStack(family),
       })),
     ];
   }, [fontFamily, localFonts.families, m]);
@@ -431,7 +431,7 @@ export function AppSettingsRoute({
     isDefault: appShortcutsAreDefault,
     resetAll: resetAppShortcuts,
     setBinding: setAppShortcutBinding,
-  } = useCommaAppShortcuts();
+  } = useTildeAppShortcuts();
   const [shortcutConflicts, setShortcutConflicts] = useState<
     Partial<Record<AppShortcutId, true>>
   >({});
@@ -456,29 +456,29 @@ export function AppSettingsRoute({
       : m.quick_chat_trigger_press({
           shortcut: quickChatShortcutText(quickChatShortcut, quickChatPlatform),
         });
-  const [openCommaShortcutError, setOpenCommaShortcutError] = useState<
+  const [openTildeShortcutError, setOpenTildeShortcutError] = useState<
     "conflict" | "registration"
   >();
-  const [openCommaShortcutPending, setOpenCommaShortcutPending] = useState(false);
-  const setOpenCommaShortcut = async (shortcut: GlobalShortcut | null) => {
+  const [openTildeShortcutPending, setOpenTildeShortcutPending] = useState(false);
+  const setOpenTildeShortcut = async (shortcut: GlobalShortcut | null) => {
     if (
       findAppShortcutConflictForGlobalShortcut(appShortcutBindings, shortcut) ||
       sameGlobalShortcut(shortcut, quickChatChord)
     ) {
-      setOpenCommaShortcutError("conflict");
+      setOpenTildeShortcutError("conflict");
       return;
     }
-    setOpenCommaShortcutPending(true);
-    setOpenCommaShortcutError(undefined);
+    setOpenTildeShortcutPending(true);
+    setOpenTildeShortcutError(undefined);
     try {
       await clientSettings.update(
-        { openCommaShortcut: shortcut },
+        { openTildeShortcut: shortcut },
         { throwOnError: true }
       );
     } catch {
-      setOpenCommaShortcutError("registration");
+      setOpenTildeShortcutError("registration");
     } finally {
-      setOpenCommaShortcutPending(false);
+      setOpenTildeShortcutPending(false);
     }
   };
   const [quickChatShortcutError, setQuickChatShortcutError] = useState<
@@ -490,7 +490,7 @@ export function AppSettingsRoute({
     const chord = "tap" in shortcut ? null : shortcut;
     if (
       findAppShortcutConflictForGlobalShortcut(appShortcutBindings, chord) ||
-      sameGlobalShortcut(chord, clientSettings.settings.openCommaShortcut)
+      sameGlobalShortcut(chord, clientSettings.settings.openTildeShortcut)
     ) {
       setQuickChatShortcutError("conflict");
       return;
@@ -544,7 +544,7 @@ export function AppSettingsRoute({
     update: updateAppPreferences,
     openLoginItemsSettings,
     openNotificationSettings,
-  } = useCommaAppPreferences();
+  } = useTildeAppPreferences();
   const airDropName = useAirDropNameSetting({
     pending: appPreferencesPending,
     preferences: appPreferences,
@@ -601,7 +601,7 @@ export function AppSettingsRoute({
     try {
       const popup = await openNativePlatformExternalUrlFromUserAction(async () => {
         const attempt = await call("telegram.connect", {
-          environment: getActiveCommaConfig().channel,
+          environment: getActiveTildeConfig().channel,
         });
         return attempt.authorizationUrl;
       });
@@ -657,7 +657,7 @@ export function AppSettingsRoute({
   // connection, and schedule or auto-enable changes name no source at all, so
   // a Settings tab opened before discovery ran cannot re-apply stale flags.
   const saveRecommendationSettings = async (
-    patch: CommaRecommendationSettingsPatch
+    patch: TildeRecommendationSettingsPatch
   ) => {
     if (!recommendationWorkspaceId || recommendationsPending) return;
     setRecommendationsSaving(true);
@@ -694,9 +694,9 @@ export function AppSettingsRoute({
 
   // The schedule runs in the timezone of the device the member sets it on.
   const recommendationSchedulePatch = (
-    settings: CommaRecommendationEnvelope["settings"],
-    schedule: Partial<CommaRecommendationEnvelope["settings"]["schedule"]>
-  ): CommaRecommendationSettingsPatch => ({
+    settings: TildeRecommendationEnvelope["settings"],
+    schedule: Partial<TildeRecommendationEnvelope["settings"]["schedule"]>
+  ): TildeRecommendationSettingsPatch => ({
     autoEnableNewSources: settings.autoEnableNewSources,
     schedule: { ...settings.schedule, ...schedule, timezone: deviceTimeZone() },
   });
@@ -732,7 +732,7 @@ export function AppSettingsRoute({
 
   // The language belongs to the account, so every device and server-written
   // text follow it. This device switches once the account has it.
-  const saveLocale = async (next: CommaLocale) => {
+  const saveLocale = async (next: TildeLocale) => {
     if (next === locale) return;
     try {
       await call("profile.update", { locale: next });
@@ -860,7 +860,7 @@ export function AppSettingsRoute({
     setNameError(undefined);
     setNameDialogOpen(false);
   };
-  // The OS decides whether Comma may notify at all. When it says no, the master
+  // The OS decides whether Tilde may notify at all. When it says no, the master
   // switch still reads as off and stays interactive: turning it on opens a
   // dialog that jumps to System Settings. The stored choice is kept for when
   // the OS allows it again. An OS that has not asked the user yet
@@ -898,7 +898,7 @@ export function AppSettingsRoute({
   };
   // macOS runs the sleep guard only after the user allows it once in Login
   // Items. Until then the choice waits: the switch reads off, turning it on
-  // explains where to allow Comma, and Main's readback when a window regains
+  // explains where to allow Tilde, and Main's readback when a window regains
   // focus turns it on. Cancelling withdraws the choice, so a later approval
   // does not keep the Mac awake without the user asking again.
   const keepAwakeStatus = appPreferences?.keepAwakeWhenLidClosedStatus;
@@ -1259,7 +1259,7 @@ export function AppSettingsRoute({
                             },
                           },
                         },
-                        // Named only while nearby devices can see Comma.
+                        // Named only while nearby devices can see Tilde.
                         ...(appPreferences?.showInAirDrop ? [airDropName.item] : []),
                       ],
                     },
@@ -1645,14 +1645,14 @@ export function AppSettingsRoute({
                 disabled={appShortcutsAreDefault}
                 hierarchy="secondary-gray"
                 onPress={() => {
-                  const openCommaConflict = electronRuntime
+                  const openTildeConflict = electronRuntime
                     ? findAppShortcutConflictForGlobalShortcut(
                         defaultAppShortcutBindings,
-                        clientSettings.settings.openCommaShortcut
+                        clientSettings.settings.openTildeShortcut
                       )
                     : undefined;
-                  if (openCommaConflict) {
-                    setShortcutConflicts({ [openCommaConflict]: true });
+                  if (openTildeConflict) {
+                    setShortcutConflicts({ [openTildeConflict]: true });
                     return;
                   }
                   setShortcutConflicts({});
@@ -1688,11 +1688,11 @@ export function AppSettingsRoute({
                           }
                         : {}),
                       onChange: (binding: AppKeybinding) => {
-                        const conflictsWithOpenComma =
+                        const conflictsWithOpenTilde =
                           electronRuntime &&
                           (appBindingConflictsWithGlobalShortcut(
                             binding,
-                            clientSettings.settings.openCommaShortcut
+                            clientSettings.settings.openTildeShortcut
                           ) ||
                             appBindingConflictsWithGlobalShortcut(
                               binding,
@@ -1700,7 +1700,7 @@ export function AppSettingsRoute({
                             ));
                         if (
                           conflictFor(definition.id, binding) ||
-                          conflictsWithOpenComma
+                          conflictsWithOpenTilde
                         ) {
                           setShortcutConflicts({ [definition.id]: true });
                           return;
@@ -1717,26 +1717,26 @@ export function AppSettingsRoute({
                 title: m.settings_commands(),
                 items: [
                   {
-                    id: "keyboard.open-comma",
-                    title: m.settings_open_comma(),
-                    description: m.settings_open_comma_description(),
+                    id: "keyboard.open-tilde",
+                    title: m.settings_open_tilde(),
+                    description: m.settings_open_tilde_description(),
                     keywords: ["hotkey", "shortcut", "快捷键"],
                     ...(electronRuntime
                       ? {
                           control: {
                             type: "shortcut" as const,
-                            value: clientSettings.settings.openCommaShortcut,
-                            disabled: openCommaShortcutPending,
+                            value: clientSettings.settings.openTildeShortcut,
+                            disabled: openTildeShortcutPending,
                             recordingLabel: m.settings_press_shortcut(),
-                            onClear: () => setOpenCommaShortcut(null),
-                            onChange: setOpenCommaShortcut,
-                            ...(openCommaShortcutError ||
-                            appPreferences?.openCommaShortcutStatus === "unavailable"
+                            onClear: () => setOpenTildeShortcut(null),
+                            onChange: setOpenTildeShortcut,
+                            ...(openTildeShortcutError ||
+                            appPreferences?.openTildeShortcutStatus === "unavailable"
                               ? {
                                   errorMessage:
-                                    openCommaShortcutError === "conflict"
+                                    openTildeShortcutError === "conflict"
                                       ? m.settings_shortcut_conflict()
-                                      : m.settings_open_comma_shortcut_registration_failed(),
+                                      : m.settings_open_tilde_shortcut_registration_failed(),
                                 }
                               : {}),
                           },
@@ -1787,7 +1787,7 @@ export function AppSettingsRoute({
                                   errorMessage:
                                     quickChatShortcutError === "conflict"
                                       ? m.settings_shortcut_conflict()
-                                      : m.settings_open_comma_shortcut_registration_failed(),
+                                      : m.settings_open_tilde_shortcut_registration_failed(),
                                 }
                               : {}),
                           },

@@ -4,7 +4,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
   alias SalixIM.Triage.{CanonicalJSON, ExpressionContext, IdentityContract}
 
   @origin_sha256 String.duplicate("c", 64)
-  @chain_schema "comma.slack-read-page-chain.v1"
+  @chain_schema "tilde.slack-read-page-chain.v1"
   @sha256 ~r/\A[0-9a-f]{64}\z/
   @raw_provider_id ~r/\b[ABCGTUW][A-Z0-9]{8,}\b/
   @raw_uuid ~r/\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i
@@ -68,7 +68,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
       |> hd()
       |> Map.put("source_mode", "clickhouse_etl")
       |> Map.put("endpoint_provenance", %{
-        "schema" => "comma.slack-clickhouse-etl-provenance.v1",
+        "schema" => "tilde.slack-clickhouse-etl-provenance.v1",
         "table" => "slack_messages",
         "message_ts_us" => 200_001_000,
         "observed_version" => 400_002_000,
@@ -117,11 +117,11 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     raw_bundle =
       legacy_bundle
-      |> Map.put("schema", "comma.triage-private-source-bundle.v5")
+      |> Map.put("schema", "tilde.triage-private-source-bundle.v5")
       |> Map.delete("slack_page")
       |> Map.put("sealed_events", [ch_event])
       |> Map.put("source_snapshot", %{
-        "schema" => "comma.triage-clickhouse-thread-snapshot.v1",
+        "schema" => "tilde.triage-clickhouse-thread-snapshot.v1",
         "complete" => true,
         "messages" => [private_message]
       })
@@ -167,7 +167,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     for version <- [6, 7] do
       bundle =
         raw_bundle
-        |> Map.put("schema", "comma.triage-private-source-bundle.v#{version}")
+        |> Map.put("schema", "tilde.triage-private-source-bundle.v#{version}")
         |> update_in(["raw_context"], &Map.delete(&1, "answered_recheck"))
 
       expected = Map.delete(expected_context, "answered_recheck")
@@ -182,7 +182,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
           bundle =
             bundle
-            |> put_in(["source_snapshot", "schema"], "comma.triage-clickhouse-thread-snapshot.v2")
+            |> put_in(["source_snapshot", "schema"], "tilde.triage-clickhouse-thread-snapshot.v2")
             |> put_in(
               ["source_snapshot", "messages", Access.at(0), "file_attachments"],
               catalogue
@@ -513,7 +513,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     legacy_bundle =
       raw_bundle
-      |> Map.put("schema", "comma.triage-private-source-bundle.v3")
+      |> Map.put("schema", "tilde.triage-private-source-bundle.v3")
       |> Map.put("source_observation", legacy_source_observation)
       |> put_in(
         ["slack_page", "messages"],
@@ -591,7 +591,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     source_observation = %{
-      "schema" => "comma.triage-source-observation.v1",
+      "schema" => "tilde.triage-source-observation.v1",
       "modules" =>
         [
           "Elixir.BridgeForTeams.TriageContext",
@@ -610,7 +610,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     raw_bundle = %{
-      "schema" => "comma.triage-private-source-bundle.v4",
+      "schema" => "tilde.triage-private-source-bundle.v4",
       "sealed_events" => [sealed_event()],
       "slack_page" => %{
         "messages" => [
@@ -649,7 +649,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     alias_map = %{
       "principals" => %{
-        "comma-agent://agt1_atlas_router" => "principal://run/self",
+        "tilde-agent://agt1_atlas_router" => "principal://run/self",
         human_ref => "principal://run/p001"
       },
       "provider_principals" => %{
@@ -810,7 +810,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     agent = %{
       "source_ref" => agent_ref,
-      "principal_ref" => "comma-agent://agt1_atlas_router",
+      "principal_ref" => "tilde-agent://agt1_atlas_router",
       "agent_id" => "agt1_atlas_router",
       "role" => "router",
       "display_name" => "BFT",
@@ -820,7 +820,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     {:ok, identity_revision} = IdentityContract.identity_revision_sha256(agent)
 
     identity = %{
-      "schema" => "comma.triage-identity-context.v1",
+      "schema" => "tilde.triage-identity-context.v1",
       "source_mode" => "historical_thread_reenactment",
       "self_agent" => Map.put(agent, "identity_revision_sha256", identity_revision),
       "self_endpoint" => %{
@@ -833,7 +833,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
         "bot_user_id" => "U_BFT",
         "bot_id" => "B_BFT",
         "display_aliases" => ["Zeta", "Alpha"],
-        "represents_principal_ref" => "comma-agent://agt1_atlas_router",
+        "represents_principal_ref" => "tilde-agent://agt1_atlas_router",
         "revision_sha256" => endpoint_revision,
         "revision_status" => "exact"
       },
@@ -858,7 +858,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
           "source_refs" => [message_ref]
         },
         %{
-          "principal_ref" => "comma-agent://agt1_atlas_router",
+          "principal_ref" => "tilde-agent://agt1_atlas_router",
           "provider_user_id" => "U_BFT",
           "message_source_ref" => message_ref,
           "selectors" => ["text_token"],
@@ -882,7 +882,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     endpoint_source = sources[get_in(raw_identity, ["self_endpoint", "source_ref"])]
 
     %{
-      "schema" => "comma.triage-identity-model-context.v1",
+      "schema" => "tilde.triage-identity-model-context.v1",
       "source_mode" => "historical_thread_reenactment",
       "self_agent" => %{
         "principal_ref" => "principal://run/self",
@@ -990,7 +990,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
         "thread_ts" => "200.001"
       },
       "endpoint_provenance" => %{
-        "schema" => "comma.slack-endpoint-provenance.v1",
+        "schema" => "tilde.slack-endpoint-provenance.v1",
         "captured_at_ms" => 1_780_000_000_000,
         "callback_api_app_id" => "A_BFT",
         "fast_path_bot_user_id" => "U_BFT",
@@ -1050,12 +1050,12 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     {:ok, policy_bytes} =
       CanonicalJSON.encode(%{
-        "schema" => "comma.triage-identity-projection-policy.v1",
+        "schema" => "tilde.triage-identity-projection-policy.v1",
         "target" => "provider_safe_context"
       })
 
     %{
-      "schema" => "comma.triage-private-projection-control.v1",
+      "schema" => "tilde.triage-private-projection-control.v1",
       "raw_source_bundle_bytes" => raw_bundle_bytes,
       "raw_source_bundle_sha256" => CanonicalJSON.sha256(raw_bundle_bytes),
       "raw_context_sha256" => CanonicalJSON.sha256(raw_context_bytes),
@@ -1083,7 +1083,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     chain_receipt =
       transport_result["receipt"]
-      |> Map.put("schema", "comma.slack-read-receipt-chain.v1")
+      |> Map.put("schema", "tilde.slack-read-receipt-chain.v1")
       |> Map.put("page_budget", 14)
       |> Map.put("canonical_page_chain_sha256", CanonicalJSON.sha256(chain_bytes))
       |> Map.put("rejection", nil)
@@ -1091,7 +1091,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
 
     chain_result =
       transport_result
-      |> Map.put("schema", "comma.triage-identity-transport-result.v2")
+      |> Map.put("schema", "tilde.triage-identity-transport-result.v2")
       |> Map.put("receipt", chain_receipt)
       |> Map.put("canonical_page_chain_bytes", chain_bytes)
       |> Map.put("canonical_page_chain_sha256", CanonicalJSON.sha256(chain_bytes))
@@ -1124,7 +1124,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     {:ok, classified_bytes} = CanonicalJSON.encode(classified_messages)
 
     claim = %{
-      "schema" => "comma.triage-identity-observation-claim.v1",
+      "schema" => "tilde.triage-identity-observation-claim.v1",
       "identity_profile_sha256" => CanonicalJSON.sha256(profile_bytes),
       "request_selector_sha256" => CanonicalJSON.sha256(selector_bytes),
       "slack_api_origin_sha256" => origin_sha256,
@@ -1132,7 +1132,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     receipt = %{
-      "schema" => "comma.slack-read-receipt.v1",
+      "schema" => "tilde.slack-read-receipt.v1",
       "operation" => "conversations.replies",
       "method" => "GET",
       "request_selector_sha256" => claim["request_selector_sha256"],
@@ -1150,7 +1150,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     transport_result = %{
-      "schema" => "comma.triage-identity-transport-result.v1",
+      "schema" => "tilde.triage-identity-transport-result.v1",
       "kind" => "success",
       "receipt" => receipt,
       "canonical_page_bytes" => page_bytes,
@@ -1160,7 +1160,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     winning_source_anchor = %{
-      "schema" => "comma.triage-winning-source-anchor.v1",
+      "schema" => "tilde.triage-winning-source-anchor.v1",
       "generation" => SalixStore.ULID.generate(),
       "source_mode" => "historical_thread_reenactment",
       "sealed_events" => raw_bundle["sealed_events"],
@@ -1176,7 +1176,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     {:ok, endpoint_revision} = IdentityContract.endpoint_revision_sha256(connect)
 
     %{
-      "schema" => "comma.triage-identity-selector.v1",
+      "schema" => "tilde.triage-identity-selector.v1",
       "provider" => connect["provider"],
       "operation" => "conversations.replies",
       "tenant_id" => connect["tenant_id"],
@@ -1205,7 +1205,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
   defp identity_profile_v2(raw_bundle, origin_sha256) do
     raw_bundle
     |> identity_profile(origin_sha256)
-    |> Map.put("schema", "comma.triage-identity-selector.v2")
+    |> Map.put("schema", "tilde.triage-identity-selector.v2")
     |> Map.put("operation", "clickhouse.thread_current")
     |> Map.delete("slack_api_origin_sha256")
     |> Map.put("source_origin_sha256", origin_sha256)
@@ -1220,7 +1220,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     snapshot_sha256 = CanonicalJSON.sha256(snapshot_bytes)
 
     claim = %{
-      "schema" => "comma.triage-source-observation-claim.v2",
+      "schema" => "tilde.triage-source-observation-claim.v2",
       "identity_profile_sha256" => CanonicalJSON.sha256(profile_bytes),
       "request_selector_sha256" => CanonicalJSON.sha256(selector_bytes),
       "source_origin_sha256" => source_origin_sha256,
@@ -1228,7 +1228,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     receipt = %{
-      "schema" => "comma.clickhouse-thread-read-receipt.v1",
+      "schema" => "tilde.clickhouse-thread-read-receipt.v1",
       "operation" => "clickhouse.thread_current",
       "request_selector_sha256" => claim["request_selector_sha256"],
       "source_origin_sha256" => source_origin_sha256,
@@ -1241,7 +1241,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     result = %{
-      "schema" => "comma.triage-source-read-result.v1",
+      "schema" => "tilde.triage-source-read-result.v1",
       "kind" => "success",
       "receipt" => receipt,
       "canonical_snapshot_bytes" => snapshot_bytes,
@@ -1251,7 +1251,7 @@ defmodule SalixIM.TriageIdentityProjectionRecomputeTest do
     }
 
     anchor = %{
-      "schema" => "comma.triage-winning-source-anchor.v1",
+      "schema" => "tilde.triage-winning-source-anchor.v1",
       "generation" => SalixStore.ULID.generate(),
       "source_mode" => "clickhouse_etl",
       "sealed_events" => raw_bundle["sealed_events"],

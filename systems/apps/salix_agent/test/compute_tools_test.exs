@@ -198,7 +198,7 @@ defmodule SalixAgent.ComputeToolsTest do
       elem(build_entry, 3).(
         %{
           "dockerfile_path" => "Dockerfile",
-          "image" => "comma/test:latest",
+          "image" => "tilde/test:latest",
           "context_base64" => "Y29udGV4dA=="
         },
         %{
@@ -254,7 +254,7 @@ defmodule SalixAgent.ComputeToolsTest do
                    elem(build_entry, 3).(
                      %{
                        "dockerfile_path" => "Dockerfile",
-                       "image" => "comma/test:blocked",
+                       "image" => "tilde/test:blocked",
                        "context_base64" => "Y29udGV4dA=="
                      },
                      %{

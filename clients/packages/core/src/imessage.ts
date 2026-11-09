@@ -5,18 +5,18 @@
 //
 // Bounds, per workspace whose topic is live: one change at a time; one read at a time; a failed read stops the reads
 // until the person refreshes.
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
-import { imessageIntegrationSchema } from "./comma/schemas.ts";
+import { imessageIntegrationSchema } from "./tilde/schemas.ts";
 import type { IMessageIntegration, IMessageValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
 const CHECK_EVERY_MS = 3_000;
 
 const imessagePath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/imessage`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/imessage`;
 
 const params = {
   string(raw: unknown, name: string, max = 254): string {

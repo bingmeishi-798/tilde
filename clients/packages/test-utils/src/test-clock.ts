@@ -4,7 +4,7 @@ import { testEpoch } from "./test-epoch";
 
 export { testEpoch };
 
-type SharedClock = { commaTestClock?: { installed: boolean } };
+type SharedClock = { tildeTestClock?: { installed: boolean } };
 
 /**
  * Every jsdom test runs on one fake clock: timers, `Date`, `performance.now()`
@@ -20,9 +20,9 @@ type SharedClock = { commaTestClock?: { installed: boolean } };
  */
 export function installTestClock() {
   const shared = globalThis as SharedClock;
-  if (shared.commaTestClock?.installed) return;
+  if (shared.tildeTestClock?.installed) return;
   vi.useFakeTimers({ now: testEpoch });
-  shared.commaTestClock = { installed: true };
+  shared.tildeTestClock = { installed: true };
   // Testing-library steps a fake clock while it waits when it sees `jest`.
   (globalThis as { jest?: unknown }).jest = {
     advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),

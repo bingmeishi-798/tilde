@@ -4,7 +4,7 @@ defmodule SalixAgent.WorkerTaskFailureReport do
 
   The kernel's runtime failure notice (`Session.Loop.guardNotice`) answers only
   a human source: its reply targets (`RoundQuery.replyTargets`) cover a person
-  in a Comma chat or an IM provider. A Worker whose input is a Task message
+  in a Tilde chat or an IM provider. A Worker whose input is a Task message
   from its Router therefore stopped silently after a final model failure or a
   guard park. On staging on 2026-10-08 the Worker "Atlas" stopped this way six
   times, and its Router saw the failures only when it read the Task.

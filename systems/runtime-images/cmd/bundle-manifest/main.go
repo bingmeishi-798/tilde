@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/bundlemanifest"
-	"github.com/AFK-surf/comma/systems/runtime-images/internal/runtimeinputs"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/bundlemanifest"
+	"github.com/AFK-local/tilde/systems/runtime-images/internal/runtimeinputs"
 )
 
 type imageFlags map[string]string
@@ -32,7 +32,7 @@ func main() {
 	var output string
 	var inputsPath string
 	images := imageFlags{}
-	flag.StringVar(&revision, "revision", "", "Comma Server source revision (provenance only)")
+	flag.StringVar(&revision, "revision", "", "Tilde Server source revision (provenance only)")
 	flag.StringVar(&inputsPath, "inputs", "", "per-class runtime input digest manifest")
 	flag.StringVar(&output, "output", "", "output manifest path")
 	flag.Var(images, "image", "OCI archive as class=path (repeat for shell, meeting, station)")

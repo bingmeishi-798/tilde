@@ -39,7 +39,7 @@ export function layoutInspectorSourcePlugin(
   let sourceRoot = options.root ? resolve(options.root) : undefined;
 
   return {
-    name: "comma-layout-inspector-source",
+    name: "tilde-layout-inspector-source",
     enforce: "pre",
     configResolved(config: ResolvedConfig) {
       enabled ??= config.mode !== "production";

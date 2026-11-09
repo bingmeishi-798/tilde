@@ -75,8 +75,8 @@ export function useTurnReveal({
       );
       if (!message) return false;
       const body =
-        message.querySelector<HTMLElement>(".comma-chat-assistant-response-body") ??
-        message.querySelector<HTMLElement>(".comma-chat-user-bubble") ??
+        message.querySelector<HTMLElement>(".tilde-chat-assistant-response-body") ??
+        message.querySelector<HTMLElement>(".tilde-chat-user-bubble") ??
         message;
       return revealElement(
         message,
@@ -185,7 +185,7 @@ export function useTurnReveal({
     );
     // Keep any reply preview above the target outside its highlight.
     const revealed =
-      announcing?.querySelector<HTMLElement>(".comma-chat-assistant-response-body") ??
+      announcing?.querySelector<HTMLElement>(".tilde-chat-assistant-response-body") ??
       announcing;
     if (!revealed) return;
     revealed.removeAttribute("data-reveal-highlight");

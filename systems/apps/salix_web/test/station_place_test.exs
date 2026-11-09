@@ -23,14 +23,14 @@ defmodule SalixWeb.StationPlaceTest do
             {:salix_web, :station_control_plane},
             {:salix_store, :station_members},
             {:salix_store, :stations},
-            {:comma_core, :stations}
+            {:tilde_core, :stations}
           ],
           do: {app, key, SystemsRuntime.fetch_env(app, key)}
 
-    SystemsRuntime.put_env(:salix_web, :station_control_plane, CommaWeb.Stations.CloudStation)
+    SystemsRuntime.put_env(:salix_web, :station_control_plane, TildeWeb.Stations.CloudStation)
     SystemsRuntime.put_env(:salix_store, :station_members, [Product])
     SystemsRuntime.put_env(:salix_store, :stations, kek: String.duplicate("p", 32))
-    SystemsRuntime.put_env(:comma_core, :stations, origin: "http://localhost")
+    SystemsRuntime.put_env(:tilde_core, :stations, origin: "http://localhost")
 
     on_exit(fn ->
       Enum.each(previous, fn
@@ -130,9 +130,9 @@ defmodule SalixWeb.StationPlaceTest do
     assert {:ok, _station} = Stations.active_station(previous)
     assert {:error, :station_removed} = Stations.active_station(next)
     assert {:ok, %{"station_id" => ^previous}} = Compute.group_workload(f.group)
-    refute_received {:comma_station, :removed}
-    refute_received {:comma_station, :changed}
-    refute_received {:comma_station_ws, :roster}
+    refute_received {:tilde_station, :removed}
+    refute_received {:tilde_station, :changed}
+    refute_received {:tilde_station_ws, :roster}
     refute_received {:placed, _}
   end
 
@@ -224,7 +224,7 @@ defmodule SalixWeb.StationPlaceTest do
 
   defp admit!(f, station) do
     assert {:ok, _place} =
-             Comma.Stations.admit_cloud_station(
+             Tilde.Stations.admit_cloud_station(
                f.tenant,
                f.group,
                station,

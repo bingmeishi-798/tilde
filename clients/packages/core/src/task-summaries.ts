@@ -9,11 +9,11 @@
 //
 // Bounds: at most 1,000 Tasks per account, none evicted (a Task beyond them shows what its reference says); one
 // summary request at a time, at most 50 Tasks of one Group each.
-import { taskStatusBucket, taskStatusFailed } from "@comma/i18n";
-import { type Topic, type Value, type Watch } from "@comma/core-kernel";
+import { taskStatusBucket, taskStatusFailed } from "@tilde/i18n";
+import { type Topic, type Value, type Watch } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import { route } from "./api.ts";
-import { taskPageSchema, taskSummarySchema } from "./comma/schemas.ts";
+import { taskPageSchema, taskSummarySchema } from "./tilde/schemas.ts";
 import type {
   ProductInboxItem,
   ProductInboxListResult,
@@ -80,7 +80,7 @@ export class TaskSummaries {
   /** The list in focus by group and conversation, while it holds. */
   #projected: Map<string, ProductInboxItem> | null = null;
   #accountKey: string | null = null;
-  /** Tasks Comma's server does not keep: their facts are read where they are kept, never asked of it. */
+  /** Tasks Tilde's server does not keep: their facts are read where they are kept, never asked of it. */
   hosted: HostedTasks | undefined;
 
   constructor(ctx: Ctx) {
@@ -247,7 +247,7 @@ export class TaskSummaries {
             ctx.api.request(
               account,
               "GET",
-              `${route`/v1/comma/groups/${group}/task-summaries`}?ids=${encodeURIComponent(ids.join(","))}`,
+              `${route`/v1/tilde/groups/${group}/task-summaries`}?ids=${encodeURIComponent(ids.join(","))}`,
               taskPageSchema(taskSummarySchema)
             )
           ),
@@ -289,7 +289,7 @@ export class TaskSummaries {
       : cached;
   }
 
-  /** A Task Comma's server does not keep, as where it is kept says it. */
+  /** A Task Tilde's server does not keep, as where it is kept says it. */
   #hosted(group: string, id: string): TaskSummary | null {
     const account = this.#ctx.session.current();
     return account && this.hosted?.owns(id)
@@ -297,7 +297,7 @@ export class TaskSummaries {
       : null;
   }
 
-  /** The Tasks Comma's server does not keep changed: the topics that show one compute again. */
+  /** The Tasks Tilde's server does not keep changed: the topics that show one compute again. */
   hostedChanged(): void {
     const hosted = this.hosted;
     if (!hosted) return;

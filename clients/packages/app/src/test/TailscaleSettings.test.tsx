@@ -1,7 +1,7 @@
-import type { TailnetStatus, TailnetValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import type { TailnetStatus, TailnetValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { jsonResponse, WebSettings } from "./settingsHarness";
@@ -38,7 +38,7 @@ function status(extra: Partial<TailnetStatus> = {}): TailnetStatus {
     key_expiry: null,
     error: null,
     settings: {
-      tags: ["tag:comma-agent"],
+      tags: ["tag:tilde-agent"],
       accept_routes: false,
       expected_tailnet: null,
     },
@@ -95,7 +95,7 @@ it("connects with the typed settings, shows the login link while waiting, then t
   await t.user.clear(await screen.findByRole("textbox", { name: "Tags" }));
   await t.user.type(
     screen.getByRole("textbox", { name: "Tags" }),
-    "tag:comma-agent, tag:ops"
+    "tag:tilde-agent, tag:ops"
   );
   await t.user.type(
     screen.getByRole("textbox", { name: "Tailnet name (optional)" }),
@@ -109,7 +109,7 @@ it("connects with the typed settings, shows the login link while waiting, then t
     expect(t.named("tailnet.connect")).toEqual([
       {
         workspace: workspaceId,
-        tags: ["tag:comma-agent", "tag:ops"],
+        tags: ["tag:tilde-agent", "tag:ops"],
         accept_routes: true,
         expected_tailnet: "acme.com",
       },
@@ -143,7 +143,7 @@ it("connects with the typed settings, shows the login link while waiting, then t
           enabled: true,
           state: "running",
           tailnet: "acme.com",
-          node_name: "comma-ws.tail1234.ts.net",
+          node_name: "tilde-ws.tail1234.ts.net",
         }),
         [
           {

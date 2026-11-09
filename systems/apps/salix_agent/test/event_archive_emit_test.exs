@@ -77,7 +77,7 @@ defmodule SalixAgent.EventArchiveEmitTest do
 
     test "a real billing context is read under the names it actually uses" do
       # The unprefixed keys above are not what any producer in this system
-      # writes. `SalixIm.AgentDeliveryPayload`, `Comma.Conversations`,
+      # writes. `SalixIm.AgentDeliveryPayload`, `Tilde.Conversations`,
       # `SalixMeet.Runtime` and BridgeForTeams all emit the `salix_`-prefixed
       # form, so reading only the unprefixed names left these fields empty on
       # every path that HAD a billing context.

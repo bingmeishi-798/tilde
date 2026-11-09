@@ -1,6 +1,6 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useState } from "react";
 import { BftApiError, type BftInstallCommand, type BftRunnerOnboarding } from "./api";
 import { CodeBlock, CopyButton, DialogError, writeErrorMessage } from "./dialogs";

@@ -1,5 +1,5 @@
-import { CheckIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+import { CheckIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import type { ReactNode } from "react";
 import "./agent-card.css";
 
@@ -23,7 +23,7 @@ export function AgentCard({
   return (
     <section
       aria-labelledby={titleId}
-      className="comma-agent-card"
+      className="tilde-agent-card"
       data-state={state}
       data-testid={testId}
     >
@@ -45,16 +45,16 @@ export function AgentCardHead({
   reason?: ReactNode;
 }) {
   return (
-    <div className="comma-agent-card-head" data-mark={mark ? "" : undefined}>
+    <div className="tilde-agent-card-head" data-mark={mark ? "" : undefined}>
       {mark ? (
-        <span aria-hidden="true" className="comma-agent-card-mark">
+        <span aria-hidden="true" className="tilde-agent-card-mark">
           {mark}
         </span>
       ) : null}
-      <p className="comma-agent-card-title" id={titleId}>
+      <p className="tilde-agent-card-title" id={titleId}>
         {title}
       </p>
-      {reason ? <p className="comma-agent-card-reason">{reason}</p> : null}
+      {reason ? <p className="tilde-agent-card-reason">{reason}</p> : null}
     </div>
   );
 }
@@ -68,9 +68,9 @@ export function AgentCardFoot({
   actions: ReactNode;
 }) {
   return (
-    <div className="comma-agent-card-foot">
-      <span className="comma-agent-card-hint">{lead}</span>
-      <span className="comma-agent-card-actions">{actions}</span>
+    <div className="tilde-agent-card-foot">
+      <span className="tilde-agent-card-hint">{lead}</span>
+      <span className="tilde-agent-card-actions">{actions}</span>
     </div>
   );
 }
@@ -94,15 +94,15 @@ export function AgentReceipt({
   testId?: string;
 }) {
   return (
-    <section aria-label={label} className="comma-agent-receipt" data-testid={testId}>
-      <span className={cx("comma-agent-receipt-icon", muted && "is-muted")}>
+    <section aria-label={label} className="tilde-agent-receipt" data-testid={testId}>
+      <span className={cx("tilde-agent-receipt-icon", muted && "is-muted")}>
         {icon ?? <CheckIcon aria-hidden="true" />}
       </span>
-      <span className="comma-agent-receipt-text">
-        <span className="comma-agent-receipt-prompt">{about}</span>
-        <span className={cx("comma-agent-receipt-answer", muted && "is-muted")}>
+      <span className="tilde-agent-receipt-text">
+        <span className="tilde-agent-receipt-prompt">{about}</span>
+        <span className={cx("tilde-agent-receipt-answer", muted && "is-muted")}>
           {outcome}
-          {note ? <span className="comma-agent-receipt-note"> · {note}</span> : null}
+          {note ? <span className="tilde-agent-receipt-note"> · {note}</span> : null}
         </span>
       </span>
     </section>

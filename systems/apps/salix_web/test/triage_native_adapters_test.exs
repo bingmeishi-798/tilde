@@ -59,7 +59,7 @@ defmodule Salix.Bindings.TriageNativeEvaluatorTest do
     {:ok, {_ip, port}} = ThousandIsland.listener_info(bandit)
 
     snapshot = %{
-      "schema" => "comma.triage-context-snapshot.v1",
+      "schema" => "tilde.triage-context-snapshot.v1",
       "source_authority" => %{
         "connect_id" => "imc-native-triage",
         "connect_generation" => "generation-7",
@@ -92,7 +92,7 @@ defmodule Salix.Bindings.TriageNativeEvaluatorTest do
      server: server,
      base_url: "http://127.0.0.1:#{port}",
      model_input: %{
-       "schema" => "comma.triage-model-input.v1",
+       "schema" => "tilde.triage-model-input.v1",
        "snapshot" => snapshot,
        "canonical_snapshot_bytes" => snapshot_bytes,
        "source_refs" => [

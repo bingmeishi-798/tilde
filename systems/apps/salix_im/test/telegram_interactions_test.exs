@@ -112,7 +112,7 @@ defmodule SalixIM.TelegramInteractionsTest do
       "group_id" => group,
       "connect_id" => "tg-interaction",
       "provider" => "telegram",
-      "managed_by" => "comma_product",
+      "managed_by" => "tilde_product",
       "managed_peer_id" => "123456",
       "status" => "connected",
       "bot_token" => "test-token",

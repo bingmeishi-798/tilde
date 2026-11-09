@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
 import { useState } from "react";
 import { type BftFeishuApp, type BftFeishuSection } from "./api";
 import { CodeBlock, CopyButton } from "./dialogs";

@@ -12,7 +12,7 @@ export type MarkdownDocumentFragment =
 
 export type MarkdownDocumentNodes = readonly MarkdownNode[];
 
-export const trustedInlineTag = "comma-inline";
+export const trustedInlineTag = "tilde-inline";
 const trustedInlineMarkerStart = "\uE000";
 const trustedInlineMarkerEnd = "\uE001";
 const trustedInlineMarkerPattern = /\uE000([0-9A-Za-z_-]+)\uE001/g;
@@ -70,7 +70,7 @@ function createTrustedInlineNode(key: string): MarkdownNode {
   validateTrustedInlineKey(key);
   const raw = `<${trustedInlineTag} data-key="${key}"></${trustedInlineTag}>`;
   return {
-    commaTrustedInline: true,
+    tildeTrustedInline: true,
     attrs: [["data-key", key]],
     autoClosed: false,
     children: [],
@@ -357,7 +357,7 @@ function isDocumentMarkdownNode(value: unknown): value is MarkdownNode {
 }
 
 function isTrustedInlineNode(node: MarkdownNode) {
-  return node.commaTrustedInline === true;
+  return node.tildeTrustedInline === true;
 }
 
 function markdownTextNode(content: string): MarkdownNode {

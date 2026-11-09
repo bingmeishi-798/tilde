@@ -30,13 +30,13 @@ import {
   type ChatReadGroupImageInput,
   type ChatRuntimeSnapshot,
   type ChatTarget,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import {
   baseLocale,
   messages as i18n,
   supportedLocales,
-  type CommaLocale,
-} from "@comma/i18n";
+  type TildeLocale,
+} from "@tilde/i18n";
 import {
   CoreError,
   type Call,
@@ -44,7 +44,7 @@ import {
   type ClientId,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Duration, Effect, Fiber } from "effect";
 
 /** The longest the core waits for a workspace being made before it asks again. */
@@ -53,7 +53,7 @@ import { z } from "zod";
 import type { ChatSessionIdentity } from "../contract.ts";
 import { readFile } from "../files.ts";
 import type { Ctx } from "../ctx.ts";
-import type { CommaConversation, CommaLocalFileRef } from "./api.ts";
+import type { TildeConversation, TildeLocalFileRef } from "./api.ts";
 import { coreChatEnv } from "./clock.ts";
 import {
   ChatCoordinator,
@@ -102,12 +102,12 @@ export type ChatAppended = {
 };
 
 /**
- * What a notice or an AirDrop offer calls `conversation`: Comma for Home chat, whose stored server title is not a name
+ * What a notice or an AirDrop offer calls `conversation`: Tilde for Home chat, whose stored server title is not a name
  * for the person; a Task keeps its own title, the product's name when it has none.
  */
 function conversationName(
-  conversation: Pick<CommaConversation, "kind" | "title"> | undefined,
-  locale: CommaLocale,
+  conversation: Pick<TildeConversation, "kind" | "title"> | undefined,
+  locale: TildeLocale,
   productName: string
 ): string {
   return conversation?.kind === "user_chat"
@@ -120,9 +120,9 @@ function conversationName(
  * words to show (`ChatMessage.notice`; files alone give no banner), titled by the conversation's name.
  */
 function noticesFor(
-  conversation: Pick<CommaConversation, "kind" | "title">,
+  conversation: Pick<TildeConversation, "kind" | "title">,
   messages: readonly ChatMessage[],
-  locale: CommaLocale,
+  locale: TildeLocale,
   productName: string
 ): ChatNotice[] {
   const title = conversationName(conversation, locale, productName);
@@ -173,7 +173,7 @@ const receivedItemSchema = z.discriminatedUnion("kind", [
 /** Local files a send committed, for Main to mark bound (`chatCommittedFiles`). */
 export type ChatCommittedFiles = {
   seq: number;
-  files: CommaLocalFileRef[];
+  files: TildeLocalFileRef[];
   committedAtMs: number | null;
 };
 
@@ -234,10 +234,10 @@ export class Chat {
   #coordinator: ChatCoordinator;
   /** The windows' views (`chatView`). */
   readonly #views: ChatViews;
-  /** The account's chat with Comma (`workspaceChat`). */
+  /** The account's chat with Tilde (`workspaceChat`). */
   readonly #workspaceChats: WorkspaceChats;
   readonly #store: ChatStore;
-  #locale: CommaLocale = baseLocale;
+  #locale: TildeLocale = baseLocale;
   readonly #deviceIds = new Map<string, string>();
   /** Each client's retained subscribers (by subscriber id), let go when it disconnects. */
   readonly #leases = new Map<
@@ -264,7 +264,7 @@ export class Chat {
   #accountKey: string | null = null;
 
   /** The language messages the core words are in (`chat.locale`). */
-  get locale(): CommaLocale {
+  get locale(): TildeLocale {
     return this.#locale;
   }
 
@@ -475,7 +475,7 @@ export class Chat {
     const title = conversationName(
       shown.conversation,
       this.#locale,
-      this.#ctx.host.desktop?.app.productName ?? "Comma"
+      this.#ctx.host.desktop?.app.productName ?? "Tilde"
     );
     if (input.files.some((file) => file.isDirectory))
       return { refused: "directory", title };
@@ -588,7 +588,7 @@ export class Chat {
           conversation,
           messages,
           this.#locale,
-          ctx.host.desktop?.app.productName ?? "Comma"
+          ctx.host.desktop?.app.productName ?? "Tilde"
         );
         if (notices.length === 0) return;
         const { workspaceId, groupId, conversationId } = target;
@@ -828,8 +828,8 @@ export class Chat {
         }
       ),
       /**
-       * A Task in Comma's cloud with `model`, its first message `text` and the files `uploads` names, listed as the
-       * composer lists them (`POST /v1/comma/workspaces/:ws/tasks`): the server makes it and shares the files into it
+       * A Task in Tilde's cloud with `model`, its first message `text` and the files `uploads` names, listed as the
+       * composer lists them (`POST /v1/tilde/workspaces/:ws/tasks`): the server makes it and shares the files into it
        * (`SalixIM.ModelMentionTask.start_from_window/5`), and answers the Task, which the window opens at once. Made
        * once under `key`: made again with it (a call that failed), it is the same Task. A refusal fails `refused`
        * with why, in the server's words.
@@ -856,7 +856,7 @@ export class Chat {
               ctx.api.request(
                 account,
                 "POST",
-                route`/v1/comma/workspaces/${i.workspaceId}/tasks`,
+                route`/v1/tilde/workspaces/${i.workspaceId}/tasks`,
                 z.object({ task_id: z.string(), group_id: z.string() }),
                 {
                   client_request_id: i.key,
@@ -876,7 +876,7 @@ export class Chat {
       /** The language messages the core words are in (the UI's, or Electron's Main's). */
       "chat.locale": sync(z.object({ locale: z.string() }), ({ locale }) => {
         if ((supportedLocales as readonly string[]).includes(locale))
-          this.#locale = locale as CommaLocale;
+          this.#locale = locale as TildeLocale;
         return null;
       }),
       /** This device's id in each workspace (Electron's connector), sent with each message. */
@@ -1089,7 +1089,7 @@ export class Chat {
   }
 
   /**
-   * The preview of image `index` of a message, read where its conversation keeps it (`files.read`: Comma's server, or
+   * The preview of image `index` of a message, read where its conversation keeps it (`files.read`: Tilde's server, or
    * the station of a Task one hosts) and drawn by the host as a workspace image's is.
    */
   #readMessageImage(

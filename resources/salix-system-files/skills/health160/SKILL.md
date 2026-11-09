@@ -6,7 +6,7 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
-91160 has no consumer API. Use the web site in the Comma in-app browser, where
+91160 has no consumer API. Use the web site in the Tilde in-app browser, where
 the user is logged in. It keeps medical and real-name data in the user's
 session and passes the site's JavaScript check.
 

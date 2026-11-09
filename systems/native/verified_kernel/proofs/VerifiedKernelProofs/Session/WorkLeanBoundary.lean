@@ -14,8 +14,8 @@ theorem NativeProductRun.conditional_safety
     {receipts : List ProductReceipt} {labels reports : List ProductLabel}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (run : NativeProductRun (framing := framing) codec roundtrip prior receipts labels)
     (externalCorrespondence : reports = labels) :
     (∀ earlier ∈ world :: past, ∀ key fact,
@@ -41,8 +41,8 @@ theorem NativeProductRun.external_input_conserved
     {receipts : List ProductReceipt} {labels : List ProductLabel}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (_run : NativeProductRun (framing := framing) codec roundtrip prior receipts labels)
     (inputs : List (Term × Term × Term))
     (externalCorrespondence : ∀ input ∈ inputs,
@@ -60,8 +60,8 @@ theorem NativeProductRun.refinement
     {receipts : List ProductReceipt} {labels reports : List ProductLabel}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (run : NativeProductRun (framing := framing) codec roundtrip prior receipts labels)
     (inputs : List (Term × Term × Term))
     (inputCorrespondence : ∀ input ∈ inputs,

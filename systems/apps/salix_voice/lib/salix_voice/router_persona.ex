@@ -3,7 +3,7 @@ defmodule SalixVoice.RouterPersona do
   A call that speaks as the Group's Router (docs/messaging-voice.md#router-calls).
 
   When the Group turned on Router calls, the voice model takes the Router's
-  identity instead of the fixed Comma voice: its name, its own instructions
+  identity instead of the fixed Tilde voice: its name, its own instructions
   (`router_system_prompt` without the shared prompt it may start with: the
   persona a person set or imported), its notes
   about the user (`/memory/semantic/user.md`) and the newest user and
@@ -37,7 +37,7 @@ defmodule SalixVoice.RouterPersona do
   # workspace starts as "Default workspace". The clients show the brand for a
   # Router nobody named (`routerDisplayName`); calls do the same.
   @default_prefix ~r/^Default workspace\s+/i
-  @brand "Comma"
+  @brand "Tilde"
 
   @type t :: %{
           name: String.t(),
@@ -105,7 +105,7 @@ defmodule SalixVoice.RouterPersona do
   def instructions(persona, base_rules) do
     [
       "You are #{persona.name}, the caller's own assistant, on a live voice call with them. " <>
-        "You are the same assistant they chat with in Comma, not an operator or a separate " <>
+        "You are the same assistant they chat with in Tilde, not an operator or a separate " <>
         "voice service: speak as #{persona.name} in the first person and keep your " <>
         "personality. When the request you delegate comes back, it is your own work; say it " <>
         "as yours. The history this session starts with is your recent conversation with " <>
@@ -126,7 +126,7 @@ defmodule SalixVoice.RouterPersona do
   end
 
   # The Router's own instructions without the shared prompt they may start
-  # with: editing them in Comma starts from the effective prompt
+  # with: editing them in Tilde starts from the effective prompt
   # (`ToolPolicy.system_prompt/2`), and imports append to it.
   defp own_instructions(agent) do
     own = present(agent["router_system_prompt"])

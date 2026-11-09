@@ -12,7 +12,7 @@ const WORKER_ROOT = new URL(
 const DEFAULT_TIMEOUT_MS = 10 * 60_000;
 
 export type VmProvider = "cloudflare";
-export type VmSurface = "bft" | "comma";
+export type VmSurface = "bft" | "tilde";
 
 export type RunVmLifecycleOptions = {
   timeoutMs?: number;
@@ -54,7 +54,7 @@ export async function runVmLifecycle(
         MIX_ENV: "test",
         BRIDGE_TEST_DB_PORT: String(pg.port),
         BILLING_TEST_DB_PORT: String(pg.port),
-        COMMA_TEST_DB_PORT: String(pg.port),
+        TILDE_TEST_DB_PORT: String(pg.port),
         SALIX_VM_E2E_SURFACE: surface,
         SALIX_VM_E2E_PROVIDER: provider,
         SALIX_VM_E2E_TIMEOUT_MS:
@@ -132,7 +132,7 @@ export async function startPostgres() {
 
   await createDatabase(name, "bridge_for_teams_test");
   await createDatabase(name, "billing_core_test");
-  await createDatabase(name, "comma_core_test");
+  await createDatabase(name, "tilde_core_test");
 
   return {
     port,

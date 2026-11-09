@@ -1,13 +1,13 @@
-import type { ChatViewValue } from "@comma/core/contract";
+import type { ChatViewValue } from "@tilde/core/contract";
 import {
   idleConversationChannelState,
   type ChatMessage,
   type ConversationChannelState,
-} from "@comma/core/chat";
-import { advance } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, fireEvent, render, screen, within } from "@comma/test-utils/render";
+} from "@tilde/core/chat";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -19,7 +19,7 @@ import { ChatProvider } from "../../ChatProvider";
 import { ConversationView } from "../ConversationView";
 import { useConversation } from "../useConversation";
 
-const session = { audience: "https://api.comma.test", sessionId: "session-user-1" };
+const session = { audience: "https://api.tilde.test", sessionId: "session-user-1" };
 const message: ChatMessage = {
   attachments: [],
   clientRequestId: "req_retry",

@@ -25,8 +25,8 @@ export function systemInfo(nowMs: number): Record<string, unknown> {
   return info;
 }
 
-/** Which Comma client started this device connector, from the runtime namespace it was given. */
+/** Which Tilde client started this device connector, from the runtime namespace it was given. */
 export function clientSource(runtimeNamespace: string): string {
-  return ({ "@comma-dev": "comma_dev", "@comma-staging": "comma_staging", "@comma": "comma" } as Record<string, string>)[runtimeNamespace] ?? "connector";
+  return ({ "@tilde-dev": "tilde_dev", "@tilde-staging": "tilde_staging", "@tilde": "tilde" } as Record<string, string>)[runtimeNamespace] ?? "connector";
 }
 

@@ -1,4 +1,4 @@
-import type { FilesSaveDownloadResult } from "@comma/native-bridge";
+import type { FilesSaveDownloadResult } from "@tilde/native-bridge";
 import { describe, expect, it } from "vitest";
 import { PartSaves } from "../modules/core/part-saves";
 

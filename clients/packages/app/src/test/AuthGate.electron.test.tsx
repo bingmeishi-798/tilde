@@ -7,13 +7,13 @@ import {
   type SessionLifecycleSnapshot,
   type SignedInSessionSnapshot,
   type SignedOutSessionSnapshot,
-} from "@comma/session-contract";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+} from "@tilde/session-contract";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import {
-  CommaAuthGate,
-  CommaSessionHostProvider,
+  TildeAuthGate,
+  TildeSessionHostProvider,
   createCoreSessionHostController,
 } from "../index";
 
@@ -128,14 +128,14 @@ describe("an Electron window on the core's session", () => {
     const t = electron(undefined);
     render(
       t.scripted.wrap(
-        <CommaSessionHostProvider controller={t.controller}>
-          <CommaAuthGate signedOutFallback={<p>Signed out</p>}>
+        <TildeSessionHostProvider controller={t.controller}>
+          <TildeAuthGate signedOutFallback={<p>Signed out</p>}>
             <p>Product</p>
-          </CommaAuthGate>
-        </CommaSessionHostProvider>
+          </TildeAuthGate>
+        </TildeSessionHostProvider>
       )
     );
-    expect(screen.queryByRole("heading", { name: "Comma can’t continue" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Tilde can’t continue" })).toBeNull();
     expect(screen.queryByText("Signed out")).toBeNull();
     t.send(signedOutSnapshot());
     expect(await screen.findByText("Signed out")).toBeVisible();

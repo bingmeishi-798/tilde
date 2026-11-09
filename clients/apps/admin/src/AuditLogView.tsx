@@ -1,9 +1,9 @@
-import { Button } from "@comma/ui/components/Button";
-import { ChevronRightSmallIcon, SearchIcon } from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { Tooltip } from "@comma/ui/components/tooltip";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronRightSmallIcon, SearchIcon } from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import type { ReactNode } from "react";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
 import type { AdminAuditEvent } from "./adminApi";
@@ -19,7 +19,7 @@ import {
   formatEpoch,
 } from "./adminUi";
 import type { AuditLogList, AuditLogModel, AuditLogState } from "./AuditLogModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export function AuditLogView({ model }: { model: AuditLogModel }) {
   const run = useAdminCommand();
@@ -343,8 +343,8 @@ function AuditLogContent({
                   <div className="admin-primary-cell admin-audit-identity-cell">
                     <strong>{actorLabel(event)}</strong>
                     <span>
-                      {event.actor.type === "comma_user"
-                        ? messages.admin_comma_user()
+                      {event.actor.type === "tilde_user"
+                        ? messages.admin_tilde_user()
                         : messages.admin_ops()}
                     </span>
                   </div>
@@ -498,7 +498,7 @@ function actorLabel(event: AdminAuditEvent): string {
     event.actor.email ??
     (event.actor.type === "ops"
       ? messages.admin_deployment_ops()
-      : messages.admin_comma_user())
+      : messages.admin_tilde_user())
   );
 }
 

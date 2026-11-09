@@ -15,21 +15,21 @@ import {
 
 describe("isolated Salix development sandbox", () => {
   it("derives stable, distinct project identities and port pairs per worktree", () => {
-    const first = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-a/Comma" });
-    const repeated = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-a/Comma" });
-    const second = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-b/Comma" });
+    const first = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-a/Tilde" });
+    const repeated = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-a/Tilde" });
+    const second = deriveSandbox({ repoRoot: "/tmp/worktrees/feature-b/Tilde" });
 
     assert.deepEqual(first, repeated);
     assert.notEqual(first.project, second.project);
     assert.notEqual(first.httpPort, second.httpPort);
     assert.notEqual(first.transferPort, second.transferPort);
-    assert.match(first.project, /^comma-salix-feature-a-comma-[a-f0-9]{6}$/);
-    assert.notEqual(first.project, "comma-salix-local");
+    assert.match(first.project, /^tilde-salix-feature-a-tilde-[a-f0-9]{6}$/);
+    assert.notEqual(first.project, "tilde-salix-local");
   });
 
   it("honors explicit names and ports while rejecting invalid input", () => {
     const sandbox = deriveSandbox({
-      repoRoot: "/tmp/worktrees/Comma",
+      repoRoot: "/tmp/worktrees/Tilde",
       env: {
         SALIX_DEV_ID: "Router Memory",
         SALIX_DEV_HTTP_PORT: "25001",
@@ -43,7 +43,7 @@ describe("isolated Salix development sandbox", () => {
     assert.throws(
       () =>
         deriveSandbox({
-          repoRoot: "/tmp/worktrees/Comma",
+          repoRoot: "/tmp/worktrees/Tilde",
           env: { SALIX_DEV_HTTP_PORT: "70000" },
         }),
       /SALIX_DEV_HTTP_PORT/,
@@ -53,7 +53,7 @@ describe("isolated Salix development sandbox", () => {
 
   it("keeps dependencies on their Compose DNS names and advertises mapped transfer port", () => {
     const sandbox = deriveSandbox({
-      repoRoot: "/tmp/worktrees/Comma",
+      repoRoot: "/tmp/worktrees/Tilde",
       env: { SALIX_DEV_HTTP_PORT: "25002", SALIX_DEV_TRANSFER_PORT: "45002" },
     });
     const config = renderConfig(sandbox);

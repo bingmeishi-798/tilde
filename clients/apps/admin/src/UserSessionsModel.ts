@@ -9,7 +9,7 @@ import {
   type AdminUser,
 } from "./adminApi";
 import { makeConfirmation, makeFailures, type Confirmation } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 const sessionPageSize = 20;
 
@@ -71,17 +71,17 @@ export function sessionDeviceLabel(session: AdminSession) {
     case "web":
       return messages.admin_device_web();
     case "electron":
-      return "Comma Desktop";
+      return "Tilde Desktop";
     case "android":
-      return "Comma Android app";
+      return "Tilde Android app";
     case "ios":
-      return "Comma on iPhone";
+      return "Tilde on iPhone";
     case "watch":
-      return "Comma on Apple Watch";
+      return "Tilde on Apple Watch";
     case "api":
       return messages.admin_device_api();
     case "ssh":
-      return "Comma SSH";
+      return "Tilde SSH";
     default:
       return messages.admin_device_unknown();
   }

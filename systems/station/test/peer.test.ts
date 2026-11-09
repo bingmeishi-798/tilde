@@ -67,13 +67,13 @@ test("a peer is dialed where the control plane last said it is; one that said no
       station: source.id(),
       peers: [
         // What is not a URL or an `ip:port` is left out: it would fail the whole dial.
-        { id: moved.id(), home_relay: "https://relay2.comma.test/", addrs: ["192.168.1.5:4770", "[fe80::1%3]:4770", "nowhere", 7] },
+        { id: moved.id(), home_relay: "https://relay2.tilde.test/", addrs: ["192.168.1.5:4770", "[fe80::1%3]:4770", "nowhere", 7] },
         { id: old.id(), home_relay: "not a url" },
       ],
     },
     peersCurrent: true,
     removed: () => false,
-    relays: () => ["https://relay.comma.test/"],
+    relays: () => ["https://relay.tilde.test/"],
   };
   const served: any = { handle: async () => "ok" };
   for (const [endpoint, id] of [[moved, moved.id()], [old, old.id()]] as const) {
@@ -87,10 +87,10 @@ test("a peer is dialed where the control plane last said it is; one that said no
     assert.equal(await call(moved.id(), "ws", { method: "describe" }), "ok");
     assert.equal(await call(old.id(), "ws", { method: "describe" }), "ok");
     assert.deepEqual(mesh.dials, [
-      { id: moved.id(), relays: ["https://relay2.comma.test/", "https://relay.comma.test/"], ips: ["192.168.1.5:4770", "[fe80::1%3]:4770"], salix: true },
-      { id: old.id(), relays: ["https://relay.comma.test/"], salix: true },
+      { id: moved.id(), relays: ["https://relay2.tilde.test/", "https://relay.tilde.test/"], ips: ["192.168.1.5:4770", "[fe80::1%3]:4770"], salix: true },
+      { id: old.id(), relays: ["https://relay.tilde.test/"], salix: true },
     ]);
-    assert.deepEqual(peerAddr(cloud, "ab".repeat(32)), { id: "ab".repeat(32), relays: ["https://relay.comma.test/"], salix: true });
+    assert.deepEqual(peerAddr(cloud, "ab".repeat(32)), { id: "ab".repeat(32), relays: ["https://relay.tilde.test/"], salix: true });
   } finally {
     await Promise.all([source.close(), moved.close(), old.close()]);
   }

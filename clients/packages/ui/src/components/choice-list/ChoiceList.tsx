@@ -68,7 +68,7 @@ export function ChoiceList({
   return (
     <div
       aria-labelledby={labelledBy}
-      className={cx("comma-choice-list", className)}
+      className={cx("tilde-choice-list", className)}
       data-shortcuts={showShortcuts ? "on" : "off"}
       role={multiple ? "group" : "radiogroup"}
     >
@@ -79,7 +79,7 @@ export function ChoiceList({
           : undefined;
         return (
           <label
-            className="comma-choice-list-option"
+            className="tilde-choice-list-option"
             data-checked={checked}
             key={option.id}
           >
@@ -87,7 +87,7 @@ export function ChoiceList({
               aria-describedby={descriptionId}
               aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
               checked={checked}
-              className="comma-choice-list-input"
+              className="tilde-choice-list-input"
               disabled={disabled}
               name={name}
               onChange={(event) => toggle(option.id, event.currentTarget.checked)}
@@ -102,19 +102,19 @@ export function ChoiceList({
               disabled={disabled}
               multiple={multiple}
             />
-            <span className="comma-choice-list-body">
-              <span className="comma-choice-list-label">
+            <span className="tilde-choice-list-body">
+              <span className="tilde-choice-list-label">
                 {option.label}
                 {option.badge}
               </span>
               {option.description ? (
-                <span className="comma-choice-list-description" id={descriptionId}>
+                <span className="tilde-choice-list-description" id={descriptionId}>
                   {option.description}
                 </span>
               ) : null}
             </span>
             {index < 9 ? (
-              <kbd aria-hidden="true" className="comma-choice-list-key">
+              <kbd aria-hidden="true" className="tilde-choice-list-key">
                 {index + 1}
               </kbd>
             ) : null}
@@ -138,13 +138,13 @@ export function ChoiceListIndicator({
 }) {
   return multiple ? (
     <CheckboxBase
-      className="comma-choice-list-indicator"
+      className="tilde-choice-list-indicator"
       isDisabled={disabled}
       isSelected={checked}
     />
   ) : (
     <RadioBase
-      className="comma-choice-list-indicator"
+      className="tilde-choice-list-indicator"
       isDisabled={disabled}
       isSelected={checked}
     />
@@ -166,7 +166,7 @@ export function ChoiceListRow({
 }) {
   return (
     <div
-      className={cx("comma-choice-list-option comma-choice-list-row", className)}
+      className={cx("tilde-choice-list-option tilde-choice-list-row", className)}
       data-checked={checked}
     >
       {children}

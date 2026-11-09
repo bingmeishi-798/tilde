@@ -1,5 +1,5 @@
-import type { MessageSendMotionConfig } from "@comma/ui/tokens";
-import type { ChatMessage } from "@comma/core/chat";
+import type { MessageSendMotionConfig } from "@tilde/ui/tokens";
+import type { ChatMessage } from "@tilde/core/chat";
 import type {
   OutgoingBubbleFrame,
   OutgoingBubblePlaybackRate,
@@ -8,7 +8,7 @@ import type {
 import {
   QUICK_CHAT_MESSAGE_TYPE,
   conversationMessageTurnKey as messageTurnKey,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 export type ChatOutgoingLaunch = {
   playbackRate?: OutgoingBubblePlaybackRate | undefined;

@@ -32,7 +32,7 @@ theorem storage_commit_candidate {s key base request : Term} {j r : List Term}
     (h : StorageCommit.prepare s (.tuple [key, base]) j = .ok (request, r)) :
     ∃ snapshot bytes rest,
       Lifecycle.persistable s [] = .ok (snapshot, rest) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, base] ∧
       SessionDomain.dispatch (some s) (.tuple [i 1, a "session", i 1, a "persist", nil]) =
         (some s, .tuple [i 1, a "ok", .binary bytes]) := by
@@ -47,13 +47,13 @@ theorem storage_commit_candidate {s key base request : Term} {j r : List Term}
       rw [pure_ok persisted]
       rfl
     · exact (fail_ok persisted).elim
-  cases encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) with
+  cases encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) with
   | ok bytes =>
     simp only [encoded] at h
     refine ⟨snapshot, bytes, [], clean, encoded, pure_ok h, ?_⟩
     change (match Lifecycle.persistable s [] with
       | .ok (snapshot, _) =>
-        match ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) with
+        match ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) with
         | .ok encoded => (some s, Term.tuple [i 1, a "ok", .binary encoded])
         | .error code => (none, Term.tuple [i 1, a "error", a "wire", b code])
       | .error _ => (none, Term.tuple [i 1, a "error", a "session", b "persist_failed"])) = _
@@ -105,7 +105,7 @@ theorem confirmed_input_storage_request {s entry born result final : Term}
         StorageCommit.prepare stamped (.tuple [key, base]) observations = .ok (request, rest) →
         ∃ snapshot bytes,
           request = .tuple [a "cas", key, .binary bytes, base] ∧
-          ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+          ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
           QueueReady snapshot ∧ snapshot.get (a "storage_format") = i 3 ∧
           (∀ sealed item, Represented s sealed item → Represented snapshot sealed item) ∧
           ∃ item, MainInputFact event source item ∧ CanonicalQueueItem item ∧

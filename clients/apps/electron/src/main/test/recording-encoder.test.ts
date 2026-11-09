@@ -14,7 +14,7 @@ afterEach(async () => {
 it.each(["exit", "timeout"])(
   "removes partial output after a real helper %s and retains the source",
   async (failure) => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-encoder-fault-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-encoder-fault-"));
     directories.push(directory);
     const source = join(directory, "recording.wav");
     await writeFile(source, "completed WAV");

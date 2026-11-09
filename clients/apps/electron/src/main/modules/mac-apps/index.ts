@@ -13,7 +13,7 @@ import {
   type MacAppsCalendarEvent,
   type MacAppsCalendarEventsInput,
   type MacAppsCalendarEventsResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import { cardInstruction, macAppCards } from "./cards";
 import { realMainClock, type MainClock } from "../../clock";
@@ -68,7 +68,7 @@ const PROTOCOL_VERSIONS = new Set([
   "2025-06-18",
   "2025-11-25",
 ]);
-const DRIVE_ROOT_META = "comma/driveRoot";
+const DRIVE_ROOT_META = "tilde/driveRoot";
 /** The most events `calendar_list_events` gives in one call. */
 const CALENDAR_EVENTS_LIMIT = 200;
 const PRIVACY_PANES: Record<string, string> = {
@@ -80,7 +80,7 @@ const PRIVACY_PANES: Record<string, string> = {
 /**
  * Permissions macOS reads into a process once: a grant made while the server
  * runs reaches only a server started after it. Main starts a new server for
- * it, so the user does not have to restart Comma.
+ * it, so the user does not have to restart Tilde.
  */
 const PROCESS_READ_REQUIREMENTS = new Set(["screen_recording"]);
 /** How long after the user goes to grant one Main looks for it with new servers. */
@@ -113,7 +113,7 @@ export class MacAppsService implements MacAppsProvider {
     /** Undefined on a Mac without the server (not macOS, or a build without it). */
     engine: MacAppsEngineClient | undefined;
     switches: MacAppsSwitches;
-    /** The local Comma Drive folder, when Drive is set up. */
+    /** The local Tilde Drive folder, when Drive is set up. */
     driveRoot: () => Promise<string | undefined>;
     openExternal?: (url: string) => Promise<void>;
     /** Called after the switches or the activity change; publish `state()`. */
@@ -142,7 +142,7 @@ export class MacAppsService implements MacAppsProvider {
       await this.#restartForWantedGrants(engine);
       const [tools, permissions] = await Promise.all([
         this.#tools(),
-        engine.request("comma/permissions", {}),
+        engine.request("tilde/permissions", {}),
       ]);
       const report = permissionReport(permissions);
       this.#requirements = report;
@@ -202,7 +202,7 @@ export class MacAppsService implements MacAppsProvider {
         this.#lastGrantRestart = this.#clock.now();
       }
       const report = permissionReport(
-        await engine.request("comma/requestPermission", { app })
+        await engine.request("tilde/requestPermission", { app })
       );
       const requirements = report.get(app) ?? [];
       this.#requirements.set(app, requirements);
@@ -252,7 +252,7 @@ export class MacAppsService implements MacAppsProvider {
   icons(): Promise<MacAppIcons> {
     const engine = this.#engine;
     if (!engine) return Promise.resolve({});
-    this.#icons ??= engine.request("comma/appIcons", {}).then((result) => {
+    this.#icons ??= engine.request("tilde/appIcons", {}).then((result) => {
       const icons =
         isRecord(result) && isRecord(result.icons) ? Object.entries(result.icons) : [];
       return Object.fromEntries(
@@ -270,7 +270,7 @@ export class MacAppsService implements MacAppsProvider {
 
   /**
    * A Mini App's `calendar.read`: this Mac's events in a range (at most 366 days), through the same engine tool the
-   * Agents use, `calendar_list_events`, at most 200. Only while Calendar is on in Comma; without macOS calendar
+   * Agents use, `calendar_list_events`, at most 200. Only while Calendar is on in Tilde; without macOS calendar
    * permission it says `denied` and never prompts.
    */
   async calendarEvents({
@@ -399,7 +399,7 @@ export class MacAppsService implements MacAppsProvider {
     if (!app || !(await this.#switches.enabledApps()).includes(app)) {
       return toolError(
         "plugin_off",
-        "The user turned this app off in Comma > Plugins > Mac apps on this Mac. Ask them to turn it on to use it."
+        "The user turned this app off in Tilde > Plugins > Mac apps on this Mac. Ask them to turn it on to use it."
       );
     }
     // Main sets _meta: a client cannot point the server at another Drive folder.

@@ -149,9 +149,9 @@ defmodule SalixWeb.MiniAppDeployTest do
 
     repo = %{
       "owner" => "ann",
-      "name" => "comma-app-x7k2q9",
+      "name" => "tilde-app-x7k2q9",
       "base_ref" => "main",
-      "branch" => "comma/code"
+      "branch" => "tilde/code"
     }
 
     start_supervised!(
@@ -312,7 +312,7 @@ defmodule SalixWeb.MiniAppDeployTest do
 
   defp app_files do
     files!([
-      {"comma-app.json", ~s({"name":"Habit tracker"})},
+      {"tilde-app.json", ~s({"name":"Habit tracker"})},
       {"bundle.tar", :binary.copy("b", 300 * 1024)},
       {"source.tar.gz", "source"},
       {"worker.js", "export default {}"}
@@ -338,8 +338,8 @@ defmodule SalixWeb.MiniAppDeployTest do
              key: "k-1",
              commit: @commit,
              notes: "first preview",
-             branch: "comma/code",
-             repo: %{"owner" => "ann", "name" => "comma-app-x7k2q9"},
+             branch: "tilde/code",
+             repo: %{"owner" => "ann", "name" => "tilde-app-x7k2q9"},
              conversation_id: "cnv_code"
            } = ctx
 
@@ -434,16 +434,16 @@ defmodule SalixWeb.MiniAppDeployTest do
 
     for bad <- [
           # Too large before a byte is read.
-          [{"comma-app.json", "{}"}, {"bundle.tar", "b"}, {"source.tar.gz", "s"}]
+          [{"tilde-app.json", "{}"}, {"bundle.tar", "b"}, {"source.tar.gz", "s"}]
           |> files!()
           |> Enum.map(
             &if(&1["name"] == "bundle.tar", do: %{&1 | "size" => 29 * 1024 * 1024}, else: &1)
           ),
           # No source archive.
-          files!([{"comma-app.json", "{}"}, {"bundle.tar", "b"}]),
+          files!([{"tilde-app.json", "{}"}, {"bundle.tar", "b"}]),
           # A file a deploy has not.
           files!([
-            {"comma-app.json", "{}"},
+            {"tilde-app.json", "{}"},
             {"bundle.tar", "b"},
             {"source.tar.gz", "s"},
             {"secrets.env", "x"}
@@ -453,7 +453,7 @@ defmodule SalixWeb.MiniAppDeployTest do
                StationTasks.app_deploy(view, deploy_params("k-1", bad))
     end
 
-    Task.set_record(%{"repo" => %{"owner" => "ann", "name" => "comma-app-x7k2q9"}})
+    Task.set_record(%{"repo" => %{"owner" => "ann", "name" => "tilde-app-x7k2q9"}})
 
     assert {:ok, %{"error" => "not_an_app_task"}} =
              StationTasks.app_deploy(view, deploy_params("k-1", files))

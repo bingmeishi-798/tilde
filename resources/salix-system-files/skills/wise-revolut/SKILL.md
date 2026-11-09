@@ -18,13 +18,13 @@ Neither service has an official MCP server or an agent spend-approval product.
   full-access token: its `send_money` tool quotes, creates, and funds a
   transfer in one call.
 - EU and UK profiles cannot fund transfers with a personal token (strong
-  customer authentication). Send money in the Comma in-app browser on wise.com.
+  customer authentication). Send money in the Tilde in-app browser on wise.com.
   The user does login, 2FA, and the final confirmation.
 
 ## Revolut
 
 - Personal accounts have no public API. Tell the user the steps in the Revolut
-  app, or read the web app in the Comma in-app browser after the user logs in
+  app, or read the web app in the Tilde in-app browser after the user logs in
   and approves in the mobile app.
 - The Revolut Business API needs a certificate and signed requests. Use it only
   if the user already runs a Business API MCP binding.

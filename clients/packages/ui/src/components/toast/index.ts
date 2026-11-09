@@ -6,7 +6,7 @@ export type {
 } from "./FileTransferToast";
 export { Toast } from "./Toast";
 export { Toaster } from "./Toaster";
-export type { CommaToasterProps } from "./Toaster";
+export type { TildeToasterProps } from "./Toaster";
 export { resolveToastVariant, setToastsEnabled, toast } from "./toastApi";
 export {
   claimToastObstructionRight,

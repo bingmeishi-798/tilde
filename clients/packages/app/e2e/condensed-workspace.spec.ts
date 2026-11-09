@@ -5,7 +5,7 @@ const corsHeaders = (origin: string | undefined) => ({
   "access-control-allow-origin": origin ?? "http://127.0.0.1:4173",
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
-    "authorization,content-type,x-comma-session-transport",
+    "authorization,content-type,x-tilde-session-transport",
   "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
   "content-type": "application/json",
 });
@@ -20,7 +20,7 @@ test("shows the Condensed Workspace from Debug, then adds, edits and removes a s
   await installBrowserTestSession(page, {
     apiBaseUrl: base,
     email: "condensed@example.com",
-    token: "comma_sess_condensed",
+    token: "tilde_sess_condensed",
     userId: "usr_condensed",
   });
 
@@ -45,13 +45,13 @@ test("shows the Condensed Workspace from Debug, then adds, edits and removes a s
       await route.fulfill({ headers, status: 204 });
       return;
     }
-    if (path === "/v1/comma/workspaces") {
+    if (path === "/v1/tilde/workspaces") {
       await respond({
         data: [{ id: "wsp_condensed", group_id: "grp_condensed", name: "Workspace" }],
       });
       return;
     }
-    const prefix = "/v1/comma/groups/grp_condensed/condensed-workspace";
+    const prefix = "/v1/tilde/groups/grp_condensed/condensed-workspace";
     if (!path.startsWith(prefix)) {
       await respond({ data: [] });
       return;
@@ -83,9 +83,9 @@ test("shows the Condensed Workspace from Debug, then adds, edits and removes a s
     }
     await respond(state);
   };
-  await page.route(`${base}/v1/comma/workspaces**`, handler);
+  await page.route(`${base}/v1/tilde/workspaces**`, handler);
   await page.route(
-    `${base}/v1/comma/groups/grp_condensed/condensed-workspace**`,
+    `${base}/v1/tilde/groups/grp_condensed/condensed-workspace**`,
     handler
   );
 

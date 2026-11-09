@@ -1,6 +1,6 @@
-import type { ScrollEdgeMask } from "@comma/ui/components/scroll-area";
+import type { ScrollEdgeMask } from "@tilde/ui/components/scroll-area";
 import type { ReactNode } from "react";
-import type { CommaConversationKind } from "@comma/core/api-schemas";
+import type { TildeConversationKind } from "@tilde/core/api-schemas";
 import type { ConversationFileSource } from "../../../runtime-files/fileSources";
 import type {
   ChatAssistantDraft,
@@ -8,7 +8,7 @@ import type {
   ChatImagePreviewRef,
   ChatMessage,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import type { RevealMessageHandle, RevealTurnHandle } from "./navigation/useTurnReveal";
 import type { ReplyThreadSelection } from "./replies/replyThread";
 import type { ChatOutgoingLaunch } from "./outgoing/outgoingPresentation";
@@ -34,7 +34,7 @@ export type ConversationThreadProps = {
   responseFeedback?: ResponseFeedback | undefined;
   /** Absent until the conversation resolves; attachments cannot be addressed without it. */
   conversationId?: string | undefined;
-  conversationKind?: CommaConversationKind;
+  conversationKind?: TildeConversationKind;
   contentMode?: "display-only" | "interactive";
   defaultAssistantActorRole?: ChatMessage["actorRole"];
   freezeContentInlineSizeOnWindowResize?: boolean;

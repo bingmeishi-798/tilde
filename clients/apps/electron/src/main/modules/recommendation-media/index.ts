@@ -6,7 +6,7 @@ import { BlockList, isIP } from "node:net";
 import type {
   RecommendationMediaLoadInput,
   RecommendationMediaLoadResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { nativeImage } from "electron";
 
 const MAX_INPUT_BYTES = 1024 * 1024;

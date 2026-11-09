@@ -1,8 +1,8 @@
-import { baseLocale } from "@comma/i18n";
-import { getNativeBridge } from "@comma/native-bridge";
-import { sessionProductLease, type SessionProductLease } from "@comma/session-contract";
+import { baseLocale } from "@tilde/i18n";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { sessionProductLease, type SessionProductLease } from "@tilde/session-contract";
 import { CoreConversationChannel } from "../../../../../../packages/app/src/components/chat/channel/CoreConversationChannel";
-import { CoreClient, electronCoreOpener } from "@comma/core-client";
+import { CoreClient, electronCoreOpener } from "@tilde/core-client";
 
 const bridge = getNativeBridge();
 // The client core: it runs the session (Main keeps the bearer) and the window's chat.

@@ -33,7 +33,7 @@ describe("website page analytics", () => {
         utm_source: "hn",
         utm_campaign: "show hn launch",
         gclid: "abc",
-        $referrer: "https://www.google.com/search?q=comma",
+        $referrer: "https://www.google.com/search?q=tilde",
       })
     ).toEqual({
       referrer_host: "www.google.com",

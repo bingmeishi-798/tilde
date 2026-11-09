@@ -31,7 +31,7 @@ func TestDefaultComputerUseHelperPathFollowsConnectorBinary(t *testing.T) {
 	cfg := config{}
 	normalizeConfig(&cfg)
 
-	want := filepath.Join(tempDir, "native", "macos", "Comma Computer Use.app")
+	want := filepath.Join(tempDir, "native", "macos", "Tilde Computer Use.app")
 	if cfg.computerUseHelperApp != want {
 		t.Fatalf("computerUseHelperApp = %q, want %q", cfg.computerUseHelperApp, want)
 	}
@@ -49,7 +49,7 @@ func TestComputerUseMetadataReflectsHelperAvailability(t *testing.T) {
 	}
 	assertCapability(t, c.metadata().Capabilities, "computer_use_tool", false)
 
-	helperApp := filepath.Join(t.TempDir(), "Comma Computer Use.app")
+	helperApp := filepath.Join(t.TempDir(), "Tilde Computer Use.app")
 	if err := os.MkdirAll(helperApp, 0o755); err != nil {
 		t.Fatalf("mkdir helper app: %v", err)
 	}
@@ -135,7 +135,7 @@ func TestComputerUseBackgroundActionsAddressSnapshotElements(t *testing.T) {
 		args map[string]any
 		want map[string]any
 	}{
-		{"get_app_state", map[string]any{"app": "Comma", "window_title": "Settings"}, map[string]any{"app": "Comma", "window_title": "Settings"}},
+		{"get_app_state", map[string]any{"app": "Tilde", "window_title": "Settings"}, map[string]any{"app": "Tilde", "window_title": "Settings"}},
 		{"click", map[string]any{"snapshot_id": "s1", "element_index": 7}, map[string]any{"snapshot_id": "s1", "element_index": float64(7)}},
 		{"click", map[string]any{"snapshot_id": "s1", "x": 10, "y": 20}, map[string]any{"snapshot_id": "s1", "x": float64(10), "y": float64(20)}},
 		{"set_value", map[string]any{"snapshot_id": "s1", "element_index": 3, "value": "on"}, map[string]any{"snapshot_id": "s1", "element_index": float64(3), "value": "on"}},
@@ -320,7 +320,7 @@ func TestComputerUseErrorsAndInterruptedResponses(t *testing.T) {
 func newComputerUseTestConnector(t *testing.T, socketPath string) *connector {
 	t.Helper()
 
-	helperApp := filepath.Join(t.TempDir(), "Comma Computer Use.app")
+	helperApp := filepath.Join(t.TempDir(), "Tilde Computer Use.app")
 	if err := os.MkdirAll(helperApp, 0o755); err != nil {
 		t.Fatalf("mkdir helper app: %v", err)
 	}
@@ -338,7 +338,7 @@ func newComputerUseTestConnector(t *testing.T, socketPath string) *connector {
 }
 
 func TestComputerUseHelperOpenArgsCarryRuntimePathsAndToken(t *testing.T) {
-	args := computerUseHelperOpenArgs("/Applications/Comma Computer Use.app", "/tmp/custom-computer-use.sock", "/tmp/@comma-staging/computer-use", "secret-token")
+	args := computerUseHelperOpenArgs("/Applications/Tilde Computer Use.app", "/tmp/custom-computer-use.sock", "/tmp/@tilde-staging/computer-use", "secret-token")
 
 	if !containsString(args, "-n") {
 		t.Fatalf("helper open args should force a fresh app instance: %v", args)
@@ -346,16 +346,16 @@ func TestComputerUseHelperOpenArgsCarryRuntimePathsAndToken(t *testing.T) {
 	if !containsString(args, "--env") {
 		t.Fatalf("helper open args missing env marker: %v", args)
 	}
-	if !containsString(args, "COMMA_COMPUTER_USE_SOCKET_PATH=/tmp/custom-computer-use.sock") {
+	if !containsString(args, "TILDE_COMPUTER_USE_SOCKET_PATH=/tmp/custom-computer-use.sock") {
 		t.Fatalf("helper open args missing socket path: %v", args)
 	}
-	if !containsString(args, "COMMA_COMPUTER_USE_RUNTIME_PATH=/tmp/@comma-staging/computer-use") {
+	if !containsString(args, "TILDE_COMPUTER_USE_RUNTIME_PATH=/tmp/@tilde-staging/computer-use") {
 		t.Fatalf("helper open args missing runtime path: %v", args)
 	}
-	if !containsString(args, "COMMA_COMPUTER_USE_AUTH_TOKEN=secret-token") {
+	if !containsString(args, "TILDE_COMPUTER_USE_AUTH_TOKEN=secret-token") {
 		t.Fatalf("helper open args missing auth token: %v", args)
 	}
-	if got := args[len(args)-1]; got != "/Applications/Comma Computer Use.app" {
+	if got := args[len(args)-1]; got != "/Applications/Tilde Computer Use.app" {
 		t.Fatalf("helper open args app path = %q, want app path last", got)
 	}
 }
@@ -365,7 +365,7 @@ func TestComputerUseLaunchesPreparedApplication(t *testing.T) {
 		t.Skip("computer_use application installation is macOS-only")
 	}
 	c := newComputerUseTestConnector(t, filepath.Join(t.TempDir(), "daemon.sock"))
-	executable := filepath.Join(c.cfg.computerUseHelperApp, "Contents", "MacOS", "CommaComputerUseDaemon")
+	executable := filepath.Join(c.cfg.computerUseHelperApp, "Contents", "MacOS", "TildeComputerUseDaemon")
 	if err := os.MkdirAll(filepath.Dir(executable), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -394,8 +394,8 @@ func TestComputerUseSocketPathFollowsRuntimeRoot(t *testing.T) {
 
 	firstRoot := filepath.Join(t.TempDir(), "one", "profile")
 	secondRoot := filepath.Join(t.TempDir(), "two", "profile")
-	first := computerUseSocketPathForRuntime("@comma-staging", firstRoot)
-	second := computerUseSocketPathForRuntime("@comma-staging", secondRoot)
+	first := computerUseSocketPathForRuntime("@tilde-staging", firstRoot)
+	second := computerUseSocketPathForRuntime("@tilde-staging", secondRoot)
 	if first == second {
 		t.Fatalf("same-basename runtime roots share socket path %q", first)
 	}
@@ -423,7 +423,7 @@ func TestComputerUseSocketPathStaysWithinMacOSLimit(t *testing.T) {
 	if got := len([]byte(path)) + 1; got > computerUseSocketPathMaxBytes {
 		t.Fatalf("runtime socket path including NUL is %d bytes, want <= %d: %q", got, computerUseSocketPathMaxBytes, path)
 	}
-	if !strings.HasPrefix(path, "/tmp/comma-cu-") {
+	if !strings.HasPrefix(path, "/tmp/tilde-cu-") {
 		t.Fatalf("long TMPDIR did not use compact per-user fallback: %q", path)
 	}
 }
@@ -433,12 +433,12 @@ func TestComputerUseSocketPathFallsBackAtExactMacOSBufferSize(t *testing.T) {
 		t.Skip("computer_use socket default is macOS-only")
 	}
 
-	runtimeNamespace := "@comma-staging"
+	runtimeNamespace := "@tilde-staging"
 	runtimeRoot := filepath.Join(t.TempDir(), "profile")
 	fileName := computerUseSocketIdentity(runtimeNamespace, runtimeRoot) + ".sock"
 	relativePath := filepath.Join(computerUseSocketDirectoryName, fileName)
 	tempRootLength := computerUseSocketPathMaxBytes - len([]byte(relativePath)) - 1
-	prefix := fmt.Sprintf("/tmp/comma-boundary-%d-", os.Getpid())
+	prefix := fmt.Sprintf("/tmp/tilde-boundary-%d-", os.Getpid())
 	if len([]byte(prefix)) > tempRootLength {
 		t.Fatalf("test temp prefix is %d bytes, want <= %d", len([]byte(prefix)), tempRootLength)
 	}
@@ -454,7 +454,7 @@ func TestComputerUseSocketPathFallsBackAtExactMacOSBufferSize(t *testing.T) {
 		t.Fatalf("test candidate is %d bytes, want exact %d: %q", got, computerUseSocketPathMaxBytes, candidate)
 	}
 	path := computerUseSocketPathForRuntime(runtimeNamespace, runtimeRoot)
-	if path == candidate || !strings.HasPrefix(path, "/tmp/comma-cu-") {
+	if path == candidate || !strings.HasPrefix(path, "/tmp/tilde-cu-") {
 		t.Fatalf("exact-buffer-size socket path did not use compact fallback: %q", path)
 	}
 	if got := len([]byte(path)) + 1; got > computerUseSocketPathMaxBytes {
@@ -481,10 +481,10 @@ func TestComputerUseRuntimeFollowsElectronConfig(t *testing.T) {
 		t.Skip("computer_use runtime paths are macOS-only")
 	}
 
-	root := filepath.Join(t.TempDir(), "@comma-staging")
+	root := filepath.Join(t.TempDir(), "@tilde-staging")
 	configPath := filepath.Join(t.TempDir(), "connector.json")
 	encoded := fmt.Sprintf(
-		`{"connector":{"root":"."},"electron":{"runtime_namespace":"@comma-staging","runtime_root":%q}}`,
+		`{"connector":{"root":"."},"electron":{"runtime_namespace":"@tilde-staging","runtime_root":%q}}`,
 		root,
 	)
 	if err := os.WriteFile(configPath, []byte(encoded), 0o600); err != nil {
@@ -497,7 +497,7 @@ func TestComputerUseRuntimeFollowsElectronConfig(t *testing.T) {
 	}
 	normalizeConfig(&cfg)
 
-	if got, want := cfg.computerUseSocketPath, computerUseSocketPathForRuntime("@comma-staging", root); got != want {
+	if got, want := cfg.computerUseSocketPath, computerUseSocketPathForRuntime("@tilde-staging", root); got != want {
 		t.Fatalf("computerUseSocketPath = %q, want %q", got, want)
 	}
 	if got, want := cfg.computerUseRuntimePath, filepath.Join(root, "computer-use"); got != want {
@@ -515,7 +515,7 @@ func TestDefaultComputerUseSocketPathAvoidsGlobalTmpSocket(t *testing.T) {
 		t.Fatalf("default socket path = %q, want private per-user path", socketPath)
 	}
 	if !strings.Contains(socketPath, computerUseSocketDirectoryName) {
-		t.Fatalf("default socket path = %q, want comma computer_use directory", socketPath)
+		t.Fatalf("default socket path = %q, want tilde computer_use directory", socketPath)
 	}
 }
 

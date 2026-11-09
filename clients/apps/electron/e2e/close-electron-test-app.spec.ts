@@ -30,7 +30,7 @@ Object.defineProperty(app, "quit", {
 });
 app.on("web-contents-created", () => {
   if (!constructing) return;
-  writeFileSync(process.env.COMMA_WINDOW_CONSTRUCTION_MARKER, "constructing\\n");
+  writeFileSync(process.env.TILDE_WINDOW_CONSTRUCTION_MARKER, "constructing\\n");
   while (Atomics.load(closeReachedMain, 0) === 0);
 });
 globalThis.constructWindow = () => {
@@ -46,14 +46,14 @@ globalThis.constructWindow = () => {
 // BrowserWindow constructor crashes Electron 42 (SIGSEGV in the window's
 // "close" event); the close must let Main finish its shutdown instead.
 test("closing the app while Main constructs a window lets Main shut down", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "comma-window-construction-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-window-construction-"));
   const main = join(directory, "main.cjs");
   const marker = join(directory, "constructing");
   await writeFile(main, windowUnderConstructionMain);
   const { ELECTRON_RUN_AS_NODE: _node, ...env } = process.env;
   const app = await electron.launch({
     args: [main, `--user-data-dir=${join(directory, "profile")}`],
-    env: { ...env, COMMA_WINDOW_CONSTRUCTION_MARKER: marker },
+    env: { ...env, TILDE_WINDOW_CONSTRUCTION_MARKER: marker },
   });
   const child = app.process();
   let output = "";

@@ -27,7 +27,7 @@ defmodule SalixIM.SlackTaskCard do
   import SalixIM.Provider.Util, only: [str: 1]
 
   @kind "slack_task_card"
-  @metadata_event_type "comma_task_card_projection"
+  @metadata_event_type "tilde_task_card_projection"
   @projection_version TaskCardProjection.projection_version()
   @render_version 7
   @lifecycles TaskCardProjection.lifecycles()
@@ -177,7 +177,7 @@ defmodule SalixIM.SlackTaskCard do
           "participant_payload" =>
             %{
               "projection" => @kind,
-              "task_id" => "comma_" <> _,
+              "task_id" => "tilde_" <> _,
               "channel_id" => channel,
               "thread_ts" => thread,
               "lifecycle" => lifecycle,
@@ -301,7 +301,7 @@ defmodule SalixIM.SlackTaskCard do
     }
 
     task_id =
-      "comma_" <>
+      "tilde_" <>
         Crypto.hex(
           conversation["conversation_id"] <> ProviderConversationInput.target_key(target)
         )
@@ -424,7 +424,7 @@ defmodule SalixIM.SlackTaskCard do
   # scoped to the exact delivery.
   defp block_id(payload, version) when version in [1, @projection_version] do
     identity = Map.take(payload, ~w(task_id title lifecycle output))
-    "comma_task_card_" <> Crypto.hex(:erlang.term_to_binary(identity, [:deterministic]))
+    "tilde_task_card_" <> Crypto.hex(:erlang.term_to_binary(identity, [:deterministic]))
   end
 
   # The metadata route keeps the deployed receipt identity above so old owners
@@ -444,7 +444,7 @@ defmodule SalixIM.SlackTaskCard do
       "render_version" => @render_version
     }
 
-    "comma_task_card_render_" <>
+    "tilde_task_card_render_" <>
       Crypto.hex(:erlang.term_to_binary(identity, [:deterministic]))
   end
 

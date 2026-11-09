@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { AttachmentUploadInput, DraftAttachment } from "@comma/core/chat";
+import type { AttachmentUploadInput, DraftAttachment } from "@tilde/core/chat";
 import type { QuestionCardAnswer } from "../channel/ChatChannel";
 import type { LocalFilePreviewLoader } from "../thread/attachments/useLocalFilePreviews";
 

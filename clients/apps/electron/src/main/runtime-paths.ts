@@ -1,9 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type electronLog from "electron-log/main";
-import type { CommaReleaseConfig } from "../release-config";
+import type { TildeReleaseConfig } from "../release-config";
 
-export interface CommaElectronRuntimePaths {
+export interface TildeElectronRuntimePaths {
   logs: string;
   runtimeNamespace: string;
   sessionData: string;
@@ -35,15 +35,15 @@ export function hasElectronUserDataOverride(argv: readonly string[]) {
   });
 }
 
-export function resolveCommaElectronRuntimePaths({
+export function resolveTildeElectronRuntimePaths({
   appData,
   releaseConfig,
   userDataOverride,
 }: {
   appData: string;
-  releaseConfig: CommaReleaseConfig;
+  releaseConfig: TildeReleaseConfig;
   userDataOverride?: string | undefined;
-}): CommaElectronRuntimePaths {
+}): TildeElectronRuntimePaths {
   const userData = userDataOverride ?? join(appData, releaseConfig.runtimeNamespace);
 
   return {
@@ -54,9 +54,9 @@ export function resolveCommaElectronRuntimePaths({
   };
 }
 
-export function installCommaElectronRuntimePaths(
+export function installTildeElectronRuntimePaths(
   app: ElectronRuntimePathTarget,
-  paths: CommaElectronRuntimePaths
+  paths: TildeElectronRuntimePaths
 ) {
   mkdirSync(paths.userData, { recursive: true });
   mkdirSync(paths.logs, { recursive: true });
@@ -65,9 +65,9 @@ export function installCommaElectronRuntimePaths(
   app.setAppLogsPath(paths.logs);
 }
 
-export function initializeCommaElectronLog(
+export function initializeTildeElectronLog(
   log: ElectronLogTarget,
-  paths: CommaElectronRuntimePaths
+  paths: TildeElectronRuntimePaths
 ) {
   log.transports.file.resolvePathFn = () => join(paths.logs, "main.log");
   log.initialize();

@@ -85,9 +85,9 @@ defmodule BillingStripe.SubscriptionChanges do
               end_behavior: "cancel",
               proration_behavior: "none",
               metadata: %{
-                surface: "comma",
+                surface: "tilde",
                 purpose: "cancel",
-                comma_subscription_id: attrs.subscription_id
+                tilde_subscription_id: attrs.subscription_id
               }
             },
             write_opts(attrs.idempotency_key)
@@ -173,7 +173,7 @@ defmodule BillingStripe.SubscriptionChanges do
               "schedule_id" => downgrade,
               "created_at" => SystemsClock.system_time(:second),
               "params" => %{
-                "metadata" => %{"comma_upgrade_key" => attrs.idempotency_key},
+                "metadata" => %{"tilde_upgrade_key" => attrs.idempotency_key},
                 "items" => [%{"id" => item["id"], "price" => target.provider_price_id}],
                 "payment_behavior" => "pending_if_incomplete",
                 "proration_behavior" => "always_invoice",
@@ -279,7 +279,7 @@ defmodule BillingStripe.SubscriptionChanges do
 
     case latest do
       {:ok, invoice} ->
-        if BillingStripe.Events.billing_metadata(invoice)["comma_upgrade_key"] == operation["key"] and
+        if BillingStripe.Events.billing_metadata(invoice)["tilde_upgrade_key"] == operation["key"] and
              invoice["billing_reason"] == "subscription_update" do
           {:ok, invoice["id"]}
         else
@@ -346,8 +346,8 @@ defmodule BillingStripe.SubscriptionChanges do
 
       %{"id" => id} = schedule ->
         cond do
-          get_in(schedule, ["metadata", "surface"]) != "comma" ->
-            {:error, :subscription_schedule_not_comma}
+          get_in(schedule, ["metadata", "surface"]) != "tilde" ->
+            {:error, :subscription_schedule_not_tilde}
 
           id != operation["schedule_id"] ->
             {:error, :subscription_schedule_changed}
@@ -388,7 +388,7 @@ defmodule BillingStripe.SubscriptionChanges do
           end
 
         schedule ->
-          if get_in(schedule, ["metadata", "surface"]) == "comma" do
+          if get_in(schedule, ["metadata", "surface"]) == "tilde" do
             schedule
           else
             # Only the original create response can establish ownership of an
@@ -400,10 +400,10 @@ defmodule BillingStripe.SubscriptionChanges do
               {:ok, original} ->
                 if original["id"] == schedule["id"],
                   do: schedule,
-                  else: repo().rollback(:subscription_schedule_not_comma)
+                  else: repo().rollback(:subscription_schedule_not_tilde)
 
               _ ->
-                repo().rollback(:subscription_schedule_not_comma)
+                repo().rollback(:subscription_schedule_not_tilde)
             end
           end
       end
@@ -417,7 +417,7 @@ defmodule BillingStripe.SubscriptionChanges do
     params = %{
       end_behavior: "release",
       proration_behavior: "none",
-      metadata: %{surface: "comma", purpose: "downgrade", comma_subscription_id: current["id"]},
+      metadata: %{surface: "tilde", purpose: "downgrade", tilde_subscription_id: current["id"]},
       phases: [
         phase_params(phase, ends),
         %{
@@ -462,8 +462,8 @@ defmodule BillingStripe.SubscriptionChanges do
       ) || raise("Stripe current phase missing")
 
   defp owned_schedule!(schedule) do
-    if get_in(schedule, ["metadata", "surface"]) != "comma",
-      do: repo().rollback(:subscription_schedule_not_comma)
+    if get_in(schedule, ["metadata", "surface"]) != "tilde",
+      do: repo().rollback(:subscription_schedule_not_tilde)
   end
 
   defp require_paid_tier!(id, tier, at) when is_integer(at) do
@@ -498,7 +498,7 @@ defmodule BillingStripe.SubscriptionChanges do
     case get_in(current, ["items", "data"]) do
       [item] ->
         case BillingCommerce.get_provider_plan(%{
-               surface: "comma",
+               surface: "tilde",
                provider: "stripe",
                provider_price_id: object_id(item["price"])
              }) do
@@ -519,14 +519,14 @@ defmodule BillingStripe.SubscriptionChanges do
 
   defp purchasable_target!(current, target) do
     if current.provider_price_id != target.provider_price_id and
-         target.provider_metadata["comma_purchasable"] != true,
+         target.provider_metadata["tilde_purchasable"] != true,
        do: repo().rollback(:plan_not_purchasable)
   end
 
   defp target_plan(attrs),
     do:
       BillingCommerce.get_provider_plan(%{
-        surface: "comma",
+        surface: "tilde",
         provider: "stripe",
         provider_price_id: attrs.provider_price_id
       })

@@ -10,13 +10,13 @@ import {
 } from "../../../src/main/modules/browser-sidebar/site-permissions";
 import { compressionScenario, stereoCompressionScenario } from "./compression";
 import {
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   sitePermissionMenuChangedEvent,
   unavailableAudioCaptureState,
   type AudioCaptureState,
   type AudioCaptureStopResult,
-} from "@comma/native-bridge";
-import type { MeetingRecorderValue } from "@comma/core";
+} from "@tilde/native-bridge";
+import type { MeetingRecorderValue } from "@tilde/core";
 import { startFixtureCore } from "./core";
 import { Effect } from "effect";
 import { CoreChannelService } from "../../../src/main/modules/core";
@@ -62,13 +62,13 @@ app.commandLine.appendSwitch("use-fake-device-for-media-stream");
 app.commandLine.appendSwitch("disable-audio-output");
 
 const preferences = () => ({
-  ...defaultCommaClientSettings,
+  ...defaultTildeClientSettings,
   meetingStartRecording:
-    process.env.COMMA_RECORDER_FIXTURE_REMINDER === "1" ||
-    process.env.COMMA_RECORDER_FIXTURE_BASELINE === "1"
+    process.env.TILDE_RECORDER_FIXTURE_REMINDER === "1" ||
+    process.env.TILDE_RECORDER_FIXTURE_BASELINE === "1"
       ? ("reminder" as const)
       : ("auto" as const),
-  meetingHideRecorder: process.env.COMMA_RECORDER_FIXTURE_HIDE === "1",
+  meetingHideRecorder: process.env.TILDE_RECORDER_FIXTURE_HIDE === "1",
 });
 
 // Playwright's `app.evaluate` reaches Main through the Node inspector, which may run it inside Main code that is
@@ -86,8 +86,8 @@ const onMainTurn = <A>(change: () => A | Promise<A>) =>
   );
 
 void app.whenReady().then(async () => {
-  const url = process.env.COMMA_RECORDER_FIXTURE_URL!;
-  const preload = process.env.COMMA_RECORDER_FIXTURE_PRELOAD!;
+  const url = process.env.TILDE_RECORDER_FIXTURE_URL!;
+  const preload = process.env.TILDE_RECORDER_FIXTURE_PRELOAD!;
   const registry = new WebContentsRegistry();
   const permissions = createRolePermissionPolicy({
     grantsByRole: {
@@ -149,7 +149,7 @@ void app.whenReady().then(async () => {
   const accessory = new MeetingRecorderWindow({
     preloadPath: preload,
     url:
-      process.env.COMMA_RECORDER_FIXTURE_FAIL_WINDOW === "1"
+      process.env.TILDE_RECORDER_FIXTURE_FAIL_WINDOW === "1"
         ? "http://127.0.0.1:1/"
         : url,
     registry,
@@ -174,12 +174,12 @@ void app.whenReady().then(async () => {
     since: 1,
     status: "active" as const,
   };
-  let startedSource: import("@comma/native-bridge").AudioCaptureSource | undefined;
+  let startedSource: import("@tilde/native-bridge").AudioCaptureSource | undefined;
   let starts = 0,
     stops = 0;
   let finish!: (value: AudioCaptureStopResult) => void;
   // Explicit server boundary for the native Task/Toast regression: the meeting Task API as the core calls it.
-  const taskFailure = process.env.COMMA_RECORDER_FIXTURE_TASK_FAILURE === "1";
+  const taskFailure = process.env.TILDE_RECORDER_FIXTURE_TASK_FAILURE === "1";
   const taskEvents: string[] = [];
   let finalizeFailures = taskFailure ? 1 : 0;
   const tasks = new Map<string, { version: number; phase: string }>();
@@ -199,7 +199,7 @@ void app.whenReady().then(async () => {
     path: string;
     body: unknown;
   }) => {
-    if (method === "POST" && path === "/v1/comma/me/bootstrap")
+    if (method === "POST" && path === "/v1/tilde/me/bootstrap")
       return {
         status: 200,
         body: {
@@ -212,7 +212,7 @@ void app.whenReady().then(async () => {
         },
       };
     const task =
-      /^\/v1\/comma\/groups\/fixture-group\/meeting-tasks(?:\/([^/]+))?$/.exec(path);
+      /^\/v1\/tilde\/groups\/fixture-group\/meeting-tasks(?:\/([^/]+))?$/.exec(path);
     if (method === "POST" && task && !task[1]) {
       const entry = body as { occurrence_id: string };
       if (!taskEvents.length) taskEvents.push("entry");
@@ -311,7 +311,7 @@ void app.whenReady().then(async () => {
       setInteractive: (value) => accessory.setInteractive(value),
     },
   });
-  let listener: ((event: import("@comma/core").MeetingEvent) => void) | undefined;
+  let listener: ((event: import("@tilde/core").MeetingEvent) => void) | undefined;
   const fixtureCore = startFixtureCore({
     api,
     meeting: {
@@ -348,7 +348,7 @@ void app.whenReady().then(async () => {
       // A window's channel to the core (delayed, as a slow first state would be).
       core: {
         open: async () => {
-          if (process.env.COMMA_RECORDER_FIXTURE_DELAY_STATE === "1")
+          if (process.env.TILDE_RECORDER_FIXTURE_DELAY_STATE === "1")
             await new Promise((resolve) => setTimeout(resolve, 250));
           return channels.open();
         },
@@ -428,7 +428,7 @@ void app.whenReady().then(async () => {
     {
       available: true,
       revision: 1,
-      meetings: process.env.COMMA_RECORDER_FIXTURE_BASELINE === "1" ? [meeting] : [],
+      meetings: process.env.TILDE_RECORDER_FIXTURE_BASELINE === "1" ? [meeting] : [],
     },
     true
   );
@@ -440,7 +440,7 @@ void app.whenReady().then(async () => {
   let settings: Parameters<SitePermissionPlatform["settings"]>[0]["site"];
   const websitePermissions = new BrowserSitePermissions({
     prepare: (menuOwner) => {
-      if (process.env.COMMA_RECORDER_FIXTURE_COMMA_MENU === "1")
+      if (process.env.TILDE_RECORDER_FIXTURE_TILDE_MENU === "1")
         void sitePermissionMenu.prepare(menuOwner);
     },
     prompt: async (input) => {
@@ -452,7 +452,7 @@ void app.whenReady().then(async () => {
     },
     settings: async (input) => {
       settings = input.site;
-      if (process.env.COMMA_RECORDER_FIXTURE_COMMA_MENU === "1")
+      if (process.env.TILDE_RECORDER_FIXTURE_TILDE_MENU === "1")
         return sitePermissionMenu.open(input);
       return undefined;
     },
@@ -507,11 +507,11 @@ void app.whenReady().then(async () => {
         url: `https://meet.google.com/${tab === "meet" ? "abc-defg-hij" : "klm-nopq-rst"}`,
         bounds: {
           x: Math.ceil(client.getContentBounds().width * 0.6),
-          y: process.env.COMMA_RECORDER_FIXTURE_COMMA_MENU === "1" ? 40 : 0,
+          y: process.env.TILDE_RECORDER_FIXTURE_TILDE_MENU === "1" ? 40 : 0,
           width: Math.floor(client.getContentBounds().width * 0.4),
           height:
             client.getContentBounds().height -
-            (process.env.COMMA_RECORDER_FIXTURE_COMMA_MENU === "1" ? 40 : 0),
+            (process.env.TILDE_RECORDER_FIXTURE_TILDE_MENU === "1" ? 40 : 0),
         },
       });
       if (opened.reason) throw new Error(opened.reason);
@@ -561,7 +561,7 @@ void app.whenReady().then(async () => {
               durationMs: 26000,
               sampleRate: 16000,
               file: { name: "fixture.wav", size: 800044, mediaType: "audio/wav" },
-              driveFile: { space: "comma-drive", path: "recording/fixture.wav" },
+              driveFile: { space: "tilde-drive", path: "recording/fixture.wav" },
             },
           })
         ),

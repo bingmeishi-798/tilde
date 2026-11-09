@@ -18,7 +18,7 @@ func (c *connector) computeSubscriptionOffer() (*runtimeAuthInputKey, map[string
 		return nil, nil, nil, err
 	}
 	challenge := hex.EncodeToString(nonce)
-	fields := []string{"comma.subscription.v1", c.cfg.computeRuntimeTenantID, c.cfg.computeRuntimeProjectID, c.cfg.computeRuntimeWorkloadID, c.cfg.computeRuntimeInstanceID, strconv.Itoa(c.cfg.computeRuntimeGeneration), c.cfg.computeRuntimeEpoch, c.cfg.computeRuntimeProvider, challenge}
+	fields := []string{"tilde.subscription.v1", c.cfg.computeRuntimeTenantID, c.cfg.computeRuntimeProjectID, c.cfg.computeRuntimeWorkloadID, c.cfg.computeRuntimeInstanceID, strconv.Itoa(c.cfg.computeRuntimeGeneration), c.cfg.computeRuntimeEpoch, c.cfg.computeRuntimeProvider, challenge}
 	var aad []byte
 	for _, value := range fields {
 		aad = binary.BigEndian.AppendUint32(aad, uint32(len(value)))

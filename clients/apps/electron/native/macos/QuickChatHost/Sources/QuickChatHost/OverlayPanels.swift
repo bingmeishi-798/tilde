@@ -29,7 +29,7 @@ final class EffectPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// Holds the keyboard while Quick Chat is open, without activating Comma: the
+/// Holds the keyboard while Quick Chat is open, without activating Tilde: the
 /// app in front stays in front. Its owner lays it over the words, so a click
 /// on them or a scroll over them reaches it and one beside them reaches the
 /// app below; with no words it takes no clicks. Losing the keyboard (a click

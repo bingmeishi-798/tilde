@@ -1,5 +1,5 @@
-import { act, renderHook } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { describe, expect, it } from "vitest";
 import {
   ChatSidebarProvider,

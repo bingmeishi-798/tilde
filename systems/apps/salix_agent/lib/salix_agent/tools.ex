@@ -863,7 +863,7 @@ defmodule SalixAgent.Tools do
             {[{:run, call} | prepared], Map.update(counts, name, 1, &(&1 + 1))}
 
           {:error, :cap_exceeded} ->
-            CommaLog.log("tool_capped", %{
+            TildeLog.log("tool_capped", %{
               tool: name,
               tool_call_id: tool_call_id(call)
             })
@@ -1016,7 +1016,7 @@ defmodule SalixAgent.Tools do
     timeout = tool_timeout_ms(name, call[:args] || call["args"] || %{})
     started_at = SystemsClock.system_time(:millisecond)
 
-    CommaLog.log("tool_start", %{
+    TildeLog.log("tool_start", %{
       agent_id: Map.get(ctx, :agent_id),
       session_id: Map.get(ctx, :session_id),
       tool: name,
@@ -1078,7 +1078,7 @@ defmodule SalixAgent.Tools do
       )
       |> Map.put(:error_message, if(result.error, do: result.content, else: nil))
 
-    CommaLog.log("tool_end", %{
+    TildeLog.log("tool_end", %{
       agent_id: Map.get(ctx, :agent_id),
       session_id: Map.get(ctx, :session_id),
       tool: result.name,

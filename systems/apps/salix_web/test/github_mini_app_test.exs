@@ -27,26 +27,26 @@ defmodule SalixWeb.GitHubMiniAppTest do
 
   test "a commit is on the branch when the branch is at it or ahead of it" do
     stub(%{
-      {"GET", "/repos/ann/app/compare/aaa...comma%2Fx"} => {200, %{"status" => "ahead"}},
-      {"GET", "/repos/ann/app/compare/bbb...comma%2Fx"} => {200, %{"status" => "diverged"}}
+      {"GET", "/repos/ann/app/compare/aaa...tilde%2Fx"} => {200, %{"status" => "ahead"}},
+      {"GET", "/repos/ann/app/compare/bbb...tilde%2Fx"} => {200, %{"status" => "diverged"}}
     })
 
-    assert :ok = GitHub.commit_on_branch("t", "ann", "app", "aaa", "comma/x")
+    assert :ok = GitHub.commit_on_branch("t", "ann", "app", "aaa", "tilde/x")
 
     assert {:error, :commit_not_on_branch} =
-             GitHub.commit_on_branch("t", "ann", "app", "bbb", "comma/x")
+             GitHub.commit_on_branch("t", "ann", "app", "bbb", "tilde/x")
 
     assert {:error, :commit_not_on_branch} =
-             GitHub.commit_on_branch("t", "ann", "app", "ccc", "comma/x")
+             GitHub.commit_on_branch("t", "ann", "app", "ccc", "tilde/x")
   end
 
   test "a remix repository gets the source as one commit on main" do
-    git = "/repos/ann/comma-app-x/git"
+    git = "/repos/ann/tilde-app-x/git"
 
     stub(%{
       {"POST", "/user/repos"} =>
         {201,
-         %{"name" => "comma-app-x", "owner" => %{"login" => "ann"}, "default_branch" => "main"}},
+         %{"name" => "tilde-app-x", "owner" => %{"login" => "ann"}, "default_branch" => "main"}},
       {"GET", git <> "/ref/heads/main"} => {200, %{"object" => %{"sha" => "init"}}},
       {"POST", git <> "/blobs"} => {201, %{"sha" => "blob"}},
       {"POST", git <> "/trees"} => {201, %{"sha" => "tree"}},
@@ -54,10 +54,10 @@ defmodule SalixWeb.GitHubMiniAppTest do
       {"PATCH", git <> "/refs/heads/main"} => {200, %{"ref" => "refs/heads/main"}}
     })
 
-    assert {:ok, %{owner: "ann", name: "comma-app-x", default_branch: "main"}} =
+    assert {:ok, %{owner: "ann", name: "tilde-app-x", default_branch: "main"}} =
              GitHub.create_repo_with_files(
                "t",
-               "comma-app-x",
+               "tilde-app-x",
                [{"index.html", "<p>", false}, {"run.sh", "#!/bin/sh", true}],
                "Remix"
              )
@@ -81,20 +81,20 @@ defmodule SalixWeb.GitHubMiniAppTest do
 
   test "an app repository is generated private from the template" do
     stub(%{
-      {"POST", "/repos/AFK-surf/comma-app-template/generate"} =>
+      {"POST", "/repos/AFK-local/tilde-app-template/generate"} =>
         {201,
-         %{"name" => "comma-app-x", "owner" => %{"login" => "ann"}, "default_branch" => "main"}}
+         %{"name" => "tilde-app-x", "owner" => %{"login" => "ann"}, "default_branch" => "main"}}
     })
 
-    assert {:ok, %{owner: "ann", name: "comma-app-x"}} =
+    assert {:ok, %{owner: "ann", name: "tilde-app-x"}} =
              GitHub.generate_from_template(
                "t",
-               "AFK-surf/comma-app-template",
+               "AFK-local/tilde-app-template",
                "ann",
-               "comma-app-x"
+               "tilde-app-x"
              )
 
     assert_received {:github, "POST", _,
-                     %{"owner" => "ann", "name" => "comma-app-x", "private" => true}}
+                     %{"owner" => "ann", "name" => "tilde-app-x", "private" => true}}
   end
 end

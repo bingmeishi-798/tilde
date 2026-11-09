@@ -5,12 +5,12 @@
 # systemd as init, an enabled OpenSSH server, sudo, useradd and D-Bus. gh opens
 # the pull requests; Docker (with buildx and compose) runs what the repository
 # builds, started by its socket on first use, as L4ES's own image does. The
-# station starts as the login user `comma` once sbx-firstboot has made it
+# station starts as the login user `tilde` once sbx-firstboot has made it
 # (in the docker group, which sbx-firstboot adds where it exists), with the
 # secrets the sandbox was created with. The base is Debian trixie (build.sh).
 # build.sh exports it as the EROFS image Salix adds to each L4ES workspace
 # (SalixWeb.L4ES.ensure_image/1).
-ARG STATION_RUNTIME_IMAGE=comma-station-runtime:amd64
+ARG STATION_RUNTIME_IMAGE=tilde-station-runtime:amd64
 # Match the primary BEAM jobs in .github/workflows/systems-ci.yml.
 FROM hexpm/elixir:1.20.4-erlang-29.1.1-debian-trixie-20261005-slim AS beam
 
@@ -57,10 +57,10 @@ COPY systems/runtime-images/coding-sandbox/docker-daemon.json /etc/docker/daemon
 RUN install -d -m 1777 -o root -g root /tmp \
     && systemctl enable tmp.mount
 
-COPY systems/runtime-images/coding-sandbox/comma-station.service /etc/systemd/system/comma-station.service
-COPY systems/runtime-images/coding-sandbox/comma-station-start /usr/local/bin/comma-station-start
-RUN chmod 0755 /usr/local/bin/comma-station-start \
-    && systemctl enable comma-station.service
+COPY systems/runtime-images/coding-sandbox/tilde-station.service /etc/systemd/system/tilde-station.service
+COPY systems/runtime-images/coding-sandbox/tilde-station-start /usr/local/bin/tilde-station-start
+RUN chmod 0755 /usr/local/bin/tilde-station-start \
+    && systemctl enable tilde-station.service
 
 STOPSIGNAL SIGRTMIN+3
 ENTRYPOINT []

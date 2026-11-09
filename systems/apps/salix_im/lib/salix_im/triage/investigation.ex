@@ -43,7 +43,7 @@ defmodule SalixIM.Triage.Investigation do
                  group_id,
              true <- attrs["client_request_id"] == request_id(original),
              true <- plain_schedule?(attrs["schedule"]),
-             true <- original.delegation["worker_ref"] == "comma-agent://" <> worker_id,
+             true <- original.delegation["worker_ref"] == "tilde-agent://" <> worker_id,
              :ok <- TriageDelegation.authorize_target(original, router_id, worker_id) do
           {:ok, original}
         else

@@ -95,10 +95,10 @@ defmodule BillingCore.CreditsTest do
                billing_account_id: "acct_1",
                credits: 100,
                valid_from: @now,
-               source_type: "comma_signup",
+               source_type: "tilde_signup",
                source_id: "user_1",
                source_event_id: "user_1",
-               idempotency_key: "comma_signup:user_1"
+               idempotency_key: "tilde_signup:user_1"
              })
 
     assert is_nil(grant.expires_at)

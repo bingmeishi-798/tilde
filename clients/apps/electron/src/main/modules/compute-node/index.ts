@@ -36,14 +36,14 @@ import type {
   ComputeNodeOperation,
   ComputeNodeProblem,
   ComputeNodeState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { z } from "zod";
 import { readIntentFile } from "./intent-file";
 import { redactNativeObservation } from "../observability";
 import {
   computeNodeOperationSchema,
   computeNodeStateSchema,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 class ComputeNodeBindingChangedError extends Error {}
 export class ComputeNodeSessionChangedError extends Error {
@@ -65,10 +65,10 @@ export {
 } from "./install-authorization";
 
 const savedId = z.string().min(1).max(200);
-/** The newest intent version this Comma writes. A newer record is read and never rewritten. */
+/** The newest intent version this Tilde writes. A newer record is read and never rewritten. */
 const INTENT_VERSION = 4;
 /**
- * Main's saved compute intent. Unknown fields (from a newer Comma) are ignored, and fields an older Comma wrote
+ * Main's saved compute intent. Unknown fields (from a newer Tilde) are ignored, and fields an older Tilde wrote
  * but this one no longer uses are dropped. Only a known field with a wrong value makes the record unreadable.
  */
 const persistedIntentSchema = z.object({
@@ -190,7 +190,7 @@ export class ComputeNodeService {
   private intent: PersistedIntent = { desiredEnabled: false, revision: 1, version: 3 };
   private snapshot: ComputeNodeState;
   private intentReadable = true;
-  /** A newer Comma wrote the intent. This version reads it and never rewrites it. */
+  /** A newer Tilde wrote the intent. This version reads it and never rewrites it. */
   private intentReadOnly = false;
   private attention: Attention | undefined;
   /** The last failed attempt's problem, shown while Main continues and after its budget ends. */
@@ -2005,7 +2005,7 @@ export class ComputeNodeService {
         "Saved compute node intent is unreadable. Reset the local record before changing it."
       );
     if (this.intentReadOnly)
-      throw new Error("A newer Comma version owns this compute node record.");
+      throw new Error("A newer Tilde version owns this compute node record.");
   }
 
   // Only accepted facts may be saved after a Session change, to this service's original account file.

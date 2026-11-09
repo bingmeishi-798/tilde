@@ -12,7 +12,7 @@ defmodule SalixAgent.Tailnet do
   (`SalixAgent.Tailnet.Owner`, `SalixAgent.Tailnet.Gateway`). Agents on
   other nodes reach it through `SalixAgent.Tailnet.Relay`.
 
-  Settings come from the Comma app, the BFT dashboard, the Salix dashboard
+  Settings come from the Tilde app, the BFT dashboard, the Salix dashboard
   and the Group's router Agent, all through `connect/3` and `disconnect/2`.
   Dials reach only peers and approved subnet routes of that tailnet; the
   tailnet's own policy decides which devices and ports answer.
@@ -49,7 +49,7 @@ defmodule SalixAgent.Tailnet do
   @doc """
   Enable the Group's node with `attrs` and start it. Waits up to 15 seconds
   for a login link or a running node, then returns `status/1`.
-  `actor` is `agent:<id>`, `comma_user:<id>`, `bft_member:<id>` or
+  `actor` is `agent:<id>`, `tilde_user:<id>`, `bft_member:<id>` or
   `salix_admin`.
   """
   @spec connect(String.t(), map(), String.t()) :: {:ok, map()} | {:error, term()}

@@ -1,7 +1,7 @@
 defmodule SalixAgent.PlatformModels do
   @moduledoc """
   The platform model: the one model members can choose besides their own
-  Profiles' (Comma shows it as "Comma"). Members see only its name. The
+  Profiles' (Tilde shows it as "Tilde"). Members see only its name. The
   platform decides what serves it, per tier, and pays for it; its calls are
   metered against the member's credits.
 
@@ -25,7 +25,7 @@ defmodule SalixAgent.PlatformModels do
   @agent_tiers ~w(router worker)
   @tiers @agent_tiers ++ ~w(summary transcription)
   @entry_fields ~w(profile_id model protocol reasoning_effort context_tokens max_tokens images)
-  @default_name "Comma"
+  @default_name "Tilde"
 
   def tiers, do: @tiers
 
@@ -137,7 +137,15 @@ defmodule SalixAgent.PlatformModels do
              "reasoning_effort" => entry["reasoning_effort"]
            }
            |> Map.merge(auth(record, protocol, credentials["api_key"]))
-           |> put_headers(SalixAgent.ProviderAdapters.headers(record["source"]))
+           |> put_headers(
+             Map.merge(
+               SalixAgent.ProviderAdapters.headers(record["source"]),
+               # OpenCode-style gateways reject a request without a session id
+               # (HTTP 400 missing session header). One per tier keeps the
+               # platform's calls on one routing and prompt-cache lane.
+               %{"x-opencode-session" => "tilde-platform-#{tier}"}
+             )
+           )
            |> Map.reject(fn {_key, value} -> is_nil(value) end),
          "max_tokens" => entry["max_tokens"] || 32_000,
          "context_tokens" => entry["context_tokens"] || 0,
@@ -199,7 +207,10 @@ defmodule SalixAgent.PlatformModels do
 
     valid =
       text?(entry["profile_id"]) and text?(entry["model"]) and
-        optional(entry["protocol"], &(&1 in ~w(responses chat_completions anthropic))) and
+        optional(
+          entry["protocol"],
+          &(&1 in ~w(responses chat_completions anthropic audio_transcriptions))
+        ) and
         optional(entry["reasoning_effort"], &text?/1) and
         optional(entry["context_tokens"], &positive?/1) and
         optional(entry["max_tokens"], &positive?/1) and

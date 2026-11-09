@@ -1,13 +1,13 @@
-import type { CommaLocale } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { chatAttachmentUploadMaxBytes } from "@comma/chat-contract";
-import type { FilesSaveDownloadResult } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { Toaster, toast } from "@comma/ui/components/toast";
-import { type ChatPanelMediaDownloadResult } from "@comma/ui/components/chat-panel";
+import type { TildeLocale } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { chatAttachmentUploadMaxBytes } from "@tilde/chat-contract";
+import type { FilesSaveDownloadResult } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { Toaster, toast } from "@tilde/ui/components/toast";
+import { type ChatPanelMediaDownloadResult } from "@tilde/ui/components/chat-panel";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CoreError } from "@comma/core-client";
+import { CoreError } from "@tilde/core-client";
 import {
   createFileDownloadCapability,
   downloadFile,
@@ -32,15 +32,15 @@ const savedReport: Extract<FilesSaveDownloadResult, { status: "saved" }> = {
   status: "saved",
 };
 
-function renderToasts(locale: CommaLocale = "en") {
+function renderToasts(locale: TildeLocale = "en") {
   return render(
-    <CommaI18nProvider locale={locale}>
+    <TildeI18nProvider locale={locale}>
       <Toaster />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
 }
 
-async function runDownload(request: FileDownloadRequest, locale: CommaLocale = "en") {
+async function runDownload(request: FileDownloadRequest, locale: TildeLocale = "en") {
   let result: ChatPanelMediaDownloadResult | undefined;
   await act(async () => {
     result = await downloadFile(request, { locale });
@@ -52,7 +52,7 @@ describe("file downloads", () => {
   afterEach(() => {
     toast.dismissAll();
     document.querySelectorAll("iframe").forEach((frame) => frame.remove());
-    Reflect.deleteProperty(globalThis, "commaNative");
+    Reflect.deleteProperty(globalThis, "tildeNative");
     vi.restoreAllMocks();
   });
 

@@ -1,11 +1,13 @@
 import { HomeCallControl, useDesktopCallEnabled } from "./voice/DesktopCall";
+import { LocalVoiceConversation } from "./voice/LocalVoiceConversation";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   createChatDraftSnippet,
   useConversationDraftSnippets,
 } from "./chat/composer/draftSnippets";
-import { beginCommaMessageSend } from "../analytics/client";
+import { beginTildeMessageSend } from "../analytics/client";
 import { acceptedSendPromise } from "./chat/conversation/sendAcceptance";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   memo,
   useCallback,
@@ -17,8 +19,9 @@ import {
   type ReactNode,
   useContext,
 } from "react";
-import { toast } from "@comma/ui/components/toast";
-import type { CommaConversation, CommaSkill } from "@comma/core/api-schemas";
+import { toast } from "@tilde/ui/components/toast";
+import type { TildeConversation, TildeSkill } from "@tilde/core/api-schemas";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { HomeTasksRail, HomeTasksRailLoading } from "./home/HomeTasksRail";
 import { useHomeRailFolded } from "./home/HomeRailFolds";
 import { HomeRailCollapseHandle } from "./home/HomeRailHandle";
@@ -35,7 +38,7 @@ import {
 import {
   idleConversationChannelState,
   type ChatConversationRef,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   fixedDraftSource,
   useComposerDraftSelector,
@@ -48,10 +51,10 @@ import {
   useWorkspaceChat,
   type WorkspaceChatState,
 } from "./chat/useWorkspaceChat";
-import { traceCommaNav } from "../devtools/commaNavTrace";
+import { traceTildeNav } from "../devtools/tildeNavTrace";
 import { useConversation } from "./chat/conversation/useConversation";
 import { useWorkspaceSkills } from "./chat/useWorkspaceSkills";
-import { CommaAuthContext } from "./auth-context";
+import { TildeAuthContext } from "./auth-context";
 import { useOnboardingHandoff } from "./onboarding/onboardingHandoff";
 import { useOnboardingOpen } from "./onboarding/onboardingPresence";
 import { useOnboardingAhead } from "./onboarding/useOnboardingAhead";
@@ -73,14 +76,14 @@ export const HomeRoute = memo(function HomeRoute({
 } = {}) {
   useEffect(() => {
     if (!import.meta.env.DEV) return undefined;
-    traceCommaNav("home-mount");
+    traceTildeNav("home-mount");
     return () => {
-      traceCommaNav("home-unmount");
+      traceTildeNav("home-unmount");
     };
   }, []);
 
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const registry = useChatRegistry();
   const chat = useWorkspaceChat({ routeWorkspaceId: workspaceId });
   const rememberedTarget = registry.getHomeConversationTarget();
@@ -120,7 +123,7 @@ export const HomeRoute = memo(function HomeRoute({
     let sendAccepted = false;
     let observableSend = false;
     let boundary: "server" | "runtime" | "dispatch" = "server";
-    const finishAnalytics = beginCommaMessageSend("home");
+    const finishAnalytics = beginTildeMessageSend("home");
 
     try {
       await attempt.run(async (signal) => {
@@ -268,7 +271,7 @@ function WorkspaceResolutionFeedback({
   onRetry: () => unknown;
   state: WorkspaceChatState;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const status = state.status;
   // The first-launch onboarding covers Home and reports workspace preparation
   // itself. This feedback waits for it to close, then shows what still applies.
@@ -337,7 +340,7 @@ function HomeConversation({
   workspaceState,
 }: {
   composerDisabled: boolean;
-  conversationSummary: CommaConversation | undefined;
+  conversationSummary: TildeConversation | undefined;
   conversationTarget:
     | { conversationId: string; groupId: string; workspaceId: string }
     | undefined;
@@ -356,7 +359,7 @@ function HomeConversation({
   // isolated renders: stories and tests keep the plain greeting). Accounts
   // without a profile name still get greeted: fall back to the email local
   // part, the same identity the sidebar account row shows.
-  const auth = useContext(CommaAuthContext);
+  const auth = useContext(TildeAuthContext);
   const greetingName = auth
     ? getUserDisplayName({ displayName: auth.userDisplayName, email: auth.userEmail })
     : undefined;
@@ -367,7 +370,7 @@ function HomeConversation({
   // before or under it, they would start before any app is connected and
   // restart with each connection.
   const onboardingAhead = useOnboardingAhead();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const registry = useChatRegistry();
   const conversationId = conversationTarget?.conversationId;
   const groupId = conversationTarget?.groupId;
@@ -395,7 +398,7 @@ function HomeConversation({
   // reader opens in that window stays open once the conversation arrives.
   useRegisterChatSidebarHost(surfaceActive ? conversationTarget : undefined, {
     awaitingHost: surfaceActive,
-    commaCenter: true,
+    tildeCenter: true,
   });
 
   const handleOpenConversationRef = useCallback(
@@ -421,7 +424,7 @@ function HomeConversation({
     },
     [conversationId, groupId, openChat, workspaceId]
   );
-  const handleOpenInCommaBrowser = useCallback(
+  const handleOpenInTildeBrowser = useCallback(
     (url: string) => {
       if (!conversationId || !groupId || !workspaceId) return;
       openBrowser({ conversationId, groupId, workspaceId }, { url });
@@ -616,7 +619,7 @@ function HomeConversation({
           greetingName={greetingName}
           onConnectApps={onConnectApps}
           onOpenTask={handleOpenRecommendationTask}
-          onOpenUrl={handleOpenInCommaBrowser}
+          onOpenUrl={handleOpenInTildeBrowser}
           onUsePrompt={handleUseRecommendationPrompt}
           workspaceId={workspaceId}
         />
@@ -625,7 +628,7 @@ function HomeConversation({
       conversationId,
       greetingName,
       guest,
-      handleOpenInCommaBrowser,
+      handleOpenInTildeBrowser,
       handleOpenRecommendationTask,
       handleUseRecommendationPrompt,
       onConnectApps,
@@ -648,12 +651,14 @@ function HomeConversation({
   return (
     <HomeConversationSurface
       actions={actions}
+      allowLocalVoice={isBound && !guest}
+      localVoiceSession={auth?.productLease}
       composerPresentation={composerPresentation}
       draftSource={draftSource}
       groupId={groupId}
       // A guest has no Tasks or in-app browser; links open normally.
       onOpenConversationRef={guest ? undefined : handleOpenConversationRef}
-      onOpenInCommaBrowser={guest ? undefined : handleOpenInCommaBrowser}
+      onOpenInTildeBrowser={guest ? undefined : handleOpenInTildeBrowser}
       recommendationsContent={recommendationsContent}
       skills={isBound ? skills : noSkills}
       state={state}
@@ -664,15 +669,17 @@ function HomeConversation({
   );
 }
 
-const noSkills: CommaSkill[] = [];
+const noSkills: TildeSkill[] = [];
 
 function HomeConversationSurface({
   actions,
+  allowLocalVoice,
   composerPresentation,
   draftSource,
   groupId,
+  localVoiceSession,
   onOpenConversationRef,
-  onOpenInCommaBrowser,
+  onOpenInTildeBrowser,
   recommendationsContent,
   skills,
   state,
@@ -681,29 +688,31 @@ function HomeConversationSurface({
   workspaceId,
 }: {
   actions: ConversationViewActions;
+  allowLocalVoice: boolean;
   composerPresentation?: ConversationComposerPresentation | undefined;
   draftSource: ComposerDraftSource;
   groupId?: string | undefined;
+  localVoiceSession?: SessionProductLease | undefined;
   onOpenConversationRef?: ((conversationRef: ChatConversationRef) => void) | undefined;
-  onOpenInCommaBrowser?: ((url: string) => void) | undefined;
+  onOpenInTildeBrowser?: ((url: string) => void) | undefined;
   recommendationsContent?: ReactNode;
-  skills: CommaSkill[];
+  skills: TildeSkill[];
   state: ConversationViewState;
   surfaceActive: boolean;
   tasksContent?: ReactNode;
   workspaceId?: string | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const greetLabel = messages.home_greet_panel();
   const tasksLabel = messages.tasks_title();
   const leadingPanel = useMemo(
     () => (
       <>
-        <HomeRail id="comma-home-greet-panel" label={greetLabel} name="greet">
+        <HomeRail id="tilde-home-greet-panel" label={greetLabel} name="greet">
           {recommendationsContent}
         </HomeRail>
         <HomeRailCollapseHandle
-          controls="comma-home-greet-panel"
+          controls="tilde-home-greet-panel"
           label={greetLabel}
           name="greet"
         />
@@ -715,11 +724,11 @@ function HomeConversationSurface({
     () => (
       <>
         <HomeRailCollapseHandle
-          controls="comma-home-tasks-panel"
+          controls="tilde-home-tasks-panel"
           label={tasksLabel}
           name="tasks"
         />
-        <HomeRail id="comma-home-tasks-panel" label={tasksLabel} name="tasks">
+        <HomeRail id="tilde-home-tasks-panel" label={tasksLabel} name="tasks">
           {tasksContent}
         </HomeRail>
       </>
@@ -742,12 +751,26 @@ function HomeConversationSurface({
       groupId={groupId}
       leadingPanel={leadingPanel}
       onOpenConversationRef={onOpenConversationRef}
-      onOpenInCommaBrowser={onOpenInCommaBrowser}
+      onOpenInTildeBrowser={onOpenInTildeBrowser}
       skills={skills}
       state={state}
       surfaceActive={surfaceActive}
       trailingPanel={trailingPanel}
-      homeAccessory={homeAccessory}
+      homeAccessory={
+        allowLocalVoice && surfaceActive && getNativeBridge().os === "windows" ? (
+          <div className="flex items-center gap-sm">
+            <LocalVoiceConversation
+              key={state.conversation?.id}
+              send={actions.send}
+              session={localVoiceSession}
+              state={state}
+            />
+            {homeAccessory}
+          </div>
+        ) : (
+          homeAccessory
+        )
+      }
       variant="home"
       workspaceId={workspaceId}
     />
@@ -773,17 +796,17 @@ export function HomeRail({
   return (
     <aside
       aria-label={label}
-      className={`comma-home-rail comma-home-${name}-rail`}
+      className={`tilde-home-rail tilde-home-${name}-rail`}
       data-folded={folded}
       data-testid={`home-${name}-rail`}
       id={id}
     >
-      <div className="comma-home-rail-surface">
+      <div className="tilde-home-rail-surface">
         {children ?? (
           <>
             <h2 className="app-sr-only">{label}</h2>
             <div
-              className="comma-home-card-stack"
+              className="tilde-home-card-stack"
               data-testid={`home-${name}-card-stack`}
             />
           </>
@@ -804,14 +827,14 @@ export function EmptyRoute({
 }) {
   return (
     <section
-      className="comma-empty-route flex min-h-0 w-full min-w-0 flex-1 items-center justify-center p-5xl"
+      className="tilde-empty-route flex min-h-0 w-full min-w-0 flex-1 items-center justify-center p-5xl"
       aria-label={ariaLabel ?? title}
     >
       <div
-        className="comma-empty-route-marker flex min-w-40 flex-col items-center gap-lg text-secondary"
+        className="tilde-empty-route-marker flex min-w-40 flex-col items-center gap-lg text-secondary"
         data-testid="route-content"
       >
-        <AppIcon name={icon} className="comma-empty-route-icon text-tertiary" />
+        <AppIcon name={icon} className="tilde-empty-route-icon text-tertiary" />
         <h1 className="m-0 text-lg font-medium text-primary">{title}</h1>
       </div>
     </section>

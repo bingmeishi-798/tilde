@@ -6,8 +6,8 @@ defmodule SalixIM.ConversationMessageFingerprintTest do
   test "message codec accepts only canonical owner recipient identity facts" do
     identity = %{
       "provider" => "slack",
-      "display_name" => "Comma App",
-      "username" => "comma_bot",
+      "display_name" => "Tilde App",
+      "username" => "tilde_bot",
       "user_id" => "U-bot",
       "bot_id" => "B-bot",
       "app_id" => "A-app"

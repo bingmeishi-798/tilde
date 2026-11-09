@@ -304,7 +304,7 @@ defmodule SalixVerifiedKernel do
     :compaction_label,
     :consume,
     :context,
-    :comma_user,
+    :tilde_user,
     :data,
     :decide,
     :deny,
@@ -460,7 +460,7 @@ defmodule SalixVerifiedKernel do
     :lifecycle,
     :query,
     :op,
-    :comma_internal_session,
+    :tilde_internal_session,
     :invalid_snapshot,
     :unsupported_storage_format,
     :fork_cutoff_below_compaction,
@@ -857,7 +857,7 @@ defmodule SalixVerifiedKernel.Session do
     end
   end
 
-  @doc "The snapshot ETF bytes of the persistable state, `{:comma_internal_session, 3, state}`."
+  @doc "The snapshot ETF bytes of the persistable state, `{:tilde_internal_session, 3, state}`."
   @spec persist(handle()) :: binary()
   def persist({:verified_kernel, 1, :session_state, resident}) do
     {:ok, _resident, bytes} = drive(resident, :persist, nil)

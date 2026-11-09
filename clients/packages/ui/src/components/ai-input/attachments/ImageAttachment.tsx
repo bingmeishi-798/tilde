@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import { ImageIcon, LoadingCircleIcon, ReloadIcon } from "../../icons";
 import { cx } from "../../utils";
@@ -35,7 +35,7 @@ export const ImageAttachment = ({
   onPreview,
   onRemove,
 }: ImageAttachmentProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const state = attachment.state ?? "ready";
   const thumbnail = attachment.thumbnailSrc ? (
     <img

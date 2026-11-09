@@ -14,13 +14,13 @@ defmodule SalixAgent.Tools.Recommendations do
        dismiss_schema(), &__MODULE__.dismiss/2, @normal_auto_wait_seconds,
        [safety: "write", roles: ["router"], runtimes: [:internal]]},
       {"recommendation.begin",
-       "Begin the scheduled Comma Center recommendation run and return its run id, source revision, enabled sources, and catalog contract. If status is skipped, no run exists. End the turn with outcome=blocked and a short reason. Do not retry or call recommendation.fail.",
+       "Begin the scheduled Tilde Center recommendation run and return its run id, source revision, enabled sources, and catalog contract. If status is skipped, no run exists. End the turn with outcome=blocked and a short reason. Do not retry or call recommendation.fail.",
        empty_schema(), &__MODULE__.begin_run/2, @normal_auto_wait_seconds},
       {"recommendation.publish",
-       "Validate and publish the completed Comma Center recommendation snapshot for the current recommendation run. Read help for the complete snapshot schema before first use; call once after collecting the enabled sources.",
+       "Validate and publish the completed Tilde Center recommendation snapshot for the current recommendation run. Read help for the complete snapshot schema before first use; call once after collecting the enabled sources.",
        publish_schema(), &__MODULE__.publish/2, @normal_auto_wait_seconds},
       {"recommendation.fail",
-       "Finish an existing Comma Center recommendation run as failed when its facts cannot produce a usable result. Use only its returned run id. Never invent an id or call this tool after recommendation.begin returns skipped.",
+       "Finish an existing Tilde Center recommendation run as failed when its facts cannot produce a usable result. Use only its returned run id. Never invent an id or call this tool after recommendation.begin returns skipped.",
        fail_schema(), &__MODULE__.fail/2, @normal_auto_wait_seconds}
     ]
   end
@@ -162,7 +162,7 @@ defmodule SalixAgent.Tools.Recommendations do
   end
 
   # This describes the existing publication contract; validation and evidence
-  # ownership remain in Comma.RecommendationContract. An untyped item object left
+  # ownership remain in Tilde.RecommendationContract. An untyped item object left
   # renderers guessing the action discriminator and adding item-level sourceIds.
   defp card_schema(template) do
     properties = %{
@@ -216,7 +216,7 @@ defmodule SalixAgent.Tools.Recommendations do
     %{
       "description" =>
         "A flat action object. The required type field selects the action; never nest it under an action-name key.",
-      "oneOf" => Enum.map(~w(open_url open_task_form send_to_comma), &action_schema/1)
+      "oneOf" => Enum.map(~w(open_url open_task_form send_to_tilde), &action_schema/1)
     }
   end
 
@@ -226,7 +226,7 @@ defmodule SalixAgent.Tools.Recommendations do
     confirmation =
       case type do
         "open_url" -> %{"type" => "boolean", "enum" => [false]}
-        "send_to_comma" -> %{"type" => "boolean", "enum" => [true]}
+        "send_to_tilde" -> %{"type" => "boolean", "enum" => [true]}
         "open_task_form" -> %{"type" => "boolean"}
       end
 

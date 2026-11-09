@@ -1,10 +1,10 @@
-.comma-session-participants {
+.tilde-session-participants {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px 24px;
 }
-.comma-session-participant {
+.tilde-session-participant {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -14,153 +14,153 @@
   cursor: pointer;
   color: var(--color-text-secondary);
 }
-.comma-session-participant:hover,
-.comma-session-participant:focus-visible {
+.tilde-session-participant:hover,
+.tilde-session-participant:focus-visible {
   background: var(--color-bg-secondary);
   color: var(--color-text-primary);
 }
-.comma-session-avatar {
+.tilde-session-avatar {
   display: inline-flex;
   width: 20px;
   height: 20px;
   border-radius: 50%;
 }
-.comma-session-avatar > * {
+.tilde-session-avatar > * {
   width: 100%;
   height: 100%;
 }
-.comma-session-participant-state {
+.tilde-session-participant-state {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: currentColor;
   opacity: 0.35;
 }
-.comma-session-participant-state[data-state="active"] {
+.tilde-session-participant-state[data-state="active"] {
   opacity: 1;
 }
-.comma-session-hover {
+.tilde-session-hover {
   width: min(400px, calc(100vw - 32px));
   padding: 16px;
 }
-.comma-session-preview-heading {
+.tilde-session-preview-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
-.comma-session-preview-heading strong {
+.tilde-session-preview-heading strong {
   font-size: 14px;
 }
-.comma-session-preview-heading > span {
+.tilde-session-preview-heading > span {
   color: var(--color-text-tertiary);
   font-size: 11px;
 }
-.comma-session-hover ol {
+.tilde-session-hover ol {
   list-style: none;
   padding: 0;
   margin: 12px 0;
 }
-.comma-session-hover li:not(:first-child) {
+.tilde-session-hover li:not(:first-child) {
   border-top: 1px solid var(--color-border-secondary);
   padding-top: 8px;
   margin-top: 8px;
 }
-.comma-session-kind,
-.comma-session-hint {
+.tilde-session-kind,
+.tilde-session-hint {
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
-.comma-session-preview-row {
+.tilde-session-preview-row {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) 56px;
   align-items: center;
   gap: 6px;
   min-height: 32px;
 }
-.comma-session-history {
+.tilde-session-history {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
 }
-.comma-session-scroll {
+.tilde-session-scroll {
   flex: 1;
   min-height: 0;
 }
-.comma-session-timeline {
+.tilde-session-timeline {
   padding-bottom: 16px;
 }
-.comma-session-page-state {
+.tilde-session-page-state {
   text-align: center;
   padding: 6px 0;
   font-size: 11px;
   color: var(--color-text-tertiary);
 }
-.comma-session-record {
+.tilde-session-record {
   border-bottom: 1px solid var(--color-border-secondary);
   border-left: 2px solid transparent;
 }
-.comma-session-record time {
+.tilde-session-record time {
   color: var(--color-text-tertiary);
 }
-.comma-session-record pre {
+.tilde-session-record pre {
   font-family: monospace;
   font-size: 11px;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.comma-session-record,
-.comma-session-overview-span,
-.comma-session-hover li {
+.tilde-session-record,
+.tilde-session-overview-span,
+.tilde-session-hover li {
   --session-accent: var(--color-text-tertiary);
 }
-.comma-session-record[data-kind="input"],
-.comma-session-overview-span[data-kind="input"],
-.comma-session-hover li[data-kind="input"] {
+.tilde-session-record[data-kind="input"],
+.tilde-session-overview-span[data-kind="input"],
+.tilde-session-hover li[data-kind="input"] {
   --session-accent: var(--color-utility-blue-700);
 }
-.comma-session-record[data-kind="model"],
-.comma-session-overview-span[data-kind="model"],
-.comma-session-hover li[data-kind="model"],
-.comma-session-record[data-kind="thinking"],
-.comma-session-overview-span[data-kind="thinking"],
-.comma-session-hover li[data-kind="thinking"] {
+.tilde-session-record[data-kind="model"],
+.tilde-session-overview-span[data-kind="model"],
+.tilde-session-hover li[data-kind="model"],
+.tilde-session-record[data-kind="thinking"],
+.tilde-session-overview-span[data-kind="thinking"],
+.tilde-session-hover li[data-kind="thinking"] {
   --session-accent: var(--color-utility-purple-700);
 }
-.comma-session-record[data-kind="call"],
-.comma-session-overview-span[data-kind="call"],
-.comma-session-hover li[data-kind="call"],
-.comma-session-record[data-kind="running"],
-.comma-session-overview-span[data-kind="running"],
-.comma-session-hover li[data-kind="running"] {
+.tilde-session-record[data-kind="call"],
+.tilde-session-overview-span[data-kind="call"],
+.tilde-session-hover li[data-kind="call"],
+.tilde-session-record[data-kind="running"],
+.tilde-session-overview-span[data-kind="running"],
+.tilde-session-hover li[data-kind="running"] {
   --session-accent: var(--color-utility-warning-700);
 }
-.comma-session-record[data-kind="success"],
-.comma-session-overview-span[data-kind="success"],
-.comma-session-hover li[data-kind="success"] {
+.tilde-session-record[data-kind="success"],
+.tilde-session-overview-span[data-kind="success"],
+.tilde-session-hover li[data-kind="success"] {
   --session-accent: var(--color-utility-success-700);
 }
-.comma-session-record[data-kind="error"],
-.comma-session-overview-span[data-kind="error"],
-.comma-session-hover li[data-kind="error"] {
+.tilde-session-record[data-kind="error"],
+.tilde-session-overview-span[data-kind="error"],
+.tilde-session-hover li[data-kind="error"] {
   --session-accent: var(--color-utility-error-700);
 }
-.comma-session-record .comma-session-kind,
-.comma-session-hover .comma-session-kind {
+.tilde-session-record .tilde-session-kind,
+.tilde-session-hover .tilde-session-kind {
   color: var(--session-accent);
   font-weight: 600;
 }
-.comma-session-tools {
+.tilde-session-tools {
   font-size: 11px;
   font-weight: 500;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
   margin: 4px 0;
 }
-.comma-session-summary {
+.tilde-session-summary {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -169,7 +169,7 @@
   white-space: nowrap;
   color: var(--color-text-secondary);
 }
-.comma-session-meta {
+.tilde-session-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -179,8 +179,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.comma-session-ledger-heading,
-.comma-session-record > details > summary {
+.tilde-session-ledger-heading,
+.tilde-session-record > details > summary {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) 60px;
   align-items: center;
@@ -189,25 +189,25 @@
   min-height: 32px;
   box-sizing: border-box;
 }
-.comma-session-ledger-heading {
+.tilde-session-ledger-heading {
   flex: none;
   background: var(--color-bg-secondary);
   border-bottom: 1px solid var(--color-border-secondary);
   font-size: 10px;
   color: var(--color-text-tertiary);
 }
-.comma-session-ledger-heading span:last-child {
+.tilde-session-ledger-heading span:last-child {
   text-align: right;
 }
-.comma-session-record > details > summary {
+.tilde-session-record > details > summary {
   list-style: none;
   cursor: pointer;
 }
-.comma-session-record > details > summary::-webkit-details-marker {
+.tilde-session-record > details > summary::-webkit-details-marker {
   display: none;
 }
-.comma-session-record summary .comma-session-kind,
-.comma-session-preview-row .comma-session-kind {
+.tilde-session-record summary .tilde-session-kind,
+.tilde-session-preview-row .tilde-session-kind {
   font-size: 10px;
   line-height: 18px;
   padding: 0 5px;
@@ -219,10 +219,10 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--session-accent) 10%, transparent);
 }
-.comma-session-row-content {
+.tilde-session-row-content {
   min-width: 0;
 }
-.comma-session-row-content .comma-session-tools {
+.tilde-session-row-content .tilde-session-tools {
   display: block;
   margin: 0;
   line-height: 16px;
@@ -231,42 +231,42 @@
   white-space: nowrap;
   font-size: 10px;
 }
-.comma-session-record:hover,
-.comma-session-record[data-selected="true"] {
+.tilde-session-record:hover,
+.tilde-session-record[data-selected="true"] {
   background: var(--color-bg-secondary);
 }
-.comma-session-record[data-selected="true"] {
+.tilde-session-record[data-selected="true"] {
   border-left-color: var(--session-accent);
 }
-.comma-session-record[data-timeline-outside="true"] {
+.tilde-session-record[data-timeline-outside="true"] {
   opacity: 0.35;
 }
-.comma-session-record summary:focus-visible {
+.tilde-session-record summary:focus-visible {
   outline: 2px solid var(--color-border-primary);
   outline-offset: -2px;
 }
-.comma-session-debug {
+.tilde-session-debug {
   padding: 12px 16px;
   border-top: 1px solid var(--color-border-secondary);
   font-size: 12px;
   min-width: 0;
 }
-.comma-session-debug > strong {
+.tilde-session-debug > strong {
   color: var(--color-text-tertiary);
   font-size: 10px;
 }
-.comma-session-debug > p {
+.tilde-session-debug > p {
   overflow-wrap: anywhere;
 }
-.comma-session-debug-stage > summary {
+.tilde-session-debug-stage > summary {
   padding: 6px 0;
   cursor: pointer;
 }
-.comma-session-json-scroll {
+.tilde-session-json-scroll {
   max-width: 100%;
   min-width: 0;
 }
-.comma-session-json {
+.tilde-session-json {
   width: max-content;
   min-width: 100%;
   padding: 8px 0 12px;
@@ -276,31 +276,31 @@
   white-space: pre;
   overflow-wrap: normal;
 }
-.comma-session-json-node > summary {
+.tilde-session-json-node > summary {
   cursor: pointer;
 }
-.comma-session-json-children {
+.tilde-session-json-children {
   padding-left: 18px;
 }
-.comma-session-json-key {
+.tilde-session-json-key {
   color: var(--color-utility-purple-700);
 }
-.comma-session-json [data-json-type="string"] {
+.tilde-session-json [data-json-type="string"] {
   color: var(--color-utility-success-700);
 }
-.comma-session-json [data-json-type="number"],
-.comma-session-json [data-json-type="boolean"] {
+.tilde-session-json [data-json-type="number"],
+.tilde-session-json [data-json-type="boolean"] {
   color: var(--color-utility-blue-700);
 }
-.comma-session-json [data-json-type="null"] {
+.tilde-session-json [data-json-type="null"] {
   color: var(--color-text-tertiary);
 }
-.comma-session-overview {
+.tilde-session-overview {
   flex: none;
   border-bottom: 1px solid var(--color-border-secondary);
 }
-.comma-session-overview-toolbar,
-.comma-session-overview-caption {
+.tilde-session-overview-toolbar,
+.tilde-session-overview-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -309,19 +309,19 @@
   font-size: 10px;
   color: var(--color-text-tertiary);
 }
-.comma-session-overview-toolbar strong {
+.tilde-session-overview-toolbar strong {
   color: var(--color-text-primary);
   font-size: 12px;
   font-weight: 600;
 }
-.comma-session-overview .comma-session-idle {
+.tilde-session-overview .tilde-session-idle {
   position: absolute;
   inset-block: 0;
   width: 1px;
   background: color-mix(in srgb, var(--color-border-secondary) 55%, transparent);
   pointer-events: none;
 }
-.comma-session-idle-range {
+.tilde-session-idle-range {
   position: absolute;
   inset-block: 0;
   box-sizing: border-box;
@@ -329,12 +329,12 @@
   background: color-mix(in srgb, var(--color-utility-blue-700) 12%, transparent);
   pointer-events: none;
 }
-.comma-session-zoom {
+.tilde-session-zoom {
   display: flex;
   gap: 6px;
   margin-left: auto;
 }
-.comma-session-overview .comma-session-idle-dot {
+.tilde-session-overview .tilde-session-idle-dot {
   position: absolute;
   top: 0;
   left: 50%;
@@ -351,37 +351,37 @@
   cursor: help;
   pointer-events: auto;
 }
-.comma-session-idle-dot > span {
+.tilde-session-idle-dot > span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: currentColor;
 }
-.comma-session-overview-toolbar {
+.tilde-session-overview-toolbar {
   flex-wrap: wrap;
   padding-block: 10px;
 }
-.comma-session-overview-toolbar button {
+.tilde-session-overview-toolbar button {
   padding: 4px 8px;
   border-radius: 6px;
   cursor: pointer;
 }
-.comma-session-overview-toolbar button[aria-pressed="true"],
-.comma-session-overview-toolbar button:hover:not(:disabled) {
+.tilde-session-overview-toolbar button[aria-pressed="true"],
+.tilde-session-overview-toolbar button:hover:not(:disabled) {
   color: var(--color-text-primary);
   background: var(--color-bg-secondary);
 }
-.comma-session-overview-toolbar button:disabled {
+.tilde-session-overview-toolbar button:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.comma-session-overview-plot {
+.tilde-session-overview-plot {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   height: 56px;
   background: var(--color-bg-primary);
 }
-.comma-session-overview-labels {
+.tilde-session-overview-labels {
   position: relative;
   line-height: 16px;
   text-align: right;
@@ -389,13 +389,13 @@
   color: var(--color-text-tertiary);
   border-right: 1px solid var(--color-border-secondary);
 }
-.comma-session-overview-labels span {
+.tilde-session-overview-labels span {
   position: absolute;
   inset-inline: 0;
   padding: 3px 6px;
   border-top: 1px solid var(--color-border-secondary);
 }
-.comma-session-overview-axis {
+.tilde-session-overview-axis {
   display: flex;
   justify-content: space-between;
   margin-left: 44px;
@@ -404,17 +404,17 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text-tertiary);
 }
-.comma-session-overview-scroll {
+.tilde-session-overview-scroll {
   flex: none;
 }
-.comma-session-mini {
+.tilde-session-mini {
   margin-top: 12px;
   padding: 8px;
   border: 1px solid var(--color-border-secondary);
   border-radius: 8px;
   background: var(--color-bg-primary);
 }
-.comma-session-mini-axis {
+.tilde-session-mini-axis {
   display: flex;
   justify-content: space-between;
   margin-left: 36px;
@@ -422,34 +422,34 @@
   font: 9px/14px monospace;
   color: var(--color-text-tertiary);
 }
-.comma-session-mini-heading {
+.tilde-session-mini-heading {
   margin-bottom: 6px;
   font-size: 10px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }
-.comma-session-mini-plot {
+.tilde-session-mini-plot {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
 }
-.comma-session-mini-labels,
-.comma-session-mini-track {
+.tilde-session-mini-labels,
+.tilde-session-mini-track {
   position: relative;
 }
-.comma-session-mini-labels span {
+.tilde-session-mini-labels span {
   position: absolute;
   inset-inline: 0;
   font: 9px/16px sans-serif;
   color: var(--color-text-tertiary);
 }
-.comma-session-mini .comma-session-overview-span {
+.tilde-session-mini .tilde-session-overview-span {
   height: 6px;
   cursor: help;
 }
-.comma-session-mini .comma-session-overview-span::before {
+.tilde-session-mini .tilde-session-overview-span::before {
   inset: 0;
 }
-.comma-session-overview-span[data-display-shape="open"]::before {
+.tilde-session-overview-span[data-display-shape="open"]::before {
   clip-path: polygon(
     0 0,
     100% 0,
@@ -461,21 +461,21 @@
     0 100%
   );
 }
-.comma-session-overview-span[data-display-shape="point"]::before {
+.tilde-session-overview-span[data-display-shape="point"]::before {
   opacity: 0.6;
 }
-.comma-session-record[data-kind="migration"],
-.comma-session-hover li[data-kind="migration"],
-.comma-session-overview-span[data-kind="migration"] {
+.tilde-session-record[data-kind="migration"],
+.tilde-session-hover li[data-kind="migration"],
+.tilde-session-overview-span[data-kind="migration"] {
   --session-accent: var(--color-utility-blue-700);
 }
-.comma-session-overview-track {
+.tilde-session-overview-track {
   position: relative;
   cursor: crosshair;
   touch-action: none;
   user-select: none;
 }
-.comma-session-overview-span {
+.tilde-session-overview-span {
   position: absolute;
   height: 22px;
   border-radius: 1px;
@@ -483,14 +483,14 @@
   opacity: 0.75;
   cursor: pointer;
 }
-.comma-session-overview-span::before {
+.tilde-session-overview-span::before {
   content: "";
   position: absolute;
   inset: 4px 0;
   border-radius: 2px;
   background: var(--session-accent);
 }
-.comma-session-request-phase {
+.tilde-session-request-phase {
   position: absolute;
   top: 2px;
   bottom: 2px;
@@ -499,59 +499,59 @@
   left: 0;
   pointer-events: none;
 }
-.comma-session-request-phase[data-phase="end"] {
+.tilde-session-request-phase[data-phase="end"] {
   left: auto;
   right: 0;
 }
-.comma-session-request-phase[data-phase="ttft"] {
+.tilde-session-request-phase[data-phase="ttft"] {
   background: var(--color-text-primary);
   box-shadow: 0 0 0 1px var(--color-bg-primary);
 }
-.comma-session-overview-track .comma-session-request-phase[data-phase="ttft"] {
+.tilde-session-overview-track .tilde-session-request-phase[data-phase="ttft"] {
   /* The share of the bar's time before the first token. */
   left: calc(var(--session-span-phase) * 100%);
 }
-.comma-session-overview-span:hover,
-.comma-session-overview-span[data-inspected],
-.comma-session-overview-span[aria-pressed="true"] {
+.tilde-session-overview-span:hover,
+.tilde-session-overview-span[data-inspected],
+.tilde-session-overview-span[aria-pressed="true"] {
   opacity: 1;
   box-shadow:
     0 0 0 1px var(--session-accent),
     0 0 0 3px color-mix(in srgb, var(--session-accent) 14%, transparent);
 }
-.comma-session-overview button:focus-visible,
-.comma-session-mini [data-span-id]:focus-visible {
+.tilde-session-overview button:focus-visible,
+.tilde-session-mini [data-span-id]:focus-visible {
   outline: 2px solid var(--color-border-primary);
   outline-offset: 2px;
 }
-.comma-session-overview-selection {
+.tilde-session-overview-selection {
   position: absolute;
   inset-block: 0;
   border-inline: 1px solid var(--color-utility-blue-700);
   background: color-mix(in srgb, var(--color-utility-blue-700) 10%, transparent);
   pointer-events: none;
 }
-.comma-session-lane {
+.tilde-session-lane {
   position: absolute;
   inset-inline: 0;
   pointer-events: none;
   border-top: 1px solid var(--color-border-secondary);
   background: color-mix(in srgb, var(--color-utility-blue-700) 2%, transparent);
 }
-.comma-session-lane[data-lane-background="1"] {
+.tilde-session-lane[data-lane-background="1"] {
   background: color-mix(in srgb, var(--color-utility-purple-700) 3%, transparent);
 }
-.comma-session-lane[data-lane-background="2"] {
+.tilde-session-lane[data-lane-background="2"] {
   background: color-mix(in srgb, var(--color-utility-success-700) 3%, transparent);
 }
-.comma-tooltip:has(.comma-session-inspector) [data-slot="tooltip-bubble"] {
+.tilde-tooltip:has(.tilde-session-inspector) [data-slot="tooltip-bubble"] {
   padding: 12px 14px;
   border-color: var(--color-border-primary);
   background: var(--color-bg-popup-primary);
   border-radius: 10px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
 }
-.comma-session-inspector {
+.tilde-session-inspector {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -562,52 +562,52 @@
   font-weight: 400;
   line-height: 1.5;
 }
-.comma-session-inspector-heading,
-.comma-session-inspector-type {
+.tilde-session-inspector-heading,
+.tilde-session-inspector-type {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.comma-session-inspector-heading {
+.tilde-session-inspector-heading {
   justify-content: space-between;
 }
-.comma-session-inspector-type {
+.tilde-session-inspector-type {
   font-weight: 600;
 }
-.comma-session-inspector-type i {
+.tilde-session-inspector-type i {
   width: 7px;
   height: 7px;
   border-radius: 2px;
   background: var(--color-text-tertiary);
 }
-.comma-session-inspector-type[data-kind="model"] i {
+.tilde-session-inspector-type[data-kind="model"] i {
   background: var(--color-utility-purple-700);
 }
-.comma-session-inspector-type:is([data-kind="input"], [data-kind="migration"]) i {
+.tilde-session-inspector-type:is([data-kind="input"], [data-kind="migration"]) i {
   background: var(--color-utility-blue-700);
 }
-.comma-session-inspector-type:is([data-kind="running"], [data-kind="call"]) i {
+.tilde-session-inspector-type:is([data-kind="running"], [data-kind="call"]) i {
   background: var(--color-utility-warning-700);
 }
-.comma-session-inspector-type[data-kind="success"] i {
+.tilde-session-inspector-type[data-kind="success"] i {
   background: var(--color-utility-success-700);
 }
-.comma-session-inspector-type[data-kind="error"] i {
+.tilde-session-inspector-type[data-kind="error"] i {
   background: var(--color-utility-error-700);
 }
-.comma-session-inspector-status {
+.tilde-session-inspector-status {
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--color-bg-secondary);
   color: var(--color-text-secondary);
   font-size: 10px;
 }
-.comma-session-inspector-tool {
+.tilde-session-inspector-tool {
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.comma-session-inspector-summary {
+.tilde-session-inspector-summary {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -615,7 +615,7 @@
   overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
-.comma-session-inspector-metrics {
+.tilde-session-inspector-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -626,21 +626,21 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.comma-session-inspector-metric > span,
-.comma-session-inspector-note {
+.tilde-session-inspector-metric > span,
+.tilde-session-inspector-note {
   color: var(--color-text-tertiary);
   font-size: 11px;
 }
-.comma-session-inspector-metric {
+.tilde-session-inspector-metric {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.comma-session-inspector-metrics strong {
+.tilde-session-inspector-metrics strong {
   font-size: 16px;
   font-weight: 500;
 }
-.comma-session-inspector-time {
+.tilde-session-inspector-time {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -648,41 +648,41 @@
   font: 10px/16px monospace;
   font-variant-numeric: tabular-nums;
 }
-.comma-session-inspector-status[data-live] {
+.tilde-session-inspector-status[data-live] {
   color: var(--color-utility-warning-700);
   background: color-mix(in srgb, var(--color-utility-warning-700) 9%, transparent);
 }
-.comma-session-kind {
+.tilde-session-kind {
   display: flex;
   align-items: center;
   gap: 3px;
   min-width: 0;
 }
-.comma-session-kind > span {
+.tilde-session-kind > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.comma-session-operation-result {
+.tilde-session-operation-result {
   display: flex;
   gap: 6px;
   font-size: 10px;
   line-height: 16px;
   color: var(--color-text-tertiary);
 }
-.comma-session-operation-result > span:last-child {
+.tilde-session-operation-result > span:last-child {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.comma-session-operation-status {
+.tilde-session-operation-status {
   flex: none;
   color: var(--session-accent);
 }
-.comma-session-inspector-operation {
+.tilde-session-inspector-operation {
   overflow-wrap: anywhere;
 }
-.comma-session-model-metrics {
+.tilde-session-model-metrics {
   display: flex;
   flex-wrap: wrap;
   gap: 3px 12px;
@@ -690,30 +690,30 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
-.comma-session-model-metrics > span {
+.tilde-session-model-metrics > span {
   white-space: nowrap;
   color: var(--color-text-tertiary);
 }
-.comma-session-model-metrics strong {
+.tilde-session-model-metrics strong {
   color: var(--color-text-secondary);
   font-weight: 500;
 }
-.comma-session-model-metrics > .comma-session-model-name {
+.tilde-session-model-metrics > .tilde-session-model-name {
   flex-basis: 100%;
   color: var(--color-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.comma-session-model-metrics[data-detail] {
+.tilde-session-model-metrics[data-detail] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding-top: 8px;
   border-top: 1px solid var(--color-border-secondary);
 }
-.comma-session-model-metrics[data-detail] > .comma-session-model-name {
+.tilde-session-model-metrics[data-detail] > .tilde-session-model-name {
   grid-column: 1 / -1;
 }
-.comma-session-model-metrics[data-detail] > span:not(.comma-session-model-name) {
+.tilde-session-model-metrics[data-detail] > span:not(.tilde-session-model-name) {
   display: flex;
   flex-direction: column;
   white-space: normal;

@@ -63,7 +63,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         btrim(receipt_ref) <> '' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'receipt_ref', 'event_id'] AND
-        body ->> 'schema' = 'comma.triage-receipt-projection.v1' AND
+        body ->> 'schema' = 'tilde.triage-receipt-projection.v1' AND
         body ->> 'receipt_ref' = receipt_ref AND
         revision = 1
       )
@@ -82,7 +82,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         physical_source_key ~ '^[0-9a-f]{64}$' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'source_message_ref', 'canonical_receipt_ref'] AND
-        body ->> 'schema' = 'comma.triage-source-alias.v1' AND
+        body ->> 'schema' = 'tilde.triage-source-alias.v1' AND
         revision = 1
       )
     );
@@ -158,7 +158,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
           'schema', 'bucket_scope', 'open_generation', 'open_first_at', 'open_last_at',
           'open_fast_path', 'open_receipts', 'sealed_generations'
         ] AND
-        body ->> 'schema' = 'comma.triage-durable-bucket.v1' AND
+        body ->> 'schema' = 'tilde.triage-durable-bucket.v1' AND
         revision > 0
       )
     );
@@ -187,7 +187,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         generation_key ~ '^[0-9a-f]{64}$' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'run_id', 'terminal'] AND
-        body ->> 'schema' IN ('comma.triage-bucket-fence.v1', 'comma.triage-bucket-fence.v2') AND
+        body ->> 'schema' IN ('tilde.triage-bucket-fence.v1', 'tilde.triage-bucket-fence.v2') AND
         revision > 0
       )
     );
@@ -205,7 +205,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         btrim(run_id) <> '' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'run_id', 'authoritative', 'created_at', 'status'] AND
-        body ->> 'schema' IN ('comma.triage-run.v1', 'comma.triage-run.v2') AND
+        body ->> 'schema' IN ('tilde.triage-run.v1', 'tilde.triage-run.v2') AND
         body ->> 'run_id' = run_id AND
         revision = 1
       )
@@ -227,7 +227,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         btrim(run_id) <> '' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'run_id', 'ledger_ref', 'run_sha256'] AND
-        body ->> 'schema' = 'comma.triage-replay.v1' AND
+        body ->> 'schema' = 'tilde.triage-replay.v1' AND
         body ->> 'run_id' = run_id AND
         revision = 1
       )
@@ -254,7 +254,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
           'schema', 'namespace', 'fence_key', 'run_id', 'correlations',
           'activity_required', 'time_required'
         ] AND
-        payload ->> 'schema' = 'comma.triage-projection-obligation.v1' AND
+        payload ->> 'schema' = 'tilde.triage-projection-obligation.v1' AND
         btrim(payload ->> 'namespace') <> '' AND
         btrim(payload ->> 'fence_key') <> '' AND
         payload ->> 'run_id' = run_id AND
@@ -293,7 +293,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         body ?& ARRAY[
           'schema', 'selector_kind', 'selector_sha256', 'run_id', 'run_sha256', 'created_at'
         ] AND
-        body ->> 'schema' = 'comma.triage-run-correlation-index-entry.v1' AND
+        body ->> 'schema' = 'tilde.triage-run-correlation-index-entry.v1' AND
         revision = 1
       )
     );
@@ -316,7 +316,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         btrim(run_id) <> '' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'run_id', 'run_sha256', 'created_at'] AND
-        body ->> 'schema' = 'comma.triage-run-time-index-entry.v1' AND
+        body ->> 'schema' = 'tilde.triage-run-time-index-entry.v1' AND
         revision = 1
       )
     );
@@ -345,7 +345,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
           'schema', 'identity_scope_sha256', 'identity_revision_sha256',
           'run_id', 'run_sha256', 'created_at'
         ] AND
-        body ->> 'schema' = 'comma.triage-activity-index-entry.v1' AND
+        body ->> 'schema' = 'tilde.triage-activity-index-entry.v1' AND
         revision = 1
       )
     );
@@ -371,7 +371,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
           'schema', 'event_id', 'run_id', 'run_sha256', 'proposal_sha256',
           'event_type', 'causal_event_id', 'receipt', 'observed_at_ms'
         ] AND
-        body ->> 'schema' = 'comma.triage-lifecycle-event.v1' AND
+        body ->> 'schema' = 'tilde.triage-lifecycle-event.v1' AND
         revision = 1
       )
     );
@@ -397,7 +397,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
           'schema', 'observation_id', 'linked_run_id', 'authoritative', 'created_at',
           'status', 'decision', 'evaluator', 'authority_status'
         ] AND
-        body ->> 'schema' = 'comma.triage-late-result.v1' AND
+        body ->> 'schema' = 'tilde.triage-late-result.v1' AND
         revision = 1
       )
     );
@@ -413,7 +413,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageAndMeetingProjections do
         event_key ~ '^[0-9a-f]{64}$' AND
         jsonb_typeof(body) = 'object' AND
         body ?& ARRAY['schema', 'connect_id', 'event_id', 'reason', 'admission_ref'] AND
-        body ->> 'schema' = 'comma.slack-intent-settlement.v1'
+        body ->> 'schema' = 'tilde.slack-intent-settlement.v1'
       )
     );
 

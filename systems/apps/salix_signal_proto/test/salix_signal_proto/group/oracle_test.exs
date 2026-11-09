@@ -4,7 +4,7 @@ defmodule SalixSignalProto.Group.OracleTest do
   # inputs and injected randomness must give the same bytes, and parsers must
   # accept or reject the same inputs. Operations with internal oracle
   # randomness (sender key signatures) run as round trips. Run with
-  # `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -188,7 +188,7 @@ defmodule SalixSignalProto.Group.OracleTest do
     end
   end
 
-  property "auth credentials: oracle issues, Comma receives and presents, oracle verifies", ctx do
+  property "auth credentials: oracle issues, Tilde receives and presents, oracle verifies", ctx do
     check all(
             aci <- binary(length: 16),
             pni <- binary(length: 16),
@@ -246,7 +246,7 @@ defmodule SalixSignalProto.Group.OracleTest do
     end
   end
 
-  property "profile key credentials: Comma requests, oracle issues, Comma presents, oracle verifies",
+  property "profile key credentials: Tilde requests, oracle issues, Tilde presents, oracle verifies",
            ctx do
     check all(
             aci <- binary(length: 16),
@@ -296,7 +296,7 @@ defmodule SalixSignalProto.Group.OracleTest do
     end
   end
 
-  property "endorsements: oracle issues, Comma receives the same endorsements and valid tokens",
+  property "endorsements: oracle issues, Tilde receives the same endorsements and valid tokens",
            ctx do
     check all(
             members <- uniq_list_of(binary(length: 16), min_length: 1, max_length: 6),
@@ -354,7 +354,7 @@ defmodule SalixSignalProto.Group.OracleTest do
   end
 
   describe "sender keys (CRS-09c)" do
-    property "distribution messages match; Comma's messages decrypt at the oracle", %{
+    property "distribution messages match; Tilde's messages decrypt at the oracle", %{
       oracle: oracle
     } do
       check all(
@@ -406,7 +406,7 @@ defmodule SalixSignalProto.Group.OracleTest do
       end
     end
 
-    property "the oracle's messages decrypt at Comma, in any order, once", %{oracle: oracle} do
+    property "the oracle's messages decrypt at Tilde, in any order, once", %{oracle: oracle} do
       check all(
               plaintexts <- list_of(binary(max_length: 80), min_length: 1, max_length: 5),
               max_runs: 15

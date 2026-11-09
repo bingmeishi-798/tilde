@@ -14,10 +14,10 @@ import {
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedRoot = path.resolve(packageRoot, "../chat-contract/generated");
 const jsonSchemaFile = path.join(generatedRoot, "native-partner-contracts.schema.json");
-const swiftFile = path.join(generatedRoot, "CommaChatWire.generated.swift");
+const swiftFile = path.join(generatedRoot, "TildeChatWire.generated.swift");
 const notchSwiftFile = path.resolve(
   packageRoot,
-  "../../apps/electron/native/macos/NotchHost/Sources/NotchHost/CommaNotchContracts.generated.swift"
+  "../../apps/electron/native/macos/NotchHost/Sources/NotchHost/TildeNotchContracts.generated.swift"
 );
 const notchRegistry = nativePartnerProtocolRegistry.filter(
   ({ id }) => id === "notch.scene-payload"
@@ -46,7 +46,7 @@ if (process.argv.includes("--check")) {
     }
     if (actual !== expected) {
       console.error(
-        `${path.relative(packageRoot, file)} is stale. Run \`pnpm --filter @comma/native-bridge generate:partners\`.`
+        `${path.relative(packageRoot, file)} is stale. Run \`pnpm --filter @tilde/native-bridge generate:partners\`.`
       );
       stale = true;
     }

@@ -2,10 +2,10 @@ import { app } from "electron";
 import log from "electron-log/main";
 import { UpdateManager, type UpdateInfo, type VelopackAsset } from "velopack";
 import { getElectronDisplayVersion } from "../app-version";
-import { getCommaReleaseConfig } from "../release-config";
+import { getTildeReleaseConfig } from "../release-config";
 import type { CoreAppUpdates } from "./modules/core";
 
-const releaseConfig = getCommaReleaseConfig();
+const releaseConfig = getTildeReleaseConfig();
 const updateUrl = releaseConfig.updateUrl;
 const displayVersion = getElectronDisplayVersion({
   flavor: releaseConfig.flavor,
@@ -47,8 +47,8 @@ export function getUpdateStatus() {
       currentVersion: displayVersion,
       error:
         releaseConfig.flavor === "dev"
-          ? "Comma Dev does not use a remote update feed. Set COMMA_UPDATE_URL to test updates locally."
-          : "Set COMMA_UPDATE_URL or COMMA_R2_PUBLIC_BASE_URL to a Velopack release feed before checking for updates.",
+          ? "Tilde Dev does not use a remote update feed. Set TILDE_UPDATE_URL to test updates locally."
+          : "Set TILDE_UPDATE_URL or TILDE_R2_PUBLIC_BASE_URL to a Velopack release feed before checking for updates.",
     };
   }
 

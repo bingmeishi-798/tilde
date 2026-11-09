@@ -1,7 +1,7 @@
 defmodule BridgeForTeams.SourcedContext.Crypto do
   @moduledoc "Authenticated encryption for sourced-context plaintext at rest."
 
-  @aad_prefix "comma.sourced-context.v1\0"
+  @aad_prefix "tilde.sourced-context.v1\0"
   @version "v1."
 
   @spec seal(binary(), binary()) :: {:ok, String.t()} | {:error, term()}

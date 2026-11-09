@@ -254,12 +254,12 @@ defmodule SalixIM.ProviderRecipientIdentity do
 
   # A voice connect has no bot account; the carrier line is per call.
   defp identity_fields("voice", _connect) do
-    %{"provider" => "voice", "display_name" => "Comma voice"}
+    %{"provider" => "voice", "display_name" => "Tilde voice"}
   end
 
-  # A Signal connect can bind peers on several Comma Signal accounts.
+  # A Signal connect can bind peers on several Tilde Signal accounts.
   defp identity_fields("signal", _connect) do
-    %{"provider" => "signal", "display_name" => "Comma Signal"}
+    %{"provider" => "signal", "display_name" => "Tilde Signal"}
   end
 
   defp identity_fields("wechat", _connect) do

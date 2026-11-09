@@ -1,9 +1,9 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import type { ChatQuestionPart } from "@comma/chat-contract";
-import { initializeCommaI18n } from "@comma/i18n";
-import { render } from "@comma/test-utils/render";
+import type { ChatQuestionPart } from "@tilde/chat-contract";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { render } from "@tilde/test-utils/render";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { QuestionCard } from "../QuestionCard";
@@ -13,7 +13,7 @@ import {
 } from "../QuestionCardContext";
 
 beforeAll(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 
 afterEach(() => {
@@ -44,8 +44,8 @@ const actions: QuestionCardActions = {
 function renderInMessage(width: number) {
   const view = render(
     <div style={{ width }}>
-      <article className="comma-chat-message-assistant">
-        <div className="comma-chat-assistant-response-body">
+      <article className="tilde-chat-message-assistant">
+        <div className="tilde-chat-assistant-response-body">
           <QuestionCardActionsContext.Provider value={actions}>
             <QuestionCard live part={part} />
           </QuestionCardActionsContext.Provider>
@@ -53,9 +53,9 @@ function renderInMessage(width: number) {
       </article>
     </div>
   );
-  const card = view.container.querySelector<HTMLElement>(".comma-agent-card")!;
+  const card = view.container.querySelector<HTMLElement>(".tilde-agent-card")!;
   const field = view.container.querySelector<HTMLTextAreaElement>(
-    ".comma-question-card-other-field"
+    ".tilde-question-card-other-field"
   )!;
   return { card, field, width: () => card.getBoundingClientRect().width };
 }

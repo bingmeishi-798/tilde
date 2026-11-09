@@ -3,12 +3,12 @@ import {
   nativeEventRegistry,
   nativeStateRegistry,
   type NativeStateBridge,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { describe, expect, it, vi } from "vitest";
 import { createNativeBridgeMock, createNativeStateBridgeMock } from "../native-bridge";
 
 const TEST_SESSION_PRODUCT_LEASE = {
-  audience: "https://api.comma.example",
+  audience: "https://api.tilde.example",
   authorityInstanceId: "authority-1",
   generation: 3,
   sessionId: "session-1",

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@comma/test-utils/render";
+import { act, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import { InlineTask } from "../../inline-task";
 import { TaskProgressContext, type TaskProgressSource } from "../taskProgress";
@@ -41,7 +41,7 @@ describe("Task card progress line", () => {
       />
     );
 
-    const progress = container.querySelector(".comma-shiny-text");
+    const progress = container.querySelector(".tilde-shiny-text");
     expect(metaRow(container)).toBeTruthy();
     expect(progress).toHaveTextContent("Running tests");
     // The gradient rides on the truncating node itself, so the ellipsis takes
@@ -57,13 +57,13 @@ describe("Task card progress line", () => {
             content: "I am checking it now.",
             id: "msg_1",
             role: "assistant",
-            roleLabel: "Comma",
+            roleLabel: "Tilde",
           },
         })}
       />
     );
 
-    expect(container.querySelector(".comma-shiny-text")).toHaveTextContent(
+    expect(container.querySelector(".tilde-shiny-text")).toHaveTextContent(
       "I am checking it now."
     );
   });
@@ -72,7 +72,7 @@ describe("Task card progress line", () => {
     const { container } = render(<TaskSummaryCard task={task(statusBucket)} />);
 
     expect(metaRow(container)).toBeNull();
-    expect(container.querySelector(".comma-shiny-text")).toBeNull();
+    expect(container.querySelector(".tilde-shiny-text")).toBeNull();
   });
 
   it("keeps a resting task's row gone even when it reports an activity", () => {
@@ -90,13 +90,13 @@ describe("Task card progress line", () => {
 
   it("keeps the line on a running task whose activity has gone idle", () => {
     // Idle activity still means running; dropping the line here made a live
-    // task look inert on the Comma assistant surface.
+    // task look inert on the Tilde assistant surface.
     const { container } = render(
       <TaskSummaryCard task={task("in_progress", { activityStatus: "idle" })} />
     );
 
     expect(metaRow(container)).toBeTruthy();
-    expect(container.querySelector(".comma-shiny-text")).toHaveTextContent(
+    expect(container.querySelector(".tilde-shiny-text")).toHaveTextContent(
       "In progress"
     );
   });
@@ -129,7 +129,7 @@ describe("Task card live progress", () => {
       </TaskProgressContext.Provider>
     );
     const lines = () =>
-      [...container.querySelectorAll(".comma-shiny-text")].map(
+      [...container.querySelectorAll(".tilde-shiny-text")].map(
         (line) => line.textContent
       );
 
@@ -158,7 +158,7 @@ describe("Inline Task hover card", () => {
       <InlineTask defaultOpen link={link} task={task("in_progress")} />
     );
 
-    expect(baseElement.querySelector(".comma-shiny-text")).toHaveTextContent("Working");
+    expect(baseElement.querySelector(".tilde-shiny-text")).toHaveTextContent("Working");
   });
 
   it("shows progress on a running task whose preview has not loaded yet", () => {
@@ -170,7 +170,7 @@ describe("Inline Task hover card", () => {
       />
     );
 
-    expect(baseElement.querySelector(".comma-shiny-text")).toHaveTextContent(
+    expect(baseElement.querySelector(".tilde-shiny-text")).toHaveTextContent(
       "In progress"
     );
   });

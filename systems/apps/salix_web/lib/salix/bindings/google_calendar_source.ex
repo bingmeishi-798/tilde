@@ -158,7 +158,7 @@ defmodule Salix.Bindings.GoogleCalendarSource do
   end
 
   @doc """
-  Update only Comma's preparation block on the organizer's exact occurrence.
+  Update only Tilde's preparation block on the organizer's exact occurrence.
   Google owns the ETag precondition: a concurrent edit returns a conflict and
   must be re-read before a new attempt. A lost response is never blindly retried.
   """

@@ -39,8 +39,8 @@ test("the board loads one shared page when a resize makes every column fit", asy
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "tasks-pagination@comma.local",
-      token: "comma_sess_tasks_pagination",
+      email: "tasks-pagination@tilde.local",
+      token: "tilde_sess_tasks_pagination",
     });
     await page.goto("/#/tasks");
     const cards = page.locator('[data-slot="task-card"]');

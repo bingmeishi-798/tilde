@@ -33,7 +33,7 @@ type Outcome =
   | { credential: CredentialJson }
   | { error: { message: string; name: string } };
 
-/** Messages to Main. Main reads them through `__commaPasskeys.next()`. */
+/** Messages to Main. Main reads them through `__tildePasskeys.next()`. */
 type BrokerEvent =
   | {
       type: "request";
@@ -60,8 +60,8 @@ type BrokerEvent =
  * authenticator that can answer here, and it keeps working.
  *
  * In the top frame of a browser tab, Main also answers passkey requests with
- * a phone: it polls `__commaPasskeys.next()` for requests, shows a QR code and
- * returns the credential with `__commaPasskeys.settle()`. Main takes the
+ * a phone: it polls `__tildePasskeys.next()` for requests, shows a QR code and
+ * returns the credential with `__tildePasskeys.settle()`. Main takes the
  * origin from the frame, not from the page, and builds clientDataJSON itself.
  * A page that calls the broker itself only reaches its own requests.
  */
@@ -154,7 +154,7 @@ export function installBrowserPageWebAuthnGuard(
     else outbox.push(event);
   };
   if (topFrame) {
-    Object.defineProperty(globalThis, "__commaPasskeys", {
+    Object.defineProperty(globalThis, "__tildePasskeys", {
       value: Object.freeze({
         next: () => {
           served = true;

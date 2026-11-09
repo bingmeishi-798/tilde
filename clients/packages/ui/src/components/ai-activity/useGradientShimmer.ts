@@ -20,7 +20,7 @@ type GradientShimmerOptions = {
   repeat?: boolean | undefined;
 };
 
-/** Runs the shared Comma gradient shimmer on an existing, readable text node. */
+/** Runs the shared Tilde gradient shimmer on an existing, readable text node. */
 export function useGradientShimmer(
   ref: RefObject<HTMLElement | null>,
   { active, contentIdentity, repeat = true }: GradientShimmerOptions

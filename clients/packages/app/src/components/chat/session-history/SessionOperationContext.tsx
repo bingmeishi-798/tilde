@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useChatRegistry } from "../ChatProvider";
 import type { SessionItemPresentation } from "./model/sessionHistoryPresentation";
 
@@ -18,7 +18,7 @@ export function SessionOperationContext({
   children: ReactNode;
 }) {
   const registry = useChatRegistry();
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <ConversationName.Provider
       value={(id) =>
@@ -33,7 +33,7 @@ export function SessionOperationContext({
 
 export function useSessionOperation(item: SessionItemPresentation) {
   const name = useContext(ConversationName);
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const destination = item.destination;
   const title =
     destination && (name(destination.id) || destination.name || m.chat_ref_fallback());

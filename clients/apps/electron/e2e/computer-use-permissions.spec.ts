@@ -9,12 +9,12 @@ import { openWaitTargetAlreadyExited } from "../src/main/open-wait";
 const run = promisify(execFile);
 const helper = resolve(
   __dirname,
-  "../dist/native/darwin/arm64/native/macos/Comma Computer Use.app"
+  "../dist/native/darwin/arm64/native/macos/Tilde Computer Use.app"
 );
 
 test("permission probes exit without credentials and preserve the control socket", async () => {
   test.skip(process.platform !== "darwin" || process.arch !== "arm64");
-  const directory = await mkdtemp(join(tmpdir(), "comma-permission-probe-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-permission-probe-"));
   const socketPath = join(directory, "computeruse.sock");
   await writeFile(socketPath, "active connector owns this path");
   try {
@@ -29,9 +29,9 @@ test("permission probes exit without credentials and preserve the control socket
         "--stderr",
         join(directory, "stderr"),
         "--env",
-        "COMMA_COMPUTER_USE_AUTH_TOKEN=",
+        "TILDE_COMPUTER_USE_AUTH_TOKEN=",
         "--env",
-        `COMMA_COMPUTER_USE_SOCKET_PATH=${socketPath}`,
+        `TILDE_COMPUTER_USE_SOCKET_PATH=${socketPath}`,
         helper,
         "--args",
         "--permissions-status",
@@ -56,7 +56,7 @@ test("permission probes exit without credentials and preserve the control socket
 
 test("authorization window exits after existing permissions are confirmed", async () => {
   test.skip(process.platform !== "darwin" || process.arch !== "arm64");
-  const directory = await mkdtemp(join(tmpdir(), "comma-authorization-window-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-authorization-window-"));
   try {
     const output = join(directory, "permissions.json");
     await run("open", [

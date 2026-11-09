@@ -4,31 +4,31 @@ import {
   QUOTED_TEXT_HEADER,
   composeMessageWithAttachments,
   composeMessageWithQuotes,
-  isCommaContextMessage,
+  isTildeContextMessage,
   parseAttachmentsBlock,
   parseQuotedTextBlock,
-  stripCommaProtocolMarkers,
+  stripTildeProtocolMarkers,
 } from "../protocol";
 
 describe("chat protocol display helpers", () => {
   it("strips tail protocol markers while keeping the user-visible head", () => {
     expect(
-      stripCommaProtocolMarkers(
-        "hello\n\n[[comma-protocol]]\nThe user tagged these skills"
+      stripTildeProtocolMarkers(
+        "hello\n\n[[tilde-protocol]]\nThe user tagged these skills"
       )
     ).toBe("hello");
     expect(
-      stripCommaProtocolMarkers("line 1\nline 2\n[[comma-protocol]]\nsecret")
+      stripTildeProtocolMarkers("line 1\nline 2\n[[tilde-protocol]]\nsecret")
     ).toBe("line 1\nline 2");
   });
 
   it("keeps existing fence stripping and context detection semantics", () => {
-    expect(stripCommaProtocolMarkers("visible\n```comma:hidden\nx\n```")).toBe(
+    expect(stripTildeProtocolMarkers("visible\n```tilde:hidden\nx\n```")).toBe(
       "visible"
     );
-    expect(stripCommaProtocolMarkers("visible\n```comma:hidden\nx")).toBe("visible");
-    expect(stripCommaProtocolMarkers("[[comma-protocol]]\nsecret")).toBe("");
-    expect(isCommaContextMessage("  [[comma-context]]\nhidden")).toBe(true);
+    expect(stripTildeProtocolMarkers("visible\n```tilde:hidden\nx")).toBe("visible");
+    expect(stripTildeProtocolMarkers("[[tilde-protocol]]\nsecret")).toBe("");
+    expect(isTildeContextMessage("  [[tilde-context]]\nhidden")).toBe(true);
   });
 
   it("composes and parses attached-files blocks at the message tail", () => {

@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { ArchiveIcon, ExpandSimpleIcon, PanelRightIcon } from "../icons";
 import { Menu, MenuItem, MenuPopover } from "../menu";
 import { suspendHoverCards } from "../hover-card/HoverCard";
@@ -48,7 +48,7 @@ export interface InlineTaskProps {
 
 /**
  * Compact Task mention for prose. Consumers own navigation and data loading;
- * Comma UI owns the visual states and rich hover presentation.
+ * Tilde UI owns the visual states and rich hover presentation.
  */
 export function InlineTask({
   archiveAction,
@@ -65,7 +65,7 @@ export function InlineTask({
   unavailable = false,
   unavailableLabel,
 }: InlineTaskProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const action = archiveAction?.disabledReason ? undefined : archiveAction;
   const hasMenu = Boolean(action || onOpenTask || onOpenInSidebar);
   const anchor = useRef<HTMLElement | null>(null);
@@ -79,7 +79,7 @@ export function InlineTask({
     return (
       <span
         aria-disabled="true"
-        className="comma-inline-task comma-inline-task--archived"
+        className="tilde-inline-task tilde-inline-task--archived"
         data-status="archived"
         data-testid={dataTestId}
         onContextMenu={(event) => {
@@ -87,10 +87,10 @@ export function InlineTask({
           event.stopPropagation();
         }}
       >
-        <span aria-hidden className="comma-inline-task-icon">
+        <span aria-hidden className="tilde-inline-task-icon">
           {taskStatusIcon("archived")}
         </span>
-        <span className="comma-inline-task-title">{task.title}</span>
+        <span className="tilde-inline-task-title">{task.title}</span>
       </span>
     );
   }
@@ -100,10 +100,10 @@ export function InlineTask({
     return (
       <span
         aria-label={label}
-        className="comma-inline-task comma-inline-task--unavailable"
+        className="tilde-inline-task tilde-inline-task--unavailable"
         data-testid={dataTestId}
       >
-        <span aria-hidden className="comma-inline-task-icon">
+        <span aria-hidden className="tilde-inline-task-icon">
           {taskNeutralIcon()}
         </span>
         <span>{label}</span>
@@ -112,7 +112,7 @@ export function InlineTask({
   }
 
   const trigger = cloneElement(link, {
-    className: cx("comma-inline-task", link.props.className),
+    className: cx("tilde-inline-task", link.props.className),
     "data-testid": dataTestId,
     onContextMenu: (event) => {
       link.props.onContextMenu?.(event);
@@ -132,10 +132,10 @@ export function InlineTask({
     },
     children: (
       <>
-        <span aria-hidden className="comma-inline-task-icon">
+        <span aria-hidden className="tilde-inline-task-icon">
           {taskStatusIcon(task.statusBucket)}
         </span>
-        <span className="comma-inline-task-title">{task.title}</span>
+        <span className="tilde-inline-task-title">{task.title}</span>
       </>
     ),
   });

@@ -1,4 +1,4 @@
-comma scroll module — third-party notices
+tilde scroll module — third-party notices
 
 AndroidX RecyclerView
 https://android.googlesource.com/platform/frameworks/support/+/androidx-main/recyclerview/

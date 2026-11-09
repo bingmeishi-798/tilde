@@ -19,10 +19,10 @@ defmodule SalixAgent.Tools.Calendar do
        "CAS-update agent-editable context for one occurrence. This cannot edit, reschedule, cancel, or move the source Event or Task.",
        &__MODULE__.update_context/2, @wait},
       {"calendar.create_event",
-       "Create one Comma-local calendar Event from an explicit human request: title, start local wall time (e.g. 2026-08-27T19:00:00), IANA time_zone (e.g. Asia/Tokyo), optional ISO-8601 duration and attendee display names. Only a human sender's request can author an Event; scheduled or background activations cannot. #{@untrusted_content}",
+       "Create one Tilde-local calendar Event from an explicit human request: title, start local wall time (e.g. 2026-08-27T19:00:00), IANA time_zone (e.g. Asia/Tokyo), optional ISO-8601 duration and attendee display names. Only a human sender's request can author an Event; scheduled or background activations cannot. #{@untrusted_content}",
        &__MODULE__.create_event/2, @wait, [safety: "write"]},
       {"calendar.issue_feed_link",
-       "Issue the requesting human's private iCal subscription URL for their Comma calendar, to add in a calendar app. Takes no arguments. The result is feed_url; send it to the requester yourself in your reply. It grants read access to their whole calendar, so send it only where that requester reads, never to a group audience. Re-issuing rotates the link and stops the previous one working. Only a human sender can request it.",
+       "Issue the requesting human's private iCal subscription URL for their Tilde calendar, to add in a calendar app. Takes no arguments. The result is feed_url; send it to the requester yourself in your reply. It grants read access to their whole calendar, so send it only where that requester reads, never to a group audience. Re-issuing rotates the link and stops the previous one working. Only a human sender can request it.",
        &__MODULE__.issue_feed_link/2, @wait, [safety: "write"]}
     ]
   end
@@ -47,7 +47,7 @@ defmodule SalixAgent.Tools.Calendar do
         Jason.encode!(result)
 
       {:error, :missing_principal} ->
-        raise "calendar.create_event failed: a Comma-local Event can only be created from a human sender's request; no trusted human identity is available here (for example a scheduled or background activation)."
+        raise "calendar.create_event failed: a Tilde-local Event can only be created from a human sender's request; no trusted human identity is available here (for example a scheduled or background activation)."
 
       {:error, reason} ->
         raise "calendar.create_event failed: #{inspect(reason)}"

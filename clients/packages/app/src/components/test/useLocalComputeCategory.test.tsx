@@ -1,13 +1,13 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { act, renderHook } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import type {
   ComputeNodeState,
   LocalComputeOverview,
   LocalComputeWorkloads,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 const mock = vi.hoisted(() => ({
   listener: undefined as ((state: ComputeNodeState) => void) | undefined,
@@ -19,7 +19,7 @@ const mock = vi.hoisted(() => ({
     updateAvailable: false,
   }),
 }));
-vi.mock("@comma/native-bridge", async (original) => ({
+vi.mock("@tilde/native-bridge", async (original) => ({
   ...(await original<object>()),
   getNativeBridge: () => bridge,
 }));

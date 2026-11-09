@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { installCommaNativeMainWorldBridge } from "../native-bridge-main-world";
+import { installTildeNativeMainWorldBridge } from "../native-bridge-main-world";
 
-const preloadKey = "__testCommaNativePreload";
-const publicKey = "__testCommaNative";
+const preloadKey = "__testTildeNativePreload";
+const publicKey = "__testTildeNative";
 
-describe("installCommaNativeMainWorldBridge", () => {
+describe("installTildeNativeMainWorldBridge", () => {
   afterEach(() => {
     delete testRoot()[preloadKey];
     delete testRoot()[publicKey];
@@ -35,7 +35,7 @@ describe("installCommaNativeMainWorldBridge", () => {
       platform: "electron",
     };
 
-    installCommaNativeMainWorldBridge(preloadKey, publicKey);
+    installTildeNativeMainWorldBridge(preloadKey, publicKey);
 
     const bridge = testRoot()[publicKey] as {
       native: { info: typeof nativeInfo };
@@ -120,7 +120,7 @@ describe("installCommaNativeMainWorldBridge", () => {
       platform: "electron",
     };
 
-    installCommaNativeMainWorldBridge(preloadKey, publicKey);
+    installTildeNativeMainWorldBridge(preloadKey, publicKey);
 
     const bridge = testRoot()[publicKey] as {
       peers: {
@@ -150,7 +150,7 @@ describe("installCommaNativeMainWorldBridge", () => {
   it("reconstructs state methods and forwards required replay input", async () => {
     const input = {
       session: {
-        audience: "https://api.comma.example",
+        audience: "https://api.tilde.example",
         authorityInstanceId: "authority-1",
         generation: 3,
         sessionId: "session-1",
@@ -184,7 +184,7 @@ describe("installCommaNativeMainWorldBridge", () => {
       chat: { state: vi.fn() },
     };
 
-    installCommaNativeMainWorldBridge(preloadKey, publicKey);
+    installTildeNativeMainWorldBridge(preloadKey, publicKey);
 
     const bridge = testRoot()[publicKey] as {
       chat: {

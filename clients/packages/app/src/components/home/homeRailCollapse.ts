@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import {
-  commaHomeRailFoldsOpen,
-  type CommaHomeRailFolds,
-  type CommaHomeRailName,
+  tildeHomeRailFoldsOpen,
+  type TildeHomeRailFolds,
+  type TildeHomeRailName,
 } from "../shellGeometry";
 
 /**
@@ -13,10 +13,10 @@ import {
  * Home should give the chat column is a property of the screen in front of
  * the reader, not of who they are. Safe to lose: a rail merely comes back.
  */
-const COLLAPSE_STORAGE_KEY = "comma.homeRailCollapsed";
-const COLLAPSE_CHANGED_EVENT = "comma:home-rail-collapse-changed";
+const COLLAPSE_STORAGE_KEY = "tilde.homeRailCollapsed";
+const COLLAPSE_CHANGED_EVENT = "tilde:home-rail-collapse-changed";
 
-let cache: { collapsed: CommaHomeRailFolds; raw: string | null } | undefined;
+let cache: { collapsed: TildeHomeRailFolds; raw: string | null } | undefined;
 
 function readRaw(): string | null {
   try {
@@ -30,15 +30,15 @@ function readRaw(): string | null {
  * Identity-stable while the stored payload is unchanged, so the layout's
  * memo boundaries survive every render that does not actually move a rail.
  */
-export function readCollapsedHomeRails(): CommaHomeRailFolds {
+export function readCollapsedHomeRails(): TildeHomeRailFolds {
   const raw = readRaw();
   if (cache && cache.raw === raw) return cache.collapsed;
-  let collapsed = commaHomeRailFoldsOpen;
+  let collapsed = tildeHomeRailFoldsOpen;
   if (raw !== null) {
     try {
       const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
-        const stored = parsed as Partial<Record<CommaHomeRailName, unknown>>;
+        const stored = parsed as Partial<Record<TildeHomeRailName, unknown>>;
         const greet = stored.greet === true;
         const tasks = stored.tasks === true;
         if (greet || tasks) collapsed = { greet, tasks };
@@ -52,7 +52,7 @@ export function readCollapsedHomeRails(): CommaHomeRailFolds {
   return collapsed;
 }
 
-export function toggleCollapsedHomeRail(rail: CommaHomeRailName) {
+export function toggleCollapsedHomeRail(rail: TildeHomeRailName) {
   const current = readCollapsedHomeRails();
   const next = { ...current, [rail]: !current[rail] };
   const raw = JSON.stringify(next);
@@ -90,7 +90,7 @@ export function subscribeCollapsedHomeRails(listener: () => void) {
   };
 }
 
-export function useCollapsedHomeRails(): CommaHomeRailFolds {
+export function useCollapsedHomeRails(): TildeHomeRailFolds {
   return useSyncExternalStore(
     subscribeCollapsedHomeRails,
     readCollapsedHomeRails,

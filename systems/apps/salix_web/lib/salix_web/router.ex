@@ -3,7 +3,7 @@ defmodule SalixWeb.Router do
 
   @moduledoc """
   HTTP API adapter for Salix runtime, callbacks, connectors, and debug/admin
-  surfaces. Most Comma product routes live in the dedicated `CommaWeb` endpoint;
+  surfaces. Most Tilde product routes live in the dedicated `TildeWeb` endpoint;
   runtime product routes that share Salix auth/control state live here.
 
     * `GET  /health` — liveness
@@ -23,7 +23,7 @@ defmodule SalixWeb.Router do
   plug(Plug.Parsers,
     parsers: [:urlencoded, :json],
     json_decoder: Jason,
-    pass: ["application/json", "application/x-comma-voice"],
+    pass: ["application/json", "application/x-tilde-voice"],
     body_reader: {__MODULE__, :cache_raw_body, []}
   )
 
@@ -660,7 +660,7 @@ defmodule SalixWeb.Router do
   end
 
   defp send_lifecycle_readiness(conn, surface) do
-    lifecycle = Module.concat([Comma, PodLifecycle])
+    lifecycle = Module.concat([Tilde, PodLifecycle])
 
     case apply(lifecycle, :ready, [surface]) do
       :ok -> send_json(conn, 200, %{status: "ok"})
@@ -942,7 +942,7 @@ defmodule SalixWeb.Router do
   end
 
   get "/v1/admin/vm/worker-release" do
-    comma_revision =
+    tilde_revision =
       case System.get_env("SALIX_APP_REVISION") do
         revision when is_binary(revision) and byte_size(revision) == 40 ->
           if String.match?(revision, ~r/\A[0-9a-f]{40}\z/), do: revision
@@ -954,7 +954,7 @@ defmodule SalixWeb.Router do
     send_json(
       conn,
       200,
-      Map.put(SalixWeb.CloudVM.worker_release(), "comma_source_revision", comma_revision)
+      Map.put(SalixWeb.CloudVM.worker_release(), "tilde_source_revision", tilde_revision)
     )
   end
 
@@ -1839,7 +1839,7 @@ defmodule SalixWeb.Router do
     SalixWeb.VoiceRoutes.twilio_stream(conn, token)
   end
 
-  # comma.voice.v1: voice agent keys only.
+  # tilde.voice.v1: voice agent keys only.
   get "/v1/agent-groups/:group_id/voice" do
     SalixWeb.VoiceRoutes.readiness(conn, group_id)
   end

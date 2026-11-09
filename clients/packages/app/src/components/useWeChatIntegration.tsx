@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
-import { Button } from "@comma/ui/components/Button";
-import { WeChatProviderLogo } from "@comma/ui/components/provider-brand-logos";
-import { InputField } from "@comma/ui/components/input";
+import { Button } from "@tilde/ui/components/Button";
+import { WeChatProviderLogo } from "@tilde/ui/components/provider-brand-logos";
+import { InputField } from "@tilde/ui/components/input";
 import {
   type SettingsPanelItem,
   type SettingsControl,
-} from "@comma/ui/components/settings-panel";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useCall, useTopic } from "@comma/core-client";
+} from "@tilde/ui/components/settings-panel";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useCall, useTopic } from "@tilde/core-client";
 
 /** Settings › Channels › WeChat: the core reads and checks the connection; this shows it and asks for changes. */
 export function useWeChatIntegration(
   workspaceId: string | undefined,
   active: boolean
 ): SettingsPanelItem {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const { value } = useTopic(
     active && workspaceId ? { topic: "wechat", workspace: workspaceId } : null

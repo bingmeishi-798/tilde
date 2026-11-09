@@ -2,7 +2,7 @@
 
 ## Ownership
 
-Comma Workspaces and BFT Projects use Salix Groups. Products own setup and member access.
+Tilde Workspaces and BFT Projects use Salix Groups. Products own setup and member access.
 Salix owns devices, runtimes and dispatch. Check membership and scope before connecting. Scope machine credentials to Groups.
 
 ## Execution environments
@@ -29,7 +29,7 @@ Runners use BFT device-code auth. Group Connectors use Salix credentials, withou
 Reconnect updates routes and fences stale runs. Manager loss or upgrade cannot stop independent workloads. Reject unsupported operations locally.
 Station cutover: [Station](architecture/DOMAIN_CONCEPTS.md#station).
 
-## Comma desktop machine accounts
+## Tilde desktop machine accounts
 
 Desktop stations do not import local CLI logins automatically.
 Settings > Devices shows installed Codex and Claude Code CLIs on this computer.
@@ -52,7 +52,7 @@ Project/Swarm/Group owns Compute Environments. Device access is separate.
 Bound offline requests. Input awaits READY. Recovery repairs hints without Session polls.
 Preserve bindings, accepted input, tool deadlines and receipts. Explicit targets and accepted work keep their selected machine.
 See [deadlines](agent-runtime.md).
-VMM gateway secrets remain independent of [Comma candidate-Secret rollout](release-operations.md).
+VMM gateway secrets remain independent of [Tilde candidate-Secret rollout](release-operations.md).
 VMM Host and user Device disk disposal needs owner approval; Cloudflare Group VMs follow the policy below.
 Compute uses [billing facts](billing-models.md), not delayed usage telemetry.
 
@@ -91,9 +91,9 @@ Archive and restore are best effort; after bounded recovery fails, rebuild the e
 A Container's disk lives only as long as the Container. Salix never starts a ready VM's stopped Container empty: it seals the Gateway control and releases the Container, as an archive does, so the VM is `archived` with its last archive and wakes from it.
 Salix never archives a stopped Container; with no archive the VM starts empty and its record keeps `container_loss`.
 A wake's Container restores the archive before it starts its station; if it cannot, it exits and no station connects.
-An archive is the Container's whole `/workspace` tree: the station data directory `/workspace/.comma/station` and the home `/workspace/.salix/sprite-home` (`/home/sprite` links to it).
+An archive is the Container's whole `/workspace` tree: the station data directory `/workspace/.tilde/station` and the home `/workspace/.salix/sprite-home` (`/home/sprite` links to it).
 It leaves out live database files (snapshots travel instead), `run/` runtime state (a restore drops it), runtime homes' `.tmp`, regenerable caches under the home (`.cache`, `.npm/_cacache`, `.codex/tmp`, package-manager stores), and links out of `/workspace`.
-Each Task's Session starts with an empty workspace of its own under `/workspace/.comma/station/sessions/`, kept until that Session is deleted.
+Each Task's Session starts with an empty workspace of its own under `/workspace/.tilde/station/sessions/`, kept until that Session is deleted.
 `HOME` is the archived `/home/sprite/.local/share/salix/connector-home` (`.codex`, `.claude` too); restored entries get new timestamps at wake.
 `pip install --user` (`PYTHONUSERBASE=/home/sprite/.local`, outside `HOME`) and `npm install --global --prefix /home/sprite/.local` land under the archived `/workspace/.salix/sprite-home/.local` and survive.
 `npm install --global` without `--prefix` lands in the image's `/usr/local` and is gone at the next wake.
@@ -102,7 +102,7 @@ Nothing outside `/workspace` survives a wake: it is the image.
 Preserve Salix-owned Sessions, Messages, queues, credentials, and execution records.
 Never replay unknown effects or restore old pending execution after reset. Fence commands and confirm the exact carrier stopped.
 Keep usable archives and report interrupted work or required login. Use Workload owner operations, never direct database edits.
-Finish the generation-aware Comma rollout before reset. Do not restore an older serving binary afterward.
+Finish the generation-aware Tilde rollout before reset. Do not restore an older serving binary afterward.
 A reset advances the Workload generation. Sessions keep input with an unknown outcome and never replay it.
 
 ## Coding sandboxes
@@ -120,7 +120,7 @@ Group Stations and Task sandboxes share execution and connection authorization. 
 - Creation: placement checks a coding Task's repository through the Group's GitHub binding, and the live-sandbox limit: the Workspace's admin override or `SALIX_L4ES_MAX_SANDBOXES` (default 5).
   A `starting` Workload reserves the Task's sandbox. A worker creates it from `SALIX_L4ES_IMAGE` with its connect credential and, for a coding Task, a GitHub grant and the owner's git identity.
   Its Station connects, accepts the Task, and checks out a coding Task's branch before the first turn.
-- Calls: L4ES takes a 300-second assertion from `CommaWeb.Coding.L4ESAssertions`. Before a create or terminal, Salix makes non-viewers L4ES members, who sign in with Comma.
+- Calls: L4ES takes a 300-second assertion from `TildeWeb.Coding.L4ESAssertions`. Before a create or terminal, Salix makes non-viewers L4ES members, who sign in with Tilde.
 - Checks: each node takes at most 20 Workloads per 15 seconds, with a 2-minute lease. Ready ones are checked each 5 minutes.
   A Task is in review once its Session ends a turn with no follow-up, active on one. A coding Task's work is pushed; the sandbox stops after 3 idle minutes in review or ended, else 2 hours.
   After 24 idle hours, it stops and a coding Task records any lost work.
@@ -135,7 +135,7 @@ Group Stations and Task sandboxes share execution and connection authorization. 
 - Billing: VM time runs from `ready` to stop, with provider `l4es` and SKU `sandbox-<size>`. Only a priced SKU charges.
 
 Sandbox disks are unarchived and L4ES can evict stopped ones; Task Messages and pushed branches are durable.
-Session state, changes, history, token use, PRs and terminals use `/v1/comma/workspaces/:id/coding`.
+Session state, changes, history, token use, PRs and terminals use `/v1/tilde/workspaces/:id/coding`.
 Deployment: [L4ES sandboxes](../systems/DEPLOYMENT.md#l4es-sandboxes).
 
 ## Managed runtime credential binding
@@ -189,10 +189,10 @@ A Host hello drops unknown or contradictory inventory entries instead of failing
 
 ## Mac apps on a member's Mac
 
-The `mac-apps` plugin binds MCP `mac` to one member's Mac: `placement: device`, the device's Connector runtime, and `owner_user_id`. Only the Comma desktop app on a Mac lists it, and installs it with its device ID. The member turns apps on inside it; every app starts off. See [Mac apps plugin](architecture/DOMAIN_CONCEPTS.md#mac-apps-plugin).
+The `mac-apps` plugin binds MCP `mac` to one member's Mac: `placement: device`, the device's Connector runtime, and `owner_user_id`. Only the Tilde desktop app on a Mac lists it, and installs it with its device ID. The member turns apps on inside it; every app starts off. See [Mac apps plugin](architecture/DOMAIN_CONCEPTS.md#mac-apps-plugin).
 Salix sends each JSON-RPC message with the Connector method `client_mcp` (`server: "mac-apps"`). The station forwards it to Main with Main's bearer. A device with Read access accepts it; Off refuses it like a read. No device port, URL or token reaches Salix.
 Main serves only the apps the user turned on. The switches stay on that Mac as the only switch authority, shared by every workspace connected there. A change installs the plugin again, which rediscovers the tools. Uninstall removes the workspace's binding and leaves the switches.
-MacAppsHost runs the tools as Comma's child, so macOS attributes permissions to Comma. A call without a permission returns `permission_required` and never prompts. Only the user's switch in Comma requests a permission: turning Vision on also takes one screen capture, so macOS asks then whether Comma may capture without its window picker. An app opened only for its Automation prompt is closed again. Comma does not read Messages history: that needs Full Disk Access, which every command its station runs would share. A switch macOS did not allow stays off, and Plugins says so. macOS reads Screen Recording into a process when it starts. After the user goes to System Settings for it, Main starts a new MacAppsHost when it reads the state, while no call runs, for up to 10 minutes or until the grant shows. The user does not restart Comma.
-A `client:` binding runs only when the turn's requester owns the device it reaches, as the device registry records; no binding field decides. A Worker's turn in an ordinary one-shot Task counts as the person whose own Router message created the Task, for the Task's first command only. A later command the Router sends into the Task, background work, schedule fires, Loop wakes, scheduled and Loop Tasks, and other members get an error. An Agent's `mcp_manager` cannot create or change such a binding. Only Comma's own MCP definition may use the `comma-client` transport: Salix refuses it in any other definition. Results keep the Group connector label.
+MacAppsHost runs the tools as Tilde's child, so macOS attributes permissions to Tilde. A call without a permission returns `permission_required` and never prompts. Only the user's switch in Tilde requests a permission: turning Vision on also takes one screen capture, so macOS asks then whether Tilde may capture without its window picker. An app opened only for its Automation prompt is closed again. Tilde does not read Messages history: that needs Full Disk Access, which every command its station runs would share. A switch macOS did not allow stays off, and Plugins says so. macOS reads Screen Recording into a process when it starts. After the user goes to System Settings for it, Main starts a new MacAppsHost when it reads the state, while no call runs, for up to 10 minutes or until the grant shows. The user does not restart Tilde.
+A `client:` binding runs only when the turn's requester owns the device it reaches, as the device registry records; no binding field decides. A Worker's turn in an ordinary one-shot Task counts as the person whose own Router message created the Task, for the Task's first command only. A later command the Router sends into the Task, background work, schedule fires, Loop wakes, scheduled and Loop Tasks, and other members get an error. An Agent's `mcp_manager` cannot create or change such a binding. Only Tilde's own MCP definition may use the `tilde-client` transport: Salix refuses it in any other definition. Results keep the Group connector label.
 An offline Mac returns `device_offline`. Calls are not queued or replayed. A write that times out has an unknown outcome, and the error says so. MacAppsHost does not start an AppleScript call whose deadline passed while it waited for the main thread. The station aborts a request Main has not answered in 30 seconds. A change to a recurring event must name its occurrence (`occurrence_start`).
-A result that made or found Calendar events, reminders, notes, contacts or places also gives the Agent up to five `mac_app_item` cards for its reply. Comma on a Mac draws each as its app does and opens the item there; other clients show text.
+A result that made or found Calendar events, reminders, notes, contacts or places also gives the Agent up to five `mac_app_item` cards for its reply. Tilde on a Mac draws each as its app does and opens the item there; other clients show text.

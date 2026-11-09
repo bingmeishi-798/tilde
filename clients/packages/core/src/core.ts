@@ -1,6 +1,6 @@
-// The Comma client core (docs/clients.md, "Client core"): one per device, wherever its host runs it (Electron's utility
+// The Tilde client core (docs/clients.md, "Client core"): one per device, wherever its host runs it (Electron's utility
 // process, the web's worker). UIs connect to it, subscribe to its topics and make its named calls; everything the
-// product knows and does with the Comma API happens here.
+// product knows and does with the Tilde API happens here.
 import { registerCoding } from "./coding.ts";
 import {
   CoreError,
@@ -9,7 +9,7 @@ import {
   Scheduler,
   type ClientId,
   type Topic,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Clock, Effect } from "effect";
 import { z } from "zod";
 import { reportActivity } from "./activity.ts";
@@ -368,7 +368,7 @@ export class Core {
               ctx.api.request(
                 account,
                 "POST",
-                `${route`/v1/comma/workspaces/${workspace}/browsers`}/clear-storage`,
+                `${route`/v1/tilde/workspaces/${workspace}/browsers`}/clear-storage`,
                 z.object({ cleared: z.boolean() }),
                 {}
               )

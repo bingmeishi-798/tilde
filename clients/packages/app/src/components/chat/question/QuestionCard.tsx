@@ -3,16 +3,16 @@ import type {
   ChatQuestionChoice,
   ChatQuestionPart,
   ChatQuestionState,
-} from "@comma/chat-contract";
-import type { AttachmentUploadInput, DraftAttachment } from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
+} from "@tilde/chat-contract";
+import type { AttachmentUploadInput, DraftAttachment } from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ChoiceList,
   ChoiceListIndicator,
   ChoiceListRow,
-} from "@comma/ui/components/choice-list";
+} from "@tilde/ui/components/choice-list";
 import {
   ChatBubbleIcon,
   CheckIcon,
@@ -21,8 +21,8 @@ import {
   LoadingCircleIcon,
   ReloadIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import {
   memo,
   useContext,
@@ -36,7 +36,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { isGroupImagePreviewPath } from "@comma/core/chat";
+import { isGroupImagePreviewPath } from "@tilde/core/chat";
 import {
   isLocalFilePreviewRef,
   useLocalFilePreviews,
@@ -98,7 +98,7 @@ function QuestionForm({
   actions: QuestionCardActions;
   part: ChatQuestionPart;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const id = useId();
   const promptId = `${id}-prompt`;
   const otherId = `${id}-other`;
@@ -200,7 +200,7 @@ function QuestionForm({
   // A card that opens while the person sits in an empty composer takes the keyboard.
   useEffect(() => {
     const active = document.activeElement;
-    const composer = active?.closest(".comma-chat-composer");
+    const composer = active?.closest(".tilde-chat-composer");
     if (composer && !(active?.textContent ?? "").trim()) {
       (checkedInput(formRef.current) ?? firstInput(formRef.current))?.focus();
     }
@@ -347,7 +347,7 @@ function QuestionForm({
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the card's own shortcuts (⌘↵, number keys) and the images pasted or dropped on it
     <form
       aria-labelledby={promptId}
-      className="comma-agent-card"
+      className="tilde-agent-card"
       noValidate
       // The card is a drop target of its own: the conversation around it does
       // not show its drop overlay while files are over the card.
@@ -372,16 +372,16 @@ function QuestionForm({
       }}
       ref={formRef}
     >
-      <div className="comma-agent-card-head">
-        <p className="comma-agent-card-title" id={promptId}>
+      <div className="tilde-agent-card-head">
+        <p className="tilde-agent-card-title" id={promptId}>
           {part.prompt}
         </p>
         {multiple ? (
-          <p className="comma-agent-card-meta">{messages.chat_question_multi()}</p>
+          <p className="tilde-agent-card-meta">{messages.chat_question_multi()}</p>
         ) : null}
       </div>
       <ChoiceList
-        className="comma-question-card-list"
+        className="tilde-question-card-list"
         labelledBy={promptId}
         multiple={multiple}
         name={`${id}-pick`}
@@ -397,7 +397,7 @@ function QuestionForm({
               aria-label={messages.chat_question_other()}
               aria-keyshortcuts={String(part.choices.length + 1)}
               checked={otherOn}
-              className="comma-choice-list-input comma-question-card-other-pick"
+              className="tilde-choice-list-input tilde-question-card-other-pick"
               name={`${id}-pick`}
               onChange={(event) => {
                 if (event.currentTarget.checked && !multiple) setPicks([]);
@@ -408,11 +408,11 @@ function QuestionForm({
               value="other"
             />
             <ChoiceListIndicator checked={otherOn} multiple={multiple} />
-            <label className="comma-question-card-other-label" htmlFor={otherId}>
+            <label className="tilde-question-card-other-label" htmlFor={otherId}>
               {messages.chat_question_other()}
             </label>
             <textarea
-              className="comma-question-card-other-field"
+              className="tilde-question-card-other-field"
               id={otherId}
               onChange={(event) => {
                 setNote("");
@@ -432,7 +432,7 @@ function QuestionForm({
             />
             <Button
               aria-label={messages.chat_question_add_image()}
-              className="comma-question-card-attach"
+              className="tilde-question-card-attach"
               hierarchy="tertiary-gray"
               iconOnly
               iconLeading={<ImageIcon />}
@@ -461,24 +461,24 @@ function QuestionForm({
         ) : null}
       </ChoiceList>
       {failed ? (
-        <div className="comma-question-card-error" role="alert">
+        <div className="tilde-question-card-error" role="alert">
           <span>{messages.chat_question_failed()}</span>
           <Button hierarchy="secondary-gray" onPress={submit} size="xs">
             {messages.chat_question_retry()}
           </Button>
         </div>
       ) : null}
-      <output className="comma-agent-card-note">{note}</output>
-      <div className="comma-agent-card-foot">
-        <span className="comma-agent-card-hint">
+      <output className="tilde-agent-card-note">{note}</output>
+      <div className="tilde-agent-card-foot">
+        <span className="tilde-agent-card-hint">
           <kbd>↑</kbd>
           <kbd>↓</kbd> {messages.chat_question_hint_select()}
-          <span aria-hidden="true" className="comma-agent-card-hint-sep">
+          <span aria-hidden="true" className="tilde-agent-card-hint-sep">
             ·
           </span>
           <kbd>↵</kbd> {messages.chat_question_send()}
         </span>
-        <span className="comma-agent-card-actions">
+        <span className="tilde-agent-card-actions">
           <Button
             hierarchy="secondary-gray"
             onPress={() => {
@@ -496,7 +496,7 @@ function QuestionForm({
           </Button>
           <Button
             adornmentTrailing={
-              <kbd aria-hidden="true" className="comma-question-card-send-key">
+              <kbd aria-hidden="true" className="tilde-question-card-send-key">
                 ⌘↵
               </kbd>
             }
@@ -521,7 +521,7 @@ function QuestionImages({
   attachments: readonly DraftAttachment[];
   questionMessageId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const requests = useMemo(
     () =>
       attachments.flatMap((attachment) => {
@@ -539,12 +539,12 @@ function QuestionImages({
   const previews = useLocalFilePreviews(requests, actions.previewLocalFile);
   if (attachments.length === 0) return null;
   return (
-    <ul className="comma-question-card-images">
+    <ul className="tilde-question-card-images">
       {attachments.map((attachment) => {
         const preview = previews.get(attachment.id);
         return (
           <li
-            className="comma-question-card-image"
+            className="tilde-question-card-image"
             data-status={attachment.status}
             key={attachment.id}
           >
@@ -555,7 +555,7 @@ function QuestionImages({
               <output
                 aria-busy="true"
                 aria-label={messages.chat_question_uploading()}
-                className="comma-question-card-image-spinner"
+                className="tilde-question-card-image-spinner"
               >
                 <LoadingCircleIcon
                   aria-hidden="true"
@@ -566,7 +566,7 @@ function QuestionImages({
             {attachment.status === "failed" ? (
               <button
                 aria-label={messages.chat_question_retry()}
-                className="comma-question-card-image-retry"
+                className="tilde-question-card-image-retry"
                 onClick={() =>
                   actions.retryAttachment(questionMessageId, attachment.id)
                 }
@@ -579,7 +579,7 @@ function QuestionImages({
               aria-label={messages.chat_question_remove_image({
                 name: attachment.name,
               })}
-              className="comma-question-card-image-remove"
+              className="tilde-question-card-image-remove"
               onClick={() => actions.removeAttachment(questionMessageId, attachment.id)}
               type="button"
             >
@@ -593,17 +593,17 @@ function QuestionImages({
 }
 
 function QuestionReceipt({ part }: { part: ChatQuestionPart }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { status } = part.state;
   const given = status === "answered" || status === "sending";
   return (
     <section
       aria-label={part.prompt}
-      className="comma-agent-receipt"
+      className="tilde-agent-receipt"
       data-status={status}
     >
       <span
-        className={cx("comma-agent-receipt-icon", status !== "answered" && "is-muted")}
+        className={cx("tilde-agent-receipt-icon", status !== "answered" && "is-muted")}
       >
         {status === "sending" ? (
           <LoadingCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
@@ -617,14 +617,14 @@ function QuestionReceipt({ part }: { part: ChatQuestionPart }) {
           <CheckIcon aria-hidden="true" />
         )}
       </span>
-      <span className="comma-agent-receipt-text">
-        <span className="comma-agent-receipt-prompt">{part.prompt}</span>
-        <span className={cx("comma-agent-receipt-answer", !given && "is-muted")}>
+      <span className="tilde-agent-receipt-text">
+        <span className="tilde-agent-receipt-prompt">{part.prompt}</span>
+        <span className={cx("tilde-agent-receipt-answer", !given && "is-muted")}>
           {given
             ? answerLabel(part.choices, part.state)
             : receiptLabel(status, messages)}
           {status === "sending" ? (
-            <span className="comma-agent-receipt-note">
+            <span className="tilde-agent-receipt-note">
               {" "}
               · {messages.chat_question_sending()}
             </span>
@@ -645,7 +645,7 @@ function answerLabel(choices: readonly ChatQuestionChoice[], state: ChatQuestion
 
 function receiptLabel(
   status: ChatQuestionState["status"],
-  messages: ReturnType<typeof useCommaMessages>
+  messages: ReturnType<typeof useTildeMessages>
 ) {
   if (status === "skipped") return messages.chat_question_skipped();
   if (status === "replaced") return messages.chat_question_replaced();
@@ -655,7 +655,7 @@ function receiptLabel(
 
 function inputAt(form: HTMLFormElement | null, index: number) {
   return form?.querySelectorAll<HTMLInputElement>(
-    ".comma-choice-list-option > .comma-choice-list-input"
+    ".tilde-choice-list-option > .tilde-choice-list-input"
   )[index];
 }
 
@@ -665,7 +665,7 @@ function firstInput(form: HTMLFormElement | null) {
 
 function checkedInput(form: HTMLFormElement | null) {
   return (
-    form?.querySelector<HTMLInputElement>(".comma-choice-list-input:checked") ??
+    form?.querySelector<HTMLInputElement>(".tilde-choice-list-input:checked") ??
     undefined
   );
 }
@@ -674,7 +674,7 @@ function checkedInput(form: HTMLFormElement | null) {
 function focusComposer(from: HTMLElement | null) {
   for (let node = from?.parentElement; node; node = node.parentElement) {
     const composer = node.querySelector<HTMLElement>(
-      '.comma-chat-composer [role="textbox"]'
+      '.tilde-chat-composer [role="textbox"]'
     );
     if (composer) {
       composer.focus();

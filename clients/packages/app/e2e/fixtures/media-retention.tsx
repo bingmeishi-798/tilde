@@ -6,14 +6,14 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { CoreClient, CoreProvider } from "@comma/core-client";
-import { initializeCommaI18n } from "@comma/i18n";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
+import { initializeTildeI18n } from "@tilde/i18n";
 import { ConversationThread } from "../../src/components/chat/thread/ConversationThread";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { LocalFilePreviewCache } from "../../src/components/chat/channel/LocalFilePreviewCache";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 const imageSource = new URL(
   "../../../ui/src/components/chat-panel/assets/generated-image-preview.png",
   import.meta.url

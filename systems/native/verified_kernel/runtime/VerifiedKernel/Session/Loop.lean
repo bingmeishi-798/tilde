@@ -211,9 +211,9 @@ private def modelSummary : String :=
 private def noticeText (binding : Term) : String :=
   let billing := key binding "billing_reason"
   if billing == b "insufficient_credits" then
-    "I stopped because this workspace is out of Comma credits. Add credits in Settings > Usage & billing, then send your message again."
+    "I stopped because this workspace is out of Tilde credits. Add credits in Settings > Usage & billing, then send your message again."
   else if billing == b "provider_quota_exhausted" then
-    "I stopped because the model provider account behind your own API key or subscription has run out, and Comma credits do not cover it. Add funds with that provider or wait for its limit to reset (Settings > Model & API shows which account this assistant uses), then send your message again."
+    "I stopped because the model provider account behind your own API key or subscription has run out, and Tilde credits do not cover it. Add funds with that provider or wait for its limit to reset (Settings > Model & API shows which account this assistant uses), then send your message again."
   else if billing == b "quota_exhausted" then
     "I stopped because your own subscription that serves this assistant's model has reached its usage limit. It resets on its own: send your message again after that, or choose another model in Settings > Model & API now."
   else if billing == b "model_unavailable" then

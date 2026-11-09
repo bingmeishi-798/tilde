@@ -1,16 +1,16 @@
-import type { VoiceCallValue, VoiceValue } from "@comma/core/contract";
-import { defaultCommaClientSettings } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { uiClock } from "@comma/ui/clock";
-import { fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import type { VoiceCallValue, VoiceValue } from "@tilde/core/contract";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { uiClock } from "@tilde/ui/clock";
+import { fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { CallAudio } from "../components/voice/callAudio";
 import {
-  CommaWebClientSettingsProvider,
-  useCommaClientSettings,
-} from "../components/commaClientSettings";
+  TildeWebClientSettingsProvider,
+  useTildeClientSettings,
+} from "../components/tildeClientSettings";
 import {
   DesktopCallAudio,
   formatElapsed,
@@ -24,7 +24,7 @@ const workspace = "wsp_call";
 
 /** Settings › Debug's voice labs switch, turned off. */
 function LabsOff() {
-  const { update } = useCommaClientSettings();
+  const { update } = useTildeClientSettings();
   return (
     <button type="button" onClick={() => void update({ voiceLabsEnabled: false })}>
       Labs off
@@ -83,13 +83,13 @@ function open({
   const user = userEvent.setup();
   render(
     core.wrap(
-      <CommaWebClientSettingsProvider
-        initialSettings={{ ...defaultCommaClientSettings, voiceLabsEnabled: labs }}
+      <TildeWebClientSettingsProvider
+        initialSettings={{ ...defaultTildeClientSettings, voiceLabsEnabled: labs }}
       >
         <HomeCallControl workspaceId={workspace} />
         <DesktopCallAudio />
         <LabsOff />
-      </CommaWebClientSettingsProvider>
+      </TildeWebClientSettingsProvider>
     )
   );
   return {

@@ -1,9 +1,9 @@
 import { recordElectronOnboardingCompleted } from "../../../e2e/helpers/electron-profile";
 import { electronVideoOptions } from "../../../e2e/helpers/electron-video";
 import { electron, expect, test } from "./electron-test";
-import type { ChatRuntimeSnapshot } from "@comma/chat-contract";
-import type { CommaNativeBridge, SessionBridge } from "@comma/native-bridge";
-import type { SessionProductLease } from "@comma/session-contract";
+import type { ChatRuntimeSnapshot } from "@tilde/chat-contract";
+import type { TildeNativeBridge, SessionBridge } from "@tilde/native-bridge";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -19,7 +19,7 @@ import { closeElectronTestApp } from "./close-electron-test-app";
 const electronAppDir = resolve(process.cwd(), "apps/electron");
 const electronMain = resolve(electronAppDir, ".vite/build/main.js");
 
-const E2E_TOKEN = "comma_sess_e2e_inbox";
+const E2E_TOKEN = "tilde_sess_e2e_inbox";
 const E2E_EMAIL = "inbox-e2e@example.com";
 const E2E_USER_ID = `e2e-user:${E2E_EMAIL}`;
 
@@ -28,9 +28,9 @@ function electronEnv(baseUrl: string) {
   return {
     ...env,
     NODE_ENV: "test",
-    COMMA_API_BASE_URL: baseUrl,
-    COMMA_ELECTRON_STARTUP_SESSION_TOKEN: E2E_TOKEN,
-    COMMA_ELECTRON_STARTUP_SESSION_EMAIL: E2E_EMAIL,
+    TILDE_API_BASE_URL: baseUrl,
+    TILDE_ELECTRON_STARTUP_SESSION_TOKEN: E2E_TOKEN,
+    TILDE_ELECTRON_STARTUP_SESSION_EMAIL: E2E_EMAIL,
   };
 }
 
@@ -40,7 +40,7 @@ function electronEnv(baseUrl: string) {
 let userDataDir: string;
 
 test.beforeEach(async () => {
-  userDataDir = await mkdtemp(join(tmpdir(), "comma-inbox-e2e-"));
+  userDataDir = await mkdtemp(join(tmpdir(), "tilde-inbox-e2e-"));
   recordElectronOnboardingCompleted(userDataDir, [E2E_USER_ID]);
 });
 
@@ -163,8 +163,8 @@ test(
       cwd: electronAppDir,
       env: {
         ...electronEnv(stub.baseUrl),
-        COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM: taskRowId,
-        COMMA_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH: menuFilePath,
+        TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_MENU_ITEM: taskRowId,
+        TILDE_ELECTRON_E2E_STATUS_TRAY_MENU_FILE_PATH: menuFilePath,
       },
       ...electronVideoOptions(testInfo),
     });
@@ -205,7 +205,7 @@ test(
       expect(rows.map((row) => row.id)).not.toContain(
         `task:${chatSmokeWorkspace.group_id}/${reviewTask.id}`
       );
-      // Open Comma is the only command above the Tasks, which start with
+      // Open Tilde is the only command above the Tasks, which start with
       // their section title.
       expect(rows.findIndex((row) => row.type === "separator")).toBe(1);
       expect(rows[2]).toMatchObject({ type: "header" });
@@ -215,9 +215,9 @@ test(
       await expect.poll(settingsAccelerator).toBe("Super+,");
 
       await appWindow.evaluate(() =>
-        window.commaNative!.appPreferences.update({
+        window.tildeNative!.appPreferences.update({
           clientSettings: {
-            openCommaShortcut: {
+            openTildeShortcut: {
               key: "7",
               modifiers: { alt: true, control: true, meta: false, shift: true },
             },
@@ -229,7 +229,7 @@ test(
         .toBe("Control+Alt+Shift+7");
 
       await appWindow.evaluate(() =>
-        window.commaNative!.appPreferences.update({
+        window.tildeNative!.appPreferences.update({
           clientSettings: {
             appShortcutOverrides: {
               "go-settings": {
@@ -258,8 +258,8 @@ test(
 function currentProductLease(appWindow: import("@playwright/test").Page) {
   return appWindow.evaluate(async (): Promise<SessionProductLease> => {
     const lifecycle = await (
-      window as unknown as { commaNative: { session: SessionBridge } }
-    ).commaNative.session.state.get();
+      window as unknown as { tildeNative: { session: SessionBridge } }
+    ).tildeNative.session.state.get();
     if (lifecycle.phase !== "signed_in") {
       throw new Error("A Task review requires a signed-in Session.");
     }
@@ -281,22 +281,22 @@ function nativeTaskConversation(
   return appWindow.evaluate(
     async ({ expectedSession, targetConversationId, targetGroupId }) => {
       const scope = window as unknown as {
-        commaCore: {
+        tildeCore: {
           subscribe(
             topic: object,
             onValue: (value: unknown) => void,
             onError: (error: unknown) => void
           ): () => void;
         };
-        commaNative: CommaNativeBridge;
+        tildeNative: TildeNativeBridge;
       };
       // The core's chat as this window sees it, once.
       const { session: shown, snapshot } = await new Promise<{
         session: { sessionId: string } | null;
         snapshot: ChatRuntimeSnapshot;
       }>((settle, fail) => {
-        const stop = scope.commaCore.subscribe(
-          { topic: "chat", surface: scope.commaNative.self.windowId },
+        const stop = scope.tildeCore.subscribe(
+          { topic: "chat", surface: scope.tildeNative.self.windowId },
           (value) => {
             settle(value as never);
             queueMicrotask(() => stop());

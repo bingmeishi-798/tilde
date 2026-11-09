@@ -3,10 +3,10 @@ defmodule SystemsObservability.RouterTest do
   import Plug.Test
 
   test "metrics endpoint is internal and predictable" do
-    CommaProduct.Telemetry.emit_backlog_sample(:comma_external, 1, 0)
+    TildeProduct.Telemetry.emit_backlog_sample(:tilde_external, 1, 0)
     conn = SystemsObservability.Router.call(conn(:get, "/metrics"), [])
     assert conn.status == 200
-    assert conn.resp_body =~ ~s(comma_product_backlog_depth{queue="comma_external"} 1)
+    assert conn.resp_body =~ ~s(tilde_product_backlog_depth{queue="tilde_external"} 1)
   end
 
   test "other paths do not expose an application surface" do

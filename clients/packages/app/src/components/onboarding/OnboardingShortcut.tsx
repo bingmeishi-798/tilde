@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { CircleInfoIcon } from "@comma/ui/components/icons";
-import { uiClock } from "@comma/ui/clock";
-import { motionDuration } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { CircleInfoIcon } from "@tilde/ui/components/icons";
+import { uiClock } from "@tilde/ui/clock";
+import { motionDuration } from "@tilde/ui/tokens";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { OnboardingSwap } from "./OnboardingCard";
 import { playKeysShake, playPartsEnter } from "./onboardingMotion";
@@ -25,9 +25,9 @@ const heldModifier = {
 
 /**
  * The onboarding's last step, once the conversation has stepped back: the
- * Open Comma shortcut drawn as the keys of a Mac keyboard, and what it does.
+ * Open Tilde shortcut drawn as the keys of a Mac keyboard, and what it does.
  * Main suspends the shortcut while the onboarding window is open, so its keys
- * reach this page instead of opening Comma. Each key presses flat under the
+ * reach this page instead of opening Tilde. Each key presses flat under the
  * user's finger while it is held and turns green once pressed. Neither the
  * order nor holding them together is checked: once every key has been
  * pressed the step is done (`onPressed`): every key is green, and the title
@@ -66,7 +66,7 @@ export function OnboardingShortcut({
   /** The keys' names joined as the reader's language joins them. */
   together: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const titleId = useId();
   const eyebrowId = useId();
   const bodyId = useId();
@@ -109,7 +109,7 @@ export function OnboardingShortcut({
   }, [delay, reducedMotion]);
 
   // The step then takes the focus, and only then do keys count: a Return
-  // pressed to hurry Comma along is not a wrong key.
+  // pressed to hurry Tilde along is not a wrong key.
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     const group = groupRef.current;
@@ -217,19 +217,19 @@ export function OnboardingShortcut({
     <fieldset
       aria-describedby={`${eyebrowId} ${bodyId} ${instructionId}`}
       aria-labelledby={titleId}
-      className="comma-onboarding-shortcut"
+      className="tilde-onboarding-shortcut"
       ref={groupRef}
       tabIndex={-1}
     >
       <p
-        className="comma-onboarding-shortcut__eyebrow"
+        className="tilde-onboarding-shortcut__eyebrow"
         data-onboarding-part=""
         id={eyebrowId}
       >
         {messages.onboarding_shortcut_eyebrow()}
       </p>
       <h2
-        className="comma-onboarding-shortcut__title"
+        className="tilde-onboarding-shortcut__title"
         data-onboarding-part=""
         id={titleId}
       >
@@ -245,7 +245,7 @@ export function OnboardingShortcut({
         />
       </h2>
       <p
-        className="comma-onboarding-shortcut__body"
+        className="tilde-onboarding-shortcut__body"
         data-onboarding-part=""
         id={bodyId}
       >
@@ -262,10 +262,10 @@ export function OnboardingShortcut({
       </span>
       <div
         aria-hidden="true"
-        className="comma-onboarding-shortcut__keys-part"
+        className="tilde-onboarding-shortcut__keys-part"
         data-onboarding-part=""
       >
-        <div className="comma-onboarding-shortcut__keys" ref={keysRef}>
+        <div className="tilde-onboarding-shortcut__keys" ref={keysRef}>
           {keycaps.map((keycap, index) => (
             <OnboardingKeycapView
               done={done}
@@ -280,14 +280,14 @@ export function OnboardingShortcut({
       </div>
       {/* Seen, it trades places in a slot that holds its height; heard, it
           is announced once per press from the status below. */}
-      <span aria-hidden="true" className="comma-onboarding-shortcut__note">
+      <span aria-hidden="true" className="tilde-onboarding-shortcut__note">
         <OnboardingSwap
           states={[
             { key: "none", label: null },
             {
               key: "wrong",
               label: (
-                <span className="comma-onboarding-shortcut__wrong">
+                <span className="tilde-onboarding-shortcut__wrong">
                   <CircleInfoIcon />
                   {wrongText}
                 </span>
@@ -304,9 +304,9 @@ export function OnboardingShortcut({
           <span key={wrong.count}>{wrongText}</span>
         ) : null}
       </output>
-      <div className="comma-onboarding-shortcut__actions" data-onboarding-part="">
+      <div className="tilde-onboarding-shortcut__actions" data-onboarding-part="">
         <Button
-          className="comma-onboarding-shortcut__action"
+          className="tilde-onboarding-shortcut__action"
           hierarchy="tertiary-gray"
           isDisabled={done}
           onPress={onSkip}
@@ -338,9 +338,9 @@ function OnboardingKeycapView({
 }) {
   return (
     <>
-      {separated ? <span className="comma-onboarding-shortcut__plus">+</span> : null}
+      {separated ? <span className="tilde-onboarding-shortcut__plus">+</span> : null}
       <span
-        className="comma-onboarding-keycap"
+        className="tilde-onboarding-keycap"
         data-done={done || undefined}
         data-lit={lit || undefined}
         data-bar={keycap.bar || undefined}
@@ -349,13 +349,13 @@ function OnboardingKeycapView({
       >
         {keycap.glyph ? (
           <>
-            <span className="comma-onboarding-keycap__glyph">{keycap.glyph}</span>
-            <span className="comma-onboarding-keycap__name">{keycap.label}</span>
+            <span className="tilde-onboarding-keycap__glyph">{keycap.glyph}</span>
+            <span className="tilde-onboarding-keycap__name">{keycap.label}</span>
           </>
         ) : keycap.bar ? (
-          <span className="comma-onboarding-keycap__name">{keycap.label}</span>
+          <span className="tilde-onboarding-keycap__name">{keycap.label}</span>
         ) : (
-          <span className="comma-onboarding-keycap__letter">{keycap.label}</span>
+          <span className="tilde-onboarding-keycap__letter">{keycap.label}</span>
         )}
       </span>
     </>

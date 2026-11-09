@@ -2,10 +2,10 @@
 // (the `onboardingWorkspace` topic: every workspace-scoped call the onboarding makes answers `workspace_provisioning`
 // until it is ready).
 //
-// Bound of the bootstrap: one loop per core while the topic is live, one `POST /v1/comma/me/bootstrap` in flight, one
+// Bound of the bootstrap: one loop per core while the topic is live, one `POST /v1/tilde/me/bootstrap` in flight, one
 // request per `retry_after_seconds` clamped to 1–10 s (10 s after a failure without an answer), nothing after `ready`
 // or a terminal answer.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
@@ -14,7 +14,7 @@ import {
   type Workspace,
   workspaceBootstrapSchema,
   workspaceSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { OnboardingWorkspace, ResolvedWorkspace } from "./contract.ts";
 import { API_LANE, type Ctx, Live } from "./ctx.ts";
 import type { SessionLease } from "./host.ts";
@@ -174,7 +174,7 @@ export class Workspaces {
             .request(
               account,
               "GET",
-              "/v1/comma/workspaces",
+              "/v1/tilde/workspaces",
               pageSchema(workspaceSchema)
             )
             .pipe(
@@ -227,7 +227,7 @@ export class Workspaces {
             ctx.api.request(
               account.value,
               "POST",
-              route`/v1/comma/me/bootstrap`,
+              route`/v1/tilde/me/bootstrap`,
               workspaceBootstrapSchema,
               {}
             )

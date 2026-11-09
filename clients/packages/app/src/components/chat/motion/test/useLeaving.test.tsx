@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@comma/test-utils/render";
+import { renderHook, waitFor } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import { motionDurationMs, useLeaving } from "../useLeaving";
 

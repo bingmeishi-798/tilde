@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import type { ScreenStreamInput } from "./screenStreamInput";
 
 /** Sends the offer to the computer and returns its answer and the stream's id. */

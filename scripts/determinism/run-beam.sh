@@ -65,10 +65,10 @@ run() {
   echo "::endgroup::"
 }
 
-delayed=(ALERT_ROUTER_TEST_DB_PORT=15432 SALIX_TEST_DB_PORT=15432 COMMA_TEST_DB_PORT=15432
+delayed=(ALERT_ROUTER_TEST_DB_PORT=15432 SALIX_TEST_DB_PORT=15432 TILDE_TEST_DB_PORT=15432
   BILLING_TEST_DB_PORT=15432 BRIDGE_TEST_DB_PORT=15432
   REDIS_TEST_URL=redis://127.0.0.1:16379/3 REDIS_URL=redis://127.0.0.1:16379/4
-  COMMA_TEST_REDIS_URL=redis://127.0.0.1:16379/5)
+  TILDE_TEST_REDIS_URL=redis://127.0.0.1:16379/5)
 # Four schedulers, one of them online: a VM with a single scheduler orders
 # the keys of ETS tables with write concurrency differently (SystemsSim).
 slow=(ELIXIR_ERL_OPTIONS="+S 4:1")

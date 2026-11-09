@@ -1,6 +1,6 @@
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useGradientShimmer } from "@comma/ui/components/ai-activity";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useGradientShimmer } from "@tilde/ui/components/ai-activity";
 import { memo, useMemo, useRef } from "react";
 import { useStartOfToday } from "../layout/calendarDay";
 import { formatConversationTimestamp } from "../layout/messageTimestamp";
@@ -18,10 +18,10 @@ export const ConversationTimestamp = memo(function ConversationTimestamp({
   createdAt: number;
   /** Leads with "New": the newest messages the agent sent on its own. */
   isNew?: boolean;
-  locale: CommaLocale;
+  locale: TildeLocale;
   messageId: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   // Read here so a timestamp says "Today" only while it is: the transcript
   // stays open across midnight.
   const today = useStartOfToday();
@@ -35,7 +35,7 @@ export const ConversationTimestamp = memo(function ConversationTimestamp({
 
   return (
     <time
-      className="comma-chat-conversation-timestamp"
+      className="tilde-chat-conversation-timestamp"
       data-outgoing-entry={animate ? "true" : undefined}
       data-testid={`chat-conversation-time-${messageId}`}
       dateTime={timestamp.iso}
@@ -61,7 +61,7 @@ function NewLabel({ label }: { label: string }) {
   useGradientShimmer(ref, { active: true, contentIdentity: label, repeat: false });
   return (
     <span
-      className="comma-chat-conversation-timestamp-new comma-gradient-shimmer"
+      className="tilde-chat-conversation-timestamp-new tilde-gradient-shimmer"
       ref={ref}
     >
       {label}

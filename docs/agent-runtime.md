@@ -50,7 +50,7 @@ Active rounds, `auto_wait`, reply repair, and blocking provider obligations keep
 The yield commit rechecks the wait and transcript snapshot after current-source runtime input.
 Yield does not guarantee progress during storage failure or interrupt a running model request.
 Active Routers cannot yield. Queue pressure prompts delegation, not input reordering.
-IM and Comma guards keep queued input and send authorization.
+IM and Tilde guards keep queued input and send authorization.
 
 Queued input and accepted async operations survive. Nothing claims delivery or cancellation. Waits consume no rounds.
 Guards stop at five identical results or `input_round_cap` (120). Without a safe notification path, model or guard failures retire locally. Guard wakes do not reset counters.

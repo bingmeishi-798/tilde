@@ -1,17 +1,17 @@
-import { defaultCommaClientSettings } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { render, screen, within } from "@comma/test-utils/render";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CommaSessionHostProvider } from "../../../../session/react";
+import { TildeSessionHostProvider } from "../../../../session/react";
 import {
   createTestSessionHostController,
   signedInSessionSnapshot,
 } from "../../../../test/sessionHostHarness";
 import {
-  CommaWebClientSettingsProvider,
-  readWebCommaClientSettings,
-} from "../../../commaClientSettings";
+  TildeWebClientSettingsProvider,
+  readWebTildeClientSettings,
+} from "../../../tildeClientSettings";
 import type { OnboardingExperienceProps } from "../../OnboardingExperience";
 import { OnboardingWindowApp } from "../OnboardingWindowApp";
 
@@ -67,7 +67,7 @@ describe("OnboardingWindowApp", () => {
       within(onboarding).getByRole("button", { name: "Exit reveal finished" })
     );
     expect(bridge.onboarding.closeWindow).toHaveBeenCalledExactlyOnceWith({});
-    expect(readWebCommaClientSettings().onboardingCompletedUserIds).toEqual([
+    expect(readWebTildeClientSettings().onboardingCompletedUserIds).toEqual([
       "usr_earlier",
     ]);
   });
@@ -75,16 +75,16 @@ describe("OnboardingWindowApp", () => {
 
 function renderOnboardingWindow(onboardingCompletedUserIds: string[]) {
   return render(
-    <CommaWebClientSettingsProvider
-      initialSettings={{ ...defaultCommaClientSettings, onboardingCompletedUserIds }}
+    <TildeWebClientSettingsProvider
+      initialSettings={{ ...defaultTildeClientSettings, onboardingCompletedUserIds }}
     >
-      <CommaSessionHostProvider
+      <TildeSessionHostProvider
         controller={createTestSessionHostController({
           initial: signedInSessionSnapshot,
         })}
       >
         <OnboardingWindowApp />
-      </CommaSessionHostProvider>
-    </CommaWebClientSettingsProvider>
+      </TildeSessionHostProvider>
+    </TildeWebClientSettingsProvider>
   );
 }

@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
-import { SearchIcon } from "@comma/ui/components/icons";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
+import { SearchIcon } from "@tilde/ui/components/icons";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   BftApiError,

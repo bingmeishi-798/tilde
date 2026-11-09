@@ -377,7 +377,7 @@ func TestRuntimeInventoryAppliesWorkspaceReadinessToEveryProbePath(t *testing.T)
 		"SALIX_TEST_FAKE_CODEX_VERSION": "codex-cli 1.2.3",
 	})
 	t.Setenv("PATH", filepath.Dir(codex))
-	workspaceRoot := filepath.Join(home, ".comma", "workspaces")
+	workspaceRoot := filepath.Join(home, ".tilde", "workspaces")
 	if err := os.MkdirAll(filepath.Dir(workspaceRoot), 0o700); err != nil {
 		t.Fatal(err)
 	}

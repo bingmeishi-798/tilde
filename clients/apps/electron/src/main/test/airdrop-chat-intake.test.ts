@@ -2,15 +2,15 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatRuntimeSnapshot, ConversationProjection } from "@comma/chat-contract";
-import { CoreClient } from "@comma/core-kernel/client";
+import type { ChatRuntimeSnapshot, ConversationProjection } from "@tilde/chat-contract";
+import { CoreClient } from "@tilde/core-kernel/client";
 import {
   FakeHost,
   inProcessOpener,
   json,
   signedIn,
   startTestCore,
-} from "@comma/core/testing";
+} from "@tilde/core/testing";
 import { MainChat } from "../modules/chat";
 import { approveAirDropForChat } from "../modules/airdrop/chat-intake";
 import type { AirDropOffer } from "../modules/airdrop";
@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 /** The helper's directory for one transfer, with what it saved there. */
 async function receivedDirectory() {
-  const root = await mkdtemp(join(tmpdir(), "comma-airdrop-received-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-airdrop-received-"));
   roots.push(root);
   return root;
 }
@@ -52,14 +52,14 @@ const conversation = (id: string) => ({
   messages: [],
 });
 
-/** A client core on a fake Comma API (the real clock), Main's chat on it, and a window that retains a chat. */
+/** A client core on a fake Tilde API (the real clock), Main's chat on it, and a window that retains a chat. */
 function harness({ view = false }: { view?: boolean } = {}) {
   const host = new FakeHost({ time: null });
-  host.api.on("GET", "/v1/comma/groups/grp_1/conversations/*", (request) =>
+  host.api.on("GET", "/v1/tilde/groups/grp_1/conversations/*", (request) =>
     json(200, conversation(request.path.split("/").at(-1)!.split("?")[0]!))
   );
-  host.api.onStream("/v1/comma/groups/grp_1/conversations/cnv_1/events");
-  host.api.onStream("/v1/comma/groups/grp_1/conversations/cnv_2/events");
+  host.api.onStream("/v1/tilde/groups/grp_1/conversations/cnv_1/events");
+  host.api.onStream("/v1/tilde/groups/grp_1/conversations/cnv_2/events");
   const sent = Promise.withResolvers<void>();
   const sendMessage = vi.fn((_request: { body: unknown }) => {
     sent.resolve();
@@ -67,7 +67,7 @@ function harness({ view = false }: { view?: boolean } = {}) {
   });
   host.api.on(
     "POST",
-    "/v1/comma/groups/grp_1/conversations/cnv_1/messages",
+    "/v1/tilde/groups/grp_1/conversations/cnv_1/messages",
     sendMessage
   );
   const core = startTestCore(host);
@@ -185,7 +185,7 @@ describe("AirDrop to chat attachments", () => {
     await h.sessionWhen((state) => state?.conversation?.title === "Current chat");
     const intake = await approveAirDropForChat(h.options);
     expect(h.reception.confirm).toHaveBeenCalledWith(
-      expect.objectContaining({ chatTitle: "Comma", senderName: "iPhone" }),
+      expect.objectContaining({ chatTitle: "Tilde", senderName: "iPhone" }),
       h.controller.signal
     );
     expect((await h.session())?.attachmentIntakeInFlight).toBe(true);
@@ -294,7 +294,7 @@ describe("AirDrop to chat attachments", () => {
       })
     ).toBeUndefined();
     expect(h.reception.refuse).toHaveBeenLastCalledWith(
-      expect.objectContaining({ chatTitle: "Comma" }),
+      expect.objectContaining({ chatTitle: "Tilde" }),
       "directory"
     );
     expect(h.reception.confirm).not.toHaveBeenCalled();

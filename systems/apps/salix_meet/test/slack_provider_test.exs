@@ -4169,7 +4169,7 @@ defmodule SalixMeet.SlackProviderTest do
       |> Jason.decode!()
       |> Map.fetch!("markdown")
 
-    [body_probe] = Regex.run(~r/comma-canvas-body-[0-9a-f]{24}/, markdown)
+    [body_probe] = Regex.run(~r/tilde-canvas-body-[0-9a-f]{24}/, markdown)
     body_probe
   end
 
@@ -4181,7 +4181,7 @@ defmodule SalixMeet.SlackProviderTest do
       <p>We agreed to ship the thing.</p>
       <h2 id="temp:C:actions">Action items</h2>
       <ul><li>Frank owns the release follow-up.</li></ul>
-      <p>Comma delivery ID: <code>#{body_probe}</code></p>
+      <p>Tilde delivery ID: <code>#{body_probe}</code></p>
     </div>
     """
   end

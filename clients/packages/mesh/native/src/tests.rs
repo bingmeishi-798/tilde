@@ -1,7 +1,7 @@
 use super::*;
 use std::sync::Condvar;
 
-const ALPN: &[u8] = b"comma/test-echo/1";
+const ALPN: &[u8] = b"tilde/test-echo/1";
 
 /// The answers a mesh gave, by id, as the engine would queue them.
 #[derive(Default)]

@@ -1,14 +1,14 @@
-import { Button } from "@comma/ui/components/Button";
-import { ChevronRightSmallIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { Dialog } from "@comma/ui/components/dialog";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronRightSmallIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { Dialog } from "@tilde/ui/components/dialog";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/menu";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type {
   BftInstallCommand,

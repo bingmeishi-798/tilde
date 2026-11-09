@@ -111,7 +111,7 @@ private def decodePrincipalFuel : Nat → String → Option Term
   | fuel + 1, value =>
     match split3 value with
     | ["system"] => some (a "system")
-    | ["comma_user", id] => if id != "" then some (.tuple [a "comma_user", b id]) else none
+    | ["tilde_user", id] => if id != "" then some (.tuple [a "tilde_user", b id]) else none
     | ["agent", id] => if id != "" then some (.tuple [a "agent", b id]) else none
     | ["provider_user", c, u] =>
       if c != "" && u != "" then some (.tuple [a "provider_user", b c, b u]) else none
@@ -141,8 +141,8 @@ private def encodePrincipalFuel : Nat → Term → Option String
       match partText c, partText u with
       | some c, some u => joinParts ["provider_user", c, u]
       | _, _ => none
-    | .tuple [.atom "comma_user", id] =>
-      match partText id with | some id => joinParts ["comma_user", id] | none => none
+    | .tuple [.atom "tilde_user", id] =>
+      match partText id with | some id => joinParts ["tilde_user", id] | none => none
     | .tuple [.atom "agent", id] =>
       match partText id with | some id => joinParts ["agent", id] | none => none
     | .tuple [.atom "schedule", id, creator] =>
@@ -194,7 +194,7 @@ def originPrincipal (origin : Term) : KernelM (Option Term) := do
     let subject ← text (iv ref "subject_id")
     if connect != b "" && subject != b "" then
       return some (.tuple [a "provider_user", connect, subject])
-    if subject != b "" then return some (.tuple [a "comma_user", subject])
+    if subject != b "" then return some (.tuple [a "tilde_user", subject])
     return none
   let provider ← text (iv origin "provider")
   if provider == b "schedule" then return ← sealedPrincipal origin
@@ -207,7 +207,7 @@ def originPrincipal (origin : Term) : KernelM (Option Term) := do
     if ← humanAuthored origin then
       let participant ← text (iv origin "participant_id")
       if participant == b "" then return none
-      return some (.tuple [a "comma_user", participant])
+      return some (.tuple [a "tilde_user", participant])
     return none
   return none
 

@@ -27,7 +27,7 @@ test("OAuth dynamic visibility works through mock OAuth and real env.exec", asyn
           ...process.env,
           PATH: pathWithAsdf(),
           MIX_ENV: "test",
-          COMMA_SUBSYSTEMS: "salix",
+          TILDE_SUBSYSTEMS: "salix",
           SALIX_CONNECT_BIN: bin,
         },
       },

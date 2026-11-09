@@ -59,7 +59,7 @@ interface ActiveTooltip {
   makeInstant: () => void;
 }
 
-// React Aria owns visibility and delay state; Comma only coordinates motion between
+// React Aria owns visibility and delay state; Tilde only coordinates motion between
 // the surfaces that are actually mounted during an adjacent handoff.
 let activeTooltip: ActiveTooltip | null = null;
 
@@ -111,7 +111,7 @@ export const Tooltip = ({
   const [isInstant, setIsInstant] = useState(
     defaultOpen || isOpen === true || delay === 0
   );
-  const tooltipId = useRef(Symbol("comma-tooltip"));
+  const tooltipId = useRef(Symbol("tilde-tooltip"));
   const opensWithoutMotion = useRef(false);
   const id = tooltipId.current;
   const resolvedPlacement = placement ?? (arrow ? placementMap[arrow] : "bottom");
@@ -164,7 +164,7 @@ export const Tooltip = ({
         offset={spacing.xs}
         {...(triggerRef ? { triggerRef } : {})}
         ref={handleTooltipRef}
-        className="comma-tooltip outline-none"
+        className="tilde-tooltip outline-none"
       >
         <TooltipBubble
           content={content}

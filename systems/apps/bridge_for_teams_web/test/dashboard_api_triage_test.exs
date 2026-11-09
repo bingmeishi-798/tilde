@@ -256,7 +256,7 @@ defmodule BridgeForTeamsWeb.DashboardAPITriageTest do
              posture("connect-b", %{
                app_name: "Bridge For Teams (Staging)",
                bot_username: "bridge_for_teams_stag",
-               workspace_name: "Comma",
+               workspace_name: "Tilde",
                triage_enabled: true
              }),
              posture("secret-connect-id", %{
@@ -666,7 +666,7 @@ defmodule BridgeForTeamsWeb.DashboardAPITriageTest do
                  %{"kind" => "text", "text" => " message\nsee "},
                  %{
                    "kind" => "link",
-                   "url" => "https://github.com/AFK-surf/Comma/pull/1602",
+                   "url" => "https://github.com/AFK-surf/Tilde/pull/1602",
                    "text" => "PR #1602"
                  },
                  %{"kind" => "text", "text" => " "},
@@ -1177,7 +1177,7 @@ defmodule BridgeForTeamsWeb.DashboardAPITriageTest do
                  received_at_ms: now - 500,
                  terminal_status: "failed",
                  source_text:
-                   "Original <@U123> message\nsee <https://github.com/AFK-surf/Comma/pull/1602|PR #1602> <@UNKNOWN1> <javascript:alert(1)|click> &lt;script&gt;"
+                   "Original <@U123> message\nsee <https://github.com/AFK-surf/Tilde/pull/1602|PR #1602> <@UNKNOWN1> <javascript:alert(1)|click> &lt;script&gt;"
              }
            ],
            truncated: false

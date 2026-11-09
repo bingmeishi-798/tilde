@@ -275,7 +275,7 @@ export const AiInputMenuBrowsePanel = ({
             onMouseDown={(event) => event.preventDefault()}
             type="button"
           >
-            <ChevronLeftSmallIcon className="comma-icon-press-back" />
+            <ChevronLeftSmallIcon className="tilde-icon-press-back" />
           </button>
         }
         onBlur={handleBlur}

@@ -1,6 +1,6 @@
 import { useCallback, useRef, type CSSProperties } from "react";
 import { Button } from "../Button";
-import { CommaLogoAnimation } from "../comma-mascot";
+import { TildeLogoAnimation } from "../tilde-mascot";
 import { cx } from "../utils";
 import {
   SettingsSliderField,
@@ -100,7 +100,7 @@ export const NotchWidthSetting = ({
 
   return (
     <div
-      className={cx("comma-notch-width", className)}
+      className={cx("tilde-notch-width", className)}
       data-disabled={disabled ? "true" : undefined}
       data-slot="notch-width-setting"
       style={
@@ -109,39 +109,39 @@ export const NotchWidthSetting = ({
         } as CSSProperties
       }
     >
-      <div aria-hidden="true" className="comma-notch-width__stage">
-        <div className="comma-notch-width__screen" ref={screenRef}>
-          <div className="comma-notch-width__window">
-            <span className="comma-notch-width__lights">
+      <div aria-hidden="true" className="tilde-notch-width__stage">
+        <div className="tilde-notch-width__screen" ref={screenRef}>
+          <div className="tilde-notch-width__window">
+            <span className="tilde-notch-width__lights">
               <span />
               <span />
               <span />
             </span>
           </div>
-          <div className="comma-notch-width__menubar">
-            <span className="comma-notch-width__menus">
-              <span className="comma-notch-width__glyph" />
-              <span className="comma-notch-width__menu" data-app="true" />
-              <span className="comma-notch-width__menu" />
-              <span className="comma-notch-width__menu" />
-              <span className="comma-notch-width__menu" />
-              <span className="comma-notch-width__menu" />
-              <span className="comma-notch-width__menu" />
+          <div className="tilde-notch-width__menubar">
+            <span className="tilde-notch-width__menus">
+              <span className="tilde-notch-width__glyph" />
+              <span className="tilde-notch-width__menu" data-app="true" />
+              <span className="tilde-notch-width__menu" />
+              <span className="tilde-notch-width__menu" />
+              <span className="tilde-notch-width__menu" />
+              <span className="tilde-notch-width__menu" />
+              <span className="tilde-notch-width__menu" />
             </span>
-            <span className="comma-notch-width__status">
-              <span className="comma-notch-width__glyph" />
-              <span className="comma-notch-width__glyph" />
-              <span className="comma-notch-width__glyph" data-battery="true" />
-              <span className="comma-notch-width__menu" data-clock="true" />
+            <span className="tilde-notch-width__status">
+              <span className="tilde-notch-width__glyph" />
+              <span className="tilde-notch-width__glyph" />
+              <span className="tilde-notch-width__glyph" data-battery="true" />
+              <span className="tilde-notch-width__menu" data-clock="true" />
             </span>
           </div>
-          <div className="comma-notch-width__shell" data-titled="true" ref={shellRef}>
-            <span className="comma-notch-width__leading">
-              <CommaLogoAnimation className="comma-notch-width__mark" size={14} />
-              <span className="comma-notch-width__title">{labels.sampleTitle}</span>
+          <div className="tilde-notch-width__shell" data-titled="true" ref={shellRef}>
+            <span className="tilde-notch-width__leading">
+              <TildeLogoAnimation className="tilde-notch-width__mark" size={14} />
+              <span className="tilde-notch-width__title">{labels.sampleTitle}</span>
             </span>
-            <span className="comma-notch-width__camera" />
-            <span className="comma-notch-width__count">1</span>
+            <span className="tilde-notch-width__camera" />
+            <span className="tilde-notch-width__count">1</span>
           </div>
         </div>
       </div>

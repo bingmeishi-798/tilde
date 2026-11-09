@@ -1,24 +1,24 @@
-// The connector's commands on the station's command line: `comma-client` (the `comma` the agents run, to Main's
+// The connector's commands on the station's command line: `tilde-client` (the `tilde` the agents run, to Main's
 // client control API) and `computer-use` (the app's permission flow and an agent's actions), as the Go connector had
 // them, and `restore-archive` (a Workload's archive onto its disk, before its station starts). Each prints what it got
 // and returns the exit code.
 import { resolve } from "node:path";
 import { Effect, Exit } from "effect";
 import { runtimeDir } from "../ops/files.ts";
-import { COMMA_CLIENT_CONTROL_URL_ENV, liveClientControl, runCommaClientCli } from "./comma-client-cli.ts";
+import { TILDE_CLIENT_CONTROL_URL_ENV, liveClientControl, runTildeClientCli } from "./tilde-client-cli.ts";
 import { applyConfigFile, normalizeConfig, parseArgs } from "./config.ts";
 import { makeComputerUse } from "./computer-use.ts";
 import { archiveName, archiveStateDir, restoreBeforeStart, signedStorageUrl } from "./durable-archive.ts";
 
 const env = () => process.env as Record<string, string | undefined>;
 
-export async function commaClientCommand(args: string[]): Promise<number> {
-  const endpoint = (env()[COMMA_CLIENT_CONTROL_URL_ENV] ?? "").trim().replace(/\/+$/, "");
+export async function tildeClientCommand(args: string[]): Promise<number> {
+  const endpoint = (env()[TILDE_CLIENT_CONTROL_URL_ENV] ?? "").trim().replace(/\/+$/, "");
   const ran = await Effect.runPromiseExit(
-    runCommaClientCli(args, { env: env(), stdout: (text) => process.stdout.write(text) }).pipe(Effect.provide(liveClientControl(endpoint))),
+    runTildeClientCli(args, { env: env(), stdout: (text) => process.stdout.write(text) }).pipe(Effect.provide(liveClientControl(endpoint))),
   );
   if (Exit.isSuccess(ran)) return 0;
-  process.stderr.write(`comma: ${errorText(ran)}\n`);
+  process.stderr.write(`tilde: ${errorText(ran)}\n`);
   return 1;
 }
 

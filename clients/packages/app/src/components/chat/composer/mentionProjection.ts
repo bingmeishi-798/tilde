@@ -2,8 +2,8 @@ import {
   createAiInputRichValue,
   type AiInputRichSegment,
   type AiInputRichValue,
-} from "@comma/ui/components/ai-input";
-import { modelMentionMatches, taskMentionMatches } from "@comma/core/chat";
+} from "@tilde/ui/components/ai-input";
+import { modelMentionMatches, taskMentionMatches } from "@tilde/core/chat";
 
 /** The composer's "@" menu, which the projected tokens belong to. */
 export const MENTION_MENU_ID = "mentions";

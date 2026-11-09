@@ -58,8 +58,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.authority_generation <> EXCLUDED.authority_generation
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN '0.000000' ELSE triage_patrol_cursors.last_message_ts END,
           scan_state = CASE
@@ -67,8 +67,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.authority_generation <> EXCLUDED.authority_generation
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN EXCLUDED.scan_state ELSE triage_patrol_cursors.scan_state END,
           revision = CASE
@@ -77,8 +77,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.last_outcome = 'inactive'
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN triage_patrol_cursors.revision + 1 ELSE triage_patrol_cursors.revision END,
           claim_token = CASE
@@ -87,8 +87,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.last_outcome = 'inactive'
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN NULL ELSE triage_patrol_cursors.claim_token END,
           lease_until = CASE
@@ -97,8 +97,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.last_outcome = 'inactive'
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN NULL ELSE triage_patrol_cursors.lease_until END,
           next_due_at = CASE
@@ -107,8 +107,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.last_outcome = 'inactive'
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN statement_timestamp() ELSE triage_patrol_cursors.next_due_at END,
           last_outcome = CASE
@@ -116,8 +116,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.authority_generation <> EXCLUDED.authority_generation
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN 'reset'
             WHEN triage_patrol_cursors.last_outcome = 'inactive' THEN 'idle'
@@ -128,8 +128,8 @@ defmodule SalixStore.TriagePatrolCursors do
               OR triage_patrol_cursors.last_outcome = 'inactive'
               OR triage_patrol_cursors.scan_state IS NULL
               OR triage_patrol_cursors.scan_state->>'schema' IN (
-                'comma.triage-patrol-scan.v1',
-                'comma.triage-clickhouse-scan-state.v1'
+                'tilde.triage-patrol-scan.v1',
+                'tilde.triage-clickhouse-scan-state.v1'
               )
             THEN NULL ELSE triage_patrol_cursors.last_error END,
           updated_at = statement_timestamp()
@@ -345,7 +345,7 @@ defmodule SalixStore.TriagePatrolCursors do
       WHERE cursor.next_due_at <= statement_timestamp()
         AND cursor.last_outcome <> 'inactive'
         AND cursor.scan_state IS NOT NULL
-        AND cursor.scan_state->>'schema' = 'comma.triage-clickhouse-scan-state.v2'
+        AND cursor.scan_state->>'schema' = 'tilde.triage-clickhouse-scan-state.v2'
         AND (cursor.claim_token IS NULL OR cursor.lease_until <= statement_timestamp())
       ORDER BY cursor.next_due_at, cursor.cursor_key
       LIMIT $1

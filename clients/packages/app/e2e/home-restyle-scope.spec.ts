@@ -34,8 +34,8 @@ async function openHome(page: Page, apiBaseUrl: string, name: string) {
   await page.setViewportSize({ width: 1600, height: 960 });
   await installBrowserTestSession(page, {
     apiBaseUrl,
-    email: `${name}@comma.local`,
-    token: `comma_sess_${name.replaceAll("-", "_")}`,
+    email: `${name}@tilde.local`,
+    token: `tilde_sess_${name.replaceAll("-", "_")}`,
   });
   await page.goto("/");
 }
@@ -57,7 +57,7 @@ const layoutNow = (page: Page) =>
  * each frame: both belong to the step before the one a test traces.
  */
 async function settle(page: Page) {
-  const thread = page.locator(".comma-home-chat .comma-chat-thread-zone");
+  const thread = page.locator(".tilde-home-chat .tilde-chat-thread-zone");
   await expect(
     thread.locator(
       ':scope > [data-slot="scroll-area"] > [data-slot="scroll-area-scrollbar"]'
@@ -76,14 +76,14 @@ test("Home restyles what an interaction changes, not the transcript", async ({
   });
   try {
     await openHome(page, stub.baseUrl, "home-restyle-scope");
-    const column = page.locator(".comma-home-chat .comma-chat-column");
+    const column = page.locator(".tilde-home-chat .tilde-chat-column");
     const replies = column.locator('[data-message-id^="scope-assistant-"]');
     await expect(replies).toHaveCount(turns);
     await settle(page);
     // A code block highlights once it comes within 480px of the viewport.
     const blocks = column.locator(".code-block-content");
     const nearViewport = await blocks.evaluateAll((elements) => {
-      const area = elements[0]?.closest(".comma-scroll-area")?.getBoundingClientRect();
+      const area = elements[0]?.closest(".tilde-scroll-area")?.getBoundingClientRect();
       if (!area) return [];
       return elements.flatMap((block, index) => {
         const rect = block.getBoundingClientRect();
@@ -150,7 +150,7 @@ test("Home restyles what an interaction changes, not the transcript", async ({
     // geometry only, so the turn it leaves keeps its layout tree.
     const previousTurn = await traceNodeIds(
       page,
-      '.comma-home-chat [data-chat-latest-turn="true"]'
+      '.tilde-home-chat [data-chat-latest-turn="true"]'
     );
     const content = page.getByRole("region", { name: "Content" });
     await content.getByRole("textbox", { name: "AI prompt" }).fill("And the rollout?");

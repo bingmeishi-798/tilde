@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { memo, useCallback, type RefObject } from "react";
 import { useTaskArchive } from "../../tasks/useTaskArchive";
 import { ChatTaskPanel, type ChatTaskOpenTarget } from "./ChatTaskPanel";
@@ -6,7 +6,7 @@ import {
   usePanelTaskDismissal,
   useRefreshPanelDismissalsWhenAttended,
 } from "./chatTaskPanelDismissals";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import type { InlineTaskLinkAdapter } from "../thread/inline/MessageInlineElements";
 import { useChatCreatedTasks, type ChatCreatedTask } from "./useChatCreatedTasks";
 
@@ -36,7 +36,7 @@ export const ChatTaskDock = memo(function ChatTaskDock({
   taskLinkAdapter: InlineTaskLinkAdapter;
   workspaceId: string;
 }) {
-  const copy = useCommaMessages();
+  const copy = useTildeMessages();
   const items = useChatCreatedTasks({ groupId, messages });
   const archive = useTaskArchive();
   const dismissPanelTask = usePanelTaskDismissal();

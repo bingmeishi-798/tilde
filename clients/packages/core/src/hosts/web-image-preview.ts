@@ -1,4 +1,4 @@
-import { chatImagePreviewMaxBytes } from "@comma/chat-contract";
+import { chatImagePreviewMaxBytes } from "@tilde/chat-contract";
 import type { GroupImagePreviewRenderer } from "../chat/coordinator/hostContract.ts";
 
 /** The web core worker's counterpart of Electron Main's image preview (`Host.renderImagePreview`). Preserve source resolution

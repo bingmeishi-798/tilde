@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_font_families",
+      "target_name": "tilde_font_families",
       "sources": ["src/font_families.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

@@ -4,8 +4,8 @@ import {
   type PluginAccountConfirmation,
   type PluginSource,
   type PluginSourcesValue,
-} from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useEffect } from "react";
 
 export type PluginConnectionSource = PluginSource;
@@ -35,7 +35,7 @@ export function usePluginPersonalSources({
   workspaceId: string | undefined;
   pluginId: string | undefined;
 }): PluginPersonalSources {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const target =
     workspaceId && pluginId ? { plugin: pluginId, workspace: workspaceId } : null;

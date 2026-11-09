@@ -1,7 +1,7 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { useMemo, useState } from "react";
-import type { ChatAssistantDraft, ChatMessage } from "@comma/core/chat";
-import { conversationMessageTurnKey as messageTurnKey } from "@comma/core/chat";
+import type { ChatAssistantDraft, ChatMessage } from "@tilde/core/chat";
+import { conversationMessageTurnKey as messageTurnKey } from "@tilde/core/chat";
 import type { ChatOutgoingLaunch } from "../outgoing/outgoingPresentation";
 import { useOutgoingPresentations } from "../outgoing/useOutgoingPresentations";
 import { useAnchoredTails, type AnchoredTail } from "../turns/useAnchoredTails";

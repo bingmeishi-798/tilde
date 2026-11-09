@@ -274,7 +274,7 @@ defmodule SalixStore.AgentVMMInstallations do
   def get_by_request(_surface, _scope_key, _client_request_id, _authority, _opts),
     do: {:error, :invalid_recovery_confirmation}
 
-  @doc "Match one bounded page of exact local registration IDs to Comma recovery operations."
+  @doc "Match one bounded page of exact local registration IDs to Tilde recovery operations."
   def recovery_candidates(registration_ids, authority, opts) when is_list(registration_ids) do
     if length(registration_ids) > 32 or
          not Enum.all?(registration_ids, &(is_binary(&1) and byte_size(&1) in 1..200)) do
@@ -284,7 +284,7 @@ defmodule SalixStore.AgentVMMInstallations do
         Repo.all(
           from(o in Operation,
             where:
-              o.registration_id in ^registration_ids and o.surface == "comma" and
+              o.registration_id in ^registration_ids and o.surface == "tilde" and
                 o.tenant_id == ^authority.tenant_id and o.group_id == ^authority.group_id and
                 o.scope_key == ^authority.scope_key and
                 (o.authorizing_subject_id == ^authority.subject or
@@ -383,7 +383,7 @@ defmodule SalixStore.AgentVMMInstallations do
            true <- SalixStore.P256Signature.verify(wire, signature, identity.root_public_key) do
         if consume do
           update_operation!(operation.id,
-            delivery_target_type: "comma_main_device",
+            delivery_target_type: "tilde_main_device",
             delivery_target_id: authority.session_id,
             recovery_challenge: nil,
             updated_at: now
@@ -439,7 +439,7 @@ defmodule SalixStore.AgentVMMInstallations do
   end
 
   defp require_recovery_authority!(operation, authority, opts) do
-    unless operation.surface == "comma" and operation.delivery_target_type == "comma_main_device" and
+    unless operation.surface == "tilde" and operation.delivery_target_type == "tilde_main_device" and
              operation.tenant_id == authority.tenant_id and
              operation.group_id == authority.group_id and
              operation.scope_key == authority.scope_key and
@@ -517,7 +517,7 @@ defmodule SalixStore.AgentVMMInstallations do
   @doc "Retry one install operation only at the exact observed revision."
   def retry_at_revision(operation_id, expected_revision, opts \\ [])
       when is_binary(operation_id) and is_integer(expected_revision) do
-    observe_mutation("comma_admin", fn ->
+    observe_mutation("tilde_admin", fn ->
       now = Keyword.get(opts, :now, SystemsClock.utc_now())
 
       Repo.transaction(fn ->
@@ -848,7 +848,7 @@ defmodule SalixStore.AgentVMMInstallations do
   even after it was deleted.
   """
   def initialize_workload(operation_id, opts \\ []) do
-    observe_mutation("comma", fn ->
+    observe_mutation("tilde", fn ->
       Repo.transaction(fn ->
         operation = lock_operation!(operation_id)
         require_expected_authorization!(operation, opts)
@@ -1381,7 +1381,7 @@ defmodule SalixStore.AgentVMMInstallations do
       )
 
     cond do
-      not valid or attrs.surface not in ["comma", "bft"] or attrs.provider != "agent-vmm" ->
+      not valid or attrs.surface not in ["tilde", "bft"] or attrs.provider != "agent-vmm" ->
         {:error, :invalid_install_request}
 
       not scope_enabled ->
@@ -1667,7 +1667,7 @@ defmodule SalixStore.AgentVMMInstallations do
     do: "conflict"
 
   defp mutation_outcome({:error, _}), do: "rejected"
-  defp telemetry_surface(surface) when surface in ["comma", "bft"], do: surface
+  defp telemetry_surface(surface) when surface in ["tilde", "bft"], do: surface
   defp telemetry_surface(_), do: "system"
   defp digest(value), do: :crypto.hash(:sha256, value)
 

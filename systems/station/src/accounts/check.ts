@@ -56,7 +56,7 @@ export function checkConfig(raw: any, _data: string): void {
     if (typeof p.id !== "string") throw new Error(p.id === undefined ? "missing field `id`" : `invalid type: ${describe(p.id)}, expected a string`);
     if (typeof p.home !== "string") throw new Error(p.home === undefined ? "missing field `home`" : `invalid type: ${describe(p.home)}, expected a string`);
     if (p.runtime !== undefined && p.runtime !== null) variant(p.runtime, RUNTIMES, "a runtime");
-    // The Profile Comma keeps too (systems/profiles model.rs), with the station's fields beside it.
+    // The Profile Tilde keeps too (systems/profiles model.rs), with the station's fields beside it.
     // Neither said: only the variables it sets (`env`).
     if (p.credential !== undefined && p.credential !== null) variant(p.credential, CREDENTIALS, "a credential");
     for (const f of ["source", "key", "endpoint", "protocol"]) optional(p[f], "string", "a string");

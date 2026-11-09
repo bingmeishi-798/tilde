@@ -1,4 +1,4 @@
-.PHONY: storybook dev dev-backend dev-web dev-electron dev-real-llm dev-backend-real-llm dev-electron-real-llm dev-container-rebuild dev-container-restart dev-container-status dev-container-shell dev-systems-up dev-systems-up-recommendation-mock dev-systems-up-real-llm dev-systems-seed dev-systems-logs dev-systems-down salix-dev-up salix-dev-rebuild salix-dev-status salix-dev-logs salix-dev-down salix-dev-reset salix-dev-psql salix-dev-shell salix-dev-config salix-dev-info test-clients test-clients-smoke test-comma-telegram-ui-local test-systems test-bft-cli
+.PHONY: storybook dev dev-backend dev-web dev-electron dev-real-llm dev-backend-real-llm dev-electron-real-llm dev-container-rebuild dev-container-restart dev-container-status dev-container-shell dev-systems-up dev-systems-up-recommendation-mock dev-systems-up-real-llm dev-systems-seed dev-systems-logs dev-systems-down salix-dev-up salix-dev-rebuild salix-dev-status salix-dev-logs salix-dev-down salix-dev-reset salix-dev-psql salix-dev-shell salix-dev-config salix-dev-info test-clients test-clients-smoke test-tilde-telegram-ui-local test-systems test-bft-cli
 .PHONY: test-resources test-systems-static test-all-local
 
 # Every make run installs the git hooks in scripts/git-hooks.
@@ -18,7 +18,7 @@ dev-web: dev-backend
 	pnpm --dir clients dev:web
 
 dev-electron: dev-systems-up
-	node systems/scripts/comma-local-dev-electron.mjs
+	node systems/scripts/tilde-local-dev-electron.mjs
 
 dev-real-llm: dev-backend-real-llm
 	pnpm --dir clients dev:web
@@ -26,7 +26,7 @@ dev-real-llm: dev-backend-real-llm
 dev-backend-real-llm: dev-systems-up-real-llm
 
 dev-electron-real-llm: dev-systems-up-real-llm
-	node systems/scripts/comma-local-dev-electron.mjs
+	node systems/scripts/tilde-local-dev-electron.mjs
 
 dev-systems-up:
 	$(DEV_COMPOSE) up -d --wait --wait-timeout 600 devcontainer
@@ -36,12 +36,12 @@ dev-systems-up-recommendation-mock:
 	$(MAKE) dev-systems-up
 
 dev-systems-up-real-llm:
-	@test -f .local/comma-real-llm.env || (echo "Missing .local/comma-real-llm.env; see systems/README.md" >&2; exit 1)
+	@test -f .local/tilde-real-llm.env || (echo "Missing .local/tilde-real-llm.env; see systems/README.md" >&2; exit 1)
 	@test -f .local/compose-dev-real-llm.json || (echo "Missing .local/compose-dev-real-llm.json; see systems/README.md" >&2; exit 1)
 	$(DEV_COMPOSE_REAL) up -d --wait --wait-timeout 600 devcontainer
 
 dev-systems-seed:
-	node systems/scripts/comma-local-dev-seed.mjs
+	node systems/scripts/tilde-local-dev-seed.mjs
 
 dev-systems-logs:
 	$(DEV_COMPOSE) logs -f devcontainer llm-mock
@@ -99,7 +99,7 @@ test-clients:
 test-clients-smoke:
 	cd clients && pnpm smoke:web && pnpm smoke:electron
 
-test-comma-telegram-ui-local:
+test-tilde-telegram-ui-local:
 	cd clients && pnpm smoke:telegram:local
 
 .PHONY: prototype-proactive-chat
@@ -115,7 +115,7 @@ test-systems:
 	GOTOOLCHAIN=auto go test -C systems/tailnet-gateway -race ./...
 	go test -C systems/gateway/salix-vmm-gateway ./...
 	go test -C systems/connector/salix-connect -race ./...
-	CGO_ENABLED=0 go test -C systems/voice/comma-voice -tags nodevice ./...
+	CGO_ENABLED=0 go test -C systems/voice/tilde-voice -tags nodevice ./...
 
 test-bft-cli:
 	go test -C systems/cli/bft ./...

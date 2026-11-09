@@ -296,6 +296,7 @@ defmodule SalixAgent.CatalogDispatchTest do
     assert {:ok, opts} = AccountPool.dispatch(llm, &{:ok, &1})
     assert opts["base_url"] == "https://ollama.example.test/v1"
     assert opts["model"] == "llama3.2:3b"
+    assert opts["default_headers"]["x-opencode-session"] == custom["id"]
 
     # Without pay-per-use the Custom key does not serve, as for any key.
     assert {:error, _} =

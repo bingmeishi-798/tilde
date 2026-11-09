@@ -519,7 +519,7 @@ defmodule SalixSignal.Account.OperationsTest do
     assert Base.decode64!(body["commitment"]) ==
              ProfileKey.commitment(ctx.bob.profile_key, bob_uuid)
 
-    assert {:ok, {"Comma", nil}} =
+    assert {:ok, {"Tilde", nil}} =
              Profile.decrypt_name(ctx.bob.profile_key, Base.decode64!(body["name"]))
 
     respond(ctx.socket, publish, 200, %{})

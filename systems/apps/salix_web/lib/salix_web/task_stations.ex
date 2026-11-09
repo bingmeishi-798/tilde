@@ -149,7 +149,7 @@ defmodule SalixWeb.TaskStations do
 
   defp requester(scope) do
     case SalixAgent.IFC.principal(scope[:trusted_origin]) do
-      {:comma_user, member} ->
+      {:tilde_user, member} ->
         {:ok, member}
 
       {:provider_user, connect_id, subject} ->

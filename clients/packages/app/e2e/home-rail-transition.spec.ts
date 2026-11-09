@@ -10,8 +10,8 @@ test("Home rail collapse and expansion preserve the chat floor throughout transi
     await page.setViewportSize({ width: 1680, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-resize@comma.local",
-      token: "comma_sess_home_resize",
+      email: "home-resize@tilde.local",
+      token: "tilde_sess_home_resize",
     });
     await page.route("**/recommendations**", async (route) => {
       await route.fulfill({
@@ -54,7 +54,7 @@ test("Home rail collapse and expansion preserve the chat floor throughout transi
     await expect
       .poll(() =>
         page
-          .locator(".comma-home-chat")
+          .locator(".tilde-home-chat")
           .evaluate((el) => Math.round(el.getBoundingClientRect().width))
       )
       .toBe(393);
@@ -65,7 +65,7 @@ test("Home rail collapse and expansion preserve the chat floor throughout transi
       ["tasks", false],
     ] as const) {
       const widths = await page.evaluate(async (railName) => {
-        const chat = document.querySelector<HTMLElement>(".comma-home-chat")!;
+        const chat = document.querySelector<HTMLElement>(".tilde-home-chat")!;
         const handle = document.querySelector<HTMLButtonElement>(
           `[data-testid="home-${railName}-rail-handle"]`
         )!;

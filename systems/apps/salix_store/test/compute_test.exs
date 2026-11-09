@@ -1810,7 +1810,7 @@ defmodule SalixStore.ComputeTest do
       environment_id: fixture.environment.id,
       kind: "meeting_runtime",
       capability_requirements: ["runtime_exec"],
-      creation_request_scope: "comma:project",
+      creation_request_scope: "tilde:project",
       creation_request_id: "same-intent",
       creation_request_input: input
     }
@@ -1844,7 +1844,7 @@ defmodule SalixStore.ComputeTest do
              )
 
     assert {:error, :not_found} =
-             Compute.requested_workload("other-tenant", "comma:project", "same-intent")
+             Compute.requested_workload("other-tenant", "tilde:project", "same-intent")
 
     assert {:ok, another} =
              Compute.place_requested_workload(

@@ -27,8 +27,8 @@ defmodule SalixIM.ProviderReceipts do
     endpoint_provenance source_mode
   )
   @typed_receipt_schemas ~w(
-    comma.slack-triage-event-receipt.v1 comma.slack-triage-event-receipt.v2
-    comma.slack-triage-event-receipt.v3
+    tilde.slack-triage-event-receipt.v1 tilde.slack-triage-event-receipt.v2
+    tilde.slack-triage-event-receipt.v3
   )
   # The two author kinds a typed receipt can ever carry. `human` and `agent`
   # are the only ones the callback route admits; the observation vocabulary's
@@ -140,7 +140,7 @@ defmodule SalixIM.ProviderReceipts do
 
   @doc "Normalizes a durable v1/v2/v3 Slack Triage receipt to a strict runtime shape."
   def normalize_slack_triage_receipt(
-        %{"schema" => "comma.slack-triage-event-receipt.v2"} = receipt
+        %{"schema" => "tilde.slack-triage-event-receipt.v2"} = receipt
       ) do
     if valid_slack_triage_receipt?(receipt),
       do: {:ok, receipt},
@@ -148,7 +148,7 @@ defmodule SalixIM.ProviderReceipts do
   end
 
   def normalize_slack_triage_receipt(
-        %{"schema" => "comma.slack-triage-event-receipt.v3"} = receipt
+        %{"schema" => "tilde.slack-triage-event-receipt.v3"} = receipt
       ) do
     if valid_slack_triage_receipt?(receipt),
       do: {:ok, receipt},
@@ -160,7 +160,7 @@ defmodule SalixIM.ProviderReceipts do
   # typed receipt yet. Its missing evidence therefore has one lossless
   # compatibility interpretation without consulting `fast_path` for addressing.
   def normalize_slack_triage_receipt(
-        %{"schema" => "comma.slack-triage-event-receipt.v1"} = receipt
+        %{"schema" => "tilde.slack-triage-event-receipt.v1"} = receipt
       ) do
     if valid_v1_slack_triage_receipt?(receipt) do
       event = receipt["triage_event"]
@@ -168,7 +168,7 @@ defmodule SalixIM.ProviderReceipts do
 
       {:ok,
        receipt
-       |> Map.put("schema", "comma.slack-triage-event-receipt.v2")
+       |> Map.put("schema", "tilde.slack-triage-event-receipt.v2")
        |> update_in(["triage_event"], fn event ->
          event
          |> Map.put("actor_kind", "human")
@@ -409,7 +409,7 @@ defmodule SalixIM.ProviderReceipts do
           "thread_ts" => root_thread_ts
         },
         "endpoint_provenance" => %{
-          "schema" => "comma.slack-endpoint-provenance.v1",
+          "schema" => "tilde.slack-endpoint-provenance.v1",
           "captured_at_ms" => captured_at_ms,
           "callback_api_app_id" => verified["callback_app_id"],
           "fast_path_bot_user_id" => authority["bot_user_id"],
@@ -420,7 +420,7 @@ defmodule SalixIM.ProviderReceipts do
       |> maybe_put_addressed_connect(addressing_kind, authority["connect_id"])
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v2",
+      "schema" => "tilde.slack-triage-event-receipt.v2",
       "connect_id" => authority["connect_id"],
       "event_id" => event_id,
       "connect_generation" => connect_generation,
@@ -454,7 +454,7 @@ defmodule SalixIM.ProviderReceipts do
     trigger_kind = if directed?, do: "mention", else: "none"
 
     %{
-      "schema" => "comma.slack-triage-event-receipt.v3",
+      "schema" => "tilde.slack-triage-event-receipt.v3",
       "connect_id" => authority["connect_id"],
       "event_id" => event_id,
       "connect_generation" => connect_generation,
@@ -487,7 +487,7 @@ defmodule SalixIM.ProviderReceipts do
               if directed?, do: bucket, else: Map.put(bucket, "scope_kind", "channel")
             end),
           "endpoint_provenance" => %{
-            "schema" => "comma.slack-clickhouse-etl-provenance.v1",
+            "schema" => "tilde.slack-clickhouse-etl-provenance.v1",
             "table" => "slack_messages",
             "message_ts_us" => message_ts_us,
             "observed_version" => verified["observed_version"],
@@ -580,7 +580,7 @@ defmodule SalixIM.ProviderReceipts do
 
   defp resolve_slack_triage_receipt(key, desired, success_kind) do
     case CasRecord.get(key) do
-      {:ok, %{"schema" => "comma.slack-triage-event-receipt.v3"} = current} ->
+      {:ok, %{"schema" => "tilde.slack-triage-event-receipt.v3"} = current} ->
         cond do
           not valid_slack_triage_receipt?(current) ->
             {:error, :invalid_slack_triage_receipt}
@@ -592,7 +592,7 @@ defmodule SalixIM.ProviderReceipts do
             {:error, :triage_duplicate_payload_drift}
         end
 
-      {:ok, %{"schema" => "comma.slack-triage-event-receipt.v2"} = current} ->
+      {:ok, %{"schema" => "tilde.slack-triage-event-receipt.v2"} = current} ->
         cond do
           not valid_slack_triage_receipt?(current) ->
             {:error, :invalid_slack_triage_receipt}
@@ -604,7 +604,7 @@ defmodule SalixIM.ProviderReceipts do
             {:error, :triage_duplicate_payload_drift}
         end
 
-      {:ok, %{"schema" => "comma.slack-triage-event-receipt.v1"} = current} ->
+      {:ok, %{"schema" => "tilde.slack-triage-event-receipt.v1"} = current} ->
         case normalize_slack_triage_receipt(current) do
           {:ok, normalized} ->
             if stable_slack_triage_receipt(normalized) == stable_slack_triage_receipt(desired),
@@ -646,8 +646,8 @@ defmodule SalixIM.ProviderReceipts do
   end
 
   defp same_clickhouse_physical_source?(current, desired) do
-    current["schema"] == "comma.slack-triage-event-receipt.v3" and
-      desired["schema"] == "comma.slack-triage-event-receipt.v3" and
+    current["schema"] == "tilde.slack-triage-event-receipt.v3" and
+      desired["schema"] == "tilde.slack-triage-event-receipt.v3" and
       current["connect_id"] == desired["connect_id"] and
       current["event_id"] == desired["event_id"] and
       get_in(current, ["triage_event", "endpoint_provenance", "message_ts_us"]) ==
@@ -662,7 +662,7 @@ defmodule SalixIM.ProviderReceipts do
       is_integer(authority["oauth_completed_at"]) and authority["oauth_completed_at"] > 0
   end
 
-  defp valid_slack_triage_receipt?(%{"schema" => "comma.slack-triage-event-receipt.v2"} = receipt) do
+  defp valid_slack_triage_receipt?(%{"schema" => "tilde.slack-triage-event-receipt.v2"} = receipt) do
     event = receipt["triage_event"]
     provenance = is_map(event) && event["endpoint_provenance"]
     bucket = is_map(event) && event["bucket"]
@@ -676,7 +676,7 @@ defmodule SalixIM.ProviderReceipts do
       AddressingEvidence.validate(event, receipt["connect_id"]) == :ok and
       exact_keys?(bucket, @bucket_keys) and
       exact_keys?(provenance, @callback_provenance_keys) and
-      provenance["schema"] == "comma.slack-endpoint-provenance.v1" and
+      provenance["schema"] == "tilde.slack-endpoint-provenance.v1" and
       is_integer(provenance["captured_at_ms"]) and provenance["captured_at_ms"] >= 0 and
       is_binary(provenance["endpoint_revision_sha256"]) and
       Regex.match?(@lower_hex_64, provenance["endpoint_revision_sha256"]) and
@@ -702,7 +702,7 @@ defmodule SalixIM.ProviderReceipts do
       )
   end
 
-  defp valid_slack_triage_receipt?(%{"schema" => "comma.slack-triage-event-receipt.v3"} = receipt) do
+  defp valid_slack_triage_receipt?(%{"schema" => "tilde.slack-triage-event-receipt.v3"} = receipt) do
     event = receipt["triage_event"]
     provenance = is_map(event) && event["endpoint_provenance"]
     bucket = is_map(event) && event["bucket"]
@@ -716,7 +716,7 @@ defmodule SalixIM.ProviderReceipts do
       AddressingEvidence.validate(event, receipt["connect_id"]) == :ok and
       valid_clickhouse_bucket?(bucket, event) and
       exact_keys?(provenance, @clickhouse_provenance_keys) and
-      provenance["schema"] == "comma.slack-clickhouse-etl-provenance.v1" and
+      provenance["schema"] == "tilde.slack-clickhouse-etl-provenance.v1" and
       provenance["table"] == "slack_messages" and
       is_integer(provenance["message_ts_us"]) and provenance["message_ts_us"] >= 0 and
       is_integer(provenance["observed_version"]) and provenance["observed_version"] >= 0 and
@@ -751,7 +751,7 @@ defmodule SalixIM.ProviderReceipts do
     bucket = is_map(event) && event["bucket"]
 
     exact_keys?(receipt, @receipt_keys) and
-      receipt["schema"] == "comma.slack-triage-event-receipt.v1" and
+      receipt["schema"] == "tilde.slack-triage-event-receipt.v1" and
       Enum.all?(
         ~w(connect_id event_id connect_generation receipt_ref source_message_ref),
         &canonical_nonblank?(receipt[&1])
@@ -760,7 +760,7 @@ defmodule SalixIM.ProviderReceipts do
       exact_keys?(event, @triage_event_v1_keys) and
       exact_keys?(bucket, @bucket_keys) and
       exact_keys?(provenance, @callback_provenance_keys) and
-      provenance["schema"] == "comma.slack-endpoint-provenance.v1" and
+      provenance["schema"] == "tilde.slack-endpoint-provenance.v1" and
       is_integer(provenance["captured_at_ms"]) and provenance["captured_at_ms"] >= 0 and
       is_binary(provenance["endpoint_revision_sha256"]) and
       Regex.match?(@lower_hex_64, provenance["endpoint_revision_sha256"]) and
@@ -779,7 +779,7 @@ defmodule SalixIM.ProviderReceipts do
   end
 
   defp verify_slack_triage_provenance(
-         %{"schema" => "comma.slack-endpoint-provenance.v1"} = provenance,
+         %{"schema" => "tilde.slack-endpoint-provenance.v1"} = provenance,
          authority,
          endpoint_revision,
          created_at
@@ -793,7 +793,7 @@ defmodule SalixIM.ProviderReceipts do
   end
 
   defp verify_slack_triage_provenance(
-         %{"schema" => "comma.slack-clickhouse-etl-provenance.v1"},
+         %{"schema" => "tilde.slack-clickhouse-etl-provenance.v1"},
          _authority,
          _endpoint_revision,
          _created_at

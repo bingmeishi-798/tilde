@@ -246,11 +246,11 @@ defmodule SalixAgent.ModelChoice do
       "scope" => "platform",
       "name" => record["name"],
       "model" => record["name"],
-      "provider" => "comma",
+      "provider" => "tilde",
       "platform_tier" => tier,
       "model_display_name" => record["name"],
-      "model_vendor" => "comma",
-      "model_icon" => "comma"
+      "model_vendor" => "tilde",
+      "model_icon" => "tilde"
     }
   end
 

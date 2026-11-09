@@ -67,7 +67,7 @@ describe("SecureSessionStore", () => {
         Buffer.from(buf.toString("utf8"), "base64").toString("utf8")
       );
     electronMocks.logWarn.mockReset();
-    dir = await mkdtemp(join(tmpdir(), "comma-secure-store-"));
+    dir = await mkdtemp(join(tmpdir(), "tilde-secure-store-"));
     filePath = join(dir, "secure-session.bin");
   });
 
@@ -275,12 +275,12 @@ describe("SecureSessionStore", () => {
   it("durably removes a retired v2 envelope instead of migrating it", async () => {
     await writeEncryptedEnvelope({
       active: {
-        apiBaseUrl: "https://api-b.comma.example",
+        apiBaseUrl: "https://api-b.tilde.example",
         email: "person@example.com",
         token: "active-b",
       },
       pendingRevocations: [
-        { apiBaseUrl: "https://api-a.comma.example", token: "pending-a" },
+        { apiBaseUrl: "https://api-a.tilde.example", token: "pending-a" },
       ],
       version: 2,
     });
@@ -298,7 +298,7 @@ describe("SecureSessionStore", () => {
   it("rejects a stale opaque CAS and adopts the winning vault", async () => {
     await writeEncryptedEnvelope({
       pendingRevocations: [
-        { audience: "https://api-a.comma.example", token: "pending-a" },
+        { audience: "https://api-a.tilde.example", token: "pending-a" },
       ],
       vaultRevision: 1,
       version: 3,
@@ -309,7 +309,7 @@ describe("SecureSessionStore", () => {
     expect(stale.status).toBe("readable");
 
     await winningStore.queueRevocation({
-      audience: "https://api-b.comma.example",
+      audience: "https://api-b.tilde.example",
       token: "pending-b",
     });
     const result =
@@ -322,7 +322,7 @@ describe("SecureSessionStore", () => {
             {
               pendingRevocations: [
                 {
-                  audience: "https://api-a.comma.example",
+                  audience: "https://api-a.tilde.example",
                   token: "pending-a",
                 },
               ],
@@ -333,8 +333,8 @@ describe("SecureSessionStore", () => {
     expect(result).toBeNull();
     expect(staleStore.getVaultSnapshot()).toMatchObject({
       pendingRevocations: [
-        { audience: "https://api-a.comma.example", token: "pending-a" },
-        { audience: "https://api-b.comma.example", token: "pending-b" },
+        { audience: "https://api-a.tilde.example", token: "pending-a" },
+        { audience: "https://api-b.tilde.example", token: "pending-b" },
       ],
       status: "readable",
       storageVersion: 3,

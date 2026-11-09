@@ -1,9 +1,9 @@
-import { uiClock } from "@comma/ui/clock";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { ChatPanelFile } from "@comma/ui/components/chat-panel";
-import { ContentHeader } from "@comma/ui/components/content-header";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
+import { uiClock } from "@tilde/ui/clock";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { ChatPanelFile } from "@tilde/ui/components/chat-panel";
+import { ContentHeader } from "@tilde/ui/components/content-header";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
 import {
   useCallback,
   useEffect,
@@ -19,7 +19,7 @@ import type {
   ChatImagePreviewRef,
   ChatMessage,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   InlineTaskLinkAdapterProvider,
   passiveInlineTaskLinkAdapter,
@@ -59,10 +59,10 @@ const noop = () => {};
 
 /**
  * Read-only public view of one shared Task. It reuses the app's Task layout
- * and conversation thread, and holds no Comma session.
+ * and conversation thread, and holds no Tilde session.
  */
 export function PublicTaskShareApp({ client }: { client: PublicShareClient }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [state, setState] = useState<ViewState>({ kind: "loading" });
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -141,7 +141,7 @@ export function PublicTaskShareApp({ client }: { client: PublicShareClient }) {
           className="flex flex-1 items-center justify-center p-xl"
         >
           <span className="size-8 text-disabled">
-            <CommaLogoAnimation aria-hidden="true" style={{ color: "inherit" }} />
+            <TildeLogoAnimation aria-hidden="true" style={{ color: "inherit" }} />
           </span>
         </output>
       ) : state.kind === "failed" ? (
@@ -183,12 +183,12 @@ export function PublicTaskShareApp({ client }: { client: PublicShareClient }) {
 /** The app window: the gray canvas with one rounded content surface. */
 function ShareFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="comma-app-shell flex h-full min-h-0 w-full min-w-0 flex-col bg-window px-xs pb-xs text-primary @min-[640px]/comma-window:px-md @min-[640px]/comma-window:pb-md">
+    <div className="tilde-app-shell flex h-full min-h-0 w-full min-w-0 flex-col bg-window px-xs pb-xs text-primary @min-[640px]/tilde-window:px-md @min-[640px]/tilde-window:pb-md">
       <header className="flex h-10 shrink-0 items-center gap-sm px-xs">
-        <img alt="" className="size-5 rounded-sm" src="/brand/comma/icon.png" />
-        <span className="text-sm font-medium text-secondary">Comma</span>
+        <img alt="" className="size-5 rounded-sm" src="/brand/tilde/favicon.png" />
+        <span className="text-sm font-medium text-secondary">Tilde</span>
       </header>
-      <section className="comma-content relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-main-panel-bg">
+      <section className="tilde-content relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip bg-main-panel-bg">
         {children}
       </section>
     </div>
@@ -210,8 +210,8 @@ function SharedTask({
   onLoadMore: () => void;
   summary: PublicShareSummary;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const routeRef = useRef<HTMLElement | null>(null);
   const fold = useTaskPanelFold(routeRef, true);
   const panelOpen = useTaskPanelOpen(fold);
@@ -272,26 +272,26 @@ function SharedTask({
   return (
     <section
       aria-label={summary.title}
-      className="comma-chat-route comma-share-task flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
+      className="tilde-chat-route tilde-share-task flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
       data-variant="route"
       ref={routeRef}
     >
-      <ContentHeader className="comma-chat-header">
+      <ContentHeader className="tilde-chat-header">
         <div
           className="flex min-w-0 flex-1 items-center gap-sm"
           data-task-header="true"
         >
-          <h1 className="comma-chat-title">{summary.title}</h1>
+          <h1 className="tilde-chat-title">{summary.title}</h1>
           {sharedOn ? (
             <span className="min-w-0 truncate text-xs text-tertiary">· {sharedOn}</span>
           ) : null}
         </div>
       </ContentHeader>
       <div
-        className="comma-chat-body"
+        className="tilde-chat-body"
         data-panel-open={panelOpen && files ? "true" : "false"}
       >
-        <div className="comma-chat-main" data-testid="share-view-thread">
+        <div className="tilde-chat-main" data-testid="share-view-thread">
           <InlineTaskLinkAdapterProvider adapter={passiveInlineTaskLinkAdapter}>
             <ConversationThread
               afterMessages={
@@ -333,10 +333,10 @@ function SharedTask({
           <aside
             aria-hidden={!panelOpen}
             aria-label={messages.share_view_files()}
-            className="comma-task-panel"
+            className="tilde-task-panel"
             data-open={panelOpen ? "true" : "false"}
           >
-            <div className="comma-task-panel-inner">{panelOpen ? files : null}</div>
+            <div className="tilde-task-panel-inner">{panelOpen ? files : null}</div>
           </aside>
         ) : null}
       </div>
@@ -353,10 +353,10 @@ function SharedFiles({
   onDownload: (seq: number, index: number, fileName: string) => void;
   truncated: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
-    <section className="comma-task-panel-section" data-testid="share-view-files">
-      <h2 className="comma-task-panel-heading">{messages.share_view_files()}</h2>
+    <section className="tilde-task-panel-section" data-testid="share-view-files">
+      <h2 className="tilde-task-panel-heading">{messages.share_view_files()}</h2>
       <div className="flex flex-col gap-sm">
         {artifacts.map((artifact) => (
           <ChatPanelFile

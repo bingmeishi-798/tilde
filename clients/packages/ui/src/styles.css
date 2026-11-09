@@ -19,8 +19,8 @@
 @import "./components/chat-panel/chat-panel-media.css";
 @import "./components/chat-panel/chat-panel-image-group.css";
 @import "./components/chat-panel/chat-panel-image-filmstrip.css";
-@import "./components/comma-mascot/comma-mascot.css";
-@import "./components/comma-mascot/comma-logo-animation.css";
+@import "./components/tilde-mascot/tilde-mascot.css";
+@import "./components/tilde-mascot/tilde-logo-animation.css";
 @import "./components/settings-shortcut/settings-shortcut.css";
 @import "./components/settings/DeviceSettings.css";
 @import "./components/settings/DeviceSettingsContent.css";
@@ -38,7 +38,7 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="Dark mode"], [data-theme="Dark mode"] *));
 
 @source "./";
-/* "container" occurs in code and Markdown node names, but Comma does not use
+/* "container" occurs in code and Markdown node names, but Tilde does not use
    that layout utility. Its viewport media queries invalidate the whole
    document at each breakpoint, including long transcripts during resize. */
 @source not inline("container");
@@ -47,7 +47,7 @@
   /* Window breakpoints query this ancestor, including body-mounted portals.
      Keep them out of @media: Chromium 148 rebuilds layered/font-face sheets
      when a media query flips and invalidates every text layout in the document. */
-  container-name: comma-window;
+  container-name: tilde-window;
   container-type: inline-size;
   scrollbar-color: var(--color-scrollbar-bg) transparent;
 }
@@ -69,13 +69,13 @@
   outline: none;
 }
 
-:root[data-comma-reduced-motion="true"] {
+:root[data-tilde-reduced-motion="true"] {
   scroll-behavior: auto !important;
 }
 
-:root[data-comma-reduced-motion="true"] *,
-:root[data-comma-reduced-motion="true"] *::before,
-:root[data-comma-reduced-motion="true"] *::after {
+:root[data-tilde-reduced-motion="true"] *,
+:root[data-tilde-reduced-motion="true"] *::before,
+:root[data-tilde-reduced-motion="true"] *::after {
   animation-delay: 0ms !important;
   animation-duration: 0s !important;
   animation-iteration-count: 1 !important;
@@ -176,7 +176,7 @@
   inherits: false;
 }
 
-.comma-tooltip {
+.tilde-tooltip {
   opacity: 1;
   transform: scale(1);
   transform-origin: var(--trigger-anchor-point);
@@ -187,28 +187,28 @@
   will-change: opacity, transform;
 }
 
-.comma-tooltip[data-entering],
-.comma-tooltip[data-exiting] {
+.tilde-tooltip[data-entering],
+.tilde-tooltip[data-exiting] {
   opacity: 0;
   transform: scale(var(--motion-scale-tooltip-enter));
 }
 
-.comma-tooltip[data-exiting] {
+.tilde-tooltip[data-exiting] {
   transition-duration: var(--motion-duration-tooltip-exit);
 }
 
-.comma-tooltip[data-instant="true"] {
+.tilde-tooltip[data-instant="true"] {
   transition-duration: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-tooltip {
+  .tilde-tooltip {
     transform: none;
     transition-property: opacity;
   }
 
-  .comma-tooltip[data-entering],
-  .comma-tooltip[data-exiting] {
+  .tilde-tooltip[data-entering],
+  .tilde-tooltip[data-exiting] {
     transform: none;
   }
 }
@@ -216,8 +216,8 @@
 /* A context menu's preserved selection. Only the element around its ranges
    carries the scope (preserveTextSelection.ts), so no other element computes
    a style for this highlight when it restyles. */
-[data-comma-context-selection]::highlight(comma-context-selection),
-[data-comma-context-selection] ::highlight(comma-context-selection) {
+[data-tilde-context-selection]::highlight(tilde-context-selection),
+[data-tilde-context-selection] ::highlight(tilde-context-selection) {
   background-color: Highlight;
   color: HighlightText;
 }
@@ -239,40 +239,40 @@
    containment makes the box the layer's containing block and keeps the wide
    layer out of every scroll container's overflow.
 
-   `.comma-shine` is the sweep alone, for a box that keeps its own display
-   (a flex row, say); `.comma-shiny-text` is an inline-block line of it. Both
-   take their two colours from the --comma-shiny-text-* tokens.
+   `.tilde-shine` is the sweep alone, for a box that keeps its own display
+   (a flex row, say); `.tilde-shiny-text` is an inline-block line of it. Both
+   take their two colours from the --tilde-shiny-text-* tokens.
 
    The paint rules repeat the class to reach (0,2,0). Callers are component
-   classes of their own — .comma-recommendations-empty-copy sets a resting color
+   classes of their own — .tilde-recommendations-empty-copy sets a resting color
    at (0,1,0) and, being in the app stylesheet, is imported after this one, so
    a single class would lose the base colour on source order. */
 /* Looping animations move at most 60 times a second (steps), not at the display's refresh rate: each move makes the
    window draw and present a frame, and on a 240 Hz display a smooth loading shine kept half a CPU core busy. The
    loading shines take 96 steps over their 1.6 s. */
 :root {
-  --comma-loading-shine-steps: 96;
+  --tilde-loading-shine-steps: 96;
 }
 
-.comma-shine,
-.comma-shiny-text {
-  --comma-shiny-text-base: var(--color-text-quaternary);
-  --comma-shiny-text-highlight: var(--color-text-primary);
+.tilde-shine,
+.tilde-shiny-text {
+  --tilde-shiny-text-base: var(--color-text-quaternary);
+  --tilde-shiny-text-highlight: var(--color-text-primary);
 }
 
-.comma-shiny-text.comma-shiny-text {
+.tilde-shiny-text.tilde-shiny-text {
   display: inline-block;
 }
 
-.comma-shine.comma-shine,
-.comma-shiny-text.comma-shiny-text {
-  color: var(--comma-shiny-text-base);
+.tilde-shine.tilde-shine,
+.tilde-shiny-text.tilde-shiny-text {
+  color: var(--tilde-shiny-text-base);
 }
 
 /* A browser that cannot mask to text (Firefox) shows the copy at rest. */
 @supports (mask-clip: text) or (-webkit-mask-clip: text) {
-  .comma-shine.comma-shine,
-  .comma-shiny-text.comma-shiny-text {
+  .tilde-shine.tilde-shine,
+  .tilde-shiny-text.tilde-shiny-text {
     contain: paint;
     background-color: currentcolor;
     -webkit-text-fill-color: transparent;
@@ -282,25 +282,25 @@
     mask-clip: text;
   }
 
-  .comma-shine.comma-shine::after,
-  .comma-shiny-text.comma-shiny-text::after {
+  .tilde-shine.tilde-shine::after,
+  .tilde-shiny-text.tilde-shiny-text::after {
     position: absolute;
     inset: 0 auto 0 0;
     width: 400%;
     background-image: linear-gradient(
       90deg,
       transparent 40%,
-      var(--comma-shiny-text-highlight) 50%,
+      var(--tilde-shiny-text-highlight) 50%,
       transparent 60%
     );
     content: "";
     pointer-events: none;
-    animation: comma-shiny-text-shine var(--motion-duration-loading-shine)
-      steps(var(--comma-loading-shine-steps)) infinite;
+    animation: tilde-shiny-text-shine var(--motion-duration-loading-shine)
+      steps(var(--tilde-loading-shine-steps)) infinite;
   }
 }
 
-@keyframes comma-shiny-text-shine {
+@keyframes tilde-shiny-text-shine {
   from {
     transform: translateX(-75%);
   }
@@ -312,21 +312,21 @@
 
 /* The app drives this flag from the JS reduced-motion store; the media query
    covers the OS setting on its own. */
-:root[data-comma-reduced-motion="true"] .comma-shine.comma-shine::after,
-:root[data-comma-reduced-motion="true"] .comma-shiny-text.comma-shiny-text::after {
+:root[data-tilde-reduced-motion="true"] .tilde-shine.tilde-shine::after,
+:root[data-tilde-reduced-motion="true"] .tilde-shiny-text.tilde-shiny-text::after {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-shine.comma-shine::after,
-  .comma-shiny-text.comma-shiny-text::after {
+  .tilde-shine.tilde-shine::after,
+  .tilde-shiny-text.tilde-shiny-text::after {
     display: none;
   }
 }
 
 @media (forced-colors: active) {
-  .comma-shine.comma-shine,
-  .comma-shiny-text.comma-shiny-text {
+  .tilde-shine.tilde-shine,
+  .tilde-shiny-text.tilde-shiny-text {
     background-color: transparent;
     color: CanvasText;
     -webkit-mask-image: none;
@@ -334,8 +334,8 @@
     -webkit-text-fill-color: currentcolor;
   }
 
-  .comma-shine.comma-shine::after,
-  .comma-shiny-text.comma-shiny-text::after {
+  .tilde-shine.tilde-shine::after,
+  .tilde-shiny-text.tilde-shiny-text::after {
     display: none;
   }
 
@@ -363,15 +363,15 @@
    effect: the knob stretches as it leaves, and squashes back as the trailing
    edge lands. No keyframes, and nothing for a transform transition to fight
    over — the shape falls out of the layout. */
-.comma-toggle {
+.tilde-toggle {
   /* A quarter of the travel, not half: this easing is far more front-loaded
      than a plain ease-out, so a longer lag lets the leading edge finish before
      the trailing one moves and the knob stretches the whole track. */
-  --comma-toggle-thumb-lag: calc(var(--motion-duration-feedback-in) / 4);
-  --comma-toggle-thumb-hover-stretch: 2px;
-  --comma-toggle-thumb-near: var(--comma-toggle-thumb-inset);
-  --comma-toggle-thumb-far: calc(
-    100% - var(--comma-toggle-thumb-inset) - var(--comma-toggle-thumb-size)
+  --tilde-toggle-thumb-lag: calc(var(--motion-duration-feedback-in) / 4);
+  --tilde-toggle-thumb-hover-stretch: 2px;
+  --tilde-toggle-thumb-near: var(--tilde-toggle-thumb-inset);
+  --tilde-toggle-thumb-far: calc(
+    100% - var(--tilde-toggle-thumb-inset) - var(--tilde-toggle-thumb-size)
   );
 
   position: relative;
@@ -384,31 +384,31 @@
 
 /* Unselected: the knob sits at the near edge and travels left-first when it
    leaves, so `right` is the trailing edge and carries the lag. */
-.comma-toggle-thumb-motion {
+.tilde-toggle-thumb-motion {
   position: absolute;
   top: 50%;
-  left: var(--comma-toggle-thumb-near);
-  right: var(--comma-toggle-thumb-far);
-  height: var(--comma-toggle-thumb-size);
+  left: var(--tilde-toggle-thumb-near);
+  right: var(--tilde-toggle-thumb-far);
+  height: var(--tilde-toggle-thumb-size);
   transform: translateY(-50%);
   transition:
     left var(--motion-duration-feedback-in) var(--motion-easing-surface-smooth-out),
     right var(--motion-duration-feedback-in) var(--motion-easing-surface-smooth-out)
-      var(--comma-toggle-thumb-lag);
+      var(--tilde-toggle-thumb-lag);
 }
 
 /* Selected: the direction of travel flips, so the lag moves to `left`. */
-.comma-toggle[data-selected="true"] .comma-toggle-thumb-motion {
-  left: var(--comma-toggle-thumb-far);
-  right: var(--comma-toggle-thumb-near);
+.tilde-toggle[data-selected="true"] .tilde-toggle-thumb-motion {
+  left: var(--tilde-toggle-thumb-far);
+  right: var(--tilde-toggle-thumb-near);
   transition:
     left var(--motion-duration-feedback-in) var(--motion-easing-surface-smooth-out)
-      var(--comma-toggle-thumb-lag),
+      var(--tilde-toggle-thumb-lag),
     right var(--motion-duration-feedback-in) var(--motion-easing-surface-smooth-out);
 }
 
 /* A pill while stretched, a circle at rest. */
-.comma-toggle-thumb {
+.tilde-toggle-thumb {
   border-radius: var(--radius-full);
   transition:
     background-color var(--motion-duration-state-change)
@@ -426,13 +426,13 @@
  * control stays visually still instead of flashing on each click. Reverting
  * within the delay never starts the transition, so no flash is possible.
  */
-.comma-toggle-disabled {
+.tilde-toggle-disabled {
   transition: opacity var(--motion-duration-state-change)
     var(--motion-easing-surface-smooth-out) var(--motion-duration-spatial-move);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-toggle-disabled {
+  .tilde-toggle-disabled {
     transition: none;
   }
 }
@@ -440,7 +440,7 @@
 /* Hover darkens the track by laying the black-alpha token over whichever color
    the track has, so on and off share one hover treatment. Faded via opacity —
    background-image itself cannot transition. */
-.comma-toggle::before {
+.tilde-toggle::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -455,28 +455,28 @@
 /* Hover leans the knob the way it is about to travel by stretching its leading
    edge — the same mechanism as the commit, so the two never fight. */
 @media (hover: hover) and (pointer: fine) {
-  .comma-toggle:not([data-disabled="true"]):hover::before {
+  .tilde-toggle:not([data-disabled="true"]):hover::before {
     opacity: 1;
   }
 
-  .comma-toggle:not([data-disabled="true"]):hover .comma-toggle-thumb-motion {
+  .tilde-toggle:not([data-disabled="true"]):hover .tilde-toggle-thumb-motion {
     right: calc(
-      var(--comma-toggle-thumb-far) - var(--comma-toggle-thumb-hover-stretch)
+      var(--tilde-toggle-thumb-far) - var(--tilde-toggle-thumb-hover-stretch)
     );
   }
 
-  .comma-toggle[data-selected="true"]:not([data-disabled="true"]):hover
-    .comma-toggle-thumb-motion {
-    left: calc(var(--comma-toggle-thumb-far) - var(--comma-toggle-thumb-hover-stretch));
-    right: var(--comma-toggle-thumb-near);
+  .tilde-toggle[data-selected="true"]:not([data-disabled="true"]):hover
+    .tilde-toggle-thumb-motion {
+    left: calc(var(--tilde-toggle-thumb-far) - var(--tilde-toggle-thumb-hover-stretch));
+    right: var(--tilde-toggle-thumb-near);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-toggle,
-  .comma-toggle::before,
-  .comma-toggle-thumb-motion,
-  .comma-toggle-thumb {
+  .tilde-toggle,
+  .tilde-toggle::before,
+  .tilde-toggle-thumb-motion,
+  .tilde-toggle-thumb {
     transition: none !important;
   }
 }
@@ -567,11 +567,11 @@
 /* Settings is the other full-surface overlay raised over the shell, so its
    scrim reads at the same weight as the command palette's rather than the
    heavier one shared by the small dialogs. */
-.comma-settings-overlay {
+.tilde-settings-overlay {
   background-color: var(--color-alpha-black-10);
 }
 
-[data-theme="Dark mode"] .comma-settings-overlay {
+[data-theme="Dark mode"] .tilde-settings-overlay {
   background-color: var(--color-alpha-black-30);
 }
 
@@ -606,7 +606,7 @@
     infinite;
 }
 
-:root[data-comma-reduced-motion="true"] .login-code-cell-motion {
+:root[data-tilde-reduced-motion="true"] .login-code-cell-motion {
   transform: none;
   transition: none;
 }
@@ -698,7 +698,7 @@
   .t-resize,
   .ai-input-small-shell-motion,
   .ai-input-small-prompt-motion,
-  .comma-content-header,
+  .tilde-content-header,
   .ai-input-rich-token-tooltip {
     transition: none !important;
   }
@@ -782,12 +782,12 @@
   }
 
   /* Tailwind's numeric size utilities use --spacing; icon slots stay pixel-based. */
-  .comma-icon-slot,
-  [data-comma-icon] {
+  .tilde-icon-slot,
+  [data-tilde-icon] {
     --spacing: 4px;
   }
 
-  [data-comma-icon] {
+  [data-tilde-icon] {
     /* Icon geometry is fixed; it must not follow the app's root font setting. */
     font-size: 16px;
     scale: 1 !important;
@@ -802,21 +802,21 @@
      sub-strokes multiply by a px length: Firefox computes a unitless calc()
      of 0.5625 here as 1 (the CI Firefox icon-geometry run), and in SVG 1px is
      one user unit, so the length draws the same as the number. */
-  [data-comma-icon] :where([stroke-width]),
-  [data-comma-icon] :where([stroke-width]) * {
+  [data-tilde-icon] :where([stroke-width]),
+  [data-tilde-icon] :where([stroke-width]) * {
     vector-effect: non-scaling-stroke;
   }
 
-  [data-comma-icon] :where([stroke-width="2"], [stroke-width="1.5"]) {
-    stroke-width: var(--comma-icon-stroke-width, 1.5);
+  [data-tilde-icon] :where([stroke-width="2"], [stroke-width="1.5"]) {
+    stroke-width: var(--tilde-icon-stroke-width, 1.5);
   }
 
-  [data-comma-icon] :where([stroke-width="0.75"]) {
-    stroke-width: calc(var(--comma-icon-stroke-width, 1.5) * 0.375px);
+  [data-tilde-icon] :where([stroke-width="0.75"]) {
+    stroke-width: calc(var(--tilde-icon-stroke-width, 1.5) * 0.375px);
   }
 
-  [data-comma-icon] :where([stroke-width="0.5"]) {
-    stroke-width: calc(var(--comma-icon-stroke-width, 1.5) * 0.25px);
+  [data-tilde-icon] :where([stroke-width="0.5"]) {
+    stroke-width: calc(var(--tilde-icon-stroke-width, 1.5) * 0.25px);
   }
 
   body {
@@ -882,75 +882,75 @@
     --scroll-area-edge-transition-easing: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .comma-scroll-area {
+  .tilde-scroll-area {
     position: relative;
     overflow: hidden;
     isolation: isolate;
   }
 
-  .comma-plugin-card,
-  .comma-plugin-list-item,
-  .comma-plugin-show-all {
+  .tilde-plugin-card,
+  .tilde-plugin-list-item,
+  .tilde-plugin-show-all {
     transition: background-color var(--motion-duration-state-change)
       var(--motion-easing-smooth-out);
   }
 
-  .comma-plugin-reveal [data-pointer-expanding] .comma-plugin-list-item {
+  .tilde-plugin-reveal [data-pointer-expanding] .tilde-plugin-list-item {
     pointer-events: none;
     transition: none;
   }
 
-  .comma-plugin-list-item:focus-visible,
-  .comma-plugin-list-item:has(:focus-visible),
-  .comma-plugin-show-all:focus-visible {
+  .tilde-plugin-list-item:focus-visible,
+  .tilde-plugin-list-item:has(:focus-visible),
+  .tilde-plugin-show-all:focus-visible {
     background-color: var(--color-plugin-row-bg-hover);
   }
 
-  .comma-plugin-card:focus-visible {
+  .tilde-plugin-card:focus-visible {
     background-color: var(--color-bg-secondary);
   }
 
-  .collapse-container.comma-plugin-reveal[data-state="open"] {
+  .collapse-container.tilde-plugin-reveal[data-state="open"] {
     height: auto;
     overflow: visible;
     animation: none;
   }
 
-  .collapse-container.comma-plugin-reveal[data-state="open"] .collapse-content {
+  .collapse-container.tilde-plugin-reveal[data-state="open"] .collapse-content {
     animation: none;
     transform: none;
   }
 
-  .collapse-container.comma-plugin-reveal[data-state="open"]
+  .collapse-container.tilde-plugin-reveal[data-state="open"]
     > .collapse-content-wrapper {
     animation: none;
     opacity: 1;
   }
 
-  .comma-plugin-reveal [data-slot="plugin-list-item"] {
+  .tilde-plugin-reveal [data-slot="plugin-list-item"] {
     transform-origin: left center;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .comma-plugin-list-item:hover,
-    .comma-plugin-show-all:hover {
+    .tilde-plugin-list-item:hover,
+    .tilde-plugin-show-all:hover {
       background-color: var(--color-plugin-row-bg-hover);
     }
 
-    .comma-plugin-card:hover {
+    .tilde-plugin-card:hover {
       background-color: var(--color-bg-secondary);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .comma-plugin-card,
-    .comma-plugin-list-item,
-    .comma-plugin-show-all {
+    .tilde-plugin-card,
+    .tilde-plugin-list-item,
+    .tilde-plugin-show-all {
       transition: none;
     }
   }
 
-  .comma-scroll-area__viewport {
+  .tilde-scroll-area__viewport {
     width: 100%;
     height: 100%;
     scrollbar-width: none;
@@ -960,13 +960,13 @@
 
   /* Focus only lets the keyboard scroll the area; the browser's default ring
      would outline a whole rail or thread in the system accent color. */
-  .comma-scroll-area__viewport:focus {
+  .tilde-scroll-area__viewport:focus {
     outline: none;
   }
 
   /* Armed by `syncEdgeTransition` once an edge state has held: the first state
      of an area lands with its content instead of easing in after it. */
-  .comma-scroll-area__viewport[data-edge-transition="true"] {
+  .tilde-scroll-area__viewport[data-edge-transition="true"] {
     transition:
       --scroll-area-edge-mask-start var(--scroll-area-edge-transition-duration)
         var(--scroll-area-edge-transition-easing),
@@ -974,7 +974,7 @@
         var(--scroll-area-edge-transition-easing);
   }
 
-  .comma-scroll-area__viewport::-webkit-scrollbar {
+  .tilde-scroll-area__viewport::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
@@ -986,7 +986,7 @@
      navigation. An area inside another hands on what it does not take — a
      vertical wheel over a code block, a sideways swipe over a board column, a
      list that has reached its end — to the area around it. */
-  .comma-scroll-area__content .comma-scroll-area__viewport {
+  .tilde-scroll-area__content .tilde-scroll-area__viewport {
     overscroll-behavior: auto;
   }
 
@@ -1003,14 +1003,14 @@
      rect, so a transcript scrolled up cut no-drag holes into the window bar
      above it. The viewport's own region covers what shows. Only `initial`
      clears the region; an explicit `none` computes as no-drag. */
-  .comma-scroll-area__content {
+  .tilde-scroll-area__content {
     position: relative;
     -webkit-app-region: initial;
   }
 
-  .comma-scroll-area[data-freeze-content-inline-size="true"]
-    > .comma-scroll-area__viewport
-    > .comma-scroll-area__content {
+  .tilde-scroll-area[data-freeze-content-inline-size="true"]
+    > .tilde-scroll-area__viewport
+    > .tilde-scroll-area__content {
     inset-inline-start: 50%;
     inline-size: var(--scroll-area-resize-content-inline-size);
     max-inline-size: none;
@@ -1021,38 +1021,38 @@
      the viewport of any area nested inside, and the later rule won: a vertical
      column inside a horizontal board computed `overflow-y: hidden`, which the
      browser will not scroll. */
-  .comma-scroll-area[data-orientation="vertical"] > .comma-scroll-area__viewport {
+  .tilde-scroll-area[data-orientation="vertical"] > .tilde-scroll-area__viewport {
     overflow-x: hidden;
     overflow-y: auto;
   }
 
-  .comma-scroll-area[data-orientation="horizontal"] > .comma-scroll-area__viewport {
+  .tilde-scroll-area[data-orientation="horizontal"] > .tilde-scroll-area__viewport {
     overflow-x: auto;
     overflow-y: hidden;
   }
 
-  .comma-scroll-area[data-orientation="both"] > .comma-scroll-area__viewport {
+  .tilde-scroll-area[data-orientation="both"] > .tilde-scroll-area__viewport {
     overflow: auto;
   }
 
-  .comma-scroll-area[data-orientation="horizontal"] .comma-scroll-area__content,
-  .comma-scroll-area[data-orientation="both"] .comma-scroll-area__content {
+  .tilde-scroll-area[data-orientation="horizontal"] .tilde-scroll-area__content,
+  .tilde-scroll-area[data-orientation="both"] .tilde-scroll-area__content {
     min-width: max-content;
   }
 
   /* Ease-in-out cubic sampled across the fade, not a two-stop linear clip. */
-  .comma-scroll-area[data-edge-axis="vertical"] {
+  .tilde-scroll-area[data-edge-axis="vertical"] {
     --scroll-area-edge-mask-direction: to bottom;
   }
 
-  .comma-scroll-area[data-edge-axis="horizontal"] {
+  .tilde-scroll-area[data-edge-axis="horizontal"] {
     --scroll-area-edge-mask-direction: to right;
   }
 
   /* Its own viewport only: as a descendant rule this also masked the viewport
      of every area nested inside — each code block and table of a transcript. */
-  .comma-scroll-area[data-edge-mask="true"]:not([data-window-resizing="true"])
-    > .comma-scroll-area__viewport {
+  .tilde-scroll-area[data-edge-mask="true"]:not([data-window-resizing="true"])
+    > .tilde-scroll-area__viewport {
     --scroll-area-edge-mask-image: linear-gradient(
       var(--scroll-area-edge-mask-direction),
       rgb(0 0 0 / 0) 0,
@@ -1078,7 +1078,7 @@
     -webkit-mask-image: var(--scroll-area-edge-mask-image);
   }
 
-  .comma-scroll-area__scrollbar {
+  .tilde-scroll-area__scrollbar {
     display: none;
     position: absolute;
     z-index: 3;
@@ -1089,73 +1089,73 @@
     contain: strict;
   }
 
-  .comma-scroll-area[data-has-overflow-y="true"]
-    > .comma-scroll-area__scrollbar--vertical,
-  .comma-scroll-area[data-has-overflow-x="true"]
-    > .comma-scroll-area__scrollbar--horizontal {
+  .tilde-scroll-area[data-has-overflow-y="true"]
+    > .tilde-scroll-area__scrollbar--vertical,
+  .tilde-scroll-area[data-has-overflow-x="true"]
+    > .tilde-scroll-area__scrollbar--horizontal {
     display: block;
   }
 
-  .comma-scroll-area[data-scrollbar-visibility="scrollbar-hover"]
-    > .comma-scroll-area__scrollbar,
-  .comma-scroll-area[data-scrollbar-visibility="scroll"][data-scrollbar-hover-reveal="true"]
-    > .comma-scroll-area__scrollbar {
+  .tilde-scroll-area[data-scrollbar-visibility="scrollbar-hover"]
+    > .tilde-scroll-area__scrollbar,
+  .tilde-scroll-area[data-scrollbar-visibility="scroll"][data-scrollbar-hover-reveal="true"]
+    > .tilde-scroll-area__scrollbar {
     pointer-events: auto;
   }
 
   /* A scrollbar carries its own `data-scrolling`. Keyed on the root, that state
      restyled the scrollbar of every area nested inside on each reveal and hide. */
-  .comma-scroll-area[data-scrollbar-visibility="always"]
-    > .comma-scroll-area__scrollbar,
-  .comma-scroll-area[data-scrollbar-visibility="hover"]:hover
-    > .comma-scroll-area__scrollbar,
-  .comma-scroll-area[data-scrollbar-visibility="hover"]:focus-within
-    > .comma-scroll-area__scrollbar,
-  .comma-scroll-area__scrollbar[data-scrolling="true"],
-  .comma-scroll-area[data-scrollbar-visibility="scroll"][data-scrollbar-hover-reveal="true"]
-    > .comma-scroll-area__scrollbar:hover,
-  .comma-scroll-area[data-scrollbar-visibility="scrollbar-hover"]
-    > .comma-scroll-area__scrollbar:hover,
-  .comma-scroll-area[data-dragging="true"] > .comma-scroll-area__scrollbar {
+  .tilde-scroll-area[data-scrollbar-visibility="always"]
+    > .tilde-scroll-area__scrollbar,
+  .tilde-scroll-area[data-scrollbar-visibility="hover"]:hover
+    > .tilde-scroll-area__scrollbar,
+  .tilde-scroll-area[data-scrollbar-visibility="hover"]:focus-within
+    > .tilde-scroll-area__scrollbar,
+  .tilde-scroll-area__scrollbar[data-scrolling="true"],
+  .tilde-scroll-area[data-scrollbar-visibility="scroll"][data-scrollbar-hover-reveal="true"]
+    > .tilde-scroll-area__scrollbar:hover,
+  .tilde-scroll-area[data-scrollbar-visibility="scrollbar-hover"]
+    > .tilde-scroll-area__scrollbar:hover,
+  .tilde-scroll-area[data-dragging="true"] > .tilde-scroll-area__scrollbar {
     opacity: 1;
     pointer-events: auto;
   }
 
-  .comma-scroll-area__scrollbar--vertical {
+  .tilde-scroll-area__scrollbar--vertical {
     top: var(--scroll-area-scrollbar-inset);
     right: var(--scroll-area-scrollbar-inset);
     bottom: var(--scroll-area-scrollbar-inset);
     width: var(--scroll-area-scrollbar-size);
   }
 
-  .comma-scroll-area__scrollbar--horizontal {
+  .tilde-scroll-area__scrollbar--horizontal {
     right: var(--scroll-area-scrollbar-inset);
     bottom: var(--scroll-area-scrollbar-inset);
     left: var(--scroll-area-scrollbar-inset);
     height: var(--scroll-area-scrollbar-size);
   }
 
-  .comma-scroll-area__thumb {
+  .tilde-scroll-area__thumb {
     position: absolute;
     border-radius: inherit;
     background: var(--color-scrollbar-bg);
   }
 
-  .comma-scroll-area__thumb--vertical {
+  .tilde-scroll-area__thumb--vertical {
     right: 0;
     width: var(--scroll-area-scrollbar-size);
     height: var(--scroll-area-v-thumb-size);
     transform: translate3d(0, var(--scroll-area-v-thumb-offset), 0);
   }
 
-  .comma-scroll-area__thumb--horizontal {
+  .tilde-scroll-area__thumb--horizontal {
     bottom: 0;
     width: var(--scroll-area-h-thumb-size);
     height: var(--scroll-area-scrollbar-size);
     transform: translate3d(var(--scroll-area-h-thumb-offset), 0, 0);
   }
 
-  .comma-scroll-area__edge-blur {
+  .tilde-scroll-area__edge-blur {
     position: absolute;
     z-index: 2;
     pointer-events: none;
@@ -1163,7 +1163,7 @@
     contain: strict;
   }
 
-  .comma-scroll-area__edge-blur[data-edge-transition="true"] {
+  .tilde-scroll-area__edge-blur[data-edge-transition="true"] {
     transition:
       height var(--scroll-area-edge-transition-duration)
         var(--scroll-area-edge-transition-easing),
@@ -1171,43 +1171,43 @@
         var(--scroll-area-edge-transition-easing);
   }
 
-  .comma-scroll-area[data-edge-blur="true"][data-edge-start-visible="true"] {
+  .tilde-scroll-area[data-edge-blur="true"][data-edge-start-visible="true"] {
     --scroll-area-edge-blur-start-size: var(--scroll-area-edge-blur-target-start-size);
   }
 
-  .comma-scroll-area[data-edge-blur="true"][data-edge-end-visible="true"] {
+  .tilde-scroll-area[data-edge-blur="true"][data-edge-end-visible="true"] {
     --scroll-area-edge-blur-end-size: var(--scroll-area-edge-blur-target-end-size);
   }
 
-  .comma-scroll-area__edge-blur[data-axis="vertical"][data-edge="start"] {
+  .tilde-scroll-area__edge-blur[data-axis="vertical"][data-edge="start"] {
     top: 0;
     right: 0;
     left: 0;
     height: var(--scroll-area-edge-blur-start-size);
   }
 
-  .comma-scroll-area__edge-blur[data-axis="vertical"][data-edge="end"] {
+  .tilde-scroll-area__edge-blur[data-axis="vertical"][data-edge="end"] {
     right: 0;
     bottom: 0;
     left: 0;
     height: var(--scroll-area-edge-blur-end-size);
   }
 
-  .comma-scroll-area__edge-blur[data-axis="horizontal"][data-edge="start"] {
+  .tilde-scroll-area__edge-blur[data-axis="horizontal"][data-edge="start"] {
     top: 0;
     bottom: 0;
     left: 0;
     width: var(--scroll-area-edge-blur-start-size);
   }
 
-  .comma-scroll-area__edge-blur[data-axis="horizontal"][data-edge="end"] {
+  .tilde-scroll-area__edge-blur[data-axis="horizontal"][data-edge="end"] {
     top: 0;
     right: 0;
     bottom: 0;
     width: var(--scroll-area-edge-blur-end-size);
   }
 
-  .comma-scroll-area__edge-blur-layer {
+  .tilde-scroll-area__edge-blur-layer {
     position: absolute;
     inset: 0;
     --scroll-area-edge-blur-layer-radius: 0px;
@@ -1215,16 +1215,16 @@
     -webkit-backdrop-filter: blur(var(--scroll-area-edge-blur-layer-radius));
   }
 
-  .comma-scroll-area__edge-blur[data-edge-transition="true"]
-    > .comma-scroll-area__edge-blur-layer {
+  .tilde-scroll-area__edge-blur[data-edge-transition="true"]
+    > .tilde-scroll-area__edge-blur-layer {
     transition: --scroll-area-edge-blur-layer-radius
       var(--scroll-area-edge-transition-duration)
       var(--scroll-area-edge-transition-easing);
   }
 
   /* Keyed on the edge element, not on the root: see `setEdgeVisible`. */
-  .comma-scroll-area__edge-blur[data-visible="true"]
-    > .comma-scroll-area__edge-blur-layer {
+  .tilde-scroll-area__edge-blur[data-visible="true"]
+    > .tilde-scroll-area__edge-blur-layer {
     --scroll-area-edge-blur-layer-radius: var(--scroll-area-edge-blur-layer-blur);
   }
 
@@ -1235,11 +1235,11 @@
      cannot tell who the rule reaches: every flip of that attribute, on any
      ScrollArea, then restyles that ScrollArea's whole subtree — for a chat, the
      entire transcript each time it leaves or reaches its tail. */
-  .comma-selection-reveal-indicator {
+  .tilde-selection-reveal-indicator {
     opacity: 0;
   }
 
-  .comma-scroll-area[data-edge-end-visible="true"] ~ .comma-selection-reveal-indicator {
+  .tilde-scroll-area[data-edge-end-visible="true"] ~ .tilde-selection-reveal-indicator {
     opacity: 1;
   }
 
@@ -1320,33 +1320,33 @@
      never read as separate words. Only opacity, transform and filter move,
      and only during the swap. The host sizes to the new title at once: the
      leaving text is out of flow and clipped to it. */
-  .comma-title-swap {
+  .tilde-title-swap {
     position: relative;
     display: block;
   }
 
-  .comma-title-swap-text {
+  .tilde-title-swap-text {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .comma-title-swap-text[data-motion="enter"] {
-    animation: comma-title-swap-enter var(--motion-duration-icon-swap)
+  .tilde-title-swap-text[data-motion="enter"] {
+    animation: tilde-title-swap-enter var(--motion-duration-icon-swap)
       var(--motion-easing-smooth-out) both;
     will-change: filter, opacity, transform;
   }
 
-  .comma-title-swap-text[data-motion="exit"] {
+  .tilde-title-swap-text[data-motion="exit"] {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    animation: comma-title-swap-exit var(--motion-duration-state-swap-enter)
+    animation: tilde-title-swap-exit var(--motion-duration-state-swap-enter)
       var(--motion-easing-smooth-out) both;
     will-change: filter, opacity, transform;
   }
 
-  @keyframes comma-title-swap-enter {
+  @keyframes tilde-title-swap-enter {
     from {
       opacity: 0;
       filter: blur(var(--motion-blur-menu-enter));
@@ -1360,7 +1360,7 @@
     }
   }
 
-  @keyframes comma-title-swap-exit {
+  @keyframes tilde-title-swap-exit {
     from {
       opacity: 1;
       filter: blur(0);
@@ -1773,7 +1773,7 @@
   }
 
   .markdown-stream .markdown-stream-control-active {
-    /* Markstream's unlayered button reset otherwise wins over Comma's owned state. */
+    /* Markstream's unlayered button reset otherwise wins over Tilde's owned state. */
     background: var(--color-markdown-bg-inline-code) !important;
     color: var(--color-markdown-text-primary) !important;
   }
@@ -2244,7 +2244,7 @@
      sits alone. Tokens rather than literals so the peek follows the theme; the
      old hardcoded shadow never swapped for dark mode. The `!important`s outrank
      sonner's own unlayered stylesheet and are load-bearing. */
-  [data-sonner-toast].comma-sonner-toast[data-expanded="false"][data-front="false"] {
+  [data-sonner-toast].tilde-sonner-toast[data-expanded="false"][data-front="false"] {
     overflow: hidden;
     background: var(--color-bg-popup-primary) !important;
     border: var(--border-width-0-5) solid var(--color-border-primary) !important;
@@ -2255,7 +2255,7 @@
 
 /*
  * markstream-react ships every `.markdown-renderer` as `content-visibility:
- * auto` with a flat `contain-intrinsic-size: 800px 600px`. A Comma message is
+ * auto` with a flat `contain-intrinsic-size: 800px 600px`. A Tilde message is
  * nothing like 600px tall, so each one off the viewport claims ~500px it does
  * not have: a Task transcript reports three to four times its real height, and
  * the reservation swaps for the true size as the reader scrolls, which moves
@@ -2265,7 +2265,7 @@
  * of the Task.
  *
  * A transcript is the one place a wrong reservation compounds, because the
- * scrollport sums every message at once, and it is also where Comma least needs
+ * scrollport sums every message at once, and it is also where Tilde least needs
  * the library's skipping: the thread windows its turns wherever a conversation
  * has them, and already defers its own expensive subtrees (code highlighting,
  * image previews). Measured on a 400-message Task: three long tasks per scroll
@@ -2277,14 +2277,14 @@
  * top of this file, so no rule inside `@layer components` can reach it however
  * specific it is.
  */
-.comma-chat-thread .markdown-stream .markdown-renderer {
+.tilde-chat-thread .markdown-stream .markdown-renderer {
   content-visibility: visible;
   contain-intrinsic-size: none;
 }
 
-/* Sonner sets its own system-ui stack on the toaster. Toasts use Comma's
+/* Sonner sets its own system-ui stack on the toaster. Toasts use Tilde's
    typeface instead, including a family chosen in Appearance. */
-[data-sonner-toaster].comma-sonner-toaster {
+[data-sonner-toaster].tilde-sonner-toaster {
   font-family: var(--font-sans);
 }
 
@@ -2292,11 +2292,11 @@
  * Sonner ships unlayered 400ms default-ease transitions. Retime all of them on
  * the motion tokens: strong ease-out entries under 300ms, exits that accelerate
  * away and finish sooner than the enter, and one shared clock for the
- * hover-expand pair. Kept unlayered, and every selector carries a `comma-` class
+ * hover-expand pair. Kept unlayered, and every selector carries a `tilde-` class
  * so it outranks sonner's own stylesheet whatever order the two land in;
  * sonner's prefers-reduced-motion !important reset still wins over all of them.
  */
-[data-sonner-toast].comma-sonner-toast {
+[data-sonner-toast].tilde-sonner-toast {
   transition:
     transform var(--motion-duration-toast-enter) var(--motion-easing-smooth-out),
     opacity var(--motion-duration-toast-enter) var(--motion-easing-smooth-out),
@@ -2308,7 +2308,7 @@
    it after Accept. Hovering pins the toast to its measured height, and easing
    that height lets the taller card hang past the window's bottom edge until the
    box catches up. Snap the height; the swap of content is the change anyway. */
-[data-sonner-toast].comma-sonner-toast.comma-sonner-file-transfer[data-front="true"]:not(
+[data-sonner-toast].tilde-sonner-toast.tilde-sonner-file-transfer[data-front="true"]:not(
     [data-removed="true"]
   ) {
   transition:
@@ -2326,7 +2326,7 @@
    order belongs to sonner, not to us. `height` stays in the list because the
    collapsed stack pins back toasts to a shared height, so dropping it would
    snap the box in the same frame the transform starts. */
-[data-sonner-toast].comma-sonner-toast[data-removed="true"] {
+[data-sonner-toast].tilde-sonner-toast[data-removed="true"] {
   transition:
     transform var(--motion-duration-toast-exit) var(--motion-easing-smooth-out),
     opacity var(--motion-duration-toast-exit) var(--motion-easing-smooth-out),
@@ -2336,7 +2336,7 @@
 
 /* Sonner pins this collapsed-exit state with its own 500ms transition at
    higher attribute specificity; restate it on the token scale. */
-[data-sonner-toast].comma-sonner-toast[data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"] {
+[data-sonner-toast].tilde-sonner-toast[data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"] {
   transition:
     transform var(--motion-duration-toast-exit) var(--motion-easing-smooth-out),
     opacity var(--motion-duration-toast-exit) var(--motion-easing-smooth-out);
@@ -2348,12 +2348,12 @@
  * one clock, or the text fades in after the cards have already stopped moving.
  * `spatial-move` is the shared "surface changes position" duration.
  */
-[data-sonner-toaster].comma-sonner-toaster {
+[data-sonner-toaster].tilde-sonner-toaster {
   transition: transform var(--motion-duration-spatial-move)
     var(--motion-easing-smooth-out);
 }
 
-/* Sonner turns every toast into a full-width row below 601px. Comma's cards stay
+/* Sonner turns every toast into a full-width row below 601px. Tilde's cards stay
    on their 380px width token inside that row, so push the content to the row's
    physical right edge to preserve a bottom-right stack in the 500px Electron
    main window. `max-width` keeps the card shrinkable on narrower web surfaces.
@@ -2364,14 +2364,14 @@
    box drops `right` — so the stack's right offset, and with it the step around a
    native surface (`toastObstruction`), never reached the narrow layout at all.
    Restating the width in terms of both insets is what carries it across. */
-@container comma-window (width <= 600px) {
-  [data-sonner-toaster].comma-sonner-toaster[data-x-position="right"]
-    [data-sonner-toast].comma-sonner-toast {
+@container tilde-window (width <= 600px) {
+  [data-sonner-toaster].tilde-sonner-toaster[data-x-position="right"]
+    [data-sonner-toast].tilde-sonner-toast {
     width: calc(100% - var(--mobile-offset-left) - var(--mobile-offset-right));
   }
 
-  [data-sonner-toaster].comma-sonner-toaster[data-x-position="right"]
-    [data-sonner-toast].comma-sonner-toast
+  [data-sonner-toaster].tilde-sonner-toaster[data-x-position="right"]
+    [data-sonner-toast].tilde-sonner-toast
     > [data-content] {
     /* sonner >= 2.0.8 grows the content to fill the row; keep it at the
        card's width so the auto margin can push it right. */
@@ -2381,7 +2381,7 @@
   }
 }
 
-[data-sonner-toast].comma-sonner-toast > * {
+[data-sonner-toast].tilde-sonner-toast > * {
   transition: opacity var(--motion-duration-spatial-move)
     var(--motion-easing-smooth-out);
 }

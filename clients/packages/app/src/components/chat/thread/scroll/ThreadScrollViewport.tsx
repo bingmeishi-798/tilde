@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ScrollArea, type ScrollEdgeMask } from "@comma/ui/components/scroll-area";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ScrollArea, type ScrollEdgeMask } from "@tilde/ui/components/scroll-area";
 import type { ReactNode } from "react";
 import type { useStickToBottom } from "./useStickToBottom";
 import type { MeasuredThreadResize } from "./useMeasuredThreadResize";
@@ -53,9 +53,9 @@ export function ThreadScrollViewport({
   resize: MeasuredThreadResize;
   scrollbar: ThreadScrollbar;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   return (
-    <div className="comma-chat-thread-zone">
+    <div className="tilde-chat-thread-zone">
       <ScrollArea
         ref={scrollRootRef}
         className="min-h-0 flex-1"
@@ -79,7 +79,7 @@ export function ThreadScrollViewport({
         onViewportResize={handleMeasuredViewportResize}
         scrollbar={scrollEnabled}
         scrollbarRevealSource="interaction"
-        viewportClassName="comma-chat-scroll-viewport"
+        viewportClassName="tilde-chat-scroll-viewport"
         viewportProps={{
           ...(displayOnly
             ? { "aria-hidden": true, tabIndex: -1 }
@@ -147,7 +147,7 @@ export function ThreadScrollViewport({
       {showScrollToBottom ? (
         <button
           aria-label={messagesApi.chat_back_to_bottom()}
-          className="comma-chat-new-pill"
+          className="tilde-chat-new-pill"
           onClick={scrollToBottom}
           type="button"
         >

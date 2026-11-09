@@ -40,7 +40,7 @@ export function agentBrowserRoutes() {
   });
   return {
     async handle(request: IncomingMessage, url: URL, response: ServerResponse) {
-      if (!/^\/v1\/comma\/workspaces\/[^/]+\/browsers/.test(url.pathname)) return false;
+      if (!/^\/v1\/tilde\/workspaces\/[^/]+\/browsers/.test(url.pathname)) return false;
       if (url.pathname.endsWith("/events")) {
         streams += 1;
         response.writeHead(200, { "content-type": "text/event-stream" });

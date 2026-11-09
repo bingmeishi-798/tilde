@@ -76,7 +76,7 @@ test("sending preserves history position through the first painted animation fra
           top: history.getBoundingClientRect().top,
           phase:
             root.querySelector<HTMLElement>(
-              ".comma-chat-user-bubble[data-outgoing-presentation]"
+              ".tilde-chat-user-bubble[data-outgoing-presentation]"
             )?.dataset.outgoingPresentation ?? "settled",
         });
       }
@@ -144,7 +144,7 @@ async function sendAndSampleLanding(
         for (let index = 0; index < 220; index += 1) {
           await time.advanceFrames(1);
           const bubble = root.querySelector<HTMLElement>(
-            "[data-message-id='delayed-activity-route-pending'] .comma-chat-user-bubble"
+            "[data-message-id='delayed-activity-route-pending'] .tilde-chat-user-bubble"
           );
           if (!bubble) continue;
           const style = getComputedStyle(bubble);
@@ -160,7 +160,7 @@ async function sendAndSampleLanding(
         // How far the transcript's own content reaches past the viewport: the latest
         // turn's empty reserve is not content, and the scroll content stretches to fill
         // a short transcript.
-        const column = viewport.querySelector<HTMLElement>(".comma-chat-column")!;
+        const column = viewport.querySelector<HTMLElement>(".tilde-chat-column")!;
         const thread = column.parentElement!;
         const shell = column.lastElementChild as HTMLElement;
         const turn = shell.firstElementChild as HTMLElement;
@@ -193,7 +193,7 @@ async function sendAndSampleLanding(
             viewport: viewport.clientHeight,
             composer:
               root
-                .querySelector<HTMLElement>(".comma-chat-composer-zone")
+                .querySelector<HTMLElement>(".tilde-chat-composer-zone")
                 ?.getBoundingClientRect().height ?? -1,
             shell: shell.getBoundingClientRect().height,
             turn: turn.getBoundingClientRect().height,
@@ -208,7 +208,7 @@ async function sendAndSampleLanding(
             // measurement, and the height of what it holds.
             prompt: (() => {
               const prompt = root.querySelector<HTMLElement>(
-                ".comma-chat-composer-zone [role='textbox']"
+                ".tilde-chat-composer-zone [role='textbox']"
               );
               return prompt
                 ? {
@@ -332,7 +332,7 @@ for (const delay of [120, 1400]) {
         for (let index = 0; index < 220; index += 1) {
           await time.advanceFrames(1);
           const bubble = root.querySelector<HTMLElement>(
-            "[data-message-id='outgoing-user-2-pending'] .comma-chat-user-bubble"
+            "[data-message-id='outgoing-user-2-pending'] .tilde-chat-user-bubble"
           );
           if (!bubble) continue;
           const style = getComputedStyle(bubble);
@@ -383,8 +383,8 @@ test("scrolling up during send still loads older history", async ({ page }) => {
     })
   );
   await fixture.getByRole("textbox").fill("111");
-  const thread = fixture.locator(".comma-chat-thread");
-  const hidden = Number(await thread.getAttribute("data-comma-hidden-older-count"));
+  const thread = fixture.locator(".tilde-chat-thread");
+  const hidden = Number(await thread.getAttribute("data-tilde-hidden-older-count"));
   expect(hidden).toBeGreaterThan(0);
   await fixture.getByRole("button", { name: "Send message", exact: true }).click();
   const flying = fixture.locator('[data-outgoing-presentation="flying"]');
@@ -398,7 +398,7 @@ test("scrolling up during send still loads older history", async ({ page }) => {
   await page.mouse.wheel(0, -scrollDistance);
   await expect
     .poll(async () =>
-      Number(await thread.getAttribute("data-comma-hidden-older-count"))
+      Number(await thread.getAttribute("data-tilde-hidden-older-count"))
     )
     .toBeLessThan(hidden);
   await expect(flying).toHaveCount(1);
@@ -410,7 +410,7 @@ test("a reader who scrolled up during a send stays there when a reply lands with
   // The transcript first overflows while the sent message flies (its history
   // arrives then), so whether it scrolls is decided as the message lands. A
   // reply in that same render must not take a reader who left the tail back
-  // to it (COMMA-269): it shows in the unseen pill.
+  // to it (TILDE-269): it shows in the unseen pill.
   await page.goto(`${fixtureUrl}?fixture=outgoing-user-motion-fixture`);
   const fixture = page.getByTestId("outgoing-user-motion-fixture");
   await fixture.evaluate((root) =>
@@ -442,8 +442,8 @@ test("a reader who scrolled up during a send stays there when a reply lands with
     window.markdownStreamFixture!.setOutgoingHistoryEnabled(true)
   );
   const viewport = fixture.locator('[data-slot="scroll-area-viewport"]').first();
-  const thread = fixture.locator(".comma-chat-thread");
-  await expect(thread).toHaveAttribute("data-comma-hidden-older-count", "1");
+  const thread = fixture.locator(".tilde-chat-thread");
+  await expect(thread).toHaveAttribute("data-tilde-hidden-older-count", "1");
   // The pointer stays over the transcript's margin: a row that scrolls under a
   // still pointer shows its actions at a moment the browser chooses.
   await viewport.hover({ position: { x: 40, y: 200 } });
@@ -452,7 +452,7 @@ test("a reader who scrolled up during a send stays there when a reply lands with
     -(await viewport.evaluate((element) => element.scrollHeight))
   );
   // Reaching the top mounts the older turn above it.
-  await expect(thread).toHaveAttribute("data-comma-hidden-older-count", "0");
+  await expect(thread).toHaveAttribute("data-tilde-hidden-older-count", "0");
   // The frame after the mount settles where the older turn leaves the reader.
   await testClock().advanceFrames(2);
   await expect(flying).toHaveCount(1);
@@ -470,7 +470,7 @@ test("a reader who scrolled up during a send stays there when a reply lands with
   await testClock().advance(1_400);
 
   expect(await readTop()).toBe(leftAt);
-  await expect(fixture.locator(".comma-chat-new-pill")).toBeVisible();
+  await expect(fixture.locator(".tilde-chat-new-pill")).toBeVisible();
 });
 
 test("history fills a resized viewport without a new message", async ({ page }) => {
@@ -478,16 +478,16 @@ test("history fills a resized viewport without a new message", async ({ page }) 
     `${fixtureUrl}?extendedHistory&fixture=delayed-activity-outgoing-route-fixture`
   );
   const fixture = page.getByTestId("delayed-activity-outgoing-route-fixture");
-  const thread = fixture.locator(".comma-chat-thread");
+  const thread = fixture.locator(".tilde-chat-thread");
   await expect(thread.locator("article[data-message-id]").last()).toBeVisible();
-  const hidden = Number(await thread.getAttribute("data-comma-hidden-older-count"));
+  const hidden = Number(await thread.getAttribute("data-tilde-hidden-older-count"));
   expect(hidden).toBeGreaterThan(0);
   await fixture.evaluate((root) => {
     (root as HTMLElement).style.height = "6000px";
   });
   await expect
     .poll(async () =>
-      Number(await thread.getAttribute("data-comma-hidden-older-count"))
+      Number(await thread.getAttribute("data-tilde-hidden-older-count"))
     )
     .toBeLessThan(hidden);
 });
@@ -513,8 +513,8 @@ test("history fills a resized viewport after the outgoing flight ends", async ({
   await fixture.getByRole("button", { name: "Send message", exact: true }).click();
   const flying = fixture.locator('[data-outgoing-presentation="flying"]');
   await expect(flying).toHaveCount(1);
-  const thread = fixture.locator(".comma-chat-thread");
-  const hidden = Number(await thread.getAttribute("data-comma-hidden-older-count"));
+  const thread = fixture.locator(".tilde-chat-thread");
+  const hidden = Number(await thread.getAttribute("data-tilde-hidden-older-count"));
   expect(hidden).toBeGreaterThan(0);
   await fixture.evaluate((root) => {
     (root as HTMLElement).style.height = "6000px";
@@ -522,7 +522,7 @@ test("history fills a resized viewport after the outgoing flight ends", async ({
   await expect(flying).toHaveCount(0);
   await expect
     .poll(async () =>
-      Number(await thread.getAttribute("data-comma-hidden-older-count"))
+      Number(await thread.getAttribute("data-tilde-hidden-older-count"))
     )
     .toBeLessThan(hidden);
 });
@@ -643,7 +643,7 @@ test("shared Markdown keeps its own ramp; a turn's reply and user message share 
   ]) {
     const conversation = page.getByTestId(testId);
     const assistantMarkdown = conversation.locator(".markdown-stream").first();
-    const userMessage = conversation.locator(".comma-chat-user-bubble").first();
+    const userMessage = conversation.locator(".tilde-chat-user-bubble").first();
 
     await expect(assistantMarkdown).toBeVisible();
     await expect(userMessage).toBeVisible();
@@ -667,7 +667,7 @@ test("shared Markdown keeps its own ramp; a turn's reply and user message share 
       // resolve against the shrink-to-fit slot and collapse short messages.
       await expect(
         userMessage.locator(
-          "xpath=ancestor::*[contains(@class, 'comma-chat-user-bubble-slot')]"
+          "xpath=ancestor::*[contains(@class, 'tilde-chat-user-bubble-slot')]"
         )
       ).toHaveCSS("max-width", "500px");
       await expect(userMessage).toHaveCSS("max-width", "100%");
@@ -681,8 +681,8 @@ test("conversation timestamps mark minute intervals above their first user messa
   await page.goto(`${fixtureUrl}?fixture=conversation-timestamp-fixture`);
 
   const fixture = page.getByTestId("conversation-timestamp-fixture");
-  const column = fixture.locator(".comma-chat-column");
-  const timestamps = fixture.locator(".comma-chat-conversation-timestamp");
+  const column = fixture.locator(".tilde-chat-column");
+  const timestamps = fixture.locator(".tilde-chat-conversation-timestamp");
   const firstTimestamp = fixture.getByTestId(
     "chat-conversation-time-timestamp-user-start"
   );
@@ -694,7 +694,7 @@ test("conversation timestamps mark minute intervals above their first user messa
   ).toHaveCount(0);
 
   const geometry = await fixture.evaluate((root) => {
-    const columnElement = root.querySelector<HTMLElement>(".comma-chat-column");
+    const columnElement = root.querySelector<HTMLElement>(".tilde-chat-column");
     const firstUser = root.querySelector<HTMLElement>(
       '[data-message-id="timestamp-user-start"]'
     );
@@ -861,7 +861,7 @@ test("a root font-size change re-measures the 480px disclosure of a settled bubb
     window.markdownStreamFixture?.setOutgoingUserText(messageText);
     window.markdownStreamFixture?.startOutgoingUser();
   }, text);
-  const bubble = fixture.locator(".comma-chat-user-bubble").last();
+  const bubble = fixture.locator(".tilde-chat-user-bubble").last();
   await expect(bubble).toBeVisible();
   await page.waitForTimeout(1000);
   await page.evaluate(() => window.markdownStreamFixture?.ackOutgoingUser());
@@ -1177,7 +1177,7 @@ test("system reduced motion keeps the sent user bubble at its destination", asyn
   );
 });
 
-test("Comma's manual reduced-motion setting avoids the user-bubble flight", async ({
+test("Tilde's manual reduced-motion setting avoids the user-bubble flight", async ({
   page,
 }) => {
   await page.goto(`${fixtureUrl}?fixture=outgoing-user-motion-fixture`);
@@ -1199,10 +1199,10 @@ test("a compact new turn follows the available scroll range as its draft grows",
   await setConversationStage(page, "sent");
   await expect(currentUser).toBeVisible();
   const turnTopInset = await fixture
-    .locator(".comma-chat-thread")
+    .locator(".tilde-chat-thread")
     .evaluate((thread) =>
       Number.parseFloat(
-        getComputedStyle(thread).getPropertyValue("--comma-chat-thread-top-inset")
+        getComputedStyle(thread).getPropertyValue("--tilde-chat-thread-top-inset")
       )
     );
   expect(turnTopInset).toBeGreaterThan(0);
@@ -1329,8 +1329,8 @@ test("a compact new turn follows the available scroll range as its draft grows",
   await fixture.evaluate((element) => {
     element.style.height = "260px";
   });
-  await expect(fixture.locator(".comma-chat-thread")).toHaveAttribute(
-    "data-comma-hidden-older-count",
+  await expect(fixture.locator(".tilde-chat-thread")).toHaveAttribute(
+    "data-tilde-hidden-older-count",
     "0"
   );
   await expect
@@ -1716,9 +1716,9 @@ async function exerciseCollapsedOutgoingDisclosure(
         zIndex: "100",
       });
       if (shouldReduceMotion) {
-        document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+        document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
       } else {
-        document.documentElement.removeAttribute("data-comma-reduced-motion");
+        document.documentElement.removeAttribute("data-tilde-reduced-motion");
       }
       controller.resetOutgoingUser();
       controller.setOutgoingUserText(messageText);
@@ -1733,7 +1733,7 @@ async function exerciseCollapsedOutgoingDisclosure(
         article = root.querySelector<HTMLElement>(
           '[data-message-id="outgoing-user-pending"]'
         );
-        bubble = article?.querySelector<HTMLElement>(".comma-chat-user-bubble") ?? null;
+        bubble = article?.querySelector<HTMLElement>(".tilde-chat-user-bubble") ?? null;
         disclosure =
           article?.querySelector<HTMLButtonElement>(
             "button[aria-expanded][aria-controls]"
@@ -1765,10 +1765,10 @@ async function exerciseCollapsedOutgoingDisclosure(
 
       const controlsId = disclosure.getAttribute("aria-controls");
       const content = controlsId ? document.getElementById(controlsId) : null;
-      const fade = bubble.querySelector<HTMLElement>(".comma-chat-user-bubble-fade");
-      const icon = disclosure.querySelector<HTMLElement>("[data-comma-icon]");
+      const fade = bubble.querySelector<HTMLElement>(".tilde-chat-user-bubble-fade");
+      const icon = disclosure.querySelector<HTMLElement>("[data-tilde-icon]");
       const toggleRow = disclosure.closest<HTMLElement>(
-        ".comma-chat-user-bubble-toggle-row"
+        ".tilde-chat-user-bubble-toggle-row"
       );
       if (!content || !fade || !icon || !toggleRow) {
         throw new Error(
@@ -1842,7 +1842,7 @@ async function exerciseCollapsedOutgoingDisclosure(
       );
       const expandedSurvivedAck =
         canonicalArticle === articleNode &&
-        canonicalArticle?.querySelector(".comma-chat-user-bubble") === bubbleNode &&
+        canonicalArticle?.querySelector(".tilde-chat-user-bubble") === bubbleNode &&
         disclosure.getAttribute("aria-expanded") === "true";
 
       controller.failOutgoingUser();
@@ -1852,7 +1852,7 @@ async function exerciseCollapsedOutgoingDisclosure(
       );
       const expandedSurvivedFailure =
         failedArticle === articleNode &&
-        failedArticle?.querySelector(".comma-chat-user-bubble") === bubbleNode &&
+        failedArticle?.querySelector(".tilde-chat-user-bubble") === bubbleNode &&
         disclosure.getAttribute("aria-expanded") === "true";
 
       disclosure.click();
@@ -1869,9 +1869,9 @@ async function exerciseCollapsedOutgoingDisclosure(
       const result = {
         bubbleIdentityPreserved:
           bubbleNode.dataset.collapsedBubbleIdentity === "preserved" &&
-          articleNode.querySelector(".comma-chat-user-bubble") === bubbleNode,
+          articleNode.querySelector(".tilde-chat-user-bubble") === bubbleNode,
         centralIconPreserved:
-          icon.hasAttribute("data-comma-icon") &&
+          icon.hasAttribute("data-tilde-icon") &&
           icon.getAttribute("aria-hidden") === "true",
         collapseSpatialAnimationProperties,
         collapsedAgain: disclosure.getAttribute("aria-expanded") === "false",
@@ -1942,11 +1942,11 @@ async function exerciseCollapsedOutgoingDisclosure(
           disclosureNode.isConnected,
         toggleRowIdentityPreserved:
           toggleRowNode ===
-            articleNode.querySelector(".comma-chat-user-bubble-toggle-row") &&
+            articleNode.querySelector(".tilde-chat-user-bubble-toggle-row") &&
           toggleRowNode.contains(disclosureNode) &&
           toggleRowNode.isConnected,
       };
-      document.documentElement.removeAttribute("data-comma-reduced-motion");
+      document.documentElement.removeAttribute("data-tilde-reduced-motion");
       return result;
 
       // oxlint-disable-next-line unicorn/consistent-function-scoping -- serialized into the browser context.
@@ -2113,7 +2113,7 @@ async function captureFailedOutgoingHandoff(page: Page) {
       );
       bubble =
         destination?.querySelector<HTMLElement>(
-          '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+          '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
         ) ?? null;
       animation = bubble?.getAnimations()[0] ?? null;
       if (animation && bubble && destination) break;
@@ -2169,12 +2169,12 @@ async function captureFailedOutgoingHandoff(page: Page) {
         '[data-message-id="outgoing-user-pending"]'
       );
       const currentBubble = currentDestination?.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       articleIdentityPreserved &&= currentDestination === destinationNode;
       bubbleIdentityPreserved &&= currentBubble === bubbleNode;
       const currentBubbles = [
-        ...root.querySelectorAll<HTMLElement>(".comma-chat-user-bubble"),
+        ...root.querySelectorAll<HTMLElement>(".tilde-chat-user-bubble"),
       ];
       maximumBubbleCount = Math.max(maximumBubbleCount, currentBubbles.length);
       maximumRenderedTextCopies = Math.max(
@@ -2269,7 +2269,7 @@ async function captureFailedOutgoingHandoff(page: Page) {
       maximumRenderedTextCopies,
       visibleBubbleIdentityPreserved:
         root.querySelector(
-          '[data-message-id="outgoing-user-pending"] .comma-chat-user-bubble'
+          '[data-message-id="outgoing-user-pending"] .tilde-chat-user-bubble'
         ) === bubbleNode,
     };
 
@@ -2348,7 +2348,7 @@ async function captureConversationViewRejectedSendHandoff(page: Page) {
         if (resolved) return;
         const article = root.querySelector<HTMLElement>(messageSelector);
         const bubble = article?.querySelector<HTMLElement>(
-          '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+          '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
         );
         const animation = bubble?.getAnimations()[0];
         if (!article || !bubble || !animation) return;
@@ -2403,7 +2403,7 @@ async function captureConversationViewRejectedSendHandoff(page: Page) {
       await nextFrame();
       const currentArticle = root.querySelector<HTMLElement>(messageSelector);
       const currentBubble = currentArticle?.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       articleIdentityPreserved &&= currentArticle === articleNode;
       bubbleIdentityPreserved &&= currentBubble === bubbleNode;
@@ -2447,12 +2447,12 @@ async function captureConversationViewRejectedSendHandoff(page: Page) {
       await nextFrame();
       const currentArticle = root.querySelector<HTMLElement>(messageSelector);
       const currentBubble = currentArticle?.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       articleIdentityPreserved &&= currentArticle === articleNode;
       bubbleIdentityPreserved &&= currentBubble === bubbleNode;
       const currentBubbles = [
-        ...root.querySelectorAll<HTMLElement>(".comma-chat-user-bubble"),
+        ...root.querySelectorAll<HTMLElement>(".tilde-chat-user-bubble"),
       ];
       maximumBubbleCount = Math.max(maximumBubbleCount, currentBubbles.length);
       maximumRenderedTextCopies = Math.max(
@@ -2567,7 +2567,7 @@ async function captureConversationViewRejectedSendHandoff(page: Page) {
       observerReadyBeforeReject: true,
       preFailureSampleCount,
       visibleBubbleIdentityPreserved:
-        root.querySelector(`${messageSelector} .comma-chat-user-bubble`) === bubbleNode,
+        root.querySelector(`${messageSelector} .tilde-chat-user-bubble`) === bubbleNode,
     };
 
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- serialized into the browser context.
@@ -2660,9 +2660,9 @@ async function captureOutgoingUserMotion(
     });
 
     if (motionMode === "manual") {
-      document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+      document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
     } else {
-      document.documentElement.removeAttribute("data-comma-reduced-motion");
+      document.documentElement.removeAttribute("data-tilde-reduced-motion");
     }
     controller.resetOutgoingUser();
     await nextFrame(2);
@@ -2693,7 +2693,7 @@ async function captureOutgoingUserMotion(
           '[data-message-id="outgoing-user-pending"]'
         );
         const bubble = destination?.querySelector<HTMLElement>(
-          '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+          '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
         );
         const animation = bubble?.getAnimations()[0];
         const effect = animation?.effect;
@@ -2838,7 +2838,7 @@ async function captureOutgoingUserMotion(
     let lastFlyingFrame: ReturnType<typeof plainRect> | null = null;
     for (let attempt = 0; attempt < 160; attempt += 1) {
       const currentBubbles = root.querySelectorAll<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       maximumBubbleCount = Math.max(maximumBubbleCount, currentBubbles.length);
       maximumRenderedTextCopies = Math.max(
@@ -2848,7 +2848,7 @@ async function captureOutgoingUserMotion(
         ).length
       );
       const currentBubble = destinationNode.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       if (!currentBubble) {
         throw new Error("The outgoing message replaced its real bubble node.");
@@ -2898,7 +2898,7 @@ async function captureOutgoingUserMotion(
       throw new Error("Outgoing fixture did not settle to its canonical message.");
     }
     const settledBubble = finalDestination.querySelector<HTMLElement>(
-      ".comma-chat-user-bubble"
+      ".tilde-chat-user-bubble"
     );
     if (!settledBubble) {
       throw new Error("Outgoing fixture lost its settled user bubble.");
@@ -2947,7 +2947,7 @@ async function captureOutgoingUserMotion(
         flightAnimationFinished && bubbleNode.dataset.outgoingPresentation !== "flying",
       finalDestinationFrame: plainRect(
         finalDestination
-          .querySelector<HTMLElement>(".comma-chat-user-bubble")!
+          .querySelector<HTMLElement>(".tilde-chat-user-bubble")!
           .getBoundingClientRect()
       ),
       flightUsedTopLayer,
@@ -2994,7 +2994,7 @@ async function captureOutgoingUserMotion(
       ),
       visibleBubbleIdentityPreserved: settledBubble === bubbleNode,
     };
-    document.documentElement.removeAttribute("data-comma-reduced-motion");
+    document.documentElement.removeAttribute("data-tilde-reduced-motion");
     return result;
 
     // oxlint-disable-next-line unicorn/consistent-function-scoping -- this helper must be serialized with page.evaluate.
@@ -3145,7 +3145,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
         );
         firstBubble =
           firstArticle?.querySelector<HTMLElement>(
-            '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+            '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
           ) ?? null;
         firstAnimation = firstBubble?.getAnimations()[0] ?? null;
         if (firstArticle && firstBubble && firstAnimation) break;
@@ -3181,7 +3181,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
           '[data-message-id="outgoing-user-2-pending"]'
         );
         secondBubble =
-          secondArticle?.querySelector<HTMLElement>(".comma-chat-user-bubble") ?? null;
+          secondArticle?.querySelector<HTMLElement>(".tilde-chat-user-bubble") ?? null;
         secondDisclosure =
           secondArticle?.querySelector<HTMLButtonElement>(
             "button[aria-expanded][aria-controls]"
@@ -3257,7 +3257,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
           Number.parseFloat(getComputedStyle(firstDestination).opacity) === 1,
         firstBubbleIdentityPreserved:
           firstDestination === firstArticleNode &&
-          firstDestination.querySelector(".comma-chat-user-bubble") ===
+          firstDestination.querySelector(".tilde-chat-user-bubble") ===
             firstBubbleNode &&
           firstBubbleNode.dataset.rapidNormalIdentity === "preserved",
         maximumBubbleMultiplicity,
@@ -3266,7 +3266,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
         secondArticleCount: root.querySelectorAll(
           '[data-message-id="outgoing-user-2-pending"]'
         ).length,
-        secondBubbleCount: secondArticle.querySelectorAll(".comma-chat-user-bubble")
+        secondBubbleCount: secondArticle.querySelectorAll(".tilde-chat-user-bubble")
           .length,
         secondCollapsed: secondDisclosure.getAttribute("aria-expanded") === "false",
         secondCollapsedHeight: secondBubble.getBoundingClientRect().height,
@@ -3274,7 +3274,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
           root.querySelector('[data-message-id="outgoing-user-2-pending"]') ===
             secondArticle &&
           secondArticle.dataset.rapidTallIdentity === "preserved" &&
-          secondArticle.querySelector(".comma-chat-user-bubble") === secondBubbleNode,
+          secondArticle.querySelector(".tilde-chat-user-bubble") === secondBubbleNode,
         secondBubbleMaximumHeight,
         secondBubbleMaximumKeyframeCount,
         secondBubbleStarted:
@@ -3286,7 +3286,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
       function sampleBubbles() {
         const flyingBubbles = [
           ...rapidFixtureRoot.querySelectorAll<HTMLElement>(
-            '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+            '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
           ),
         ];
         maximumFlyingBubbleCount = Math.max(
@@ -3295,7 +3295,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
         );
         const bubblesByArticle = new Map<Element, number>();
         for (const currentBubble of flyingBubbles) {
-          const currentArticle = currentBubble.closest(".comma-chat-message-user");
+          const currentArticle = currentBubble.closest(".tilde-chat-message-user");
           if (currentArticle) {
             bubblesByArticle.set(
               currentArticle,
@@ -3332,7 +3332,7 @@ async function captureRapidNormalThenCollapsedOutgoing(page: Page) {
           maximumRenderedBubbleTextCharacters,
           [
             ...rapidFixtureRoot.querySelectorAll<HTMLElement>(
-              ".comma-chat-user-bubble-content"
+              ".tilde-chat-user-bubble-content"
             ),
           ].reduce(
             (total, content) => total + Array.from(content.textContent ?? "").length,
@@ -3668,13 +3668,13 @@ function captureDelayedHandoffFrames(page: Page, time: VirtualTime) {
       const article = delayedRoot.querySelector<HTMLElement>(
         "[data-message-id='delayed-activity-route-pending']"
       );
-      const bubble = article?.querySelector<HTMLElement>(".comma-chat-user-bubble");
-      const slot = article?.querySelector<HTMLElement>(".comma-chat-user-bubble-slot");
+      const bubble = article?.querySelector<HTMLElement>(".tilde-chat-user-bubble");
+      const slot = article?.querySelector<HTMLElement>(".tilde-chat-user-bubble-slot");
       const turnAnchor = article?.closest<HTMLElement>(
         "[data-chat-turn-anchor][data-turn-key]"
       );
       const activity = delayedRoot.querySelector<HTMLElement>(
-        ".comma-chat-activity-slot[data-active='true']"
+        ".tilde-chat-activity-slot[data-active='true']"
       );
       if (bubble && !firstBubble) firstBubble = bubble;
       if (slot && !firstSlot) firstSlot = slot;
@@ -3712,7 +3712,7 @@ function captureDelayedHandoffFrames(page: Page, time: VirtualTime) {
         activityAppearedAtMs = elapsedMs;
       }
       const bubbleCount =
-        article?.querySelectorAll(":scope .comma-chat-user-bubble").length ?? 0;
+        article?.querySelectorAll(":scope .tilde-chat-user-bubble").length ?? 0;
       maximumBubbleCount = Math.max(maximumBubbleCount, bubbleCount);
       const phase =
         forcedPhase ??
@@ -3830,7 +3830,7 @@ function captureDelayedHandoffFrames(page: Page, time: VirtualTime) {
 
 const longOutgoingUserText = [
   "实现位置与序列帧验证：混合CJK内容必须在飞行、回摆和落位后始终留在同一个气泡内。",
-  "/Users/alex.example/.codex/worktrees/8bec/comma/clients/packages/app/src/components/chat/ConversationThread.tsx:1156/ThisSegmentHasNoNaturalBreakOpportunityAndMustStillRemainInsideTheBubbleContainer",
+  "/Users/alex.example/.codex/worktrees/8bec/tilde/clients/packages/app/src/components/chat/ConversationThread.tsx:1156/ThisSegmentHasNoNaturalBreakOpportunityAndMustStillRemainInsideTheBubbleContainer",
   "https://example.com/conversations/user-bubble-animation?continuity=ThisQueryValueHasNoNaturalBreakOpportunityAndMustNeverEscapeTheRenderedBubbleContainer",
 ].join("\n");
 
@@ -4074,7 +4074,7 @@ test("attributed replies keep the assistant reading type and the activity line i
   await page.goto(`${fixtureUrl}?fixture=actor-attribution-fixture`);
 
   const fixture = page.getByTestId("actor-attribution-fixture");
-  await expect(fixture.locator(".comma-chat-assistant-source-label")).toHaveCount(2);
+  await expect(fixture.locator(".tilde-chat-assistant-source-label")).toHaveCount(2);
 
   const reading = await fixture.evaluate((root) => {
     const bodyOf = (messageId: string) => {
@@ -4192,14 +4192,14 @@ test("the send failure and the model failure print the same notice card", async 
   const readNoticeCard = (selector: string) =>
     fixture.locator(selector).evaluate((card) => {
       const style = getComputedStyle(card);
-      const icon = card.querySelector<SVGElement>(".comma-chat-notice-card-icon");
+      const icon = card.querySelector<SVGElement>(".tilde-chat-notice-card-icon");
       if (!icon) throw new Error("The notice card has no status icon.");
       const iconRect = icon.getBoundingClientRect();
       const cardRect = card.getBoundingClientRect();
       const actions = card.querySelector<HTMLElement>(
-        ".comma-chat-notice-card-actions"
+        ".tilde-chat-notice-card-actions"
       );
-      const copy = card.querySelector<HTMLElement>(".comma-chat-notice-card-copy");
+      const copy = card.querySelector<HTMLElement>(".tilde-chat-notice-card-copy");
       const actionsRect = actions?.getBoundingClientRect();
       const copyRect = copy?.getBoundingClientRect();
       return {
@@ -4252,7 +4252,7 @@ test("the send failure and the model failure print the same notice card", async 
 
   const sendFailure = await readNoticeCard('[data-testid="chat-failed-row"]');
   const modelFailure = await readNoticeCard(
-    '.comma-ai-activity[data-status="failed"] .comma-ai-activity-summary-shell'
+    '.tilde-ai-activity[data-status="failed"] .tilde-ai-activity-summary-shell'
   );
   const activitySlot = fixture.getByTestId("participant-status-slot");
 
@@ -4272,9 +4272,9 @@ test("the send failure and the model failure print the same notice card", async 
 
   // Avatars communicate active participants. Once the row becomes a failure
   // notice, the notice owns the full column and its slot owns the full card.
-  await expect(fixture.locator(".comma-chat-activity-avatars")).toHaveCount(0);
+  await expect(fixture.locator(".tilde-chat-activity-avatars")).toHaveCount(0);
   const singleLineGeometry = await activitySlot.evaluate((slot) => {
-    const card = slot.querySelector<HTMLElement>(".comma-chat-notice-card");
+    const card = slot.querySelector<HTMLElement>(".tilde-chat-notice-card");
     if (!card) throw new Error("The activity slot has no notice card.");
     const slotRect = slot.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
@@ -4299,7 +4299,7 @@ test("the send failure and the model failure print the same notice card", async 
     element.style.width = "320px";
   });
   const wrappedGeometry = await activitySlot.evaluate((slot) => {
-    const card = slot.querySelector<HTMLElement>(".comma-chat-notice-card");
+    const card = slot.querySelector<HTMLElement>(".tilde-chat-notice-card");
     if (!card) throw new Error("The activity slot has no notice card.");
     const slotRect = slot.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();

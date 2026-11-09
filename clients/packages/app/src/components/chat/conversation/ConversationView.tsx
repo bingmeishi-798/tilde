@@ -19,7 +19,7 @@ import {
 import { HomeLayout } from "../../home/HomeRailFolds";
 import { ConversationParticipants } from "../session-history/SessionHistory";
 import { useOptionalChatSidebarActions } from "../../chat-sidebar/ChatSidebarContext";
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { CodingPullRequestPrompt } from "../tasks/CodingPullRequestPrompt";
 import { publishCodingTaskFacts } from "../tasks/CodingSession";
 import { useRouter } from "@tanstack/react-router";
@@ -28,7 +28,7 @@ import type {
   ChatConversationFile,
   ChatTaskRunChoice,
   ManualTaskStatus,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { useStageTaskStatus } from "../../../product-inbox";
 import type {
   ComposerDraftFill,
@@ -37,33 +37,33 @@ import type {
 } from "../composer/conversationDraft";
 import { useTaskSummary } from "../../tasks/useTaskArchive";
 import { TaskShareButton } from "../../tasks/TaskShareButton";
-import { taskStatusLabel as taskStatusLabelOf } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
-import { uiClock } from "@comma/ui/clock";
-import { isImeKeyEvent } from "@comma/ui/components/utils";
-import { ContentHeader } from "@comma/ui/components/content-header";
-import { useFileDrop } from "@comma/ui/components/ai-input/files/useFileDrop";
-import { TitleSwap } from "@comma/ui/components/title-swap";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
+import { taskStatusLabel as taskStatusLabelOf } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
+import { uiClock } from "@tilde/ui/clock";
+import { isImeKeyEvent } from "@tilde/ui/components/utils";
+import { ContentHeader } from "@tilde/ui/components/content-header";
+import { useFileDrop } from "@tilde/ui/components/ai-input/files/useFileDrop";
+import { TitleSwap } from "@tilde/ui/components/title-swap";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
 import {
   CopyContextMenu,
   LinkContextMenu,
   type CopyContextMenuAction,
   type LinkContextMenuAction,
   useTextEditContextMenuState,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import {
   MarkdownStreamLinkDecoratorContext,
   type MarkdownStreamLinkDecorator,
-} from "@comma/ui/components/markdown-stream";
+} from "@tilde/ui/components/markdown-stream";
 import {
   SelectionActionBar,
   type SelectionActionBarAction,
-} from "@comma/ui/components/selection-action-bar";
-import { taskStatusBucket, taskStatusIcon } from "@comma/ui/components/task-workspace";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/selection-action-bar";
+import { taskStatusBucket, taskStatusIcon } from "@tilde/ui/components/task-workspace";
+import { toast } from "@tilde/ui/components/toast";
 import {
   memo,
   useCallback,
@@ -76,10 +76,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import type { CommaSkill } from "@comma/core/api-schemas";
-import type { ChatSuggestion } from "@comma/core/contract";
+import type { TildeSkill } from "@tilde/core/api-schemas";
+import type { ChatSuggestion } from "@tilde/core/contract";
 import { createConversationAnalytics } from "../../../analytics/experience";
-import { beginCommaMessageSend } from "../../../analytics/client";
+import { beginTildeMessageSend } from "../../../analytics/client";
 import { FocusComputerUseScreen } from "../../remote-screen/WorkerComputerUseScreen";
 import { ParticipantStatusSlot } from "../thread/activity/ActivityLine";
 import { TaskRunDialog } from "../tasks/TaskRunDialog";
@@ -148,7 +148,7 @@ import type {
   ChatConversationRef,
   ChatParticipantStatus,
   LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 import {
   isInteractiveChatMessageTarget,
@@ -165,9 +165,9 @@ import {
   composeMessageWithAttachedTexts,
   composeMessageWithQuotes,
   isTranscodedImageAttachment,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { useComposerMentionSources } from "../composer/useComposerMentionSources";
-import { conversationMessageTurnKey } from "@comma/core/chat";
+import { conversationMessageTurnKey } from "@tilde/core/chat";
 import { ChatSuggestionChips } from "../suggestions/ChatSuggestionChips";
 import {
   AgentRequestCardsContext,
@@ -211,6 +211,7 @@ export type ConversationViewActions = {
   send: (
     text: string,
     options?: {
+      clientRequestId?: string;
       consumeDraft?: boolean;
       replyToMessageId?: string;
       skills?: { location: string }[];
@@ -252,7 +253,7 @@ export const ConversationView = memo(function ConversationView({
   workspaceId,
   skills = [],
   onOpenConversationRef,
-  onOpenInCommaBrowser,
+  onOpenInTildeBrowser,
   onOpenTasksFilter,
   outgoingMotion,
   outgoingPlaybackRate = 1,
@@ -274,18 +275,18 @@ export const ConversationView = memo(function ConversationView({
    */
   live?: boolean | undefined;
   onOpenConversationRef?: ((conversationRef: ChatConversationRef) => void) | undefined;
-  /** Opens an http(s) URL in Comma's embedded browser sidebar. */
-  onOpenInCommaBrowser?: ((url: string) => void) | undefined;
+  /** Opens an http(s) URL in Tilde's embedded browser sidebar. */
+  onOpenInTildeBrowser?: ((url: string) => void) | undefined;
   /** Opens the Tasks page narrowed to a label or platform chip of the Task. */
   onOpenTasksFilter?: ((filter: TasksFilterLink) => void) | undefined;
-  outgoingMotion?: import("@comma/ui/tokens").MessageSendMotionConfig | undefined;
+  outgoingMotion?: import("@tilde/ui/tokens").MessageSendMotionConfig | undefined;
   outgoingPlaybackRate?:
     | import("../motion/outgoingBubbleMotion").OutgoingBubblePlaybackRate
     | undefined;
   state: ConversationViewState;
   /** False while a retained surface is mounted but not visible to the reader. */
   surfaceActive?: boolean | undefined;
-  skills?: CommaSkill[];
+  skills?: TildeSkill[];
   trailingPanel?: ReactNode;
   /** Home's own controls at the top right of its chat, beside the browser trigger (the desktop's call). */
   homeAccessory?: ReactNode;
@@ -304,8 +305,8 @@ export const ConversationView = memo(function ConversationView({
   const sidebar = useOptionalChatSidebarActions();
   const router = useRouter({ warn: false });
   const routeRef = useRef<HTMLElement | null>(null);
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const announcedCreditFailures = useRef(new Set<string>());
   useEffect(() => {
     if (!surfaceActive) return;
@@ -325,7 +326,7 @@ export const ConversationView = memo(function ConversationView({
     announcedCreditFailures.current = failures;
   }, [locale, messages, state.pending, surfaceActive]);
   // A participant that stops mid-request for lack of funds raises the matching
-  // toast once per stop in this view: Comma credits, the provider account
+  // toast once per stop in this view: Tilde credits, the provider account
   // behind the member's own key, or an external runtime's own subscription.
   // The toast names the provider and Profile when the runtime published them.
   const announcedFundingStops = useRef(new Set<string>());
@@ -428,7 +429,7 @@ export const ConversationView = memo(function ConversationView({
     preserveTextSelection: true,
   });
   const [outgoingLaunches, setOutgoingLaunches] = useState<ChatOutgoingLaunch[]>([]);
-  // Home is the Comma assistant product surface, not a named conversation. Its
+  // Home is the Tilde assistant product surface, not a named conversation. Its
   // identity must not inherit a persisted, potentially unlocalized chat title.
   const homeSurfaceLabel = variant === "home" ? messages.home_region() : undefined;
   const terminalError = state.status === "error" && state.errorKind !== "network";
@@ -624,7 +625,7 @@ export const ConversationView = memo(function ConversationView({
   useEffect(() => {
     if (!composerFocusRequest) return;
     routeRef.current
-      ?.querySelector<HTMLElement>('.comma-chat-composer [role="textbox"]')
+      ?.querySelector<HTMLElement>('.tilde-chat-composer [role="textbox"]')
       ?.focus({ preventScroll: true });
   }, [composerFocusRequest]);
   const launchOutgoing = useCallback(
@@ -664,7 +665,7 @@ export const ConversationView = memo(function ConversationView({
       let result: unknown;
       const finishAnalytics = actions.tracksSendAnalytics
         ? undefined
-        : beginCommaMessageSend(variant);
+        : beginTildeMessageSend(variant);
       // An open reply thread names the target; otherwise a widget reply may.
       const replyThread =
         options.consumeDraft !== false ? replyThreadRef.current : undefined;
@@ -1098,9 +1099,9 @@ export const ConversationView = memo(function ConversationView({
         ),
         ...[...(expandedSourceUrls ?? [])].filter((url) => text.includes(url)),
       ]);
-      if (sourceUrls.size > 0 && onOpenInCommaBrowser) {
+      if (sourceUrls.size > 0 && onOpenInTildeBrowser) {
         const openSources = () => {
-          for (const url of sourceUrls) onOpenInCommaBrowser(url);
+          for (const url of sourceUrls) onOpenInTildeBrowser(url);
         };
         // A send the runtime may still refuse opens them once it is accepted.
         const accepted = acceptedSendPromise(result);
@@ -1109,7 +1110,7 @@ export const ConversationView = memo(function ConversationView({
       }
       return result;
     },
-    [launchOutgoing, onOpenInCommaBrowser]
+    [launchOutgoing, onOpenInTildeBrowser]
   );
 
   const handleSelectSuggestion = useCallback(
@@ -1239,7 +1240,7 @@ export const ConversationView = memo(function ConversationView({
       }
       // An older thread member loaded only for the open thread.
       const open = replyThreadRef.current;
-      if (open && !message && article.closest(".comma-chat-reply-thread")) {
+      if (open && !message && article.closest(".tilde-chat-reply-thread")) {
         return { rootId: open.rootId, targetId: messageId };
       }
       return null;
@@ -1248,7 +1249,7 @@ export const ConversationView = memo(function ConversationView({
   );
   const focusComposer = useCallback(() => {
     routeRef.current
-      ?.querySelector<HTMLElement>('.comma-chat-composer [role="textbox"]')
+      ?.querySelector<HTMLElement>('.tilde-chat-composer [role="textbox"]')
       ?.focus({ preventScroll: true });
   }, []);
   const openReplyThread = useCallback(
@@ -1276,7 +1277,7 @@ export const ConversationView = memo(function ConversationView({
   const handleClickCapture = useCallback(
     (event: ReactMouseEvent<HTMLElement>) => {
       longPress.onClickCapture(event);
-      if (event.defaultPrevented || !onOpenInCommaBrowser) return;
+      if (event.defaultPrevented || !onOpenInTildeBrowser) return;
       const url = resolveHttpLinkFromEventTarget(event.target, event.currentTarget);
       if (!url) return;
       try {
@@ -1285,9 +1286,9 @@ export const ConversationView = memo(function ConversationView({
         return;
       }
       event.preventDefault();
-      onOpenInCommaBrowser(url);
+      onOpenInTildeBrowser(url);
     },
-    [longPress, onOpenInCommaBrowser]
+    [longPress, onOpenInTildeBrowser]
   );
 
   const handleContextMenuCapture = useCallback(
@@ -1400,13 +1401,13 @@ export const ConversationView = memo(function ConversationView({
         void openUrlInExternalBrowser(url);
         return;
       }
-      if (action === "open-in-comma") {
-        onOpenInCommaBrowser?.(url);
+      if (action === "open-in-tilde") {
+        onOpenInTildeBrowser?.(url);
         return;
       }
       void copyTextToClipboard(url);
     },
-    [onOpenInCommaBrowser]
+    [onOpenInTildeBrowser]
   );
 
   const handleCopyMenuAction = useCallback(
@@ -1457,15 +1458,15 @@ export const ConversationView = memo(function ConversationView({
   // The menus stay mounted while the conversation streams; their props keep
   // their identity, so the memoized menus do not render with each chunk.
   const linkMenuDisabledActions = useMemo(
-    () => ({ openInComma: !onOpenInCommaBrowser }),
-    [onOpenInCommaBrowser]
+    () => ({ openInTilde: !onOpenInTildeBrowser }),
+    [onOpenInTildeBrowser]
   );
   const linkMenuLabels = useMemo(
     () => ({
       ariaLabel: messages.chat_link_menu(),
       copyLink: messages.chat_copy_link(),
       copyMessage: messages.chat_copy_message(),
-      openInComma: messages.chat_open_in_comma(),
+      openInTilde: messages.chat_open_in_tilde(),
       openInExternalBrowser: messages.chat_open_in_external_browser(),
     }),
     [messages]
@@ -1516,13 +1517,13 @@ export const ConversationView = memo(function ConversationView({
     () =>
       canAcceptTask || reviewLeaving ? (
         <div
-          className="comma-task-review-action comma-status-swap-exit"
+          className="tilde-task-review-action tilde-status-swap-exit"
           data-leaving={reviewLeaving ? "true" : undefined}
           data-testid="task-review-action"
         >
-          <div className="comma-task-review-copy">
-            <span className="comma-task-review-label">{messages.chat_task()}</span>
-            <span className="comma-task-review-title">
+          <div className="tilde-task-review-copy">
+            <span className="tilde-task-review-label">{messages.chat_task()}</span>
+            <span className="tilde-task-review-title">
               {messages.tasks_review_prompt()}
             </span>
           </div>
@@ -1537,7 +1538,7 @@ export const ConversationView = memo(function ConversationView({
               : messages.tasks_accept_result()}
           </Button>
           {showAcceptTaskError ? (
-            <p className="comma-task-review-feedback" role="alert">
+            <p className="tilde-task-review-feedback" role="alert">
               {messages.tasks_accept_result_failed()}
             </p>
           ) : null}
@@ -1731,7 +1732,7 @@ export const ConversationView = memo(function ConversationView({
         working: taskAgentWorking,
       });
   }, [sandboxPlaceState, taskAgentWorking, taskConversationId]);
-  // The moment to propose the branch: the coding Task in review or done, its sandbox running or not (Comma opens the
+  // The moment to propose the branch: the coding Task in review or done, its sandbox running or not (Tilde opens the
   // pushed branch on GitHub once it is gone). Through a Worker's turn the prompt stays and waits.
   const pullRequestDue =
     isCodingTask &&
@@ -1996,14 +1997,14 @@ export const ConversationView = memo(function ConversationView({
         className="flex flex-1 items-center justify-center p-xl"
       >
         <span className="size-8 text-disabled">
-          <CommaLogoAnimation style={{ color: "inherit" }} aria-hidden="true" />
+          <TildeLogoAnimation style={{ color: "inherit" }} aria-hidden="true" />
         </span>
       </output>
     ) : !hasCanonicalConversation && terminalError && variant !== "home" ? (
       <ChatBanner errorKind={state.errorKind} />
     ) : (
       <div
-        className="comma-chat-drop-zone"
+        className="tilde-chat-drop-zone"
         data-drop-active={conversationDrop.dropActive ? "true" : undefined}
         {...conversationDrop.shellDropProps}
       >
@@ -2036,7 +2037,7 @@ export const ConversationView = memo(function ConversationView({
         <MarkdownStreamLinkDecoratorContext.Provider value={linkDecorator}>
           <InlineTaskLinkAdapterProvider adapter={resolvedInlineTaskLinkAdapter}>
             <ChatTaskCardsContext.Provider value={taskCards}>
-              <DynamicUiLinkContext.Provider value={onOpenInCommaBrowser}>
+              <DynamicUiLinkContext.Provider value={onOpenInTildeBrowser}>
                 <DynamicUiLinkMenuContext.Provider value={handleDynamicUiLinkMenu}>
                   <DynamicUiDraftContext.Provider value={replyFromDynamicUi}>
                     <QuestionCardActionsContext.Provider value={questionCardActions}>
@@ -2093,9 +2094,9 @@ export const ConversationView = memo(function ConversationView({
             </ChatTaskCardsContext.Provider>
           </InlineTaskLinkAdapterProvider>
         </MarkdownStreamLinkDecoratorContext.Provider>
-        <div className="comma-chat-composer-zone">
+        <div className="tilde-chat-composer-zone">
           <div
-            className="comma-chat-composer-frame"
+            className="tilde-chat-composer-frame"
             {...(variant === "home"
               ? { "aria-label": messages.shell_ai_input(), role: "group" }
               : {})}
@@ -2223,7 +2224,7 @@ export const ConversationView = memo(function ConversationView({
     <MediaMenuContext.Provider value={openImageMenu}>
       <section
         aria-label={homeSurfaceLabel ?? messages.chat_region()}
-        className="comma-chat-route flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
+        className="tilde-chat-route flex min-h-0 w-full min-w-0 flex-1 flex-col bg-main-panel-bg"
         data-variant={variant}
         onClickCapture={handleClickCapture}
         onContextMenuCapture={handleContextMenuCapture}
@@ -2234,7 +2235,7 @@ export const ConversationView = memo(function ConversationView({
         ref={routeRef}
       >
         {variant === "home" ? null : (
-          <ContentHeader aria-busy={connecting} className="comma-chat-header">
+          <ContentHeader aria-busy={connecting} className="tilde-chat-header">
             <div
               className="flex min-w-0 flex-1 items-center gap-sm"
               data-task-header={isTask ? "true" : undefined}
@@ -2246,7 +2247,7 @@ export const ConversationView = memo(function ConversationView({
                   data-testid="chat-title-loading"
                 />
               ) : (
-                <h1 className="comma-chat-title">
+                <h1 className="tilde-chat-title">
                   {/* The placeholder giving way to the first title is no rename. */}
                   <TitleSwap
                     identity={presentation?.title ? selectedConversationId : undefined}
@@ -2272,7 +2273,7 @@ export const ConversationView = memo(function ConversationView({
               ) : null}
               {isTask && !showTaskPanel ? (
                 <div
-                  className="comma-chat-task-meta flex shrink-0 items-center"
+                  className="tilde-chat-task-meta flex shrink-0 items-center"
                   data-testid="task-conversation-meta"
                 >
                   {headerTaskStatus && taskStatusLabel ? (
@@ -2283,7 +2284,7 @@ export const ConversationView = memo(function ConversationView({
                     >
                       <span
                         aria-hidden
-                        className="comma-icon-slot size-4 shrink-0 [&_svg]:size-4"
+                        className="tilde-icon-slot size-4 shrink-0 [&_svg]:size-4"
                       >
                         {taskStatusIcon(headerTaskStatus)}
                       </span>
@@ -2306,7 +2307,7 @@ export const ConversationView = memo(function ConversationView({
         {variant === "home" ? (
           <HomeLayout>
             {leadingPanel}
-            <div className="comma-home-chat">
+            <div className="tilde-home-chat">
               {browserTrigger || homeAccessory ? (
                 <div className="flex h-11 shrink-0 items-center justify-end gap-sm px-xl">
                   {homeAccessory}
@@ -2392,6 +2393,6 @@ function nextChatOutgoingLaunchId() {
 }
 
 function measureChatComposer(root: HTMLElement | null) {
-  const composer = root?.querySelector<HTMLElement>(".comma-chat-composer");
+  const composer = root?.querySelector<HTMLElement>(".tilde-chat-composer");
   return measureOutgoingBubbleSource(composer);
 }

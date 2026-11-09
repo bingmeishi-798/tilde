@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@comma/chat-contract";
+import type { ChatMessage } from "@tilde/chat-contract";
 
 export type MessageGroupPosition = {
   first: boolean;

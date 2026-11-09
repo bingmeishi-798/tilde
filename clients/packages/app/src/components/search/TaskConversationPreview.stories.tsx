@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CoreClient, CoreProvider } from "@comma/core-client";
-import { normalizeServerMessages } from "@comma/core/chat";
-import { CircleCheckIcon } from "@comma/ui/components/icons";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
+import { normalizeServerMessages } from "@tilde/core/chat";
+import { CircleCheckIcon } from "@tilde/ui/components/icons";
 import {
   CommandPalette,
   type CommandPaletteGroup,
-} from "@comma/ui/components/command-palette";
+} from "@tilde/ui/components/command-palette";
 import { useState, type ReactNode } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import type { CommaConversation, SalixMessage } from "@comma/core/api-schemas";
+import type { TildeConversation, SalixMessage } from "@tilde/core/api-schemas";
 import "../../styles.css";
 import { TaskConversationPreview } from "./TaskConversationPreview";
 import {
@@ -103,7 +103,7 @@ const previewMessages: SalixMessage[] = previewTurns.flatMap((turn, index) => {
   ];
 });
 
-const previewConversation: CommaConversation = {
+const previewConversation: TildeConversation = {
   group_id: groupId,
   id: conversationId,
   kind: "agent_task",
@@ -182,7 +182,7 @@ function ProductionTaskPreviewStory() {
       <CommandPalette
         activeValue={activeValue}
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         onActiveValueChange={setActiveValue}
         onOpenChange={() => {}}
         onQueryChange={setQuery}
@@ -241,8 +241,8 @@ export const CompleteConversation: Story = {
     const inlineTask = thread.querySelector<HTMLElement>(
       '[data-testid="chat-inline-task-storybook-related-task"]'
     );
-    const transcript = thread.querySelector<HTMLElement>(".comma-chat-thread");
-    const turn = thread.querySelector<HTMLElement>(".comma-chat-turn");
+    const transcript = thread.querySelector<HTMLElement>(".tilde-chat-thread");
+    const turn = thread.querySelector<HTMLElement>(".tilde-chat-turn");
 
     await waitFor(() => {
       expect(
@@ -254,7 +254,7 @@ export const CompleteConversation: Story = {
       expect(thread.querySelector("blockquote")).not.toBeNull();
     });
     await userEvent.type(
-      page.getByRole("combobox", { name: "Search Comma" }),
+      page.getByRole("combobox", { name: "Search Tilde" }),
       "forecast"
     );
     await waitFor(() => {
@@ -266,7 +266,7 @@ export const CompleteConversation: Story = {
       );
       expect(Boolean(usesNativeHighlight) || fallbackRects.length > 0).toBe(true);
     });
-    expect(thread.querySelector(".comma-chat-message-actions")).toBeNull();
+    expect(thread.querySelector(".tilde-chat-message-actions")).toBeNull();
     expect(transcript).toHaveAttribute("inert");
     expect(viewport).toHaveAttribute("aria-hidden", "true");
     expect(viewport).toHaveAttribute("tabindex", "-1");

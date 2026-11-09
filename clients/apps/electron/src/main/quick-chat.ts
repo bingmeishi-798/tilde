@@ -3,26 +3,26 @@ import { existsSync } from "node:fs";
 import { release } from "node:os";
 import { dirname } from "node:path";
 import log from "electron-log/main";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 import {
   QUICK_CHAT_TEXT_MAX_BYTES,
   type ProductInboxListResult,
   type QuickChatMessage,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import {
   quickChatShortcutText,
   resolveQuickChatShortcut,
   type NotchHostEvent,
   type NotchTaskItem,
   type QuickChatShortcut,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   sameSessionProductLease,
   sessionPrincipalKind,
   sessionProductLease,
   type SessionLifecycleSnapshot,
   type SessionProductLease,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import type { HostCommand } from "../quick-chat-host/messages";
 import { joinSpoken } from "../quick-chat-host/spoken";
 import { realMainClock, type MainClock } from "./clock";
@@ -47,7 +47,7 @@ export interface QuickChatServiceOptions {
    * native one (native/windows/QuickChatHost).
    */
   hostPath: string;
-  /** Windows: Comma's AppUserModelID, which the helper notifies a failed send as. */
+  /** Windows: Tilde's AppUserModelID, which the helper notifies a failed send as. */
   appUserModelId?: string | undefined;
   notch: QuickChatNotch;
   /** Main's language for the helper and message delivery rows. */

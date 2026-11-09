@@ -10,9 +10,9 @@ const { runInThisContext } = require("node:vm");
 const at = process.argv.indexOf(__filename);
 if (at > 0 && process.argv[at - 1] === "-r") process.argv.splice(at - 1, 2);
 
-const given = process.env.COMMA_ELECTRON_E2E_MAIN_SETUP;
+const given = process.env.TILDE_ELECTRON_E2E_MAIN_SETUP;
 // A process the app starts must not run it again.
-delete process.env.COMMA_ELECTRON_E2E_MAIN_SETUP;
+delete process.env.TILDE_ELECTRON_E2E_MAIN_SETUP;
 if (given) {
   const { beforeApp, whenReady, arg } = JSON.parse(given);
   // A function written as a method (`beforeApp(electron) {}`) prints without `function`.
@@ -31,7 +31,7 @@ if (given) {
       // Electron answers an uncaught exception here with a modal alert, which
       // would hold the launch: end Main with the stack instead.
       console.error(
-        `comma-e2e: the launch's Main setup failed\n${error?.stack ?? error}`
+        `tilde-e2e: the launch's Main setup failed\n${error?.stack ?? error}`
       );
       electron.app.exit(1);
     }

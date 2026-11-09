@@ -38,7 +38,7 @@ theorem normalize_identity_supported_before {state next : Term} {journal rest se
   exact ⟨event, fact, origin, normalize_fact_reflect ready messages call stored⟩
 
 theorem load_trace_normalizes {resident : Option Term} {state next : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state]))
     (ready : QueueReady state)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -52,7 +52,7 @@ theorem load_trace_normalizes {resident : Option Term} {state next : Term} {byte
 
 theorem load_identity_supported_before {resident : Option Term} {state next : Term} {bytes source : ByteArray}
     {sealed live : List Term}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state]))
     (ready : QueueReady state) (messages : state.get (a "messages") = list live)
     (header : LedgerHeader state) (supported : LedgerSupported state sealed)
     (trace : ReloadTrace

@@ -1,8 +1,8 @@
-import { defaultOpenCommaShortcut } from "@comma/native-bridge";
+import { defaultOpenTildeShortcut } from "@tilde/native-bridge";
 import {
   chordKeybinding,
   sequenceKeybinding,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 import { describe, expect, it } from "vitest";
 import {
   appBindingConflictsWithGlobalShortcut,
@@ -11,28 +11,28 @@ import {
 import { createDefaultAppShortcutBindings } from "../appShortcutRegistry";
 
 describe("globalShortcutConflict", () => {
-  it("compares the Open Comma accelerator with app chords", () => {
+  it("compares the Open Tilde accelerator with app chords", () => {
     expect(
       appBindingConflictsWithGlobalShortcut(
-        chordKeybinding("Comma", { alt: true }),
-        defaultOpenCommaShortcut
+        chordKeybinding("Tilde", { alt: true }),
+        defaultOpenTildeShortcut
       )
     ).toBe(true);
     expect(
       appBindingConflictsWithGlobalShortcut(
-        chordKeybinding("Comma", { meta: true }),
-        defaultOpenCommaShortcut
+        chordKeybinding("Tilde", { meta: true }),
+        defaultOpenTildeShortcut
       )
     ).toBe(false);
     expect(
       appBindingConflictsWithGlobalShortcut(
-        sequenceKeybinding("KeyG", "Comma"),
-        defaultOpenCommaShortcut
+        sequenceKeybinding("KeyG", "Tilde"),
+        defaultOpenTildeShortcut
       )
     ).toBe(false);
   });
 
-  it("finds the app owner when Open Comma is edited to an app chord", () => {
+  it("finds the app owner when Open Tilde is edited to an app chord", () => {
     const bindings = createDefaultAppShortcutBindings("macos");
 
     expect(

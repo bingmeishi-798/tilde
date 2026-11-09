@@ -26,8 +26,8 @@ async function watchHandoff(page: Page) {
         for (const node of mutation.addedNodes) {
           if (!(node instanceof Element)) continue;
           if (
-            node.matches("[data-comma-image-group-placeholder]") ||
-            node.querySelector("[data-comma-image-group-placeholder]")
+            node.matches("[data-tilde-image-group-placeholder]") ||
+            node.querySelector("[data-tilde-image-group-placeholder]")
           ) {
             record("placeholder-added");
           }
@@ -42,8 +42,8 @@ async function watchHandoff(page: Page) {
         for (const node of mutation.removedNodes) {
           if (!(node instanceof Element)) continue;
           if (
-            node.matches("[data-comma-image-group-placeholder]") ||
-            node.querySelector("[data-comma-image-group-placeholder]")
+            node.matches("[data-tilde-image-group-placeholder]") ||
+            node.querySelector("[data-tilde-image-group-placeholder]")
           ) {
             record("placeholder-removed");
           }
@@ -52,14 +52,14 @@ async function watchHandoff(page: Page) {
     });
     observer.observe(document.body, { childList: true, subtree: true });
     (
-      window as unknown as { commaSendImageHandoff: HandoffRecord[] }
-    ).commaSendImageHandoff = records;
+      window as unknown as { tildeSendImageHandoff: HandoffRecord[] }
+    ).tildeSendImageHandoff = records;
   });
   return () =>
     page.evaluate(
       () =>
-        (window as unknown as { commaSendImageHandoff: HandoffRecord[] })
-          .commaSendImageHandoff
+        (window as unknown as { tildeSendImageHandoff: HandoffRecord[] })
+          .tildeSendImageHandoff
     );
 }
 
@@ -79,12 +79,12 @@ test("a sent image keeps the thumbnail it was staged with: no second read, no pl
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "send-image@comma.local",
-      token: "comma_sess_send_image",
+      email: "send-image@tilde.local",
+      token: "tilde_sess_send_image",
     });
     await page.goto("/");
-    const outlet = page.getByTestId("comma-route-outlet");
-    const composer = outlet.locator(".comma-chat-composer");
+    const outlet = page.getByTestId("tilde-route-outlet");
+    const composer = outlet.locator(".tilde-chat-composer");
     const prompt = composer.getByRole("textbox", { name: "AI prompt" });
     await expect(prompt).toBeVisible();
 

@@ -27,7 +27,7 @@ fi
 if [ -n "$archive" ]; then
   # The archive holds `.upstream/` at its root, already at the pinned commit.
   # `git init` gives the tree its own repository so `git apply` resolves paths
-  # against it; without one, git walks up to the enclosing Comma checkout above
+  # against it; without one, git walks up to the enclosing Tilde checkout above
   # this directory and applies the patch there instead.
   tar -xzf "$archive"
   git init -q .upstream

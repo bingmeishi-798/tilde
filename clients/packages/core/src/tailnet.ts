@@ -4,11 +4,11 @@
 // Bounds, per shown page (`prefer`): one request at a time (a read or what a person asked); the status is read every
 // 3 s while the node waits for a tailnet admin (the server drops the link after 30 minutes), and the peers once each
 // time a read finds the node running. A failed read stops the reads until the person refreshes.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import type { z } from "zod";
 import { route } from "./api.ts";
-import { tailnetPeersSchema, tailnetStatusSchema } from "./comma/schemas.ts";
+import { tailnetPeersSchema, tailnetStatusSchema } from "./tilde/schemas.ts";
 import type { TailnetSettings, TailnetStatus, TailnetValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
@@ -22,9 +22,9 @@ const WAITING = new Set<TailnetStatus["state"]>([
 const TAG = /^tag:[A-Za-z][A-Za-z0-9-]{0,62}$/;
 
 const tailnetPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/tailnet`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/tailnet`;
 const peersPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/tailnet/peers`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/tailnet/peers`;
 
 const params = {
   string(raw: unknown, name: string): string {

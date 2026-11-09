@@ -1,12 +1,12 @@
-import type { CodingPullRequest } from "@comma/core/contract";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
+import type { CodingPullRequest } from "@tilde/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   ChevronDownSmallIcon,
   PullRequestIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
+} from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
 import { Button as AriaButton } from "react-aria-components";
 import { useEffect, useState } from "react";
 import {
@@ -29,7 +29,7 @@ const promptKey = (taskId: string, pr: CodingPullRequest | null) =>
 
 /**
  * Above the input of a coding Task, when the moment is right (`due`: the Task is in review or done; the sandbox need
- * not run, as Comma opens the pushed branch on GitHub once it is gone): the branch has changes and nothing proposes
+ * not run, as Tilde opens the pushed branch on GitHub once it is gone): the branch has changes and nothing proposes
  * them (no pull request, a closed one, or a merged one the branch moved past), so the one decision left is offered as
  * a split chip (the pull request, or the draft its menu switches it to) and a close. Through a Worker's turn
  * (`working`) the chip waits and says so. The changes are read once the moment comes, again after a turn and when
@@ -48,7 +48,7 @@ export function CodingPullRequestPrompt({
   due: boolean;
   working: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const [changes, setChanges] = useState(() => rememberedCodingChanges(coding.taskId));
   const [draft, setDraft] = useState(false);
@@ -92,18 +92,18 @@ export function CodingPullRequestPrompt({
   if (!proposable(pullRequest.pr ?? null)) return null;
   const blocked = pullRequestBlock(messages, { busy: pullRequest.busy, working });
   return (
-    <output className="comma-chat-pr-prompt" data-testid="coding-pr-prompt">
-      <PullRequestIcon aria-hidden className="comma-chat-pr-prompt-glyph" />
-      <span className="comma-chat-pr-prompt-text">
+    <output className="tilde-chat-pr-prompt" data-testid="coding-pr-prompt">
+      <PullRequestIcon aria-hidden className="tilde-chat-pr-prompt-glyph" />
+      <span className="tilde-chat-pr-prompt-text">
         {branch
           ? messages.coding_pr_prompt({ branch })
           : messages.coding_pr_prompt_no_branch()}
       </span>
-      <span className="comma-chat-pr-prompt-actions">
-        <span className="comma-chat-pr-prompt-split">
+      <span className="tilde-chat-pr-prompt-actions">
+        <span className="tilde-chat-pr-prompt-split">
           <CreatePullRequestButton
             blocked={blocked}
-            className="comma-chat-pr-prompt-main"
+            className="tilde-chat-pr-prompt-main"
             onPress={() => pullRequest.open(draft)}
             pressFeedback={false}
             testId="coding-pr-prompt-create"
@@ -113,7 +113,7 @@ export function CodingPullRequestPrompt({
           <MenuTrigger>
             <AriaButton
               aria-label={messages.coding_pr_prompt_menu()}
-              className="comma-task-coding-action comma-chat-pr-prompt-caret"
+              className="tilde-task-coding-action tilde-chat-pr-prompt-caret"
               data-no-press-feedback=""
               data-testid="coding-pr-prompt-menu"
             >
@@ -149,7 +149,7 @@ export function CodingPullRequestPrompt({
         </span>
         <button
           aria-label={messages.coding_pr_prompt_dismiss()}
-          className="comma-chat-pr-prompt-close"
+          className="tilde-chat-pr-prompt-close"
           onClick={() => void call("marks.mark", { kind: DISMISSED, ids: [key] })}
           type="button"
         >

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CoreClient, CoreProvider } from "@comma/core-client";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -115,7 +115,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No computer of the workspace is reached: the Task runs in Comma's cloud, on a model of the workspace. */
+/** No computer of the workspace is reached: the Task runs in Tilde's cloud, on a model of the workspace. */
 export const Cloud: Story = { args: { stations: [] } };
 
 /** A computer is connected: its models are offered beside Create. */

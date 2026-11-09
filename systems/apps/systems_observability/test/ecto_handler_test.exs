@@ -155,7 +155,7 @@ defmodule SystemsObservability.EctoHandlerTest do
   end
 
   defp billing_query?(span) do
-    otel_span(span, :name) == "comma.db.query" and
+    otel_span(span, :name) == "tilde.db.query" and
       span |> otel_span(:attributes) |> :otel_attributes.map() |> Map.get("repo") == "billing"
   end
 

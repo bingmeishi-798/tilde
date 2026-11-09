@@ -1,13 +1,13 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import type { ProductInboxListResult, QuickChatMessage } from "@comma/core/contract";
-import type { NotchHostEvent, NotchTaskItem } from "@comma/native-bridge";
+import type { ProductInboxListResult, QuickChatMessage } from "@tilde/core/contract";
+import type { NotchHostEvent, NotchTaskItem } from "@tilde/native-bridge";
 import {
   signedInSessionSnapshotSchema,
   signedOutSessionSnapshotSchema,
-} from "@comma/session-contract";
-import type { CommaLocale } from "@comma/i18n";
+} from "@tilde/session-contract";
+import type { TildeLocale } from "@tilde/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { realMainClock } from "../clock";
 import { QuickChatService, type QuickChatServiceOptions } from "../quick-chat";
@@ -99,7 +99,7 @@ function createFixture(overrides: Partial<QuickChatServiceOptions> = {}) {
   const hosts: FakeQuickChatHost[] = [];
   const shown: Array<{ items: NotchTaskItem[]; notify: boolean | undefined }> = [];
   const notchListeners = new Set<(event: NotchHostEvent) => void>();
-  let locale: CommaLocale = "en";
+  let locale: TildeLocale = "en";
   let listListener: ((list: ProductInboxListResult) => void) | undefined;
   const unsubscribeTasks = vi.fn(() => {
     listListener = undefined;
@@ -131,7 +131,7 @@ function createFixture(overrides: Partial<QuickChatServiceOptions> = {}) {
   const openRoute = vi.fn();
   const service = new QuickChatService({
     sendMessage,
-    hostPath: "/comma/QuickChatHost",
+    hostPath: "/tilde/QuickChatHost",
     isTestRun: () => false,
     locale: () => locale,
     notch,
@@ -140,7 +140,7 @@ function createFixture(overrides: Partial<QuickChatServiceOptions> = {}) {
     osRelease: () => "25.6.0",
     pathExists: () => true,
     platform: "darwin",
-    productName: "Comma",
+    productName: "Tilde",
     spawnHost: () => {
       const host = new FakeQuickChatHost();
       hosts.push(host);
@@ -163,7 +163,7 @@ function createFixture(overrides: Partial<QuickChatServiceOptions> = {}) {
     selectWorkspace,
     publishList: (value: ProductInboxListResult) => listListener?.(value),
     service,
-    setLocale: (next: CommaLocale) => {
+    setLocale: (next: TildeLocale) => {
       locale = next;
     },
     emitNotch: (event: NotchHostEvent) => {
@@ -210,7 +210,7 @@ describe("QuickChatService", () => {
     expect(testRun.hosts).toHaveLength(0);
   });
 
-  it("starts Windows' native helper from Windows 10 2004 and tells it Comma's AppUserModelID", async () => {
+  it("starts Windows' native helper from Windows 10 2004 and tells it Tilde's AppUserModelID", async () => {
     const started: Array<{
       path: string;
       args: readonly string[];
@@ -219,8 +219,8 @@ describe("QuickChatService", () => {
     }> = [];
     const windows = (osRelease: string) =>
       createFixture({
-        hostPath: "C:/Comma/resources/native/win32/x64/QuickChatHost.exe",
-        appUserModelId: "surf.comma.desktop",
+        hostPath: "C:/Tilde/resources/native/win32/x64/QuickChatHost.exe",
+        appUserModelId: "local.tilde.desktop",
         osRelease: () => osRelease,
         platform: "win32",
         spawnHost: (path, env, args) => {
@@ -235,7 +235,7 @@ describe("QuickChatService", () => {
     windows("10.0.26100").service.sessionChanged(signedIn(1));
     expect(started).toHaveLength(1);
     expect(started[0]).toMatchObject({
-      path: "C:/Comma/resources/native/win32/x64/QuickChatHost.exe",
+      path: "C:/Tilde/resources/native/win32/x64/QuickChatHost.exe",
       args: [],
     });
     // What a Windows program needs to start, and nothing of Main's own.
@@ -244,7 +244,7 @@ describe("QuickChatService", () => {
     host.emitEvent({ type: "ready" });
     await expect(host.nextCommand()).resolves.toMatchObject({
       type: "configure",
-      appUserModelId: "surf.comma.desktop",
+      appUserModelId: "local.tilde.desktop",
     });
   });
 
@@ -730,7 +730,7 @@ describe("QuickChatService", () => {
     const dictationTicket = vi
       .fn<() => Promise<{ url: string; ticket: string }>>()
       .mockResolvedValueOnce({
-        url: "wss://api.comma.test/v1/comma/dictation",
+        url: "wss://api.tilde.test/v1/tilde/dictation",
         ticket: "t.s",
       })
       .mockRejectedValueOnce(new Error("dictation_unavailable"));
@@ -742,7 +742,7 @@ describe("QuickChatService", () => {
       requestId,
       ticket: "t.s",
       type: "dictationTicket",
-      url: "wss://api.comma.test/v1/comma/dictation",
+      url: "wss://api.tilde.test/v1/tilde/dictation",
     });
     const next = "1b4e28ba-2fa1-11d2-883f-0016d3cca427";
     host.emitEvent({ requestId: next, type: "dictationTicket" });
@@ -867,7 +867,7 @@ describe("QuickChatService", () => {
     host.emitEvent({ requestId: nthRequest(3), text: "Remind me", type: "submit" });
     await expect(host.nextCommand()).resolves.toMatchObject({ ok: false });
     expect(row(noCredits)).toMatchObject({
-      subtitle: "Out of Comma credits, not sent",
+      subtitle: "Out of Tilde credits, not sent",
     });
     expect(row(invalid)).toMatchObject({ subtitle: "Couldn’t send" });
 
@@ -1306,8 +1306,8 @@ describe("QuickChatService", () => {
   });
 
   it("sends the helper's text again when Main's language changes", async () => {
-    // System Settings lists the release's own app, such as Comma Staging.
-    const fixture = createFixture({ productName: "Comma Staging" });
+    // System Settings lists the release's own app, such as Tilde Staging.
+    const fixture = createFixture({ productName: "Tilde Staging" });
     const host = await readyHost(fixture);
 
     fixture.setLocale("zh-CN");
@@ -1317,7 +1317,7 @@ describe("QuickChatService", () => {
       strings: {
         close: "关闭",
         listening: "正在聆听…",
-        microphoneDenied: "请在“系统设置”中允许 Comma Staging 使用麦克风。",
+        microphoneDenied: "请在“系统设置”中允许 Tilde Staging 使用麦克风。",
         preparing: "正在准备语音识别…",
         resume: "按 ⌘ 继续",
         send: "发送",
@@ -1366,7 +1366,7 @@ describe("QuickChatService", () => {
     const fixture = createFixture({
       platform: "win32",
       osRelease: () => "10.0.26100",
-      hostPath: "C:/Comma/resources/native/win32/x64/QuickChatHost.exe",
+      hostPath: "C:/Tilde/resources/native/win32/x64/QuickChatHost.exe",
     });
     fixture.service.sessionChanged(signedIn(1));
     const host = fixture.hosts.at(-1)!;

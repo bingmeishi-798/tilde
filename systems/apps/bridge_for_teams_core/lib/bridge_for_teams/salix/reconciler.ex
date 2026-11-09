@@ -151,18 +151,18 @@ defmodule BridgeForTeams.Salix.Reconciler do
 
     case apply_op(row.op, normalize(row.payload)) do
       {:ok, _} ->
-        CommaLog.log("reconcile_applied", base)
+        TildeLog.log("reconcile_applied", base)
         mark(row, "done", nil)
         1
 
       {:error, reason} ->
         if transient_reason?(row.op, reason) do
           retry_reason = transient_retry_reason(reason)
-          CommaLog.log("reconcile_deferred", Map.put(base, :reason, retry_reason))
+          TildeLog.log("reconcile_deferred", Map.put(base, :reason, retry_reason))
           defer(row, retry_reason)
           0
         else
-          CommaLog.log("reconcile_failed", Map.put(base, :reason, reason))
+          TildeLog.log("reconcile_failed", Map.put(base, :reason, reason))
 
           row
           |> mark("failed", inspect(reason))
@@ -172,7 +172,7 @@ defmodule BridgeForTeams.Salix.Reconciler do
         end
 
       :unknown_op ->
-        CommaLog.log("reconcile_failed", Map.put(base, :reason, :unknown_op))
+        TildeLog.log("reconcile_failed", Map.put(base, :reason, :unknown_op))
 
         row
         |> mark("failed", "unknown op #{inspect(row.op)}")

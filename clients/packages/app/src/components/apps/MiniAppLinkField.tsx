@@ -1,7 +1,7 @@
-import { useCall, type MiniAppLink } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { GlobeIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
+import { useCall, type MiniAppLink } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { GlobeIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
@@ -9,9 +9,9 @@ import {
   MenuSeparator,
   MenuTrigger,
   menuCompactClasses,
-} from "@comma/ui/components/menu";
-import { toast } from "@comma/ui/components/toast";
-import { spacing } from "@comma/ui/tokens";
+} from "@tilde/ui/components/menu";
+import { toast } from "@tilde/ui/components/toast";
+import { spacing } from "@tilde/ui/tokens";
 import { useState } from "react";
 import { copyTextToClipboard } from "../chat/thread/inline/linkActions";
 
@@ -19,7 +19,7 @@ const LINK_TOAST_ID = "mini-app-link-feedback";
 
 /**
  * An app's link, where its settings say anyone with the link can open it: create it, copy it, reset it (the old link
- * stops working) or stop sharing. The link opens the app inside Comma; it is never a public page of the app. It shows
+ * stops working) or stop sharing. The link opens the app inside Tilde; it is never a public page of the app. It shows
  * only what the server confirmed.
  */
 export function MiniAppLinkField({
@@ -32,7 +32,7 @@ export function MiniAppLinkField({
   /** The link as the app's settings read it. */
   link: MiniAppLink | null;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const [pending, setPending] = useState(false);
   const target = { workspace: workspaceId, app: appId };

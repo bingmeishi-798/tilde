@@ -6,7 +6,7 @@ const workspaceId = "wsp_telegram_e2e";
 const disabledIMessage = {
   configured: false,
   shared_handle: null,
-  shared_identity: "Comma",
+  shared_identity: "Tilde",
   workspace_id: workspaceId,
   connection_active: false,
   relay_online: false,
@@ -16,25 +16,25 @@ const disabledIMessage = {
 const session = {
   apiBaseUrl,
   email: "telegram-e2e@example.com",
-  token: "comma_sess_telegram_e2e",
+  token: "tilde_sess_telegram_e2e",
   userId: "usr_telegram_e2e",
 };
 
 const corsHeaders = (origin = "http://127.0.0.1:4173") => ({
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
-    "authorization,content-type,x-comma-session-transport",
+    "authorization,content-type,x-tilde-session-transport",
   "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
   "access-control-allow-origin": origin,
   "content-type": "application/json",
   vary: "origin",
 });
 
-test("connects the Comma-owned Telegram channel without exposing workspace selection", async ({
+test("connects the Tilde-owned Telegram channel without exposing workspace selection", async ({
   page,
 }) => {
   let connectCount = 0;
-  let botUsername = "CommaTestBot";
+  let botUsername = "TildeTestBot";
   let accountUsername = "ada";
 
   const handleTelegramRequest = async (route: Route) => {
@@ -93,7 +93,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
       return;
     }
 
-    if (request.method() === "GET" && url.pathname === "/v1/comma/workspaces") {
+    if (request.method() === "GET" && url.pathname === "/v1/tilde/workspaces") {
       await route.fulfill({
         body: JSON.stringify({
           data: [{ group_id: "grp_telegram_e2e", id: workspaceId, name: "Main" }],
@@ -107,7 +107,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
     if (
       request.method() === "POST" &&
       url.pathname ===
-        `/v1/comma/workspaces/${workspaceId}/integrations/telegram/connect`
+        `/v1/tilde/workspaces/${workspaceId}/integrations/telegram/connect`
     ) {
       connectCount += 1;
       await route.fulfill({
@@ -124,7 +124,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
 
     if (
       request.method() === "GET" &&
-      url.pathname === `/v1/comma/workspaces/${workspaceId}/integrations/telegram`
+      url.pathname === `/v1/tilde/workspaces/${workspaceId}/integrations/telegram`
     ) {
       await route.fulfill({
         body: JSON.stringify({
@@ -156,7 +156,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
     // the Router's label reads its models; this test does not show them.
     if (
       request.method() === "GET" &&
-      url.pathname === `/v1/comma/workspaces/${workspaceId}/agent-models`
+      url.pathname === `/v1/tilde/workspaces/${workspaceId}/agent-models`
     ) {
       await route.fulfill({ body: "{}", headers, status: 404 });
       return;
@@ -166,7 +166,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
   };
 
   await installBrowserTestSession(page, session);
-  await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, handleTelegramRequest);
+  await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, handleTelegramRequest);
   await page.context().route("https://oauth.telegram.org/**", async (route) => {
     await route.fulfill({ body: "Telegram authorization", status: 200 });
   });
@@ -182,7 +182,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
   await expect(
     page.getByRole("button", { name: "Main Select a workspace" })
   ).toHaveCount(0);
-  await expect(page.getByText("Comma workspace", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Tilde workspace", { exact: true })).toHaveCount(0);
   await expect(page.locator('[data-provider-logo="telegram"]')).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("telegram-disconnected.png") });
 
@@ -226,7 +226,7 @@ test("connects the Comma-owned Telegram channel without exposing workspace selec
   await expect(page.locator('[data-slot="settings-row"]')).toHaveCount(4);
 
   // Reuse the connected fixture with full-length handles to exercise wrapping.
-  botUsername = "comma_connector_with_long_ab_bot";
+  botUsername = "tilde_connector_with_long_ab_bot";
   accountUsername = "telegram_account_with_32_letters";
   await page.getByRole("button", { name: "General", exact: true }).click();
   await page.getByRole("button", { name: "Channels", exact: true }).click();

@@ -1,5 +1,5 @@
 # Differential tests against the external oracle run only with
-# `--include signal_oracle` and COMMA_SIGNAL_ORACLE set.
+# `--include signal_oracle` and TILDE_SIGNAL_ORACLE set.
 ExUnit.start(exclude: [:signal_oracle], timeout: 180_000)
 
 # Development hosts and the default CI image link OpenSSL 3.0, without

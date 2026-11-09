@@ -4,10 +4,10 @@ import {
   taskActivityLabel,
   taskStatusBucketLabel,
   visibleTaskStatusBuckets,
-  type CommaLocale,
+  type TildeLocale,
   type VisibleTaskStatusBucket,
-} from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
+} from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
 import type { ReactNode } from "react";
 import {
   ArchiveIcon,
@@ -45,7 +45,7 @@ export type TaskSummaryViewModel = {
   activityStatus: string;
   id: string;
   lastMessage?: TaskWorkspaceMessage | undefined;
-  /** Where the Task was asked for: a chat provider key, or `comma` for the client. */
+  /** Where the Task was asked for: a chat provider key, or `tilde` for the client. */
   origin?: string | undefined;
   statusBucket: TaskStatusBucket;
   title: string;
@@ -82,7 +82,7 @@ export function TaskSummaryCard({
   progress?: string | undefined;
   task: TaskSummaryViewModel;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const followed = useTaskProgress(task.id);
 
   return (
@@ -119,7 +119,7 @@ export function taskStatusIcon(bucket: TaskStatusBucket) {
  */
 export function taskProgressLabel(
   task: TaskSummaryViewModel,
-  locale: CommaLocale
+  locale: TildeLocale
 ): string | undefined {
   if (task.statusBucket !== "in_progress") return undefined;
   // An idle activity still means running — the worker just has nothing new to
@@ -134,7 +134,7 @@ export function taskProgressLabel(
 
 function taskMeta(
   task: TaskSummaryViewModel,
-  locale: CommaLocale,
+  locale: TildeLocale,
   override: string | undefined
 ) {
   const label = taskProgressLabel(task, locale);
@@ -143,16 +143,16 @@ function taskMeta(
   const progress = override || label;
   return (
     <TaskCardMeta>
-      <TaskProgressText className="comma-shiny-text">{progress}</TaskProgressText>
+      <TaskProgressText className="tilde-shiny-text">{progress}</TaskProgressText>
     </TaskCardMeta>
   );
 }
 
-export function taskStatusLabel(bucket: TaskStatusBucket, locale: CommaLocale): string {
+export function taskStatusLabel(bucket: TaskStatusBucket, locale: TildeLocale): string {
   return taskStatusBucketLabel(bucket, locale);
 }
 
-export function taskUpdatedAtLabel(timestamp: number, locale: CommaLocale): string {
+export function taskUpdatedAtLabel(timestamp: number, locale: TildeLocale): string {
   if (!timestamp) {
     return messages.tasks_updated_recently(undefined, { locale });
   }

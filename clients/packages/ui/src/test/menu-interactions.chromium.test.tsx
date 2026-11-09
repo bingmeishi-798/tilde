@@ -1,7 +1,7 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import {
   Menu,
   MenuItem,
@@ -9,16 +9,16 @@ import {
   MenuSeparator,
   MenuTrigger,
   SubmenuTrigger,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import {
   SelectionActionBar,
   type SelectionActionBarAnchor,
   type SelectionActionBarDirection,
-} from "@comma/ui/components/selection-action-bar";
-import { TaskListItem } from "@comma/ui/components/TaskListItem";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { TrashCanIcon } from "@comma/ui/components/icons";
-import "@comma/test-utils/browser-commands";
+} from "@tilde/ui/components/selection-action-bar";
+import { TaskListItem } from "@tilde/ui/components/TaskListItem";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { TrashCanIcon } from "@tilde/ui/components/icons";
+import "@tilde/test-utils/browser-commands";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -632,7 +632,7 @@ describe("menu, tooltip and selection components in the browser", () => {
     const travel = () =>
       Number.parseFloat(
         getComputedStyle(query('[data-slot="selection-action-bar"]')!).getPropertyValue(
-          "--comma-selection-action-bar-travel"
+          "--tilde-selection-action-bar-travel"
         )
       );
 

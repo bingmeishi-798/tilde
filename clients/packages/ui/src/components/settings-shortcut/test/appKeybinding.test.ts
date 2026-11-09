@@ -16,17 +16,17 @@ import {
 describe("appKeybinding", () => {
   it("formats chord and sequence bindings for macOS tooltips and settings", () => {
     const pin = chordKeybinding("KeyP", { alt: true, meta: true });
-    const commaAssistant = sequenceKeybinding("KeyG", "KeyC");
+    const tildeAssistant = sequenceKeybinding("KeyG", "KeyC");
 
     expect(appKeybindingKeycaps(pin, "macos")).toEqual(["⌥", "⌘", "P"]);
     expect(formatAppKeybinding(pin, "macos")).toBe("⌥⌘P");
     expect(formatAppKeybindingAria(pin, "macos")).toBe("Option + Command + P");
     expect(appKeybindingKeycapCount(pin)).toBe(3);
 
-    expect(appKeybindingKeycaps(commaAssistant, "macos")).toEqual(["G", "C"]);
-    expect(formatAppKeybinding(commaAssistant, "macos")).toBe("G C");
-    expect(formatAppKeybindingAria(commaAssistant, "macos")).toBe("G then C");
-    expect(appKeybindingKeycapCount(commaAssistant)).toBe(2);
+    expect(appKeybindingKeycaps(tildeAssistant, "macos")).toEqual(["G", "C"]);
+    expect(formatAppKeybinding(tildeAssistant, "macos")).toBe("G C");
+    expect(formatAppKeybindingAria(tildeAssistant, "macos")).toBe("G then C");
+    expect(appKeybindingKeycapCount(tildeAssistant)).toBe(2);
   });
 
   it("uses readable non-macOS modifier labels", () => {
@@ -67,12 +67,12 @@ describe("appKeybinding", () => {
   });
 
   it("matches chord strokes and round-trips storage", () => {
-    const settings = chordKeybinding("Comma", { meta: true });
+    const settings = chordKeybinding("Tilde", { meta: true });
     expect(settings.kind).toBe("chord");
     if (settings.kind !== "chord") return;
     expect(
       matchesAppKeyStroke(settings.stroke, {
-        code: "Comma",
+        code: "Tilde",
         altKey: false,
         ctrlKey: false,
         metaKey: true,

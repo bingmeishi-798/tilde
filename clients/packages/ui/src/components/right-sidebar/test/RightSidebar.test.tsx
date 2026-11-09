@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { act, useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import {
   RightSidebar,
   RightSidebarToolbarButton,
 } from "../RightSidebar";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const tabs = [
   { id: "chat", label: "Chat", panelId: "chat-panel" },
@@ -38,17 +38,17 @@ describe("RightSidebar", () => {
     ).toBeInTheDocument();
     const chatTab = screen.getByRole("tab", { name: "Chat" });
     expect(chatTab).toHaveAttribute("aria-selected", "true");
-    expect(chatTab).toHaveClass("comma-right-sidebar-tab-selected");
+    expect(chatTab).toHaveClass("tilde-right-sidebar-tab-selected");
     expect(screen.getByRole("tabpanel", { name: "Chat panel" })).toBeVisible();
 
     const browserTab = screen.getByRole("tab", { name: "Browser" });
     expect(browserTab).toHaveClass("bg-transparent", "text-quaternary");
-    expect(browserTab).not.toHaveClass("comma-right-sidebar-tab-selected");
+    expect(browserTab).not.toHaveClass("tilde-right-sidebar-tab-selected");
     fireEvent.click(browserTab);
 
     expect(browserTab).toHaveAttribute("aria-selected", "true");
-    expect(browserTab).toHaveClass("comma-right-sidebar-tab-selected");
-    expect(chatTab).not.toHaveClass("comma-right-sidebar-tab-selected");
+    expect(browserTab).toHaveClass("tilde-right-sidebar-tab-selected");
+    expect(chatTab).not.toHaveClass("tilde-right-sidebar-tab-selected");
     expect(screen.getByRole("tabpanel", { name: "Browser panel" })).toBeVisible();
 
     fireEvent.keyDown(browserTab, { key: "ArrowLeft" });
@@ -80,11 +80,11 @@ describe("RightSidebar", () => {
     fireEvent.pointerDown(handle, { button: 0, clientX: 600, pointerId: 1 });
     fireEvent.pointerMove(window, { clientX: 680, pointerId: 1 });
     fireEvent.pointerUp(window, { pointerId: 1 });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "520px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "520px" });
     fireEvent.keyDown(handle, { key: "ArrowRight" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "536px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "536px" });
     fireEvent.keyDown(handle, { key: "ArrowLeft" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "520px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "520px" });
   });
 
   it("previews drag geometry without committing shared width until release", async () => {
@@ -122,11 +122,11 @@ describe("RightSidebar", () => {
     const handle = screen.getByRole("separator", { name: "Resize chat sidebar" });
     fireEvent.pointerDown(handle, { button: 0, clientX: 600, pointerId: 1 });
     fireEvent.pointerMove(window, { clientX: 650, pointerId: 1 });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "540px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "540px" });
     fireEvent.pointerMove(window, { clientX: 900, pointerId: 1 });
     fireEvent.pointerMove(window, { clientX: 890, pointerId: 1 });
     fireEvent.pointerUp(window, { pointerId: 1 });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "700px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "700px" });
   });
 
   it("resizes from its left edge with pointer and keyboard controls", () => {
@@ -137,8 +137,8 @@ describe("RightSidebar", () => {
       name: "Resize chat sidebar",
     });
     expect(sidebar).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
-      "--comma-right-sidebar-rendered-width": `min(${RIGHT_SIDEBAR_DEFAULT_WIDTH}px, calc(100vw - var(--comma-window-inset, 0px) - var(--comma-window-inset, 0px)))`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
+      "--tilde-right-sidebar-rendered-width": `min(${RIGHT_SIDEBAR_DEFAULT_WIDTH}px, calc(100vw - var(--tilde-window-inset, 0px) - var(--tilde-window-inset, 0px)))`,
     });
 
     fireEvent.pointerDown(resizeHandle, {
@@ -148,37 +148,37 @@ describe("RightSidebar", () => {
     });
     expect(sidebar).toHaveAttribute("data-resizing", "true");
     expect(
-      document.querySelector(".comma-chat-sidebar-resize-cursor-overlay")
+      document.querySelector(".tilde-chat-sidebar-resize-cursor-overlay")
     ).not.toBeNull();
 
     fireEvent.pointerMove(window, { clientX: 400, pointerId: 2 });
     expect(sidebar).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
     });
     fireEvent.pointerMove(window, { clientX: 520, pointerId: 1 });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "520px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "520px" });
 
     fireEvent.pointerUp(window, { pointerId: 2 });
     expect(sidebar).toHaveAttribute("data-resizing", "true");
     fireEvent.lostPointerCapture(resizeHandle, { pointerId: 1 });
     expect(sidebar).toHaveAttribute("data-resizing", "false");
     expect(
-      document.querySelector(".comma-chat-sidebar-resize-cursor-overlay")
+      document.querySelector(".tilde-chat-sidebar-resize-cursor-overlay")
     ).toBeNull();
 
     fireEvent.keyDown(resizeHandle, { key: "ArrowRight" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "504px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "504px" });
     fireEvent.keyDown(resizeHandle, { key: "Home" });
     expect(sidebar).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_MIN_WIDTH}px`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_MIN_WIDTH}px`,
     });
     fireEvent.keyDown(resizeHandle, { key: "End" });
     expect(sidebar).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_MAX_WIDTH}px`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_MAX_WIDTH}px`,
     });
     fireEvent.doubleClick(resizeHandle);
     expect(sidebar).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_DEFAULT_WIDTH}px`,
     });
   });
 
@@ -187,7 +187,7 @@ describe("RightSidebar", () => {
       <RightSidebarHarness resizeEdge="right" resizeHandleAppearance="invisible" />
     );
     const handle = screen.getByRole("separator", { name: "Resize chat sidebar" });
-    expect(handle).not.toHaveClass("comma-chat-sidebar-resize-handle");
+    expect(handle).not.toHaveClass("tilde-chat-sidebar-resize-handle");
     fireEvent.pointerEnter(handle, {
       pointerType: "mouse",
       clientX: 640,
@@ -197,7 +197,7 @@ describe("RightSidebar", () => {
       vi.advanceTimersByTime(500);
     });
     expect(
-      screen.queryByTestId("comma-chat-sidebar-resize-tooltip")
+      screen.queryByTestId("tilde-chat-sidebar-resize-tooltip")
     ).not.toBeInTheDocument();
     fireEvent.keyDown(handle, { key: "ArrowRight" });
     expect(handle).toHaveAttribute(
@@ -215,7 +215,7 @@ describe("RightSidebar", () => {
     expect(resizeHandle).toHaveStyle({ left: "-12px" });
     expect(resizeHandle).toHaveAccessibleDescription("Drag to resize");
     expect(resizeHandle).not.toHaveAttribute("title");
-    expect(resizeHandle).toHaveClass("comma-chat-sidebar-resize-handle", "w-4");
+    expect(resizeHandle).toHaveClass("tilde-chat-sidebar-resize-handle", "w-4");
 
     fireEvent.pointerEnter(resizeHandle, {
       clientX: 640,
@@ -223,14 +223,14 @@ describe("RightSidebar", () => {
       pointerType: "mouse",
     });
     expect(
-      screen.queryByTestId("comma-chat-sidebar-resize-tooltip")
+      screen.queryByTestId("tilde-chat-sidebar-resize-tooltip")
     ).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(300);
     });
 
-    const tooltip = screen.getByTestId("comma-chat-sidebar-resize-tooltip");
+    const tooltip = screen.getByTestId("tilde-chat-sidebar-resize-tooltip");
     expect(tooltip).toHaveTextContent("Drag to resize");
     expect(tooltip).toHaveAttribute("aria-hidden", "true");
 
@@ -241,10 +241,10 @@ describe("RightSidebar", () => {
       pointerType: "mouse",
     });
     expect(
-      screen.queryByTestId("comma-chat-sidebar-resize-tooltip")
+      screen.queryByTestId("tilde-chat-sidebar-resize-tooltip")
     ).not.toBeInTheDocument();
     expect(
-      document.querySelector(".comma-chat-sidebar-resize-cursor-overlay")
+      document.querySelector(".tilde-chat-sidebar-resize-cursor-overlay")
     ).not.toBeNull();
   });
 
@@ -265,7 +265,7 @@ describe("RightSidebar", () => {
     });
 
     expect(
-      screen.queryByTestId("comma-chat-sidebar-resize-tooltip")
+      screen.queryByTestId("tilde-chat-sidebar-resize-tooltip")
     ).not.toBeInTheDocument();
   });
 
@@ -283,12 +283,12 @@ describe("RightSidebar", () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-    expect(screen.getByTestId("comma-chat-sidebar-resize-tooltip")).toBeVisible();
+    expect(screen.getByTestId("tilde-chat-sidebar-resize-tooltip")).toBeVisible();
 
     view.rerender(renderRightSidebarForTooltipLifecycle(false));
 
     expect(
-      screen.queryByTestId("comma-chat-sidebar-resize-tooltip")
+      screen.queryByTestId("tilde-chat-sidebar-resize-tooltip")
     ).not.toBeInTheDocument();
   });
 
@@ -322,7 +322,7 @@ describe("RightSidebar", () => {
     fireEvent.transitionEnd(sidebarElement, { propertyName: "width" });
     expect(handleExitComplete).not.toHaveBeenCalled();
     fireEvent.transitionEnd(
-      sidebarElement.querySelector(".comma-chat-sidebar-surface")!,
+      sidebarElement.querySelector(".tilde-chat-sidebar-surface")!,
       { propertyName: "transform" }
     );
     expect(handleExitComplete).toHaveBeenCalledOnce();
@@ -350,7 +350,7 @@ describe("RightSidebar", () => {
       screen.getByRole("separator", { name: "Resize chat sidebar" })
     ).toHaveAttribute("aria-valuenow", String(RIGHT_SIDEBAR_MAX_WIDTH));
     expect(screen.getByTestId("right-sidebar")).toHaveStyle({
-      "--comma-chat-sidebar-width": `${RIGHT_SIDEBAR_MAX_WIDTH}px`,
+      "--tilde-chat-sidebar-width": `${RIGHT_SIDEBAR_MAX_WIDTH}px`,
     });
 
     view.rerender(<RightSidebar {...props} open={false} />);
@@ -558,7 +558,7 @@ describe("RightSidebar", () => {
     const view = render(sidebar(true));
     const surface = screen
       .getByTestId("right-sidebar")
-      .querySelector<HTMLElement>(".comma-chat-sidebar-surface")!;
+      .querySelector<HTMLElement>(".tilde-chat-sidebar-surface")!;
     surface.style.transitionProperty = "transform";
     surface.style.transitionDuration = "150ms";
     surface.style.transitionDelay = "0ms";

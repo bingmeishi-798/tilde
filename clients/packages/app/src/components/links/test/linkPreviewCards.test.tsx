@@ -1,7 +1,7 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { render, screen } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { render, screen } from "@tilde/test-utils/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CommaRecommendationLinkPreview } from "@comma/core/api-schemas";
+import type { TildeRecommendationLinkPreview } from "@tilde/core/api-schemas";
 import {
   isPrivateMailLink,
   LinkPreviewCard,
@@ -10,7 +10,7 @@ import {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 
 // Card times are relative within the local day only; pin "now" to a local
@@ -21,11 +21,11 @@ const pinNoon = () =>
 const slackMessagePreview = {
   author: { avatarUrl: null, name: "Dana Wu" },
   channel: { id: "C01234567", name: "eng-core" },
-  href: "https://comma-local.slack.com/archives/C01234567/p1786900000000000",
+  href: "https://tilde-local.slack.com/archives/C01234567/p1786900000000000",
   kind: "slack_message",
   postedAt: new Date(2026, 7, 22, 10).getTime(),
   text: "Deploy is green — canary at 2% and holding. Rollout continues after lunch.",
-} satisfies CommaRecommendationLinkPreview;
+} satisfies TildeRecommendationLinkPreview;
 
 const driveFilePreview = {
   fileKind: "spreadsheet",
@@ -35,7 +35,7 @@ const driveFilePreview = {
   owner: { avatarUrl: null, name: "alex" },
   size: 48_128,
   title: "Launch metrics",
-} satisfies CommaRecommendationLinkPreview;
+} satisfies TildeRecommendationLinkPreview;
 
 describe("LinkPreviewCard", () => {
   it("renders an Outlook event start as a localized time, not Graph's raw string", () => {
@@ -77,14 +77,14 @@ describe("LinkPreviewCard", () => {
     expect(card).toHaveTextContent("#eng-core");
     expect(card).toHaveTextContent("2h ago");
     expect(
-      card.querySelector(".comma-recommendation-link-card-excerpt")
+      card.querySelector(".tilde-recommendation-link-card-excerpt")
     ).toHaveTextContent("Deploy is green — canary at 2% and holding.");
-    const author = card.querySelector(".comma-recommendation-link-card-person");
+    const author = card.querySelector(".tilde-recommendation-link-card-person");
     expect(author).toHaveTextContent("Dana Wu");
     expect(author).toHaveAttribute("title", "From: Dana Wu");
     expect(card.querySelector('svg[data-provider-logo="slack"]')).not.toBeNull();
     // No workflow state to pill for a message.
-    expect(card.querySelector(".comma-recommendation-link-card-state")).toBeNull();
+    expect(card.querySelector(".tilde-recommendation-link-card-state")).toBeNull();
   });
 
   it("falls back to the channel id and drops the author row when Slack shares neither", () => {
@@ -101,7 +101,7 @@ describe("LinkPreviewCard", () => {
 
     const card = screen.getByTestId("recommendation-link-card");
     expect(card).toHaveTextContent("#C01234567");
-    expect(card.querySelector(".comma-recommendation-link-card-person")).toBeNull();
+    expect(card.querySelector(".tilde-recommendation-link-card-person")).toBeNull();
     expect(card.querySelector("time")).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe("LinkPreviewCard", () => {
     expect(card).toHaveTextContent("Spreadsheet");
     expect(card).toHaveTextContent("3h ago");
     expect(card).toHaveTextContent("Launch metrics");
-    const owner = card.querySelector(".comma-recommendation-link-card-person");
+    const owner = card.querySelector(".tilde-recommendation-link-card-person");
     expect(owner).toHaveTextContent("alex");
     expect(owner).toHaveAttribute("title", "Owner: alex");
     expect(card.querySelector('svg[data-provider-logo="google-drive"]')).not.toBeNull();
@@ -128,16 +128,16 @@ describe("LinkPreviewCard", () => {
 
 describe("providerFromHref", () => {
   it("names the provider for every rich link host and nothing else", () => {
-    expect(providerFromHref("https://github.com/AFK-surf/Comma/pull/845")).toEqual({
+    expect(providerFromHref("https://github.com/AFK-surf/Tilde/pull/845")).toEqual({
       appId: "github",
       appName: "GitHub",
     });
-    expect(providerFromHref("https://linear.app/comma/issue/COMMA-143")).toEqual({
+    expect(providerFromHref("https://linear.app/tilde/issue/TILDE-143")).toEqual({
       appId: "linear",
       appName: "Linear",
     });
     expect(
-      providerFromHref("https://www.notion.so/comma/Q3-plan-4b8e7d0d9f1a4ed89d6b")
+      providerFromHref("https://www.notion.so/tilde/Q3-plan-4b8e7d0d9f1a4ed89d6b")
     ).toEqual({ appId: "notion", appName: "Notion" });
     expect(
       providerFromHref("https://calendar.google.com/calendar/u/0/r/eventedit/ZXZ0")
@@ -148,7 +148,7 @@ describe("providerFromHref", () => {
     });
     expect(
       providerFromHref(
-        "https://comma-local.slack.com/archives/C01234567/p1786900000000000"
+        "https://tilde-local.slack.com/archives/C01234567/p1786900000000000"
       )
     ).toEqual({ appId: "slack", appName: "Slack" });
     expect(
@@ -160,7 +160,7 @@ describe("providerFromHref", () => {
     });
 
     expect(providerFromHref("https://example.com/pull/845")).toBeUndefined();
-    expect(providerFromHref("https://www.google.com/search?q=comma")).toBeUndefined();
+    expect(providerFromHref("https://www.google.com/search?q=tilde")).toBeUndefined();
     expect(providerFromHref("not a url")).toBeUndefined();
   });
 });
@@ -172,11 +172,11 @@ describe("isPrivateMailLink", () => {
     );
     expect(isPrivateMailLink("https://mail.google.com/mail/#all/198f2ab4")).toBe(true);
     expect(
-      isPrivateMailLink("https://github.com/AFK-surf/Comma/pull/845", {
+      isPrivateMailLink("https://github.com/AFK-surf/Tilde/pull/845", {
         appId: "github",
       })
     ).toBe(false);
-    expect(isPrivateMailLink("https://github.com/AFK-surf/Comma/pull/845")).toBe(false);
+    expect(isPrivateMailLink("https://github.com/AFK-surf/Tilde/pull/845")).toBe(false);
     expect(isPrivateMailLink("not a url")).toBe(false);
   });
 });

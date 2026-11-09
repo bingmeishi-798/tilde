@@ -10,8 +10,8 @@ theorem resident_log_refinement {framing : CodecFraming} {versions : VersionByte
     {observations events : List Term} {staged : PendingRevision.Cursor} {etag : ByteArray}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (admission : AdmissionTrace
       (CommandDriver.resident (some captured.cursor.pack) (a "start")
@@ -44,8 +44,8 @@ theorem resident_input_refinement {framing : CodecFraming} {versions : VersionBy
     {captured : CapturedRevision} {entry born checkpoint outcome : Term} {source etag : ByteArray}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (episode : InputEpisode captured.cursor entry born checkpoint)
     (reply : episode.result = .tuple [a "ok", .binary etag, outcome])
@@ -79,8 +79,8 @@ theorem resident_duplicate_refinement {framing : CodecFraming} {versions : Versi
     {source : ByteArray} {entry born checkpoint saved confirmed args : Term} {observations : List Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (sourceValue : RoundQuery.atomFirst entry "source_message_id" = .binary source)
     (admission : AdmissionTrace

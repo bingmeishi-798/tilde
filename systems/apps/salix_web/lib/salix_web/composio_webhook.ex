@@ -111,7 +111,7 @@ defmodule SalixWeb.ComposioWebhook do
 
   defp route(conn, _), do: reply(conn, 422, %{error: "expected_v3_trigger_event"})
 
-  # Comma's member source item pool reads the named account again through its
+  # Tilde's member source item pool reads the named account again through its
   # official API. It gets the trigger and account, never the event data.
   defp signal(group, metadata) do
     case SystemsRuntime.get_env(:salix_web, :composio_signal_mod) do

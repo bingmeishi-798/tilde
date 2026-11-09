@@ -1,6 +1,6 @@
-import type { CallFn } from "@comma/core-client";
-import type { ChatAttachment } from "@comma/core/chat";
-import { isGroupImagePreviewPath } from "@comma/core/chat";
+import type { CallFn } from "@tilde/core-client";
+import type { ChatAttachment } from "@tilde/core/chat";
+import { isGroupImagePreviewPath } from "@tilde/core/chat";
 import { readFileBlob } from "../../../../../runtime-files/fileSources";
 import type { ThreadFileSource } from "../../threadContexts";
 

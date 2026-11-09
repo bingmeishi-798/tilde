@@ -12,7 +12,7 @@ import {
 } from "../../test-support/session-gate";
 
 const credential = {
-  audience: "https://api-a.comma.example",
+  audience: "https://api-a.tilde.example",
   email: "user@example.com",
   expiresAtEpochSeconds: 1_900_000_000,
   sessionId: "session-a",
@@ -52,7 +52,7 @@ describe("MainCredentialGate", () => {
     expect(
       gate.acquireProductCredential({
         ...expectation(1),
-        expectedAudience: "https://api-b.comma.example",
+        expectedAudience: "https://api-b.tilde.example",
       })
     ).toBeNull();
     expect(
@@ -137,12 +137,12 @@ describe("MainCredentialGate", () => {
 
   it("opens no lease for a credential of another audience or session than the lease names", () => {
     const gate = createGate();
-    acceptVerified(gate, { ...credential, audience: "https://api-b.comma.example" });
+    acceptVerified(gate, { ...credential, audience: "https://api-b.tilde.example" });
     expect(gate.acquireProductCredential(expectation(1))).toBeNull();
     expect(
       gate.acquireProductCredential({
         ...expectation(1),
-        expectedAudience: "https://api-b.comma.example",
+        expectedAudience: "https://api-b.tilde.example",
       })
     ).toBeNull();
     const snapshot = gate.getSnapshot();

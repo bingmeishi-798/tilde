@@ -1,9 +1,9 @@
 defmodule SalixSignal.CallSignalingTest do
-  # Two Comma accounts on one host call each other: each account's
+  # Two Tilde accounts on one host call each other: each account's
   # CallSignaling process sends its call messages to the other through a
   # test transport, and the media connections run ICE over real UDP sockets.
   # The callee is the carrier of a real SalixVoice call with the fake model.
-  # This proves Comma's two roles agree with each other and follow the CRS-12
+  # This proves Tilde's two roles agree with each other and follow the CRS-12
   # wire rules; it is not interoperability evidence (test levels 6 and 7).
   use SystemsClock.Case, async: false
 
@@ -14,9 +14,9 @@ defmodule SalixSignal.CallSignalingTest do
 
   @pg SalixVoice.PG
   @alice "00000000-0000-4000-8000-000000000001"
-  @comma "00000000-0000-4000-8000-000000000002"
+  @tilde "00000000-0000-4000-8000-000000000002"
   @alice_device 3
-  @comma_device 1
+  @tilde_device 1
 
   setup do
     S3.delete(Keys.ctl_system_voice())
@@ -49,7 +49,7 @@ defmodule SalixSignal.CallSignalingTest do
 
     keys = %{
       @alice => SystemsRuntime.Proc.random_bytes(32),
-      @comma => <<5>> <> SystemsRuntime.Proc.random_bytes(32)
+      @tilde => <<5>> <> SystemsRuntime.Proc.random_bytes(32)
     }
 
     {:ok, peers} = Agent.start_link(fn -> %{} end)
@@ -58,27 +58,27 @@ defmodule SalixSignal.CallSignalingTest do
 
   test "an incoming call rings, connects, is accepted in-band and ends with a hangup", ctx do
     alice = start_account(ctx, @alice, @alice_device, admit: fn _info, _conn -> :ok end)
-    comma = start_account(ctx, @comma, @comma_device, admit: &admit_voice_call/2)
+    tilde = start_account(ctx, @tilde, @tilde_device, admit: &admit_voice_call/2)
 
-    {:ok, _call, call_id} = CallSignaling.call(alice, @comma)
+    {:ok, _call, call_id} = CallSignaling.call(alice, @tilde)
 
     # The caller broadcasts one urgent offer (CRS-12 sections 6 and 7.1).
     assert_receive {:sent, @alice, {:offer, %{call_id: ^call_id, media_type: :audio}}, nil, true}
 
     # The callee answers and sends ICE updates targeted at the offering
     # device (CRS-12 section 7.2).
-    assert_receive {:sent, @comma, {:answer, %{call_id: ^call_id, parameters: params}},
+    assert_receive {:sent, @tilde, {:answer, %{call_id: ^call_id, parameters: params}},
                     @alice_device, false}
 
     assert params.encode_video_codecs == [:vp8] and params.decode_video_codecs == [:vp8]
-    assert_receive {:sent, @comma, {:ice, ^call_id, [_ | _]}, @alice_device, false}
+    assert_receive {:sent, @tilde, {:ice, ^call_id, [_ | _]}, @alice_device, false}
 
     # ICE connects, the voice call is admitted, the callee accepts in-band,
     # and the caller tells the other callee devices with hangup type 1.
     assert_receive {:fake_model, model, {:started, _opts}}
     Fake.emit(model, {:started, "session_1"})
 
-    assert_receive {:sent, @alice, {:hangup, ^call_id, :accepted_elsewhere, @comma_device}, nil,
+    assert_receive {:sent, @alice, {:hangup, ^call_id, :accepted_elsewhere, @tilde_device}, nil,
                     true}
 
     # The callee reports its status after it sends the accept, so the caller's
@@ -86,7 +86,7 @@ defmodule SalixSignal.CallSignalingTest do
     assert eventually(fn ->
              match?(
                [%{role: :callee, connected_device: @alice_device, connected_and_accepted: true}],
-               CallSignaling.calls(comma)
+               CallSignaling.calls(tilde)
              )
            end)
 
@@ -99,25 +99,25 @@ defmodule SalixSignal.CallSignalingTest do
     assert_receive {:sent, @alice, {:hangup, ^call_id, :normal, nil}, nil, true}
     assert_receive {:DOWN, ^ref, :process, _, :normal}
     assert_receive {:fake_model, ^model, :close}
-    assert eventually(fn -> CallSignaling.calls(comma) == [] end)
-    refute_received {:sent, @comma, {:hangup, _, _, _}, _, _}
+    assert eventually(fn -> CallSignaling.calls(tilde) == [] end)
+    refute_received {:sent, @tilde, {:hangup, _, _, _}, _, _}
   end
 
   test "a caller that may not call gets hangup type 4, and the caller propagates it", ctx do
     alice = start_account(ctx, @alice, @alice_device, admit: fn _info, _conn -> :ok end)
 
-    _comma =
-      start_account(ctx, @comma, @comma_device, incoming_call: fn _info -> :needs_permission end)
+    _tilde =
+      start_account(ctx, @tilde, @tilde_device, incoming_call: fn _info -> :needs_permission end)
 
-    {:ok, _call, call_id} = CallSignaling.call(alice, @comma)
+    {:ok, _call, call_id} = CallSignaling.call(alice, @tilde)
 
-    assert_receive {:sent, @comma, {:hangup, ^call_id, :needs_permission, nil}, nil, true}
+    assert_receive {:sent, @tilde, {:hangup, ^call_id, :needs_permission, nil}, nil, true}
 
-    assert_receive {:sent, @alice, {:hangup, ^call_id, :needs_permission, @comma_device}, nil,
+    assert_receive {:sent, @alice, {:hangup, ^call_id, :needs_permission, @tilde_device}, nil,
                     true}
 
     assert eventually(fn -> CallSignaling.calls(alice) == [] end)
-    refute_received {:sent, @comma, {:answer, _}, _, _}
+    refute_received {:sent, @tilde, {:answer, _}, _, _}
   end
 
   describe "glare (CRS-12 section 8)" do

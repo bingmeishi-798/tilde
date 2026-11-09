@@ -57,7 +57,7 @@ function bundle(): Buffer {
 }
 
 async function appRoutes(_: IncomingMessage, url: URL, res: ServerResponse) {
-  if (url.pathname === `/v1/comma/apps/${app.id}/open`) {
+  if (url.pathname === `/v1/tilde/apps/${app.id}/open`) {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
@@ -107,8 +107,8 @@ test("a Task's app card shows the app at its preview size and opens it beside th
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     await page.goto(
       `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -161,7 +161,7 @@ test("a Task's app card keeps its running app across a page switch", async ({
   let opens = 0;
   const stub = await startChatSmokeStub({
     extraRoutes: (req, url, res) => {
-      if (url.pathname === `/v1/comma/apps/${app.id}/open`) opens += 1;
+      if (url.pathname === `/v1/tilde/apps/${app.id}/open`) opens += 1;
       return appRoutes(req, url, res);
     },
     taskTranscript: [
@@ -187,8 +187,8 @@ test("a Task's app card keeps its running app across a page switch", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     const taskRoute = `#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`;
     await page.goto(`/${taskRoute}`);
@@ -264,12 +264,12 @@ test("a Task's app card in Home's right panel opens the app in that panel", asyn
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     await composer
       .getByRole("textbox", { name: "AI prompt" })
       .fill("Build a habit app");
@@ -298,7 +298,7 @@ test("a Task's card for a deleted app shows that the app is unavailable", async 
 }) => {
   const stub = await startChatSmokeStub({
     extraRoutes: async (_, url, res) => {
-      if (url.pathname !== `/v1/comma/apps/${app.id}/open`) return false;
+      if (url.pathname !== `/v1/tilde/apps/${app.id}/open`) return false;
       res.writeHead(404, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: { code: "not_found", message: "Not found" } }));
       return true;
@@ -326,8 +326,8 @@ test("a Task's card for a deleted app shows that the app is unavailable", async 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     await page.goto(
       `/#/inbox/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`

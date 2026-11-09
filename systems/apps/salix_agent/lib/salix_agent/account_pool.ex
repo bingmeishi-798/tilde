@@ -524,7 +524,8 @@ defmodule SalixAgent.AccountPool do
   @wire %{
     "anthropic" => "anthropic_messages",
     "chat_completions" => "openai_completions",
-    "responses" => "openai_responses"
+    "responses" => "openai_responses",
+    "audio_transcriptions" => "openai_audio_transcriptions"
   }
 
   defp source_value(tenant, attrs) do
@@ -710,7 +711,8 @@ defmodule SalixAgent.AccountPool do
         {"anthropic_messages", "bearer"},
         {"anthropic_messages", "api_key"},
         {"openai_completions", "bearer"},
-        {"openai_responses", "bearer"}
+        {"openai_responses", "bearer"},
+        {"openai_audio_transcriptions", "bearer"}
       ]
 
     if is_binary(endpoint) and byte_size(endpoint) <= 2048 and not control?(endpoint) and
@@ -1355,7 +1357,7 @@ defmodule SalixAgent.AccountPool do
   end
 
   # Only the Tenant's own Profiles serve a catalog model; the platform pays
-  # only for the Comma model, never for a model the member chose.
+  # only for the Tilde model, never for a model the member chose.
   defp catalog_attempts(tenant, base, model, config) do
     with {:ok, keys} <-
            if(config["allow_paid"] == true, do: Store.usable_api_keys(tenant), else: {:ok, []}) do
@@ -1899,11 +1901,20 @@ defmodule SalixAgent.AccountPool do
     end
   end
 
-  # OpenCode Go refuses a request without an `x-opencode-session` id (HTTP 400
-  # `MissingSessionID`): one per Session keeps its requests on one routing and
-  # prompt-cache lane. Without a Session, the Profile's own id.
-  defp put_source_headers(opts, %{"source" => "opencode-go"} = record, session),
-    do: Map.put(opts, "default_headers", %{"x-opencode-session" => session || record["id"]})
+  # OpenCode Go and OpenCode-style custom gateways refuse a request without an
+  # `x-opencode-session` id (HTTP 400 `MissingSessionID`): one per Session
+  # keeps its requests on one routing and prompt-cache lane. Without a
+  # Session, the Profile's own id. An official provider ignores the header.
+  defp put_source_headers(opts, %{"source" => source} = record, session)
+       when source in ["opencode-go", "custom"] do
+    headers = Map.get(opts, "default_headers") || %{}
+
+    Map.put(
+      opts,
+      "default_headers",
+      Map.put(headers, "x-opencode-session", session || record["id"])
+    )
+  end
 
   defp put_source_headers(opts, _record, _session), do: opts
 

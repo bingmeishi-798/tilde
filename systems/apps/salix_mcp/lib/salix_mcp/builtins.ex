@@ -19,7 +19,7 @@ defmodule SalixMCP.Builtins do
   @lark_mcp_id "mcp1_0000000000000000010"
   @mac_apps_mcp_id "mcp1_0000000000000000011"
 
-  @doc "The Mac apps MCP served by the Comma desktop app (see SalixMCP.Connection client_mcp)."
+  @doc "The Mac apps MCP served by the Tilde desktop app (see SalixMCP.Connection client_mcp)."
   def mac_apps_mcp_id, do: @mac_apps_mcp_id
 
   def child_spec(opts) do
@@ -77,18 +77,18 @@ defmodule SalixMCP.Builtins do
         "tenant_id" => "",
         "name" => "Mac apps",
         "description" =>
-          "Calendar, Reminders, Contacts, Messages, Mail, Notes, Music, Maps, system controls and on-device image recognition on the user's own Mac, served by the Comma desktop app.",
+          "Calendar, Reminders, Contacts, Messages, Mail, Notes, Music, Maps, system controls and on-device image recognition on the user's own Mac, served by the Tilde desktop app.",
         "server_metadata" => %{
           "name" => "Mac apps",
           "description" =>
-            "The Comma desktop app's MCP server for the Mac's own apps. Each app is on only when the user turns it on in Comma on that Mac.",
+            "The Tilde desktop app's MCP server for the Mac's own apps. Each app is on only when the user turns it on in Tilde on that Mac.",
           "remotes" => [
             %{
               # Not an HTTP endpoint: the device's Connector forwards each message
               # to the desktop app with `client_mcp` (SalixMCP.Connection).
               "target_ref" => "client:mac-apps",
-              "transport" => "comma-client",
-              "url" => "comma-client://mac-apps",
+              "transport" => "tilde-client",
+              "url" => "tilde-client://mac-apps",
               "headers_schema" => %{}
             }
           ]
@@ -97,7 +97,7 @@ defmodule SalixMCP.Builtins do
         "recommended_placement" => "device",
         "supported_placements" => ["device"],
         "declared_capabilities" => %{"tools" => true},
-        "environment_requirements" => %{"device" => ["comma_desktop_macos"]},
+        "environment_requirements" => %{"device" => ["tilde_desktop_macos"]},
         "trust" => %{"source" => "system_builtin"},
         "created_by" => "system"
       },

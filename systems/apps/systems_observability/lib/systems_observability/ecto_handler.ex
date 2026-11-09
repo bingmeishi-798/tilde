@@ -7,11 +7,11 @@ defmodule SystemsObservability.EctoHandler do
   @events [
     [:bridge_for_teams, :repo, :query],
     [:billing_core, :repo, :query],
-    [:comma, :repo, :query],
+    [:tilde, :repo, :query],
     [:salix_store, :repo, :query]
   ]
 
-  @span_name "comma.db.query"
+  @span_name "tilde.db.query"
 
   def start_link(_opts), do: SystemsRuntime.Server.start_link(__MODULE__, [], name: __MODULE__)
 
@@ -50,7 +50,7 @@ defmodule SystemsObservability.EctoHandler do
         |> Map.put(:duration, measurements[:total_time] || measurements[:query_time] || 0)
         |> Map.put_new(:queue_time, 0)
 
-      SystemsRuntime.Telemetry.execute([:comma_system, :db, :query], measurements, normalized)
+      SystemsRuntime.Telemetry.execute([:tilde_system, :db, :query], measurements, normalized)
       record_span(measurements, normalized)
     rescue
       _exception -> handler_failure()
@@ -61,7 +61,7 @@ defmodule SystemsObservability.EctoHandler do
 
   defp identity([:bridge_for_teams | _]), do: {"bridge_for_teams", "bft"}
   defp identity([:billing_core | _]), do: {"billing", "billing"}
-  defp identity([:comma | _]), do: {"comma_product", "comma"}
+  defp identity([:tilde | _]), do: {"tilde_product", "tilde"}
   defp identity([:salix_store | _]), do: {"salix", "salix"}
 
   defp operation(%{source: "schema_migrations"}), do: "transaction"

@@ -25,7 +25,7 @@ defmodule SalixIM.Migrations.ConversationDeliveryParticipantFields do
           | {:error, term()}
   def run do
     with {:ok, stats} <- migrate_pages(nil, zero_stats()) do
-      CommaLog.log("migrate_conversation_delivery_participant_fields", stats)
+      TildeLog.log("migrate_conversation_delivery_participant_fields", stats)
 
       if stats.failed == 0,
         do: {:ok, stats},

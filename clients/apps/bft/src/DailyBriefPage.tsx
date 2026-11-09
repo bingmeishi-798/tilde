@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { InputField } from "@comma/ui/components/input";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { InputField } from "@tilde/ui/components/input";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useState } from "react";
 import type { BftDailyBrief, BftDailyBriefMember, BftDailyBriefSync } from "./api";
 import { calendarDays } from "./dailyBriefCalendar";

@@ -1,7 +1,7 @@
 // What the chats' people hear about while no client of theirs runs (admin/notify.rs and the station process's
 // notify.rs, docs/notifications.md): noticed from the store's changes as they come, worked out by the readers
 // (src/read/notices.ts), gathered over a second and posted to the control plane (still.fail cloud's
-// `/v1/stations/notify`, Comma's `/v1/comma/stations/notify`: ControlPlane.notify), signed with the station's key, which
+// `/v1/stations/notify`, Tilde's `/v1/tilde/stations/notify`: ControlPlane.notify), signed with the station's key, which
 // pushes them to people's devices. Only what happens from now on is noticed. A batch that cannot be
 // sent is dropped; an older cloud (404) has no pushes.
 import { Clock, Effect, Exit, FiberSet, Scope } from "effect";

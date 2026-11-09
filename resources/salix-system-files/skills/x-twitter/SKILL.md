@@ -10,7 +10,7 @@ Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 Use `mcp.list` with `kind: "tools"` and `binding_alias: "x"` for X API tools.
 Inspect and call the required tool. Keep queries and result counts bounded.
-Comma App accepts App-only Bearer Tokens only. BFT/Salix reuse Group OAuth and refresh its token.
+Tilde App accepts App-only Bearer Tokens only. BFT/Salix reuse Group OAuth and refresh its token.
 Alias `x` takes priority, then the only X account. For multiple accounts, ask the user to name one `x`.
 BFT/Salix use App-only tokens only without OAuth.
 Follow shared MCP setup with the built-in X definition, alias `x`, and placement `server`.
@@ -35,7 +35,7 @@ device. Add `--cookies-from-browser chrome` for protected or sensitive media.
 
 ## Replies, threads, search, and posting
 
-For browser access, use the Comma in-app browser at `https://x.com` with the user's login.
+For browser access, use the Tilde in-app browser at `https://x.com` with the user's login.
 X often challenges datacenter logins. Read page text and scroll for replies.
 Use the browser when no MCP tool supports the action. Reuse OAuth before requesting credentials.
 Posts, replies, DMs, likes, and deletes are public or permanent.

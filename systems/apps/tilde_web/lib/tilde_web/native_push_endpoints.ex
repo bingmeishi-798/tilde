@@ -1,0 +1,54 @@
+defmodule TildeWeb.NativePushEndpoints do
+  @moduledoc false
+  import Plug.Conn
+
+  def register(conn, kind) do
+    with %{tilde_user: user, tilde_session: session} <- conn.assigns,
+         {:ok, result} <- Tilde.Notifications.register(user, session, kind, conn.body_params) do
+      json(conn, 200, result)
+    else
+      {:error, :push_unavailable} -> json(conn, 503, %{error: "push_unavailable"})
+      {:error, :forbidden} -> json(conn, 403, %{error: "forbidden"})
+      {:error, :not_found} -> json(conn, 404, %{error: "not_found"})
+      {:error, _} -> json(conn, 422, %{error: "invalid_push_registration"})
+      _ -> json(conn, 401, %{error: "unauthorized"})
+    end
+  end
+
+  def unregister_device(conn) do
+    with %{tilde_session: session} <- conn.assigns,
+         :ok <- Tilde.Notifications.unregister_device(session) do
+      send_resp(conn, 204, "")
+    else
+      {:error, :forbidden} -> json(conn, 403, %{error: "forbidden"})
+      _ -> json(conn, 401, %{error: "unauthorized"})
+    end
+  end
+
+  def unregister(conn, id) do
+    conn = fetch_query_params(conn)
+    reason = conn.query_params["reason"]
+
+    with %{tilde_session: session} <- conn.assigns,
+         true <-
+           reason in [
+             nil,
+             "dismissed",
+             "expired",
+             "finished",
+             "stopped",
+             "disabled",
+             "authority_changed"
+           ],
+         :ok <- Tilde.Notifications.unregister(session, id, reason) do
+      send_resp(conn, 204, "")
+    else
+      false -> json(conn, 422, %{error: "invalid_notification_reason"})
+      _ -> json(conn, 404, %{error: "not_found"})
+    end
+  end
+
+  defp json(conn, status, body),
+    do:
+      conn |> put_resp_content_type("application/json") |> send_resp(status, Jason.encode!(body))
+end

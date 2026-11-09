@@ -9,36 +9,36 @@ defmodule AlertRouter.Catalog do
   runbooks, or route destinations.
   """
 
-  @github_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @grafana_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @im_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @salix_agent_runtime_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @deployment_failure_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @station_task_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/salix/tasks-background-execution.md"
-  @cloud_vm_canary_runbook "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
-  @cloud_vm_runbook "https://github.com/AFK-surf/Comma/blob/main/.codex/skills/cf-vm-ops/SKILL.md"
+  @github_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @grafana_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @im_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @salix_agent_runtime_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @deployment_failure_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @station_task_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/salix/tasks-background-execution.md"
+  @cloud_vm_canary_runbook "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
+  @cloud_vm_runbook "https://github.com/AFK-surf/Tilde/blob/main/.codex/skills/cf-vm-ops/SKILL.md"
 
   @catalog %{
-    ["gcp_monitoring", "comma_alerting", "gke_oom_kill"] => %{
+    ["gcp_monitoring", "tilde_alerting", "gke_oom_kill"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "gke",
       family: "capacity",
       summary: "GKE 集群发生 OOM kill",
       impact: "集群中至少一个进程被内核因内存不足终止；受影响的工作负载仍需定位。",
       firing_latest: "kernel-monitor 已报告 OOMKilling；Pod 自动重启或 Ready 不抵消该事件。",
       evidence_values: %{"threshold" => ">= 1 个 OOM 事件", "duration" => "单次事件"},
-      runbook: "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
+      runbook: "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
     },
-    ["gcp_monitoring", "comma_alerting", "telegram_delivery_failure"] => %{
+    ["gcp_monitoring", "tilde_alerting", "telegram_delivery_failure"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "telegram",
       family: "availability",
       summary: "Telegram 同阶段重复失败",
@@ -48,59 +48,59 @@ defmodule AlertRouter.Catalog do
         "threshold" => ">= 3 次失败 / 10 分钟 / 同阶段",
         "duration" => "5 分钟"
       },
-      runbook: "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
+      runbook: "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
     },
-    ["posthog", "comma_client_critical_issue"] => %{
+    ["posthog", "tilde_client_critical_issue"] => %{
       source: "posthog",
       source_accounts: :configured_posthog,
       environments: ~w(staging production),
       priority: "P2",
-      team: "comma",
-      service: "comma_client",
+      team: "tilde",
+      service: "tilde_client",
       family: "availability",
-      summary: "Comma 客户端发生致命渲染错误",
+      summary: "Tilde 客户端发生致命渲染错误",
       impact: "至少一个客户端界面无法继续渲染；影响范围需在 PostHog 中确认。",
       firing_latest: "PostHog 报告严重渲染错误 issue 新建或重新出现。",
       evidence_values: %{"threshold" => ">= 1 个严重错误 issue", "duration" => "单次 issue occurrence"},
-      runbook: "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
+      runbook: "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
     },
-    ["posthog", "comma_client_login_unavailable"] => %{
+    ["posthog", "tilde_client_login_unavailable"] => %{
       source: "posthog",
       source_accounts: :configured_posthog,
       environments: ~w(staging production),
       priority: "P1",
-      team: "comma",
-      service: "comma_client",
+      team: "tilde",
+      service: "tilde_client",
       family: "availability",
-      summary: "Comma Google 登录失败",
+      summary: "Tilde Google 登录失败",
       impact: "至少一次 Google 登录因基础设施或协议错误失败；影响范围需在 PostHog 中确认。",
       firing_latest: "PostHog 报告登录不可用 issue 新建或重新出现。",
       evidence_values: %{"threshold" => ">= 1 个登录不可用 issue", "duration" => "单次 issue occurrence"},
-      runbook: "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
+      runbook: "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
     },
-    ["github_actions", "AFK-surf/Comma", "staging_deployment_failure"] => %{
+    ["github_actions", "AFK-surf/Tilde", "staging_deployment_failure"] => %{
       source: "github_actions",
-      source_accounts: ["AFK-surf/Comma"],
+      source_accounts: ["AFK-surf/Tilde"],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
-      service: "comma_release",
+      team: "tilde",
+      service: "tilde_release",
       family: "deployment",
-      summary: "Comma staging 部署失败",
+      summary: "Tilde staging 部署失败",
       impact: "本次 staging 发布没有正常完成；旧版本可能仍在服务。",
-      firing_latest: "GitHub 已报告 Comma Deployment 以失败或取消结束。",
+      firing_latest: "GitHub 已报告 Tilde Deployment 以失败或取消结束。",
       evidence_values: %{
         "threshold" => ">= 1 次失败终态",
         "duration" => "单次 workflow run"
       },
       runbook: @deployment_failure_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "task_worker_dependency_failed"] => %{
+    ["gcp_monitoring", "tilde_alerting", "task_worker_dependency_failed"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging, :production],
       environments: ~w(staging production),
       priority: "P1",
-      team: "comma",
+      team: "tilde",
       service: "salix_agent",
       family: "availability",
       summary: "Task Worker 依赖失败",
@@ -113,12 +113,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @salix_agent_runtime_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "station_task_stalled"] => %{
+    ["gcp_monitoring", "tilde_alerting", "station_task_stalled"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "salix_im",
       family: "availability",
       summary: "Cloud VM Task 委派无人应答",
@@ -133,12 +133,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @station_task_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "station_task_canary_stalled"] => %{
+    ["gcp_monitoring", "tilde_alerting", "station_task_canary_stalled"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "salix_im",
       family: "availability",
       summary: "Cloud VM canary 任务委派无人应答",
@@ -153,12 +153,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @cloud_vm_canary_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "station_task_canary_silent"] => %{
+    ["gcp_monitoring", "tilde_alerting", "station_task_canary_silent"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "salix_im",
       family: "availability",
       summary: "Cloud VM canary 两小时无回帖",
@@ -171,12 +171,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @cloud_vm_canary_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "cloud_vm_container_lost"] => %{
+    ["gcp_monitoring", "tilde_alerting", "cloud_vm_container_lost"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "cloud_vm",
       family: "availability",
       summary: "Cloud VM Container 自行停止，磁盘丢失",
@@ -191,12 +191,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @cloud_vm_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "cloud_vm_wake_slow"] => %{
+    ["gcp_monitoring", "tilde_alerting", "cloud_vm_wake_slow"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "cloud_vm",
       family: "availability",
       summary: "Cloud VM 唤醒过慢或反复失败",
@@ -209,12 +209,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @cloud_vm_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "cloud_vm_stuck_state"] => %{
+    ["gcp_monitoring", "tilde_alerting", "cloud_vm_stuck_state"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "cloud_vm",
       family: "availability",
       summary: "Cloud VM 记录卡在过渡状态超过一小时",
@@ -228,12 +228,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @cloud_vm_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "router_request_stalled"] => %{
+    ["gcp_monitoring", "tilde_alerting", "router_request_stalled"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P1",
-      team: "comma",
+      team: "tilde",
       service: "salix_agent",
       family: "availability",
       summary: "Router user requests are not starting",
@@ -243,14 +243,14 @@ defmodule AlertRouter.Catalog do
         "threshold" => "pending > 0; oldest > 300s; no new start >= 300s",
         "duration" => "No additional hold"
       },
-      runbook: "https://github.com/AFK-surf/Comma/blob/main/docs/observability.md"
+      runbook: "https://github.com/AFK-surf/Tilde/blob/main/docs/observability.md"
     },
-    ["gcp_monitoring", "comma_alerting", "im_ingress_5xx"] => %{
+    ["gcp_monitoring", "tilde_alerting", "im_ingress_5xx"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging, :production],
       environments: ~w(staging production),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "im_ingress",
       family: "availability",
       summary: "IM 入口失败率",
@@ -263,12 +263,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @im_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "bft_login_uptime"] => %{
+    ["gcp_monitoring", "tilde_alerting", "bft_login_uptime"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging, :production],
       environments: ~w(staging production),
       priority: "P1",
-      team: "comma",
+      team: "tilde",
       service: "bft",
       family: "availability",
       summary: "BFT 登录页无法访问",
@@ -277,12 +277,12 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => ">= 3 个区域中的 2 个", "duration" => "60 秒"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_alerting", "salix_public_uptime"] => %{
+    ["gcp_monitoring", "tilde_alerting", "salix_public_uptime"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging, :production],
       environments: ~w(staging production),
       priority: "P1",
-      team: "comma",
+      team: "tilde",
       service: "salix",
       family: "availability",
       summary: "Salix 公网健康检查失败",
@@ -291,54 +291,54 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => ">= 3 个区域中的 2 个", "duration" => "60 秒"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "workload_unavailable"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "workload_unavailable"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging, :production],
       environments: ~w(staging production),
       priority: "P1",
-      team: "comma",
-      service: "comma_runtime",
+      team: "tilde",
+      service: "tilde_runtime",
       family: "availability",
-      summary: "Comma 工作负载不可用",
-      impact: "Comma 核心用户路径可能不可用。",
+      summary: "Tilde 工作负载不可用",
+      impact: "Tilde 核心用户路径可能不可用。",
       firing_latest: "最新的期望副本数或就绪副本数低于 1。",
       evidence_values: %{"threshold" => "< 1 个副本", "duration" => "90 秒"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "workload_degraded"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "workload_degraded"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
-      service: "comma_runtime",
+      team: "tilde",
+      service: "tilde_runtime",
       family: "capacity",
-      summary: "Comma 工作负载降级",
+      summary: "Tilde 工作负载降级",
       impact: "可用容量下降，延迟可能升高。",
-      firing_latest: "仍有部分 Comma 期望副本不可用，但至少有一个副本已就绪。",
+      firing_latest: "仍有部分 Tilde 期望副本不可用，但至少有一个副本已就绪。",
       evidence_values: %{"threshold" => "0 < 就绪副本 < 期望副本", "duration" => "5 分钟"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "workload_signal_missing"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "workload_signal_missing"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
-      service: "comma_runtime",
+      team: "tilde",
+      service: "tilde_runtime",
       family: "observability",
-      summary: "Comma 工作负载信号缺失",
+      summary: "Tilde 工作负载信号缺失",
       impact: "当前无法判断工作负载健康状态；仅凭此信号不能确认服务中断。",
       firing_latest: "新鲜度窗口内缺少期望副本数或就绪副本数。",
       evidence_values: %{"threshold" => "缺少新鲜数据", "duration" => "4 分钟"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "pipeline_collector_unavailable"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "pipeline_collector_unavailable"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "otel_collector",
       family: "data_pipeline",
       summary: "遥测采集器不可用",
@@ -347,12 +347,12 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => "< 2 个目标", "duration" => "2 分钟"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "pipeline_export_failure"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "pipeline_export_failure"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "otel_collector",
       family: "data_pipeline",
       summary: "遥测导出失败",
@@ -361,12 +361,12 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => "> 0 次失败", "duration" => "5 分钟窗口"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "pipeline_queue_full"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "pipeline_queue_full"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "otel_collector",
       family: "data_pipeline",
       summary: "遥测导出队列已满",
@@ -375,12 +375,12 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => ">= 100%", "duration" => "60 秒"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "pipeline_receiver_refused"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "pipeline_receiver_refused"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "otel_collector",
       family: "data_pipeline",
       summary: "遥测接收器拒绝 span",
@@ -389,12 +389,12 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => "> 0 个被拒绝", "duration" => "5 分钟窗口"},
       runbook: @github_runbook
     },
-    ["gcp_monitoring", "comma_rfc11", "pipeline_terminal_drop"] => %{
+    ["gcp_monitoring", "tilde_rfc11", "pipeline_terminal_drop"] => %{
       source: "gcp_monitoring",
       source_accounts: [:staging],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "otel_collector",
       family: "data_pipeline",
       summary: "遥测数据已丢弃",
@@ -403,13 +403,13 @@ defmodule AlertRouter.Catalog do
       evidence_values: %{"threshold" => "> 0 次终态丢弃", "duration" => "单次事件"},
       runbook: @github_runbook
     },
-    ["grafana", "comma_grafana:stg_llm_logical_error"] => %{
+    ["grafana", "tilde_grafana:stg_llm_logical_error"] => %{
       source: "grafana",
       source_accounts: ["https://afksurf.grafana.net"],
       environments: ~w(staging),
       observed_format: :ratio_percent,
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "llm",
       family: "availability",
       summary: "LLM 最终请求错误率",
@@ -422,13 +422,13 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @grafana_runbook
     },
-    ["grafana", "comma_grafana:stg_llm_ttft"] => %{
+    ["grafana", "tilde_grafana:stg_llm_ttft"] => %{
       source: "grafana",
       source_accounts: ["https://afksurf.grafana.net"],
       environments: ~w(staging),
       observed_format: :seconds,
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "llm",
       family: "capacity",
       summary: "LLM 首 Token 延迟",
@@ -444,12 +444,12 @@ defmodule AlertRouter.Catalog do
     # Meeting reliability. These are counts of a rare event, not ratios, so
     # they keep the default :raw observed format and carry no sample-count
     # gate: one occurrence is already worth a look.
-    ["grafana", "comma_grafana:stg_meeting_runtime_lost"] => %{
+    ["grafana", "tilde_grafana:stg_meeting_runtime_lost"] => %{
       source: "grafana",
       source_accounts: ["https://afksurf.grafana.net"],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "meetings",
       family: "availability",
       summary: "会议因运行时失联被判记录不完整",
@@ -461,12 +461,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @grafana_runbook
     },
-    ["grafana", "comma_grafana:stg_meeting_stuck_nonterminal"] => %{
+    ["grafana", "tilde_grafana:stg_meeting_stuck_nonterminal"] => %{
       source: "grafana",
       source_accounts: ["https://afksurf.grafana.net"],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "meetings",
       family: "availability",
       summary: "会议卡在非终态且没有时间锚点",
@@ -478,12 +478,12 @@ defmodule AlertRouter.Catalog do
       },
       runbook: @grafana_runbook
     },
-    ["grafana", "comma_grafana:stg_meeting_delivery_error"] => %{
+    ["grafana", "tilde_grafana:stg_meeting_delivery_error"] => %{
       source: "grafana",
       source_accounts: ["https://afksurf.grafana.net"],
       environments: ~w(staging),
       priority: "P2",
-      team: "comma",
+      team: "tilde",
       service: "meetings",
       family: "availability",
       summary: "会议总结投递持续报错",
@@ -597,8 +597,8 @@ defmodule AlertRouter.Catalog do
 
   defp dashboard_url("grafana", _source_account), do: nil
 
-  defp dashboard_url("github_actions", "AFK-surf/Comma") do
-    "https://github.com/AFK-surf/Comma/actions/workflows/comma-deployment.yml"
+  defp dashboard_url("github_actions", "AFK-surf/Tilde") do
+    "https://github.com/AFK-surf/Tilde/actions/workflows/tilde-deployment.yml"
   end
 
   defp validate_links(links, source, source_account) do
@@ -617,7 +617,7 @@ defmodule AlertRouter.Catalog do
            host: "github.com",
            port: port,
            userinfo: nil,
-           path: "/AFK-surf/Comma/blob/" <> suffix,
+           path: "/AFK-surf/Tilde/blob/" <> suffix,
            query: nil,
            fragment: nil
          },
@@ -656,14 +656,14 @@ defmodule AlertRouter.Catalog do
       is_nil(uri.fragment)
   end
 
-  defp reviewed_link?(key, uri, "github_actions", "AFK-surf/Comma")
+  defp reviewed_link?(key, uri, "github_actions", "AFK-surf/Tilde")
        when key in ["incident", "dashboard"] do
     expected_path? =
       case {key, uri.path} do
-        {"incident", "/AFK-surf/Comma/actions/runs/" <> run_id} ->
+        {"incident", "/AFK-surf/Tilde/actions/runs/" <> run_id} ->
           run_id != "" and String.match?(run_id, ~r/^\d+$/)
 
-        {"dashboard", "/AFK-surf/Comma/actions/workflows/comma-deployment.yml"} ->
+        {"dashboard", "/AFK-surf/Tilde/actions/workflows/tilde-deployment.yml"} ->
           true
 
         _ ->

@@ -49,8 +49,8 @@ function sanitizedBody(method, body) {
 }
 
 export function createTelegramMockServer({
-  botToken = process.env.TELEGRAM_MOCK_BOT_TOKEN || "comma-local-dev-bot-token",
-  botUsername = process.env.TELEGRAM_MOCK_BOT_USERNAME || "CommaLocalBot",
+  botToken = process.env.TELEGRAM_MOCK_BOT_TOKEN || "tilde-local-dev-bot-token",
+  botUsername = process.env.TELEGRAM_MOCK_BOT_USERNAME || "TildeLocalBot",
   logPath = process.env.LOG_PATH,
 } = {}) {
   let messageId = 0;
@@ -131,7 +131,7 @@ export function createTelegramMockServer({
           result: {
             id: 9_900_001,
             is_bot: true,
-            first_name: "Comma Local",
+            first_name: "Tilde Local",
             username: botUsername,
           },
         });
@@ -218,6 +218,6 @@ if (isMainModule()) {
   const server = createTelegramMockServer();
 
   server.listen(port, "0.0.0.0", () => {
-    console.log(`Comma local Telegram mock listening on ${port}`);
+    console.log(`Tilde local Telegram mock listening on ${port}`);
   });
 }

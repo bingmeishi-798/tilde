@@ -1,42 +1,42 @@
 // Chat's requests (chat/api.ts) made by the core for one account: each through the host, which adds the session's
 // credential (Electron's Main) or cookie (the web); each answer read through its schema. A request the server refused
-// fails with a CommaApiError (its status and body); one that got no answer fails with a plain Error, which the
+// fails with a TildeApiError (its status and body); one that got no answer fails with a plain Error, which the
 // engine treats as the network. Interrupting one stops the request.
-import { CoreError, utf8 } from "@comma/core-kernel";
+import { CoreError, utf8 } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "../account.ts";
 import { REQUEST_TIMEOUT_MS, route } from "../api.ts";
 import {
-  commaConversationEventSchema,
-  commaConversationListEventSchema,
-  commaConversationSchema,
-  commaGroupFileSchema,
-  commaMessagePageSchema,
-  commaSkillSchema,
-  commaPageSchema,
-  commaTaskParticipantStatusesSchema,
-  commaWorkspaceBootstrapSchema,
-  commaWorkspaceSchema,
-} from "../comma/api-schemas.ts";
+  tildeConversationEventSchema,
+  tildeConversationListEventSchema,
+  tildeConversationSchema,
+  tildeGroupFileSchema,
+  tildeMessagePageSchema,
+  tildeSkillSchema,
+  tildePageSchema,
+  tildeTaskParticipantStatusesSchema,
+  tildeWorkspaceBootstrapSchema,
+  tildeWorkspaceSchema,
+} from "../tilde/api-schemas.ts";
 import type { Ctx } from "../ctx.ts";
 import { header } from "../host.ts";
 import { readEvents } from "../sse.ts";
-import { type ChatApi, CommaApiError, type CommaApiErrorBody } from "./api.ts";
+import { type ChatApi, TildeApiError, type TildeApiErrorBody } from "./api.ts";
 import type { ChatEnv } from "./env.ts";
 
 const conversationPath = (group: string, conversation: string) =>
-  route`/v1/comma/groups/${group}/conversations/${conversation}`;
+  route`/v1/tilde/groups/${group}/conversations/${conversation}`;
 
 /** The error the engine expects for a core error. */
 function asApiError(error: unknown): Error {
   if (error instanceof CoreError && error.status !== undefined)
-    return new CommaApiError(
+    return new TildeApiError(
       error.status,
       error.message,
       (typeof error.detail === "object" && error.detail !== null
         ? error.detail
-        : { error: error.code }) as CommaApiErrorBody
+        : { error: error.code }) as TildeApiErrorBody
     );
   return error instanceof Error ? error : new Error(String(error));
 }
@@ -108,25 +108,25 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
   return {
     // Each run asks again, with the account's credential as it is then.
     bootstrapWorkspace: Effect.suspend(() =>
-      json("POST", "/v1/comma/me/bootstrap", commaWorkspaceBootstrapSchema, {})
+      json("POST", "/v1/tilde/me/bootstrap", tildeWorkspaceBootstrapSchema, {})
     ),
     listWorkspaces: Effect.suspend(() =>
-      json("GET", "/v1/comma/workspaces", commaPageSchema(commaWorkspaceSchema)).pipe(
+      json("GET", "/v1/tilde/workspaces", tildePageSchema(tildeWorkspaceSchema)).pipe(
         Effect.map((page) => page.data)
       )
     ),
     ensureGroupChat: (groupId) =>
       json(
         "POST",
-        route`/v1/comma/groups/${groupId}/assistant-chat`,
-        commaConversationSchema,
+        route`/v1/tilde/groups/${groupId}/assistant-chat`,
+        tildeConversationSchema,
         {}
       ),
     acceptTaskReview: (groupId, conversationId, reviewVersion) =>
       json(
         "POST",
         `${conversationPath(groupId, conversationId)}/accept`,
-        commaConversationSchema,
+        tildeConversationSchema,
         {
           review_version: reviewVersion,
         }
@@ -135,7 +135,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
       json(
         "POST",
         `${conversationPath(groupId, conversationId)}/status`,
-        commaConversationSchema,
+        tildeConversationSchema,
         {
           status,
           expected_updated_at: expectedUpdatedAt,
@@ -145,7 +145,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
       json(
         "PUT",
         `${conversationPath(groupId, conversationId)}/run`,
-        commaConversationSchema,
+        tildeConversationSchema,
         {
           runs_on:
             run.runsOn.kind === "station"
@@ -179,7 +179,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
       return json(
         "GET",
         `${conversationPath(groupId, conversationId)}/messages?${params}`,
-        commaMessagePageSchema
+        tildeMessagePageSchema
       ).pipe(
         Effect.map((page) => ({
           messages: page.data,
@@ -195,7 +195,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
           .get(
             account,
             conversationPath(groupId, conversationId),
-            commaConversationSchema,
+            tildeConversationSchema,
             opts.etag
           )
           .pipe(
@@ -215,12 +215,12 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
     listWorkspaceSkills: (workspaceId) =>
       json(
         "GET",
-        route`/v1/comma/workspaces/${workspaceId}/skills`,
-        z.object({ data: z.array(commaSkillSchema) }).passthrough()
+        route`/v1/tilde/workspaces/${workspaceId}/skills`,
+        z.object({ data: z.array(tildeSkillSchema) }).passthrough()
       ).pipe(Effect.map((page) => page.data)),
     uploadGroupFile: (groupId, attrs) =>
       Effect.gen(function* () {
-        const boundary = `----comma-${env.uuid()}`;
+        const boundary = `----tilde-${env.uuid()}`;
         const file = new Uint8Array(
           yield* Effect.promise(() => attrs.data.arrayBuffer())
         );
@@ -236,13 +236,13 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
         body.set(tail, head.length + file.length);
         return yield* lift(
           ctx.api
-            .raw(account, "POST", route`/v1/comma/groups/${groupId}/files`, {
+            .raw(account, "POST", route`/v1/tilde/groups/${groupId}/files`, {
               headers: [["content-type", `multipart/form-data; boundary=${boundary}`]],
               body,
             })
             .pipe(
               Effect.flatMap((response) => {
-                const out = commaGroupFileSchema.safeParse(
+                const out = tildeGroupFileSchema.safeParse(
                   JSON.parse(new TextDecoder().decode(response.body))
                 );
                 return out.success
@@ -265,7 +265,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
                 .raw(
                   account,
                   "PUT",
-                  `${route`/v1/comma/groups/${groupId}/files`}?${new URLSearchParams({
+                  `${route`/v1/tilde/groups/${groupId}/files`}?${new URLSearchParams({
                     name: attrs.name,
                     size: String(attrs.size),
                   })}`,
@@ -279,7 +279,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
                 )
                 .pipe(
                   Effect.flatMap((response) => {
-                    const out = commaGroupFileSchema.safeParse(
+                    const out = tildeGroupFileSchema.safeParse(
                       JSON.parse(new TextDecoder().decode(response.body))
                     );
                     return out.success
@@ -298,17 +298,17 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
     storeConversationFile: (groupId, file) =>
       json(
         "POST",
-        route`/v1/comma/groups/${groupId}/conversations/${file.conversationId}/messages/${file.messageId}/attachments/${String(file.index)}/workspace-file`,
-        commaGroupFileSchema,
+        route`/v1/tilde/groups/${groupId}/conversations/${file.conversationId}/messages/${file.messageId}/attachments/${String(file.index)}/workspace-file`,
+        tildeGroupFileSchema,
         {}
       ),
     fetchGroupFile: (groupId, path) =>
       bytes(
         "GET",
-        `${route`/v1/comma/groups/${groupId}/files`}?${new URLSearchParams({ path })}`
+        `${route`/v1/tilde/groups/${groupId}/files`}?${new URLSearchParams({ path })}`
       ),
     fetchAgentBlob: (groupId, agentId, ref) =>
-      bytes("POST", route`/v1/comma/groups/${groupId}/agents/${agentId}/resources`, {
+      bytes("POST", route`/v1/tilde/groups/${groupId}/agents/${agentId}/resources`, {
         ref,
       }),
     sendMessage: (groupId, conversationId, attrs) => {
@@ -342,7 +342,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
       return json(
         "POST",
         `${conversationPath(groupId, conversationId)}/messages`,
-        commaConversationSchema,
+        tildeConversationSchema,
         {
           message,
           client_request_id: attrs.clientRequestId ?? env.uuid(),
@@ -358,7 +358,7 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
     streamConversationEvents: (groupId, conversationId, opts) =>
       stream(
         `${conversationPath(groupId, conversationId)}/events${wait(opts.waitMs)}`,
-        (value, name) => opts.onEvent(commaConversationEventSchema.parse(value), name)
+        (value, name) => opts.onEvent(tildeConversationEventSchema.parse(value), name)
       ),
     streamConversationListEvents: (groupId, opts) => {
       const query = new URLSearchParams();
@@ -366,15 +366,15 @@ export function createChatApi(ctx: Ctx, account: Account, env: ChatEnv): ChatApi
       if (opts.conversationId) query.set("conversation_id", opts.conversationId);
       const search = query.size ? `?${query}` : "";
       return stream(
-        route`/v1/comma/groups/${groupId}/conversations/events` + search,
+        route`/v1/tilde/groups/${groupId}/conversations/events` + search,
         (value, name) => {
           if (name === "task_participant_statuses") {
             opts.onParticipantStatuses?.(
-              commaTaskParticipantStatusesSchema.parse(value)
+              tildeTaskParticipantStatusesSchema.parse(value)
             );
             return;
           }
-          opts.onEvent(commaConversationListEventSchema.parse(value));
+          opts.onEvent(tildeConversationListEventSchema.parse(value));
         }
       );
     },

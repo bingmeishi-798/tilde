@@ -16,7 +16,7 @@ async function landed(page: Page) {
   const bubble = page
     .locator('[data-slot="chat-user-output"]')
     .last()
-    .locator(".comma-chat-user-bubble");
+    .locator(".tilde-chat-user-bubble");
   await expect(bubble).toBeVisible();
   await expect(bubble).not.toHaveAttribute("data-outgoing-presentation", /./);
 }
@@ -54,13 +54,13 @@ test("a send adds no keyframes and restyles no more than its own turn", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "send-style@comma.local",
-      token: "comma_sess_send_style",
+      email: "send-style@tilde.local",
+      token: "tilde_sess_send_style",
     });
     await page.goto("/");
     const composer = page
-      .getByTestId("comma-route-outlet")
-      .locator(".comma-chat-composer");
+      .getByTestId("tilde-route-outlet")
+      .locator(".tilde-chat-composer");
     const prompt = composer.getByRole("textbox", { name: "AI prompt" });
     const send = composer.getByRole("button", { name: /^Send/ });
     await expect(prompt).toBeVisible();

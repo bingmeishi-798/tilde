@@ -5,10 +5,10 @@
 // again.
 //
 // Bounds: one read in flight per Group; at most 128 Groups kept (the least recently shown go first, never one shown now).
-import type { Topic, Value, Watch } from "@comma/core-kernel";
+import type { Topic, Value, Watch } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
-import { taskPageSchema, taskSummarySchema } from "./comma/schemas.ts";
+import { taskPageSchema, taskSummarySchema } from "./tilde/schemas.ts";
 import type { MentionTask, ProductInboxListResult } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -110,7 +110,7 @@ export class MentionTasks {
         .request(
           account.value,
           "GET",
-          route`/v1/comma/groups/${group}/conversations`,
+          route`/v1/tilde/groups/${group}/conversations`,
           taskPageSchema(taskSummarySchema)
         )
         .pipe(Effect.result);

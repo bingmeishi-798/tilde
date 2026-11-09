@@ -47,7 +47,7 @@ defmodule BillingStripe.PriceSyncTest do
       end)
 
     assert value_product.name == "Test Value"
-    assert value_product_opts[:idempotency_key] == "billing:stripe:product:comma:test_value"
+    assert value_product_opts[:idempotency_key] == "billing:stripe:product:tilde:test_value"
 
     {:price, value_price, _opts} =
       Enum.find(calls, fn
@@ -70,7 +70,7 @@ defmodule BillingStripe.PriceSyncTest do
 
     assert {:ok, plan} =
              BillingCommerce.get_provider_plan(%{
-               surface: "comma",
+               surface: "tilde",
                provider: "stripe",
                provider_lookup_key: "test_value_v1"
              })
@@ -87,7 +87,7 @@ defmodule BillingStripe.PriceSyncTest do
       Agent.update(BillingStripe.TestAPI.Recorder, fn calls ->
         Enum.map(calls, fn
           {:price, params, opts} ->
-            {:price, Map.put(params, :metadata, %{comma_purchasable: enabled}), opts}
+            {:price, Map.put(params, :metadata, %{tilde_purchasable: enabled}), opts}
 
           call ->
             call
@@ -99,7 +99,7 @@ defmodule BillingStripe.PriceSyncTest do
 
       assert Enum.all?(
                synced.provider_prices,
-               &(&1.metadata["comma_purchasable"] == (enabled == "true"))
+               &(&1.metadata["tilde_purchasable"] == (enabled == "true"))
              )
 
       assert Enum.count(stripe_calls(), &match?({:price, _, _}, &1)) == 2
@@ -264,7 +264,7 @@ defmodule BillingStripe.PriceSyncTest do
                metadata: %{
                  package_code:
                    if(lookup_key == "test_value_v1", do: "test_value", else: "test_addon"),
-                 surface: "comma"
+                 surface: "tilde"
                }
              }
            }
@@ -358,7 +358,7 @@ defmodule BillingStripe.PriceSyncTest do
   defp package(code, name, description) do
     %{
       code: code,
-      surface: "comma",
+      surface: "tilde",
       name: name,
       status: "active",
       metadata: %{"description" => description}
@@ -370,7 +370,7 @@ defmodule BillingStripe.PriceSyncTest do
       package_code: package_code,
       name: name,
       version: "2026-06",
-      surface: "comma",
+      surface: "tilde",
       kind: kind,
       billing_period: billing_period,
       grant_credits: credits,

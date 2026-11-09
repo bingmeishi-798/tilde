@@ -46,9 +46,9 @@ defmodule SalixIM.Triage.Ledger do
     @opaque t :: %__MODULE__{run: map(), identity_revision_sha256: String.t()}
   end
 
-  @run_schema "comma.triage-run.v1"
+  @run_schema "tilde.triage-run.v1"
   @identity_read_tools ~w(web.read_pages triage.slack_read_permalink triage_run.get)
-  @identity_activity_schema "comma.triage-activity-index-entry.v1"
+  @identity_activity_schema "tilde.triage-activity-index-entry.v1"
   @identity_activity_scan_budget 2
   @max_activity_created_at 9_999_999_999_999
 
@@ -200,7 +200,7 @@ defmodule SalixIM.Triage.Ledger do
 
   # Frozen legacy writers keep their existing compatibility path. Identity v2
   # publication must arrive through RunFence's authorized projection value.
-  def persist(namespace, %{"schema" => "comma.triage-bucket-fence.v1"} = fence),
+  def persist(namespace, %{"schema" => "tilde.triage-bucket-fence.v1"} = fence),
     do: persist_fence(namespace, fence, [])
 
   def persist(_namespace, _fence), do: {:error, :invalid_authoritative_projection}
@@ -214,7 +214,7 @@ defmodule SalixIM.Triage.Ledger do
       ),
       do: prepare_fence_records(namespace, fence, correlations)
 
-  def prepare_authoritative(namespace, %{"schema" => "comma.triage-bucket-fence.v1"} = fence),
+  def prepare_authoritative(namespace, %{"schema" => "tilde.triage-bucket-fence.v1"} = fence),
     do: prepare_fence_records(namespace, fence, [])
 
   def prepare_authoritative(_namespace, _projection),
@@ -232,7 +232,7 @@ defmodule SalixIM.Triage.Ledger do
     project_derived(namespace, fence, correlations, run)
   end
 
-  def project_derived(namespace, %{"schema" => "comma.triage-bucket-fence.v1"} = fence, run)
+  def project_derived(namespace, %{"schema" => "tilde.triage-bucket-fence.v1"} = fence, run)
       when is_binary(namespace) and namespace != "" and is_map(run),
       do: project_derived(namespace, fence, [], run)
 
@@ -247,7 +247,7 @@ defmodule SalixIM.Triage.Ledger do
     do: projection_requirements(fence)
 
   def projection_requirements(%{"schema" => schema} = fence)
-      when schema in ["comma.triage-bucket-fence.v1", "comma.triage-bucket-fence.v2"] do
+      when schema in ["tilde.triage-bucket-fence.v1", "tilde.triage-bucket-fence.v2"] do
     {:ok,
      %{
        activity_required: identity_activity_required?(fence),
@@ -280,7 +280,7 @@ defmodule SalixIM.Triage.Ledger do
   end
 
   defp prepare_fence_records(namespace, fence, correlations) do
-    identity_diagnostic? = fence["schema"] == "comma.triage-bucket-fence.v2"
+    identity_diagnostic? = fence["schema"] == "tilde.triage-bucket-fence.v2"
     terminal = fence["terminal"]
     input = fence["input_snapshot"]
 
@@ -296,7 +296,7 @@ defmodule SalixIM.Triage.Ledger do
 
     input_receipt_refs =
       case input do
-        %{"schema" => "comma.triage-model-input.v3", "snapshot" => snapshot} ->
+        %{"schema" => "tilde.triage-model-input.v3", "snapshot" => snapshot} ->
           snapshot["receipt_refs"]
 
         _other ->
@@ -326,14 +326,14 @@ defmodule SalixIM.Triage.Ledger do
     with {:ok, run} <-
            maybe_put_committed_read_tool_observation(base_run, fence["identity_observation"]) do
       replay = %{
-        "schema" => "comma.triage-replay.v1",
+        "schema" => "tilde.triage-replay.v1",
         "run_id" => fence["run_id"],
         "ledger_ref" => ledger_ref,
         "run_sha256" => sha256(run)
       }
 
       obligation = %{
-        "schema" => "comma.triage-projection-obligation.v1",
+        "schema" => "tilde.triage-projection-obligation.v1",
         "run_id" => fence["run_id"],
         "correlations" => correlations,
         "activity_required" => identity_activity_required?(fence),
@@ -380,7 +380,7 @@ defmodule SalixIM.Triage.Ledger do
     {observation_id, created_at} = late_observation(observation)
 
     record = %{
-      "schema" => "comma.triage-late-result.v1",
+      "schema" => "tilde.triage-late-result.v1",
       "observation_id" => observation_id,
       "linked_run_id" => run_id,
       "authoritative" => false,
@@ -420,7 +420,7 @@ defmodule SalixIM.Triage.Ledger do
     do: ledger_ref in ["triage-record://" <> run_key, "s3://" <> run_key]
 
   defp identity_activity_required?(%{
-         "schema" => "comma.triage-bucket-fence.v2",
+         "schema" => "tilde.triage-bucket-fence.v2",
          "identity_observation" => %{"private_projection" => private_projection}
        })
        when is_map(private_projection),
@@ -441,13 +441,13 @@ defmodule SalixIM.Triage.Ledger do
          evaluator
        )
        when model_input_schema in [
-              "comma.triage-model-input.v1",
-              "comma.triage-model-input.v2",
-              "comma.triage-model-input.v3"
+              "tilde.triage-model-input.v1",
+              "tilde.triage-model-input.v2",
+              "tilde.triage-model-input.v3"
             ] do
     run =
       run
-      |> Map.put("schema", "comma.triage-run.v2")
+      |> Map.put("schema", "tilde.triage-run.v2")
       |> Map.put("canonical_snapshot_bytes", snapshot_bytes)
       |> Map.put("context_sha256", snapshot_sha256)
       |> Map.put("source_refs", source_refs)
@@ -455,14 +455,14 @@ defmodule SalixIM.Triage.Ledger do
       |> Map.put("source_refs_sha256", source_refs_sha256)
 
     case evaluator do
-      %{"schema" => "comma.triage-worker-assignment.v1"} = proof ->
+      %{"schema" => "tilde.triage-worker-assignment.v1"} = proof ->
         run |> Map.put("model_request_count", 0) |> maybe_put_review_artifact(proof)
 
       %{"schema" => schema} = proof
       when schema in [
-             "comma.triage-model-proof.v1",
-             "comma.triage-model-proof.v2",
-             "comma.triage-model-proof.v3"
+             "tilde.triage-model-proof.v1",
+             "tilde.triage-model-proof.v2",
+             "tilde.triage-model-proof.v3"
            ] ->
         run
         |> Map.put("provider", proof["provider"])
@@ -488,7 +488,7 @@ defmodule SalixIM.Triage.Ledger do
   defp enrich_native_run(run, _input, _evaluator), do: run
 
   defp maybe_put_read_tool_evidence(run, %{
-         "schema" => "comma.triage-model-proof.v2",
+         "schema" => "tilde.triage-model-proof.v2",
          "provider_payload_chain" => payload_chain,
          "tool_call_count" => 1,
          "tool_names" => [tool_name] = tool_names,
@@ -502,7 +502,7 @@ defmodule SalixIM.Triage.Ledger do
     |> Map.put("tool_receipts", tool_receipts)
   end
 
-  defp maybe_put_read_tool_evidence(run, %{"schema" => "comma.triage-model-proof.v3"} = proof) do
+  defp maybe_put_read_tool_evidence(run, %{"schema" => "tilde.triage-model-proof.v3"} = proof) do
     Map.merge(
       run,
       Map.take(
@@ -569,7 +569,7 @@ defmodule SalixIM.Triage.Ledger do
   defp maybe_persist_identity_activity_index(
          namespace,
          %{
-           "schema" => "comma.triage-bucket-fence.v2",
+           "schema" => "tilde.triage-bucket-fence.v2",
            "identity_observation" => %{"private_projection" => private_projection}
          },
          run
@@ -609,7 +609,7 @@ defmodule SalixIM.Triage.Ledger do
 
   defp maybe_persist_identity_activity_index(
          _namespace,
-         %{"schema" => "comma.triage-bucket-fence.v2"},
+         %{"schema" => "tilde.triage-bucket-fence.v2"},
          _run
        ),
        do: :ok
@@ -639,7 +639,7 @@ defmodule SalixIM.Triage.Ledger do
            ),
          true <- valid_sha256?(identity_revision_sha256) do
       identity_scope = %{
-        "schema" => "comma.triage-activity-scope.v1",
+        "schema" => "tilde.triage-activity-scope.v1",
         "tenant_id" => connect["tenant_id"],
         "group_id" => connect["group_id"],
         "project_id" => product["project_id"],

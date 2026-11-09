@@ -2,7 +2,7 @@ defmodule SalixStore.Repo.Migrations.RecordAgentVMMRevocationReason do
   @moduledoc """
   Record why an Agent VMM registration was revoked, in the transaction that
   revokes it: `authorization_expired` for the 7-day authorization deadline,
-  `revoked` for any explicit revocation. Comma Main reinstalls automatically
+  `revoked` for any explicit revocation. Tilde Main reinstalls automatically
   only after expiry (RFC 42 §3.4), so it must tell the two apart.
 
   No existing fact does: `status` is `revoked` for both, and comparing

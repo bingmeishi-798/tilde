@@ -1,10 +1,10 @@
 import {
   appPreferencesSchema,
-  commaClientSettingsSchema,
+  tildeClientSettingsSchema,
   defaultAppPreferences,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   withoutRetiredAppPreferences,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -24,8 +24,8 @@ export function recordElectronOnboardingCompleted(
   userIds: readonly string[]
 ) {
   updateElectronPreferences(userDataDir, (stored) => {
-    const clientSettings = commaClientSettingsSchema.parse(
-      stored.clientSettings ?? defaultCommaClientSettings
+    const clientSettings = tildeClientSettingsSchema.parse(
+      stored.clientSettings ?? defaultTildeClientSettings
     );
     return {
       ...stored,

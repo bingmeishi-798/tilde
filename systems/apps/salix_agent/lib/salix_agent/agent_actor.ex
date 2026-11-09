@@ -602,7 +602,7 @@ defmodule SalixAgent.AgentActor do
         {:error, reason}
 
       {:error, reason} ->
-        CommaLog.log("wake_targets_failed", %{
+        TildeLog.log("wake_targets_failed", %{
           agent_id: agent_id,
           targets: targets,
           reason: reason

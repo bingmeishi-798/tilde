@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   CircleCheckFilledIcon,
   CloudSimpleUploadIcon,
@@ -8,16 +8,20 @@ import {
   Folder1Icon,
   LoadingCircleIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
-import { registerToastObstructionTarget } from "@comma/ui/components/toast";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { uiClock } from "@comma/ui/clock";
+} from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
+import { registerToastObstructionTarget } from "@tilde/ui/components/toast";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { uiClock } from "@tilde/ui/clock";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ShellIconButtonControl } from "../ShellIconButton";
 import { panelTabButton } from "../panelTabButton";
 import { DriveFileName } from "./DriveFileName";
-import { driveFileTypeLabel, type DriveTransfer } from "./driveStore";
+import {
+  driveFileTypeLabel,
+  type DriveTransfer,
+  type DriveUploadProgress,
+} from "./driveStore";
 
 type DriveTransferDirection = DriveTransfer["direction"];
 
@@ -114,7 +118,7 @@ function DriveTransferRow({
   revealActionLabel: string | undefined;
   transfer: DriveTransfer;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <div
       className="flex w-full items-center gap-sm rounded-md border border-primary p-sm"
@@ -197,6 +201,7 @@ function DriveTransferPane({
   retryLabel,
   revealActionLabel,
   transfers,
+  uploadProgress,
 }: {
   direction: DriveTransferDirection;
   onRetry: (transfer: DriveTransfer) => void;
@@ -205,11 +210,15 @@ function DriveTransferPane({
   retryLabel: string;
   revealActionLabel: string | undefined;
   transfers: readonly DriveTransfer[];
+  uploadProgress?: DriveUploadProgress | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
+  const uploading =
+    uploadProgress !== undefined && uploadProgress.settled < uploadProgress.total;
+  const rows = uploading ? [] : transfers;
   return (
     <div ref={ref}>
-      {transfers.length === 0 ? (
+      {rows.length === 0 && !uploadProgress ? (
         <div className="flex h-[118px] w-full flex-col items-center justify-center gap-md">
           {direction === "upload" ? (
             <CloudSimpleUploadIcon aria-hidden className="size-5 text-quaternary" />
@@ -224,7 +233,41 @@ function DriveTransferPane({
         </div>
       ) : (
         <div className="flex w-full flex-col gap-md">
-          {transfers.map((transfer) => (
+          {uploadProgress ? (
+            <div
+              aria-label={messages.drive_upload_batch_title()}
+              aria-valuemax={uploading ? uploadProgress.total : undefined}
+              aria-valuenow={uploading ? uploadProgress.settled : undefined}
+              className="flex w-full items-center gap-sm rounded-md border border-primary p-sm"
+              role={uploading ? "progressbar" : undefined}
+            >
+              <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xs bg-quaternary">
+                {uploading ? (
+                  <LoadingCircleIcon
+                    aria-hidden
+                    className="size-7 animate-spin text-quaternary"
+                  />
+                ) : (
+                  <CloudSimpleUploadIcon
+                    aria-hidden
+                    className="size-5 text-quaternary"
+                  />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm text-primary">
+                  {messages.drive_upload_batch_title()}
+                </span>
+                <span className="text-sm text-quaternary">
+                  {messages.drive_upload_incomplete({
+                    uploaded: String(uploadProgress.uploaded),
+                    total: String(uploadProgress.total),
+                  })}
+                </span>
+              </span>
+            </div>
+          ) : null}
+          {rows.map((transfer) => (
             <DriveTransferRow
               key={transfer.id}
               onRetry={onRetry}
@@ -247,6 +290,7 @@ export function DriveTransferPanel({
   open,
   revealActionLabel,
   transfers,
+  uploadProgress,
 }: {
   onClose: () => void;
   onRetry: (transfer: DriveTransfer) => void;
@@ -255,15 +299,18 @@ export function DriveTransferPanel({
   open: boolean;
   revealActionLabel: string | undefined;
   transfers: readonly DriveTransfer[];
+  uploadProgress?: DriveUploadProgress | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const uploads = transfers.filter((transfer) => transfer.direction === "upload");
   const downloads = transfers.filter((transfer) => transfer.direction === "download");
   // Land on whichever side is actually moving when the panel opens. The panel
   // stays mounted through its exit animation, so this re-runs on every open
   // rather than only on mount.
   const movingTab = (): DriveTransferDirection =>
-    uploads.length === 0 && downloads.length > 0 ? "download" : "upload";
+    !uploadProgress && uploads.length === 0 && downloads.length > 0
+      ? "download"
+      : "upload";
   const [tab, setTab] = useState<DriveTransferDirection>(movingTab);
   const [lastOpen, setLastOpen] = useState(open);
   if (open !== lastOpen) {
@@ -290,7 +337,7 @@ export function DriveTransferPanel({
     const cancelFrame = uiClock.frame(() => setSettled(true));
     return () => cancelFrame();
   }, [open]);
-  // Reads the live obstruction through `--comma-toast-obstruction-right` set on
+  // Reads the live obstruction through `--tilde-toast-obstruction-right` set on
   // this element (see `toastObstruction`).
   const panelRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -306,8 +353,8 @@ export function DriveTransferPanel({
       className={cx(
         // Shares the toast stack's corner, so it also steps left of whatever
         // claims the window's right edge (the open right sidebar, a native
-        // browser view) via the same `--comma-toast-obstruction-right` channel.
-        "fixed right-[calc(var(--spacing-3xl)+var(--comma-toast-obstruction-right,0px))] bottom-3xl z-[9] flex w-toast-single max-w-[calc(100vw-var(--comma-toast-obstruction-right,0px)-var(--spacing-3xl)*2)] flex-col gap-xl rounded-xl border-[length:var(--border-width-0-5)] border-solid border-primary bg-popup-secondary p-xl shadow-md",
+        // browser view) via the same `--tilde-toast-obstruction-right` channel.
+        "fixed right-[calc(var(--spacing-3xl)+var(--tilde-toast-obstruction-right,0px))] bottom-3xl z-[9] flex w-toast-single max-w-[calc(100vw-var(--tilde-toast-obstruction-right,0px)-var(--spacing-3xl)*2)] flex-col gap-xl rounded-xl border-[length:var(--border-width-0-5)] border-solid border-primary bg-popup-secondary p-xl shadow-md",
         panelMotion
       )}
       data-open={open ? "true" : "false"}
@@ -325,8 +372,8 @@ export function DriveTransferPanel({
             type="button"
           >
             {messages.drive_transfers_upload_tab({
-              done: String(doneCount(uploads)),
-              total: String(uploads.length),
+              done: String(uploadProgress?.uploaded ?? doneCount(uploads)),
+              total: String(uploadProgress?.total ?? uploads.length),
             })}
           </button>
           <button
@@ -347,7 +394,7 @@ export function DriveTransferPanel({
           aria-label={messages.drive_transfers_close()}
           className="shrink-0"
           data-testid="drive-transfer-close"
-          icon={<XIcon className="comma-input-icon" />}
+          icon={<XIcon className="tilde-input-icon" />}
           onPress={onClose}
         />
       </div>
@@ -379,6 +426,7 @@ export function DriveTransferPanel({
             retryLabel={messages.drive_transfer_retry()}
             revealActionLabel={revealActionLabel}
             transfers={uploads}
+            uploadProgress={uploadProgress}
           />
         )}
       </div>
@@ -389,7 +437,7 @@ export function DriveTransferPanel({
       >
         {/* The scroller has to be the thing with the definite height: a
             `max-height` alone leaves the viewport as tall as its content, so
-            `.comma-scroll-area`'s own `overflow: hidden` clips the list instead
+            `.tilde-scroll-area`'s own `overflow: hidden` clips the list instead
             of letting it scroll. The animated wrapper carries the pixel
             height, this fills it, and the panes inside stay free to report
             their natural heights.
@@ -414,6 +462,7 @@ export function DriveTransferPanel({
               retryLabel={messages.drive_transfer_retry()}
               revealActionLabel={revealActionLabel}
               transfers={uploads}
+              uploadProgress={uploadProgress}
             />
           ) : (
             <DriveTransferPane

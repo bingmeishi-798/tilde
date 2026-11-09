@@ -357,7 +357,7 @@ defmodule SalixIM.TaskConversationInput do
   defp sandbox_place(attrs, _conversation_id), do: attrs
 
   defp session_branch(conversation_id) do
-    "comma/" <> (conversation_id |> String.replace(~r/[^A-Za-z0-9]/, "") |> String.slice(-10, 10))
+    "tilde/" <> (conversation_id |> String.replace(~r/[^A-Za-z0-9]/, "") |> String.slice(-10, 10))
   end
 
   @doc """

@@ -67,9 +67,9 @@ defmodule SalixAgent.GuestPolicyTest do
     assert TenantProfiles.dependency_limits()[ctx.tenant_id] == 16
 
     assert {:error, {:bad_request, _}} = create(ctx, "worker", guest_purpose)
-    assert {:error, {:bad_request, _}} = create(ctx, "router", "comma_workspace_router")
+    assert {:error, {:bad_request, _}} = create(ctx, "router", "tilde_workspace_router")
 
-    # Comma.GuestModeTest provisions an admitted guest Router end to end. Its
+    # Tilde.GuestModeTest provisions an admitted guest Router end to end. Its
     # Group's Cloud VM switch never turns on (SalixWeb.CloudVMTest).
   end
 

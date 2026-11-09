@@ -1,11 +1,11 @@
-import { Button } from "@comma/ui/components/Button";
+import { Button } from "@tilde/ui/components/Button";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
-import { InputField } from "@comma/ui/components/input";
+import { InputField } from "@tilde/ui/components/input";
 import { useId } from "react";
 import { AdminConfirmationDialog, AdminNotice, AdminRow } from "./adminUi";
 import { workspaceSignalForm, type WorkspaceSignalModel } from "./WorkspaceSignalModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** The Workspace's own Signal number (WorkspaceSignalModel.ts). */
 export function WorkspaceSignalSection({ model }: { model: WorkspaceSignalModel }) {

@@ -31,7 +31,7 @@ defmodule Salix.RemoteShellTLSTest do
     dir =
       Path.join(
         System.tmp_dir!(),
-        "comma-shell-tls-#{Base.encode16(SystemsRuntime.Proc.random_bytes(9))}"
+        "tilde-shell-tls-#{Base.encode16(SystemsRuntime.Proc.random_bytes(9))}"
       )
 
     File.mkdir_p!(dir)
@@ -56,7 +56,7 @@ defmodule Salix.RemoteShellTLSTest do
       "-days",
       "1",
       "-subj",
-      "/CN=Comma Test CA",
+      "/CN=Tilde Test CA",
       "-keyout",
       "ca.key",
       "-out",
@@ -119,7 +119,7 @@ defmodule Salix.RemoteShellTLSTest do
       base_url: "https://localhost:#{port}",
       org_slug: "org",
       network: "default",
-      space: "comma-drive",
+      space: "tilde-drive",
       token: "test-only-token"
     }
 

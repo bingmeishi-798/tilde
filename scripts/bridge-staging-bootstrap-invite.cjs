@@ -74,9 +74,9 @@ case BridgeForTeams.OrgCreationInvites.create_invite_code(attrs) do
         expires_at -> DateTime.to_iso8601(expires_at)
       end
 
-    IO.puts("COMMA_STAGING_BOOTSTRAP_STATUS=ok")
-    IO.puts("COMMA_STAGING_SIGNUP_URL=" <> signup_url)
-    IO.puts("COMMA_STAGING_INVITE_EXPIRES_AT=" <> expires_at)
+    IO.puts("TILDE_STAGING_BOOTSTRAP_STATUS=ok")
+    IO.puts("TILDE_STAGING_SIGNUP_URL=" <> signup_url)
+    IO.puts("TILDE_STAGING_INVITE_EXPIRES_AT=" <> expires_at)
 
   {:error, changeset} ->
     raise "failed to create staging invite: #{inspect(changeset)}"

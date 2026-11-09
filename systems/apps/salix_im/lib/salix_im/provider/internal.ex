@@ -39,7 +39,7 @@ defmodule SalixIM.Provider.Internal do
   @egress_archive_reservation_key :egress_archive_reservation
   defp label_proposal_next_action(%{"status" => "pending"}),
     do:
-      "The change is pending until the user confirms it in Comma, in this chat or in Settings › Labels. Existing matching labels can already be assigned. Do not re-propose while it is pending."
+      "The change is pending until the user confirms it in Tilde, in this chat or in Settings › Labels. Existing matching labels can already be assigned. Do not re-propose while it is pending."
 
   defp label_proposal_next_action(%{"application_status" => status})
        when status in ["pending", "conflict"],
@@ -991,7 +991,7 @@ defmodule SalixIM.Provider.Internal do
   end
 
   # Where the Task was asked for. Provider inbound (Slack, Telegram, …) carries
-  # its provider on the trusted origin; a Comma client request arrives as an
+  # its provider on the trusted origin; a Tilde client request arrives as an
   # `internal` origin whose parent user Message carries the client metadata
   # the product stamped on it. Both are display facts, never authorization.
   # The requester's `client_timezone` lets Agent messages in the Task carry a
@@ -1026,7 +1026,7 @@ defmodule SalixIM.Provider.Internal do
            ) do
       metadata = stringify_value(message["metadata"] || %{})
 
-      %{"provider" => "comma"}
+      %{"provider" => "tilde"}
       |> put_present("client_kind", str(metadata["client_kind"]))
       |> put_present("client_platform", str(metadata["client_platform"]))
       |> put_present(
@@ -1034,7 +1034,7 @@ defmodule SalixIM.Provider.Internal do
         Enum.find([str(metadata["client_timezone"]), str(origin["source_timezone"])], &(&1 != ""))
       )
     else
-      _other -> %{"provider" => "comma"}
+      _other -> %{"provider" => "tilde"}
     end
   end
 
@@ -1164,7 +1164,7 @@ defmodule SalixIM.Provider.Internal do
       |> Base.url_encode64(padding: false)
 
     Enum.join(
-      ["comma-user-chat-task", scope.agent_id, conversation_id, message_id, command_digest],
+      ["tilde-user-chat-task", scope.agent_id, conversation_id, message_id, command_digest],
       ":"
     )
   end
@@ -1389,7 +1389,7 @@ defmodule SalixIM.Provider.Internal do
 
   defp apps_create_error({:repo_not_found, repo}),
     do:
-      "the connected GitHub account cannot read #{repo}, or it has no comma-app.json; check " <>
+      "the connected GitHub account cannot read #{repo}, or it has no tilde-app.json; check " <>
         "the owner and name, or omit repo to start from the template. The app was not made."
 
   defp apps_create_error({:invalid, message}) when is_binary(message),
@@ -1406,7 +1406,7 @@ defmodule SalixIM.Provider.Internal do
     do:
       ~s(Ask the user to connect it: call oauth.request_authorization with {"provider":"github","alias":"github",) <>
         ~s("scopes":["repo","read:org","read:user","user:email"],"reason":"..."}, the reason one sentence in the ) <>
-        "user's language on why the app needs GitHub. The Comma app shows the user a card with an authorize " <>
+        "user's language on why the app needs GitHub. The Tilde app shows the user a card with an authorize " <>
         "button; the call returns when they connect or decline. Once it returns connected, call apps.create again."
 
   defp apps_read_error(:not_found),

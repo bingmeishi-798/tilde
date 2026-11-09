@@ -1,5 +1,5 @@
-import type { ProductInboxListResult } from "@comma/core-client";
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import type { ProductInboxListResult } from "@tilde/core-client";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 
 export function productInboxUnavailableResult(
   errorCode: NonNullable<ProductInboxListResult["errorCode"]>
@@ -9,7 +9,7 @@ export function productInboxUnavailableResult(
 
 export function productInboxErrorMessage(
   errorCode: ProductInboxListResult["errorCode"] | string,
-  locale: CommaLocale = baseLocale
+  locale: TildeLocale = baseLocale
 ): string {
   switch (errorCode) {
     case "network_unavailable":

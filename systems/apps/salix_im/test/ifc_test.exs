@@ -140,7 +140,7 @@ defmodule SalixIM.IFCTest do
         "provider" => "api",
         "connect_id" => "gak_1",
         "api_key_id" => "gak_1",
-        "api_key_principal" => "api_key|gak_1|comma_user|u1",
+        "api_key_principal" => "api_key|gak_1|tilde_user|u1",
         "source_actor_type" => "provider_system"
       }
 
@@ -148,7 +148,7 @@ defmodule SalixIM.IFCTest do
 
       assert block["label"] == ["group|" <> @group]
       assert block["integrity"] == "command"
-      assert block["principal"] == "api_key|gak_1|comma_user|u1"
+      assert block["principal"] == "api_key|gak_1|tilde_user|u1"
       refute Map.has_key?(block, "placement")
     end
 
@@ -166,7 +166,7 @@ defmodule SalixIM.IFCTest do
       refute Map.has_key?(block, "principal")
 
       # A principal that is not an api_key wrapper cannot smuggle authority in.
-      forged = Map.put(metadata, "api_key_principal", "comma_user|u1")
+      forged = Map.put(metadata, "api_key_principal", "tilde_user|u1")
       assert Ingress.provider_block(group(), forged, nil)["integrity"] == "data"
     end
 
@@ -216,19 +216,19 @@ defmodule SalixIM.IFCTest do
         "chat_type" => "private",
         "from_user_id" => "api_key:gak_v1",
         "api_key_id" => "gak_v1",
-        "api_key_principal" => "api_key|gak_v1|comma_user|u1",
+        "api_key_principal" => "api_key|gak_v1|tilde_user|u1",
         "source_actor_type" => "provider_system"
       }
 
       block = Ingress.provider_block(group(), metadata, nil)
-      assert block["principal"] == "api_key|gak_v1|comma_user|u1"
+      assert block["principal"] == "api_key|gak_v1|tilde_user|u1"
       assert block["integrity"] == "command"
       assert Ingress.scope_atoms(@scope, "vc_ws_1") == block["label"]
 
       forged =
         Ingress.provider_block(
           group(),
-          Map.put(metadata, "api_key_principal", "comma_user|u1"),
+          Map.put(metadata, "api_key_principal", "tilde_user|u1"),
           nil
         )
 

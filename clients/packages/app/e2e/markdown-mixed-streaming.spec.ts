@@ -347,8 +347,8 @@ async function openDraft(
 ) {
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: `markdown-${id}@comma.local`,
-    token: `comma_markdown_${id}`,
+    email: `markdown-${id}@tilde.local`,
+    token: `tilde_markdown_${id}`,
   });
   await page.goto("/");
   const content = page.getByRole("region", { name: "Content" });

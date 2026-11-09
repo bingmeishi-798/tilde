@@ -2,12 +2,12 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
-import { sessionExpectation } from "@comma/session-contract";
+import { sessionExpectation } from "@tilde/session-contract";
 import { z } from "zod";
 import { realMainClock, type MainClock } from "../../clock";
 import type { LocalFileRegistrationTarget } from "../local-files/registration";
-import type { CoreClient } from "@comma/core-kernel/client";
-import type { CommaConnectorToken, CommaDeviceInstall } from "@comma/core/api-schemas";
+import type { CoreClient } from "@tilde/core-kernel/client";
+import type { TildeConnectorToken, TildeDeviceInstall } from "@tilde/core/api-schemas";
 import type { MainProductCredentialLease } from "../session/main-credential-gate";
 import type { MainSessionTransportAuthority } from "../session/main-session-transport";
 
@@ -55,7 +55,7 @@ const connectorStatusFileSchema = z.object({
 type ConnectorStatusFile = z.output<typeof connectorStatusFileSchema>;
 
 const instanceFileSchema = z.object({
-  comma: z.object({ workspace_id: z.string().min(1) }),
+  tilde: z.object({ workspace_id: z.string().min(1) }),
   connector: z.object({ connector_token: z.string().min(1) }).loose(),
 });
 
@@ -93,7 +93,7 @@ export interface WorkspaceConnectorRuntimeLike {
 export interface StationHost {
   /** `<station data>/connector/instances`: one file per Workspace connection. */
   readonly instancesDir: string;
-  /** The station's own command (`comma-client`, `computer-use`) for the agents' `comma`. */
+  /** The station's own command (`tilde-client`, `computer-use`) for the agents' `tilde`. */
   readonly commandPath: string | undefined;
   /** Whether the app carries a station at all. */
   readonly carried: boolean;
@@ -104,7 +104,7 @@ export interface StationHost {
 export interface WorkspaceConnectorRuntimeOptions {
   /** The machine's station. Undefined means none: every target resolution fails closed. */
   station: StationHost | undefined;
-  /** Main's client control endpoint, for the agents' `comma`; given once it listens. */
+  /** Main's client control endpoint, for the agents' `tilde`; given once it listens. */
   clientControl?: (() => { endpoint: string; token: string } | undefined) | undefined;
   /** Filesystem root the connector serves; the user's home in production. */
   connectorFileRoot: string;
@@ -118,7 +118,7 @@ export interface WorkspaceConnectorRuntimeOptions {
   computerUseHelperApp?: string | undefined;
   /** Bundled CLI exposed to env.exec through each connection's bin directory. */
   synchBinaryPath?: string | undefined;
-  /** Comma-owned node selected when the CLI receives no explicit --data-dir. */
+  /** Tilde-owned node selected when the CLI receives no explicit --data-dir. */
   synchDataDir?: string | undefined;
   /** Main's own channel to the client core, which makes the Connector's credential requests. */
   core: () => CoreClient | undefined;
@@ -421,7 +421,7 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
     if (!credential) throw new Error("Sign in before adding a device.");
     const api = this.#api(credential);
     const install = await api.createDeviceInstall(workspaceId, {
-      name: "Comma Connector",
+      name: "Tilde Connector",
       alias: "device",
     });
     if ("kind" in install) {
@@ -789,7 +789,7 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
         await rm(path, { force: true });
         await rm(`${path}.status.json`, { force: true });
         await this.#revoke(
-          parsed.data.comma.workspace_id,
+          parsed.data.tilde.workspace_id,
           parsed.data.connector.connector_token
         );
       }).catch(() => undefined);
@@ -838,7 +838,7 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
         (await call("connector.createToken", {
           workspaceId,
           ...attrs,
-        })) as CommaConnectorToken,
+        })) as TildeConnectorToken,
       revokeConnectorToken: async (
         workspaceId: string,
         attrs: { token: string; timeoutMs?: number }
@@ -852,7 +852,7 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
         (await call("connector.deviceInstall", {
           workspaceId,
           ...attrs,
-        })) as CommaDeviceInstall,
+        })) as TildeDeviceInstall,
     };
   }
 
@@ -960,11 +960,11 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
     }
     const binDir = await this.#writeClientCLIs(entry);
     const config = {
-      comma: { workspace_id: entry.workspaceId },
+      tilde: { workspace_id: entry.workspaceId },
       connector: {
-        alias: entry.minted.alias ?? "comma",
+        alias: entry.minted.alias ?? "tilde",
         connector_token: token,
-        name: entry.minted.name ?? "Comma Desktop",
+        name: entry.minted.name ?? "Tilde Desktop",
         reconnect: true,
         root: this.#options.connectorFileRoot,
         scope: entry.desiredScope,
@@ -979,8 +979,8 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
         env: {
           ...(clientControl
             ? {
-                COMMA_CLIENT_CONTROL_TOKEN: clientControl.token,
-                COMMA_CLIENT_CONTROL_URL: clientControl.endpoint,
+                TILDE_CLIENT_CONTROL_TOKEN: clientControl.token,
+                TILDE_CLIENT_CONTROL_URL: clientControl.endpoint,
               }
             : {}),
           ...(this.#options.synchDataDir
@@ -1015,15 +1015,15 @@ export class WorkspaceConnectorRuntimeService implements WorkspaceConnectorRunti
     return run;
   }
 
-  /** The agents' `comma` (the station's comma-client) and `synch`, first on the connection's PATH. */
+  /** The agents' `tilde` (the station's tilde-client) and `synch`, first on the connection's PATH. */
   async #writeClientCLIs(entry: WorkspaceConnectorEntry) {
     const binDir = join(entry.workspaceDir, "bin");
     await mkdir(binDir, { mode: 0o700, recursive: true });
     const command = this.#options.station?.commandPath;
     if (command) {
       await writeFile(
-        join(binDir, "comma"),
-        `#!/bin/sh\nexec ${shellQuote(command)} comma-client "$@"\n`,
+        join(binDir, "tilde"),
+        `#!/bin/sh\nexec ${shellQuote(command)} tilde-client "$@"\n`,
         { mode: 0o700 }
       );
     }

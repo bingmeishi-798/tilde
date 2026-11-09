@@ -49,7 +49,7 @@ abstract class CheckScrollUsage : DefaultTask() {
                     val wildcard = Regex("\\bimport\\s+${pkg.split('.').joinToString("\\s*\\.\\s*") { Regex.escape(it) }}\\s*\\.\\s*\\*")
                     if (wildcard.containsMatchIn(text)) {
                         // An explicit module import takes precedence over a wildcard import.
-                        val moduleImport = Regex("\\bimport\\s+surf\\.comma\\.android\\.scroll\\.widget\\.$simple[ \t]*(?:;|$)", RegexOption.MULTILINE)
+                        val moduleImport = Regex("\\bimport\\s+surf\\.tilde\\.android\\.scroll\\.widget\\.$simple[ \t]*(?:;|$)", RegexOption.MULTILINE)
                         if (!moduleImport.containsMatchIn(text)) {
                             Regex("(?<![\\w.`])`?$simple`?(?![\\w])").findAll(text).forEach { matches[it.range.first] = name }
                         }
@@ -58,7 +58,7 @@ abstract class CheckScrollUsage : DefaultTask() {
             }
             matches.toSortedMap().forEach { (offset, name) ->
                 val line = text.take(offset).count { it == '\n' } + 1
-                errors += "${file.relativeTo(sourceRoot.get().asFile.parentFile).invariantSeparatorsPath}:$line: $name is forbidden; use :scroll (surf.comma.android.scroll.widget)."
+                errors += "${file.relativeTo(sourceRoot.get().asFile.parentFile).invariantSeparatorsPath}:$line: $name is forbidden; use :scroll (local.tilde.android.scroll.widget)."
             }
         }
         if (errors.isNotEmpty()) throw GradleException("Scroll usage check failed:\n" + errors.joinToString("\n"))

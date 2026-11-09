@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { appKeybindingKeycaps } from "@comma/ui/components/settings-shortcut";
-import { TooltipBubble } from "@comma/ui/components/tooltip";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { appKeybindingKeycaps } from "@tilde/ui/components/settings-shortcut";
+import { TooltipBubble } from "@tilde/ui/components/tooltip";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   useCallback,
   useEffect,
@@ -13,10 +13,10 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useOptionalAppShortcutBinding } from "../shortcuts/commaAppShortcuts";
+import { useOptionalAppShortcutBinding } from "../shortcuts/tildeAppShortcuts";
 import { useRailFoldSpring } from "../railFoldSpring";
-import { commaSidebarRailWidth } from "../shellGeometry";
-import { useCommaSidebar } from "./SidebarContext";
+import { tildeSidebarRailWidth } from "../shellGeometry";
+import { useTildeSidebar } from "./SidebarContext";
 
 // The rail's edge behaves like the Chat Sidebar's handle: the hint waits out a
 // hover, then rides the pointer down the border a fixed step to its side.
@@ -26,37 +26,37 @@ const edgeTooltipWindowInset = 8;
 
 /**
  * The icon rail beside the content panel. The rail keeps its full width while
- * its slot animates between `--comma-sidebar-rail-width` and zero, so collapsing
+ * its slot animates between `--tilde-sidebar-rail-width` and zero, so collapsing
  * slides it under the content panel instead of reflowing its items.
  */
-export function CommaSidebarPanel({ children }: { children: ReactNode }) {
-  const messages = useCommaMessages();
-  const { collapsed } = useCommaSidebar();
+export function TildeSidebarPanel({ children }: { children: ReactNode }) {
+  const messages = useTildeMessages();
+  const { collapsed } = useTildeSidebar();
   const slotRef = useRef<HTMLDivElement>(null);
   const collapsedWidth = useRef(0);
   // While the fold moves, the slot's own width is written directly. Writing
-  // `--comma-sidebar-layout-width` instead would restyle every element in the
+  // `--tilde-sidebar-layout-width` instead would restyle every element in the
   // rail each frame, since that property is inherited.
   useRailFoldSpring(collapsed, {
     write: (progress, phase) => {
       const slot = slotRef.current;
       if (!slot) return;
-      const body = slot.querySelector<HTMLElement>(".comma-sidebar-body");
+      const body = slot.querySelector<HTMLElement>(".tilde-sidebar-body");
       if (phase === "rest") {
         slot.style.removeProperty("flex-basis");
         slot.style.removeProperty("width");
         slot.removeAttribute("data-fold-moving");
-        body?.style.removeProperty("--comma-sidebar-fold-progress");
+        body?.style.removeProperty("--tilde-sidebar-fold-progress");
         return;
       }
       const width = `${
-        commaSidebarRailWidth +
-        (collapsedWidth.current - commaSidebarRailWidth) * progress
+        tildeSidebarRailWidth +
+        (collapsedWidth.current - tildeSidebarRailWidth) * progress
       }px`;
       slot.style.flexBasis = width;
       slot.style.width = width;
       slot.setAttribute("data-fold-moving", "");
-      body?.style.setProperty("--comma-sidebar-fold-progress", String(progress));
+      body?.style.setProperty("--tilde-sidebar-fold-progress", String(progress));
     },
     span: () => {
       const slot = slotRef.current;
@@ -64,31 +64,31 @@ export function CommaSidebarPanel({ children }: { children: ReactNode }) {
         ? Number.parseFloat(getComputedStyle(slot).getPropertyValue("--spacing-md")) ||
           0
         : 0;
-      return commaSidebarRailWidth - collapsedWidth.current;
+      return tildeSidebarRailWidth - collapsedWidth.current;
     },
   });
   const sidebarStyle = {
     // Collapsed, the slot keeps the window's own gutter so the content panel
     // is inset from the left edge the same way it is from the right.
-    "--comma-sidebar-layout-width": collapsed
+    "--tilde-sidebar-layout-width": collapsed
       ? "var(--spacing-md)"
-      : `${commaSidebarRailWidth}px`,
-    "--comma-sidebar-rail-width": `${commaSidebarRailWidth}px`,
+      : `${tildeSidebarRailWidth}px`,
+    "--tilde-sidebar-rail-width": `${tildeSidebarRailWidth}px`,
   } as CSSProperties;
 
   return (
     <div
-      className="comma-sidebar-slot relative min-h-0 shrink-0"
+      className="tilde-sidebar-slot relative min-h-0 shrink-0"
       data-collapsed={collapsed}
-      data-testid="comma-sidebar-slot"
+      data-testid="tilde-sidebar-slot"
       ref={slotRef}
       style={sidebarStyle}
     >
       <aside
         aria-label={messages.shell_app_sidebar()}
-        className="comma-sidebar flex h-full min-h-0 min-w-0 flex-col bg-window"
+        className="tilde-sidebar flex h-full min-h-0 min-w-0 flex-col bg-window"
         data-collapsed={collapsed}
-        data-testid="comma-sidebar"
+        data-testid="tilde-sidebar"
       >
         {children}
         <SidebarEdgeToggle />
@@ -105,8 +105,8 @@ export function CommaSidebarPanel({ children }: { children: ReactNode }) {
  * and an anchored bubble would sit far from the cursor.
  */
 function SidebarEdgeToggle() {
-  const messages = useCommaMessages();
-  const { collapsed, toggleCollapsed } = useCommaSidebar();
+  const messages = useTildeMessages();
+  const { collapsed, toggleCollapsed } = useTildeSidebar();
   const shortcut = useOptionalAppShortcutBinding("toggle-left-sidebar");
   const label = collapsed
     ? messages.shell_expand_sidebar()
@@ -165,10 +165,10 @@ function SidebarEdgeToggle() {
         aria-label={label}
         // The strip stays inside the rail: past its border the content panel
         // owns the gutter, where Home's own rail handles take their clicks.
-        className="comma-sidebar-edge-toggle absolute inset-y-0 right-0 z-[3] w-2 cursor-col-resize border-0 bg-transparent p-0"
+        className="tilde-sidebar-edge-toggle absolute inset-y-0 right-0 z-[3] w-2 cursor-col-resize border-0 bg-transparent p-0"
         // The border keeps the sidebar-edge cursor whatever the pointer-cursors
         // appearance setting does to ordinary buttons.
-        data-comma-functional-cursor=""
+        data-tilde-functional-cursor=""
         onClick={toggleCollapsed}
         onPointerDown={hideTooltip}
         onPointerEnter={(event) => {
@@ -189,11 +189,11 @@ function SidebarEdgeToggle() {
         ? createPortal(
             <div
               aria-hidden="true"
-              className="comma-sidebar-edge-tooltip"
-              data-testid="comma-sidebar-edge-tooltip"
+              className="tilde-sidebar-edge-tooltip"
+              data-testid="tilde-sidebar-edge-tooltip"
               ref={tooltipRef}
             >
-              <div className="comma-sidebar-edge-tooltip-bubble">
+              <div className="tilde-sidebar-edge-tooltip-bubble">
                 <TooltipBubble
                   content={label}
                   shortcut={appKeybindingKeycaps(shortcut)}

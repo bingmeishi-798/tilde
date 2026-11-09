@@ -1,9 +1,9 @@
 {
- "userId": "e2e-user:smoke@comma.local",
+ "userId": "e2e-user:smoke@tilde.local",
  "seed": 654027493,
  "start": {
   "session": {
-   "email": "smoke@comma.local",
+   "email": "smoke@tilde.local",
    "token": "web-app-session"
   },
   "stub": {
@@ -14,7 +14,7 @@
     "labels": [
      "lbl_work"
     ],
-    "origin": "comma"
+    "origin": "tilde"
    },
    "taskLabels": [
     {
@@ -88,7 +88,7 @@
       "path": [
        "audience"
       ],
-      "set": "http://comma-stub.test"
+      "set": "http://tilde-stub.test"
      },
      {
       "path": [
@@ -110,8 +110,8 @@
        "principal"
       ],
       "set": {
-       "email": "smoke@comma.local",
-       "userId": "e2e-user:smoke@comma.local"
+       "email": "smoke@tilde.local",
+       "userId": "e2e-user:smoke@tilde.local"
       }
      },
      {
@@ -127,9 +127,9 @@
        "session"
       ],
       "set": {
-       "audience": "http://comma-stub.test",
+       "audience": "http://tilde-stub.test",
        "expiresAtEpochSeconds": 4102444800,
-       "sessionId": "e2e-session:smoke@comma.local"
+       "sessionId": "e2e-session:smoke@tilde.local"
       }
      },
      {
@@ -142,13 +142,13 @@
       "path": [
        "sessionId"
       ],
-      "set": "e2e-session:smoke@comma.local"
+      "set": "e2e-session:smoke@tilde.local"
      },
      {
       "path": [
        "userId"
       ],
-      "set": "e2e-user:smoke@comma.local"
+      "set": "e2e-user:smoke@tilde.local"
      }
     ]
    }
@@ -290,9 +290,9 @@
     "id": 3,
     "value": {
      "phase": "signed_in",
-     "userId": "e2e-user:smoke@comma.local",
-     "audience": "http://comma-stub.test",
-     "sessionId": "e2e-session:smoke@comma.local",
+     "userId": "e2e-user:smoke@tilde.local",
+     "audience": "http://tilde-stub.test",
+     "sessionId": "e2e-session:smoke@tilde.local",
      "lifecycle": {
       "authority": {
        "authorityInstanceId": "a3aa8cff-5301-6675-ce6c-8fa8431363ae",
@@ -306,13 +306,13 @@
       "revision": 1,
       "phase": "signed_in",
       "principal": {
-       "email": "smoke@comma.local",
-       "userId": "e2e-user:smoke@comma.local"
+       "email": "smoke@tilde.local",
+       "userId": "e2e-user:smoke@tilde.local"
       },
       "session": {
-       "audience": "http://comma-stub.test",
+       "audience": "http://tilde-stub.test",
        "expiresAtEpochSeconds": 4102444800,
-       "sessionId": "e2e-session:smoke@comma.local"
+       "sessionId": "e2e-session:smoke@tilde.local"
       }
      },
      "attempt": null,
@@ -567,7 +567,7 @@
        "groupId": "grp-smoke",
        "id": "grp-smoke:cnv_public_task_smoke",
        "kind": "agent_task",
-       "origin": "comma",
+       "origin": "tilde",
        "labels": [
         "lbl_work"
        ],
@@ -595,8 +595,8 @@
      "status": "ready",
      "profile": {
       "avatar_id": null,
-      "email": "smoke@comma.local",
-      "id": "e2e-user:smoke@comma.local",
+      "email": "smoke@tilde.local",
+      "id": "e2e-user:smoke@tilde.local",
       "name": null
      }
     }
@@ -753,14 +753,14 @@
     "id": 29,
     "call": "chatView.setDraft",
     "params": {
-     "draft": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+     "draft": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
      "workspace": "ws-smoke",
      "group": "grp-smoke",
      "conversation": "cnv_public_chat_smoke",
      "surface": "web:7350a9b2-4c35-4bfe-a3c1-da959f5a1036",
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      }
     }
    }
@@ -846,7 +846,7 @@
        "groupId": "grp-smoke",
        "id": "grp-smoke:cnv_public_task_smoke",
        "kind": "agent_task",
-       "origin": "comma",
+       "origin": "tilde",
        "labels": [
         "lbl_work"
        ],
@@ -891,7 +891,7 @@
        "groupId": "grp-smoke",
        "id": "grp-smoke:cnv_public_task_smoke",
        "kind": "agent_task",
-       "origin": "comma",
+       "origin": "tilde",
        "labels": [
         "lbl_work"
        ],
@@ -1019,8 +1019,8 @@
     "id": 26,
     "value": {
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      },
      "revision": 3,
      "draftEpoch": 1,
@@ -1032,7 +1032,7 @@
       "awaitingReply": false,
       "awaitingTimedOut": false,
       "connection": "connecting",
-      "draft": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+      "draft": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
       "draftAttachments": [],
       "lastBackoffMs": 0,
       "locallyAwaitingReply": false,
@@ -1089,8 +1089,8 @@
     "id": 19,
     "ok": {
      "avatar_id": null,
-     "email": "smoke@comma.local",
-     "id": "e2e-user:smoke@comma.local",
+     "email": "smoke@tilde.local",
+     "id": "e2e-user:smoke@tilde.local",
      "name": null,
      "locale": "en"
     }
@@ -1320,11 +1320,11 @@
        "error"
       ],
       "set": {
-       "code": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins",
-       "message": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins",
+       "code": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins",
+       "message": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins",
        "status": 404,
        "detail": {
-        "error": "unhandled GET /v1/comma/workspaces/ws-smoke/plugins"
+        "error": "unhandled GET /v1/tilde/workspaces/ws-smoke/plugins"
        }
       }
      },
@@ -1502,15 +1502,15 @@
     "id": 33,
     "call": "chatView.send",
     "params": {
-     "text": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+     "text": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
      "skills": [],
      "workspace": "ws-smoke",
      "group": "grp-smoke",
      "conversation": "cnv_public_chat_smoke",
      "surface": "web:7350a9b2-4c35-4bfe-a3c1-da959f5a1036",
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      }
     }
    }
@@ -1611,7 +1611,7 @@
        "delivery": "sending",
        "messageId": "pending:e3783497-cbbc-49cd-b5b1-4f217f7cdd52",
        "display": {
-        "body": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+        "body": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
         "quotes": [],
         "files": []
        },
@@ -1633,7 +1633,7 @@
        "role": "user",
        "source": "pending",
        "status": "sending",
-       "text": "Check [冒烟任务](comma:task/cnv_public_task_smoke)"
+       "text": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)"
       },
       "before": null
      },
@@ -1649,7 +1649,7 @@
        "clientRequestId": "e3783497-cbbc-49cd-b5b1-4f217f7cdd52",
        "createdAt": 1768478400128,
        "status": "sending",
-       "text": "Check [冒烟任务](comma:task/cnv_public_task_smoke)"
+       "text": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)"
       },
       "before": null
      },
@@ -1751,8 +1751,8 @@
     "id": 26,
     "value": {
      "session": {
-      "sessionId": "e2e-session:smoke@comma.local",
-      "audience": "http://comma-stub.test"
+      "sessionId": "e2e-session:smoke@tilde.local",
+      "audience": "http://tilde-stub.test"
      },
      "revision": 15,
      "draftEpoch": 2,
@@ -1782,12 +1782,12 @@
        {
         "actorType": "user",
         "attachments": [],
-        "blocksKey": "[{\"type\":\"text\",\"text\":\"Check [冒烟任务](comma:task/cnv_public_task_smoke)\"}]",
+        "blocksKey": "[{\"type\":\"text\",\"text\":\"Check [冒烟任务](tilde:task/cnv_public_task_smoke)\"}]",
         "clientRequestId": "e3783497-cbbc-49cd-b5b1-4f217f7cdd52",
         "createdAt": 1720000001,
         "delivery": "sent",
         "display": {
-         "body": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+         "body": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
          "quotes": [],
          "files": []
         },
@@ -1810,7 +1810,7 @@
         "role": "user",
         "source": "server",
         "status": "committed",
-        "text": "Check [冒烟任务](comma:task/cnv_public_task_smoke)"
+        "text": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)"
        },
        {
         "actorType": "agent",
@@ -1873,7 +1873,7 @@
            ],
            " ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -1904,12 +1904,12 @@
        {
         "actorType": "user",
         "attachments": [],
-        "blocksKey": "[{\"type\":\"text\",\"text\":\"Check [冒烟任务](comma:task/cnv_public_task_smoke)\"}]",
+        "blocksKey": "[{\"type\":\"text\",\"text\":\"Check [冒烟任务](tilde:task/cnv_public_task_smoke)\"}]",
         "clientRequestId": "e3783497-cbbc-49cd-b5b1-4f217f7cdd52",
         "createdAt": 1720000001,
         "delivery": "sent",
         "display": {
-         "body": "Check [冒烟任务](comma:task/cnv_public_task_smoke)",
+         "body": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)",
          "quotes": [],
          "files": []
         },
@@ -1932,7 +1932,7 @@
         "role": "user",
         "source": "server",
         "status": "committed",
-        "text": "Check [冒烟任务](comma:task/cnv_public_task_smoke)"
+        "text": "Check [冒烟任务](tilde:task/cnv_public_task_smoke)"
        },
        {
         "actorType": "agent",
@@ -1995,7 +1995,7 @@
            ],
            " ",
            [
-            "comma-inline",
+            "tilde-inline",
             {
              "key": "element-1"
             }
@@ -2072,7 +2072,7 @@
        "labels": [
         "lbl_work"
        ],
-       "origin": "comma",
+       "origin": "tilde",
        "status_bucket": "done",
        "status_failed": false
       }

@@ -24,7 +24,7 @@ defmodule SystemsRuntime.NetworkGuard do
 
   This machine is loopback, the unspecified address, its own interface
   addresses and host name, `nohost`, `*.localhost`, and the hosts in
-  `COMMA_TEST_NETWORK_ALLOW` (comma-separated; names are resolved once, at
+  `TILDE_TEST_NETWORK_ALLOW` (comma-separated; names are resolved once, at
   start). Unix sockets are not checked.
 
   The only exception is a test with a tag from `live_tags/0`. Those tests are
@@ -35,8 +35,8 @@ defmodule SystemsRuntime.NetworkGuard do
 
   Subprocesses inherit an environment that keeps them offline (`offline_env/0`).
 
-  `COMMA_TEST_NETWORK=report` lets connections and lookups through and only
-  reports them. With `COMMA_TEST_NETWORK_REPORT` naming a file, each report is
+  `TILDE_TEST_NETWORK=report` lets connections and lookups through and only
+  reports them. With `TILDE_TEST_NETWORK_REPORT` naming a file, each report is
   also appended there as a JSON line.
   """
   use GenServer
@@ -120,12 +120,12 @@ defmodule SystemsRuntime.NetworkGuard do
     for ip <- interface_addresses(), do: :ets.insert(@table, {{:ip, ip}})
     for ip <- allowed_addresses(allow), do: :ets.insert(@table, {{:ip, ip}})
 
-    mode = if System.get_env("COMMA_TEST_NETWORK") == "report", do: :report, else: :enforce
+    mode = if System.get_env("TILDE_TEST_NETWORK") == "report", do: :report, else: :enforce
 
     :persistent_term.put(@config, %{
       mode: mode,
       names: names,
-      report: System.get_env("COMMA_TEST_NETWORK_REPORT")
+      report: System.get_env("TILDE_TEST_NETWORK_REPORT")
     })
 
     for {key, value} <- offline_env(allow), do: System.put_env(key, value)
@@ -515,7 +515,7 @@ defmodule SystemsRuntime.NetworkGuard do
   end
 
   defp allowed_from_env do
-    "COMMA_TEST_NETWORK_ALLOW"
+    "TILDE_TEST_NETWORK_ALLOW"
     |> System.get_env("")
     |> String.split(",", trim: true)
     |> Enum.map(&String.trim/1)

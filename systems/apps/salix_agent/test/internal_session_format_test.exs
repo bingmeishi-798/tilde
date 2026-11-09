@@ -116,7 +116,7 @@ defmodule SalixAgent.InternalSessionFormatTest do
       assert InternalSession.storage_format(next) == 3
       assert {:ok, %{body: bytes}} = S3.get(key)
 
-      assert {:comma_internal_session, 3, %State{storage_format: 3}} =
+      assert {:tilde_internal_session, 3, %State{storage_format: 3}} =
                Codec.decode_zstd_etf(bytes)
 
       assert Codec.decode_snapshot(bytes) == persisted(next)
@@ -241,7 +241,7 @@ defmodule SalixAgent.InternalSessionFormatTest do
     assert {:ok, child} = InternalSession.fork(InternalSession.open(source), child_id, %{})
     assert :ok = InternalSessionStore.prepare_seed(source.agent_id, child)
     {:ok, %{body: bytes}} = S3.get(Keys.agent_internal_runtime_session(source.agent_id, child_id))
-    assert {:comma_internal_session, 3, %State{storage_format: 3}} = Codec.decode_zstd_etf(bytes)
+    assert {:tilde_internal_session, 3, %State{storage_format: 3}} = Codec.decode_zstd_etf(bytes)
     import_id = Ids.new_session_id()
 
     assert :ok =
@@ -253,6 +253,6 @@ defmodule SalixAgent.InternalSessionFormatTest do
     {:ok, %{body: bytes}} =
       S3.get(Keys.agent_internal_runtime_session(source.agent_id, import_id))
 
-    assert {:comma_internal_session, 3, %State{storage_format: 3}} = Codec.decode_zstd_etf(bytes)
+    assert {:tilde_internal_session, 3, %State{storage_format: 3}} = Codec.decode_zstd_etf(bytes)
   end
 end

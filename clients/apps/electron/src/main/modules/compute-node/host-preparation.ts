@@ -18,7 +18,7 @@ import { pipeline } from "node:stream/promises";
 import extract from "extract-zip";
 import { DatabaseSync } from "node:sqlite";
 import { realMainClock, type MainClock } from "../../clock";
-import type { ComputeNodeState } from "@comma/native-bridge";
+import type { ComputeNodeState } from "@tilde/native-bridge";
 import { getPublishedAssetUrl } from "../../../release-config";
 import publishedHost from "../../../../../../../.github/agent-vmm-host.json";
 
@@ -72,7 +72,7 @@ export function resolveHostConfiguration(
   home = homedir()
 ): HostConfiguration {
   const configuredSource =
-    flavor === "dev" ? env.COMMA_VMM_SOURCE_PATH?.trim() : undefined;
+    flavor === "dev" ? env.TILDE_VMM_SOURCE_PATH?.trim() : undefined;
   let sourcePath = configuredSource ? resolve(configuredSource) : undefined;
   if (sourcePath) {
     try {
@@ -98,7 +98,7 @@ export function resolveHostConfiguration(
   return {
     ...(sourcePath ? { sourcePath } : {}),
     downloadUrl:
-      env.COMMA_VMM_DOWNLOAD_URL?.trim() || getPublishedAssetUrl(publishedHost.path),
+      env.TILDE_VMM_DOWNLOAD_URL?.trim() || getPublishedAssetUrl(publishedHost.path),
     instance,
     directory,
     maintenanceDirectory: join(
@@ -188,7 +188,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
 
   rebuild(report: (state: HostPreparationState) => void) {
     if (!this.config.sourcePath)
-      throw new Error("Rebuild requires COMMA_VMM_SOURCE_PATH.");
+      throw new Error("Rebuild requires TILDE_VMM_SOURCE_PATH.");
     return this.prepare(true, report, this.clock.now() + DEFAULT_PREPARATION_MS);
   }
 
@@ -310,7 +310,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
         : { artifactSha256: artifact.sha256, artifactSize: artifact.size };
       phase("ready");
       const bundle = { sourceApp, targetReleaseId, ...digest };
-      // Keep Comma's preparation lock through native maintenance. Native owns
+      // Keep Tilde's preparation lock through native maintenance. Native owns
       // the cross-application lock and policy at the actual mutation boundary.
       await execute?.(bundle);
       return bundle;
@@ -346,7 +346,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
         if (!isBusy(error)) throw error;
         if (this.clock.now() >= deadline)
           throw new Error(
-            "Another Comma process is still preparing this Host. Try again later.",
+            "Another Tilde process is still preparing this Host. Try again later.",
             { cause: error }
           );
       }
@@ -429,7 +429,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
           );
         await this.activateSource();
       } else {
-        const requestId = `comma-update-${randomUUID()}`;
+        const requestId = `tilde-update-${randomUUID()}`;
         const stagedSibling = join(
           this.config.directory,
           `.Agent VMM Host.${requestId}.app`
@@ -548,7 +548,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
     );
     if (url.protocol !== "https:" || url.username || url.password) {
       throw new Error(
-        "COMMA_VMM_DOWNLOAD_URL must be a public HTTPS URL without credentials."
+        "TILDE_VMM_DOWNLOAD_URL must be a public HTTPS URL without credentials."
       );
     }
     const archive = join(directory, "Host.zip");
@@ -783,7 +783,7 @@ export class AgentVMMHostPreparation implements HostPreparation {
       60 * 60_000,
       { cwd: source }
     );
-    this.buildReleaseId = `comma-dev-${randomUUID()}`;
+    this.buildReleaseId = `tilde-dev-${randomUUID()}`;
     await this.run("make", ["headless-release"], undefined, 60 * 60_000, {
       cwd: source,
       env: {

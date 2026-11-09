@@ -15,7 +15,7 @@ defmodule SalixStore.TenantConfigsCutover do
   aborts the cutover rather than importing under a different identity. The
   payload is arbitrary JSON, so equality compares the DECODED value map, not the
   raw bytes. Readiness (`SalixStore.TenantConfigsReadiness` via
-  `Comma.PodLifecycle.ready(:salix)`) keeps a pod out of service until the marker
+  `Tilde.PodLifecycle.ready(:salix)`) keeps a pod out of service until the marker
   exists.
   """
 

@@ -3,11 +3,11 @@ import {
   sequenceKeybinding,
   type AppKeybinding,
   type AppKeybindingPlatform,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 
 export type AppShortcutId =
   | "go-settings"
-  | "go-comma-assistant"
+  | "go-tilde-assistant"
   | "go-search"
   | "go-inbox"
   | "go-drive"
@@ -26,7 +26,7 @@ export type AppShortcutDefinition = {
 
 export const appShortcutDefinitions = [
   { id: "go-settings", settingsItemId: "keyboard.go-settings" },
-  { id: "go-comma-assistant", settingsItemId: "keyboard.go-comma-assistant" },
+  { id: "go-tilde-assistant", settingsItemId: "keyboard.go-tilde-assistant" },
   { id: "go-search", settingsItemId: "keyboard.go-search" },
   { id: "go-inbox", settingsItemId: "keyboard.go-inbox" },
   { id: "go-drive", settingsItemId: "keyboard.go-drive" },
@@ -48,8 +48,8 @@ export const createDefaultAppShortcutBindings = (
     platform === "macos" ? ({ meta: true } as const) : ({ control: true } as const);
 
   return {
-    "go-settings": chordKeybinding("Comma", primary),
-    "go-comma-assistant": sequenceKeybinding("KeyG", "KeyC"),
+    "go-settings": chordKeybinding("Tilde", primary),
+    "go-tilde-assistant": sequenceKeybinding("KeyG", "KeyC"),
     "go-search": chordKeybinding("KeyK", primary),
     "go-inbox": sequenceKeybinding("KeyG", "KeyI"),
     "go-drive": sequenceKeybinding("KeyG", "KeyD"),

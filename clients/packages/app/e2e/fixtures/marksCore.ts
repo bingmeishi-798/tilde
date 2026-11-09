@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-client";
+import { CoreClient } from "@tilde/core-client";
 
 /**
  * A core for browser fixtures that keeps only the reader's marks, in memory: `marks` topics and the

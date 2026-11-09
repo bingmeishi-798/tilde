@@ -1,12 +1,12 @@
 /* oxlint-disable jsx-a11y/no-autofocus -- A newly opened context menu must receive keyboard focus. */
-import { useCommaMessages } from "@comma/i18n/react";
-import { InboxDeleteIcon, InboxMarkUnreadIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { InboxDeleteIcon, InboxMarkUnreadIcon } from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   type MenuPointerOffsets,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import { useCallback, useState, type RefObject } from "react";
 
 export type InboxItemMenuAction = "mark-unread" | "mark-read" | "delete";
@@ -45,7 +45,7 @@ export function InboxItemMenuPopover({
   triggerRef: RefObject<HTMLElement | null>;
   unread: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   if (!isOpen) return null;
 
   return (

@@ -5,7 +5,7 @@
 // Electron the button that opens Main's Google window through the core; and the product requests the window still
 // makes itself, which name the session the core gives (the web: its Cookie; Electron: Main's `/v1` proxy, which adds
 // the bearer for exactly that lease). No credential ever reaches a window.
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 import type {
   CallName,
   Calls,
@@ -13,7 +13,7 @@ import type {
   SessionAttempt,
   SessionEmailCooldown,
   SessionValue,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import {
   encodeSessionPresenceExpectation,
   sessionExpectation,
@@ -21,8 +21,8 @@ import {
   type SessionAbsenceExpectation,
   type SessionAuthAttemptRef,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
-import type { CommaApiSessionTransport } from "./controller";
+} from "@tilde/session-contract";
+import type { TildeApiSessionTransport } from "./controller";
 import { renderGoogleSignInButton } from "../auth/googleIdentityServices";
 import type {
   SessionAuthenticatorController,
@@ -63,7 +63,7 @@ function starting(kind: "electron_main" | "web_cookie"): SessionLifecycleSnapsho
 export function createCoreSessionHostController(input: {
   apiBaseUrl: string;
   core: CoreClient;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   /**
    * Whose session the core runs: the web's (its Cookie, the Google button, guest sessions) or Electron's (Main keeps
    * the bearer: product requests go through Main's `/v1` proxy, Google signs in through Main's window).
@@ -86,7 +86,7 @@ export function createCoreSessionHostController(input: {
   const importListeners = new Set<() => void>();
   let product: {
     key: string;
-    transport: CommaApiSessionTransport;
+    transport: TildeApiSessionTransport;
     stop(): void;
   } | null = null;
 
@@ -433,7 +433,7 @@ export function createCoreSessionHostController(input: {
         expectedSessionId: session.sessionId,
         generation,
       });
-      const transport: CommaApiSessionTransport = {
+      const transport: TildeApiSessionTransport = {
         credentials: electron ? "omit" : "include",
         signal: controller.signal,
         applyHeaders(headers) {
@@ -441,9 +441,9 @@ export function createCoreSessionHostController(input: {
             headers[sessionPresenceExpectationHeader] = presence;
             return;
           }
-          headers["x-comma-expected-auth-session-id"] = session.sessionId;
-          headers["x-comma-session-lifecycle-version"] = "1";
-          headers["x-comma-session-transport"] = "cookie";
+          headers["x-tilde-expected-auth-session-id"] = session.sessionId;
+          headers["x-tilde-session-lifecycle-version"] = "1";
+          headers["x-tilde-session-transport"] = "cookie";
         },
         // The core hears it, as when one of its own requests is refused.
         reportSessionRejection(status) {

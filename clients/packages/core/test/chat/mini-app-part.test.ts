@@ -1,6 +1,6 @@
 // A Task's deployed Mini App in a window's view (`chatView`): the `mini_app` block of the Task agent's message becomes
 // an app card part; a person's message, or a block the client cannot read, shows only its summary.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue, MiniApp } from "../../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/task_1";
+const base = "/v1/tilde/groups/grp_1/conversations/task_1";
 const summary = "Habit tracker — preview version 3";
 const block = (extra: Record<string, unknown> = {}) => ({
   type: "mini_app",
@@ -37,15 +37,15 @@ describe("a Task's app card", () => {
     const host = new FakeHost();
     host.api
       .onStream(`${base}/events`)
-      .onStream("/v1/comma/groups/grp_1/conversations/events")
-      .on("POST", "/v1/comma/workspaces/wsp_1/apps", {
+      .onStream("/v1/tilde/groups/grp_1/conversations/events")
+      .on("POST", "/v1/tilde/workspaces/wsp_1/apps", {
         id: "app_1",
         slug: "x7k2q9",
         workspace_id: "wsp_1",
         name: "Habit tracker",
         description: "",
         icon_url: null,
-        repo: { owner: "me", name: "comma-app-x7k2q9" },
+        repo: { owner: "me", name: "tilde-app-x7k2q9" },
         visibility: "private",
         status: "active",
         live_version: null,

@@ -128,7 +128,7 @@ async function mockBackend(
   await installBrowserTestSession(page, {
     apiBaseUrl,
     email: "models@example.com",
-    token: "comma_test_session",
+    token: "tilde_test_session",
     userId: "usr_models",
   });
   const handle = async (route: Route) => {
@@ -138,7 +138,7 @@ async function mockBackend(
       "access-control-allow-origin": req.headers().origin ?? "http://127.0.0.1:4173",
       "access-control-allow-credentials": "true",
       "access-control-allow-headers":
-        "authorization,content-type,x-comma-session-transport",
+        "authorization,content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
       "content-type": "application/json",
     };
@@ -147,9 +147,9 @@ async function mockBackend(
     if (req.method() === "OPTIONS") return route.fulfill({ headers, status: 204 });
     const body = req.postData() ? (req.postDataJSON() as Json) : undefined;
     if (req.method() !== "GET") writes.push({ method: req.method(), path, body });
-    const base = `/v1/comma/workspaces/${workspaceId}`;
-    if (path === "/v1/comma/model-catalog") return respond(modelCatalog);
-    if (path === "/v1/comma/workspaces")
+    const base = `/v1/tilde/workspaces/${workspaceId}`;
+    if (path === "/v1/tilde/model-catalog") return respond(modelCatalog);
+    if (path === "/v1/tilde/workspaces")
       return respond({
         data: [{ id: workspaceId, group_id: "group", name: "Workspace" }],
       });
@@ -301,8 +301,8 @@ async function mockBackend(
     .route("https://example.com/device", (route) =>
       route.fulfill({ body: "Provider sign-in" })
     );
-  await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, handle);
-  await page.route(`${apiBaseUrl}/v1/comma/model-catalog`, handle);
+  await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, handle);
+  await page.route(`${apiBaseUrl}/v1/tilde/model-catalog`, handle);
   return writes;
 }
 
@@ -359,7 +359,7 @@ test("adds, switches off and removes profiles, and shows subscription quota", as
   ).toBeVisible();
   expect(writes.at(-1)).toEqual({
     method: "POST",
-    path: `/v1/comma/workspaces/${workspaceId}/subscription-accounts`,
+    path: `/v1/tilde/workspaces/${workspaceId}/subscription-accounts`,
     body: {
       credential_kind: "provider_api_key",
       source: "openrouter",
@@ -427,7 +427,7 @@ test("adds, switches off and removes profiles, and shows subscription quota", as
   ).toBeVisible();
   expect(writes).toContainEqual(
     expect.objectContaining({
-      path: `/v1/comma/workspaces/${workspaceId}/subscription-accounts/oauth/attempt-1`,
+      path: `/v1/tilde/workspaces/${workspaceId}/subscription-accounts/oauth/attempt-1`,
     })
   );
 
@@ -466,7 +466,7 @@ test("adds, switches off and removes profiles, and shows subscription quota", as
   ).toBeVisible();
   expect(writes).toContainEqual({
     method: "POST",
-    path: `/v1/comma/workspaces/${workspaceId}/subscription-accounts/oauth`,
+    path: `/v1/tilde/workspaces/${workspaceId}/subscription-accounts/oauth`,
     body: { provider: "github-copilot", mode: "device" },
   });
   await page
@@ -499,7 +499,7 @@ test("adds, switches off and removes profiles, and shows subscription quota", as
   ).toBeVisible();
   expect(writes.at(-1)).toMatchObject({
     method: "PATCH",
-    path: `/v1/comma/workspaces/${workspaceId}/subscription-accounts/profile-copilot`,
+    path: `/v1/tilde/workspaces/${workspaceId}/subscription-accounts/profile-copilot`,
     body: { version: "v1", name: "Octo work" },
   });
 

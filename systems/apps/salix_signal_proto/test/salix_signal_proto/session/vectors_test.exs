@@ -143,7 +143,7 @@ defmodule SalixSignalProto.Session.VectorsTest do
       end
     end
 
-    test "Comma as initiator rebuilds the generator's message from the same randomness" do
+    test "Tilde as initiator rebuilds the generator's message from the same randomness" do
       %{"inputs" => inputs} =
         Enum.find(
           vector("prekey-message-rejections.json")["cases"],
@@ -223,7 +223,7 @@ defmodule SalixSignalProto.Session.VectorsTest do
   end
 
   describe "deployed session start (session-establishment)" do
-    test "Comma responder decrypts the first message, replies with the oracle bytes, and the initiator reads the reply" do
+    test "Tilde responder decrypts the first message, replies with the oracle bytes, and the initiator reads the reply" do
       for %{"inputs" => inputs, "outputs" => outputs} <-
             vector("session-establishment.json")["cases"] do
         initiator_address = address(inputs["initiator_address"])
@@ -326,7 +326,7 @@ defmodule SalixSignalProto.Session.VectorsTest do
   end
 
   describe "deployed conversation (conversation-deployed)" do
-    test "both Comma receivers decrypt every delivery, and the Comma responder sends the oracle's first replies" do
+    test "both Tilde receivers decrypt every delivery, and the Tilde responder sends the oracle's first replies" do
       [%{"inputs" => inputs, "outputs" => %{"events" => events}}] =
         vector("conversation-deployed.json")["cases"]
 

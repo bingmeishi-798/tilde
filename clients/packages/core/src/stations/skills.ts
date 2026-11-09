@@ -1,7 +1,7 @@
 // The skills a person tags on a message of a Task a station hosts, as Salix gives them to its agent
-// (`Comma.SkillMentions`): after the protocol marker, which no page shows, a line that says to follow each. Salix's
+// (`Tilde.SkillMentions`): after the protocol marker, which no page shows, a line that says to follow each. Salix's
 // agent reads a skill's SKILL.md where the workspace keeps it; a station's cannot, so its SKILL.md and its text files
-// come in the block itself, read from Comma's server as the person sends.
+// come in the block itself, read from Tilde's server as the person sends.
 //
 // Bounds: at most MAX_SKILLS skills a message; one read of the workspace's skills, then one of each skill and one per
 // file of it, until the block holds MAX_CHARS characters. A file past that is named, not read.
@@ -10,10 +10,10 @@ import { z } from "zod";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
 import {
-  commaSkillDetailSchema,
-  commaSkillFileSchema,
-  commaSkillSchema,
-} from "../comma/api-schemas.ts";
+  tildeSkillDetailSchema,
+  tildeSkillFileSchema,
+  tildeSkillSchema,
+} from "../tilde/api-schemas.ts";
 import type { Ctx } from "../ctx.ts";
 
 const MAX_SKILLS = 10;
@@ -34,8 +34,8 @@ export function skillsBlock(
     const listed = yield* ctx.api.request(
       account,
       "GET",
-      route`/v1/comma/workspaces/${workspace}/skills`,
-      z.object({ data: z.array(commaSkillSchema) })
+      route`/v1/tilde/workspaces/${workspace}/skills`,
+      z.object({ data: z.array(tildeSkillSchema) })
     );
     const skills = [...new Set(tagged.map((t) => t.location))]
       .slice(0, MAX_SKILLS)
@@ -49,8 +49,8 @@ export function skillsBlock(
       const detail = yield* ctx.api.request(
         account,
         "GET",
-        route`/v1/comma/workspaces/${workspace}/skills/${skill.skill_id}`,
-        commaSkillDetailSchema
+        route`/v1/tilde/workspaces/${workspace}/skills/${skill.skill_id}`,
+        tildeSkillDetailSchema
       );
       const parts = [`SKILL.md:\n${detail.content.slice(0, Math.max(0, left))}`];
       left -= detail.content.length;
@@ -63,8 +63,8 @@ export function skillsBlock(
           .request(
             account,
             "GET",
-            `${route`/v1/comma/workspaces/${workspace}/skills/${skill.skill_id}/file`}?path=${encodeURIComponent(path)}`,
-            commaSkillFileSchema
+            `${route`/v1/tilde/workspaces/${workspace}/skills/${skill.skill_id}/file`}?path=${encodeURIComponent(path)}`,
+            tildeSkillFileSchema
           )
           .pipe(Effect.match({ onFailure: () => null, onSuccess: (read) => read }));
         if (!file) {

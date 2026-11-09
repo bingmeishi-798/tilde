@@ -257,11 +257,11 @@ func (g *gateway) isCurrentSession(key sessionKey, session *runtimeSession) bool
 
 func parseImageImportMetadata(request *http.Request) (imageImportMetadata, error) {
 	value := imageImportMetadata{
-		requestID:      request.Header.Get("X-Comma-Import-Request-ID"),
-		reference:      request.Header.Get("X-Comma-Image-Reference"),
-		manifestDigest: request.Header.Get("X-Comma-Manifest-Digest"),
-		platform:       request.Header.Get("X-Comma-Platform"),
-		archiveURL:     request.Header.Get("X-Comma-Archive-URL"),
+		requestID:      request.Header.Get("X-Tilde-Import-Request-ID"),
+		reference:      request.Header.Get("X-Tilde-Image-Reference"),
+		manifestDigest: request.Header.Get("X-Tilde-Manifest-Digest"),
+		platform:       request.Header.Get("X-Tilde-Platform"),
+		archiveURL:     request.Header.Get("X-Tilde-Archive-URL"),
 	}
 	if request.ContentLength != 0 {
 		return imageImportMetadata{}, errors.New("image archive body is not accepted")
@@ -278,7 +278,7 @@ func parseImageImportMetadata(request *http.Request) (imageImportMetadata, error
 	if value.platform != "linux/arm64" {
 		return imageImportMetadata{}, errors.New("image platform must be linux/arm64")
 	}
-	archiveSize, err := strconv.ParseInt(request.Header.Get("X-Comma-Archive-Size"), 10, 64)
+	archiveSize, err := strconv.ParseInt(request.Header.Get("X-Tilde-Archive-Size"), 10, 64)
 	if err != nil || archiveSize <= 0 || archiveSize > maxImageImportBytes {
 		return imageImportMetadata{}, errors.New("invalid image archive size")
 	}
@@ -287,7 +287,7 @@ func parseImageImportMetadata(request *http.Request) (imageImportMetadata, error
 	if err != nil || archiveURL.Scheme != "https" || archiveURL.Host == "" || archiveURL.User != nil || archiveURL.RawQuery != "" || archiveURL.Fragment != "" {
 		return imageImportMetadata{}, errors.New("invalid image archive URL")
 	}
-	archiveHash := request.Header.Get("X-Comma-Archive-SHA256")
+	archiveHash := request.Header.Get("X-Tilde-Archive-SHA256")
 	if len(archiveHash) != 64 {
 		return imageImportMetadata{}, errors.New("invalid image archive sha256")
 	}

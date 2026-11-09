@@ -1,6 +1,6 @@
-import type { ChatWorkspaceResolution } from "@comma/chat-contract";
+import type { ChatWorkspaceResolution } from "@tilde/chat-contract";
 import { Effect, type Exit, Fiber } from "effect";
-import { CommaApiError } from "../../api";
+import { TildeApiError } from "../../api";
 import type { ChatEnv } from "../../env";
 import {
   StaleChatSessionError,
@@ -101,10 +101,10 @@ export class WorkspaceChatResolver {
       Effect.catch((error: Error) =>
         Effect.suspend((): Effect.Effect<ChatWorkspaceResolution, Error> => {
           this.#assertCurrentSession(sessionEpoch, boundary);
-          if (error instanceof CommaApiError && error.status === 401)
+          if (error instanceof TildeApiError && error.status === 401)
             return Effect.succeed({ status: "unauthorized" });
           if (
-            error instanceof CommaApiError &&
+            error instanceof TildeApiError &&
             (error.status === 403 || error.status === 404)
           )
             return Effect.succeed({ status: "hidden" });

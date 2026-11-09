@@ -70,7 +70,7 @@ export function buildNativeAddon({
   const nodeGypConfiguration = configuration === "release" ? "Release" : "Debug";
   const flag = configuration === "release" ? "--release" : "--debug";
   const cache = new NativeInstallCache(
-    resolve(addonDir, "build/comma-configuration.json"),
+    resolve(addonDir, "build/tilde-configuration.json"),
     incremental,
     {
       configuration,

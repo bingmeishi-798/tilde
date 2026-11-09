@@ -1,6 +1,6 @@
 defmodule SalixStore.ConversationSearch do
   @moduledoc """
-  Durable, rebuildable PostgreSQL projection used only by Comma Task search.
+  Durable, rebuildable PostgreSQL projection used only by Tilde Task search.
 
   Canonical state remains in S3. Rows and work are partitioned by a
   rollout-unique writer generation. Claims and canonical discovery are

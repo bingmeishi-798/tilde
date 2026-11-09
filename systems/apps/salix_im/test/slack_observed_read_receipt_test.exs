@@ -503,7 +503,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
     settle_refute_receive({:slack_request, _conn}, 50)
 
     assert receipt == %{
-             "schema" => "comma.slack-read-receipt-chain.v1",
+             "schema" => "tilde.slack-read-receipt-chain.v1",
              "operation" => "conversations.replies",
              "method" => "GET",
              "request_selector_sha256" => selector_sha256,
@@ -523,7 +523,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
              "slack_request_id_sha256" => CanonicalJSON.sha256("req-slack-error-1"),
              "exchanges" => [
                %{
-                 "schema" => "comma.slack-read-receipt.v1",
+                 "schema" => "tilde.slack-read-receipt.v1",
                  "operation" => "conversations.replies",
                  "method" => "GET",
                  "request_selector_sha256" =>
@@ -590,10 +590,10 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
       assert receipt["typed_reason"] == "decode_error"
       assert receipt["canonical_page_sha256"] == nil
       assert receipt["message_count"] == nil
-      assert exchange(receipt)["schema"] == "comma.slack-read-receipt.v2"
+      assert exchange(receipt)["schema"] == "tilde.slack-read-receipt.v2"
 
       assert receipt["rejection"] == %{
-               "schema" => "comma.slack-read-rejection.v1",
+               "schema" => "tilde.slack-read-rejection.v1",
                "stage" => @stage,
                "path" => @path,
                "unknown_keys" => []
@@ -782,12 +782,12 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
 
     assert chain_bytes ==
              CanonicalJSON.encode!(%{
-               "schema" => "comma.slack-read-page-chain.v1",
+               "schema" => "tilde.slack-read-page-chain.v1",
                "pages" => [page]
              })
 
     assert receipt == %{
-             "schema" => "comma.slack-read-receipt-chain.v1",
+             "schema" => "tilde.slack-read-receipt-chain.v1",
              "operation" => "conversations.replies",
              "method" => "GET",
              "request_selector_sha256" => selector_sha256,
@@ -807,7 +807,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
              "slack_request_id_sha256" => CanonicalJSON.sha256("req-success-1"),
              "exchanges" => [
                %{
-                 "schema" => "comma.slack-read-receipt.v1",
+                 "schema" => "tilde.slack-read-receipt.v1",
                  "operation" => "conversations.replies",
                  "method" => "GET",
                  "request_selector_sha256" =>
@@ -873,7 +873,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
 
     assert page["next_cursor"] == ""
 
-    assert receipt["schema"] == "comma.slack-read-receipt-chain.v1"
+    assert receipt["schema"] == "tilde.slack-read-receipt-chain.v1"
     assert receipt["outcome"] == "success"
     assert receipt["transport_invocation_count"] == 3
     assert receipt["message_count"] == 4
@@ -897,7 +897,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
 
     refute selector_sha256 in Enum.map([first, second, third], & &1["request_selector_sha256"])
 
-    assert {:ok, %{"schema" => "comma.slack-read-page-chain.v1", "pages" => pages}} =
+    assert {:ok, %{"schema" => "tilde.slack-read-page-chain.v1", "pages" => pages}} =
              Jason.decode(chain_bytes)
 
     assert CanonicalJSON.sha256(chain_bytes) == receipt["canonical_page_chain_sha256"]
@@ -910,7 +910,7 @@ defmodule SalixIM.SlackObservedReadReceiptTest do
   end
 
   defp exchange(receipt) do
-    assert receipt["schema"] == "comma.slack-read-receipt-chain.v1"
+    assert receipt["schema"] == "tilde.slack-read-receipt-chain.v1"
     assert [only] = receipt["exchanges"]
     only
   end

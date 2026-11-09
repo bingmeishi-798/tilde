@@ -1,5 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { cx } from "../../utils";
 import { AiInputEditMenu } from "../AiInputEditMenu";
 import type { FilePaste } from "../files/useFilePaste";
@@ -79,7 +79,7 @@ export const AiInputPrompt = ({
   usesRichText,
   voice,
 }: AiInputPromptProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const keyboard = usePromptKeyboard({
     editMenuEnabled: textareaEdit.isEnabled,
     onCompositionEnd,

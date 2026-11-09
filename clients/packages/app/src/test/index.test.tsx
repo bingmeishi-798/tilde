@@ -5,25 +5,25 @@ import type {
   SessionAttempt,
   SessionValue,
   TaskSearchValue,
-} from "@comma/core-client";
-import { CoreProvider, type TaskConversationValue } from "@comma/core-client";
+} from "@tilde/core-client";
+import { CoreProvider, type TaskConversationValue } from "@tilde/core-client";
 import {
   idleConversationChannelState,
   normalizeServerMessages,
-} from "@comma/core/chat";
-import type { CommaConversation } from "@comma/core/api-schemas";
+} from "@tilde/core/chat";
+import type { TildeConversation } from "@tilde/core/api-schemas";
 import userEvent from "@testing-library/user-event";
-import { advance, flush } from "@comma/test-utils/fake-clock";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
 import {
   createScriptedCore,
   delegateScriptedCore,
-} from "@comma/test-utils/scripted-core";
+} from "@tilde/test-utils/scripted-core";
 import {
-  commaClientAppShortcutOverridesSchema,
-  defaultCommaClientSettings,
+  tildeClientAppShortcutOverridesSchema,
+  defaultTildeClientSettings,
   type NativeStateBridge,
   type SurfaceList,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type {
   SessionAuthAttemptRef,
   SessionLifecycleSnapshot,
@@ -31,20 +31,20 @@ import type {
   SessionProblemOperation,
   SignedInSessionSnapshot,
   SignedOutSessionSnapshot,
-} from "@comma/session-contract";
+} from "@tilde/session-contract";
 import {
-  CommaApp,
-  CommaAuthGate,
-  CommaSessionHostProvider,
-  CommaSidebarPanel,
-  CommaSidebarProvider,
-  CommaWebClientSettingsProvider,
-  commaClientSettingsStorageKey,
+  TildeApp,
+  TildeAuthGate,
+  TildeSessionHostProvider,
+  TildeSidebarPanel,
+  TildeSidebarProvider,
+  TildeWebClientSettingsProvider,
+  tildeClientSettingsStorageKey,
   createCoreSessionHostController,
-  useCommaAuth,
+  useTildeAuth,
   type SessionHostController,
-} from "@comma/app";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+} from "@tilde/app";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import {
   act,
   fireEvent,
@@ -52,19 +52,19 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import {
   chordKeybinding,
   sequenceKeybinding,
-} from "@comma/ui/components/settings-shortcut";
-import { toast } from "@comma/ui/components/toast";
-import { motionDuration } from "@comma/ui/tokens";
+} from "@tilde/ui/components/settings-shortcut";
+import { toast } from "@tilde/ui/components/toast";
+import { motionDuration } from "@tilde/ui/tokens";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { COMMA_SURFACE_PAUSED_ATTRIBUTE } from "../components/commaSurfacePause";
+import { TILDE_SURFACE_PAUSED_ATTRIBUTE } from "../components/tildeSurfacePause";
 import { TaskPanelApp } from "../task-panel";
 import { createProductInboxProjectionHarness } from "./productInboxProjectionHarness";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 vi.mock("tweakpane", () => ({
   Pane: class PaneMock {
@@ -76,21 +76,21 @@ vi.mock("tweakpane", () => ({
   },
 }));
 
-const legacySessionTokenStorageKey = "comma.sessionToken";
-const legacyUserAdminStorageKey = "comma.userAdmin";
-const legacyUserEmailStorageKey = "comma.userEmail";
+const legacySessionTokenStorageKey = "tilde.sessionToken";
+const legacyUserAdminStorageKey = "tilde.userAdmin";
+const legacyUserEmailStorageKey = "tilde.userEmail";
 
 const sessionHostControllers: SessionHostController[] = [];
 /** The client core the app rendered in this test talks to (scripted). */
 let app: AppCore;
 let user: ReturnType<typeof userEvent.setup>;
 
-describe("CommaApp", () => {
+describe("TildeApp", () => {
   beforeEach(() => {
     user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     app = createAppCore();
     delete (window as Window & { google?: unknown }).google;
-    installCommaFetchStub();
+    installTildeFetchStub();
   });
 
   afterEach(() => {
@@ -105,19 +105,19 @@ describe("CommaApp", () => {
   });
 
   it("renders passwordless login before the app shell", async () => {
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(
-      screen.getByRole("heading", { name: "Sign in to Comma" })
+      screen.getByRole("heading", { name: "Sign in to Tilde" })
     ).toBeInTheDocument();
     expect(screen.queryByRole("complementary", { name: "App sidebar" })).toBeNull();
   });
 
   it("signs in with an email verification code", async () => {
-    app.emailLogin({ challengeId: "comma_challenge_1", code: "123456", who: person });
+    app.emailLogin({ challengeId: "tilde_challenge_1", code: "123456", who: person });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     await user.type(
@@ -155,7 +155,7 @@ describe("CommaApp", () => {
     expect(app.sentTo("session.email.verify")).toEqual([
       {
         attempt: { attemptId: "attempt-1", expected: signedOut },
-        challengeId: "comma_challenge_1",
+        challengeId: "tilde_challenge_1",
         code: "123456",
       },
     ]);
@@ -167,12 +167,12 @@ describe("CommaApp", () => {
       app.googleAttempt("gat_email_fallback", "nonce_email_fallback")
     );
     app.emailLogin({
-      challengeId: "comma_challenge_email_fallback",
+      challengeId: "tilde_challenge_email_fallback",
       code: "123456",
       who: person,
     });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(google.renderButton).toHaveBeenCalledOnce();
@@ -206,7 +206,7 @@ describe("CommaApp", () => {
       },
     }));
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(google.renderButton).toHaveBeenCalledOnce();
@@ -239,10 +239,10 @@ describe("CommaApp", () => {
       app.googleAttempt("gat_retry", "nonce_retry")
     );
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    const firstScript = document.getElementById("comma-google-identity-services");
+    const firstScript = document.getElementById("tilde-google-identity-services");
     expect(firstScript).toBeInstanceOf(HTMLScriptElement);
     fireEvent.error(firstScript!);
     await settle();
@@ -250,7 +250,7 @@ describe("CommaApp", () => {
     await user.click(screen.getByRole("button", { name: "Retry Google sign-in" }));
     await settle();
 
-    const secondScript = document.getElementById("comma-google-identity-services");
+    const secondScript = document.getElementById("tilde-google-identity-services");
     expect(secondScript).toBeInstanceOf(HTMLScriptElement);
     expect(secondScript).not.toBe(firstScript);
     const google = installGoogleIdentityServicesStub();
@@ -276,7 +276,7 @@ describe("CommaApp", () => {
       return refused("sign_in_with_google", "unknown");
     });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(google.renderButton).toHaveBeenCalledOnce();
@@ -329,7 +329,7 @@ describe("CommaApp", () => {
       value: app.signIn({ id: "usr_linked", email: "person@example.com" }),
     }));
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(google.renderButton).toHaveBeenCalledOnce();
@@ -367,20 +367,20 @@ describe("CommaApp", () => {
   });
 
   it("returns to login when the user signs out from Settings → Profile", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     await user.click(screen.getByRole("button", { name: "Settings" }));
     await settle();
     await user.click(screen.getByRole("button", { name: "Profile" }));
     await settle();
-    expect(screen.getByText("Sign out of Comma on this device.")).toBeInTheDocument();
+    expect(screen.getByText("Sign out of Tilde on this device.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
     await settle();
 
     expect(
-      screen.getByRole("heading", { name: "Sign in to Comma" })
+      screen.getByRole("heading", { name: "Sign in to Tilde" })
     ).toBeInTheDocument();
     expect(app.sentTo("session.signOut")).toEqual([
       {
@@ -395,7 +395,7 @@ describe("CommaApp", () => {
   });
 
   it("unmounts the authenticated tree while browser logout is pending", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const logout = deferred<void>();
     app.answer("session.signOut", async () => {
       app.signingOut();
@@ -403,7 +403,7 @@ describe("CommaApp", () => {
       return { ok: true, value: app.signOut("user_signed_out") };
     });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     await user.click(screen.getByRole("button", { name: "Settings" }));
@@ -418,19 +418,19 @@ describe("CommaApp", () => {
       screen.queryByRole("complementary", { name: "App sidebar" })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Sign in to Comma" })
+      screen.queryByRole("heading", { name: "Sign in to Tilde" })
     ).not.toBeInTheDocument();
 
     logout.resolve();
     await settle();
 
     expect(
-      screen.getByRole("heading", { name: "Sign in to Comma" })
+      screen.getByRole("heading", { name: "Sign in to Tilde" })
     ).toBeInTheDocument();
   });
 
   it("fails closed until an uncertain HttpOnly-cookie logout is reconciled", async () => {
-    seedCommaSession();
+    seedTildeSession();
     // The server could not say whether it signed out (503): the core fails closed, holding the Cookie's session.
     app.answer("session.signOut", () => {
       app.signingOut();
@@ -445,7 +445,7 @@ describe("CommaApp", () => {
     let currentSignal: AbortSignal | undefined;
 
     function AuthProbe() {
-      const auth = useCommaAuth();
+      const auth = useTildeAuth();
       currentSignal = auth.sessionSignal;
       return (
         <div>
@@ -459,9 +459,9 @@ describe("CommaApp", () => {
 
     renderWithSessionHost(
       app.wrap(
-        <CommaAuthGate>
+        <TildeAuthGate>
           <AuthProbe />
-        </CommaAuthGate>
+        </TildeAuthGate>
       )
     );
     await settle();
@@ -474,7 +474,7 @@ describe("CommaApp", () => {
     expect(originalSignal?.aborted).toBe(true);
     expect(
       screen.getByRole("heading", {
-        name: "Comma can’t continue",
+        name: "Tilde can’t continue",
       })
     ).toBeInTheDocument();
     expect(screen.queryByLabelText("auth-email")).toBeNull();
@@ -487,7 +487,7 @@ describe("CommaApp", () => {
     expect(currentSignal?.aborted).toBe(false);
     expect(screen.getByLabelText("auth-email")).toHaveTextContent("person@example.com");
     expect(
-      screen.queryByRole("heading", { name: "Sign in to Comma" })
+      screen.queryByRole("heading", { name: "Sign in to Tilde" })
     ).not.toBeInTheDocument();
     expect(app.sentTo("session.recover")).toEqual([{}]);
   });
@@ -497,7 +497,7 @@ describe("CommaApp", () => {
     localStorage.setItem(legacyUserEmailStorageKey, "legacy@example.com");
     localStorage.setItem(legacyUserAdminStorageKey, "true");
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(localStorage.getItem(legacySessionTokenStorageKey)).toBeNull();
@@ -506,8 +506,8 @@ describe("CommaApp", () => {
   });
 
   it("renders the Figma shell layout with the Home route", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     expect(
@@ -524,7 +524,7 @@ describe("CommaApp", () => {
     expect(home).toContainElement(screen.getByTestId("home-tasks-section"));
     // Inside the shell Home carries no content header of its own; the chat
     // surface is the labelled region.
-    const homeSurface = screen.getByRole("region", { name: "Comma assistant" });
+    const homeSurface = screen.getByRole("region", { name: "Tilde assistant" });
     expect(homeSurface).toHaveAttribute("data-variant", "home");
     expect(screen.getByRole("group", { name: "AI input" })).toBeInTheDocument();
     expect(
@@ -545,7 +545,7 @@ describe("CommaApp", () => {
   });
 
   it("opens and sends to the workspace named by a Quick Chat Home link", async () => {
-    seedCommaSession();
+    seedTildeSession();
     scriptChat(app);
     const requested: unknown[] = [];
     app.topic("workspaceChat", (topic) => {
@@ -562,7 +562,7 @@ describe("CommaApp", () => {
       };
     });
     window.location.hash = "#/?workspace=second";
-    renderCommaApp();
+    renderTildeApp();
     await settle();
     expect(requested).toEqual(["second"]);
     await user.type(screen.getByRole("textbox", { name: "AI prompt" }), "Follow up");
@@ -583,8 +583,8 @@ describe("CommaApp", () => {
     expect(requested).toEqual(["second"]);
   });
 
-  it("starts the Workspace Chat from the Comma Center prompt", async () => {
-    seedCommaSession();
+  it("starts the Workspace Chat from the Tilde Center prompt", async () => {
+    seedTildeSession();
     installNativeBridgeMock({ platform: "web" });
     const workspaceChat = deferred<void>();
     scriptChat(app);
@@ -597,7 +597,7 @@ describe("CommaApp", () => {
         workspaceId: "ws-web",
       };
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     await user.type(
@@ -620,7 +620,7 @@ describe("CommaApp", () => {
   });
 
   it("sets platform root attributes from native.info", async () => {
-    seedCommaSession();
+    seedTildeSession();
     installNativeBridgeMock({
       native: {
         info: vi.fn(async () => ({
@@ -631,7 +631,7 @@ describe("CommaApp", () => {
       },
     });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(screen.getByRole("main")).toHaveAttribute("data-platform", "electron");
@@ -643,7 +643,7 @@ describe("CommaApp", () => {
     // macOS, where Main sized a transparent BrowserWindow to the card's border
     // box and clipped its shadow. They now render in this window's own tree, so
     // the stack must exist on the platform that previously suppressed it.
-    seedCommaSession();
+    seedTildeSession();
     installNativeBridgeMock({
       native: {
         info: vi.fn(async () => ({
@@ -654,7 +654,7 @@ describe("CommaApp", () => {
       },
     });
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
     expect(screen.getByRole("main")).toHaveAttribute("data-platform", "electron");
 
@@ -671,24 +671,24 @@ describe("CommaApp", () => {
   });
 
   it("keeps the command palette closed for a guest Session", async () => {
-    seedCommaSession(guestUser);
-    renderCommaApp();
+    seedTildeSession(guestUser);
+    renderTildeApp();
     await settle();
 
-    expect(screen.getByTestId("comma-guest-banner")).toBeVisible();
+    expect(screen.getByTestId("tilde-guest-banner")).toBeVisible();
     dispatchCommandPaletteShortcut();
     await advance(200);
 
     // A guest has no Tasks to search; the palette never opens.
-    expect(screen.queryByRole("dialog", { name: "Search Comma" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Search Tilde" })).toBeNull();
   });
 
   it("ignores the Chat Sidebar shortcut in a guest Session", async () => {
-    seedCommaSession(guestUser);
-    renderCommaApp();
+    seedTildeSession(guestUser);
+    renderTildeApp();
     await settle();
 
-    expect(screen.getByTestId("comma-guest-banner")).toBeVisible();
+    expect(screen.getByTestId("tilde-guest-banner")).toBeVisible();
     const chatSidebar = screen.getByTestId("chat-sidebar");
     dispatchPrimaryChord("KeyB", { altKey: true });
 
@@ -699,11 +699,11 @@ describe("CommaApp", () => {
     seedAppShortcutOverrides({
       "go-search": sequenceKeybinding("KeyS", "KeyF"),
     });
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
 
     const commandHint = screen.getByText("Command Search").parentElement;
@@ -714,7 +714,7 @@ describe("CommaApp", () => {
   });
 
   it("shows a bounded recent Task history, previews the newest Task, and opens it", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
     const previewRequests: string[] = [];
     const history = Array.from({ length: 21 }, (_, index) => ({
@@ -765,13 +765,13 @@ describe("CommaApp", () => {
       }
       return new Promise(() => {});
     });
-    renderCommaApp(productInbox.controller);
+    renderTildeApp(productInbox.controller);
     await settle();
 
     expect(screen.getByRole("heading", { level: 1, name: "General" })).toBeVisible();
     dispatchCommandPaletteShortcut();
     await settle();
-    expect(screen.getByRole("dialog", { name: "Search Comma" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Search Tilde" })).toBeVisible();
 
     const newestTask = screen.getByRole("option", {
       name: /Newest history task/,
@@ -794,8 +794,8 @@ describe("CommaApp", () => {
   });
 
   it("lists app actions after the recent Tasks with their shortcuts", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     dispatchCommandPaletteShortcut();
@@ -811,7 +811,7 @@ describe("CommaApp", () => {
               ?.textContent
         )
     ).toEqual([
-      "Go to Comma assistant",
+      "Go to Tilde assistant",
       "Go to Inbox",
       "Go to Tasks",
       "Go to Drive",
@@ -827,15 +827,15 @@ describe("CommaApp", () => {
   });
 
   it("puts the actions a query names first and runs the chosen one", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
     scriptTaskSearch({});
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     dispatchCommandPaletteShortcut();
     await settle();
-    await user.type(screen.getByRole("combobox", { name: "Search Comma" }), "inbox");
+    await user.type(screen.getByRole("combobox", { name: "Search Tilde" }), "inbox");
     await settle();
 
     const inbox = screen.getByRole("option", { name: /Go to Inbox/ });
@@ -846,14 +846,14 @@ describe("CommaApp", () => {
     await user.keyboard("{Enter}");
     await settle();
 
-    expect(screen.queryByRole("dialog", { name: "Search Comma" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Search Tilde" })).toBeNull();
     expect(window.location.hash).toBe("#/inbox");
   });
 
   it("toggles the right sidebar from the palette", async () => {
-    seedCommaSession();
+    seedTildeSession();
     scriptTaskSearch({});
-    renderCommaApp();
+    renderTildeApp();
     await settle();
     const chatSidebar = screen.getByTestId("chat-sidebar");
     expect(chatSidebar).toHaveAttribute("data-open", "false");
@@ -861,19 +861,19 @@ describe("CommaApp", () => {
     dispatchCommandPaletteShortcut();
     await settle();
     await user.type(
-      screen.getByRole("combobox", { name: "Search Comma" }),
+      screen.getByRole("combobox", { name: "Search Tilde" }),
       "right sidebar"
     );
     await settle();
     await user.click(screen.getByRole("option", { name: /Toggle right sidebar/ }));
     await settle();
 
-    expect(screen.queryByRole("dialog", { name: "Search Comma" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Search Tilde" })).toBeNull();
     expect(chatSidebar).toHaveAttribute("data-open", "true");
   });
 
   it("loads a Task preview after confirmed pointer intent, and shows only the Task now selected", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
     const previewRequests: string[] = [];
     const tasks = [
@@ -900,10 +900,10 @@ describe("CommaApp", () => {
         tasks
       ),
     });
-    let answerFirst!: (conversation: CommaConversation) => void;
+    let answerFirst!: (conversation: TildeConversation) => void;
     scriptTaskPreviews(previewRequests, (conversationId) => {
       if (conversationId === "cnv-hover-first") {
-        return new Promise<CommaConversation>((resolve) => {
+        return new Promise<TildeConversation>((resolve) => {
           answerFirst = resolve;
         });
       }
@@ -928,13 +928,13 @@ describe("CommaApp", () => {
       }
       return new Promise(() => {});
     });
-    renderCommaApp(productInbox.controller);
+    renderTildeApp(productInbox.controller);
     await settle();
 
     expect(screen.getByRole("heading", { level: 1, name: "General" })).toBeVisible();
     dispatchCommandPaletteShortcut();
     await settle();
-    expect(screen.getByRole("dialog", { name: "Search Comma" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Search Tilde" })).toBeVisible();
     expect(previewRequests).toEqual(["cnv-hover-first"]);
 
     const secondPreview = screen.getByRole("option", { name: /Second preview/ });
@@ -972,7 +972,7 @@ describe("CommaApp", () => {
   });
 
   it("keeps the preview aligned when the Task list reorders after hover", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
     const previewRequests: string[] = [];
     const tasks = [
@@ -1042,7 +1042,7 @@ describe("CommaApp", () => {
       }
       return new Promise(() => {});
     });
-    renderCommaApp(productInbox.controller);
+    renderTildeApp(productInbox.controller);
     await settle();
 
     expect(screen.getByRole("heading", { level: 1, name: "General" })).toBeVisible();
@@ -1080,7 +1080,7 @@ describe("CommaApp", () => {
   });
 
   it("keeps one-character Task queries local and searches two-character terms", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const searched = scriptTaskSearch({
       智能: {
         status: "ready",
@@ -1096,12 +1096,12 @@ describe("CommaApp", () => {
         ],
       },
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
-    const input = screen.getByRole("combobox", { name: "Search Comma" });
+    const input = screen.getByRole("combobox", { name: "Search Tilde" });
     await user.type(input, "智");
     await settle();
     expect(
@@ -1128,7 +1128,7 @@ describe("CommaApp", () => {
   });
 
   it("searches indexed Task content, highlights the match, and opens the Task", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const snippet = `…${"前".repeat(48)}archive rollout`;
     const highlightStart = snippet.indexOf("archive");
     scriptTaskSearch({
@@ -1147,12 +1147,12 @@ describe("CommaApp", () => {
         ],
       },
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
-    await user.type(screen.getByRole("combobox", { name: "Search Comma" }), "archive");
+    await user.type(screen.getByRole("combobox", { name: "Search Tilde" }), "archive");
     await settle();
 
     const releaseChecklist = screen.getByRole("option", {
@@ -1175,7 +1175,7 @@ describe("CommaApp", () => {
   });
 
   it("shows the first content match as a subtitle when the title also matches", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const title = "调研 Cursor 并制作网页";
     const contentSnippet = "已完成中文简报网页，并附带 HTML";
     scriptTaskSearch({
@@ -1197,12 +1197,12 @@ describe("CommaApp", () => {
         ],
       },
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
-    await user.type(screen.getByRole("combobox", { name: "Search Comma" }), "网页");
+    await user.type(screen.getByRole("combobox", { name: "Search Tilde" }), "网页");
     await settle();
 
     const result = screen.getByRole("option", { name: /调研 Cursor/ });
@@ -1219,17 +1219,17 @@ describe("CommaApp", () => {
   });
 
   it("shows server-rejected Task queries as actionable validation errors", async () => {
-    seedCommaSession();
+    seedTildeSession();
     // The server refused the query (400): the core calls it invalid.
     const searched = scriptTaskSearch({
       ["ß".repeat(128)]: { status: "invalid", scope: null, results: [] },
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
-    fireEvent.change(screen.getByRole("combobox", { name: "Search Comma" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Search Tilde" }), {
       target: { value: "ß".repeat(128) },
     });
     await settle();
@@ -1245,7 +1245,7 @@ describe("CommaApp", () => {
   });
 
   it("removes committed Task results as soon as the query request key changes", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const rollout = deferred<TaskSearchValue>();
     scriptTaskSearch({
       archive: {
@@ -1263,12 +1263,12 @@ describe("CommaApp", () => {
       },
       rollout: rollout.promise,
     });
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
-    await user.click(screen.getByTestId("comma-window-bar-search"));
+    await user.click(screen.getByTestId("tilde-window-bar-search"));
     await settle();
-    const input = screen.getByRole("combobox", { name: "Search Comma" });
+    const input = screen.getByRole("combobox", { name: "Search Tilde" });
     await user.type(input, "archive");
     await settle();
     expect(screen.getByRole("option", { name: /Release checklist/ })).toBeVisible();
@@ -1291,7 +1291,7 @@ describe("CommaApp", () => {
   });
 
   it("opens the workspace plugin catalog from the shared product sidebar", async () => {
-    seedCommaSession();
+    seedTildeSession();
     app.topic("plugins", () => ({
       status: "ready",
       workspace: "wsp_plugins",
@@ -1313,7 +1313,7 @@ describe("CommaApp", () => {
       installed: [],
       categories: [{ id: "integrations", name: null, plugins: ["linear"] }],
     }));
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     await user.click(screen.getByRole("link", { name: "Plugins" }));
@@ -1329,12 +1329,12 @@ describe("CommaApp", () => {
   });
 
   it("opens Settings as a modal over the surface the user is on", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     const homeBeforeSettings = screen.getByTestId("home-responsive-layout");
-    const windowBar = screen.getByTestId("comma-window-bar");
+    const windowBar = screen.getByTestId("tilde-window-bar");
     const sidebar = screen.getByRole("complementary", { name: "App sidebar" });
     const content = screen.getByRole("region", { name: "Content" });
     const settingsButton = screen.getByRole("button", { name: "Settings" });
@@ -1368,7 +1368,7 @@ describe("CommaApp", () => {
     // way "back to the app".
     expect(windowBar).toBeInTheDocument();
     expect(sidebar).toBeInTheDocument();
-    expect(screen.queryByTestId("comma-settings-layout")).toBeNull();
+    expect(screen.queryByTestId("tilde-settings-layout")).toBeNull();
     expect(screen.queryByRole("link", { name: "Back to app" })).toBeNull();
     expect(settingsDialog.closest("[inert]")).toBeNull();
     expect(settingsButton).toHaveAttribute("data-selected", "true");
@@ -1391,8 +1391,8 @@ describe("CommaApp", () => {
   });
 
   it("keeps Home mounted while Tasks is showing and returns to Home without remounting", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     const home = screen.getByTestId("home-responsive-layout");
@@ -1406,7 +1406,7 @@ describe("CommaApp", () => {
     // The browser skips the retained Home's rendering (jsdom does not render,
     // so it cannot say Home is unseen).
     const pausedHome = home.closest<HTMLElement>(
-      `[${COMMA_SURFACE_PAUSED_ATTRIBUTE}="true"]`
+      `[${TILDE_SURFACE_PAUSED_ATTRIBUTE}="true"]`
     );
     expect(pausedHome).not.toBeNull();
     expect(pausedHome!.style.contentVisibility).toBe("hidden");
@@ -1420,7 +1420,7 @@ describe("CommaApp", () => {
   });
 
   it("runs the session's owners only in the window that shows the product", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/apps/wsp_app_window/app_window/window";
     const tasks = createProductInboxProjectionHarness({
       initial: { items: [], source: "live-sync" },
@@ -1428,7 +1428,7 @@ describe("CommaApp", () => {
     // The app itself stays loading: this window is about what runs beside it.
     app.answer("miniApps.session.open", () => new Promise(() => undefined));
 
-    renderCommaApp(tasks.controller);
+    renderTildeApp(tasks.controller);
     await settle();
 
     // A window that shows one app follows no Tasks (the Notch's list and its
@@ -1446,17 +1446,17 @@ describe("CommaApp", () => {
   });
 
   it("opens Settings directly without mounting or bootstrapping Home", async () => {
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(screen.getByRole("heading", { level: 1, name: "General" })).toBeVisible();
     expect(screen.queryByTestId("home-responsive-layout")).not.toBeInTheDocument();
     // The shell is mounted for every product location; only Home is skipped.
-    expect(screen.getByTestId("comma-window-bar")).toBeInTheDocument();
-    expect(screen.getByTestId("comma-sidebar-slot")).toBeInTheDocument();
+    expect(screen.getByTestId("tilde-window-bar")).toBeInTheDocument();
+    expect(screen.getByTestId("tilde-sidebar-slot")).toBeInTheDocument();
     expect(
       screen.getByRole("dialog", { name: "Settings sections" })
     ).toBeInTheDocument();
@@ -1469,13 +1469,13 @@ describe("CommaApp", () => {
     seedAppShortcutOverrides({
       "toggle-left-sidebar": sequenceKeybinding("KeyG", "KeyB"),
     });
-    seedCommaSession();
+    seedTildeSession();
     window.location.hash = "#/settings";
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(screen.getByRole("heading", { level: 1, name: "General" })).toBeVisible();
-    const sidebarSlot = screen.getByTestId("comma-sidebar-slot");
+    const sidebarSlot = screen.getByTestId("tilde-sidebar-slot");
     const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
     const content = screen.getByRole("region", { name: "Content" });
     expect(sidebarSlot).toHaveAttribute("data-collapsed", "false");
@@ -1511,8 +1511,8 @@ describe("CommaApp", () => {
     seedAppShortcutOverrides({
       "history-back": chordKeybinding("KeyH", { control: true }),
     });
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     expect(screen.getByTestId("home-responsive-layout")).toBeInTheDocument();
@@ -1537,8 +1537,8 @@ describe("CommaApp", () => {
   });
 
   it("mounts the development layout inspector at the app root", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
     expect(screen.getByRole("complementary", { name: "App sidebar" })).toBeVisible();
 
@@ -1614,13 +1614,13 @@ describe("CommaApp", () => {
     });
     window.location.hash = "#/dev/workbench";
 
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(
       screen.getByRole("heading", { name: "Runtime Workbench" })
     ).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Sign in to Comma" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Sign in to Tilde" })).toBeNull();
     expect(screen.queryByRole("complementary", { name: "App sidebar" })).toBeNull();
     expect(screen.getByText("win_main")).toBeInTheDocument();
     expect(screen.getByText("dev_workbench")).toBeInTheDocument();
@@ -1629,19 +1629,19 @@ describe("CommaApp", () => {
 
   it("lets sidebar provider compose concrete sidebar children", () => {
     render(
-      <CommaSidebarProvider>
-        <CommaSidebarPanel>
+      <TildeSidebarProvider>
+        <TildeSidebarPanel>
           <button type="button">Custom action</button>
-        </CommaSidebarPanel>
-      </CommaSidebarProvider>
+        </TildeSidebarPanel>
+      </TildeSidebarProvider>
     );
 
-    const slot = screen.getByTestId("comma-sidebar-slot");
+    const slot = screen.getByTestId("tilde-sidebar-slot");
     const sidebar = screen.getByRole("complementary", { name: "App sidebar" });
     expect(slot).toHaveAttribute("data-collapsed", "false");
     expect(slot).toHaveStyle({
-      "--comma-sidebar-layout-width": "68px",
-      "--comma-sidebar-rail-width": "68px",
+      "--tilde-sidebar-layout-width": "68px",
+      "--tilde-sidebar-rail-width": "68px",
     });
     expect(slot).toContainElement(sidebar);
     expect(sidebar).toHaveAttribute("data-collapsed", "false");
@@ -1649,20 +1649,20 @@ describe("CommaApp", () => {
   });
 
   it("toggles the sidebar between expanded and collapsed layout widths", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     const toggle = screen.getByRole("button", { name: "Collapse sidebar" });
-    const slot = screen.getByTestId("comma-sidebar-slot");
-    const sidebar = screen.getByTestId("comma-sidebar");
+    const slot = screen.getByTestId("tilde-sidebar-slot");
+    const sidebar = screen.getByTestId("tilde-sidebar");
     const content = screen.getByRole("region", { name: "Content" });
 
     expect(slot).toHaveAttribute("data-collapsed", "false");
     expect(sidebar).toHaveAttribute("data-collapsed", "false");
     expect(slot).toHaveStyle({
-      "--comma-sidebar-layout-width": "68px",
-      "--comma-sidebar-rail-width": "68px",
+      "--tilde-sidebar-layout-width": "68px",
+      "--tilde-sidebar-rail-width": "68px",
     });
     expect(content).toHaveAttribute("data-sidebar-collapsed", "false");
     expect(content).toHaveClass("bg-main-panel-bg");
@@ -1678,8 +1678,8 @@ describe("CommaApp", () => {
     // The slot gives up its width; the rail keeps its own and slides under
     // the content panel.
     expect(slot).toHaveStyle({
-      "--comma-sidebar-layout-width": "var(--spacing-md)",
-      "--comma-sidebar-rail-width": "68px",
+      "--tilde-sidebar-layout-width": "var(--spacing-md)",
+      "--tilde-sidebar-rail-width": "68px",
     });
     expect(content).toHaveAttribute("data-sidebar-collapsed", "true");
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -1691,8 +1691,8 @@ describe("CommaApp", () => {
     expect(slot).toHaveAttribute("data-collapsed", "false");
     expect(sidebar).toHaveAttribute("data-collapsed", "false");
     expect(slot).toHaveStyle({
-      "--comma-sidebar-layout-width": "68px",
-      "--comma-sidebar-rail-width": "68px",
+      "--tilde-sidebar-layout-width": "68px",
+      "--tilde-sidebar-rail-width": "68px",
     });
     expect(content).toHaveAttribute("data-sidebar-collapsed", "false");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -1700,7 +1700,7 @@ describe("CommaApp", () => {
   });
 
   it("runs an app alone in its own window, without the product shell", async () => {
-    seedCommaSession();
+    seedTildeSession();
     app.answer("miniApps.session.open", () => ({
       session: "mas-1",
       app: {
@@ -1721,7 +1721,7 @@ describe("CommaApp", () => {
       storage: [],
     }));
     window.location.hash = "#/apps/ws-1/a1/window";
-    renderCommaApp();
+    renderTildeApp();
     await settle();
 
     expect(screen.getByTestId("app-window-route")).toBeInTheDocument();
@@ -1730,14 +1730,14 @@ describe("CommaApp", () => {
       within(screen.getByTestId("app-window-route"))
         .getByTestId("mini-app-chrome")
         .querySelector("header")
-    ).toHaveClass("comma-window-titlebar-region");
+    ).toHaveClass("tilde-window-titlebar-region");
     expect(await screen.findByText("Habit tracker")).toBeInTheDocument();
-    expect(screen.queryByTestId("comma-window-bar")).toBeNull();
+    expect(screen.queryByTestId("tilde-window-bar")).toBeNull();
     expect(screen.queryByRole("complementary", { name: "App sidebar" })).toBeNull();
   });
 
   it("runs an app alone in a Telegram panel that a Telegram app button opened", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const opened: unknown[] = [];
     app.answer("miniApps.session.open", (params) => {
       opened.push(params);
@@ -1780,8 +1780,8 @@ describe("CommaApp", () => {
   });
 
   it("renders the icon rail as primary navigation with Settings at its foot", async () => {
-    seedCommaSession();
-    renderCommaApp();
+    seedTildeSession();
+    renderTildeApp();
     await settle();
 
     const sidebar = screen.getByRole("complementary", { name: "App sidebar" });
@@ -1793,7 +1793,7 @@ describe("CommaApp", () => {
     ["Home", "Inbox", "Tasks", "Drive", "Apps", "Plugins"].forEach((name, index) => {
       expect(links[index]).toHaveAccessibleName(name);
       expect(links[index]).toHaveAttribute("data-slot", "left-rail-item");
-      expect(links[index]).toHaveClass("comma-sidebar-link");
+      expect(links[index]).toHaveClass("tilde-sidebar-link");
     });
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "#/",
@@ -1825,7 +1825,7 @@ describe("CommaApp", () => {
         .querySelector('[data-slot="left-rail-item-badge"]')
     ).toBeNull();
     expect(screen.queryByRole("link", { name: "Search" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Comma assistant" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tilde assistant" })).toBeNull();
     // The profile avatar opens Settings from the foot of the rail, outside
     // primary navigation.
     const settingsButton = within(sidebar).getByRole("button", { name: "Settings" });
@@ -1833,10 +1833,10 @@ describe("CommaApp", () => {
     // Settings opens a modal, so its item is a button with no location of its own.
     expect(settingsButton).not.toHaveAttribute("href");
     expect(settingsButton).toHaveAttribute("data-slot", "left-rail-item");
-    expect(settingsButton).toHaveClass("comma-sidebar-link");
+    expect(settingsButton).toHaveClass("tilde-sidebar-link");
     expect(settingsButton).not.toHaveAttribute("aria-current");
     expect(settingsButton).toHaveAttribute("data-selected", "false");
-    expect(settingsButton.querySelector(".comma-user-avatar")).toHaveTextContent("PE");
+    expect(settingsButton.querySelector(".tilde-user-avatar")).toHaveTextContent("PE");
 
     fireEvent.keyDown(window, { code: "KeyG" });
     fireEvent.keyDown(window, { code: "KeyI" });
@@ -1867,33 +1867,33 @@ describe("CommaApp", () => {
   });
 
   it("hosts history, the Chat Sidebar toggle, recent tasks and the search hint in the window bar", async () => {
-    seedCommaSession();
-    const { container } = renderCommaApp();
+    seedTildeSession();
+    const { container } = renderTildeApp();
     await settle();
 
-    const windowBar = screen.getByTestId("comma-window-bar");
+    const windowBar = screen.getByTestId("tilde-window-bar");
     const sidebar = screen.getByRole("complementary", { name: "App sidebar" });
     const content = screen.getByRole("region", { name: "Content" });
     const chatToggle = within(windowBar).getByRole("button", { name: "New tab" });
 
-    expect(windowBar).toHaveClass("comma-window-titlebar-region");
-    expect(container.querySelector(".comma-window-frame")).toContainElement(windowBar);
+    expect(windowBar).toHaveClass("tilde-window-titlebar-region");
+    expect(container.querySelector(".tilde-window-frame")).toContainElement(windowBar);
     expect(sidebar).not.toContainElement(windowBar);
     expect(content).not.toContainElement(windowBar);
     // The web shell has no traffic lights, so history leads the row.
-    expect(screen.queryByTestId("comma-native-window-controls")).toBeNull();
+    expect(screen.queryByTestId("tilde-native-window-controls")).toBeNull();
     for (const name of ["Back", "Forward", "Recent tasks"]) {
       expect(windowBar).toContainElement(screen.getByRole("button", { name }));
     }
     expect(windowBar).toContainElement(chatToggle);
     expect(content).not.toContainElement(chatToggle);
-    expect(chatToggle).toHaveClass("comma-chat-sidebar-toggle");
+    expect(chatToggle).toHaveClass("tilde-chat-sidebar-toggle");
     // The window bar's control is the one Chat Sidebar toggle in the shell.
     expect(screen.getByTestId("chat-sidebar-toggle")).toBe(chatToggle);
     expect(chatToggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByTestId("comma-window-titlebar-controls")).toBeNull();
+    expect(screen.queryByTestId("tilde-window-titlebar-controls")).toBeNull();
 
-    const searchHint = screen.getByTestId("comma-window-bar-search");
+    const searchHint = screen.getByTestId("tilde-window-bar-search");
     expect(windowBar).toContainElement(searchHint);
     expect(searchHint).toHaveTextContent(/^Use .+ for search$/);
 
@@ -1902,12 +1902,12 @@ describe("CommaApp", () => {
 
     // The hint raises the command palette over the current route; Search is
     // not a location.
-    expect(screen.getByRole("dialog", { name: "Search Comma" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "Search Tilde" })).toBeVisible();
     expect(window.location.hash).not.toBe("#/search");
   });
 
   it("shows a circular unread badge on the Inbox tab when Inbox has unread items", async () => {
-    seedCommaSession();
+    seedTildeSession();
     const productInbox = createProductInboxProjectionHarness({
       initial: productInboxResult(
         { groupId: "grp-inbox-badge", id: "wsp-inbox-badge", name: "Inbox" },
@@ -1923,7 +1923,7 @@ describe("CommaApp", () => {
         ]
       ),
     });
-    renderCommaApp(productInbox.controller);
+    renderTildeApp(productInbox.controller);
     await settle();
 
     const sidebar = screen.getByRole("complementary", { name: "App sidebar" });
@@ -1967,11 +1967,11 @@ const person: TestUser = {
 };
 const guestUser: TestUser = {
   id: "usr_guest",
-  email: "g-1@guest.comma.invalid",
+  email: "g-1@guest.tilde.invalid",
   kind: "guest",
 };
 
-function seedCommaSession(who: TestUser = person) {
+function seedTildeSession(who: TestUser = person) {
   app.signIn(who);
 }
 
@@ -2153,7 +2153,7 @@ function createAppCore() {
         ok: true,
         value: {
           attempt: begin("google"),
-          clientId: "comma-web-client.apps.googleusercontent.com",
+          clientId: "tilde-web-client.apps.googleusercontent.com",
           nonce,
           providerAttemptId,
         },
@@ -2283,7 +2283,7 @@ async function settle() {
  */
 function scriptTaskPreviews(
   requested: string[],
-  read: (conversationId: string) => CommaConversation | Promise<CommaConversation>
+  read: (conversationId: string) => TildeConversation | Promise<TildeConversation>
 ) {
   const answers = new Map<string, TaskConversationValue>();
   app.topic("taskConversation", (topic) => {
@@ -2306,7 +2306,7 @@ function scriptTaskPreviews(
   });
 }
 
-function renderCommaApp(
+function renderTildeApp(
   productInboxController: CoreClient = createProductInboxProjectionHarness({
     initial: { items: [], source: "live-sync" },
   }).controller
@@ -2316,7 +2316,7 @@ function renderCommaApp(
   return renderWithSessionHost(
     app.wrap(
       <CoreProvider client={productInboxController}>
-        <CommaApp />
+        <TildeApp />
       </CoreProvider>
     )
   );
@@ -2364,23 +2364,23 @@ function renderWithSessionHost(element: ReactElement) {
   });
   sessionHostControllers.push(controller);
   return render(
-    <CommaWebClientSettingsProvider>
-      <CommaSessionHostProvider controller={controller}>
+    <TildeWebClientSettingsProvider>
+      <TildeSessionHostProvider controller={controller}>
         {element}
-      </CommaSessionHostProvider>
-    </CommaWebClientSettingsProvider>
+      </TildeSessionHostProvider>
+    </TildeWebClientSettingsProvider>
   );
 }
 
 // The test accounts have finished first-launch onboarding on this device, so
 // the shell renders without its overlay. Merged into any settings a test seeds.
 function recordOnboardingCompleted() {
-  const stored = localStorage.getItem(commaClientSettingsStorageKey);
+  const stored = localStorage.getItem(tildeClientSettingsStorageKey);
   const settings = stored
     ? JSON.parse(stored)
-    : structuredClone(defaultCommaClientSettings);
+    : structuredClone(defaultTildeClientSettings);
   localStorage.setItem(
-    commaClientSettingsStorageKey,
+    tildeClientSettingsStorageKey,
     JSON.stringify({
       ...settings,
       onboardingCompletedUserIds: ["usr_1", "usr_google", "usr_linked"],
@@ -2390,17 +2390,17 @@ function recordOnboardingCompleted() {
 
 function seedAppShortcutOverrides(appShortcutOverrides: Record<string, unknown>) {
   localStorage.setItem(
-    commaClientSettingsStorageKey,
+    tildeClientSettingsStorageKey,
     JSON.stringify({
-      ...structuredClone(defaultCommaClientSettings),
+      ...structuredClone(defaultTildeClientSettings),
       appShortcutOverrides:
-        commaClientAppShortcutOverridesSchema.parse(appShortcutOverrides),
+        tildeClientAppShortcutOverridesSchema.parse(appShortcutOverrides),
     })
   );
 }
 
 /** The page's own requests (a Task preview reads its conversation itself): `handler` answers them. */
-function installCommaFetchStub(
+function installTildeFetchStub(
   handler: (url: string, init?: RequestInit) => Promise<Response> = async (
     url,
     init

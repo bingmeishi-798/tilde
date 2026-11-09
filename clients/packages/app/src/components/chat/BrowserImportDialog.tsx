@@ -3,20 +3,20 @@ import {
   getNativeBridge,
   type BrowserCookieImportResult,
   type BrowserImportProfile,
-} from "@comma/native-bridge";
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dialog } from "@comma/ui/components/dialog";
+} from "@tilde/native-bridge";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dialog } from "@tilde/ui/components/dialog";
 import {
   CircleCheckFilledIcon,
   CircleInfoIcon,
   GlobeIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/icons";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { cx } from "@tilde/ui/components/utils";
 import { ShellIconButtonControl } from "../ShellIconButton";
 
 const profileKey = (
@@ -30,7 +30,7 @@ type ProfileOutcome =
 
 /**
  * Imports the sign-ins of browser profiles on this Mac into the browser
- * sidebar, in one step. Every profile Comma can read starts selected. Main
+ * sidebar, in one step. Every profile Tilde can read starts selected. Main
  * reads the browser data and decrypts the cookies; this dialog sees profile
  * names, app icons and counts.
  */
@@ -41,8 +41,8 @@ export function BrowserImportDialog({
   onClose: () => void;
   onImported?: ((result: BrowserCookieImportResult) => void) | undefined;
 }) {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const bridge = getNativeBridge();
   const [profiles, setProfiles] = useState<BrowserImportProfile[]>();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -283,7 +283,7 @@ function ProfileIcon({ icon }: { icon?: string | undefined }) {
   );
 }
 
-const offerDismissedKey = "comma.browser-import-offer-dismissed";
+const offerDismissedKey = "tilde.browser-import-offer-dismissed";
 let importableProfiles: Promise<BrowserImportProfile[]> | undefined;
 
 /** The browser profiles on this Mac to import from. Read once per run. */
@@ -333,7 +333,7 @@ export function dismissBrowserImportOffer() {
  * stays on one line in a narrow sidebar.
  */
 export function BrowserImportOffer({ onImport }: { onImport: () => void }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [icons, setIcons] = useState<string[]>();
   useEffect(() => {
     if (getNativeBridge().platform !== "electron" || offerDismissed()) return;

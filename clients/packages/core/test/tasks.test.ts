@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ProductInboxListResult } from "../src/contract.ts";
 import {
@@ -14,10 +14,10 @@ import { comparable, replay } from "../src/testing/replay.ts";
 
 const workspaceA = { group_id: "grp_a", id: "wsp_a", name: "Alpha", status: "ready" };
 const workspaceB = { group_id: "grp_b", id: "wsp_b", name: "Beta", status: "ready" };
-const listA = "/v1/comma/groups/grp_a/conversations";
-const listB = "/v1/comma/groups/grp_b/conversations";
-const eventsA = "/v1/comma/groups/grp_a/conversations/events";
-const eventsB = "/v1/comma/groups/grp_b/conversations/events";
+const listA = "/v1/tilde/groups/grp_a/conversations";
+const listB = "/v1/tilde/groups/grp_b/conversations";
+const eventsA = "/v1/tilde/groups/grp_a/conversations/events";
+const eventsB = "/v1/tilde/groups/grp_b/conversations/events";
 
 const conversation = (id: string, extra: Record<string, unknown> = {}) => ({
   group_id: "grp_a",
@@ -36,7 +36,7 @@ const invalidated = (version: string, group = "grp_a") => ({
 });
 
 function setup(host = new FakeHost()) {
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspaceA, workspaceB] });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspaceA, workspaceB] });
   host.api.onStream(eventsA).onStream(eventsB);
   const core = startTestCore(host);
   // What the core sent the UI, as it went on the wire.
@@ -98,9 +98,9 @@ describe("a workspace's task list", () => {
     first.core.close();
 
     host.api.on("GET", listA, offline());
-    host.api.on("GET", "/v1/comma/workspaces", offline());
+    host.api.on("GET", "/v1/tilde/workspaces", offline());
     const again = setup(host);
-    host.api.on("GET", "/v1/comma/workspaces", offline());
+    host.api.on("GET", "/v1/tilde/workspaces", offline());
     again.core.observeSession(signedIn());
     const cached = again.watch({ topic: "tasks", workspace: "wsp_a" });
     await again.time.pass(100);
@@ -305,6 +305,32 @@ describe("a workspace's task list", () => {
       .event({ ...invalidated("2"), type: "conversation_list_resync_required" });
     await t.time.pass(100);
     expect(t.api.seen("GET", listA).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("backs off after a reconnect whose resync still cannot read the list", async () => {
+    const t = setup();
+    t.api.on("GET", listA, { data: [conversation("c1")] });
+    t.core.observeSession(signedIn());
+    const shown = t.watch({ topic: "tasks", workspace: "wsp_a" });
+    await t.time.pass(100);
+    t.api.on("GET", listA, offline());
+    const resync = { ...invalidated("2"), type: "conversation_list_resync_required" };
+    const connections = () => t.api.streams.filter((s) => s.path === eventsA).length;
+    t.api.open(eventsA)!.event(resync);
+    await t.time.pass(1_100, 100);
+    expect(connections()).toBe(2);
+    t.api.open(eventsA)!.event(resync);
+    await t.time.pass(1_100, 100);
+    expect(connections()).toBe(2);
+    await t.time.pass(1_000, 100);
+    expect(connections()).toBe(3);
+    t.api.on("GET", listA, { data: [conversation("c1", { title: "Recovered" })] });
+    t.api.open(eventsA)!.event(resync);
+    await t.time.pass(100);
+    expect(shown()).toMatchObject({
+      source: "live-sync",
+      items: [{ title: "Recovered" }],
+    });
   });
 
   it("tries a failed first read again after 1, 2, 4 s while no stream can wake it", async () => {

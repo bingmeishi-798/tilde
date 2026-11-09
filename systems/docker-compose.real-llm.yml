@@ -1,11 +1,11 @@
 services:
-  comma-migrate:
+  tilde-migrate:
     env_file:
-      - ../.local/comma-real-llm.env
+      - ../.local/tilde-real-llm.env
     volumes:
       - ../.local/compose-dev-real-llm.json:/etc/salix/config.json:ro
-  comma:
+  tilde:
     env_file:
-      - ../.local/comma-real-llm.env
+      - ../.local/tilde-real-llm.env
     volumes:
       - ../.local/compose-dev-real-llm.json:/etc/salix/config.json:ro

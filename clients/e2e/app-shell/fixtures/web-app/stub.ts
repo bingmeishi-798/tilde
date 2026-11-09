@@ -69,7 +69,7 @@ export default async function start({
   const routes = routeSet ? routeSets[routeSet]() : undefined;
   const down = api
     ? (_request: IncomingMessage, url: URL, response: ServerResponse) => {
-        if (url.pathname === "/v1/comma/auth/session") return false;
+        if (url.pathname === "/v1/tilde/auth/session") return false;
         if (api === "unreachable") response.destroy();
         else
           response.writeHead(503, { "content-type": "application/json" }).end(
@@ -102,7 +102,7 @@ export default async function start({
     }
     // The account's profile, as the Playwright session answers it
     // (e2e/helpers/browser-auth.ts): a language one page saves is the account's.
-    if (url.pathname === "/v1/comma/me/profile") {
+    if (url.pathname === "/v1/tilde/me/profile") {
       const body: Buffer[] = [];
       for await (const chunk of request) body.push(chunk as Buffer);
       if (request.method === "PATCH") {

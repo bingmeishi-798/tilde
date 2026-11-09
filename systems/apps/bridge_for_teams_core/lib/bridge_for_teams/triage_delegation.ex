@@ -21,11 +21,11 @@ defmodule BridgeForTeams.TriageDelegation do
   alias BridgeForTeams.Schema.{Agent, Project}
   alias SalixStore.Ids
 
-  @handoff_schema "comma.triage-delegation-origin.v1"
+  @handoff_schema "tilde.triage-delegation-origin.v1"
 
   def prepare(
         %{namespace_key: namespace_key, obligation_id: obligation_id, payload: payload} = claim,
-        %{"task" => task, "worker_ref" => "comma-agent://" <> worker_id} = delegation,
+        %{"task" => task, "worker_ref" => "tilde-agent://" <> worker_id} = delegation,
         request_id
       )
       when is_binary(task) and task != "" do

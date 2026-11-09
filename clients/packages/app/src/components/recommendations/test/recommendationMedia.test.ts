@@ -1,4 +1,4 @@
-import type { CommaNativeBridge } from "@comma/native-bridge";
+import type { TildeNativeBridge } from "@tilde/native-bridge";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadRecommendationMedia } from "../recommendationMedia";
@@ -35,7 +35,7 @@ describe("loadRecommendationMedia", () => {
         bridge: {
           platform: "web",
           recommendationMedia: { load },
-        } as Pick<CommaNativeBridge, "platform" | "recommendationMedia">,
+        } as Pick<TildeNativeBridge, "platform" | "recommendationMedia">,
       })
     ).resolves.toEqual({ status: "unavailable" });
     expect(load).not.toHaveBeenCalled();
@@ -66,8 +66,8 @@ describe("loadRecommendationMedia", () => {
 });
 
 function electronBridge(
-  load: CommaNativeBridge["recommendationMedia"]["load"]
-): Pick<CommaNativeBridge, "platform" | "recommendationMedia"> {
+  load: TildeNativeBridge["recommendationMedia"]["load"]
+): Pick<TildeNativeBridge, "platform" | "recommendationMedia"> {
   return {
     platform: "electron",
     recommendationMedia: { load },

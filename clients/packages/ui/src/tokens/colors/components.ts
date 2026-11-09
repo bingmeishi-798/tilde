@@ -1,5 +1,5 @@
 /**
- * Component-scoped color tokens — Comma Design System.
+ * Component-scoped color tokens — Tilde Design System.
  * Source: Figma "1. Color modes" → Component colors.
  */
 import { alpha, base } from "./base";
@@ -139,7 +139,7 @@ export const markdown = {
   textPrimary: gray[900],
   textSecondary: gray[500],
   textToolPrimary: gray[500],
-  // Local semantic alias: Comma DS has no dedicated audio-control variable yet.
+  // Local semantic alias: Tilde DS has no dedicated audio-control variable yet.
   audioControlPrimary: gray[600],
   textInlinePrimary: gray[900],
   textInlineCode: error[800],
@@ -162,7 +162,7 @@ export const markdown = {
   soundVideoBgProgress: gray[400],
   soundVideoBgTracker: gray[25],
   soundVideoBarBorder: gray[600],
-  // Local semantic alias for the media stage, composed from the Comma base palette.
+  // Local semantic alias for the media stage, composed from the Tilde base palette.
   soundVideoBgPreview: base.black,
 } as const;
 

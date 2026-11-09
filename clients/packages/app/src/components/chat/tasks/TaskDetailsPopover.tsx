@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { MenuPopover, menuSurfaceClasses } from "@comma/ui/components/menu";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { MenuPopover, menuSurfaceClasses } from "@tilde/ui/components/menu";
 import { Dialog as AriaDialog, DialogTrigger } from "react-aria-components";
 import { ShellIconButton } from "../../ShellIconButton";
 import { TaskDetailsPanel, type TaskDetailsPanelProps } from "./TaskDetailsPanel";
@@ -16,17 +16,17 @@ export type TaskDetailsPopoverProps = Omit<
  * its anchored enter/exit, holding a dialog instead of a menu.
  */
 export function TaskDetailsPopover(props: TaskDetailsPopoverProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <DialogTrigger>
       <ShellIconButton
-        className="comma-task-panel-toggle"
+        className="tilde-task-panel-toggle"
         icon="list-bullets"
         label={messages.task_panel_toggle()}
         testId="task-panel-toggle"
       />
       <MenuPopover
-        className={`${menuSurfaceClasses} comma-task-panel-popover`}
+        className={`${menuSurfaceClasses} tilde-task-panel-popover`}
         placement="bottom end"
       >
         <AriaDialog

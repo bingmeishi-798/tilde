@@ -19,8 +19,8 @@
 // Bounds: per open chat, one read of its summary and latest page when it opens and again when its station's stream
 // opens again; one read per gap and per older page asked; for the Activity, one read at a time of pages of
 // ACTIVITY_PAGE entries, back to the chat's first. An agent's post is parsed once per version of it held.
-import type { ChatTaskActivity } from "@comma/chat-contract";
-import { CoreError } from "@comma/core-kernel";
+import type { ChatTaskActivity } from "@tilde/chat-contract";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { route } from "../api.ts";
 import {
@@ -29,8 +29,8 @@ import {
   type TaskActivityMessage,
 } from "../chat/model/taskActivity.ts";
 import {
-  COMMA_PROTOCOL_MARKER,
-  stripCommaProtocolMarkers,
+  TILDE_PROTOCOL_MARKER,
+  stripTildeProtocolMarkers,
 } from "../chat/model/protocol.ts";
 import { messageMarkdown } from "../markdown/message.ts";
 import type { MarkdownTree } from "../markdown/tree.ts";
@@ -79,7 +79,7 @@ export interface StationChatMessage {
   kind: "person" | "agent" | "system";
   author: string;
   text: string;
-  /** An agent's post as the core parsed it (`@comma/core/markdown`'s tree), as a Salix message's: no client parses it. */
+  /** An agent's post as the core parsed it (`@tilde/core/markdown`'s tree), as a Salix message's: no client parses it. */
   markdown?: MarkdownTree;
   /**
    * The id this device sent it under (a send's `clientRequestId`), while this run of the core knows it: a view keeps
@@ -993,14 +993,14 @@ export class StationChats {
 /** An outbox message's words as the station is sent them: what goes for the agent alone after the protocol marker. */
 function wireText(o: Outgoing): string {
   return (
-    o.forModel ? `${o.text}\n\n${COMMA_PROTOCOL_MARKER}\n${o.forModel}` : o.text
+    o.forModel ? `${o.text}\n\n${TILDE_PROTOCOL_MARKER}\n${o.forModel}` : o.text
   ).trim();
 }
 
 /** A message as a quote of it holds it: its words (or its files' names), cut where the station cuts them. */
 function quoted(entry: StationEntry): string {
   const words =
-    stripCommaProtocolMarkers(entry.text ?? "") ||
+    stripTildeProtocolMarkers(entry.text ?? "") ||
     entry.attachments.map((file) => file.name).join(", ");
   return [...words].slice(0, QUOTE_MAX).join("");
 }

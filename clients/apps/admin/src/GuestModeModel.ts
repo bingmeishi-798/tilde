@@ -1,4 +1,4 @@
-// Guest mode: the policy that lets people try Comma without signing in, and the Salix tenant guests share.
+// Guest mode: the policy that lets people try Tilde without signing in, and the Salix tenant guests share.
 import { Effect, FiberHandle, SubscriptionRef } from "effect";
 import { AdminApi, AdminApiError, type GuestModePolicy } from "./adminApi";
 import { AdminBrowser } from "./adminBrowser";
@@ -9,10 +9,10 @@ import {
   type Confirmation,
   type ConfirmationChange,
 } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
-export const updateGuestPolicyConfirmation = "update-guest-policy:comma";
-export const createGuestTenantConfirmation = "create-guest-tenant:comma";
+export const updateGuestPolicyConfirmation = "update-guest-policy:tilde";
+export const createGuestTenantConfirmation = "create-guest-tenant:tilde";
 const secondsPerDay = 86_400;
 const limits = {
   dailyCreation: { min: 0, max: 100_000 },

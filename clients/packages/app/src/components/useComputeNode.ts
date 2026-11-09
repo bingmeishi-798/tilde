@@ -4,13 +4,13 @@ import {
   type ComputeNodeExpectedBinding,
   type ComputeNodeProblem,
   type ComputeNodeState,
-} from "@comma/native-bridge";
-import { useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/native-bridge";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function computeOperationMessage(
   reason: unknown,
-  m: ReturnType<typeof useCommaMessages>
+  m: ReturnType<typeof useTildeMessages>
 ): string {
   const code =
     reason && typeof reason === "object" && "bridgeError" in reason
@@ -27,7 +27,7 @@ export function computeOperationMessage(
 /** The localized text for each problem code that Main publishes. */
 export function computeProblemMessage(
   problem: ComputeNodeProblem,
-  m: ReturnType<typeof useCommaMessages>,
+  m: ReturnType<typeof useTildeMessages>,
   state?: Pick<ComputeNodeState, "diskRequirement"> | null
 ): string {
   switch (problem) {
@@ -91,7 +91,7 @@ export function computeProblemMessage(
 }
 
 export function useComputeNode() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const bridge = getNativeBridge();
   const available = bridge.platform === "electron";
   const [state, setState] = useState<ComputeNodeState | null>(null);

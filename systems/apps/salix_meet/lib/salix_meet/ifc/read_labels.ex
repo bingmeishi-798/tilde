@@ -25,19 +25,19 @@ defmodule SalixMeet.IFC.ReadLabels do
       Facts.mode(state["tenant_id"], state["group_id"]) == "off" ->
         nil
 
-      state["provider"] == "comma" ->
-        comma_label(state)
+      state["provider"] == "tilde" ->
+        tilde_label(state)
 
       true ->
         provider_summary_label(state)
     end
   end
 
-  # A Meeting from a Comma chat belongs to that chat: its destination is the
+  # A Meeting from a Tilde chat belongs to that chat: its destination is the
   # Conversation, whose members are the audience (`SalixIM.IFC.Ingress`).
-  # `meeting.join` takes Comma requests only from `user_chat` Conversations.
-  defp comma_label(state) do
-    with id when is_binary(id) and id != "" <- get_in(state, ["comma_ref", "conversation_id"]),
+  # `meeting.join` takes Tilde requests only from `user_chat` Conversations.
+  defp tilde_label(state) do
+    with id when is_binary(id) and id != "" <- get_in(state, ["tilde_ref", "conversation_id"]),
          atom when is_binary(atom) <- Ingress.conversation_atom("user_chat", id) do
       %{"label" => [atom]}
     else

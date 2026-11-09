@@ -578,7 +578,7 @@ defmodule SalixCluster.TaskSchedulesTest do
                        }
                      }}
 
-    assert "comma/" <> _ = branch
+    assert "tilde/" <> _ = branch
     assert start["runtime"] == "claude"
     assert start["repo"]["branch"] == branch
 

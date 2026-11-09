@@ -69,7 +69,7 @@ export const aiInputRichToken =
 
 /** Pill glyph rides the text color; ai-input-menu.css tints any fills. */
 export const aiInputRichTokenIcon =
-  "comma-ai-input-token-icon flex size-4 shrink-0 select-none items-center justify-center self-center [&_img]:size-4 [&_svg]:size-4";
+  "tilde-ai-input-token-icon flex size-4 shrink-0 select-none items-center justify-center self-center [&_img]:size-4 [&_svg]:size-4";
 
 export const aiInputRichTokenLabel = "min-w-0 truncate";
 
@@ -86,7 +86,7 @@ export const aiInputRichTokenTooltipText =
   "ai-input-rich-token-tooltip-text block max-h-[90px] overflow-hidden whitespace-normal break-words text-xs font-normal leading-[18px] text-secondary";
 
 /**
- * Trigger menu panel — Figma 1292:12415 (Comma App / AI input). A 353px popover
+ * Trigger menu panel — Figma 1292:12415 (Tilde App / AI input). A 353px popover
  * anchored to the trigger's caret position (clamped inside the composer);
  * sections stack with sticky titles and the whole list scrolls in one
  * viewport. left/bottom/width arrive as inline style from the editor.
@@ -95,7 +95,7 @@ export const AI_INPUT_MENU_MAX_HEIGHT_PX = 320;
 export const AI_INPUT_MENU_WIDTH_PX = 353;
 
 export const aiInputMenuPanel =
-  "comma-ai-input-menu absolute z-50 flex max-w-full flex-col rounded-2xl border border-primary bg-ai-input-panel-bg-input shadow-xs";
+  "tilde-ai-input-menu absolute z-50 flex max-w-full flex-col rounded-2xl border border-primary bg-ai-input-panel-bg-input shadow-xs";
 
 export const aiInputMenuScrollContent = "flex w-full flex-col gap-sm";
 
@@ -117,11 +117,11 @@ export const aiInputMenuItem =
 /**
  * Neutral glyphs inherit the Figma markdown-icon token (#7f8286 adaptive);
  * status icons and brand marks carry their own colors over it. The
- * `comma-ai-input-menu-item-icon` hook puts provider marks on a white tile
+ * `tilde-ai-input-menu-item-icon` hook puts provider marks on a white tile
  * (ai-input-menu.css) so logos keep their original colors on both themes.
  */
 export const aiInputMenuItemIcon =
-  "comma-ai-input-menu-item-icon flex size-5 shrink-0 items-center justify-center text-markdown-icon-primary [&_img]:size-5 [&_svg]:size-5";
+  "tilde-ai-input-menu-item-icon flex size-5 shrink-0 items-center justify-center text-markdown-icon-primary [&_img]:size-5 [&_svg]:size-5";
 
 export const aiInputMenuItemLabel = "min-w-0 flex-1 truncate text-sm text-primary";
 
@@ -144,7 +144,7 @@ export const aiInputMenuStateRow =
  * carries the popover's inset; the browse level starts flush, so its filter
  * field spans the surface the way every other searchable menu's does.
  */
-const aiInputMenuLevel = "comma-ai-input-menu-level flex w-full min-w-0 flex-col";
+const aiInputMenuLevel = "tilde-ai-input-menu-level flex w-full min-w-0 flex-col";
 export const aiInputMenuLevelList = `${aiInputMenuLevel} p-md`;
 export const aiInputMenuLevelBrowse = aiInputMenuLevel;
 
@@ -153,7 +153,7 @@ export const aiInputMenuLevelBrowse = aiInputMenuLevel;
  * steps into another level rather than inserting something.
  */
 export const aiInputMenuItemChevron =
-  "comma-ai-input-menu-item-chevron flex size-4 shrink-0 items-center justify-center text-quaternary [&_svg]:size-4";
+  "tilde-ai-input-menu-item-chevron flex size-4 shrink-0 items-center justify-center text-quaternary [&_svg]:size-4";
 
 /**
  * Browse panel — the whole source behind a group, in the list's own box:
@@ -163,18 +163,18 @@ export const aiInputMenuItemChevron =
 export const aiInputMenuBrowse = "flex w-full min-w-0 flex-col";
 
 /**
- * The back chevron in the filter field's leading slot. `comma-icon-press` gives
+ * The back chevron in the filter field's leading slot. `tilde-icon-press` gives
  * it the nav icons' directional press: the glyph slides the way it points.
  */
 export const aiInputMenuBrowseBack =
-  "comma-icon-press flex size-5 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-quaternary outline-none hover:text-secondary focus-visible:shadow-focus-gray [&_svg]:size-4";
+  "tilde-icon-press flex size-5 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-quaternary outline-none hover:text-secondary focus-visible:shadow-focus-gray [&_svg]:size-4";
 
 /** The section list, or one centered state in its place; fills the level's height. */
 export const aiInputMenuBrowseBody = "flex min-h-0 w-full min-w-0 flex-1 flex-col p-md";
 
 /** Searching / No files / No results found, centered on both axes. */
 export const aiInputMenuBrowseState =
-  "comma-ai-input-menu-browse-state flex min-h-0 w-full flex-1 items-center justify-center text-sm text-quaternary";
+  "tilde-ai-input-menu-browse-state flex min-h-0 w-full flex-1 items-center justify-center text-sm text-quaternary";
 
 /** Half the 38px outer height. A finite radius interpolates with the resize. */
 export const aiInputSmallCompactShell = "rounded-[19px] px-xs pt-0 pb-0";
@@ -234,7 +234,7 @@ export const aiInputSendButton =
   "inline-flex shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:shadow-focus-brand-shadow-xs disabled:cursor-not-allowed";
 
 export const aiInputAttachment =
-  "comma-ai-input-attachment group/attachment relative shrink-0";
+  "tilde-ai-input-attachment group/attachment relative shrink-0";
 
 /**
  * Sits inside the tile's top-right corner, `spacing-xxs` from both edges, so
@@ -246,7 +246,7 @@ export const aiInputAttachment =
  * feedback uses the action-specific 0.94 scale in that stylesheet.
  */
 export const aiInputAttachmentClose =
-  "comma-ai-input-attachment-close absolute top-xxs right-xxs inline-flex size-4 items-center justify-center rounded-full border-[0.5px] border-button-secondary-border bg-ai-input-panel-bg-tag p-xxs text-ai-input-panel-icon-fg outline-none " +
+  "tilde-ai-input-attachment-close absolute top-xxs right-xxs inline-flex size-4 items-center justify-center rounded-full border-[0.5px] border-button-secondary-border bg-ai-input-panel-bg-tag p-xxs text-ai-input-panel-icon-fg outline-none " +
   "opacity-0 " +
   "group-hover/attachment:opacity-100 " +
   "group-focus-within/attachment:opacity-100 " +

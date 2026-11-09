@@ -1,4 +1,4 @@
-import { CoreProvider } from "@comma/core-client";
+import { CoreProvider } from "@tilde/core-client";
 import { useProductInboxProjection } from "../../../../product-inbox";
 import { createProductInboxProjectionHarness } from "../../../../test/productInboxProjectionHarness";
 import {
@@ -9,8 +9,8 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { initializeCommaI18n } from "@comma/i18n";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
 import { useMemo, useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,12 +20,12 @@ import {
   type ConversationViewActions,
 } from "../../conversation/ConversationView";
 import { fixedDraftSource } from "../../composer/conversationDraft";
-import type { ChatMessage, ConversationChannelState } from "@comma/core/chat";
-import { createdTasksOf } from "@comma/core/chat";
+import type { ChatMessage, ConversationChannelState } from "@tilde/core/chat";
+import { createdTasksOf } from "@tilde/core/chat";
 
 describe("chat task panel", () => {
   beforeEach(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     window.localStorage.clear();
   });
 
@@ -93,7 +93,7 @@ describe("chat task panel", () => {
 
     const item = await screen.findByTestId("chat-task-item-cnv_task_1");
     expect(item.textContent).toContain("In progress");
-    expect(item.querySelector(".comma-shiny-text")).toBeTruthy();
+    expect(item.querySelector(".tilde-shiny-text")).toBeTruthy();
 
     setState(taskState("needs_review"));
     await waitFor(() => {
@@ -102,7 +102,7 @@ describe("chat task panel", () => {
       );
     });
     expect(
-      screen.getByTestId("chat-task-item-cnv_task_1").querySelector(".comma-shiny-text")
+      screen.getByTestId("chat-task-item-cnv_task_1").querySelector(".tilde-shiny-text")
     ).toBeNull();
   });
 
@@ -131,12 +131,12 @@ describe("chat task panel", () => {
     fireNamedAnimationEvent(
       openButton(item),
       "animationend",
-      "comma-chat-task-item-reveal"
+      "tilde-chat-task-item-reveal"
     );
     fireNamedAnimationEvent(item, "animationend", "another-animation");
     expect(item).toHaveAttribute("data-arriving", "true");
 
-    fireNamedAnimationEvent(item, "animationend", "comma-chat-task-item-reveal");
+    fireNamedAnimationEvent(item, "animationend", "tilde-chat-task-item-reveal");
     expect(item).not.toHaveAttribute("data-arriving");
 
     rerender(
@@ -172,7 +172,7 @@ describe("chat task panel", () => {
       />
     );
     const item = await screen.findByTestId("chat-task-item-cnv_task_cancelled_arrival");
-    fireNamedAnimationEvent(item, "animationcancel", "comma-chat-task-item-reveal");
+    fireNamedAnimationEvent(item, "animationcancel", "tilde-chat-task-item-reveal");
 
     expect(item).not.toHaveAttribute("data-arriving");
   });
@@ -226,7 +226,7 @@ describe("chat task panel", () => {
     const { unmount } = renderConversation({
       state: settled({
         messages: [
-          message("msg_u1", "user", "Check [Task](comma:task/cnv_task_9)", {
+          message("msg_u1", "user", "Check [Task](tilde:task/cnv_task_9)", {
             refs: [{ conversationId: "cnv_task_9", kind: "agent_task" }],
           }),
           message("msg_a1", "assistant", "Sure."),
@@ -334,7 +334,7 @@ describe("chat task panel", () => {
       "40 Tasks"
     );
     // Five rows show at a time; the rest of the history is not in the DOM.
-    const rows = panel.querySelectorAll(".comma-chat-task-item");
+    const rows = panel.querySelectorAll(".tilde-chat-task-item");
     expect(rows.length).toBeGreaterThanOrEqual(5);
     expect(rows.length).toBeLessThan(10);
     expect(rows[0]?.textContent).toContain("Task 0");
@@ -360,7 +360,7 @@ describe("chat task panel", () => {
     // hover-action row.
     expect(highlighted).toHaveLength(1);
     const marked = highlighted[0]!;
-    expect(marked.classList.contains("comma-chat-assistant-response-body")).toBe(true);
+    expect(marked.classList.contains("tilde-chat-assistant-response-body")).toBe(true);
     expect(marked.closest("[data-message-id]")?.getAttribute("data-message-id")).toBe(
       "msg_a1"
     );
@@ -455,7 +455,7 @@ describe("chat task panel", () => {
     const archiveButton = screen.getByRole("button", {
       name: "Archive task",
     });
-    const actions = item.querySelector(".comma-chat-task-item-actions");
+    const actions = item.querySelector(".tilde-chat-task-item-actions");
     expect(item.querySelectorAll("button")).toHaveLength(4);
     expect(actions?.contains(archiveButton)).toBe(true);
     expect(
@@ -499,7 +499,7 @@ function fireNamedAnimationEvent(
 
 /** The row's own press target: it opens the Task. */
 function openButton(item: HTMLElement): HTMLElement {
-  const button = item.querySelector<HTMLElement>(".comma-chat-task-item-row");
+  const button = item.querySelector<HTMLElement>(".tilde-chat-task-item-row");
   if (!button) throw new Error("task row has no open button");
   return button;
 }

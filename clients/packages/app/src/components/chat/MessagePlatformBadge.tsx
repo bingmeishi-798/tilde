@@ -5,13 +5,13 @@ import {
   MacbookAirIcon,
   PhoneDynamicIslandIcon,
   Smartwatch2Icon,
-} from "@comma/ui/components/icons";
-import type { ChatMessage } from "@comma/core/chat";
-import { getNativeBridge } from "@comma/native-bridge";
+} from "@tilde/ui/components/icons";
+import type { ChatMessage } from "@tilde/core/chat";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   resolveProviderBrandLogo,
   type ProviderBrandLogoProps,
-} from "@comma/ui/components/provider-brand-logos";
+} from "@tilde/ui/components/provider-brand-logos";
 import type { ComponentType, CSSProperties } from "react";
 import signalActivityLogo from "./assets/signal-activity.svg";
 import telegramActivityLogo from "./assets/telegram-activity.svg";
@@ -54,7 +54,7 @@ const platforms: Record<
   discord: { name: "Discord", color: "#5865f2" },
 };
 
-// Comma's own apps. They name where the user typed, not an external chat
+// Tilde's own apps. They name where the user typed, not an external chat
 // platform, so they mark the message but keep the default bubble.
 const clientSources: Record<
   NonNullable<ChatMessage["clientSource"]>,
@@ -69,7 +69,7 @@ const clientSources: Record<
   web: { name: "Web", Logo: GlobeIcon },
 };
 
-/** The Comma app this window is, named as a message's `clientSource` names it. */
+/** The Tilde app this window is, named as a message's `clientSource` names it. */
 function thisClientSource(): ChatMessage["clientSource"] {
   const bridge = getNativeBridge();
   if (bridge.platform !== "electron") return "web";
@@ -95,9 +95,9 @@ export function getMessagePlatformBubbleStyle(
   const presentation = platform ? platforms[platform] : undefined;
   if (!presentation) return undefined;
   return {
-    "--comma-chat-user-bubble-background": presentation.color,
+    "--tilde-chat-user-bubble-background": presentation.color,
     ...(presentation.foreground
-      ? { "--comma-chat-user-bubble-foreground": presentation.foreground }
+      ? { "--tilde-chat-user-bubble-foreground": presentation.foreground }
       : {}),
   } as CSSProperties;
 }
@@ -118,19 +118,19 @@ export function MessagePlatformBadge({ platform }: { platform: string | undefine
         : GlobeIcon);
   return (
     <span
-      className="comma-chat-platform-badge"
+      className="tilde-chat-platform-badge"
       data-platform={platform}
       data-client-source={client ? "" : undefined}
       title={name}
       style={
         {
-          "--comma-chat-platform-color":
+          "--tilde-chat-platform-color":
             presentation?.color ?? "var(--color-text-tertiary)",
         } as CSSProperties
       }
     >
       <span className="app-sr-only">{name}</span>
-      <Logo aria-hidden className="comma-chat-platform-badge-icon" />
+      <Logo aria-hidden className="tilde-chat-platform-badge-icon" />
     </span>
   );
 }

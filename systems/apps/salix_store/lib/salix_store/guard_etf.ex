@@ -21,7 +21,7 @@ defmodule SalixStore.GuardETF do
 
   defp root(<<104, 3, rest::binary>>) do
     {[tag, version, state], <<>>} = parts(rest, 3)
-    true = name(tag) == {:atom, "comma_internal_session"} and version == <<97, 3>>
+    true = name(tag) == {:atom, "tilde_internal_session"} and version == <<97, 3>>
     [<<104, 3>>, tag, version, state(state)]
   end
 

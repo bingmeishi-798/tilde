@@ -1,9 +1,10 @@
-import type { CallFn } from "@comma/core-client";
-import type { DriveDownloaded } from "@comma/core/contract";
-import { messages, type CommaLocale } from "@comma/i18n";
-import { getNativeBridge, type CommaNativeBridge } from "@comma/native-bridge";
-import { toast } from "@comma/ui/components/toast";
+import type { CallFn } from "@tilde/core-client";
+import { DRIVE_UPLOAD_BYTES_MAX, type DriveDownloaded } from "@tilde/core/contract";
+import { messages, type TildeLocale } from "@tilde/i18n";
+import { getNativeBridge, type TildeNativeBridge } from "@tilde/native-bridge";
+import { toast } from "@tilde/ui/components/toast";
 import { revealLabel, saveThroughBrowser } from "../../runtime-files/fileDownloads";
+import type { DriveUploadSource } from "./driveDropZone";
 import type { DriveFile, DriveTransfer } from "./driveStore";
 
 /**
@@ -17,14 +18,30 @@ import type { DriveFile, DriveTransfer } from "./driveStore";
  */
 
 type DriveTransferBridge = Pick<
-  CommaNativeBridge,
+  TildeNativeBridge,
   "files" | "os" | "platform" | "synchronicity"
 >;
+
+// Match the core's two transfer slots without reading or staging the whole batch at once.
+async function mapDriveBatch<T, R>(
+  entries: readonly T[],
+  work: (entry: T) => Promise<R>,
+  concurrency = 2
+): Promise<R[]> {
+  const next = entries.entries();
+  const results: R[] = [];
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, entries.length) }, async () => {
+      for (const [index, entry] of next) results[index] = await work(entry);
+    })
+  );
+  return results;
+}
 
 export interface DriveTransferDeps {
   call: CallFn;
   bridge?: DriveTransferBridge;
-  locale: CommaLocale;
+  locale: TildeLocale;
   /**
    * Skip the progress and success toasts. Reveal-in-Finder downloads first
    * only as a means to an end, and the Finder window that follows is its own
@@ -33,7 +50,7 @@ export interface DriveTransferDeps {
   quiet?: boolean;
 }
 
-export const driveDownloadToastId = (key: string) => `comma-drive-download-${key}`;
+export const driveDownloadToastId = (key: string) => `tilde-drive-download-${key}`;
 
 // Update a transfer's existing notification to its terminal result. Sonner
 // resets its duration on update; a separate dismiss can overtake a queued add.
@@ -41,7 +58,7 @@ export const driveDownloadToastId = (key: string) => `comma-drive-download-${key
 const showDownloadInProgress = (
   toastKey: string,
   fileName: string,
-  locale: CommaLocale
+  locale: TildeLocale
 ) => {
   toast(messages.ui_file_downloading(undefined, { locale }), {
     description: fileName,
@@ -54,7 +71,7 @@ const showDownloadInProgress = (
 const showDownloadFailed = (
   toastKey: string,
   description: string,
-  locale: CommaLocale
+  locale: TildeLocale
 ) => {
   toast.error(messages.file_download_failed_title(undefined, { locale }), {
     description,
@@ -63,22 +80,22 @@ const showDownloadFailed = (
   });
 };
 
-const showRevealFailed = (fileName: string, locale: CommaLocale) => {
+const showRevealFailed = (fileName: string, locale: TildeLocale) => {
   toast.error(messages.file_download_missing_title(undefined, { locale }), {
     description: messages.file_download_missing_description({ fileName }, { locale }),
-    id: "comma-drive-reveal-failed",
-    testId: "comma-drive-reveal-failed",
+    id: "tilde-drive-reveal-failed",
+    testId: "tilde-drive-reveal-failed",
   });
 };
 
-const showOpenFailed = (fileName: string, locale: CommaLocale) => {
+const showOpenFailed = (fileName: string, locale: TildeLocale) => {
   toast.error(messages.file_download_open_failed_title(undefined, { locale }), {
     description: messages.file_download_open_failed_description(
       { fileName },
       { locale }
     ),
-    id: "comma-drive-reveal-failed",
-    testId: "comma-drive-reveal-failed",
+    id: "tilde-drive-reveal-failed",
+    testId: "tilde-drive-reveal-failed",
   });
 };
 
@@ -86,7 +103,7 @@ export const revealDriveDownload = (
   bridge: DriveTransferBridge,
   downloadRef: string,
   fileName: string,
-  locale: CommaLocale
+  locale: TildeLocale
 ) => {
   void bridge.files.revealDownload({ downloadRef }).then((result) => {
     if (result.status !== "revealed") {
@@ -102,7 +119,7 @@ const showSavedInDownloads = ({
   toastKey,
 }: {
   bridge: DriveTransferBridge;
-  locale: CommaLocale;
+  locale: TildeLocale;
   saved: { downloadRef: string; fileName: string };
   toastKey: string;
 }) => {
@@ -204,7 +221,7 @@ export async function downloadDriveFiles(
 ): Promise<void> {
   if (files.length === 0) return;
   const { locale } = deps;
-  const toastId = "comma-drive-download-all";
+  const toastId = "tilde-drive-download-all";
   toast(messages.ui_file_downloading(undefined, { locale }), {
     description: messages.drive_download_all_progress(
       { count: String(files.length) },
@@ -215,8 +232,8 @@ export async function downloadDriveFiles(
     testId: toastId,
   });
 
-  const outcomes = await Promise.all(
-    files.map((file) => downloadDriveFile(file, { ...deps, quiet: true }))
+  const outcomes = await mapDriveBatch(files, (file) =>
+    downloadDriveFile(file, { ...deps, quiet: true })
   );
   const saved = outcomes.filter(Boolean).length;
   const failed = outcomes.length - saved;
@@ -248,77 +265,106 @@ export async function downloadDriveFiles(
 /**
  * Uploads picked or dropped files into a space (Electron): each is staged with
  * Main, which keeps its path, and the core imports what was staged. A folder
- * upload carries each file's path inside the picked folder
- * (`webkitRelativePath`); dropped folders are grouped by their directory
- * before they get here.
+ * upload carries each file's relative directory from the picker or drop.
  */
 export async function uploadDriveFiles(
-  sources: readonly File[],
-  target: { folderPath?: string; spaceId: string; hosted?: boolean },
-  { bridge = getNativeBridge(), call, locale }: DriveTransferDeps
+  sources: readonly DriveUploadSource[],
+  target: {
+    folderPath?: string;
+    spaceId: string;
+    hosted?: boolean;
+    groupId?: string | undefined;
+  },
+  { bridge = getNativeBridge(), call, locale }: DriveTransferDeps,
+  onProgress?: (settled: number, uploaded: number) => void
 ): Promise<void> {
   // A hosted Drive has no local node to import a staged file. Its bytes go
   // straight to the server; `stageImport` returns a Synchronicity UUID, not
   // the LFI ref `api.raw` would expect.
-  const staged = target.hosted
-    ? sources.map(() => null)
-    : await Promise.all(
-        sources.map(async (source) => {
-          const result = await bridge.synchronicity
-            .stageImport({ source })
-            .catch(() => ({ status: "unavailable" }) as const);
-          if (result.status !== "staged") return null;
-          const relativeDir = source.webkitRelativePath
-            ? source.webkitRelativePath.split("/").slice(0, -1).join("/")
-            : "";
-          return {
-            ref: result.ref,
-            name: source.name,
-            ...(relativeDir ? { relativeDir } : {}),
-          };
-        })
-      );
-  const files = staged.filter((file) => file !== null);
-  const unstaged = sources.filter((_source, index) => staged[index] === null);
-  if (files.length > 0)
-    await call("drive.upload", {
-      space: target.spaceId,
-      ...(target.folderPath ? { folderPath: target.folderPath } : {}),
-      files,
-    }).catch(() => undefined);
-  if (unstaged.length > 0) {
-    // A personal instance's local node may not be enrolled, so `stageImport`
-    // can refuse. The window still holds the picked File, so read it and send
-    // the bytes to the hosted Drive instead. One file at a time bounds memory.
-    let failed = 0;
-    for (const source of unstaged) {
-      const relativeDir = source.webkitRelativePath
-        ? source.webkitRelativePath.split("/").slice(0, -1).join("/")
-        : "";
-      try {
-        const bytes = new Uint8Array(await source.arrayBuffer());
-        const result = await call("drive.uploadBytes", {
-          space: target.spaceId,
-          ...(target.folderPath ? { folderPath: target.folderPath } : {}),
-          files: [
-            {
-              name: source.name,
-              bytes,
+  const destination = {
+    space: target.spaceId,
+    ...(target.folderPath ? { folderPath: target.folderPath } : {}),
+  };
+  const deferRefresh = target.hosted && sources.length > 1;
+  let uploaded = 0;
+  const report = (settled: number, count: number) => {
+    uploaded += count;
+    onProgress?.(settled, count);
+  };
+  const uploadBytes = async (unstaged: readonly DriveUploadSource[]) => {
+    // A repeated destination keeps the picker/drop order for overwrites.
+    const distinct = new Set(
+      unstaged.map(({ file, relativeDir }) => `${relativeDir}/${file.name}`)
+    );
+    await mapDriveBatch(
+      unstaged,
+      async ({ file, relativeDir }) => {
+        if (file.size > DRIVE_UPLOAD_BYTES_MAX) {
+          report(1, 0);
+          return;
+        }
+        let count = 0;
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const result = await call("drive.uploadBytes", {
+            ...destination,
+            ...(target.groupId ? { group: target.groupId } : {}),
+            ...(deferRefresh ? { deferRefresh: true } : {}),
+            files: [
+              { name: file.name, bytes, ...(relativeDir ? { relativeDir } : {}) },
+            ],
+          });
+          count = result?.uploaded ?? 0;
+        } catch {
+          // An unreadable source or a rejected call counts as incomplete.
+        }
+        report(1, count);
+      },
+      distinct.size === unstaged.length ? 2 : 1
+    );
+  };
+
+  if (target.hosted) {
+    await uploadBytes(sources);
+    if (deferRefresh && uploaded > 0)
+      await call("drive.refresh", {}).catch(() => undefined);
+  } else {
+    // Submit staged files in small groups so a large pick starts uploading early.
+    const stageBatchSize = 32;
+    for (let offset = 0; offset < sources.length; offset += stageBatchSize) {
+      const batch = sources.slice(offset, offset + stageBatchSize);
+      const staged = await mapDriveBatch(batch, async ({ file, relativeDir }) => {
+        const result = await bridge.synchronicity
+          .stageImport({ source: file })
+          .catch(() => ({ status: "unavailable" }) as const);
+        return result.status === "staged"
+          ? {
+              ref: result.ref,
+              name: file.name,
               ...(relativeDir ? { relativeDir } : {}),
-            },
-          ],
-        }).catch(() => undefined);
-        if (!result || (result as { failed: number }).failed > 0) failed += 1;
-      } catch {
-        failed += 1;
-      }
-    }
-    if (failed > 0)
-      toast.error(messages.drive_upload_failed_publish(undefined, { locale }), {
-        id: "comma-drive-upload-failed",
-        testId: "comma-drive-upload-failed",
+            }
+          : null;
       });
+      const files = staged.filter((file) => file !== null);
+      if (files.length > 0) {
+        const result = await call("drive.upload", { ...destination, files }).catch(
+          () => undefined
+        );
+        report(files.length, result?.uploaded ?? 0);
+      }
+      // If Main couldn't stage a pick, the window can still send its bytes.
+      await uploadBytes(batch.filter((_source, index) => staged[index] === null));
+    }
   }
+  if (uploaded < sources.length)
+    toast.error(messages.drive_upload_failed_publish(undefined, { locale }), {
+      description: messages.drive_upload_incomplete(
+        { uploaded: String(uploaded), total: String(sources.length) },
+        { locale }
+      ),
+      id: "tilde-drive-upload-failed",
+      testId: "tilde-drive-upload-failed",
+    });
 }
 
 /** Runs a failed transfer again; a download shows its outcome as a first one does. */

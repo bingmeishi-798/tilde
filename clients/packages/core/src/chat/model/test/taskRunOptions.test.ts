@@ -22,7 +22,7 @@ const device = (id: string, extra: Partial<ShownDevice>): ShownDevice => ({
 });
 
 describe("taskRunOptions", () => {
-  it("offers Comma's default and the models a profile serves, then each place that takes a Task now", () => {
+  it("offers Tilde's default and the models a profile serves, then each place that takes a Task now", () => {
     const options = taskRunOptions(
       { models: [model("opus", ["prf_1"]), model("unserved", [])] },
       {
@@ -30,7 +30,7 @@ describe("taskRunOptions", () => {
         devices: [
           device("dev_mac", {
             name: "Studio",
-            alias: "comma",
+            alias: "tilde",
             task_models: { claude: ["opus"], codex: [] },
           }),
           device("dev_off", {
@@ -109,7 +109,7 @@ describe("taskRunOptions", () => {
     ]);
   });
 
-  it("offers a Task that runs on computers alone each computer's options, nothing inside Comma", () => {
+  it("offers a Task that runs on computers alone each computer's options, nothing inside Tilde", () => {
     const devices = {
       cloud: device("dev_vm", { task_models: { codex: ["gpt-5.5"] } }),
       devices: [
@@ -129,7 +129,7 @@ describe("taskRunOptions", () => {
     ]);
   });
 
-  it("offers Comma's default alone before the models and computers are read", () => {
+  it("offers Tilde's default alone before the models and computers are read", () => {
     expect(taskRunOptions(undefined, undefined).map((option) => option.id)).toEqual([
       "salix",
     ]);

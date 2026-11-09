@@ -680,7 +680,7 @@ defmodule SalixMCP.Store do
     end
   end
 
-  # The Comma desktop app's own MCP servers are reached through the device's
+  # The Tilde desktop app's own MCP servers are reached through the device's
   # Connector (`client_mcp`, SalixMCP.Connection), which hands the message to the
   # app's Main. Only a system definition (the Mac apps) names that transport.
   defp ensure_client_transport_system_only(normalized, tenant_id) do
@@ -688,11 +688,11 @@ defmodule SalixMCP.Store do
       :ok
     else
       {:error,
-       {:bad_request, "The comma-client transport is reserved for Comma's own MCP servers"}}
+       {:bad_request, "The tilde-client transport is reserved for Tilde's own MCP servers"}}
     end
   end
 
-  defp client_transport?(%{"transport" => "comma-client"}), do: true
+  defp client_transport?(%{"transport" => "tilde-client"}), do: true
   defp client_transport?(%{} = map), do: Enum.any?(Map.values(map), &client_transport?/1)
   defp client_transport?(list) when is_list(list), do: Enum.any?(list, &client_transport?/1)
   defp client_transport?(_value), do: false

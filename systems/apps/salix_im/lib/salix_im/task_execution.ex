@@ -60,7 +60,7 @@ defmodule SalixIM.TaskExecution do
              {:ok, requests} <- prepare_requests(scope.group_id, requests) do
           {:ok,
            %{
-             "ifc_members" => ["comma_user|" <> requester],
+             "ifc_members" => ["tilde_user|" <> requester],
              @key => %{
                "requester_id" => requester,
                "worker_agent_id" => worker,
@@ -72,7 +72,7 @@ defmodule SalixIM.TaskExecution do
         else
           _ ->
             {:error,
-             "task_execution_not_authorized: execution requests require a current personal Comma owner request and an ordinary one-shot Task"}
+             "task_execution_not_authorized: execution requests require a current personal Tilde owner request and an ordinary one-shot Task"}
         end
 
       _ ->
@@ -87,7 +87,7 @@ defmodule SalixIM.TaskExecution do
     with {:ok, scope} <- GroupDirectory.scope_for_agent(value(ctx, :agent_id)),
          {:ok, grant} <- resolve(scope, ctx),
          :ok <- permitted_effect(scope, ctx, api, args),
-         {:ok, principal} <- SalixIFC.Codec.encode_principal({:comma_user, grant["requester_id"]}) do
+         {:ok, principal} <- SalixIFC.Codec.encode_principal({:tilde_user, grant["requester_id"]}) do
       origin = value(ctx, :trusted_origin)
       {:ok, origin["source_message_id"], principal}
     else
@@ -401,7 +401,7 @@ defmodule SalixIM.TaskExecution do
              ProviderConnects.get_delegatable_connect_by_id(group_id, connect_id, provider),
            {:ok, installation} <- installation(connect),
            true <-
-             connect["managed_by"] != "comma_product" or
+             connect["managed_by"] != "tilde_product" or
                params["chat_id"] == connect["managed_peer_id"] do
         normalized = %{
           "provider" => provider,

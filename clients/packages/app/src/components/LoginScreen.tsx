@@ -1,4 +1,4 @@
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   useEffect,
   useRef,
@@ -6,12 +6,12 @@ import {
   useSyncExternalStore,
   type FormEvent,
 } from "react";
-import { commaLogoUrl, getActiveCommaConfig } from "@comma/config";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Login } from "@comma/ui/components/login";
-import { Text } from "@comma/ui/components/Text";
-import type { LoginCopy } from "@comma/ui/components/login";
+import { tildeLogoUrl, getActiveTildeConfig } from "@tilde/config";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Login } from "@tilde/ui/components/login";
+import { Text } from "@tilde/ui/components/Text";
+import type { LoginCopy } from "@tilde/ui/components/login";
 import type {
   SessionAuthenticatorController,
   SessionGuestController,
@@ -69,7 +69,7 @@ function StagedLoginScreen({
 }: LoginScreenProps & {
   requestGoogleLogin: NonNullable<SessionAuthenticatorController["requestGoogleLogin"]>;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challengeId, setChallengeId] = useState("");
@@ -247,8 +247,8 @@ function StagedLoginScreen({
           setGoogleRetryAvailable(true);
           if (nextError instanceof SessionOperationDisplayError) {
             void import("../analytics/client")
-              .then(({ reportCommaGoogleLoginFailure }) =>
-                reportCommaGoogleLoginFailure(nextError.code)
+              .then(({ reportTildeGoogleLoginFailure }) =>
+                reportTildeGoogleLoginFailure(nextError.code)
               )
               .catch(() => undefined);
           }
@@ -411,8 +411,8 @@ function LegacyLoginScreen({
   revocationPending = false,
   oauthResumeNotice,
 }: LoginScreenProps) {
-  const messages = useCommaMessages();
-  const commaConfig = getActiveCommaConfig();
+  const messages = useTildeMessages();
+  const tildeConfig = getActiveTildeConfig();
   // A code another window asked for is this screen's to enter too (the web: one sign-in for every tab).
   const shared = authenticator.sharedChallenge;
   const [initialChallenge] = useState(() => shared?.get());
@@ -605,8 +605,8 @@ function LegacyLoginScreen({
         {appLinkPending && <LoginNotice text={messages.mini_app_sign_in_notice()} />}
         <img
           className="app-login-logo"
-          src={commaLogoUrl}
-          alt={messages.auth_logo_alt({ productName: commaConfig.productName })}
+          src={tildeLogoUrl}
+          alt={messages.auth_logo_alt({ productName: tildeConfig.productName })}
         />
 
         <section

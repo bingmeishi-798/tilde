@@ -9,8 +9,8 @@ defmodule SalixSignalProto.Crypto.XEdDSA do
   to force the Edwards sign bit to 0. Instead, `A = kB` is used as computed
   and its sign bit b travels in bit 7 of byte 63 of the signature.
 
-  No deployed protocol step uses VXEdDSA (CRS-03 section 5.4), so Comma does not
-  implement it (CRS-03, Comma decision D1).
+  No deployed protocol step uses VXEdDSA (CRS-03 section 5.4), so Tilde does not
+  implement it (CRS-03, Tilde decision D1).
 
   A private key is an X25519 private key (`SalixSignalProto.Crypto.X25519`).
   Signing clamps it as X25519 does. A public key is the raw 32-byte Montgomery

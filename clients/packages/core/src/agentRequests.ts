@@ -1,11 +1,11 @@
-// An Agent's requests to a person in a Conversation (`/v1/comma/groups/:g/conversations/:c/requests*`): the Capability
+// An Agent's requests to a person in a Conversation (`/v1/tilde/groups/:g/conversations/:c/requests*`): the Capability
 // Requests its Agent raised there, for the app's request cards. The server owns each one's status and outcome (the
 // first decision wins); the core only shows them and passes a person's decline on. Connecting an account ends its
 // request on the server, when the provider's callback verifies it.
 //
 // Bounds: one stream per shown Conversation (an `agentRequests` topic while a surface shows it), each opened again
 // after 1 s, 5 s, then every 30 s while it fails; a snapshot holds at most what one Group listing returns (100).
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -14,9 +14,9 @@ import { type Ctx, Live } from "./ctx.ts";
 import { readEvents } from "./sse.ts";
 
 const eventsPath = (group: string, conversation: string) =>
-  route`/v1/comma/groups/${group}/conversations/${conversation}/requests/events`;
+  route`/v1/tilde/groups/${group}/conversations/${conversation}/requests/events`;
 const declinePath = (group: string, conversation: string, request: string) =>
-  route`/v1/comma/groups/${group}/conversations/${conversation}/requests/${request}/decline`;
+  route`/v1/tilde/groups/${group}/conversations/${conversation}/requests/${request}/decline`;
 
 const RETRY_MS = [1_000, 5_000, 30_000];
 

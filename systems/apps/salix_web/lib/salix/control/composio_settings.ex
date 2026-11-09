@@ -20,7 +20,7 @@ defmodule Salix.Control.ComposioSettings do
   docs/storage-search.md), keyed by scope: the tenant id, or
   the reserved default scope for the deployment default. Serving reads Postgres
   directly; the readiness gate keeps a pod out of service until the cutover
-  marker exists (`Comma.PodLifecycle.ready(:salix)`).
+  marker exists (`Tilde.PodLifecycle.ready(:salix)`).
   """
 
   alias Salix.Control.Store

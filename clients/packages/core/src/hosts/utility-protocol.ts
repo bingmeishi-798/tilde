@@ -1,9 +1,9 @@
 // What Main and the core's utility process say to each other (hosts/node.ts), and the session values both sides name
 // (host.ts re-exports them). No imports but the session, chat and core contracts' types: Main uses it without the core
 // itself.
-import type { ChatLocalFile, ChatPickAttachmentError } from "@comma/chat-contract";
+import type { ChatLocalFile, ChatPickAttachmentError } from "@tilde/chat-contract";
 import type { LocalDriveListInput, LocalDriveOp } from "../host.ts";
-import type { SessionCleanup, SessionProblem } from "@comma/session-contract";
+import type { SessionCleanup, SessionProblem } from "@tilde/session-contract";
 import type {
   MeetingCaptureState,
   MeetingPresenceMeeting,
@@ -138,7 +138,7 @@ export interface AppUpdateStatus {
   pendingRestart?: AppRelease | undefined;
 }
 
-export const CORE_START = "comma-core:start";
+export const CORE_START = "tilde-core:start";
 
 /** A local file snapshot Main made of a saved recording, named by its opaque reference (no host path). */
 export interface MeetingLocalFile {
@@ -436,7 +436,7 @@ export type MainToCore =
   | { type: "voice-call-event"; event: VoiceCallSocketEvent };
 
 /**
- * The voice call socket Main holds for the core (`VoiceCallPorts`): it opened, a `comma.voice.v1` text message came,
+ * The voice call socket Main holds for the core (`VoiceCallPorts`): it opened, a `tilde.voice.v1` text message came,
  * or it closed with a WebSocket close code (0 when it never opened) and reason.
  */
 export type VoiceCallSocketEvent =

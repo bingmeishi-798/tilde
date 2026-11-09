@@ -82,7 +82,7 @@ function harness() {
 
 afterEach(() => {
   document.body.replaceChildren();
-  delete document.documentElement.dataset.commaReducedMotion;
+  delete document.documentElement.dataset.tildeReducedMotion;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -460,7 +460,7 @@ describe("streaming text reveal paint", () => {
       const h = harness();
       const reduce = (value: boolean) => {
         if (source === "media") h.reduce(value);
-        else document.documentElement.dataset.commaReducedMotion = String(value);
+        else document.documentElement.dataset.tildeReducedMotion = String(value);
       };
       reduce(true);
       const painter = createTextReveal(220);

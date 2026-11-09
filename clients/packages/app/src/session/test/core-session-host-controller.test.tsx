@@ -5,13 +5,13 @@ import type {
   SessionLifecycleSnapshot,
   SignedInSessionSnapshot,
   SignedOutSessionSnapshot,
-} from "@comma/session-contract";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/session-contract";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
+import { toast } from "@tilde/ui/components/toast";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommaAuthGate, useCommaAuth } from "../../components/AuthGate";
-import { CommaSessionHostProvider } from "../react";
+import { TildeAuthGate, useTildeAuth } from "../../components/AuthGate";
+import { TildeSessionHostProvider } from "../react";
 import { createCoreSessionHostController } from "../core-session-host-controller";
 
 const attemptRef = {
@@ -100,11 +100,11 @@ function renderPage(initial: unknown) {
   });
   const view = render(
     scripted.wrap(
-      <CommaSessionHostProvider controller={controller}>
-        <CommaAuthGate>
+      <TildeSessionHostProvider controller={controller}>
+        <TildeAuthGate>
           <Product />
-        </CommaAuthGate>
-      </CommaSessionHostProvider>
+        </TildeAuthGate>
+      </TildeSessionHostProvider>
     )
   );
   return {
@@ -120,7 +120,7 @@ function renderPage(initial: unknown) {
 let shownSignal: AbortSignal | undefined;
 
 function Product() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   shownSignal = auth.sessionSignal;
   return (
     <>
@@ -150,7 +150,7 @@ describe("the web page on the core's session", () => {
     expect(screen.queryByRole("heading")).toBeNull();
     page.send(topic(signedOut()));
     expect(
-      await screen.findByRole("heading", { name: "Sign in to Comma" })
+      await screen.findByRole("heading", { name: "Sign in to Tilde" })
     ).toBeVisible();
   });
 
@@ -189,7 +189,7 @@ describe("the web page on the core's session", () => {
     // The other tab gave it up: this one is back at the start.
     page.send(topic(signedOut()));
     expect(
-      await screen.findByRole("heading", { name: "Sign in to Comma" })
+      await screen.findByRole("heading", { name: "Sign in to Tilde" })
     ).toBeVisible();
     expect(screen.queryByRole("textbox", { name: /verification code/i })).toBeNull();
   });
@@ -251,7 +251,7 @@ describe("the web page on the core's session", () => {
     expect(screen.getByLabelText("account")).toBeVisible();
     page.send(topic(signedOut()));
     expect(
-      await screen.findByRole("heading", { name: "Sign in to Comma" })
+      await screen.findByRole("heading", { name: "Sign in to Tilde" })
     ).toBeVisible();
   });
 

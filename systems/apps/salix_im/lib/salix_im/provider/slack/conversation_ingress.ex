@@ -705,7 +705,7 @@ defmodule SalixIM.Provider.Slack.ConversationIngress do
     case trim(connect["connect_generation"]) do
       "" ->
         Crypto.hex([
-          "comma.slack-task-route-legacy-generation.v1",
+          "tilde.slack-task-route-legacy-generation.v1",
           trim(connect["tenant_id"]),
           trim(connect["group_id"]),
           trim(connect["connect_id"]),

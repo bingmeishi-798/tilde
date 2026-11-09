@@ -1,4 +1,4 @@
-import { screen } from "@comma/test-utils/render";
+import { screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { makeWorkspaceSandboxLimitModel } from "../src/WorkspaceSandboxLimitModel";

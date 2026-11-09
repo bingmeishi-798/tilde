@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TelegramValue } from "../src/contract.ts";
 import type { CoreLimits } from "../src/limits.ts";
@@ -13,10 +13,10 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "ws-1";
-const path = `/v1/comma/workspaces/${WS}/integrations/telegram`;
+const path = `/v1/tilde/workspaces/${WS}/integrations/telegram`;
 const integration = (user: string | null) => ({
-  bot_url: "https://t.me/CommaBot",
-  bot_username: "CommaBot",
+  bot_url: "https://t.me/TildeBot",
+  bot_username: "TildeBot",
   configured: true,
   link: user
     ? {
@@ -36,7 +36,7 @@ function setup(
   options: { coalesceMs?: number; limits?: Partial<CoreLimits> } = {}
 ) {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", { data: workspaces });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: workspaces });
   const core = startTestCore(host, options);
   const client = new CoreClient(inProcessOpener(core, host), {
     schedule: () => undefined,

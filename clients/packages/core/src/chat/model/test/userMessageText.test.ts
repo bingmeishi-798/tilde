@@ -13,7 +13,7 @@ describe("a person's message as shown", () => {
     const texts = [
       {
         source: "Linear",
-        text: "Help me review COMMA-1\n\nhttps://linear.app/c/COMMA-1",
+        text: "Help me review TILDE-1\n\nhttps://linear.app/c/TILDE-1",
       },
       { text: "> already quoted" },
     ];

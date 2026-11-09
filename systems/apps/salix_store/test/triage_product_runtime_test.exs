@@ -152,7 +152,7 @@ defmodule SalixStore.TriageProductRuntimeTest do
           %{
             "target" => target,
             "recheck_event_ids" => event_ids,
-            "delegations" => [%{"worker_ref" => "comma-agent://worker-1"}],
+            "delegations" => [%{"worker_ref" => "tilde-agent://worker-1"}],
             "source_authority" => [%{"message_ts" => "100.000001"}]
           }
         ]
@@ -561,7 +561,7 @@ defmodule SalixStore.TriageProductRuntimeTest do
         namespace_key,
         run_id,
         %{
-          "schema" => "comma.triage-run.v1",
+          "schema" => "tilde.triage-run.v1",
           "run_id" => run_id,
           "authoritative" => true,
           "created_at" => 1,
@@ -571,7 +571,7 @@ defmodule SalixStore.TriageProductRuntimeTest do
     )
 
     obligation = %{
-      "schema" => "comma.triage-product-obligation.v1",
+      "schema" => "tilde.triage-product-obligation.v1",
       "obligation_id" => "triage-product-" <> Crypto.hex(run_id),
       "namespace" => "triage-product-runtime-test",
       "fence_key" => "triage/fence/#{run_id}",

@@ -110,7 +110,7 @@ defmodule SalixIM.Provider.Slack.API do
   # Bound the complete read independently of the per-exchange timeout.
   @observed_chain_deadline_ms 60_000
   @max_observed_chain_deadline_ms 120_000
-  @observed_page_chain_schema "comma.slack-read-page-chain.v1"
+  @observed_page_chain_schema "tilde.slack-read-page-chain.v1"
   @observed_message_keys ~w(
     app_id
     attachments
@@ -173,7 +173,7 @@ defmodule SalixIM.Provider.Slack.API do
     usergroup
   )
   # Only rich-text blocks contribute canonical mention authority. The remaining
-  # message blocks are presentation owned by Slack or by Comma's Slack renderer:
+  # message blocks are presentation owned by Slack or by Tilde's Slack renderer:
   # validate their closed outer contract after the recursive credential scan,
   # then drop them instead of interpreting their visible payload as ingress.
   @observed_display_only_block_keys %{
@@ -496,7 +496,7 @@ defmodule SalixIM.Provider.Slack.API do
 
   @doc """
   `conversations.list`. `opts`: `:limit`, `:cursor`, `:types` (list,
-  comma-joined like slack-go), `:exclude_archived` (boolean). Returns the
+  tilde-joined like slack-go), `:exclude_archived` (boolean). Returns the
   `"channels"` list.
   """
   @spec list_conversations(credential(), keyword()) :: [map()]
@@ -851,7 +851,7 @@ defmodule SalixIM.Provider.Slack.API do
     last = List.last(exchanges)
 
     %{
-      "schema" => "comma.slack-read-receipt-chain.v1",
+      "schema" => "tilde.slack-read-receipt-chain.v1",
       "operation" => read.operation,
       "method" => "GET",
       "request_selector_sha256" => read.selector_sha256,
@@ -1099,7 +1099,7 @@ defmodule SalixIM.Provider.Slack.API do
     receipt =
       if reason == :decode_error and valid_observed_rejection?(rejection) do
         receipt
-        |> Map.put("schema", "comma.slack-read-receipt.v2")
+        |> Map.put("schema", "tilde.slack-read-receipt.v2")
         |> Map.put("rejection", rejection)
       else
         receipt
@@ -1120,7 +1120,7 @@ defmodule SalixIM.Provider.Slack.API do
          next_cursor_empty
        ) do
     %{
-      "schema" => "comma.slack-read-receipt.v1",
+      "schema" => "tilde.slack-read-receipt.v1",
       "operation" => operation,
       "method" => "GET",
       "request_selector_sha256" => selector_sha256,
@@ -1341,7 +1341,7 @@ defmodule SalixIM.Provider.Slack.API do
 
   defp observed_rejection(stage, path, unknown_keys) do
     rejection = %{
-      "schema" => "comma.slack-read-rejection.v1",
+      "schema" => "tilde.slack-read-rejection.v1",
       "stage" => stage,
       "path" => path,
       "unknown_keys" => unknown_keys
@@ -1353,7 +1353,7 @@ defmodule SalixIM.Provider.Slack.API do
 
   defp valid_observed_rejection?(
          %{
-           "schema" => "comma.slack-read-rejection.v1",
+           "schema" => "tilde.slack-read-rejection.v1",
            "stage" => stage,
            "path" => path,
            "unknown_keys" => unknown_keys

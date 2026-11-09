@@ -1,14 +1,14 @@
-import { formatNumber, type CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { formatNumber, type TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   type AirDropState,
   type AirDropTransfer,
-} from "@comma/native-bridge";
-import { toast, type FileTransferToastProps } from "@comma/ui/components/toast";
+} from "@tilde/native-bridge";
+import { toast, type FileTransferToastProps } from "@tilde/ui/components/toast";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 type AirDropAct = (
   action: "accept" | "decline" | "dismiss" | "hold" | "release" | "reveal",
   requestId: string
@@ -22,8 +22,8 @@ type AirDropAct = (
 export function AirDropToasts() {
   const bridge = getNativeBridge();
   const isDesktop = bridge.platform === "electron";
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const [state, setState] = useState<AirDropState | null>(null);
   const raised = useRef(new Set<string>());
   const shown = useMemo(
@@ -83,7 +83,7 @@ export function AirDropToasts() {
 }
 
 export function airDropToastId(requestId: string) {
-  return `comma-airdrop-${requestId}`;
+  return `tilde-airdrop-${requestId}`;
 }
 
 function previewKey(requestId: string, index: number) {
@@ -161,8 +161,8 @@ export function airDropToastProps(
     previewUrl,
   }: {
     act: AirDropAct;
-    locale: CommaLocale;
-    messages: CommaMessages;
+    locale: TildeLocale;
+    messages: TildeMessages;
     previewUrl: (index: number) => string | undefined;
   }
 ): FileTransferToastProps {

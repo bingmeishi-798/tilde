@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { isDraftOnlyChange } from "@comma/core/chat";
-import type { ConversationChannelState } from "@comma/core/chat";
+import { isDraftOnlyChange } from "@tilde/core/chat";
+import type { ConversationChannelState } from "@tilde/core/chat";
 
 /** The conversation as the view shows it: every field but the draft. */
 export type ConversationViewState = Omit<ConversationChannelState, "draft">;

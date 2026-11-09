@@ -8,7 +8,7 @@ const shines = (title: Locator) =>
         .getAnimations({ subtree: true })
         .filter(
           (animation) =>
-            (animation as CSSAnimation).animationName === "comma-shiny-text-shine"
+            (animation as CSSAnimation).animationName === "tilde-shiny-text-shine"
         ).length
   );
 
@@ -44,7 +44,7 @@ for (const immediate of [false, true]) {
             animation.currentTime = time;
             heights.push(this.getBoundingClientRect().height);
             surfaces.push(
-              this.querySelector(".comma-recorder-surface")!.getBoundingClientRect()
+              this.querySelector(".tilde-recorder-surface")!.getBoundingClientRect()
                 .height
             );
           }
@@ -179,7 +179,7 @@ test("recorder placement is stable from its first painted frame", async ({ page 
     Object.assign(window, { recorderInitialPlacement: samples });
     const observed = new WeakSet<Element>();
     const sample = () => {
-      for (const element of document.querySelectorAll(".comma-draggable-recorder")) {
+      for (const element of document.querySelectorAll(".tilde-draggable-recorder")) {
         if (observed.has(element)) continue;
         observed.add(element);
         const bounds = element.getBoundingClientRect();
@@ -260,7 +260,7 @@ test("recorder logos stay static and recording shares the saving shimmer", async
     .locator('[data-slot="meeting-recorder-static-logo"]')
     .evaluate((el) => el.getAnimations({ subtree: true }).length);
   expect(animations).toBe(0);
-  await expect(cards.locator(".comma-logo-animation")).toHaveCount(0);
+  await expect(cards.locator(".tilde-logo-animation")).toHaveCount(0);
   const recording = page
     .locator('[data-phase="recording"] [data-slot="meeting-recorder-title"]')
     .first();
@@ -282,7 +282,7 @@ test("unhovered recording matches 227 × 42 and reverses expansion from its curr
     "/iframe.html?id=app-components-meeting-recorder--recording-unhovered&viewMode=story"
   );
   const card = page.locator('[data-slot="meeting-recorder"]');
-  const surface = card.locator(".comma-recorder-surface");
+  const surface = card.locator(".tilde-recorder-surface");
   await expect(card).toHaveAttribute("data-compact", "true");
   await expect
     .poll(async () => {
@@ -294,10 +294,10 @@ test("unhovered recording matches 227 × 42 and reverses expansion from its curr
   const alignment = await card.evaluate((element) => {
     const bounds = element.getBoundingClientRect();
     const title = element
-      .querySelector(".comma-recorder-title")!
+      .querySelector(".tilde-recorder-title")!
       .getBoundingClientRect();
     const timer = element
-      .querySelector(".comma-recorder-timer")!
+      .querySelector(".tilde-recorder-timer")!
       .getBoundingClientRect();
     return {
       title: title.top + title.height / 2,
@@ -431,7 +431,7 @@ test("hover controls fade in and out, retaining opacity through a reversal", asy
     "/iframe.html?id=app-components-meeting-recorder--recording-unhovered&viewMode=story"
   );
   const card = page.locator('[data-slot="meeting-recorder"]');
-  const microphone = card.locator(".comma-recorder-microphone");
+  const microphone = card.locator(".tilde-recorder-microphone");
   // Source Storybook can still be compiling after its HTML document loads.
   // Use the existing test deadline for fixture readiness, then assert motion.
   await card.waitFor({ state: "visible" });
@@ -440,7 +440,7 @@ test("hover controls fade in and out, retaining opacity through a reversal", asy
   // Hover uses CSS transitions, including a shortened transition on reversal.
   // Pause each transition at its state change before a driver round trip can miss it.
   await card.evaluate((element) => {
-    const microphoneElement = element.querySelector(".comma-recorder-microphone")!;
+    const microphoneElement = element.querySelector(".tilde-recorder-microphone")!;
     const observer = new MutationObserver(() => {
       const fade = microphoneElement
         .getAnimations()
@@ -543,7 +543,7 @@ test("hover resizes the actual card without stretching its border and obeys redu
           animation.currentTime = frameTime;
         }
       });
-      const surface = el.querySelector(".comma-recorder-surface")!;
+      const surface = el.querySelector(".tilde-recorder-surface")!;
       return {
         root: root.getBoundingClientRect().width,
         card: el.getBoundingClientRect().width,
@@ -552,9 +552,9 @@ test("hover resizes the actual card without stretching its border and obeys redu
         transform: getComputedStyle(surface).transform,
         duration: getComputedStyle(root).transitionDuration,
         stopHeight: el
-          .querySelector(".comma-recorder-stop-main")!
+          .querySelector(".tilde-recorder-stop-main")!
           .getBoundingClientRect().height,
-        labelOverflow: getComputedStyle(el.querySelector(".comma-recorder-stop-label")!)
+        labelOverflow: getComputedStyle(el.querySelector(".tilde-recorder-stop-label")!)
           .overflow,
       };
     }, time);
@@ -723,7 +723,7 @@ test("desktop hover keeps the recorder centered before and after dragging", asyn
     expect(Math.abs((await center()).y - before.y)).toBeLessThan(1);
   };
   await verifyHoverCenter();
-  await card.locator(".comma-recorder-copy").hover();
+  await card.locator(".tilde-recorder-copy").hover();
   await expect.poll(async () => (await card.boundingBox())!.width).toBe(370);
   await page.mouse.down();
   await page.mouse.move(500, 300, { steps: 10 });

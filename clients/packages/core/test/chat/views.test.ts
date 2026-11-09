@@ -1,7 +1,7 @@
-import { CoreClient, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, type Topic } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import type { ChatRuntimeSnapshot } from "@comma/chat-contract";
+import type { ChatRuntimeSnapshot } from "@tilde/chat-contract";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
   FakeHost,
@@ -11,8 +11,8 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
-const files = "/v1/comma/groups/grp_1/files";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
+const files = "/v1/tilde/groups/grp_1/files";
 const view = {
   topic: "chatView",
   workspace: "wsp_1",
@@ -70,7 +70,7 @@ function setup({
     Effect.sync(() => Uint8Array.of(...bytes, 0));
   host.api
     .onStream(`${base}/events`)
-    .onStream("/v1/comma/groups/grp_1/conversations/events")
+    .onStream("/v1/tilde/groups/grp_1/conversations/events")
     .on("GET", base, conversation([]));
   // How long the account's data takes to open (the web's takes a moment).
   host.openDbMs = openDbMs;
@@ -174,19 +174,19 @@ describe("a window's view of a conversation", () => {
       ...named,
       text: "Quoted from this conversation:\n> The plan\n\nStart with the API",
       attachedTexts: [
-        { source: "Linear", text: "Review COMMA-1" },
+        { source: "Linear", text: "Review TILDE-1" },
         { text: "Reply to Dana" },
       ],
     });
     await time.pass(1_500);
     await sent;
     expect(bodies(host)).toEqual([
-      "Quoted from this conversation:\n> The plan\n\nAttached text from Linear:\n> Review COMMA-1\n\nAttached text:\n> Reply to Dana\n\nStart with the API",
+      "Quoted from this conversation:\n> The plan\n\nAttached text from Linear:\n> Review TILDE-1\n\nAttached text:\n> Reply to Dana\n\nStart with the API",
     ]);
     expect(shown.value()?.state?.messages[0]?.display).toMatchObject({
       body: "Start with the API",
       quotes: ["The plan"],
-      texts: [{ source: "Linear", text: "Review COMMA-1" }, { text: "Reply to Dana" }],
+      texts: [{ source: "Linear", text: "Review TILDE-1" }, { text: "Reply to Dana" }],
     });
     client.close();
   });

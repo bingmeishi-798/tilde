@@ -1,5 +1,5 @@
 defmodule SalixSignalProto.SessionTest do
-  # Session behavior between two Comma parties (CRS-04 §5, §8, §9; CRS-04b):
+  # Session behavior between two Tilde parties (CRS-04 §5, §8, §9; CRS-04b):
   # delivery in any order across post-quantum epochs, pending sessions,
   # session promotion, trust, pre-key use, limits, and failure without side
   # effects.

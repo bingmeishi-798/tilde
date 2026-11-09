@@ -1,5 +1,5 @@
-//! The sockets that carry an endpoint's packets through Salix, the relay of last resort (Comma's client relay,
-//! `GET /v1/comma/station-relay`, CommaWeb.ClientRelaySocket), as @comma/mesh's salix-relay.ts carries the desktop
+//! The sockets that carry an endpoint's packets through Salix, the relay of last resort (Tilde's client relay,
+//! `GET /v1/tilde/station-relay`, TildeWeb.ClientRelaySocket), as @tilde/mesh's salix-relay.ts carries the desktop
 //! app's: one socket for each workspace, opened with a single-use ticket and registered by proving the endpoint's key
 //! over Salix's challenge. Salix passes a packet only to a peer in the Group of the socket it came on, so a peer's
 //! packets go on the socket that peer was last heard on, and on every socket until it is heard. While no socket
@@ -179,7 +179,7 @@ impl Carriers {
                 match said.get("type").and_then(serde_json::Value::as_str) {
                     Some("challenge") => {
                         let challenge = said.get("challenge").and_then(serde_json::Value::as_str).unwrap_or_default();
-                        let proof = self.key.sign(format!("comma-salix-relay-v1:{ticket_id}:{challenge}").as_bytes());
+                        let proof = self.key.sign(format!("tilde-salix-relay-v1:{ticket_id}:{challenge}").as_bytes());
                         let register = serde_json::json!({
                             "type": "register",
                             "endpoint_id": hex::encode(self.key.public().as_bytes()),

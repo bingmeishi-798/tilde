@@ -1,5 +1,5 @@
 {
-  "schema": "comma.triage-source-authority-diagnostic.v1",
+  "schema": "tilde.triage-source-authority-diagnostic.v1",
   "source_case_id": "screenshot_implementation_uncertainty",
   "capture": {
     "task_id": "cnv1_2097280631523246080",

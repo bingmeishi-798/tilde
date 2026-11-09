@@ -15,7 +15,7 @@ defmodule SalixIM.ControlCommand do
   is the ingress path's raw sender text (`:command_text`), never the composed
   router content — see `intercept/4`.
 
-  Comma client Router chats also grant authority at `RouterConversationInput`:
+  Tilde client Router chats also grant authority at `RouterConversationInput`:
   only authenticated user text is parsed, after product authorization. The
   command is recorded with an empty delivery filter, never sent to the Router
   loop, and only the first committed insertion dispatches it. Replies are

@@ -33,7 +33,7 @@ export async function serveAppFixtures(): Promise<{
         // add these to them, so the bundler's options are replaced instead.
         plugins: [
           {
-            name: "comma-app-fixture-pages",
+            name: "tilde-app-fixture-pages",
             options: (options) => ({ ...options, input: pages }),
           },
         ],

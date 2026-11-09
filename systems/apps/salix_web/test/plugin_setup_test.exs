@@ -330,7 +330,7 @@ defmodule Salix.Control.PluginSetupTest do
     Enum.find(definitions, &(&1["plugin_id"] == plugin_id))["setup_status"]
   end
 
-  test "native MCP OAuth returns only to a configured Comma web origin" do
+  test "native MCP OAuth returns only to a configured Tilde web origin" do
     [configured_base_url | _] =
       SystemsRuntime.fetch_env!(:salix_web, :oauth_return_base_urls)
 

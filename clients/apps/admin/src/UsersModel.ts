@@ -26,7 +26,7 @@ import {
   makeUserWorkspaceBillingModel,
   type UserWorkspaceBillingModel,
 } from "./UserWorkspaceBillingModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export const userPageSize = 50;
 

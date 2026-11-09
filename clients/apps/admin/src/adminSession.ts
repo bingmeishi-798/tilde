@@ -1,5 +1,5 @@
 // The signed-in session as Admin requests see it. Every product request is made for one lease: it carries the lease's
-// session id (`x-comma-expected-auth-session-id`), so the server refuses it with 409 when the Cookie names another
+// session id (`x-tilde-expected-auth-session-id`), so the server refuses it with 409 when the Cookie names another
 // session, and it is stopped when the lease ends. A refusal for the session goes back to the auth service (auth.ts).
 import { Context, Deferred, type Effect } from "effect";
 
@@ -24,9 +24,9 @@ export class AdminSession extends Context.Service<
 /** The headers of a product request made for `lease` with the Cookie transport. */
 export function sessionHeaders(sessionId: string): Record<string, string> {
   return {
-    "x-comma-expected-auth-session-id": sessionId,
-    "x-comma-session-lifecycle-version": "1",
-    "x-comma-session-transport": "cookie",
+    "x-tilde-expected-auth-session-id": sessionId,
+    "x-tilde-session-lifecycle-version": "1",
+    "x-tilde-session-transport": "cookie",
   };
 }
 

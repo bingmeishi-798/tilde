@@ -9,10 +9,10 @@ function after(turns, fn) {
 }
 (function () {
   // As the app starts it: the core continues the app's gate authority.
-  globalThis.commaCore.start(
+  globalThis.tildeCore.start(
     JSON.stringify({
       platform: checkPlatform,
-      apiOrigin: "https://comma.invalid",
+      apiOrigin: "https://tilde.invalid",
       resumed: {
         authorityInstanceId: "check",
         generation: 0,
@@ -21,7 +21,7 @@ function after(turns, fn) {
       },
     })
   );
-  globalThis.commaCore.receive(
+  globalThis.tildeCore.receive(
     JSON.stringify({ id: 1, subscribe: { topic: "session" } })
   );
   after(200, function () {

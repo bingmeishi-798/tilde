@@ -5,23 +5,23 @@ import type {
   TaskSummary,
   StationTasksValue,
   StationsValue,
-} from "@comma/core-client";
-import type { SessionProductLease } from "@comma/session-contract";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/core-client";
+import type { SessionProductLease } from "@tilde/session-contract";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { vi } from "vitest";
-import type { CommaApiSessionTransport } from "../session/controller";
-import type { CommaAuthContextValue } from "../components/auth-context";
+import type { TildeApiSessionTransport } from "../session/controller";
+import type { TildeAuthContextValue } from "../components/auth-context";
 
 export const testProductLease: SessionProductLease = {
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "test-electron-main",
   generation: 1,
   sessionId: "11111111-1111-4111-8111-111111111111",
 };
 
-export function createTestCommaAuthValue(): CommaAuthContextValue {
+export function createTestTildeAuthValue(): TildeAuthContextValue {
   const controller = new AbortController();
-  const sessionTransport: CommaApiSessionTransport = {
+  const sessionTransport: TildeApiSessionTransport = {
     credentials: "include",
     signal: controller.signal,
     applyHeaders: () => undefined,

@@ -5,7 +5,7 @@ import {
   type LocalStationAccountSource,
   type LocalStationRuntime,
   type LocalStationRuntimeAccounts,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 
 export type MachineAccountRuntime = LocalStationRuntime;
 

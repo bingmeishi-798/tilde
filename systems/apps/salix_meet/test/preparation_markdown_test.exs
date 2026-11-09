@@ -7,7 +7,7 @@ defmodule SalixMeet.PreparationMarkdownTest do
   test "source and related-person links stay clickable without mention notifications" do
     report =
       PreparationMarkdown.normalize(
-        "1. **发布准备**\n查看 <https://github.com/AFK-surf/Comma/pull/1507|PR #1507>\n" <>
+        "1. **发布准备**\n查看 <https://github.com/AFK-surf/Tilde/pull/1507|PR #1507>\n" <>
           "方案提出者：[@Alex](https://example.slack.com/team/U123)"
       )
 
@@ -16,7 +16,7 @@ defmodule SalixMeet.PreparationMarkdownTest do
     assert %{
              "type" => "link",
              "text" => "PR #1507",
-             "url" => "https://github.com/AFK-surf/Comma/pull/1507"
+             "url" => "https://github.com/AFK-surf/Tilde/pull/1507"
            } in descendants(blocks)
 
     assert %{
@@ -35,7 +35,7 @@ defmodule SalixMeet.PreparationMarkdownTest do
            )
 
     assert {:ok, html} = CalendarPreparation.merge("", report)
-    assert html =~ ~s(<a href="https://github.com/AFK-surf/Comma/pull/1507">PR #1507</a>)
+    assert html =~ ~s(<a href="https://github.com/AFK-surf/Tilde/pull/1507">PR #1507</a>)
     assert html =~ ~s(<a href="https://example.slack.com/team/U123">@Alex</a>)
   end
 

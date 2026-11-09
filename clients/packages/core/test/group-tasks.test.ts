@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { GroupTaskValue, GroupTasksValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,8 +12,8 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const LIST = "/v1/comma/groups/grp_1/conversations";
-const PREVIEW = "/v1/comma/groups/grp_1/conversations/cnv_1/preview";
+const LIST = "/v1/tilde/groups/grp_1/conversations";
+const PREVIEW = "/v1/tilde/groups/grp_1/conversations/cnv_1/preview";
 
 const row = (id: string, extra: Record<string, unknown> = {}) => ({
   id,

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { MeetingPresenceState } from "@comma/native-bridge";
-import { testEpoch } from "@comma/test-utils/test-clock";
+import type { MeetingPresenceState } from "@tilde/native-bridge";
+import { testEpoch } from "@tilde/test-utils/test-clock";
 
 import {
   MEETING_APPS,
@@ -134,7 +134,7 @@ describe("matchMeetingApp", () => {
 });
 
 describe("MeetingPresenceService", () => {
-  it("detects in-app joined calls without mic activity and ends them despite Comma microphone use", async () => {
+  it("detects in-app joined calls without mic activity and ends them despite Tilde microphone use", async () => {
     let joined = false;
     const h = harness({
       readBrowserMeetings: async () =>
@@ -143,19 +143,19 @@ describe("MeetingPresenceService", () => {
               {
                 id: "tab:room",
                 tabId: "tab",
-                name: "Google Meet (Comma)",
+                name: "Google Meet (Tilde)",
                 processId: 42,
               },
             ]
           : [],
     });
-    h.native.apps = [{ bundleIdentifier: "surf.comma", name: "Comma", processId: 42 }];
+    h.native.apps = [{ bundleIdentifier: "local.tilde", name: "Tilde", processId: 42 }];
     h.native.mic.add(42);
     expect((await h.service.start()).meetings).toEqual([]);
     joined = true;
     await h.service.refresh();
     expect((await h.service.state()).meetings).toMatchObject([
-      { name: "Google Meet (Comma)", processId: 42, status: "active" },
+      { name: "Google Meet (Tilde)", processId: 42, status: "active" },
     ]);
     joined = false;
     await h.service.refresh();

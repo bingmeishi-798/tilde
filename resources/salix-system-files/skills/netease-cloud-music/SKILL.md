@@ -30,7 +30,7 @@ the user's Mac.
   the user the quota is used up.
 - Song links use `https://music.163.com/#/song?id=<id>`.
 
-Fallback: `https://music.163.com` in the Comma in-app browser with QR login.
+Fallback: `https://music.163.com` in the Tilde in-app browser with QR login.
 Many songs are region-locked, so do not use the cloud browser.
 
 Publishing notes or podcasts and cloud uploads are public or persistent.

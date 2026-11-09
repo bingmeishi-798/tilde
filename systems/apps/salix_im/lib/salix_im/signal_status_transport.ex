@@ -76,7 +76,7 @@ defmodule SalixIM.SignalStatusTransport do
       %{
         component: "salix_im",
         operation: "private_chat_status",
-        surface: "comma",
+        surface: "tilde",
         outcome: outcome
       }
     )

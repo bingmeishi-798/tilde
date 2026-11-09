@@ -2,7 +2,7 @@
 // "system browser", the app's returns, loopback listeners a test visits as the browser would (`visit` answers the
 // page the core chose), a provider a test scripts, the app's update feed when a test gives one (`FakeUpdates`), and
 // Main's chat file dialog as a test scripts it (`pick`).
-import { HostError } from "@comma/core-kernel";
+import { HostError } from "@tilde/core-kernel";
 import { createHash } from "node:crypto";
 import { Cause, Effect, Exit, type Scope } from "effect";
 import type {
@@ -50,7 +50,7 @@ export class FakeUpdates implements AppUpdatePorts {
     download(release: AppRelease): Scripted<boolean>;
     apply(release: AppRelease): Scripted<boolean>;
   } = {
-    status: () => ({ configured: true, productName: "Comma Test" }),
+    status: () => ({ configured: true, productName: "Tilde Test" }),
     check: () => null,
     download: () => true,
     apply: () => true,
@@ -92,7 +92,7 @@ export class FakeUpdates implements AppUpdatePorts {
 }
 
 export class FakeDesktop implements DesktopPorts {
-  readonly app = { urlScheme: "comma-test", productName: "Comma Test" };
+  readonly app = { urlScheme: "tilde-test", productName: "Tilde Test" };
   /** The app's update feed (none: the app does not update itself). */
   updates?: FakeUpdates;
   /** What Main answers about the person. */
@@ -136,7 +136,7 @@ export class FakeDesktop implements DesktopPorts {
   readonly saved: { fileName: string; content: Uint8Array }[] = [];
   /** What Main answers a stream's opening; by default a new URL. */
   stream: (input: StreamRead & { type: string }) => Scripted<string> = () =>
-    `comma-file://stream/${++this.#nextStream}`;
+    `tilde-file://stream/${++this.#nextStream}`;
   /** The streams open now, by URL: what each reads, as what, under which session. */
   readonly streams = new Map<string, StreamRead & { type: string }>();
   /** Each URL the core closed, in order. */

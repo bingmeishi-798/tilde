@@ -1,14 +1,14 @@
-import type { AttachedText } from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
+import type { AttachedText } from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   aiInputQuoteHoverCard,
   aiInputQuotePreview,
   aiInputQuotePreviewText,
   aiInputQuotePreviewTitle,
-} from "@comma/ui/components/ai-input";
-import { HoverCard } from "@comma/ui/components/hover-card";
-import { FileTextIcon } from "@comma/ui/components/icons";
-import { resolveProviderBrandLogo } from "@comma/ui/components/provider-brand-logos";
+} from "@tilde/ui/components/ai-input";
+import { HoverCard } from "@tilde/ui/components/hover-card";
+import { FileTextIcon } from "@tilde/ui/components/icons";
+import { resolveProviderBrandLogo } from "@tilde/ui/components/provider-brand-logos";
 import { chatSnippetTitle } from "../../../composer/draftSnippets";
 
 /**
@@ -23,11 +23,11 @@ export function MessageAttachedTexts({
   messageId: string;
   texts: readonly AttachedText[];
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   if (texts.length === 0) return null;
 
   return (
-    <div className="comma-chat-block-extras" data-placement="leading">
+    <div className="tilde-chat-block-extras" data-placement="leading">
       {texts.map((attached, index) => {
         const title = chatSnippetTitle(attached.text);
         const BrandLogo = resolveProviderBrandLogo(attached.source);
@@ -49,15 +49,15 @@ export function MessageAttachedTexts({
           >
             <button
               aria-label={title}
-              className="comma-chat-attached-text"
+              className="tilde-chat-attached-text"
               data-no-press-feedback
               data-testid={`chat-attached-text-${messageId}-${index}`}
               type="button"
             >
-              <span aria-hidden className="comma-chat-attached-text-icon">
+              <span aria-hidden className="tilde-chat-attached-text-icon">
                 {BrandLogo ? <BrandLogo /> : <FileTextIcon />}
               </span>
-              <span className="comma-chat-attached-text-title">{title}</span>
+              <span className="tilde-chat-attached-text-title">{title}</span>
             </button>
           </HoverCard>
         );

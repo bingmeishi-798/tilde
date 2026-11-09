@@ -30,7 +30,7 @@ theorem HotCAS.retained_fact {framing : CodecFraming} {objects : Objects}
     {key etag state snapshot result : Term} {sealed journal rest : List Term}
     (history : PhysicalHistory framing objects owner session state sealed)
     (persisted : Lifecycle.persistable state journal = .ok (snapshot, rest))
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes)
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes)
     (stored : HotRead observed key bytes etag)
     (presentToken : etag ≠ nil)
     (observedVersioned : observed.versioned versions) (currentVersioned : before.versioned versions)
@@ -66,7 +66,7 @@ theorem WriteSubmission.retained_origin {framing : CodecFraming} {objects : Obje
     PhysicalHistory framing objects owner session trace.stamped sealed ∧
       ∃ snapshot bytes journal rest,
         Lifecycle.persistable trace.stamped journal = .ok (snapshot, rest) ∧
-        ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+        ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
         HotRead after trace.key bytes etag := by
   have encoded := trace.encoded
   unfold fencingCursor at encoded

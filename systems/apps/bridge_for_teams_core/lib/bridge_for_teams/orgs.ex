@@ -297,7 +297,7 @@ defmodule BridgeForTeams.Orgs do
   Create or update the org's SSO connection. Accepts a `"client_secret"`
   (stored as-is, no encryption at rest); a blank secret leaves the stored secret
   untouched when the provider is unchanged. `"allowed_domains"` may be a
-  comma/whitespace-separated string or a list for generic OIDC.
+  tilde/whitespace-separated string or a list for generic OIDC.
   """
   @spec upsert_sso_connection(Ecto.UUID.t(), map(), keyword()) ::
           {:ok, OrgSsoConnection.t()} | {:error, Ecto.Changeset.t()}

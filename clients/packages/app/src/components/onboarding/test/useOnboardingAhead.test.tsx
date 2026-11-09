@@ -1,23 +1,23 @@
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { beforeEach, describe, expect, it } from "vitest";
-import { CommaAuthContext, type CommaAuthContextValue } from "../../auth-context";
-import { defaultCommaClientSettings } from "@comma/native-bridge";
-import { CommaWebClientSettingsProvider } from "../../commaClientSettings";
+import { TildeAuthContext, type TildeAuthContextValue } from "../../auth-context";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
+import { TildeWebClientSettingsProvider } from "../../tildeClientSettings";
 import { holdOnboardingOpen } from "../onboardingPresence";
 import { useOnboardingAhead } from "../useOnboardingAhead";
 
 function signedIn(userId: string, completed: string[]) {
   const settings = {
-    ...defaultCommaClientSettings,
+    ...defaultTildeClientSettings,
     onboardingCompletedUserIds: completed,
   };
-  const auth = { userId } as unknown as CommaAuthContextValue;
+  const auth = { userId } as unknown as TildeAuthContextValue;
   return ({ children }: { children: ReactNode }) => (
-    <CommaWebClientSettingsProvider initialSettings={settings}>
-      <CommaAuthContext.Provider value={auth}>{children}</CommaAuthContext.Provider>
-    </CommaWebClientSettingsProvider>
+    <TildeWebClientSettingsProvider initialSettings={settings}>
+      <TildeAuthContext.Provider value={auth}>{children}</TildeAuthContext.Provider>
+    </TildeWebClientSettingsProvider>
   );
 }
 

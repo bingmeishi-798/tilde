@@ -29,12 +29,12 @@ test("Home's running Tasks shine without restyling the page each frame", async (
     await page.setViewportSize({ width: 1600, height: 960 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "idle-motion@comma.local",
-      token: "comma_sess_idle_motion",
+      email: "idle-motion@tilde.local",
+      token: "tilde_sess_idle_motion",
     });
     await page.goto("/");
     await expect(
-      page.getByTestId("home-tasks-rail").locator(".comma-shiny-text").first()
+      page.getByTestId("home-tasks-rail").locator(".tilde-shiny-text").first()
     ).toBeVisible();
     await waitForFiniteAnimations(page);
 
@@ -70,7 +70,7 @@ test("Home's running Tasks shine without restyling the page each frame", async (
     );
     // The rail's shines are among the loops, so the check covers them.
     expect(
-      loops.filter((loop) => loop.name === "comma-shiny-text-shine").length
+      loops.filter((loop) => loop.name === "tilde-shiny-text-shine").length
     ).toBeGreaterThan(0);
     expect(
       loops.filter((loop) =>

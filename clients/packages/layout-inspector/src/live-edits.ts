@@ -364,9 +364,9 @@ function stableAttributeSelectors(element: Element) {
   ];
   for (const attribute of Array.from(element.attributes)) {
     if (
-      attribute.name.startsWith("data-comma-") &&
+      attribute.name.startsWith("data-tilde-") &&
       attribute.name !== layoutInspectorSourceAttribute &&
-      !attribute.name.startsWith("data-comma-layout-inspector")
+      !attribute.name.startsWith("data-tilde-layout-inspector")
     ) {
       attributes.push(attribute.name);
     }
@@ -405,7 +405,7 @@ function selectorForClassSet(element: Element) {
 
 function inspectableClassNames(element: Element) {
   return Array.from(element.classList).filter(
-    (className) => !className.startsWith("comma-layout-inspector")
+    (className) => !className.startsWith("tilde-layout-inspector")
   );
 }
 

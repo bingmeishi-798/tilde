@@ -85,7 +85,7 @@ defmodule SalixAgent.Tools.OAuth do
       {"oauth.request_authorization",
        "Start a managed OAuth authorization flow for this agent group.\n\n" <>
          "Returns an authorization URL and waits until the user completes or rejects it. " <>
-         "In a Comma conversation the app shows the user a request card with the reason and an authorize button: do not post the URL there. For an external provider the URL is NOT surfaced automatically: post it to the requester yourself; call the matching im_api.* operation directly when provider/connect/API are known, and use IM discovery/help only when those facts are missing. " <>
+         "In a Tilde conversation the app shows the user a request card with the reason and an authorize button: do not post the URL there. For an external provider the URL is NOT surfaced automatically: post it to the requester yourself; call the matching im_api.* operation directly when provider/connect/API are known, and use IM discovery/help only when those facts are missing. " <>
          "Returns a deferred result with the provider binding when completed. " <>
          "Use the resulting provider and alias in a credential_env entry on compute.exec, process.start, or env.exec, with env_var and value.",
        &__MODULE__.request_oauth_authorization/2, @user_interaction_auto_wait_seconds,
@@ -585,7 +585,7 @@ defmodule SalixAgent.Tools.OAuth do
     )
   end
 
-  # A request from a Comma conversation is shown there as a card, under the reply to the message the turn serves.
+  # A request from a Tilde conversation is shown there as a card, under the reply to the message the turn serves.
   defp conversation_surface(ctx) do
     case Map.get(ctx, :trusted_origin) do
       %{"provider" => "internal", "conversation_id" => conversation_id} = origin
@@ -610,7 +610,7 @@ defmodule SalixAgent.Tools.OAuth do
 
   defp authorization_instructions(_surface),
     do:
-      "The Comma app shows the user a card for this request, with your reason and an authorize button; do not post the authorization_url yourself. " <>
+      "The Tilde app shows the user a card for this request, with your reason and an authorize button; do not post the authorization_url yourself. " <>
         "This call returns when the user connects the account or declines."
 
   defp create_capability_request!(attrs) do

@@ -12,7 +12,7 @@ defmodule SalixIM.Provider.Apps do
     [
       operation(
         "publish",
-        "Publish a ready Version. Comma accepts its build Task review, opens the pull request if needed, merges the deployed commit and makes it live. Use get to choose version. A failed merge leaves the live Version unchanged. Retry after resolving the reported error.",
+        "Publish a ready Version. Tilde accepts its build Task review, opens the pull request if needed, merges the deployed commit and makes it live. Use get to choose version. A failed merge leaves the live Version unchanged. Retry after resolving the reported error.",
         ~w(app_id version),
         %{"version" => @version, "visibility" => @visibility}
       ),
@@ -79,7 +79,7 @@ defmodule SalixIM.Provider.Apps do
       ),
       operation(
         "secrets.set",
-        "Set a backend secret. Comma seals its value and updates the live backend. Results contain names only. Never put values in source code or replies.",
+        "Set a backend secret. Tilde seals its value and updates the live backend. Results contain names only. Never put values in source code or replies.",
         ~w(app_id name value),
         %{
           "name" => @secret_name,

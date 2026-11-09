@@ -1,13 +1,13 @@
 import {
-  commaClientAppKeybindingSchema,
-  type CommaClientAppShortcutOverrides,
-} from "@comma/native-bridge";
+  tildeClientAppKeybindingSchema,
+  type TildeClientAppShortcutOverrides,
+} from "@tilde/native-bridge";
 import {
   appKeybindingsConflict,
   parseStoredAppKeybinding,
   sameAppKeybinding,
   type AppKeybinding,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 import {
   appShortcutIds,
   createDefaultAppShortcutBindings,
@@ -40,7 +40,7 @@ const findConflict = (
 
 export function resolveAppShortcutBindings(
   defaults: AppShortcutBindings,
-  source: CommaClientAppShortcutOverrides
+  source: TildeClientAppShortcutOverrides
 ): AppShortcutBindings {
   const next = Object.fromEntries(
     appShortcutIds.map((id) => [id, null] as const)
@@ -66,14 +66,14 @@ export function resolveAppShortcutBindings(
 export function appShortcutBindingsToOverrides(
   bindings: AppShortcutBindings,
   defaults: AppShortcutBindings
-): CommaClientAppShortcutOverrides {
-  const overrides: CommaClientAppShortcutOverrides = {};
+): TildeClientAppShortcutOverrides {
+  const overrides: TildeClientAppShortcutOverrides = {};
   for (const id of appShortcutIds) {
     if (!sameAppKeybinding(bindings[id], defaults[id])) {
       overrides[id] =
         bindings[id] === null
           ? null
-          : commaClientAppKeybindingSchema.parse(bindings[id]);
+          : tildeClientAppKeybindingSchema.parse(bindings[id]);
     }
   }
   return overrides;
@@ -82,7 +82,7 @@ export function appShortcutBindingsToOverrides(
 export function parseLegacyAppShortcutOverrides(
   value: unknown,
   platform: AppShortcutPlatform
-): CommaClientAppShortcutOverrides {
+): TildeClientAppShortcutOverrides {
   const defaults = createDefaultAppShortcutBindings(platform);
   if (!isRecord(value)) return {};
 
@@ -93,7 +93,7 @@ export function parseLegacyAppShortcutOverrides(
   const versioned = versionedSource !== undefined;
   const source = versionedSource ?? value;
   const legacyMacDefaults = createDefaultAppShortcutBindings("macos");
-  const overrides: CommaClientAppShortcutOverrides = {};
+  const overrides: TildeClientAppShortcutOverrides = {};
 
   for (const id of appShortcutIds) {
     if (!Object.prototype.hasOwnProperty.call(source, id)) continue;
@@ -109,7 +109,7 @@ export function parseLegacyAppShortcutOverrides(
     overrides[id] =
       result.binding === null
         ? null
-        : commaClientAppKeybindingSchema.parse(result.binding);
+        : tildeClientAppKeybindingSchema.parse(result.binding);
   }
 
   return appShortcutBindingsToOverrides(

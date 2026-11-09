@@ -3,7 +3,7 @@ defmodule SalixAgent.Release do
   Release-native maintenance and inspection entrypoints.
 
   Durable-state maintenance functions are intended for the exclusive release
-  phase or explicit `bin/comma eval` use and start only their documented owner
+  phase or explicit `bin/tilde eval` use and start only their documented owner
   boundaries. Inspection and live operator commands do not start applications.
   """
 

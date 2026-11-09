@@ -27,11 +27,11 @@ defmodule SalixAgent.NotifierTest do
     def notify(_agent_id, _event), do: raise("notifier failed")
   end
 
-  defmodule CommaNotifier do
+  defmodule TildeNotifier do
     @behaviour SalixAgent.Notifier
 
     @impl true
-    def notify(agent_id, event), do: SalixAgent.NotifierTest.send_event(:comma, agent_id, event)
+    def notify(agent_id, event), do: SalixAgent.NotifierTest.send_event(:tilde, agent_id, event)
   end
 
   defmodule SalixNotifier do
@@ -61,14 +61,14 @@ defmodule SalixAgent.NotifierTest do
 
     SystemsRuntime.put_env(:salix_agent, :notifiers, [
       RaisingNotifier,
-      CommaNotifier,
+      TildeNotifier,
       SalixNotifier
     ])
 
     assert :ok = SalixAgent.Notifier.notify("agent-1", {:delta, "main", "hi"})
 
     settle_receive({:notifier, :legacy, "agent-1", {:delta, "main", "hi"}})
-    settle_receive({:notifier, :comma, "agent-1", {:delta, "main", "hi"}})
+    settle_receive({:notifier, :tilde, "agent-1", {:delta, "main", "hi"}})
     settle_receive({:notifier, :salix, "agent-1", {:delta, "main", "hi"}})
   end
 

@@ -1,7 +1,7 @@
 if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, false) do
   defmodule SalixWeb.LocalOAuthMock do
     @moduledoc """
-    Local-development OAuth provider for Comma's built-in integrations.
+    Local-development OAuth provider for Tilde's built-in integrations.
 
     The mock is enabled only by explicit runtime configuration. It exercises the
     production auth-state, callback, token persistence, and binding paths; only
@@ -153,11 +153,11 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
           Enum.uniq([mock_mcp_url | List.wrap(allowlist)])
         )
 
-        # Comma follows BFT/Admin's Composio connection boundary. Only the
-        # provider adapter is replaced locally; Comma Web keeps production
+        # Tilde follows BFT/Admin's Composio connection boundary. Only the
+        # provider adapter is replaced locally; Tilde Web keeps production
         # recommendation discovery and bounded server-side collection. Other
         # surfaces may still exercise the production composio.* tool plumbing,
-        # while Comma's hidden recommendation renderer never receives those tools.
+        # while Tilde's hidden recommendation renderer never receives those tools.
         SalixWeb.LocalComposioMock.reset!()
         SystemsRuntime.put_env(:salix_web, :composio_settings_mod, SalixWeb.LocalComposioMock)
         SystemsRuntime.put_env(:salix_web, :composio_client_mod, SalixWeb.LocalComposioMock)
@@ -172,8 +172,8 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       if enabled?() do
         {:ok,
          %{
-           "client_id" => "comma-local-#{provider}",
-           "client_secret" => "comma-local-secret-#{provider}"
+           "client_id" => "tilde-local-#{provider}",
+           "client_secret" => "tilde-local-secret-#{provider}"
          }}
       else
         {:error, :not_configured}
@@ -224,7 +224,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
         {:ok,
          %{
            "provider_kind" => "remote_mcp",
-           "provider_key" => "comma-local-" <> mcp_id,
+           "provider_key" => "tilde-local-" <> mcp_id,
            "resource_server_url" => resource,
            "oauth_resource" => resource,
            "authorization_issuer" => issuer,
@@ -262,7 +262,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
           json(conn, 400, %{error: "state is required"})
 
         true ->
-          location = append_query(redirect_uri, %{"code" => "comma-local-code", "state" => state})
+          location = append_query(redirect_uri, %{"code" => "tilde-local-code", "state" => state})
 
           conn
           |> put_resp_header("cache-control", "no-store")
@@ -273,7 +273,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     def token(conn, "github") do
       json(conn, 200, %{
-        access_token: "comma-local-github-token",
+        access_token: "tilde-local-github-token",
         token_type: "bearer",
         scope: "repo,read:org,read:user,user:email"
       })
@@ -281,8 +281,8 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     def token(conn, "google") do
       json(conn, 200, %{
-        access_token: "comma-local-google-token",
-        refresh_token: "comma-local-google-refresh",
+        access_token: "tilde-local-google-token",
+        refresh_token: "tilde-local-google-refresh",
         token_type: "Bearer",
         scope:
           "openid email profile https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/chat.messages.readonly",
@@ -293,22 +293,22 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
     def token(conn, "slack") do
       json(conn, 200, %{
         ok: true,
-        app_id: "A_COMMA_LOCAL",
+        app_id: "A_TILDE_LOCAL",
         authed_user: %{
           id: "UCOMMALOCAL",
-          access_token: "xoxp-comma-local-token",
+          access_token: "xoxp-tilde-local-token",
           token_type: "user",
           scope:
             "search:read,search:read.public,search:read.private,search:read.mpim,search:read.im,search:read.files,search:read.users,chat:write,channels:history,groups:history,mpim:history,im:history,canvases:read,canvases:write,users:read,users:read.email,reactions:write,reactions:read,emoji:read,files:read,channels:write,groups:write,im:write,mpim:write,channels:read,groups:read,mpim:read"
         },
-        team: %{id: "TCOMMALOCAL", name: "Comma Local Workspace"}
+        team: %{id: "TCOMMALOCAL", name: "Tilde Local Workspace"}
       })
     end
 
     def token(conn, "mcp") do
       json(conn, 200, %{
-        access_token: "comma-local-mcp-token",
-        refresh_token: "comma-local-mcp-refresh",
+        access_token: "tilde-local-mcp-token",
+        refresh_token: "tilde-local-mcp-refresh",
         token_type: "Bearer",
         scope: "read write openid email",
         expires_in: 3600
@@ -318,15 +318,15 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
     def token(conn, _provider), do: json(conn, 404, %{error: "unknown local OAuth provider"})
 
     def userinfo(conn, "github") do
-      json(conn, 200, %{id: 1, login: "comma-local-user", name: "Comma Local User"})
+      json(conn, 200, %{id: 1, login: "tilde-local-user", name: "Tilde Local User"})
     end
 
     def userinfo(conn, "google") do
       json(conn, 200, %{
-        sub: "comma-local-user",
-        email: "local@comma.test",
+        sub: "tilde-local-user",
+        email: "local@tilde.test",
         email_verified: true,
-        name: "Comma Local User"
+        name: "Tilde Local User"
       })
     end
 
@@ -335,7 +335,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     def register(conn) do
       json(conn, 201, %{
-        client_id: "comma-local-mcp-client",
+        client_id: "tilde-local-mcp-client",
         token_endpoint_auth_method: "none",
         redirect_uris: [callback_url("mcp")]
       })
@@ -360,16 +360,16 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
             %{
               protocolVersion: "2025-06-18",
               capabilities: %{tools: %{}, resources: %{}, prompts: %{}},
-              serverInfo: %{name: "Comma Local MCP", version: "1.0.0"}
+              serverInfo: %{name: "Tilde Local MCP", version: "1.0.0"}
             }
 
           "tools/list" ->
             %{
               tools: [
                 %{
-                  name: "comma_local_search",
+                  name: "tilde_local_search",
                   description:
-                    "Returns deterministic local data for Comma recommendation testing.",
+                    "Returns deterministic local data for Tilde recommendation testing.",
                   annotations: %{
                     readOnlyHint: true,
                     destructiveHint: false,
@@ -427,7 +427,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     defp mcp_response(conn, _request), do: send_resp(conn, 202, "")
 
-    # The `comma_local_search` items project the same demo entities as the
+    # The `tilde_local_search` items project the same demo entities as the
     # Composio mock (SalixWeb.LocalProviderFixtures), so both transports cite
     # identical, now-relative record links.
     defp recommendation_items(source),

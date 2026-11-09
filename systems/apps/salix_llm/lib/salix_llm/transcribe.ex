@@ -33,7 +33,7 @@ defmodule SalixLlm.Transcribe do
     cond do
       base_url == "" -> {:error, :asr_base_url_missing}
       model == "" -> {:error, :asr_model_missing}
-      key == "" -> {:error, :asr_api_key_missing}
+      key == "" and protocol(cfg) != "audio_transcriptions" -> {:error, :asr_api_key_missing}
       audio_b64 == "" -> {:error, :asr_audio_empty}
       true -> do_transcribe(base_url, model, key, cfg, audio_b64, format, prompt)
     end
@@ -253,6 +253,18 @@ defmodule SalixLlm.Transcribe do
   end
 
   defp do_transcribe(base_url, model, key, cfg, audio_b64, format, prompt) do
+    case protocol(cfg) do
+      "audio_transcriptions" ->
+        do_transcribe_audio(base_url, model, key, cfg, audio_b64, format, prompt)
+
+      _chat ->
+        do_transcribe_chat(base_url, model, key, cfg, audio_b64, format, prompt)
+    end
+  end
+
+  defp protocol(cfg), do: cfg |> Map.get("protocol", "") |> to_string() |> String.trim()
+
+  defp do_transcribe_chat(base_url, model, key, cfg, audio_b64, format, prompt) do
     url = String.trim_trailing(base_url, "/") <> "/chat/completions"
     body = request_body(model, cfg, audio_b64, format, prompt)
 
@@ -271,6 +283,78 @@ defmodule SalixLlm.Transcribe do
         {:error, reason}
     end
   end
+
+  # A dedicated speech-recognition service, such as a local faster-whisper or
+  # FunASR deployment: the OpenAI audio-transcriptions shape, one chunk per
+  # request, with the model and prompt the tier names.
+  defp do_transcribe_audio(base_url, model, key, cfg, audio_b64, format, prompt) do
+    case Base.decode64(audio_b64) do
+      {:ok, audio} ->
+        url = String.trim_trailing(base_url, "/") <> "/audio/transcriptions"
+
+        fields =
+          %{
+            file: {audio, filename: "audio.#{format}"},
+            model: model,
+            response_format: "json"
+          }
+          |> then(fn fields ->
+            if prompt in [nil, ""], do: fields, else: Map.put(fields, :prompt, prompt)
+          end)
+
+        boundary =
+          Base.encode16(SystemsRuntime.Proc.random_bytes(16), padding: false, case: :lower)
+
+        multipart = Req.Utils.encode_form_multipart(fields, boundary: boundary)
+
+        headers =
+          [{"content-type", multipart.content_type}] ++
+            content_length(multipart.size) ++
+            authorization(key) ++
+            header_pairs(cfg["headers"]) ++
+            header_pairs(cfg["default_headers"])
+
+        case Req.post(url,
+               body: multipart.body,
+               headers: headers,
+               receive_timeout: @receive_timeout
+             ) do
+          {:ok, %{status: 200, body: resp}} ->
+            transcription_content(resp)
+
+          {:ok, %{status: status, body: resp}} ->
+            {:error, {:asr_http, status, preview(resp)}}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+
+      :error ->
+        {:error, :asr_audio_invalid}
+    end
+  end
+
+  defp authorization(""), do: []
+  defp authorization(key), do: [{"authorization", "Bearer #{key}"}]
+
+  defp content_length(nil), do: []
+
+  defp content_length(size) when is_integer(size),
+    do: [{"content-length", Integer.to_string(size)}]
+
+  @doc false
+  @spec transcription_content(term()) :: {:ok, String.t()} | {:error, term()}
+  def transcription_content(%{"text" => text}) when is_binary(text),
+    do: complete_transcript(text)
+
+  def transcription_content(body) when is_binary(body) do
+    case Jason.decode(body) do
+      {:ok, %{"text" => text}} when is_binary(text) -> complete_transcript(text)
+      _ -> {:error, {:asr_invalid_response, preview(body)}}
+    end
+  end
+
+  def transcription_content(other), do: {:error, {:asr_invalid_response, preview(other)}}
 
   @doc false
   # The chat-completions request: the prompt, then the audio, at the reasoning

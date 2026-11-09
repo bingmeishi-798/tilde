@@ -1,22 +1,22 @@
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import {
   EditBigIcon,
   FlashcardsIcon,
   MoreHorizontalIcon,
   PlusIcon,
   TrashCanIcon,
-} from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
+} from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import {
   useEffect,
   useMemo,
@@ -29,10 +29,10 @@ import { Input, TextField as AriaTextField } from "react-aria-components";
 import { InlineTextEditor } from "./InlineTextEditor";
 import { LabelColorPicker } from "./LabelColorPicker";
 import type {
-  CommaTaskLabel,
-  CommaTaskLabelCatalog,
-  CommaTaskLabelProposal,
-} from "@comma/core/api-schemas";
+  TildeTaskLabel,
+  TildeTaskLabelCatalog,
+  TildeTaskLabelProposal,
+} from "@tilde/core/api-schemas";
 import { LabelProposalList } from "./LabelProposalList";
 
 export type TaskLabelDraft = { name: string; color: string; description?: string };
@@ -40,12 +40,12 @@ export type TaskLabelDraft = { name: string; color: string; description?: string
 export interface TaskLabelsPageProps {
   /** Id of the label / proposal (or "create") whose write is in flight. */
   busy: string | undefined;
-  catalog: CommaTaskLabelCatalog | undefined;
+  catalog: TildeTaskLabelCatalog | undefined;
   /** Task count per label id; absent while unknown. */
   counts: Record<string, number> | undefined;
   error: string | undefined;
   loading: boolean;
-  locale: CommaLocale;
+  locale: TildeLocale;
   onCreate: (draft: TaskLabelDraft) => void;
   onDelete: (labelId: string) => void;
   onResolveProposal: (proposalId: string, decision: "approve" | "reject") => void;
@@ -55,8 +55,8 @@ export interface TaskLabelsPageProps {
   onViewTasks: (labelId: string) => void;
   onViewProposalTask: (conversationId: string) => void;
   /** Requests awaiting approval or needing attention after Task application failed. */
-  pendingProposals: readonly CommaTaskLabelProposal[];
-  proposalTitle: (proposal: CommaTaskLabelProposal) => string;
+  pendingProposals: readonly TildeTaskLabelProposal[];
+  proposalTitle: (proposal: TildeTaskLabelProposal) => string;
 }
 
 // Tailwind only emits classes it can see, so each swatch is a literal.
@@ -77,7 +77,7 @@ function useFocusOnMount() {
 /**
  * A text field that sits exactly where the static text was: no padding of its
  * own, the cell's font, and its edge painted outside the box (see
- * `.comma-inline-field`), so opening it never moves the text or grows the row.
+ * `.tilde-inline-field`), so opening it never moves the text or grows the row.
  */
 function InlineField({
   ariaLabel,
@@ -99,12 +99,12 @@ function InlineField({
   return (
     <AriaTextField
       aria-label={ariaLabel}
-      className={`comma-inline-field ${className}`}
+      className={`tilde-inline-field ${className}`}
       onChange={onChange}
       value={value}
     >
       <Input
-        className="comma-inline-field-input"
+        className="tilde-inline-field-input"
         onBlur={onBlur}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
@@ -113,7 +113,7 @@ function InlineField({
   );
 }
 
-function formatCreated(timestamp: number | undefined, locale: CommaLocale): string {
+function formatCreated(timestamp: number | undefined, locale: TildeLocale): string {
   if (!timestamp) return "—";
   return new Date(timestamp).toLocaleDateString(locale, {
     month: "short",
@@ -134,7 +134,7 @@ function DraftRow({
   onChange: (next: TaskLabelDraft) => void;
   onCommit: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const nameRef = useFocusOnMount();
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
@@ -159,11 +159,11 @@ function DraftRow({
 
   return (
     <tr
-      className="comma-task-labels-row"
+      className="tilde-task-labels-row"
       data-testid="task-label-draft"
       onBlur={onBlur}
     >
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <LabelColorPicker
           color={draft.color}
           disabled={busy}
@@ -171,7 +171,7 @@ function DraftRow({
           onChange={(color) => onChange({ ...draft, color })}
         />
       </td>
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <span className="contents" ref={nameRef}>
           <InlineField
             ariaLabel={messages.settings_labels_name_placeholder()}
@@ -182,7 +182,7 @@ function DraftRow({
           />
         </span>
       </td>
-      <td className="comma-task-labels-cell" colSpan={4}>
+      <td className="tilde-task-labels-cell" colSpan={4}>
         <InlineField
           ariaLabel={messages.settings_labels_description_placeholder()}
           onChange={(description) => onChange({ ...draft, description })}
@@ -206,19 +206,19 @@ function LabelRow({
 }: {
   busy: boolean;
   count: number | undefined;
-  label: CommaTaskLabel;
-  locale: CommaLocale;
+  label: TildeTaskLabel;
+  locale: TildeLocale;
   onDelete: (labelId: string) => void;
   onUpdate: (labelId: string, draft: Partial<TaskLabelDraft>) => void;
   onViewTasks: (labelId: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [renameRequest, setRenameRequest] = useState(0);
   const actionsLabel = messages.settings_labels_actions();
 
   return (
-    <tr className="comma-task-labels-row" data-testid={`task-label-row-${label.id}`}>
-      <td className="comma-task-labels-cell">
+    <tr className="tilde-task-labels-row" data-testid={`task-label-row-${label.id}`}>
+      <td className="tilde-task-labels-cell">
         <LabelColorPicker
           color={label.color}
           disabled={busy}
@@ -226,7 +226,7 @@ function LabelRow({
           onChange={(color) => onUpdate(label.id, { color })}
         />
       </td>
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <InlineTextEditor
           disabled={busy}
           editRequest={renameRequest}
@@ -236,7 +236,7 @@ function LabelRow({
           value={label.name}
         />
       </td>
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <InlineTextEditor
           disabled={busy}
           label={messages.settings_labels_column_description()}
@@ -245,11 +245,11 @@ function LabelRow({
           value={label.description ?? ""}
         />
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-num">{count ?? "—"}</td>
-      <td className="comma-task-labels-cell comma-task-labels-num">
+      <td className="tilde-task-labels-cell tilde-task-labels-num">{count ?? "—"}</td>
+      <td className="tilde-task-labels-cell tilde-task-labels-num">
         {formatCreated(label.created_at, locale)}
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-actions">
+      <td className="tilde-task-labels-cell tilde-task-labels-actions">
         <MenuTrigger>
           <Button
             aria-label={actionsLabel}
@@ -304,7 +304,7 @@ export function TaskLabelsPage({
   pendingProposals,
   proposalTitle,
 }: TaskLabelsPageProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [filter, setFilter] = useState("");
   const [draft, setDraft] = useState<TaskLabelDraft>();
 
@@ -349,17 +349,17 @@ export function TaskLabelsPage({
     !draft;
 
   return (
-    <div className="comma-task-labels-page" data-testid="task-labels-settings">
+    <div className="tilde-task-labels-page" data-testid="task-labels-settings">
       <header className="flex flex-col gap-xs">
-        <h1 className="comma-task-labels-title">{messages.settings_labels_title()}</h1>
+        <h1 className="tilde-task-labels-title">{messages.settings_labels_title()}</h1>
         <p className="m-0 text-sm text-tertiary">
           {messages.settings_labels_description()}
         </p>
       </header>
 
-      <div className="comma-task-labels-toolbar">
+      <div className="tilde-task-labels-toolbar">
         <InputField
-          className="comma-task-labels-toolbar-filter"
+          className="tilde-task-labels-toolbar-filter"
           fieldSize="sm"
           onChange={(event) => setFilter(event.target.value)}
           placeholder={messages.settings_labels_filter_placeholder()}
@@ -388,8 +388,8 @@ export function TaskLabelsPage({
       />
 
       {noLabels ? (
-        <div className="comma-task-labels-empty" data-testid="task-labels-none">
-          <div className="comma-task-labels-state-stack">
+        <div className="tilde-task-labels-empty" data-testid="task-labels-none">
+          <div className="tilde-task-labels-state-stack">
             {messages.settings_labels_none()}
             <Button
               className="h-7 px-lg"
@@ -402,29 +402,29 @@ export function TaskLabelsPage({
           </div>
         </div>
       ) : (
-        <table className="comma-task-labels-table">
+        <table className="tilde-task-labels-table">
           <thead>
-            <tr className="comma-task-labels-head">
+            <tr className="tilde-task-labels-head">
               <th
-                className="comma-task-labels-cell comma-task-labels-swatch"
+                className="tilde-task-labels-cell tilde-task-labels-swatch"
                 scope="col"
               >
                 <span className="app-sr-only">{messages.settings_labels_color()}</span>
               </th>
-              <th className="comma-task-labels-cell" scope="col">
+              <th className="tilde-task-labels-cell" scope="col">
                 {messages.settings_labels_column_name()}
               </th>
-              <th className="comma-task-labels-cell" scope="col">
+              <th className="tilde-task-labels-cell" scope="col">
                 {messages.settings_labels_column_description()}
               </th>
-              <th className="comma-task-labels-cell comma-task-labels-num" scope="col">
+              <th className="tilde-task-labels-cell tilde-task-labels-num" scope="col">
                 {messages.settings_labels_column_tasks()}
               </th>
-              <th className="comma-task-labels-cell comma-task-labels-num" scope="col">
+              <th className="tilde-task-labels-cell tilde-task-labels-num" scope="col">
                 {messages.settings_labels_column_created()}
               </th>
               <th
-                className="comma-task-labels-cell comma-task-labels-actions"
+                className="tilde-task-labels-cell tilde-task-labels-actions"
                 scope="col"
               >
                 <span className="app-sr-only">
@@ -447,12 +447,12 @@ export function TaskLabelsPage({
             {error ? (
               <tr>
                 <td
-                  className="comma-task-labels-cell comma-task-labels-state"
+                  className="tilde-task-labels-cell tilde-task-labels-state"
                   colSpan={6}
                 >
                   <div
                     aria-live="polite"
-                    className="comma-task-labels-state-stack"
+                    className="tilde-task-labels-state-stack"
                     data-testid="task-labels-error"
                   >
                     {error}
@@ -472,7 +472,7 @@ export function TaskLabelsPage({
             {loading && !error ? (
               <tr>
                 <td
-                  className="comma-task-labels-cell comma-task-labels-state"
+                  className="tilde-task-labels-cell tilde-task-labels-state"
                   colSpan={6}
                 >
                   <span data-testid="task-labels-loading">
@@ -485,7 +485,7 @@ export function TaskLabelsPage({
             {!loading && catalog && labels.length === 0 && !draft ? (
               <tr>
                 <td
-                  className="comma-task-labels-cell comma-task-labels-state"
+                  className="tilde-task-labels-cell tilde-task-labels-state"
                   colSpan={6}
                 >
                   {messages.settings_labels_empty()}
@@ -493,7 +493,7 @@ export function TaskLabelsPage({
               </tr>
             ) : null}
 
-            {labels.map((label: CommaTaskLabel) => (
+            {labels.map((label: TildeTaskLabel) => (
               <LabelRow
                 busy={busy === label.id}
                 count={counts ? (counts[label.id] ?? 0) : undefined}

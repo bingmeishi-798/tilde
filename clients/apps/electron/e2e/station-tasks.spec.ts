@@ -8,9 +8,9 @@ import { expect, test as base } from "./electron-test";
 import { startE2eStation } from "./fixtures/station";
 
 /**
- * Tasks a station hosts, through the production renderer and the Comma client core in its utility process: the
- * Tasks page lists the workspace's station Tasks from Comma's Task index (the chat stub), a new Task is made on the
- * machine over `comma/mesh/1` (a station on loopback iroh, `fixtures/station.ts`), and it opens on the page any Task
+ * Tasks a station hosts, through the production renderer and the Tilde client core in its utility process: the
+ * Tasks page lists the workspace's station Tasks from Tilde's Task index (the chat stub), a new Task is made on the
+ * machine over `tilde/mesh/1` (a station on loopback iroh, `fixtures/station.ts`), and it opens on the page any Task
  * opens on, which reads and writes on the station itself. Which calls the core makes and what it keeps is tested in packages/core (station-tasks,
  * station-new-task); here: the window, the core's process and the mesh, together.
  */
@@ -40,7 +40,7 @@ const test = base.extend<{ station: Awaited<ReturnType<typeof startE2eStation>> 
     }
   },
   sharedElectronEnv: async ({ station }, use) => {
-    await use({ COMMA_ELECTRON_E2E_STATION_PEERS: station.peers });
+    await use({ TILDE_ELECTRON_E2E_STATION_PEERS: station.peers });
   },
 });
 
@@ -128,7 +128,7 @@ test(
       await station.heard("status", 1);
       expect(station.status(8)).toBe("done");
 
-      // A picture its agent posts shows in the chat and saves, read from the machine, as any Task's from Comma.
+      // A picture its agent posts shows in the chat and saves, read from the machine, as any Task's from Tilde.
       const bytes = readFileSync(picture);
       station.post(8, "The run, as it ended.", { name: "checkout.png", bytes });
       const shown = page.getByRole("img", { name: "checkout.png", exact: true });

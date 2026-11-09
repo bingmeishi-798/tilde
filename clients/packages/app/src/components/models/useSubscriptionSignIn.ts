@@ -2,8 +2,8 @@ import {
   useCall,
   type ModelProfile,
   type SubscriptionSignIn,
-} from "@comma/core-client";
-import { getNativeBridge } from "@comma/native-bridge";
+} from "@tilde/core-client";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   openNativePlatformExternalUrl,

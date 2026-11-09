@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
@@ -9,7 +9,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const view = {
   workspace: "wsp_1",
   group: "grp_1",
@@ -33,7 +33,7 @@ describe("manual Task status on the core protocol", () => {
     const host = new FakeHost();
     host.api
       .on("GET", base, task(2))
-      .onStream("/v1/comma/groups/grp_1/conversations/events");
+      .onStream("/v1/tilde/groups/grp_1/conversations/events");
     const core = startTestCore(host, { coalesceMs: 0 });
     const client = new CoreClient(inProcessOpener(core, host, view.surface), {
       schedule: () => undefined,

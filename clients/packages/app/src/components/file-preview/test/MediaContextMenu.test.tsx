@@ -5,11 +5,11 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import type { CommaNativeBridge } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { ChatPanelImageGroup } from "@comma/ui/components/chat-panel";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/test-utils/render";
+import type { TildeNativeBridge } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { ChatPanelImageGroup } from "@tilde/ui/components/chat-panel";
+import { toast } from "@tilde/ui/components/toast";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useMediaContextMenu, type MediaMenuSource } from "../useMediaContextMenu";
 import { FilePreviewPanel } from "../FilePreviewPanel";
@@ -30,9 +30,9 @@ function Group({
   attachConversationFiles,
   entries = sources,
 }: {
-  attach: (files: import("@comma/core/chat").AttachmentUploadInput[]) => unknown;
+  attach: (files: import("@tilde/core/chat").AttachmentUploadInput[]) => unknown;
   attachConversationFiles?: (
-    files: import("@comma/chat-contract").ChatConversationFile[]
+    files: import("@tilde/chat-contract").ChatConversationFile[]
   ) => unknown;
   entries?: MediaMenuSource[];
 }) {
@@ -208,7 +208,7 @@ describe("image context actions", () => {
   });
 
   it("saves original SVG bytes from Preview and uploads them as an attachment", async () => {
-    const saveDownload = vi.fn<CommaNativeBridge["files"]["saveDownload"]>(
+    const saveDownload = vi.fn<TildeNativeBridge["files"]["saveDownload"]>(
       async () => ({
         status: "saved" as const,
         fileName: "drawing.svg",
@@ -290,14 +290,14 @@ describe("video context actions", () => {
     async (name, type) => {
       const blob = new Blob(["complete video bytes"], { type });
       const attach = vi.fn();
-      const saveDownload = vi.fn<CommaNativeBridge["files"]["saveDownload"]>(
+      const saveDownload = vi.fn<TildeNativeBridge["files"]["saveDownload"]>(
         async () => ({
           status: "saved",
           fileName: name,
           downloadRef: `dnl1_${"v".repeat(43)}`,
         })
       );
-      const copyDownload = vi.fn<CommaNativeBridge["files"]["copyDownload"]>(
+      const copyDownload = vi.fn<TildeNativeBridge["files"]["copyDownload"]>(
         async () => ({ status: "copied" })
       );
       installNativeBridgeMock({
@@ -351,7 +351,7 @@ describe("video context actions", () => {
   });
 
   it("captures the right-click frame once and copies it without reading the complete video", async () => {
-    const writeImage = vi.fn<CommaNativeBridge["clipboard"]["writeImage"]>(
+    const writeImage = vi.fn<TildeNativeBridge["clipboard"]["writeImage"]>(
       async () => ({
         status: "copied",
       })

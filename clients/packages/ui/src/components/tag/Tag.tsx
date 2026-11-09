@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { XIcon } from "../icons";
@@ -36,7 +36,7 @@ export const Tag = ({
   children,
   ...rest
 }: TagProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <span
       className={cx(

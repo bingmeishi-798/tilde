@@ -1,6 +1,6 @@
-import { flush } from "@comma/test-utils/fake-clock";
-import { act, renderHook } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { describe, expect, it } from "vitest";
 import {
   taskReviewNeedsAttention,
@@ -59,7 +59,7 @@ describe("taskReviewAttention", () => {
 
   it("hands marks kept in localStorage before the core to it once, and drops them", async () => {
     window.localStorage.setItem(
-      "comma.taskReviewSeen",
+      "tilde.taskReviewSeen",
       JSON.stringify({ "cnv-1": 100 })
     );
     const { core } = seenMarks();
@@ -67,11 +67,11 @@ describe("taskReviewAttention", () => {
     expect(core.sentTo("marks.mark")).toEqual([
       { kind: "taskReviewSeen", entries: [["cnv-1", 100]] },
     ]);
-    expect(window.localStorage.getItem("comma.taskReviewSeen")).toBeNull();
+    expect(window.localStorage.getItem("tilde.taskReviewSeen")).toBeNull();
   });
 
   it("hands over nothing from a corrupted stored payload", async () => {
-    window.localStorage.setItem("comma.taskReviewSeen", "{not json");
+    window.localStorage.setItem("tilde.taskReviewSeen", "{not json");
     const { view, core } = seenMarks();
     await flush();
     expect(core.sentTo("marks.mark")).toEqual([

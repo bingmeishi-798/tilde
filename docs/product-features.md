@@ -24,7 +24,7 @@ Opening a file, previewing content, and sharing an attachment are different oper
 File cards keep preview and Open in actions. Download is in the preview sidebar, not a separate card button.
 Download eligibility does not guarantee remote file availability.
 An Agent's attachment downloads at any size. The endpoint streams the stored blob, whole or one byte range, and holds no file in memory.
-An audio or video attachment plays, and an attachment downloads, from its [media URL](identity-security.md#attachment-media-urls), so its bytes do not pass through Comma.
+An audio or video attachment plays, and an attachment downloads, from its [media URL](identity-security.md#attachment-media-urls), so its bytes do not pass through Tilde.
 The desktop app reads that URL through Main in the ranges a player asks for. It saves a chat file into Downloads as the file arrives, and Copy copies that saved file.
 The web reads the media URL directly.
 A preview reads only what it shows: an image streams, a PDF loads in ranges, and a text file reads its first 256 KB.
@@ -34,8 +34,9 @@ A source path is not permission to disclose its content or a provider-accessible
 Use the owner-backed file/capability path and handle unavailable content explicitly.
 Drive mentions and catalogs keep current source scope and bounded lookup. No full resource scan runs on each interaction.
 
-Drive's System Files show the owner the Router's `/memory`, `/imports`, `/Comma`, skills, and instructions.
-Only `memory.write` paths, any episode date included, and the instructions are editable.
+System Files show the Router's `/memory`, `/imports`, `/Tilde`, skills, and instructions.
+Only `memory.write` paths (including any episode date) and instructions are editable.
+Desktop uploads from System Files go to the Drive root.
 Saving the instructions sets the Router's own `router_system_prompt`. Settings › General › System prompt › Custom instructions edits the same text, and Reset clears it; BFT's Router Configure form edits it for org owners only.
 Clearing them is refused while the shared `system_prompt` would take over.
 Under IFC, a scoped note shows only to its readers and keeps its label.
@@ -55,7 +56,7 @@ See [Billing and models](billing-models.md).
 
 ## Collaboration products
 
-Comma Workspaces and BFT Projects apply their own membership and product access checks.
+Tilde Workspaces and BFT Projects apply their own membership and product access checks.
 A hidden menu is not authorization.
 Triage selects one Worker, which decides whether and how to participate.
 Personal meeting preparation separates shared public research from each recipient's private context.
@@ -71,33 +72,33 @@ See [Bridge For Teams](bridge-for-teams/design.md) and [Meetings](meetings-calen
 
 ## Mini-apps
 
-A user asks Comma to build an app. The Router calls `internal.apps.create`. The [owner](../systems/apps/comma_core/lib/comma/mini_apps.ex) creates the [Mini App](architecture/DOMAIN_CONCEPTS.md#mini-app) and a private repository `comma-app-<slug>` in the Workspace's connected GitHub account, from the public template `AFK-surf/comma-app-template`.
+A user asks Tilde to build an app. The Router calls `internal.apps.create`. The [owner](../systems/apps/tilde_core/lib/tilde/mini_apps.ex) creates the [Mini App](architecture/DOMAIN_CONCEPTS.md#mini-app) and a private repository `tilde-app-<slug>` in the Workspace's connected GitHub account, from the public template `AFK-local/tilde-app-template`.
 A `main` push that changes `resources/mini-app-template` mirrors it to the public repository as one snapshot commit. Defaults: Node, Vite, TypeScript, React and shadcn/ui.
 Without GitHub, the Router gets `github_not_connected` and asks the user to connect GitHub.
 The Router creates a Coding Task with `runs_on {kind: sandbox}`, the repository and `mini_app {app_id}`. Builds share the Workspace sandbox limit, never the Cloud VM.
 The coding agent builds, tests and calls `app_deploy`, which creates a preview Version and a Task `mini_app` card.
-The Router returns a Comma URL for Workspace members: the latest preview, then the live Version after Publish. External chats show only the URL.
+The Router returns a Tilde URL for Workspace members: the latest preview, then the live Version after Publish. External chats show only the URL.
 
 Publish uses the card's Version. It opens a missing Task pull request, accepts review, merges that Version's commit, and sets it live.
 A different pull request head refuses before review: "Deploy the latest changes first" if the head has no Version, else it names the newer Version. A GitHub merge refusal preserves live. Retrying Publish after accepted review merges and sets the Version live.
 Rollback changes the live Version and leaves the repository unchanged. The Router can [publish and manage apps](tools-integrations.md#mini-app-build-tools-and-backends).
 
 Visibility is `private` (the creator; all members for an app the Router made), `workspace` or `link`.
-Links (`https://app.comma.surf/a/<token>`) open in Comma web or Mac. Registered viewers can Install the app in their Workspace or remix it into their own GitHub repository.
+Links (`http://127.0.0.1:8080/a/<token>`) open in Tilde web or Mac. Registered viewers can Install the app in their Workspace or remix it into their own GitHub repository.
 Web viewers can sign in or continue as guests. Guests reach only their link app's routes. They cannot list, create, install or remix apps.
 
 Apps use only declared capabilities.
 The viewer grants `identity.basic`, `ai.chat`, `web.search`, `drive.app_folder`, `calendar.read` and `notifications` once per Workspace.
 The viewer confirms `tasks.create`, `files.pick` and `links.open` each time.
 `chat.draft` and `clipboard.write` need no grant. The grant sheet names the backend `egress` hosts. Settings > Apps revokes grants and removes Installs.
-Acting as the user (send, create a Task) needs a click in Comma's UI. Apps can only propose it.
+Acting as the user (send, create a Task) needs a click in Tilde's UI. Apps can only propose it.
 Guests get `signup_required` for `ai.chat`, `ai.decide` and `web.search`, and `unsupported` for `tasks.create` and `drive.app_folder`. `calendar.read` is Mac only. Drive access needs Workspace access, so a link-only viewer has none.
 
-`comma.ai.decide({state, questions})` calls the configured decision model with only app-supplied state. All `comma.ai.*` calls share the `ai.chat` grant.
+`tilde.ai.decide({state, questions})` calls the configured decision model with only app-supplied state. All `tilde.ai.*` calls share the `ai.chat` grant.
 The [SDK contract](../resources/mini-app-template/README.md#decision-model) defines `choice`, `noul` and `score` questions, result units, and input limits (1 to 8 questions, 12 KiB).
 Calls share existing decision limits and the two-second dependency budget. Rate limits return `rate_limited`. Missing configuration or provider failures return `unavailable`.
 
-`comma.web.search(query)` calls Exa through the server. The grant sheet names Exa.
+`tilde.web.search(query)` calls Exa through the server. The grant sheet names Exa.
 Queries contain 1 to 2,000 characters. Calls return at most five `{title, url, text}` results with excerpts of at most 1,200 characters.
 The call uses the existing app rate limits, makes one provider request, and has a 15-second receive timeout.
 Missing configuration and provider failures return `unavailable`. Credentials stay on the server. Search needs no app backend or egress declaration.
@@ -106,13 +107,13 @@ Storage: `device` (1 MiB per app, 32 KiB per value, on one device), `user` (10 M
 A bundle has `index.html` of at most 8 MiB, at most 25 MiB and 2,000 files in total. A backend is at most 3 MiB compressed.
 
 Billing: builds use Coding Task billing. Hosting (bundles, backend requests, Durable Object storage, app documents) is free for now (owner decision, 2026-10-24). No hosting meter or catalog key exists.
-Comma meters `ai.chat` and `ai.decide` to the viewer's Workspace through the normal LLM path.
+Tilde meters `ai.chat` and `ai.decide` to the viewer's Workspace through the normal LLM path.
 Decision billing and archives use the viewer Workspace's existing Router session.
-Comma checks the owner Workspace's paid-work availability on deploy, open, backend calls, storage writes, Drive writes, `ai.chat`, `ai.decide` and `web.search`.
+Tilde checks the owner Workspace's paid-work availability on deploy, open, backend calls, storage writes, Drive writes, `ai.chat`, `ai.decide` and `web.search`.
 A refusal (`insufficient_credits`, `account_inactive`, `missing_account`) returns `app_paused`: the whole app pauses for every viewer. A pause stores and deletes nothing. The next check after credits return runs the app again.
 
 A platform administrator disables an app through the audited admin command (`disable_mini_app`). Takedown stops bundle reads and backend calls at once and deletes the Version scripts.
-A Report action is on every app. A report is the log line `mini_app_report` with telemetry `[:comma_product, :mini_app, :report]`.
+A Report action is on every app. A report is the log line `mini_app_report` with telemetry `[:tilde_product, :mini_app, :report]`.
 
 ## Inbound API
 
@@ -122,7 +123,7 @@ It authenticates with one of that Group's inbound API keys.
 The message crosses the Slack and Feishu ingress funnel, with `provider=api`.
 The caller gets a queue receipt and no reply channel. The Router decides where, if anywhere, to answer.
 
-Four surfaces mint these keys: the Comma app, the Salix dashboard, the tenant runtime API,
+Four surfaces mint these keys: the Tilde app, the Salix dashboard, the tenant runtime API,
 and the Router through the `inbound_api` tools. BFT has no surface for these keys.
 The plaintext is returned once and never stored.
 The creator is a stored fact, because a key acts with its creator's authority.
@@ -150,17 +151,17 @@ Rechecks reject queued work after revocation with `workspace_unavailable`.
 ### Capacity and terminal outcomes
 
 Source collection can use at most 32 calls per node. Dependency admission also applies.
-Source discovery stays on `comma_external`. No model wait holds a database transaction.
+Source discovery stays on `tilde_external`. No model wait holds a database transaction.
 Reads load one member projection and enqueue source and schedule reconciliation with five-minute uniqueness per worker and profile.
 Member snapshots check consent and OAuth bindings before display, without probing revocation.
-Account consent follows [Comma plugin authorization](tools-integrations.md#comma-plugin-authorization).
+Account consent follows [Tilde plugin authorization](tools-integrations.md#tilde-plugin-authorization).
 Empty member candidates skip model configuration and execution.
 
 See [member source reads](architecture/DOMAIN_CONCEPTS.md#6-files-and-proactive-work) for member candidate sources and per-provider bounds.
 
 ### Data cutover and recovery
 
-Release migration `comma-20260912000001` requires `exclusive` mode. No mixed-version generation path exists.
+Release migration `tilde-20260912000001` requires `exclusive` mode. No mixed-version generation path exists.
 It preserves profiles, source selections, OAuth connections, snapshots, runs, schedule IDs,
 occurrence anchors, renderer identities, and journals. It deletes no product data.
 The reconciliation worker converts only the exact schedule its profile owns. An ownership mismatch fails without change.
@@ -186,7 +187,7 @@ The server owns the image, command, and resource policy. These forms do not acce
 
 Creation calls the Compute placement owner. The Environment selects its eligible provider binding.
 Success means Salix accepted the workload. It does not prove that its runtime is ready.
-New Comma clients persist one creation key and recover or retry that key after response loss. Other views use manual refresh. No view retries creation automatically.
+New Tilde clients persist one creation key and recover or retry that key after response loss. Other views use manual refresh. No view retries creation automatically.
 The administrator command receipt and workload creation commit together. Replaying the same command does not create another workload.
 
 The backend needs the published runtime bundle manifest in its configured runtime bundle directory.
@@ -196,11 +197,11 @@ The reconciler owns runtime startup and reports later failures.
 ## Compute Node settings and initialization
 
 **Devices** groups local compute settings and Workspace Workloads. Old compute links open Devices.
-On this Mac, each agent (Codex, Claude Code) runs with the account source the person chose: the Mac's own login, a local model server (Ollama, LM Studio: an address this Mac reaches, kept on its station and never sent to Comma's servers), the Workspace's shared accounts, or none. A Task that chooses a local model's model runs on this Mac. Comma does not read the Mac's logins before the person chooses its own login.
+On this Mac, each agent (Codex, Claude Code) runs with the account source the person chose: the Mac's own login, a local model server (Ollama, LM Studio: an address this Mac reaches, kept on its station and never sent to Tilde's servers), the Workspace's shared accounts, or none. A Task that chooses a local model's model runs on this Mac. Tilde does not read the Mac's logins before the person chooses its own login.
 The device card shows the agents and access first, then the sandbox.
 Workspace owners manage cloud resources.
-Installation ACK, enrollment, connection and Shell readiness are independent. Comma resumes failed setup by itself, also after restart, within a bounded budget and deadline.
-A handoff without ACK or enrollment expires after 15 minutes. Comma then starts one new installation automatically, as it does after authorization expiry.
+Installation ACK, enrollment, connection and Shell readiness are independent. Tilde resumes failed setup by itself, also after restart, within a bounded budget and deadline.
+A handoff without ACK or enrollment expires after 15 minutes. Tilde then starts one new installation automatically, as it does after authorization expiry.
 Shells reconnect. Initialization keeps one initial Shell, even after deletion.
 Reads never create. Salix creates the initial Shell when the installation first becomes ready. New Shell uses a new request.
 
@@ -210,7 +211,7 @@ Deletion closes input admission and settles accepted work before disposing the e
 Offline deletion shows **Waiting for original Mac**. A new connection cannot clean the old target.
 Seven days without authenticated Host contact expires registration authority. Login expiry alone does not.
 Expired or revoked registrations cannot reconnect, renew, enable or recover. Cloud retirement runs in bounded pages.
-After expiry, Comma replaces the registration with a new installation by itself. Other revocations need the user.
+After expiry, Tilde replaces the registration with a new installation by itself. Other revocations need the user.
 Default Workload pages exclude completed deletions and cloud-retired records before pagination.
 Recoverable failures and cleanup in progress remain visible. Exact detail reads retain the terminal outcome and unconfirmed local data.
 Owners, deletion receipts, and unknown execution results survive list removal.
@@ -223,7 +224,7 @@ One candidate opens confirmation. Multiple candidates need selection.
 Confirmation names account, Workspace, machine and service. Main fences the current login and installation.
 Host identity proof survives enrollment failure. Recovery changes delivery authority, not enrollment or revocation.
 Update, repair and uninstall preserve data.
-A failed or stuck maintenance recovers by itself. Comma first updates to the pinned Host if it can open the local data. A temporary failure retries the same request. If the update fails three times, fails for good, or the pinned Host cannot open the data, Comma erases local compute data and reinstalls (owner-approved). The card then says so.
+A failed or stuck maintenance recovers by itself. Tilde first updates to the pinned Host if it can open the local data. A temporary failure retries the same request. If the update fails three times, fails for good, or the pinned Host cannot open the data, Tilde erases local compute data and reinstalls (owner-approved). The card then says so.
 A retryable failed request frozen on another Host release continues on the pinned release. Replacing a user-started reset or uninstall requires confirmation again.
 After the current client request returns, uninstall can replace stuck native maintenance. It keeps local data.
 **Clear all compute data** requires trusted Main/native confirmation of exact scope.

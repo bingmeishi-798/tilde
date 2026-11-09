@@ -3,7 +3,7 @@
    editor, hides the editable text meanwhile, and removes the copy when the
    wave ends. The script owns the wave's shape and timing: it animates each
    glyph's weight, size, color, and shift with the Web Animations API. */
-.comma-suggestion-acceptance {
+.tilde-suggestion-acceptance {
   overflow: clip;
   /* Room for the enlarged glyphs and the text they push. */
   overflow-clip-margin: 1em;
@@ -17,12 +17,12 @@
 /* Safari does not clip at the margin yet. There the copy is not clipped, so a
    glyph pushed past the editor's right edge stays whole. */
 @supports not (overflow-clip-margin: 1px) {
-  .comma-suggestion-acceptance {
+  .tilde-suggestion-acceptance {
     overflow: visible;
   }
 }
 
-.comma-suggestion-acceptance-glyph {
+.tilde-suggestion-acceptance-glyph {
   position: absolute;
   /* Grow from the baseline, as the line would. */
   transform-origin: 50% 80%;
@@ -42,7 +42,7 @@
 
    The band image is twice the editor plus 20em, so it always covers the
    editor. The band reaches 4em to each side of its center. The center moves
-   from 4em before the text to 4em after its end (--comma-suggestion-text-end,
+   from 4em before the text to 4em after its end (--tilde-suggestion-text-end,
    from the editor's left edge), so the first and last frames are plain text.
    The script starts the band on the glyph wave's schedule. */
 [data-suggestion-shimmer="true"] {
@@ -60,25 +60,25 @@
   -webkit-text-fill-color: transparent;
   caret-color: currentColor;
   /* The glyph wave's schedule: done 750ms after acceptance. */
-  animation: comma-suggestion-shimmer 725ms linear both;
+  animation: tilde-suggestion-shimmer 725ms linear both;
 }
 
 /* A percentage here is the editor width minus the image width, -(100% + 20em)
    of the editor, so 100% puts the band center 10em before the editor. */
-@keyframes comma-suggestion-shimmer {
+@keyframes tilde-suggestion-shimmer {
   from {
     background-position: calc(100% + 6em) 0;
   }
   to {
     background-position: calc(
-        100% + 14em + var(--comma-suggestion-text-end, -100% - 20em)
+        100% + 14em + var(--tilde-suggestion-text-end, -100% - 20em)
       )
       0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-suggestion-acceptance {
+  .tilde-suggestion-acceptance {
     display: none;
   }
   [data-suggestion-shimmer="true"],

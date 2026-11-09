@@ -1,8 +1,8 @@
-import type { ProductInboxItem } from "@comma/core-client";
-import type { MarkKind } from "@comma/core/contract";
-import { flush } from "@comma/test-utils/fake-clock";
-import { act, renderHook } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { ProductInboxItem } from "@tilde/core-client";
+import type { MarkKind } from "@tilde/core/contract";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { act, renderHook } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   useMarkTaskReviewSeen,

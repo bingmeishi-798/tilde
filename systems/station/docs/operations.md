@@ -1,6 +1,6 @@
 # 运行 still.fail
 
-Comma 怎么运行 station 见 [README](../README.md)。
+Tilde 怎么运行 station 见 [README](../README.md)。
 
 ## 安装与启动
 

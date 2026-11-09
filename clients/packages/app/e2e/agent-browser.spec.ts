@@ -9,14 +9,14 @@ test("Settings clears the shared browser logins after a confirmation", async ({
 }) => {
   const stub = await startChatSmokeStub({ taskStatus: "active" });
   let cleared = false;
-  await page.route("**/v1/comma/workspaces/*/browsers**", async (route) => {
+  await page.route("**/v1/tilde/workspaces/*/browsers**", async (route) => {
     const request = route.request();
     const headers = {
       "access-control-allow-origin":
         request.headers().origin ?? "http://127.0.0.1:4173",
       "access-control-allow-credentials": "true",
       "access-control-allow-headers":
-        "authorization,content-type,x-comma-session-transport",
+        "authorization,content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,OPTIONS",
     };
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
@@ -38,8 +38,8 @@ test("Settings clears the shared browser logins after a confirmation", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "browser-e2e@comma.local",
-      token: "comma_sess_browser_e2e",
+      email: "browser-e2e@tilde.local",
+      token: "tilde_sess_browser_e2e",
     });
     await page.goto("/#/settings?category=browser");
     await expect(

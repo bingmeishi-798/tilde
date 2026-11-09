@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { CodingPullRequestValue } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../src/testing/index.ts";
 
 const WS = "wsp_1";
-const SESSION = `/v1/comma/workspaces/${WS}/coding/sessions/cnv_1`;
+const SESSION = `/v1/tilde/workspaces/${WS}/coding/sessions/cnv_1`;
 const CHANGES = `${SESSION}/changes`;
 const PR = `${SESSION}/pull-request`;
 const HEAD = "b".repeat(40);
@@ -32,7 +32,7 @@ const answered = (more: Record<string, unknown> = {}) => ({
 const changes = (pullRequest: unknown) => ({
   source: "sandbox",
   base: "main",
-  branch: "comma/retry",
+  branch: "tilde/retry",
   files: [],
   pull_request: pullRequest,
   commits: [],

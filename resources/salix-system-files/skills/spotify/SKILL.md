@@ -23,7 +23,7 @@ connect one: `SPOTIFY_SEARCH`, `SPOTIFY_GET_CURRENTLY_PLAYING_TRACK`,
   `playpause`, `next track`,
   `get {name, artist} of current track`. The first call shows a macOS
   Automation prompt.
-- Web player `https://open.spotify.com` in the Comma in-app browser with the
+- Web player `https://open.spotify.com` in the Tilde in-app browser with the
   user's login, for search and playlist edits.
 
 Deleting a playlist cannot be undone. Confirm it first. Subscription changes

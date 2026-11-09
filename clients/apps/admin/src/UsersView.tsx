@@ -1,15 +1,15 @@
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ArrowLeftIcon,
   ChevronRightSmallIcon,
   MoreHorizontalIcon,
   PlusIcon,
   SearchIcon,
-} from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import type { AdminLoginMethod, AdminSupportSession, AdminUser } from "./adminApi";
 import { confirmationBusy } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
@@ -47,7 +47,7 @@ import {
   canApplyCredits,
   type UserWorkspaceBillingModel,
 } from "./UserWorkspaceBillingModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export function UsersView({ model }: { model: UsersModel }) {
   const run = useAdminCommand();
@@ -177,7 +177,7 @@ function UsersContent({
         scrollbarVisibility="hover"
         viewportClassName="admin-table-viewport"
       >
-        <table aria-label={messages.admin_comma_users()} className="admin-data-table">
+        <table aria-label={messages.admin_tilde_users()} className="admin-data-table">
           <thead>
             <tr>
               <th scope="col">{messages.admin_column_user()}</th>

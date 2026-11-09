@@ -555,7 +555,7 @@ defmodule Salix.Control.RemoteMCPOAuth do
         "redirect_uri" => redirect_uri,
         "redirect_after" => redirect_after,
         "origin" => "mcp",
-        "comma_operation" => params["comma_operation"],
+        "tilde_operation" => params["tilde_operation"],
         "status" => "pending",
         "error" => nil,
         "binding_id" => nil,
@@ -817,9 +817,9 @@ defmodule Salix.Control.RemoteMCPOAuth do
       {:ok, completion}
     else
       {:error, reason} ->
-        # A Comma reauthorization may have changed the binding even when a later
+        # A Tilde reauthorization may have changed the binding even when a later
         # write fails. Keep its credential for the fenced retry path.
-        if is_nil(auth["comma_operation"]) do
+        if is_nil(auth["tilde_operation"]) do
           _ = S3.delete(Keys.oauth_connection(connection_id))
         end
 
@@ -1454,7 +1454,7 @@ defmodule Salix.Control.RemoteMCPOAuth do
         if redirect_after_allowed?(redirect_after) do
           {:ok, redirect_after}
         else
-          {:error, {:bad_request, "redirect_after must use a configured Comma web origin"}}
+          {:error, {:bad_request, "redirect_after must use a configured Tilde web origin"}}
         end
     end
   end

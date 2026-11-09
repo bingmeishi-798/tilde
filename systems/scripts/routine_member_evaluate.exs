@@ -18,7 +18,7 @@ workspace = %{
   "default_group_id" => Map.fetch!(identity, "group_id")
 }
 
-{:ok, model} = CommaWeb.RecommendationRuntime.model(workspace["router_agent_id"])
+{:ok, model} = TildeWeb.RecommendationRuntime.model(workspace["router_agent_id"])
 
 results =
   for scenario <- File.read!(cases_path) |> Jason.decode!() do
@@ -32,7 +32,7 @@ results =
     profile = %{timezone: scenario["input"]["timezone"], user_id: Map.fetch!(identity, "user_id")}
 
     result =
-      CommaWeb.RecommendationRenderer.render(
+      TildeWeb.RecommendationRenderer.render(
         workspace,
         model,
         profile,

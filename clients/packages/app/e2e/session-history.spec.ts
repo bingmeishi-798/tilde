@@ -90,7 +90,7 @@ test("Session folds idle into a divider with a hoverable top dot without compres
     },
   ];
   const stub = await startChatSmokeStub({
-    sessionEmail: "idle@comma.local",
+    sessionEmail: "idle@tilde.local",
     sessionHistory: (url) => ({
       body: {
         conversation_id: chatSmokeWorkspaceChat.id,
@@ -104,8 +104,8 @@ test("Session folds idle into a divider with a hoverable top dot without compres
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "idle@comma.local",
-      token: "comma_sess_idle",
+      email: "idle@tilde.local",
+      token: "tilde_sess_idle",
     });
     await page.goto("/");
     await page.getByRole("textbox", { name: "AI prompt" }).click();
@@ -124,9 +124,9 @@ test("Session folds idle into a divider with a hoverable top dot without compres
       "data-display-shape",
       "open"
     );
-    await expect(preview.locator(".comma-session-preview-row")).toHaveCount(3);
-    await expect(preview.locator(".comma-session-duration").first()).toHaveText("18s");
-    await expect(preview.locator(".comma-session-summary").first()).toHaveText(
+    await expect(preview.locator(".tilde-session-preview-row")).toHaveCount(3);
+    await expect(preview.locator(".tilde-session-duration").first()).toHaveText("18s");
+    await expect(preview.locator(".tilde-session-summary").first()).toHaveText(
       "New response"
     );
     const previewTime = await preview.locator("time").last().textContent();
@@ -140,13 +140,13 @@ test("Session folds idle into a divider with a hoverable top dot without compres
     await expect(preview).toBeVisible();
     await expect(inspector).toBeVisible();
     await mini.locator('[data-span-id="tool:send"]').focus();
-    await expect(inspector.locator(".comma-session-inspector-operation")).toHaveText(
+    await expect(inspector.locator(".tilde-session-inspector-operation")).toHaveText(
       `${chatSmokeWorkspaceChat.title} · Hello there`
     );
     await expect(inspector).not.toContainText(chatSmokeWorkspaceChat.id);
     await expect(inspector).not.toContainText("Message sent");
     expect((await inspector.textContent())!.split("Hello there")).toHaveLength(2);
-    const sendPreview = preview.locator(".comma-session-preview-row").nth(1);
+    const sendPreview = preview.locator(".tilde-session-preview-row").nth(1);
     await expect(sendPreview).not.toContainText(chatSmokeWorkspaceChat.id);
     expect((await sendPreview.textContent())!.split("Hello there")).toHaveLength(2);
     await mini.locator('[data-span-id="record:5"]').hover();
@@ -172,10 +172,10 @@ test("Session folds idle into a divider with a hoverable top dot without compres
     await sendSummary.click();
     for (const key of ["content", "result", "input"]) {
       await sendRow
-        .locator(`.comma-session-json-node[data-key="${key}"] > summary`)
+        .locator(`.tilde-session-json-node[data-key="${key}"] > summary`)
         .click();
     }
-    await expect(sendRow.locator(".comma-session-json")).toContainText(
+    await expect(sendRow.locator(".tilde-session-json")).toContainText(
       chatSmokeWorkspaceChat.id
     );
     await sendSummary.click();
@@ -397,7 +397,7 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
       kind: "tool",
       content: {
         tool_name: "fs.read_file",
-        input: { environment: "dev-linux", path: "/workspace/Comma/README.md" },
+        input: { environment: "dev-linux", path: "/workspace/Tilde/README.md" },
         status: "completed",
         content: "Read complete",
       },
@@ -456,7 +456,7 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
             : null,
   }));
   const stub = await startChatSmokeStub({
-    sessionEmail: "summary@comma.local",
+    sessionEmail: "summary@tilde.local",
     sessionHistory: (url) => ({
       body: {
         conversation_id: chatSmokeWorkspaceChat.id,
@@ -470,8 +470,8 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "summary@comma.local",
-      token: "comma_sess_summary",
+      email: "summary@tilde.local",
+      token: "tilde_sess_summary",
     });
     await page.goto("/");
     const participant = page.getByTestId("session-history-participant");
@@ -511,15 +511,15 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
       )
     );
     await expect(
-      history.locator('[data-record-id="1"] .comma-session-duration')
+      history.locator('[data-record-id="1"] .tilde-session-duration')
     ).toHaveText("900ms");
     const zeroDuration = history.locator('[data-record-id="7"]');
-    await expect(zeroDuration.locator(".comma-session-duration")).toHaveCount(0);
+    await expect(zeroDuration.locator(".tilde-session-duration")).toHaveCount(0);
     await expect(zeroDuration.locator("time")).toHaveText(/\d{2}:\d{2}:\d{2}/);
     const error = history.locator('[data-record-id="4"]');
     await expect(error).toHaveAttribute("data-kind", "error");
     const timeline = history.getByRole("region", { name: "Timeline", exact: true });
-    await expect(timeline.locator(".comma-session-overview-labels")).toHaveText(
+    await expect(timeline.locator(".tilde-session-overview-labels")).toHaveText(
       "InputModelTools"
     );
     await expect(timeline.locator('[data-lane="3"]')).toHaveCount(0);
@@ -578,23 +578,23 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
     const tool = timeline.locator('[data-span-id="tool:call-test"]');
     const parallel = timeline.locator('[data-span-id="tool:parallel"]');
     const readRow = history.locator('[data-record-id="tool:parallel"]');
-    await expect(readRow.locator(".comma-session-kind")).toHaveText("Read file");
-    await expect(readRow.locator(".comma-session-summary")).toHaveText(
-      "dev-linux · /workspace/Comma/README.md"
+    await expect(readRow.locator(".tilde-session-kind")).toHaveText("Read file");
+    await expect(readRow.locator(".tilde-session-summary")).toHaveText(
+      "dev-linux · /workspace/Tilde/README.md"
     );
-    await expect(readRow.locator(".comma-session-operation-status")).toHaveText(
+    await expect(readRow.locator(".tilde-session-operation-status")).toHaveText(
       "Completed"
     );
-    await expect(history.locator(".comma-session-row-index")).toHaveCount(0);
+    await expect(history.locator(".tilde-session-row-index")).toHaveCount(0);
     await expect(history.locator("article > details > summary svg")).toHaveCount(0);
-    await expect(history.locator(".comma-session-ledger-heading")).not.toContainText(
+    await expect(history.locator(".tilde-session-ledger-heading")).not.toContainText(
       "#"
     );
     await expect(
-      history.locator('[data-record-id="1"] .comma-session-kind')
+      history.locator('[data-record-id="1"] .tilde-session-kind')
     ).toHaveText("Model request");
     await expect(
-      history.locator('[data-record-id="1"] .comma-session-summary')
+      history.locator('[data-record-id="1"] .tilde-session-summary')
     ).toHaveText("");
     const requestMetrics = history.locator(
       '[data-record-id="1"] [data-testid="session-model-metrics"]'
@@ -604,13 +604,13 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
     await expect(requestMetrics).toContainText("Output tokens 600");
     await expect(requestMetrics).toContainText("Cache hit 75%");
     await expect(
-      history.locator('[data-record-id="1"] .comma-session-row-content')
+      history.locator('[data-record-id="1"] .tilde-session-row-content')
     ).not.toContainText("Muse Spark");
     await expect(
-      history.locator('[data-record-id="tool:call-test"] .comma-session-kind')
+      history.locator('[data-record-id="tool:call-test"] .tilde-session-kind')
     ).toHaveText("Search");
     await expect(
-      history.locator('[data-record-id="tool:call-test"] .comma-session-summary')
+      history.locator('[data-record-id="tool:call-test"] .tilde-session-summary')
     ).toHaveText("Muse Spark");
     await expect(tool).toHaveAttribute("data-start-ms", "1788564963800");
     await expect(tool).toHaveAttribute("data-end-ms", "1788564965000");
@@ -646,7 +646,7 @@ test("Session summaries distinguish async outcomes and disclose complete debug o
     await expect(groupedTool).toHaveCount(1);
     const toolDisclosure = groupedTool.locator(":scope > details > summary");
     await toolDisclosure.click();
-    await expect(groupedTool.locator(".comma-session-debug-stage")).toHaveCount(3);
+    await expect(groupedTool.locator(".tilde-session-debug-stage")).toHaveCount(3);
     await expect(groupedTool.getByTestId("session-json")).toHaveCount(0);
     for (const record of records.slice(0, 3)) {
       const stage = groupedTool.locator(`[data-source-id="${record.id}"]`);
@@ -687,7 +687,7 @@ test("loading older records preserves the reading anchor when execution time pla
 }) => {
   const epoch = 1_788_564_963_000;
   const stub = await startChatSmokeStub({
-    sessionEmail: "history-anchor@comma.local",
+    sessionEmail: "history-anchor@tilde.local",
     sessionHistory(url) {
       const limit = Number(url.searchParams.get("limit"));
       const before = Number(url.searchParams.get("before") || 121);
@@ -733,8 +733,8 @@ test("loading older records preserves the reading anchor when execution time pla
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "history-anchor@comma.local",
-      token: "comma_sess_history_anchor",
+      email: "history-anchor@tilde.local",
+      token: "tilde_sess_history_anchor",
     });
     await page.goto("/");
     await page.getByTestId("session-history-participant").click();
@@ -790,7 +790,7 @@ async function expandJson(tree: import("@playwright/test").Locator) {
     if (index === -1) return;
     const node = nodes.nth(index);
     await node.locator(":scope > summary").click();
-    await expect(node.locator(":scope > .comma-session-json-children")).toBeVisible();
+    await expect(node.locator(":scope > .tilde-session-json-children")).toBeVisible();
   }
 }
 
@@ -800,7 +800,7 @@ test("Participant opens a right-sidebar Session tab while retaining the Conversa
   const requests: URL[] = [];
   let failOlder = true;
   const stub = await startChatSmokeStub({
-    sessionEmail: "history@comma.local",
+    sessionEmail: "history@tilde.local",
     sessionHistory(url) {
       requests.push(url);
       const limit = Number(url.searchParams.get("limit"));
@@ -830,8 +830,8 @@ test("Participant opens a right-sidebar Session tab while retaining the Conversa
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "history@comma.local",
-      token: "comma_sess_history",
+      email: "history@tilde.local",
+      token: "tilde_sess_history",
     });
     await page.goto("/");
     const participant = page.getByTestId("session-history-participant");
@@ -852,7 +852,7 @@ test("Participant opens a right-sidebar Session tab while retaining the Conversa
     await participant.click();
     const sidebar = page.getByTestId("chat-sidebar");
     const historyTab = sidebar.getByRole("tab", {
-      name: "Session history · Comma",
+      name: "Session history · Tilde",
       exact: true,
     });
     await expect(historyTab).toHaveAttribute("aria-selected", "true");
@@ -921,7 +921,7 @@ test("Participant opens a right-sidebar Session tab while retaining the Conversa
     await sidebar.getByRole("button", { name: "New tab", exact: true }).click();
     await historyTab.click();
     await sidebar
-      .getByRole("button", { name: "Close Session history · Comma", exact: true })
+      .getByRole("button", { name: "Close Session history · Tilde", exact: true })
       .click();
     await expect(history).toHaveCount(0);
     await expect(participant).toBeVisible();
@@ -941,8 +941,8 @@ test("Session pages through 203 mixed records with stable anchors and grouped to
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "session-stress@comma.local",
-      token: "comma_sess_stress",
+      email: "session-stress@tilde.local",
+      token: "tilde_sess_stress",
     });
     await page.goto("/");
     await page.getByTestId("session-history-participant").click();
@@ -984,7 +984,7 @@ test("Session pages through 203 mixed records with stable anchors and grouped to
         stub.pushHistoryFrame([sessionStressLiveRecord()]);
         await expect(history.locator("article")).toHaveCount(articles + 1);
         const liveDuration = history.locator(
-          '[data-record-id="tool:stress-live"] .comma-session-duration'
+          '[data-record-id="tool:stress-live"] .tilde-session-duration'
         );
         const shown = await liveDuration.textContent();
         await expect
@@ -1095,7 +1095,7 @@ test("Web tabs share the desktop chat runtime and closing one tab preserves the 
 }) => {
   const requests: URL[] = [];
   const stub = await startChatSmokeStub({
-    sessionEmail: "shared-host@comma.local",
+    sessionEmail: "shared-host@tilde.local",
     assistantAttachments: [
       {
         fileName: "diagram.png",
@@ -1121,8 +1121,8 @@ test("Web tabs share the desktop chat runtime and closing one tab preserves the 
   const second = await context.newPage();
   const session = {
     apiBaseUrl: stub.baseUrl,
-    email: "shared-host@comma.local",
-    token: "comma_sess_shared_host",
+    email: "shared-host@tilde.local",
+    token: "tilde_sess_shared_host",
   };
   try {
     await installBrowserTestSession(page, session);

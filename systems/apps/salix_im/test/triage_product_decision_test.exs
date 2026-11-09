@@ -8,7 +8,7 @@ defmodule SalixIM.TriageProductDecisionTest do
 
   test "one patrol decision can reply and independently collect durable context" do
     decision = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "我来确认 owner，并在这里继续跟进。",
@@ -99,7 +99,7 @@ defmodule SalixIM.TriageProductDecisionTest do
 
   test "periodic patrol leaves explicit recipients to their own routing lane" do
     reply = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "I will take this.",
@@ -193,7 +193,7 @@ defmodule SalixIM.TriageProductDecisionTest do
 
   test "source closure, bounds and context taxonomy fail closed" do
     base = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "I will follow up.",

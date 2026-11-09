@@ -22,7 +22,7 @@ export {
   AdminSessionClosed,
   type AdminRequestError,
 } from "./adminHttp";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export type AdminUser = typeof S.AdminUser.Type;
 export type AdminLoginMethod = NonNullable<AdminUser["login_methods"]>[number];
@@ -414,7 +414,7 @@ export const AdminApiLive = Layer.effect(
         metadata
       ) =>
         strict(
-          `/v1/comma/admin/compute/agent-vmm/commands/${encodeURIComponent(action)}/${encodeURIComponent(targetId)}`,
+          `/v1/tilde/admin/compute/agent-vmm/commands/${encodeURIComponent(action)}/${encodeURIComponent(targetId)}`,
           S.AgentVmmCommandResult,
           {
             body: {
@@ -427,17 +427,17 @@ export const AdminApiLive = Layer.effect(
         ),
       getAgentVmmNode: (tenantId, registrationId) =>
         lenient(
-          `/v1/comma/admin/compute/agent-vmm/nodes/${encodeURIComponent(registrationId)}${queryString({ tenant_id: tenantId })}`,
+          `/v1/tilde/admin/compute/agent-vmm/nodes/${encodeURIComponent(registrationId)}${queryString({ tenant_id: tenantId })}`,
           S.AgentVmmNode
         ),
       getAgentVmmOverview: (tenantId) =>
         lenient(
-          `/v1/comma/admin/compute/agent-vmm/overview${queryString({ tenant_id: tenantId })}`,
+          `/v1/tilde/admin/compute/agent-vmm/overview${queryString({ tenant_id: tenantId })}`,
           S.AgentVmmOverview
         ),
       listAgentVmmNodes: (tenantId, options = {}) =>
         strict(
-          `/v1/comma/admin/compute/agent-vmm/nodes${queryString({
+          `/v1/tilde/admin/compute/agent-vmm/nodes${queryString({
             cursor: options.cursor,
             limit: options.limit,
             tenant_id: tenantId,
@@ -445,7 +445,7 @@ export const AdminApiLive = Layer.effect(
           S.AgentVmmNodePage
         ).pipe(Effect.map(page)),
       applyRedeemCode: (input) =>
-        lenient("/v1/comma/admin/billing/redeem-codes/apply", S.AdminRedemptionResult, {
+        lenient("/v1/tilde/admin/billing/redeem-codes/apply", S.AdminRedemptionResult, {
           body: {
             billing_account_id: input.billingAccountId,
             confirmation: input.confirmation,
@@ -458,7 +458,7 @@ export const AdminApiLive = Layer.effect(
           method: "POST",
         }),
       createOauthClient: (input) =>
-        strict("/v1/comma/admin/oauth-clients", S.AdminOauthClientCreation, {
+        strict("/v1/tilde/admin/oauth-clients", S.AdminOauthClientCreation, {
           body: {
             ...commandBody(input),
             confidential: input.confidential,
@@ -468,7 +468,7 @@ export const AdminApiLive = Layer.effect(
           method: "POST",
         }),
       createRedeemCode: (input) =>
-        lenient("/v1/comma/admin/billing/redeem-codes", S.AdminRedeemCode, {
+        lenient("/v1/tilde/admin/billing/redeem-codes", S.AdminRedeemCode, {
           body: {
             ...(input.code ? { code: input.code } : {}),
             confirmation: input.confirmation,
@@ -508,7 +508,7 @@ export const AdminApiLive = Layer.effect(
           method: "POST",
         }),
       createUser: (input) =>
-        lenient("/v1/comma/admin/users", S.AdminUser, {
+        lenient("/v1/tilde/admin/users", S.AdminUser, {
           body: {
             ...(input.adminAccess ? { admin_access: input.adminAccess } : {}),
             confirmation: input.confirmation,
@@ -522,13 +522,13 @@ export const AdminApiLive = Layer.effect(
         }),
       disableOauthClient: (id, metadata) =>
         strict(
-          `/v1/comma/admin/oauth-clients/${encodeURIComponent(id)}/disable`,
+          `/v1/tilde/admin/oauth-clients/${encodeURIComponent(id)}/disable`,
           S.AdminOauthClient,
           { body: commandBody(metadata), method: "POST" }
         ),
       disableRedeemCode: (id, metadata) =>
         lenient(
-          `/v1/comma/admin/billing/redeem-codes/${encodeURIComponent(id)}/disable`,
+          `/v1/tilde/admin/billing/redeem-codes/${encodeURIComponent(id)}/disable`,
           S.AdminRedeemCode,
           { body: commandBody(metadata), method: "POST" }
         ),
@@ -599,7 +599,7 @@ export const AdminApiLive = Layer.effect(
         ),
       listAuditEvents: (options = {}) =>
         strict(
-          `/v1/comma/admin/audit-events${queryString({
+          `/v1/tilde/admin/audit-events${queryString({
             action: options.action,
             actor_email: options.actorEmail,
             cursor: options.cursor,
@@ -610,28 +610,28 @@ export const AdminApiLive = Layer.effect(
           S.AdminAuditEventPage
         ).pipe(Effect.map(page)),
       lookup: (query) =>
-        lenient(`/v1/comma/admin/lookup${queryString({ q: query })}`, S.AdminLookup),
+        lenient(`/v1/tilde/admin/lookup${queryString({ q: query })}`, S.AdminLookup),
       getUserStats: Effect.suspend(() =>
-        lenient("/v1/comma/admin/stats/users", S.AdminUserStats)
+        lenient("/v1/tilde/admin/stats/users", S.AdminUserStats)
       ),
       listOauthClients: Effect.suspend(() =>
-        strict("/v1/comma/admin/oauth-clients", S.DataPage(S.AdminOauthClient)).pipe(
+        strict("/v1/tilde/admin/oauth-clients", S.DataPage(S.AdminOauthClient)).pipe(
           Effect.map((value) => value.data)
         )
       ),
       getFreeRouterModels: Effect.suspend(() =>
-        lenient("/v1/comma/admin/billing/free-router-models", S.FreeRouterPolicy)
+        lenient("/v1/tilde/admin/billing/free-router-models", S.FreeRouterPolicy)
       ),
       updateFreeRouterModels: (policy, metadata) =>
-        lenient("/v1/comma/admin/billing/free-router-models", S.FreeRouterPolicy, {
+        lenient("/v1/tilde/admin/billing/free-router-models", S.FreeRouterPolicy, {
           body: { ...policy, ...commandBody(metadata) },
           method: "PUT",
         }),
       getGuestMode: Effect.suspend(() =>
-        lenient("/v1/comma/admin/guest-mode", S.GuestModePolicy)
+        lenient("/v1/tilde/admin/guest-mode", S.GuestModePolicy)
       ),
       updateGuestMode: (settings, metadata) =>
-        lenient("/v1/comma/admin/guest-mode", S.GuestModePolicy, {
+        lenient("/v1/tilde/admin/guest-mode", S.GuestModePolicy, {
           body: {
             enabled: settings.enabled,
             daily_creation_limit: settings.daily_creation_limit,
@@ -644,24 +644,24 @@ export const AdminApiLive = Layer.effect(
           method: "PUT",
         }),
       createGuestTenant: (revision, metadata) =>
-        lenient("/v1/comma/admin/guest-mode/tenant", S.GuestModePolicy, {
+        lenient("/v1/tilde/admin/guest-mode/tenant", S.GuestModePolicy, {
           body: { revision, ...commandBody(metadata) },
           method: "POST",
         }),
       listPackageVersions: Effect.suspend(() =>
         lenient(
-          "/v1/comma/admin/billing/package-versions?surface=comma",
+          "/v1/tilde/admin/billing/package-versions?surface=tilde",
           S.DataPage(S.AdminPackageVersion)
         ).pipe(Effect.map((value) => value.data))
       ),
       listRedeemCodes: (options = {}) =>
         lenient(
-          `/v1/comma/admin/billing/redeem-codes${queryString({ limit: options.limit })}`,
+          `/v1/tilde/admin/billing/redeem-codes${queryString({ limit: options.limit })}`,
           S.DataPage(S.AdminRedeemCode)
         ).pipe(Effect.map((value) => value.data)),
       listRedemptions: (options) =>
         lenient(
-          `/v1/comma/admin/billing/redemptions${queryString({
+          `/v1/tilde/admin/billing/redemptions${queryString({
             redeem_code_id: options.redeemCodeId,
             limit: options.limit,
           })}`,
@@ -680,7 +680,7 @@ export const AdminApiLive = Layer.effect(
         ).pipe(Effect.map(page)),
       listUsers: (options = {}) =>
         lenient(
-          `/v1/comma/admin/users${queryString({
+          `/v1/tilde/admin/users${queryString({
             cursor: options.cursor,
             email: options.email,
             limit: options.limit,
@@ -700,7 +700,7 @@ export const AdminApiLive = Layer.effect(
         }),
       rotateOauthClientSecret: (id, metadata) =>
         strict(
-          `/v1/comma/admin/oauth-clients/${encodeURIComponent(id)}/rotate-secret`,
+          `/v1/tilde/admin/oauth-clients/${encodeURIComponent(id)}/rotate-secret`,
           S.AdminOauthClientSecret,
           { body: commandBody(metadata), method: "POST" }
         ),
@@ -712,7 +712,7 @@ export const AdminApiLive = Layer.effect(
         ),
       enableOauthClient: (id, metadata) =>
         strict(
-          `/v1/comma/admin/oauth-clients/${encodeURIComponent(id)}/enable`,
+          `/v1/tilde/admin/oauth-clients/${encodeURIComponent(id)}/enable`,
           S.AdminOauthClient,
           { body: commandBody(metadata), method: "POST" }
         ),
@@ -773,7 +773,7 @@ function page<T>(value: {
 }
 
 function user(id: string) {
-  return `/v1/comma/admin/users/${encodeURIComponent(id)}`;
+  return `/v1/tilde/admin/users/${encodeURIComponent(id)}`;
 }
 
 function queryString(values: Record<string, string | number | undefined>) {

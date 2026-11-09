@@ -1,5 +1,5 @@
-import { act, render, screen } from "@comma/test-utils/render";
-import { useTaskProgress } from "@comma/ui/components/task-workspace";
+import { act, render, screen } from "@tilde/test-utils/render";
+import { useTaskProgress } from "@tilde/ui/components/task-workspace";
 import { useContext, useSyncExternalStore } from "react";
 import { describe, expect, it } from "vitest";
 import {

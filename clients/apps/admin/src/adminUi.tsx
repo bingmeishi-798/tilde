@@ -1,15 +1,15 @@
-import { Badge, type BadgeColor } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { CopyIcon, XIcon } from "@comma/ui/components/icons";
+import { Badge, type BadgeColor } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { CopyIcon, XIcon } from "@tilde/ui/components/icons";
 import { DateTime, Effect, Option } from "effect";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { AdminBrowser } from "./adminBrowser";
 import type { Confirmation } from "./adminModel";
 import { useAdminCommand, useAdminState } from "./adminRuntime";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export function AdminDrawer({
   children,
@@ -94,7 +94,7 @@ export function AdminDrawer({
 }
 
 /**
- * A titled group of rows in one card, as Comma's settings lay them out: the title sits above the card, and the rows
+ * A titled group of rows in one card, as Tilde's settings lay them out: the title sits above the card, and the rows
  * inside are separated by hairlines, never boxed again.
  */
 export function AdminSection({
@@ -415,7 +415,7 @@ export function NativeField({
   );
 }
 
-/** A state as Comma's settings report one: a colored dot and a plain word, no pill. */
+/** A state as Tilde's settings report one: a colored dot and a plain word, no pill. */
 export function StatusBadge({ status }: { status?: string | null | undefined }) {
   const value = status?.trim() || "unknown";
   return <StatusText color={statusColor(value)}>{humanizeStatus(value)}</StatusText>;

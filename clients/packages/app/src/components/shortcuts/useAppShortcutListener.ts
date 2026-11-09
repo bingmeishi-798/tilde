@@ -5,14 +5,14 @@ import {
 } from "../home/homeRailCollapse";
 import { useApplicationMenu } from "../application-menu/useApplicationMenu";
 import { useIsGuestSession } from "../auth-context";
-import { formatAppKeybinding } from "@comma/ui/components/settings-shortcut";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { formatAppKeybinding } from "@tilde/ui/components/settings-shortcut";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   APP_KEYBINDING_SEQUENCE_TIMEOUT_MS,
   isEditableTarget,
   matchesAppKeyStroke,
   type AppKeyCode,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useChatSidebar } from "../chat-sidebar/ChatSidebarContext";
@@ -21,11 +21,11 @@ import {
   useProvideCommandPaletteShortcutRunner,
 } from "../search/CommandPaletteContext";
 import { isOnboardingOpen } from "../onboarding/onboardingPresence";
-import { useCommaSettingsOverlay } from "../settingsOverlay";
-import { useCommaSidebar } from "../sidebar/SidebarContext";
+import { useTildeSettingsOverlay } from "../settingsOverlay";
+import { useTildeSidebar } from "../sidebar/SidebarContext";
 import type { AppShortcutId } from "./appShortcutRegistry";
 import { typeSelectPopoverSelector } from "./typeSelectPopover";
-import { useCommaAppShortcuts } from "./commaAppShortcuts";
+import { useTildeAppShortcuts } from "./tildeAppShortcuts";
 
 type SequenceCandidate = {
   id: AppShortcutId;
@@ -39,7 +39,7 @@ type SequenceState = {
 
 type NavigationShortcutId =
   | "go-settings"
-  | "go-comma-assistant"
+  | "go-tilde-assistant"
   | "go-search"
   | "go-inbox"
   | "go-drive"
@@ -52,7 +52,7 @@ type ShellShortcutId = "toggle-left-sidebar" | "toggle-right-sidebar";
 
 const navigationShortcutIds = [
   "go-settings",
-  "go-comma-assistant",
+  "go-tilde-assistant",
   "go-search",
   "go-inbox",
   "go-drive",
@@ -94,7 +94,7 @@ const navigationTargets: Partial<
     "/" | "/settings" | "/inbox" | "/drive" | "/tasks" | "/plugins"
   >
 > = {
-  "go-comma-assistant": "/",
+  "go-tilde-assistant": "/",
   "go-inbox": "/inbox",
   "go-drive": "/drive",
   "go-tasks": "/tasks",
@@ -105,7 +105,7 @@ function useScopedAppShortcutListener(
   ids: readonly AppShortcutId[],
   runShortcut: (id: AppShortcutId) => void
 ) {
-  const { bindings } = useCommaAppShortcuts();
+  const { bindings } = useTildeAppShortcuts();
   const sequenceRef = useRef<SequenceState | undefined>(undefined);
   const sequenceTimerRef = useRef<CancelUiTimer | undefined>(undefined);
 
@@ -233,7 +233,7 @@ function useScopedAppShortcutListener(
 function useAppNavigationShortcutRunner() {
   const navigate = useNavigate();
   const router = useRouter();
-  const { openSettings } = useCommaSettingsOverlay();
+  const { openSettings } = useTildeSettingsOverlay();
   const { toggle: toggleCommandPalette } = useCommandPalette();
   return useCallback(
     (id: AppShortcutId) => {
@@ -270,7 +270,7 @@ function useAppNavigationShortcutRunner() {
 }
 
 function useAppShellShortcutRunner() {
-  const { toggleCollapsed } = useCommaSidebar();
+  const { toggleCollapsed } = useTildeSidebar();
   const { toggleActive } = useChatSidebar();
   return useCallback(
     (id: AppShortcutId) => {
@@ -301,10 +301,10 @@ export function useAppProductShortcutListener() {
   );
   useProvideCommandPaletteShortcutRunner(runShortcut);
 
-  const { bindings } = useCommaAppShortcuts();
+  const { bindings } = useTildeAppShortcuts();
   const guest = useIsGuestSession();
   const navigate = useNavigate();
-  const sidebar = useCommaSidebar();
+  const sidebar = useTildeSidebar();
   const rightSidebar = useChatSidebar();
   const history = useWindowHistory();
   useApplicationMenu([
@@ -312,7 +312,7 @@ export function useAppProductShortcutListener() {
       const binding = bindings[id];
       const key = binding?.kind === "chord" ? binding.stroke : undefined;
       const keyNames: Record<string, string> = {
-        Comma: ",",
+        Tilde: ",",
         BracketLeft: "[",
         BracketRight: "]",
       };

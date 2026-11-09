@@ -4,7 +4,7 @@ import { cardEngine, type CardEngine, type CardOutgoing } from "./cards";
 import { cardCss } from "./cardStyles";
 
 /** Fixed package resources. Generated content enters only through the bound port. */
-export const dynamicUiUrl = "comma-ui://runtime/";
+export const dynamicUiUrl = "tilde-ui://runtime/";
 export const dynamicUiCsp =
   "default-src 'none'; script-src 'unsafe-inline' https:; worker-src blob:; style-src 'unsafe-inline' https:; connect-src 'none'; img-src https:; font-src https:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 
@@ -100,7 +100,7 @@ function workerBootstrap(resources: string[], data: unknown, state: unknown) {
       send({ type: "timer", id, ms });
     },
   };
-  Object.defineProperty(globalThis, "comma", {
+  Object.defineProperty(globalThis, "tilde", {
     value: sdk,
     writable: false,
     configurable: false,
@@ -160,17 +160,17 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
           value.length < 300 &&
           !/[;{}]|url\(/i.test(value)
         )
-          document.documentElement.style.setProperty(`--comma-${name}`, value);
+          document.documentElement.style.setProperty(`--tilde-${name}`, value);
       }
     }
   };
-  // Card templates read Comma tokens the host resolved for the current theme.
+  // Card templates read Tilde tokens the host resolved for the current theme.
   // eslint-disable-next-line unicorn/consistent-function-scoping -- This helper must travel with the serialized iframe bootstrap.
   const applyTokens = (tokens: unknown) => {
     if (!tokens || typeof tokens !== "object") return;
     for (const [name, value] of Object.entries(tokens as Record<string, unknown>)) {
       if (
-        /^--(?:(?:color|spacing|radius|text|container|border-width|shadow|motion|font-weight|opacity)-[a-z0-9-]{1,48}|comma-icon-stroke-width)$/.test(
+        /^--(?:(?:color|spacing|radius|text|container|border-width|shadow|motion|font-weight|opacity)-[a-z0-9-]{1,48}|tilde-icon-stroke-width)$/.test(
           name
         ) &&
         typeof value === "string" &&
@@ -181,7 +181,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
     }
   };
   const tags = new Set(
-    "section div p span h2 h3 strong small label button input select option ul li table thead tbody tr th td br progress comma-chart comma-icon img link script a".split(
+    "section div p span h2 h3 strong small label button input select option ul li table thead tbody tr th td br progress tilde-chart tilde-icon img link script a".split(
       " "
     )
   );
@@ -203,15 +203,15 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
     if (
       !initialized &&
       initial.source === parent &&
-      initial.data?.type === "comma-ui:hello"
+      initial.data?.type === "tilde-ui:hello"
     ) {
-      parent.postMessage({ type: "comma-ui:ready" }, "*");
+      parent.postMessage({ type: "tilde-ui:ready" }, "*");
       return;
     }
     if (
       initialized ||
       initial.source !== parent ||
-      initial.data?.type !== "comma-ui:init" ||
+      initial.data?.type !== "tilde-ui:init" ||
       initial.ports.length !== 1
     )
       return;
@@ -401,7 +401,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
       } = initial.data;
       applyTokens(tokens);
       cardProgress = cardState;
-      // Templates load on the first comma.card call; authored-only widgets never build them.
+      // Templates load on the first tilde.card call; authored-only widgets never build them.
       const cardsFor = () =>
         (cards ??= createCards({
           seed: typeof seed === "string" ? seed.slice(0, 200) : "",
@@ -470,7 +470,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
           throw Error(
             `Unsupported UI element <${node instanceof Element ? node.localName : "unknown"}>`
           );
-        if (node.localName === "comma-chart" && ++charts > 8)
+        if (node.localName === "tilde-chart" && ++charts > 8)
           throw Error("A UI supports at most eight charts");
         const resourceAttributes: Record<string, string[]> = {
           src: ["img", "script"],
@@ -502,9 +502,9 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
             throw Error("Inline script elements are unavailable; use the script field");
         }
         const element = document.createElement(
-          node.localName === "comma-chart"
+          node.localName === "tilde-chart"
             ? "canvas"
-            : node.localName === "comma-icon"
+            : node.localName === "tilde-icon"
               ? "span"
               : node.localName
         );
@@ -541,7 +541,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
           externalScripts.push(node.getAttribute("src")!);
           return document.createTextNode("");
         }
-        if (node.localName === "comma-icon") {
+        if (node.localName === "tilde-icon") {
           const name = node.getAttribute("name");
           if (
             !name ||
@@ -559,8 +559,8 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
             ].includes(name) ||
             typeof icons?.[name] !== "string"
           )
-            throw Error("Unsupported Comma icon");
-          element.setAttribute("data-comma-icon", name);
+            throw Error("Unsupported Tilde icon");
+          element.setAttribute("data-tilde-icon", name);
           if (!element.hasAttribute("aria-label"))
             element.setAttribute("aria-hidden", "true");
           else element.setAttribute("role", "img");
@@ -611,7 +611,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
                 throw Error("Invalid text update");
               if (["table", "thead", "tbody", "tr"].includes(element.localName))
                 throw Error(
-                  "comma.text accepts plain text, not table rows. Use comma.table on a table element."
+                  "tilde.text accepts plain text, not table rows. Use tilde.table on a table element."
                 );
               {
                 const fragment = document.createDocumentFragment();
@@ -674,7 +674,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
                 row.forEach((text: unknown, index: number) => {
                   const cell = document.createElement("td");
                   cell.setAttribute("role", "cell");
-                  cell.dataset.commaLabel = value.columns[index];
+                  cell.dataset.tildeLabel = value.columns[index];
                   cell.textContent = text === null ? "—" : String(text);
                   line.append(cell);
                 });
@@ -682,7 +682,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
               }
               fragment.append(body);
               replaceContent(element, fragment);
-              element.classList.add("comma-data-table");
+              element.classList.add("tilde-data-table");
               break;
             }
             case "value":
@@ -742,7 +742,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
                 const step = Math.max(1, width - 16) / values.length;
                 context.strokeStyle = context.fillStyle =
                   getComputedStyle(document.documentElement)
-                    .getPropertyValue("--comma-accent")
+                    .getPropertyValue("--tilde-accent")
                     .trim() || "#6366f1";
                 context.lineWidth = 2;
                 context.beginPath();
@@ -788,7 +788,7 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
             }
             case "card":
               if (!element)
-                throw Error("comma.card needs the id of an element in html");
+                throw Error("tilde.card needs the id of an element in html");
               replaceContent(
                 element,
                 cardsFor().mount(
@@ -930,27 +930,27 @@ function runtimeBootstrap(workerSource: string, createCards: typeof cardEngine) 
     });
     port.start();
   });
-  parent.postMessage({ type: "comma-ui:ready" }, "*");
+  parent.postMessage({ type: "tilde-ui:ready" }, "*");
 }
 
 export function dynamicUiDocument() {
   const css = `
-:root{color-scheme:light;--comma-background:light-dark(#fff,#18191b);--comma-foreground:light-dark(#222326,#f1f1f1);--comma-muted:light-dark(#70707b,#a4a5a9);--comma-border:light-dark(#e4e4e7,#343538);--comma-surface:light-dark(#f4f4f5,#27282b)}*{box-sizing:border-box;min-width:0}html{overflow:hidden;background:transparent}
-img{max-width:100%;height:auto}body{margin:0;padding:2px 2px 4px;background:transparent;color:var(--comma-secondary,var(--comma-foreground,CanvasText));font-family:var(--comma-font,system-ui);font-size:var(--comma-size,13px);font-weight:450;line-height:1.5;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-h2,h3,p{margin:0}h2,.widget-title{font-size:var(--comma-h2,12px);font-weight:500;color:var(--comma-muted,GrayText)}h3{font-size:var(--comma-h3,13px);font-weight:600}small,.sub,.widget-meta{font-size:var(--comma-small,12px);color:var(--comma-muted,GrayText)}
-.stack{display:flex;flex-direction:column;gap:var(--comma-control,8px)}.row,.widget-head,.widget-footer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--comma-control,8px)}
-.grid,.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:var(--comma-space,16px)}.span-2{grid-column:span 2}.muted{color:var(--comma-muted,GrayText)}
-.metric,.hero{color:var(--comma-foreground,CanvasText);font-size:var(--comma-metric,24px);line-height:1.3;letter-spacing:-.02em;font-weight:600;font-variant-numeric:tabular-nums}.unit{font-size:var(--comma-size,13px);font-weight:500;color:var(--comma-muted,GrayText);letter-spacing:normal}.grow{flex:1}.widget-head{gap:6px;min-height:20px}.widget-head [data-comma-icon]{width:16px;height:16px}.widget-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.widget-head .widget-meta{margin-inline-start:auto}.widget-body{display:flex;flex-direction:column;gap:var(--comma-control,8px);flex:1}.widget-footer{margin-block-start:auto;padding-block-start:var(--comma-control,8px)}
-.card{display:flex;flex-direction:column;gap:var(--comma-control,8px);padding:var(--comma-space,16px);border-radius:var(--comma-radius,16px);background:var(--comma-background,Canvas);box-shadow:inset 0 0 0 .5px var(--comma-border,GrayText),var(--comma-shadow,0 1px 2px #0000000d)}
-.divider{border:0;border-top:.5px solid var(--comma-border,GrayText);margin-block:var(--comma-control,8px)}.list-item{display:flex;align-items:center;gap:var(--comma-control,8px);padding-block:var(--comma-control,8px)}.list-item.stack{align-items:stretch}.list-item+.list-item{border-top:.5px solid var(--comma-border,GrayText)}.badge{border-radius:999px;padding:2px 8px;background:var(--comma-surface,ButtonFace);font-size:var(--comma-small,12px)}.success{color:var(--comma-success,#067647)}.danger{color:var(--comma-danger,#b42318)}
-button,input,select{font:inherit;color:inherit;background:var(--comma-surface,ButtonFace);border:.5px solid var(--comma-border,GrayText);border-radius:var(--comma-radius,16px);padding:var(--comma-control,8px) var(--comma-space,16px);max-width:100%;min-height:44px}input[type=checkbox]{min-height:24px;min-width:24px;margin:10px}input[type=range]{padding-inline:0}button{cursor:pointer;font-weight:500}button.primary{background:var(--comma-accent,Highlight);color:white;border-color:transparent}@media(hover:hover) and (pointer:fine){button:hover{filter:brightness(.96)}}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--comma-accent,Highlight);outline-offset:2px}
-[data-comma-icon]{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:inherit}[data-comma-icon]>svg{width:100%;height:100%}[data-comma-icon].icon-lg{width:32px;height:32px}[data-comma-icon].icon-hero{width:48px;height:48px}a{color:inherit;text-decoration:none;cursor:pointer;display:block;min-height:44px}a:hover{background:color-mix(in srgb,var(--comma-accent,#6366f1) 6%,transparent)}a:focus-visible{outline:2px solid var(--comma-accent,Highlight);outline-offset:2px;border-radius:8px}.tone-warm{color:var(--comma-warm,light-dark(#b54708,#fec84b))}.tone-cool{color:var(--comma-accent,light-dark(#4f46e5,#a5b4fc))}.feature{display:flex;flex-wrap:wrap;align-items:center;gap:var(--comma-space,16px);padding:var(--comma-space,16px);border-radius:var(--comma-radius,16px);background:color-mix(in srgb,var(--comma-accent,#6366f1) 6%,var(--comma-background,Canvas))}.compact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr));gap:var(--comma-space,16px)}
-.display{font-size:56px;font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.spread{display:flex;justify-content:space-between;align-items:center;gap:16px}.align-end{align-items:flex-end;text-align:end}.strip{display:flex;gap:4px;justify-content:space-between;padding-block:16px}.strip>*{flex:1;min-width:0;align-items:center;text-align:center;font-variant-numeric:tabular-nums}.strip strong{font-size:13px;white-space:nowrap}.surface-night{background:linear-gradient(155deg,#232638,#39475f);color:#fff;border-color:#ffffff20;--comma-foreground:#fff;--comma-secondary:#fff;--comma-muted:#cbd5e1;--comma-accent:#fff;--comma-warm:#fff;--comma-surface:#ffffff15}.surface-night .widget-title,.surface-night h2{color:inherit}.surface-night small{color:var(--comma-muted)}
+:root{color-scheme:light;--tilde-background:light-dark(#fff,#18191b);--tilde-foreground:light-dark(#222326,#f1f1f1);--tilde-muted:light-dark(#70707b,#a4a5a9);--tilde-border:light-dark(#e4e4e7,#343538);--tilde-surface:light-dark(#f4f4f5,#27282b)}*{box-sizing:border-box;min-width:0}html{overflow:hidden;background:transparent}
+img{max-width:100%;height:auto}body{margin:0;padding:2px 2px 4px;background:transparent;color:var(--tilde-secondary,var(--tilde-foreground,CanvasText));font-family:var(--tilde-font,system-ui);font-size:var(--tilde-size,13px);font-weight:450;line-height:1.5;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h2,h3,p{margin:0}h2,.widget-title{font-size:var(--tilde-h2,12px);font-weight:500;color:var(--tilde-muted,GrayText)}h3{font-size:var(--tilde-h3,13px);font-weight:600}small,.sub,.widget-meta{font-size:var(--tilde-small,12px);color:var(--tilde-muted,GrayText)}
+.stack{display:flex;flex-direction:column;gap:var(--tilde-control,8px)}.row,.widget-head,.widget-footer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tilde-control,8px)}
+.grid,.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));gap:var(--tilde-space,16px)}.span-2{grid-column:span 2}.muted{color:var(--tilde-muted,GrayText)}
+.metric,.hero{color:var(--tilde-foreground,CanvasText);font-size:var(--tilde-metric,24px);line-height:1.3;letter-spacing:-.02em;font-weight:600;font-variant-numeric:tabular-nums}.unit{font-size:var(--tilde-size,13px);font-weight:500;color:var(--tilde-muted,GrayText);letter-spacing:normal}.grow{flex:1}.widget-head{gap:6px;min-height:20px}.widget-head [data-tilde-icon]{width:16px;height:16px}.widget-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.widget-head .widget-meta{margin-inline-start:auto}.widget-body{display:flex;flex-direction:column;gap:var(--tilde-control,8px);flex:1}.widget-footer{margin-block-start:auto;padding-block-start:var(--tilde-control,8px)}
+.card{display:flex;flex-direction:column;gap:var(--tilde-control,8px);padding:var(--tilde-space,16px);border-radius:var(--tilde-radius,16px);background:var(--tilde-background,Canvas);box-shadow:inset 0 0 0 .5px var(--tilde-border,GrayText),var(--tilde-shadow,0 1px 2px #0000000d)}
+.divider{border:0;border-top:.5px solid var(--tilde-border,GrayText);margin-block:var(--tilde-control,8px)}.list-item{display:flex;align-items:center;gap:var(--tilde-control,8px);padding-block:var(--tilde-control,8px)}.list-item.stack{align-items:stretch}.list-item+.list-item{border-top:.5px solid var(--tilde-border,GrayText)}.badge{border-radius:999px;padding:2px 8px;background:var(--tilde-surface,ButtonFace);font-size:var(--tilde-small,12px)}.success{color:var(--tilde-success,#067647)}.danger{color:var(--tilde-danger,#b42318)}
+button,input,select{font:inherit;color:inherit;background:var(--tilde-surface,ButtonFace);border:.5px solid var(--tilde-border,GrayText);border-radius:var(--tilde-radius,16px);padding:var(--tilde-control,8px) var(--tilde-space,16px);max-width:100%;min-height:44px}input[type=checkbox]{min-height:24px;min-width:24px;margin:10px}input[type=range]{padding-inline:0}button{cursor:pointer;font-weight:500}button.primary{background:var(--tilde-accent,Highlight);color:white;border-color:transparent}@media(hover:hover) and (pointer:fine){button:hover{filter:brightness(.96)}}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--tilde-accent,Highlight);outline-offset:2px}
+[data-tilde-icon]{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:inherit}[data-tilde-icon]>svg{width:100%;height:100%}[data-tilde-icon].icon-lg{width:32px;height:32px}[data-tilde-icon].icon-hero{width:48px;height:48px}a{color:inherit;text-decoration:none;cursor:pointer;display:block;min-height:44px}a:hover{background:color-mix(in srgb,var(--tilde-accent,#6366f1) 6%,transparent)}a:focus-visible{outline:2px solid var(--tilde-accent,Highlight);outline-offset:2px;border-radius:8px}.tone-warm{color:var(--tilde-warm,light-dark(#b54708,#fec84b))}.tone-cool{color:var(--tilde-accent,light-dark(#4f46e5,#a5b4fc))}.feature{display:flex;flex-wrap:wrap;align-items:center;gap:var(--tilde-space,16px);padding:var(--tilde-space,16px);border-radius:var(--tilde-radius,16px);background:color-mix(in srgb,var(--tilde-accent,#6366f1) 6%,var(--tilde-background,Canvas))}.compact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr));gap:var(--tilde-space,16px)}
+.display{font-size:56px;font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.spread{display:flex;justify-content:space-between;align-items:center;gap:16px}.align-end{align-items:flex-end;text-align:end}.strip{display:flex;gap:4px;justify-content:space-between;padding-block:16px}.strip>*{flex:1;min-width:0;align-items:center;text-align:center;font-variant-numeric:tabular-nums}.strip strong{font-size:13px;white-space:nowrap}.surface-night{background:linear-gradient(155deg,#232638,#39475f);color:#fff;border-color:#ffffff20;--tilde-foreground:#fff;--tilde-secondary:#fff;--tilde-muted:#cbd5e1;--tilde-accent:#fff;--tilde-warm:#fff;--tilde-surface:#ffffff15}.surface-night .widget-title,.surface-night h2{color:inherit}.surface-night small{color:var(--tilde-muted)}
 @media(max-width:420px){.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.display{font-size:48px}}
-button{transition:transform var(--comma-motion-feedback,120ms) var(--comma-motion-ease,cubic-bezier(.16,1,.3,1))}button:active:not(:disabled){transform:scale(.98)}
+button{transition:transform var(--tilde-motion-feedback,120ms) var(--tilde-motion-ease,cubic-bezier(.16,1,.3,1))}button:active:not(:disabled){transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.motion-enter,.motion-stagger>*{animation:none}button{transition:none}button:active:not(:disabled){transform:none}}
-progress{width:100%;accent-color:var(--comma-accent,Highlight)}ul{padding-inline-start:var(--comma-space,16px);margin:0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:var(--comma-small,12px);font-weight:500;color:var(--comma-muted,GrayText)}td,th{text-align:start;padding:var(--comma-control,8px);border-bottom:.5px solid var(--comma-border,GrayText)}.comma-data-table td{vertical-align:top}.comma-data-table th{overflow-wrap:normal}
-@media(max-width:420px){.span-2{grid-column:1/-1}.comma-data-table,.comma-data-table tbody{display:block}.comma-data-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.comma-data-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--comma-control,8px);padding:var(--comma-space,16px) 0;border-bottom:.5px solid var(--comma-border,GrayText)}.comma-data-table td{display:flex;flex-direction:column;padding:0;border:0}.comma-data-table td:first-child{grid-column:1/-1;font-weight:600}.comma-data-table td:not(:first-child)::before{content:attr(data-comma-label);font-size:var(--comma-small,12px);color:var(--comma-muted,GrayText)}}[hidden]{display:none!important}
+progress{width:100%;accent-color:var(--tilde-accent,Highlight)}ul{padding-inline-start:var(--tilde-space,16px);margin:0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:var(--tilde-small,12px);font-weight:500;color:var(--tilde-muted,GrayText)}td,th{text-align:start;padding:var(--tilde-control,8px);border-bottom:.5px solid var(--tilde-border,GrayText)}.tilde-data-table td{vertical-align:top}.tilde-data-table th{overflow-wrap:normal}
+@media(max-width:420px){.span-2{grid-column:1/-1}.tilde-data-table,.tilde-data-table tbody{display:block}.tilde-data-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.tilde-data-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tilde-control,8px);padding:var(--tilde-space,16px) 0;border-bottom:.5px solid var(--tilde-border,GrayText)}.tilde-data-table td{display:flex;flex-direction:column;padding:0;border:0}.tilde-data-table td:first-child{grid-column:1/-1;font-weight:600}.tilde-data-table td:not(:first-child)::before{content:attr(data-tilde-label);font-size:var(--tilde-small,12px);color:var(--tilde-muted,GrayText)}}[hidden]{display:none!important}
 `;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}${cardCss}</style></head><body><script>const __name = (fn) => fn; (${runtimeBootstrap.toString()})(${JSON.stringify(workerBootstrap.toString())}, ${cardEngine.toString()})</script></body></html>`;
 }

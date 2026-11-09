@@ -1,6 +1,6 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
-import { CheckboxBase } from "@comma/ui/components/checkbox/CheckboxBase";
+import { CheckboxBase } from "@tilde/ui/components/checkbox/CheckboxBase";
 import type { ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -25,7 +25,7 @@ function mount(element: ReactElement) {
 
 function readGlyph(host: HTMLElement) {
   const glyph = host.querySelector<SVGSVGElement>(
-    "span.opacity-100 svg[data-comma-icon]"
+    "span.opacity-100 svg[data-tilde-icon]"
   );
   if (!glyph) throw new Error("The box shows no glyph.");
   const stroke = glyph.querySelector<SVGElement>("[stroke-width]");

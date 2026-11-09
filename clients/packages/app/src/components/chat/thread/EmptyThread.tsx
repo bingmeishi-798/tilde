@@ -1,10 +1,10 @@
-import { commaProductMarkPathData } from "@comma/config";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { tildeWavePath } from "@tilde/ui/components/login/BrandMarks";
 import { useId } from "react";
 import { useOnboardingOpen } from "../../onboarding/onboardingPresence";
 
 export function EmptyThread() {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const onboardingOpen = useOnboardingOpen();
 
   // The first-launch onboarding covers this window's product: the hero waits
@@ -12,12 +12,12 @@ export function EmptyThread() {
   // returns as the onboarding leaves.
   return (
     <div
-      className="comma-chat-empty"
+      className="tilde-chat-empty"
       data-onboarding-hold={onboardingOpen ? "true" : undefined}
       data-testid="chat-empty"
     >
       <EmptyThreadMark />
-      <div className="comma-chat-empty-copy">
+      <div className="tilde-chat-empty-copy">
         <h2>{messagesApi.chat_empty_title()}</h2>
         <p>{messagesApi.chat_empty_hint()}</p>
       </div>
@@ -32,7 +32,7 @@ function EmptyThreadMark() {
   return (
     <svg
       aria-hidden="true"
-      className="comma-chat-empty-mark"
+      className="tilde-chat-empty-mark"
       fill="none"
       viewBox="0 0 20 20"
       xmlns="http://www.w3.org/2000/svg"
@@ -44,11 +44,7 @@ function EmptyThreadMark() {
         <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0" />
         <feBlend in2="SourceGraphic" />
       </filter>
-      <path
-        d={commaProductMarkPathData}
-        fill="currentColor"
-        filter={`url(#${insetId})`}
-      />
+      <path d={tildeWavePath} fill="currentColor" filter={`url(#${insetId})`} />
     </svg>
   );
 }

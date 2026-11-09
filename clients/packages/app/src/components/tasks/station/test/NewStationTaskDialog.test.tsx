@@ -1,6 +1,6 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { render, screen } from "@comma/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { render, screen } from "@tilde/test-utils/render";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -104,7 +104,7 @@ it("makes a Task on the chosen machine with a model of its profiles, and opens i
   expect(onClose).toHaveBeenCalled();
 });
 
-it("makes the Task in Comma's cloud when no machine is reached, with a model of the workspace's catalog, on ⌘↵", async () => {
+it("makes the Task in Tilde's cloud when no machine is reached, with a model of the workspace's catalog, on ⌘↵", async () => {
   const core = createScriptedCore({
     values: (topic) =>
       topic.topic === "stations"
@@ -334,7 +334,7 @@ it("holds the Task while a file failed to reach its station, and uploads it agai
 
   // In the cloud the same file goes up again, there.
   await user().click(screen.getByRole("button", { name: "Machine" }));
-  await user().click(screen.getByRole("menuitemradio", { name: "Comma cloud" }));
+  await user().click(screen.getByRole("menuitemradio", { name: "Tilde cloud" }));
   await flush();
   expect(core.sentTo("chat.uploadTaskFile")).toHaveLength(1);
   expect(screen.queryByText("Upload failed")).toBeNull();
@@ -489,7 +489,7 @@ it("turns away a file over a station's 8 MB before reading it, and takes it in t
   expect(screen.getByText("Upload failed")).toBeVisible();
 
   await user().click(screen.getByRole("button", { name: "Machine" }));
-  await user().click(screen.getByRole("menuitemradio", { name: "Comma cloud" }));
+  await user().click(screen.getByRole("menuitemradio", { name: "Tilde cloud" }));
   await flush();
   expect(core.sentTo("chat.uploadTaskFile")).toHaveLength(1);
   expect(screen.queryByText("Upload failed")).toBeNull();

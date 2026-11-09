@@ -1,4 +1,4 @@
-import { defaultApiBaseUrl } from "@comma/app/task-panel-session";
+import { defaultApiBaseUrl } from "@tilde/app/task-panel-session";
 import { connectWebCore } from "./connect-core";
 
 import type { TelegramApp } from "./task-panel-view";
@@ -20,8 +20,8 @@ async function start() {
   const { core, dispose } = connectWebCore(apiBaseUrl);
   import.meta.hot?.dispose(dispose);
   const telegram = await (
-    window as Window & { commaTelegramReady?: Promise<TelegramApp | undefined> }
-  ).commaTelegramReady;
+    window as Window & { tildeTelegramReady?: Promise<TelegramApp | undefined> }
+  ).tildeTelegramReady;
   telegram?.ready?.();
   const result = telegram?.initData
     ? ((await core

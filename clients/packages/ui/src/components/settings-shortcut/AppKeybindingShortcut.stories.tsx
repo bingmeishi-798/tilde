@@ -151,7 +151,7 @@ export const RecordingChordCandidate: Story = {
       metaKey: true,
     });
     await fireEvent.keyDown(shortcut, {
-      code: "Comma",
+      code: "Tilde",
       key: ",",
       metaKey: true,
     });
@@ -167,7 +167,7 @@ export const GeneralReference: Story = {
     <div className="flex flex-col gap-7xl">
       <div className="flex min-w-[calc(var(--spacing-10xl)+var(--spacing-7xl))] justify-end">
         <StatefulKeybinding
-          ariaLabel="Go to Comma assistant"
+          ariaLabel="Go to Tilde assistant"
           clearLabel="Clear shortcut"
           emptyLabel="Not set"
           platform="macos"
@@ -180,7 +180,7 @@ export const GeneralReference: Story = {
           clearLabel="Clear shortcut"
           emptyLabel="Not set"
           platform="macos"
-          value={chordKeybinding("Comma", { meta: true })}
+          value={chordKeybinding("Tilde", { meta: true })}
         />
       </div>
       <div className="flex min-w-[calc(var(--spacing-10xl)+var(--spacing-7xl))] justify-end">
@@ -197,7 +197,7 @@ export const GeneralReference: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole("button", { name: "Go to Comma assistant: G then C" })
+      canvas.getByRole("button", { name: "Go to Tilde assistant: G then C" })
     ).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: "Go to Settings: Command + ," })

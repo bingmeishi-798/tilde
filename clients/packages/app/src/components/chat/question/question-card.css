@@ -2,12 +2,12 @@
    error. The card's shell and its receipt are the Agent cards' (agent-card.css).
    Nothing here transitions: picking, sending and closing change at once. */
 
-.comma-question-card-list {
+.tilde-question-card-list {
   padding: var(--spacing-lg) var(--spacing-md) 0;
 }
 
 /* The other answer: a label, a field that grows with its text, an image button, the images under it. */
-.comma-question-card-other-label {
+.tilde-question-card-other-label {
   grid-area: label;
   padding-block: var(--spacing-sm);
   font-weight: var(--font-weight-medium);
@@ -15,7 +15,7 @@
   cursor: text;
 }
 
-.comma-question-card-other-field {
+.tilde-question-card-other-field {
   grid-area: field;
   display: block;
   width: 100%;
@@ -32,22 +32,22 @@
   field-sizing: content;
 }
 
-.comma-question-card-other-field::placeholder {
+.tilde-question-card-other-field::placeholder {
   color: var(--color-text-placeholder);
 }
 
 /* The other row's pick lies over its drawn control only, so the field and the image button keep their clicks. */
-.comma-question-card-other-pick {
+.tilde-question-card-other-pick {
   inset: calc(var(--spacing-sm) + var(--spacing-md)) auto auto var(--spacing-lg);
   width: var(--spacing-xl);
   height: var(--spacing-xl);
 }
 
-.comma-question-card-attach {
+.tilde-question-card-attach {
   grid-area: action;
 }
 
-.comma-question-card-images {
+.tilde-question-card-images {
   grid-area: extra;
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +57,7 @@
   list-style: none;
 }
 
-.comma-question-card-image {
+.tilde-question-card-image {
   position: relative;
   display: grid;
   width: var(--spacing-6xl);
@@ -67,7 +67,7 @@
   background: var(--color-bg-tertiary);
 }
 
-.comma-question-card-image img {
+.tilde-question-card-image img {
   width: 100%;
   height: 100%;
   border-radius: inherit;
@@ -76,15 +76,15 @@
   outline-offset: -1px;
 }
 
-:where(.dark, [data-theme="Dark mode"]) .comma-question-card-image img {
+:where(.dark, [data-theme="Dark mode"]) .tilde-question-card-image img {
   outline-color: oklch(1 0 0 / 0.1);
 }
 
-.comma-question-card-image[data-status="uploading"] img {
+.tilde-question-card-image[data-status="uploading"] img {
   opacity: 0.45;
 }
 
-.comma-question-card-image-spinner {
+.tilde-question-card-image-spinner {
   position: absolute;
   display: grid;
   place-items: center;
@@ -93,7 +93,7 @@
   color: var(--color-fg-tertiary);
 }
 
-.comma-question-card-image-retry {
+.tilde-question-card-image-retry {
   position: absolute;
   inset: 0;
   border: 0;
@@ -105,7 +105,7 @@
 }
 
 /* The remove button: 20px drawn, 24px to hit. */
-.comma-question-card-image-remove {
+.tilde-question-card-image-remove {
   position: absolute;
   inset-block-start: calc(var(--spacing-sm) * -1);
   inset-inline-end: calc(var(--spacing-sm) * -1);
@@ -123,30 +123,30 @@
   visibility: hidden;
 }
 
-.comma-question-card-image-remove::before {
+.tilde-question-card-image-remove::before {
   position: absolute;
   inset: calc(var(--spacing-xxs) * -1);
   content: "";
 }
 
-.comma-question-card-image:hover .comma-question-card-image-remove,
-.comma-question-card-image-remove:focus-visible,
-.comma-choice-list-row:focus-within .comma-question-card-image-remove {
+.tilde-question-card-image:hover .tilde-question-card-image-remove,
+.tilde-question-card-image-remove:focus-visible,
+.tilde-choice-list-row:focus-within .tilde-question-card-image-remove {
   visibility: visible;
 }
 
 @media (hover: none) {
-  .comma-question-card-image-remove {
+  .tilde-question-card-image-remove {
     visibility: visible;
   }
 }
 
-.comma-question-card-image-remove:focus-visible {
+.tilde-question-card-image-remove:focus-visible {
   outline: 2px solid var(--color-fg-secondary);
   outline-offset: 2px;
 }
 
-.comma-question-card-error {
+.tilde-question-card-error {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
@@ -158,12 +158,12 @@
   color: var(--color-text-secondary);
 }
 
-.comma-question-card-error > span {
+.tilde-question-card-error > span {
   flex: 1;
   min-width: 0;
 }
 
-.comma-question-card-send-key {
+.tilde-question-card-send-key {
   padding: var(--spacing-xxs) var(--spacing-xs);
   border-radius: var(--radius-xs);
   background: rgb(255 255 255 / 0.18);

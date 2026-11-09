@@ -2,7 +2,7 @@ import { createConversationAnalytics } from "../../src/analytics/experience";
 import {
   idleConversationChannelState,
   type ConversationChannelState,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 // Exercise the production observer and SDK together, with private conversation data.
 export function showReply() {

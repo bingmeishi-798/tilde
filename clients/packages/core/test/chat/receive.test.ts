@@ -1,8 +1,8 @@
 // Files the computer received (AirDrop) for a window's chat (`chat.intake.receive`): the core picks the draft they go
 // to, holds it while the person changes conversation, says what room it has, and attaches what Electron's Main
 // registered; the draft's send waits until they are in.
-import type { ChatRuntimeSnapshot } from "@comma/chat-contract";
-import { CoreClient } from "@comma/core-kernel/client";
+import type { ChatRuntimeSnapshot } from "@tilde/chat-contract";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -12,7 +12,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const group = "/v1/comma/groups/grp_1/conversations";
+const group = "/v1/tilde/groups/grp_1/conversations";
 const ref = (letter: string) => `lfi1_${letter.repeat(43)}`;
 const report = {
   kind: "local_file" as const,
@@ -145,7 +145,7 @@ describe("files received for a window's chat", () => {
 
     const received = await t.receive();
     expect(received).toEqual({
-      value: { intakeId: expect.any(String), title: "Comma", workspaceId: "wsp_1" },
+      value: { intakeId: expect.any(String), title: "Tilde", workspaceId: "wsp_1" },
     });
     const intakeId = (received as { value: { intakeId: string } }).value.intakeId;
     expect(t.draft()?.attachmentIntakeInFlight).toBe(true);
@@ -256,15 +256,15 @@ describe("files received for a window's chat", () => {
 
     await t.ask(t.window, "chat.retain", t.first);
     expect(await t.receive([file("report.pdf"), file("Folder", true)])).toEqual({
-      value: { refused: "directory", title: "Comma" },
+      value: { refused: "directory", title: "Tilde" },
     });
     expect(t.draft()?.attachmentIntakeInFlight).toBeUndefined();
   });
 
-  it("name Home chat Comma, not its stored server title, and a Task by its own title", async () => {
+  it("name Home chat Tilde, not its stored server title, and a Task by its own title", async () => {
     const t = setup();
     await t.start();
-    expect(await t.receive()).toMatchObject({ value: { title: "Comma" } });
+    expect(await t.receive()).toMatchObject({ value: { title: "Tilde" } });
 
     const task = setup();
     task.core.observeSession(signedIn());

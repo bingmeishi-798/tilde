@@ -1,4 +1,4 @@
-const googleIdentityScriptId = "comma-google-identity-services";
+const googleIdentityScriptId = "tilde-google-identity-services";
 const googleIdentityScriptSrc = "https://accounts.google.com/gsi/client";
 
 export interface GoogleCredentialResponse {

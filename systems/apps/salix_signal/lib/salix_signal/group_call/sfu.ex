@@ -18,7 +18,7 @@ defmodule SalixSignal.GroupCall.Sfu do
   and headers, at most 20 times. A redirect without a usable `Location`,
   or to a URL that is not `https`, fails the request.
 
-  Comma decision D2 (CRS-14): Comma uses UDP only toward the SFU. `join/4` logs
+  Tilde decision D2 (CRS-14): Tilde uses UDP only toward the SFU. `join/4` logs
   the candidate kinds of every join response and fails with
   `{:error, :no_udp_addresses}` when the response has no `udpAddresses`.
   """
@@ -69,7 +69,7 @@ defmodule SalixSignal.GroupCall.Sfu do
   @doc """
   Joins the call (CRS-14 section 5.4). `local` is `%{ice_ufrag, ice_pwd,
   public_key}`. Returns the decoded join response, `{:error, :full}`, or
-  `{:error, :no_udp_addresses}` (Comma decision D2).
+  `{:error, :no_udp_addresses}` (Tilde decision D2).
   """
   @spec join(String.t(), String.t(), map(), keyword()) :: {:ok, Body.join()} | {:error, term()}
   def join(base_url, token, local, opts \\ []) do

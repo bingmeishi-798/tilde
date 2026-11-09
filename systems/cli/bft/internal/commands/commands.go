@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/client"
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/config"
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/output"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/client"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/config"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/output"
 )
 
 var version = "0.1.0-dev"

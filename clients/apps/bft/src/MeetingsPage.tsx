@@ -1,8 +1,8 @@
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useRef, useState, type ReactNode } from "react";
 import type {
   BftMeetingConnect,

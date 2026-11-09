@@ -1,14 +1,14 @@
 {
-  "name": "@comma/repository",
+  "name": "@tilde/repository",
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.25.0",
   "scripts": {
-    "architecture": "pnpm architecture:inventory && likec4 start docs/architecture --title \"Comma 架构导览\" --use-hash-history",
+    "architecture": "pnpm architecture:inventory && likec4 start docs/architecture --title \"Tilde 架构导览\" --use-hash-history",
     "architecture:inventory": "node docs/architecture/scripts/generate-inventory.mjs",
     "architecture:validate": "pnpm architecture:inventory && likec4 validate docs/architecture",
     "architecture:prepare-preview": "node docs/architecture/scripts/prepare-preview.mjs",
-    "architecture:build": "pnpm architecture:validate && pnpm architecture:prepare-preview && likec4 build docs/architecture --output docs/architecture/.preview/site --use-hash-history --output-single-file --title \"Comma 架构导览\" && likec4 export png docs/architecture --output docs/architecture/.preview/png --flat --seq --notation --description",
+    "architecture:build": "pnpm architecture:validate && pnpm architecture:prepare-preview && likec4 build docs/architecture --output docs/architecture/.preview/site --use-hash-history --output-single-file --title \"Tilde 架构导览\" && likec4 export png docs/architecture --output docs/architecture/.preview/png --flat --seq --notation --description",
     "typecheck:pi": "tsc --project tsconfig.pi.json",
     "docs:check": "node scripts/check-docs.mjs"
   },

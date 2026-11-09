@@ -41,11 +41,11 @@ defmodule SalixMeet.MeetingState do
     new_provider(meeting_id, meeting_agent, attrs, "lark", "lark_ref")
   end
 
-  @doc "Build the complete state for a Google Meet a person sent in a Comma chat."
-  @spec new_comma(String.t(), map(), map()) :: {:ok, map()} | {:error, term()}
-  def new_comma(meeting_id, meeting_agent, attrs)
+  @doc "Build the complete state for a Google Meet a person sent in a Tilde chat."
+  @spec new_tilde(String.t(), map(), map()) :: {:ok, map()} | {:error, term()}
+  def new_tilde(meeting_id, meeting_agent, attrs)
       when is_binary(meeting_id) and is_map(meeting_agent) and is_map(attrs) do
-    new_provider(meeting_id, meeting_agent, attrs, "comma", "comma_ref")
+    new_provider(meeting_id, meeting_agent, attrs, "tilde", "tilde_ref")
   end
 
   defp new_provider(meeting_id, meeting_agent, attrs, provider, provider_ref_key) do

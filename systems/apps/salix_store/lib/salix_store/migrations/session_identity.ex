@@ -42,7 +42,7 @@ defmodule SalixStore.Migrations.SessionIdentity do
            :ok <- verify_legacy_external_sessions_removed(),
            :ok <- SessionIdMigration.mark_phase_complete(:s3, maps) do
         stats = Map.put(stats, :legacy_external_sessions, legacy_external_stats)
-        CommaLog.log("migrate_salix_session_identity", stats)
+        TildeLog.log("migrate_salix_session_identity", stats)
         {:ok, stats}
       else
         {:error, reason} -> abort(reason)

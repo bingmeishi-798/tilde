@@ -6,7 +6,7 @@ export interface TaskBoardToolbarProps extends HTMLAttributes<HTMLDivElement> {
   actions?: ReactNode;
 }
 
-/** Tasks board toolbar from Comma App / Tasks (Figma 439:7343). */
+/** Tasks board toolbar from Tilde App / Tasks (Figma 439:7343). */
 export const TaskBoardToolbar = ({
   label,
   actions,

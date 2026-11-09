@@ -1,14 +1,14 @@
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { CommaLocale } from "@comma/i18n";
-import type { useCommaMessages } from "@comma/i18n/react";
+import type { TildeLocale } from "@tilde/i18n";
+import type { useTildeMessages } from "@tilde/i18n/react";
 import {
   cardColorTokens,
   cardLengthTokens,
   cardRawTokens,
   type CardCopy,
   type CardIconName,
-} from "@comma/chat-contract/dynamic-ui-cards";
+} from "@tilde/chat-contract/dynamic-ui-cards";
 import {
   ArrowRightIcon,
   ArrowUpIcon,
@@ -21,11 +21,11 @@ import {
   RainIcon,
   SnowIcon,
   SunIcon,
-} from "@comma/ui/components/icons";
-import { brandMarks, isBrandKey } from "@comma/ui/components/icons/brandMarks";
+} from "@tilde/ui/components/icons";
+import { brandMarks, isBrandKey } from "@tilde/ui/components/icons/brandMarks";
 
 /**
- * Host side of the `comma.card` templates: the glyphs, logos, copy and theme
+ * Host side of the `tilde.card` templates: the glyphs, logos, copy and theme
  * tokens the sandboxed runtime cannot reach on its own.
  */
 
@@ -59,8 +59,8 @@ export const cardIconMarkup = () =>
  * `locale` overrides the active locale, e.g. for a gallery of Chinese data.
  */
 export const cardCopy = (
-  messages: ReturnType<typeof useCommaMessages>,
-  locale?: CommaLocale
+  messages: ReturnType<typeof useTildeMessages>,
+  locale?: TildeLocale
 ): CardCopy => {
   const options = locale ? { locale } : undefined;
   return {
@@ -119,7 +119,7 @@ export const cardBrandIcons = async (names: unknown) => {
 };
 
 /**
- * Resolves the Comma tokens the templates read to concrete values for the
+ * Resolves the Tilde tokens the templates read to concrete values for the
  * current theme and text size. Colors and lengths resolve through hidden
  * probes inside `parent`, so scoped themes apply; lengths arrive in pixels
  * because the sandbox does not share the app's root font size.

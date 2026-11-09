@@ -1,15 +1,15 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Dropdown } from "@comma/ui/components/dropdown";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
-import { MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { Toggle } from "@comma/ui/components/toggle";
+} from "@tilde/ui/components/menu";
+import { MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { Toggle } from "@tilde/ui/components/toggle";
 import {
   Fragment,
   useCallback,

@@ -54,9 +54,9 @@ test.skip(
   "AirDrop reception needs macOS and the fetched helper (build:native:airdrop)."
 );
 
-async function launchReceivingComma() {
+async function launchReceivingTilde() {
   const api = await startChatSmokeStub();
-  const userDataDir = await mkdtemp(join(tmpdir(), "comma-airdrop-e2e-"));
+  const userDataDir = await mkdtemp(join(tmpdir(), "tilde-airdrop-e2e-"));
   recordElectronOnboardingCompleted(userDataDir, [api.userId]);
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...hostEnv } = process.env;
   const app = await electron.launch({
@@ -64,9 +64,9 @@ async function launchReceivingComma() {
     cwd: electronAppDir,
     env: {
       ...hostEnv,
-      COMMA_API_BASE_URL: api.baseUrl,
-      COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "airdrop@comma.local",
-      COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "airdrop-session-token",
+      TILDE_API_BASE_URL: api.baseUrl,
+      TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "airdrop@tilde.local",
+      TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "airdrop-session-token",
       NODE_ENV: "test",
     },
   });
@@ -79,7 +79,7 @@ async function launchReceivingComma() {
     const main = await findElectronWindowByNativeRole(app, "main-window");
     const composer = main
       .getByRole("region", { name: "Content" })
-      .locator(".comma-chat-composer");
+      .locator(".tilde-chat-composer");
     await composer.getByRole("textbox", { name: "AI prompt" }).waitFor();
     let port: string | undefined;
     await expect
@@ -107,23 +107,23 @@ async function launchReceivingComma() {
 }
 
 test(
-  "an offer asks in a toast, previews what arrived, and Settings renames and hides Comma",
+  "an offer asks in a toast, previews what arrived, and Settings renames and hides Tilde",
   { tag: "@mac" },
   async () => {
-    const { close, composer, main, send, userDataDir } = await launchReceivingComma();
+    const { close, composer, main, send, userDataDir } = await launchReceivingTilde();
     let sender: ReturnType<typeof spawn> | undefined;
     try {
       sender = send([photo]);
 
-      const toast = main.locator('[data-testid^="comma-airdrop-"]');
+      const toast = main.locator('[data-testid^="tilde-airdrop-"]');
       await expect(toast.getByText("AirDrop from iPhone")).toBeVisible();
-      await expect(toast.getByText("Adds to “Comma”")).toBeVisible();
+      await expect(toast.getByText("Adds to “Tilde”")).toBeVisible();
       await expect(toast.getByText("generated-image-preview.png")).toBeVisible();
       const cardOverflow = () =>
         main.evaluate(
           () =>
             document
-              .querySelector('[data-testid^="comma-airdrop-"]')!
+              .querySelector('[data-testid^="tilde-airdrop-"]')!
               .getBoundingClientRect().bottom - window.innerHeight
         );
       // The enter slide starts below the window edge; let it land first.
@@ -134,7 +134,7 @@ test(
         let lowest = -Infinity;
         const until = performance.now() + 2_500;
         while (performance.now() < until) {
-          const card = document.querySelector('[data-testid^="comma-airdrop-"]');
+          const card = document.querySelector('[data-testid^="tilde-airdrop-"]');
           if (card) lowest = Math.max(lowest, card.getBoundingClientRect().bottom);
           await new Promise(requestAnimationFrame);
         }
@@ -143,7 +143,7 @@ test(
       await toast.getByRole("button", { name: "Accept" }).click();
 
       // The card becomes the result, showing the received image itself.
-      await expect(toast.getByText("Added to “Comma”")).toBeVisible();
+      await expect(toast.getByText("Added to “Tilde”")).toBeVisible();
       expect(await lowestCardEdge).toBeLessThanOrEqual(0);
       // Main serves the preview bytes over the binary command; the image decodes.
       const preview = toast.getByRole("img", { name: "generated-image-preview.png" });
@@ -158,9 +158,9 @@ test(
         window.location.hash = "#/settings?category=general";
       });
       // Until renamed, nearby devices see the account's name. This stub has no
-      // profile, so its session email (smoke@comma.local) names it.
+      // profile, so its session email (smoke@tilde.local) names it.
       await main
-        .getByRole("button", { name: "Edit AirDrop name: smoke’s Comma" })
+        .getByRole("button", { name: "Edit AirDrop name: smoke’s Tilde" })
         .click();
       // ps escapes the curly apostrophe, so the prefix shows Main agrees.
       expect(await receiverProcess(userDataDir)).toContain("--name smoke");
@@ -178,11 +178,11 @@ test(
         JSON.parse(await readFile(join(userDataDir, "app-preferences.json"), "utf8"))
       ).toMatchObject({ airDropName: "Studio Mac" });
 
-      const visible = main.getByRole("switch", { name: "Show Comma in AirDrop" });
+      const visible = main.getByRole("switch", { name: "Show Tilde in AirDrop" });
       await expect(visible).toBeChecked();
       await visible.press("Space");
       await expect(visible).not.toBeChecked();
-      // With the receiver gone, nearby devices no longer see Comma.
+      // With the receiver gone, nearby devices no longer see Tilde.
       await expect.poll(() => receiverPort(userDataDir)).toBeUndefined();
       expect(
         JSON.parse(await readFile(join(userDataDir, "app-preferences.json"), "utf8"))
@@ -198,7 +198,7 @@ test(
   "several files ride one sideways strip, each showing its own preview",
   { tag: "@mac" },
   async () => {
-    const { close, composer, main, send, userDataDir } = await launchReceivingComma();
+    const { close, composer, main, send, userDataDir } = await launchReceivingTilde();
     let sender: ReturnType<typeof spawn> | undefined;
     try {
       // Distinct paths: a batch never repeats a file.
@@ -213,13 +213,13 @@ test(
       );
       sender = send(photos);
 
-      const toast = main.locator('[data-testid^="comma-airdrop-"]');
+      const toast = main.locator('[data-testid^="tilde-airdrop-"]');
       await expect(toast.getByText("AirDrop from iPhone")).toBeVisible();
       const strip = toast.getByLabel("Files");
       await expect(strip.getByRole("listitem")).toHaveCount(8);
       await toast.getByRole("button", { name: "Accept" }).click();
 
-      await expect(toast.getByText("Added to “Comma”")).toBeVisible();
+      await expect(toast.getByText("Added to “Tilde”")).toBeVisible();
       // Every file decodes its own preview, not only the first few.
       const previews = strip.getByRole("img");
       await expect(previews).toHaveCount(8);

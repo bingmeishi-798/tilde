@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ExclamationTriangleIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ExclamationTriangleIcon } from "@tilde/ui/components/icons";
 
 /**
  * Why a widget is not showing. `load` means its content never arrived, so
@@ -20,27 +20,27 @@ export function WidgetFailureNotice({
   failure: WidgetFailure;
   onRetry: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const load = failure.kind === "load";
   return (
     <div
-      className="comma-chat-notice-card comma-chat-widget-failure"
+      className="tilde-chat-notice-card tilde-chat-widget-failure"
       data-reason={failure.reason}
       data-testid="dynamic-ui-failure"
       role="alert"
     >
-      <ExclamationTriangleIcon aria-hidden className="comma-chat-notice-card-icon" />
-      <div className="comma-chat-notice-card-content">
-        <span className="comma-chat-notice-card-copy">
+      <ExclamationTriangleIcon aria-hidden className="tilde-chat-notice-card-icon" />
+      <div className="tilde-chat-notice-card-content">
+        <span className="tilde-chat-notice-card-copy">
           {load ? messages.chat_ui_load_failed() : messages.chat_ui_display_failed()}
         </span>
-        <span className="comma-chat-notice-card-detail">
+        <span className="tilde-chat-notice-card-detail">
           {load
             ? messages.chat_ui_load_failed_detail()
             : messages.chat_ui_display_failed_detail()}
         </span>
       </div>
-      <button className="comma-chat-notice-card-action" onClick={onRetry} type="button">
+      <button className="tilde-chat-notice-card-action" onClick={onRetry} type="button">
         {messages.common_retry()}
       </button>
     </div>

@@ -24,7 +24,7 @@ For repeated or complex searches (transfers, stops), the community stdio MCP
 
 ## Buy tickets
 
-Use the Comma in-app browser on `https://kyfw.12306.cn/otn/resources/login.html`.
+Use the Tilde in-app browser on `https://kyfw.12306.cn/otn/resources/login.html`.
 - The user logs in (QR with the 铁路12306 app, or password and SMS code) and
   completes any face check.
 - Choose the train and seat, then real-name passengers from the account.

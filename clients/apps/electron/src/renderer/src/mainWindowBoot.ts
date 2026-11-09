@@ -1,7 +1,7 @@
-import logoAnimationMarkup from "virtual:comma-logo-animation-markup";
+import logoAnimationMarkup from "virtual:tilde-logo-animation-markup";
 import "./mainWindowBoot.css";
 
-const bootId = "comma-main-window-boot";
+const bootId = "tilde-main-window-boot";
 
 /**
  * No application imports: this is the main window's first paint. It shows the
@@ -10,11 +10,11 @@ const bootId = "comma-main-window-boot";
 export function showMainWindowBoot() {
   // Every window loads this document. Read the role from the preload global:
   // loading the bridge module here would delay the paint.
-  if (globalThis.commaNative?.self.role !== "main-window") return;
+  if (globalThis.tildeNative?.self.role !== "main-window") return;
 
   const boot = document.createElement("div");
   boot.id = bootId;
-  boot.className = "comma-main-window-boot";
+  boot.className = "tilde-main-window-boot";
   // Until the application applies its appearance, the window background
   // follows the system theme. Resolve the logo colour against the same theme.
   boot.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches

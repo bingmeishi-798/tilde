@@ -1,4 +1,4 @@
-import type { CoreClient } from "@comma/core-kernel/client";
+import type { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it, vi } from "vitest";
 import { MainChat } from "../modules/chat";
 

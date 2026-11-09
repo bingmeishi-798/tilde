@@ -159,6 +159,27 @@ defmodule SalixLlm.TranscribeTest do
     end
   end
 
+  describe "transcription_content/1" do
+    test "reads an audio-transcriptions JSON body" do
+      assert {:ok, "你好，安排明天的会。"} =
+               Transcribe.transcription_content(%{"text" => "  你好，安排明天的会。 "})
+
+      assert {:ok, "plain words"} =
+               Transcribe.transcription_content(~s({"text":"plain words"}))
+    end
+
+    test "an empty or unreadable body is an error, not an empty transcript" do
+      assert {:error, :asr_empty_transcript} =
+               Transcribe.transcription_content(%{"text" => "   "})
+
+      assert {:error, {:asr_invalid_response, _}} =
+               Transcribe.transcription_content(%{"error" => "no speech"})
+
+      assert {:error, {:asr_invalid_response, _}} =
+               Transcribe.transcription_content("not json")
+    end
+  end
+
   describe "transcribe/4 provider completion" do
     test "requires an explicit successful finish reason for plain JSON responses" do
       for finish_reason <- ["stop", "end_turn"] do

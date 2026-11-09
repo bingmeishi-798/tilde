@@ -155,7 +155,7 @@ function ConversationHistory({ messageCount }: { messageCount: number }) {
   const areaRef = useRef<HTMLDivElement | null>(null);
   const scrollToLatest = () => {
     const viewport = areaRef.current?.querySelector<HTMLElement>(
-      ".comma-scroll-area__viewport"
+      ".tilde-scroll-area__viewport"
     );
     if (viewport) viewport.scrollTop = viewport.scrollHeight;
   };
@@ -212,7 +212,7 @@ export const Conversation: Story = {
     const visibilityToggle = canvas.getByRole("button", {
       name: "Side Chat: shown",
     });
-    const sideChat = canvasElement.querySelector(".comma-side-chat-host");
+    const sideChat = canvasElement.querySelector(".tilde-side-chat-host");
 
     await userEvent.click(visibilityToggle);
     expect(sideChat).toHaveAttribute("data-story-visible", "false");
@@ -236,7 +236,7 @@ export const SignedOut: Story = {
                 Sign in
               </button>
             }
-            detail="Use the Comma main window to sign in. Side Chat will reconnect automatically."
+            detail="Use the Tilde main window to sign in. Side Chat will reconnect automatically."
             title="Sign in to use Side Chat"
           />
           <SideChatComposer
@@ -255,7 +255,7 @@ export const Connecting: Story = {
   render: (args) => (
     <DesktopCanvas backgroundMock={args.backgroundMock}>
       <SideChatPanel>
-        <SideChatStatus title="Connecting to Comma…" />
+        <SideChatStatus title="Connecting to Tilde…" />
       </SideChatPanel>
     </DesktopCanvas>
   ),

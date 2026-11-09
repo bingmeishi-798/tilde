@@ -1,4 +1,4 @@
-import type { KeepAwakeWhenLidClosedStatus } from "@comma/native-bridge";
+import type { KeepAwakeWhenLidClosedStatus } from "@tilde/native-bridge";
 import {
   sleepGuardPlistName,
   sleepGuardServiceName,
@@ -19,10 +19,10 @@ export class LidSleepGuardError extends Error {
 }
 
 /**
- * Keeps the Mac awake with the lid closed through Comma's privileged sleep
+ * Keeps the Mac awake with the lid closed through Tilde's privileged sleep
  * guard daemon (native/macos/SleepGuard). The daemon holds the kernel's
  * `SleepDisabled` flag only while this process stays connected, so a quit or
- * crash restores normal sleep without Comma's help.
+ * crash restores normal sleep without Tilde's help.
  */
 export class LidSleepGuard {
   readonly #addon: SleepGuardAddon | undefined;
@@ -50,7 +50,7 @@ export class LidSleepGuard {
 
   /**
    * Holds or releases the flag and resolves the daemon's status. Turning on
-   * registers a daemon Comma has not registered yet, but holds the flag only
+   * registers a daemon Tilde has not registered yet, but holds the flag only
    * after the user allows the daemon in Login Items. Until then it resolves
    * the status that Settings explains to the user. `atLaunch` resumes only an
    * approved daemon: it never registers one.

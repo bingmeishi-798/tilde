@@ -1,7 +1,7 @@
 defmodule SalixSignalProto.ReceiveTest do
   # The receive path of one envelope (CRS-05 §3, §4, §7; CRS-06 §9; CRS-07
   # §5.4, §6): a full sealed pre-key decryption from
-  # vectors/CRS-06/sealed-sender-v1-decrypt.json, and Comma-to-Comma envelopes
+  # vectors/CRS-06/sealed-sender-v1-decrypt.json, and Tilde-to-Tilde envelopes
   # for each outcome class.
   use SystemsClock.Case, async: true
 
@@ -126,7 +126,7 @@ defmodule SalixSignalProto.ReceiveTest do
     end
   end
 
-  describe "Comma-to-Comma envelopes" do
+  describe "Tilde-to-Tilde envelopes" do
     setup do
       alice = Party.new(device_id: 2)
       bob = Party.new()

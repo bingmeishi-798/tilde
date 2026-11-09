@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { isReducedMotionEnabled, motionDuration, motionEasing } from "../../tokens";
 import { ArrowLeftIcon, ArrowRightIcon } from "../icons";
 import {
@@ -38,7 +38,7 @@ interface FilmstripLayout {
   stageWidth: number;
 }
 
-/** Connected-filmstrip curves with Comma's product-tuned navigation duration. */
+/** Connected-filmstrip curves with Tilde's product-tuned navigation duration. */
 const NAVIGATION_EASING = "cubic-bezier(0.5, 0, 0, 1)";
 const RETARGET_EASING = "cubic-bezier(0.05, 0.7, 0.1, 1)";
 const REDUCED_MOTION_DURATION_MS = 150;
@@ -77,7 +77,7 @@ export const ChatPanelImageFilmstrip = ({
   index,
   onNavigate,
 }: ChatPanelImageFilmstripProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [ready, setReady] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const boundsRef = useRef<HTMLDivElement | null>(null);

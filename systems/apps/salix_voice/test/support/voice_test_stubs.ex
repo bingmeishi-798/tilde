@@ -79,7 +79,7 @@ defmodule SalixVoice.TestStubs do
          "group_id" => group_id,
          "billing_owner" => %{
            "billing_account_id" => "ba_voice",
-           "surface" => "comma",
+           "surface" => "tilde",
            "product_owner_type" => "workspace",
            "product_owner_id" => "ws_1"
          }

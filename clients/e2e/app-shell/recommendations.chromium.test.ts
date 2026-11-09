@@ -53,7 +53,7 @@ const reminderTranscript = [
 
 const app = useWebApp(
   (title) =>
-    title === "a proactive reminder reads as a Comma chat message with its source link"
+    title === "a proactive reminder reads as a Tilde chat message with its source link"
       ? { workspaceTranscript: reminderTranscript }
       : {},
   // The tests wait in the page for frames and animations to finish.
@@ -113,7 +113,7 @@ type RoutineDragFrame = {
 /** The text-list routines on the rail, in order, by the source each names. */
 const routineCardTitles = (page: Page) =>
   page
-    .locator('.comma-recommendation-card[data-template="text-list@1"]')
+    .locator('.tilde-recommendation-card[data-template="text-list@1"]')
     .evaluateAll((cards) => cards.map((card) => card.getAttribute("aria-label")));
 
 const readIconControlVisual = (control: Locator) =>
@@ -179,49 +179,49 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   await expect(page.getByText("Old mock briefing.")).toBeVisible();
   await expect(page.getByRole("group", { name: "Old mock card" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Next mock card" })).toBeVisible();
-  await expect(page.locator(".comma-recommendations-heading")).toHaveCSS(
+  await expect(page.locator(".tilde-recommendations-heading")).toHaveCSS(
     "padding-bottom",
     "0px"
   );
   const textCards = page.locator(
-    '.comma-recommendation-card[data-template="text-list@1"]'
+    '.tilde-recommendation-card[data-template="text-list@1"]'
   );
   await expect(textCards).toHaveCount(6);
   const firstCard = page.getByRole("group", { name: "Old mock card" });
   // Each row is a card of its own: the task, then its source.
-  const firstItem = firstCard.locator(".comma-recommendation-text-item").first();
+  const firstItem = firstCard.locator(".tilde-recommendation-text-item").first();
   await expect(firstItem).toHaveCSS("border-radius", "12px");
   await expect(firstItem).toHaveCSS("border-top-style", "solid");
   await expect(firstItem).toHaveCSS("padding-top", "12px");
-  await expect(firstItem.locator(".comma-recommendation-source-origin")).toHaveText(
+  await expect(firstItem.locator(".tilde-recommendation-source-origin")).toHaveText(
     "Old mock card"
   );
   await expect(
     firstItem.locator(
-      '.comma-recommendation-source-origin-mark svg[data-provider-logo="linear"]'
+      '.tilde-recommendation-source-origin-mark svg[data-provider-logo="linear"]'
     )
   ).toBeVisible();
   // The card shows the whole task; it wraps instead of truncating.
-  const itemContent = firstItem.locator(".comma-recommendation-text-item-content");
+  const itemContent = firstItem.locator(".tilde-recommendation-text-item-content");
   await expect(itemContent).toContainText(
-    "Prevent socket exhaustion recurrence and review COMMA-143 and COMMA-144"
+    "Prevent socket exhaustion recurrence and review TILDE-143 and TILDE-144"
   );
   await expect(itemContent.locator("p").first()).toHaveCSS("white-space", "normal");
 
   // The card is the press target, with no preview to hover first.
-  const liveHoverCard = page.locator(".comma-hover-card:not([data-exiting])");
+  const liveHoverCard = page.locator(".tilde-hover-card:not([data-exiting])");
   const rowAction = firstItem.getByRole("button", { name: "Review old mock issue" });
   await rowAction.hover({ position: { x: 8, y: 8 } });
   await testClock().advance(600);
   await expect(liveHoverCard).toHaveCount(0);
 
   // A chip with a preview of its own still owns its hover.
-  await firstItem.getByRole("button", { name: "COMMA-143" }).hover();
+  await firstItem.getByRole("button", { name: "TILDE-143" }).hover();
   await expect(liveHoverCard).toContainText(
-    "Linear · linear.app/comma/issue/COMMA-143"
+    "Linear · linear.app/tilde/issue/TILDE-143"
   );
-  await page.locator(".comma-home-chat").hover();
-  await expect(page.locator(".comma-hover-card")).toHaveCount(0);
+  await page.locator(".tilde-home-chat").hover();
+  await expect(page.locator(".tilde-hover-card")).toHaveCount(0);
   const refreshControl = page.getByRole("button", {
     exact: true,
     name: "Refresh",
@@ -230,13 +230,13 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     name: "Customize routines",
   });
   const toggleSidebar = page
-    .getByTestId("comma-window-bar")
+    .getByTestId("tilde-window-bar")
     .getByRole("button", { name: "New tab" });
   await expect(refreshControl).toBeVisible();
   await expect(refreshControl).toHaveAttribute("aria-label", "Refresh");
   await expect(refreshControl).not.toContainText("Refresh");
-  await expect(refreshControl.locator("[data-comma-icon]")).toBeVisible();
-  await expect(routinesTrigger.locator("[data-comma-icon]")).toBeVisible();
+  await expect(refreshControl.locator("[data-tilde-icon]")).toBeVisible();
+  await expect(routinesTrigger.locator("[data-tilde-icon]")).toBeVisible();
   await expect(toggleSidebar).toBeVisible();
 
   // The Routines controls share the Chat Sidebar toggle's look and footprint
@@ -280,7 +280,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     ).toEqual(toggleSidebarHoverVisual);
   }
   await routinesTrigger.hover();
-  await page.locator(".comma-home-chat").hover();
+  await page.locator(".tilde-home-chat").hover();
   await testClock().advance(300);
   await expect(routinesTrigger).toBeFocused();
   const triggerBoundsBeforePress = await routinesTrigger.boundingBox();
@@ -332,7 +332,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     name: "Team follow-ups",
   });
   const customProviderImage = customProviderRow.locator(
-    '.comma-recommendation-card-logo img[src="https://assets.comma.test/custom-crm.svg"]'
+    '.tilde-recommendation-card-logo img[src="https://assets.tilde.test/custom-crm.svg"]'
   );
   await expect(customProviderImage).toBeVisible();
   expect(
@@ -341,7 +341,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     )
   ).toBe(false);
   await page.evaluate(() => {
-    Object.defineProperty(window, "commaNativeImageDragStarts", {
+    Object.defineProperty(window, "tildeNativeImageDragStarts", {
       configurable: true,
       value: 0,
       writable: true,
@@ -350,8 +350,8 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
       "dragstart",
       () => {
         (
-          window as typeof window & { commaNativeImageDragStarts: number }
-        ).commaNativeImageDragStarts += 1;
+          window as typeof window & { tildeNativeImageDragStarts: number }
+        ).tildeNativeImageDragStarts += 1;
       },
       { capture: true, once: true }
     );
@@ -372,18 +372,18 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   expect(
     await page.evaluate(
       () =>
-        (window as typeof window & { commaNativeImageDragStarts: number })
-          .commaNativeImageDragStarts
+        (window as typeof window & { tildeNativeImageDragStarts: number })
+          .tildeNativeImageDragStarts
     )
   ).toBe(0);
-  await expect(page.locator("html")).not.toHaveAttribute("data-comma-routine-dragging");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tilde-routine-dragging");
   const firstRoutineRow = routinesDialog.getByRole("row", {
     name: "Old mock card",
   });
   await expect(firstRoutineRow).toHaveCSS("height", "32px");
   await expect(firstRoutineRow).toHaveCSS("cursor", "default");
   const firstDragHandleBounds = await firstRoutineRow
-    .locator(".comma-routines-card-drag-hit-area")
+    .locator(".tilde-routines-card-drag-hit-area")
     .boundingBox();
   expect(firstDragHandleBounds).not.toBeNull();
   const dragHandleHitTarget = await page.evaluate(
@@ -391,8 +391,8 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
       const target = document.elementFromPoint(x, y);
       return {
         cursor: target ? getComputedStyle(target).cursor : null,
-        isDragHitArea: target?.matches(".comma-routines-card-drag-hit-area") ?? false,
-        isRoutineRow: Boolean(target?.closest(".comma-routines-card-row")),
+        isDragHitArea: target?.matches(".tilde-routines-card-drag-hit-area") ?? false,
+        isRoutineRow: Boolean(target?.closest(".tilde-routines-card-row")),
       };
     },
     {
@@ -405,7 +405,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     isDragHitArea: true,
     isRoutineRow: true,
   });
-  const firstRoutineTitle = firstRoutineRow.locator(".comma-routines-card-title");
+  const firstRoutineTitle = firstRoutineRow.locator(".tilde-routines-card-title");
   const firstRoutineTitleBounds = await firstRoutineTitle.boundingBox();
   expect(firstRoutineTitleBounds).not.toBeNull();
   expect(
@@ -431,7 +431,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   await expect(firstVisibilityTrigger).toHaveCSS("width", "108px");
   const initialVisibilityBounds = await firstVisibilityTrigger.boundingBox();
   expect(initialVisibilityBounds).not.toBeNull();
-  const actionsMenu = routinesDialog.locator(".comma-routines-panel-actions");
+  const actionsMenu = routinesDialog.locator(".tilde-routines-panel-actions");
   await expect(actionsMenu).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(actionsMenu.getByRole("menuitem", { name: "Refresh" })).toHaveCount(0);
   const settingsActionItem = actionsMenu.getByRole("menuitem", {
@@ -475,7 +475,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   );
   expect(Math.abs(settingsLabelBox!.x - firstRowContentLeft)).toBeLessThan(0.5);
   const dividerInsets = await actionsMenu.evaluate((element) => {
-    const panel = element.closest(".comma-routines-panel")!;
+    const panel = element.closest(".tilde-routines-panel")!;
     const panelRect = panel.getBoundingClientRect();
     const panelStyle = getComputedStyle(panel);
     const rect = element.getBoundingClientRect();
@@ -692,14 +692,14 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   expect(nextRowBox).not.toBeNull();
   await page.evaluate(() => {
     const dragWindow = window as typeof window & {
-      commaRoutineDragEvidence?: RoutineDragEvidence;
+      tildeRoutineDragEvidence?: RoutineDragEvidence;
     };
-    dragWindow.commaRoutineDragEvidence = { nativeDragImageCalls: 0 };
+    dragWindow.tildeRoutineDragEvidence = { nativeDragImageCalls: 0 };
     const originalAnimate = Element.prototype.animate;
     Element.prototype.animate = function animateRoutineLayout(keyframes, options) {
-      if (this instanceof HTMLElement && this.matches(".comma-routines-card-row")) {
+      if (this instanceof HTMLElement && this.matches(".tilde-routines-card-row")) {
         const frames = Array.isArray(keyframes) ? keyframes : [];
-        const current = dragWindow.commaRoutineDragEvidence;
+        const current = dragWindow.tildeRoutineDragEvidence;
         if (current) {
           current.layoutAnimation = {
             duration:
@@ -716,14 +716,14 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     };
     const originalSetDragImage = DataTransfer.prototype.setDragImage;
     DataTransfer.prototype.setDragImage = function setRoutineDragImage(element, x, y) {
-      dragWindow.commaRoutineDragEvidence!.nativeDragImageCalls += 1;
+      dragWindow.tildeRoutineDragEvidence!.nativeDragImageCalls += 1;
       originalSetDragImage.call(this, element, x, y);
     };
   });
   const routineHoverVisualBefore = await oldRoutineRow.evaluate((row) => ({
     backgroundColor: getComputedStyle(row).backgroundColor,
     handleColor: getComputedStyle(
-      row.querySelector<HTMLElement>(".comma-routines-card-drag-handle")!
+      row.querySelector<HTMLElement>(".tilde-routines-card-drag-handle")!
     ).color,
   }));
   await page.mouse.move(
@@ -735,7 +735,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
-    const handle = row.querySelector<HTMLElement>(".comma-routines-card-drag-handle");
+    const handle = row.querySelector<HTMLElement>(".tilde-routines-card-drag-handle");
     await Promise.all(
       [...row.getAnimations(), ...(handle?.getAnimations() ?? [])].map(
         (animation) => animation.finished
@@ -745,13 +745,13 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   const routineHoverVisualAfter = await oldRoutineRow.evaluate((row) => ({
     backgroundColor: getComputedStyle(row).backgroundColor,
     handleColor: getComputedStyle(
-      row.querySelector<HTMLElement>(".comma-routines-card-drag-handle")!
+      row.querySelector<HTMLElement>(".tilde-routines-card-drag-handle")!
     ).color,
   }));
   expect(routineHoverVisualAfter).toEqual(routineHoverVisualBefore);
   expect(routineHoverVisualAfter.backgroundColor).toBe("rgba(0, 0, 0, 0)");
   const oldDragHitAreaBox = await oldRoutineRow
-    .locator(".comma-routines-card-drag-hit-area")
+    .locator(".tilde-routines-card-drag-hit-area")
     .boundingBox();
   expect(oldDragHitAreaBox).not.toBeNull();
   expect(
@@ -769,7 +769,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     oldDragHitAreaBox!.x + oldDragHitAreaBox!.width / 2,
     oldDragHitAreaBox!.y + oldDragHitAreaBox!.height / 2 + 2
   );
-  await expect(page.locator("html")).not.toHaveAttribute("data-comma-routine-dragging");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tilde-routine-dragging");
   await expect(oldRoutineRow).not.toHaveAttribute("data-pointer-dragging");
   await page.mouse.move(
     oldDragHitAreaBox!.x + oldDragHitAreaBox!.width / 2,
@@ -777,7 +777,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     { steps: 4 }
   );
   await expect(page.locator("html")).toHaveAttribute(
-    "data-comma-routine-dragging",
+    "data-tilde-routine-dragging",
     "true"
   );
   await expect(oldRoutineRow).toHaveAttribute("data-pointer-dragging", "true");
@@ -815,7 +815,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   );
   await expect(oldRoutineRow).toHaveCSS("scale", "none");
   await expect(oldRoutineRow).not.toHaveCSS("transform", "none");
-  await expect(oldRoutineRow.locator(".comma-routines-card-title")).toHaveCSS(
+  await expect(oldRoutineRow.locator(".tilde-routines-card-title")).toHaveCSS(
     "opacity",
     "1"
   );
@@ -841,7 +841,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
       row.getAnimations().map((animation) => animation.finished.catch(() => undefined))
     )
   );
-  await expect(routinesDialog.locator(".comma-routines-card-title")).toHaveText([
+  await expect(routinesDialog.locator(".tilde-routines-card-title")).toHaveText([
     "Old mock card",
     "Next mock card",
     ...additionalMockCardTitles,
@@ -858,30 +858,30 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     () =>
       (
         window as typeof window & {
-          commaRoutineDragEvidence?: RoutineDragEvidence;
+          tildeRoutineDragEvidence?: RoutineDragEvidence;
         }
-      ).commaRoutineDragEvidence
+      ).tildeRoutineDragEvidence
   );
   expect(dragEvidenceBeforeDrop?.nativeDragImageCalls).toBe(0);
   await page.evaluate(() => {
     const dragWindow = window as typeof window & {
-      commaRoutineDragRecordingComplete?: boolean;
-      commaRoutineDragFrames?: RoutineDragFrame[];
+      tildeRoutineDragRecordingComplete?: boolean;
+      tildeRoutineDragFrames?: RoutineDragFrame[];
     };
-    dragWindow.commaRoutineDragRecordingComplete = false;
-    dragWindow.commaRoutineDragFrames = [];
+    dragWindow.tildeRoutineDragRecordingComplete = false;
+    dragWindow.tildeRoutineDragFrames = [];
     const stopAt = performance.now() + 500;
 
     const recordFrame = () => {
       const rows = Array.from(
-        document.querySelectorAll<HTMLElement>(".comma-routines-card-row")
+        document.querySelectorAll<HTMLElement>(".tilde-routines-card-row")
       );
       const rowFrames = rows.map((row) => ({
         title:
-          row.querySelector(".comma-routines-card-title")?.textContent?.trim() ?? "",
+          row.querySelector(".tilde-routines-card-title")?.textContent?.trim() ?? "",
         top: row.getBoundingClientRect().top,
       }));
-      dragWindow.commaRoutineDragFrames?.push({
+      dragWindow.tildeRoutineDragFrames?.push({
         hasTransformAnimation: rows.some((row) =>
           row.getAnimations().some((animation) => {
             const effect = animation.effect;
@@ -901,15 +901,15 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
         tops: Object.fromEntries(rowFrames.map(({ title, top }) => [title, top])),
       });
       if (performance.now() < stopAt) requestAnimationFrame(recordFrame);
-      else dragWindow.commaRoutineDragRecordingComplete = true;
+      else dragWindow.tildeRoutineDragRecordingComplete = true;
     };
     requestAnimationFrame(recordFrame);
   });
   await page.mouse.up();
-  await expect(page.locator("html")).not.toHaveAttribute("data-comma-routine-dragging");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tilde-routine-dragging");
   await expect(oldRoutineRow).not.toHaveAttribute("data-pointer-dragging");
   await expect(nextRoutineRow).not.toHaveAttribute("data-routine-drag-shift");
-  await expect(oldRoutineRow.locator(".comma-routines-card-title")).toHaveCSS(
+  await expect(oldRoutineRow.locator(".tilde-routines-card-title")).toHaveCSS(
     "opacity",
     "1"
   );
@@ -928,9 +928,9 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
         () =>
           (
             window as typeof window & {
-              commaRoutineDragRecordingComplete?: boolean;
+              tildeRoutineDragRecordingComplete?: boolean;
             }
-          ).commaRoutineDragRecordingComplete ?? false
+          ).tildeRoutineDragRecordingComplete ?? false
       ),
     (value) => expect(value).toBe(true)
   );
@@ -938,17 +938,17 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     () =>
       (
         window as typeof window & {
-          commaRoutineDragEvidence?: RoutineDragEvidence;
+          tildeRoutineDragEvidence?: RoutineDragEvidence;
         }
-      ).commaRoutineDragEvidence
+      ).tildeRoutineDragEvidence
   );
   const dragFrames = await page.evaluate(
     () =>
       (
         window as typeof window & {
-          commaRoutineDragFrames?: RoutineDragFrame[];
+          tildeRoutineDragFrames?: RoutineDragFrame[];
         }
-      ).commaRoutineDragFrames ?? []
+      ).tildeRoutineDragFrames ?? []
   );
   expect(dragEvidence).toMatchObject({
     layoutAnimation: {
@@ -985,7 +985,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   expect(Math.abs(settledOldCardTop! - nextRowBox!.y)).toBeLessThan(1);
 
   const reorderedOldHitArea = oldRoutineRow.locator(
-    ".comma-routines-card-drag-hit-area"
+    ".tilde-routines-card-drag-hit-area"
   );
   const reorderedOldHitAreaBox = await reorderedOldHitArea.boundingBox();
   expect(reorderedOldHitAreaBox).not.toBeNull();
@@ -1004,13 +1004,13 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await expect(routinesDialog).toBeVisible();
-  await expect(page.locator("html")).not.toHaveAttribute("data-comma-routine-dragging");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tilde-routine-dragging");
   await expect(oldRoutineRow).not.toHaveAttribute("data-pointer-dragging");
   await expect(nextRoutineRow).not.toHaveAttribute("data-routine-drag-shift");
   await testClock().advance(350);
   await expect(oldRoutineRow).toHaveCSS("transform", "none");
   await expect(nextRoutineRow).toHaveCSS("transform", "none");
-  await expect(routinesDialog.locator(".comma-routines-card-title")).toHaveText([
+  await expect(routinesDialog.locator(".tilde-routines-card-title")).toHaveText([
     "Next mock card",
     "Old mock card",
     ...additionalMockCardTitles,
@@ -1020,7 +1020,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   // unclamped translation extends the scroll viewport's scrollable overflow
   // and the edge auto-scroll chases it into an ever-growing blank region.
   const routineScrollViewport = routinesDialog.locator(
-    ".comma-routines-card-scroll .comma-scroll-area__viewport"
+    ".tilde-routines-card-scroll .tilde-scroll-area__viewport"
   );
   const panelBoxBeforeOverdrag = await routinesDialog.boundingBox();
   const lastRoutineRow = routinesDialog.getByRole("row", {
@@ -1028,7 +1028,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   });
   const lastRowBoxBeforeOverdrag = await lastRoutineRow.boundingBox();
   const overdragHitAreaBox = await nextRoutineRow
-    .locator(".comma-routines-card-drag-hit-area")
+    .locator(".tilde-routines-card-drag-hit-area")
     .boundingBox();
   expect(panelBoxBeforeOverdrag).not.toBeNull();
   expect(lastRowBoxBeforeOverdrag).not.toBeNull();
@@ -1069,7 +1069,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   await expect(routinesDialog).toBeVisible();
   await expect(nextRoutineRow).not.toHaveAttribute("data-pointer-dragging");
   await testClock().advance(350);
-  await expect(routinesDialog.locator(".comma-routines-card-title")).toHaveText([
+  await expect(routinesDialog.locator(".tilde-routines-card-title")).toHaveText([
     "Next mock card",
     "Old mock card",
     ...additionalMockCardTitles,
@@ -1082,7 +1082,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   await page.keyboard.press("Enter");
   await expect(oldRoutineRow).toHaveAttribute("data-dragging", "true");
   await expect(page.locator("html")).toHaveAttribute(
-    "data-comma-routine-dragging",
+    "data-tilde-routine-dragging",
     "true"
   );
   await page.evaluate(
@@ -1090,7 +1090,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   );
   await page.keyboard.press("Escape");
   await expect(oldRoutineRow).not.toHaveAttribute("data-dragging");
-  await expect(page.locator("html")).not.toHaveAttribute("data-comma-routine-dragging");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tilde-routine-dragging");
   await expect(routinesDialog).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -1106,7 +1106,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   );
   const constrainedPanel = await routinesDialog.evaluate((panel) => {
     const scrollViewport = panel.querySelector<HTMLElement>(
-      ".comma-routines-card-scroll .comma-scroll-area__viewport"
+      ".tilde-routines-card-scroll .tilde-scroll-area__viewport"
     );
     const settingsItem = panel.querySelector<HTMLElement>(
       '[role="menuitem"][data-key="settings"]'
@@ -1136,7 +1136,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
   );
   await expect(settingsAction).toBeVisible();
   const constrainedScrollViewport = routinesDialog.locator(
-    ".comma-routines-card-scroll .comma-scroll-area__viewport"
+    ".tilde-routines-card-scroll .tilde-scroll-area__viewport"
   );
   await constrainedScrollViewport.evaluate((viewport) => {
     viewport.scrollTop = 0;
@@ -1146,7 +1146,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
     name: "Next mock card",
   });
   const constrainedDragHandle = constrainedFirstRow.locator(
-    ".comma-routines-card-drag-hit-area"
+    ".tilde-routines-card-drag-hit-area"
   );
   const constrainedDragHandleBox = await constrainedDragHandle.boundingBox();
   const constrainedViewportBox = await constrainedScrollViewport.boundingBox();
@@ -1187,7 +1187,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
       return rect ? rect.top + rect.height / 2 : null;
     }, selector);
   const routinesHeadingCentre = await headingCentreY(
-    ".comma-recommendations-heading h2"
+    ".tilde-recommendations-heading h2"
   );
   const tasksHeadingCentre = await headingCentreY(
     '[data-testid="home-tasks-section"] header h2'
@@ -1198,7 +1198,7 @@ test("a rejected real refresh replaces stale mock recommendations with canonical
 
   await expect(refreshControl).toBeDisabled();
   await routinesTrigger.focus();
-  await page.locator(".comma-home-chat").hover();
+  await page.locator(".tilde-home-chat").hover();
   await settleIconControlVisual(refreshControl);
   const disabledRefreshVisual = await readIconControlVisual(refreshControl);
   expect(disabledRefreshVisual.backgroundColor).toBe("rgba(0, 0, 0, 0)");
@@ -1215,7 +1215,7 @@ test("exhausted Routine credits show one actionable toast and a new refusal show
   await app.open(page);
   const notice = page.getByTestId("out-of-credits");
   await expect(notice).toHaveCount(1);
-  await expect(notice).toContainText("Out of Comma credits");
+  await expect(notice).toContainText("Out of Tilde credits");
   await notice.getByRole("button", { name: "Dismiss notification" }).click();
   await expect(notice).toHaveCount(0);
 
@@ -1252,7 +1252,7 @@ test("failed generation and unreadable refresh retain the briefing until an auth
   await expect(page.getByText("Old mock card", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   // The failed refresh keeps the previous briefing without a notice.
-  await expect(page.locator(".comma-recommendations")).toHaveAttribute(
+  await expect(page.locator(".tilde-recommendations")).toHaveAttribute(
     "data-state",
     "stale"
   );
@@ -1295,9 +1295,9 @@ test("the app language is an account setting that every device follows", async (
   // Another device with a stale local choice follows the account.
   await page.evaluate(() => {
     localStorage.setItem(
-      "comma.client-settings",
+      "tilde.client-settings",
       JSON.stringify({
-        ...JSON.parse(localStorage.getItem("comma.client-settings") ?? "{}"),
+        ...JSON.parse(localStorage.getItem("tilde.client-settings") ?? "{}"),
         localePreference: "en",
       })
     );
@@ -1316,14 +1316,14 @@ test("Routines settings turn the owner's proactive messages off for the active w
 }) => {
   await app.stub().call("setRecommendations", { name: "proactive" });
   await page.addInitScript(() => {
-    localStorage.setItem("comma.activeWorkspaceId", "ws-active");
+    localStorage.setItem("tilde.activeWorkspaceId", "ws-active");
   });
 
   await app.open(page, "/#/settings?category=recommendations");
   // The window hands its stored selection to the core, which then reads that workspace's setting.
   await eventually(
     async () => (await calls()).proactiveReads,
-    (value) => expect(value).toContain("/v1/comma/groups/grp-active/proactive")
+    (value) => expect(value).toContain("/v1/tilde/groups/grp-active/proactive")
   );
   const proactiveSwitch = page.getByRole("switch", { name: "Proactive messages" });
   await expect(proactiveSwitch).toBeChecked();
@@ -1331,7 +1331,7 @@ test("Routines settings turn the owner's proactive messages off for the active w
 
   await proactiveSwitch
     .locator("xpath=ancestor::label")
-    .locator(".comma-toggle")
+    .locator(".tilde-toggle")
     .click();
   await expect(proactiveSwitch).not.toBeChecked();
   await eventually(
@@ -1339,7 +1339,7 @@ test("Routines settings turn the owner's proactive messages off for the active w
     (value) =>
       expect(value).toEqual([
         {
-          path: "/v1/comma/groups/grp-active/proactive",
+          path: "/v1/tilde/groups/grp-active/proactive",
           body: { enabled: false, request_id: expect.any(String) },
         },
       ])
@@ -1347,7 +1347,7 @@ test("Routines settings turn the owner's proactive messages off for the active w
 
   // Proactive messages judge the member's own items.
   const memberSwitch = page.getByRole("switch", { name: "Only matters involving me" });
-  await memberSwitch.locator("xpath=ancestor::label").locator(".comma-toggle").click();
+  await memberSwitch.locator("xpath=ancestor::label").locator(".tilde-toggle").click();
   await expect(proactiveSwitch).toBeDisabled();
   await expect(
     page.getByText("Turn on Only matters involving me to use proactive messages.")
@@ -1396,13 +1396,13 @@ test("opening the Chat Sidebar from an inline link keeps the content frame ancho
   // Samples the content frame for ~400ms and reports any horizontal drift.
   const watchContentFrame = () =>
     page.evaluate(() => {
-      const content = document.querySelector<HTMLElement>(".comma-content")!;
-      const outlet = document.querySelector<HTMLElement>(".comma-route-outlet")!;
+      const content = document.querySelector<HTMLElement>(".tilde-content")!;
+      const outlet = document.querySelector<HTMLElement>(".tilde-route-outlet")!;
       const startLeft = Math.round(outlet.getBoundingClientRect().left);
       const maxScrollLeft = { value: 0 };
       const outletLefts = new Set<number>([startLeft]);
       const start = performance.now();
-      (window as unknown as { commaFrameWatch?: Promise<unknown> }).commaFrameWatch =
+      (window as unknown as { tildeFrameWatch?: Promise<unknown> }).tildeFrameWatch =
         new Promise<{ maxScrollLeft: number; outletLefts: number[] }>((resolve) => {
           const tick = () => {
             maxScrollLeft.value = Math.max(maxScrollLeft.value, content.scrollLeft);
@@ -1421,7 +1421,7 @@ test("opening the Chat Sidebar from an inline link keeps the content frame ancho
     });
   const readContentFrame = () =>
     page.evaluate(
-      () => (window as unknown as { commaFrameWatch: Promise<unknown> }).commaFrameWatch
+      () => (window as unknown as { tildeFrameWatch: Promise<unknown> }).tildeFrameWatch
     );
 
   await page.setViewportSize({ width: 1600, height: 900 });
@@ -1431,17 +1431,17 @@ test("opening the Chat Sidebar from an inline link keeps the content frame ancho
 
   await app.open(page);
   await expect(page.getByRole("heading", { name: greetingHeading })).toBeVisible();
-  const chatSidebar = page.locator(".comma-content > .comma-chat-sidebar");
+  const chatSidebar = page.locator(".tilde-content > .tilde-chat-sidebar");
   await expect(chatSidebar).toHaveAttribute("data-open", "false");
   const outletLeft = await page
-    .locator(".comma-route-outlet")
+    .locator(".tilde-route-outlet")
     .evaluate((element) => Math.round(element.getBoundingClientRect().left));
 
   // Opening from the inline link must not scroll the clipped content frame
   // while the sidebar width is still animating.
   await watchContentFrame();
   await page
-    .locator(".comma-recommendation-inline-source", { hasText: "Launch approval" })
+    .locator(".tilde-recommendation-inline-source", { hasText: "Launch approval" })
     .click();
   await expect(chatSidebar).toHaveAttribute("data-open", "true");
   await expect(page.getByRole("tab", { name: /mail\.google\.com/ })).toBeVisible();
@@ -1453,20 +1453,20 @@ test("opening the Chat Sidebar from an inline link keeps the content frame ancho
   // The close affordance stays inside its tab even though the shell lifts
   // header controls with an unlayered `position: relative` rule.
   const browserTabItem = page.locator(
-    '.comma-right-sidebar-tab-item[data-closable="true"]'
+    '.tilde-right-sidebar-tab-item[data-closable="true"]'
   );
   await browserTabItem.hover();
   const closeGeometry = await browserTabItem.evaluate((item) => {
-    const tab = item.querySelector(".comma-right-sidebar-tab")!.getBoundingClientRect();
+    const tab = item.querySelector(".tilde-right-sidebar-tab")!.getBoundingClientRect();
     const close = item
-      .querySelector(".comma-right-sidebar-tab-close")!
+      .querySelector(".tilde-right-sidebar-tab-close")!
       .getBoundingClientRect();
     return {
       inside:
         close.top >= tab.top - 0.5 &&
         close.bottom <= tab.bottom + 0.5 &&
         close.right <= tab.right + 0.5,
-      position: getComputedStyle(item.querySelector(".comma-right-sidebar-tab-close")!)
+      position: getComputedStyle(item.querySelector(".tilde-right-sidebar-tab-close")!)
         .position,
     };
   });
@@ -1478,7 +1478,7 @@ test("opening the Chat Sidebar from an inline link keeps the content frame ancho
   await eventually(
     () =>
       page
-        .locator(".comma-route-outlet")
+        .locator(".tilde-route-outlet")
         .evaluate((element) => Math.round(element.getBoundingClientRect().width)),
     (value) => expect(value).toBeGreaterThan(1200)
   );
@@ -1535,14 +1535,14 @@ test("dragging the Chat Sidebar squeezes the Home chat, then reflows Tasks and G
       // oxlint-disable-next-line unicorn/consistent-function-scoping -- Playwright serializes this browser callback without outer functions.
       const query = (selector: string) =>
         document.querySelector<HTMLElement>(selector)!;
-      const layout = query(".comma-home-layout");
+      const layout = query(".tilde-home-layout");
       const columns = getComputedStyle(layout)
         .gridTemplateColumns.split(" ")
         .map((value) => Math.round(Number.parseFloat(value)));
       // oxlint-disable-next-line unicorn/consistent-function-scoping -- Playwright serializes this browser callback without outer functions.
       const rail = (element: HTMLElement) => {
         const style = getComputedStyle(element);
-        const surface = element.querySelector<HTMLElement>(".comma-home-rail-surface")!;
+        const surface = element.querySelector<HTMLElement>(".tilde-home-rail-surface")!;
         return {
           folded: element.dataset.folded,
           // Unfolded rails reflow — the surface is the rail's own width and
@@ -1554,16 +1554,16 @@ test("dragging the Chat Sidebar squeezes the Home chat, then reflows Tasks and G
         };
       };
       return {
-        chat: Math.round(query(".comma-home-chat").getBoundingClientRect().width),
+        chat: Math.round(query(".tilde-home-chat").getBoundingClientRect().width),
         columns,
-        greet: rail(query(".comma-home-greet-rail")),
+        greet: rail(query(".tilde-home-greet-rail")),
         home: Math.round(
-          query('.comma-chat-route[data-variant="home"]').getBoundingClientRect().width
+          query('.tilde-chat-route[data-variant="home"]').getBoundingClientRect().width
         ),
         sidebar: Math.round(
-          query(".comma-content > .comma-chat-sidebar").getBoundingClientRect().width
+          query(".tilde-content > .tilde-chat-sidebar").getBoundingClientRect().width
         ),
-        tasks: rail(query(".comma-home-tasks-rail")),
+        tasks: rail(query(".tilde-home-tasks-rail")),
       };
     });
   // `release: false` keeps the pointer down so the caller can assert the
@@ -1574,7 +1574,7 @@ test("dragging the Chat Sidebar squeezes the Home chat, then reflows Tasks and G
     steps: number,
     { release = true }: { release?: boolean } = {}
   ) => {
-    const handle = page.locator(".comma-chat-sidebar-resize-handle");
+    const handle = page.locator(".tilde-chat-sidebar-resize-handle");
     const box = (await handle.boundingBox())!;
     const startX = box.x + box.width / 2;
     const y = box.y + 200;
@@ -1596,9 +1596,9 @@ test("dragging the Chat Sidebar squeezes the Home chat, then reflows Tasks and G
   await app.open(page);
   await expect(page.getByRole("heading", { name: greetingHeading })).toBeVisible();
   await page
-    .locator(".comma-recommendation-inline-source", { hasText: "Launch approval" })
+    .locator(".tilde-recommendation-inline-source", { hasText: "Launch approval" })
     .click();
-  const chatSidebar = page.locator(".comma-content > .comma-chat-sidebar");
+  const chatSidebar = page.locator(".tilde-content > .tilde-chat-sidebar");
   await expect(chatSidebar).toHaveAttribute("data-open", "true");
   await eventually(
     async () => (await readLayout()).sidebar,
@@ -1609,7 +1609,7 @@ test("dragging the Chat Sidebar squeezes the Home chat, then reflows Tasks and G
   await eventually(
     () =>
       chatSidebar
-        .locator(":scope > .comma-chat-sidebar-surface")
+        .locator(":scope > .tilde-chat-sidebar-surface")
         .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m41),
     (value) => expect(value).toBe(0)
   );
@@ -1660,7 +1660,7 @@ test("a source-only routine shows its task, quoted context and source on its car
   const sourceDetail =
     "Original request: <@U123|Alex> please test <https://example.com/fix|the transport fix>. <https://example.com/spec|Spec> https://example.com/logs <script>not executable</script> <javascript:alert(1)|unsafe>\n• Reconnect\n• Resend\n• Reorder\n• Report\n• Retry";
   const sourceLink = {
-    href: "https://comma.slack.com/archives/C123/p123",
+    href: "https://tilde.slack.com/archives/C123/p123",
     label:
       "Please verify reconnect behavior after the transport change and report whether conversations lose messages.",
     sourceId: source.connectionId,
@@ -1668,7 +1668,7 @@ test("a source-only routine shows its task, quoted context and source on its car
     taskPrompt: "Verify reconnect behavior.",
   };
   sourceOnly.action = {
-    type: "send_to_comma",
+    type: "send_to_tilde",
     label: "Use prompt",
     prompt: sourceLink.taskPrompt,
     requiresConfirmation: true,
@@ -1707,7 +1707,7 @@ test("a source-only routine shows its task, quoted context and source on its car
                     },
                   ],
                   action: {
-                    type: "send_to_comma",
+                    type: "send_to_tilde",
                     label: "Use prompt",
                     requiresConfirmation: true,
                     promptId: "s1r1",
@@ -1727,21 +1727,21 @@ test("a source-only routine shows its task, quoted context and source on its car
   await page.getByRole("heading", { name: greetingHeading }).click();
   // The row's card shows what its hover card used to: the task its prompt
   // names, the quoted source words, then the source.
-  const row = page.locator(".comma-recommendation-text-item", {
-    has: page.locator(".comma-recommendation-source-detail"),
+  const row = page.locator(".tilde-recommendation-text-item", {
+    has: page.locator(".tilde-recommendation-source-detail"),
   });
   await expect(row).toHaveCount(1);
-  await expect(row.locator(".comma-recommendation-inline-link")).toHaveCount(0);
-  const objective = row.locator(".comma-recommendation-task-objective");
+  await expect(row.locator(".tilde-recommendation-inline-link")).toHaveCount(0);
+  const objective = row.locator(".tilde-recommendation-task-objective");
   await expect(objective).toHaveText("Verify reconnect behavior.");
-  const detail = row.locator(".comma-recommendation-source-detail");
+  const detail = row.locator(".tilde-recommendation-source-detail");
   await expect(detail).toBeVisible();
-  await expect(row.locator(".comma-recommendation-source-origin")).toHaveText(
+  await expect(row.locator(".tilde-recommendation-source-origin")).toHaveText(
     "Old mock card"
   );
   await expect(
     detail.getByRole("link", { name: "@Alex", exact: true })
-  ).toHaveAttribute("data-recommendation-href", "https://comma.slack.com/team/U123");
+  ).toHaveAttribute("data-recommendation-href", "https://tilde.slack.com/team/U123");
   await expect(
     detail.getByRole("link", { name: "the transport fix", exact: true })
   ).toHaveCount(1);
@@ -1763,7 +1763,7 @@ test("a source-only routine shows its task, quoted context and source on its car
     })
   ).toBe(true);
   // Source lines and list items wrap inside the four-line preview.
-  await expect(detail.locator(".comma-recommendation-source-line")).toHaveCount(6);
+  await expect(detail.locator(".tilde-recommendation-source-line")).toHaveCount(6);
   const clamp = await detail.evaluate((node) => ({
     height: node.clientHeight,
     line: parseFloat(getComputedStyle(node).lineHeight),
@@ -1775,7 +1775,7 @@ test("a source-only routine shows its task, quoted context and source on its car
   const promptBox = await objective.boundingBox();
   // The task leads; the quoted context under it is its evidence.
   expect(promptBox!.y).toBeLessThan(contextBox!.y);
-  await expect(page.locator(".comma-recommendation-source-detail script")).toHaveCount(
+  await expect(page.locator(".tilde-recommendation-source-detail script")).toHaveCount(
     0
   );
   // The dismiss control shows only while the pointer is over its card.
@@ -1784,7 +1784,7 @@ test("a source-only routine shows its task, quoted context and source on its car
   // Nothing opens on a hover any more: the card already shows it all.
   await row.hover({ position: { x: 8, y: 8 } });
   await testClock().advance(600);
-  await expect(page.locator(".comma-hover-card")).toHaveCount(0);
+  await expect(page.locator(".tilde-hover-card")).toHaveCount(0);
   await expect(dismiss).toHaveCSS("opacity", "1");
   // It sits in the card's top-trailing corner.
   const rowBox = await row.boundingBox();
@@ -1799,9 +1799,9 @@ test("a source-only routine shows its task, quoted context and source on its car
   await row
     .getByRole("button", { name: "Use prompt" })
     .click({ position: { x: 8, y: 8 } });
-  // The member asks Comma for help with the task, staged above the prompt as
+  // The member asks Tilde for help with the task, staged above the prompt as
   // one tile. The quoted context stays on the card.
-  const home = page.locator('.comma-chat-route[data-variant="home"]');
+  const home = page.locator('.tilde-chat-route[data-variant="home"]');
   const snippet = home.locator('[data-slot="snippet-attachment"]');
   await expect(snippet).toContainText("Help me verify reconnect behavior.");
   await expect(snippet).not.toContainText(sourceLink.href);
@@ -1818,14 +1818,14 @@ test("a source-only routine shows its task, quoted context and source on its car
 
   // Sending it shows the request as a file card, whose hover holds the source
   // URL, and opens that source item in the browser sidebar.
-  const chatSidebar = page.locator(".comma-content > .comma-chat-sidebar");
+  const chatSidebar = page.locator(".tilde-content > .tilde-chat-sidebar");
   await expect(chatSidebar).toHaveAttribute("data-open", "false");
   await home.getByRole("button", { name: "Send" }).click();
   await expect(snippet).toHaveCount(0);
   const sent = home.locator('[data-testid^="chat-attached-text-"]');
   await expect(sent).toContainText("Help me verify reconnect behavior.");
   await expect(chatSidebar).toHaveAttribute("data-open", "true");
-  await expect(page.getByRole("tab", { name: /comma\.slack\.com/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /tilde\.slack\.com/ })).toBeVisible();
   await sent.hover();
   await expect(page.getByRole("tooltip")).toContainText(sourceLink.href);
 });
@@ -1836,7 +1836,7 @@ test("a Routine prompt shown in the text field continues the focused draft", asy
   const envelope = structuredClone(oldMockEnvelope);
   // A source prompt keeps its URL in its own paragraph.
   const sourcePrompt =
-    "Help me review COMMA-143\n\nhttps://linear.app/comma/issue/COMMA-143";
+    "Help me review TILDE-143\n\nhttps://linear.app/tilde/issue/TILDE-143";
   envelope.snapshot.cards[0]!.items[0]!.action.prompt = sourcePrompt;
   await app.stub().call("setRecommendations", { name: "fixed", envelope: envelope });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -1852,7 +1852,7 @@ test("a Routine prompt shown in the text field continues the focused draft", asy
 
   await page.getByRole("button", { name: "Review next mock issue" }).click();
   await showInTextField();
-  await expect(composer).toHaveText("Review COMMA-NEXT");
+  await expect(composer).toHaveText("Review TILDE-NEXT");
   await expect(composer).toBeFocused();
 
   // A prompt after an earlier draft starts its own paragraph, and typing
@@ -1860,13 +1860,13 @@ test("a Routine prompt shown in the text field continues the focused draft", asy
   const oldRow = page.getByRole("button", { name: "Review old mock issue" });
   await oldRow.click({ position: { x: 8, y: 18 } });
   await showInTextField();
-  await expect(composer).toHaveText(`Review COMMA-NEXT\n\n${sourcePrompt}`);
+  await expect(composer).toHaveText(`Review TILDE-NEXT\n\n${sourcePrompt}`);
   await expect(composer).toBeFocused();
   await page.keyboard.type(" ok");
-  await expect(composer).toHaveText(`Review COMMA-NEXT\n\n${sourcePrompt} ok`);
+  await expect(composer).toHaveText(`Review TILDE-NEXT\n\n${sourcePrompt} ok`);
 });
 
-test("a proactive reminder reads as a Comma chat message with its source link", async ({
+test("a proactive reminder reads as a Tilde chat message with its source link", async ({
   page,
 }) => {
   const url = reminderUrl;

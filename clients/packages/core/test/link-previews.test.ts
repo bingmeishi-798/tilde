@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { LinkPreviewValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,8 +12,8 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const path = "/v1/comma/workspaces/wsp_1/recommendations/link-preview";
-const href = "https://github.com/AFK-surf/Comma/pull/845";
+const path = "/v1/tilde/workspaces/wsp_1/recommendations/link-preview";
+const href = "https://github.com/AFK-surf/Tilde/pull/845";
 const preview = {
   additions: 1,
   author: null,
@@ -22,7 +22,7 @@ const preview = {
   href,
   kind: "github_pull_request",
   number: 845,
-  repository: "AFK-surf/Comma",
+  repository: "AFK-surf/Tilde",
   state: "open",
   title: "PR",
   updatedAt: null,
@@ -106,7 +106,7 @@ describe("a link's preview", () => {
     await t.time.pass(10);
     expect(t.api.seen("GET", path)).toHaveLength(2);
 
-    const unavailable = "https://github.com/AFK-surf/Comma/pull/847";
+    const unavailable = "https://github.com/AFK-surf/Tilde/pull/847";
     t.api.on("GET", path, json(503, { error: "workspace_unavailable" }));
     t.watch(card(unavailable));
     await t.time.pass(10);
@@ -117,7 +117,7 @@ describe("a link's preview", () => {
       2
     );
 
-    const other = "https://github.com/AFK-surf/Comma/pull/846";
+    const other = "https://github.com/AFK-surf/Tilde/pull/846";
     t.api.on("GET", path, json(404, { error: "not_found" }));
     const missing = t.watch(card(other));
     await t.time.pass(10);

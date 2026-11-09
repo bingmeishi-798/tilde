@@ -4,11 +4,11 @@ defmodule SalixStore.DriveBindings do
   the Synchronicity org, network and space its agents reach as `/drive`, and
   the org API key they reach it with.
 
-  `source` says who wrote the row: `"comma"` for a binding Comma's Workspace
+  `source` says who wrote the row: `"tilde"` for a binding Tilde's Workspace
   convergence minted, `"manual"` for one an operator entered in the Salix
   dashboard. `base_url` is optional: a blank one means the deployment's
   Drive setting (`SalixStore.DriveSettings`) applies. `retired_key_ids` are
-  earlier Comma-minted keys whose revocation is not confirmed yet.
+  earlier Tilde-minted keys whose revocation is not confirmed yet.
 
   The api_key is stored as the other provider credentials in this store are
   (`SalixStore.ComposioSettings`, `SalixStore.OAuthProviderApps`): in the
@@ -19,7 +19,7 @@ defmodule SalixStore.DriveBindings do
 
   alias SalixStore.Repo
 
-  @sources ~w(comma manual)
+  @sources ~w(tilde manual)
 
   @doc "The values `source` may take."
   @spec sources() :: [String.t()]

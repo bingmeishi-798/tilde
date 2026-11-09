@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import type { AudioCaptureRecording } from "@comma/native-bridge";
-import type { RecordingTranscript } from "@comma/core/contract";
+import type { AudioCaptureRecording } from "@tilde/native-bridge";
+import type { RecordingTranscript } from "@tilde/core/contract";
 import type { DriveRecordingStore, RecordingDriveTarget } from "./drive-recordings";
 
 /** The client core's transcription (`recordings.transcribe`): the audio's transcript, or why there is none. */

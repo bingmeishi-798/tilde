@@ -12,7 +12,7 @@ partners. The MCP cannot place orders. Salix uses the web site.
 ## Browser
 
 Booking.com shows a JavaScript challenge to datacenter clients. Try the cloud
-browser; if a challenge repeats, use the Comma in-app browser.
+browser; if a challenge repeats, use the Tilde in-app browser.
 1. Search at `https://www.booking.com` with destination, check-in, check-out,
    rooms, and guests.
 2. Filter by price, review score, free cancellation, and location. Compare

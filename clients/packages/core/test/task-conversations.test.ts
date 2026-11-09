@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskConversationValue } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const path = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const path = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const conversation = (text: string, status = "running") => ({
   group_id: "grp_1",
   id: "cnv_1",
@@ -149,7 +149,7 @@ describe("a task's conversation preview", () => {
 
   it("keeps the 24 most recently shown, and reads an older one again", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/groups/grp_1/conversations/*", (request) =>
+    t.api.on("GET", "/v1/tilde/groups/grp_1/conversations/*", (request) =>
       json(200, { ...conversation("text"), id: request.path.split("/")[6] })
     );
     const show = (id: string) => ({

@@ -11,7 +11,7 @@ defmodule SalixMeet.RouterSummary do
 
   def enabled?(state) do
     not is_nil(SystemsRuntime.get_env(:salix_meet, :router_summary_mod)) and
-      state["status"] == "done" and state["provider"] in ["slack", "feishu", "lark", "comma"]
+      state["status"] == "done" and state["provider"] in ["slack", "feishu", "lark", "tilde"]
   end
 
   def source_fingerprint(state) do

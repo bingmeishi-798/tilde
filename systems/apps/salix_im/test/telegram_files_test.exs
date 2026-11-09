@@ -155,7 +155,7 @@ defmodule SalixIM.TelegramFilesTest do
     connect = %{
       "provider" => "telegram",
       "status" => "connected",
-      "managed_by" => "comma_product",
+      "managed_by" => "tilde_product",
       "managed_peer_id" => "42",
       "bot_token" => "private-token"
     }

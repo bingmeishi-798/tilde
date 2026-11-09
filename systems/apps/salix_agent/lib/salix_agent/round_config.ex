@@ -307,7 +307,7 @@ defmodule SalixAgent.RoundConfig do
       normalize_runtime_kind(attrs["runtime_kind"] || attrs[:runtime_kind] || :internal)
 
     recommendation_policy =
-      if runtime_config[:purpose] == "comma_recommendation", do: :restricted, else: :ordinary
+      if runtime_config[:purpose] == "tilde_recommendation", do: :restricted, else: :ordinary
 
     guest_policy = SalixAgent.GuestPolicy.policy_for_purpose(runtime_config[:purpose])
 

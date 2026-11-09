@@ -1,13 +1,13 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import { useId, useLayoutEffect, useRef } from "react";
-import { CommaProductMark } from "../CommaProductMark";
+import { TildeProductMark } from "../TildeProductMark";
 import { withRouterNameSpacing } from "../router-identity/routerNameSpacing";
 import { playPartsEnter } from "./onboardingMotion";
 
 /**
  * The closing page, on the deepest light, once the light that swept up the
- * screen has passed: the Comma mark, the assistant ready by the name it goes
+ * screen has passed: the Tilde mark, the assistant ready by the name it goes
  * by, and the one way on, into the chat. Its parts arrive one after another;
  * Start chatting has the focus, so Return or Space starts.
  */
@@ -23,7 +23,7 @@ export function OnboardingWelcome({
   onStart: () => void;
   reducedMotion: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const titleId = useId();
   const bodyId = useId();
   const pageRef = useRef<HTMLElement>(null);
@@ -39,26 +39,26 @@ export function OnboardingWelcome({
       reducedMotion
     );
     page
-      .querySelector<HTMLElement>(".comma-onboarding-welcome__start")
+      .querySelector<HTMLElement>(".tilde-onboarding-welcome__start")
       ?.focus({ preventScroll: true });
   }, [reducedMotion]);
 
   return (
     <section
       aria-labelledby={titleId}
-      className="comma-onboarding-welcome"
+      className="tilde-onboarding-welcome"
       data-leaving={leaving || undefined}
       ref={pageRef}
     >
       <span
         aria-hidden="true"
-        className="comma-onboarding-welcome__mark"
+        className="tilde-onboarding-welcome__mark"
         data-onboarding-part=""
       >
-        <CommaProductMark viewBox="2 2 16 16" />
+        <TildeProductMark viewBox="2 2 16 16" />
       </span>
       <h1
-        className="comma-onboarding-welcome__title"
+        className="tilde-onboarding-welcome__title"
         data-onboarding-part=""
         id={titleId}
       >
@@ -66,14 +66,14 @@ export function OnboardingWelcome({
           messages.onboarding_welcome_title({ name: assistantName })
         )}
       </h1>
-      <p className="comma-onboarding-welcome__body" data-onboarding-part="" id={bodyId}>
+      <p className="tilde-onboarding-welcome__body" data-onboarding-part="" id={bodyId}>
         {messages.onboarding_welcome_body()}
       </p>
-      <span className="comma-onboarding-welcome__action" data-onboarding-part="">
+      <span className="tilde-onboarding-welcome__action" data-onboarding-part="">
         {/* The focus lands here: the page's words are read with it. */}
         <Button
           aria-describedby={`${titleId} ${bodyId}`}
-          className="comma-onboarding-pill comma-onboarding-welcome__start"
+          className="tilde-onboarding-pill tilde-onboarding-welcome__start"
           hierarchy="secondary-gray"
           onPress={onStart}
           size="lg"

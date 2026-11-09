@@ -1,6 +1,6 @@
-import { CoreClient, CoreProvider } from "@comma/core-client";
-import type { LinkPreview } from "@comma/core/contract";
-import type { RecommendationEnvelope } from "@comma/recommendation-contract";
+import { CoreClient, CoreProvider } from "@tilde/core-client";
+import type { LinkPreview } from "@tilde/core/contract";
+import type { RecommendationEnvelope } from "@tilde/recommendation-contract";
 import { useState, type ReactNode } from "react";
 
 /**

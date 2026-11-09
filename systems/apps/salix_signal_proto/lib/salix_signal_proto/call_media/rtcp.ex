@@ -2,14 +2,14 @@ defmodule SalixSignalProto.CallMedia.Rtcp do
   @moduledoc """
   RTCP reports for an audio-only peer (CRS-13 section 10; RFC 3550 section 6).
 
-  Comma sends one compound packet per report interval: a sender report (SR)
+  Tilde sends one compound packet per report interval: a sender report (SR)
   when it sent audio since the previous report, else a receiver report (RR),
   followed by an SDES chunk with the fixed CNAME. The report block describes
   the peer's audio stream.
 
   `ReceiveStats` state tracks what a report block needs (RFC 3550 appendix
   A.3 and A.8). `parse/1` reads the packet types of a compound packet and the
-  NTP time of a peer's sender report; Comma ignores all video feedback.
+  NTP time of a peer's sender report; Tilde ignores all video feedback.
   """
 
   import Bitwise

@@ -14,7 +14,7 @@ defmodule SalixStore.ProviderCredentialsCutover do
   fail-closed end to end; a record whose body does not round-trip to its
   physical key aborts the cutover rather than importing under a different
   identity. Readiness (`SalixStore.ProviderCredentialsReadiness` via
-  `Comma.PodLifecycle.ready(:salix)`) keeps a pod out of service until the marker
+  `Tilde.PodLifecycle.ready(:salix)`) keeps a pod out of service until the marker
   exists; the OAuth app credentials migrate later under their own marker.
   """
 

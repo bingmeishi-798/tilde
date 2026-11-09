@@ -1,10 +1,10 @@
 defmodule SalixSignalProto.GroupCallOracleTest do
-  # Level 2 differential tests for CRS-14 sections 6.2, 8.1 and 8.2: Comma's
+  # Level 2 differential tests for CRS-14 sections 6.2, 8.1 and 8.2: Tilde's
   # SFU key derivation and frame encryption against the oracle's X25519
   # agreement and standard primitives (HKDF-SHA256, AES-256-CTR,
   # HMAC-SHA256) on the same random inputs. The IV, MAC input, truncation and
   # frame layout are the CRS-14 rules; only the primitive steps are oracle
-  # evidence. Run with `--include signal_oracle` and COMMA_SIGNAL_ORACLE set.
+  # evidence. Run with `--include signal_oracle` and TILDE_SIGNAL_ORACLE set.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 

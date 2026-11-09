@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_notification_authorization",
+      "target_name": "tilde_notification_authorization",
       "sources": ["src/notification_authorization.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

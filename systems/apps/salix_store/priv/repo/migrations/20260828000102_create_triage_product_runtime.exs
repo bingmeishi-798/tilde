@@ -50,7 +50,7 @@ defmodule SalixStore.Repo.Migrations.CreateTriageProductRuntime do
           'target', 'product_identity', 'communication', 'context_candidates',
           'delegations', 'target_cutoff', 'settled_at'
         ] AND
-        payload ->> 'schema' = 'comma.triage-product-obligation.v1' AND
+        payload ->> 'schema' = 'tilde.triage-product-obligation.v1' AND
         payload ->> 'obligation_id' = obligation_id AND
         payload ->> 'run_id' = run_id AND
         btrim(payload ->> 'namespace') <> '' AND

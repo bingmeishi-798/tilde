@@ -7,7 +7,7 @@ final class PermissionFlowLayoutTests: XCTestCase {
     @MainActor
     func testSettingsFocusDoesNotChangePanelHeight() {
         let controller = PermissionFlowController(configuration: .init(
-            requiredAppURLs: [URL(fileURLWithPath: "/Applications/Comma Computer Use.app")],
+            requiredAppURLs: [URL(fileURLWithPath: "/Applications/Tilde Computer Use.app")],
             promptForAccessibilityTrust: false
         ))
         controller.guidanceSteps = [(pane: .accessibility, granted: true), (pane: .screenRecording, granted: false)]

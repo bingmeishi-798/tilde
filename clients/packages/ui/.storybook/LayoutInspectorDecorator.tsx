@@ -1,4 +1,4 @@
-import { LayoutInspector } from "@comma/layout-inspector";
+import { LayoutInspector } from "@tilde/layout-inspector";
 import type { Decorator } from "@storybook/react-vite";
 
 export const LayoutInspectorDecorator: Decorator = (Story, { globals }) => (

@@ -1,8 +1,8 @@
 // An Agent's question card in a window's view (`chatView`): drawn from its `question` block, answered with one
 // message in the person's words, and closed by whatever the person says next.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatQuestionPart } from "@comma/chat-contract";
+import type { ChatQuestionPart } from "@tilde/chat-contract";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
   FakeHost,
@@ -12,8 +12,8 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
-const files = "/v1/comma/groups/grp_1/files";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
+const files = "/v1/tilde/groups/grp_1/files";
 const file = (name: string) => ({
   name,
   size: 3,
@@ -96,7 +96,7 @@ function setup() {
   const host = new FakeHost();
   host.api
     .onStream(events)
-    .onStream("/v1/comma/groups/grp_1/conversations/events")
+    .onStream("/v1/tilde/groups/grp_1/conversations/events")
     .on("GET", base, detail([asked]));
   const core = startTestCore(host);
   core.observeSession(signedIn());

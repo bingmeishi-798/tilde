@@ -74,14 +74,14 @@ function mergedSystemBody(context, user = "hello") {
       {
         role: "system",
         content: [
-          "You are the local Comma development agent.",
+          "You are the local Tilde development agent.",
           "",
           "Tool instructions and runtime policy.",
           "",
           "Inbound message source:",
           context.trim(),
           "",
-          "This is a direct Comma user chat.",
+          "This is a direct Tilde user chat.",
         ].join("\n"),
       },
       { role: "user", content: user },
@@ -199,7 +199,7 @@ function runtimeCompletion(call, result) {
   ];
 }
 
-describe("Comma local deterministic LLM", () => {
+describe("Tilde local deterministic LLM", () => {
   beforeEach(() => resetMockState());
 
   it("keeps duplicate-toolkit account card ids stable", () => {
@@ -224,7 +224,7 @@ describe("Comma local deterministic LLM", () => {
 
     const sourceRead = decide(request);
     assert.equal(sourceRead.kind, "tool");
-    assert.equal(sourceRead.args.tool, "mcp.github.comma_local_search");
+    assert.equal(sourceRead.args.tool, "mcp.github.tilde_local_search");
     assert.equal(sourceRead.args.params.source, "github");
 
     const sourceResult = {
@@ -239,7 +239,7 @@ describe("Comma local deterministic LLM", () => {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://github.com/AFK-surf/Comma/pull/845",
+                  href: "https://github.com/AFK-surf/Tilde/pull/845",
                   label: "PR #845",
                 },
               },
@@ -285,7 +285,7 @@ describe("Comma local deterministic LLM", () => {
       {
         kind: "inline-link",
         link: {
-          href: "https://github.com/AFK-surf/Comma/pull/845",
+          href: "https://github.com/AFK-surf/Tilde/pull/845",
           label: "PR #845",
           sourceId: "github-account",
         },
@@ -306,7 +306,7 @@ describe("Comma local deterministic LLM", () => {
       "The pull request was merged today. Summarize the changes from PR #845.",
     );
     assert.deepEqual(publish.args.params.snapshot.cards[0].items[0].action, {
-      type: "send_to_comma",
+      type: "send_to_tilde",
       label: "Review PR #845",
       prompt:
         "The pull request was merged today. Summarize the changes from PR #845.",
@@ -317,7 +317,7 @@ describe("Comma local deterministic LLM", () => {
       {
         kind: "inline-link",
         link: {
-          href: "https://github.com/AFK-surf/Comma/pull/845",
+          href: "https://github.com/AFK-surf/Tilde/pull/845",
           label: "PR #845",
           sourceId: "github-account",
         },
@@ -366,15 +366,15 @@ describe("Comma local deterministic LLM", () => {
       data: {
         items: [
           {
-            id: "comma-143",
-            title: "Review COMMA-143",
-            prompt: "Review COMMA-143",
+            id: "tilde-143",
+            title: "Review TILDE-143",
+            prompt: "Review TILDE-143",
             parts: [
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://linear.app/comma/issue/COMMA-143",
-                  label: "COMMA-143",
+                  href: "https://linear.app/tilde/issue/TILDE-143",
+                  label: "TILDE-143",
                 },
               },
             ],
@@ -534,9 +534,9 @@ describe("Comma local deterministic LLM", () => {
               issues: {
                 nodes: [
                   {
-                    identifier: "COMMA-143",
+                    identifier: "TILDE-143",
                     title: "Fix onboarding crash on first launch",
-                    url: "https://linear.app/comma/issue/COMMA-143",
+                    url: "https://linear.app/tilde/issue/TILDE-143",
                     state: { name: "In Review" },
                   },
                 ],
@@ -553,8 +553,8 @@ describe("Comma local deterministic LLM", () => {
     assert.deepEqual(
       publish.args.params.snapshot.cards[0].items[0].parts[1].link,
       {
-        href: "https://linear.app/comma/issue/COMMA-143",
-        label: "COMMA-143",
+        href: "https://linear.app/tilde/issue/TILDE-143",
+        label: "TILDE-143",
         sourceId: "ca_linear",
       },
     );
@@ -562,7 +562,7 @@ describe("Comma local deterministic LLM", () => {
 
   it("links provider-faithful server-collected facts through each record's own URL", () => {
     const permalink =
-      "https://comma-local.slack.com/archives/C01234567/p1786900000000200";
+      "https://tilde-local.slack.com/archives/C01234567/p1786900000000200";
     const run = { id: "run-facts", generation: 5, sourceRevision: 9 };
     const facts = [
       {
@@ -594,7 +594,7 @@ describe("Comma local deterministic LLM", () => {
             {
               messageId: "198f2ab4c7d3e011",
               subject: "Launch approval needed",
-              sender: "Dana Wu <dana@comma.test>",
+              sender: "Dana Wu <dana@tilde.test>",
               messageText: "Could you confirm today?",
               webUrl: "https://mail.google.com/mail/#all/198f2ab4c7d3e011",
             },
@@ -640,10 +640,10 @@ describe("Comma local deterministic LLM", () => {
 
     const sources = [
       ["feishu", "https://example.feishu.cn/messenger/thread/launch-planning"],
-      ["linear", "https://linear.app/comma/issue/COMMA-143"],
+      ["linear", "https://linear.app/tilde/issue/TILDE-143"],
       [
         "notion",
-        "https://www.notion.so/comma/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
+        "https://www.notion.so/tilde/Q3-plan-4b8e7d0d9f1a4ed89d6ba8d11080a812",
       ],
     ];
 
@@ -652,7 +652,7 @@ describe("Comma local deterministic LLM", () => {
       assert.equal(decision.kind, "tool");
       assert.equal(
         decision.args.tool,
-        `mcp.${expectedAlias}.comma_local_search`,
+        `mcp.${expectedAlias}.tilde_local_search`,
       );
       assert.equal(decision.args.params.source, expectedAlias);
       messages.push({
@@ -781,7 +781,7 @@ describe("Comma local deterministic LLM", () => {
               tool: {
                 enum: [
                   "help",
-                  "mcp.notion.comma_local_search",
+                  "mcp.notion.tilde_local_search",
                   "recommendation.publish",
                 ],
               },
@@ -794,7 +794,7 @@ describe("Comma local deterministic LLM", () => {
     const sourceRead = decide(request);
 
     assert.equal(sourceRead.kind, "tool");
-    assert.equal(sourceRead.args.tool, "mcp.notion.comma_local_search");
+    assert.equal(sourceRead.args.tool, "mcp.notion.tilde_local_search");
   });
 
   const internalChatContext = (fromActorType) => `
@@ -849,7 +849,7 @@ connect_id=imc1_local_telegram
 chat_id=42001003
 message_id=101
 </system-reminder>
-Telegram message from comma_local_alice in 42001003:
+Telegram message from tilde_local_alice in 42001003:
 LOCAL_CHAT_OK`,
       },
     ];
@@ -860,7 +860,7 @@ LOCAL_CHAT_OK`,
     assert.deepEqual(reply.args.params, {
       connect_id: "imc1_local_telegram",
       chat_id: "42001003",
-      text: "LOCAL_CHAT_OK：Comma → Salix → Group Router 本地链路已响应。",
+      text: "LOCAL_CHAT_OK：Tilde → Salix → Group Router 本地链路已响应。",
     });
 
     const completed = decide({
@@ -1084,7 +1084,7 @@ Inbound message source:
     });
   });
 
-  it("lists unfiltered internal Comma resources through the canonical operation", () => {
+  it("lists unfiltered internal Tilde resources through the canonical operation", () => {
     const context = `
 - conversation_id: cnv1_0000000000000000001
 - conversation_kind: user_chat
@@ -1442,7 +1442,7 @@ Inbound message source:
 
   it("serves the normalized /v1 endpoint with ordered OpenAI SSE deltas", async () => {
     const directory = await mkdtemp(
-      path.join(tmpdir(), "comma-local-llm-mock-test-"),
+      path.join(tmpdir(), "tilde-local-llm-mock-test-"),
     );
     const intervalMs = 40;
     const server = createMockServer({
@@ -1532,7 +1532,7 @@ Inbound message source:
 
   it("settles non-streaming fallback text with one standalone end_turn", async () => {
     const directory = await mkdtemp(
-      path.join(tmpdir(), "comma-local-llm-mock-test-"),
+      path.join(tmpdir(), "tilde-local-llm-mock-test-"),
     );
     const server = createMockServer({
       logPath: path.join(directory, "requests.jsonl"),

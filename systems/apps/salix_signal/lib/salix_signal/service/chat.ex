@@ -19,7 +19,7 @@ defmodule SalixSignal.Service.Chat do
   The process answers only pushed envelopes, through `ack/3`. It sends
   nothing for `PUT /api/v1/queue/empty`, for a server request without a
   request id, or for any other server request, as deployed clients do
-  (CRS-01 section 10.1, Comma decision 3). Frames that do not parse, and
+  (CRS-01 section 10.1, Tilde decision 3). Frames that do not parse, and
   responses without a request id, are dropped and the socket stays open
   (CRS-01 section 7.1). A response that breaks the client rules of CRS-01
   section 7.3.1 fails its request with `{:error, :invalid_response}`.
@@ -504,7 +504,7 @@ defmodule SalixSignal.Service.Chat do
   defp handle_server_request(%{credentials: nil} = state, _request), do: state
 
   # Only pushed envelopes are answered, later, through ack/3 (CRS-01
-  # section 10.1, Comma decision 3).
+  # section 10.1, Tilde decision 3).
   defp handle_server_request(state, request) do
     case Frame.server_event(request) do
       {:incoming_message, envelope, delivered_ms} ->

@@ -20,7 +20,7 @@ defmodule SalixAgent.QueuePressure do
 
   Which queue items count mirrors the kernel's `human_source_wakeable_queue_item?`
   (`VerifiedKernel.Session.Query.StateCore`): a wakeable `user_message` whose
-  trusted origin is an external provider, an internal Comma user, or that carries
+  trusted origin is an external provider, an internal Tilde user, or that carries
   an external reply obligation. Runtime notifications and no-wake context never
   count, so a Router waiting on its own Workers sees nothing.
   """

@@ -117,9 +117,9 @@ defmodule SalixEnv.DeviceInstall do
          "run_mode" => "background_until_reboot",
          "registration_expires_at" => credential["registration_expires_at"],
          "verification_path" => "connection-check.txt",
-         "verification_content" => "COMMA_CONNECTOR_READ_OK",
+         "verification_content" => "TILDE_CONNECTOR_READ_OK",
          "instructions" =>
-           "Give command unchanged to the user to run on the target computer. The script asks for local consent before installing and registering. Retain device_id. Use device.get and its exact environment_id, then copy verification_path through Connector to vfs and compare verification_content with fs.read_file. Online status alone does not pass verification. Reuse this command after an uncertain result. First registration must occur before registration_expires_at. After registration, that deadline does not disconnect the device. Explain in the user's language that Connector starts read-only, survives closing this terminal, and runs until reboot. The computer belongs to the Workspace member who asked for this command: they allow operations on it in Comma Settings > Devices, from any of their clients. No SSH or Drive setup is required."
+           "Give command unchanged to the user to run on the target computer. The script asks for local consent before installing and registering. Retain device_id. Use device.get and its exact environment_id, then copy verification_path through Connector to vfs and compare verification_content with fs.read_file. Online status alone does not pass verification. Reuse this command after an uncertain result. First registration must occur before registration_expires_at. After registration, that deadline does not disconnect the device. Explain in the user's language that Connector starts read-only, survives closing this terminal, and runs until reboot. The computer belongs to the Workspace member who asked for this command: they allow operations on it in Tilde Settings > Devices, from any of their clients. No SSH or Drive setup is required."
        }, credential}
     end
   end
@@ -209,7 +209,7 @@ defmodule SalixEnv.DeviceInstall do
     else
       {:error, :unauthorized} ->
         {:error, :unauthorized,
-         failure("This install command is invalid or has expired. Ask Comma for a new one.")}
+         failure("This install command is invalid or has expired. Ask Tilde for a new one.")}
 
       {:error, _} ->
         {:error, :unavailable,
@@ -228,26 +228,26 @@ defmodule SalixEnv.DeviceInstall do
     {
     set -eu
     umask 077
-    printf '%s\\n' #{shell_quote("Connect this computer to Comma Group #{credential["group_id"]} at #{credential["server"]}.")}
+    printf '%s\\n' #{shell_quote("Connect this computer to Tilde Group #{credential["group_id"]} at #{credential["server"]}.")}
     printf '%s\\n' 'Access starts read-only. Connector runs in the background until reboot. No startup service will be installed.'
     printf '%s' 'Type yes to install and connect: ' >/dev/tty
-    IFS= read -r comma_consent </dev/tty
-    [ "$comma_consent" = yes ] || { echo 'Installation canceled.'; exit 1; }
-    #{ConnectorInstall.artifact_exports(Map.new(artifacts, fn {platform, source} -> {platform, %{"COMMA_CONNECTOR_SOURCE" => source}} end))}
-    state="${HOME:?HOME is required}/.comma/devices/"#{shell_quote(credential["device_id"])}
+    IFS= read -r tilde_consent </dev/tty
+    [ "$tilde_consent" = yes ] || { echo 'Installation canceled.'; exit 1; }
+    #{ConnectorInstall.artifact_exports(Map.new(artifacts, fn {platform, source} -> {platform, %{"TILDE_CONNECTOR_SOURCE" => source}} end))}
+    state="${HOME:?HOME is required}/.tilde/devices/"#{shell_quote(credential["device_id"])}
     mkdir -p "$state"
     download=$(mktemp "$state/.download.XXXXXX")
     trap 'rm -f "$download"' 0
-    curl -fsSL --connect-timeout 10 --max-time 90 "$COMMA_CONNECTOR_SOURCE" -o "$download"
+    curl -fsSL --connect-timeout 10 --max-time 90 "$TILDE_CONNECTOR_SOURCE" -o "$download"
     chmod 700 "$download"
     mv -f "$download" "$state/salix-connect"
-    printf '%s\\n' 'COMMA_CONNECTOR_READ_OK' >"$state/connection-check.txt"
+    printf '%s\\n' 'TILDE_CONNECTOR_READ_OK' >"$state/connection-check.txt"
     export SALIX_CONNECTOR_TOKEN=#{shell_quote(credential["token"])}
     trap '' HUP
     nohup "$state/salix-connect" --device --scope local_file_read \\
       --server #{shell_quote(credential["server"])} --name #{shell_quote(credential["name"])} \\
       --root "$state" --reconnect </dev/null >>"$state/connector.log" 2>&1 &
-    echo "Connector startup requested. Verify the connection-check.txt file through Comma. You can close this terminal."
+    echo "Connector startup requested. Verify the connection-check.txt file through Tilde. You can close this terminal."
     }
     """
   end

@@ -3,9 +3,9 @@ import type {
   NativeStateBridge,
   NativeTransportStatus,
   SurfaceList,
-} from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { render, screen, within } from "@comma/test-utils/render";
+} from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { render, screen, within } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { RuntimeWorkbenchRoute } from "../RuntimeWorkbenchRoute";
 
@@ -135,7 +135,7 @@ describe("RuntimeWorkbenchRoute", () => {
         total: 3,
       },
       events: {
-        channels: ["comma:surfaces:changed", "comma:notch:event"],
+        channels: ["tilde:surfaces:changed", "tilde:notch:event"],
         total: 2,
       },
       messagePort: {
@@ -170,8 +170,8 @@ describe("RuntimeWorkbenchRoute", () => {
     });
     // Rows come straight from transport.events.channels — both registered
     // channels appear and neither is fabricated as active/planned.
-    expect(within(matrix).getByText("comma:notch:event")).toBeInTheDocument();
-    expect(within(matrix).getByText("comma:surfaces:changed")).toBeInTheDocument();
+    expect(within(matrix).getByText("tilde:notch:event")).toBeInTheDocument();
+    expect(within(matrix).getByText("tilde:surfaces:changed")).toBeInTheDocument();
     expect(within(matrix).getAllByText("registered")).toHaveLength(2);
     expect(within(matrix).queryByText("planned")).toBeNull();
     expect(within(matrix).queryByText("active")).toBeNull();

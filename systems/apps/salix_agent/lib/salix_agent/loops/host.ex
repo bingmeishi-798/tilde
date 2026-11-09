@@ -682,7 +682,7 @@ defmodule SalixAgent.Loops.Host do
         "spinfoam restarted more than #{@max_restarts_per_hour} times in an hour; background loops are unavailable on this node until an operator intervenes"
       )
 
-      CommaLog.log("loop_host_unavailable", %{restarts: length(restarts)})
+      TildeLog.log("loop_host_unavailable", %{restarts: length(restarts)})
       %{state | restarts: restarts, available: false, reason: :restart_budget_exhausted}
     else
       attempt = state.spawn_attempt
@@ -752,7 +752,7 @@ defmodule SalixAgent.Loops.Host do
   end
 
   defp handle_message(%{"method" => "sf.log", "params" => params}, state) do
-    CommaLog.log("loop_guest_log", %{params: params})
+    TildeLog.log("loop_guest_log", %{params: params})
     state
   end
 

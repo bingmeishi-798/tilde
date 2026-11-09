@@ -9,7 +9,7 @@
 namespace {
 
 // Matches the renderer leaf's menu bound. Launch Services performs the
-// association lookup; Comma never searches the user's Applications directories.
+// association lookup; Tilde never searches the user's Applications directories.
 constexpr NSUInteger kMaximumApplications = 32;
 
 struct Application {
@@ -189,7 +189,7 @@ napi_value ListApplications(napi_env env, napi_callback_info info) {
     return promise;
   }
   napi_value resource_name = nullptr;
-  if (!String(env, "comma_file_applications", &resource_name) ||
+  if (!String(env, "tilde_file_applications", &resource_name) ||
       napi_create_async_work(env, nullptr, resource_name, ExecuteQuery, CompleteQuery,
                              query, &query->work) != napi_ok) {
     ResolveNull(env, query->deferred);
@@ -244,7 +244,7 @@ napi_value OpenFile(napi_env env, napi_callback_info info) {
     return promise;
   }
   napi_value resource_name = nullptr;
-  if (!String(env, "comma_open_file_application", &resource_name) ||
+  if (!String(env, "tilde_open_file_application", &resource_name) ||
       napi_create_threadsafe_function(
           env, nullptr, nullptr, resource_name, 0, 1, request, FinalizeOpen,
           request, SettleOpen, &request->settle) != napi_ok) {
@@ -293,7 +293,7 @@ napi_value CopyFile(napi_env env, napi_callback_info info) {
     return promise;
   }
   napi_value resource_name = nullptr;
-  if (!String(env, "comma_copy_file", &resource_name) ||
+  if (!String(env, "tilde_copy_file", &resource_name) ||
       napi_create_threadsafe_function(env, nullptr, nullptr, resource_name, 0, 1,
           request, FinalizeOpen, request, SettleOpen, &request->settle) != napi_ok) {
     ResolveBoolean(env, request->deferred, false);

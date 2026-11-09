@@ -254,7 +254,7 @@ theorem codec_history_numbers {left right : Term} (same : ValueSemantics.Equival
   exact field.integer
 
 theorem load_trace_sequence {resident : Option Term} {s t : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (ready : QueueReady s) (numbers : HistoryNumbers s) (sorted : SeqSorted s)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

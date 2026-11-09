@@ -3,7 +3,7 @@ import MCP
 
 // Messages, Mail, Notes and Music: AppleScript through Automation permission.
 // Messages history is not read: its database needs Full Disk Access, which
-// Comma does not ask for (every command its station runs would share it).
+// Tilde does not ask for (every command its station runs would share it).
 
 enum MessagesTools {
     static let all: [ToolDefinition] = [send]

@@ -7,7 +7,7 @@ defmodule SalixIM.ConversationInput do
   remains responsible for generic validation, routing, and owner placement.
 
   The bounded Router Participant reconciliation protocol is modeled in
-  `tla/salix/CommaAssistantRouterReassignment.tla`.
+  `tla/salix/TildeAssistantRouterReassignment.tla`.
   """
 
   alias SalixIM.{AgentDeliveryPayload, ConversationServer, Conversations, GroupDirectory}

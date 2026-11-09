@@ -4,7 +4,7 @@ defmodule SalixIM.Provider.Signal do
 
   Every operation addresses a peer that is bound to this Signal connect
   (`SalixIM.SignalConnects`): a private chat (the peer's ACI) or a Signal
-  group (`group:<id>`). The binding names the Comma Signal account that talks
+  group (`group:<id>`). The binding names the Tilde Signal account that talks
   with the peer, so the Router never picks an account or an arbitrary
   recipient. `chat_id` defaults to the chat of the current Signal source.
 
@@ -139,7 +139,7 @@ defmodule SalixIM.Provider.Signal do
       {:ok, %{"status" => joined["status"], "chat_id" => bound["binding"]["peer"]}}
     else
       {:error, :signal_peer_in_use} ->
-        {:error, "This Signal group is already bound to another Comma group"}
+        {:error, "This Signal group is already bound to another Tilde group"}
 
       other ->
         error_text(other)

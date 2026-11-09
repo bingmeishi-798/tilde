@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getMarkdown } from "stream-markdown-parser";
 
 // Recognize URLs (linkify-it) in plain text, without rendering Markdown or HTML.
-const markdown = getMarkdown("comma-plain-text-links");
+const markdown = getMarkdown("tilde-plain-text-links");
 type Range = { start: number; end: number };
 // The parser exposes plugin fields as unknown. This is linkify-it's match API.
 const linkify = markdown.linkify as {

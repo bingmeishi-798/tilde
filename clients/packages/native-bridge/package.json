@@ -1,5 +1,5 @@
 {
-  "name": "@comma/native-bridge",
+  "name": "@tilde/native-bridge",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -18,8 +18,8 @@
     "generate:partners:check": "node --experimental-strip-types ./scripts/generate-native-partner-contracts.mjs --check"
   },
   "dependencies": {
-    "@comma/chat-contract": "workspace:*",
-    "@comma/session-contract": "workspace:*",
+    "@tilde/chat-contract": "workspace:*",
+    "@tilde/session-contract": "workspace:*",
     "async-call-rpc": "^6.4.2",
     "zod": "^4.4.3"
   },

@@ -41,7 +41,7 @@ runner → 客户端：
 `bin/stillfail`、桌面 app、安装器都调它：
 
 - `run --app DIR [--port N] [--data DIR] [--with-parent]`：启动器自己处理，见下。给了 `--handoff FILE` 时只删掉这个文件，照常启动。
-- `enroll …`、`status`、`id`、`channel …`、`comma-client`、`computer-use`：直接 `exec` `<app>/node/bin/node <app>/station/main.js <原参数>`。`$STILLFAIL_NODE` 可以换掉 Node。
+- `enroll …`、`status`、`id`、`channel …`、`tilde-client`、`computer-use`：直接 `exec` `<app>/node/bin/node <app>/station/main.js <原参数>`。`$STILLFAIL_NODE` 可以换掉 Node。
 - `handoff-version`：打印 `2`。旧的 Rust station 只在回答 `1` 时才 exec 交接，所以它不会把进程交给这个启动器。
 
 `run` 时：

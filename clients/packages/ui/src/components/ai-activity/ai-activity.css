@@ -1,4 +1,4 @@
-.comma-ai-activity {
+.tilde-ai-activity {
   --ai-activity-text-duration: var(--motion-duration-state-change);
   --ai-activity-text-duration-exit: var(--motion-duration-reveal-item);
   --ai-activity-text-easing: var(--motion-easing-smooth-out);
@@ -30,45 +30,45 @@
   line-height: var(--text-sm--line-height);
 }
 
-/* Failure renders as the shared chat notice card (`.comma-chat-notice-card`, the
+/* Failure renders as the shared chat notice card (`.tilde-chat-notice-card`, the
    Figma "chat input item" node 7798-28516) — the same card the thread's
    send-failure row wears, so a model failure and a send failure read as one
    component. The frame lives in styles/chat-notice.css; the shell only carries
    the copy color here. */
-.comma-ai-activity[data-status="failed"] {
+.tilde-ai-activity[data-status="failed"] {
   color: var(--color-text-primary);
 }
 
 /* Failed activity is a debugging entry point: keep the disclosure chevron
    visible instead of hover-revealed. */
-.comma-ai-activity[data-status="failed"] .comma-ai-activity-chevron {
+.tilde-ai-activity[data-status="failed"] .tilde-ai-activity-chevron {
   opacity: 1;
   filter: blur(0);
   transform: translateX(var(--ai-activity-chevron-shift)) rotate(0deg) scale(1);
 }
 
-.comma-ai-activity[data-status="failed"]
-  .comma-ai-activity-summary[aria-expanded="true"]
-  .comma-ai-activity-chevron {
+.tilde-ai-activity[data-status="failed"]
+  .tilde-ai-activity-summary[aria-expanded="true"]
+  .tilde-ai-activity-chevron {
   transform: translateX(var(--ai-activity-chevron-shift)) rotate(180deg) scale(1);
 }
 
-.comma-ai-activity-body {
+.tilde-ai-activity-body {
   display: grid;
   min-width: 0;
   gap: var(--spacing-md);
 }
 
-.comma-ai-activity-actor {
+.tilde-ai-activity-actor {
   color: var(--color-text-tertiary);
   font-weight: var(--font-weight-medium);
 }
 
-.comma-ai-activity-disclosure {
+.tilde-ai-activity-disclosure {
   min-width: 0;
 }
 
-.comma-ai-activity-summary-shell {
+.tilde-ai-activity-summary-shell {
   --ai-activity-chevron-shift: 0px;
 
   position: relative;
@@ -82,7 +82,7 @@
   border-radius: var(--radius-xs);
 }
 
-.comma-ai-activity-summary {
+.tilde-ai-activity-summary {
   display: flex;
   width: var(--spacing-xl);
   height: var(--spacing-xl);
@@ -97,7 +97,7 @@
   outline: none;
 }
 
-.comma-ai-activity-summary::after {
+.tilde-ai-activity-summary::after {
   position: absolute;
   top: 50%;
   left: 0;
@@ -108,11 +108,11 @@
   transform: translateY(-50%);
 }
 
-.comma-ai-activity-summary-shell:has(> .comma-ai-activity-summary[data-focus-visible]) {
+.tilde-ai-activity-summary-shell:has(> .tilde-ai-activity-summary[data-focus-visible]) {
   box-shadow: var(--shadow-focus-gray);
 }
 
-.comma-ai-activity-summary-static {
+.tilde-ai-activity-summary-static {
   width: 100%;
   min-inline-size: 0;
   flex-wrap: nowrap;
@@ -120,15 +120,15 @@
 
 /* Keep the icon beside the first line while the copy shrinks and wraps inside
    the remaining inline space. */
-.comma-ai-activity-summary-static > span {
+.tilde-ai-activity-summary-static > span {
   min-inline-size: 0;
 }
 
-.comma-ai-activity-summary-static .comma-ai-activity-text {
+.tilde-ai-activity-summary-static .tilde-ai-activity-text {
   min-inline-size: 0;
 }
 
-.comma-ai-activity-text {
+.tilde-ai-activity-text {
   position: relative;
   display: inline-grid;
   min-width: 0;
@@ -136,7 +136,7 @@
   vertical-align: top;
 }
 
-.comma-ai-activity-text-layer {
+.tilde-ai-activity-text-layer {
   grid-area: 1 / 1;
   display: inline-flex;
   min-width: 0;
@@ -153,38 +153,38 @@
     opacity var(--ai-activity-text-duration-exit) var(--ai-activity-text-easing);
 }
 
-.comma-ai-activity-text-layer[aria-hidden="true"] {
+.tilde-ai-activity-text-layer[aria-hidden="true"] {
   position: absolute;
   inset: 0 auto auto 0;
   white-space: nowrap;
 }
 
-.comma-ai-activity-text[data-swapping="true"] .comma-ai-activity-text-layer {
+.tilde-ai-activity-text[data-swapping="true"] .tilde-ai-activity-text-layer {
   flex-wrap: nowrap;
   white-space: nowrap;
   will-change: transform, opacity;
 }
 
-.comma-ai-activity-summary-static
-  .comma-ai-activity-text
-  .comma-ai-activity-text-layer {
+.tilde-ai-activity-summary-static
+  .tilde-ai-activity-text
+  .tilde-ai-activity-text-layer {
   flex-wrap: wrap;
   white-space: normal;
   text-wrap: pretty;
 }
 
-.comma-ai-activity-text-layer[data-motion="enter"] {
+.tilde-ai-activity-text-layer[data-motion="enter"] {
   opacity: 0;
   filter: none;
   transform: translateY(var(--ai-activity-text-distance));
 }
 
-.comma-ai-activity-text[data-playing="false"]
-  > .comma-ai-activity-text-layer[data-motion="enter"] {
+.tilde-ai-activity-text[data-playing="false"]
+  > .tilde-ai-activity-text-layer[data-motion="enter"] {
   transition: none;
 }
 
-.comma-ai-activity-text-layer[data-motion="exit"] {
+.tilde-ai-activity-text-layer[data-motion="exit"] {
   opacity: 0;
   filter: none;
   transform: translateY(calc(var(--ai-activity-text-distance) * -1));
@@ -193,13 +193,13 @@
     opacity var(--ai-activity-text-duration-exit) var(--ai-activity-text-easing);
 }
 
-.comma-ai-activity-text-summary[data-shimmer="true"] {
+.tilde-ai-activity-text-summary[data-shimmer="true"] {
   color: var(--color-text-quaternary);
 }
 
 @supports ((mask-clip: text) or (-webkit-mask-clip: text)) and
   (color: color-mix(in oklab, black 50%, white)) {
-  /* `comma-gradient-shimmer` takes the same sweep on other text that runs
+  /* `tilde-gradient-shimmer` takes the same sweep on other text that runs
      `useGradientShimmer`. The band takes the fixed brand scale, not the
      themed utility scale, so it sweeps bright in both themes: the dark
      utility scale runs the other way and would sweep dark.
@@ -214,8 +214,8 @@
      The glyphs themselves paint transparent. Glyphs painted in colour and
      then masked to the same glyphs take their anti-aliasing twice, and every
      stroke draws visibly thinner than the same text at rest. */
-  .comma-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"],
-  .comma-gradient-shimmer[data-shimmer-ready="true"] {
+  .tilde-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"],
+  .tilde-gradient-shimmer[data-shimmer-ready="true"] {
     display: inline-block;
     contain: paint;
     background-color: currentcolor;
@@ -226,8 +226,8 @@
     mask-clip: text;
   }
 
-  .comma-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"]::after,
-  .comma-gradient-shimmer[data-shimmer-ready="true"]::after {
+  .tilde-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"]::after,
+  .tilde-gradient-shimmer[data-shimmer-ready="true"]::after {
     position: absolute;
     inset: 0 auto 0 0;
     width: var(--ai-activity-shimmer-layer-width);
@@ -250,7 +250,7 @@
   }
 }
 
-.comma-ai-activity-chevron {
+.tilde-ai-activity-chevron {
   width: var(--spacing-xl);
   height: var(--spacing-xl);
   flex: none;
@@ -265,46 +265,46 @@
     opacity var(--motion-duration-icon-swap) var(--motion-easing-icon-swap);
 }
 
-.comma-ai-activity-summary[aria-expanded="true"] .comma-ai-activity-chevron {
+.tilde-ai-activity-summary[aria-expanded="true"] .tilde-ai-activity-chevron {
   transform: translateX(var(--ai-activity-chevron-shift)) rotate(180deg)
     scale(var(--ai-activity-chevron-hidden-scale));
 }
 
-.comma-ai-activity-summary:hover .comma-ai-activity-chevron,
-.comma-ai-activity-summary[data-focus-visible] .comma-ai-activity-chevron {
+.tilde-ai-activity-summary:hover .tilde-ai-activity-chevron,
+.tilde-ai-activity-summary[data-focus-visible] .tilde-ai-activity-chevron {
   opacity: 1;
   filter: blur(0);
   transform: translateX(var(--ai-activity-chevron-shift)) rotate(0deg) scale(1);
 }
 
-.comma-ai-activity-summary[aria-expanded="true"]:hover .comma-ai-activity-chevron,
-.comma-ai-activity-summary[aria-expanded="true"][data-focus-visible]
-  .comma-ai-activity-chevron {
+.tilde-ai-activity-summary[aria-expanded="true"]:hover .tilde-ai-activity-chevron,
+.tilde-ai-activity-summary[aria-expanded="true"][data-focus-visible]
+  .tilde-ai-activity-chevron {
   transform: translateX(var(--ai-activity-chevron-shift)) rotate(180deg) scale(1);
 }
 
-.comma-ai-activity-elapsed {
+.tilde-ai-activity-elapsed {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.comma-ai-activity-panel-shell {
+.tilde-ai-activity-panel-shell {
   height: 0;
   overflow: clip;
   transition: height var(--ai-activity-panel-duration-exit)
     var(--ai-activity-panel-easing);
 }
 
-.comma-ai-activity-panel-shell[data-expanded="true"] {
+.tilde-ai-activity-panel-shell[data-expanded="true"] {
   transition-duration: var(--ai-activity-panel-duration-enter);
 }
 
-.comma-ai-activity-panel {
+.tilde-ai-activity-panel {
   overflow: visible;
   animation: none !important;
 }
 
-.comma-ai-activity-panel > .collapse-content-wrapper {
+.tilde-ai-activity-panel > .collapse-content-wrapper {
   min-height: 0;
   overflow: hidden;
   opacity: 1;
@@ -314,16 +314,16 @@
   transition: none;
 }
 
-.comma-ai-activity-panel .collapse-content {
+.tilde-ai-activity-panel .collapse-content {
   transform: none !important;
   animation: none !important;
 }
 
-.comma-ai-activity-details {
+.tilde-ai-activity-details {
   margin-block-start: var(--spacing-xl);
 }
 
-.comma-ai-activity-events {
+.tilde-ai-activity-events {
   display: grid;
   margin: var(--spacing-md) 0 0;
   padding: 0 0 0 var(--spacing-lg);
@@ -333,27 +333,27 @@
   list-style: none;
 }
 
-.comma-ai-activity-events-scroll {
+.tilde-ai-activity-events-scroll {
   margin-block-start: var(--spacing-md);
 }
 
-.comma-ai-activity-events-scroll[data-capped="true"] {
+.tilde-ai-activity-events-scroll[data-capped="true"] {
   block-size: var(--ai-activity-events-max-block-size);
 }
 
-.comma-ai-activity-events-scroll .comma-ai-activity-events {
+.tilde-ai-activity-events-scroll .tilde-ai-activity-events {
   margin-block-start: 0;
 }
 
-.comma-ai-activity-events-scroll .comma-scroll-area__edge-blur[data-edge="start"] {
+.tilde-ai-activity-events-scroll .tilde-scroll-area__edge-blur[data-edge="start"] {
   background: linear-gradient(to bottom, var(--ai-activity-edge-surface), transparent);
 }
 
-.comma-ai-activity-events-scroll .comma-scroll-area__edge-blur[data-edge="end"] {
+.tilde-ai-activity-events-scroll .tilde-scroll-area__edge-blur[data-edge="end"] {
   background: linear-gradient(to bottom, transparent, var(--ai-activity-edge-surface));
 }
 
-.comma-ai-activity-event {
+.tilde-ai-activity-event {
   height: 0;
   min-width: 0;
   overflow: clip;
@@ -365,18 +365,18 @@
     opacity var(--ai-activity-panel-duration-enter) var(--ai-activity-panel-easing);
 }
 
-.comma-ai-activity-event[data-entered="true"] {
+.tilde-ai-activity-event[data-entered="true"] {
   height: var(--ai-activity-event-height);
   opacity: 1;
   filter: blur(0);
 }
 
-.comma-ai-activity-event[data-settled="true"] {
+.tilde-ai-activity-event[data-settled="true"] {
   height: auto;
   overflow: visible;
 }
 
-.comma-ai-activity-event-content {
+.tilde-ai-activity-event-content {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -384,15 +384,15 @@
   column-gap: var(--spacing-md);
 }
 
-.comma-ai-activity-event[data-status="running"] {
+.tilde-ai-activity-event[data-status="running"] {
   color: var(--color-text-tertiary);
 }
 
-.comma-ai-activity-event[data-status="failed"] {
+.tilde-ai-activity-event[data-status="failed"] {
   color: var(--color-text-error-primary);
 }
 
-.comma-ai-activity-tool-name {
+.tilde-ai-activity-tool-name {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   display: inline;
@@ -407,21 +407,21 @@
   line-height: inherit;
 }
 
-.comma-ai-activity-text .comma-ai-activity-tool-name {
+.tilde-ai-activity-text .tilde-ai-activity-tool-name {
   padding-block: 0;
 }
 
-.comma-ai-activity-result {
+.tilde-ai-activity-result {
   min-width: 0;
   color: var(--color-text-primary);
 }
 
-.comma-ai-activity-flow {
+.tilde-ai-activity-flow {
   display: grid;
   gap: var(--spacing-lg);
 }
 
-.comma-ai-activity-flow-turn {
+.tilde-ai-activity-flow-turn {
   display: grid;
   min-width: 0;
   gap: var(--spacing-md);
@@ -434,20 +434,20 @@
     opacity var(--motion-duration-icon-swap) var(--motion-easing-surface-smooth-out);
 }
 
-.comma-ai-activity-flow-summary {
+.tilde-ai-activity-flow-summary {
   min-width: 0;
   text-wrap: pretty;
 }
 
 @starting-style {
-  .comma-ai-activity-flow-turn[data-initial="false"] {
+  .tilde-ai-activity-flow-turn[data-initial="false"] {
     opacity: 0;
     filter: blur(var(--spacing-xxs));
     transform: translateY(calc(var(--spacing-xs) * -1));
   }
 }
 
-.comma-ai-worker-activity {
+.tilde-ai-worker-activity {
   width: fit-content;
   max-width: 100%;
   color: var(--color-text-tertiary);
@@ -458,7 +458,7 @@
   line-height: var(--text-sm--line-height);
 }
 
-.comma-ai-worker-activity-trigger {
+.tilde-ai-worker-activity-trigger {
   display: inline-flex;
   max-width: 100%;
   align-items: center;
@@ -479,22 +479,22 @@
     transform var(--motion-duration-feedback-out) var(--motion-easing-smooth-out);
 }
 
-.comma-ai-worker-activity-trigger[data-interactive="true"]:hover {
+.tilde-ai-worker-activity-trigger[data-interactive="true"]:hover {
   background: var(--color-bg-secondary-hover);
   color: var(--color-text-secondary);
 }
 
-.comma-ai-worker-activity-trigger[data-interactive="true"]:active {
+.tilde-ai-worker-activity-trigger[data-interactive="true"]:active {
   transform: scale(var(--motion-scale-pressed));
   transition-duration: var(--motion-duration-feedback-in);
 }
 
-.comma-ai-worker-activity-trigger[data-interactive="true"]:focus-visible {
+.tilde-ai-worker-activity-trigger[data-interactive="true"]:focus-visible {
   box-shadow: var(--shadow-focus-gray);
   outline: none;
 }
 
-.comma-ai-worker-activity-copy {
+.tilde-ai-worker-activity-copy {
   display: inline-flex;
   min-width: 0;
   align-items: center;
@@ -502,26 +502,26 @@
 }
 
 /* While the Worker runs, its line takes the shared loading shine
-   (`.comma-shine`, styles.css) on its own two colours. */
-.comma-ai-worker-activity[data-status="running"] .comma-ai-worker-activity-copy {
-  --comma-shiny-text-base: var(--color-text-tertiary);
-  --comma-shiny-text-highlight: var(--color-text-secondary);
+   (`.tilde-shine`, styles.css) on its own two colours. */
+.tilde-ai-worker-activity[data-status="running"] .tilde-ai-worker-activity-copy {
+  --tilde-shiny-text-base: var(--color-text-tertiary);
+  --tilde-shiny-text-highlight: var(--color-text-secondary);
 }
 
-.comma-ai-worker-activity[data-status="running"] .comma-ai-worker-activity-copy > * {
+.tilde-ai-worker-activity[data-status="running"] .tilde-ai-worker-activity-copy > * {
   color: inherit;
 }
 
-.comma-ai-worker-activity-name {
+.tilde-ai-worker-activity-name {
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
 }
 
-.comma-ai-worker-activity-state {
+.tilde-ai-worker-activity-state {
   color: var(--color-text-quaternary);
 }
 
-.comma-ai-worker-activity-chat {
+.tilde-ai-worker-activity-chat {
   display: grid;
   width: calc(var(--spacing-5xl) * 7);
   max-width: 100%;
@@ -533,17 +533,17 @@
   line-height: var(--text-sm--line-height);
 }
 
-.comma-ai-worker-activity-chat-title {
+.tilde-ai-worker-activity-chat-title {
   color: var(--color-tooltip-supporting-text);
   font-weight: var(--font-weight-medium);
 }
 
-.comma-ai-worker-activity-chat-messages {
+.tilde-ai-worker-activity-chat-messages {
   display: grid;
   gap: var(--spacing-md);
 }
 
-.comma-ai-worker-activity-chat-message {
+.tilde-ai-worker-activity-chat-message {
   display: grid;
   width: fit-content;
   max-width: calc(100% - var(--spacing-xl));
@@ -554,24 +554,24 @@
   text-wrap: pretty;
 }
 
-.comma-ai-worker-activity-chat-message[data-sender="worker"] {
+.tilde-ai-worker-activity-chat-message[data-sender="worker"] {
   justify-self: end;
   background: color-mix(in srgb, var(--color-bg-brand-solid) 28%, transparent);
 }
 
-.comma-ai-worker-activity-chat-sender {
+.tilde-ai-worker-activity-chat-sender {
   color: var(--color-tooltip-supporting-text);
   font-weight: var(--font-weight-medium);
 }
 
-.comma-ai-worker-activity-chat-content {
+.tilde-ai-worker-activity-chat-content {
   color: inherit;
 }
 
 @media (forced-colors: active) {
-  .comma-gradient-shimmer[data-shimmer-ready="true"],
-  .comma-ai-activity-text-summary[data-shimmer="true"],
-  .comma-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"] {
+  .tilde-gradient-shimmer[data-shimmer-ready="true"],
+  .tilde-ai-activity-text-summary[data-shimmer="true"],
+  .tilde-ai-activity-text-summary[data-shimmer="true"][data-shimmer-ready="true"] {
     background-color: transparent;
     color: CanvasText;
     -webkit-mask-image: none;
@@ -579,38 +579,38 @@
     -webkit-text-fill-color: currentcolor;
   }
 
-  .comma-gradient-shimmer[data-shimmer-ready="true"]::after,
-  .comma-ai-activity-text-summary[data-shimmer="true"]::after {
+  .tilde-gradient-shimmer[data-shimmer-ready="true"]::after,
+  .tilde-ai-activity-text-summary[data-shimmer="true"]::after {
     display: none;
   }
 }
 
-:root[data-comma-reduced-motion="true"]
-  .comma-ai-activity-text-summary[data-shimmer="true"]::after {
+:root[data-tilde-reduced-motion="true"]
+  .tilde-ai-activity-text-summary[data-shimmer="true"]::after {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-ai-activity-text-layer {
+  .tilde-ai-activity-text-layer {
     filter: none;
     transform: none;
     transition: none !important;
   }
 
-  .comma-ai-activity-panel-shell,
-  .comma-ai-activity-panel,
-  .comma-ai-activity-panel > .collapse-content-wrapper,
-  .comma-ai-activity-chevron,
-  .comma-ai-activity-summary,
-  .comma-ai-activity-flow-turn,
-  .comma-ai-worker-activity-trigger {
+  .tilde-ai-activity-panel-shell,
+  .tilde-ai-activity-panel,
+  .tilde-ai-activity-panel > .collapse-content-wrapper,
+  .tilde-ai-activity-chevron,
+  .tilde-ai-activity-summary,
+  .tilde-ai-activity-flow-turn,
+  .tilde-ai-worker-activity-trigger {
     filter: none;
     transform: none;
     animation: none !important;
     transition: none !important;
   }
 
-  .comma-ai-activity-event {
+  .tilde-ai-activity-event {
     height: auto;
     opacity: 1;
     filter: none;
@@ -618,7 +618,7 @@
     transition: none;
   }
 
-  .comma-ai-activity-text-summary[data-shimmer="true"]::after {
+  .tilde-ai-activity-text-summary[data-shimmer="true"]::after {
     display: none;
   }
 }

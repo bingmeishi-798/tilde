@@ -181,7 +181,7 @@ defmodule SalixIM.Migrations.SlackTriageChannelAuthorityCutoverTest do
     assert channel["channel_name"] == legacy["approved_channel_name"]
 
     assert channel["channel_generation"] ==
-             ULID.derive("comma.slack-triage-legacy-authority.v1", [
+             ULID.derive("tilde.slack-triage-legacy-authority.v1", [
                legacy["connect_generation"],
                legacy["triage_activation_generation"]
              ])

@@ -8,7 +8,7 @@ defmodule SalixAgent.Tools.LanGateway do
 
   A gateway advertises `capabilities.lan_gateway` with the connector methods
   it serves. Before dispatch Salix checks that the gateway is online,
-  advertises the capability and allows operations (Comma Settings > Devices).
+  advertises the capability and allows operations (Tilde Settings > Devices).
   Destinations are not restricted: the gateway reaches what its computer
   reaches. The gateway enforces its own timeout and size limits as well.
 

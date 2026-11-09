@@ -29,7 +29,7 @@
             android:textColor="@color/ink"
             android:textSize="32sp" />
 
-        <surf.comma.android.ui.widget.CircleIconButton
+        <local.tilde.android.ui.widget.CircleIconButton
             android:id="@+id/closeConversationsButton"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -47,7 +47,7 @@
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <surf.comma.android.scroll.widget.RecyclerView
+    <local.tilde.android.scroll.widget.RecyclerView
         android:id="@+id/conversationsList"
         android:layout_width="match_parent"
         android:layout_height="0dp"

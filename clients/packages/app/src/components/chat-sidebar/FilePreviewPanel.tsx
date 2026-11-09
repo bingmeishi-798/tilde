@@ -1,8 +1,8 @@
-import type { ChatConversationFile } from "@comma/chat-contract";
-import type { AttachmentUploadInput } from "@comma/core/chat";
-import { CoreError, useCall, useTopic } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
+import type { ChatConversationFile } from "@tilde/chat-contract";
+import type { AttachmentUploadInput } from "@tilde/core/chat";
+import { CoreError, useCall, useTopic } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { useEffect, useMemo, useState } from "react";
 import { createFileDownloadCapability } from "../../runtime-files/fileDownloads";
 import { createFileOpenInAction } from "../../runtime-files/fileOpenActions";
@@ -57,8 +57,8 @@ export function FilePreviewPanel({
   onAttachFiles?: ((files: AttachmentUploadInput[]) => unknown) | undefined;
   onAttachConversationFiles?: ((files: ChatConversationFile[]) => unknown) | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const { beginAttempt } = useChatRegistry();
   const key = conversationFileSourceKey(source);

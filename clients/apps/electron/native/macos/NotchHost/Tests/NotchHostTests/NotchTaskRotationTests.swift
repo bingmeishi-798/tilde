@@ -2,7 +2,7 @@ import Testing
 @testable import NotchHost
 
 @Test func rotatesThroughEveryTaskAndWraps() {
-    var rotation = CommaNotchTaskRotation()
+    var rotation = TildeNotchTaskRotation()
     rotation.update(taskIDs: ["a", "b", "c"])
     #expect(rotation.currentTaskID == "a")
     rotation.advance()
@@ -14,7 +14,7 @@ import Testing
 }
 
 @Test func projectionUpdatesPreserveTheVisibleTask() {
-    var rotation = CommaNotchTaskRotation()
+    var rotation = TildeNotchTaskRotation()
     rotation.update(taskIDs: ["a", "b"])
     rotation.advance()
     rotation.update(taskIDs: ["new", "b", "a"])
@@ -26,7 +26,7 @@ import Testing
 }
 
 @Test func notifiedUpdateShowsTheNewestTask() {
-    var rotation = CommaNotchTaskRotation()
+    var rotation = TildeNotchTaskRotation()
     rotation.update(taskIDs: ["a", "b"])
     rotation.advance()
     rotation.update(taskIDs: ["new", "a", "b"], showsNewest: true)
@@ -36,7 +36,7 @@ import Testing
 }
 
 @Test func completedTaskIsReplacedByARemainingTask() {
-    var rotation = CommaNotchTaskRotation()
+    var rotation = TildeNotchTaskRotation()
     rotation.update(taskIDs: ["a", "b", "c"])
     rotation.advance()
     rotation.update(taskIDs: ["c", "a"])
@@ -46,7 +46,7 @@ import Testing
 }
 
 @Test func singleAndEmptyProjectionsDoNotRotate() {
-    var rotation = CommaNotchTaskRotation()
+    var rotation = TildeNotchTaskRotation()
     rotation.advance()
     #expect(rotation.currentTaskID == nil)
     rotation.update(taskIDs: ["a"])

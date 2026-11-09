@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-repository_root=/workspace/Comma
-ready_marker=/var/lib/comma-dev/seed-ready
+repository_root=/workspace/Tilde
+ready_marker=/var/lib/tilde-dev/seed-ready
 
 cd "${repository_root}/systems"
 rm -f "${ready_marker}"
 
 # Retain this key with the local database. Subscription credentials use it at rest.
 if [[ -z "${SALIX_SUBSCRIPTION_STORAGE_KEY:-}" ]]; then
-  subscription_key_file=/var/lib/comma-dev/subscription-storage-key
+  subscription_key_file=/var/lib/tilde-dev/subscription-storage-key
   if [[ ! -f "${subscription_key_file}" ]]; then
     node -e 'require("node:fs").writeFileSync(process.argv[1], require("node:crypto").randomBytes(32).toString("base64"), {mode: 0o600, flag: "wx"})' "${subscription_key_file}"
   fi
@@ -19,12 +19,12 @@ fi
 mix deps.get
 mix compile
 
-COMMA_RELEASE_JOB=1 mix run --no-start "${repository_root}/systems/devcontainer/bootstrap.exs"
+TILDE_RELEASE_JOB=1 mix run --no-start "${repository_root}/systems/devcontainer/bootstrap.exs"
 
 mix run --no-start --eval '
-  case Application.ensure_all_started(:comma) do
+  case Application.ensure_all_started(:tilde) do
     {:ok, _started} -> Process.sleep(:infinity)
-    {:error, reason} -> raise "Comma dev container failed to start: #{inspect(reason)}"
+    {:error, reason} -> raise "Tilde dev container failed to start: #{inspect(reason)}"
   end
 ' &
 backend_pid=$!
@@ -51,12 +51,12 @@ done
 curl -fsS http://127.0.0.1:4000/health >/dev/null
 curl -fsS http://127.0.0.1:4200/health >/dev/null
 
-if [[ "${COMMA_DEV_AUTO_SEED:-true}" == true ]]; then
-  node "${repository_root}/systems/scripts/comma-local-dev-seed.mjs"
+if [[ "${TILDE_DEV_AUTO_SEED:-true}" == true ]]; then
+  node "${repository_root}/systems/scripts/tilde-local-dev-seed.mjs"
 fi
 
 touch "${ready_marker}"
-echo "Comma dev container is ready: API http://127.0.0.1:4200"
+echo "Tilde dev container is ready: API http://127.0.0.1:4200"
 
 trap - EXIT
 wait "${backend_pid}"

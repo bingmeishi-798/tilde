@@ -18,7 +18,7 @@ defmodule BillingStripe.Release do
     end
   end
 
-  @doc "Create or converge the Comma portal through an explicit ops command."
+  @doc "Create or converge the Tilde portal through an explicit ops command."
   def sync_portal(catalog, opts \\ []) do
     prepare_apps()
 
@@ -27,7 +27,7 @@ defmodule BillingStripe.Release do
 
       case result do
         {:ok, summary} -> summary
-        {:error, reason} -> raise "failed to sync Comma portal: #{inspect(reason)}"
+        {:error, reason} -> raise "failed to sync Tilde portal: #{inspect(reason)}"
       end
     end
   end

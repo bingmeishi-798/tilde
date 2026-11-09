@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { MentionTask } from "../src/contract.ts";
 import {
@@ -12,8 +12,8 @@ import {
 } from "../src/testing/index.ts";
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
-const list = "/v1/comma/groups/g/conversations";
-const events = "/v1/comma/groups/g/conversations/events";
+const list = "/v1/tilde/groups/g/conversations";
+const events = "/v1/tilde/groups/g/conversations/events";
 const menu: Topic = { topic: "mentionTasks", group: "g" };
 
 const conversation = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -31,7 +31,7 @@ function setup() {
   // The list in focus asks with a query; the menu's read asks for the Group's list as is.
   let answer: (request: SeenRequest) => unknown = () =>
     json(200, { data: [conversation("t1")] });
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
   host.api.on("GET", list, (request: SeenRequest) =>
     request.path.includes("?") ? json(200, { data: [] }) : answer(request)
   );

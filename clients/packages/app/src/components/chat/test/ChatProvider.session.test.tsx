@@ -1,9 +1,9 @@
-import { idleConversationChannelState } from "@comma/core/chat";
+import { idleConversationChannelState } from "@tilde/core/chat";
 import userEvent from "@testing-library/user-event";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render as renderUi, screen } from "@comma/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render as renderUi, screen } from "@tilde/test-utils/render";
 import {
   StrictMode,
   useLayoutEffect,
@@ -15,9 +15,9 @@ import { testProductLease } from "../../../test/productInboxProjectionHarness";
 import { HomeRoute } from "../../RouteScreens";
 import { ChatSidebarProvider } from "../../chat-sidebar/ChatSidebarContext";
 import {
-  CommaCenterStatusOwner,
-  CommaCenterStatusProvider,
-} from "../../sidebar/CommaCenterStatusContext";
+  TildeCenterStatusOwner,
+  TildeCenterStatusProvider,
+} from "../../sidebar/TildeCenterStatusContext";
 import {
   ChatConsumerBoundary,
   ChatProvider,
@@ -49,7 +49,7 @@ const workspaceChat = vi.hoisted(() => ({
 }));
 
 vi.mock("../../AuthGate", () => ({
-  useCommaAuth: () => ({ userEmail: "person@example.com" }),
+  useTildeAuth: () => ({ userEmail: "person@example.com" }),
 }));
 
 vi.mock("../useWorkspaceChat", () => ({
@@ -359,7 +359,7 @@ describe("ChatProvider session ownership", () => {
 
     // A credential reconcile (renderer 401/409 recovery, token refresh) bumps
     // only the generation: the remounted registry keeps the Home target so the
-    // route-independent Comma assistant status owner never drops its lease.
+    // route-independent Tilde assistant status owner never drops its lease.
     rendered.rerender(
       <ChatProvider
         productLease={{
@@ -676,7 +676,7 @@ function homeLeaseTree({ route }: { route: boolean }) {
   return (
     <ChatProvider productLease={testProductLease}>
       <RememberHomeTarget />
-      <CommaCenterStatusOwner />
+      <TildeCenterStatusOwner />
       <HomeLeaseSnapshot />
       {route ? <ConversationProbe /> : null}
     </ChatProvider>
@@ -689,9 +689,9 @@ function authenticatedSessionTree(
 ) {
   return (
     <ChatSessionProvider productLease={productLease}>
-      <CommaCenterStatusProvider>
+      <TildeCenterStatusProvider>
         <ChatConsumerBoundary>
-          <CommaCenterStatusOwner />
+          <TildeCenterStatusOwner />
           <HomeHistorySnapshot />
         </ChatConsumerBoundary>
         {view === "home" ? (
@@ -702,7 +702,7 @@ function authenticatedSessionTree(
         ) : (
           <SettingsDraftProbe />
         )}
-      </CommaCenterStatusProvider>
+      </TildeCenterStatusProvider>
     </ChatSessionProvider>
   );
 }

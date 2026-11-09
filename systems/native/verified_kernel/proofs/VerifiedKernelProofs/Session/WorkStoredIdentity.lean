@@ -7,7 +7,7 @@ set_option Elab.async false
 
 theorem HotRead.fact {store : HotStore} {objects : Objects} {key etag state : Term} {bytes : ByteArray}
     {fact : IdentityFact} (read : HotRead store key bytes etag)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state])) :
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state])) :
     store.fact objects key fact ↔ PhysicalIdentityFact objects state fact := by
   constructor
   · rintro ⟨otherEtag, otherBytes, otherState, otherRead, otherDecode, present⟩
@@ -56,8 +56,8 @@ theorem HotStore.current_fact {framing : CodecFraming} {objects : Objects} {stor
     {owner session bytes : ByteArray} {key etag state decodedState : Term} {fact : IdentityFact} {sealed : List Term}
     (history : PhysicalHistory framing objects owner session state sealed)
     (current : store.current key etag state)
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, state]) = .ok bytes)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, state]) = .ok bytes)
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent state decodedState)
     (present : PhysicalIdentityFact objects state fact) : store.fact objects key fact := by
   obtain ⟨storedBytes, read, storedEncoding⟩ := current

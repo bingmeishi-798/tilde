@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/output"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/output"
 )
 
 func TestLocalVMMRunnerMapsComputeNodeOperationsToOneHelper(t *testing.T) {

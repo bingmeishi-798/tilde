@@ -227,7 +227,7 @@ defmodule SalixAgent.MiniskillSelectorTest do
     DecideFixture.put_env(:ifc_facts_mod, RestrictedFacts)
 
     wire = %{
-      "requester" => "comma_user|u",
+      "requester" => "tilde_user|u",
       "source_scope" => ["group|" <> ctx.group_id],
       "request" => "src:q-1",
       "consumed_refs" => [],
@@ -237,7 +237,7 @@ defmodule SalixAgent.MiniskillSelectorTest do
           "ref" => "src:q-1",
           "label" => ["agent_private"],
           "integrity" => "command",
-          "principal" => "comma_user|u"
+          "principal" => "tilde_user|u"
         }
       ]
     }

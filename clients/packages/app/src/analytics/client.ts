@@ -1,17 +1,17 @@
-import { firstTouch, sanitizeAttribution, webPersistence } from "@comma/analytics";
+import { firstTouch, sanitizeAttribution, webPersistence } from "@tilde/analytics";
 import posthog, { type PostHog, type CaptureResult } from "posthog-js";
-import { uiClock } from "@comma/ui/clock";
-import { getActiveCommaConfig } from "@comma/config";
-import type { SessionLifecycleSnapshot } from "@comma/session-contract";
-import type { NativeInfo } from "@comma/native-bridge";
-import type { CoreFailure } from "@comma/core-client";
+import { uiClock } from "@tilde/ui/clock";
+import { getActiveTildeConfig } from "@tilde/config";
+import type { SessionLifecycleSnapshot } from "@tilde/session-contract";
+import type { NativeInfo } from "@tilde/native-bridge";
+import type { CoreFailure } from "@tilde/core-client";
 import type { SessionLifecycleProjectionSource } from "../session/react";
 
-declare const COMMA_DEFINED_APP_VERSION: string | undefined;
-declare const COMMA_DEFINED_BUILD_SHA: string | undefined;
+declare const TILDE_DEFINED_APP_VERSION: string | undefined;
+declare const TILDE_DEFINED_BUILD_SHA: string | undefined;
 
-declare const COMMA_DEFINED_POSTHOG_KEY: string | undefined;
-declare const COMMA_DEFINED_POSTHOG_HOST: string | undefined;
+declare const TILDE_DEFINED_POSTHOG_KEY: string | undefined;
+declare const TILDE_DEFINED_POSTHOG_HOST: string | undefined;
 
 type Runtime = "web" | "electron";
 export type ChatSurface = "home" | "route" | "rail";
@@ -27,20 +27,20 @@ let active: Analytics | undefined;
 
 const eventNames = new Set([
   "$exception",
-  "comma_client_ready",
-  "comma_conversation_ready",
-  "comma_reply_first_visible",
-  "comma_reply_wait_timed_out",
-  "comma_connection_state_changed",
-  "comma_participant_failed",
+  "tilde_client_ready",
+  "tilde_conversation_ready",
+  "tilde_reply_first_visible",
+  "tilde_reply_wait_timed_out",
+  "tilde_connection_state_changed",
+  "tilde_participant_failed",
   "$identify",
   "$pageview",
-  "comma_client_opened",
-  "comma_desktop_launched",
-  "comma_session_state_changed",
-  "comma_message_send_requested",
-  "comma_message_send_accepted",
-  "comma_message_send_failed",
+  "tilde_client_opened",
+  "tilde_desktop_launched",
+  "tilde_session_state_changed",
+  "tilde_message_send_requested",
+  "tilde_message_send_accepted",
+  "tilde_message_send_failed",
 ]);
 
 // PostHog enriches even manually captured events. Keep that enrichment bounded:
@@ -87,7 +87,7 @@ const propertyNames = new Set([
   "launch_kind",
 ]);
 
-export function sanitizeCommaAnalyticsEvent(event: CaptureResult | null) {
+export function sanitizeTildeAnalyticsEvent(event: CaptureResult | null) {
   if (!event || !eventNames.has(event.event)) return null;
   const properties = Object.fromEntries(
     Object.entries(event.properties).filter(([key]) => propertyNames.has(key))
@@ -102,7 +102,7 @@ export function sanitizeCommaAnalyticsEvent(event: CaptureResult | null) {
   if (!errorDetails.has(properties.error_detail)) delete properties.error_detail;
   if (event.event === "$pageview") {
     // A stable product route, never a filesystem URL or a URL with OAuth handles.
-    properties.$current_url = `comma://client${properties.route}`;
+    properties.$current_url = `tilde://client${properties.route}`;
     properties.$pathname = properties.route;
   }
   if (event.event === "$exception") {
@@ -117,7 +117,7 @@ export function sanitizeCommaAnalyticsEvent(event: CaptureResult | null) {
       (item) => item.filename !== "redacted"
     );
     properties.$exception_fingerprint = JSON.stringify([
-      "comma-client.v1",
+      "tilde-client.v1",
       properties.error_kind,
       properties.build_sha,
       exception?.type,
@@ -133,7 +133,7 @@ export function sanitizeCommaAnalyticsEvent(event: CaptureResult | null) {
   }
   // Only canonical opaque Message IDs may correlate visible replies with server facts.
   if (
-    event.event !== "comma_reply_first_visible" ||
+    event.event !== "tilde_reply_first_visible" ||
     typeof properties.source_message_id !== "string" ||
     !/^msg1_[0-9]{19}$/.test(properties.source_message_id)
   )
@@ -147,7 +147,7 @@ export function sanitizeCommaAnalyticsEvent(event: CaptureResult | null) {
   return sanitized;
 }
 
-export function commaAnalyticsRoute(hash: string): string {
+export function tildeAnalyticsRoute(hash: string): string {
   const path = hash.replace(/^#/, "").split(/[?#]/, 1)[0] || "/";
   if (["/", "/inbox", "/tasks", "/plugins", "/settings"].includes(path)) {
     return path;
@@ -162,7 +162,7 @@ export function commaAnalyticsRoute(hash: string): string {
 // every event, so an existing install keeps its analytics identity.
 const windowRole = "main-window";
 
-export function startCommaAnalytics({
+export function startTildeAnalytics({
   runtime,
   lifecycle,
   desktopLaunch,
@@ -172,9 +172,9 @@ export function startCommaAnalytics({
   desktopLaunch?: Promise<NativeInfo["desktopLaunch"]> | undefined;
 }): () => void {
   const key =
-    typeof COMMA_DEFINED_POSTHOG_KEY === "undefined" ? "" : COMMA_DEFINED_POSTHOG_KEY;
+    typeof TILDE_DEFINED_POSTHOG_KEY === "undefined" ? "" : TILDE_DEFINED_POSTHOG_KEY;
   const host =
-    typeof COMMA_DEFINED_POSTHOG_HOST === "undefined" ? "" : COMMA_DEFINED_POSTHOG_HOST;
+    typeof TILDE_DEFINED_POSTHOG_HOST === "undefined" ? "" : TILDE_DEFINED_POSTHOG_HOST;
   if (!key || !host || active) return () => {};
 
   const sharedWebIdentity = runtime === "web";
@@ -197,13 +197,13 @@ export function startCommaAnalytics({
       remote_config_refresh_interval_ms: 0,
       enable_recording_console_log: false,
       persistence: "localStorage",
-      persistence_name: `comma_${getActiveCommaConfig().channel}_${runtime}_${windowRole}`,
-      ...(sharedWebIdentity ? webPersistence(getActiveCommaConfig().channel) : {}),
+      persistence_name: `tilde_${getActiveTildeConfig().channel}_${runtime}_${windowRole}`,
+      ...(sharedWebIdentity ? webPersistence(getActiveTildeConfig().channel) : {}),
       person_profiles: "identified_only",
       respect_dnt: true,
       save_referrer: false,
       save_campaign_params: false,
-      before_send: sanitizeCommaAnalyticsEvent,
+      before_send: sanitizeTildeAnalyticsEvent,
     });
   } catch {
     // Analytics must never prevent the product from opening.
@@ -221,16 +221,16 @@ export function startCommaAnalytics({
   active = analytics;
   const commonProperties = {
     runtime,
-    channel: getActiveCommaConfig().channel,
+    channel: getActiveTildeConfig().channel,
     window_role: windowRole,
     app_version:
-      typeof COMMA_DEFINED_APP_VERSION === "undefined"
+      typeof TILDE_DEFINED_APP_VERSION === "undefined"
         ? "unknown"
-        : COMMA_DEFINED_APP_VERSION,
+        : TILDE_DEFINED_APP_VERSION,
     build_sha:
-      typeof COMMA_DEFINED_BUILD_SHA === "undefined"
+      typeof TILDE_DEFINED_BUILD_SHA === "undefined"
         ? "unknown"
-        : COMMA_DEFINED_BUILD_SHA,
+        : TILDE_DEFINED_BUILD_SHA,
   };
   let earlyErrorIdentityPrepared = false;
   analytics.prepareError = () => {
@@ -250,12 +250,12 @@ export function startCommaAnalytics({
     launchCaptured = true;
     const snapshot = launch;
     safely(() => {
-      const launchKey = `comma_${getActiveCommaConfig().channel}_last_launch`;
+      const launchKey = `tilde_${getActiveTildeConfig().channel}_last_launch`;
       // Main's snapshot survives renderer reloads; SDK identity resets do not
       // clear this marker. If storage fails, omit this observation.
       if (localStorage.getItem(launchKey) === snapshot.eventId) return;
       localStorage.setItem(launchKey, snapshot.eventId);
-      client.capture("comma_desktop_launched", {
+      client.capture("tilde_desktop_launched", {
         launch_kind: snapshot.kind,
       });
     });
@@ -273,7 +273,7 @@ export function startCommaAnalytics({
     if (!sessionResolved || !uiCommitted || readyCaptured) return;
     readyCaptured = true;
     safely(() =>
-      client.capture("comma_client_ready", {
+      client.capture("tilde_client_ready", {
         duration_ms: Math.round(uiClock.monotonic()),
       })
     );
@@ -282,7 +282,7 @@ export function startCommaAnalytics({
 
   const capturePage = () => {
     if (!sessionResolved) return;
-    const route = commaAnalyticsRoute(location.hash);
+    const route = tildeAnalyticsRoute(location.hash);
     const navigation = location.hash.split("?", 1)[0];
     if (navigation === previousNavigation) return;
     previousNavigation = navigation;
@@ -329,14 +329,14 @@ export function startCommaAnalytics({
     if (snapshot.phase !== previousPhase) {
       previousPhase = snapshot.phase;
       safely(() =>
-        client.capture("comma_session_state_changed", {
+        client.capture("tilde_session_state_changed", {
           phase: snapshot.phase,
           duration_ms: firstSnapshot ? Math.round(uiClock.monotonic()) : undefined,
         })
       );
     }
     if (firstSnapshot) {
-      safely(() => client.capture("comma_client_opened"));
+      safely(() => client.capture("tilde_client_opened"));
       captureDesktopLaunch();
       capturePage();
       analytics.captureReady();
@@ -347,9 +347,9 @@ export function startCommaAnalytics({
   updateSession(lifecycle.getSnapshotSync());
   window.addEventListener("hashchange", capturePage);
   const onError = (event: ErrorEvent) =>
-    reportCommaClientError(event.error, "unhandled_error", errorEventDetail(event));
+    reportTildeClientError(event.error, "unhandled_error", errorEventDetail(event));
   const onRejection = (event: PromiseRejectionEvent) =>
-    reportCommaClientError(event.reason, "unhandled_rejection");
+    reportTildeClientError(event.reason, "unhandled_rejection");
   window.addEventListener("error", onError);
   window.addEventListener("unhandledrejection", onRejection);
 
@@ -365,16 +365,16 @@ export function startCommaAnalytics({
   };
 }
 
-export function captureCommaPageView() {
+export function captureTildePageView() {
   active?.capturePage();
 }
 
-export function beginCommaMessageSend(surface: ChatSurface) {
+export function beginTildeMessageSend(surface: ChatSurface) {
   const analytics = active;
   const userId = analytics?.userId;
   const start = uiClock.monotonic();
   if (analytics)
-    safely(() => analytics.client.capture("comma_message_send_requested", { surface }));
+    safely(() => analytics.client.capture("tilde_message_send_requested", { surface }));
   return (
     result: "accepted" | "failed",
     boundary: "runtime" | "server" | "dispatch"
@@ -382,7 +382,7 @@ export function beginCommaMessageSend(surface: ChatSurface) {
     // A late result from a previous account must not become the next user's event.
     if (!analytics || active !== analytics || analytics.userId !== userId) return;
     safely(() =>
-      analytics.client.capture(`comma_message_send_${result}`, {
+      analytics.client.capture(`tilde_message_send_${result}`, {
         surface,
         boundary,
         duration_ms: Math.round(uiClock.monotonic() - start),
@@ -407,18 +407,18 @@ let errorReportCounts: Partial<
   Record<ClientErrorKind | "resize_observer_loop", number>
 > = {};
 
-export function markCommaClientReady() {
+export function markTildeClientReady() {
   uiCommitted = true;
   active?.captureReady();
 }
 
-export function captureCommaExperience(
+export function captureTildeExperience(
   event:
-    | "comma_conversation_ready"
-    | "comma_reply_first_visible"
-    | "comma_reply_wait_timed_out"
-    | "comma_connection_state_changed"
-    | "comma_participant_failed",
+    | "tilde_conversation_ready"
+    | "tilde_reply_first_visible"
+    | "tilde_reply_wait_timed_out"
+    | "tilde_connection_state_changed"
+    | "tilde_participant_failed",
   properties: {
     surface: ChatSurface;
     source_message_id?: string | undefined;
@@ -430,7 +430,7 @@ export function captureCommaExperience(
   if (active?.sessionResolved) safely(() => active?.client.capture(event, properties));
 }
 
-export function commaAnalyticsIdentity() {
+export function tildeAnalyticsIdentity() {
   return active?.userId;
 }
 
@@ -496,7 +496,7 @@ const loginFailureCodes = new Set([
 ]);
 
 /** Report infrastructure failures from the user's login attempt. */
-export function reportCommaGoogleLoginFailure(code: string) {
+export function reportTildeGoogleLoginFailure(code: string) {
   const analytics = active;
   if (
     !analytics ||
@@ -545,7 +545,7 @@ function sanitizeExceptionList(value: unknown): SanitizedException[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 3).map((exception) => ({
     type: errorTypes.has(exception?.type) ? exception.type : "Error",
-    value: "Comma client exception (message redacted)",
+    value: "Tilde client exception (message redacted)",
     mechanism: { type: "generic", handled: false },
     stacktrace: {
       type: "raw",
@@ -563,7 +563,7 @@ function sanitizeExceptionList(value: unknown): SanitizedException[] {
               : [];
           const filename =
             directory === "assets" && basename && /^[A-Za-z0-9_.-]+\.js$/.test(basename)
-              ? `comma://assets/${basename}`
+              ? `tilde://assets/${basename}`
               : "redacted";
           return {
             // PostHog requires these fields even when frame contents are redacted.
@@ -587,7 +587,7 @@ function boundedCoordinate(value: unknown) {
     : undefined;
 }
 
-export function reportCommaClientError(
+export function reportTildeClientError(
   error: unknown,
   kind: ClientErrorKind,
   detail?: ErrorDetail

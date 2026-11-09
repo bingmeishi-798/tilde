@@ -1,6 +1,6 @@
-import { act, renderHook } from "@comma/test-utils/render";
+import { act, renderHook } from "@tilde/test-utils/render";
 import { expect, it, vi } from "vitest";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { useStickToBottom } from "../../scroll/useStickToBottom";
 import { useReplyHistory } from "../useReplyHistory";
 

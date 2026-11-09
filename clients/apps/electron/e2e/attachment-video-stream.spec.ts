@@ -8,7 +8,7 @@ import {
 } from "../../../e2e/p0/chat-stub";
 
 // Main, the core and the window as they ship: the window's media element reads an agent's video over the 10 MB a
-// whole read allows from Main's `comma-file:` stream, in ranges, and its Download writes the whole file into Downloads
+// whole read allows from Main's `tilde-file:` stream, in ranges, and its Download writes the whole file into Downloads
 // as it arrives. Neither crosses IPC as bytes.
 test(
   "an agent's video over 10 MB plays from ranged reads and saves whole",
@@ -23,7 +23,7 @@ test(
     free.write("free", 4, "ascii");
     const video = Buffer.concat([motion, free]);
     const stub = await startChatSmokeStub({
-      sessionEmail: "video-stream@comma.local",
+      sessionEmail: "video-stream@tilde.local",
       attachmentFiles: {
         "msg_big_video:0": { bytes: video, contentType: "application/octet-stream" },
       },
@@ -48,7 +48,7 @@ test(
     try {
       sharedElectron.useApi(stub.server);
       await sharedElectron.signIn({
-        email: "video-stream@comma.local",
+        email: "video-stream@tilde.local",
         userId: stub.userId,
       });
       await page.evaluate((hash) => {
@@ -57,7 +57,7 @@ test(
 
       const frame = page.getByTestId("chat-attachment-video-msg_big_video-0");
       const player = frame.locator("video");
-      await expect(player).toHaveAttribute("src", /^comma-file:\/\/stream\//);
+      await expect(player).toHaveAttribute("src", /^tilde-file:\/\/stream\//);
       // The video's metadata, read through the ranged stream: its own event, however long the machine takes.
       const width = await player.evaluate((element) => {
         const media = element as HTMLVideoElement;

@@ -288,14 +288,14 @@ defmodule SalixIM.SlackMessageMirrorTest do
     connect_id = Ids.new_connect_id()
 
     group = %{
-      "schema" => "comma.group.v1",
+      "schema" => "tilde.group.v1",
       "group_id" => group_id,
       "tenant_id" => tenant_id,
       "router_agent_id" => agent_id
     }
 
     agent = %{
-      "schema" => "comma.agent.v1",
+      "schema" => "tilde.agent.v1",
       "agent_id" => agent_id,
       "group_id" => group_id,
       "tenant_id" => tenant_id,
@@ -303,7 +303,7 @@ defmodule SalixIM.SlackMessageMirrorTest do
     }
 
     connect = %{
-      "schema" => "comma.im_connect.v1",
+      "schema" => "tilde.im_connect.v1",
       "provider" => "slack",
       "connect_id" => connect_id,
       "tenant_id" => tenant_id,

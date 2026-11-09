@@ -172,7 +172,7 @@ napi_value SetSleepDisabled(napi_env env, napi_callback_info info) {
   auto *request = new Request();
   napi_value promise = nullptr;
   napi_create_promise(env, &request->deferred, &promise);
-  napi_value resource_name = MakeString(env, "comma_sleep_guard");
+  napi_value resource_name = MakeString(env, "tilde_sleep_guard");
   napi_create_threadsafe_function(env, nullptr, nullptr, resource_name, 0, 1, nullptr,
                                   nullptr, request, SettleOnJsThread, &request->settle);
   napi_threadsafe_function settle = request->settle;
@@ -194,7 +194,7 @@ napi_value SetSleepDisabled(napi_env env, napi_callback_info info) {
 }
 
 napi_value Init(napi_env env, napi_value exports) {
-  queue = dispatch_queue_create("comma.sleep-guard", DISPATCH_QUEUE_SERIAL);
+  queue = dispatch_queue_create("tilde.sleep-guard", DISPATCH_QUEUE_SERIAL);
   napi_property_descriptor properties[] = {
       {"status", nullptr, Status, nullptr, nullptr, nullptr, napi_default, nullptr},
       {"register", nullptr, Register, nullptr, nullptr, nullptr, napi_default, nullptr},

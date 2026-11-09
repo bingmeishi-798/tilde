@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	computerUseHelloMessage        = "comma-computer-use-daemon"
-	computerUseSocketDirectoryName = "comma-computer-use"
+	computerUseHelloMessage        = "tilde-computer-use-daemon"
+	computerUseSocketDirectoryName = "tilde-computer-use"
 	computerUseSocketFileName      = "computeruse.sock"
 	computerUseSocketHashLength    = 16
 	computerUseSocketLabelLength   = 12
@@ -19,7 +19,7 @@ const (
 )
 
 // Desktop builds select the helper name for their release flavor.
-var computerUseHelperAppName = "Comma Computer Use.app"
+var computerUseHelperAppName = "Tilde Computer Use.app"
 
 var osExecutable = os.Executable
 
@@ -58,7 +58,7 @@ func computerUseSocketPathForRuntime(runtimeNamespace, runtimeRoot string) strin
 	// per-user directory keyed by that temp root. This hash is only a bounded
 	// path identity, not a security check.
 	tempIdentity := sha256.Sum256([]byte(tempRoot))
-	directory = filepath.Join("/tmp", fmt.Sprintf("comma-cu-%x", tempIdentity[:6]))
+	directory = filepath.Join("/tmp", fmt.Sprintf("tilde-cu-%x", tempIdentity[:6]))
 	return filepath.Join(directory, fileName)
 }
 
@@ -75,7 +75,7 @@ func computerUseSocketIdentity(runtimeNamespace, runtimeRoot string) string {
 	label := safeComputerUseRuntimeNamespace(runtimeNamespace)
 	label = strings.Trim(label, "@-_.")
 	if label == "" {
-		label = "comma"
+		label = "tilde"
 	}
 	if len(label) > computerUseSocketLabelLength {
 		label = label[:computerUseSocketLabelLength]

@@ -3,7 +3,7 @@
 Run `make prototype-proactive-ui` from the repository root.
 Open `http://127.0.0.1:54870`.
 
-This throwaway UI asks how reminders should appear within Comma Home.
+This throwaway UI asks how reminders should appear within Tilde Home.
 It uses fictional emails and bills.
 It does not call a provider, model, scheduler, or product API.
 The separate backend simulator is `make prototype-proactive-chat`.

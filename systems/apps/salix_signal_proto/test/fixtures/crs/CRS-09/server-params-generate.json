@@ -1,7 +1,7 @@
 {
   "section": "CRS-09",
   "name": "server-params-generate",
-  "description": "Server secret params (2721 bytes) and public params (673 bytes) generated from 32 bytes of randomness. Comma test servers only; the production public params are a published constant.",
+  "description": "Server secret params (2721 bytes) and public params (673 bytes) generated from 32 bytes of randomness. Tilde test servers only; the production public params are a published constant.",
   "pin": "libsignal 0.103.0",
   "cases": [
     {

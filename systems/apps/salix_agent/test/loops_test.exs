@@ -92,7 +92,7 @@ defmodule SalixAgent.LoopsTest do
        agent_id: agent_id,
        session_id: session_id,
        role: "worker",
-       ifc_evidence: %{"requester" => "comma_user|u1", "sources_label" => ["public"]}
+       ifc_evidence: %{"requester" => "tilde_user|u1", "sources_label" => ["public"]}
      }}
   end
 
@@ -172,7 +172,7 @@ defmodule SalixAgent.LoopsTest do
     woken = %{
       task_a
       | session_id: SalixStore.Ids.new_session_id(),
-        trusted_origin: SalixAgent.IFC.loop_origin(a_id, "comma_user|u1", ["public"])
+        trusted_origin: SalixAgent.IFC.loop_origin(a_id, "tilde_user|u1", ["public"])
     }
 
     assert {:ok, "cnv_a"} = Loops.round_task(woken)
@@ -327,7 +327,7 @@ defmodule SalixAgent.LoopsTest do
     refute Map.has_key?(record, "elf")
     assert record["elf_path"] == "/loops/main.elf"
     assert {:ok, <<0x7F, ?E, ?L, ?F, 1, 2, 3>>} = Loops.artifact(record)
-    assert record["ifc"] == %{"creator" => "comma_user|u1", "label" => ["public"]}
+    assert record["ifc"] == %{"creator" => "tilde_user|u1", "label" => ["public"]}
     assert record["session_id"] == ctx.session_id
   end
 
@@ -485,11 +485,11 @@ defmodule SalixAgent.LoopsTest do
   end
 
   test "the loop origin seals the creator's authority under the kernel's delegated wrapper" do
-    origin = SalixAgent.IFC.loop_origin("lop1_1", "comma_user|u1", ["public"])
+    origin = SalixAgent.IFC.loop_origin("lop1_1", "tilde_user|u1", ["public"])
     assert origin["provider"] == "loop"
     assert origin["loop_id"] == "lop1_1"
-    assert origin["ifc"]["principal"] == "schedule|loop:lop1_1|comma_user|u1"
-    assert {:schedule, "loop:lop1_1", {:comma_user, "u1"}} = SalixAgent.IFC.principal(origin)
+    assert origin["ifc"]["principal"] == "schedule|loop:lop1_1|tilde_user|u1"
+    assert {:schedule, "loop:lop1_1", {:tilde_user, "u1"}} = SalixAgent.IFC.principal(origin)
     assert SalixAgent.IFC.loop_origin("lop1_1", nil, nil) == nil
   end
 

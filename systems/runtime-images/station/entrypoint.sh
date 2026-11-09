@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Comma station of a Group's Cloud VM on an Agent VMM Host. It connects out
+# The Tilde station of a Group's Cloud VM on an Agent VMM Host. It connects out
 # to SALIX_SERVER with SALIX_WORKLOAD_CREDENTIAL, both given at the container's
 # creation, as the Cloudflare Container's station does. The root filesystem is
 # read-only; /workspace is the Workload's persistent volume, and the station's
@@ -9,7 +9,7 @@ set -eu
 workspace=/workspace
 export HOME="$workspace"
 export TMPDIR="$workspace/.tmp"
-mkdir -p "$TMPDIR" "$workspace/.comma/station"
+mkdir -p "$TMPDIR" "$workspace/.tilde/station"
 
 child=""
 stopping=""
@@ -23,9 +23,9 @@ trap stop TERM INT
 # here; stopping the container stops it.
 while [ -z "$stopping" ]; do
   SALIX_CONNECTOR_ROOT="$workspace" SALIX_CONNECTOR_NAME="${SALIX_CONNECTOR_NAME:-Cloud VM}" \
-    /opt/comma-station/mesh/target/release/stillfail-station run \
-    --app /opt/comma-station \
-    --data "$workspace/.comma/station" &
+    /opt/tilde-station/mesh/target/release/stillfail-station run \
+    --app /opt/tilde-station \
+    --data "$workspace/.tilde/station" &
   child=$!
   status=0
   wait "$child" || status=$?

@@ -54,7 +54,7 @@ function fakeDaemon(response: string) {
 }
 
 function computerUseConnector(socketPath: string): Connector {
-  const helperApp = join(tempDir(), "Comma Computer Use.app");
+  const helperApp = join(tempDir(), "Tilde Computer Use.app");
   mkdirSync(helperApp, { recursive: true });
   return makeConnector({ name: "laptop", root: tempDir(), computerUseHelperApp: helperApp, computerUseSocketPath: socketPath, computerUseRuntimePath: tempDir(), env: { HOME: tempDir() } });
 }
@@ -65,13 +65,13 @@ test("TestDefaultComputerUseHelperPathFollowsConnectorBinary", macOnly, () => {
   const dir = tempDir();
   const cfg = { ...defaultConfig(), executablePath: join(dir, "salix-connect") };
   normalizeConfig(cfg);
-  assert.equal(cfg.computerUseHelperApp, join(dir, "native", "macos", "Comma Computer Use.app"));
+  assert.equal(cfg.computerUseHelperApp, join(dir, "native", "macos", "Tilde Computer Use.app"));
 });
 
 test("TestComputerUseMetadataReflectsHelperAvailability", () => {
   const missing = makeConnector({ name: "laptop", root: tempDir(), computerUseHelperApp: join(tempDir(), "missing.app") });
   assert.equal(missing.metadata().capabilities!.computer_use_tool, false);
-  const helperApp = join(tempDir(), "Comma Computer Use.app");
+  const helperApp = join(tempDir(), "Tilde Computer Use.app");
   mkdirSync(helperApp, { recursive: true });
   const present = makeConnector({ name: "laptop", root: tempDir(), computerUseHelperApp: helperApp });
   assert.equal(present.metadata().capabilities!.computer_use_tool, darwin);
@@ -101,7 +101,7 @@ test("TestComputerUseStartForegroundOnRequest", macOnly, async () => {
 });
 
 for (const [action, args, payload] of [
-  ["get_app_state", { app: "Comma", window_title: "Settings" }, { app: "Comma", window_title: "Settings" }],
+  ["get_app_state", { app: "Tilde", window_title: "Settings" }, { app: "Tilde", window_title: "Settings" }],
   ["click", { snapshot_id: "s1", element_index: 7 }, { snapshot_id: "s1", element_index: 7 }],
   ["click", { snapshot_id: "s1", x: 10, y: 20 }, { snapshot_id: "s1", x: 10, y: 20 }],
   ["set_value", { snapshot_id: "s1", element_index: 3, value: "on" }, { snapshot_id: "s1", element_index: 3, value: "on" }],
@@ -203,16 +203,16 @@ test("TestComputerUseErrorsAndInterruptedResponses", macOnly, async () => {
 });
 
 test("TestComputerUseHelperOpenArgsCarryRuntimePathsAndToken", () => {
-  const args = computerUseHelperOpenArgs("/Applications/Comma Computer Use.app", "/tmp/custom-computer-use.sock", "/tmp/@comma-staging/computer-use", "secret-token");
-  for (const want of ["-n", "--env", "COMMA_COMPUTER_USE_SOCKET_PATH=/tmp/custom-computer-use.sock", "COMMA_COMPUTER_USE_RUNTIME_PATH=/tmp/@comma-staging/computer-use", "COMMA_COMPUTER_USE_AUTH_TOKEN=secret-token"]) {
+  const args = computerUseHelperOpenArgs("/Applications/Tilde Computer Use.app", "/tmp/custom-computer-use.sock", "/tmp/@tilde-staging/computer-use", "secret-token");
+  for (const want of ["-n", "--env", "TILDE_COMPUTER_USE_SOCKET_PATH=/tmp/custom-computer-use.sock", "TILDE_COMPUTER_USE_RUNTIME_PATH=/tmp/@tilde-staging/computer-use", "TILDE_COMPUTER_USE_AUTH_TOKEN=secret-token"]) {
     assert.ok(args.includes(want), `missing ${want}`);
   }
-  assert.equal(args.at(-1), "/Applications/Comma Computer Use.app", "the app path is not last");
+  assert.equal(args.at(-1), "/Applications/Tilde Computer Use.app", "the app path is not last");
 });
 
 test("TestComputerUseLaunchesPreparedApplication", macOnly, async () => {
   const c = computerUseConnector(join(tempDir(), "daemon.sock"));
-  const executable = join(c.config().computerUseHelperApp, "Contents", "MacOS", "CommaComputerUseDaemon");
+  const executable = join(c.config().computerUseHelperApp, "Contents", "MacOS", "TildeComputerUseDaemon");
   mkdirSync(join(executable, ".."), { recursive: true });
   writeFileSync(executable, `#!/bin/sh\n[ "$1" = --prepare-app ] || exit 1\nprintf '%s\\n' "$0.standalone.app"\n`, { mode: 0o755 });
   const command = await run(c.computerUseHelperCommand("test-token"));
@@ -223,8 +223,8 @@ test("TestComputerUseLaunchesPreparedApplication", macOnly, async () => {
 });
 
 test("TestComputerUseSocketPathFollowsRuntimeRoot", macOnly, async () => {
-  const first = computerUseSocketPathForRuntime("@comma-staging", join(tempDir(), "one", "profile"));
-  const second = computerUseSocketPathForRuntime("@comma-staging", join(tempDir(), "two", "profile"));
+  const first = computerUseSocketPathForRuntime("@tilde-staging", join(tempDir(), "one", "profile"));
+  const second = computerUseSocketPathForRuntime("@tilde-staging", join(tempDir(), "two", "profile"));
   assert.notEqual(first, second, "same-basename runtime roots share a socket path");
   mkdirSync(join(first, ".."), { recursive: true, mode: 0o700 });
   const server = createServer();
@@ -237,22 +237,22 @@ test("TestComputerUseSocketPathStaysWithinMacOSLimit", macOnly, () => {
   const env = { TMPDIR: join(tempDir(), "long-temp-root-".repeat(8)) };
   const path = computerUseSocketPathForRuntime("long-release-namespace-".repeat(8), join(tempDir(), "long-runtime-root-".repeat(16), "profile"), env.TMPDIR);
   assert.ok(Buffer.byteLength(path) + 1 <= COMPUTER_USE_SOCKET_PATH_MAX_BYTES, `the socket path is too long: ${path}`);
-  assert.ok(path.startsWith("/tmp/comma-cu-"), "a long TMPDIR did not use the compact per-user fallback");
+  assert.ok(path.startsWith("/tmp/tilde-cu-"), "a long TMPDIR did not use the compact per-user fallback");
 });
 
 test("TestComputerUseSocketPathFallsBackAtExactMacOSBufferSize", macOnly, async () => {
-  const namespace = "@comma-staging";
+  const namespace = "@tilde-staging";
   const runtimeRoot = join(tempDir(), "profile");
   const relative = join(COMPUTER_USE_SOCKET_DIRECTORY_NAME, `${computerUseSocketIdentity(namespace, runtimeRoot)}.sock`);
   const rootLength = COMPUTER_USE_SOCKET_PATH_MAX_BYTES - Buffer.byteLength(relative) - 1;
-  const prefix = `/tmp/comma-boundary-${process.pid}-`;
+  const prefix = `/tmp/tilde-boundary-${process.pid}-`;
   const tempRoot = prefix + "x".repeat(rootLength - prefix.length);
   mkdirSync(tempRoot, { recursive: true, mode: 0o700 });
   try {
     const candidate = join(tempRoot, relative);
     assert.equal(Buffer.byteLength(candidate), COMPUTER_USE_SOCKET_PATH_MAX_BYTES);
     const path = computerUseSocketPathForRuntime(namespace, runtimeRoot, tempRoot);
-    assert.ok(path !== candidate && path.startsWith("/tmp/comma-cu-"), "an exact-buffer-size path did not use the compact fallback");
+    assert.ok(path !== candidate && path.startsWith("/tmp/tilde-cu-"), "an exact-buffer-size path did not use the compact fallback");
     assert.ok(Buffer.byteLength(path) + 1 <= COMPUTER_USE_SOCKET_PATH_MAX_BYTES);
     mkdirSync(join(path, ".."), { recursive: true, mode: 0o700 });
     const server = createServer();
@@ -265,13 +265,13 @@ test("TestComputerUseSocketPathFallsBackAtExactMacOSBufferSize", macOnly, async 
 });
 
 test("TestComputerUseRuntimeFollowsElectronConfig", macOnly, async () => {
-  const root = join(tempDir(), "@comma-staging");
+  const root = join(tempDir(), "@tilde-staging");
   const configPath = join(tempDir(), "connector.json");
-  writeFileSync(configPath, JSON.stringify({ connector: { root: "." }, electron: { runtime_namespace: "@comma-staging", runtime_root: root } }), { mode: 0o600 });
+  writeFileSync(configPath, JSON.stringify({ connector: { root: "." }, electron: { runtime_namespace: "@tilde-staging", runtime_root: root } }), { mode: 0o600 });
   const cfg = { ...defaultConfig(), configPath };
   await run(applyConfigFile(cfg, new Set()));
   normalizeConfig(cfg);
-  assert.equal(cfg.computerUseSocketPath, computerUseSocketPathForRuntime("@comma-staging", root));
+  assert.equal(cfg.computerUseSocketPath, computerUseSocketPathForRuntime("@tilde-staging", root));
   assert.equal(cfg.computerUseRuntimePath, join(root, "computer-use"));
 });
 

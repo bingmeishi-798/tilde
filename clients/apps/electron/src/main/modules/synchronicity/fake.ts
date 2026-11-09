@@ -32,7 +32,7 @@ import type {
   SynchronicityVersionsInput,
   SynchronicityVersionsResult,
   SynchronicityWriteInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { SynchronicityProvider } from "./index";
 import {
   DriveStreamRegistry,
@@ -45,7 +45,7 @@ import { StagedImports } from "./staged-imports";
  * A node in memory, for the Electron E2E: the renderer's whole Drive path —
  * generated bridge, IPC, permission, provider — runs unchanged, only the
  * daemon behind it is replaced by a table of spaces and files. It starts
- * ready, publishes `comma-drive` as this install's own folder, knows one
+ * ready, publishes `tilde-drive` as this install's own folder, knows one
  * space another device publishes (`notes`), and holds one divergent path
  * so the versions panel has something to settle.
  */
@@ -94,7 +94,7 @@ export class FakeSynchronicityProvider implements SynchronicityProvider {
 
   constructor({ localRoot }: { localRoot: string }) {
     this.#localRoot = localRoot;
-    const own = this.#space("comma-drive", { autoAdopt: true, sourcePath: localRoot });
+    const own = this.#space("tilde-drive", { autoAdopt: true, sourcePath: localRoot });
     this.#publish(own, "hello.txt", Buffer.from("hello from the e2e node\n"), [
       fakeSynchronicityOrigin,
     ]);
@@ -135,7 +135,7 @@ export class FakeSynchronicityProvider implements SynchronicityProvider {
   state(): SynchronicityState {
     return {
       dataDir: "/e2e/synchronicity",
-      defaultSpace: "comma-drive",
+      defaultSpace: "tilde-drive",
       deviceName: "E2E Mac",
       domain: this.#domain,
       localRoot: this.#localRoot,

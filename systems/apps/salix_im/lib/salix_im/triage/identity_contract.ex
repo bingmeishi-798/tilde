@@ -168,14 +168,14 @@ defmodule SalixIM.Triage.IdentityContract do
   @raw_context_fields ~w(
     slack_context team_project_memory answered_recheck identity_context
   )
-  @private_bundle_v3_schema "comma.triage-private-source-bundle.v3"
-  @private_bundle_v4_schema "comma.triage-private-source-bundle.v4"
-  @private_bundle_v5_schema "comma.triage-private-source-bundle.v5"
-  @private_bundle_v6_schema "comma.triage-private-source-bundle.v6"
+  @private_bundle_v3_schema "tilde.triage-private-source-bundle.v3"
+  @private_bundle_v4_schema "tilde.triage-private-source-bundle.v4"
+  @private_bundle_v5_schema "tilde.triage-private-source-bundle.v5"
+  @private_bundle_v6_schema "tilde.triage-private-source-bundle.v6"
   alias SalixIM.Triage.ChannelBatch
 
-  @private_bundle_v8_schema "comma.triage-private-source-bundle.v8"
-  @private_bundle_v7_schema "comma.triage-private-source-bundle.v7"
+  @private_bundle_v8_schema "tilde.triage-private-source-bundle.v8"
+  @private_bundle_v7_schema "tilde.triage-private-source-bundle.v7"
   @full_thread_bundle_schemas [
     @private_bundle_v6_schema,
     @private_bundle_v7_schema,
@@ -268,7 +268,7 @@ defmodule SalixIM.Triage.IdentityContract do
   )
   @slack_read_receipt_chain_fields @slack_read_receipt_fields ++
                                      ~w(page_budget canonical_page_chain_sha256 rejection exchanges)
-  @observed_page_chain_schema "comma.slack-read-page-chain.v1"
+  @observed_page_chain_schema "tilde.slack-read-page-chain.v1"
   @winning_source_anchor_fields ~w(
     schema generation source_mode sealed_events source_authority
   )
@@ -531,7 +531,7 @@ defmodule SalixIM.Triage.IdentityContract do
        do: {:error, :identity_projection_invalid}
 
   defp readable_decision_schema?(
-         %{"schema" => "comma.triage-product-decision.v2"},
+         %{"schema" => "tilde.triage-product-decision.v2"},
          @private_bundle_v3_schema,
          :current
        ),
@@ -599,7 +599,7 @@ defmodule SalixIM.Triage.IdentityContract do
   def classify_event_provenance(_events), do: {:error, :invalid_identity_provenance}
 
   @spec validate_context(map()) :: :ok | {:error, :invalid_identity_context}
-  def validate_context(%{"schema" => "comma.triage-identity-model-context.v1"} = context) do
+  def validate_context(%{"schema" => "tilde.triage-identity-model-context.v1"} = context) do
     self_agent = context["self_agent"]
     self_endpoint = context["self_endpoint"]
     observed = context["observed_principals"]
@@ -645,7 +645,7 @@ defmodule SalixIM.Triage.IdentityContract do
     mentions = context["mention_evidence"]
 
     with true <- exact_keys?(context, @context_fields),
-         true <- context["schema"] == "comma.triage-identity-context.v1",
+         true <- context["schema"] == "tilde.triage-identity-context.v1",
          true <-
            context["source_mode"] in [
              "callback",
@@ -675,7 +675,7 @@ defmodule SalixIM.Triage.IdentityContract do
   def validate_context(_context), do: {:error, :invalid_identity_context}
 
   @spec principal_refs(map()) :: [String.t()]
-  def principal_refs(%{"schema" => "comma.triage-identity-model-context.v1"} = context) do
+  def principal_refs(%{"schema" => "tilde.triage-identity-model-context.v1"} = context) do
     ([get_in(context, ["self_agent", "principal_ref"])] ++
        Enum.map(List.wrap(context["observed_principals"]), &map_value(&1, "principal_ref")))
     |> Enum.filter(&present?/1)
@@ -732,7 +732,7 @@ defmodule SalixIM.Triage.IdentityContract do
   @spec validate_decision(map(), map()) ::
           :ok | {:error, :invalid_identity_context | :invalid_identity_decision}
   def validate_decision(%{"schema" => schema} = decision, identity_context)
-      when schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] do
+      when schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] do
     with :ok <- validate_context(identity_context),
          true <-
            identity_context["source_mode"] in [
@@ -772,7 +772,7 @@ defmodule SalixIM.Triage.IdentityContract do
     end
   end
 
-  defp validate_bound_claim(%{"schema" => "comma.triage-source-observation-claim.v2"} = claim) do
+  defp validate_bound_claim(%{"schema" => "tilde.triage-source-observation-claim.v2"} = claim) do
     valid? =
       exact_keys?(claim, @identity_source_claim_fields) and
         Enum.all?(@identity_source_claim_fields -- ["schema"], &valid_sha256?(claim[&1]))
@@ -783,15 +783,15 @@ defmodule SalixIM.Triage.IdentityContract do
   defp validate_bound_claim(claim) do
     valid? =
       exact_keys?(claim, @identity_claim_fields) and
-        claim["schema"] == "comma.triage-identity-observation-claim.v1" and
+        claim["schema"] == "tilde.triage-identity-observation-claim.v1" and
         Enum.all?(@identity_claim_fields -- ["schema"], &valid_sha256?(claim[&1]))
 
     if valid?, do: :ok, else: {:error, :identity_projection_invalid}
   end
 
   defp validate_bound_transport_result(
-         %{"schema" => "comma.triage-source-read-result.v1"} = transport_result,
-         %{"schema" => "comma.triage-source-observation-claim.v2"} = claim
+         %{"schema" => "tilde.triage-source-read-result.v1"} = transport_result,
+         %{"schema" => "tilde.triage-source-observation-claim.v2"} = claim
        ) do
     receipt = transport_result["receipt"]
 
@@ -834,7 +834,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp valid_clickhouse_success_receipt?(receipt) when is_map(receipt) do
     exact_keys?(receipt, @clickhouse_read_receipt_fields) and
-      receipt["schema"] == "comma.clickhouse-thread-read-receipt.v1" and
+      receipt["schema"] == "tilde.clickhouse-thread-read-receipt.v1" and
       receipt["operation"] in ~w(clickhouse.thread_current clickhouse.channel_current) and
       valid_sha256?(receipt["request_selector_sha256"]) and
       valid_sha256?(receipt["source_origin_sha256"]) and receipt["outcome"] == "success" and
@@ -851,7 +851,7 @@ defmodule SalixIM.Triage.IdentityContract do
   # forged v1 result smuggle in a chain receipt whose per-exchange coverage
   # nothing checks, because chain coverage runs only for v2.
   defp valid_transport_result_shape?(
-         %{"schema" => "comma.triage-identity-transport-result.v1", "receipt" => receipt} =
+         %{"schema" => "tilde.triage-identity-transport-result.v1", "receipt" => receipt} =
            transport_result
        ),
        do:
@@ -860,7 +860,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp valid_transport_result_shape?(
          %{
-           "schema" => "comma.triage-identity-transport-result.v2",
+           "schema" => "tilde.triage-identity-transport-result.v2",
            "canonical_page_chain_bytes" => chain_bytes,
            "canonical_page_chain_sha256" => chain_sha256,
            "receipt" => receipt
@@ -875,9 +875,9 @@ defmodule SalixIM.Triage.IdentityContract do
   defp valid_transport_result_shape?(_transport_result), do: false
 
   defp unchained_receipt?(receipt),
-    do: is_map(receipt) and receipt["schema"] != "comma.slack-read-receipt-chain.v1"
+    do: is_map(receipt) and receipt["schema"] != "tilde.slack-read-receipt-chain.v1"
 
-  defp valid_success_receipt?(%{"schema" => "comma.slack-read-receipt-chain.v1"} = receipt) do
+  defp valid_success_receipt?(%{"schema" => "tilde.slack-read-receipt-chain.v1"} = receipt) do
     exchanges = receipt["exchanges"]
     selectors = if is_list(exchanges), do: Enum.map(exchanges, & &1["request_selector_sha256"])
 
@@ -894,7 +894,7 @@ defmodule SalixIM.Triage.IdentityContract do
         # Admission bound every exchange to its own physical selector; the
         # recompute skipped the field entirely, so a page spliced in from a
         # different channel or thread carried no selector this side ever read.
-        is_map(exchange) and exchange["schema"] == "comma.slack-read-receipt.v1" and
+        is_map(exchange) and exchange["schema"] == "tilde.slack-read-receipt.v1" and
           exact_keys?(exchange, @slack_read_receipt_fields) and
           exchange["operation"] == receipt["operation"] and exchange["method"] == "GET" and
           exchange["slack_api_origin_sha256"] == receipt["slack_api_origin_sha256"] and
@@ -912,7 +912,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp valid_success_receipt?(receipt) do
     exact_keys?(receipt, @slack_read_receipt_fields) and
-      receipt["schema"] == "comma.slack-read-receipt.v1" and
+      receipt["schema"] == "tilde.slack-read-receipt.v1" and
       receipt["transport_invocation_count"] == 1 and
       valid_success_receipt_base?(receipt)
   end
@@ -942,7 +942,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
     valid? =
       exact_keys?(anchor, @winning_source_anchor_fields) and
-        anchor["schema"] == "comma.triage-winning-source-anchor.v1" and
+        anchor["schema"] == "tilde.triage-winning-source-anchor.v1" and
         ULID.valid?(anchor["generation"]) and
         source_mode in [
           "callback",
@@ -983,7 +983,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp validate_committed_page(
          %{"schema" => schema} = raw_bundle,
-         %{"schema" => "comma.triage-source-read-result.v1"} = transport_result
+         %{"schema" => "tilde.triage-source-read-result.v1"} = transport_result
        )
        when schema in @clickhouse_bundle_schemas do
     snapshot = raw_bundle["source_snapshot"]
@@ -1013,7 +1013,7 @@ defmodule SalixIM.Triage.IdentityContract do
   # collapse. Nothing else may be added, dropped, reordered, or de-duplicated.
   defp validate_committed_page_chain(
          page,
-         %{"schema" => "comma.triage-identity-transport-result.v2"} = transport_result
+         %{"schema" => "tilde.triage-identity-transport-result.v2"} = transport_result
        ) do
     exchanges = get_in(transport_result, ["receipt", "exchanges"])
     operation = get_in(transport_result, ["receipt", "operation"])
@@ -1071,7 +1071,7 @@ defmodule SalixIM.Triage.IdentityContract do
   defp validate_bound_claim_material(
          %{"schema" => schema} = raw_bundle,
          _private_projection,
-         %{"schema" => "comma.triage-source-observation-claim.v2"} = claim,
+         %{"schema" => "tilde.triage-source-observation-claim.v2"} = claim,
          transport_result
        )
        when schema in @clickhouse_bundle_schemas do
@@ -1100,7 +1100,7 @@ defmodule SalixIM.Triage.IdentityContract do
   defp validate_bound_claim_material(
          raw_bundle,
          _private_projection,
-         %{"schema" => "comma.triage-identity-observation-claim.v1"} = claim,
+         %{"schema" => "tilde.triage-identity-observation-claim.v1"} = claim,
          transport_result
        ) do
     with {:ok, selector_sha256} <- canonical_sha256(request_selector(raw_bundle)),
@@ -1189,7 +1189,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
     with {:ok, endpoint_revision} <- endpoint_revision_sha256(connect) do
       profile = %{
-        "schema" => "comma.triage-identity-selector.v2",
+        "schema" => "tilde.triage-identity-selector.v2",
         "provider" => connect["provider"],
         "operation" => ChannelBatch.operation(raw_bundle["source_authority"]),
         "tenant_id" => connect["tenant_id"],
@@ -1239,7 +1239,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
     with {:ok, endpoint_revision} <- endpoint_revision_sha256(connect) do
       profile = %{
-        "schema" => "comma.triage-identity-selector.v1",
+        "schema" => "tilde.triage-identity-selector.v1",
         "provider" => connect["provider"],
         "operation" => operation,
         "tenant_id" => connect["tenant_id"],
@@ -1300,13 +1300,13 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp validate_private_projection_shape(projection) do
     policy = %{
-      "schema" => "comma.triage-identity-projection-policy.v1",
+      "schema" => "tilde.triage-identity-projection-policy.v1",
       "target" => "provider_safe_context"
     }
 
     with true <-
            exact_keys?(Map.delete(projection, "raw_deny_literals"), @private_projection_fields),
-         true <- projection["schema"] == "comma.triage-private-projection-control.v1",
+         true <- projection["schema"] == "tilde.triage-private-projection-control.v1",
          true <- is_binary(projection["raw_source_bundle_bytes"]),
          true <- is_binary(projection["alias_map_bytes"]),
          true <-
@@ -1334,7 +1334,7 @@ defmodule SalixIM.Triage.IdentityContract do
   defp source_visible_projection?(projection) do
     {:ok, bytes} =
       CanonicalJSON.encode(%{
-        "schema" => "comma.triage-identity-projection-policy.v2",
+        "schema" => "tilde.triage-identity-projection-policy.v2",
         "target" => "authorized_source_context"
       })
 
@@ -1474,9 +1474,9 @@ defmodule SalixIM.Triage.IdentityContract do
        when schema in @clickhouse_bundle_schemas do
     expected_schema =
       case schema do
-        @private_bundle_v8_schema -> "comma.triage-clickhouse-channel-snapshot.v1"
-        @private_bundle_v7_schema -> "comma.triage-clickhouse-thread-snapshot.v2"
-        _ -> "comma.triage-clickhouse-thread-snapshot.v1"
+        @private_bundle_v8_schema -> "tilde.triage-clickhouse-channel-snapshot.v1"
+        @private_bundle_v7_schema -> "tilde.triage-clickhouse-thread-snapshot.v2"
+        _ -> "tilde.triage-clickhouse-thread-snapshot.v1"
       end
 
     is_map(snapshot) and snapshot["schema"] == expected_schema and
@@ -1548,7 +1548,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp valid_source_observation?(
          %{
-           "schema" => "comma.triage-source-observation.v1",
+           "schema" => "tilde.triage-source-observation.v1",
            "modules" => modules
          } = observation,
          bundle_schema
@@ -1632,7 +1632,7 @@ defmodule SalixIM.Triage.IdentityContract do
   defp event_provenance_matches_authority?(
          %{
            "endpoint_provenance" =>
-             %{"schema" => "comma.slack-endpoint-provenance.v1"} = provenance
+             %{"schema" => "tilde.slack-endpoint-provenance.v1"} = provenance
          },
          connect,
          endpoint_revision
@@ -1646,7 +1646,7 @@ defmodule SalixIM.Triage.IdentityContract do
          %{
            "source_mode" => "clickhouse_etl",
            "endpoint_provenance" => %{
-             "schema" => "comma.slack-clickhouse-etl-provenance.v1"
+             "schema" => "tilde.slack-clickhouse-etl-provenance.v1"
            }
          },
          _connect,
@@ -1688,7 +1688,7 @@ defmodule SalixIM.Triage.IdentityContract do
     with {:ok, endpoint_revision} <- endpoint_revision_sha256(connect) do
       agent["agent_id"] == product["salix_agent_id"] and
         agent["role"] == product["agent_role"] and agent["display_name"] == product["agent_name"] and
-        agent["principal_ref"] == "comma-agent://#{product["salix_agent_id"]}" and
+        agent["principal_ref"] == "tilde-agent://#{product["salix_agent_id"]}" and
         agent["source_ref"] ==
           "bft://projects/#{product["project_id"]}/agents/#{product["agent_id"]}" and
         endpoint["provider"] == "slack" and endpoint["workspace_id"] == connect["workspace_id"] and
@@ -1796,9 +1796,9 @@ defmodule SalixIM.Triage.IdentityContract do
          } = snapshot
        )
        when schema in [
-              "comma.triage-clickhouse-thread-snapshot.v1",
-              "comma.triage-clickhouse-thread-snapshot.v2",
-              "comma.triage-clickhouse-channel-snapshot.v1"
+              "tilde.triage-clickhouse-thread-snapshot.v1",
+              "tilde.triage-clickhouse-thread-snapshot.v2",
+              "tilde.triage-clickhouse-channel-snapshot.v1"
             ] do
     exact_keys?(snapshot, ~w(schema complete messages)) and is_list(messages) and
       length(messages) <= 200 and
@@ -1812,17 +1812,17 @@ defmodule SalixIM.Triage.IdentityContract do
       ~w(ts text subtype user bot_id app_id bot_profile_name actor_kind actor_id message_ts_us observed_version reactions)
 
     expected =
-      if schema != "comma.triage-clickhouse-thread-snapshot.v1",
+      if schema != "tilde.triage-clickhouse-thread-snapshot.v1",
         do: expected ++ ~w(file_attachments),
         else: expected
 
     expected =
-      if schema == "comma.triage-clickhouse-channel-snapshot.v1",
+      if schema == "tilde.triage-clickhouse-channel-snapshot.v1",
         do: expected ++ ~w(root_thread_ts),
         else: expected
 
     exact_keys?(message, expected) and valid_slack_ts?(message["ts"]) and
-      (schema != "comma.triage-clickhouse-channel-snapshot.v1" or
+      (schema != "tilde.triage-clickhouse-channel-snapshot.v1" or
          valid_slack_ts?(message["root_thread_ts"])) and
       Enum.all?(
         ~w(ts text subtype user bot_id app_id bot_profile_name actor_kind actor_id),
@@ -1832,7 +1832,7 @@ defmodule SalixIM.Triage.IdentityContract do
       is_integer(message["message_ts_us"]) and message["message_ts_us"] >= 0 and
       is_integer(message["observed_version"]) and message["observed_version"] >= 0 and
       valid_raw_reactions?(message["reactions"]) and
-      (schema == "comma.triage-clickhouse-thread-snapshot.v1" or
+      (schema == "tilde.triage-clickhouse-thread-snapshot.v1" or
          FileAttachments.valid?(message["file_attachments"]))
   end
 
@@ -2609,7 +2609,7 @@ defmodule SalixIM.Triage.IdentityContract do
       |> Enum.sort_by(&{&1["message_ref"], &1["principal_ref"]})
 
     identity = %{
-      "schema" => "comma.triage-identity-model-context.v1",
+      "schema" => "tilde.triage-identity-model-context.v1",
       "source_mode" => raw["source_mode"],
       "self_agent" => %{
         "principal_ref" => "principal://run/self",
@@ -3102,8 +3102,8 @@ defmodule SalixIM.Triage.IdentityContract do
          bundle_schema
        )
        when schema in [
-              "comma.triage-product-decision.v1",
-              "comma.triage-product-decision.v2"
+              "tilde.triage-product-decision.v1",
+              "tilde.triage-product-decision.v2"
             ] and is_map(projected_context) do
     decision_contract = projected_context["decision_contract"]
 
@@ -3171,7 +3171,7 @@ defmodule SalixIM.Triage.IdentityContract do
          projected_context,
          @private_bundle_v3_schema
        )
-       when schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] do
+       when schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] do
     # Both decision schemas predate expression-aware source bundles. Their
     # frozen v3 records retain the original standard-palette authorization.
     decision_contract = projected_context["decision_contract"]
@@ -3194,7 +3194,7 @@ defmodule SalixIM.Triage.IdentityContract do
   end
 
   defp validate_product_decision_for_projected_context(
-         %{"schema" => "comma.triage-product-decision.v2"} = decision,
+         %{"schema" => "tilde.triage-product-decision.v2"} = decision,
          projected_context,
          bundle_schema
        )
@@ -3309,8 +3309,8 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp model_authored_values(%{"schema" => schema} = decision)
        when schema in [
-              "comma.triage-product-decision.v1",
-              "comma.triage-product-decision.v2"
+              "tilde.triage-product-decision.v1",
+              "tilde.triage-product-decision.v2"
             ] do
     communication_values =
       case decision["communication"] do
@@ -3408,7 +3408,7 @@ defmodule SalixIM.Triage.IdentityContract do
 
   defp valid_endpoint_provenance?(provenance) when is_map(provenance) do
     case provenance["schema"] do
-      "comma.slack-endpoint-provenance.v1" ->
+      "tilde.slack-endpoint-provenance.v1" ->
         Map.keys(provenance) |> Enum.sort() == @endpoint_provenance_fields and
           is_integer(provenance["captured_at_ms"]) and provenance["captured_at_ms"] > 0 and
           present?(provenance["callback_api_app_id"]) and
@@ -3416,7 +3416,7 @@ defmodule SalixIM.Triage.IdentityContract do
           is_binary(provenance["endpoint_revision_sha256"]) and
           Regex.match?(@sha256, provenance["endpoint_revision_sha256"])
 
-      "comma.slack-clickhouse-etl-provenance.v1" ->
+      "tilde.slack-clickhouse-etl-provenance.v1" ->
         Map.keys(provenance) |> Enum.sort() == @clickhouse_provenance_fields and
           provenance["table"] == "slack_messages" and
           is_integer(provenance["message_ts_us"]) and provenance["message_ts_us"] >= 0 and

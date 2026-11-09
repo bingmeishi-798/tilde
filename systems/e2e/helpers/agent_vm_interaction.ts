@@ -36,7 +36,7 @@ export async function runAgentVmInteraction(
         MIX_ENV: "test",
         BRIDGE_TEST_DB_PORT: String(pg.port),
         BILLING_TEST_DB_PORT: String(pg.port),
-        COMMA_TEST_DB_PORT: String(pg.port),
+        TILDE_TEST_DB_PORT: String(pg.port),
         SALIX_AGENT_VM_E2E_SURFACE: surface,
         SALIX_AGENT_VM_E2E_PROVIDER: provider,
         SALIX_VM_E2E_TIMEOUT_MS:

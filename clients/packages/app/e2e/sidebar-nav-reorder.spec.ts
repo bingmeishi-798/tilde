@@ -9,11 +9,11 @@ import { startChatSmokeStub } from "../../../e2e/p0/chat-stub";
 const installSession = (page: Page) =>
   installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "sidebar-reorder@comma.local",
-    token: "comma_sess_sidebar_reorder",
+    email: "sidebar-reorder@tilde.local",
+    token: "tilde_sess_sidebar_reorder",
   });
 
-const rows = (page: Page) => page.getByTestId("comma-sidebar-nav-row");
+const rows = (page: Page) => page.getByTestId("tilde-sidebar-nav-row");
 
 test("Home shows a blue dot for a Router reply received on another page until it is opened", async ({
   page,
@@ -26,8 +26,8 @@ test("Home shows a blue dot for a Router reply received on another page until it
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "home-badge@comma.local",
-      token: "comma_sess_home_badge",
+      email: "home-badge@tilde.local",
+      token: "tilde_sess_home_badge",
     });
     await page.goto("/");
     const home = page.getByRole("link", { name: "Home", exact: true });
@@ -64,7 +64,7 @@ const railOrder = (page: Page) =>
 
 const storedOrder = (page: Page) =>
   page.evaluate(() => {
-    const stored = localStorage.getItem("comma.client-settings");
+    const stored = localStorage.getItem("tilde.client-settings");
     return stored
       ? (JSON.parse(stored) as { sidebarNavOrder?: string[] }).sidebarNavOrder
       : null;

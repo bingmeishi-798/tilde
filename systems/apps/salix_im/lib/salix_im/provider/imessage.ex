@@ -1,6 +1,6 @@
 defmodule SalixIM.Provider.IMessage do
   @moduledoc """
-  Private iMessage operations scoped to the immutable Comma-managed DM.
+  Private iMessage operations scoped to the immutable Tilde-managed DM.
   The connect's `runtime_mode` selects the transport: the Willow relay
   (`product_relay`) or Photon shared lines (`photon`).
   """
@@ -10,12 +10,12 @@ defmodule SalixIM.Provider.IMessage do
 
   @doc "Whether the connect belongs to the currently configured transport identity."
   def current_transport?(
-        %{"managed_by" => "comma_product", "runtime_mode" => "photon"} = connect
+        %{"managed_by" => "tilde_product", "runtime_mode" => "photon"} = connect
       ),
       do: PhotonIMessage.configured?() and connect["relay_id"] == PhotonIMessage.relay_id()
 
   def current_transport?(connect) do
-    IMessageRelay.configured?() and connect["managed_by"] == "comma_product" and
+    IMessageRelay.configured?() and connect["managed_by"] == "tilde_product" and
       connect["relay_id"] == IMessageRelay.relay_id() and
       connect["bot_user_id"] == IMessageRelay.shared_handle()
   end
@@ -230,7 +230,7 @@ defmodule SalixIM.Provider.IMessage do
       {:ok, %{"space" => %{"id" => ^chat}} = parent} ->
         author =
           if get_in(parent, ["sentBy", "id"]) == connect["bot_user_id"],
-            do: "Comma",
+            do: "Tilde",
             else: "the user"
 
         quoted =

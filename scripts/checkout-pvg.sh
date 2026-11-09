@@ -29,7 +29,7 @@ restore() (
   seed=""
   for candidate in "${candidates[@]}"; do
     if curl --fail --silent --show-error --connect-timeout 5 --speed-limit 1048576 --speed-time 30 \
-      "${auth[@]}" "$SYNCH_S3_ENDPOINT/$SYNCH_S3_READ_BUCKET/comma-git/v1/$repo_key/${candidate#*:}" \
+      "${auth[@]}" "$SYNCH_S3_ENDPOINT/$SYNCH_S3_READ_BUCKET/tilde-git/v1/$repo_key/${candidate#*:}" \
       -o "$scratch/snapshot.tar" 2>/dev/null; then
       seed="${candidate%%:*}"
       break
@@ -43,7 +43,7 @@ restore() (
       [[ "$ancestor" != "$GITHUB_SHA" && "$ancestor" != "$base" ]] || continue
       for name in "$ancestor.shallow.tar" "$ancestor.tar"; do
         if curl --fail --silent --show-error --connect-timeout 5 --speed-limit 1048576 --speed-time 30 \
-          "${auth[@]}" "$SYNCH_S3_ENDPOINT/$SYNCH_S3_READ_BUCKET/comma-git/v1/$repo_key/$name" \
+          "${auth[@]}" "$SYNCH_S3_ENDPOINT/$SYNCH_S3_READ_BUCKET/tilde-git/v1/$repo_key/$name" \
           -o "$scratch/snapshot.tar" 2>/dev/null; then
           seed="$ancestor"
           break 2
@@ -99,7 +99,7 @@ publish() (
   # A shallow clone publishes under its own name: a full-history checkout never takes it.
   suffix=tar
   [[ "$(git rev-parse --is-shallow-repository)" != true ]] || suffix=shallow.tar
-  object="comma-git/v1/$repo_key/$GITHUB_SHA.$suffix"
+  object="tilde-git/v1/$repo_key/$GITHUB_SHA.$suffix"
   auth=(--aws-sigv4 "aws:amz:us-east-1:s3" --user "$SYNCH_S3_ACCESS_KEY:$SYNCH_S3_SECRET_KEY")
   transfer=(--fail --silent --show-error --connect-timeout 5 --speed-limit 1048576 --speed-time 30)
   # Checkout holds the snapshot's cluster lock already; run alone, publish
@@ -133,7 +133,7 @@ publish() (
   if git cat-file -e "$GITHUB_SHA:scripts/checkout-pvg.sh" 2>/dev/null; then
     git show "$GITHUB_SHA:scripts/checkout-pvg.sh" |
       curl "${transfer[@]}" "${auth[@]}" -T - -o /dev/null \
-        "$SYNCH_S3_ENDPOINT/$SYNCH_S3_WRITE_BUCKET/comma-git/v1/$repo_key/$GITHUB_SHA.checkout-pvg.sh" ||
+        "$SYNCH_S3_ENDPOINT/$SYNCH_S3_WRITE_BUCKET/tilde-git/v1/$repo_key/$GITHUB_SHA.checkout-pvg.sh" ||
       echo "::warning::Synch git: publishing checkout-pvg.sh failed"
   fi
 )
@@ -178,7 +178,7 @@ lock_snapshot() {
   local repo_key suffix=shallow.tar
   repo_key="$(printf '%s' "$GITHUB_REPOSITORY" | od -An -tx1 | tr -d ' \n')"
   [[ "${PVG_FETCH_DEPTH:-1}" != 0 ]] || suffix=tar
-  synch_lock_acquire "comma-git/v1/$repo_key/$GITHUB_SHA.$suffix" || return 1
+  synch_lock_acquire "tilde-git/v1/$repo_key/$GITHUB_SHA.$suffix" || return 1
   trap 'synch_lock_release' EXIT
 }
 

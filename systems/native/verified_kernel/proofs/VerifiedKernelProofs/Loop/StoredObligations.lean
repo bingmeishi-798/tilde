@@ -567,7 +567,7 @@ theorem snapshot_absent {s snapshot decoded : Term} {j r : List Term} (canonical
 /-- `session load` normalizes the decoded snapshot. The result is canonical when
 the snapshot has no truthy binary-keyed obligation field. -/
 theorem load_canonical {resident : Option Term} {decoded t : Term} {bytes : ByteArray}
-    (decodedEq : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+    (decodedEq : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (ready : QueueReady decoded) (absent : NoBinaryTable decoded)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -578,7 +578,7 @@ theorem load_canonical {resident : Option Term} {decoded t : Term} {bytes : Byte
 /-- The `session_read` path stores a canonical working state in its cursor. -/
 theorem read_canonical {agent session bytes etag : ByteArray} {snapshot cursor : Term}
     {observations : List Term}
-    (decodedEq : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, snapshot]))
+    (decodedEq : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, snapshot]))
     (ready : QueueReady snapshot) (absent : NoBinaryTable snapshot)
     (trace : SessionDomain.ReadRevision.LoadTrace
       (SessionDomain.ReadRevision.resident

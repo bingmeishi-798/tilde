@@ -72,7 +72,7 @@ defmodule SalixWeb.TwilioVoiceTest do
     SystemsRuntime.put_env(:salix_web, :twilio_verify_base_url, "http://127.0.0.1:#{port}")
 
     SalixStore.S3.Fake.reset()
-    Comma.PodLifecycle.reset_for_test()
+    Tilde.PodLifecycle.reset_for_test()
     SalixCluster.NodeLifecycle.reset()
 
     on_exit(fn ->
@@ -209,7 +209,7 @@ defmodule SalixWeb.TwilioVoiceTest do
     test "an unregistered caller hears why and the call hangs up" do
       response = twilio_post("/v1/voice/twilio/incoming", call_params())
       assert response.status == 200
-      assert response.body =~ "This number is not registered with Comma."
+      assert response.body =~ "This number is not registered with Tilde."
       assert response.body =~ "<Hangup/>"
       refute response.body =~ "<Stream"
     end

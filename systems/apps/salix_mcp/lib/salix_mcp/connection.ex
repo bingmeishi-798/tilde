@@ -11,7 +11,7 @@ defmodule SalixMCP.Connection do
   alias SalixEnv.Connector.Live, as: ConnectorLive
 
   @request_timeout 120_000
-  @client_transport "comma-client"
+  @client_transport "tilde-client"
 
   def child_spec(opts) do
     binding = Keyword.fetch!(opts, :binding)
@@ -960,7 +960,7 @@ defmodule SalixMCP.Connection do
     end
   end
 
-  # The Comma desktop app's own MCP servers (the Mac apps) are not reached over
+  # The Tilde desktop app's own MCP servers (the Mac apps) are not reached over
   # HTTP: the device's Connector hands each message to the app's Main with
   # `client_mcp`, so no port, URL or token on the device reaches Salix. Main
   # answers only for the apps the user turned on, whatever Salix sends.
@@ -976,10 +976,10 @@ defmodule SalixMCP.Connection do
     if state.definition["mcp_id"] == SalixMCP.Builtins.mac_apps_mcp_id() do
       client_jsonrpc(state, config, payload, timeout)
     else
-      # Only Comma's own definition reaches the desktop app (SalixMCP.Store
+      # Only Tilde's own definition reaches the desktop app (SalixMCP.Store
       # refuses the transport elsewhere); fail closed on any other.
       {:error,
-       {:bad_request, "The comma-client transport is reserved for Comma's own MCP servers"}}
+       {:bad_request, "The tilde-client transport is reserved for Tilde's own MCP servers"}}
     end
   end
 

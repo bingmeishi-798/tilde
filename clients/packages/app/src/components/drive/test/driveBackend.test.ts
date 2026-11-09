@@ -1,5 +1,5 @@
-import type { CallFn } from "@comma/core-client";
-import type { DriveValue } from "@comma/core/contract";
+import type { CallFn } from "@tilde/core-client";
+import type { DriveValue } from "@tilde/core/contract";
 import { describe, expect, it, vi } from "vitest";
 import { ensureDriveFileThumbnail } from "../driveBackend";
 import { DriveStore } from "../driveStore";

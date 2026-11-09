@@ -117,7 +117,7 @@ final class EventLog: @unchecked Sendable {
 
 final class MicHost: @unchecked Sendable {
     private var engine = AVAudioEngine()
-    private let writeQueue = DispatchQueue(label: "comma.mic.write")
+    private let writeQueue = DispatchQueue(label: "tilde.mic.write")
     private let stdout = FileHandle.standardOutput
     private let log: EventLog
     private let requestedDevice: String

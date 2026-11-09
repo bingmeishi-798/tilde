@@ -9,9 +9,9 @@ Use this skill whenever the task involves GitHub and the `gh` CLI is available o
 
 Tool names below are canonical call targets. In the internal LLM runtime, invoke them with `call(tool="<name>", params={...})`.
 
-## Comma plugin connections
+## Tilde plugin connections
 
-Comma connects this plugin through Salix-managed OAuth. Reuse its active `github` credential alias for API or VM operations.
+Tilde connects this plugin through Salix-managed OAuth. Reuse its active `github` credential alias for API or VM operations.
 Use the connected official MCP tools when they cover the task. Check the current tool catalog before choosing a tool.
 The API credential also authorizes the official MCP server.
 Existing Composio connections can still serve supported tasks. Their presence does not require a new Composio authorization.

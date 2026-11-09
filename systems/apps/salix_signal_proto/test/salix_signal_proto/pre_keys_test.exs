@@ -59,7 +59,7 @@ defmodule SalixSignalProto.PreKeysTest do
 
   # CRS-03 §9.5 and §10.1: an unconfirmed upload can have reached the
   # service, which hands each one-time key out once. The retry must not
-  # publish those keys again, and Comma must keep their private keys.
+  # publish those keys again, and Tilde must keep their private keys.
   test "a retried upload publishes no one-time key of the earlier attempt", %{
     identity: identity
   } do

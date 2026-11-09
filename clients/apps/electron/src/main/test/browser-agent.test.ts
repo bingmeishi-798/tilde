@@ -68,12 +68,12 @@ class FakePage {
         case "Runtime.evaluate": {
           const call = String(params.expression).split("\n").at(-1)!;
           const name = Object.keys(this.#helpers).find((helper) =>
-            call.includes(`__commaAgent.${helper}(`)
+            call.includes(`__tildeAgent.${helper}(`)
           );
-          if (call.includes("__commaAgent.element(")) {
+          if (call.includes("__tildeAgent.element(")) {
             // An element call: `{ value }` of its helper, or null for armClick/focus.
             const helper = Object.keys(this.#helpers).find((key) =>
-              call.includes(`__commaAgent.${key}(el`)
+              call.includes(`__tildeAgent.${key}(el`)
             );
             return {
               result: { value: { value: helper ? this.#helpers[helper] : null } },
@@ -120,10 +120,10 @@ describe("in-app browser agent session", () => {
           if (call.includes('"text":"Checkout"')) {
             return { result: { value: { error: "target_not_found", next: 2 } } };
           }
-          if (call.includes("__commaAgent.resolve(")) {
+          if (call.includes("__tildeAgent.resolve(")) {
             return { result: { value: { ref: "e1", next: 2 } } };
           }
-          if (call.includes("__commaAgent.snapshot(")) {
+          if (call.includes("__tildeAgent.snapshot(")) {
             return {
               result: {
                 value: {
@@ -218,10 +218,10 @@ describe("in-app browser agent session", () => {
       answers: {
         "Runtime.evaluate": (params) => {
           const call = String(params.expression).split("\n").at(-1)!;
-          if (call.includes("__commaAgent.resolve(")) {
+          if (call.includes("__tildeAgent.resolve(")) {
             return { result: { value: { ref: "e1", next: 2 } } };
           }
-          if (call.includes("__commaAgent.snapshot(")) {
+          if (call.includes("__tildeAgent.snapshot(")) {
             return {
               result: {
                 value: { next: 2, text: "", title: "Shop", url: "https://shop.test/" },
@@ -323,7 +323,7 @@ describe("in-app browser agent session", () => {
           if (String(params.expression).split("\n").at(-1)!.includes("scrollBy(")) {
             await clock.advanceTo(clock.now() + 4_000);
           }
-          if (String(params.expression).includes("__commaAgent.snapshot(")) {
+          if (String(params.expression).includes("__tildeAgent.snapshot(")) {
             return {
               result: {
                 value: { next: 2, text: "", title: "Shop", url: "https://shop.test/" },

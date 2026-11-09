@@ -1,13 +1,13 @@
-import type { AttachmentUploadInput } from "@comma/core/chat";
-import { formatDate } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { useCall } from "@comma/core-client";
-import { CheckIcon, CopyIcon, EditBigIcon } from "@comma/ui/components/icons";
-import { toast } from "@comma/ui/components/toast";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { type ChatPanelMediaDownloadAction } from "@comma/ui/components/chat-panel";
+import type { AttachmentUploadInput } from "@tilde/core/chat";
+import { formatDate } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { useCall } from "@tilde/core-client";
+import { CheckIcon, CopyIcon, EditBigIcon } from "@tilde/ui/components/icons";
+import { toast } from "@tilde/ui/components/toast";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { type ChatPanelMediaDownloadAction } from "@tilde/ui/components/chat-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShellIconButtonControl } from "../ShellIconButton";
 import { DriveVersionsPanel } from "./DriveVersionsPanel";
@@ -62,16 +62,16 @@ export function DrivePreviewPanel({
   onOpenBrowser: (url: string) => void;
   onAttachFiles?: ((files: AttachmentUploadInput[]) => unknown) | undefined;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const store = getDriveStore();
   const snapshot = useDriveSnapshot(store);
   const file = snapshot.files.find((entry) => entry.id === fileId);
   const bridge = getNativeBridge();
   const call = useCall();
-  // A System Files entry comes from Comma; nothing about it is the node's. This device's node streams media.
+  // A System Files entry comes from Tilde; nothing about it is the node's. This device's node streams media.
   const system = file?.system !== undefined;
-  const node = !system && driveNodeAvailable();
+  const node = !system && snapshot.node.status === "ready" && driveNodeAvailable();
   // `hash`: the content the editor opened with, which the save names as its
   // precondition; a reload of the listing while editing does not move it.
   const [editing, setEditing] = useState<{
@@ -194,8 +194,8 @@ export function DrivePreviewPanel({
             error instanceof Error && error.message
               ? error.message
               : messages.drive_node_rejected_description(),
-          id: `comma-drive-version-${fileId}`,
-          testId: `comma-drive-version-${fileId}`,
+          id: `tilde-drive-version-${fileId}`,
+          testId: `tilde-drive-version-${fileId}`,
         });
         return;
       }
@@ -204,8 +204,8 @@ export function DrivePreviewPanel({
           ?.label ?? version.deviceId;
       toast.success(messages.drive_versions_kept_title({ device }), {
         description: messages.drive_versions_kept_description({ fileName: file.name }),
-        id: `comma-drive-version-${fileId}`,
-        testId: `comma-drive-version-${fileId}`,
+        id: `tilde-drive-version-${fileId}`,
+        testId: `tilde-drive-version-${fileId}`,
       });
     },
     [call, file, fileId, messages, store]
@@ -221,8 +221,8 @@ export function DrivePreviewPanel({
         description: messages.drive_preview_copy_failed_description({
           name: file.name,
         }),
-        id: "comma-drive-preview-copy",
-        testId: "comma-drive-preview-copy",
+        id: "tilde-drive-preview-copy",
+        testId: "tilde-drive-preview-copy",
       });
       return;
     }
@@ -231,8 +231,8 @@ export function DrivePreviewPanel({
     copiedTimerRef.current = uiClock.after(1400, () => setCopied(false));
     toast.success(messages.drive_preview_copied_title(), {
       description: messages.drive_preview_copied_description({ name: file.name }),
-      id: "comma-drive-preview-copy",
-      testId: "comma-drive-preview-copy",
+      id: "tilde-drive-preview-copy",
+      testId: "tilde-drive-preview-copy",
     });
   }, [file, messages]);
 
@@ -267,16 +267,16 @@ export function DrivePreviewPanel({
               description: changed
                 ? messages.drive_editor_changed_description({ name: file.name })
                 : messages.drive_editor_save_failed_description({ name: file.name }),
-              id: `comma-drive-save-${file.id}`,
-              testId: `comma-drive-save-${file.id}`,
+              id: `tilde-drive-save-${file.id}`,
+              testId: `tilde-drive-save-${file.id}`,
             });
             throw error;
           }
           setEditing(undefined);
           toast.success(messages.drive_editor_saved_title(), {
             description: messages.drive_editor_saved_description({ name: file.name }),
-            id: `comma-drive-save-${file.id}`,
-            testId: `comma-drive-save-${file.id}`,
+            id: `tilde-drive-save-${file.id}`,
+            testId: `tilde-drive-save-${file.id}`,
           });
         }}
         panelId={panelId}
@@ -311,7 +311,7 @@ export function DrivePreviewPanel({
             <ShellIconButtonControl
               aria-label={messages.drive_editor_edit()}
               data-testid="drive-preview-edit"
-              icon={<EditBigIcon className="comma-input-icon" />}
+              icon={<EditBigIcon className="tilde-input-icon" />}
               isDisabled={!blob}
               onPress={() => {
                 const hash =
@@ -338,9 +338,9 @@ export function DrivePreviewPanel({
               data-testid="drive-preview-copy"
               icon={
                 copied ? (
-                  <CheckIcon className="comma-input-icon text-fg-success-primary" />
+                  <CheckIcon className="tilde-input-icon text-fg-success-primary" />
                 ) : (
-                  <CopyIcon className="comma-input-icon" />
+                  <CopyIcon className="tilde-input-icon" />
                 )
               }
               onPress={() => void copyImage()}

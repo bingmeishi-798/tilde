@@ -54,7 +54,7 @@ function browserStoryFiles(): string[] {
 }
 
 const onlyBrowserStoryFiles: Plugin = {
-  name: "comma:storybook-browser-story-files",
+  name: "tilde:storybook-browser-story-files",
   enforce: "post",
   config(config) {
     config.test ??= {};
@@ -72,7 +72,7 @@ const onlyBrowserStoryFiles: Plugin = {
  * no-op for plain ASCII paths and restores the intended comparison otherwise.
  */
 const decodeStoryModuleUrl: Plugin = {
-  name: "comma:storybook-decode-module-url",
+  name: "tilde:storybook-decode-module-url",
   enforce: "post",
   transform(code, id) {
     if (

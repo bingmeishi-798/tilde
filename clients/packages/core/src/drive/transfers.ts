@@ -8,7 +8,7 @@
 //
 // Bounds: two transfers move at a time per device, the rest wait; the list keeps 500 rows, the oldest finished ones
 // dropped past them; a failed transfer is run again only when asked (`drive.retryTransfer`).
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect, Result, Semaphore } from "effect";
 import type { DriveDownloaded, DriveFile, DriveTransfer } from "../contract.ts";
 import type { DesktopPorts, LocalDriveOps, LocalDrivePorts } from "../host.ts";
@@ -39,13 +39,15 @@ export interface TransferDeps {
   uploadHosted?(
     space: string,
     path: string,
-    ref: string
+    ref: string,
+    group?: string
   ): Effect.Effect<void, CoreError>;
   /** Uploads bytes read in the window to the hosted Drive; absent where it cannot. */
   uploadHostedBytes?(
     space: string,
     path: string,
-    bytes: Uint8Array
+    bytes: Uint8Array,
+    group?: string
   ): Effect.Effect<void, CoreError>;
   /** The list changed. */
   changed(): void;
@@ -60,6 +62,7 @@ type Upload = {
   bytes?: Uint8Array;
   space: string;
   path: string;
+  group?: string | undefined;
 };
 
 const failed = (message: string) => new CoreError("failed", message);
@@ -94,7 +97,8 @@ export class DriveTransfers {
   upload(
     space: string,
     folderPath: string | undefined,
-    files: readonly { ref: string; name: string; relativeDir?: string | undefined }[]
+    files: readonly { ref: string; name: string; relativeDir?: string | undefined }[],
+    group?: string
   ): Effect.Effect<{ uploaded: number; failed: number }, CoreError> {
     const planned = files.map((file) => {
       const folder = [folderPath, file.relativeDir].filter(Boolean).join("/");
@@ -108,7 +112,7 @@ export class DriveTransfers {
         fileName: file.name,
         spaceId: space,
       });
-      this.#uploads.set(id, { ref: file.ref, space, path });
+      this.#uploads.set(id, { ref: file.ref, space, path, group });
       return id;
     });
     return Effect.forEach(ids, (id) => Effect.result(this.#upload(id)), {
@@ -129,7 +133,9 @@ export class DriveTransfers {
       bytes: Uint8Array;
       name: string;
       relativeDir?: string | undefined;
-    }[]
+    }[],
+    group: string | undefined,
+    deferRefresh: boolean
   ): Effect.Effect<{ uploaded: number; failed: number }, CoreError> {
     const planned = files.map((file) => {
       const folder = [folderPath, file.relativeDir].filter(Boolean).join("/");
@@ -143,10 +149,10 @@ export class DriveTransfers {
         fileName: file.name,
         spaceId: space,
       });
-      this.#uploads.set(id, { bytes: file.bytes, space, path });
+      this.#uploads.set(id, { bytes: file.bytes, space, path, group });
       return id;
     });
-    return Effect.forEach(ids, (id) => Effect.result(this.#upload(id)), {
+    return Effect.forEach(ids, (id) => Effect.result(this.#upload(id, !deferRefresh)), {
       concurrency: "unbounded",
     }).pipe(
       Effect.map((results) => {
@@ -258,7 +264,7 @@ export class DriveTransfers {
     );
   }
 
-  #upload(id: string): Effect.Effect<void, CoreError> {
+  #upload(id: string, refresh = true): Effect.Effect<void, CoreError> {
     const deps = this.#deps;
     const upload = this.#uploads.get(id);
     if (!upload)
@@ -283,7 +289,7 @@ export class DriveTransfers {
             new CoreError("unavailable", "This Drive is read-only here.")
           );
         yield* deps.writable(upload.space);
-        yield* hosted(upload.space, upload.path, upload.bytes);
+        yield* hosted(upload.space, upload.path, upload.bytes, upload.group);
         return;
       }
       const ref = upload.ref;
@@ -298,7 +304,7 @@ export class DriveTransfers {
             new CoreError("unavailable", "This Drive is read-only here.")
           );
         yield* deps.writable(upload.space);
-        yield* hosted(upload.space, upload.path, ref);
+        yield* hosted(upload.space, upload.path, ref, upload.group);
         return;
       }
       yield* deps.writable(upload.space);
@@ -313,7 +319,7 @@ export class DriveTransfers {
     })).pipe(
       Effect.tap(() =>
         Effect.sync(() => {
-          deps.imported();
+          if (refresh) deps.imported();
           // A landed upload is not retried: Main may forget its file.
           this.#release([id]);
         })

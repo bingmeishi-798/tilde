@@ -1,11 +1,11 @@
 x-salix-runtime: &salix-runtime
   image: "${SALIX_DEV_IMAGE}"
   environment:
-    COMMA_SUBSYSTEMS: salix
-    COMMA_ENVIRONMENT: local
+    TILDE_SUBSYSTEMS: salix
+    TILDE_ENVIRONMENT: local
     RELEASE_COOKIE: "${SALIX_DEV_RELEASE_COOKIE}"
     SALIX_SNOWFLAKE_WORKER_ID: "0"
-    COMMA_REDIS_URL: redis://redis:6379/0
+    TILDE_REDIS_URL: redis://redis:6379/0
   volumes:
     - "${SALIX_DEV_CONFIG_PATH}:/etc/salix/config.json:ro"
 
@@ -83,7 +83,7 @@ services:
     command: ["node", "/app/scripts/local-llm-mock.mjs"]
     environment:
       PORT: "23123"
-      LOG_PATH: /tmp/comma-local-llm-requests.jsonl
+      LOG_PATH: /tmp/tilde-local-llm-requests.jsonl
     volumes:
       - ./scripts:/app/scripts:ro
     healthcheck:
@@ -111,7 +111,7 @@ services:
       - eval
       - |
         case SalixAnalytics.Migrations.migrate() do
-          {:ok, _versions} -> Comma.Release.migrate()
+          {:ok, _versions} -> Tilde.Release.migrate()
           {:error, reason} -> raise "local ClickHouse migration failed: #{inspect(reason)}"
         end
     restart: "no"

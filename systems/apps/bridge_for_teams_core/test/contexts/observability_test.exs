@@ -52,7 +52,7 @@ defmodule BridgeForTeams.ObservabilityTest do
         email: "admin@example.com",
         mobile: "+15551234567",
         value: "sk-testabcdefghijklmnopqrstuvwxyz",
-        local_evidence_path: "/Users/operator/.comma/fin/evidence.json",
+        local_evidence_path: "/Users/operator/.tilde/fin/evidence.json",
         raw_path: "/tmp/customer/raw.log",
         file_path: "/var/tmp/customer-secrets.txt",
         evidence_path: "s3://private-bucket/customer/evidence.json",
@@ -110,7 +110,7 @@ defmodule BridgeForTeams.ObservabilityTest do
     refute redacted_text =~ "private message"
     refute redacted_text =~ "admin@example.com"
     refute redacted_text =~ "sk-test"
-    refute redacted_text =~ "/Users/operator/.comma"
+    refute redacted_text =~ "/Users/operator/.tilde"
     refute redacted_text =~ "/tmp/customer"
     refute redacted_text =~ "/var/tmp/customer"
     refute redacted_text =~ "private-bucket"
@@ -275,7 +275,7 @@ defmodule BridgeForTeams.ObservabilityTest do
                  app_id: "cli_app",
                  app_secret: "super-secret",
                  customer_email: "admin@example.com",
-                 local_evidence_path: "/Users/operator/.comma/fin/evidence.json",
+                 local_evidence_path: "/Users/operator/.tilde/fin/evidence.json",
                  raw_path: "/tmp/customer/raw.log",
                  file_path: "/var/tmp/customer-secrets.txt",
                  evidence_path: "s3://private-bucket/customer/evidence.json",
@@ -300,7 +300,7 @@ defmodule BridgeForTeams.ObservabilityTest do
     assert event.evidence_size_bytes > 0
 
     persisted_text = inspect(event.evidence)
-    refute persisted_text =~ "/Users/operator/.comma"
+    refute persisted_text =~ "/Users/operator/.tilde"
     refute persisted_text =~ "/tmp/customer"
     refute persisted_text =~ "/var/tmp/customer"
     refute persisted_text =~ "private-bucket"

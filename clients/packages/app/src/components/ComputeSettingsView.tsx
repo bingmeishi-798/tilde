@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
-import { CubeIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
+import { CubeIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
 import {
   DeviceSettingsSection as Section,
   DeviceSettingsRow as Row,
@@ -15,13 +15,13 @@ import {
   DeviceSettingsDetail,
   deviceSettingsButtonClassName,
   deviceSettingsMenuClassName,
-} from "@comma/ui/components/settings";
+} from "@tilde/ui/components/settings";
 import {
   ComputeDiskUsage,
   formatComputeBytes,
-} from "@comma/ui/components/compute-disk/ComputeDiskUsage";
+} from "@tilde/ui/components/compute-disk/ComputeDiskUsage";
 import type { useComputeSettingsController } from "./useComputeSettingsController";
-import type { ComputeWorkload as CommaComputeWorkload } from "@comma/core/contract";
+import type { ComputeWorkload as TildeComputeWorkload } from "@tilde/core/contract";
 import { needsDesktopApp, requestDesktopApp } from "./DesktopAppPrompt";
 import { maintenanceFailureReason } from "./computeNodeCard";
 
@@ -54,7 +54,7 @@ const act = (
     {label}
   </Button>
 );
-const workTone = (item: CommaComputeWorkload) =>
+const workTone = (item: TildeComputeWorkload) =>
   item.phase === "ready" && !item.deletion && item.desired_state !== "draining"
     ? "good"
     : item.deletion
@@ -76,7 +76,7 @@ export function ComputeSettingsView({
   controller: Controller;
   renderHome?: (content: ComputeHomeContent) => ReactNode;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const { workloads: w, local: l, state: s } = c;
   const h = l.maintenance;
   const [localScope, setLocalScope] = useState<string>();
@@ -137,7 +137,7 @@ export function ComputeSettingsView({
     c.canAbandon &&
     c.canManage &&
     act(m.compute_close_request(), () => c.openConfirm("abandon"), c.busy, "link-gray");
-  const workloadStatus = (item: CommaComputeWorkload) =>
+  const workloadStatus = (item: TildeComputeWorkload) =>
     item.phase === "cloud_retired"
       ? m.compute_cloud_retired()
       : item.phase === "deleted" || item.deletion?.phase === "complete"
@@ -147,7 +147,7 @@ export function ComputeSettingsView({
           : item.deletion
             ? m.compute_deleting()
             : w.stateLabel(item);
-  const policy = (item?: CommaComputeWorkload) => (
+  const policy = (item?: TildeComputeWorkload) => (
     <Section title={m.compute_shell_policy()}>
       <div className="compute-panel compute-inset">
         <Facts
@@ -189,7 +189,7 @@ export function ComputeSettingsView({
     </Section>
   );
   const maintenance = c.startMaintenance;
-  const menu = (item: CommaComputeWorkload) => (
+  const menu = (item: TildeComputeWorkload) => (
     <MenuTrigger>
       <Button
         className={`compute-menu ${deviceSettingsMenuClassName}`}
@@ -346,33 +346,33 @@ export function ComputeSettingsView({
         aria-label={m.compute_capability_title()}
         data-ready={!unavailable && available}
       >
-        <div className="comma-device__agent">
-          <span className="comma-device__agent-mark" aria-hidden="true">
+        <div className="tilde-device__agent">
+          <span className="tilde-device__agent-mark" aria-hidden="true">
             <CubeIcon className="size-4" />
           </span>
-          <span className="comma-device__agent-identity">
-            <span className="comma-device__agent-name">
+          <span className="tilde-device__agent-identity">
+            <span className="tilde-device__agent-name">
               {m.compute_capability_title()}
             </span>
             {unavailable ? (
-              <span className="comma-device__agent-status">
+              <span className="tilde-device__agent-status">
                 {m.compute_ui_desktop_help()}
               </span>
             ) : card.kind === "preparing" ? (
               <Status pending>{card.reason}</Status>
             ) : card.kind === "attention" ||
               (card.kind === "not_enabled" && card.actions.length === 0) ? (
-              <span className="comma-device__agent-status" data-attention="true">
+              <span className="tilde-device__agent-status" data-attention="true">
                 {card.reason}
               </span>
             ) : null}
             {!unavailable && card.notice && (
-              <span className="comma-device__agent-status">{card.notice}</span>
+              <span className="tilde-device__agent-status">{card.notice}</span>
             )}
             {c.node.error && (
               <span
                 role="alert"
-                className="comma-device__agent-status"
+                className="tilde-device__agent-status"
                 data-attention="true"
               >
                 {c.node.error}
@@ -417,7 +417,7 @@ export function ComputeSettingsView({
         )}
       </section>
     );
-  const resource = (item: CommaComputeWorkload) => (
+  const resource = (item: TildeComputeWorkload) => (
     <DeviceSettingsResource
       key={item.id}
       name={w.workloadLabel(item)}

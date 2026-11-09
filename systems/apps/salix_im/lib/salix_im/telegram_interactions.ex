@@ -680,7 +680,7 @@ defmodule SalixIM.TelegramInteractions do
     SystemsRuntime.Telemetry.execute(
       [:salix, :operation, :stop],
       %{duration: SystemsClock.monotonic_time() - started},
-      %{component: "salix_im", operation: operation, surface: "comma", outcome: outcome}
+      %{component: "salix_im", operation: operation, surface: "tilde", outcome: outcome}
     )
   rescue
     _ -> :ok

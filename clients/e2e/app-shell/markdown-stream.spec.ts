@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
+import localGroupSelectors from "../../vite/tilde-tailwind";
 import { resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -30,8 +30,8 @@ test.beforeAll(async () => {
     },
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
-        "@comma/ui": resolve(clientsRoot, "packages/ui/src"),
+        "@tilde/ui/styles.css": resolve(clientsRoot, "packages/ui/src/styles.css"),
+        "@tilde/ui": resolve(clientsRoot, "packages/ui/src"),
       },
     },
     root: fixtureRoot,
@@ -306,7 +306,7 @@ async function captureCollapsedOutgoingUserPresentation(
       composer.dataset.largeOutgoingIdentity = "preserved";
       // Writes of the expanded size restyle the whole text; a collapsed
       // bubble has no use for it.
-      const expandedSize = "--comma-chat-user-bubble-expanded-block-size";
+      const expandedSize = "--tilde-chat-user-bubble-expanded-block-size";
       let expandedSizeWrites = 0;
       const styleObserver = new MutationObserver((records) => {
         for (const record of records) {
@@ -324,7 +324,7 @@ async function captureCollapsedOutgoingUserPresentation(
       });
       const tailStates: boolean[] = [];
       const recordTail = (event: Event) => {
-        if ((event.target as Element).matches(".comma-chat-user-bubble-tail"))
+        if ((event.target as Element).matches(".tilde-chat-user-bubble-tail"))
           tailStates.push((event as Event & { skipped: boolean }).skipped);
       };
       document.addEventListener("contentvisibilityautostatechange", recordTail, true);
@@ -343,7 +343,7 @@ async function captureCollapsedOutgoingUserPresentation(
           '[data-message-id="outgoing-user-pending"]'
         );
         bubble =
-          destination?.querySelector<HTMLElement>(".comma-chat-user-bubble") ?? null;
+          destination?.querySelector<HTMLElement>(".tilde-chat-user-bubble") ?? null;
         disclosure =
           destination?.querySelector<HTMLButtonElement>(
             "button[aria-expanded][aria-controls]"
@@ -440,7 +440,7 @@ async function captureCollapsedOutgoingUserPresentation(
       for (let attempt = 0; attempt < 120; attempt += 1) {
         sampleVisibleSurface();
         const currentBubble = destinationNode.querySelector<HTMLElement>(
-          ".comma-chat-user-bubble"
+          ".tilde-chat-user-bubble"
         );
         if (currentBubble?.dataset.outgoingPresentation !== "flying") break;
         await tick();
@@ -460,7 +460,7 @@ async function captureCollapsedOutgoingUserPresentation(
         '[data-message-id="outgoing-user-canonical"]'
       );
       const canonicalBubble = canonical?.querySelector<HTMLElement>(
-        ".comma-chat-user-bubble"
+        ".tilde-chat-user-bubble"
       );
       const canonicalDisclosure = canonical?.querySelector<HTMLButtonElement>(
         "button[aria-expanded][aria-controls]"
@@ -517,9 +517,9 @@ async function captureCollapsedOutgoingUserPresentation(
         agentFeedbackVisible:
           feedbackFrame.top >= viewportFrame.top - 1 &&
           feedbackFrame.bottom <= viewportFrame.bottom + 1,
-        articleCount: root.querySelectorAll(".comma-chat-message-user").length,
+        articleCount: root.querySelectorAll(".tilde-chat-message-user").length,
         bubbleCount: root.querySelectorAll(
-          ".comma-chat-message-user .comma-chat-user-bubble"
+          ".tilde-chat-message-user .tilde-chat-user-bubble"
         ).length,
         bubbleIdentityPreserved:
           canonicalBubble === bubbleNode &&
@@ -541,7 +541,7 @@ async function captureCollapsedOutgoingUserPresentation(
         disclosureExpanded:
           canonicalDisclosure.getAttribute("aria-expanded") === "true",
         disclosureHasCentralIcon: Boolean(
-          canonicalDisclosure.querySelector("[data-comma-icon][aria-hidden='true']")
+          canonicalDisclosure.querySelector("[data-tilde-icon][aria-hidden='true']")
         ),
         fullContentHeight: content.scrollHeight,
         handoffEdgeDelta: frameDelta(lastFlyingFrame, canonicalBubbleFrame),
@@ -577,25 +577,25 @@ async function captureCollapsedOutgoingUserPresentation(
             '[data-message-id="outgoing-user-canonical"]'
           );
         const visibleSurface = outgoingArticle?.querySelector<HTMLElement>(
-          ".comma-chat-user-bubble"
+          ".tilde-chat-user-bubble"
         );
         if (!visibleSurface) return;
         const allBubbles = [
           ...collapsedOutgoingRoot.querySelectorAll<HTMLElement>(
-            ".comma-chat-user-bubble"
+            ".tilde-chat-user-bubble"
           ),
         ];
         maximumFlyingBubbleCount = Math.max(
           maximumFlyingBubbleCount,
           collapsedOutgoingRoot.querySelectorAll(
-            '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+            '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
           ).length
         );
         maximumRenderedTextCopies = Math.max(
           maximumRenderedTextCopies,
           allBubbles.filter(
             (candidate) =>
-              candidate.querySelector(".comma-chat-user-bubble-content")
+              candidate.querySelector(".tilde-chat-user-bubble-content")
                 ?.textContent === contentText
           ).length
         );
@@ -608,7 +608,7 @@ async function captureCollapsedOutgoingUserPresentation(
             (!driving || animationNode.playState === "paused");
           maximumLinkCount = Math.max(
             maximumLinkCount,
-            visibleSurface.querySelectorAll(".comma-chat-user-bubble-content a").length
+            visibleSurface.querySelectorAll(".tilde-chat-user-bubble-content a").length
           );
         }
         const frame = visibleSurface.getBoundingClientRect();
@@ -684,13 +684,13 @@ type OutgoingPerformanceProbeState = Omit<
 };
 
 type OutgoingPerformanceProbeWindow = Window & {
-  commaOutgoingPerformanceProbe?: OutgoingPerformanceProbeState | undefined;
+  tildeOutgoingPerformanceProbe?: OutgoingPerformanceProbeState | undefined;
 };
 
 async function beginOutgoingPerformanceProbe(page: Page) {
   await page.evaluate(() => {
     const probeWindow = window as OutgoingPerformanceProbeWindow;
-    const previous = probeWindow.commaOutgoingPerformanceProbe;
+    const previous = probeWindow.tildeOutgoingPerformanceProbe;
     if (previous) cancelAnimationFrame(previous.rafId);
 
     const state: OutgoingPerformanceProbeState = {
@@ -713,7 +713,7 @@ async function beginOutgoingPerformanceProbe(page: Page) {
         "[data-testid='outgoing-user-motion-fixture']"
       );
       const bubble = root?.querySelector<HTMLElement>(
-        '.comma-chat-user-bubble[data-outgoing-presentation="flying"]'
+        '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]'
       );
       if (bubble) {
         const frame = bubble.getBoundingClientRect();
@@ -725,14 +725,14 @@ async function beginOutgoingPerformanceProbe(page: Page) {
         state.bubbleOverflowX = bubbleStyles.overflowX;
         state.bubbleOverflowY = bubbleStyles.overflowY;
         const content = bubble.querySelector<HTMLElement>(
-          ".comma-chat-user-bubble-content"
+          ".tilde-chat-user-bubble-content"
         );
         if (content) {
           state.bubblePaintSamples += 1;
           state.singleBubbleOwnsContent &&=
             content.parentElement === bubble &&
             bubbleStyles.clipPath.startsWith("inset(") &&
-            root?.querySelectorAll(".comma-chat-user-bubble").length === 1;
+            root?.querySelectorAll(".tilde-chat-user-bubble").length === 1;
           const contentFrame = content.getBoundingClientRect();
           if (content.offsetWidth > 0 && content.offsetHeight > 0) {
             state.maximumContentDistortion = Math.max(
@@ -807,7 +807,7 @@ async function beginOutgoingPerformanceProbe(page: Page) {
         state.animationKeyframeCounts.push(effect.getKeyframes().length);
       }
       const renderedTextCharacters = [
-        ...(root?.querySelectorAll<HTMLElement>(".comma-chat-user-bubble-content") ??
+        ...(root?.querySelectorAll<HTMLElement>(".tilde-chat-user-bubble-content") ??
           []),
       ].reduce(
         (total, element) => total + Array.from(element.textContent ?? "").length,
@@ -833,7 +833,7 @@ async function beginOutgoingPerformanceProbe(page: Page) {
     ) => Math.max(0, Math.min(firstEnd, secondEnd) - Math.max(firstStart, secondStart));
 
     state.rafId = requestAnimationFrame(sample);
-    probeWindow.commaOutgoingPerformanceProbe = state;
+    probeWindow.tildeOutgoingPerformanceProbe = state;
   });
 }
 
@@ -842,12 +842,12 @@ async function finishOutgoingPerformanceProbe(
 ): Promise<OutgoingPerformanceProbe> {
   return page.evaluate(() => {
     const probeWindow = window as OutgoingPerformanceProbeWindow;
-    const state = probeWindow.commaOutgoingPerformanceProbe;
+    const state = probeWindow.tildeOutgoingPerformanceProbe;
     if (!state) {
       throw new Error("The outgoing performance probe was not started.");
     }
     cancelAnimationFrame(state.rafId);
-    delete probeWindow.commaOutgoingPerformanceProbe;
+    delete probeWindow.tildeOutgoingPerformanceProbe;
     return {
       animationKeyframeCounts: state.animationKeyframeCounts,
       bubbleFrames: state.bubbleFrames,
@@ -868,7 +868,7 @@ async function finishOutgoingPerformanceProbe(
 const hugeOutgoingUserText = Array.from({ length: 48 }, (_, index) =>
   [
     `第 ${index + 1} 段：大段混合 CJK 内容在发送、飞行、回摆和落位时都不能与输入框互相裁剪，也不能造成明显掉帧。`,
-    `/Users/example/Library/Application Support/Comma/conversations/${index}/${"UnbrokenPathSegment".repeat(10)}`,
+    `/Users/example/Library/Application Support/Tilde/conversations/${index}/${"UnbrokenPathSegment".repeat(10)}`,
     `https://example.com/chat/${index}?payload=${"0123456789ABCDEF".repeat(8)}`,
   ].join(" ")
 ).join("\n");

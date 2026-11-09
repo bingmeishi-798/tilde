@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import { useEffect, useRef, useState } from "react";
 // Vite turns this local package asset into a bundled URL.
 // oxlint-disable-next-line import/default
@@ -23,7 +23,7 @@ const PDF_READ_MAX = 32 * PDF_RANGE_CHUNK;
 
 /** Renders a PDF from its bytes, or from spans of a file of any size (`ranged`), a page at a time. */
 export function PdfFilePreview(source: { blob: Blob } | { ranged: RangedFile }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [document, setDocument] = useState<PDFDocumentProxy>();
   const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);

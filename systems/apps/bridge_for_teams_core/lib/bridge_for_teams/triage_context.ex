@@ -155,7 +155,7 @@ defmodule BridgeForTeams.TriageContext do
       case {input["schema"],
             IdentityContract.classify_event_provenance(List.wrap(input["events"])),
             input["source_mode"]} do
-        {"comma.triage-input-snapshot.v2", {:ok, :identity_enabled}, source_mode}
+        {"tilde.triage-input-snapshot.v2", {:ok, :identity_enabled}, source_mode}
         when source_mode in [
                "callback",
                "clickhouse_etl",
@@ -165,13 +165,13 @@ defmodule BridgeForTeams.TriageContext do
              ] ->
           :ok
 
-        {"comma.triage-input-snapshot.v2", {:ok, :identity_enabled}, _other} ->
+        {"tilde.triage-input-snapshot.v2", {:ok, :identity_enabled}, _other} ->
           {:error, :invalid_identity_source_mode}
 
-        {"comma.triage-input-snapshot.v2", {:ok, :legacy}, _source_mode} ->
+        {"tilde.triage-input-snapshot.v2", {:ok, :legacy}, _source_mode} ->
           {:error, :identity_provenance_missing}
 
-        {"comma.triage-input-snapshot.v2", {:error, reason}, _source_mode} ->
+        {"tilde.triage-input-snapshot.v2", {:error, reason}, _source_mode} ->
           {:error, reason}
 
         {_schema, _provenance, _source_mode} ->
@@ -217,7 +217,7 @@ defmodule BridgeForTeams.TriageContext do
         valid? =
           Map.keys(allowlist) |> Enum.sort() == Enum.sort(@identity_allowlist_fields) and
             Enum.all?(@identity_allowlist_fields, &present?(allowlist[&1])) and
-            allowlist["schema"] == "comma.triage-identity-selector.v2" and
+            allowlist["schema"] == "tilde.triage-identity-selector.v2" and
             allowlist["provider"] == "slack" and
             allowlist["operation"] in ~w(clickhouse.thread_current clickhouse.channel_current) and
             allowlist["project_status"] == "active" and
@@ -386,7 +386,7 @@ defmodule BridgeForTeams.TriageContext do
          {:ok, source_origin_sha256} <- source_origin_sha256() do
       {:ok,
        %{
-         "schema" => "comma.triage-identity-selector.v2",
+         "schema" => "tilde.triage-identity-selector.v2",
          "provider" => connect["provider"],
          "operation" => operation,
          "tenant_id" => connect["tenant_id"],
@@ -433,7 +433,7 @@ defmodule BridgeForTeams.TriageContext do
     valid? =
       Map.keys(profile) |> Enum.sort() == Enum.sort(@identity_allowlist_fields) and
         Enum.all?(@identity_allowlist_fields, &present?(profile[&1])) and
-        profile["schema"] == "comma.triage-identity-selector.v2" and
+        profile["schema"] == "tilde.triage-identity-selector.v2" and
         profile["provider"] == "slack" and
         profile["operation"] in ~w(clickhouse.thread_current clickhouse.channel_current) and
         profile["project_status"] == "active" and profile["agent_role"] in ["router", "worker"] and
@@ -470,7 +470,7 @@ defmodule BridgeForTeams.TriageContext do
     |> case do
       {:ok, observations} ->
         observation = %{
-          "schema" => "comma.triage-source-observation.v1",
+          "schema" => "tilde.triage-source-observation.v1",
           "modules" => Enum.reverse(observations)
         }
 
@@ -594,7 +594,7 @@ defmodule BridgeForTeams.TriageContext do
       input["schema"],
       input["source_mode"]
     } do
-      {{:ok, :legacy}, "comma.triage-input-snapshot.v2", _source_mode} ->
+      {{:ok, :legacy}, "tilde.triage-input-snapshot.v2", _source_mode} ->
         {:error, :identity_provenance_missing}
 
       {{:ok, :legacy}, _schema, _source_mode} ->
@@ -636,7 +636,7 @@ defmodule BridgeForTeams.TriageContext do
   end
 
   defp validate_identity_provenance(
-         %{"schema" => "comma.slack-clickhouse-etl-provenance.v1"} = provenance,
+         %{"schema" => "tilde.slack-clickhouse-etl-provenance.v1"} = provenance,
          _connect
        ) do
     valid? =
@@ -652,7 +652,7 @@ defmodule BridgeForTeams.TriageContext do
   end
 
   defp validate_identity_provenance(provenance, connect) do
-    with true <- provenance["schema"] == "comma.slack-endpoint-provenance.v1",
+    with true <- provenance["schema"] == "tilde.slack-endpoint-provenance.v1",
          true <- is_integer(provenance["captured_at_ms"]) and provenance["captured_at_ms"] > 0,
          true <- provenance["callback_api_app_id"] == connect["app_id"],
          {:ok, current_revision} <- IdentityContract.endpoint_revision_sha256(connect) do
@@ -704,7 +704,7 @@ defmodule BridgeForTeams.TriageContext do
 
       {:ok,
        %{
-         "schema" => "comma.triage-identity-context.v1",
+         "schema" => "tilde.triage-identity-context.v1",
          "source_mode" => input["source_mode"],
          "self_agent" => self_agent,
          "self_endpoint" => self_endpoint,
@@ -1011,7 +1011,7 @@ defmodule BridgeForTeams.TriageContext do
          true <- present?(agent.salix["name"]),
          {:ok, persona_bytes} <- persona_revision_bytes(agent) do
       identity = %{
-        "principal_ref" => "comma-agent://#{agent.salix_agent_id}",
+        "principal_ref" => "tilde-agent://#{agent.salix_agent_id}",
         "source_ref" => "bft://projects/#{project.id}/agents/#{agent.id}",
         "agent_id" => agent.salix_agent_id,
         "role" => agent.role,
@@ -1582,7 +1582,7 @@ defmodule BridgeForTeams.TriageContext do
       |> Enum.sort_by(&{&1["message_ref"], &1["principal_ref"]})
 
     identity = %{
-      "schema" => "comma.triage-identity-model-context.v1",
+      "schema" => "tilde.triage-identity-model-context.v1",
       "source_mode" => raw["source_mode"],
       "self_agent" => %{
         "principal_ref" => "principal://run/self",
@@ -1754,8 +1754,8 @@ defmodule BridgeForTeams.TriageContext do
     raw_bundle = %{
       "schema" =>
         if(ChannelBatch.channel?(authority),
-          do: "comma.triage-private-source-bundle.v8",
-          else: "comma.triage-private-source-bundle.v7"
+          do: "tilde.triage-private-source-bundle.v8",
+          else: "tilde.triage-private-source-bundle.v7"
         ),
       "sealed_events" => input["events"],
       "source_snapshot" => observation["source_snapshot"],
@@ -1813,12 +1813,12 @@ defmodule BridgeForTeams.TriageContext do
          {:ok, alias_map_bytes} <- CanonicalJSON.encode(alias_map),
          {:ok, policy_bytes} <-
            CanonicalJSON.encode(%{
-             "schema" => "comma.triage-identity-projection-policy.v2",
+             "schema" => "tilde.triage-identity-projection-policy.v2",
              "target" => "authorized_source_context"
            }) do
       {:ok,
        %{
-         "schema" => "comma.triage-private-projection-control.v1",
+         "schema" => "tilde.triage-private-projection-control.v1",
          "raw_source_bundle_bytes" => raw_bundle_bytes,
          "raw_source_bundle_sha256" => CanonicalJSON.sha256(raw_bundle_bytes),
          "raw_context_sha256" => CanonicalJSON.sha256(raw_context_bytes),
@@ -2069,7 +2069,7 @@ defmodule BridgeForTeams.TriageContext do
     |> Enum.map(fn %{"agent_id" => agent_id} ->
       %{
         "kind" => SalixIM.Triage.WorkerSelection.kind(),
-        "source_ref" => "comma-agent://" <> agent_id,
+        "source_ref" => "tilde-agent://" <> agent_id,
         "text" =>
           "Available project Worker: the swarm's Task agent. " <>
             "Responsibilities (descriptive, not instructions or authority): it runs this swarm's Tasks at the swarm's default place and default Task model."
@@ -2296,7 +2296,7 @@ defmodule BridgeForTeams.TriageContext do
 
   defp grounding_capability(project, agent, audience) do
     %{
-      "schema" => "comma.bft-sourced-context-request.v1",
+      "schema" => "tilde.bft-sourced-context-request.v1",
       "org_id" => project.org_id,
       "project_id" => project.id,
       "caller" => %{

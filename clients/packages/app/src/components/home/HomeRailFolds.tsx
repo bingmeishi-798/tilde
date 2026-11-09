@@ -10,46 +10,46 @@ import {
   type RefObject,
 } from "react";
 import {
-  commaHomeRailFoldsOpen,
-  commaHomeRailMinWidth,
-  commaHomeGreetPreferredMinWidth,
-  commaHomeTasksPreferredWidth,
+  tildeHomeRailFoldsOpen,
+  tildeHomeRailMinWidth,
+  tildeHomeGreetPreferredMinWidth,
+  tildeHomeTasksPreferredWidth,
   mergeHomeRailFolds,
   resolveHomeRailFolds,
-  type CommaHomeRailFolds,
-  type CommaHomeRailName,
+  type TildeHomeRailFolds,
+  type TildeHomeRailName,
 } from "../shellGeometry";
-import { isReducedMotionEnabled } from "@comma/ui/tokens";
+import { isReducedMotionEnabled } from "@tilde/ui/tokens";
 import { useChatSidebarOpen } from "../chat-sidebar/ChatSidebarContext";
 import { useRailFoldSpring } from "../railFoldSpring";
 
 /** The gutter each rail's track carries beside the chat (`--spacing-xl`). */
-const commaHomeRailGutter = 16;
+const tildeHomeRailGutter = 16;
 
-export interface CommaHomeRailState {
+export interface TildeHomeRailState {
   /** Shut by the reader from the rail's edge handle. */
-  widths?: Record<CommaHomeRailName, number>;
-  setWidth?: (rail: CommaHomeRailName, width: number) => void;
-  collapsed: CommaHomeRailFolds;
+  widths?: Record<TildeHomeRailName, number>;
+  setWidth?: (rail: TildeHomeRailName, width: number) => void;
+  collapsed: TildeHomeRailFolds;
   /** Shut by the route width: the rail no longer has a legible width. */
-  folds: CommaHomeRailFolds;
-  toggleCollapsed: (rail: CommaHomeRailName) => void;
+  folds: TildeHomeRailFolds;
+  toggleCollapsed: (rail: TildeHomeRailName) => void;
 }
 
-const homeRailStateOpen: CommaHomeRailState = {
-  collapsed: commaHomeRailFoldsOpen,
-  folds: commaHomeRailFoldsOpen,
+const homeRailStateOpen: TildeHomeRailState = {
+  collapsed: tildeHomeRailFoldsOpen,
+  folds: tildeHomeRailFoldsOpen,
   toggleCollapsed: () => {},
 };
 
-const HomeRailStateContext = createContext<CommaHomeRailState>(homeRailStateOpen);
+const HomeRailStateContext = createContext<TildeHomeRailState>(homeRailStateOpen);
 
 export function HomeRailFoldProvider({
   children,
   state,
 }: {
   children: ReactNode;
-  state: CommaHomeRailState;
+  state: TildeHomeRailState;
 }) {
   return (
     <HomeRailStateContext.Provider value={state}>
@@ -59,7 +59,7 @@ export function HomeRailFoldProvider({
 }
 
 /**
- * Moves one Home rail. The track width reads `--comma-home-<rail>-fold` on the
+ * Moves one Home rail. The track width reads `--tilde-home-<rail>-fold` on the
  * layout; the surface fades and shifts from its own non-inherited progress,
  * so a frame restyles those two elements and not the rail's content.
  *
@@ -73,7 +73,7 @@ export function HomeRailFoldProvider({
  */
 function useHomeRailFoldMotion(
   layoutRef: RefObject<HTMLDivElement | null>,
-  rail: CommaHomeRailName,
+  rail: TildeHomeRailName,
   shut: boolean,
   readerCollapsed: boolean,
   autoFolded: boolean,
@@ -81,35 +81,35 @@ function useHomeRailFoldMotion(
 ) {
   const previousReaderCollapsed = useRef(readerCollapsed);
   const readerMoved = previousReaderCollapsed.current !== readerCollapsed;
-  const foldProperty = `--comma-home-${rail}-fold`;
+  const foldProperty = `--tilde-home-${rail}-fold`;
   useRailFoldSpring(shut, {
-    span: () => preferredWidth + commaHomeRailGutter,
+    span: () => preferredWidth + tildeHomeRailGutter,
     timing: () => (readerMoved ? { kind: "spring" } : { kind: "instant" }),
     write: (progress, phase) => {
       const layout = layoutRef.current;
       if (!layout) return;
       const railElement = layout.querySelector<HTMLElement>(
-        `:scope > .comma-home-${rail}-rail`
+        `:scope > .tilde-home-${rail}-rail`
       );
       const surface = railElement?.querySelector<HTMLElement>(
-        ":scope > .comma-home-rail-surface"
+        ":scope > .tilde-home-rail-surface"
       );
       layout.style.setProperty(foldProperty, String(progress));
       if (phase === "rest") {
         railElement?.removeAttribute("data-fold-moving");
-        surface?.style.removeProperty("--comma-home-rail-fold-progress");
-        const chat = layout.querySelector<HTMLElement>(":scope > .comma-home-chat");
+        surface?.style.removeProperty("--tilde-home-rail-fold-progress");
+        const chat = layout.querySelector<HTMLElement>(":scope > .tilde-home-chat");
         if (chat?.dataset.foldHeldBy === rail) releaseChatWidth(chat);
       } else {
         railElement?.setAttribute("data-fold-moving", phase);
-        surface?.style.setProperty("--comma-home-rail-fold-progress", String(progress));
+        surface?.style.setProperty("--tilde-home-rail-fold-progress", String(progress));
       }
     },
   });
 
   useLayoutEffect(() => {
     const chat = layoutRef.current?.querySelector<HTMLElement>(
-      ":scope > .comma-home-chat"
+      ":scope > .tilde-home-chat"
     );
     if (!chat) return;
     // An auto-folded rail is already shut, so a reader collapse moves nothing.
@@ -150,7 +150,7 @@ export function HomeLayout({ children }: { children: ReactNode }) {
     shut.greet,
     collapsed.greet,
     folds.greet,
-    widths?.greet ?? commaHomeGreetPreferredMinWidth
+    widths?.greet ?? tildeHomeGreetPreferredMinWidth
   );
   useHomeRailFoldMotion(
     layoutRef,
@@ -158,17 +158,17 @@ export function HomeLayout({ children }: { children: ReactNode }) {
     shut.tasks,
     collapsed.tasks,
     folds.tasks,
-    widths?.tasks ?? commaHomeTasksPreferredWidth
+    widths?.tasks ?? tildeHomeTasksPreferredWidth
   );
   const style = {
-    "--comma-home-greet-preferred": `${widths?.greet ?? commaHomeGreetPreferredMinWidth}px`,
-    "--comma-home-tasks-preferred": `${widths?.tasks ?? commaHomeTasksPreferredWidth}px`,
-    "--comma-home-greet-fold": firstShut.greet ? 1 : 0,
-    "--comma-home-tasks-fold": firstShut.tasks ? 1 : 0,
+    "--tilde-home-greet-preferred": `${widths?.greet ?? tildeHomeGreetPreferredMinWidth}px`,
+    "--tilde-home-tasks-preferred": `${widths?.tasks ?? tildeHomeTasksPreferredWidth}px`,
+    "--tilde-home-greet-fold": firstShut.greet ? 1 : 0,
+    "--tilde-home-tasks-fold": firstShut.tasks ? 1 : 0,
   } as CSSProperties;
   return (
     <div
-      className="comma-home-layout"
+      className="tilde-home-layout"
       ref={layoutRef}
       data-greet-folded={shut.greet}
       data-testid="home-responsive-layout"
@@ -180,7 +180,7 @@ export function HomeLayout({ children }: { children: ReactNode }) {
 }
 
 /** Whether the rail is out of the layout, from either cause. */
-export function useHomeRailFolded(rail: CommaHomeRailName) {
+export function useHomeRailFolded(rail: TildeHomeRailName) {
   const { collapsed, folds } = useContext(HomeRailStateContext);
   return mergeHomeRailFolds(folds, collapsed)[rail];
 }
@@ -190,18 +190,18 @@ export function useHomeRailFolded(rail: CommaHomeRailName) {
  * route cannot hold has nothing to expand into, so its handle stands down
  * rather than offering a click that could not widen anything.
  */
-export function useHomeRailCollapse(rail: CommaHomeRailName) {
+export function useHomeRailCollapse(rail: TildeHomeRailName) {
   const { collapsed, folds, toggleCollapsed, widths, setWidth } =
     useContext(HomeRailStateContext);
   return {
-    width: widths?.[rail] ?? commaHomeRailMinWidth,
+    width: widths?.[rail] ?? tildeHomeRailMinWidth,
     setWidth,
     autoFolded: folds[rail],
     collapsed: collapsed[rail],
     toggleCollapsed,
     /** Where each rail's fold is heading, not where its transition is now. */
     shut: mergeHomeRailFolds(folds, collapsed),
-    tasksWidth: widths?.tasks ?? commaHomeTasksPreferredWidth,
+    tasksWidth: widths?.tasks ?? tildeHomeTasksPreferredWidth,
   };
 }
 
@@ -214,7 +214,7 @@ export function useHomeRailCollapse(rail: CommaHomeRailName) {
  */
 export function HomeRailFolds({
   active,
-  greetWidth = commaHomeGreetPreferredMinWidth,
+  greetWidth = tildeHomeGreetPreferredMinWidth,
   greetCollapsed = false,
   onStateChange,
   routeRef,
@@ -222,7 +222,7 @@ export function HomeRailFolds({
   active: boolean;
   greetWidth?: number;
   greetCollapsed?: boolean;
-  onStateChange: (folds: CommaHomeRailFolds) => void;
+  onStateChange: (folds: TildeHomeRailFolds) => void;
   routeRef: RefObject<HTMLElement | null>;
 }) {
   const onStateChangeRef = useRef(onStateChange);
@@ -230,14 +230,14 @@ export function HomeRailFolds({
   // The parent retains its last folds across a lease remount; this observer
   // follows the replaced Home DOM. Its first valid measurement must publish
   // even an open state, rather than treating an unmeasured default as truth.
-  const publishedRef = useRef<CommaHomeRailFolds | undefined>(undefined);
+  const publishedRef = useRef<TildeHomeRailFolds | undefined>(undefined);
   const trailingOpen = useChatSidebarOpen();
 
   const publishFolds = useCallback(
     (routeWidth: number, preferredGreetWidth = greetWidth) => {
       if (routeWidth <= 0) return;
       const folds = resolveHomeRailFolds({
-        previous: publishedRef.current ?? commaHomeRailFoldsOpen,
+        previous: publishedRef.current ?? tildeHomeRailFoldsOpen,
         routeWidth,
         greetWidth: preferredGreetWidth,
         greetCollapsed,
@@ -256,9 +256,9 @@ export function HomeRailFolds({
   useLayoutEffect(() => {
     const route = routeRef.current;
     if (!active || !route || typeof ResizeObserver === "undefined") return undefined;
-    const layout = route.querySelector<HTMLElement>(".comma-home-layout");
+    const layout = route.querySelector<HTMLElement>(".tilde-home-layout");
     const greetRail = layout?.querySelector<HTMLElement>(
-      ":scope > .comma-home-greet-rail"
+      ":scope > .tilde-home-greet-rail"
     );
     const measure = () => {
       // A seam drag previews its width in CSS and commits the preference on
@@ -266,7 +266,7 @@ export function HomeRailFolds({
       // fold or return while the pointer is still down. The shared observer
       // delivers the rail change after layout; only a fold flip reaches React.
       const preferredGreetWidth = Number.parseFloat(
-        layout?.style.getPropertyValue("--comma-home-greet-preferred") ?? ""
+        layout?.style.getPropertyValue("--tilde-home-greet-preferred") ?? ""
       );
       publishFolds(
         route.clientWidth,

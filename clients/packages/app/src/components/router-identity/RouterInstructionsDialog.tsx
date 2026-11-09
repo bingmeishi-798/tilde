@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
 import { useState } from "react";
 import type { useRouterInstructions } from "./useRouterInstructions";
 
@@ -15,7 +15,7 @@ export function RouterInstructionsDialog({
   instructions: ReturnType<typeof useRouterInstructions>;
   onClose: () => void;
 }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const held = instructions.content ?? "";
   const [text, setText] = useState(held);
   const { busy, failure } = instructions;

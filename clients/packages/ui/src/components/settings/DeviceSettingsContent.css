@@ -1,6 +1,6 @@
 /* Compute details use the device surface's typography, card geometry and colors. */
 .compute-settings,
-.comma-devices {
+.tilde-devices {
   --compute-border: var(--color-border-primary);
   --compute-hairline: var(--border-width-0-5) solid var(--compute-border);
   --compute-muted: var(--color-text-tertiary);
@@ -10,7 +10,7 @@
   --compute-text-inset: var(--spacing-none);
 }
 /* Devices keeps panels on its gutter and lines text up with its title. */
-.comma-devices {
+.tilde-devices {
   --compute-text-inset: var(--spacing-xl);
 }
 .compute-scroll {
@@ -39,7 +39,7 @@
   outline: none;
 }
 .compute-settings h2,
-.comma-devices .compute-section h2 {
+.tilde-devices .compute-section h2 {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -50,7 +50,7 @@
   font-weight: 500;
 }
 .compute-settings p,
-.comma-devices .compute-section p,
+.tilde-devices .compute-section p,
 .compute-node-summary p {
   margin: 0;
   overflow-wrap: anywhere;

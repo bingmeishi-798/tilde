@@ -35,7 +35,7 @@ export interface CardEngine {
 }
 
 /**
- * Card templates for `comma.card`. The runtime serializes this function into the
+ * Card templates for `tilde.card`. The runtime serializes this function into the
  * sandboxed iframe, so every helper stays inside it and it reads only globals.
  * Generated data never becomes markup: text is set as text, links must be
  * HTTPS, and every list is bounded so a card stays inside the node budget.

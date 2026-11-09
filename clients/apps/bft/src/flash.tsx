@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { XIcon } from "@comma/ui/components/icons";
+import { Button } from "@tilde/ui/components/Button";
+import { XIcon } from "@tilde/ui/components/icons";
 import { useSyncExternalStore } from "react";
 import { messages } from "./messages";
 

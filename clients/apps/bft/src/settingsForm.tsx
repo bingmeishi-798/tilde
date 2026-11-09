@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { BftApiError, type BftFieldErrors } from "./api";
 import { ConfirmDialog, DialogError, writeErrorMessage } from "./dialogs";

@@ -19,11 +19,11 @@ describe("windowsFileApplications", () => {
         "-NonInteractive",
         "-STA",
         "-Command",
-        "Set-Clipboard -ErrorAction Stop -LiteralPath $env:COMMA_COPY_FILE_PATH",
+        "Set-Clipboard -ErrorAction Stop -LiteralPath $env:TILDE_COPY_FILE_PATH",
       ],
       expect.objectContaining({
         env: {
-          COMMA_COPY_FILE_PATH: path,
+          TILDE_COPY_FILE_PATH: path,
           PATH: "C:\\evil",
           SystemRoot: "C:\\Windows",
         },

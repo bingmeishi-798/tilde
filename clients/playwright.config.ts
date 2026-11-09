@@ -6,12 +6,12 @@ import { webBaseURL } from "./e2e/p0/smoke-env";
 // Electron has no Playwright headless launch option. The app consumes this
 // explicit test flag to use BrowserWindow.showInactive() and the macOS
 // accessory activation policy while retaining a real, painted native window.
-process.env.COMMA_ELECTRON_E2E_BACKGROUND_WINDOWS ??= "1";
+process.env.TILDE_ELECTRON_E2E_BACKGROUND_WINDOWS ??= "1";
 
 // Most Electron E2E scenarios do not need a real salix-connect child. Keep
 // that fixture choice explicit and independently overridable by tests that
 // exercise production Connector supervision.
-process.env.COMMA_ELECTRON_E2E_CONNECTOR_MODE ??= "static";
+process.env.TILDE_ELECTRON_E2E_CONNECTOR_MODE ??= "static";
 
 const localNoProxyHosts = ["127.0.0.1", "localhost", "::1"];
 const existingNoProxy = process.env.NO_PROXY || process.env.no_proxy || "";
@@ -27,13 +27,13 @@ for (const host of localNoProxyHosts) {
 process.env.NO_PROXY = Array.from(noProxyHosts).join(",");
 process.env.no_proxy = process.env.NO_PROXY;
 
-const skipWebServer = process.env.COMMA_PLAYWRIGHT_SKIP_WEB_SERVER === "1";
+const skipWebServer = process.env.TILDE_PLAYWRIGHT_SKIP_WEB_SERVER === "1";
 // Chromium resolves no host but this machine's (docs/testing.md#no-real-network).
 const offlineChromium = {
   launchOptions: { args: browserNetworkArgs([new URL(webBaseURL).hostname]) },
 };
-const recordAll = process.env.COMMA_PLAYWRIGHT_RECORD_ALL === "1";
-const realChatSmoke = process.env.COMMA_ELECTRON_REAL_CHAT_SMOKE === "1";
+const recordAll = process.env.TILDE_PLAYWRIGHT_RECORD_ALL === "1";
+const realChatSmoke = process.env.TILDE_ELECTRON_REAL_CHAT_SMOKE === "1";
 // Tests do not retry. A failure keeps its screenshot and error-context.md in
 // CI; recording a trace and video of every test costs Browser E2E about a
 // third of its time, so CI records them only with PLAYWRIGHT_TRACE=1
@@ -57,9 +57,9 @@ const recordingMode = realChatSmoke
       ? "retain-on-failure"
       : "off";
 const electronScreenshot = realChatSmoke || !recordAll ? "off" : "on";
-const reportDir = process.env.COMMA_PLAYWRIGHT_REPORT_DIR;
-const jsonReportFile = process.env.COMMA_PLAYWRIGHT_JSON_REPORT_FILE;
-const outputDir = process.env.COMMA_PLAYWRIGHT_OUTPUT_DIR ?? "test-results/playwright";
+const reportDir = process.env.TILDE_PLAYWRIGHT_REPORT_DIR;
+const jsonReportFile = process.env.TILDE_PLAYWRIGHT_JSON_REPORT_FILE;
+const outputDir = process.env.TILDE_PLAYWRIGHT_OUTPUT_DIR ?? "test-results/playwright";
 const reporter = reportDir
   ? ([
       ["list"],
@@ -84,7 +84,7 @@ const webServer = skipWebServer
   : {
       webServer: {
         command:
-          "pnpm --filter @comma/web exec vite preview --configLoader runner --host 127.0.0.1 --port 4173",
+          "pnpm --filter @tilde/web exec vite preview --configLoader runner --host 127.0.0.1 --port 4173",
         url: webBaseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

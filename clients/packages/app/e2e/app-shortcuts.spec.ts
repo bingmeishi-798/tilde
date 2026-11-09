@@ -11,10 +11,10 @@ const installSession = (
 ) =>
   installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "app-shortcuts@comma.local",
+    email: "app-shortcuts@tilde.local",
     // Legacy renderer stores migrate only into absent client settings.
     onboardingCompleted: !legacyStores,
-    token: "comma_sess_app_shortcuts",
+    token: "tilde_sess_app_shortcuts",
   });
 
 const usesCommandAsPrimary = async (
@@ -42,7 +42,7 @@ const toggleCommandPalette = async (
 };
 
 const commandPalette = (page: Parameters<typeof installBrowserTestSession>[0]) =>
-  page.getByRole("dialog", { name: "Search Comma" });
+  page.getByRole("dialog", { name: "Search Tilde" });
 
 test("default navigation shortcuts open Search and reach their destinations", async ({
   page,
@@ -53,7 +53,7 @@ test("default navigation shortcuts open Search and reach their destinations", as
 
   await toggleCommandPalette(page);
   await expect(commandPalette(page)).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Search Comma" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Search Tilde" })).toBeFocused();
   await expect(page).toHaveURL(/\/(?:#\/)?$/);
 
   await toggleCommandPalette(page);
@@ -174,11 +174,11 @@ test("the window bar search hint names the search shortcut and opens the palette
   // Search left the rail: the window bar hint is the pointer path to the
   // palette, which opens over the current route rather than leaving it.
   await expect(page.getByRole("link", { name: "Search" })).toHaveCount(0);
-  const hint = page.getByTestId("comma-window-bar-search");
+  const hint = page.getByTestId("tilde-window-bar-search");
   await expect(hint).toHaveText("Use ⌘K for search");
   await hint.click();
   await expect(commandPalette(page)).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Search Comma" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Search Tilde" })).toBeFocused();
   await expect(page).toHaveURL(/\/(?:#\/)?$/);
 });
 
@@ -196,7 +196,7 @@ test("Search stays global while navigation shortcuts remain blocked in the compo
 
   await toggleCommandPalette(page);
   await expect(commandPalette(page)).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Search Comma" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Search Tilde" })).toBeFocused();
   await expect(page).toHaveURL(/\/(?:#\/)?$/);
 
   await toggleCommandPalette(page);
@@ -241,11 +241,11 @@ test("Search offers no Appearance commands, Settings only as an app action, and 
   await expect(page.getByRole("complementary", { name: "App sidebar" })).toBeVisible();
 
   await toggleCommandPalette(page);
-  const searchInput = page.getByRole("combobox", { name: "Search Comma" });
+  const searchInput = page.getByRole("combobox", { name: "Search Tilde" });
   const loading = page.locator('[data-slot="command-palette-loading"]');
   const appearanceCommands = page.getByRole("option").filter({
     hasText:
-      /Switch Comma to the dark theme|Open Appearance settings at (?:Theme|Font size)/,
+      /Switch Tilde to the dark theme|Open Appearance settings at (?:Theme|Font size)/,
   });
 
   for (const query of ["dark", "font"]) {
@@ -273,7 +273,7 @@ test("product sequences share candidates across navigation and shell owners", as
   await installSession(page, { legacyStores: true });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "comma.app.shortcuts",
+      "tilde.app.shortcuts",
       JSON.stringify({
         overrides: {
           "toggle-left-sidebar": {
@@ -289,7 +289,7 @@ test("product sequences share candidates across navigation and shell owners", as
   await dismissWebIntro(page);
   await expect(page.getByRole("complementary", { name: "App sidebar" })).toBeVisible();
 
-  const sidebar = page.getByTestId("comma-sidebar-slot");
+  const sidebar = page.getByTestId("tilde-sidebar-slot");
   await expect(sidebar).toHaveAttribute("data-collapsed", "false");
   await page.keyboard.press("KeyG");
   await page.keyboard.press("KeyB");
@@ -323,7 +323,7 @@ test("Settings keeps navigation shortcuts active and a cleared binding inactive"
 
   await toggleCommandPalette(page);
   await expect(commandPalette(page)).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Search Comma" })).toBeFocused();
+  await expect(page.getByRole("combobox", { name: "Search Tilde" })).toBeFocused();
   await expect(page).toHaveURL(/#\/settings$/);
 
   await toggleCommandPalette(page);
@@ -340,7 +340,7 @@ test("Settings keeps navigation shortcuts active and a cleared binding inactive"
   await expect(page).toHaveURL(/#\/inbox$/);
 
   const primaryIsCommand = await usesCommandAsPrimary(page);
-  const settingsChord = primaryIsCommand ? "Meta+Comma" : "Control+Comma";
+  const settingsChord = primaryIsCommand ? "Meta+Tilde" : "Control+Tilde";
   await page.keyboard.press(settingsChord);
   // Settings is a modal, so the chord raises it over Inbox rather than
   // navigating anywhere.

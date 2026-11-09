@@ -1,19 +1,19 @@
-import { useTopic } from "@comma/core-client";
-import type { ChatTaskAction, ChatTaskRunChoice } from "@comma/chat-contract";
-import { taskRunOptions, type ChatTaskRun, type TaskRunOption } from "@comma/core/chat";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Dropdown, type DropdownItem } from "@comma/ui/components/dropdown";
+import { useTopic } from "@tilde/core-client";
+import type { ChatTaskAction, ChatTaskRunChoice } from "@tilde/chat-contract";
+import { taskRunOptions, type ChatTaskRun, type TaskRunOption } from "@tilde/core/chat";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Dropdown, type DropdownItem } from "@tilde/ui/components/dropdown";
 import { useMemo, useState } from "react";
 import { WorkerModelMark } from "../thread/activity/WorkerModelMark";
 import { taskRunLabel, taskRunPlace } from "./taskRunLabel";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 const RUNTIME_NAMES: Record<string, string> = { claude: "Claude Code", codex: "Codex" };
 
 /** An option's model in reader words: its name, or the default it stands for. */
-function optionLabel(messages: CommaMessages, option: TaskRunOption): string {
+function optionLabel(messages: TildeMessages, option: TaskRunOption): string {
   if (option.model) return option.model;
   if (option.runtime)
     return messages.task_panel_run_model_runtime_default({
@@ -23,7 +23,7 @@ function optionLabel(messages: CommaMessages, option: TaskRunOption): string {
 }
 
 /** Why a switch was refused, in the reader's words where the reason is known. */
-export function taskRunRefusal(messages: CommaMessages, error: unknown): string {
+export function taskRunRefusal(messages: TildeMessages, error: unknown): string {
   const detail = (error as { detail?: unknown } | null)?.detail as
     | { code?: unknown; reason?: unknown; message?: unknown }
     | undefined;
@@ -53,11 +53,11 @@ export function useTaskRunChoice(
   onSwitch: (run: ChatTaskRunChoice) => Promise<unknown>,
   /**
    * Where a Task that cannot move runs (only what runs there is offered), and whether it runs on computers alone (not
-   * inside Comma).
+   * inside Tilde).
    */
   limits: { within?: ChatTaskRun | undefined; computers?: boolean | undefined } = {}
 ) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { value: models } = useTopic({ topic: "models", prefer: workspaceId });
   const { value: devices } = useTopic({ topic: "devices", prefer: workspaceId });
   const { within, computers } = limits;
@@ -108,7 +108,7 @@ export function useTaskRunChoice(
 }
 
 /**
- * Runs a Task on another model, perhaps in another place: Comma's models, the Cloud VM's and those of the person's
+ * Runs a Task on another model, perhaps in another place: Tilde's models, the Cloud VM's and those of the person's
  * computers that take a Task now (`taskRunOptions`), each under where it runs. The Task goes on from where it is;
  * the new model reads what was said so far.
  */
@@ -120,7 +120,7 @@ export function TaskRunDialog({
   workspaceId,
 }: {
   /**
-   * What the Task cannot take: `move`, it switches only to another runtime or model where it runs; `comma`, it runs on
+   * What the Task cannot take: `move`, it switches only to another runtime or model where it runs; `tilde`, it runs on
    * computers alone.
    */
   unsupported?: readonly ChatTaskAction[] | undefined;
@@ -131,11 +131,11 @@ export function TaskRunDialog({
   run: ChatTaskRun | undefined;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { busy, chosen, error, items, loading, picked, setChosen, switchRun } =
     useTaskRunChoice(workspaceId, onSwitch, {
       ...(unsupported.includes("move") ? { within: run } : {}),
-      computers: unsupported.includes("comma"),
+      computers: unsupported.includes("tilde"),
     });
 
   return (

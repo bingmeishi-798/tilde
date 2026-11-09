@@ -5,7 +5,7 @@ defmodule SalixIM.SignalInbound do
   the bound Group's Router Conversation through
   `ProviderConnects.enqueue_group_router_im_provider_message/5`.
 
-  A claim command (`comma connect ABCD-EFGH`) binds its chat instead of
+  A claim command (`tilde connect ABCD-EFGH`) binds its chat instead of
   reaching a Router. A message from a chat that no connect binds is dropped
   without a reply, so an unbound sender cannot make the account send
   messages.
@@ -68,12 +68,12 @@ defmodule SalixIM.SignalInbound do
 
     case SignalConnects.redeem_claim(event["account_id"], code, peer) do
       {:ok, _bound} ->
-        reply(event, "Signal is connected to Comma. Send a message here to get started.")
+        reply(event, "Signal is connected to Tilde. Send a message here to get started.")
 
       {:error, :signal_peer_in_use} ->
         reply(
           event,
-          "This Signal chat is already connected to another Comma group. Disconnect it there first."
+          "This Signal chat is already connected to another Tilde group. Disconnect it there first."
         )
 
       {:error, :invalid_claim} ->
@@ -94,7 +94,7 @@ defmodule SalixIM.SignalInbound do
       _ ->
         reply(
           event,
-          "Could not connect Signal. Create a new connection code in Comma Settings and send it here within 10 minutes."
+          "Could not connect Signal. Create a new connection code in Tilde Settings and send it here within 10 minutes."
         )
     end
   end

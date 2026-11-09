@@ -100,9 +100,9 @@ This sequence grants no general permission to read private communications. See [
 ## Preparation completion
 
 The roster starts with Calendar invitees, not subscribers.
-One active Google Admin connection in the Comma group lets the schedule read Google Group members.
+One active Google Admin connection in the Tilde group lets the schedule read Google Group members.
 It needs custom OAuth with Directory group read scopes. Calendar scopes do not suffice.
-A bounded adapter reads Directory through Composio's pinned proxy, because Comma has no Google token.
+A bounded adapter reads Directory through Composio's pinned proxy, because Tilde has no Google token.
 Only active, unrestricted Slack users get DMs. Without Admin access, direct invitees still get them.
 Connecting later needs a new preparation revision.
 Each run scans at most twenty invitees. A failed scan stays retryable and does not block known recipients.
@@ -128,7 +128,7 @@ Do not reopen or resend settled rows. Queued does not prove provider delivery.
 
 A Meeting owns its runtime Workload. Automatic placement tries the Group's authorized VMM environment, a connected meeting runtime, then the native runtime.
 The VMM path creates `meeting.meetnative` for that Meeting. Host enrollment prepares capacity, not a shared Meeting lifecycle.
-Comma and BFT use the same placement and dispatch rules.
+Tilde and BFT use the same placement and dispatch rules.
 
 Each join attempt keeps its selected target before dispatch. Chat, status, and termination follow that target.
 Placement can try another target after a confirmed failure before acceptance, including a readiness deadline before dispatch.
@@ -142,13 +142,13 @@ If the Google account cannot sign in, the Meet bot joins as a guest. A Meeting t
 On node stop, bots leave and deliver results. A killed node loses unfinished recordings.
 Live ASR (`meetings.live_asr`) adds a transcript section per provider. Its failure does not fail the meeting.
 
-## Google Meet links in Comma chats
+## Google Meet links in Tilde chats
 
-A person can ask the Router to join a Google Meet from a Comma chat that the Router takes part in, such as Home.
-The Router decides, as for Slack, and calls `meeting.join` ([CommaProvider](../systems/apps/salix_meet/lib/salix_meet/comma_provider.ex)).
+A person can ask the Router to join a Google Meet from a Tilde chat that the Router takes part in, such as Home.
+The Router decides, as for Slack, and calls `meeting.join` ([TildeProvider](../systems/apps/salix_meet/lib/salix_meet/tilde_provider.ex)).
 Worker and Task chats cannot start a join, because `meeting.join` is Router-only.
 
-- The tool reads the committed message again. It must be a Comma user's message, and its own text must hold the link.
+- The tool reads the committed message again. It must be a Tilde user's message, and its own text must hold the link.
   A `meet_url` from the model must be one of those links. Two links without a `meet_url` are refused as ambiguous.
 - The bot joins as a guest (`runtime_policy.join_as = guest`) on the runtime selected for the Meeting attempt.
 - One message makes one join. While a Meeting of the same Meet code runs for the same chat, a later request reuses it and asks its join again: a join the runtime refused is retried, a dispatched one is left alone. After it ends, a new request makes a new Meeting.

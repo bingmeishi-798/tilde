@@ -14,16 +14,16 @@ test(
   { tag: "@shared-app" },
   async ({ sharedElectron: { mainWindow } }) => {
     const expectedVersion =
-      process.env.COMMA_ELECTRON_E2E_EXPECTED_APP_VERSION ?? `${packageVersion}-dev`;
+      process.env.TILDE_ELECTRON_E2E_EXPECTED_APP_VERSION ?? `${packageVersion}-dev`;
     const nativeInfo = await mainWindow.evaluate(async () => {
       const scope = window as unknown as {
-        commaNative?: {
+        tildeNative?: {
           native?: {
             info?: () => Promise<unknown>;
           };
         };
       };
-      return scope.commaNative?.native?.info?.();
+      return scope.tildeNative?.native?.info?.();
     });
 
     expect(nativeInfo).toMatchObject({

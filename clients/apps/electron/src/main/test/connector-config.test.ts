@@ -6,15 +6,15 @@ import { readConnectorConfig, writeConnectorConfig } from "../connector-config";
 
 vi.mock("electron", () => ({
   app: {
-    getName: () => "Comma Test",
-    getPath: (name: string) => (name === "home" ? "/Users/test" : "/tmp/comma-test"),
+    getName: () => "Tilde Test",
+    getPath: (name: string) => (name === "home" ? "/Users/test" : "/tmp/tilde-test"),
   },
 }));
 
 let tempDir = "";
 
 beforeEach(async () => {
-  tempDir = await mkdtemp(join(tmpdir(), "comma-connector-config-"));
+  tempDir = await mkdtemp(join(tmpdir(), "tilde-connector-config-"));
 });
 
 afterEach(async () => {
@@ -32,7 +32,7 @@ describe("writeConnectorConfig", () => {
           name: "legacy connector",
           reconnect: false,
           root: "/tmp/salix-root",
-          server: "https://api.comma.test",
+          server: "https://api.tilde.test",
         },
         electron: { connector_binary_sha256: "abc123" },
       })
@@ -44,12 +44,12 @@ describe("writeConnectorConfig", () => {
         name: "legacy connector",
         reconnect: false,
         root: "/tmp/salix-root",
-        server: "https://api.comma.test",
+        server: "https://api.tilde.test",
       },
       electron: {
         connector_binary_sha256: "abc123",
         local_file_index_root: join(tempDir, "local-file-index"),
-        runtime_root: "/tmp/comma-test",
+        runtime_root: "/tmp/tilde-test",
       },
     });
     expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({
@@ -65,7 +65,7 @@ describe("writeConnectorConfig", () => {
 
     await writeConnectorConfig(
       {
-        server: " https://api.comma.test ",
+        server: " https://api.tilde.test ",
         token: " token ",
         alias: " laptop ",
       },
@@ -74,27 +74,27 @@ describe("writeConnectorConfig", () => {
 
     await expect(readConnectorConfig(path)).resolves.toEqual({
       connector: {
-        server: "https://api.comma.test",
+        server: "https://api.tilde.test",
         connector_token: "token",
-        name: "Comma Test",
+        name: "Tilde Test",
         alias: "laptop",
         root: "/Users/test",
         reconnect: true,
       },
       electron: {
         local_file_index_root: join(tempDir, "local-file-index"),
-        runtime_root: "/tmp/comma-test",
+        runtime_root: "/tmp/tilde-test",
       },
     });
   });
 
-  it("writes managed comma config without persisting a salix token", async () => {
+  it("writes managed tilde config without persisting a salix token", async () => {
     const path = join(tempDir, "connector.json");
 
     await writeConnectorConfig(
       {
-        commaApiBaseUrl: " https://api.comma.test ",
-        commaSessionToken: " comma_sess_test ",
+        tildeApiBaseUrl: " https://api.tilde.test ",
+        tildeSessionToken: " tilde_sess_test ",
         workspaceId: " wsp_1 ",
         alias: " laptop ",
       },
@@ -102,30 +102,30 @@ describe("writeConnectorConfig", () => {
     );
 
     await expect(readConnectorConfig(path)).resolves.toEqual({
-      comma: {
-        api_base_url: "https://api.comma.test",
-        session_token: "comma_sess_test",
+      tilde: {
+        api_base_url: "https://api.tilde.test",
+        session_token: "tilde_sess_test",
         workspace_id: "wsp_1",
       },
       connector: {
-        name: "Comma Test",
+        name: "Tilde Test",
         alias: "laptop",
         root: "/Users/test",
         reconnect: true,
       },
       electron: {
         local_file_index_root: join(tempDir, "local-file-index"),
-        runtime_root: "/tmp/comma-test",
+        runtime_root: "/tmp/tilde-test",
       },
     });
     expect(await readFile(path, "utf8")).not.toContain("connector_token");
   });
 
-  it("rejects partial managed comma config", async () => {
+  it("rejects partial managed tilde config", async () => {
     await expect(
       writeConnectorConfig(
         {
-          commaApiBaseUrl: "https://api.comma.test",
+          tildeApiBaseUrl: "https://api.tilde.test",
           workspaceId: "wsp_1",
         },
         join(tempDir, "connector.json")
@@ -138,7 +138,7 @@ describe("writeConnectorConfig", () => {
 
     await writeConnectorConfig(
       {
-        server: "https://api.comma.test",
+        server: "https://api.tilde.test",
         token: "connector-token",
         name: "dev machine",
         root: "/tmp/salix-root",
@@ -149,7 +149,7 @@ describe("writeConnectorConfig", () => {
 
     await expect(readConnectorConfig(path)).resolves.toEqual({
       connector: {
-        server: "https://api.comma.test",
+        server: "https://api.tilde.test",
         connector_token: "connector-token",
         name: "dev machine",
         root: "/tmp/salix-root",
@@ -158,7 +158,7 @@ describe("writeConnectorConfig", () => {
       electron: {
         connector_binary_sha256: "abc123",
         local_file_index_root: join(tempDir, "local-file-index"),
-        runtime_root: "/tmp/comma-test",
+        runtime_root: "/tmp/tilde-test",
       },
     });
     expect(await readFile(path, "utf8")).toContain('"connector_token"');
@@ -168,13 +168,13 @@ describe("writeConnectorConfig", () => {
     }
   });
 
-  it("round-trips managed comma config", async () => {
+  it("round-trips managed tilde config", async () => {
     const path = join(tempDir, "connector.json");
 
     await writeConnectorConfig(
       {
-        commaApiBaseUrl: "https://api.comma.test",
-        commaSessionToken: "comma_sess_test",
+        tildeApiBaseUrl: "https://api.tilde.test",
+        tildeSessionToken: "tilde_sess_test",
         workspaceId: "wsp_1",
         name: "dev machine",
         root: "/tmp/salix-root",
@@ -183,9 +183,9 @@ describe("writeConnectorConfig", () => {
     );
 
     await expect(readConnectorConfig(path)).resolves.toEqual({
-      comma: {
-        api_base_url: "https://api.comma.test",
-        session_token: "comma_sess_test",
+      tilde: {
+        api_base_url: "https://api.tilde.test",
+        session_token: "tilde_sess_test",
         workspace_id: "wsp_1",
       },
       connector: {
@@ -195,7 +195,7 @@ describe("writeConnectorConfig", () => {
       },
       electron: {
         local_file_index_root: join(tempDir, "local-file-index"),
-        runtime_root: "/tmp/comma-test",
+        runtime_root: "/tmp/tilde-test",
       },
     });
     expect(await readFile(path, "utf8")).not.toContain("connector_token");

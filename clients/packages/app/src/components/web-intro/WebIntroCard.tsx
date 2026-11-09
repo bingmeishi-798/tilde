@@ -1,20 +1,20 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { XIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
-import { registerToastObstructionTarget } from "@comma/ui/components/toast";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { XIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
+import { registerToastObstructionTarget } from "@tilde/ui/components/toast";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
-  useCommaClientSettings,
-  useCommaClientSettingsPending,
-} from "../commaClientSettings";
-import { commaDesktopDownloadUrl } from "../DesktopAppPrompt";
+  useTildeClientSettings,
+  useTildeClientSettingsPending,
+} from "../tildeClientSettings";
+import { tildeDesktopDownloadUrl } from "../DesktopAppPrompt";
 import { OnboardingSwap } from "../onboarding/OnboardingCard";
 import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 import { WebIntroMotion, layerPosition, type WebIntroScene } from "./WebIntroMotion";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 type WebIntroTip = {
   id: WebIntroScene;
@@ -45,7 +45,7 @@ const tips: readonly WebIntroTip[] = [
 
 /**
  * The web's first-launch introduction: a small card in the window's
- * bottom-right corner that walks through a few things Comma does, one tip at
+ * bottom-right corner that walks through a few things Tilde does, one tip at
  * a time. It takes the place of the desktop onboarding, which the web does
  * not show, and leaves the product usable around it: it rests above the
  * composer's line, so a narrow window or an open right sidebar never puts it
@@ -58,10 +58,10 @@ const tips: readonly WebIntroTip[] = [
  * focus back to where it was before the card took it.
  */
 export function WebIntroCard({ userId }: { userId: string }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const navigate = useNavigate();
-  const { settings, update } = useCommaClientSettings();
-  const settingsPending = useCommaClientSettingsPending();
+  const { settings, update } = useTildeClientSettings();
+  const settingsPending = useTildeClientSettingsPending();
   const [index, setIndex] = useState(0);
   // Closed but not recorded yet by the settings owner. A failed write shows
   // the card again on the next launch, not now.
@@ -74,7 +74,7 @@ export function WebIntroCard({ userId }: { userId: string }) {
   const completedUserIds = settings.onboardingCompletedUserIds;
   const completed = completedUserIds.includes(userId);
 
-  // Reads the live obstruction through `--comma-toast-obstruction-right` set on
+  // Reads the live obstruction through `--tilde-toast-obstruction-right` set on
   // the card (see `toastObstruction`), and remembers where focus came from
   // each time it enters the card. A callback ref, because the card mounts only
   // once settings have loaded and unmounts when it is closed.
@@ -139,7 +139,7 @@ export function WebIntroCard({ userId }: { userId: string }) {
   const runAction = (run: "plugins" | "download") => {
     if (run === "plugins") void navigate({ to: "/plugins" });
     if (run === "download")
-      void openNativePlatformExternalUrl(commaDesktopDownloadUrl());
+      void openNativePlatformExternalUrl(tildeDesktopDownloadUrl());
   };
 
   return (
@@ -147,9 +147,9 @@ export function WebIntroCard({ userId }: { userId: string }) {
       aria-hidden={leaving || undefined}
       aria-label={m.web_intro_label()}
       className={cx(
-        "fixed right-[calc(var(--spacing-3xl)+var(--comma-toast-obstruction-right,0px))] bottom-8xl z-40",
-        "flex w-[var(--container-xxs)] max-w-[calc(100vw-var(--comma-toast-obstruction-right,0px)-var(--spacing-3xl)*2)] flex-col gap-lg",
-        "comma-web-intro-card rounded-2xl bg-popup-secondary p-md"
+        "fixed right-[calc(var(--spacing-3xl)+var(--tilde-toast-obstruction-right,0px))] bottom-8xl z-40",
+        "flex w-[var(--container-xxs)] max-w-[calc(100vw-var(--tilde-toast-obstruction-right,0px)-var(--spacing-3xl)*2)] flex-col gap-lg",
+        "tilde-web-intro-card rounded-2xl bg-popup-secondary p-md"
       )}
       data-leaving={leaving || undefined}
       data-testid="web-intro-card"
@@ -168,7 +168,7 @@ export function WebIntroCard({ userId }: { userId: string }) {
               return (
                 <div
                   aria-hidden={position !== "current" || undefined}
-                  className="comma-web-intro-layer flex min-w-0 flex-col gap-xxs [grid-area:1/1]"
+                  className="tilde-web-intro-layer flex min-w-0 flex-col gap-xxs [grid-area:1/1]"
                   data-position={position}
                   key={item.id}
                 >
@@ -204,7 +204,7 @@ export function WebIntroCard({ userId }: { userId: string }) {
               <button
                 aria-current={itemIndex === index ? "step" : undefined}
                 aria-label={item.title(m)}
-                className="comma-web-intro-dot"
+                className="tilde-web-intro-dot"
                 data-current={itemIndex === index}
                 data-no-press-feedback=""
                 key={item.id}
@@ -223,7 +223,7 @@ export function WebIntroCard({ userId }: { userId: string }) {
               return (
                 <div
                   aria-hidden={position !== "current" || undefined}
-                  className="comma-web-intro-layer comma-web-intro-action [grid-area:1/1]"
+                  className="tilde-web-intro-layer tilde-web-intro-action [grid-area:1/1]"
                   data-position={position}
                   inert={position !== "current" || undefined}
                   key={item.id}

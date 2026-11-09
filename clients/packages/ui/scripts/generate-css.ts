@@ -12,7 +12,7 @@ import {
   grayDarkMode,
   grayLightMode,
   hexToOklch,
-  commaThemeLightnessNeutral,
+  tildeThemeLightnessNeutral,
   oklchChromaGainFromSample,
   oklchNeutralCss,
   palettes,
@@ -64,9 +64,9 @@ const neutralHexes = new Set<string>(
   [...Object.values(grayLightMode), ...Object.values(grayDarkMode)].map(normalizeHex)
 );
 
-const commaThemeHKey = "comma-theme-h";
-const commaThemeCKey = "comma-theme-c";
-const commaThemeLKey = "comma-theme-l";
+const tildeThemeHKey = "tilde-theme-h";
+const tildeThemeCKey = "tilde-theme-c";
+const tildeThemeLKey = "tilde-theme-l";
 
 const surfaceBackgroundTokens = new Set([
   "primary",
@@ -231,7 +231,7 @@ for (const [key, value] of Object.entries(opacity))
 for (const [key, value] of Object.entries(zIndex))
   emitTheme(`z-index-${kebab(key)}`, value);
 // Tailwind's `font-normal` utility reads this built-in theme key. Keep it
-// aliased to Comma's Regular token so Preflight/utilities cannot reintroduce 400.
+// aliased to Tilde's Regular token so Preflight/utilities cannot reintroduce 400.
 emitTheme("font-weight-normal", fontWeight.regular);
 for (const [key, value] of Object.entries(fontWeight))
   emitTheme(`font-weight-${key}`, value);
@@ -257,7 +257,7 @@ for (const [key, style] of Object.entries(compactTypeScale)) {
 lines.push("}", "");
 
 lines.push(":root {");
-emit("comma-icon-stroke-width", iconStrokeWidth);
+emit("tilde-icon-stroke-width", iconStrokeWidth);
 
 // Seed hue, peak chroma gain, and identity lightness. Token C/L' use the
 // 4L(1−L) envelope in oklchNeutralCss.
@@ -265,13 +265,13 @@ const lightRef = grayLightMode[500] ?? grayLightMode[900];
 
 const { c: lightC, h: lightH, l: lightL } = hexToOklch(lightRef);
 const signalHue = hexToOklch("#0c55ff").h;
-// If chroma is effectively 0, the hue is meaningless; keep Comma Signal as the stable angle.
+// If chroma is effectively 0, the hue is meaningless; keep Tilde Signal as the stable angle.
 const safeLightH = lightC < 1e-7 ? signalHue : lightH;
 const safeLightC = oklchChromaGainFromSample(lightC, lightL);
 
-emit(commaThemeHKey, safeLightH, "deg");
-emit(commaThemeCKey, safeLightC);
-emit(commaThemeLKey, commaThemeLightnessNeutral);
+emit(tildeThemeHKey, safeLightH, "deg");
+emit(tildeThemeCKey, safeLightC);
+emit(tildeThemeLKey, tildeThemeLightnessNeutral);
 
 for (const [key, value] of Object.entries(motionDuration)) {
   emit(`motion-duration-${kebab(key)}`, value, "ms");

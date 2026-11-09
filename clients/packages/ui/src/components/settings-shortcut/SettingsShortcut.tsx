@@ -12,7 +12,7 @@ import { cx } from "../utils";
 
 export type SettingsShortcutKey =
   | "space"
-  | "comma"
+  | "tilde"
   | "a"
   | "b"
   | "c"
@@ -88,7 +88,7 @@ export interface SettingsShortcutProps {
 
 const physicalShortcutKey = (code: string): SettingsShortcutKey | undefined => {
   if (code === "Space") return "space";
-  if (code === "Comma") return "comma";
+  if (code === "Tilde") return "tilde";
   const letter = /^Key([A-Z])$/.exec(code)?.[1];
   if (letter) return letter.toLocaleLowerCase() as SettingsShortcutKey;
 
@@ -97,7 +97,7 @@ const physicalShortcutKey = (code: string): SettingsShortcutKey | undefined => {
 };
 
 const keyText = (key: SettingsShortcutKey) =>
-  key === "space" ? "Space" : key === "comma" ? "," : key.toLocaleUpperCase();
+  key === "space" ? "Space" : key === "tilde" ? "," : key.toLocaleUpperCase();
 
 const noModifiers = { alt: false, control: false, meta: false, shift: false };
 

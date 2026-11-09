@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor } from "@comma/test-utils/render";
+import { render, screen, waitFor } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { SettingsDetailView } from "../SettingsDetailView";
 

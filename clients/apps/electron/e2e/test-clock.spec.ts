@@ -9,13 +9,13 @@ import { expect, test } from "./electron-test";
 // after its process exits waits exactly its pause on Main's test clock, however fast or slow the machine is.
 test.use({ sharedElectronEnv: electronTestClockEnv });
 
-type E2eCore = { commaE2eCore?: { running(): boolean; crash(): Promise<void> } };
+type E2eCore = { tildeE2eCore?: { running(): boolean; crash(): Promise<void> } };
 
 const coreRunning = (app: ElectronApplication) =>
-  app.evaluate(() => (globalThis as E2eCore).commaE2eCore!.running());
+  app.evaluate(() => (globalThis as E2eCore).tildeE2eCore!.running());
 
 const crashCore = (app: ElectronApplication) =>
-  app.evaluate(() => (globalThis as E2eCore).commaE2eCore!.crash());
+  app.evaluate(() => (globalThis as E2eCore).tildeE2eCore!.crash());
 
 test(
   "the core restarts after its pause on Main's test clock",

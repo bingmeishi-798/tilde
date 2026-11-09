@@ -1,19 +1,19 @@
 /// <reference lib="dom" />
 /**
- * A local stand-in for Comma: `window.comma` with in-memory stores, for
- * development outside Comma (`npm run dev`) and for headless tests.
+ * A local stand-in for Tilde: `window.tilde` with in-memory stores, for
+ * development outside Tilde (`npm run dev`) and for headless tests.
  *
- * It runs the same SDK code as the Comma runtime (./frame.ts) over an
+ * It runs the same SDK code as the Tilde runtime (./frame.ts) over an
  * in-process host, so arguments and results are copied as they are on the
  * real port. The app template keeps a copy of this file.
  */
-import { createFrameComma } from "./frame";
+import { createFrameTilde } from "./frame";
 import {
-  CommaError,
+  TildeError,
   miniAppCapabilities,
   miniAppCapabilityOps,
   miniAppOpRequirement,
-  type Comma,
+  type Tilde,
   type MiniAppCalendarEvent,
   type MiniAppChatMessage,
   type MiniAppDecisionRequest,
@@ -27,7 +27,7 @@ import {
   type MiniAppViewer,
 } from "./sdk";
 
-export interface MockCommaOptions {
+export interface MockTildeOptions {
   app?: MiniAppIdentity;
   viewer?: MiniAppViewer;
   theme?: MiniAppTheme;
@@ -40,34 +40,34 @@ export interface MockCommaOptions {
   grants?: string[];
   /** Storage scopes of the manifest. Default: all. */
   storage?: MiniAppStorageScope[];
-  /** Answers `comma.ai.chat`. Default: echoes the last user message. */
+  /** Answers `tilde.ai.chat`. Default: echoes the last user message. */
   aiChat?: (messages: MiniAppChatMessage[]) => string | Promise<string>;
-  /** Answers `comma.ai.decide`. Without a handler the call fails with `unavailable`. */
+  /** Answers `tilde.ai.decide`. Without a handler the call fails with `unavailable`. */
   aiDecide?: (
     request: MiniAppDecisionRequest
   ) => MiniAppDecisionResult | Promise<MiniAppDecisionResult>;
-  /** Answers `comma.web.search`. Default: no results. */
+  /** Answers `tilde.web.search`. Default: no results. */
   webSearch?: (query: string) => MiniAppSearchResult[] | Promise<MiniAppSearchResult[]>;
-  /** Answers `comma.tasks.propose`: whether the user confirmed. Default: true. */
+  /** Answers `tilde.tasks.propose`: whether the user confirmed. Default: true. */
   confirmTask?: (text: string) => boolean | Promise<boolean>;
-  /** Answers `comma.open`: whether the user confirmed. Default: true. */
+  /** Answers `tilde.open`: whether the user confirmed. Default: true. */
   confirmLink?: (url: string) => boolean | Promise<boolean>;
-  /** Answers `comma.files.pick`. Default: no files. */
+  /** Answers `tilde.files.pick`. Default: no files. */
   pickFiles?: (options: {
     accept?: string[];
     multiple?: boolean;
   }) => MiniAppPickedFile[] | Promise<MiniAppPickedFile[]>;
-  /** Answers `comma.calendar.events`. Default: no events. */
+  /** Answers `tilde.calendar.events`. Default: no events. */
   calendarEvents?: (range: {
     from: string;
     to: string;
   }) => MiniAppCalendarEvent[] | Promise<MiniAppCalendarEvent[]>;
   /**
    * The app's backend, such as the `fetch` of `worker/index.ts` with a mock
-   * `env`. Default: none (`comma.backend.fetch` fails with `unsupported`).
+   * `env`. Default: none (`tilde.backend.fetch` fails with `unsupported`).
    */
   backend?: (request: Request) => Response | Promise<Response>;
-  /** URLs for `comma.asset(path)`. Default: the path itself. */
+  /** URLs for `tilde.asset(path)`. Default: the path itself. */
   assets?: Record<string, string>;
 }
 
@@ -76,8 +76,8 @@ export interface MockCall {
   args: unknown;
 }
 
-export interface MockComma extends Comma {
-  /** What the app asked for, in order, and the effects that would reach Comma. */
+export interface MockTilde extends Tilde {
+  /** What the app asked for, in order, and the effects that would reach Tilde. */
   readonly mock: {
     calls: MockCall[];
     drafts: string[];
@@ -109,15 +109,15 @@ const scopeLimit: Record<MiniAppStorageScope, number> = {
   app: 100 * 1024 * 1024,
 };
 
-const fail = (code: CommaError["code"], message: string): never => {
-  throw new CommaError(code, message);
+const fail = (code: TildeError["code"], message: string): never => {
+  throw new TildeError(code, message);
 };
 
 const byteLength = (value: unknown) =>
   new TextEncoder().encode(JSON.stringify(value)).length;
 
-/** A `window.comma` for local development and tests. */
-export function createMockComma(options: MockCommaOptions = {}): MockComma {
+/** A `window.tilde` for local development and tests. */
+export function createMockTilde(options: MockTildeOptions = {}): MockTilde {
   const capabilities = options.capabilities ?? [...miniAppCapabilities];
   let grants = new Set(options.grants ?? capabilities);
   const scopes = options.storage ?? ["device", "user", "app"];
@@ -128,7 +128,7 @@ export function createMockComma(options: MockCommaOptions = {}): MockComma {
     avatarUrl: null,
     guest: false,
   };
-  const state: MockComma["mock"] = {
+  const state: MockTilde["mock"] = {
     calls: [],
     drafts: [],
     notifications: [],
@@ -325,7 +325,7 @@ export function createMockComma(options: MockCommaOptions = {}): MockComma {
     }
   };
 
-  const frame = createFrameComma({
+  const frame = createFrameTilde({
     init: {
       app,
       viewer: grants.has("identity.basic") ? viewer : null,
@@ -350,7 +350,7 @@ export function createMockComma(options: MockCommaOptions = {}): MockComma {
         // The port carries `{code, message}`, not the error object.
         const message = error instanceof Error ? error.message : String(error);
         throw Object.assign(new Error(message), {
-          code: error instanceof CommaError ? error.code : "failed",
+          code: error instanceof TildeError ? error.code : "failed",
         });
       }
     },
@@ -359,18 +359,18 @@ export function createMockComma(options: MockCommaOptions = {}): MockComma {
     Object.defineProperties(
       {},
       {
-        ...Object.getOwnPropertyDescriptors(frame.comma),
+        ...Object.getOwnPropertyDescriptors(frame.tilde),
         mock: { value: state, enumerable: true },
       }
     )
-  ) as MockComma;
+  ) as MockTilde;
 }
 
-/** Installs `createMockComma(options)` as `window.comma` unless Comma already installed one. */
-export function installMockComma(options: MockCommaOptions = {}): Comma {
-  const scope = globalThis as { comma?: Comma };
-  if (scope.comma) return scope.comma;
-  const mock = createMockComma(options);
-  Object.defineProperty(globalThis, "comma", { value: mock, configurable: true });
+/** Installs `createMockTilde(options)` as `window.tilde` unless Tilde already installed one. */
+export function installMockTilde(options: MockTildeOptions = {}): Tilde {
+  const scope = globalThis as { tilde?: Tilde };
+  if (scope.tilde) return scope.tilde;
+  const mock = createMockTilde(options);
+  Object.defineProperty(globalThis, "tilde", { value: mock, configurable: true });
   return mock;
 }

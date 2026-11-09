@@ -1,6 +1,6 @@
 // A local file's route (`localFiles.register`): Main keeps the file's bytes (its snapshot store, under an opaque
 // `lfi1_` ref) and knows which Connector run reads them; the core tells the server the ref is this device's, for that
-// run (`/v1/comma/workspaces/{ws}/local-file-refs`). Nothing else goes: no host path, no bytes, no connection
+// run (`/v1/tilde/workspaces/{ws}/local-file-refs`). Nothing else goes: no host path, no bytes, no connection
 // generation. The server derives the owner from the session and checks the run is the Registry's current one.
 //
 // The outcome says what Main may do with the bytes: `rejected` when no request could have created the route (Main
@@ -10,7 +10,7 @@
 // must still be its draft's.
 //
 // Bounds: two requests per registration at most, each given up after 15 s.
-import { CoreError, fromUtf8, utf8, type ClientId } from "@comma/core-kernel";
+import { CoreError, fromUtf8, utf8, type ClientId } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -100,7 +100,7 @@ export class LocalFiles {
     }
   ): Effect.Effect<null, CoreError> {
     const ctx = this.#ctx;
-    const path = route`/v1/comma/workspaces/${input.workspace}/local-file-refs`;
+    const path = route`/v1/tilde/workspaces/${input.workspace}/local-file-refs`;
     const body = utf8(
       JSON.stringify({
         connector_run_id: input.run,
@@ -185,12 +185,12 @@ export class LocalFiles {
               if (
                 upgrade?.success &&
                 upgrade.data.connector_token_endpoint ===
-                  `${route`/v1/comma/workspaces/${input.workspace}`}/connector-token`
+                  `${route`/v1/tilde/workspaces/${input.workspace}`}/connector-token`
               )
                 return Effect.fail(
                   unavailable(
                     outcome,
-                    "Reconnect this workspace's Comma Connector with a newly issued token, then select the file again.",
+                    "Reconnect this workspace's Tilde Connector with a newly issued token, then select the file again.",
                     "reissue_connector_token",
                     true
                   )

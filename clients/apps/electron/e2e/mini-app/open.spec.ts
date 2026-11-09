@@ -1,8 +1,8 @@
-import type { MiniAppSessionInfo } from "@comma/core/contract";
+import type { MiniAppSessionInfo } from "@tilde/core/contract";
 import { startChatSmokeStub, chatSmokeWorkspace } from "../../../../e2e/p0/chat-stub";
 import { expect, test } from "../electron-test";
 
-const email = "mini-app-open@comma.local";
+const email = "mini-app-open@tilde.local";
 const miniApp = {
   id: "habit-tracker",
   slug: "habits",
@@ -22,7 +22,7 @@ test(
   async ({ sharedElectron }) => {
     const workspaceVia = `workspace/${chatSmokeWorkspace.id}`;
     const linkToken = "shared-habits";
-    const runtimePath = `/v1/comma/apps/${miniApp.id}`;
+    const runtimePath = `/v1/tilde/apps/${miniApp.id}`;
     const stub = await startChatSmokeStub({
       sessionEmail: email,
       extraRoutes: (request, url, response) => {
@@ -35,12 +35,12 @@ test(
         };
         if (request.headers.authorization !== `Bearer smoke-token:${email}`)
           return reply(401, { error: "unauthorized" });
-        const via = request.headers["x-comma-app-via"];
+        const via = request.headers["x-tilde-app-via"];
         if (via !== workspaceVia && via !== `link/${linkToken}`)
           return reply(404, { error: "not_found" });
         // The server serves live by default and accepts a preview from its workspace.
         const version =
-          via === workspaceVia && request.headers["x-comma-app-version"] === "2"
+          via === workspaceVia && request.headers["x-tilde-app-version"] === "2"
             ? 2
             : 1;
         if (request.method === "POST" && url.pathname === `${runtimePath}/open`)
@@ -56,8 +56,8 @@ test(
           url.pathname === `${runtimePath}/backend/habits`
         ) {
           if (version !== 2) return reply(409, { error: "wrong_version" });
-          // The backend method travels inside the Comma POST request.
-          if (request.headers["x-comma-app-method"] !== "PUT")
+          // The backend method travels inside the Tilde POST request.
+          if (request.headers["x-tilde-app-method"] !== "PUT")
             return reply(405, { error: "method_not_allowed" });
           return reply(201, { saved: true });
         }
@@ -69,9 +69,9 @@ test(
         (_, input) =>
           (
             globalThis as unknown as {
-              commaE2eCore: { call(name: string, params: unknown): Promise<unknown> };
+              tildeE2eCore: { call(name: string, params: unknown): Promise<unknown> };
             }
-          ).commaE2eCore.call(input.name, input.params),
+          ).tildeE2eCore.call(input.name, input.params),
         { name, params }
       );
     const sessions: string[] = [];

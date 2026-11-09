@@ -1,4 +1,4 @@
-import type { ChatRuntimeSession } from "@comma/chat-contract";
+import type { ChatRuntimeSession } from "@tilde/chat-contract";
 
 /**
  * A validated runtime session with only its draft replaced. The transcript

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * What an Agent passes to `comma.card(id, kind, data)`, per kind. This is the one
+ * What an Agent passes to `tilde.card(id, kind, data)`, per kind. This is the one
  * definition of card data: the card data types derive from it, and
  * `pnpm generate:card-contract` renders it into the JSON that ui.create checks
  * card data against and shows the Agent in its manual.
@@ -66,7 +66,7 @@ export const cardFrame = {
     .array(z.object({ label: text, prompt: text }))
     .meta({ limit: 2 })
     .optional()
-    .describe("a click proposes the prompt like comma.request"),
+    .describe("a click proposes the prompt like tilde.request"),
 };
 
 const forecast = z

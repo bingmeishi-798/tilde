@@ -67,14 +67,14 @@ export function TitleSwap({
   return (
     <span
       {...props}
-      className={cx("comma-title-swap", className)}
+      className={cx("tilde-title-swap", className)}
       data-swapping={swapping ? "true" : undefined}
       ref={hostRef}
     >
       {swapping ? (
         <span
           aria-hidden
-          className={cx("comma-title-swap-text", textClassName)}
+          className={cx("tilde-title-swap-text", textClassName)}
           data-motion="exit"
           key={`leaving-${swap.version}`}
         >
@@ -82,7 +82,7 @@ export function TitleSwap({
         </span>
       ) : null}
       <span
-        className={cx("comma-title-swap-text", textClassName)}
+        className={cx("tilde-title-swap-text", textClassName)}
         data-motion={swapping ? "enter" : undefined}
         key={swap.version}
       >

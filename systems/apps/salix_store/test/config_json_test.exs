@@ -42,7 +42,7 @@ defmodule SalixStore.ConfigJsonTest do
         "channels" => %{
           "slack-abc123" => %{
             "channel" => "#botarena",
-            "calendars" => ["Comma Event"]
+            "calendars" => ["Tilde Event"]
           }
         }
       }
@@ -88,33 +88,33 @@ defmodule SalixStore.ConfigJsonTest do
     "future_section" => %{"unknown" => true}
   }
 
-  describe "comma.apns" do
+  describe "tilde.apns" do
     test "only absent structured configuration admits explicit local legacy mapping" do
       legacy = [
         team_id: "LEGACYTEAM",
         key_id: "LEGACYKEY",
         private_key: "test-only-pem",
-        bundle_id: "surf.comma.ios"
+        bundle_id: "local.tilde.ios"
       ]
 
       assert ConfigJson.apns_config(%{}) == nil
       config = ConfigJson.apns_config(%{}, legacy)
-      assert config[:profiles]["sandbox"][:legacy_bundle_id] == "surf.comma.ios"
-      assert config[:profiles]["production"][:allowed_bundle_ids] == ["surf.comma.ios"]
-      assert ConfigJson.apns_config(%{"comma" => %{"apns" => %{}}}, legacy) == [profiles: %{}]
+      assert config[:profiles]["sandbox"][:legacy_bundle_id] == "local.tilde.ios"
+      assert config[:profiles]["production"][:allowed_bundle_ids] == ["local.tilde.ios"]
+      assert ConfigJson.apns_config(%{"tilde" => %{"apns" => %{}}}, legacy) == [profiles: %{}]
 
       assert_raise ArgumentError, fn ->
-        ConfigJson.apns_config(%{"comma" => %{"apns" => nil}}, legacy)
+        ConfigJson.apns_config(%{"tilde" => %{"apns" => nil}}, legacy)
       end
 
       sandbox = %{
         "team_id" => "TEAM",
         "key_id" => "KEY",
         "private_key" => "test-only-pem",
-        "allowed_bundle_ids" => ["surf.comma.ios.dev"]
+        "allowed_bundle_ids" => ["local.tilde.ios.dev"]
       }
 
-      config = ConfigJson.apns_config(%{"comma" => %{"apns" => %{"sandbox" => sandbox}}}, legacy)
+      config = ConfigJson.apns_config(%{"tilde" => %{"apns" => %{"sandbox" => sandbox}}}, legacy)
       assert config[:profiles]["production"] == nil
       assert config[:profiles]["sandbox"][:legacy_bundle_id] == nil
     end
@@ -126,20 +126,20 @@ defmodule SalixStore.ConfigJsonTest do
         "team_id" => "TEAM",
         "key_id" => "KEY",
         "private_key" => secret,
-        "allowed_bundle_ids" => ["surf.comma.ios"]
+        "allowed_bundle_ids" => ["local.tilde.ios"]
       }
 
       for invalid <- [
             Map.delete(profile, "key_id"),
             Map.put(profile, "allowed_bundle_ids", ["other.apple.app"]),
             Map.put(profile, "allowed_bundle_ids", []),
-            Map.put(profile, "legacy_bundle_id", "surf.comma.ios.dev"),
+            Map.put(profile, "legacy_bundle_id", "local.tilde.ios.dev"),
             Map.put(profile, "privateKey", secret),
             true
           ] do
         error =
           assert_raise ArgumentError, fn ->
-            ConfigJson.apns_config(%{"comma" => %{"apns" => %{"production" => invalid}}})
+            ConfigJson.apns_config(%{"tilde" => %{"apns" => %{"production" => invalid}}})
           end
 
         refute Exception.message(error) =~ secret
@@ -147,7 +147,7 @@ defmodule SalixStore.ConfigJsonTest do
     end
   end
 
-  describe "comma.synchronicity" do
+  describe "tilde.synchronicity" do
     for {name, base_url, normalized} <- [
           {"maps a complete integration config and normalizes the origin",
            "https://sync.example.test/", "https://sync.example.test"},
@@ -158,14 +158,14 @@ defmodule SalixStore.ConfigJsonTest do
         secret = String.duplicate("s", 32)
 
         assert ConfigJson.synchronicity_env(%{
-                 "comma" => %{
+                 "tilde" => %{
                    "synchronicity" => %{
                      "base_url" => unquote(base_url),
                      "provisioning_secret" => secret
                    }
                  }
                }) == [
-                 {:comma_core, :synchronicity,
+                 {:tilde_core, :synchronicity,
                   [base_url: unquote(normalized), provisioning_secret: secret]}
                ]
       end
@@ -177,7 +177,7 @@ defmodule SalixStore.ConfigJsonTest do
       error =
         assert_raise ArgumentError, fn ->
           ConfigJson.synchronicity_env(%{
-            "comma" => %{
+            "tilde" => %{
               "synchronicity" => %{
                 "base_url" => "https://sync.example.test",
                 "provisioning_secret" => secret
@@ -228,7 +228,7 @@ defmodule SalixStore.ConfigJsonTest do
               %{
                 "connect_id" => "slack-abc123",
                 "channel" => "#botarena",
-                "calendars" => ["Comma Event"]
+                "calendars" => ["Tilde Event"]
               }
             ]} in env
 
@@ -267,7 +267,7 @@ defmodule SalixStore.ConfigJsonTest do
       }
     }
 
-    assert {:comma_core, :salix_vm, expected_vm} in env
+    assert {:tilde_core, :salix_vm, expected_vm} in env
     assert {:salix_web, :platform_vm, expected_vm} in env
     refute {:bridge_for_teams_core, :salix_vm, expected_vm} in env
     # LLM provider config is per agent template only — no cluster-wide section.

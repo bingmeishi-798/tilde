@@ -1,6 +1,6 @@
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   createContext,
   useCallback,
@@ -17,7 +17,7 @@ import { assistantBrandName, routerDisplayName } from "./routerDisplayName";
 export type RouterIdentity = {
   /** The Router Agent's stored name, once loaded for the active workspace. */
   name: string | undefined;
-  /** `routerDisplayName(name, assistantBrandName)`: "Comma" while unnamed. */
+  /** `routerDisplayName(name, assistantBrandName)`: "Tilde" while unnamed. */
   displayName: string;
   /** The ready workspace whose Router this describes. */
   workspaceId: string | undefined;
@@ -152,6 +152,6 @@ const ignoreRouterRename = () => undefined;
  */
 export function useRouterDisplayName(): string {
   const displayName = useContext(RouterDisplayNameContext);
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return displayName ?? messages.chat_actor_router();
 }

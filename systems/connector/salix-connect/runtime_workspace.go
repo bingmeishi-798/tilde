@@ -78,7 +78,7 @@ func resolveRuntimeWorkspaceRoot() (string, error) {
 	if !filepath.IsAbs(home) {
 		return "", errors.New("resolve runtime workspace home: HOME must be absolute")
 	}
-	return filepath.Join(home, ".comma", "workspaces"), nil
+	return filepath.Join(home, ".tilde", "workspaces"), nil
 }
 
 func runtimeWorkspaceReadinessMessage(err error) string {

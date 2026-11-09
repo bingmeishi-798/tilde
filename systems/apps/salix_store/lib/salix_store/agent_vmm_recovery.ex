@@ -1,7 +1,7 @@
 defmodule SalixStore.AgentVMMRecovery do
-  @moduledoc "Fixed Comma recovery proof purpose, wire format, and two-minute lifetime."
+  @moduledoc "Fixed Tilde recovery proof purpose, wire format, and two-minute lifetime."
 
-  @purpose "agent-vmm/comma-recovery/1"
+  @purpose "agent-vmm/tilde-recovery/1"
   @ttl 120
   @fields ~w(audience subject session_id tenant_id group_id scope_key environment_id operation_id registration_id nonce)
 

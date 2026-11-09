@@ -1,5 +1,5 @@
 // Coding sessions: Tasks that run on a cloud sandbox of their own with a GitHub repository checked out
-// (`runs_on {kind: sandbox}`). Everything goes through the Comma API, which asks the sandbox's station through Salix,
+// (`runs_on {kind: sandbox}`). Everything goes through the Tilde API, which asks the sandbox's station through Salix,
 // so web and desktop work the same and no station need be reached from here.
 //
 // - `coding.repos`, `coding.branches`: one page (100) of what the workspace's connected GitHub account reaches.
@@ -10,11 +10,11 @@
 //   (coding-history.ts makes the entries into items).
 // - `coding.pullRequest`, `coding.updatePullRequest`, `coding.mergePullRequest`: open, edit and merge the branch's pull
 //   request; what the core knows of it is the `codingPullRequest` topic (coding-pull-requests.ts).
-// - `coding.terminal`: the link to the sandbox's web terminal on L4ES, which the member opens signed in with Comma.
+// - `coding.terminal`: the link to the sandbox's web terminal on L4ES, which the member opens signed in with Tilde.
 //
 // Bounds: each call is one request, made when the person asks; reads of the same changes asked while one is on its way
 // (the Task's surfaces after a turn) share its answer.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Deferred, Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -124,7 +124,7 @@ const sessionSchema = z.object({
   reason: z.string().nullish(),
 });
 
-const base = (workspace: string) => route`/v1/comma/workspaces/${workspace}/coding`;
+const base = (workspace: string) => route`/v1/tilde/workspaces/${workspace}/coding`;
 
 export function registerCoding(ctx: Ctx): void {
   const request = <S extends z.ZodType>(

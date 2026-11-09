@@ -1,17 +1,17 @@
-import { Button } from "@comma/ui/components/Button";
-import { ChevronDownSmallIcon, MoreHorizontalIcon } from "@comma/ui/components/icons";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Dropdown } from "@comma/ui/components/dropdown";
+import { Button } from "@tilde/ui/components/Button";
+import { ChevronDownSmallIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Dropdown } from "@tilde/ui/components/dropdown";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { SubscriptionCredentialInput } from "@comma/ui/components/subscription-accounts/SubscriptionCredentialInput";
-import { Toggle } from "@comma/ui/components/toggle";
+} from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { SubscriptionCredentialInput } from "@tilde/ui/components/subscription-accounts/SubscriptionCredentialInput";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useEffect, useRef, useState } from "react";
 import {
   BftApiError,

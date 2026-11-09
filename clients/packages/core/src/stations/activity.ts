@@ -10,7 +10,7 @@
 // Bounds: per shown workspace, one event stream per station and one read of its chats and jobs per stream opened; job
 // events read the jobs at most once a second per station. Ages and day names are worked out again once a minute while
 // shown.
-import { CoreError, type Scoped, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Scoped, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Result } from "effect";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";

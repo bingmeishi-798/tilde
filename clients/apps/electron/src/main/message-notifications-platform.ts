@@ -23,7 +23,7 @@ export function createElectronMessageNotificationsPlatform({
   setBadgeCount,
 }: {
   activateApp: () => void;
-  /** Resolves once the OS has decided whether it will take Comma's banners. */
+  /** Resolves once the OS has decided whether it will take Tilde's banners. */
   authorize: () => Promise<boolean>;
   log: { warn: (message: string) => void };
   openMainWindow: () => Promise<void>;

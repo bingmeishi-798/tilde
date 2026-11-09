@@ -4,7 +4,7 @@ defmodule Salix.Control.DriveBindings do
   group's agents reach as `/drive`, and the org API key they reach it with
   (`docs/tools-integrations.md`).
 
-  A binding's `source` says who owns it: `"comma"` when Comma's Workspace
+  A binding's `source` says who owns it: `"tilde"` when Tilde's Workspace
   convergence minted the key and wrote the row, `"manual"` when an operator
   entered an org key in the Salix dashboard (the path a BridgeForTeams
   deployment uses). The api_key is write-only in every view.
@@ -20,8 +20,8 @@ defmodule Salix.Control.DriveBindings do
   alias SalixStore.DriveBindings, as: Data
 
   @default_network "default"
-  # The space the Comma desktop app publishes as the install's Drive.
-  @default_space "comma-drive"
+  # The space the Tilde desktop app publishes as the install's Drive.
+  @default_space "tilde-drive"
 
   @doc """
   The enabled, complete binding of `group_id` with its api_key, the one the
@@ -40,7 +40,7 @@ defmodule Salix.Control.DriveBindings do
 
   @doc """
   The binding of `group_id` as stored, with its api_key, whether or not it is
-  enabled or complete: what an owner (Comma's convergence) consults before
+  enabled or complete: what an owner (Tilde's convergence) consults before
   writing. `{:error, :not_found}` when there is no row.
   """
   @spec stored(String.t()) :: {:ok, map()} | {:error, :not_found | :unavailable}
@@ -88,7 +88,7 @@ defmodule Salix.Control.DriveBindings do
   `#{@default_space}`), `"base_url"` (blank means the Drive settings apply),
   `"api_key"` (write-only; omitting it keeps the stored one), `"api_key_id"`,
   `"retired_key_ids"` (ids of earlier keys still to be revoked; omitting it
-  keeps the stored list), `"source"` (`comma | manual`, default `manual`) and
+  keeps the stored list), `"source"` (`tilde | manual`, default `manual`) and
   `"enabled"`.
   """
   def put(group_id, attrs) when is_binary(group_id) do

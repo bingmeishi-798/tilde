@@ -1,6 +1,6 @@
-import { commaLogoUrl } from "@comma/config";
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
+import { tildeLogoUrl } from "@tilde/config";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
 import {
   ApiConnectionIcon,
   ChainLinkIcon,
@@ -14,8 +14,8 @@ import {
   PeopleCircleIcon,
   SparklesIcon,
   TagLabelIcon,
-} from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@comma/ui/components/menu";
+} from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@tilde/ui/components/menu";
 import { type ReactNode } from "react";
 import type { AdminSection } from "./adminNavigation";
 import { useAdminCommand, useAdminService, useAdminState } from "./adminRuntime";
@@ -31,7 +31,7 @@ import { OverviewView } from "./OverviewView";
 import { AdminSearchPalette } from "./AdminSearchPalette";
 import { OAuthClientsView } from "./OAuthClientsView";
 import { UsersView } from "./UsersView";
-import { messages, type CommaLocale } from "@comma/i18n";
+import { messages, type TildeLocale } from "@tilde/i18n";
 import { AdminBrowser } from "./adminBrowser";
 
 const sectionLabels: Record<AdminSection, () => string> = {
@@ -95,32 +95,14 @@ interface AdminObservabilityLink {
   label: string;
 }
 
-const stagingObservabilityLinks: AdminObservabilityLink[] = [
-  {
-    href: "https://afksurf.grafana.net/d/comma-staging-comma-product",
-    label: "Comma product",
-  },
-  {
-    href: "https://afksurf.grafana.net/d/comma-staging-billing",
-    label: "Billing",
-  },
-  {
-    href: "https://afksurf.grafana.net/d/comma-staging-platform-overview",
-    label: "Platform overview",
-  },
-];
+const stagingObservabilityLinks: AdminObservabilityLink[] = [];
 
 export function observabilityLinksForApiBaseUrl(
   apiBaseUrl: string
 ): AdminObservabilityLink[] {
   try {
     const hostname = new URL(apiBaseUrl).hostname;
-    if (hostname === "salix.comma.surf") return [];
-    if (
-      hostname === "salix-staging.comma.surf" ||
-      hostname === "127.0.0.1" ||
-      hostname === "localhost"
-    ) {
+    if (hostname === "127.0.0.1" || hostname === "localhost") {
       return stagingObservabilityLinks;
     }
   } catch {
@@ -130,7 +112,7 @@ export function observabilityLinksForApiBaseUrl(
   return [];
 }
 
-const setLanguage = (locale: CommaLocale) =>
+const setLanguage = (locale: TildeLocale) =>
   AdminBrowser.use((browser) => browser.setLocale(locale));
 
 export function AdminApp({ apiBaseUrl }: { apiBaseUrl: string }) {
@@ -170,9 +152,9 @@ function AdminSurface({
     >
       <aside aria-label={messages.admin_nav_label()} className="admin-sidebar">
         <div className="admin-sidebar-brand">
-          <img alt="" aria-hidden="true" src={commaLogoUrl} />
+          <img alt="" aria-hidden="true" src={tildeLogoUrl} />
           <div>
-            <strong>Comma Admin</strong>
+            <strong>Tilde Admin</strong>
             <span>{messages.admin_brand_subtitle()}</span>
           </div>
         </div>
@@ -380,10 +362,10 @@ function AdminAccessDenied({
   return (
     <main className="admin-access-screen">
       <section aria-labelledby="admin-access-title" className="admin-access-card">
-        <img alt="" aria-hidden="true" src={commaLogoUrl} />
+        <img alt="" aria-hidden="true" src={tildeLogoUrl} />
         <div className="admin-access-copy">
           <Badge color="gray" size="sm" type="pill-outline">
-            Comma Admin
+            Tilde Admin
           </Badge>
           <h1 id="admin-access-title">{messages.admin_access_required_title()}</h1>
           <p>{messages.admin_access_required_body()}</p>

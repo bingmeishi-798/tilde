@@ -27,8 +27,8 @@ export const hierarchyClasses: Record<ButtonHierarchy, string> = {
     "disabled:text-disabled",
   "tertiary-gray":
     "bg-transparent text-button-tertiary-fg border border-transparent " +
-    "[--comma-button-hover-bg:var(--color-button-tertiary-bg-hover)] [--comma-button-hover-fg:var(--color-button-tertiary-fg-hover)] " +
-    "hover:bg-[var(--comma-button-hover-bg)] hover:text-[var(--comma-button-hover-fg)] " +
+    "[--tilde-button-hover-bg:var(--color-button-tertiary-bg-hover)] [--tilde-button-hover-fg:var(--color-button-tertiary-fg-hover)] " +
+    "hover:bg-[var(--tilde-button-hover-bg)] hover:text-[var(--tilde-button-hover-fg)] " +
     "focus-visible:shadow-focus-gray " +
     "disabled:text-disabled",
   "link-color":
@@ -79,8 +79,8 @@ export const dotSizeClasses: Record<ButtonSize, string> = {
 
 /** Icon slot scales with button size; child SVGs fill the slot. */
 export const iconSlotClasses: Record<ButtonSize, string> = {
-  xs: "comma-icon-slot inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-full",
-  sm: "comma-icon-slot inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-full",
-  md: "comma-icon-slot inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-full",
-  lg: "comma-icon-slot inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-full",
+  xs: "tilde-icon-slot inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-full",
+  sm: "tilde-icon-slot inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-full",
+  md: "tilde-icon-slot inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-full",
+  lg: "tilde-icon-slot inline-flex size-5 shrink-0 items-center justify-center [&_svg]:size-full",
 };

@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const scriptId = "comma-google-identity-services";
+const scriptId = "tilde-google-identity-services";
 
 describe("Google Identity Services loader", () => {
   afterEach(() => {

@@ -215,7 +215,7 @@ const PARTS: Record<string, Part> = {
   // platform, as the BEAM looks for it). Published for every platform, so Salix's CI and a dev container take it
   // prebuilt unless the crate changed.
   "profiles-nif": {
-    ...stationCrate("../profiles/nif", (t) => (t === "darwin-arm64" ? "libcomma_profiles_nif.dylib" : "libcomma_profiles_nif.so"), "comma_profiles_nif.so", ["../profiles"]),
+    ...stationCrate("../profiles/nif", (t) => (t === "darwin-arm64" ? "libtilde_profiles_nif.dylib" : "libtilde_profiles_nif.so"), "tilde_profiles_nif.so", ["../profiles"]),
     env: "PROFILES_NIF",
   },
   // The TypeScript station's launcher (§2) and an agent's runner (§1).
@@ -232,9 +232,9 @@ const PARTS: Record<string, Part> = {
   "station-load": { ...stationCrate("tools/load", () => "station-load", "station-load", VENDORED), env: "E2E_LOAD", publish: ["darwin-arm64"] },
   // The phones' iroh (clients/packages/mesh/native), which the Android and iOS apps link into their core's engine. It
   // takes the station's Salix transport as its own source.
-  "client-mesh": phoneCrate("client-mesh", "../../clients/packages/mesh/native", "libcomma_mesh.a", [...VENDORED, "native/mesh/src/salix.rs"]),
+  "client-mesh": phoneCrate("client-mesh", "../../clients/packages/mesh/native", "libtilde_mesh.a", [...VENDORED, "native/mesh/src/salix.rs"]),
   // The browser's iroh (clients/packages/mesh/wasm), which the web app's core worker loads.
-  "web-mesh": webCrate("web-mesh", "../../clients/packages/mesh/wasm", "comma_mesh_wasm", [...VENDORED, "native/mesh/src/salix.rs"]),
+  "web-mesh": webCrate("web-mesh", "../../clients/packages/mesh/wasm", "tilde_mesh_wasm", [...VENDORED, "native/mesh/src/salix.rs"]),
 };
 const P = (name: string): Part => PARTS[name] ?? fail(`no such part: ${name} (${Object.keys(PARTS).join(", ")})`);
 const defaultTarget = (part: string): Target => P(part).targets.length === 1 ? P(part).targets[0]! : host();

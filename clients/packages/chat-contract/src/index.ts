@@ -65,8 +65,8 @@ export const chatAssistantDraftSchema = z.object({
   sourceMessageIds: z.array(z.string().min(1)).min(1),
   status: z.enum(["streaming", "completed"]),
   text: z.string(),
-  /** The text as the core parsed it so far (`@comma/core/markdown`'s tree): blocks still open are `loading`. */
-  markdown: z.array(z.json()).optional().meta({ "x-comma-native-omit": true }),
+  /** The text as the core parsed it so far (`@tilde/core/markdown`'s tree): blocks still open are `loading`. */
+  markdown: z.array(z.json()).optional().meta({ "x-tilde-native-omit": true }),
 });
 
 export const chatBoundWorkerSchema = z.object({
@@ -160,7 +160,7 @@ export const chatTaskRunSchema = z.object({
     ])
     .optional(),
   /**
-   * The maker of the model (`anthropic`, `openai`, …; `comma` for Comma's own), whose logo every client shows for
+   * The maker of the model (`anthropic`, `openai`, …; `tilde` for Tilde's own), whose logo every client shows for
    * the Task's Worker. Absent when the server has not said.
    */
   vendor: z.string().optional(),
@@ -172,7 +172,7 @@ export type ChatTaskRun = z.infer<typeof chatTaskRunSchema>;
 /**
  * What a person does to a Task from its list or its page, beyond its conversation: archive it, pin it, share a link to
  * it, or switch where it runs and its model (`run`), its place among them (`move`: one that cannot is switched only to
- * another runtime or model where it runs), inside Comma among those places (`comma`: with Comma's own model or on the
+ * another runtime or model where it runs), inside Tilde among those places (`tilde`: with Tilde's own model or on the
  * Cloud VM; one that cannot runs on computers alone).
  */
 export const chatTaskActionSchema = z.enum([
@@ -181,12 +181,12 @@ export const chatTaskActionSchema = z.enum([
   "share",
   "run",
   "move",
-  "comma",
+  "tilde",
 ]);
 export type ChatTaskAction = z.infer<typeof chatTaskActionSchema>;
 
 /**
- * Where a Task is to run from now on and its model (`chatView.setTaskRun`): inside Comma with a catalog model, or the
+ * Where a Task is to run from now on and its model (`chatView.setTaskRun`): inside Tilde with a catalog model, or the
  * workspace's default Task model (`model` null); on the Cloud VM or a computer with a model of its runtime, or the
  * runtime's default (no `model`), or the place's default (`model` null).
  */
@@ -290,7 +290,7 @@ export const chatAttachmentSchema = z.object({
 });
 
 /**
- * An offer to set up a Comma device found near a phone, as the server keeps it. The offer a message shows is its
+ * An offer to set up a Tilde device found near a phone, as the server keeps it. The offer a message shows is its
  * latest revision: a later `device_setup_offer.updated` event replaces what the message itself carried.
  */
 export const chatDeviceSetupOfferSchema = z.object({
@@ -315,7 +315,7 @@ export const chatInlineTaskSchema = z.object({
   activityStatus: z.string().optional(),
   conversationId: z.string().optional(),
   status: z.string().optional(),
-  /** The section `status` folds into on every client (`taskStatusBucket` in `@comma/i18n`). */
+  /** The section `status` folds into on every client (`taskStatusBucket` in `@tilde/i18n`). */
   statusBucket: z
     .enum(["in_progress", "needs_review", "done", "cancelled", "archived"])
     .optional(),
@@ -522,7 +522,7 @@ export const chatMessageSchema = z
      */
     brief: z.boolean().optional(),
     clientRequestId: z.string().optional(),
-    // The Comma app a user sent this message from, for display only.
+    // The Tilde app a user sent this message from, for display only.
     clientSource: z
       .enum(["iphone", "watch", "android", "mac", "windows", "linux", "web"])
       .optional(),
@@ -556,11 +556,11 @@ export const chatMessageSchema = z
     /** A `task_run_blocked` message: why the Task's model could not start, as its station said. */
     runBlockedError: z.string().optional(),
     /**
-     * An agent's message as the core parsed it (`@comma/core/markdown`'s tree): text as itself, any other node
-     * `[kind, attributes, children?]`, a Task chip or card `["comma-inline", { key }]` naming its part. Every client
+     * An agent's message as the core parsed it (`@tilde/core/markdown`'s tree): text as itself, any other node
+     * `[kind, attributes, children?]`, a Task chip or card `["tilde-inline", { key }]` naming its part. Every client
      * draws this; none parses a message itself.
      */
-    markdown: z.array(z.json()).optional().meta({ "x-comma-native-omit": true }),
+    markdown: z.array(z.json()).optional().meta({ "x-tilde-native-omit": true }),
     /**
      * The agent speaking to the person in its own words, worth a notification while they are away (the Router in
      * Home chat, or a Task's Router): `preview` is its text as plain words, empty when it sent files alone.
@@ -572,12 +572,12 @@ export const chatMessageSchema = z
      */
     milestones: chatMessageMilestonesSchema
       .optional()
-      .meta({ "x-comma-native-omit": true }),
+      .meta({ "x-tilde-native-omit": true }),
     /**
      * A Router's message that hands a Task a request made elsewhere, such as in Home; the server marks it
      * (`metadata.task_request`). The Task's Activity starts a group at it.
      */
-    routerRequest: z.literal(true).optional().meta({ "x-comma-native-omit": true }),
+    routerRequest: z.literal(true).optional().meta({ "x-tilde-native-omit": true }),
     replyToMessageId: z.string().optional(),
     threadRootMessageId: z.string().optional(),
     parts: z.array(chatMessagePartSchema).optional(),
@@ -590,7 +590,7 @@ export const chatMessageSchema = z
     status: z.string().optional(),
     text: z.string(),
   })
-  .meta({ id: "CommaChatMessage" });
+  .meta({ id: "TildeChatMessage" });
 
 export const chatPendingSendSchema = z.object({
   clientRequestId: z.string(),
@@ -625,7 +625,7 @@ export const chatDraftAttachmentSchema = z.object({
 });
 
 export const chatConversationSummarySchema = z.object({
-  /** Device platform the Task was asked from; only meaningful with origin "comma". */
+  /** Device platform the Task was asked from; only meaningful with origin "tilde". */
   clientPlatform: z.string().optional(),
   createdAt: z.number().optional(),
   groupId: z.string(),
@@ -633,7 +633,7 @@ export const chatConversationSummarySchema = z.object({
   kind: z.enum(["user_chat", "agent_task"]),
   /** Catalog label ids applied to the Task. */
   labels: z.array(z.string()).optional(),
-  /** Where the Task was asked for: a provider ("slack", "telegram") or "comma". */
+  /** Where the Task was asked for: a provider ("slack", "telegram") or "tilde". */
   origin: z.string().optional(),
   reviewVersion: z.number().int().positive().optional(),
   schedule: z.json().optional(),
@@ -724,7 +724,7 @@ export const conversationProjectionSchema = z.object({
    * A Task's Activity: its milestones by request or Loop run, read from the transcript the core holds and the history
    * before it that `chatView.readTaskActivity` reads.
    */
-  taskActivity: chatTaskActivitySchema.optional().meta({ "x-comma-native-omit": true }),
+  taskActivity: chatTaskActivitySchema.optional().meta({ "x-tilde-native-omit": true }),
 });
 
 export const chatSurfaceProjectionSchema = z.object({
@@ -1065,7 +1065,7 @@ export const chatReadDraftUploadImageInputSchema = z
 
 /**
  * An image a message carries by its place in it (`ChatAttachment.attachmentIndex`), with no other source to preview it
- * from: read where its conversation keeps it (Comma's server, or the station of a Task one hosts).
+ * from: read where its conversation keeps it (Tilde's server, or the station of a Task one hosts).
  */
 export const chatReadMessageImageInputSchema = z
   .object({

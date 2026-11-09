@@ -31,7 +31,7 @@ export type CloudState = {
   /// The workspace's stations this one may call (peer RPC); none from old clouds.
   peers: any[];
   revocations: Revocation[];
-  /// The iroh ids that may call the device tools (Comma's gateways); absent from still.fail cloud.
+  /// The iroh ids that may call the device tools (Tilde's gateways); absent from still.fail cloud.
   gateway_keys?: string[];
   /// When the cloud said the station was removed from its workspace (unix seconds), and how (4004 / 404).
   removed_at?: number;

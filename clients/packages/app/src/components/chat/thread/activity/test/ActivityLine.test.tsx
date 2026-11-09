@@ -1,19 +1,19 @@
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { initializeCommaI18n } from "@comma/i18n";
-import { render, screen, within } from "@comma/test-utils/render";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { setInteractionModality } from "react-aria/private/interactions/useFocusVisible";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { ParticipantStatusSlot } from "../ActivityLine";
 import type { ActivityFocus, ActivityFocusTask } from "../activityFocus";
-import type { ChatActivity, ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatActivity, ChatParticipantStatus } from "@tilde/core/chat";
 
 beforeEach(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 afterEach(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 
 const router: ChatParticipantStatus = {
@@ -46,9 +46,9 @@ const reviewer = {
   name: "Reviewer",
 };
 
-// The Task's Worker as one on Comma's own model.
-function onComma(task: ActivityFocusTask, avatarId: string): ActivityFocusTask {
-  return { ...task, worker: { ...task.worker!, avatarId, vendor: "comma" } };
+// The Task's Worker as one on Tilde's own model.
+function onTilde(task: ActivityFocusTask, avatarId: string): ActivityFocusTask {
+  return { ...task, worker: { ...task.worker!, avatarId, vendor: "tilde" } };
 }
 
 function statusView(
@@ -57,19 +57,19 @@ function statusView(
   workerVendor?: string
 ) {
   return (
-    <CommaI18nProvider locale={locale}>
+    <TildeI18nProvider locale={locale}>
       <ParticipantStatusSlot
         participantStatus={undefined}
         participantStatuses={participants}
         workerVendor={workerVendor}
       />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
 }
 
 function zhErrorView(issue: string, status: string) {
   return render(
-    <CommaI18nProvider locale="zh-CN">
+    <TildeI18nProvider locale="zh-CN">
       <ParticipantStatusSlot
         participantStatus={{
           conversationId: "cnv_1",
@@ -80,7 +80,7 @@ function zhErrorView(issue: string, status: string) {
           updatedAt: 1_780_000_000_700,
         }}
       />
-    </CommaI18nProvider>
+    </TildeI18nProvider>
   );
 }
 
@@ -89,16 +89,16 @@ describe("Task activity summary", () => {
     const view = render(statusView([router, worker], "en", "anthropic"));
     const routerAvatar = view.container.querySelector('[data-actor-role="router"]');
     const workerAvatar = view.container.querySelector('[data-actor-role="worker"]');
-    const logo = routerAvatar?.querySelector('[data-slot="comma-logo-animation"]');
+    const logo = routerAvatar?.querySelector('[data-slot="tilde-logo-animation"]');
     expect(logo).toBeInTheDocument();
     // Real 16px sizing is asserted with the application CSS in Playwright.
-    expect(routerAvatar).toHaveClass("comma-chat-assistant-router-mark");
+    expect(routerAvatar).toHaveClass("tilde-chat-assistant-router-mark");
     expect(logo).toHaveAttribute("data-paused", "false");
     expect(workerAvatar).toHaveAttribute("data-model-vendor", "anthropic");
     expect(workerAvatar?.querySelector("img")).toBeInTheDocument();
 
     view.rerender(statusView([{ ...router, updatedAt: 2 }, worker], "en", "anthropic"));
-    expect(view.container.querySelector('[data-slot="comma-logo-animation"]')).toBe(
+    expect(view.container.querySelector('[data-slot="tilde-logo-animation"]')).toBe(
       logo
     );
 
@@ -106,25 +106,25 @@ describe("Task activity summary", () => {
       statusView([{ ...router, state: "error", status: "Runtime unavailable" }])
     );
     expect(
-      view.container.querySelector('[data-slot="comma-logo-animation"]')
+      view.container.querySelector('[data-slot="tilde-logo-animation"]')
     ).toBeNull();
-    expect(view.container.querySelector(".comma-chat-activity-avatars")).toBeNull();
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatars")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBeNull();
 
     view.rerender(statusView([{ ...router, state: "stopped", status: "" }]));
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBeNull();
   });
 
-  it("draws the Comma mark once when the Worker runs Comma's own model", () => {
-    const view = render(statusView([router, worker], "en", "comma"));
-    const avatars = view.container.querySelectorAll(".comma-chat-activity-avatar");
+  it("draws the Tilde mark once when the Worker runs Tilde's own model", () => {
+    const view = render(statusView([router, worker], "en", "tilde"));
+    const avatars = view.container.querySelectorAll(".tilde-chat-activity-avatar");
     expect(avatars).toHaveLength(1);
     expect(avatars[0]).toHaveAttribute("data-actor-role", "router");
 
-    view.rerender(statusView([worker], "en", "comma"));
-    const alone = view.container.querySelectorAll(".comma-chat-activity-avatar");
+    view.rerender(statusView([worker], "en", "tilde"));
+    const alone = view.container.querySelectorAll(".tilde-chat-activity-avatar");
     expect(alone).toHaveLength(1);
-    expect(alone[0]).toHaveAttribute("data-model-vendor", "comma");
+    expect(alone[0]).toHaveAttribute("data-model-vendor", "tilde");
   });
 
   it.each([
@@ -155,14 +155,14 @@ describe("Task activity summary", () => {
 
   it("keeps the activity and avatar mounted when only the status timestamp/text changes", () => {
     const view = render(statusView([worker]));
-    const avatar = view.container.querySelector(".comma-chat-activity-avatar");
+    const avatar = view.container.querySelector(".tilde-chat-activity-avatar");
     const activity = view.container.querySelector('[data-slot="ai-activity"]');
     const text = screen.getByText("Worker is thinking");
 
     view.rerender(
       statusView([{ ...worker, status: "is executing a tool...", updatedAt: 2 }])
     );
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBe(avatar);
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBe(avatar);
     expect(view.container.querySelector('[data-slot="ai-activity"]')).toBe(activity);
     expect(screen.getByText("Worker is thinking")).toBe(text);
     expect(screen.getByTestId("participant-status-slot")).toHaveAttribute(
@@ -205,7 +205,7 @@ describe("a Task the viewer may switch to another model", () => {
   it("offers another model as a way out of its Worker's model stops", async () => {
     const onSwitchRun = vi.fn();
     render(
-      <CommaI18nProvider locale="en">
+      <TildeI18nProvider locale="en">
         <ParticipantStatusSlot
           participantStatus={undefined}
           participantStatuses={[
@@ -213,7 +213,7 @@ describe("a Task the viewer may switch to another model", () => {
           ]}
           onSwitchRun={onSwitchRun}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     const actions = within(screen.getByTestId("chat-funding-actions")).getAllByRole(
       "button"
@@ -231,25 +231,25 @@ const ownerSlotView = (
   participantStatus: ChatParticipantStatus | undefined,
   streaming = false
 ) => (
-  <CommaI18nProvider locale="en">
+  <TildeI18nProvider locale="en">
     <ParticipantStatusSlot
       hasResponse
       participantStatus={participantStatus}
       streaming={streaming}
     />
-  </CommaI18nProvider>
+  </TildeI18nProvider>
 );
 
 describe("ParticipantStatusSlot", () => {
   it("clears the channel when work stops and preserves localized channel copy", () => {
     const view = render(
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ParticipantStatusSlot
           participantStatus={{ ...router, workingProvider: "wechat" }}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Comma 正在微信上处理消息");
+    expect(screen.getByRole("status")).toHaveTextContent("Tilde 正在微信上处理消息");
     view.rerender(
       <ParticipantStatusSlot
         participantStatus={{ ...router, state: "stopped", status: "" }}
@@ -263,12 +263,12 @@ describe("ParticipantStatusSlot", () => {
   it("holds brief empty snapshots without remounting the thinking avatar", () => {
     const view = render(statusView([router]));
     const slot = screen.getByTestId("participant-status-slot");
-    const avatar = view.container.querySelector(".comma-chat-activity-avatar");
+    const avatar = view.container.querySelector(".tilde-chat-activity-avatar");
     view.rerender(statusView([]));
     act(() => vi.advanceTimersByTime(100));
     expect(slot).toHaveAttribute("data-active", "true");
     view.rerender(statusView([router]));
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBe(avatar);
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBe(avatar);
     act(() => vi.advanceTimersByTime(200));
     expect(slot).toHaveAttribute("data-active", "true");
     view.rerender(statusView([]));
@@ -304,7 +304,7 @@ describe("ParticipantStatusSlot", () => {
     await screen.findByText(lost);
     expect(screen.getByRole("alert")).toHaveTextContent(lost);
     expect(slot).not.toHaveTextContent("runtime observation");
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBeNull();
   });
 
   it("keeps a background Loop wake out of the previous chat reply", () => {
@@ -388,7 +388,7 @@ describe("ParticipantStatusSlot", () => {
             : "正在处理「整理本周周报」的新进展"
         );
         const bubble = bubbleOf(view.container);
-        expect(bubble.querySelector(".comma-chat-thinking-logo")).not.toBeNull();
+        expect(bubble.querySelector(".tilde-chat-thinking-logo")).not.toBeNull();
         // The Worker shows as the mark of its model's maker.
         expect(bubble.querySelectorAll("[data-worker-avatar]")).toHaveLength(1);
         expect(bubble.querySelector("[data-worker-avatar]")).toHaveAttribute(
@@ -536,16 +536,16 @@ describe("ParticipantStatusSlot", () => {
       ).toHaveLength(2);
     });
 
-    it("draws a Worker on Comma's own model only where no Comma mark is beside it", () => {
+    it("draws a Worker on Tilde's own model only where no Tilde mark is beside it", () => {
       const view = render(
         slotView({
           activity: waitFrame,
           participantStatus: { ...router, workingConversationIds: ["task_weekly"] },
-          focus: focusOf("following", [onComma(weekly, "actor_comma"), billing]),
+          focus: focusOf("following", [onTilde(weekly, "actor_tilde"), billing]),
         })
       );
       const following = bubbleOf(view.container);
-      expect(following.querySelector(".comma-chat-thinking-logo")).not.toBeNull();
+      expect(following.querySelector(".tilde-chat-thinking-logo")).not.toBeNull();
       const marks = following.querySelectorAll("[data-worker-avatar]");
       expect(marks).toHaveLength(1);
       expect(marks[0]).toHaveAttribute("data-model-vendor", "anthropic");
@@ -554,17 +554,17 @@ describe("ParticipantStatusSlot", () => {
         slotView({
           participantStatus: { ...router, state: "stopped", status: "" },
           focus: focusOf("working", [
-            onComma(weekly, "actor_comma"),
-            onComma(billing, "actor_comma_2"),
+            onTilde(weekly, "actor_tilde"),
+            onTilde(billing, "actor_tilde_2"),
           ]),
           hasResponse: true,
         })
       );
       const working = bubbleOf(view.container);
-      expect(working.querySelector(".comma-chat-thinking-logo")).toBeNull();
+      expect(working.querySelector(".tilde-chat-thinking-logo")).toBeNull();
       const workers = working.querySelectorAll("[data-worker-avatar]");
       expect(workers).toHaveLength(1);
-      expect(workers[0]).toHaveAttribute("data-model-vendor", "comma");
+      expect(workers[0]).toHaveAttribute("data-model-vendor", "tilde");
     });
 
     it("shows Workers that work while the Router is idle, never over an error", async () => {
@@ -581,7 +581,7 @@ describe("ParticipantStatusSlot", () => {
         "「整理本周周报」进行中"
       );
       const bubble = bubbleOf(view.container);
-      expect(bubble.querySelector(".comma-chat-thinking-logo")).toBeNull();
+      expect(bubble.querySelector(".tilde-chat-thinking-logo")).toBeNull();
       expect(bubble.querySelectorAll("[data-worker-avatar]")).toHaveLength(1);
 
       view.rerender(
@@ -752,7 +752,7 @@ describe("ParticipantStatusSlot", () => {
     );
     expect(currentSummary(view.container)).toHaveAttribute("data-shimmer", "false");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBeNull();
 
     // The local deadline cannot mask resumed streaming or a later failure.
     view.rerender(
@@ -791,7 +791,7 @@ describe("ParticipantStatusSlot", () => {
     expect(screen.getByText("Thinking")).toBeInTheDocument();
     expect(currentSummary(view.container)).toHaveAttribute("data-shimmer", "true");
     expect(
-      view.container.querySelector(".comma-chat-thinking-logo")
+      view.container.querySelector(".tilde-chat-thinking-logo")
     ).toBeInTheDocument();
 
     view.rerender(
@@ -891,8 +891,8 @@ describe("ParticipantStatusSlot", () => {
       "data-status",
       "failed"
     );
-    expect(view.container.querySelector(".comma-chat-activity-avatars")).toBeNull();
-    expect(view.container.querySelector(".comma-chat-activity-avatar")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatars")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatar")).toBeNull();
 
     view.rerender(
       <ParticipantStatusSlot
@@ -947,7 +947,7 @@ describe("ParticipantStatusSlot", () => {
       "data-status",
       "failed"
     );
-    expect(view.container.querySelector(".comma-chat-activity-avatars")).toBeNull();
+    expect(view.container.querySelector(".tilde-chat-activity-avatars")).toBeNull();
   });
 
   it("keeps a public tool failure distinct from a model connection failure", () => {
@@ -1066,13 +1066,13 @@ describe("ParticipantStatusSlot", () => {
 
   it("words a tool call after a reply in the reader's language, never as its identifier", () => {
     const slotView = (activity: ChatActivity) => (
-      <CommaI18nProvider locale="zh-CN">
+      <TildeI18nProvider locale="zh-CN">
         <ParticipantStatusSlot
           activity={activity}
           hasResponse
           participantStatus={router}
         />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     );
     const execution = {
       phase: "execution",
@@ -1167,7 +1167,7 @@ describe("ParticipantStatusSlot", () => {
       ],
     ] as const) {
       const view = render(
-        <CommaI18nProvider locale="zh-CN">
+        <TildeI18nProvider locale="zh-CN">
           <ParticipantStatusSlot
             participantStatus={{
               conversationId: "cnv_1",
@@ -1179,7 +1179,7 @@ describe("ParticipantStatusSlot", () => {
               updatedAt: 1_791_244_815,
             }}
           />
-        </CommaI18nProvider>
+        </TildeI18nProvider>
       );
       const alert = view.getByRole("alert");
       expect(alert).toHaveTextContent(new RegExp(`\\d{1,2}:\\d{2} · ${copy}$`));
@@ -1240,7 +1240,7 @@ describe("ParticipantStatusSlot", () => {
     expect(slot).not.toHaveTextContent("codex");
   });
 
-  it("shows Comma Center router thinking with generic copy and the animated mark", () => {
+  it("shows Tilde Center router thinking with generic copy and the animated mark", () => {
     const view = render(
       <ParticipantStatusSlot
         activity={{ phase: "thinking", status: "running" }}
@@ -1257,11 +1257,11 @@ describe("ParticipantStatusSlot", () => {
     expect(screen.getByText("Thinking")).toBeInTheDocument();
     expect(screen.queryByText("is thinking...")).not.toBeInTheDocument();
     expect(
-      view.container.querySelector('[data-slot="comma-logo-animation"]')
+      view.container.querySelector('[data-slot="tilde-logo-animation"]')
     ).toBeInTheDocument();
     expect(
       view.container.querySelector(
-        '.comma-chat-thinking-bubble [data-slot="comma-logo-animation"]'
+        '.tilde-chat-thinking-bubble [data-slot="tilde-logo-animation"]'
       )
     ).toBeInTheDocument();
     expect(screen.getByTestId("participant-status-slot")).toHaveAttribute(
@@ -1279,19 +1279,19 @@ const slotView = (
   props: Partial<Parameters<typeof ParticipantStatusSlot>[0]>,
   locale: "en" | "zh-CN" = "zh-CN"
 ) => (
-  <CommaI18nProvider locale={locale}>
+  <TildeI18nProvider locale={locale}>
     <ParticipantStatusSlot participantStatus={undefined} {...props} />
-  </CommaI18nProvider>
+  </TildeI18nProvider>
 );
 // A surface link that only names its Task.
 const inertTaskLink = (task: ActivityFocusTask) => (
   <button type="button" aria-label={`打开任务：${task.title}`} />
 );
 const bubbleOf = (container: HTMLElement) =>
-  container.querySelector<HTMLElement>(".comma-chat-thinking-bubble")!;
+  container.querySelector<HTMLElement>(".tilde-chat-thinking-bubble")!;
 
 function currentSummary(container: HTMLElement) {
   return container.querySelector(
-    '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+    '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
   );
 }

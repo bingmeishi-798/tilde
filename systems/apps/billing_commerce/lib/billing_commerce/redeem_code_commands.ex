@@ -123,7 +123,7 @@ defmodule BillingCommerce.RedeemCodeCommands do
         package_code: package_code,
         package_version: package_version,
         code_type: :derive,
-        surface: "comma",
+        surface: "tilde",
         scope_product_owner_type: nil,
         scope_product_owner_id: nil,
         status: "active",
@@ -166,7 +166,7 @@ defmodule BillingCommerce.RedeemCodeCommands do
            encode_json(
              %{
                "id" => actor_id,
-               "type" => "comma_admin_user",
+               "type" => "tilde_admin_user",
                "reason" => contract.reason
              },
              :invalid_redeem_request
@@ -175,7 +175,7 @@ defmodule BillingCommerce.RedeemCodeCommands do
       command = %Apply{
         selector: {:id, code_id},
         billing_account_id: billing_account_id,
-        surface: "comma",
+        surface: "tilde",
         product_owner_type: product_owner_type,
         product_owner_id: product_owner_id,
         idempotency_key: contract.idempotency_key,

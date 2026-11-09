@@ -1,11 +1,11 @@
-import { createScriptedCore, resolvedWorkspace } from "@comma/test-utils/scripted-core";
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
+import { createScriptedCore, resolvedWorkspace } from "@tilde/test-utils/scripted-core";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type {
-  ComputeProjection as CommaComputeProjection,
+  ComputeProjection as TildeComputeProjection,
   ComputeWorkload,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import { useComputeWorkloadsSection } from "../useComputeWorkloadsSection";
 
 afterEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const projection: CommaComputeProjection = {
+const projection: TildeComputeProjection = {
   environments: [
     {
       id: "env_compute",

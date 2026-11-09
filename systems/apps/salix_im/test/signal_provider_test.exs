@@ -156,7 +156,7 @@ defmodule SalixIM.SignalProviderTest do
   end
 
   defp bind!(ctx, sender, chat \\ nil) do
-    {:ok, claim} = SignalConnects.start_claim(ctx.tenant, ctx.group_id, @account, "comma_user:u1")
+    {:ok, claim} = SignalConnects.start_claim(ctx.tenant, ctx.group_id, @account, "tilde_user:u1")
     chat = chat || %{"kind" => "user", "peer" => sender}
     assert :ok = SignalInbound.deliver(message(sender, claim["command"], chat: chat))
     settle_receive({:signal_send, @account, peer, "Signal is connected" <> _, []})
@@ -189,9 +189,9 @@ defmodule SalixIM.SignalProviderTest do
   describe "claim binding" do
     test "a claim code binds its sender once, and only to one Group", ctx do
       assert {:ok, claim} =
-               SignalConnects.start_claim(ctx.tenant, ctx.group_id, @account, "comma_user:u1")
+               SignalConnects.start_claim(ctx.tenant, ctx.group_id, @account, "tilde_user:u1")
 
-      assert claim["command"] =~ ~r/\Acomma connect [2-9A-Z]{4}-[2-9A-Z]{4}\z/
+      assert claim["command"] =~ ~r/\Atilde connect [2-9A-Z]{4}-[2-9A-Z]{4}\z/
 
       # The pending claim is visible without its code or digest.
       {:ok, connect} = ProviderConnects.get_signal_im_connect(ctx.tenant, ctx.group_id)
@@ -202,7 +202,7 @@ defmodule SalixIM.SignalProviderTest do
 
       # Case, spacing and the dash do not matter.
       command =
-        "  COMMA Connect " <> String.downcase(String.replace(claim["code"], "-", " ")) <> " "
+        "  TILDE Connect " <> String.downcase(String.replace(claim["code"], "-", " ")) <> " "
 
       assert :ok = SignalInbound.deliver(message(@alice, command))
       settle_receive({:signal_send, @account, @alice, "Signal is connected" <> _, []})
@@ -227,7 +227,7 @@ defmodule SalixIM.SignalProviderTest do
       {other_group, _router} = group_with_router(ctx.tenant)
 
       {:ok, other} =
-        SignalConnects.start_claim(ctx.tenant, other_group, @account, "comma_user:u1")
+        SignalConnects.start_claim(ctx.tenant, other_group, @account, "tilde_user:u1")
 
       assert :ok = SignalInbound.deliver(message(@alice, other["command"]))
 

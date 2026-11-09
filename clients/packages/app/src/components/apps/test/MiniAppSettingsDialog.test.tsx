@@ -3,9 +3,9 @@ import {
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
+} from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { MiniAppSettingsDialog } from "../MiniAppSettingsDialog";
@@ -76,7 +76,7 @@ describe("an app's settings", () => {
   it("keeps the link that exists", async () => {
     const core = render(
       <MiniAppSettingsDialog appId="a1" onClose={() => {}} workspaceId="wsp" />,
-      { token: "t", url: "https://app.comma.test/a/t" }
+      { token: "t", url: "https://app.tilde.test/a/t" }
     );
     await chooseLinkVisibility();
     await waitFor(() => expect(core.sentTo("miniApps.update")).toHaveLength(1));

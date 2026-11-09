@@ -1,7 +1,7 @@
 plugins { alias(libs.plugins.android.test) }
 
 android {
-    namespace = "surf.comma.android.macrobenchmark"
+    namespace = "local.tilde.android.macrobenchmark"
     compileSdk { version = release(37) }
     buildToolsVersion = "37.0.0"
     defaultConfig {

@@ -1,7 +1,7 @@
 {
   "section": "CRS-11",
   "name": "attestation-rejection",
-  "description": "Attestation messages that a client must reject before any Noise handshake, run through the oracle contact-discovery client setup with the given MRENCLAVE and a fixed verification time. Only the accept/reject outcome is normative; the error field is a neutral informational summary. No positive vector exists yet: it needs a captured attestation from a Comma-owned test account.",
+  "description": "Attestation messages that a client must reject before any Noise handshake, run through the oracle contact-discovery client setup with the given MRENCLAVE and a fixed verification time. Only the accept/reject outcome is normative; the error field is a neutral informational summary. No positive vector exists yet: it needs a captured attestation from a Tilde-owned test account.",
   "pin": "libsignal 0.103.0",
   "cases": [
     {

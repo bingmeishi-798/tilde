@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { FileStreamRegistry, saveApiFile } from "../modules/core/file-streams";
-import type { CommaApiCredentialAuthority } from "../protocol";
+import type { TildeApiCredentialAuthority } from "../protocol";
 import type { MainProductCredentialLease } from "../modules/session";
 
 vi.mock("electron-log/main", () => ({ default: { warn: vi.fn() } }));
@@ -11,14 +11,14 @@ vi.mock("electron", () => ({
 }));
 
 const sessionLease = {
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "authority-1",
   generation: 3,
   sessionId: "session-1",
 };
-const path = "/v1/comma/groups/g/conversations/c/messages/m/attachments/2";
+const path = "/v1/tilde/groups/g/conversations/c/messages/m/attachments/2";
 
-function authority(): CommaApiCredentialAuthority {
+function authority(): TildeApiCredentialAuthority {
   const lease: MainProductCredentialLease = Object.freeze({
     ...sessionLease,
     signal: new AbortController().signal,
@@ -56,7 +56,7 @@ function api() {
   return { fetch, requests };
 }
 
-describe("Comma API files a window plays in ranges", () => {
+describe("Tilde API files a window plays in ranges", () => {
   it("reads the range a media element asks for, under the session the core opened it for", async () => {
     const streams = new FileStreamRegistry();
     const url = streams.open({ path, type: "video/mp4", lease: sessionLease });
@@ -68,9 +68,9 @@ describe("Comma API files a window plays in ranges", () => {
       upstream.fetch
     );
 
-    expect(url).toMatch(/^comma-file:\/\/stream\/[0-9a-f-]{36}$/);
+    expect(url).toMatch(/^tilde-file:\/\/stream\/[0-9a-f-]{36}$/);
     expect(upstream.requests).toHaveLength(1);
-    expect(upstream.requests[0]!.url).toBe(`https://api.comma.test${path}`);
+    expect(upstream.requests[0]!.url).toBe(`https://api.tilde.test${path}`);
     expect(upstream.requests[0]!.headers.get("authorization")).toBe(
       "Bearer main_secret"
     );
@@ -196,14 +196,14 @@ describe("Comma API files a window plays in ranges", () => {
     streams.close(url);
     const upstream = api();
 
-    for (const asked of [url, "comma-file://stream/not-a-token"])
+    for (const asked of [url, "tilde-file://stream/not-a-token"])
       expect(
         (await streams.serve(new Request(asked), authority(), upstream.fetch)).status
       ).toBe(404);
     expect(upstream.fetch).not.toHaveBeenCalled();
   });
 
-  it("opens only a Comma API file, as audio, video or an image", () => {
+  it("opens only a Tilde API file, as audio, video or an image", () => {
     const streams = new FileStreamRegistry();
     expect(() =>
       streams.open({

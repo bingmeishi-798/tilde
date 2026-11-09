@@ -13,28 +13,28 @@ fun String.asBuildConfigString(): String =
 val localProperties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
     .asText.map { Properties().apply { load(it.reader()) } }.orElse(Properties())
 // Emulator -> host loopback. For a phone, use adb reverse tcp:8787 tcp:8787 with
-// -Pcomma.devBaseUrl=http://127.0.0.1:8787, or supply a reachable LAN URL.
-val devBaseUrl = providers.gradleProperty("comma.devBaseUrl")
-    .orElse(providers.environmentVariable("COMMA_DEV_BASE_URL"))
-    .orElse(localProperties.map { it.getProperty("comma.devBaseUrl", "http://10.0.2.2:8787") })
+// -Ptilde.devBaseUrl=http://127.0.0.1:8787, or supply a reachable LAN URL.
+val devBaseUrl = providers.gradleProperty("tilde.devBaseUrl")
+    .orElse(providers.environmentVariable("TILDE_DEV_BASE_URL"))
+    .orElse(localProperties.map { it.getProperty("tilde.devBaseUrl", "http://10.0.2.2:8787") })
 // ASR credentials come only from untracked local.properties. Internal builds require
 // an explicit opt-in; release and benchmark always keep voice input unavailable.
 val debugAsrApiKey = localProperties.map { it.getProperty("DOUBAO_ASR_API_KEY", "").trim() }
 val debugAsrResourceId = localProperties.map { it.getProperty("DOUBAO_ASR_RESOURCE_ID", "").trim() }
-val internalAsr = providers.gradleProperty("comma.internal.asr").map {
-    require(it == "true" || it == "false") { "comma.internal.asr must be true or false" }
+val internalAsr = providers.gradleProperty("tilde.internal.asr").map {
+    require(it == "true" || it == "false") { "tilde.internal.asr must be true or false" }
     it == "true"
 }.orElse(false)
 
 fun internalSetting(name: String) = providers.environmentVariable(name)
     .orElse(localProperties.map { it.getProperty(name, "") })
-val internalKeystore = internalSetting("COMMA_INTERNAL_KEYSTORE").map {
-    val path = it.ifBlank { "${System.getProperty("user.home")}/.comma-android/internal.keystore" }
+val internalKeystore = internalSetting("TILDE_INTERNAL_KEYSTORE").map {
+    val path = it.ifBlank { "${System.getProperty("user.home")}/.tilde-android/internal.keystore" }
     rootProject.file(if (path.startsWith("~/")) System.getProperty("user.home") + path.drop(1) else path)
 }
-val internalKeyAlias = internalSetting("COMMA_INTERNAL_KEY_ALIAS")
-val internalStorePassword = internalSetting("COMMA_INTERNAL_STORE_PASSWORD")
-val internalKeyPassword = internalSetting("COMMA_INTERNAL_KEY_PASSWORD")
+val internalKeyAlias = internalSetting("TILDE_INTERNAL_KEY_ALIAS")
+val internalStorePassword = internalSetting("TILDE_INTERNAL_STORE_PASSWORD")
+val internalKeyPassword = internalSetting("TILDE_INTERNAL_KEY_PASSWORD")
 
 // Production versions come from version.properties. CI gives staging its own increasing code.
 val appVersion = Properties().apply {
@@ -45,13 +45,13 @@ val appVersionCode = appVersion.getProperty("versionCode")?.toIntOrNull()
 val appVersionName = appVersion.getProperty("versionName")?.trim()
     ?.takeIf { it.isNotEmpty() } ?: throw GradleException("version.properties needs a versionName")
 // Google Play uses Client Checks' counter for both internal and production tracks.
-val playBuildCode = providers.gradleProperty("comma.playVersionCode").map {
+val playBuildCode = providers.gradleProperty("tilde.playVersionCode").map {
     it.toIntOrNull()?.takeIf { code -> code in 1..2100000000 }
-        ?: throw GradleException("comma.playVersionCode must be in 1..2100000000")
+        ?: throw GradleException("tilde.playVersionCode must be in 1..2100000000")
 }
-val stagingBuildCode = providers.gradleProperty("comma.stagingVersionCode").map {
+val stagingBuildCode = providers.gradleProperty("tilde.stagingVersionCode").map {
     it.toIntOrNull()?.takeIf { code -> code in 1..2100000000 }
-        ?: throw GradleException("comma.stagingVersionCode must be in 1..2100000000")
+        ?: throw GradleException("tilde.stagingVersionCode must be in 1..2100000000")
 }
 
 fun gitOutput(vararg arguments: String) = providers.exec {
@@ -74,9 +74,9 @@ val repositoryRoot = generateSequence(rootProject.projectDir.canonicalFile) { it
 val signingOutsideRepository = !signingFile.canonicalFile.toPath()
     .startsWith(repositoryRoot.toPath())
 val missingSigningSettings = listOf(
-    "COMMA_INTERNAL_KEY_ALIAS" to internalKeyAlias.get(),
-    "COMMA_INTERNAL_STORE_PASSWORD" to internalStorePassword.get(),
-    "COMMA_INTERNAL_KEY_PASSWORD" to internalKeyPassword.get(),
+    "TILDE_INTERNAL_KEY_ALIAS" to internalKeyAlias.get(),
+    "TILDE_INTERNAL_STORE_PASSWORD" to internalStorePassword.get(),
+    "TILDE_INTERNAL_KEY_PASSWORD" to internalKeyPassword.get(),
 ).filter { it.second.isBlank() }.map { it.first }
 val validateInternalSigning = tasks.register("validateInternalSigningConfig") {
     val file = signingFile
@@ -88,9 +88,9 @@ val validateInternalSigning = tasks.register("validateInternalSigningConfig") {
     doLast {
         check(outsideRepository && file.isFile && configured) {
             "Internal signing is not configured. Run scripts/create-internal-keystore.sh, " +
-                "save its password in a password manager, and configure COMMA_INTERNAL_KEYSTORE, " +
-                "COMMA_INTERNAL_KEY_ALIAS, COMMA_INTERNAL_STORE_PASSWORD and " +
-                "COMMA_INTERNAL_KEY_PASSWORD via environment variables or local.properties. " +
+                "save its password in a password manager, and configure TILDE_INTERNAL_KEYSTORE, " +
+                "TILDE_INTERNAL_KEY_ALIAS, TILDE_INTERNAL_STORE_PASSWORD and " +
+                "TILDE_INTERNAL_KEY_PASSWORD via environment variables or local.properties. " +
                 "The keystore must exist outside the repository; there is no debug-key fallback."
         }
         val storeChars = storeSecret.toCharArray()
@@ -114,14 +114,14 @@ tasks.matching { it.name.contains("StagingInternal") }
     .configureEach { mustRunAfter(validateInternalSigning) }
 
 android {
-    namespace = "surf.comma.android"
+    namespace = "local.tilde.android"
     compileSdk { version = release(37) }
     // The SDK packages CI provides (.github/actions/setup-android); AGP would otherwise download its default.
     buildToolsVersion = "37.0.0"
     // The NDK the client core is built with; packaging strips native libraries with its tools.
     ndkVersion = "27.2.12479018"
     defaultConfig {
-        applicationId = "surf.comma.android"
+        applicationId = "local.tilde.android"
         minSdk = 35
         targetSdk = 37
         versionCode = appVersionCode
@@ -139,19 +139,19 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Comma Dev")
+            resValue("string", "app_name", "Tilde Dev")
             buildConfigField("String", "BACKEND_BASE_URL", devBaseUrl.get().asBuildConfigString())
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Comma Staging")
-            buildConfigField("String", "BACKEND_BASE_URL", "\"https://salix-staging.cue.surf\"")
+            resValue("string", "app_name", "Tilde Staging")
+            buildConfigField("String", "BACKEND_BASE_URL", "\"http://10.0.2.2:8081\"")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "Comma")
-            buildConfigField("String", "BACKEND_BASE_URL", "\"https://salix.comma.surf\"")
+            resValue("string", "app_name", "Tilde")
+            buildConfigField("String", "BACKEND_BASE_URL", "\"http://127.0.0.1:8081\"")
         }
     }
     signingConfigs {
@@ -213,8 +213,8 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
-            // Background work runs where it is started (surf.comma.android.ui.Background).
-            it.systemProperty("comma.background", "inline")
+            // Background work runs where it is started (local.tilde.android.ui.Background).
+            it.systemProperty("tilde.background", "inline")
         }
     }
 }

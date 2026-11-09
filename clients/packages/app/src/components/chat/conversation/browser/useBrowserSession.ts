@@ -1,9 +1,9 @@
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import { useEffect, useRef, useState } from "react";
 import type {
   BrowserViewInput as BrowserInput,
   SessionBrowserBinding as BrowserBinding,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import { useBrowserStream } from "./useBrowserStream";
 
 const ignore = () => undefined;

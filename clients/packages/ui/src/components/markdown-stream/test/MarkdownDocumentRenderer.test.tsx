@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import NodeRenderer, {
   getCustomNodeComponents,
   removeCustomComponents,
@@ -40,8 +40,8 @@ vi.mock("../shikiHighlightWorkerClient", () => ({
 }));
 
 describe("MarkdownDocumentRenderer", () => {
-  it("refreshes a custom child inside a memoized Comma quote without replacing its code", () => {
-    const customId = "comma-nested-registry-updates";
+  it("refreshes a custom child inside a memoized Tilde quote without replacing its code", () => {
+    const customId = "tilde-nested-registry-updates";
     const nodes = [
       {
         type: "blockquote",

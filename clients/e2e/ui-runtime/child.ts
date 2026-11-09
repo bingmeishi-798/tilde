@@ -8,6 +8,6 @@ installTestUiHost({ layout: true });
 // The build reports each dynamic import to the page (vitest.config.ts,
 // trackDynamicImports); ./child-page.ts takes the reports over when it loads.
 (
-  globalThis as { commaTrackImport?: <T>(loading: Promise<T>) => Promise<T> }
-).commaTrackImport = (loading) => loading;
+  globalThis as { tildeTrackImport?: <T>(loading: Promise<T>) => Promise<T> }
+).tildeTrackImport = (loading) => loading;
 await import("./child-page");

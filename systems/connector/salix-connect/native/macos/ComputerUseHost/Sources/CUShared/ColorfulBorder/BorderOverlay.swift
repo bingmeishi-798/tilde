@@ -4,7 +4,7 @@ import Foundation
 import OSLog
 
 private let borderLogger = Logger(
-    subsystem: "surf.comma.CommaComputerUse",
+    subsystem: "local.tilde.TildeComputerUse",
     category: "BorderOverlay"
 )
 

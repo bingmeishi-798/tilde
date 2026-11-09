@@ -1,12 +1,12 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { LoaderIcon } from "@comma/ui/components/icons";
-import { cx } from "@comma/ui/components/utils";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { LoaderIcon } from "@tilde/ui/components/icons";
+import { cx } from "@tilde/ui/components/utils";
 import type { ReactNode, Ref } from "react";
 import type { OnboardingItemId } from "./onboardingSetup";
 
 /**
- * The card attached under Comma's question: the item's controls and its one
+ * The card attached under Tilde's question: the item's controls and its one
  * primary action. It is named by the question it answers. A leaving card is
  * out of reach at once; its motion is played by onboardingMotion.ts.
  */
@@ -28,7 +28,7 @@ export function OnboardingCard({
     <fieldset
       aria-hidden={leaving || undefined}
       aria-label={label}
-      className="comma-onboarding-card"
+      className="tilde-onboarding-card"
       data-item={item}
       data-leaving={leaving || undefined}
       data-onboarding-part=""
@@ -56,7 +56,7 @@ export function OnboardingCardFooter({
   primary: ReactNode;
 }) {
   return (
-    <div className="comma-onboarding-card__footer">
+    <div className="tilde-onboarding-card__footer">
       {note}
       {secondary}
       {primary}
@@ -82,10 +82,10 @@ export function OnboardingPrimaryButton({
   /** "Skip for now" as plain text rather than a button's outline. */
   quietSkip?: boolean;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <Button
-      className="comma-onboarding-primary"
+      className="tilde-onboarding-primary"
       hierarchy={done ? "primary" : quietSkip ? "tertiary-gray" : "secondary-gray"}
       isPending={busy}
       onPress={onPress}
@@ -98,7 +98,7 @@ export function OnboardingPrimaryButton({
         ]}
         value={done ? "continue" : "skip"}
       />
-      <span aria-hidden="true" className="comma-onboarding-primary__spinner">
+      <span aria-hidden="true" className="tilde-onboarding-primary__spinner">
         <LoaderIcon className="animate-spin" />
       </span>
     </Button>
@@ -119,7 +119,7 @@ export function OnboardingSwap({
   value: string;
 }) {
   return (
-    <span className={cx("comma-onboarding-swap", className)}>
+    <span className={cx("tilde-onboarding-swap", className)}>
       {states.map((state) => (
         <span
           aria-hidden={state.key !== value || undefined}

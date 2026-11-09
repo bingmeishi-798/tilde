@@ -1,4 +1,4 @@
-import { HoverCard } from "@comma/ui/components/hover-card";
+import { HoverCard } from "@tilde/ui/components/hover-card";
 import { isValidElement, useMemo, type ReactElement, type ReactNode } from "react";
 import {
   describeLinkDestination,
@@ -45,8 +45,8 @@ export function ChatLinkHoverCard({
     <HoverCard
       className={
         preview
-          ? "comma-recommendation-prompt-hover-card comma-recommendation-link-hover-card comma-recommendation-rich-link-hover-card"
-          : "comma-recommendation-prompt-hover-card comma-recommendation-link-hover-card"
+          ? "tilde-recommendation-prompt-hover-card tilde-recommendation-link-hover-card tilde-recommendation-rich-link-hover-card"
+          : "tilde-recommendation-prompt-hover-card tilde-recommendation-link-hover-card"
       }
       content={
         preview === "loading" ? (
@@ -54,16 +54,16 @@ export function ChatLinkHoverCard({
         ) : preview ? (
           <LinkPreviewCard preview={preview} source={source} />
         ) : (
-          <div className="comma-recommendation-link-preview">
+          <div className="tilde-recommendation-link-preview">
             <span
               aria-hidden="true"
-              className="comma-recommendation-link-preview-thumb"
+              className="tilde-recommendation-link-preview-thumb"
             >
               <LinkProviderIcon source={source} />
             </span>
-            <div className="comma-recommendation-link-preview-body">
+            <div className="tilde-recommendation-link-preview-body">
               <strong>{label}</strong>
-              <span className="comma-recommendation-link-preview-url" title={href}>
+              <span className="tilde-recommendation-link-preview-url" title={href}>
                 {source?.appName ? `${source.appName} · ${destination}` : destination}
               </span>
             </div>

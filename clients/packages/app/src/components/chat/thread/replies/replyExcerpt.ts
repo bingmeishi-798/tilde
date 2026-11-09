@@ -1,11 +1,11 @@
-import type { useCommaMessages } from "@comma/i18n/react";
-import type { ChatMessage } from "@comma/core/chat";
+import type { useTildeMessages } from "@tilde/i18n/react";
+import type { ChatMessage } from "@tilde/core/chat";
 import { messagePartsPlainText } from "../inline/MessageInlineElements";
 
 /** One line that stands for a message wherever a reply points at it. */
 export function replyExcerpt(
   target: ChatMessage,
-  messagesApi: ReturnType<typeof useCommaMessages>
+  messagesApi: ReturnType<typeof useTildeMessages>
 ) {
   let text = messagePartsPlainText(
     target.parts ?? [{ kind: "markdown", text: target.text }],

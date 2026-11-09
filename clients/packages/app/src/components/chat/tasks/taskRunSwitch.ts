@@ -1,5 +1,5 @@
-import type { ChatTaskRunChoice } from "@comma/chat-contract";
-import type { ChatTaskRun } from "@comma/core/chat";
+import type { ChatTaskRunChoice } from "@tilde/chat-contract";
+import type { ChatTaskRun } from "@tilde/core/chat";
 import { createContext } from "react";
 
 /**

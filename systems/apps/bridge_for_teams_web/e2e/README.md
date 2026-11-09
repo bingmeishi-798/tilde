@@ -56,8 +56,8 @@ jq -n '{
 }' > config.json
 
 MIX_ENV=dev mix ecto.create && MIX_ENV=dev mix ecto.migrate
-MIX_ENV=dev mix ecto.create -r BillingCore.Repo -r Comma.Repo -r SalixStore.Repo
-MIX_ENV=dev mix ecto.migrate -r BillingCore.Repo -r Comma.Repo -r SalixStore.Repo
+MIX_ENV=dev mix ecto.create -r BillingCore.Repo -r Tilde.Repo -r SalixStore.Repo
+MIX_ENV=dev mix ecto.migrate -r BillingCore.Repo -r Tilde.Repo -r SalixStore.Repo
 # Seed the Salix cutover markers as in ../../salix_web/e2e/README.md.
 mix assets.setup && mix assets.build
 MIX_ENV=dev mix run apps/bridge_for_teams_web/e2e/seed.exs   # seeds e2e user+org+signup invite codes
@@ -83,7 +83,7 @@ MIX_ENV=test MEETING_PREVIEW_DB_PORT=<local-postgres-port> \
 ```
 
 Run this command from `systems/` after you build the Dashboard assets and the React
-dashboard (`pnpm --dir clients --filter @comma/bft build`). It creates dedicated
+dashboard (`pnpm --dir clients --filter @tilde/bft build`). It creates dedicated
 `*_meeting_preview` databases on loopback and serves port 4411. Open the printed
 login URL. The preview creates no schedules, model runs, or provider messages.
 Set `MEETING_PREVIEW_LOCALE=en` to run the history browser test:

@@ -1,17 +1,17 @@
 import { useTaskSummaries } from "../../tasks/useTaskArchive";
-import { useTopicSelect, type ProductInboxListResult } from "@comma/core-client";
+import { useTopicSelect, type ProductInboxListResult } from "@tilde/core-client";
 import {
   taskStatusBucket,
   type TaskStatusBucket,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import { useEffect, useMemo, useRef } from "react";
 import {
   taskReviewNeedsAttention,
   useTaskReviewSeenMarksOf,
 } from "../../tasks/taskReviewAttention";
 import { useDismissedPanelTasks } from "./chatTaskPanelDismissals";
-import type { ChatMessage } from "@comma/core/chat";
-import { asksRouter, conversationMessageTurnKey } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
+import { asksRouter, conversationMessageTurnKey } from "@tilde/core/chat";
 
 export type ChatCreatedTask = {
   /**
@@ -58,7 +58,7 @@ type CreatedTaskRef = {
 /**
  * Tasks created in this conversation, in transcript order: the core names
  * each message's (`ChatMessage.createdTasks`). An agent's message and a
- * person's Quick Chat announce Tasks; a person's `comma:task` mention is
+ * person's Quick Chat announce Tasks; a person's `tilde:task` mention is
  * none. A Quick Chat Task belongs to its own turn, and a Task the agent
  * announces after a Quick Chat still answers the request before it. Status is
  * overlaid from the live ProductInbox projection so the panel tracks

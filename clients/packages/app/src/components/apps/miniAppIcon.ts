@@ -1,8 +1,8 @@
-import { useTopic, type MiniAppVia } from "@comma/core-client";
+import { useTopic, type MiniAppVia } from "@tilde/core-client";
 
 /**
  * An app's image URL as an image the page can show: the server answers it only to the viewer's session with the access
- * path (`x-comma-app-via`), which an `<img>` cannot send, so the core reads it (`miniAppImage`). Undefined until it is
+ * path (`x-tilde-app-via`), which an `<img>` cannot send, so the core reads it (`miniAppImage`). Undefined until it is
  * known (or while `wanted` is false: a gallery card reads its `cover_url` only near the view), null when there is none or
  * it could not be read. An image read before in the account's session is known at once.
  */

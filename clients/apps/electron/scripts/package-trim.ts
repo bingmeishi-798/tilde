@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readdirSync, rmSync, symlinkSync } from "node:fs
 import { join } from "node:path";
 
 /**
- * The Chromium locales the app keeps whole: the languages Comma itself speaks
+ * The Chromium locales the app keeps whole: the languages Tilde itself speaks
  * (packages/i18n supportedLocales) and their regional siblings.
  */
 export const keptChromiumLocales = ["en", "en_GB", "zh_CN", "zh_TW"];
@@ -48,7 +48,7 @@ export function trimVelopackNatives(
 
 /**
  * Electron Framework carries Chromium's strings in 55 languages (46 MB). The
- * ones Comma does not speak point at the English strings instead of going: a
+ * ones Tilde does not speak point at the English strings instead of going: a
  * missing `<lang>.lproj` would turn the app's locale, and with it the browser
  * tabs' Accept-Language, into en-US, and a missing `locale.pak` alone leaves
  * Chromium's own strings (form validation, the PDF viewer) empty. The gendered

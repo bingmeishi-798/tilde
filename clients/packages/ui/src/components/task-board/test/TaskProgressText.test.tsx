@@ -1,17 +1,17 @@
-import { fireEvent, render } from "@comma/test-utils/render";
+import { fireEvent, render } from "@tilde/test-utils/render";
 import { expect, it, onTestFinished } from "vitest";
 import { TaskProgressText } from "../TaskProgressText";
 
 /** Gives every progress line this transition, as task-board.css would. */
 function lineTransition(duration: string) {
   const style = document.createElement("style");
-  style.textContent = `.comma-task-progress-line { transition-duration: ${duration}; }`;
+  style.textContent = `.tilde-task-progress-line { transition-duration: ${duration}; }`;
   document.head.append(style);
   onTestFinished(() => style.remove());
 }
 
 function lines(container: HTMLElement) {
-  return [...container.querySelectorAll<HTMLElement>(".comma-task-progress-line")].map(
+  return [...container.querySelectorAll<HTMLElement>(".tilde-task-progress-line")].map(
     (line) => ({ state: line.dataset.state, text: line.textContent })
   );
 }

@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { PageLoading } from "@comma/ui/components/PageLoading";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { PageLoading } from "@tilde/ui/components/PageLoading";
 
 export function FilePreviewLoading() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <PageLoading
       data-testid="file-preview-loading"

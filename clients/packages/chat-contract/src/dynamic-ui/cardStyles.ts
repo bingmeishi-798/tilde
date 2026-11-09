@@ -1,5 +1,5 @@
 /**
- * Styles for the `comma.card` templates. Every value is a Comma token the host
+ * Styles for the `tilde.card` templates. Every value is a Tilde token the host
  * resolves for the current theme; the rules also reset the runtime's defaults
  * for authored controls, which the templates do not use.
  *
@@ -30,10 +30,10 @@ export const cardCss = `
 .wc-card a.wc-action{min-height:0}.wc-card a.wc-action:active{transform:scale(var(--motion-scale-pressed))}
 .wc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wc-icon{display:inline-flex;flex:none;align-items:center;justify-content:center}.wc-icon svg{width:100%;height:100%}
-.wc-card [data-comma-icon] :where([stroke-width]),.wc-card [data-comma-icon] :where([stroke-width]) *{vector-effect:non-scaling-stroke}
-.wc-card [data-comma-icon] :where([stroke-width="2"],[stroke-width="1.5"]){stroke-width:var(--comma-icon-stroke-width,1.5)}
-.wc-card [data-comma-icon] :where([stroke-width="0.75"]){stroke-width:calc(var(--comma-icon-stroke-width,1.5) * 0.375px)}
-.wc-card [data-comma-icon] :where([stroke-width="0.5"]){stroke-width:calc(var(--comma-icon-stroke-width,1.5) * 0.25px)}
+.wc-card [data-tilde-icon] :where([stroke-width]),.wc-card [data-tilde-icon] :where([stroke-width]) *{vector-effect:non-scaling-stroke}
+.wc-card [data-tilde-icon] :where([stroke-width="2"],[stroke-width="1.5"]){stroke-width:var(--tilde-icon-stroke-width,1.5)}
+.wc-card [data-tilde-icon] :where([stroke-width="0.75"]){stroke-width:calc(var(--tilde-icon-stroke-width,1.5) * 0.375px)}
+.wc-card [data-tilde-icon] :where([stroke-width="0.5"]){stroke-width:calc(var(--tilde-icon-stroke-width,1.5) * 0.25px)}
 .wc-col{display:flex;flex-direction:column;min-width:0}.wc-grow{flex:1;min-width:0}.wc-end{align-items:flex-end;text-align:end}
 .wc-row-center,.wc-row-start,.wc-row-end{display:flex;min-width:0}.wc-row-center{align-items:center}.wc-row-start{align-items:flex-start}.wc-row-end{align-items:flex-end}.wc-wrap{flex-wrap:wrap}.wc-between{justify-content:space-between}.wc-push{margin-inline-start:auto}
 .wc-gap-xxs{gap:var(--spacing-xxs)}.wc-gap-xs{gap:var(--spacing-xs)}.wc-gap-sm{gap:var(--spacing-sm)}.wc-gap-md{gap:var(--spacing-md)}.wc-gap-lg{gap:var(--spacing-lg)}.wc-gap-xl{gap:var(--spacing-xl)}
@@ -120,7 +120,7 @@ export const cardCss = `
 .wc-stage-detail{margin-top:calc(-1 * var(--spacing-xs));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-tertiary);font-size:var(--text-micro);line-height:var(--text-micro--line-height)}
 .wc-check{position:relative;display:flex;align-items:flex-start;gap:var(--spacing-md);padding-block:var(--spacing-sm);cursor:pointer;transition:transform var(--motion-duration-feedback-out) var(--motion-easing-smooth-out)}.wc-check:active{transform:scale(var(--motion-scale-pressed));transition-duration:var(--motion-duration-feedback-in)}
 .wc-card .wc-check-input{position:absolute;width:1px;height:1px;min-width:0;min-height:0;margin:0;opacity:0}
-.wc-check-box{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--spacing-xl);height:var(--spacing-xl);margin-top:var(--spacing-xxs);border:var(--border-width-default) solid var(--color-border-menu-primary);border-radius:var(--radius-xs);background:var(--color-main-panel-bg);box-shadow:var(--shadow-xs);color:var(--color-fg-white)}.wc-check-box .wc-icon{width:var(--spacing-lg);height:var(--spacing-lg);opacity:0}.wc-check-box [data-comma-icon] :where([stroke-width="2"]){stroke-width:1.67}
+.wc-check-box{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--spacing-xl);height:var(--spacing-xl);margin-top:var(--spacing-xxs);border:var(--border-width-default) solid var(--color-border-menu-primary);border-radius:var(--radius-xs);background:var(--color-main-panel-bg);box-shadow:var(--shadow-xs);color:var(--color-fg-white)}.wc-check-box .wc-icon{width:var(--spacing-lg);height:var(--spacing-lg);opacity:0}.wc-check-box [data-tilde-icon] :where([stroke-width="2"]){stroke-width:1.67}
 .wc-check-input:checked+.wc-check-box{border-color:transparent;background:var(--color-bg-brand-solid)}.wc-check-input:checked+.wc-check-box .wc-icon{opacity:1}.wc-check-input:focus-visible+.wc-check-box{outline:2px solid var(--color-bg-brand-solid);outline-offset:2px}
 .wc-check-label{color:var(--color-text-primary);font-size:var(--text-sm);line-height:var(--text-sm--line-height)}.wc-check-input:checked~.wc-col .wc-check-label{color:var(--color-text-tertiary);text-decoration:line-through}
 .wc-check-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--spacing-sm)}.wc-check-group{display:flex;flex-direction:column;padding:var(--spacing-sm) var(--spacing-md);border-radius:var(--radius-lg);background:var(--color-bg-secondary)}.wc-check-group-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:var(--spacing-xxs)}

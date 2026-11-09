@@ -27,8 +27,8 @@ import {
   type SessionProblem,
   type SignedInSessionSnapshot,
   type SignedOutSessionSnapshot,
-} from "@comma/session-contract";
-import { fromUtf8, HostError, utf8 } from "@comma/core-kernel";
+} from "@tilde/session-contract";
+import { fromUtf8, HostError, utf8 } from "@tilde/core-kernel";
 import { Deferred, Effect, Result, Semaphore } from "effect";
 import { z } from "zod";
 import type { SessionEmailChallenge, SessionGoogleSignIn } from "../contract.ts";
@@ -390,7 +390,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
     | { kind: "unauthorized" }
     | { kind: "error"; code: "protocol_mismatch" | "session_probe_unavailable" }
   > {
-    return this.#request("GET", "/v1/comma/auth/session", currentSession, {
+    return this.#request("GET", "/v1/tilde/auth/session", currentSession, {
       credential: ref,
     }).pipe(
       Effect.map((value) => ({ kind: "ok" as const, value })),
@@ -441,7 +441,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
       return Effect.gen({ self: this }, function* () {
         yield* wake;
         const answer = yield* Effect.result(
-          this.#request("POST", "/v1/comma/auth/email/login", emailChallenge, {
+          this.#request("POST", "/v1/tilde/auth/email/login", emailChallenge, {
             body: { email },
           })
         );
@@ -480,7 +480,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
     return this.#verify(
       "verify_email_login",
       "email",
-      "/v1/comma/auth/email/verify",
+      "/v1/tilde/auth/email/verify",
       input
     );
   }
@@ -495,7 +495,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
     return this.#verify(
       "verify_google_link",
       "google",
-      "/v1/comma/auth/google/link/verify",
+      "/v1/tilde/auth/google/link/verify",
       input
     );
   }
@@ -510,7 +510,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
     return this.#verify(
       "verify_apple_link",
       "apple",
-      "/v1/comma/auth/apple/link/verify",
+      "/v1/tilde/auth/apple/link/verify",
       input
     );
   }
@@ -569,7 +569,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
       return Effect.gen({ self: this }, function* () {
         yield* wake;
         const prepared = yield* Effect.result(
-          this.#request("POST", "/v1/comma/auth/google/attempt", googleAttempt, {
+          this.#request("POST", "/v1/tilde/auth/google/attempt", googleAttempt, {
             body: { platform: this.#ports.clientKind ?? "electron" },
           })
         );
@@ -595,7 +595,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
           });
         grant = window.success;
         const result = yield* Effect.result(
-          this.#request("POST", "/v1/comma/auth/google", googleResult, {
+          this.#request("POST", "/v1/tilde/auth/google", googleResult, {
             body: {
               attempt_id: remote.attempt_id,
               nonce: remote.nonce,
@@ -644,7 +644,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
       return Effect.gen({ self: this }, function* () {
         yield* wake;
         const prepared = yield* Effect.result(
-          this.#request("POST", "/v1/comma/auth/apple/attempt", appleAttempt, {
+          this.#request("POST", "/v1/tilde/auth/apple/attempt", appleAttempt, {
             body: {},
           })
         );
@@ -669,7 +669,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
             retainRetryableAttempt: false,
           });
         const result = yield* Effect.result(
-          this.#request("POST", "/v1/comma/auth/apple", googleResult, {
+          this.#request("POST", "/v1/tilde/auth/apple", googleResult, {
             body: {
               attempt_id: remote.attempt_id,
               identity_token: sheet.success.identityToken,
@@ -919,7 +919,7 @@ export class ElectronSessionLifecycle extends SessionLifecycle<ElectronAttempt> 
 
   /** Logs the credential out at the server: true once the server no longer knows it (it answered, or 401). */
   #revokeRemotely(ref: CredentialRef): Effect.Effect<boolean> {
-    return this.#request("POST", "/v1/comma/auth/logout", signedOutAnswer, {
+    return this.#request("POST", "/v1/tilde/auth/logout", signedOutAnswer, {
       body: {},
       credential: ref,
     }).pipe(

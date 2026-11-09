@@ -1,12 +1,12 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
 import { useRef, useState } from "react";
 import { DeviceInstallCommand } from "./AddComputerCommand";
 
 /** Requests a command only after the member chooses Linux installation. */
 export function LinuxComputeCommand({ workspace }: { workspace: string }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const requestId = useRef<string | undefined>(undefined);
   const [issued, setIssued] = useState<{ command: string; expiresAt: string }>();

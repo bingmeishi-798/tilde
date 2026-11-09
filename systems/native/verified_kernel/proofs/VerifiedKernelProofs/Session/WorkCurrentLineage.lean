@@ -6,15 +6,15 @@ set_option Elab.async false
 
 /-- The codec boundary retains values, field presence, and sequence order. -/
 def SnapshotCodec : Prop := ∀ snapshot bytes decoded,
-  ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-  ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]) →
+  ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+  ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]) →
   ValueSemantics.Equivalent snapshot decoded
 
 /-- Each occupied key has a history for its current bytes, not an earlier version. -/
 def HotStore.lineage (store : HotStore) (framing : CodecFraming) (objects : Objects) : Prop :=
   ∀ key value, store key = some value → ∃ owner session snapshot sealed,
     key = StorageAddress.key owner session ∧
-    ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok value.bytes ∧
+    ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok value.bytes ∧
     PhysicalHistory framing objects owner session snapshot sealed
 
 theorem HotStore.empty_lineage (framing : CodecFraming) (objects : Objects) :
@@ -33,7 +33,7 @@ theorem HotCAS.lineage {before after : HotStore} {framing : CodecFraming} {objec
     {owner session bytes : ByteArray} {key base result snapshot : Term} {sealed : List Term}
     (valid : before.lineage framing objects)
     (addressed : key = StorageAddress.key owner session)
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes)
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes)
     (history : PhysicalHistory framing objects owner session snapshot sealed)
     (cas : HotCAS before (.tuple [a "cas", key, .binary bytes, base]) result after) :
     after.lineage framing objects := by
@@ -63,7 +63,7 @@ theorem read_lineage {framing : CodecFraming} {objects : Objects} {store : HotSt
     (started : SessionDomain.dispatch none (.tuple [i 1, a "session_read", i 1, a "start",
       .tuple [.binary agent, .binary session]]) = (some pending, response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (loaded : LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",
         .tuple [.tuple [a "ok", .binary bytes, .binary etag], list observations]])) cursor) :
@@ -105,7 +105,7 @@ structure ReadCall (store : HotStore) where
     .tuple [.binary agent, .binary session]]) =
     (some pending, SessionDomain.ReadRevision.response (.tuple [a "read", objectKey]))
   read : HotRead store objectKey bytes (.binary etag)
-  decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState])
+  decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState])
   loaded : SessionDomain.ReadRevision.LoadTrace
     (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",
       .tuple [.tuple [a "ok", .binary bytes, .binary etag], list observations]])) context.pack
@@ -163,8 +163,8 @@ theorem ReadInputSubmission.landed {framing : CodecFraming} {objects : Objects}
     (call : ReadInputSubmission readStore)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (readLineage : readStore.lineage framing objects) (currentLineage : before.lineage framing objects)
     (readVersioned : readStore.versioned versions) (currentVersioned : before.versioned versions)
     (cas : HotCAS before call.request result after) :

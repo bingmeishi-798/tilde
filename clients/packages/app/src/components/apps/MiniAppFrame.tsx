@@ -2,24 +2,24 @@
 import type {
   MiniAppFramePortMessage,
   MiniAppInit,
-} from "@comma/chat-contract/mini-app-runtime";
+} from "@tilde/chat-contract/mini-app-runtime";
 import {
   miniAppFrameSandbox,
   miniAppRuntimeUrl,
   miniAppWebRuntimePath,
-} from "@comma/chat-contract/mini-app-runtime";
+} from "@tilde/chat-contract/mini-app-runtime";
 import {
   useCall,
   useTopic,
   type MiniAppInvokeResult,
   type MiniAppSessionInfo,
   type MiniAppVia,
-} from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { Dialog } from "@comma/ui/components/dialog";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+} from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   MiniAppChrome,
   MiniAppConfirmSheet,
@@ -27,8 +27,8 @@ import {
   MiniAppNotice,
   type MiniAppChromeAction,
   type MiniAppChromeProps,
-} from "@comma/ui/components/mini-apps";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/mini-apps";
+import { toast } from "@tilde/ui/components/toast";
 import {
   createContext,
   useContext,
@@ -45,7 +45,7 @@ import {
   openNativePlatformExternalUrlFromUserAction,
 } from "../../nativePlatformActions";
 import { useActiveWorkspaceId } from "../activeWorkspace";
-import { useCommaUiThemeName } from "../commaUiTheme";
+import { useTildeUiThemeName } from "../tildeUiTheme";
 import { useMiniAppHomeDraft } from "./miniAppHomeDraft";
 import { useMiniAppIcon } from "./miniAppIcon";
 
@@ -54,7 +54,7 @@ export const MiniAppDraftContext = createContext<
   ((text: string) => void | Promise<void>) | undefined
 >(undefined);
 
-/** The runtime document's URL on this platform: Main's `comma-app` scheme on Mac, the web origin's static route. */
+/** The runtime document's URL on this platform: Main's `tilde-app` scheme on Mac, the web origin's static route. */
 export function miniAppRuntimeSrc(): string {
   return getNativeBridge().platform === "electron"
     ? miniAppRuntimeUrl
@@ -298,47 +298,47 @@ function KeptFrameSlot({
 }
 
 /**
- * The design tokens an app's styles read, under `--comma-*` so they never override an app's own variables (shadcn/ui's
- * `--muted` and `--accent` are surfaces; `--comma-muted` is a text color): each resolved from this window's theme by
- * the CSS property that computes it. An app follows Comma's design system by default through them.
+ * The design tokens an app's styles read, under `--tilde-*` so they never override an app's own variables (shadcn/ui's
+ * `--muted` and `--accent` are surfaces; `--tilde-muted` is a text color): each resolved from this window's theme by
+ * the CSS property that computes it. An app follows Tilde's design system by default through them.
  */
 const TOKEN_SOURCES: readonly (readonly [
   string,
   string,
   "color" | "borderTopLeftRadius" | "fontSize" | "lineHeight" | "boxShadow",
 ])[] = [
-  ["--comma-background", "--color-bg-primary", "color"],
-  ["--comma-surface", "--color-bg-secondary", "color"],
-  ["--comma-surface-strong", "--color-bg-tertiary", "color"],
-  ["--comma-foreground", "--color-text-primary", "color"],
-  ["--comma-muted", "--color-text-secondary", "color"],
-  ["--comma-subtle", "--color-text-tertiary", "color"],
-  ["--comma-faint", "--color-text-quaternary", "color"],
-  ["--comma-border", "--color-border-primary", "color"],
-  ["--comma-border-subtle", "--color-border-secondary", "color"],
-  ["--comma-primary", "--color-button-primary-bg", "color"],
-  ["--comma-primary-foreground", "--color-button-primary-fg", "color"],
-  ["--comma-accent", "--color-text-brand-primary", "color"],
-  ["--comma-danger", "--color-text-error-primary", "color"],
-  ["--comma-success", "--color-text-success-primary", "color"],
-  ["--comma-warning", "--color-text-warning-primary", "color"],
+  ["--tilde-background", "--color-bg-primary", "color"],
+  ["--tilde-surface", "--color-bg-secondary", "color"],
+  ["--tilde-surface-strong", "--color-bg-tertiary", "color"],
+  ["--tilde-foreground", "--color-text-primary", "color"],
+  ["--tilde-muted", "--color-text-secondary", "color"],
+  ["--tilde-subtle", "--color-text-tertiary", "color"],
+  ["--tilde-faint", "--color-text-quaternary", "color"],
+  ["--tilde-border", "--color-border-primary", "color"],
+  ["--tilde-border-subtle", "--color-border-secondary", "color"],
+  ["--tilde-primary", "--color-button-primary-bg", "color"],
+  ["--tilde-primary-foreground", "--color-button-primary-fg", "color"],
+  ["--tilde-accent", "--color-text-brand-primary", "color"],
+  ["--tilde-danger", "--color-text-error-primary", "color"],
+  ["--tilde-success", "--color-text-success-primary", "color"],
+  ["--tilde-warning", "--color-text-warning-primary", "color"],
   ...(["sm", "md", "lg", "xl", "2xl"] as const).map(
     (size) =>
-      [`--comma-radius-${size}`, `--radius-${size}`, "borderTopLeftRadius"] as const
+      [`--tilde-radius-${size}`, `--radius-${size}`, "borderTopLeftRadius"] as const
   ),
   ...(["xs", "sm", "md", "lg", "xl"] as const).flatMap((size) => [
-    [`--comma-text-${size}`, `--text-${size}`, "fontSize"] as const,
+    [`--tilde-text-${size}`, `--text-${size}`, "fontSize"] as const,
     [
-      `--comma-text-${size}-leading`,
+      `--tilde-text-${size}-leading`,
       `--text-${size}--line-height`,
       "lineHeight",
     ] as const,
   ]),
-  // A hero value or a result title: Comma's smallest display size.
-  ["--comma-text-2xl", "--text-display-xs", "fontSize"],
-  ["--comma-text-2xl-leading", "--text-display-xs--line-height", "lineHeight"],
+  // A hero value or a result title: Tilde's smallest display size.
+  ["--tilde-text-2xl", "--text-display-xs", "fontSize"],
+  ["--tilde-text-2xl-leading", "--text-display-xs--line-height", "lineHeight"],
   ...(["xs", "sm", "md", "lg"] as const).map(
-    (size) => [`--comma-shadow-${size}`, `--shadow-${size}`, "boxShadow"] as const
+    (size) => [`--tilde-shadow-${size}`, `--shadow-${size}`, "boxShadow"] as const
   ),
 ];
 
@@ -358,7 +358,7 @@ function readTokens(anchor: HTMLElement): Record<string, string> {
     if (value && !/[;{}]|url\(/i.test(value)) tokens[name] = value;
   });
   const font = getComputedStyle(anchor).fontFamily;
-  if (font && !/[;{}]|url\(/i.test(font)) tokens["--comma-font"] = font;
+  if (font && !/[;{}]|url\(/i.test(font)) tokens["--tilde-font"] = font;
   probes.remove();
   return tokens;
 }
@@ -428,7 +428,7 @@ export type MiniAppFrameProps = {
 export function MiniAppFrame(props: MiniAppFrameProps) {
   const { appId, via, version, idle = false, keepKey } = props;
   const viaKey = "workspace" in via ? `w:${via.workspace}` : `l:${via.token}`;
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const keeper = useContext(FrameKeeperContext);
   const [attempt, setAttempt] = useState(0);
@@ -578,7 +578,7 @@ function MiniAppChromeHost({
   info: MiniAppSessionInfo | undefined;
   body: ReactNode;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const activeWorkspace = useActiveWorkspaceId();
   const [reporting, setReporting] = useState(false);
@@ -714,9 +714,9 @@ function RunningFrame({
   /** Whether a kept frame waits off screen now: it goes first when a new frame needs a place. */
   parked?: () => boolean;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
-  const themeName = useCommaUiThemeName();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
+  const themeName = useTildeUiThemeName();
   const call = useCall();
   const draftHere = useContext(MiniAppDraftContext);
   const homeDraft = useMiniAppHomeDraft();
@@ -836,13 +836,13 @@ function RunningFrame({
             if (permission === "default")
               permission = await Notification.requestPermission();
             if (permission !== "granted") {
-              fail(id, "denied", "Notifications are off for Comma.");
+              fail(id, "denied", "Notifications are off for Tilde.");
               return;
             }
             const notice = new Notification(String(args.title), {
               body: typeof args.body === "string" ? args.body : "",
             });
-            // A click on it brings Comma to the front, where the app runs.
+            // A click on it brings Tilde to the front, where the app runs.
             notice.addEventListener("click", () => window.focus());
             reply(id, { ok: true, value: null });
             return;
@@ -853,16 +853,16 @@ function RunningFrame({
               fail(id, "unsupported", "The calendar is on Mac only.");
               return;
             }
-            // Main reads it with the Mac apps engine, only while Calendar is on in Comma and macOS allows it.
+            // Main reads it with the Mac apps engine, only while Calendar is on in Tilde and macOS allows it.
             const read = await bridge.macApps.calendarEvents({
               from: String(args.from),
               to: String(args.to),
             });
             if (read.status === "ok") reply(id, { ok: true, value: read.events });
             else if (read.status === "denied")
-              fail(id, "denied", "macOS does not allow Comma to read the calendar.");
+              fail(id, "denied", "macOS does not allow Tilde to read the calendar.");
             else if (read.status === "off")
-              fail(id, "unavailable", "Calendar is off in Comma > Plugins > Mac apps.");
+              fail(id, "unavailable", "Calendar is off in Tilde > Plugins > Mac apps.");
             else fail(id, "unsupported", "The calendar is not available here.");
             return;
           }
@@ -891,7 +891,7 @@ function RunningFrame({
         fail(
           id,
           "unavailable",
-          error instanceof Error ? error.message : "Comma is not reachable."
+          error instanceof Error ? error.message : "Tilde is not reachable."
         );
         return;
       }
@@ -1056,7 +1056,7 @@ function RunningFrame({
         stopped ||
         !frame.current ||
         event.source !== frame.current.contentWindow ||
-        (event.data as { type?: unknown } | null)?.type !== "comma-app:ready"
+        (event.data as { type?: unknown } | null)?.type !== "tilde-app:ready"
       )
         return;
       initialized = true;
@@ -1076,7 +1076,7 @@ function RunningFrame({
         storage: info.storage,
         backend: info.backend,
       };
-      frame.current.contentWindow!.postMessage({ type: "comma-app:init", init }, "*", [
+      frame.current.contentWindow!.postMessage({ type: "tilde-app:init", init }, "*", [
         channel.port2,
       ]);
       bundle.then(
@@ -1109,7 +1109,7 @@ function RunningFrame({
       end({ status: "failed", reason: "The app did not start within 10 seconds." })
     );
     window.addEventListener("message", onWindowMessage);
-    frame.current?.contentWindow?.postMessage({ type: "comma-app:hello" }, "*");
+    frame.current?.contentWindow?.postMessage({ type: "tilde-app:hello" }, "*");
     return () => {
       stopped = true;
       startup?.();
@@ -1133,7 +1133,7 @@ function RunningFrame({
         data-testid="mini-app-frame"
         inert={inert}
         onLoad={() =>
-          frame.current?.contentWindow?.postMessage({ type: "comma-app:hello" }, "*")
+          frame.current?.contentWindow?.postMessage({ type: "tilde-app:hello" }, "*")
         }
         referrerPolicy="no-referrer"
         sandbox={miniAppFrameSandbox}
@@ -1162,7 +1162,7 @@ function RunningFrame({
 }
 
 function confirmCopy(
-  messages: ReturnType<typeof useCommaMessages>,
+  messages: ReturnType<typeof useTildeMessages>,
   name: string,
   op: string,
   args: Record<string, unknown>

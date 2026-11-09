@@ -120,21 +120,21 @@ defmodule SalixMeet.IFCReadLabelsTest do
     assert @private == ReadLabels.for_meeting(state, %{"notes_delivery_status" => "pending"})
   end
 
-  test "a Comma chat's meeting materials belong to that chat and flow back into it", ctx do
+  test "a Tilde chat's meeting materials belong to that chat and flow back into it", ctx do
     alias SalixIFC.{Activation, Codec, Effect, Facts, Item, Label}
     conversation = Ids.new_conversation_id()
 
     state = %{
       "tenant_id" => ctx.state["tenant_id"],
       "group_id" => ctx.state["group_id"],
-      "provider" => "comma",
+      "provider" => "tilde",
       "connect_id" => "",
-      "comma_ref" => %{"conversation_id" => conversation}
+      "tilde_ref" => %{"conversation_id" => conversation}
     }
 
     chat = "conversation|#{conversation}"
     assert %{"label" => [^chat]} = ReadLabels.for_summary_materials(state)
-    assert @private == ReadLabels.for_summary_materials(Map.delete(state, "comma_ref"))
+    assert @private == ReadLabels.for_summary_materials(Map.delete(state, "tilde_ref"))
 
     {:ok, label} = Codec.decode_label([chat])
     destination = Label.new([{:conversation, conversation}])

@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { CondensedWorkspaceValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,7 +12,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const base = (group: string) => `/v1/comma/groups/${group}/condensed-workspace`;
+const base = (group: string) => `/v1/tilde/groups/${group}/condensed-workspace`;
 const state = (enabled: boolean, statements: { id: string; text: string }[] = []) => ({
   enabled,
   revision: statements.length,
@@ -24,7 +24,7 @@ const state = (enabled: boolean, statements: { id: string; text: string }[] = []
 
 function setup() {
   const host = new FakeHost();
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [
       { id: "ws-1", group_id: "g-1", name: "One" },
       { id: "ws-2", group_id: "g-2", name: "Two" },

@@ -16,7 +16,7 @@ defmodule SalixWeb.StationProfilesDeviceTest do
   alias SalixAgent.SubscriptionStore
   alias SalixEnv.ConnectorTokens
 
-  @prefix "comma-salix-relay-v1:"
+  @prefix "tilde-salix-relay-v1:"
 
   defmodule Product do
     @moduledoc "The product that owns the test's Group: a member, and a read-only viewer."

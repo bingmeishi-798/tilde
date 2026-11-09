@@ -1,6 +1,6 @@
 #!/bin/sh
-# Lays out the Comma station's release in DIR (the desktop app carries it in its Resources; the runtime images put it
-# in /opt/comma-station) for PLATFORM (default darwin-arm64): the station in TypeScript with its native parts, prebuilt
+# Lays out the Tilde station's release in DIR (the desktop app carries it in its Resources; the runtime images put it
+# in /opt/tilde-station) for PLATFORM (default darwin-arm64): the station in TypeScript with its native parts, prebuilt
 # (scripts/native.ts: launcher, mesh, runner) and the Node it runs on (scripts/node.sh). The layout, as still.fail's
 # station release has it:
 #   DIR/mesh/target/release/stillfail-station   the launcher: `run --app DIR --data DATA [--with-parent] [-- …]`

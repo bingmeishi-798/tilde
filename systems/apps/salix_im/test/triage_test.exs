@@ -6,7 +6,7 @@ defmodule SalixIM.TriageTest do
   seal, run fence, worker, terminal, ledger, and replay.
 
   Every receipt main's Slack callback route can write is endpoint-provenanced,
-  so every sealed generation is an identity (`comma.triage-input-snapshot.v2`)
+  so every sealed generation is an identity (`tilde.triage-input-snapshot.v2`)
   run. `SalixIM.Triage.Pipeline` admits only the production BridgeForTeams
   context port for those, so with no L3 context configured the frozen-context
   step fails closed and the run settles authoritatively as
@@ -460,7 +460,7 @@ defmodule SalixIM.TriageTest do
 
   defp seed_sealed_generation!(namespace, scope, generation, receipts) do
     bucket = %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => ULID.generate(),
       "open_first_at" => nil,
@@ -491,7 +491,7 @@ defmodule SalixIM.TriageTest do
     event = receipt["triage_event"]
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "generation" => generation,
       "events" => [event],
       "receipt_refs" => [receipt["receipt_ref"]],

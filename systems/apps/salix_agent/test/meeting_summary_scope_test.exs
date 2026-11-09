@@ -64,10 +64,10 @@ defmodule SalixAgent.MeetingSummaryScopeTest do
     assert {:read, %{}} = Destination.describe("meeting.read_summary_materials", %{}, %{})
   end
 
-  test "a Comma meeting's summary goes to the sealed Conversation it came from" do
-    comma =
+  test "a Tilde meeting's summary goes to the sealed Conversation it came from" do
+    tilde =
       origin()
-      |> Map.put("provider", "comma")
+      |> Map.put("provider", "tilde")
       |> Map.update!("provider_context", fn context ->
         context
         |> Map.drop(~w(connect_id channel_id thread_ts))
@@ -78,7 +78,7 @@ defmodule SalixAgent.MeetingSummaryScopeTest do
              Destination.describe(
                "meeting.submit_summary",
                %{"meeting_id" => "meeting", "request_id" => "request"},
-               %{trusted_origin: comma}
+               %{trusted_origin: tilde}
              )
   end
 end

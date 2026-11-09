@@ -1,4 +1,4 @@
-# Comma 架构导览（可读性原型）
+# Tilde 架构导览（可读性原型）
 
 这套材料用于帮助新入职开发人员先建立产品词汇和概念关系，再理解“这些概念由谁实现、谁拥有哪类事实、一次关键操作如何穿过运行时边界”。它不是类图，也不尝试枚举 Route、模块或函数。
 
@@ -13,14 +13,14 @@ pnpm install
 pnpm architecture
 ```
 
-先阅读 [`PRODUCT_MODEL.md`](PRODUCT_MODEL.md)。它解释核心产品概念、Comma/BFT 的术语差异、Task lifecycle，以及 Single Session 中 User、Agent、Conversation、Participant 和 Runtime Session 的准确关系。
+先阅读 [`PRODUCT_MODEL.md`](PRODUCT_MODEL.md)。它解释核心产品概念、Tilde/BFT 的术语差异、Task lifecycle，以及 Single Session 中 User、Agent、Conversation、Participant 和 Runtime Session 的准确关系。
 
 进入任一图后，左上角目录菜单的根级只保留六个主题文件夹，避免像旧版本一样把所有视图平铺在该菜单中：`01 · 产品与领域`、`02 · Single Session`、`03 · 概念到实现`、`04 · 系统与运行时`、`05 · 关键动态路径`、`06 · 程序化证据`。LikeC4 首页仍保留全部视图的缩略图 Gallery，便于浏览，不把它当成目录层级。
 
 随后按下面的顺序阅读文件夹中的图：
 
 1. `01–03`：用户、范围、Agent 团队与协作对象。
-2. `04–05`：Single Session 的准确语义和所有同名 Session 的消歧；`04B` 拆分内部/外部显式回复 sink，`04C` 对照 Worker，`04D` 展示 Comma 在控制面显式重新指定 Group Router 后复用 Conversation 的路径，`04E` 展示 BFT 的替换路径。
+2. `04–05`：Single Session 的准确语义和所有同名 Session 的消歧；`04B` 拆分内部/外部显式回复 sink，`04C` 对照 Worker，`04D` 展示 Tilde 在控制面显式重新指定 Group Router 后复用 Conversation 的路径，`04E` 展示 BFT 的替换路径。
 3. `06–08`：从产品概念延伸到当前代码 Owner、Router/Worker Session 实现和数据权威；Router、Worker、Compute 与 Recommendation 的实现分别在 `07`、`07B`、`07C`、`07D`、`07E–07F`。
 4. `09–12B`：系统上下文、实际运行时边界、客户端宿主差异与 Salix 内部结构。
 5. `13–14`：单写者约束与当前生产部署。注意逻辑边界不等于独立 Pod 或数据库实例。

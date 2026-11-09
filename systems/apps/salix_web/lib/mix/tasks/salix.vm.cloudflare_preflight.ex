@@ -48,7 +48,7 @@ defmodule Mix.Tasks.Salix.Vm.CloudflarePreflight do
 
       _ ->
         case SystemsRuntime.get_env(:salix_web, :platform_vm) ||
-               SystemsRuntime.get_env(:comma_core, :salix_vm) do
+               SystemsRuntime.get_env(:tilde_core, :salix_vm) do
           config when is_map(config) and map_size(config) > 0 -> {:ok, stringify(config)}
           _ -> {:error, :platform_vm_not_configured}
         end

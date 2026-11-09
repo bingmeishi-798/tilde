@@ -22,14 +22,14 @@ test("keeps the current creation across late responses and tracks recovered reso
   const firstResponse = new Promise<void>((resolve) => {
     releaseFirst = resolve;
   });
-  await context.route(`${base}/v1/comma/workspaces**`, async (route) => {
+  await context.route(`${base}/v1/tilde/workspaces**`, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const headers = {
       "access-control-allow-origin":
         request.headers().origin ?? "http://127.0.0.1:4173",
       "access-control-allow-credentials": "true",
-      "access-control-allow-headers": "content-type,x-comma-session-transport",
+      "access-control-allow-headers": "content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,OPTIONS",
       "content-type": "application/json",
     };
@@ -65,7 +65,7 @@ test("keeps the current creation across late responses and tracks recovered reso
       );
       return workload ? respond({ workload }) : respond({ error: "not_found" }, 404);
     }
-    if (path === "/v1/comma/workspaces")
+    if (path === "/v1/tilde/workspaces")
       return respond({
         data: [
           { id: "wsp_compute", group_id: "grp_compute", name: "Compute workspace" },
@@ -93,11 +93,11 @@ test("keeps the current creation across late responses and tracks recovered reso
     await installBrowserTestSession(target, {
       apiBaseUrl: base,
       email: "compute@example.com",
-      token: "comma_sess_compute",
+      token: "tilde_sess_compute",
       userId: "usr_compute",
     });
     await target.addInitScript(() =>
-      localStorage.setItem("comma.activeWorkspaceId", "wsp_compute")
+      localStorage.setItem("tilde.activeWorkspaceId", "wsp_compute")
     );
     await target.goto("/#/settings");
     await target.getByRole("button", { name: "Devices", exact: true }).click();
@@ -126,11 +126,11 @@ test("keeps the current creation across late responses and tracks recovered reso
     await installBrowserTestSession(chooser, {
       apiBaseUrl: base,
       email: "compute@example.com",
-      token: "comma_sess_compute",
+      token: "tilde_sess_compute",
       userId: "usr_compute",
     });
     await chooser.addInitScript(
-      (workspaceId) => localStorage.setItem("comma.activeWorkspaceId", workspaceId),
+      (workspaceId) => localStorage.setItem("tilde.activeWorkspaceId", workspaceId),
       id
     );
     // It stays open: its window hands the selection to the core as it loads.
@@ -179,11 +179,11 @@ test("opens a workload's business owner and keeps deletion with that owner", asy
   await installBrowserTestSession(page, {
     apiBaseUrl: base,
     email: "compute@example.com",
-    token: "comma_sess_compute",
+    token: "tilde_sess_compute",
     userId: "usr_compute",
   });
   await page.addInitScript(() =>
-    localStorage.setItem("comma.activeWorkspaceId", "wsp_compute")
+    localStorage.setItem("tilde.activeWorkspaceId", "wsp_compute")
   );
   const workload = {
     id: "meeting_workload",
@@ -208,14 +208,14 @@ test("opens a workload's business owner and keeps deletion with that owner", asy
           "access-control-allow-origin":
             request.headers().origin ?? "http://127.0.0.1:4173",
           "access-control-allow-credentials": "true",
-          "access-control-allow-headers": "content-type,x-comma-session-transport",
+          "access-control-allow-headers": "content-type,x-tilde-session-transport",
           "access-control-allow-methods": "GET,OPTIONS",
           "content-type": "application/json",
         },
         body: JSON.stringify(value),
       });
     if (request.method() === "OPTIONS") return respond({}, 204);
-    if (path === "/v1/comma/workspaces")
+    if (path === "/v1/tilde/workspaces")
       return respond({
         data: [
           { id: "wsp_compute", group_id: "grp_compute", name: "Compute workspace" },
@@ -232,7 +232,7 @@ test("opens a workload's business owner and keeps deletion with that owner", asy
       return respond({ workload });
     return respond({ data: [] });
   };
-  await page.route(`${base}/v1/comma/workspaces**`, handle);
+  await page.route(`${base}/v1/tilde/workspaces**`, handle);
   await page.goto("/#/settings");
   await page.getByRole("button", { name: "Devices", exact: true }).click();
   await page.getByRole("button", { name: /Node actions$/ }).click();

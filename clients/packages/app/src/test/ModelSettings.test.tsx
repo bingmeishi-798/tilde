@@ -8,18 +8,18 @@ import type {
   ShownDevice,
   TaskModelSelection,
   TaskPlace,
-} from "@comma/core/contract";
-import { modelsView } from "@comma/core/testing";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { render, screen, waitFor, within } from "@comma/test-utils/render";
+} from "@tilde/core/contract";
+import { modelsView } from "@tilde/core/testing";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Toaster } from "@comma/ui/components/toast";
+import { Toaster } from "@tilde/ui/components/toast";
 import { beforeEach, expect, it, vi } from "vitest";
-import { CommaWebClientSettingsProvider } from "../components/commaClientSettings";
+import { TildeWebClientSettingsProvider } from "../components/tildeClientSettings";
 import { useModelsCategory } from "../components/models/useModelsCategory";
 import { SettingsCategory } from "./settingsHarness";
 
@@ -118,9 +118,9 @@ type State = {
   catalog?: ModelCatalog;
   profiles: ModelProfile[];
   router?: SettingsAgent;
-  /** The workspace's default Task model; Comma's own when unset. */
+  /** The workspace's default Task model; Tilde's own when unset. */
   taskModel?: TaskModelSelection;
-  /** Where the workspace's Tasks run; Comma's cloud when unset. */
+  /** Where the workspace's Tasks run; Tilde's cloud when unset. */
   taskPlace?: TaskPlace;
   /** The person's computers and the workspace's Cloud VM, as the core lists them. */
   computers?: { devices: ShownDevice[]; cloud: ShownDevice | null };
@@ -187,9 +187,9 @@ async function openModels(state: State, answers: Record<string, Answer> = {}) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(
     scripted.wrap(
-      <CommaWebClientSettingsProvider>
+      <TildeWebClientSettingsProvider>
         <ModelsPage />
-      </CommaWebClientSettingsProvider>
+      </TildeWebClientSettingsProvider>
     )
   );
   // The core sends what it keeps as microtasks: no time passes.
@@ -768,7 +768,7 @@ const familyState = (): State => ({
 
 it("chooses the default Task model by family, waits for its effort, and gates pay-per-use", async () => {
   const t = await openModels(familyState());
-  expect(picker("router", "Router")).toHaveTextContent("Comma built-in (recommended)");
+  expect(picker("router", "Router")).toHaveTextContent("Tilde built-in (recommended)");
   // The row shows the core's choice for the workspace.
   expect(row("task-model")).toHaveTextContent(
     "Tasks run this model unless they name another."
@@ -831,10 +831,10 @@ it("chooses the default Task model by family, waits for its effort, and gates pa
   expect(taskPicker()).toHaveTextContent("Team router");
   expect(taskPicker()).toHaveAccessibleDescription(/Opus 5/);
 
-  // Back to Comma's own model.
+  // Back to Tilde's own model.
   await t.user.click(taskPicker());
   await t.user.click(
-    panel(TASK_MODEL).getByRole("button", { name: /Comma built-in \(recommended\)/ })
+    panel(TASK_MODEL).getByRole("button", { name: /Tilde built-in \(recommended\)/ })
   );
   expect(lastSelection(t.called)).toEqual({ kind: "builtin" });
 });
@@ -914,8 +914,8 @@ it("renames the Router from its row's rename button", async () => {
 const studio: ShownDevice = {
   device_id: "dev-studio",
   name: "Studio Mac",
-  // The tool-facing alias, which every computer Comma Desktop connected has as "comma".
-  alias: "comma",
+  // The tool-facing alias, which every computer Tilde Desktop connected has as "tilde".
+  alias: "tilde",
   status: "connected",
   allows_operations: true,
   device_runtimes: [],
@@ -940,9 +940,9 @@ it("chooses where Tasks run, and shows a held computer the list no longer has", 
   );
   expect(placePicker()).toHaveTextContent("dev-gone");
 
-  // Comma's cloud, the Cloud VM, and each computer by its name.
+  // Tilde's cloud, the Cloud VM, and each computer by its name.
   await t.user.click(placePicker());
-  for (const name of ["Comma (in the cloud)", "Cloud VM", "Studio Mac", "dev-gone"])
+  for (const name of ["Tilde (in the cloud)", "Cloud VM", "Studio Mac", "dev-gone"])
     expect(placeOptions().getByRole("option", { name })).toBeInTheDocument();
   await t.user.click(placeOptions().getByRole("option", { name: "Studio Mac" }));
   expect(t.called("models.setTaskPlace")).toEqual([
@@ -969,7 +969,7 @@ it("offers the Cloud VM only when the workspace has one, and says why a place is
       },
     }
   );
-  expect(placePicker()).toHaveTextContent("Comma (in the cloud)");
+  expect(placePicker()).toHaveTextContent("Tilde (in the cloud)");
   await t.user.click(placePicker());
   expect(placeOptions().queryByRole("option", { name: "Cloud VM" })).toBeNull();
   await t.user.click(placeOptions().getByRole("option", { name: "Studio Mac" }));
@@ -979,5 +979,5 @@ it("offers the Cloud VM only when the workspace has one, and says why a place is
     )
   ).toBeInTheDocument();
   // The core keeps the place it holds.
-  expect(placePicker()).toHaveTextContent("Comma (in the cloud)");
+  expect(placePicker()).toHaveTextContent("Tilde (in the cloud)");
 });

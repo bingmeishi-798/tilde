@@ -1,7 +1,7 @@
-import { useCall, useTopic, type MiniApp } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { uiClock } from "@comma/ui/clock";
-import { Button } from "@comma/ui/components/Button";
+import { useCall, useTopic, type MiniApp } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
+import { Button } from "@tilde/ui/components/Button";
 import {
   LayoutGridIcon,
   ListBulletsIcon,
@@ -9,19 +9,19 @@ import {
   PlusIcon,
   SearchIcon,
   SquareGridCircleIcon,
-} from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
+} from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuTrigger,
   menuCompactClasses,
-} from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { toast } from "@comma/ui/components/toast";
-import { cx } from "@comma/ui/components/utils";
+} from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { toast } from "@tilde/ui/components/toast";
+import { cx } from "@tilde/ui/components/utils";
 import { useNavigate } from "@tanstack/react-router";
 import {
   useEffect,
@@ -64,7 +64,7 @@ export function AppsRoute({
   settingsFor?: MiniAppSettingsTarget | undefined;
   openFor?: MiniAppOpenTarget | undefined;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const workspace = useActiveWorkspaceId();
   const call = useCall();
   const navigate = useNavigate();
@@ -283,7 +283,7 @@ function ViewButton({
  * across it once and leaves the caret at its end, so the viewer finishes the sentence and sends it. Nothing is sent.
  */
 function useNewApp() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const draft = useMiniAppHomeDraft();
   return () => {
@@ -294,7 +294,7 @@ function useNewApp() {
       .then(() =>
         uiClock.frame(() => {
           const editor = document.querySelector<HTMLElement>(
-            '.comma-chat-composer-frame [contenteditable="true"]'
+            '.tilde-chat-composer-frame [contenteditable="true"]'
           );
           if (!editor) return;
           editor.focus();
@@ -389,7 +389,7 @@ function AppEntry({
   view: AppsView;
   onSettings: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const open = useMiniAppOpenActions();
   const sidebar = useOptionalChatSidebar();
   // Until the app is published, the server runs its latest ready preview for its own Workspace; for anyone else, nothing.
@@ -557,7 +557,7 @@ function AppEntry({
  * leaves the address for the gallery's, so going back does not open it again.
  */
 function OpenFromAddress({ target }: { target: MiniAppOpenTarget }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const navigate = useNavigate();
   const sidebar = useOptionalChatSidebar();
   const { value } = useTopic({

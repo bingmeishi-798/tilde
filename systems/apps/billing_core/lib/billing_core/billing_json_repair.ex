@@ -1,20 +1,20 @@
 defmodule BillingCore.BillingJSONRepair do
-  @moduledoc "Converge Comma billing JSON expressions after the graceful core rollout."
+  @moduledoc "Converge Tilde billing JSON expressions after the graceful core rollout."
 
   @columns [
-             {"billing_packages", "code", "metadata", "surface = 'comma'"},
-             {"billing_package_versions", "id", "usage_policy", "surface = 'comma'"},
+             {"billing_packages", "code", "metadata", "surface = 'tilde'"},
+             {"billing_package_versions", "id", "usage_policy", "surface = 'tilde'"},
              {"billing_provider_prices", "id", "metadata",
-              "package_code IN (SELECT code FROM billing_packages WHERE surface = 'comma')"},
-             {"billing_provider_customers", "id", "metadata", "surface = 'comma'"},
-             {"billing_subscriptions", "id", "source_metadata", "surface = 'comma'"},
-             {"billing_one_time_purchases", "id", "source_metadata", "surface = 'comma'"}
+              "package_code IN (SELECT code FROM billing_packages WHERE surface = 'tilde')"},
+             {"billing_provider_customers", "id", "metadata", "surface = 'tilde'"},
+             {"billing_subscriptions", "id", "source_metadata", "surface = 'tilde'"},
+             {"billing_one_time_purchases", "id", "source_metadata", "surface = 'tilde'"}
            ] ++
              for(
                column <- ["metadata", "package_snapshot", "policy_snapshot"],
                do:
                  {"credit_grants", "id", column,
-                  "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"}
+                  "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"}
              )
 
   def run(repo) do
@@ -22,7 +22,7 @@ defmodule BillingCore.BillingJSONRepair do
       @columns ++
         [
           {"credit_grant_events", "id", "snapshot",
-           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'comma')"}
+           "billing_account_id IN (SELECT id FROM billing_accounts WHERE surface = 'tilde')"}
         ]
 
     Map.new(columns, fn {table, _, column, _} = spec ->
@@ -50,7 +50,7 @@ defmodule BillingCore.BillingJSONRepair do
               BillingCore.Metadata.object(raw)
             rescue
               error ->
-                raise "invalid Comma billing JSON at #{table}.#{column}/#{id}: #{Exception.message(error)}"
+                raise "invalid Tilde billing JSON at #{table}.#{column}/#{id}: #{Exception.message(error)}"
             end
 
           Ecto.Adapters.SQL.query!(

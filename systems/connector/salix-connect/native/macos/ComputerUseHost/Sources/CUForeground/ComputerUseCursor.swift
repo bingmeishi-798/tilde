@@ -21,7 +21,7 @@ enum ComputerUseCursor {
     }
 
     private static func makeImage(named resourceName: String) -> NSImage {
-        guard let url = Bundle.commaResources.url(forResource: resourceName, withExtension: "png"),
+        guard let url = Bundle.tildeResources.url(forResource: resourceName, withExtension: "png"),
               let image = NSImage(contentsOf: url)
         else {
             preconditionFailure("Missing \(resourceName).png resource")

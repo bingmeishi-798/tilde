@@ -1,6 +1,6 @@
 // The client core in Hermes, as the phone apps run it (packages/core/src/hosts/mobile.ts, compiled to bytecode by
 // scripts/mobile-bundle.ts). The Android app reaches it through JNI (apps/android/core/src/main/cpp/jni.cpp), the iOS
-// app through Objective-C++ (apps/apple/iOS/Core/CommaEngine.mm); both give it an `EngineHost` and run its loop on a
+// app through Objective-C++ (apps/apple/iOS/Core/TildeEngine.mm); both give it an `EngineHost` and run its loop on a
 // thread of their own.
 #pragma once
 
@@ -10,11 +10,11 @@
 #include <optional>
 #include <string>
 
-namespace comma {
+namespace tilde {
 
 /**
  * What a running core asks of the app, called on the core's own thread (the one in `Engine::run`). `call` returns at
- * once and is answered later through `Engine::complete`; `callSync` answers before it returns. Built with COMMA_MESH
+ * once and is answered later through `Engine::complete`; `callSync` answers before it returns. Built with TILDE_MESH
  * (the phones' iroh linked in), the engine answers the core's `mesh.*` operations itself: the app never gets them.
  */
 class EngineHost {
@@ -61,4 +61,4 @@ class Engine {
   std::unique_ptr<State> state_;
 };
 
-}  // namespace comma
+}  // namespace tilde

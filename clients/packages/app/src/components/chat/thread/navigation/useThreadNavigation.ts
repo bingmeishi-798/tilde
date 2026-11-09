@@ -1,5 +1,5 @@
 import { useCallback, useRef, type RefObject } from "react";
-import type { ChatAssistantDraft } from "@comma/core/chat";
+import type { ChatAssistantDraft } from "@tilde/core/chat";
 import { useStickToBottom } from "../scroll/useStickToBottom";
 import type { TranscriptLayout } from "../layout/useTranscriptLayout";
 import type { PendingHistoryReveal } from "../replies/useReplyHistory";

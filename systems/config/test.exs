@@ -54,7 +54,7 @@ config :systems_runtime,
   db_clock_repos: [
     BridgeForTeams.Repo,
     SalixStore.Repo,
-    Comma.Repo,
+    Tilde.Repo,
     BillingCore.Repo,
     AlertRouter.Repo
   ]
@@ -188,16 +188,16 @@ config :systems_observability, port: 0
 # assertions against the node-global Salix test database.
 config :salix_im, :conversation_search_worker, false
 
-config :comma_web,
+config :tilde_web,
   port: 0,
   api_token: "test-token",
   session_cookie: [secure: false]
 
-config :comma_core, :auth,
-  challenge_store: Comma.AuthChallengeStore.Memory,
-  email_delivery: Comma.EmailDelivery.Logger,
-  secret: "comma-test-auth-secret",
-  rate_limit_secret: "comma-test-rate-limit-secret",
+config :tilde_core, :auth,
+  challenge_store: Tilde.AuthChallengeStore.Memory,
+  email_delivery: Tilde.EmailDelivery.Logger,
+  secret: "tilde-test-auth-secret",
+  rate_limit_secret: "tilde-test-rate-limit-secret",
   challenge_ttl_seconds: 900,
   max_attempts: 5,
   session_ttl_seconds: 3600,
@@ -209,73 +209,73 @@ config :comma_core, :auth,
   provider_failure_threshold: 1_000_000,
   expose_codes: true
 
-# Boruta OAuth/OIDC IdP: wire the provider to Comma.Repo and the Comma adapters
+# Boruta OAuth/OIDC IdP: wire the provider to Tilde.Repo and the Tilde adapters
 # (docs/identity-security.md PR 2). The global signing key is injected
-# per-suite by Comma.OauthIdpTestKeys; production wiring lands with the
+# per-suite by Tilde.OauthIdpTestKeys; production wiring lands with the
 # endpoints (PR 4).
 # The IdP entry-point limiter shares the test Redis; endpoint tests override
 # the per-endpoint budgets to drive deterministic 429s.
-config :comma_core,
+config :tilde_core,
   oauth_idp_rate_limit_redis_url: System.get_env("REDIS_TEST_URL", "redis://127.0.0.1:6379/14"),
   task_share_rate_limit_redis_url: System.get_env("REDIS_TEST_URL", "redis://127.0.0.1:6379/14")
 
 config :boruta, Boruta.Oauth,
-  repo: Comma.Repo,
-  issuer: "https://comma.test",
+  repo: Tilde.Repo,
+  issuer: "https://tilde.test",
   contexts: [
-    resource_owners: Comma.OauthIdp.ResourceOwners,
-    access_tokens: Comma.OauthIdp.HashedAccessTokens,
-    codes: Comma.OauthIdp.HashedCodes,
-    clients: Comma.OauthIdp.Clients,
-    scopes: Comma.OauthIdp.Scopes
+    resource_owners: Tilde.OauthIdp.ResourceOwners,
+    access_tokens: Tilde.OauthIdp.HashedAccessTokens,
+    codes: Tilde.OauthIdp.HashedCodes,
+    clients: Tilde.OauthIdp.Clients,
+    scopes: Tilde.OauthIdp.Scopes
   ]
 
-config :comma_core, :google_auth,
-  adapter: Comma.Auth.GoogleAdapter.Fake,
+config :tilde_core, :google_auth,
+  adapter: Tilde.Auth.GoogleAdapter.Fake,
   issuer: "https://accounts.google.com",
-  web_client_id: "comma-web-test.apps.googleusercontent.com",
-  electron_client_id: "comma-electron-test.apps.googleusercontent.com",
-  electron_client_secret: "comma-electron-test-client-secret",
-  android_client_ids: ["comma-android-test.apps.googleusercontent.com"],
+  web_client_id: "tilde-web-test.apps.googleusercontent.com",
+  electron_client_id: "tilde-electron-test.apps.googleusercontent.com",
+  electron_client_secret: "tilde-electron-test-client-secret",
+  android_client_ids: ["tilde-android-test.apps.googleusercontent.com"],
   attempt_ttl_seconds: 300
 
-config :comma_core,
-  ecto_repos: [Comma.Repo],
+config :tilde_core,
+  ecto_repos: [Tilde.Repo],
   start_repo: true,
   start_oban_backlog_sampler: false,
   start_schema_readiness: false
 
-config :comma_core, Comma.Repo,
+config :tilde_core, Tilde.Repo,
   after_connect: {SystemsRuntime.DbClock, :after_connect, []},
   log: repo_log,
   username: "postgres",
   password: "postgres",
   hostname: test_db_host,
-  port: String.to_integer(System.get_env("COMMA_TEST_DB_PORT", "5432")),
-  database: "comma_core_test" <> partition,
+  port: String.to_integer(System.get_env("TILDE_TEST_DB_PORT", "5432")),
+  database: "tilde_core_test" <> partition,
   pool: Ecto.Adapters.SQL.Sandbox,
-  # Opt-in live fixtures (COMMA_COMPUTE_HOST_E2E) hold auto-mode checkouts in
+  # Opt-in live fixtures (TILDE_COMPUTE_HOST_E2E) hold auto-mode checkouts in
   # long-lived HTTP connections for minutes; gated tests keep the default.
   ownership_timeout:
-    String.to_integer(System.get_env("COMMA_TEST_DB_OWNERSHIP_TIMEOUT_MS", "120000")),
+    String.to_integer(System.get_env("TILDE_TEST_DB_OWNERSHIP_TIMEOUT_MS", "120000")),
   pool_size: 8,
-  telemetry_prefix: [:comma, :repo],
+  telemetry_prefix: [:tilde, :repo],
   migration_primary_key: [name: :id, type: :binary_id]
 
-config :comma_core, :chat_suggestions, false
+config :tilde_core, :chat_suggestions, false
 
-config :comma_core, :mini_apps,
+config :tilde_core, :mini_apps,
   dispatch_base_url: "http://miniapp-dispatch.test",
   dispatch_secret: "test-dispatch-secret",
   cloudflare_account_id: "test-account",
   cloudflare_api_token: "test-token",
-  dispatch_namespace: "comma-miniapps-test",
+  dispatch_namespace: "tilde-miniapps-test",
   viewer_key: "test-mini-app-viewer-key-0123456789abcdef",
   link_base_url: "http://127.0.0.1:5174/a/"
 
-config :comma_core, Oban,
-  name: Comma.Oban,
-  repo: Comma.Repo,
+config :tilde_core, Oban,
+  name: Tilde.Oban,
+  repo: Tilde.Repo,
   peer: false,
   queues: false,
   plugins: false,
@@ -291,8 +291,8 @@ config :billing_commerce,
 
 config :billing_stripe,
   repo: BillingCore.Repo,
-  secret_key: "sk_test_comma",
-  webhook_secret: "whsec_comma",
+  secret_key: "sk_test_tilde",
+  webhook_secret: "whsec_tilde",
   stripe_api: BillingStripe.TestAPI
 
 config :billing_core, :pending_charge_worker_enabled, false
@@ -427,7 +427,7 @@ config :bridge_for_teams_web, BridgeForTeamsWeb.DashboardEndpoint,
 # drive. Normal tests keep the endpoint in-process; the rehearsal opts into the
 # exact same endpoint over loopback so a browser can inspect the existing BFT
 # Timeline while the SQL sandbox owner remains shared with the drive.
-if rehearsal_port = System.get_env("COMMA_TRIAGE_REHEARSAL_UI_PORT") do
+if rehearsal_port = System.get_env("TILDE_TRIAGE_REHEARSAL_UI_PORT") do
   config :logger, level: :info
 
   config :bridge_for_teams_web, BridgeForTeamsWeb.DashboardEndpoint,
@@ -541,7 +541,7 @@ config :salix_im,
   slack_api_base_url: "http://127.0.0.1:1/api",
   slack_files_base_url: "http://127.0.0.1:1"
 
-config :comma_web, :telegram, api_base_url: "http://127.0.0.1:1"
+config :tilde_web, :telegram, api_base_url: "http://127.0.0.1:1"
 
 config :salix_store, :oauth_endpoint_overrides, %{
   "linear" => %{

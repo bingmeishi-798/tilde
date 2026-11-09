@@ -8,7 +8,7 @@ const host = vi.hoisted(() => ({
 }));
 vi.mock("electron", () => ({
   app: {
-    name: "Comma",
+    name: "Tilde",
     on: (event: string, listener: () => void) => host.events.set(event, listener),
   },
   Menu: { buildFromTemplate: host.build, setApplicationMenu: host.setMenu },

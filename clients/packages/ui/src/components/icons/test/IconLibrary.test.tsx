@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { DialogEnterIcon } from "../../dialog/DialogShortcutIcons";
 import {
   ToastCloseIcon,
@@ -44,7 +44,7 @@ describe("Central icon wrappers", () => {
     expect(svgs).toHaveLength(allIcons.length);
     expect(svgs.every((svg) => svg.getAttribute("viewBox") === "0 0 24 24")).toBe(true);
     expect(svgs.every((svg) => svg.getAttribute("aria-hidden") === "true")).toBe(true);
-    expect(svgs.every((svg) => svg.hasAttribute("data-comma-icon"))).toBe(true);
+    expect(svgs.every((svg) => svg.hasAttribute("data-tilde-icon"))).toBe(true);
     expect(svgs.every((svg) => svg.querySelector("path,circle,g"))).toBe(true);
   });
 

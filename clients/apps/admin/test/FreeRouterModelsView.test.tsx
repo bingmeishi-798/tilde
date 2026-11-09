@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { FreeRouterPolicy } from "../src/adminApi";
@@ -43,7 +43,7 @@ it("adds, reviews, saves, and removes free Router models", async () => {
   expect(update).toHaveBeenCalledWith(
     { revision: 3, models: [{ provider: "openai", sku: "gpt-5.6-luna" }] },
     expect.objectContaining({
-      confirmation: "update-free-router-models:comma",
+      confirmation: "update-free-router-models:tilde",
       reason: "Offer free routing",
     })
   );

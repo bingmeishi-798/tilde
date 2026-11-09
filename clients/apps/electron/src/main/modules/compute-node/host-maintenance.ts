@@ -18,13 +18,13 @@ import {
   hostMaintenanceStateSchema,
   type HostMaintenanceInput,
   type HostMaintenanceState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { clockSleep, realMainClock, type MainClock } from "../../clock";
 import { AgentVMMHostPreparation, type HostCommand } from "./host-preparation";
 import publishedHost from "../../../../../../../.github/agent-vmm-host.json";
 import type { LocalComputeOperator } from "./local-operator";
 
-/** Main's maintenance receipt. A newer Comma may add fields: they are ignored, and a newer version is only read. */
+/** Main's maintenance receipt. A newer Tilde may add fields: they are ignored, and a newer version is only read. */
 const JOURNAL_VERSION = 1;
 const journalSchema = z.object({
   version: z.number().int().min(1),
@@ -234,7 +234,7 @@ export class LocalHostMaintenance {
   }
 
   private get journalPath() {
-    return join(this.journalDirectory, "comma.json");
+    return join(this.journalDirectory, "tilde.json");
   }
   async installationBlocked(operationId: string) {
     // Native owns the permanent replay fence. Do not infer it from a missing plan or registration.
@@ -313,9 +313,9 @@ export class LocalHostMaintenance {
     }
   }
   private async save(journal: Journal) {
-    // A newer Comma owns a newer receipt: this version reads it and never rewrites it.
+    // A newer Tilde owns a newer receipt: this version reads it and never rewrites it.
     if (journal.version > JOURNAL_VERSION)
-      throw new Error("A newer Comma version owns this maintenance operation.");
+      throw new Error("A newer Tilde version owns this maintenance operation.");
     await mkdir(this.journalDirectory, { recursive: true, mode: 0o700 });
     await writeFile(`${this.journalPath}.tmp`, JSON.stringify(journal), {
       mode: 0o600,
@@ -641,7 +641,7 @@ export class LocalHostMaintenance {
   private async refusedRelease() {
     try {
       const kept = JSON.parse(
-        await readFile(join(this.journalDirectory, "comma-kept.json"), "utf8")
+        await readFile(join(this.journalDirectory, "tilde-kept.json"), "utf8")
       ) as { releaseId?: unknown };
       return kept.releaseId === publishedHost.release_id;
     } catch {
@@ -653,7 +653,7 @@ export class LocalHostMaintenance {
   private async retireRefusal(journal: Journal) {
     await this.archive(journal);
     await writeFile(
-      join(this.journalDirectory, "comma-kept.json"),
+      join(this.journalDirectory, "tilde-kept.json"),
       JSON.stringify({ releaseId: journal.selectedReleaseId }),
       { mode: 0o600 }
     );
@@ -761,7 +761,7 @@ export class LocalHostMaintenance {
       await this.stopExecutor(supersedesRequestId);
     if (previous) await this.archive(previous);
     const requestId = randomUUID();
-    await rm(join(this.journalDirectory, "comma-kept.json"), { force: true });
+    await rm(join(this.journalDirectory, "tilde-kept.json"), { force: true });
     const journal: Journal = {
       version: JOURNAL_VERSION,
       requestId,
@@ -823,7 +823,7 @@ export class LocalHostMaintenance {
     this.interrupted = false;
     const work = (async () => {
       await mkdir(this.journalDirectory, { recursive: true, mode: 0o700 });
-      const lock = new DatabaseSync(join(this.journalDirectory, "comma.sqlite"));
+      const lock = new DatabaseSync(join(this.journalDirectory, "tilde.sqlite"));
       try {
         lock.exec("BEGIN IMMEDIATE");
         return await action();
@@ -1041,7 +1041,7 @@ export class LocalHostMaintenance {
         recovery: { episode: stuck.episode, step },
       };
       if (step === "reset") {
-        await rm(join(this.journalDirectory, "comma-kept.json"), { force: true });
+        await rm(join(this.journalDirectory, "tilde-kept.json"), { force: true });
         const disposalRequestId = await this.localDisposals?.currentDisposalRequest();
         if (disposalRequestId) journal.disposalRequestId = disposalRequestId;
       }
@@ -1132,7 +1132,7 @@ export class LocalHostMaintenance {
   }
 
   private async archive(journal: Journal) {
-    const directory = join(this.journalDirectory, "comma-history");
+    const directory = join(this.journalDirectory, "tilde-history");
     await mkdir(directory, { recursive: true, mode: 0o700 });
     try {
       await writeFile(

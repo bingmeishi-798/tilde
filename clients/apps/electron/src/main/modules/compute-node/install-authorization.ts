@@ -1,17 +1,17 @@
-import type { ComputeNodeState } from "@comma/native-bridge";
-import { sessionProductLease } from "@comma/session-contract";
-import type { CoreClient } from "@comma/core-kernel/client";
+import type { ComputeNodeState } from "@tilde/native-bridge";
+import { sessionProductLease } from "@tilde/session-contract";
+import type { CoreClient } from "@tilde/core-kernel/client";
 import type {
   ComputeLocalMapping,
   ComputeLocalWorkloadTarget,
   ComputeLocalWorkloads,
   ComputeRecoveredBinding,
   ComputeRecoveryChallenge,
-} from "@comma/core/api-schemas";
+} from "@tilde/core/api-schemas";
 import type {
   ComputeNodeAuthorizationValue,
   ComputeNodeOperationValue,
-} from "@comma/core/contract";
+} from "@tilde/core/contract";
 import { ComputeNodeCommandError } from "./command";
 import type { MainSessionHost } from "../session";
 
@@ -23,7 +23,7 @@ export class ComputeNodeAuthorizationNotFoundError extends Error {
 
 /**
  * The refusals of the install-operation routes that fail the same way again (`SalixStore.AgentVMMInstallations`
- * reasons, sent by `compute_error`/`comma_error` in `comma_web/router.ex`): a gone or terminal registration, an
+ * reasons, sent by `compute_error`/`tilde_error` in `tilde_web/router.ex`): a gone or terminal registration, an
  * operation that cannot move on, and request or environment validation. Main stops continuing these.
  */
 const terminalRefusalReasons = [

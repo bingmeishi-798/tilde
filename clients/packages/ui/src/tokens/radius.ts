@@ -1,5 +1,5 @@
 /**
- * Border radius tokens (px) — Comma Design System.
+ * Border radius tokens (px) — Tilde Design System.
  * Source: Figma "Spacing, radius & grids" page (node 5253:373828).
  */
 export const radius = {

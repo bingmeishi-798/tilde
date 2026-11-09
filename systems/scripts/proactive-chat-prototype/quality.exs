@@ -44,7 +44,7 @@ cases = [
    %{
      mail: "Invoice due today: please pay $100.",
      home: [
-       "Comma: Your invoice is due today.",
+       "Tilde: Your invoice is due today.",
        "Owner: I paid this invoice already. Stop reminding me."
      ]
    }},

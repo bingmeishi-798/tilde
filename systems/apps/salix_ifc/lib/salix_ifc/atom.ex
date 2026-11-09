@@ -6,7 +6,7 @@ defmodule SalixIFC.Atom do
   identifiers compared only for equality. What an atom *is* (a DM, a private
   room, a shared room, which space it belongs to) is a fact supplied in
   `SalixIFC.Facts.scopes`, not something encoded in its shape, so the same
-  atoms serve Slack, Feishu, Telegram, WeChat, Signal and internal Comma
+  atoms serve Slack, Feishu, Telegram, WeChat, Signal and internal Tilde
   conversations.
 
   Shapes:
@@ -20,7 +20,7 @@ defmodule SalixIFC.Atom do
                                   and parent come from Facts.scopes
       {:tag, name}                an operator-defined classification; its
                                   readers are the principals cleared for it
-      {:conversation, id}         participants of an internal Comma Conversation
+      {:conversation, id}         participants of an internal Tilde Conversation
       {:group, id}                every provider user of the Group's connects; the
                                   audience of Group-wide memory
       {:task, conversation_id}    the provider users a Task is shared with: its

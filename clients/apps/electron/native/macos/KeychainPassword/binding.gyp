@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_keychain_password",
+      "target_name": "tilde_keychain_password",
       "sources": ["src/keychain_password.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

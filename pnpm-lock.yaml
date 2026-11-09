@@ -19,7 +19,7 @@ patchedDependencies:
     hash: f7228b468e99f536507190b4a8915874bf9e3d83ad1ada5b3a1ea4cfb80dae8d
     path: patches/@vitest__spy@4.1.11.patch
   markstream-react@0.0.52:
-    hash: d243b3691ce81e3c24a5ed62b75b7d7c72f560d661501167cf0e4dfd7e0a5a4b
+    hash: f20627f157200d3ea252a35e405a7230245c385d83ebe1c47a15bcd4f553db0c
     path: patches/markstream-react@0.0.52.patch
   react-aria@3.49.0:
     hash: 9b24d6911faf87dd8d77ba1111bb6d4492d03ca40501141ffe539ae66de2cd18
@@ -134,13 +134,13 @@ importers:
 
   clients/apps/admin:
     dependencies:
-      '@comma/config':
+      '@tilde/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@comma/i18n':
+      '@tilde/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@comma/ui':
+      '@tilde/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@vitejs/plugin-react':
@@ -174,7 +174,7 @@ importers:
 
   clients/apps/bft:
     dependencies:
-      '@comma/ui':
+      '@tilde/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@vitejs/plugin-react':
@@ -205,36 +205,6 @@ importers:
 
   clients/apps/electron:
     dependencies:
-      '@comma/app':
-        specifier: workspace:*
-        version: link:../../packages/app
-      '@comma/chat-contract':
-        specifier: workspace:*
-        version: link:../../packages/chat-contract
-      '@comma/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@comma/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@comma/core-client':
-        specifier: workspace:*
-        version: link:../../packages/core-client
-      '@comma/core-kernel':
-        specifier: workspace:*
-        version: link:../../packages/core-kernel
-      '@comma/i18n':
-        specifier: workspace:*
-        version: link:../../packages/i18n
-      '@comma/mesh':
-        specifier: workspace:*
-        version: link:../../packages/mesh
-      '@comma/native-bridge':
-        specifier: workspace:*
-        version: link:../../packages/native-bridge
-      '@comma/session-contract':
-        specifier: workspace:*
-        version: link:../../packages/session-contract
       '@grpc/grpc-js':
         specifier: ^1.14.4
         version: 1.14.4
@@ -247,6 +217,36 @@ importers:
       '@recappi/sdk':
         specifier: ^1.2.0
         version: 1.2.0
+      '@tilde/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@tilde/chat-contract':
+        specifier: workspace:*
+        version: link:../../packages/chat-contract
+      '@tilde/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@tilde/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@tilde/core-client':
+        specifier: workspace:*
+        version: link:../../packages/core-client
+      '@tilde/core-kernel':
+        specifier: workspace:*
+        version: link:../../packages/core-kernel
+      '@tilde/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@tilde/mesh':
+        specifier: workspace:*
+        version: link:../../packages/mesh
+      '@tilde/native-bridge':
+        specifier: workspace:*
+        version: link:../../packages/native-bridge
+      '@tilde/session-contract':
+        specifier: workspace:*
+        version: link:../../packages/session-contract
       cborg:
         specifier: ^6.1.3
         version: 6.1.3
@@ -356,28 +356,28 @@ importers:
 
   clients/apps/web:
     dependencies:
-      '@comma/app':
+      '@tilde/app':
         specifier: workspace:*
         version: link:../../packages/app
-      '@comma/chat-contract':
+      '@tilde/chat-contract':
         specifier: workspace:*
         version: link:../../packages/chat-contract
-      '@comma/config':
+      '@tilde/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@comma/core':
+      '@tilde/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@comma/core-client':
+      '@tilde/core-client':
         specifier: workspace:*
         version: link:../../packages/core-client
-      '@comma/i18n':
+      '@tilde/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@comma/native-bridge':
+      '@tilde/native-bridge':
         specifier: workspace:*
         version: link:../../packages/native-bridge
-      '@comma/session-contract':
+      '@tilde/session-contract':
         specifier: workspace:*
         version: link:../../packages/session-contract
       '@vitejs/plugin-react':
@@ -414,45 +414,45 @@ importers:
 
   clients/packages/app:
     dependencies:
-      '@comma/analytics':
-        specifier: workspace:*
-        version: link:../analytics
-      '@comma/chat-contract':
-        specifier: workspace:*
-        version: link:../chat-contract
-      '@comma/config':
-        specifier: workspace:*
-        version: link:../config
-      '@comma/core':
-        specifier: workspace:*
-        version: link:../core
-      '@comma/core-client':
-        specifier: workspace:*
-        version: link:../core-client
-      '@comma/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@comma/layout-inspector':
-        specifier: workspace:*
-        version: link:../layout-inspector
-      '@comma/native-bridge':
-        specifier: workspace:*
-        version: link:../native-bridge
-      '@comma/recommendation-contract':
-        specifier: workspace:*
-        version: link:../recommendation-contract
-      '@comma/session-contract':
-        specifier: workspace:*
-        version: link:../session-contract
-      '@comma/ui':
-        specifier: workspace:*
-        version: link:../ui
       '@tanstack/react-router':
         specifier: ^1.170.16
         version: 1.170.16(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@tanstack/react-virtual':
         specifier: ^3.14.12
         version: 3.14.12(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@tilde/analytics':
+        specifier: workspace:*
+        version: link:../analytics
+      '@tilde/chat-contract':
+        specifier: workspace:*
+        version: link:../chat-contract
+      '@tilde/config':
+        specifier: workspace:*
+        version: link:../config
+      '@tilde/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tilde/core-client':
+        specifier: workspace:*
+        version: link:../core-client
+      '@tilde/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@tilde/layout-inspector':
+        specifier: workspace:*
+        version: link:../layout-inspector
+      '@tilde/native-bridge':
+        specifier: workspace:*
+        version: link:../native-bridge
+      '@tilde/recommendation-contract':
+        specifier: workspace:*
+        version: link:../recommendation-contract
+      '@tilde/session-contract':
+        specifier: workspace:*
+        version: link:../session-contract
+      '@tilde/ui':
+        specifier: workspace:*
+        version: link:../ui
       dompurify:
         specifier: ^3.4.15
         version: 3.4.15
@@ -487,7 +487,7 @@ importers:
 
   clients/packages/chat-contract:
     dependencies:
-      '@comma/miniapp-sdk':
+      '@tilde/miniapp-sdk':
         specifier: workspace:*
         version: link:../miniapp-sdk
       zod:
@@ -506,30 +506,30 @@ importers:
 
   clients/packages/core:
     dependencies:
-      '@comma/chat-contract':
-        specifier: workspace:*
-        version: link:../chat-contract
-      '@comma/core-kernel':
-        specifier: workspace:*
-        version: link:../core-kernel
-      '@comma/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@comma/mesh':
-        specifier: workspace:*
-        version: link:../mesh
-      '@comma/recommendation-contract':
-        specifier: workspace:*
-        version: link:../recommendation-contract
-      '@comma/session-contract':
-        specifier: workspace:*
-        version: link:../session-contract
       '@incremark/core':
         specifier: 1.0.2
         version: 1.0.2(patch_hash=15d7e61a531439b3a5dfa23817ce7f63b0e3054e5923a07350a2af5bdc133a41)
       '@sqlite.org/sqlite-wasm':
         specifier: 3.53.4-build2
         version: 3.53.4-build2
+      '@tilde/chat-contract':
+        specifier: workspace:*
+        version: link:../chat-contract
+      '@tilde/core-kernel':
+        specifier: workspace:*
+        version: link:../core-kernel
+      '@tilde/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@tilde/mesh':
+        specifier: workspace:*
+        version: link:../mesh
+      '@tilde/recommendation-contract':
+        specifier: workspace:*
+        version: link:../recommendation-contract
+      '@tilde/session-contract':
+        specifier: workspace:*
+        version: link:../session-contract
       character-entities:
         specifier: 2.0.2
         version: 2.0.2
@@ -546,7 +546,7 @@ importers:
       '@babel/plugin-transform-classes':
         specifier: 7.28.4
         version: 7.28.4(@babel/core@7.29.7)
-      '@comma/miniapp-sdk':
+      '@tilde/miniapp-sdk':
         specifier: workspace:*
         version: link:../miniapp-sdk
       esbuild:
@@ -558,10 +558,10 @@ importers:
 
   clients/packages/core-client:
     dependencies:
-      '@comma/core':
+      '@tilde/core':
         specifier: workspace:*
         version: link:../core
-      '@comma/core-kernel':
+      '@tilde/core-kernel':
         specifier: workspace:*
         version: link:../core-kernel
       react:
@@ -614,7 +614,7 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
     devDependencies:
-      '@comma/test-utils':
+      '@tilde/test-utils':
         specifier: workspace:*
         version: link:../test-utils
       '@types/react':
@@ -647,10 +647,10 @@ importers:
 
   clients/packages/native-bridge:
     dependencies:
-      '@comma/chat-contract':
+      '@tilde/chat-contract':
         specifier: workspace:*
         version: link:../chat-contract
-      '@comma/session-contract':
+      '@tilde/session-contract':
         specifier: workspace:*
         version: link:../session-contract
       async-call-rpc:
@@ -689,27 +689,27 @@ importers:
 
   clients/packages/test-utils:
     dependencies:
-      '@comma/chat-contract':
-        specifier: workspace:*
-        version: link:../chat-contract
-      '@comma/core':
-        specifier: workspace:*
-        version: link:../core
-      '@comma/core-client':
-        specifier: workspace:*
-        version: link:../core-client
-      '@comma/core-kernel':
-        specifier: workspace:*
-        version: link:../core-kernel
-      '@comma/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@comma/native-bridge':
-        specifier: workspace:*
-        version: link:../native-bridge
       '@testing-library/react':
         specifier: ^16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@tilde/chat-contract':
+        specifier: workspace:*
+        version: link:../chat-contract
+      '@tilde/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tilde/core-client':
+        specifier: workspace:*
+        version: link:../core-client
+      '@tilde/core-kernel':
+        specifier: workspace:*
+        version: link:../core-kernel
+      '@tilde/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@tilde/native-bridge':
+        specifier: workspace:*
+        version: link:../native-bridge
       react-aria:
         specifier: ^3.49.0
         version: 3.49.0(patch_hash=9b24d6911faf87dd8d77ba1111bb6d4492d03ca40501141ffe539ae66de2cd18)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -747,15 +747,15 @@ importers:
       '@central-icons-react/round-outlined-radius-2-stroke-2':
         specifier: ^1.1.296
         version: 1.1.296(react@19.2.7)
-      '@comma/core':
-        specifier: workspace:*
-        version: link:../core
-      '@comma/i18n':
-        specifier: workspace:*
-        version: link:../i18n
       '@radix-ui/react-collapsible':
         specifier: ^1.1.14
         version: 1.1.14(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@tilde/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tilde/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       cmdk:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -764,7 +764,7 @@ importers:
         version: 0.16.47
       markstream-react:
         specifier: 0.0.52
-        version: 0.0.52(patch_hash=d243b3691ce81e3c24a5ed62b75b7d7c72f560d661501167cf0e4dfd7e0a5a4b)(katex@0.16.47)(mermaid@11.15.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(stream-markdown@0.0.16(react@19.2.7)(shiki@3.23.0))
+        version: 0.0.52(patch_hash=f20627f157200d3ea252a35e405a7230245c385d83ebe1c47a15bcd4f553db0c)(katex@0.16.47)(mermaid@11.15.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(stream-markdown@0.0.16(react@19.2.7)(shiki@3.23.0))
       mermaid:
         specifier: ^11.15.0
         version: 11.15.0
@@ -796,9 +796,6 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@4.3.1)
     devDependencies:
-      '@comma/layout-inspector':
-        specifier: workspace:*
-        version: link:../layout-inspector
       '@storybook/addon-a11y':
         specifier: ^10.4.6
         version: 10.4.6(storybook@10.4.6(@testing-library/dom@10.4.1)(@types/react@19.2.17)(prettier@3.8.4)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
@@ -814,6 +811,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.1
         version: 4.3.1(vite@8.0.16(@types/node@25.9.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+      '@tilde/layout-inspector':
+        specifier: workspace:*
+        version: link:../layout-inspector
       '@tweakpane/core':
         specifier: 2.0.5
         version: 2.0.5
@@ -855,12 +855,12 @@ importers:
 
   systems/station:
     dependencies:
-      '@comma/mesh':
-        specifier: workspace:*
-        version: link:../../clients/packages/mesh
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.1
+      '@tilde/mesh':
+        specifier: workspace:*
+        version: link:../../clients/packages/mesh
       effect:
         specifier: 4.0.0
         version: 4.0.0
@@ -13985,7 +13985,7 @@ snapshots:
 
   markstream-core@1.0.3: {}
 
-  markstream-react@0.0.52(patch_hash=d243b3691ce81e3c24a5ed62b75b7d7c72f560d661501167cf0e4dfd7e0a5a4b)(katex@0.16.47)(mermaid@11.15.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(stream-markdown@0.0.16(react@19.2.7)(shiki@3.23.0)):
+  markstream-react@0.0.52(patch_hash=f20627f157200d3ea252a35e405a7230245c385d83ebe1c47a15bcd4f553db0c)(katex@0.16.47)(mermaid@11.15.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(stream-markdown@0.0.16(react@19.2.7)(shiki@3.23.0)):
     dependencies:
       '@floating-ui/dom': 1.7.6
       clsx: 2.1.1

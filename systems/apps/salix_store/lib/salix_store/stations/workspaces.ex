@@ -6,9 +6,9 @@ defmodule SalixStore.Stations.Workspaces do
 
   A Group with no row is told its Group id. A row says another id
   (`workspace_id`) and the ids the Group was told before (`previous_ids`,
-  oldest first). The Groups whose stations were enrolled with a Comma
-  Workspace id have a row with that id, written once when Comma's roster was
-  copied (`Comma.Stations.SalixCopy`), so those stations and the member
+  oldest first). The Groups whose stations were enrolled with a Tilde
+  Workspace id have a row with that id, written once when Tilde's roster was
+  copied (`Tilde.Stations.SalixCopy`), so those stations and the member
   credentials their clients hold see no change.
 
   `rename/3` changes the id a Group is told and adds the one before to

@@ -1,8 +1,8 @@
-import type { LocalDriveOp, LocalDriveOps, LocalDriveState } from "@comma/core";
+import type { LocalDriveOp, LocalDriveOps, LocalDriveState } from "@tilde/core";
 import type {
   SynchronicityMutationResult,
   SynchronicityState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { SynchronicityProvider } from "../synchronicity";
 
 /** The Drive node as the core reaches it through Main: the synchronicity daemon Main runs. */

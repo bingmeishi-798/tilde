@@ -1,10 +1,10 @@
-import type { TaskStatusBucket } from "@comma/i18n";
+import type { TaskStatusBucket } from "@tilde/i18n";
 import {
   asksRouter,
   conversationMessageTurnKey,
   type ChatMessage,
   type ChatParticipantStatus,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 /**
  * A chat surface follows at most this many Task Participant feeds. Each feed is
@@ -48,7 +48,7 @@ export type ActivityFocusWorker = {
   active: boolean;
   /** Stopped with an error: the Router still waits, but nobody works on the Task. */
   failed?: boolean | undefined;
-  /** The maker of the model it runs (`comma` for Comma's own), whose mark stands for it. */
+  /** The maker of the model it runs (`tilde` for Tilde's own), whose mark stands for it. */
   vendor?: string | undefined;
 };
 

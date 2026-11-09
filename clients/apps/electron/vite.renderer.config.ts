@@ -3,75 +3,75 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../vite/comma-tailwind";
-import { commaBrandHtmlPlugin } from "../../vite/comma-brand-html";
-import { commaLogoAnimationMarkupPlugin } from "../../vite/comma-logo-animation-markup";
-import { commaI18nVitePlugin } from "@comma/i18n/vite";
-import { getCommaReleaseConfig } from "./src/release-config";
+import localGroupSelectors from "../../vite/tilde-tailwind";
+import { tildeBrandHtmlPlugin } from "../../vite/tilde-brand-html";
+import { tildeLogoAnimationMarkupPlugin } from "../../vite/tilde-logo-animation-markup";
+import { tildeI18nVitePlugin } from "@tilde/i18n/vite";
+import { getTildeReleaseConfig } from "./src/release-config";
 import { layoutInspectorSourcePlugin } from "../../packages/layout-inspector/src/vite";
 
-const releaseConfig = getCommaReleaseConfig();
+const releaseConfig = getTildeReleaseConfig();
 
 export default defineConfig({
   root: resolve("src/renderer"),
   define: {
     ...analyticsBuildDefines(import.meta.dirname),
-    COMMA_DEFINED_BUILD_FLAVOR: JSON.stringify(releaseConfig.flavor),
+    TILDE_DEFINED_BUILD_FLAVOR: JSON.stringify(releaseConfig.flavor),
     // A self-hosted instance lives at an origin the release channels do not
-    // name, so a personal build points at it through COMMA_API_BASE_URL.
+    // name, so a personal build points at it through TILDE_API_BASE_URL.
     // "/" keeps the release default when the variable is unset.
-    COMMA_DEFINED_API_BASE_URL: JSON.stringify(
-      process.env.COMMA_API_BASE_URL?.trim() || "/"
+    TILDE_DEFINED_API_BASE_URL: JSON.stringify(
+      process.env.TILDE_API_BASE_URL?.trim() || "/"
     ),
-    COMMA_DEFINED_POSTHOG_KEY: JSON.stringify(
-      process.env.COMMA_POSTHOG_KEY?.trim() ?? ""
+    TILDE_DEFINED_POSTHOG_KEY: JSON.stringify(
+      process.env.TILDE_POSTHOG_KEY?.trim() ?? ""
     ),
-    COMMA_DEFINED_POSTHOG_HOST: JSON.stringify(
-      process.env.COMMA_POSTHOG_HOST?.trim() ?? ""
+    TILDE_DEFINED_POSTHOG_HOST: JSON.stringify(
+      process.env.TILDE_POSTHOG_HOST?.trim() ?? ""
     ),
   },
   resolve: {
     alias: {
-      "@comma/app/styles.css": resolve("../../packages/app/src/styles.css"),
-      "@comma/app": resolve("../../packages/app/src/index.tsx"),
-      "@comma/layout-inspector": resolve(
+      "@tilde/app/styles.css": resolve("../../packages/app/src/styles.css"),
+      "@tilde/app": resolve("../../packages/app/src/index.tsx"),
+      "@tilde/layout-inspector": resolve(
         "../../packages/layout-inspector/src/index.ts"
       ),
-      "@comma/chat-contract/dynamic-ui-cards": resolve(
+      "@tilde/chat-contract/dynamic-ui-cards": resolve(
         "../../packages/chat-contract/src/dynamic-ui/cardsEntry.ts"
       ),
-      "@comma/chat-contract/mini-app-runtime": resolve(
+      "@tilde/chat-contract/mini-app-runtime": resolve(
         "../../packages/chat-contract/src/mini-app/runtime.ts"
       ),
-      "@comma/chat-contract": resolve("../../packages/chat-contract/src/index.ts"),
-      "@comma/config": resolve("../../packages/config/src/index.ts"),
-      "@comma/core/contract": resolve("../../packages/core/src/contract.ts"),
-      "@comma/core/chat": resolve("../../packages/core/src/chat/public.ts"),
-      "@comma/core/markdown": resolve("../../packages/core/src/markdown/index.ts"),
-      "@comma/core/api-schemas": resolve(
-        "../../packages/core/src/comma/api-schemas.ts"
+      "@tilde/chat-contract": resolve("../../packages/chat-contract/src/index.ts"),
+      "@tilde/config": resolve("../../packages/config/src/index.ts"),
+      "@tilde/core/contract": resolve("../../packages/core/src/contract.ts"),
+      "@tilde/core/chat": resolve("../../packages/core/src/chat/public.ts"),
+      "@tilde/core/markdown": resolve("../../packages/core/src/markdown/index.ts"),
+      "@tilde/core/api-schemas": resolve(
+        "../../packages/core/src/tilde/api-schemas.ts"
       ),
-      "@comma/core-client": resolve("../../packages/core-client/src/index.tsx"),
-      "@comma/i18n/react": resolve("../../packages/i18n/src/react.tsx"),
-      "@comma/i18n": resolve("../../packages/i18n/src/index.ts"),
-      "@comma/native-bridge": resolve("../../packages/native-bridge/src/index.ts"),
-      "@comma/session-contract": resolve(
+      "@tilde/core-client": resolve("../../packages/core-client/src/index.tsx"),
+      "@tilde/i18n/react": resolve("../../packages/i18n/src/react.tsx"),
+      "@tilde/i18n": resolve("../../packages/i18n/src/index.ts"),
+      "@tilde/native-bridge": resolve("../../packages/native-bridge/src/index.ts"),
+      "@tilde/session-contract": resolve(
         "../../packages/session-contract/src/index.ts"
       ),
-      "@comma/ui/styles.css": resolve("../../packages/ui/src/styles.css"),
-      "@comma/ui": resolve("../../packages/ui/src"),
+      "@tilde/ui/styles.css": resolve("../../packages/ui/src/styles.css"),
+      "@tilde/ui": resolve("../../packages/ui/src"),
     },
   },
   plugins: [
     layoutInspectorSourcePlugin({
       root: resolve(import.meta.dirname, "../../.."),
     }),
-    commaI18nVitePlugin(),
-    commaBrandHtmlPlugin({
+    tildeI18nVitePlugin(),
+    tildeBrandHtmlPlugin({
       channel: releaseConfig.flavor,
       productName: releaseConfig.productName,
     }),
-    commaLogoAnimationMarkupPlugin(),
+    tildeLogoAnimationMarkupPlugin(),
     react(),
     tailwindcss(),
     localGroupSelectors(),

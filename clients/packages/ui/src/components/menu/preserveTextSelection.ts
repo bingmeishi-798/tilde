@@ -1,4 +1,4 @@
-export const CONTEXT_SELECTION_HIGHLIGHT = "comma-context-selection";
+export const CONTEXT_SELECTION_HIGHLIGHT = "tilde-context-selection";
 
 /**
  * Marks the element around a painted highlight's ranges: only it and what it
@@ -6,7 +6,7 @@ export const CONTEXT_SELECTION_HIGHLIGHT = "comma-context-selection";
  * for every element a `::highlight()` rule reaches, on every restyle, whether
  * anything is painted or not.
  */
-export const CONTEXT_SELECTION_SCOPE_ATTRIBUTE = "data-comma-context-selection";
+export const CONTEXT_SELECTION_SCOPE_ATTRIBUTE = "data-tilde-context-selection";
 
 // How many painted highlights hold each scope, so overlapping ones share it.
 const scopeHolds = new Map<Element, number>();

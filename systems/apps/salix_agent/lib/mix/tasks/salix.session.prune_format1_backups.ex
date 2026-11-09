@@ -18,7 +18,7 @@ defmodule Mix.Tasks.Salix.Session.PruneFormat1Backups do
   Deployed pods ship an OTP release without Mix — run the same prune there
   through the release entry:
 
-      bin/comma eval 'Comma.Release.prune_salix_format1_backups()'
+      bin/tilde eval 'Tilde.Release.prune_salix_format1_backups()'
   """
 
   use Mix.Task

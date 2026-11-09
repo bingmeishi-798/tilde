@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useEffect, useRef, type FocusEvent } from "react";
 import {
   AirDropIcon,
@@ -105,7 +105,7 @@ const KindIcon = ({
  * its final size from the start, so the card never grows as previews arrive.
  */
 const FileTransferFiles = ({ files }: { files: readonly FileTransferToastFile[] }) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [first] = files;
   if (!first) return null;
 

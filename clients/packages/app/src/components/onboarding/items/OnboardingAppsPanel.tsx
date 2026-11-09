@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { LoaderIcon } from "@comma/ui/components/icons";
-import { PluginArtwork } from "@comma/ui/components/plugins";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { motionDuration } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { LoaderIcon } from "@tilde/ui/components/icons";
+import { PluginArtwork } from "@tilde/ui/components/plugins";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { motionDuration } from "@tilde/ui/tokens";
 import { useLayoutEffect, useState } from "react";
 import { useLeaving } from "../../chat/motion/useLeaving";
 import { PluginBrandArtwork } from "../../plugins/PluginBrandArtwork";
@@ -13,7 +13,7 @@ import type {
   OnboardingPluginRow,
 } from "../useOnboardingPlugins";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 const skeletonRows = 4;
 
@@ -45,7 +45,7 @@ export function OnboardingAppsPanel({
 
   return (
     <>
-      <div className="comma-onboarding-card__content">
+      <div className="tilde-onboarding-card__content">
         <OnboardingAppsList
           fits={fits}
           list={list}
@@ -71,21 +71,21 @@ function OnboardingAppsList({
   onConnect: (pluginId: string) => void;
   onRowHeight: (height: number) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [firstRow, setFirstRow] = useState<HTMLElement | null>(null);
   useRowHeight(firstRow, onRowHeight);
 
   switch (list.status) {
     case "unavailable":
       return (
-        <p className="comma-onboarding-apps__failed" role="alert">
+        <p className="tilde-onboarding-apps__failed" role="alert">
           {messages.onboarding_apps_load_failed()}
         </p>
       );
     case "preparing":
       return (
-        <output className="comma-onboarding-apps__placeholder">
-          <LoaderIcon className="comma-onboarding-spinner animate-spin" />
+        <output className="tilde-onboarding-apps__placeholder">
+          <LoaderIcon className="tilde-onboarding-spinner animate-spin" />
           {list.unreachable
             ? messages.onboarding_workspace_unreachable()
             : messages.onboarding_workspace_preparing()}
@@ -96,13 +96,13 @@ function OnboardingAppsList({
         <output
           aria-busy="true"
           aria-label={messages.common_loading()}
-          className="comma-onboarding-apps__placeholder"
+          className="tilde-onboarding-apps__placeholder"
           data-kind="loading"
         >
           {Array.from({ length: skeletonRows }, (_, index) => (
-            <span className="comma-onboarding-apps__skeleton" key={index}>
-              <span className="comma-onboarding-apps__skeleton-art" />
-              <span className="comma-onboarding-apps__skeleton-lines">
+            <span className="tilde-onboarding-apps__skeleton" key={index}>
+              <span className="tilde-onboarding-apps__skeleton-art" />
+              <span className="tilde-onboarding-apps__skeleton-lines">
                 <span />
                 <span />
               </span>
@@ -113,14 +113,14 @@ function OnboardingAppsList({
     case "ready":
       if (list.rows.length === 0) {
         return (
-          <p className="comma-onboarding-apps__failed">
+          <p className="tilde-onboarding-apps__failed">
             {messages.onboarding_apps_none()}
           </p>
         );
       }
       return (
         <ScrollArea
-          className="comma-onboarding-apps"
+          className="tilde-onboarding-apps"
           data-fits={fits || undefined}
           edgeEffect="mask"
           orientation="vertical"
@@ -130,10 +130,10 @@ function OnboardingAppsList({
         >
           <ul
             aria-label={messages.onboarding_apps_list()}
-            className="comma-onboarding-apps__list"
+            className="tilde-onboarding-apps__list"
           >
             {list.rows.map((row, index) => (
-              <li className="comma-onboarding-apps__item" key={row.id}>
+              <li className="tilde-onboarding-apps__item" key={row.id}>
                 <OnboardingAppRow
                   messages={messages}
                   onConnect={onConnect}
@@ -150,7 +150,7 @@ function OnboardingAppsList({
 
 /**
  * One app, in the plugin list's row geometry: its logo, its name over what it
- * lets Comma work with, and its action; while its sign-in is open, a line
+ * lets Tilde work with, and its action; while its sign-in is open, a line
  * under it says where to finish.
  */
 function OnboardingAppRow({
@@ -169,13 +169,13 @@ function OnboardingAppRow({
   const closing = useLeaving(connecting, motionDuration.stateChange) === true;
   return (
     <>
-      <article className="comma-onboarding-app" data-plugin-id={row.id} ref={rowRef}>
+      <article className="tilde-onboarding-app" data-plugin-id={row.id} ref={rowRef}>
         <PluginArtwork
           icon={<PluginBrandArtwork brand={row.brand} name={row.name} />}
         />
-        <span className="comma-onboarding-app__text">
-          <span className="comma-onboarding-app__name">{row.name}</span>
-          <span className="comma-onboarding-app__summary">
+        <span className="tilde-onboarding-app__text">
+          <span className="tilde-onboarding-app__name">{row.name}</span>
+          <span className="tilde-onboarding-app__summary">
             {appSummary(row, messages)}
           </span>
         </span>
@@ -193,7 +193,7 @@ function OnboardingAppRow({
       {connecting || closing ? (
         <div
           aria-hidden={!connecting || undefined}
-          className="comma-onboarding-app__hint"
+          className="tilde-onboarding-app__hint"
           data-open={connecting || undefined}
         >
           <div>
@@ -224,7 +224,7 @@ function useRowHeight(row: HTMLElement | null, onRowHeight: (height: number) => 
 }
 
 /**
- * What an app lets Comma work with, in plain words and the reader's language,
+ * What an app lets Tilde work with, in plain words and the reader's language,
  * for the integrations most people connect first; any other shows the
  * catalog's own summary.
  */

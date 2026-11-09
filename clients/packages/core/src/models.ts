@@ -13,7 +13,7 @@
 // Bounds: one read in flight per page shown (three requests; a `models.refresh` asked while it runs waits for it); one
 // save in flight per profile, per Agent, per workspace's Task model, Task place and reply style; one device-code
 // request per sign-in waited on, at most every 5 s; at most 16 sign-ins remembered.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Deferred, Effect, Option, Result, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -33,7 +33,7 @@ import {
   taskModelSelectionSchema,
   taskPlaceSchema,
   taskPlaceSelectionSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   AgentModels,
   AgentSelection,
@@ -51,17 +51,17 @@ import { type Ctx, Live } from "./ctx.ts";
 import { DEVICE_SIGN_IN, modelsView } from "./model-view.ts";
 import type { Workspaces } from "./workspaces.ts";
 
-const CATALOG = "/v1/comma/model-catalog";
+const CATALOG = "/v1/tilde/model-catalog";
 const profilesPath = (ws: string) =>
-  route`/v1/comma/workspaces/${ws}/subscription-accounts`;
+  route`/v1/tilde/workspaces/${ws}/subscription-accounts`;
 const profilePath = (ws: string, id: string) =>
   `${profilesPath(ws)}/${encodeURIComponent(id)}`;
-const agentModelsPath = (ws: string) => route`/v1/comma/workspaces/${ws}/agent-models`;
+const agentModelsPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/agent-models`;
 const agentPath = (ws: string, id: string) =>
-  route`/v1/comma/workspaces/${ws}/agents/${id}`;
-const taskModelPath = (ws: string) => route`/v1/comma/workspaces/${ws}/task-model`;
-const taskPlacePath = (ws: string) => route`/v1/comma/workspaces/${ws}/task-place`;
-const replyStylePath = (ws: string) => route`/v1/comma/workspaces/${ws}/reply-style`;
+  route`/v1/tilde/workspaces/${ws}/agents/${id}`;
+const taskModelPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/task-model`;
+const taskPlacePath = (ws: string) => route`/v1/tilde/workspaces/${ws}/task-place`;
+const replyStylePath = (ws: string) => route`/v1/tilde/workspaces/${ws}/reply-style`;
 const signInPath = (ws: string) => `${profilesPath(ws)}/oauth`;
 const resetKey = (ws: string, id: string, version: string) =>
   `modelsReset:${ws}:${id}:${version}`;
@@ -833,7 +833,7 @@ export class Models {
       if (input.discover) {
         const found = yield* this.#send(
           "POST",
-          route`/v1/comma/workspaces/${workspace}/model-discovery`,
+          route`/v1/tilde/workspaces/${workspace}/model-discovery`,
           discoveredModelsSchema,
           {
             base_url: input.baseUrl,

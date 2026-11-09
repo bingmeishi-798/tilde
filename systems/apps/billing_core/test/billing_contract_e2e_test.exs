@@ -67,17 +67,17 @@ defmodule BillingContractE2ETest do
   end
 
   @tag :byok
-  test "Comma tenant credentials preserve usage without model admission or ledger charges" do
+  test "Tilde tenant credentials preserve usage without model admission or ledger charges" do
     state =
       State.new(
         pricing_catalog: [price(:llm, :input, "openai", "gpt-x", 2)],
-        grants: [grant("comma_ba", 100)]
+        grants: [grant("tilde_ba", 100)]
       )
 
     fact = %{
       state: state,
       typed_sink: TypedSinkFake,
-      billing_context: owner("comma", "comma_ba", "agent_round"),
+      billing_context: owner("tilde", "tilde_ba", "agent_round"),
       source_key: "byok:1",
       provider: "openai",
       model: "gpt-x",
@@ -95,7 +95,7 @@ defmodule BillingContractE2ETest do
          %{
            "charge_status" => "not_billable",
            "prompt_tokens" => 10,
-           "billing_account_id" => "comma_ba"
+           "billing_account_id" => "tilde_ba"
          }
        ]}
     )
@@ -108,34 +108,34 @@ defmodule BillingContractE2ETest do
              })
 
     assert charge.charged_credits == 20
-    assert remaining(charged_state.grants, "comma_ba") == 80
+    assert remaining(charged_state.grants, "tilde_ba") == 80
 
     assert {:ok, bridge_charge, _} =
              deliver_llm(%{
                fact
-               | billing_context: owner("bridge", "comma_ba", "agent_round"),
+               | billing_context: owner("bridge", "tilde_ba", "agent_round"),
                  source_key: "bridge-private:1"
              })
 
     assert bridge_charge.charged_credits == 20
   end
 
-  test "Comma and Bridge LLM metering writes typed rows then decrements ledger" do
+  test "Tilde and Bridge LLM metering writes typed rows then decrements ledger" do
     state =
       State.new(
         pricing_catalog: [price(:llm, :input, "openai", "gpt-x", 2)],
-        grants: [grant("comma_ba", 100), grant("bridge_ba", 100)]
+        grants: [grant("tilde_ba", 100), grant("bridge_ba", 100)]
       )
 
-    {comma_charge, state} =
-      meter_llm(state, owner("comma", "comma_ba", "conversation_send"), "comma:llm:1")
+    {tilde_charge, state} =
+      meter_llm(state, owner("tilde", "tilde_ba", "conversation_send"), "tilde:llm:1")
 
     {bridge_charge, state} =
       meter_llm(state, owner("bridge", "bridge_ba", "direct_deliver"), "bridge:llm:1")
 
-    assert comma_charge.charged_credits == 20
+    assert tilde_charge.charged_credits == 20
     assert bridge_charge.charged_credits == 20
-    assert remaining(state.grants, "comma_ba") == 80
+    assert remaining(state.grants, "tilde_ba") == 80
     assert remaining(state.grants, "bridge_ba") == 80
 
     settle_receive(
@@ -143,9 +143,9 @@ defmodule BillingContractE2ETest do
        [
          %{
            "source" => "salix_agent.llm",
-           "source_key" => "comma:llm:1",
+           "source_key" => "tilde:llm:1",
            "entrypoint" => "conversation_send",
-           "billing_account_id" => "comma_ba",
+           "billing_account_id" => "tilde_ba",
            "prompt_tokens" => 10
          }
        ]}

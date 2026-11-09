@@ -1,4 +1,4 @@
-// What a UI may use of chat (`@comma/core/chat`): the message shapes the core sends and the pure helpers that word
+// What a UI may use of chat (`@tilde/core/chat`): the message shapes the core sends and the pure helpers that word
 // and lay them out. Effect-free, and no requests: the conversation itself is the core's (its `chat` topics and calls).
 export * from "./model/protocol";
 export * from "./model/userMessageText";
@@ -23,4 +23,4 @@ export {
   toConversationProjection,
 } from "./model/conversationChannel";
 export type * from "./model/conversationChannel";
-export type { CommaLocalFileRef } from "./api";
+export type { TildeLocalFileRef } from "./api";

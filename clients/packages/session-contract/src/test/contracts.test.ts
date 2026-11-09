@@ -36,7 +36,7 @@ const signedInSnapshot = {
   },
   revision: 8,
   session: {
-    audience: "https://api.comma.example",
+    audience: "https://api.tilde.example",
     expiresAtEpochSeconds: 1_800_000_000,
     sessionId: "session-1",
   },
@@ -48,7 +48,7 @@ describe("SessionLifecycle contract", () => {
       signedInSnapshot
     );
     expect(sessionProductLease(signedInSnapshot)).toEqual({
-      audience: "https://api.comma.example",
+      audience: "https://api.tilde.example",
       authorityInstanceId: "authority-1",
       generation: 4,
       sessionId: "session-1",
@@ -246,7 +246,7 @@ describe("SessionLifecycle contract", () => {
     } as const;
     const presence = {
       authorityInstanceId: "authority-1",
-      expectedAudience: "https://api.comma.example",
+      expectedAudience: "https://api.tilde.example",
       expectedSessionId: "session-1",
       generation: 4,
     } as const;

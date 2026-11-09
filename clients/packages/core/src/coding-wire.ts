@@ -1,9 +1,9 @@
-// How the Comma API writes a coding Session's pull request and token use: in the answers of the coding calls
-// (coding.ts), and in what a coding Task's run keeps of them (`facts`, comma/api-schemas.ts).
+// How the Tilde API writes a coding Session's pull request and token use: in the answers of the coding calls
+// (coding.ts), and in what a coding Task's run keeps of them (`facts`, tilde/api-schemas.ts).
 import { z } from "zod";
 import type { CodingPullRequest } from "./contract.ts";
 
-/** The branch's pull request as Comma reads it from GitHub. */
+/** The branch's pull request as Tilde reads it from GitHub. */
 export const pullRequestSchema = z.object({
   url: z.string(),
   number: z.number().nullish(),

@@ -17,7 +17,7 @@
 #   conversationChannel, ended-test-timers: node tests read the machine's
 #   clock (Date): the node project has no test clock yet.
 # textReveal, ConversationThread.multimodal, Plugins: names from the
-#   application's own module counters (comma-text-reveal-N, plugin-flight-N)
+#   application's own module counters (tilde-text-reveal-N, plugin-flight-N)
 #   count what earlier tests of the file made.
 # RecommendationRail: a link an earlier test hovered is previewed when it
 #   renders, not when it is hovered, so the preview's time differs.

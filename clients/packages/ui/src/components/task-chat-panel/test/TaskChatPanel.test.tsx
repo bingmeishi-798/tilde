@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { TaskChatPanel } from "../TaskChatPanel";
 

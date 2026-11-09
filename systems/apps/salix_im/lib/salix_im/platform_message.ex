@@ -135,7 +135,7 @@ defmodule SalixIM.PlatformMessage do
   # shows the reply, so only the conversation held in that chat is presented
   # again. Other sources of the same activation do not count.
   defp personal_copy?(%{
-         "managed_by" => "comma_product",
+         "managed_by" => "tilde_product",
          "provider" => provider,
          "connect_id" => connect_id
        })

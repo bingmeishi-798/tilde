@@ -2,10 +2,10 @@ defmodule Salix.Bindings.LocalDrive do
   @moduledoc """
   `SalixAgent.Drive` over this instance's own object store.
 
-  A personal Comma deployment has no Synchronicity control plane, so the
+  A personal Tilde deployment has no Synchronicity control plane, so the
   workspace Drive would otherwise answer `409 drive_unavailable`. This binding
   gives it a plain S3/MinIO home instead: every group's Drive is the
-  `comma-drive/<group_id>/` prefix of the bucket `salix_store` already uses.
+  `tilde-drive/<group_id>/` prefix of the bucket `salix_store` already uses.
 
   The object store has no directories, so a directory exists while any object
   lives under `<path>/`. Listing one level uses the S3 delimiter, which makes a
@@ -22,7 +22,7 @@ defmodule Salix.Bindings.LocalDrive do
 
   alias SalixStore.S3
 
-  @root "comma-drive"
+  @root "tilde-drive"
   @page_size 1_000
   @max_path_bytes 4_096
 
@@ -30,6 +30,25 @@ defmodule Salix.Bindings.LocalDrive do
   def list(group_id, path) do
     with {:ok, path} <- normalize(group_id, path) do
       collect(group_id, list_prefix(group_id, path), group_prefix(group_id), nil, %{})
+    end
+  end
+
+  @impl true
+  def list_page(group_id, cursor) do
+    with :ok <- group_id(group_id) do
+      prefix = group_prefix(group_id)
+      opts = [max_keys: @page_size] ++ if(cursor, do: [continuation_token: cursor], else: [])
+
+      with {:ok, %{objects: objects, next: next}} <- S3.list(prefix, opts) do
+        entries =
+          objects
+          |> Enum.filter(&String.starts_with?(&1.key, prefix))
+          |> Enum.reduce(%{}, &put_object(&1, prefix, &2))
+          |> Map.values()
+          |> Enum.sort_by(& &1.path)
+
+        {:ok, entries, next}
+      end
     end
   end
 

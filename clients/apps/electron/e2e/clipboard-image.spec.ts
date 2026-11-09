@@ -15,7 +15,7 @@ test(
         character.charCodeAt(0)
       );
       const scope = window as unknown as {
-        commaNative?: {
+        tildeNative?: {
           clipboard?: {
             writeImage?: (input: {
               pngImage: Uint8Array;
@@ -39,7 +39,7 @@ test(
       }
 
       return {
-        bridge: await scope.commaNative?.clipboard?.writeImage?.({ pngImage }),
+        bridge: await scope.tildeNative?.clipboard?.writeImage?.({ pngImage }),
         webClipboardError,
       };
     }, redSquarePng);

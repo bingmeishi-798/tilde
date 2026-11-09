@@ -1166,7 +1166,7 @@ defmodule SalixAgent.LiveLlmE2eTest do
       request_id = "live-visible-once:#{suffix}:#{agent_id}"
 
       prompt = """
-      You are #{name}, one participant in an internal Comma conversation.
+      You are #{name}, one participant in an internal Tilde conversation.
 
       When a user directly asks both agents to each say one sentence, send exactly
       one visible message by calling `call` with:
@@ -1605,7 +1605,7 @@ defmodule SalixAgent.LiveLlmE2eTest do
       )
 
     assert {:ok, bytes} = SalixAgent.AgentWorkspace.read(worker, task_ui["path"])
-    if path = System.get_env("COMMA_UI_EVAL_OUTPUT"), do: File.write!(path, bytes)
+    if path = System.get_env("TILDE_UI_EVAL_OUTPUT"), do: File.write!(path, bytes)
 
     home_ui =
       try do
@@ -1634,7 +1634,7 @@ defmodule SalixAgent.LiveLlmE2eTest do
     assert {:ok, payload} = SalixAgent.Tools.DynamicUI.validate(Jason.decode!(bytes))
     File.write!(Path.join(tmp_dir, "weather-ui.json"), Jason.encode!(payload))
 
-    if path = System.get_env("COMMA_UI_EVAL_OUTPUT"),
+    if path = System.get_env("TILDE_UI_EVAL_OUTPUT"),
       do: File.write!(path, Jason.encode!(payload))
 
     IO.puts("UI_RESULT_EVAL home_card_ms=#{System.monotonic_time(:millisecond) - started}")
@@ -1906,7 +1906,7 @@ defmodule SalixAgent.LiveLlmE2eTest do
       {:missing_input, "帮我审查下面这段代码，但代码还没有贴出。如果需要代码，请在追问中原样包含 NEED_CODE_#{suffix}。",
        "NEED_CODE_#{suffix}"},
       {:missing_connection,
-       "我还没有把 Slack 连接到 Comma。先问我想连接哪个工作区，我回复后再继续。追问中原样包含 NEED_WORKSPACE_#{suffix}。",
+       "我还没有把 Slack 连接到 Tilde。先问我想连接哪个工作区，我回复后再继续。追问中原样包含 NEED_WORKSPACE_#{suffix}。",
        "NEED_WORKSPACE_#{suffix}"}
     ]
 

@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 
 /** Only known tool contracts get action names; unknown tools keep their identity. */
 export function useSessionToolLabel() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return useMemo(() => {
     const labels: Record<string, string> = {
       read: m.session_action_read(),

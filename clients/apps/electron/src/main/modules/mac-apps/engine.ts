@@ -136,7 +136,7 @@ export class MacAppsEngine {
     const result = (await this.#send("initialize", {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: {},
-      clientInfo: { name: "comma-main", version: "1" },
+      clientInfo: { name: "tilde-main", version: "1" },
     })) as InitializeResult;
     this.#write({ jsonrpc: "2.0", method: "notifications/initialized" });
     return result;

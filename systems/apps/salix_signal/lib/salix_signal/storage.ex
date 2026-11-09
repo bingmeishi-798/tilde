@@ -39,7 +39,7 @@ defmodule SalixSignal.Storage do
   `@inbound_retention_days` days (longer than the service's queue retention,
   CRS-07 §5.3, so a redelivery is still recognized) that the handler has
   seen, sent content older than `@sent_retention_days` days (CRS-07 open
-  question 3; Comma's value), and received sender keys unused for
+  question 3; Tilde's value), and received sender keys unused for
   `@sender_key_retention_days` days (a later message from such a key fails
   and gets a retry request, CRS-09c section 7).
   """

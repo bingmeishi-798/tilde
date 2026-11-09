@@ -5,7 +5,7 @@ import type {
   ChatLeasedSetTaskRunInput,
   ChatLeasedSetTaskStatusInput,
   ChatLeasedTarget,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { Effect } from "effect";
 import type { QuestionAnswer } from "../model/conversationChannel";
 import type { ChatEntries } from "./entries/ChatEntries";

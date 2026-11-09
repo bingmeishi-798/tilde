@@ -10,9 +10,9 @@ import {
 const toasterToastOptions: NonNullable<ToasterProps["toastOptions"]> = {
   classNames: {
     // The `!` resets keep sonner's own card chrome off; `Toast` owns padding,
-    // background, border and shadow. The `comma-` class is also what lifts our
+    // background, border and shadow. The `tilde-` class is also what lifts our
     // motion overrides above sonner's unlayered stylesheet.
-    toast: "comma-sonner-toast w-full !p-0 !bg-transparent !border-0 !shadow-none",
+    toast: "tilde-sonner-toast w-full !p-0 !bg-transparent !border-0 !shadow-none",
     title: "w-full",
   },
 };
@@ -34,7 +34,7 @@ const toasterOffset = {
   top: toastLayout.viewportInset,
 } as const;
 
-export type CommaToasterProps = Omit<ToasterProps, "toastOptions"> & {
+export type TildeToasterProps = Omit<ToasterProps, "toastOptions"> & {
   toastOptions?: ToasterProps["toastOptions"];
 };
 
@@ -61,7 +61,7 @@ export const Toaster = ({
   style,
   toastOptions,
   ...props
-}: CommaToasterProps) => {
+}: TildeToasterProps) => {
   // The obstruction width lands on this host as an inline custom property and
   // reaches sonner's stack by inheritance; see `toastObstruction`.
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -74,7 +74,7 @@ export const Toaster = ({
   return (
     <div data-react-aria-top-layer="true" data-slot="toast-host" ref={hostRef}>
       <SonnerToaster
-        className={cx("comma-sonner-toaster [-webkit-app-region:no-drag]", className)}
+        className={cx("tilde-sonner-toaster [-webkit-app-region:no-drag]", className)}
         position={position}
         gap={gap}
         visibleToasts={visibleToasts}

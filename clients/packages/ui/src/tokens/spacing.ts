@@ -1,5 +1,5 @@
 /**
- * Spacing, width and container tokens (px) — Comma Design System.
+ * Spacing, width and container tokens (px) — Tilde Design System.
  * Source: Figma "Spacing, radius & grids" page (node 5245:372829).
  */
 export const spacing = {

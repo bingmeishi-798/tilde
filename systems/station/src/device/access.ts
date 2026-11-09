@@ -3,7 +3,7 @@
 // kept once, in config.json: `tools.access`, with `tools.computer: true` once it is the computer's value. Before that
 // the value is the device tools' alone (a station from before), and the first device connector that starts gives the
 // computer its value: what that connector was configured with (the desktop app's choice, or a standalone device's
-// device-access.json), read or full. `tools.owner` is the Comma user the device connection belongs to: only that user
+// device-access.json), read or full. `tools.owner` is the Tilde user the device connection belongs to: only that user
 // sets the value through the admin API (api/routes/tools.ts) once it is known.
 import type { ConfigFile } from "../ops/config.ts";
 
@@ -24,7 +24,7 @@ export type AccessStore = {
   set(next: Access): void;
   /// Hears the value change; gives the function that stops it.
   listen(changed: () => void): () => void;
-  /// The Comma user the device connection belongs to, as Salix says it at each connection.
+  /// The Tilde user the device connection belongs to, as Salix says it at each connection.
   owner?(userId: string): void;
 };
 

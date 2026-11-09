@@ -1,7 +1,7 @@
-import type { SignalValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import type { SignalValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { jsonResponse, WebSettings } from "./settingsHarness";
@@ -9,7 +9,7 @@ import { jsonResponse, WebSettings } from "./settingsHarness";
 const workspaceId = "wsp_signal";
 const platform = "+15550100001";
 const own = "+15550100002";
-const command = "comma connect ABCD-EFGH";
+const command = "tilde connect ABCD-EFGH";
 
 beforeEach(() => {
   installNativeBridgeMock({ platform: "web" });
@@ -165,7 +165,7 @@ it("shows a new code once, the unused code, the new chat, and disconnects a chat
 
   // The workspace number is shown; changing it is not offered.
   expect(setting("signal.number")).toHaveTextContent(
-    `Uses the Comma number ${platform}.`
+    `Uses the Tilde number ${platform}.`
   );
   expect(within(setting("signal.number")!).queryByRole("button")).toBeNull();
 });

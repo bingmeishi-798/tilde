@@ -1,7 +1,7 @@
 // Admin test harness: a view model made against fake services, rendered in the Admin runtime. Fake API methods return
 // Effects (`ok`, `refuse`, or a `pending` reply the test settles when it chooses). Time is a TestClock the test moves
 // (`advance`); `settle` lets what is ready run, without waiting on real time.
-import { act, render as renderDom, screen, within } from "@comma/test-utils/render";
+import { act, render as renderDom, screen, within } from "@tilde/test-utils/render";
 import type userEvent from "@testing-library/user-event";
 import {
   Deferred,

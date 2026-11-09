@@ -1,6 +1,6 @@
-import type { BrowserSidebarInspectResult } from "@comma/native-bridge";
+import type { BrowserSidebarInspectResult } from "@tilde/native-bridge";
 import { describe, expect, it } from "vitest";
-import { stripBrowserElementInspectionContext } from "@comma/core/chat";
+import { stripBrowserElementInspectionContext } from "@tilde/core/chat";
 import {
   browserElementInspectionFiles,
   buildBrowserElementInspectionMessage,

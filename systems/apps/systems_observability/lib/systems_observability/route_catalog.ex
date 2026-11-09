@@ -2,19 +2,19 @@ defmodule SystemsObservability.RouteCatalog do
   @moduledoc "Maps an endpoint and matched route/path to a bounded operational family."
 
   @routes %{
-    "comma_product_api" => MapSet.new(~w(
+    "tilde_product_api" => MapSet.new(~w(
       /health
       /stations/*
-      /v1/comma/stations/*
-      /v1/comma/admin/*
-      /v1/comma/auth/*
-      /v1/comma/billing/*
-      /v1/comma/groups/*
-      /v1/comma/integrations/*
-      /v1/comma/me/*
-      /v1/comma/public/*
-      /v1/comma/workspaces
-      /v1/comma/workspaces/*
+      /v1/tilde/stations/*
+      /v1/tilde/admin/*
+      /v1/tilde/auth/*
+      /v1/tilde/billing/*
+      /v1/tilde/groups/*
+      /v1/tilde/integrations/*
+      /v1/tilde/me/*
+      /v1/tilde/public/*
+      /v1/tilde/workspaces
+      /v1/tilde/workspaces/*
     )),
     "salix_api" => MapSet.new(~w(
       /health
@@ -43,7 +43,7 @@ defmodule SystemsObservability.RouteCatalog do
   end
 
   def classify(endpoint, path)
-      when endpoint in ["comma_product_api", "salix_api"] and is_binary(path) do
+      when endpoint in ["tilde_product_api", "salix_api"] and is_binary(path) do
     route = route_group(path)
     if MapSet.member?(@routes[endpoint], route), do: route, else: "unmatched"
   end
@@ -59,11 +59,11 @@ defmodule SystemsObservability.RouteCatalog do
   defp route_group("/stations/" <> _rest), do: "/stations/*"
   defp route_group("/site/" <> _rest), do: "/site/:id/*"
 
-  # The Comma API is one namespace; its families are one level below it.
-  defp route_group("/v1/comma/" <> rest) do
+  # The Tilde API is one namespace; its families are one level below it.
+  defp route_group("/v1/tilde/" <> rest) do
     case String.split(rest, "/", parts: 2) do
-      [first] -> "/v1/comma/#{first}"
-      [first, _rest] -> "/v1/comma/#{first}/*"
+      [first] -> "/v1/tilde/#{first}"
+      [first, _rest] -> "/v1/tilde/#{first}/*"
     end
   end
 

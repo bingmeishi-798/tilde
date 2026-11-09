@@ -1,5 +1,5 @@
 import { type RefObject } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   ChatPanelImageFilmstrip,
   type ChatPanelImageFilmstripImage,
@@ -37,7 +37,7 @@ export const AiInputImagePreview = ({
   onOpenChange,
   returnFocusRef,
 }: AiInputImagePreviewProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <ChatPanelMediaPreview

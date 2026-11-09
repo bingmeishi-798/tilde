@@ -5,12 +5,12 @@ This macOS-only Node-API addon gives Electron Main the parts of
 authorization status, asks the user for permission and waits for the answer, and
 sets the app icon badge.
 
-It must run inside Comma's own process. macOS tracks notification authorization
+It must run inside Tilde's own process. macOS tracks notification authorization
 per bundle, so a spawned helper can only report its own status.
 
 Electron shows a banner without waiting for the authorization answer. While the
 status is `notDetermined`, the first banner races the system prompt and macOS
-refuses it. Comma therefore requests authorization before its first banner and
+refuses it. Tilde therefore requests authorization before its first banner and
 shows it only after the OS says yes (`message-notifications-platform.ts`).
 
 ## Main-process API
@@ -51,6 +51,6 @@ prompt earlier through `appPreferences.requestNotificationAuthorization`.
 
 `pnpm build:native` builds it with the rest of the native tree.
 `pnpm build:native:notification-authorization` rebuilds only this addon. The
-binary goes to `dist/native/macos/comma-notification-authorization.node`.
+binary goes to `dist/native/macos/tilde-notification-authorization.node`.
 Forge packages it outside ASAR through the existing `dist/native` extra
 resource.

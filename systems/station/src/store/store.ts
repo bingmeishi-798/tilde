@@ -1737,7 +1737,7 @@ export class Store {
   }
 
   /// A Task's status (the section's head says how), from its chat, its mark and its sessions' latest turns (the
-  /// chat_state of `comma tools`' status).
+  /// chat_state of `tilde tools`' status).
   #deriveTaskStatus(id: number, archived: boolean, marked: string | null, sessions: string[]): TaskStatus {
     if (archived) return "archived";
     if (marked === "done" || marked === "cancelled") return marked;

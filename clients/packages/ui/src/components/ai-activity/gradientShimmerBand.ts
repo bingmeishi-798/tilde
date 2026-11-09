@@ -1,6 +1,6 @@
 /**
  * Product shimmer tuned from the public interaction controls demonstrated by
- * https://github.com/BIAsia/gradient-shimmer. This is a Comma-owned
+ * https://github.com/BIAsia/gradient-shimmer. This is a Tilde-owned
  * implementation: real DOM text, a measured finite band, and one WAAPI sweep
  * followed by an explicit idle interval.
  */

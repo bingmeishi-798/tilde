@@ -1,4 +1,4 @@
-export const layoutInspectorSourceAttribute = "data-comma-source";
+export const layoutInspectorSourceAttribute = "data-tilde-source";
 
 export type LayoutSourceLocation = {
   column: number;

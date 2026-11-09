@@ -1,14 +1,14 @@
-import type { ChatViewValue } from "@comma/core/contract";
+import type { ChatViewValue } from "@tilde/core/contract";
 import {
   draftUploadPreviewRef,
   idleConversationChannelState,
   type ChatMessage,
   type ConversationChannelState,
   type DraftAttachment,
-} from "@comma/core/chat";
-import { getNativeBridge } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+} from "@tilde/core/chat";
+import { getNativeBridge } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { describe, expect, it, vi } from "vitest";
 import { testProductLease } from "../../../../test/productInboxProjectionHarness";
 import { CoreConversationChannel } from "../CoreConversationChannel";

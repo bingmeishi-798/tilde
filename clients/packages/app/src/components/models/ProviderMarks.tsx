@@ -1,12 +1,12 @@
 import { Button as AriaButton } from "react-aria-components";
-import { useCommaMessages } from "@comma/i18n/react";
-import { ModelIcon, hasModelIcon } from "@comma/ui/components/model-icons/ModelIcon";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ModelIcon, hasModelIcon } from "@tilde/ui/components/model-icons/ModelIcon";
 import {
   ModelVendorIcon,
   hasModelVendorLogo,
-} from "@comma/ui/components/model-icons/ModelVendorIcon";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import type { QuotaMeter } from "@comma/core-client";
+} from "@tilde/ui/components/model-icons/ModelVendorIcon";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import type { QuotaMeter } from "@tilde/core-client";
 
 /** A provider's logo, or its initial where no logo exists yet. */
 export function ProviderMark({ brand, name }: { brand: string; name: string }) {
@@ -31,7 +31,7 @@ const resetTime = new Intl.DateTimeFormat(undefined, {
 
 /** What is left of each plan window, with its reset time on hover. */
 export function QuotaMeters({ meters }: { meters: readonly QuotaMeter[] }) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   return (
     <span className="flex items-center gap-md">
       {meters.map((meter) => {

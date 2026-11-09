@@ -1,9 +1,9 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useState } from "react";
-import { Button } from "@comma/ui/components/Button";
-import { GlobeIcon } from "@comma/ui/components/icons";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import type { SessionBrowserBinding as BrowserBinding } from "@comma/core/contract";
+import { Button } from "@tilde/ui/components/Button";
+import { GlobeIcon } from "@tilde/ui/components/icons";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import type { SessionBrowserBinding as BrowserBinding } from "@tilde/core/contract";
 import {
   browserErrorText,
   browserStatusText,
@@ -21,7 +21,7 @@ export function AgentBrowserTrigger({
   panelId: string;
   onToggle: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <Button
       hierarchy="tertiary-gray"
@@ -49,7 +49,7 @@ export function AgentBrowserPanel({
   binding: BrowserBinding;
   onRefresh: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const session = useBrowserSession(workspaceId, binding, onRefresh);
   const [text, setText] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);

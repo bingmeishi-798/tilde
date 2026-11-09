@@ -198,7 +198,7 @@ defmodule BillingStripe.TestAPI do
        recurring: params[:recurring],
        nickname: params[:nickname],
        product: params[:product],
-       metadata: Map.put_new(params[:metadata] || %{}, :comma_purchasable, "true")
+       metadata: Map.put_new(params[:metadata] || %{}, :tilde_purchasable, "true")
      }}
   end
 

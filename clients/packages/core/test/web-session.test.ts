@@ -6,8 +6,8 @@ import {
   sessionOperationErrorSchemaFor,
   type SessionLifecycleSnapshot,
   type TerminalSessionSnapshot,
-} from "@comma/session-contract";
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+} from "@tilde/session-contract";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import type { SessionValue } from "../src/contract.ts";
@@ -22,7 +22,7 @@ import {
   guestImportMarkerKey,
 } from "../src/session/web-record.ts";
 import {
-  FakeCommaApi,
+  FakeTildeApi,
   FakeHints,
   FakeHost,
   FakeLocks,
@@ -38,7 +38,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const ORIGIN = "https://api.comma.test";
+const ORIGIN = "https://api.tilde.test";
 const LOCK = webSessionLockName(ORIGIN);
 const CHANNEL = webSessionChannelName(ORIGIN);
 const MARKER = guestImportMarkerKey(ORIGIN);
@@ -63,7 +63,7 @@ const guestSession: Projection = {
   expires_at: 2_000_000_050,
   session_id: "33333333-3333-4333-8333-333333333333",
   user: {
-    email: "g-0123abcd@guest.comma.invalid",
+    email: "g-0123abcd@guest.tilde.invalid",
     id: "guest-user",
     kind: "guest",
     name: "Guest",
@@ -101,11 +101,11 @@ class CookieServer {
   productStatus: 200 | 401 | 409 = 200;
 
   constructor(
-    readonly api: FakeCommaApi,
+    readonly api: FakeTildeApi,
     initial: Projection | undefined
   ) {
     this.session = initial;
-    api.on("GET", "/v1/comma/auth/session", (request: SeenRequest) => {
+    api.on("GET", "/v1/tilde/auth/session", (request: SeenRequest) => {
       const status = this.probeStatuses.shift() ?? this.defaultProbeStatus;
       if (status) return json(status, { error: "session_probe_unavailable" });
       if (!this.session) return json(401, { error: "unauthorized" });
@@ -116,31 +116,31 @@ class CookieServer {
         return json(200, this.session);
       return json(409, { error: "session_changed" });
     });
-    api.on("POST", "/v1/comma/auth/email/login", {
+    api.on("POST", "/v1/tilde/auth/email/login", {
       challenge_id: "challenge-1",
       code: "123456",
     });
-    api.on("POST", "/v1/comma/auth/email/verify", () => {
+    api.on("POST", "/v1/tilde/auth/email/verify", () => {
       this.session = this.verifySession;
       return json(200, this.verifySession);
     });
-    api.on("POST", "/v1/comma/auth/google/attempt", {
+    api.on("POST", "/v1/tilde/auth/google/attempt", {
       attempt_id: "google-attempt-1",
       client_id: "google-client-id",
       nonce: "google-nonce",
       platform: "web",
     });
-    api.on("POST", "/v1/comma/auth/google", () => {
+    api.on("POST", "/v1/tilde/auth/google", () => {
       if (this.googleStatus === 401)
         return json(401, { error: "invalid_google_credential" });
       this.session = this.verifySession;
       return json(200, this.verifySession);
     });
-    api.on("GET", "/v1/comma/auth/guest", (request: SeenRequest) => {
+    api.on("GET", "/v1/tilde/auth/guest", (request: SeenRequest) => {
       // The server refuses a web request without the signed-out Cookie transport headers before the route.
       if (
-        header(request, "x-comma-session-transport") !== "cookie" ||
-        header(request, "x-comma-session-lifecycle-version") !== "1" ||
+        header(request, "x-tilde-session-transport") !== "cookie" ||
+        header(request, "x-tilde-session-lifecycle-version") !== "1" ||
         request.expected !== "none"
       )
         return json(400, { error: "invalid_session_transport" });
@@ -154,7 +154,7 @@ class CookieServer {
         },
       });
     });
-    api.on("POST", "/v1/comma/auth/guest", (request: SeenRequest) => {
+    api.on("POST", "/v1/tilde/auth/guest", (request: SeenRequest) => {
       if (!solvesGuestChallenge(request.body) || this.guestPowRejections > 0) {
         this.guestPowRejections = Math.max(0, this.guestPowRejections - 1);
         return json(400, { error: "guest_pow_invalid" });
@@ -162,17 +162,17 @@ class CookieServer {
       this.session = guestSession;
       return json(200, guestSession);
     });
-    api.on("POST", "/v1/comma/auth/guest/handoff", () => {
+    api.on("POST", "/v1/tilde/auth/guest/handoff", () => {
       this.session = undefined;
       this.guestClaim = true;
       return json(200, { expires_at: 2_000_000_000 });
     });
-    api.on("POST", "/v1/comma/guest-imports", () => {
+    api.on("POST", "/v1/tilde/guest-imports", () => {
       if (!this.guestClaim) return json(404, { error: "guest_claim_invalid" });
       this.guestClaim = false;
       return json(202, { import_id: "import-1", status: "pending" });
     });
-    api.on("POST", "/v1/comma/auth/logout", () => {
+    api.on("POST", "/v1/tilde/auth/logout", () => {
       this.session = undefined;
       return json(200, { signed_out: true });
     });
@@ -189,7 +189,7 @@ class CookieServer {
 
 type Shared = {
   randomFrom?: number;
-  api?: FakeCommaApi;
+  api?: FakeTildeApi;
   storage?: Map<string, Uint8Array>;
   locks?: FakeLocks;
   hints?: FakeHints;
@@ -200,10 +200,10 @@ type Shared = {
 function setup(
   initial: Projection | undefined,
   options: Shared & {
-    before?: (t: { api: FakeCommaApi; server: CookieServer }) => void;
+    before?: (t: { api: FakeTildeApi; server: CookieServer }) => void;
   } = {}
 ) {
-  const api = options.api ?? new FakeCommaApi();
+  const api = options.api ?? new FakeTildeApi();
   const server = new CookieServer(api, initial);
   options.before?.({ api, server });
   return start(server, options);
@@ -348,7 +348,7 @@ describe("the web session lifecycle", () => {
     const otherShown = other.watch<SessionValue>({ topic: "session" });
     const oldLease = t.core.session.lease();
     const renewed = { ...sessionA, session_id: "renewed-panel-session" };
-    t.api.on("POST", "/v1/comma/auth/telegram-miniapp", () => {
+    t.api.on("POST", "/v1/tilde/auth/telegram-miniapp", () => {
       t.server.session = renewed;
       return json(200, renewed);
     });
@@ -376,7 +376,7 @@ describe("the web session lifecycle", () => {
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
     const renewed = { ...sessionA, session_id: "renewed-panel-session" };
-    t.api.on("POST", "/v1/comma/auth/telegram-miniapp", () => {
+    t.api.on("POST", "/v1/tilde/auth/telegram-miniapp", () => {
       t.server.session = renewed;
       return offline("answer lost after the Cookie changed");
     });
@@ -390,9 +390,9 @@ describe("the web session lifecycle", () => {
     expect(t.core.session.lease()).toBeNull();
     await t.ask("session.recover");
     expect(t.core.session.lease()).toMatchObject({ sessionId: renewed.session_id });
-    expect(t.api.seen("POST", "/v1/comma/auth/telegram-miniapp")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/telegram-miniapp")).toHaveLength(1);
     expect(t.auth().at(-1)).toMatchObject({
-      path: "/v1/comma/auth/session",
+      path: "/v1/tilde/auth/session",
       expected: "unknown",
     });
   });
@@ -404,22 +404,22 @@ describe("the web session lifecycle", () => {
     expect(t.auth().map((r) => [r.method, r.path, r.headers])).toEqual([
       [
         "GET",
-        "/v1/comma/auth/session",
+        "/v1/tilde/auth/session",
         [
           ["accept", "application/json"],
-          ["x-comma-expected-auth-session-id", "unknown"],
-          ["x-comma-session-lifecycle-version", "1"],
-          ["x-comma-session-transport", "cookie"],
+          ["x-tilde-expected-auth-session-id", "unknown"],
+          ["x-tilde-session-lifecycle-version", "1"],
+          ["x-tilde-session-transport", "cookie"],
         ],
       ],
       [
         "GET",
-        "/v1/comma/auth/session",
+        "/v1/tilde/auth/session",
         [
           ["accept", "application/json"],
-          ["x-comma-expected-auth-session-id", sessionA.session_id],
-          ["x-comma-session-lifecycle-version", "1"],
-          ["x-comma-session-transport", "cookie"],
+          ["x-tilde-expected-auth-session-id", sessionA.session_id],
+          ["x-tilde-session-lifecycle-version", "1"],
+          ["x-tilde-session-transport", "cookie"],
         ],
       ],
     ]);
@@ -435,7 +435,7 @@ describe("the web session lifecycle", () => {
     const init = authRequestInit(
       {
         method: "POST",
-        path: "/v1/comma/auth/logout",
+        path: "/v1/tilde/auth/logout",
         headers: [["content-type", "application/json"]],
         body: new Uint8Array([123, 125]),
         expectedSessionId: "session-x",
@@ -446,9 +446,9 @@ describe("the web session lifecycle", () => {
     expect(init.keepalive).toBe(false);
     expect(Object.fromEntries(new Headers(init.headers))).toEqual({
       "content-type": "application/json",
-      "x-comma-expected-auth-session-id": "session-x",
-      "x-comma-session-lifecycle-version": "1",
-      "x-comma-session-transport": "cookie",
+      "x-tilde-expected-auth-session-id": "session-x",
+      "x-tilde-session-lifecycle-version": "1",
+      "x-tilde-session-transport": "cookie",
     });
   });
   it("keeps the same lease through a focus probe that finds the same session", async () => {
@@ -471,7 +471,7 @@ describe("the web session lifecycle", () => {
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
     const expected = t.expected();
-    const releaseBody = t.api.holdBody("GET", "/v1/comma/auth/session");
+    const releaseBody = t.api.holdBody("GET", "/v1/tilde/auth/session");
     const probe = t.client.call("session.reconcile", { reason: "focus", expected });
     await t.time.pass(10);
     expect(t.host.locks.active).toBe(1);
@@ -497,7 +497,7 @@ describe("the web session lifecycle", () => {
       phase: "indeterminate",
       problem: { code: "session_probe_unavailable", operation: "sign_out" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/logout")).toEqual([]);
+    expect(t.api.seen("POST", "/v1/tilde/auth/logout")).toEqual([]);
 
     await t.time.pass(6_000);
     expect(await probe).toMatchObject({
@@ -636,7 +636,7 @@ describe("the web session lifecycle", () => {
     expect(t.snapshot().phase).toBe("signed_out");
     expect(t.host.locks.requests.length).toBeGreaterThan(requests);
     expect(t.auth().at(-1)).toMatchObject({
-      path: "/v1/comma/auth/session",
+      path: "/v1/tilde/auth/session",
       expected: sessionA.session_id,
     });
     expect(t.record()).toMatchObject({ kind: "stable", state: { kind: "absent" } });
@@ -644,7 +644,7 @@ describe("the web session lifecycle", () => {
 
   it("gives up a probe whose body hangs 8 s, and lets the lock go", async () => {
     const t = setup(sessionA, {
-      before: ({ api }) => void api.holdBody("GET", "/v1/comma/auth/session"),
+      before: ({ api }) => void api.holdBody("GET", "/v1/tilde/auth/session"),
     });
     await t.time.pass(10);
     // The server answered (200, the session): only the body has not all come.
@@ -689,7 +689,7 @@ describe("the web session lifecycle", () => {
     expect(init.credentials).toBe("include");
     const headers = new Headers(init.headers);
     expect(headers.get("authorization")).toBeNull();
-    expect(headers.get("x-comma-expected-auth-session-id")).toBe(sessionA.session_id);
+    expect(headers.get("x-tilde-expected-auth-session-id")).toBe(sessionA.session_id);
     // Nothing more goes out with it.
     expect(failureCode(await t.product())).toBe("signed_out");
     expect(productCalls(t)).toHaveLength(1);
@@ -797,7 +797,7 @@ describe("the web session lifecycle", () => {
       ok: true,
       value: { phase: "signed_in", session: { sessionId: sessionA.session_id } },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")[0]!.body).toEqual({
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")[0]!.body).toEqual({
       challenge_id: "challenge-1",
       client_kind: "web",
       client_platform: "macos",
@@ -874,7 +874,7 @@ describe("the web session lifecycle", () => {
       ok: false,
       error: { code: "unknown", retryable: false },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/google")[0]!.body).toEqual({
+    expect(t.api.seen("POST", "/v1/tilde/auth/google")[0]!.body).toEqual({
       attempt_id: "google-attempt-1",
       client_kind: "web",
       client_platform: "macos",
@@ -889,13 +889,13 @@ describe("the web session lifecycle", () => {
 
   it("links a Google account that needs the emailed code, on the same attempt, and signs in", async () => {
     const t = setup(undefined);
-    t.api.on("POST", "/v1/comma/auth/google", {
+    t.api.on("POST", "/v1/tilde/auth/google", {
       status: "otp_required",
       challenge_id: "link-challenge",
       code: "654321",
       email: "a@example.com",
     });
-    t.api.on("POST", "/v1/comma/auth/google/link/verify", () => {
+    t.api.on("POST", "/v1/tilde/auth/google/link/verify", () => {
       t.server.session = sessionA;
       return json(200, sessionA);
     });
@@ -943,7 +943,7 @@ describe("the web session lifecycle", () => {
       ok: true,
       value: { phase: "signed_in", session: { sessionId: sessionA.session_id } },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/google/link/verify")[0]!.body).toEqual({
+    expect(t.api.seen("POST", "/v1/tilde/auth/google/link/verify")[0]!.body).toEqual({
       challenge_id: "link-challenge",
       client_kind: "web",
       client_platform: "macos",
@@ -954,7 +954,7 @@ describe("the web session lifecycle", () => {
   it("signs out with the server, showing the sign-out under way until it answers", async () => {
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
-    const release = t.api.hold("POST", "/v1/comma/auth/logout");
+    const release = t.api.hold("POST", "/v1/tilde/auth/logout");
     const signOut = t.client.call("session.signOut", { expected: t.expected() });
     await t.time.pass(10);
     expect(t.shown()).toMatchObject({ lifecycle: { phase: "signing_out" } });
@@ -964,7 +964,7 @@ describe("the web session lifecycle", () => {
       ok: true,
       value: { phase: "signed_out", reason: "user_signed_out" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/logout")).toMatchObject([
+    expect(t.api.seen("POST", "/v1/tilde/auth/logout")).toMatchObject([
       { expected: sessionA.session_id },
     ]);
   });
@@ -972,7 +972,7 @@ describe("the web session lifecycle", () => {
   it("fails a sign-out the server could not answer (503) closed, and finds the session again on the person's retry", async () => {
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
-    t.api.on("POST", "/v1/comma/auth/logout", json(503, { error: "unavailable" }));
+    t.api.on("POST", "/v1/tilde/auth/logout", json(503, { error: "unavailable" }));
     expect(await t.ask("session.signOut", { expected: t.expected() })).toMatchObject({
       ok: false,
       error: { operation: "sign_out" },
@@ -981,9 +981,9 @@ describe("the web session lifecycle", () => {
       phase: "indeterminate",
       problem: { code: "session_probe_unavailable", operation: "sign_out" },
     });
-    const probes = t.api.seen("GET", "/v1/comma/auth/session").length;
+    const probes = t.api.seen("GET", "/v1/tilde/auth/session").length;
     await t.ask("session.recover");
-    expect(t.api.seen("GET", "/v1/comma/auth/session")).toHaveLength(probes + 1);
+    expect(t.api.seen("GET", "/v1/tilde/auth/session")).toHaveLength(probes + 1);
     expect(t.snapshot()).toMatchObject({
       phase: "signed_in",
       session: { sessionId: sessionA.session_id },
@@ -992,7 +992,7 @@ describe("the web session lifecycle", () => {
 
   it("makes no request when the record cannot be kept", async () => {
     // A core whose device storage refuses writes from the start.
-    const failing = new FakeHost({ sessionSource: "core", api: new FakeCommaApi() });
+    const failing = new FakeHost({ sessionSource: "core", api: new FakeTildeApi() });
     failing.storageFails.writes = true;
     const core = startTestCore(failing, { coalesceMs: 0 });
     await failing.time!.pass(20);
@@ -1118,7 +1118,7 @@ describe("the web session lifecycle", () => {
     const t = setup(undefined);
     await t.time.pass(20);
     expect(await t.ask("session.guest.availability")).toBe(true);
-    expect(t.api.seen("GET", "/v1/comma/auth/guest")[0]).toMatchObject({
+    expect(t.api.seen("GET", "/v1/tilde/auth/guest")[0]).toMatchObject({
       expected: "none",
     });
     expect(
@@ -1127,7 +1127,7 @@ describe("the web session lifecycle", () => {
       ok: true,
       value: { phase: "signed_in", principal: { kind: "guest" } },
     });
-    const guestStart = t.api.seen("POST", "/v1/comma/auth/guest")[0]!;
+    const guestStart = t.api.seen("POST", "/v1/tilde/auth/guest")[0]!;
     expect(guestStart.body).toMatchObject({
       client_kind: "web",
       pow: { challenge: "gpow1.c2.mac" },
@@ -1143,7 +1143,7 @@ describe("the web session lifecycle", () => {
     expect(new TextDecoder().decode(t.host.storage.get(MARKER))).toBe(
       JSON.stringify({ expiresAtEpochSeconds: 2_000_000_000 })
     );
-    expect(t.api.seen("POST", "/v1/comma/auth/logout")).toEqual([]);
+    expect(t.api.seen("POST", "/v1/tilde/auth/logout")).toEqual([]);
 
     const requested = await t.ask<{
       ok: true;
@@ -1155,7 +1155,7 @@ describe("the web session lifecycle", () => {
       code: "123456",
     });
     expect(t.shown()).toMatchObject({ phase: "signed_in", guestImports: 1 });
-    expect(t.api.seen("POST", "/v1/comma/guest-imports")[0]).toMatchObject({
+    expect(t.api.seen("POST", "/v1/tilde/guest-imports")[0]).toMatchObject({
       body: {},
       expected: sessionA.session_id,
     });
@@ -1174,7 +1174,7 @@ describe("the web session lifecycle", () => {
       ok: true,
       value: { phase: "signed_in", principal: { kind: "guest" } },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/guest").map((r) => r.body)).toMatchObject(
+    expect(t.api.seen("POST", "/v1/tilde/auth/guest").map((r) => r.body)).toMatchObject(
       [{ pow: { challenge: "gpow1.c1.mac" } }, { pow: { challenge: "gpow1.c2.mac" } }]
     );
 
@@ -1186,7 +1186,7 @@ describe("the web session lifecycle", () => {
       await refused.ask("session.guest.start", { expected: refused.expected() }, 200)
     ).toMatchObject({ ok: false, error: { code: "unknown" } });
     expect(refused.server.guestChallenges).toBe(2);
-    expect(refused.api.seen("POST", "/v1/comma/auth/guest")).toHaveLength(2);
+    expect(refused.api.seen("POST", "/v1/tilde/auth/guest")).toHaveLength(2);
     expect(refused.snapshot()).toMatchObject({
       phase: "signed_out",
       reason: "no_session",
@@ -1205,7 +1205,7 @@ describe("the web session lifecycle", () => {
     const t = setup(sessionA, { storage });
     await signedInAs(t, sessionA.session_id);
     await t.time.pass(20);
-    expect(t.api.seen("POST", "/v1/comma/guest-imports")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/guest-imports")).toHaveLength(1);
     expect(t.host.storage.has(MARKER)).toBe(false);
     expect(t.shown()).toMatchObject({ guestImports: 0 });
   });
@@ -1287,12 +1287,12 @@ describe("the web session lifecycle", () => {
     await signedInAs(t, sessionA.session_id);
     const lease = t.core.session.lease()!;
     t.server.session = sessionB;
-    t.api.hold("GET", "/v1/comma/auth/session");
+    t.api.hold("GET", "/v1/tilde/auth/session");
     for (let i = 0; i < 5; i++) void refusedByTab(t, lease, 409);
     await flush();
     for (let i = 0; i < 5; i++) t.host.hints.send(CHANNEL, adapterHint(`adapter-${i}`));
     await t.time.pass(20);
-    expect(t.auth().filter((r) => r.path === "/v1/comma/auth/session")).toHaveLength(2);
+    expect(t.auth().filter((r) => r.path === "/v1/tilde/auth/session")).toHaveLength(2);
     // The probe is given up after 8 s, the session kept; the background re-probe 1 s later rebinds.
     await t.time.pass(8_000);
     expect(t.snapshot().phase).toBe("signed_in");
@@ -1339,7 +1339,7 @@ describe("the web session lifecycle", () => {
     const old = t.core.session.lease()!;
     // The same session, a new lease (another gate): an invalidation that found the session still current.
     t.server.productStatus = 401;
-    t.api.on("GET", "/v1/comma/auth/session", json(200, sessionA));
+    t.api.on("GET", "/v1/tilde/auth/session", json(200, sessionA));
     await t.product();
     expect(t.snapshot().phase).toBe("signed_in");
     const current = t.core.session.lease();
@@ -1360,7 +1360,7 @@ describe("the web session lifecycle", () => {
   it("settles the snapshot when a host port throws during startup or a sign-out", async () => {
     const broken = setup(sessionA, {
       before: ({ api }) =>
-        void api.on("GET", "/v1/comma/auth/session", () => {
+        void api.on("GET", "/v1/tilde/auth/session", () => {
           throw new Error("the port broke");
         }),
     });
@@ -1373,7 +1373,7 @@ describe("the web session lifecycle", () => {
 
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
-    t.api.on("POST", "/v1/comma/auth/logout", () => {
+    t.api.on("POST", "/v1/tilde/auth/logout", () => {
       throw new Error("the port broke");
     });
     const answer = await t.ask<{ ok: false; error: unknown }>("session.signOut", {
@@ -1401,7 +1401,7 @@ describe("the web session lifecycle", () => {
       before: ({ server }) => void (server.guestClaim = true),
     });
     await signedInAs(t, sessionA.session_id);
-    expect(t.api.seen("POST", "/v1/comma/guest-imports")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/guest-imports")).toHaveLength(0);
     expect(
       await t.ask("session.guest.handOverImport", { expiresAtEpochSeconds: 1_000 })
     ).toBe(false);
@@ -1410,7 +1410,7 @@ describe("the web session lifecycle", () => {
         expiresAtEpochSeconds: 2_000_000_000,
       })
     ).toBe(true);
-    expect(t.api.seen("POST", "/v1/comma/guest-imports")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/guest-imports")).toHaveLength(1);
     expect(t.shown()).toMatchObject({ guestImports: 1 });
     expect(t.host.storage.has(MARKER)).toBe(false);
   });
@@ -1458,7 +1458,7 @@ describe("the web session across a leader handoff", () => {
   it("recovers a sign-out whose core went before its answer came", async () => {
     const t = setup(sessionA);
     await signedInAs(t, sessionA.session_id);
-    const release = t.api.hold("POST", "/v1/comma/auth/logout");
+    const release = t.api.hold("POST", "/v1/tilde/auth/logout");
     void t.client
       .call("session.signOut", { expected: t.expected() })
       .catch(() => undefined);
@@ -1479,18 +1479,18 @@ describe("the web session across a leader handoff", () => {
       reason: "no_session",
     });
     expect(next.auth().at(-1)).toMatchObject({
-      path: "/v1/comma/auth/session",
+      path: "/v1/tilde/auth/session",
       expected: "unknown",
     });
     expect(next.record()).toMatchObject({ kind: "stable", state: { kind: "absent" } });
     expect(next.record().cookieAuthorityId).not.toBe(inFlight.cookieAuthorityId);
-    expect(t.api.seen("POST", "/v1/comma/auth/logout")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/logout")).toHaveLength(1);
     expect(next.host.locks.active).toBe(0);
   });
 
   it("resumes a recovery ticket whose attempt was in flight, within its window and after it", async () => {
     const t = setup(sessionA, {
-      before: ({ api }) => void api.hold("GET", "/v1/comma/auth/session"),
+      before: ({ api }) => void api.hold("GET", "/v1/tilde/auth/session"),
     });
     await t.time.pass(10);
     expect(t.record()).toMatchObject({
@@ -1508,7 +1508,7 @@ describe("the web session across a leader handoff", () => {
 
     // After the window: the ticket is used up; the person's retry renews it.
     const late = setup(sessionA, {
-      before: ({ api }) => void api.hold("GET", "/v1/comma/auth/session"),
+      before: ({ api }) => void api.hold("GET", "/v1/tilde/auth/session"),
     });
     await late.time.pass(10);
     late.core.close();
@@ -1568,7 +1568,7 @@ describe("a web sign-in, recorded", () => {
     const verified = told.find(
       (input) =>
         input.kind === "response" &&
-        input.request.path === "/v1/comma/auth/email/verify"
+        input.request.path === "/v1/tilde/auth/email/verify"
     )!;
     if (verified.kind !== "response") throw new Error("no verify answer");
     verified.body = base64(

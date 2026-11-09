@@ -13,7 +13,7 @@ let nextPainterId = 0;
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-  document.documentElement.dataset.commaReducedMotion === "true";
+  document.documentElement.dataset.tildeReducedMotion === "true";
 
 interface RevealedGrapheme {
   node: Text;
@@ -32,7 +32,7 @@ export interface TextRevealLeaf {
 }
 
 export function createTextReveal(maxCharacters: number) {
-  const prefix = `comma-text-reveal-${nextPainterId++}`;
+  const prefix = `tilde-text-reveal-${nextPainterId++}`;
   const names = Array.from({ length: LEVELS }, (_, index) => `${prefix}-${index}`);
   const limit = Number.isFinite(maxCharacters)
     ? Math.max(0, Math.min(MAX_CHARACTERS, Math.trunc(maxCharacters)))
@@ -125,7 +125,7 @@ export function createTextReveal(maxCharacters: number) {
   const settledRules = names
     .map(
       (name) =>
-        `[data-comma-text-reveal]::highlight(${name}) { color: var(--comma-stream-text-color); }`
+        `[data-tilde-text-reveal]::highlight(${name}) { color: var(--tilde-stream-text-color); }`
     )
     .join("\n");
 
@@ -136,14 +136,14 @@ export function createTextReveal(maxCharacters: number) {
       names
         .map(
           (name, index) =>
-            `[data-comma-text-reveal]::highlight(${name}) { color: color-mix(in srgb, var(--comma-stream-text-color) ${((index + 1) / LEVELS) * 100}%, transparent); }`
+            `[data-tilde-text-reveal]::highlight(${name}) { color: color-mix(in srgb, var(--tilde-stream-text-color) ${((index + 1) / LEVELS) * 100}%, transparent); }`
         )
         .join("\n") +
       `\n@media (prefers-reduced-motion: reduce) { ${settledRules} }\n` +
       names
         .map(
           (name) =>
-            `[data-comma-reduced-motion="true"] [data-comma-text-reveal]::highlight(${name}) { color: var(--comma-stream-text-color); }`
+            `[data-tilde-reduced-motion="true"] [data-tilde-text-reveal]::highlight(${name}) { color: var(--tilde-stream-text-color); }`
         )
         .join("\n"),
     flush,

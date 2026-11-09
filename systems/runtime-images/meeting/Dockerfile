@@ -10,8 +10,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o
 
 WORKDIR /src/supervisor
 COPY systems/runtime-images/go.mod ./go.mod
-COPY systems/runtime-images/cmd/comma-meeting-runtime ./cmd/comma-meeting-runtime
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /out/comma-meeting-runtime ./cmd/comma-meeting-runtime
+COPY systems/runtime-images/cmd/tilde-meeting-runtime ./cmd/tilde-meeting-runtime
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o /out/tilde-meeting-runtime ./cmd/tilde-meeting-runtime
 
 FROM meetnative AS meetnative-source
 
@@ -45,7 +45,7 @@ RUN printf '%s\n' \
     && useradd --uid 10001 --gid 10001 --create-home --home-dir /workspace runtime
 RUN mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
 COPY --from=connector-builder /out/salix-runtime-agent /usr/local/bin/salix-runtime-agent
-COPY --from=connector-builder /out/comma-meeting-runtime /usr/local/bin/comma-meeting-runtime
+COPY --from=connector-builder /out/tilde-meeting-runtime /usr/local/bin/tilde-meeting-runtime
 COPY --from=meetnative-builder /out/meet-native /usr/local/bin/meet-native
 
 ENV CHROMIUM_BIN=/usr/bin/chromium \
@@ -55,4 +55,4 @@ ENV CHROMIUM_BIN=/usr/bin/chromium \
 WORKDIR /workspace
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/comma-meeting-runtime"]
+ENTRYPOINT ["/usr/local/bin/tilde-meeting-runtime"]

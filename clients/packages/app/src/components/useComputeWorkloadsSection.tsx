@@ -1,40 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Dialog } from "@comma/ui/components/dialog";
-import type { ComputeWorkload as CommaComputeWorkload } from "@comma/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import type { ComputeWorkload as TildeComputeWorkload } from "@tilde/core/contract";
 import { useWorkspacePreference } from "./activeWorkspace";
 
-const preparing = (w: CommaComputeWorkload) =>
+const preparing = (w: TildeComputeWorkload) =>
   (!!w.deletion && !["complete", "cloud_retired"].includes(w.deletion.phase)) ||
   (w.desired_state === "ready" &&
     ["waiting_connection", "allocating", "starting"].includes(w.phase ?? ""));
 
-const locationUnknown = (w: CommaComputeWorkload) =>
+const locationUnknown = (w: TildeComputeWorkload) =>
   w.location?.provider !== "agent_vmm" && w.location?.provider !== "cloudflare";
 
-const workloadLabel = (w: CommaComputeWorkload) =>
+const workloadLabel = (w: TildeComputeWorkload) =>
   w.name || `${w.kind === "shell" ? "Shell" : w.kind} ${w.id.slice(-8)}`;
 
 /** Only a problem that does not retry by itself needs the member's retry. */
-const needsRetry = (w: Pick<CommaComputeWorkload, "problem" | "generation">) =>
+const needsRetry = (w: Pick<TildeComputeWorkload, "problem" | "generation">) =>
   w.problem?.retryable === false && w.generation !== undefined;
 
-/** The devices list's names, by Comma Device id, and this device's id. */
+/** The devices list's names, by Tilde Device id, and this device's id. */
 export interface ComputeWorkloadDevices {
   names: ReadonlyMap<string, string>;
   localId?: string | undefined;
 }
 
 export function useComputeWorkloadsSection(
-  /** Whether this app reaches the Comma cloud (the core reads Compute there). */
+  /** Whether this app reaches the Tilde cloud (the core reads Compute there). */
   cloud: boolean,
   enabled: boolean,
   observationTick?: number,
   devices?: ComputeWorkloadDevices
 ) {
   const sharedObservation = observationTick !== undefined;
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const workspacePreference = useWorkspacePreference();
   const [workloadAfter, setWorkloadAfter] = useState("");
@@ -72,9 +72,9 @@ export function useComputeWorkloadsSection(
   const [name, setName] = useState("");
   const [dialog, setDialog] = useState<"rename" | "delete">();
   const [selectedUse, setSelectedUse] =
-    useState<NonNullable<CommaComputeWorkload["uses"]>[number]>();
-  const [selected, setSelected] = useState<CommaComputeWorkload>();
-  const [dialogTarget, setDialogTarget] = useState<CommaComputeWorkload>();
+    useState<NonNullable<TildeComputeWorkload["uses"]>[number]>();
+  const [selected, setSelected] = useState<TildeComputeWorkload>();
+  const [dialogTarget, setDialogTarget] = useState<TildeComputeWorkload>();
   const selectionEpoch = useRef(0);
   const lock = useRef(false);
   const scope = useRef(workspaceId);
@@ -144,7 +144,7 @@ export function useComputeWorkloadsSection(
     }
   }, [cloud, call, workspaceId, environmentId, name, creation, m]);
   const close = () => setMode(undefined);
-  const stateLabel = (w: CommaComputeWorkload): string =>
+  const stateLabel = (w: TildeComputeWorkload): string =>
     w.desired_state === "draining" || w.observed_state === "draining"
       ? m.compute_work_draining()
       : w.desired_state === "stopped" || w.observed_state === "stopped"
@@ -173,7 +173,7 @@ export function useComputeWorkloadsSection(
     selected && (!row || (selected.revision ?? 0) >= (row.revision ?? 0))
       ? selected
       : row;
-  const location = (w: Pick<CommaComputeWorkload, "location">): string => {
+  const location = (w: Pick<TildeComputeWorkload, "location">): string => {
     if (w.location?.provider === "cloudflare") return m.compute_location_cloud();
     if (w.location?.provider !== "agent_vmm") return m.compute_location_unknown();
     const device = w.location.device_id;
@@ -182,7 +182,7 @@ export function useComputeWorkloadsSection(
   };
   /** One short reason while the current generation has a problem. */
   const problemReason = (
-    w: Pick<CommaComputeWorkload, "problem">
+    w: Pick<TildeComputeWorkload, "problem">
   ): string | undefined => {
     switch (w.problem?.code) {
       case undefined:
@@ -199,7 +199,7 @@ export function useComputeWorkloadsSection(
         return m.compute_workload_problem_other();
     }
   };
-  const openWorkload = (w: CommaComputeWorkload) => {
+  const openWorkload = (w: TildeComputeWorkload) => {
     if (!workspaceId || !cloud) return;
     const epoch = ++selectionEpoch.current;
     setSelected(w);
@@ -216,7 +216,7 @@ export function useComputeWorkloadsSection(
       }
     );
   };
-  const retry = async (w: Pick<CommaComputeWorkload, "id" | "generation">) => {
+  const retry = async (w: Pick<TildeComputeWorkload, "id" | "generation">) => {
     if (!workspaceId || !cloud || lock.current || w.generation === undefined) return;
     const targetScope = workspaceId;
     lock.current = true;
@@ -247,7 +247,7 @@ export function useComputeWorkloadsSection(
     setActionError("");
     const targetScope = workspaceId;
     try {
-      let workload: CommaComputeWorkload;
+      let workload: TildeComputeWorkload;
       if (dialog === "rename") {
         workload = await call("compute.rename", {
           workspace: workspaceId,
@@ -293,16 +293,16 @@ export function useComputeWorkloadsSection(
     setName(m.compute_ui_new_name());
     setMode("create");
   };
-  const openDialog = (kind: "rename" | "delete", workload: CommaComputeWorkload) => {
+  const openDialog = (kind: "rename" | "delete", workload: TildeComputeWorkload) => {
     selectionEpoch.current++;
     setDialogTarget(workload);
     setSelected(workload);
     setName(workloadLabel(workload));
     setDialog(kind);
   };
-  const deleteLabel = (w: CommaComputeWorkload): string =>
+  const deleteLabel = (w: TildeComputeWorkload): string =>
     w.kind === "shell" ? m.compute_delete_shell() : m.compute_ui_delete_section();
-  const openUse = (use: NonNullable<CommaComputeWorkload["uses"]>[number]) => {
+  const openUse = (use: NonNullable<TildeComputeWorkload["uses"]>[number]) => {
     setSelectedUse(use);
     setMode("owner");
   };

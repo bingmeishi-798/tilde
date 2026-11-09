@@ -54,7 +54,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
            :code.get_object_code(reader),
          {:ok, bytes} <-
            CanonicalJSON.encode(%{
-             "schema" => "comma.clickhouse-thread-read-origin.v1",
+             "schema" => "tilde.clickhouse-thread-read-origin.v1",
              "reader_module" => Atom.to_string(reader),
              "reader_object_code_sha256" => CanonicalJSON.sha256(object_code)
            }) do
@@ -89,7 +89,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
     handle = opts[:identity_fence_handle]
 
     claim = %{
-      "schema" => "comma.triage-source-observation-claim.v2",
+      "schema" => "tilde.triage-source-observation-claim.v2",
       "identity_profile_sha256" => opts[:identity_profile_sha256],
       "request_selector_sha256" => opts[:request_selector_sha256],
       "source_origin_sha256" => opts[:source_origin_sha256],
@@ -140,8 +140,8 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
        %{
          "schema" =>
            if(ChannelBatch.channel?(authority),
-             do: "comma.triage-clickhouse-channel-snapshot.v1",
-             else: "comma.triage-clickhouse-thread-snapshot.v2"
+             do: "tilde.triage-clickhouse-channel-snapshot.v1",
+             else: "tilde.triage-clickhouse-thread-snapshot.v2"
            ),
          "complete" => true,
          "messages" =>
@@ -180,7 +180,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
          {:ok, classified_bytes} <- CanonicalJSON.encode(snapshot["messages"]),
          receipt = success_receipt(claim, snapshot, snapshot_sha256, operation),
          result = %{
-           "schema" => "comma.triage-source-read-result.v1",
+           "schema" => "tilde.triage-source-read-result.v1",
            "kind" => "success",
            "receipt" => receipt,
            "canonical_snapshot_bytes" => snapshot_bytes,
@@ -204,7 +204,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
     receipt = error_receipt(claim, operation)
 
     result = %{
-      "schema" => "comma.triage-source-read-result.v1",
+      "schema" => "tilde.triage-source-read-result.v1",
       "kind" => "attempted_error",
       "receipt" => receipt,
       "canonical_snapshot_bytes" => nil,
@@ -221,7 +221,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
 
   defp success_receipt(claim, snapshot, snapshot_sha256, operation) do
     %{
-      "schema" => "comma.clickhouse-thread-read-receipt.v1",
+      "schema" => "tilde.clickhouse-thread-read-receipt.v1",
       "operation" => operation,
       "request_selector_sha256" => claim["request_selector_sha256"],
       "source_origin_sha256" => claim["source_origin_sha256"],
@@ -236,7 +236,7 @@ defmodule Salix.Bindings.ClickHouseTriageThreadReader do
 
   defp error_receipt(claim, operation) do
     %{
-      "schema" => "comma.clickhouse-thread-read-receipt.v1",
+      "schema" => "tilde.clickhouse-thread-read-receipt.v1",
       "operation" => operation,
       "request_selector_sha256" => claim["request_selector_sha256"],
       "source_origin_sha256" => claim["source_origin_sha256"],

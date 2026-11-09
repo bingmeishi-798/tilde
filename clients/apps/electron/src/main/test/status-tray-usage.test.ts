@@ -1,10 +1,10 @@
-import type { BillingValue, ModelsValue, ShownProfile } from "@comma/core/contract";
-import type { SessionProductLease } from "@comma/session-contract";
+import type { BillingValue, ModelsValue, ShownProfile } from "@tilde/core/contract";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { describe, expect, it, vi } from "vitest";
 import { StatusTrayUsage, type StatusTrayUsageSnapshot } from "../status-tray-usage";
 
 const lease = (generation: number): SessionProductLease => ({
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "main",
   generation,
   sessionId: "ses_1",
@@ -60,7 +60,7 @@ const billing = (usedPercent: number): BillingValue =>
     planUsage: { ends: false, otherCredits: 0, resetsAt: null, usedPercent },
     unlimited: false,
     summary: {
-      active_subscription: { plan: { name: "Comma Pro" } },
+      active_subscription: { plan: { name: "Tilde Pro" } },
       current_credits: 900,
     },
   }) as unknown as BillingValue;
@@ -126,7 +126,7 @@ describe("StatusTrayUsage", () => {
     topic("workspace").onValue({ workspace: { id: "wsp_2" } });
     expect(topics[1]!.stop).toHaveBeenCalledOnce();
     expect(topics[2]!.stop).toHaveBeenCalledOnce();
-    expect(usage.snapshot?.comma).toEqual({ status: "loading" });
+    expect(usage.snapshot?.tilde).toEqual({ status: "loading" });
 
     usage.follow(undefined);
     expect(topics.every((held) => held.stop.mock.calls.length === 1)).toBe(true);
@@ -151,9 +151,9 @@ describe("StatusTrayUsage", () => {
       ])
     );
     const shown = usage.snapshot!;
-    expect(shown.comma).toEqual({
+    expect(shown.tilde).toEqual({
       credits: 900,
-      plan: "Comma Pro",
+      plan: "Tilde Pro",
       status: "ready",
       unlimited: false,
       usage: { ends: false, otherCredits: 0, resetsAt: null, usedPercent: 6 },

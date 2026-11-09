@@ -34,7 +34,7 @@ defmodule SalixAgent.Tools.Peers do
       manifest-ref copy fast path; any remote side goes through
       `EnvDispatch.read_stream` / `write_stream`. This is a streaming tool, so
       it is not governed by the 10MB full-read/full-write cap used by
-      `fs.read_file`/`fs.write_file`. Comma extends it with optional
+      `fs.read_file`/`fs.write_file`. Tilde extends it with optional
       `src_agent_id` / `dst_agent_id` group-local peer qualifiers
       (vfs-only): peer VFS→VFS shares the source blob ref with zero copy
       (bodies are global, write-once), and a peer destination is committed

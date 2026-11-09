@@ -4,7 +4,7 @@ import {
   useTopic,
   type CallFn,
   type DriveCatalogItem,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import type { ComposerDriveMentionItem } from "../chat/composer/useComposerMentionSources";
 import { ensureDriveFileBlob } from "./driveBackend";
 import type { DriveStore } from "./driveStore";

@@ -25,11 +25,11 @@
  * what makes a press read as one physical event instead of two.
  *
  * `translate` / `rotate` are used rather than `transform` because
- * `[data-comma-icon]` pins `scale: 1 !important` and owns the transform slot.
+ * `[data-tilde-icon]` pins `scale: 1 !important` and owns the transform slot.
  */
-.comma-icon-press-back,
-.comma-icon-press-forward,
-.comma-icon-press-refresh {
+.tilde-icon-press-back,
+.tilde-icon-press-forward,
+.tilde-icon-press-refresh {
   translate: 0;
   rotate: 0deg;
   transition:
@@ -38,38 +38,38 @@
     color var(--motion-duration-press-recoil) var(--motion-easing-press-recoil);
 }
 
-.comma-icon-press:not(:disabled):is(:active, [data-pressed])
-  :is(.comma-icon-press-back, .comma-icon-press-forward),
-.comma-icon-press:not(:disabled)[data-press-held] .comma-icon-press-refresh {
+.tilde-icon-press:not(:disabled):is(:active, [data-pressed])
+  :is(.tilde-icon-press-back, .tilde-icon-press-forward),
+.tilde-icon-press:not(:disabled)[data-press-held] .tilde-icon-press-refresh {
   color: var(--color-fg-primary);
   transition-duration: var(--motion-duration-press-travel);
   transition-timing-function: var(--motion-easing-press-travel);
 }
 
-.comma-icon-press:not(:disabled):is(:active, [data-pressed]) .comma-icon-press-back {
+.tilde-icon-press:not(:disabled):is(:active, [data-pressed]) .tilde-icon-press-back {
   translate: calc(-1 * var(--motion-distance-nav-press-shift));
 }
 
-.comma-icon-press:not(:disabled):is(:active, [data-pressed]) .comma-icon-press-forward {
+.tilde-icon-press:not(:disabled):is(:active, [data-pressed]) .tilde-icon-press-forward {
   translate: var(--motion-distance-nav-press-shift);
 }
 
-.comma-icon-press:not(:disabled)[data-press-held] .comma-icon-press-refresh {
+.tilde-icon-press:not(:disabled)[data-press-held] .tilde-icon-press-refresh {
   rotate: var(--motion-rotate-refresh-press);
 }
 
-/* Reduced motion keeps the colour comma, which carries the feedback, and drops
+/* Reduced motion keeps the colour tilde, which carries the feedback, and drops
    the travel, which carries the delight. */
-:root[data-comma-reduced-motion="true"]
-  :is(.comma-icon-press-back, .comma-icon-press-forward, .comma-icon-press-refresh) {
+:root[data-tilde-reduced-motion="true"]
+  :is(.tilde-icon-press-back, .tilde-icon-press-forward, .tilde-icon-press-refresh) {
   translate: none !important;
   rotate: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-icon-press-back,
-  .comma-icon-press-forward,
-  .comma-icon-press-refresh {
+  .tilde-icon-press-back,
+  .tilde-icon-press-forward,
+  .tilde-icon-press-refresh {
     translate: none !important;
     rotate: none !important;
   }

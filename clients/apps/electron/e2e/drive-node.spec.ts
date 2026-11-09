@@ -9,7 +9,7 @@ import { startSessionProjectionStub } from "../../../e2e/helpers/session-fixture
 /**
  * Drive over the node, end to end through the production renderer, the
  * generated bridge and Main — with the daemon replaced by Main's node in
- * memory (`COMMA_ELECTRON_E2E_SYNCHRONICITY_MODE=fake`). What the demo store
+ * memory (`TILDE_ELECTRON_E2E_SYNCHRONICITY_MODE=fake`). What the demo store
  * cannot show is what this covers: the install's own folder arriving from
  * the node and refusing deletion, bytes read on demand, an upload published
  * through the node, a divergence settled by adopting another device's copy,
@@ -21,7 +21,7 @@ let sessionStub: Awaited<ReturnType<typeof startSessionProjectionStub>>;
 
 test.describe("drive over the node", () => {
   let testDirectory: string;
-  test.use({ sharedElectronEnv: { COMMA_ELECTRON_E2E_SYNCHRONICITY_MODE: "fake" } });
+  test.use({ sharedElectronEnv: { TILDE_ELECTRON_E2E_SYNCHRONICITY_MODE: "fake" } });
 
   test.beforeAll(async () => {
     sessionStub = await startSessionProjectionStub({ email: DRIVE_E2E_EMAIL });
@@ -32,7 +32,7 @@ test.describe("drive over the node", () => {
   });
 
   test.beforeEach(async () => {
-    testDirectory = await mkdtemp(join(tmpdir(), "comma-drive-node-e2e-"));
+    testDirectory = await mkdtemp(join(tmpdir(), "tilde-drive-node-e2e-"));
   });
 
   test.afterEach(async () => {
@@ -59,7 +59,7 @@ test.describe("drive over the node", () => {
         await page.evaluate(async () => {
           const node = (
             window as unknown as {
-              commaNative: {
+              tildeNative: {
                 synchronicity: {
                   write(input: {
                     space: string;
@@ -69,10 +69,10 @@ test.describe("drive over the node", () => {
                 };
               };
             }
-          ).commaNative.synchronicity;
+          ).tildeNative.synchronicity;
           for (let i = 0; i < 61; i++)
             await node.write({
-              space: "comma-drive",
+              space: "tilde-drive",
               path: `generated/deep/report-${String(i).padStart(3, "0")}.txt`,
               content: btoa(`report ${i}`),
             });
@@ -136,14 +136,14 @@ test.describe("drive over the node", () => {
         // both from the node; the files the node holds, with the divergent one
         // marked. Nothing here comes from the demo store.
         const rail = page.getByTestId("drive-space-rail");
-        await expect(rail.getByTestId("drive-space-comma-drive")).toContainText(
+        await expect(rail.getByTestId("drive-space-tilde-drive")).toContainText(
           "Drive"
         );
         await expect(rail.getByTestId("drive-space-notes")).toContainText("notes");
-        const hello = page.getByTestId("drive-file-synch:comma-drive:hello.txt");
+        const hello = page.getByTestId("drive-file-synch:tilde-drive:hello.txt");
         await expect(hello).toBeVisible();
         await expect(
-          page.getByTestId("drive-file-synch:comma-drive:shared.txt")
+          page.getByTestId("drive-file-synch:tilde-drive:shared.txt")
         ).toContainText("2 Versions");
         await expect(page.getByTestId("drive-folder-notes")).toBeVisible();
 
@@ -157,7 +157,7 @@ test.describe("drive over the node", () => {
         await remoteNote.click({ button: "right" });
         await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
         await page.keyboard.press("Escape");
-        await rail.getByTestId("drive-space-comma-drive").click();
+        await rail.getByTestId("drive-space-tilde-drive").click();
         await expect(hello).toBeVisible();
 
         // Image rows draw themselves without being opened: the list asks the
@@ -165,7 +165,7 @@ test.describe("drive over the node", () => {
         // PNG drawn down — so neither row waits for a click.
         for (const name of ["logo.svg", "dot.png"]) {
           const thumbnail = page
-            .getByTestId(`drive-file-synch:comma-drive:${name}`)
+            .getByTestId(`drive-file-synch:tilde-drive:${name}`)
             .getByTestId("drive-file-thumbnail");
           await expect(thumbnail).toBeVisible();
           await expect
@@ -175,8 +175,8 @@ test.describe("drive over the node", () => {
             .toBeGreaterThan(0);
         }
 
-        await rail.getByTestId("drive-space-comma-drive").click({ button: "right" });
-        const ownSyncRow = page.getByTestId("drive-space-sync-row-comma-drive");
+        await rail.getByTestId("drive-space-tilde-drive").click({ button: "right" });
+        const ownSyncRow = page.getByTestId("drive-space-sync-row-tilde-drive");
         await expect(ownSyncRow).toBeVisible();
         await expect(ownSyncRow.getByRole("switch")).toBeEnabled();
         await expect(ownSyncRow.getByRole("switch")).toBeChecked();
@@ -196,7 +196,7 @@ test.describe("drive over the node", () => {
           .press("Space");
         await page.getByRole("button", { name: "Start syncing", exact: true }).click();
         await expect(picker).not.toBeVisible();
-        await expect(page.getByTestId("comma-drive-sync-started")).toContainText(
+        await expect(page.getByTestId("tilde-drive-sync-started")).toContainText(
           "1 folders have local sync enabled"
         );
         await expect(page.getByTestId("drive-sync-trigger")).toContainText("on");
@@ -210,9 +210,9 @@ test.describe("drive over the node", () => {
         // the renderer's own clipboard-write permission is denied in this
         // session, so a copy that only used the web API would do nothing.
         await app.evaluate(({ clipboard }) => clipboard.clear());
-        await page.getByTestId("drive-file-synch:comma-drive:dot.png").dblclick();
+        await page.getByTestId("drive-file-synch:tilde-drive:dot.png").dblclick();
         await page.getByTestId("drive-preview-copy").click();
-        await expect(page.getByTestId("comma-drive-preview-copy")).toContainText(
+        await expect(page.getByTestId("tilde-drive-preview-copy")).toContainText(
           "Image copied"
         );
         expect(await app.evaluate(({ clipboard }) => clipboard.has("image/png"))).toBe(
@@ -228,7 +228,7 @@ test.describe("drive over the node", () => {
         const uploadedChooser = page.waitForEvent("filechooser");
         await page.getByRole("menuitem", { name: "Upload files" }).click();
         await (await uploadedChooser).setFiles(uploadedPath);
-        const uploaded = page.getByTestId("drive-file-synch:comma-drive:uploaded.txt");
+        const uploaded = page.getByTestId("drive-file-synch:tilde-drive:uploaded.txt");
         await expect(uploaded).toBeVisible();
         await expect(page.getByTestId("drive-transfer-tab-upload")).toHaveText(
           "Upload 1/1"
@@ -251,13 +251,13 @@ test.describe("drive over the node", () => {
         await page.getByRole("menuitem", { name: "Upload files" }).click();
         await (await largeUploadChooser).setFiles(largeUploadPath);
         const largeUploaded = page.getByTestId(
-          "drive-file-synch:comma-drive:large-upload.bin"
+          "drive-file-synch:tilde-drive:large-upload.bin"
         );
         await expect(largeUploaded).toBeVisible();
         await expect
           .poll(
             async () =>
-              (await nodeList(page, "comma-drive")).find(
+              (await nodeList(page, "tilde-drive")).find(
                 (entry) => entry.path === "large-upload.bin"
               )?.size
           )
@@ -266,7 +266,7 @@ test.describe("drive over the node", () => {
         // The own copy is newest and therefore already cached by the preview.
         // Keeping the older remote copy must discard that cache and fetch the
         // newly selected bytes rather than leaving the own preview in place.
-        await page.getByTestId("drive-file-synch:comma-drive:shared.txt").dblclick();
+        await page.getByTestId("drive-file-synch:tilde-drive:shared.txt").dblclick();
         await expect(previewText).toContainText("own copy");
         const versions = page.getByTestId("drive-versions-panel");
         await expect(versions).toContainText("This file has 2 versions");
@@ -277,7 +277,7 @@ test.describe("drive over the node", () => {
         await remoteRow.click();
         await remoteRow.getByTestId("drive-versions-keep").click();
         await expect(
-          page.getByTestId("comma-drive-version-synch:comma-drive:shared.txt")
+          page.getByTestId("tilde-drive-version-synch:tilde-drive:shared.txt")
         ).toContainText("Kept the version from");
         await expect(versions).toBeHidden();
         await expect(previewText).toContainText("remote copy");
@@ -286,11 +286,11 @@ test.describe("drive over the node", () => {
         await hello.click({ button: "right" });
         await page.getByRole("menuitem", { name: "Keep Offline" }).click();
         await expect(
-          page.getByTestId("comma-drive-keep-offline-synch:comma-drive:hello.txt")
+          page.getByTestId("tilde-drive-keep-offline-synch:tilde-drive:hello.txt")
         ).toContainText("Kept offline");
         await expect
           .poll(async () => (await nodeState(page)).pins)
-          .toEqual(["comma-drive/hello.txt"]);
+          .toEqual(["tilde-drive/hello.txt"]);
 
         // A space another device publishes is mirrored here as a replica with a checkout.
         await rail.getByTestId("drive-space-notes").click({ button: "right" });
@@ -300,7 +300,7 @@ test.describe("drive over the node", () => {
         await expect(notesSync).not.toBeChecked();
         // The switch's input is the size of its mark; the click lands on it anyway.
         await notesSync.click({ force: true });
-        await expect(page.getByTestId("comma-drive-space-sync-notes")).toContainText(
+        await expect(page.getByTestId("tilde-drive-space-sync-notes")).toContainText(
           "Syncing “notes”"
         );
         await expect
@@ -309,7 +309,7 @@ test.describe("drive over the node", () => {
               (await nodeState(page)).spaces.find((space) => space.id === "notes")
                 ?.checkoutPath
           )
-          .toMatch(/Comma Spaces\/notes$/);
+          .toMatch(/Tilde Spaces\/notes$/);
         await page.keyboard.press("Escape");
 
         // Delete goes through the node before the row leaves.
@@ -318,7 +318,7 @@ test.describe("drive over the node", () => {
         await page.getByRole("button", { name: "Delete" }).click();
         await expect(uploaded).toHaveCount(0);
         expect(
-          (await nodeList(page, "comma-drive")).some(
+          (await nodeList(page, "tilde-drive")).some(
             (entry) => entry.path === "uploaded.txt"
           )
         ).toBe(false);
@@ -352,7 +352,7 @@ type NodeBridge = {
 /** The node as the renderer sees it, through the same preload bridge the route uses. */
 function nodeState(page: Page) {
   return page.evaluate(() =>
-    (window as unknown as { commaNative: NodeBridge }).commaNative.synchronicity.state()
+    (window as unknown as { tildeNative: NodeBridge }).tildeNative.synchronicity.state()
   );
 }
 
@@ -361,8 +361,8 @@ function nodeList(page: Page, space: string) {
     async (spaceId) =>
       (
         await (
-          window as unknown as { commaNative: NodeBridge }
-        ).commaNative.synchronicity.list({
+          window as unknown as { tildeNative: NodeBridge }
+        ).tildeNative.synchronicity.list({
           limit: 100,
           space: spaceId,
         })

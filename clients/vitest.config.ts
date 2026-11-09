@@ -6,7 +6,7 @@ import type { Plugin, UserConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
-import { commaLogoAnimationMarkupPlugin } from "./vite/comma-logo-animation-markup";
+import { tildeLogoAnimationMarkupPlugin } from "./vite/tilde-logo-animation-markup";
 import { appShellOrigin, onAppShellOrigin } from "./vite/app-shell-origin";
 import { frameQueryEngine, servedDynamicUiFrame } from "./vite/dynamic-ui-frame";
 import { servedMiniAppFrame } from "./vite/mini-app-frame";
@@ -16,7 +16,7 @@ import {
   parseFailureWatchPlugin,
   playwrightWithParseFailureWatch,
 } from "./vite/parse-failure-watch";
-import localGroupSelectors from "./vite/comma-tailwind";
+import localGroupSelectors from "./vite/tilde-tailwind";
 import { browserCommands } from "./packages/test-utils/src/browser-commands";
 import { browserTestFiles } from "./e2e/app-shell/browser-files.mjs";
 import { nodeRealmCommands } from "./e2e/ui-runtime/node-realm-host";
@@ -25,99 +25,99 @@ import { workerPreludeParameter } from "./e2e/ui-runtime/realm-names";
 type OxcConfig = Exclude<UserConfig["oxc"], false | undefined>;
 
 const testTransform = {
-  plugins: [commaLogoAnimationMarkupPlugin()],
+  plugins: [tildeLogoAnimationMarkupPlugin()],
   resolve: {
     alias: {
-      "@comma/app/api": resolve(import.meta.dirname, "packages/app/src/api/index.ts"),
-      "@comma/app": resolve(import.meta.dirname, "packages/app/src/index.tsx"),
-      "@comma/chat-contract/dynamic-ui-runtime": resolve(
+      "@tilde/app/api": resolve(import.meta.dirname, "packages/app/src/api/index.ts"),
+      "@tilde/app": resolve(import.meta.dirname, "packages/app/src/index.tsx"),
+      "@tilde/chat-contract/dynamic-ui-runtime": resolve(
         import.meta.dirname,
         "packages/chat-contract/src/dynamic-ui/runtime.ts"
       ),
-      "@comma/chat-contract/dynamic-ui-cards": resolve(
+      "@tilde/chat-contract/dynamic-ui-cards": resolve(
         import.meta.dirname,
         "packages/chat-contract/src/dynamic-ui/cardsEntry.ts"
       ),
-      "@comma/chat-contract/dynamic-ui-card-fixtures": resolve(
+      "@tilde/chat-contract/dynamic-ui-card-fixtures": resolve(
         import.meta.dirname,
         "packages/chat-contract/src/dynamic-ui/cardFixtures.ts"
       ),
-      "@comma/chat-contract/mini-app-runtime": resolve(
+      "@tilde/chat-contract/mini-app-runtime": resolve(
         import.meta.dirname,
         "packages/chat-contract/src/mini-app/runtime.ts"
       ),
-      "@comma/chat-contract": resolve(
+      "@tilde/chat-contract": resolve(
         import.meta.dirname,
         "packages/chat-contract/src/index.ts"
       ),
-      "@comma/miniapp-sdk/mock": resolve(
+      "@tilde/miniapp-sdk/mock": resolve(
         import.meta.dirname,
         "packages/miniapp-sdk/src/mock.ts"
       ),
-      "@comma/miniapp-sdk/frame": resolve(
+      "@tilde/miniapp-sdk/frame": resolve(
         import.meta.dirname,
         "packages/miniapp-sdk/src/frame.ts"
       ),
-      "@comma/miniapp-sdk": resolve(
+      "@tilde/miniapp-sdk": resolve(
         import.meta.dirname,
         "packages/miniapp-sdk/src/index.ts"
       ),
-      "@comma/config": resolve(import.meta.dirname, "packages/config/src/index.ts"),
-      "@comma/core/contract": resolve(
+      "@tilde/config": resolve(import.meta.dirname, "packages/config/src/index.ts"),
+      "@tilde/core/contract": resolve(
         import.meta.dirname,
         "packages/core/src/contract.ts"
       ),
-      "@comma/core/chat": resolve(
+      "@tilde/core/chat": resolve(
         import.meta.dirname,
         "packages/core/src/chat/public.ts"
       ),
-      "@comma/core/markdown": resolve(
+      "@tilde/core/markdown": resolve(
         import.meta.dirname,
         "packages/core/src/markdown/index.ts"
       ),
-      "@comma/core/api-schemas": resolve(
+      "@tilde/core/api-schemas": resolve(
         import.meta.dirname,
-        "packages/core/src/comma/api-schemas.ts"
+        "packages/core/src/tilde/api-schemas.ts"
       ),
-      "@comma/core/testing": resolve(
+      "@tilde/core/testing": resolve(
         import.meta.dirname,
         "packages/core/src/testing/index.ts"
       ),
-      "@comma/core-client": resolve(
+      "@tilde/core-client": resolve(
         import.meta.dirname,
         "packages/core-client/src/index.tsx"
       ),
-      "@comma/i18n/react": resolve(import.meta.dirname, "packages/i18n/src/react.tsx"),
-      "@comma/i18n/vite": resolve(import.meta.dirname, "packages/i18n/src/vite.ts"),
-      "@comma/i18n": resolve(import.meta.dirname, "packages/i18n/src/index.ts"),
-      "@comma/layout-inspector": resolve(
+      "@tilde/i18n/react": resolve(import.meta.dirname, "packages/i18n/src/react.tsx"),
+      "@tilde/i18n/vite": resolve(import.meta.dirname, "packages/i18n/src/vite.ts"),
+      "@tilde/i18n": resolve(import.meta.dirname, "packages/i18n/src/index.ts"),
+      "@tilde/layout-inspector": resolve(
         import.meta.dirname,
         "packages/layout-inspector/src/index.ts"
       ),
-      "@comma/native-bridge": resolve(
+      "@tilde/native-bridge": resolve(
         import.meta.dirname,
         "packages/native-bridge/src/index.ts"
       ),
-      "@comma/native-bridge/web": resolve(
+      "@tilde/native-bridge/web": resolve(
         import.meta.dirname,
         "packages/native-bridge/src/web.ts"
       ),
-      "@comma/mesh/station-native": resolve(
+      "@tilde/mesh/station-native": resolve(
         import.meta.dirname,
         "packages/mesh/src/station-native.ts"
       ),
-      "@comma/mesh/testing": resolve(
+      "@tilde/mesh/testing": resolve(
         import.meta.dirname,
         "packages/mesh/src/memory.ts"
       ),
-      "@comma/mesh/web": resolve(import.meta.dirname, "packages/mesh/src/web.ts"),
-      "@comma/mesh": resolve(import.meta.dirname, "packages/mesh/src/index.ts"),
-      "@comma/session-contract": resolve(
+      "@tilde/mesh/web": resolve(import.meta.dirname, "packages/mesh/src/web.ts"),
+      "@tilde/mesh": resolve(import.meta.dirname, "packages/mesh/src/index.ts"),
+      "@tilde/session-contract": resolve(
         import.meta.dirname,
         "packages/session-contract/src/index.ts"
       ),
-      "@comma/test-utils": resolve(import.meta.dirname, "packages/test-utils/src"),
-      "@comma/ui": resolve(import.meta.dirname, "packages/ui/src"),
+      "@tilde/test-utils": resolve(import.meta.dirname, "packages/test-utils/src"),
+      "@tilde/ui": resolve(import.meta.dirname, "packages/ui/src"),
     },
   },
   oxc: {
@@ -235,7 +235,7 @@ function ioDelay(): Plugin {
 /**
  * Each dynamic import in the pages (their own code and their dependencies')
  * reports to the page while it loads (e2e/app-shell/support/child.ts,
- * `commaTrackImport`): a page knows when the modules it asked for have loaded,
+ * `tildeTrackImport`): a page knows when the modules it asked for have loaded,
  * from the imports themselves, not from how long no request was seen.
  */
 function trackDynamicImports(): Plugin {
@@ -256,7 +256,7 @@ function trackDynamicImports(): Plugin {
       let out = code;
       for (const entry of imports.toReversed()) {
         if (entry.d < 0) continue;
-        out = `${out.slice(0, entry.ss)}globalThis.commaTrackImport(${out.slice(entry.ss, entry.se)})${out.slice(entry.se)}`;
+        out = `${out.slice(0, entry.ss)}globalThis.tildeTrackImport(${out.slice(entry.ss, entry.se)})${out.slice(entry.se)}`;
       }
       return out === code ? undefined : { code: out, map: null };
     },
@@ -280,23 +280,23 @@ function emptyNodeBuiltins(names: string[]): Plugin {
 
 /** Where the browser component tests' pages are built (./e2e/app-shell/support/child.ts, ./e2e/ui-runtime/child.ts). */
 // Shards that run at the same time in one checkout set their own cache
-// (COMMA_VITEST_CACHE_DIR): each builds its own pages, never replacing the
+// (TILDE_VITEST_CACHE_DIR): each builds its own pages, never replacing the
 // files the other's pages are loading. Or they share one build made before
-// them (COMMA_APP_SHELL_PAGES=prebuilt, in COMMA_APP_SHELL_PAGES_DIR, a path
+// them (TILDE_APP_SHELL_PAGES=prebuilt, in TILDE_APP_SHELL_PAGES_DIR, a path
 // in clients/; ./e2e/app-shell/pages.vite.config.ts builds it).
-export const appShellPagesDir = process.env.COMMA_APP_SHELL_PAGES_DIR
-  ? resolve(import.meta.dirname, process.env.COMMA_APP_SHELL_PAGES_DIR)
+export const appShellPagesDir = process.env.TILDE_APP_SHELL_PAGES_DIR
+  ? resolve(import.meta.dirname, process.env.TILDE_APP_SHELL_PAGES_DIR)
   : resolve(
       import.meta.dirname,
       "node_modules/.cache",
-      `app-shell-pages${process.env.COMMA_VITEST_CACHE_DIR ? `-${basename(process.env.COMMA_VITEST_CACHE_DIR)}` : ""}`
+      `app-shell-pages${process.env.TILDE_VITEST_CACHE_DIR ? `-${basename(process.env.TILDE_VITEST_CACHE_DIR)}` : ""}`
     );
 
 /**
  * The page each browser component test opens loads from one build of its
  * entry and the fixtures, made once per run (e2e/app-shell/support/global-setup.ts):
  * a few bundled chunks the browser keeps for the run, not hundreds of source
- * modules from the dev server for every page. COMMA_APP_SHELL_PAGES=dev loads
+ * modules from the dev server for every page. TILDE_APP_SHELL_PAGES=dev loads
  * them from the dev server instead, for debugging.
  */
 /** Puts ./e2e/app-shell/support/worker-seed.ts first in each worker entry of the pages build. */
@@ -347,11 +347,11 @@ export function appShellPagesBuild() {
     oxc: { jsx: { runtime: "automatic" as const, development: false } },
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve(
+        "@tilde/ui/styles.css": resolve(
           import.meta.dirname,
           "packages/ui/src/styles.css"
         ),
-        "@comma/app/styles.css": resolve(
+        "@tilde/app/styles.css": resolve(
           import.meta.dirname,
           "packages/app/src/styles.css"
         ),
@@ -454,7 +454,7 @@ const servedTestPage = {
   async read() {
     return {
       body: Buffer.from(
-        '<!doctype html><html><head><meta charset="utf-8"><script>parent.commaPageOpening(window)</script></head><body></body></html>'
+        '<!doctype html><html><head><meta charset="utf-8"><script>parent.tildePageOpening(window)</script></head><body></body></html>'
       ),
       contentType: "text/html",
     };
@@ -524,7 +524,7 @@ const readWebApp = (file: string, worker: boolean) => {
       const [imports] = parse(code);
       for (const entry of imports.toReversed()) {
         if (entry.d < 0) continue;
-        code = `${code.slice(0, entry.ss)}globalThis.commaTrackImport(${code.slice(entry.ss, entry.se)})${code.slice(entry.se)}`;
+        code = `${code.slice(0, entry.ss)}globalThis.tildeTrackImport(${code.slice(entry.ss, entry.se)})${code.slice(entry.se)}`;
       }
       if (worker) code = `import "/__pages/worker-prelude.js";\n${code}`;
       return Buffer.from(code);
@@ -607,7 +607,7 @@ function refusePagesOverHttp(): Plugin {
   };
 }
 
-const browserPort = Number(process.env.COMMA_VITEST_BROWSER_PORT ?? 63315);
+const browserPort = Number(process.env.TILDE_VITEST_BROWSER_PORT ?? 63315);
 
 function browserProject(name: string, include: string[]) {
   return {
@@ -634,17 +634,17 @@ function browserProject(name: string, include: string[]) {
     // deps directory. Processes that run at the same time in one checkout,
     // such as CI shards, set their own directory so one never deletes the
     // modules the other's page is loading.
-    ...(process.env.COMMA_VITEST_CACHE_DIR
-      ? { cacheDir: process.env.COMMA_VITEST_CACHE_DIR }
+    ...(process.env.TILDE_VITEST_CACHE_DIR
+      ? { cacheDir: process.env.TILDE_VITEST_CACHE_DIR }
       : {}),
     define: { "process.env.NODE_ENV": JSON.stringify("test") },
     resolve: {
       alias: {
-        "@comma/ui/styles.css": resolve(
+        "@tilde/ui/styles.css": resolve(
           import.meta.dirname,
           "packages/ui/src/styles.css"
         ),
-        "@comma/app/styles.css": resolve(
+        "@tilde/app/styles.css": resolve(
           import.meta.dirname,
           "packages/app/src/styles.css"
         ),
@@ -711,7 +711,7 @@ function browserProject(name: string, include: string[]) {
           browserPort
         ),
         // Runs at the same time (CI shards) listen on ports of their own
-        // (COMMA_VITEST_BROWSER_PORT). A taken port fails the run instead of
+        // (TILDE_VITEST_BROWSER_PORT). A taken port fails the run instead of
         // moving to the next one, where a page could load another run's files.
         api: {
           host: "127.0.0.1",

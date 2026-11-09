@@ -6,15 +6,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, normalize, resolve } from "node:path";
 import { platform } from "../platform/index.ts";
 
-export const COMPUTER_USE_HELLO_MESSAGE = "comma-computer-use-daemon";
-export const COMPUTER_USE_SOCKET_DIRECTORY_NAME = "comma-computer-use";
+export const COMPUTER_USE_HELLO_MESSAGE = "tilde-computer-use-daemon";
+export const COMPUTER_USE_SOCKET_DIRECTORY_NAME = "tilde-computer-use";
 export const COMPUTER_USE_SOCKET_FILE_NAME = "computeruse.sock";
 export const COMPUTER_USE_SOCKET_PATH_MAX_BYTES = 104;
 const SOCKET_HASH_LENGTH = 16;
 const SOCKET_LABEL_LENGTH = 12;
 
 /** Desktop builds name the helper for their release flavor. */
-export const COMPUTER_USE_HELPER_APP_NAME = process.env.COMMA_COMPUTER_USE_HELPER_APP_NAME ?? "Comma Computer Use.app";
+export const COMPUTER_USE_HELPER_APP_NAME = process.env.TILDE_COMPUTER_USE_HELPER_APP_NAME ?? "Tilde Computer Use.app";
 
 /** The helper ships beside the station executable, under native/macos (Cua Driver under native/windows). */
 export function defaultComputerUseHelperAppPath(executable = process.execPath): string {
@@ -35,7 +35,7 @@ export function computerUseSocketPathForRuntime(runtimeNamespace: string, runtim
   if (Buffer.byteLength(path) + 1 <= COMPUTER_USE_SOCKET_PATH_MAX_BYTES) return path;
   // TMPDIR can be long: fall back to a compact per-user directory keyed by it (a path identity, not a security check).
   const tempIdentity = createHash("sha256").update(tempRoot).digest("hex").slice(0, 12);
-  return join("/tmp", `comma-cu-${tempIdentity}`, fileName);
+  return join("/tmp", `tilde-cu-${tempIdentity}`, fileName);
 }
 
 export function computerUseSocketIdentity(runtimeNamespace: string, runtimeRoot: string): string {
@@ -46,7 +46,7 @@ export function computerUseSocketIdentity(runtimeNamespace: string, runtimeRoot:
     root = `namespace:${namespace}`;
   }
   let label = safeRuntimeNamespace(runtimeNamespace).replace(/^[@\-_.]+|[@\-_.]+$/g, "");
-  if (!label) label = "comma";
+  if (!label) label = "tilde";
   label = label.slice(0, SOCKET_LABEL_LENGTH);
   const digest = createHash("sha256").update(root).digest("hex").slice(0, SOCKET_HASH_LENGTH);
   return `${label}-${digest}`;

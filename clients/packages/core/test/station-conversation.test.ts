@@ -1,10 +1,10 @@
 // A Task a station hosts, as the pages that show a Task see it: its conversation view (`chatView`) is its station's
 // chat in a Task conversation's shape, and what a page does to a Task (sends, files picked or given, a question card's
 // answer, its name, labels and status) is done on the station.
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import type { ChatQuestionPart } from "@comma/chat-contract";
+import type { ChatQuestionPart } from "@tilde/chat-contract";
 import type {
   ArchivedTasksValue,
   ChatViewValue,
@@ -55,17 +55,17 @@ function setup(
   host.stationMesh = stations.ports;
   const seconds = () => Math.floor(time.now() / 1000);
   host.api
-    .on("GET", "/v1/comma/stations/me", {
+    .on("GET", "/v1/tilde/stations/me", {
       user: { id: "user-1", email: "user-1@example.test", name: "Ada" },
       workspaces: [{ id: WS, name: "Main", role: "owner" }],
       relay_urls: [],
     })
-    .on("GET", "/v1/comma/workspaces", {
+    .on("GET", "/v1/tilde/workspaces", {
       data: [{ id: WS, group_id: GROUP, name: "Main", status: "ready" }],
     })
-    .on("GET", `/v1/comma/groups/${GROUP}/conversations`, json(200, { data: [] }))
-    .onStream(`/v1/comma/groups/${GROUP}/conversations/events`)
-    .on("GET", `/v1/comma/groups/${GROUP}/station-tasks`, {
+    .on("GET", `/v1/tilde/groups/${GROUP}/conversations`, json(200, { data: [] }))
+    .onStream(`/v1/tilde/groups/${GROUP}/conversations/events`)
+    .on("GET", `/v1/tilde/groups/${GROUP}/station-tasks`, {
       tasks: [
         {
           station_id: "st_a",
@@ -84,11 +84,11 @@ function setup(
         },
       ],
     })
-    .on("GET", `/v1/comma/workspaces/${WS}/stations`, {
+    .on("GET", `/v1/tilde/workspaces/${WS}/stations`, {
       stations: [{ id: "st_a", name: "Studio", version: "1", online: true }],
     })
-    .onStream(`/v1/comma/workspaces/${WS}/stations/events`)
-    .on("POST", `/v1/comma/workspaces/${WS}/station-credential`, (request) =>
+    .onStream(`/v1/tilde/workspaces/${WS}/stations/events`)
+    .on("POST", `/v1/tilde/workspaces/${WS}/station-credential`, (request) =>
       json(200, {
         credential: fakeCredential({
           ws: WS,
@@ -169,7 +169,7 @@ function setup(
 describe("a Task a station hosts", () => {
   it("runs on another computer's station, which runs it from then on, and on its own again", async () => {
     const t = setup();
-    t.host.api.on("GET", `/v1/comma/workspaces/${WS}/devices/dev_lab`, {
+    t.host.api.on("GET", `/v1/tilde/workspaces/${WS}/devices/dev_lab`, {
       device_id: "dev_lab",
       name: "Lab",
       status: "connected",
@@ -201,7 +201,7 @@ describe("a Task a station hosts", () => {
         ),
       };
     });
-    // Another computer: the station it runs, as Comma's server knows it, is asked to run it.
+    // Another computer: the station it runs, as Tilde's server knows it, is asked to run it.
     await t.client.call("chatView.setTaskRun", {
       ...view,
       run: {
@@ -245,7 +245,7 @@ describe("a Task a station hosts", () => {
       kind: "station",
       deviceId: "st_a",
     });
-    // Never inside Comma.
+    // Never inside Tilde.
     await expect(
       t.client.call("chatView.setTaskRun", {
         ...view,
@@ -293,8 +293,8 @@ describe("a Task a station hosts", () => {
       place: { kind: "station", deviceId: "st_a", name: "Studio" },
       model: { kind: "runtime", provider: "claude", name: "opus" },
     });
-    // What its station cannot take, its page does not offer: a run inside Comma.
-    expect(state.unsupported).toEqual(["comma"]);
+    // What its station cannot take, its page does not offer: a run inside Tilde.
+    expect(state.unsupported).toEqual(["tilde"]);
     await expect(
       t.client.call("chatView.setTaskRun", {
         ...view,
@@ -368,7 +368,7 @@ describe("a Task a station hosts", () => {
         4,
         "person",
         attachTextsToMessage(composeMessageWithQuotes("Why?", ["Done"]), [
-          { source: "Linear", text: "COMMA-1" },
+          { source: "Linear", text: "TILDE-1" },
         ])
       ),
       t.a.entry(5, "agent", "Because"),
@@ -390,7 +390,7 @@ describe("a Task a station hosts", () => {
     expect(shown(4).display).toEqual({
       body: "Why?",
       quotes: ["Done"],
-      texts: [{ source: "Linear", text: "COMMA-1" }],
+      texts: [{ source: "Linear", text: "TILDE-1" }],
       files: [],
     });
     expect(shown(4).parts).toEqual([{ kind: "markdown", text: "Why?" }]);
@@ -501,7 +501,7 @@ describe("a Task a station hosts", () => {
 
   it("gives its agent the skills a message tags, as Salix does, and shows the message as written", async () => {
     const t = setup();
-    const skills = `/v1/comma/workspaces/${WS}/skills`;
+    const skills = `/v1/tilde/workspaces/${WS}/skills`;
     t.host.api
       .on("GET", skills, {
         data: [
@@ -536,7 +536,7 @@ describe("a Task a station hosts", () => {
       [
         "/release-notes for 1.2",
         "",
-        "[[comma-protocol]]",
+        "[[tilde-protocol]]",
         "The user tagged these skills for this message. Activate each one now: read its SKILL.md, given below with its " +
           "files (the workspace that keeps it is not on this machine), and follow it while doing the work:",
         "- release-notes — /skills/release-notes",
@@ -763,7 +763,7 @@ describe("a Task a station hosts", () => {
     ]);
   });
 
-  it("opens its messages' files from its station, as any Task's from Comma's server", async () => {
+  it("opens its messages' files from its station, as any Task's from Tilde's server", async () => {
     const t = setup();
     const thread = t.a.threads.get(7)!;
     thread.entries.push(
@@ -838,13 +838,13 @@ describe("a Task a station hosts", () => {
     expect(new Uint8Array((await drawn) as Uint8Array)).toEqual(
       Uint8Array.of(9, 1, 2, 3)
     );
-    // Comma's server is never asked for them.
+    // Tilde's server is never asked for them.
     expect(t.host.api.requests.some((r) => r.path.includes("/attachments/"))).toBe(
       false
     );
   });
 
-  it("downloads its messages' files to a phone from its station, never from Comma's server", async () => {
+  it("downloads its messages' files to a phone from its station, never from Tilde's server", async () => {
     const t = setup({ downloads: true });
     t.a.threads.get(7)!.entries.push(
       t.a.entry(4, "agent", "The screenshot", {
@@ -990,7 +990,7 @@ describe("a Task a station hosts", () => {
     const t = setup();
     t.host.api.on(
       "GET",
-      `/v1/comma/groups/${GROUP}/conversations/cnv_1/messages/m1/attachments/0`,
+      `/v1/tilde/groups/${GROUP}/conversations/cnv_1/messages/m1/attachments/0`,
       {
         status: 200,
         headers: [["content-type", "text/plain"]],
@@ -1026,9 +1026,9 @@ describe("a Task a station hosts", () => {
     expect(summaries()?.summaries).toMatchObject([
       { id: ID, title: "Fix CI", status: "active", status_bucket: "in_progress" },
     ]);
-    // It has no Worker of Comma's.
+    // It has no Worker of Tilde's.
     expect(workers()?.[ID]).toBeNull();
-    // Comma's server is never asked of it.
+    // Tilde's server is never asked of it.
     expect(
       t.host.api.requests.some(
         (r) => r.path.includes("station%3A") || r.path.includes(ID)
@@ -1079,7 +1079,7 @@ describe("a Task a station hosts", () => {
 
   it("is pinned for the person on its station, among the Group's pins", async () => {
     const t = setup();
-    t.host.api.on("GET", `/v1/comma/groups/${GROUP}/conversation-pins`, {
+    t.host.api.on("GET", `/v1/tilde/groups/${GROUP}/conversation-pins`, {
       data: [{ conversation: { id: "cnv_1", group_id: GROUP } }],
     });
     for (const method of ["PUT", "DELETE"])
@@ -1106,7 +1106,7 @@ describe("a Task a station hosts", () => {
   it("waits for its review once its chat asks its person nothing, and an accepted review marks it done there", async () => {
     const t = setup();
     // Its station says it needs its person; its chat asks nothing (no card waits).
-    t.host.api.on("GET", `/v1/comma/groups/${GROUP}/station-tasks`, {
+    t.host.api.on("GET", `/v1/tilde/groups/${GROUP}/station-tasks`, {
       tasks: [
         {
           station_id: "st_a",

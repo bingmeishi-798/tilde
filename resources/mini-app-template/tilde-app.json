@@ -1,0 +1,6 @@
+{
+  "name": "My Tilde app",
+  "description": "A small app that runs inside Tilde.",
+  "capabilities": ["identity.basic"],
+  "storage": ["user", "device"]
+}

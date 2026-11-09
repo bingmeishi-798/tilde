@@ -54,7 +54,7 @@ export function setToastsEnabled(enabled: boolean) {
   toastsEnabled = enabled;
 }
 
-const showCommaToast = (title: string, options?: ToastOptions) => {
+const showTildeToast = (title: string, options?: ToastOptions) => {
   if (!toastsEnabled) return "";
   const variant = resolveToastVariant(options);
   const intent = options?.intent ?? (variant === "action" ? "success" : "info");
@@ -101,7 +101,7 @@ const showFileTransferToast = ({
 }: FileTransferToastProps & { id: string }) => {
   if (!toastsEnabled) return "";
   return sonnerToast(<FileTransferToast {...props} />, {
-    className: "comma-sonner-file-transfer",
+    className: "tilde-sonner-file-transfer",
     duration: Number.POSITIVE_INFINITY,
     id,
     ...definedProps({ onDismiss: props.onClose }),
@@ -114,16 +114,16 @@ const showFileTransferToast = ({
  * inert by design (Side Chat and its child surfaces have no toast stack).
  */
 export const toast = Object.assign(
-  (title: string, options?: ToastOptions) => showCommaToast(title, options),
+  (title: string, options?: ToastOptions) => showTildeToast(title, options),
   {
     success: (title: string, options?: Omit<ToastOptions, "intent">) =>
-      showCommaToast(title, { ...options, intent: "success" }),
+      showTildeToast(title, { ...options, intent: "success" }),
     info: (title: string, options?: Omit<ToastOptions, "intent">) =>
-      showCommaToast(title, { ...options, intent: "info" }),
+      showTildeToast(title, { ...options, intent: "info" }),
     warning: (title: string, options?: Omit<ToastOptions, "intent">) =>
-      showCommaToast(title, { ...options, intent: "warning" }),
+      showTildeToast(title, { ...options, intent: "warning" }),
     error: (title: string, options?: Omit<ToastOptions, "intent">) =>
-      showCommaToast(title, { ...options, intent: "error" }),
+      showTildeToast(title, { ...options, intent: "error" }),
     fileTransfer: showFileTransferToast,
     dismiss: (id?: string | number) => {
       if (!toastsEnabled) return id;

@@ -129,6 +129,6 @@ def main (args : List String) : IO Unit := do
   let _ ← timeIt "run queue_ack (full run)" 3 (fun _ => pure (Session.run state ack []).depth)
   let _ ← timeIt "persistable+encode" 3 (fun _ => do
     let p ← km (Lifecycle.persistable state)
-    match ETF.encode (.tuple [a "comma_internal_session", i 3, p]) with
+    match ETF.encode (.tuple [a "tilde_internal_session", i 3, p]) with
     | .ok b => pure b.size | .error e => throw (IO.userError e))
   pure ()

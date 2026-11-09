@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 import { contextBridge, ipcRenderer, webUtils } from "electron";
-import { installCommaNativeMainWorldBridge } from "./native-bridge-main-world";
+import { installTildeNativeMainWorldBridge } from "./native-bridge-main-world";
 import { createNativeBridgePreload } from "./native-bridge";
 
-const nativeBridgePreloadKey = "__commaNativePreload";
+const nativeBridgePreloadKey = "__tildeNativePreload";
 
 if (window.top === window) {
   contextBridge.exposeInMainWorld(
@@ -13,7 +13,7 @@ if (window.top === window) {
     })
   );
   contextBridge.executeInMainWorld({
-    args: [nativeBridgePreloadKey, "commaNative"],
-    func: installCommaNativeMainWorldBridge,
+    args: [nativeBridgePreloadKey, "tildeNative"],
+    func: installTildeNativeMainWorldBridge,
   });
 }

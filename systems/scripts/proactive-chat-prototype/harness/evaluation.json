@@ -381,7 +381,7 @@
         "home": [
           {
             "source": "mail://evaluation/already_reminded",
-            "actor": "comma",
+            "actor": "tilde",
             "text": "Renew your parking permit by September 30."
           }
         ]
@@ -407,7 +407,7 @@
         "home": [
           {
             "source": "mail://evaluation/deadline_advanced",
-            "actor": "comma",
+            "actor": "tilde",
             "text": "Permit renewal is due September 30."
           }
         ]

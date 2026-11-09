@@ -317,7 +317,7 @@ defmodule SalixAgent.Loops.Capabilities do
     message = arguments["message"] || arguments["text"] || arguments
     encoded = if is_binary(message), do: message, else: Jason.encode!(message)
 
-    CommaLog.log("loop_log", %{
+    TildeLog.log("loop_log", %{
       agent_id: loop.agent_id,
       loop_id: loop.loop_id,
       incarnation: loop.incarnation,
@@ -645,7 +645,7 @@ defmodule SalixAgent.Loops.Capabilities do
     with {:ok, row} <- SalixStore.Loops.get(loop_id) do
       case SystemsRuntime.get_env(:salix_agent, :loop_authorization_adapter) do
         nil ->
-          if is_map(row["config"]["comma_proactive"]) or is_map(row["config"]["comma_mail"]),
+          if is_map(row["config"]["tilde_proactive"]) or is_map(row["config"]["tilde_mail"]),
             do: {:error, :proactive_authorization_unavailable},
             else: :ok
 

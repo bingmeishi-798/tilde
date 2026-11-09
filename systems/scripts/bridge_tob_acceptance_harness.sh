@@ -40,8 +40,8 @@ set -euo pipefail
 # Backward-compatible THREAD_A_* env names are accepted for this PR branch;
 # new local setups should use BRIDGE_TOB_*.
 
-COMMA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ENV_FILE="${ENV_FILE:-$COMMA_ROOT/.env}"
+TILDE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENV_FILE="${ENV_FILE:-$TILDE_ROOT/.env}"
 FAKE_LLM_PID=""
 WORK_DIR=""
 
@@ -476,7 +476,7 @@ EXS
 
 echo "reading durable router session evidence..."
 (
-  cd "$COMMA_ROOT/systems"
+  cd "$TILDE_ROOT/systems"
   BRIDGE_TOB_LAST_EVENT_PATH="$LAST_EVENT_PATH" BRIDGE_TOB_EVIDENCE_PATH="$EVIDENCE_PATH" \
     mix run --no-start "$read_session_script"
 )

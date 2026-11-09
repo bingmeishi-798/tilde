@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge, type AudioCaptureMicrophones } from "@comma/native-bridge";
-import { MeetingRecorder } from "@comma/ui/components/meeting-recorder";
-import { useCall } from "@comma/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge, type AudioCaptureMicrophones } from "@tilde/native-bridge";
+import { MeetingRecorder } from "@tilde/ui/components/meeting-recorder";
+import { useCall } from "@tilde/core-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNativeRecorderWindow } from "./useNativeRecorderWindow";
 import { useMeetingRecorder } from "./useMeetingRecorder";
@@ -9,7 +9,7 @@ import { useMeetingRecorder } from "./useMeetingRecorder";
 /** Recorder-sized native accessory with the shared animated card. */
 export function MeetingRecorderWindowApp() {
   const bridge = getNativeBridge();
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const { state, action, error } = useMeetingRecorder();
   const call = useCall();
   const [devices, setDevices] = useState<AudioCaptureMicrophones["devices"]>([]);
@@ -55,7 +55,7 @@ export function MeetingRecorderWindowApp() {
         !idle &&
         (pressed ||
           menuOpen.current ||
-          !!target?.closest("[data-recorder-interactive], .comma-recorder-menu"));
+          !!target?.closest("[data-recorder-interactive], .tilde-recorder-menu"));
       if (next === interactive) return;
       interactive = next;
       void bridge.meetingRecorder.setInteractive({ interactive: next });
@@ -125,7 +125,7 @@ export function MeetingRecorderWindowApp() {
   return (
     <div
       ref={root}
-      className="comma-native-recorder"
+      className="tilde-native-recorder"
       data-recorder-interactive
       aria-label={m.ui_meeting_recorder_label()}
       {...nativeWindow.dragHandlers}

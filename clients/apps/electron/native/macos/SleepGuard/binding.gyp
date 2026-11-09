@@ -1,7 +1,7 @@
 {
   "targets": [
     {
-      "target_name": "comma_sleep_guard",
+      "target_name": "tilde_sleep_guard",
       "sources": ["src/sleep_guard.mm"],
       "defines": ["NAPI_VERSION=8"],
       "xcode_settings": {

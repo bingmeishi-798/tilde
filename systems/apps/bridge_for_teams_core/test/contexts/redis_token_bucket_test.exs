@@ -1,5 +1,5 @@
 defmodule BridgeForTeams.RedisTokenBucketTest do
-  # The token buckets of BridgeForTeams.RateLimit (and Comma's OAuth IdP and Task Share limits):
+  # The token buckets of BridgeForTeams.RateLimit (and Tilde's OAuth IdP and Task Share limits):
   # SalixStore.RedisLimit.token_bucket/7 on the Redis the magic-link limits use.
   use SystemsClock.Case, async: false
 

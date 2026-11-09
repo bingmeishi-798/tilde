@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
-import { baseLocale, formatNumber, messages } from "@comma/i18n";
+import { baseLocale, formatNumber, messages } from "@tilde/i18n";
 import type {
   AirDropFileKind,
   AirDropPreview,
@@ -10,7 +10,7 @@ import type {
   NotchAirDropTransfer,
   NotchHostEvent,
   NotchHostScenePayload,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { AirDropTransferProgress } from ".";
 import { realMainClock, type MainClock } from "../../clock";
 import { readMainLocale, type MainLocaleSource } from "../../main-locale";
@@ -40,7 +40,7 @@ export interface AirDropNotch {
 
 /** Electron window, QuickLook and Finder seams; index.ts owns the real ones. */
 export interface AirDropPresentationPlatform {
-  /** Registration id of the focused Comma window that can show toasts. */
+  /** Registration id of the focused Tilde window that can show toasts. */
   focusedToastSurfaceId(): string | undefined;
   onFocusChanged(listener: () => void): () => void;
   onNotchEvent(listener: (event: NotchHostEvent) => void): () => void;
@@ -184,7 +184,7 @@ export class AirDropReception implements AirDropReceptionProvider {
     });
   }
 
-  /** An offer Comma cannot attach is declined at once; both surfaces say why. */
+  /** An offer Tilde cannot attach is declined at once; both surfaces say why. */
   refuse(offer: AirDropOfferPresentation, failure: "no_chat" | "directory") {
     this.#settle(this.#add(offer, { failure, phase: "failed" }), {});
   }

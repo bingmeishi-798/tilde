@@ -63,7 +63,7 @@ defmodule SalixWeb.OAuthFlow do
   @spec start_authorization(String.t(), String.t(), String.t(), map()) ::
           {:ok, map()} | {:error, {:bad_request | :precondition_failed | :internal, String.t()}}
   # Only authenticated product code can supply this context. HTTP params are
-  # deliberately separate and cannot claim a Comma member identity.
+  # deliberately separate and cannot claim a Tilde member identity.
   def start_authorization(tenant_id, group_id, provider, params, opts \\ []) do
     provider = normalize_provider(provider)
     params = if is_map(params), do: params, else: %{}
@@ -101,10 +101,10 @@ defmodule SalixWeb.OAuthFlow do
             "redirect_uri" => redirect_uri,
             "redirect_after" => blank_to_nil(params["redirect_after"]),
             "origin" => "web",
-            "comma_member" => Keyword.get(opts, :comma_member),
+            "tilde_member" => Keyword.get(opts, :tilde_member),
             "bft_member" => Keyword.get(opts, :bft_member),
             "app_source" => Keyword.get(opts, :app_source),
-            "comma_operation" => Keyword.get(opts, :comma_operation),
+            "tilde_operation" => Keyword.get(opts, :tilde_operation),
             "mcp_binding_ids" => Keyword.get(opts, :mcp_binding_ids, []),
             "status" => "pending",
             "error" => nil,
@@ -311,9 +311,9 @@ defmodule SalixWeb.OAuthFlow do
              }}
 
           {:error, reason} ->
-            # A Comma reauthorization can commit its binding even when the
+            # A Tilde reauthorization can commit its binding even when the
             # response is lost. Preserve that credential for the fenced retry.
-            if is_nil(auth["comma_operation"]) do
+            if is_nil(auth["tilde_operation"]) do
               _ = delete_connection_record(connection_id)
             end
 
@@ -341,7 +341,7 @@ defmodule SalixWeb.OAuthFlow do
       "connection_id" => connection_id,
       "tenant" => auth["tenant"],
       "provider" => provider,
-      "comma_member" => auth["comma_member"],
+      "tilde_member" => auth["tilde_member"],
       "bft_member" => auth["bft_member"],
       "provider_account_id" => account["provider_account_id"] || "",
       "provider_account_name" => account["provider_account_name"] || "",
@@ -515,7 +515,7 @@ defmodule SalixWeb.OAuthFlow do
     end
   end
 
-  # A Comma conversation's request card for this account ends here, and the
+  # A Tilde conversation's request card for this account ends here, and the
   # Agent waiting on it goes on (SalixAgent.CapabilityRequests).
   defp end_capability_requests(%{"group_id" => group, "tenant" => tenant} = auth, completion)
        when is_binary(group) and is_binary(tenant) do

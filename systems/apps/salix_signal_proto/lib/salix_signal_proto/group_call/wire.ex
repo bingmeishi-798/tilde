@@ -3,9 +3,9 @@ defmodule SalixSignalProto.GroupCall.Wire do
   # Protocol-buffer schemas of group calls (CRS-14 sections 4.1, 9.1, 10 and
   # 11, and the opaque call message of CRS-12 section 5.4). Field names are
   # neutral names for the CRS labels. Messages are declared proto2 so that a
-  # value that Comma sets, including zero or false, is on the wire; a decoder
+  # value that Tilde sets, including zero or false, is on the wire; a decoder
   # reads an absent field as nil. Enumerations are plain integers so that an
-  # unknown value never fails the parse. Fields that Comma neither sends nor
+  # unknown value never fails the parse. Fields that Tilde neither sends nor
   # reads (raised hands, statistics, admin actions, call-link state and
   # endorsements) are not declared: a decoder skips them.
 

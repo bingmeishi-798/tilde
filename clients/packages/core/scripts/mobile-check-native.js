@@ -8,10 +8,10 @@ var checkHostClear = clearTimeout;
 var checkTimers = {};
 function checkAnswer(id, json) {
   checkHostTimeout(function () {
-    globalThis.commaCore.complete(id, JSON.stringify(json), null, undefined);
+    globalThis.tildeCore.complete(id, JSON.stringify(json), null, undefined);
   }, 0);
 }
-globalThis.commaNative = {
+globalThis.tildeNative = {
   call: function (id, op) {
     if (op === "abort") return;
     if (op === "session.vault")
@@ -22,7 +22,7 @@ globalThis.commaNative = {
         cleanup: { revocation: "idle" },
       });
     checkHostTimeout(function () {
-      globalThis.commaCore.complete(id, null, "offline in the check: " + op, undefined);
+      globalThis.tildeCore.complete(id, null, "offline in the check: " + op, undefined);
     }, 0);
   },
   callSync: function (op, json) {
@@ -60,7 +60,7 @@ globalThis.commaNative = {
   },
   setTimer: function (id, ms) {
     checkTimers[id] = checkHostTimeout(function () {
-      globalThis.commaTimer(id);
+      globalThis.tildeTimer(id);
     }, ms);
   },
   clearTimer: function (id) {

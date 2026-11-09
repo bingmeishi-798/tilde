@@ -705,7 +705,7 @@ defmodule SalixAgent.InternalSessionStore do
           )
         end
 
-      CommaLog.log("store_commit", %{
+      TildeLog.log("store_commit", %{
         agent_id: agent_id,
         session_id: session_id,
         event_count: dynamic_result_event_count(result),
@@ -753,7 +753,7 @@ defmodule SalixAgent.InternalSessionStore do
     events = events |> Enum.map(&SalixAgent.Utf8.scrub_term/1) |> timestamp_lifecycle_events()
     result = do_commit(agent_id, session_id, events, opts, @max_commit_retries)
 
-    CommaLog.log("store_commit", %{
+    TildeLog.log("store_commit", %{
       agent_id: agent_id,
       session_id: session_id,
       event_count: length(events),
@@ -770,7 +770,7 @@ defmodule SalixAgent.InternalSessionStore do
     started = SystemsClock.monotonic_time(:millisecond)
     result = do_commit_dynamic(agent_id, session_id, builder, opts, @max_commit_retries)
 
-    CommaLog.log("store_commit", %{
+    TildeLog.log("store_commit", %{
       agent_id: agent_id,
       session_id: session_id,
       event_count: dynamic_result_event_count(result),
@@ -807,7 +807,7 @@ defmodule SalixAgent.InternalSessionStore do
         prepared_pending
       )
 
-    CommaLog.log("store_commit", %{
+    TildeLog.log("store_commit", %{
       agent_id: agent_id,
       session_id: session_id,
       event_count: length(events),
@@ -972,7 +972,7 @@ defmodule SalixAgent.InternalSessionStore do
           {:error, :fenced}
 
         true ->
-          CommaLog.log("session_fence_would_fence", %{
+          TildeLog.log("session_fence_would_fence", %{
             agent_id: agent_id,
             session_id: InternalSession.session_id(state),
             durable_epoch: durable_epoch,
@@ -2074,7 +2074,7 @@ defmodule SalixAgent.InternalSessionStore do
   end
 
   defp log_archive_failure(agent_id, session_id, {:error, reason} = err) do
-    CommaLog.log("session_archive_failed", %{
+    TildeLog.log("session_archive_failed", %{
       agent_id: agent_id,
       session_id: session_id,
       reason: inspect(reason)

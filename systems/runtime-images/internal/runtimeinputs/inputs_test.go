@@ -18,7 +18,7 @@ func TestGenerateTracksOnlyRealClassInputs(t *testing.T) {
 	afterRecipe := mustGenerate(t, root)
 	assertDigests(t, before, afterRecipe, map[string]bool{"meeting": true, "shell": true, "station": true})
 
-	writeFixture(t, root, "systems/runtime-images/cmd/comma-shell-runtime/main.go", "shell changed")
+	writeFixture(t, root, "systems/runtime-images/cmd/tilde-shell-runtime/main.go", "shell changed")
 	afterShell := mustGenerate(t, root)
 	assertDigests(t, afterRecipe, afterShell, map[string]bool{"shell": true})
 
@@ -84,8 +84,8 @@ func inputFixture(t *testing.T) string {
 		"systems/runtime-images/meeting/Dockerfile":                  "meeting",
 		"systems/runtime-images/shell/Dockerfile":                    "shell",
 		"systems/runtime-images/go.mod":                              "module fixture",
-		"systems/runtime-images/cmd/comma-shell-runtime/main.go":     "shell source",
-		"systems/runtime-images/cmd/comma-meeting-runtime/main.go":   "meeting source",
+		"systems/runtime-images/cmd/tilde-shell-runtime/main.go":     "shell source",
+		"systems/runtime-images/cmd/tilde-meeting-runtime/main.go":   "meeting source",
 		"systems/connector/salix-connect/go.mod":                     "connector module",
 		"systems/connector/salix-connect/main.go":                    "connector source",
 		"systems/connector/salix-connect/native/ignored-native-file": "ignored",

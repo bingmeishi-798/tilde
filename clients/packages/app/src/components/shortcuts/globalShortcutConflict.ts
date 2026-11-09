@@ -1,9 +1,9 @@
-import type { GlobalShortcut, GlobalShortcutBinding } from "@comma/native-bridge";
+import type { GlobalShortcut, GlobalShortcutBinding } from "@tilde/native-bridge";
 import {
   sameAppKeyModifiers,
   type AppKeybinding,
   type AppKeyCode,
-} from "@comma/ui/components/settings-shortcut";
+} from "@tilde/ui/components/settings-shortcut";
 import {
   appShortcutIds,
   type AppShortcutBindings,
@@ -13,8 +13,8 @@ import {
 const globalShortcutKeyCode = (shortcut: GlobalShortcut): AppKeyCode | "Space" =>
   shortcut.key === "space"
     ? "Space"
-    : shortcut.key === "comma"
-      ? "Comma"
+    : shortcut.key === "tilde"
+      ? "Tilde"
       : /^[0-9]$/.test(shortcut.key)
         ? (`Digit${shortcut.key}` as AppKeyCode)
         : (`Key${shortcut.key.toLocaleUpperCase()}` as AppKeyCode);

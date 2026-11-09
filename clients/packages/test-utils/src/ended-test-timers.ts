@@ -34,12 +34,12 @@ type TestTimers = {
  * returns. The setup files call this once per test file.
  */
 export function stopTimersOfEndedTests(): void {
-  const shared = globalThis as { commaTestTimers?: TestTimers };
-  let timers = shared.commaTestTimers;
+  const shared = globalThis as { tildeTestTimers?: TestTimers };
+  let timers = shared.tildeTestTimers;
   if (!timers) {
     const created: TestTimers = { owner: new AsyncLocalStorage(), current: null };
     timers = created;
-    shared.commaTestTimers = created;
+    shared.tildeTestTimers = created;
     const fakeTimers = vi as unknown as Record<string, (...args: unknown[]) => unknown>;
     for (const name of timerSteps) {
       const step = fakeTimers[name]!;

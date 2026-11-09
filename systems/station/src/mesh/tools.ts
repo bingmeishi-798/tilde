@@ -1,4 +1,4 @@
-// The device tools (contract v1 §8), over the presence socket (`presenceTools`) or on the mesh: ALPN `comma/tools/1`, admitted only from the iroh ids the control
+// The device tools (contract v1 §8), over the presence socket (`presenceTools`) or on the mesh: ALPN `tilde/tools/1`, admitted only from the iroh ids the control
 // plane names as its gateways (`gateway_keys`, cloud.json, as the presence socket said last). One request a stream,
 // framed as `stillfail/admin/1` is: a JSON head line `{op, id, context, args}` (any body after it is read and left), answered
 // by one JSON line `{ok: true, result}` or `{ok: false, error: {code, message}}`. What an op may do is the station's
@@ -15,7 +15,7 @@ import type { Viewer } from "./credential.ts";
 import type { Connection } from "./native.ts";
 import { Reader, writeLine } from "./serve.ts";
 
-export const TOOLS_ALPN = Buffer.from("comma/tools/1");
+export const TOOLS_ALPN = Buffer.from("tilde/tools/1");
 /// A request's line holds its arguments (an fs.write's content, a long prompt): up to 12 MiB (contract §8).
 export const MAX_TOOLS_LINE = 12 * 1024 * 1024;
 
@@ -80,7 +80,7 @@ export async function serveTools(d: ToolsDeps, conn: Connection) {
   }
 }
 
-/// The same requests over the presence socket (contract §8, presence transport): Comma pushes them on the socket the
+/// The same requests over the presence socket (contract §8, presence transport): Tilde pushes them on the socket the
 /// station signed into, so being on it is the admission; the station's access setting and workspace still decide.
 export function presenceTools(d: ToolsDeps): (request: unknown) => Promise<unknown> {
   return (request) =>
@@ -114,11 +114,11 @@ export function adminSessions(admin: () => Admin, store: () => Store | null, run
       const made = await ask(viewer, "POST", "/sessions", { runtime: which, ...(title !== null ? { title } : {}), ...(model ? { model } : {}), ...(effort ? { effort } : {}) });
       const thread = String(made?.thread?.id ?? made?.thread?.thread ?? "");
       if (thread === "") throw new Error("the chat was made without a thread");
-      await ask(viewer, "POST", `/threads/${thread}/messages`, { text: prompt, client: "comma tools" });
+      await ask(viewer, "POST", `/threads/${thread}/messages`, { text: prompt, client: "tilde tools" });
       return { session: String(made.key), thread };
     },
     say: async ({ thread, text, requester }) => {
-      await ask(as(requester), "POST", `/threads/${encodeURIComponent(thread)}/messages`, { text, client: "comma tools" });
+      await ask(as(requester), "POST", `/threads/${encodeURIComponent(thread)}/messages`, { text, client: "tilde tools" });
     },
     status: (thread) => {
       const s = store();

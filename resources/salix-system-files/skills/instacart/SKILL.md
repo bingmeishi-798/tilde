@@ -25,7 +25,7 @@ partners only. Salix cannot use it.
 ## Checkout in a browser
 
 When the user wants you to place the order, open the link or
-`https://www.instacart.com` in the cloud browser, or in the Comma in-app
+`https://www.instacart.com` in the cloud browser, or in the Tilde in-app
 browser for the user's own session. The user logs in (email or phone code).
 Choose the store, check items and substitutions, and open checkout.
 

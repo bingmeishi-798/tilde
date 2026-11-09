@@ -16,7 +16,7 @@ import {
   type Scoped,
   type Topic,
   type Value,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import { Duration, Effect, Queue, Stream } from "effect";
 import type { DriveCatalogItem, DriveSearchValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";

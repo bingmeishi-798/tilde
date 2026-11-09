@@ -1,5 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { ScrollArea } from "../../scroll-area";
 import type { AiInputAttachment } from "../types";
 import { AttachmentChip } from "./AttachmentChip";
@@ -18,11 +18,11 @@ export const AiInputAttachmentRow = ({
   preview: AttachmentPreview;
   rowRef: RefObject<HTMLDivElement | null>;
 }) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   if (attachments.length === 0) return null;
 
   return (
-    <div className="comma-ai-input-attachment-row w-full" ref={rowRef}>
+    <div className="tilde-ai-input-attachment-row w-full" ref={rowRef}>
       {/* The horizontal scroll viewport clips on both axes; pt-xs and pr-xs
           keep the tiles' 4px focus ring visible at the top and trailing edge. */}
       <ScrollArea

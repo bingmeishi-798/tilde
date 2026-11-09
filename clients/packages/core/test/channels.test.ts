@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { SignalValue, WeChatConnection, WeChatValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -13,8 +13,8 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const WS = "ws-1";
-const wechat = `/v1/comma/workspaces/${WS}/integrations/wechat`;
-const signal = `/v1/comma/workspaces/${WS}/integrations/signal`;
+const wechat = `/v1/tilde/workspaces/${WS}/integrations/wechat`;
+const signal = `/v1/tilde/workspaces/${WS}/integrations/signal`;
 
 function setup(host = new FakeHost()) {
   const core = startTestCore(host);
@@ -195,7 +195,7 @@ describe("Signal", () => {
         claim: {
           claim_id: "sgc_1",
           code: "ABCD",
-          command: "comma connect ABCD",
+          command: "tilde connect ABCD",
           number: "+15550100001",
           expires_at: 1_900_000_000_000,
         },
@@ -211,7 +211,7 @@ describe("Signal", () => {
     await t.time.pass(100);
     expect(await code).toEqual({
       claimId: "sgc_1",
-      command: "comma connect ABCD",
+      command: "tilde connect ABCD",
       number: "+15550100001",
     });
     expect(JSON.stringify(shown())).not.toContain("ABCD");

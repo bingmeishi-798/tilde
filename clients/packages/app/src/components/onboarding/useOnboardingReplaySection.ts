@@ -1,11 +1,11 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import type { SettingsCategoryDefinition } from "@comma/ui/components/settings";
-import { useCommaAuth } from "../auth-context";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { SettingsCategoryDefinition } from "@tilde/ui/components/settings";
+import { useTildeAuth } from "../auth-context";
 import {
-  useCommaClientSettings,
-  useCommaClientSettingsPending,
-} from "../commaClientSettings";
-import { useCommaSettingsOverlay } from "../settingsOverlay";
+  useTildeClientSettings,
+  useTildeClientSettingsPending,
+} from "../tildeClientSettings";
+import { useTildeSettingsOverlay } from "../settingsOverlay";
 
 type SettingsSection = SettingsCategoryDefinition["sections"][number];
 
@@ -15,11 +15,11 @@ type SettingsSection = SettingsCategoryDefinition["sections"][number];
  * host opens it over the shell.
  */
 export function useOnboardingReplaySection(): SettingsSection {
-  const m = useCommaMessages();
-  const { userId } = useCommaAuth();
-  const { settings, update } = useCommaClientSettings();
-  const pending = useCommaClientSettingsPending();
-  const { closeSettings } = useCommaSettingsOverlay();
+  const m = useTildeMessages();
+  const { userId } = useTildeAuth();
+  const { settings, update } = useTildeClientSettings();
+  const pending = useTildeClientSettingsPending();
+  const { closeSettings } = useTildeSettingsOverlay();
   const completedUserIds = settings.onboardingCompletedUserIds;
 
   return {

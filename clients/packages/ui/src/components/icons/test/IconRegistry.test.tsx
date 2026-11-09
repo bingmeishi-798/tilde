@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import {
   centralIconPackage,

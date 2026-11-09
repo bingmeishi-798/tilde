@@ -2,7 +2,7 @@ import AppKit
 import MCP
 
 extension MacApp {
-    /// The macOS app whose icon stands for this entry on Comma's Plugins page.
+    /// The macOS app whose icon stands for this entry on Tilde's Plugins page.
     public var iconBundleID: String {
         switch self {
         case .calendar: "com.apple.iCal"
@@ -19,10 +19,10 @@ extension MacApp {
     }
 }
 
-/// `comma/appIcons`: each app's icon as base64 PNG, keyed by app; `mac` is Finder's,
+/// `tilde/appIcons`: each app's icon as base64 PNG, keyed by app; `mac` is Finder's,
 /// which stands for the plugin itself. An app missing from this Mac is left out.
-public enum CommaAppIcons: MCP.Method {
-    public static let name = "comma/appIcons"
+public enum TildeAppIcons: MCP.Method {
+    public static let name = "tilde/appIcons"
     public typealias Result = Value
 }
 

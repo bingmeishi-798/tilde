@@ -107,7 +107,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmDevicesTest do
              ] = data["devices"]
 
       assert {:ok, _at, 0} = DateTime.from_iso8601(last_seen)
-      assert message =~ "Comma desktop app"
+      assert message =~ "Tilde desktop app"
     end
 
     test "costs the same queries for one device as for a hundred, and lists at most 100", %{

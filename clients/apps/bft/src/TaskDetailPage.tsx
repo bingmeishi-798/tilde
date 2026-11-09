@@ -1,5 +1,5 @@
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { ScrollArea, ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { ScrollArea, ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
 import {
   useCallback,
   useEffect,

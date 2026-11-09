@@ -11,7 +11,7 @@ defmodule SalixIM.TelegramTaskStatusCardsTest do
     def init(opts), do: opts
 
     def call(conn, _) do
-      result = %{"id" => 900, "username" => "comma_test_bot", "is_bot" => true}
+      result = %{"id" => 900, "username" => "tilde_test_bot", "is_bot" => true}
 
       conn
       |> put_resp_content_type("application/json")
@@ -22,7 +22,7 @@ defmodule SalixIM.TelegramTaskStatusCardsTest do
   defmodule Adapter do
     def task_status_targets(group_id) do
       case SystemsRuntime.get_env(:salix_im, :status_card_test_targets) do
-        :raise -> raise "Comma binding lookup failed"
+        :raise -> raise "Tilde binding lookup failed"
         fun when is_function(fun, 1) -> fun.(group_id)
         _ -> []
       end
@@ -155,7 +155,7 @@ defmodule SalixIM.TelegramTaskStatusCardsTest do
     assert participant["notification_filter"]["statuses"] == "all"
   end
 
-  test "ready for review hands the status record to the Comma card adapter", ctx do
+  test "ready for review hands the status record to the Tilde card adapter", ctx do
     SystemsRuntime.put_env(:salix_im, :status_card_test_targets, fn _ -> [ctx.target] end)
     id = create_task(ctx, "Review me")
 

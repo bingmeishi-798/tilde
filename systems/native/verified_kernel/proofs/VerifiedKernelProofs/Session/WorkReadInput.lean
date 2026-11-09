@@ -21,7 +21,7 @@ theorem read_input_physical {framing : CodecFraming} {objects : Objects} {store 
       .tuple [.binary agent, .binary session]]) =
       (some pending, SessionDomain.ReadRevision.response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (loaded : SessionDomain.ReadRevision.LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",
@@ -34,7 +34,7 @@ theorem read_input_physical {framing : CodecFraming} {objects : Objects} {store 
       trace.requestedKey = objectKey ∧ trace.requestedBase = .binary etag ∧ trace.staged.etag = .binary etag ∧
       HotRead beforeCAS objectKey bytes (.binary etag) ∧
       ∃ committed snapshotAfter encodedBytes event now first last item,
-        ETF.encode (.tuple [a "comma_internal_session", i 3, snapshotAfter]) = .ok encodedBytes ∧
+        ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshotAfter]) = .ok encodedBytes ∧
         afterCAS.current objectKey committed snapshotAfter ∧
         PhysicalHistory framing objects agent session snapshotAfter sealed ∧
         Command.inputEvent (context.candidate.working.get (a "session_id")) (.binary source)

@@ -332,9 +332,9 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
         {:ok,
          %{
            "connected_account_id" => "ca_google",
-           "calendar_id" => "cal_comma",
-           "calendar_name" => "Comma Event",
-           "watched_calendars" => ["Comma Event"],
+           "calendar_id" => "cal_tilde",
+           "calendar_name" => "Tilde Event",
+           "watched_calendars" => ["Tilde Event"],
            "mode" => "notify",
            "chat_id" => "oc_team",
            "readiness" => "ACTIVE",
@@ -384,9 +384,9 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
           {:ok,
            %{
              "connected_account_ids" => ["ca_google"],
-             "calendar_ids" => ["cal_comma"],
+             "calendar_ids" => ["cal_tilde"],
              "meeting_calendar_id" => "cal_meetings",
-             "watched_calendars" => ["Comma Event"],
+             "watched_calendars" => ["Tilde Event"],
              "mode" => "join",
              "channel" => "#botarena",
              "channel_id" => "C0BOTARENA",
@@ -1278,7 +1278,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
                |> json_response(201)
                |> data()
 
-      assert [_, code] = Regex.run(~r/^comma connect ([2-9A-Z]{4}-[2-9A-Z]{4})$/, command)
+      assert [_, code] = Regex.run(~r/^tilde connect ([2-9A-Z]{4}-[2-9A-Z]{4})$/, command)
       alice = "00000000-0000-4000-8000-000000000011"
 
       assert {:ok, _bound} =
@@ -1324,13 +1324,13 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
       assert %{"tailnet" => %{"state" => "needs_login", "login_url" => url} = pending} =
                conn
                |> put(connections_path(org, project, "/tailnet"), %{
-                 "tags" => ["tag:comma-agent", "tag:bft"],
+                 "tags" => ["tag:tilde-agent", "tag:bft"],
                  "expected_tailnet" => ""
                })
                |> json_response(200)
                |> data()
 
-      assert pending["settings"]["tags"] == ["tag:bft", "tag:comma-agent"]
+      assert pending["settings"]["tags"] == ["tag:bft", "tag:tilde-agent"]
 
       # Whoever opens the link adds the node to their tailnet: members never see it.
       {member_conn, _member} = member_conn(org, project)
@@ -1547,7 +1547,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
         |> json_response(201)
         |> data()
 
-      [_, code] = Regex.run(~r/^comma connect (\S+)$/, command)
+      [_, code] = Regex.run(~r/^tilde connect (\S+)$/, command)
       alice = "00000000-0000-4000-8000-000000000012"
 
       {:ok, _bound} =
@@ -1652,7 +1652,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
         {:delete, "/composio/ca_notion", %{}, "project_composio_connection.deleted",
          "composio_connection", "composio",
          "Only Agent Swarm admins can manage connected accounts."},
-        {:put, "/tailnet", %{"tags" => ["tag:comma-agent"]}, "project_tailnet.connected",
+        {:put, "/tailnet", %{"tags" => ["tag:tilde-agent"]}, "project_tailnet.connected",
          "project_tailnet", "tailnet", "Only Agent Swarm admins can manage Tailscale."},
         {:delete, "/tailnet", %{}, "project_tailnet.disconnected", "project_tailnet", "tailnet",
          "Only Agent Swarm admins can manage Tailscale."}
@@ -1765,7 +1765,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISwarmConnectionsTest do
   defp slack_attrs(attrs \\ %{}) do
     Map.merge(
       %{
-        "app_name" => "Comma",
+        "app_name" => "Tilde",
         "app_id" => "A123",
         "client_id" => "cid",
         "client_secret" => "fake-client-secret",

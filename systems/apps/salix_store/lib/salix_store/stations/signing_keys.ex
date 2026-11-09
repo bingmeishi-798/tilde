@@ -1,18 +1,18 @@
 defmodule SalixStore.Stations.SigningKeys do
   @moduledoc """
   Ed25519 keys that sign member credentials for stations, with the custody
-  and rotation of `Comma.Stations.SigningKeys`: the private half is
+  and rotation of `Tilde.Stations.SigningKeys`: the private half is
   AES-256-GCM ciphertext under the deployment KEK; exactly one row is
   `signing`, a `pending` row is published to stations (presence `grant_keys`)
   before it signs, and `verify_only` rows keep issued credentials verifiable
   until `retire_after`. Partial unique indexes make "one signing, one pending"
   a database guarantee.
 
-  The keys Comma's stations pinned are copied here with their kid and key
-  material (Comma migration 20261010200002), so the KEK and the AEAD label are
-  the ones Comma sealed them under: `config :salix_store, :stations, kek:`
-  (COMMA_STATION_SIGNING_KEK), else HKDF-SHA256 of the subscription storage
-  key under Comma's station label. Without either, keys are unavailable and
+  The keys Tilde's stations pinned are copied here with their kid and key
+  material (Tilde migration 20261010200002), so the KEK and the AEAD label are
+  the ones Tilde sealed them under: `config :salix_store, :stations, kek:`
+  (TILDE_STATION_SIGNING_KEK), else HKDF-SHA256 of the subscription storage
+  key under Tilde's station label. Without either, keys are unavailable and
   callers fail closed.
 
   Telling connected stations that the key set changed belongs to the caller.
@@ -43,9 +43,9 @@ defmodule SalixStore.Stations.SigningKeys do
     end
   end
 
-  # The label and AAD the copied Comma keys were sealed under.
-  @kek_label "comma.stations.signing.kek.v1"
-  @aad "comma_station_signing_keys.private_key"
+  # The label and AAD the copied Tilde keys were sealed under.
+  @kek_label "tilde.stations.signing.kek.v1"
+  @aad "tilde_station_signing_keys.private_key"
   @default_prepublish_seconds 3600
   # A credential lasts 30 days; a retired key verifies one day longer.
   @verify_window_seconds 31 * 24 * 60 * 60

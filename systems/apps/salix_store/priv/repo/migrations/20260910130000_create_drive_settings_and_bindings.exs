@@ -5,9 +5,9 @@ defmodule SalixStore.Repo.Migrations.CreateDriveSettingsAndBindings do
   # Synchronicity control plane. `drive_settings` names it per scope (a tenant
   # id, or the reserved deployment default). `drive_bindings` names, per agent
   # group, the org/network/space the group's agents reach and the org API key
-  # they reach it with; `source` records whether Comma's Workspace convergence
+  # they reach it with; `source` records whether Tilde's Workspace convergence
   # minted the row or an operator entered it; `retired_key_ids` lists the ids
-  # of earlier Comma-minted keys whose revocation on the control plane has not
+  # of earlier Tilde-minted keys whose revocation on the control plane has not
   # been confirmed yet, retried by the next convergence. Both follow the
   # shape of `composio_settings`.
   def change do

@@ -6,7 +6,7 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
-Meituan has no consumer takeout API. Use the H5 site in the Comma in-app
+Meituan has no consumer takeout API. Use the H5 site in the Tilde in-app
 browser. It uses the user's own login and China network. The cloud browser runs
 outside China and triggers Meituan's slider and SMS checks.
 

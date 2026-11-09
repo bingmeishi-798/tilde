@@ -7,7 +7,7 @@ Meeting source. `Salix.Bindings.MeetingNativeRuntime` connects it to the
 Entry points:
 
 - `SalixMeetNative.join/2`, `leave/1`, `send_chat/3`, and `local_status/1`
-- `SalixMeetNative.Drain.drain/1`, called by `Comma.PodLifecycle.pre_stop/1`
+- `SalixMeetNative.Drain.drain/1`, called by `Tilde.PodLifecycle.pre_stop/1`
 
 Google Meet has no API that joins a meeting as a participant. This app sends the
 Meet join RPCs and speaks the media protocol directly. It is a port of the Go

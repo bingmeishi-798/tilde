@@ -26,4 +26,4 @@ show the amount, currency, payee, and effect, and wait for the user to confirm.
 There is no public API to pay on a consumer's behalf. At the merchant checkout,
 choose PayPal in the cloud browser and call `browser.request_control` so the
 user logs in and approves the payment. If PayPal flags the cloud browser, use
-the Comma in-app browser.
+the Tilde in-app browser.

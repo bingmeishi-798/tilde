@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/comma/salix-tailcat-gateway/internal/devderp"
-	"github.com/comma/salix-tailcat-gateway/internal/testpeer"
+	"github.com/tilde/salix-tailcat-gateway/internal/devderp"
+	"github.com/tilde/salix-tailcat-gateway/internal/testpeer"
 	"github.com/tailscale/tailcat"
 	"tailscale.com/tailcfg"
 	"tailscale.com/types/key"

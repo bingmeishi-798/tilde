@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import { HoverCard } from "../../hover-card";
 import { ChevronRightSmallIcon, FileIcon, FileTextIcon } from "../../icons";
@@ -51,7 +51,7 @@ const FileAttachment = ({ attachment, onRemove }: AttachmentTileProps) => (
  * Aria makes it focusable so that text is reachable by keyboard too.
  */
 const QuoteAttachment = ({ attachment, onRemove }: AttachmentTileProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const detail = attachment.detail ?? attachment.name;
 
   return (
@@ -89,7 +89,7 @@ const QuoteAttachment = ({ attachment, onRemove }: AttachmentTileProps) => {
  * can be edited, and the tile goes away.
  */
 const SnippetAttachment = ({ attachment, onRemove }: AttachmentTileProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   return (
     <div

@@ -875,7 +875,7 @@ defmodule SalixSignal.Account.Server do
         fields = %{
           aci: state.account.aci,
           profile_key: state.account.profile_key,
-          given_name: "Comma",
+          given_name: "Tilde",
           avatar: :keep
         }
 

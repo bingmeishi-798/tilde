@@ -2,7 +2,7 @@ defmodule SalixWeb.VoiceSocketTest do
   require SystemsRuntime.Proc
 
   @moduledoc """
-  The `comma.voice.v1` WebSocket voice API end to end (docs/messaging-voice.md):
+  The `tilde.voice.v1` WebSocket voice API end to end (docs/messaging-voice.md):
   a voice agent key opens a session on the real listener, audio flows both
   ways through a fake GPT-Live model, a delegation reaches the Router ingress
   with voice metadata, and the Router's `voice.say` reaches the model and the
@@ -41,7 +41,7 @@ defmodule SalixWeb.VoiceSocketTest do
 
     SalixStore.S3.Fake.reset()
     SalixStore.Repo.query!("DELETE FROM agent_group_api_keys")
-    Comma.PodLifecycle.reset_for_test()
+    Tilde.PodLifecycle.reset_for_test()
     SalixCluster.NodeLifecycle.reset()
 
     on_exit(fn ->
@@ -76,7 +76,7 @@ defmodule SalixWeb.VoiceSocketTest do
 
     minted =
       req_as(tenant_key, :post, "/v1/runtime/agent-groups/#{group_id}/voice/api-keys",
-        json: %{name: "comma-voice"}
+        json: %{name: "tilde-voice"}
       )
 
     assert minted.status == 201
@@ -98,7 +98,7 @@ defmodule SalixWeb.VoiceSocketTest do
   defp open(ctx, key \\ nil, opts \\ []) do
     headers = [
       {"authorization", "Bearer " <> (key || ctx.key)},
-      {"sec-websocket-protocol", "comma.voice.v1"}
+      {"sec-websocket-protocol", "tilde.voice.v1"}
     ]
 
     VoiceWsClient.start(
@@ -112,7 +112,7 @@ defmodule SalixWeb.VoiceSocketTest do
     VoiceWsClient.send_json(client, %{
       "type" => "session.start",
       "audio_format" => format,
-      "client" => "comma-voice/test",
+      "client" => "tilde-voice/test",
       "display_name" => "Ada"
     })
 
@@ -190,7 +190,7 @@ defmodule SalixWeb.VoiceSocketTest do
              "event_type" => "voice.delegation",
              "from_username" => "Ada",
              "api_key_id" => ^key_id,
-             "api_key_name" => "comma-voice",
+             "api_key_name" => "tilde-voice",
              "api_key_principal" => "api_key|" <> _
            } = metadata
 
@@ -303,7 +303,7 @@ defmodule SalixWeb.VoiceSocketTest do
     VoiceWsClient.send_json(second, %{
       "type" => "session.start",
       "audio_format" => "pcm16_24k",
-      "client" => "comma-voice/test"
+      "client" => "tilde-voice/test"
     })
 
     settle_receive({:ws, ^second, {:json, %{"type" => "error", "code" => 4409}}})
@@ -369,7 +369,7 @@ defmodule SalixWeb.VoiceSocketTest do
     VoiceWsClient.send_json(client, %{
       "type" => "session.start",
       "audio_format" => "pcmu_8k",
-      "client" => "comma-voice/test"
+      "client" => "tilde-voice/test"
     })
 
     settle_receive({:ws, ^client, {:json, %{"type" => "error", "code" => 4401}}})
@@ -764,11 +764,11 @@ defmodule SalixWeb.VoiceSocketTest do
     on_exit(fn ->
       if SystemsRuntime.Proc.alive?(client), do: HTTP.close(client)
       # Drain state is node-global; later modules must not see this pod draining.
-      Comma.PodLifecycle.reset_for_test()
+      Tilde.PodLifecycle.reset_for_test()
       SalixCluster.NodeLifecycle.reset()
     end)
 
-    Comma.PodLifecycle.begin_drain()
+    Tilde.PodLifecycle.begin_drain()
 
     assert req_as(ctx.key, :get, "/v1/agent-groups/#{ctx.group_id}/voice").status == 503
     assert HTTP.upload(client, HTTP.audio(<<1, 0>>)).status == 204
@@ -791,8 +791,8 @@ defmodule SalixWeb.VoiceSocketTest do
           "swift",
           ["test", "--package-path", package, "--filter", "HTTPVoiceIntegrationTests"],
           env: [
-            {"COMMA_VOICE_HTTP_TEST_URL", url},
-            {"COMMA_VOICE_HTTP_TEST_KEY", ctx.key}
+            {"TILDE_VOICE_HTTP_TEST_URL", url},
+            {"TILDE_VOICE_HTTP_TEST_KEY", ctx.key}
           ],
           stderr_to_stdout: true
         )

@@ -1,11 +1,11 @@
-# Design guide for Comma apps
+# Design guide for Tilde apps
 
-This guide says how a Comma app looks and behaves. It applies to every screen
+This guide says how a Tilde app looks and behaves. It applies to every screen
 you build in this repository. Where it disagrees with a shadcn/ui default or
 with a habit from another product, this guide wins. The stack and the SDK rules
 are in `AGENTS.md`.
 
-A Comma app is built as a mature app is: a phone app first, which the same
+A Tilde app is built as a mature app is: a phone app first, which the same
 code lays out as an iPad app and a web app on wider screens. Its navigation,
 type, layout and interaction follow Apple's Human Interface Guidelines, and its
 feedback and exceptions follow the WeChat Mini Program design guide.
@@ -139,10 +139,10 @@ The unit is 4 px. Use these steps and no others:
 
 ## 6. Typography
 
-The font is Comma's, passed by the host. Do not add a font. Set text by its
+The font is Tilde's, passed by the host. Do not add a font. Set text by its
 role, never by its size: the role's size follows the pointer, as iOS and macOS
 differ. On a touch screen (a phone, an iPad) the roles are iOS's default
-Dynamic Type sizes; with a mouse they are Comma's desktop sizes.
+Dynamic Type sizes; with a mouse they are Tilde's desktop sizes.
 
 | Role         | Class               | Touch   | Mouse   | Weight   | Use                                       |
 | ------------ | ------------------- | ------- | ------- | -------- | ----------------------------------------- |
@@ -260,7 +260,7 @@ Settings: rows on one card, a group header and footer in footnote text.
   Handle the form's `onSubmit` and call `preventDefault()`: a submission never
   leaves the frame, so the handler does the work.
 - Reduce input: default values, the last value used, choices instead of free
-  text, the viewer's name from `comma.viewer()` when `identity.basic` is
+  text, the viewer's name from `tilde.viewer()` when `identity.basic` is
   granted.
 
 ### Cards

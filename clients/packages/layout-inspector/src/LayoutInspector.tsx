@@ -55,7 +55,7 @@ export type LayoutOverlayVisibility = {
 
 export type LayoutValueDisplayMode = "pixels" | "variables";
 
-const inspectorUiAttribute = "data-comma-layout-inspector-ui";
+const inspectorUiAttribute = "data-tilde-layout-inspector-ui";
 const maximumSurroundingResizeTargets = 128;
 const edgeNames = ["top", "right", "bottom", "left"] as const;
 const valueDisplayModes: Array<{
@@ -534,7 +534,7 @@ export function LayoutInspector({
       if (event.key !== "Escape") return;
       if (
         document.querySelector(
-          ".comma-layout-inspector__settings-menu, .comma-layout-inspector__changes-menu"
+          ".tilde-layout-inspector__settings-menu, .tilde-layout-inspector__changes-menu"
         )
       ) {
         return;
@@ -587,14 +587,14 @@ export function LayoutInspector({
 
   return createPortal(
     <div
-      className="comma-layout-inspector"
-      data-comma-layout-inspector-ui="true"
+      className="tilde-layout-inspector"
+      data-tilde-layout-inspector-ui="true"
       data-pinned={pinned ? "true" : "false"}
       data-react-aria-top-layer="true"
       data-value-display-mode={valueDisplayMode}
     >
-      <output className="comma-layout-inspector__status">
-        <span className="comma-layout-inspector__status-dot" />
+      <output className="tilde-layout-inspector__status">
+        <span className="tilde-layout-inspector__status-dot" />
         {pinned
           ? "Layout Inspector · pinned · Esc to release"
           : "Layout Inspector · hover to inspect · click to pin"}
@@ -668,7 +668,7 @@ function ElementOverlay({
         ? null
         : new ResizeObserver(scheduleArrangement);
     for (const element of overlay.querySelectorAll<HTMLElement>(
-      ".comma-layout-inspector__segment-label, .comma-layout-inspector__dimension"
+      ".tilde-layout-inspector__segment-label, .tilde-layout-inspector__dimension"
     )) {
       resizeObserver?.observe(element);
     }
@@ -681,8 +681,8 @@ function ElementOverlay({
   }, [authoredValues, measurement, overlayVisibility, valueDisplayMode]);
 
   return (
-    <div className="comma-layout-inspector__overlay" ref={overlayRef}>
-      <svg aria-hidden="true" className="comma-layout-inspector__leader-layer">
+    <div className="tilde-layout-inspector__overlay" ref={overlayRef}>
+      <svg aria-hidden="true" className="tilde-layout-inspector__leader-layer">
         {visibleSegments.map((segment) => (
           <g
             data-inspector-kind={segment.kind}
@@ -705,12 +705,12 @@ function ElementOverlay({
         />
       ))}
       <div
-        className="comma-layout-inspector__border-box"
+        className="tilde-layout-inspector__border-box"
         data-testid="layout-inspector-border-box"
         style={rectStyle(measurement.rect)}
       />
       <div
-        className="comma-layout-inspector__dimension"
+        className="tilde-layout-inspector__dimension"
         data-testid="layout-inspector-dimension"
         style={{
           left: badgePosition.left,
@@ -751,7 +751,7 @@ function Segment({
   return (
     <>
       <div
-        className="comma-layout-inspector__segment"
+        className="tilde-layout-inspector__segment"
         data-inspector-kind={segment.kind}
         data-inspector-property={segment.property}
         data-inspector-segment={segment.key}
@@ -759,7 +759,7 @@ function Segment({
         style={rectStyle(segment.rect)}
       />
       <div
-        className="comma-layout-inspector__segment-label"
+        className="tilde-layout-inspector__segment-label"
         data-inspector-axis={segment.axis}
         data-inspector-kind={segment.kind}
         data-inspector-property={segment.property}
@@ -1118,7 +1118,7 @@ function InspectorPanel({
   return (
     <section
       aria-label="Selected element layout"
-      className="comma-layout-inspector__panel"
+      className="tilde-layout-inspector__panel"
       data-dragging={dragging ? "true" : "false"}
       data-placement={position.side}
       data-resizing={resizing ? "true" : "false"}
@@ -1136,7 +1136,7 @@ function InspectorPanel({
       }}
     >
       <header
-        className="comma-layout-inspector__panel-header"
+        className="tilde-layout-inspector__panel-header"
         onDoubleClick={resetAutomaticPosition}
         onPointerCancel={handleDragEnd}
         onPointerDown={handleDragStart}
@@ -1144,17 +1144,17 @@ function InspectorPanel({
         onPointerUp={handleDragEnd}
         title="Drag to move · double-click to restore automatic placement"
       >
-        <div className="comma-layout-inspector__panel-header-main">
+        <div className="tilde-layout-inspector__panel-header-main">
           <p>Selected element</p>
           <h2>{measurement.nodeLabel}</h2>
         </div>
-        <div className="comma-layout-inspector__panel-header-meta">
+        <div className="tilde-layout-inspector__panel-header-meta">
           <CopySourceButton element={measurement.element} key={selectedElementKey} />
-          <span className="comma-layout-inspector__panel-display">
+          <span className="tilde-layout-inspector__panel-display">
             {measurement.display}
           </span>
           <div
-            className="comma-layout-inspector__settings-anchor"
+            className="tilde-layout-inspector__settings-anchor"
             onPointerDown={(event) => event.stopPropagation()}
             ref={settingsRef}
           >
@@ -1162,11 +1162,11 @@ function InspectorPanel({
               aria-controls={settingsMenuId}
               aria-expanded={settingsOpen}
               aria-label="Inspector settings"
-              className="comma-layout-inspector__settings-button"
+              className="tilde-layout-inspector__settings-button"
               onClick={() => setSettingsOpen((current) => !current)}
               type="button"
             >
-              <SettingsIcon ariaHidden data-comma-icon="" />
+              <SettingsIcon ariaHidden data-tilde-icon="" />
             </button>
             {settingsOpen ? (
               <InspectorSettingsMenu
@@ -1184,25 +1184,25 @@ function InspectorPanel({
       <BoxModelView measurement={measurement} onNavigate={navigateToProperty} />
 
       <section
-        aria-labelledby="comma-layout-properties-title"
-        className="comma-layout-inspector__panel-section comma-layout-inspector__properties"
+        aria-labelledby="tilde-layout-properties-title"
+        className="tilde-layout-inspector__panel-section tilde-layout-inspector__properties"
       >
         <PanelSectionHeader
           detail={`${measurement.boxSizing}${measurement.transformed ? " · transformed" : ""}`}
-          id="comma-layout-properties-title"
+          id="tilde-layout-properties-title"
           title="Properties"
         />
 
         <div
-          className="comma-layout-inspector__properties-scroll"
+          className="tilde-layout-inspector__properties-scroll"
           data-testid="layout-inspector-properties-scroll"
         >
           <section
-            className="comma-layout-inspector__property-group"
+            className="tilde-layout-inspector__property-group"
             data-inspector-kind="size"
           >
             <h4>Size</h4>
-            <dl className="comma-layout-inspector__property-list">
+            <dl className="tilde-layout-inspector__property-list">
               <PropertyValue
                 label="Width"
                 onVariableChange={onVariableChange}
@@ -1277,7 +1277,7 @@ function InspectorPanel({
               summary={`R ${formatPixel(measurement.gap.row)} · C ${formatPixel(measurement.gap.column)}`}
               title="Gap"
             >
-              <dl className="comma-layout-inspector__property-list">
+              <dl className="tilde-layout-inspector__property-list">
                 <PropertyValue
                   label="Row gap"
                   onVariableChange={onVariableChange}
@@ -1314,7 +1314,7 @@ function InspectorPanel({
 
       <button
         aria-label="Resize inspector panel"
-        className="comma-layout-inspector__resize-handle"
+        className="tilde-layout-inspector__resize-handle"
         onDoubleClick={() => setPanelSize(null)}
         onKeyDown={handleResizeKeyDown}
         onPointerCancel={handleResizeEnd}
@@ -1338,7 +1338,7 @@ function PanelSectionHeader({
   title: string;
 }) {
   return (
-    <header className="comma-layout-inspector__section-header">
+    <header className="tilde-layout-inspector__section-header">
       <h3 id={id}>{title}</h3>
       {detail ? <span>{detail}</span> : null}
     </header>
@@ -1364,7 +1364,7 @@ function InspectorSettingsMenu({
   return (
     <dialog
       aria-label="Inspector settings"
-      className="comma-layout-inspector__settings-menu"
+      className="tilde-layout-inspector__settings-menu"
       id={id}
       open
     >
@@ -1408,13 +1408,13 @@ function BoxModelView({
 
   return (
     <section
-      aria-labelledby="comma-layout-box-model-title"
-      className="comma-layout-inspector__panel-section comma-layout-inspector__box-model"
+      aria-labelledby="tilde-layout-box-model-title"
+      className="tilde-layout-inspector__panel-section tilde-layout-inspector__box-model"
       data-testid="layout-inspector-box-model"
     >
       <PanelSectionHeader
         detail={`${formatNumber(measurement.rect.width)} × ${formatNumber(measurement.rect.height)}`}
-        id="comma-layout-box-model-title"
+        id="tilde-layout-box-model-title"
         title="Box model"
       />
       {measurement.geometry.boxModel ? (
@@ -1436,7 +1436,7 @@ function BoxModelView({
               label="Padding"
               onNavigate={onNavigate}
             >
-              <div className="comma-layout-inspector__box-content">
+              <div className="tilde-layout-inspector__box-content">
                 <span>content</span>
                 <strong>
                   {formatNumber(contentWidth)} × {formatNumber(contentHeight)}
@@ -1455,10 +1455,10 @@ function BoxModelView({
       )}
       {showsGap && measurement.geometry.boxModel ? (
         measurement.geometry.gap ? (
-          <div className="comma-layout-inspector__box-gap">
+          <div className="tilde-layout-inspector__box-gap">
             <button
               aria-label="Show Gap properties"
-              className="comma-layout-inspector__box-gap-name"
+              className="tilde-layout-inspector__box-gap-name"
               onClick={() => onNavigate({ group: "gap" })}
               type="button"
             >
@@ -1505,7 +1505,7 @@ function BoxModelView({
 function GeometryLimitNotice({ detail, reason }: { detail: string; reason: string }) {
   return (
     <div
-      className="comma-layout-inspector__geometry-limit"
+      className="tilde-layout-inspector__geometry-limit"
       data-testid="layout-inspector-geometry-limit"
     >
       <strong>Limited geometry</strong>
@@ -1547,12 +1547,12 @@ function BoxModelLayer({
   return (
     <div
       aria-label={`${label}: top ${formatPixel(edges.top)}, right ${formatPixel(edges.right)}, bottom ${formatPixel(edges.bottom)}, left ${formatPixel(edges.left)}`}
-      className="comma-layout-inspector__box-layer"
+      className="tilde-layout-inspector__box-layer"
       data-inspector-kind={kind}
     >
       <button
         aria-label={`Show ${label} properties`}
-        className="comma-layout-inspector__box-name"
+        className="tilde-layout-inspector__box-name"
         onClick={() => onNavigate({ group: kind })}
         type="button"
       >
@@ -1566,7 +1566,7 @@ function BoxModelLayer({
         return (
           <button
             aria-label={`Show ${label} ${edge} property`}
-            className="comma-layout-inspector__box-edge"
+            className="tilde-layout-inspector__box-edge"
             data-edge={edge}
             key={edge}
             onClick={() =>
@@ -1600,12 +1600,12 @@ function DisplaySettings({
   return (
     <fieldset
       aria-labelledby={labelId}
-      className="comma-layout-inspector__display-settings comma-layout-inspector__setting-row"
+      className="tilde-layout-inspector__display-settings tilde-layout-inspector__setting-row"
     >
-      <span className="comma-layout-inspector__setting-label" id={labelId}>
+      <span className="tilde-layout-inspector__setting-label" id={labelId}>
         Units
       </span>
-      <div className="comma-layout-inspector__segmented-control">
+      <div className="tilde-layout-inspector__segmented-control">
         {valueDisplayModes.map((mode) => (
           <label data-selected={value === mode.value} key={mode.value}>
             <input
@@ -1640,15 +1640,15 @@ function OverlayVisibilitySettings({
   ];
 
   return (
-    <div className="comma-layout-inspector__overlay-settings">
+    <div className="tilde-layout-inspector__overlay-settings">
       {layers.map(({ kind, label }) => (
         <label
-          className="comma-layout-inspector__setting-row"
+          className="tilde-layout-inspector__setting-row"
           data-inspector-kind={kind}
           key={kind}
         >
-          <span className="comma-layout-inspector__setting-label">{label}</span>
-          <span className="comma-layout-inspector__setting-control">
+          <span className="tilde-layout-inspector__setting-label">{label}</span>
+          <span className="tilde-layout-inspector__setting-control">
             <input
               aria-checked={value[kind]}
               aria-label={`Show ${kind} overlay`}
@@ -1659,7 +1659,7 @@ function OverlayVisibilitySettings({
             />
             <span
               aria-hidden="true"
-              className="comma-layout-inspector__switch-control"
+              className="tilde-layout-inspector__switch-control"
             />
           </span>
         </label>
@@ -1687,7 +1687,7 @@ function CollapsiblePropertyGroup({
 
   return (
     <section
-      className="comma-layout-inspector__property-group"
+      className="tilde-layout-inspector__property-group"
       data-collapsible="true"
       data-collapsed={expanded ? "false" : "true"}
       data-inspector-kind={kind}
@@ -1704,14 +1704,14 @@ function CollapsiblePropertyGroup({
         >
           <span
             aria-hidden="true"
-            className="comma-layout-inspector__property-group-chevron"
+            className="tilde-layout-inspector__property-group-chevron"
           />
           <span>{title}</span>
           <small>{summary}</small>
         </button>
       </h4>
       {expanded ? (
-        <div className="comma-layout-inspector__property-group-content" id={contentId}>
+        <div className="tilde-layout-inspector__property-group-content" id={contentId}>
           {children}
         </div>
       ) : null}
@@ -1757,7 +1757,7 @@ function EdgeValueGroup({
         .join(" · ")}
       title={title}
     >
-      <dl className="comma-layout-inspector__property-list">
+      <dl className="tilde-layout-inspector__property-list">
         {edgeNames.map((edge) => {
           const property = (
             kind === "border" ? `border-${edge}-width` : `${kind}-${edge}`
@@ -1843,7 +1843,7 @@ function PropertyValue({
 
   return (
     <div
-      className="comma-layout-inspector__property"
+      className="tilde-layout-inspector__property"
       data-confidence={value.confidence}
       title={value.selector}
     >
@@ -1899,7 +1899,7 @@ function PropertyIcon({ property }: { property: InspectedLayoutProperty }) {
   return (
     <span
       aria-hidden="true"
-      className="comma-layout-inspector__property-icon"
+      className="tilde-layout-inspector__property-icon"
       data-direction={direction}
       data-inspector-kind={kind}
     />
@@ -1952,16 +1952,16 @@ function ChangesCard({
   return (
     <section
       aria-label="Layout changes"
-      className="comma-layout-inspector__changes-card"
+      className="tilde-layout-inspector__changes-card"
       data-open={open ? "true" : "false"}
       data-testid="layout-inspector-pending"
       ref={cardRef}
     >
-      <div className="comma-layout-inspector__changes-row">
+      <div className="tilde-layout-inspector__changes-row">
         <button
           aria-controls={menuId}
           aria-expanded={open}
-          className="comma-layout-inspector__changes-trigger"
+          className="tilde-layout-inspector__changes-trigger"
           disabled={changes.length === 0}
           onClick={() => setOpen((current) => !current)}
           type="button"
@@ -1989,7 +1989,7 @@ function ChangesCard({
       {open ? (
         <dialog
           aria-label="Layout change list"
-          className="comma-layout-inspector__changes-menu"
+          className="tilde-layout-inspector__changes-menu"
           id={menuId}
           open
         >
@@ -2233,7 +2233,7 @@ function CopySourceButton({ element }: { element: Element }) {
   return (
     <button
       aria-label="Copy source"
-      className="comma-layout-inspector__copy-source"
+      className="tilde-layout-inspector__copy-source"
       onClick={() => void copySource()}
       onDoubleClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
@@ -2358,14 +2358,14 @@ function minimumResizablePanelSize(
   }
 
   const properties = panel.querySelector<HTMLElement>(
-    ":scope > .comma-layout-inspector__properties"
+    ":scope > .tilde-layout-inspector__properties"
   );
   const fixedHeight = Array.from(panel.children)
     .filter(
       (child): child is HTMLElement =>
         child instanceof HTMLElement &&
         child !== properties &&
-        !child.classList.contains("comma-layout-inspector__resize-handle")
+        !child.classList.contains("tilde-layout-inspector__resize-handle")
     )
     .reduce((total, child) => total + outerHeight(child), 0);
   const panelStyle = getComputedStyle(panel);
@@ -2456,14 +2456,14 @@ function inspectorRect(rect: DOMRect): InspectorRect {
 
 function arrangeRenderedOverlayLabels(overlay: HTMLElement) {
   const labels = Array.from(
-    overlay.querySelectorAll<HTMLElement>(".comma-layout-inspector__segment-label")
+    overlay.querySelectorAll<HTMLElement>(".tilde-layout-inspector__segment-label")
   );
   for (const label of labels) {
     setLabelShift(label, { x: 0, y: 0 });
   }
 
   const dimension = overlay.querySelector<HTMLElement>(
-    ".comma-layout-inspector__dimension"
+    ".tilde-layout-inspector__dimension"
   );
   const viewport = {
     height: window.innerHeight,
@@ -2497,8 +2497,8 @@ function arrangeRenderedOverlayLabels(overlay: HTMLElement) {
 }
 
 function setLabelShift(label: HTMLElement, shift: { x: number; y: number }) {
-  label.style.setProperty("--comma-layout-label-shift-x", `${shift.x}px`);
-  label.style.setProperty("--comma-layout-label-shift-y", `${shift.y}px`);
+  label.style.setProperty("--tilde-layout-label-shift-x", `${shift.x}px`);
+  label.style.setProperty("--tilde-layout-label-shift-y", `${shift.y}px`);
   label.dataset.inspectorShiftX = String(shift.x);
   label.dataset.inspectorShiftY = String(shift.y);
 }
@@ -2508,7 +2508,7 @@ function updateOverlayLeaderLines(
   labels: readonly HTMLElement[]
 ) {
   const segments = Array.from(
-    overlay.querySelectorAll<HTMLElement>(".comma-layout-inspector__segment")
+    overlay.querySelectorAll<HTMLElement>(".tilde-layout-inspector__segment")
   );
   const leaders = Array.from(
     overlay.querySelectorAll<SVGGElement>("[data-inspector-leader]")

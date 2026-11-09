@@ -27,12 +27,12 @@ defmodule SalixAgent.QueuePressureTest do
   end
 
   defp slack, do: %{"provider" => "slack", "source_actor_type" => "provider_user"}
-  defp comma_user, do: %{"provider" => "internal", "source_actor_type" => "user"}
+  defp tilde_user, do: %{"provider" => "internal", "source_actor_type" => "user"}
   test "a Router with queued human requests receives one message naming them" do
     session = %{
       input_queue: [
         item(1, slack()),
-        item(2, comma_user(), %{"delivered_at_ms" => @now_ms - 5_000})
+        item(2, tilde_user(), %{"delivered_at_ms" => @now_ms - 5_000})
       ]
     }
 
@@ -94,7 +94,7 @@ defmodule SalixAgent.QueuePressureTest do
 
       {:ok, _} =
         InternalSessionStore.prepare_commit(agent_id, session_id, [
-          queue_append.("B", comma_user())
+          queue_append.("B", tilde_user())
         ])
 
       {:ok, session} = InternalSessionStore.read(agent_id, session_id)

@@ -7,17 +7,17 @@
 {:ok, _} = Application.ensure_all_started(:salix_web)
 {:ok, _} = Application.ensure_all_started(:bridge_for_teams_core)
 
-unless SystemsRuntime.Proc.whereis(Comma.Repo) do
-  {:ok, _pid} = Comma.Repo.start_link()
+unless SystemsRuntime.Proc.whereis(Tilde.Repo) do
+  {:ok, _pid} = Tilde.Repo.start_link()
 end
 
-# The shared Comma/BFT storage contract now crosses Comma's PostgreSQL account
+# The shared Tilde/BFT storage contract now crosses Tilde's PostgreSQL account
 # boundary. Prepare that repo here so this suite also works when invoked on its
-# own instead of relying on comma_core's test helper having run first.
-Ecto.Adapters.SQL.Sandbox.mode(Comma.Repo, :auto)
-Ecto.Migrator.run(Comma.Repo, :up, all: true)
-Ecto.Adapters.SQL.Sandbox.mode(Comma.Repo, :manual)
-:ok = SystemsRuntime.DbClock.install!(Comma.Repo)
+# own instead of relying on tilde_core's test helper having run first.
+Ecto.Adapters.SQL.Sandbox.mode(Tilde.Repo, :auto)
+Ecto.Migrator.run(Tilde.Repo, :up, all: true)
+Ecto.Adapters.SQL.Sandbox.mode(Tilde.Repo, :manual)
+:ok = SystemsRuntime.DbClock.install!(Tilde.Repo)
 
 Ecto.Adapters.SQL.Sandbox.mode(BridgeForTeams.Repo, :auto)
 Ecto.Migrator.run(BridgeForTeams.Repo, :up, all: true)
@@ -63,7 +63,7 @@ ON CONFLICT (name) DO UPDATE SET evidence = EXCLUDED.evidence
 # One `mix test` VM runs several apps' suites in turn. Hand the next suite the
 # Sandbox's initial :auto mode instead of this suite's :manual one.
 ExUnit.after_suite(fn _ ->
-  for repo <- [Comma.Repo, BridgeForTeams.Repo, BillingCore.Repo],
+  for repo <- [Tilde.Repo, BridgeForTeams.Repo, BillingCore.Repo],
       SystemsRuntime.Proc.whereis(repo) do
     Ecto.Adapters.SQL.Sandbox.mode(repo, :auto)
   end

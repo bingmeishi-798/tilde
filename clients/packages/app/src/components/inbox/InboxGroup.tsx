@@ -1,17 +1,17 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { memo, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   formatDate,
   formatNumber,
   messages as catalog,
-  type CommaLocale,
-} from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { ProductInboxItem } from "@comma/core-client";
-import { TaskListItem } from "@comma/ui/components/TaskListItem";
-import { getMenuPointerOffsets } from "@comma/ui/components/menu";
-import { taskStatusBucket, taskStatusIcon } from "@comma/ui/components/task-workspace";
+  type TildeLocale,
+} from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { ProductInboxItem } from "@tilde/core-client";
+import { TaskListItem } from "@tilde/ui/components/TaskListItem";
+import { getMenuPointerOffsets } from "@tilde/ui/components/menu";
+import { taskStatusBucket, taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import { taskLoopFilterKey, taskLoopLabel } from "../tasks/taskLoopLabels";
 import { TaskScheduleChip, useOpenTasksFilter } from "../tasks/taskChips";
 import { InboxItemMenuPopover, useInboxItemMenu } from "./InboxItemMenu";
@@ -50,8 +50,8 @@ export const InboxRow = memo(function InboxRow({
   onMarkUnread: () => void;
   onOpen: () => void;
 }) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const rowRef = useRef<HTMLAnchorElement | null>(null);
   const menu = useInboxItemMenu();
   const openTasksFilter = useOpenTasksFilter();
@@ -133,7 +133,7 @@ export const InboxRow = memo(function InboxRow({
 
 export function groupInboxItems(
   items: ProductInboxItem[],
-  locale: CommaLocale,
+  locale: TildeLocale,
   now = uiClock.now()
 ) {
   const today = startOfDay(now);
@@ -167,7 +167,7 @@ export function groupInboxItems(
 
 export function formatCompactRelative(
   timestamp: number,
-  locale: CommaLocale,
+  locale: TildeLocale,
   now = uiClock.now()
 ): string {
   const seconds = Math.max(0, Math.round((now - normalizeTimestamp(timestamp)) / 1000));

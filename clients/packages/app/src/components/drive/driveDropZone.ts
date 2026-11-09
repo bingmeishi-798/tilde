@@ -1,4 +1,4 @@
-import { dataTransferHasFiles } from "@comma/ui/components/ai-input";
+import { dataTransferHasFiles } from "@tilde/ui/components/ai-input";
 import {
   useCallback,
   useEffect,
@@ -7,8 +7,8 @@ import {
   type DragEvent as ReactDragEvent,
 } from "react";
 
-/** A dropped file and the directory inside the drop it came from, "" at the top. */
-export interface DriveDroppedFile {
+/** A file and its directory inside the upload selection, "" at the top. */
+export interface DriveUploadSource {
   file: File;
   relativeDir: string;
 }
@@ -22,7 +22,7 @@ export interface DriveDroppedFile {
  */
 export function collectDroppedFiles(
   transfer: DataTransfer
-): Promise<DriveDroppedFile[]> {
+): Promise<DriveUploadSource[]> {
   const entries = Array.from(transfer.items ?? []).map((item) =>
     typeof item.webkitGetAsEntry === "function" ? item.webkitGetAsEntry() : null
   );
@@ -32,7 +32,7 @@ export function collectDroppedFiles(
     );
   }
   return (async () => {
-    const collected: DriveDroppedFile[] = [];
+    const collected: DriveUploadSource[] = [];
     for (const entry of entries) {
       if (entry) await walkEntry(entry, "", collected);
     }
@@ -40,7 +40,11 @@ export function collectDroppedFiles(
   })();
 }
 
-async function walkEntry(entry: FileSystemEntry, dir: string, out: DriveDroppedFile[]) {
+async function walkEntry(
+  entry: FileSystemEntry,
+  dir: string,
+  out: DriveUploadSource[]
+) {
   if (entry.isFile) {
     const file = await new Promise<File>((resolve, reject) => {
       (entry as FileSystemFileEntry).file(resolve, reject);

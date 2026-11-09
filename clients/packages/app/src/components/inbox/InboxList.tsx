@@ -1,11 +1,11 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import {
   defaultRangeExtractor,
   useVirtualizer,
   type Virtualizer,
   type Rect,
 } from "@tanstack/react-virtual";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import {
   useCallback,
   useMemo,
@@ -14,7 +14,7 @@ import {
   useLayoutEffect,
   type ReactNode,
 } from "react";
-import type { ProductInboxItem } from "@comma/core-client";
+import type { ProductInboxItem } from "@tilde/core-client";
 import type { TaskReviewSeenMarks } from "../tasks/taskReviewAttention";
 import { InboxRow, type InboxGroupModel } from "./InboxGroup";
 import { isInboxItemUnread, type InboxUnreadMarks } from "./inboxDeletion";

@@ -19,7 +19,7 @@ const readySnapshot: WorkbenchSnapshot = {
       total: 17,
     },
     events: {
-      channels: ["comma:surfaces:changed", "comma:notch:event"],
+      channels: ["tilde:surfaces:changed", "tilde:notch:event"],
       total: 2,
     },
     messagePort: {
@@ -37,7 +37,7 @@ const readySnapshot: WorkbenchSnapshot = {
 };
 
 afterEach(() => {
-  globalThis.commaNative = undefined;
+  globalThis.tildeNative = undefined;
 });
 
 describe("loadRuntimeSnapshot", () => {
@@ -50,12 +50,12 @@ describe("loadRuntimeSnapshot", () => {
       windows: [],
     }));
 
-    globalThis.commaNative = {
+    globalThis.tildeNative = {
       native: { info: vi.fn(async () => ({ platform: "electron" })) },
       surfaces: { state: surfaceState },
       session: { state: vi.fn(async () => ({ signedIn: true })) },
       transport: { status: vi.fn(async () => readySnapshot.transport) },
-    } as unknown as NonNullable<typeof globalThis.commaNative>;
+    } as unknown as NonNullable<typeof globalThis.tildeNative>;
 
     const snapshot = await loadRuntimeSnapshot();
 
@@ -147,7 +147,7 @@ describe("buildWorkbenchTabs", () => {
       expect.objectContaining({
         id: "native-event-bus",
         label: "NativeEventBus",
-        observes: "2 channels · comma:surfaces:changed, comma:notch:event",
+        observes: "2 channels · tilde:surfaces:changed, tilde:notch:event",
         traceIdSource: "transport.status.events",
       }),
       expect.objectContaining({

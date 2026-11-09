@@ -7,18 +7,18 @@
 // Bounds: one catalog read in flight per Group. A `taskLabels` topic reads when it starts (a surface opening, or its
 // `key` changing: the labels it shows changed), except `known` readers, which read only while nothing is kept. The
 // usage counts (`taskLabelCounts`) read the Group's first page of Tasks once per start.
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
 import { route } from "./api.ts";
-import { taskLabelCatalogSchema } from "./comma/schemas.ts";
+import { taskLabelCatalogSchema } from "./tilde/schemas.ts";
 import type { TaskLabelCatalog, TaskLabelsValue } from "./contract.ts";
 import { API_LANE, type Ctx, Live } from "./ctx.ts";
 import type { HostedTasks } from "./hosted-tasks.ts";
 
 const catalogDoc = (group: string) => `taskLabels:${group}`;
-const labelsPath = (group: string) => route`/v1/comma/groups/${group}/task-labels`;
+const labelsPath = (group: string) => route`/v1/tilde/groups/${group}/task-labels`;
 
 const assignedSchema = z.object({}).passthrough();
 
@@ -44,7 +44,7 @@ const params = {
 
 export class Labels {
   readonly #ctx: Ctx;
-  /** Tasks Comma's server does not keep: their labels are set where they are kept. */
+  /** Tasks Tilde's server does not keep: their labels are set where they are kept. */
   hosted: HostedTasks | undefined;
   readonly #live: Live;
   /** Groups whose last read failed. */
@@ -174,7 +174,7 @@ export class Labels {
               this.#ctx.api.request(
                 account,
                 "PATCH",
-                route`/v1/comma/groups/${group}/conversations/${conversation}`,
+                route`/v1/tilde/groups/${group}/conversations/${conversation}`,
                 assignedSchema,
                 { labels }
               )
@@ -331,7 +331,7 @@ export class Labels {
         ctx.api.request(
           account,
           "GET",
-          route`/v1/comma/groups/${group}/conversations`,
+          route`/v1/tilde/groups/${group}/conversations`,
           countsSchema
         )
       ),

@@ -7,15 +7,15 @@ import {
   useState,
 } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { TooltipBubble } from "@comma/ui/components/tooltip";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { TooltipBubble } from "@tilde/ui/components/tooltip";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import { createPortal } from "react-dom";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
-  commaHomeChatMinWidth,
-  commaHomeGreetMaxWidth,
-  commaHomeRailMinWidth,
-  type CommaHomeRailName,
+  tildeHomeChatMinWidth,
+  tildeHomeGreetMaxWidth,
+  tildeHomeRailMinWidth,
+  type TildeHomeRailName,
 } from "../shellGeometry";
 import { useHomeRailCollapse } from "./HomeRailFolds";
 
@@ -47,9 +47,9 @@ export function HomeRailCollapseHandle({
 }: {
   controls: string;
   label: string;
-  name: CommaHomeRailName;
+  name: TildeHomeRailName;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { autoFolded, collapsed, toggleCollapsed, setWidth, shut, tasksWidth } =
     useHomeRailCollapse(name);
   const handleRef = useRef<HTMLButtonElement | null>(null);
@@ -66,11 +66,11 @@ export function HomeRailCollapseHandle({
   // moving when the seam is grabbed, and the chat column's box at that frame
   // would bound the whole drag.
   const maxWidthOf = (rail: HTMLElement) => {
-    const route = rail.closest<HTMLElement>(".comma-chat-route");
-    const layout = rail.closest<HTMLElement>(".comma-home-layout");
+    const route = rail.closest<HTMLElement>(".tilde-chat-route");
+    const layout = rail.closest<HTMLElement>(".tilde-home-layout");
     const width = rail.getBoundingClientRect().width;
     if (name === "greet" && route && layout) {
-      return commaHomeGreetMaxWidth({
+      return tildeHomeGreetMaxWidth({
         routeWidth: route.clientWidth,
         greetWidth: width,
         tasks: {
@@ -79,7 +79,7 @@ export function HomeRailCollapseHandle({
           clearance: shut.tasks
             ? Number.parseFloat(
                 getComputedStyle(layout).getPropertyValue(
-                  "--comma-home-tasks-shell-clearance"
+                  "--tilde-home-tasks-shell-clearance"
                 )
               ) || 0
             : 0,
@@ -87,11 +87,11 @@ export function HomeRailCollapseHandle({
       });
     }
     const chat = layout
-      ?.querySelector(".comma-home-chat")
+      ?.querySelector(".tilde-home-chat")
       ?.getBoundingClientRect().width;
     return Math.max(
-      commaHomeRailMinWidth,
-      width + (chat ?? commaHomeChatMinWidth) - commaHomeChatMinWidth
+      tildeHomeRailMinWidth,
+      width + (chat ?? tildeHomeChatMinWidth) - tildeHomeChatMinWidth
     );
   };
   const positionTooltip = useCallback(() => {
@@ -206,8 +206,8 @@ export function HomeRailCollapseHandle({
             ? messages.home_expand_panel({ panel: label })
             : messages.home_collapse_panel({ panel: label })
         }
-        className={`comma-home-rail-handle comma-home-${name}-rail-handle`}
-        data-comma-functional-cursor=""
+        className={`tilde-home-rail-handle tilde-home-${name}-rail-handle`}
+        data-tilde-functional-cursor=""
         data-no-press-feedback
         data-testid={`home-${name}-rail-handle`}
         onPointerEnter={(event) => {
@@ -240,7 +240,7 @@ export function HomeRailCollapseHandle({
           if (event.button !== 0 || collapsed || !setWidth) return;
           stopResizeRef.current?.();
           const handle = event.currentTarget;
-          const layout = handle.closest<HTMLElement>(".comma-home-layout");
+          const layout = handle.closest<HTMLElement>(".tilde-home-layout");
           const rail = document.getElementById(controls);
           if (!layout || !rail) return;
           const direction = name === "greet" ? 1 : -1;
@@ -253,7 +253,7 @@ export function HomeRailCollapseHandle({
           // Preview only the latest width per frame on its layout owner. Keeping
           // those frames out of React avoids rendering the shell and both rails
           // for each pointer move; release commits the final preference once.
-          const widthProperty = `--comma-home-${name}-preferred`;
+          const widthProperty = `--tilde-home-${name}-preferred`;
           let resizeFrame: CancelUiTimer | undefined;
           let pendingWidth: number | undefined;
           let previewedWidth: number | undefined;
@@ -299,7 +299,7 @@ export function HomeRailCollapseHandle({
             if (!draggedRef.current) setResizing(true);
             draggedRef.current = true;
             const requested = anchorWidth + delta;
-            if (requested < commaHomeRailMinWidth) {
+            if (requested < tildeHomeRailMinWidth) {
               stop();
               toggleCollapsed(name);
               return;
@@ -334,15 +334,15 @@ export function HomeRailCollapseHandle({
             return;
           event.preventDefault();
           const rail = document.getElementById(controls);
-          const current = rail?.getBoundingClientRect().width ?? commaHomeRailMinWidth;
+          const current = rail?.getBoundingClientRect().width ?? tildeHomeRailMinWidth;
           const delta =
             (event.key === "ArrowRight" ? 16 : -16) * (name === "greet" ? 1 : -1);
           setWidth(
             name,
             event.key === "Home" || !rail
-              ? commaHomeRailMinWidth
+              ? tildeHomeRailMinWidth
               : Math.max(
-                  commaHomeRailMinWidth,
+                  tildeHomeRailMinWidth,
                   Math.min(maxWidthOf(rail), current + delta)
                 )
           );
@@ -376,13 +376,13 @@ export function HomeRailCollapseHandle({
       {tooltipOpen
         ? createPortal(
             <div
-              className="comma-sidebar-edge-tooltip comma-home-rail-tooltip"
+              className="tilde-sidebar-edge-tooltip tilde-home-rail-tooltip"
               role="tooltip"
               id={tooltipId}
               data-testid={`home-${name}-rail-tooltip`}
               ref={tooltipRef}
             >
-              <div className="comma-sidebar-edge-tooltip-bubble">
+              <div className="tilde-sidebar-edge-tooltip-bubble">
                 <TooltipBubble
                   content={
                     collapsed

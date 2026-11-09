@@ -223,7 +223,7 @@ export function applyConfigFile(cfg: ConnectorConfig, explicit: Set<string>): Ef
     if (electron.runtime_root) cfg.runtimeRoot = electron.runtime_root;
     // The app carries the Computer Use helper beside its own native parts, not beside the station's Node.
     if (electron.computer_use_helper_app) cfg.computerUseHelperApp = electron.computer_use_helper_app;
-    // The app's commands for the agents (`comma`, `synch`): first on the PATH of what this connection runs.
+    // The app's commands for the agents (`tilde`, `synch`): first on the PATH of what this connection runs.
     // What the app gives the agents' commands (its control endpoint, the synch node): this connection's alone.
     if (electron.env) cfg.env = { ...cfg.env, ...Object.fromEntries(Object.entries(electron.env).filter(([, v]) => typeof v === "string")) };
     if (electron.bin_dir) cfg.env = { ...cfg.env, PATH: [electron.bin_dir, cfg.env.PATH].filter(Boolean).join(":") };

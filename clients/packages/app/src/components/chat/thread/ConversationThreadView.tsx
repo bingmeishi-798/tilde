@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ChatPanelVideoSurfaceProvider } from "@comma/ui/components/chat-panel";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ChatPanelVideoSurfaceProvider } from "@tilde/ui/components/chat-panel";
 import { useRef } from "react";
 import { MessageReplyLines } from "./replies/MessageReplyLines";
 import { ReplyThreadOverlay } from "./replies/ReplyThreadOverlay";
@@ -41,7 +41,7 @@ export function ConversationThreadView({
   showMessageActions,
   turnWindow,
 }: ConversationThreadModel) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const displayOnly = contentMode === "display-only";
   const columnRef = useRef<HTMLDivElement>(null);
   const turns: ThreadTurnsProps = {
@@ -90,16 +90,16 @@ export function ConversationThreadView({
                 scrollbar={scrollbar}
               >
                 <div
-                  className="comma-chat-thread"
+                  className="tilde-chat-thread"
                   data-content-mode={contentMode}
-                  data-comma-hidden-older-count={turnWindow.hiddenOlderCount}
-                  data-comma-turn-window-start={turnWindow.visibleStart}
+                  data-tilde-hidden-older-count={turnWindow.hiddenOlderCount}
+                  data-tilde-turn-window-start={turnWindow.visibleStart}
                   data-empty={isEmpty ? "true" : undefined}
                   inert={displayOnly ? true : undefined}
                   ref={elements.threadRef}
                 >
                   <div
-                    className="comma-chat-column"
+                    className="tilde-chat-column"
                     ref={columnRef}
                     data-reply-chain-highlight={replies.highlightedChain}
                   >
@@ -110,7 +110,7 @@ export function ConversationThreadView({
                       chainState={replies.replyChainState}
                     />
                     {turnWindow.hasOlder ? (
-                      <div aria-hidden className="h-0" data-comma-load-older="" />
+                      <div aria-hidden className="h-0" data-tilde-load-older="" />
                     ) : null}
                     {isEmpty ? <EmptyThread /> : null}
                     {/* Clearing this surface's transcript does not stop its Participant. */}

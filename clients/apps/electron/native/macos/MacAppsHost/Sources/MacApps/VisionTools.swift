@@ -11,7 +11,7 @@ enum VisionTools {
     ]
 
     private static let pathSchema = Schema.string(
-        "Image file in Comma Drive (/drive/...). Copy a Task file into /drive with fs.copy_file first.")
+        "Image file in Tilde Drive (/drive/...). Copy a Task file into /drive with fs.copy_file first.")
 
     static let recognizeText = ToolDefinition(
         app: .vision,
@@ -35,7 +35,7 @@ enum VisionTools {
         app: .vision,
         name: "recognize_screen_text",
         title: "Read text on screen",
-        description: "Takes a picture of this Mac's main display and reads the text on it. Needs Screen Recording permission for Comma.",
+        description: "Takes a picture of this Mac's main display and reads the text on it. Needs Screen Recording permission for Tilde.",
         inputSchema: Schema.object([
             "languages": Schema.strings("Language codes to prefer. Detected automatically when left out."),
             "fast": Schema.boolean("Faster, less accurate recognition."),
@@ -270,7 +270,7 @@ enum VisionTools {
     private static func round4(_ value: CGFloat) -> Double { round4(Double(value)) }
 }
 
-/// An image file a Vision tool reads, in Comma Drive (`/drive/...`): the files the
+/// An image file a Vision tool reads, in Tilde Drive (`/drive/...`): the files the
 /// workspace already shares with this Mac, never any other file on it.
 struct ImageInput {
     static let maximumBytes = 50 * 1_024 * 1_024
@@ -283,16 +283,16 @@ struct ImageInput {
     init(_ arguments: Arguments, files: FileLocations) throws {
         let path = try arguments.requiredString("path")
         guard path == "/drive" || path.hasPrefix("/drive/") else {
-            throw ToolFailure.invalidArguments("path", "path must be a Comma Drive path (/drive/...).")
+            throw ToolFailure.invalidArguments("path", "path must be a Tilde Drive path (/drive/...).")
         }
         guard let root = files.driveRoot?.resolvingSymlinksInPath() else {
-            throw ToolFailure("unavailable", "Comma Drive is not set up on this Mac.")
+            throw ToolFailure("unavailable", "Tilde Drive is not set up on this Mac.")
         }
         let relative = String(path.dropFirst("/drive".count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         // Symlinks are resolved first, so none inside Drive leads out of it.
         url = root.appendingPathComponent(relative).resolvingSymlinksInPath()
         guard url.path.hasPrefix(root.path + "/") else {
-            throw ToolFailure.invalidArguments("path", "The path leaves Comma Drive.")
+            throw ToolFailure.invalidArguments("path", "The path leaves Tilde Drive.")
         }
         driveFolder = "/drive/" + (relative as NSString).deletingLastPathComponent
         let attributes: [FileAttributeKey: Any]

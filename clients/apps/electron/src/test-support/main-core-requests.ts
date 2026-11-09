@@ -1,9 +1,9 @@
 // The client core as Main's own channel reaches it, making its product requests through `fetch`: a Main test that
 // stubs the workspace service over HTTP keeps doing so while the requests are the core's. The core's session is the
 // one Main's session double says now (read again before each call), on the real clock.
-import { FakeHost, inProcessOpener, startTestCore } from "@comma/core/testing";
-import { HostError } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+import { FakeHost, inProcessOpener, startTestCore } from "@tilde/core/testing";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 
 type MainSessionState = {
@@ -52,7 +52,7 @@ class FetchHost extends FakeHost {
             // Main's `/v1` proxy adds the bearer of this lease's session; a test sees which session it was.
             headers: {
               ...Object.fromEntries(request.headers),
-              "x-comma-test-session": request.lease.sessionId,
+              "x-tilde-test-session": request.lease.sessionId,
             },
             ...(request.body ? { body: new TextDecoder().decode(request.body) } : {}),
           }

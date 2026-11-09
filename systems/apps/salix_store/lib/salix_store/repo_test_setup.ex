@@ -9,8 +9,8 @@ defmodule SalixStore.RepoTestSetup do
   repo, runs the expand migrations, and seeds the **cutover marker** so the
   baseline is a migrated (ready) node — empty key rows plus the marker row.
   This mirrors a deployed node: the request path never mints the marker (only
-  the release ceremony / `Comma.Release.migrate/0` do), and readiness
-  (`Comma.PodLifecycle.ready(:salix)` via `SalixStore.TenantApiKeyReadiness`)
+  the release ceremony / `Tilde.Release.migrate/0` do), and readiness
+  (`Tilde.PodLifecycle.ready(:salix)` via `SalixStore.TenantApiKeyReadiness`)
   keeps an unmigrated pod out of service. Cutover-flow tests explicitly delete
   the marker to exercise the un-migrated state. Never started in production.
   """

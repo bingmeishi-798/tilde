@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { Button as AriaButton } from "react-aria-components";
 import { CrossLargeIcon } from "../../icons";
 import { aiInputAttachmentClose } from "../styles";
@@ -14,7 +14,7 @@ export const AttachmentRemoveButton = ({
   attachment,
   onRemove,
 }: AttachmentTileProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const handleRemove = () => {
     attachment.onRemove?.();
     onRemove?.(attachment);

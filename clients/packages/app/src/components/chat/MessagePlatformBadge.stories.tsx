@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import "../../styles.css";
 import { ConversationThread } from "./thread/ConversationThread";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { getMessagePlatformBubbleStyle } from "./MessagePlatformBadge";
 import { MessageCopyAction } from "./thread/rows/MessageCopyAction";
 import { UserMessageBubble } from "./thread/rows/user/UserMessageBubble";
@@ -104,7 +104,7 @@ export const MixedPlatforms: Story = {
 
 export const Dark: Story = { ...MixedPlatforms, globals: { theme: "dark" } };
 
-export const OtherCommaApps: Story = {
+export const OtherTildeApps: Story = {
   args: {
     messages: [
       {
@@ -142,11 +142,11 @@ export const OtherCommaApps: Story = {
     );
     for (const article of articles) {
       // The app the user typed in is not a chat platform: the bubble keeps
-      // the default Comma colour.
+      // the default Tilde colour.
       expect(
         article
-          .querySelector<HTMLElement>(".comma-chat-user-bubble")
-          ?.style.getPropertyValue("--comma-chat-user-bubble-background") ?? ""
+          .querySelector<HTMLElement>(".tilde-chat-user-bubble")
+          ?.style.getPropertyValue("--tilde-chat-user-bubble-background") ?? ""
       ).toBe("");
     }
     // Storybook runs as the web app: a message sent from the web is this app's own.
@@ -213,12 +213,12 @@ export const AllPlatformBubbles: Story = {
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
               <strong>{name}</strong>
               <span style={{ color: "var(--color-text-tertiary)", fontSize: 12 }}>
-                {colors["--comma-chat-user-bubble-background"]!.toUpperCase()}
+                {colors["--tilde-chat-user-bubble-background"]!.toUpperCase()}
               </span>
             </div>
-            <div className="comma-chat-thread" style={{ marginTop: 32 }}>
-              <article className="comma-chat-message-user" data-bubble-tail="right">
-                <div className="comma-chat-user-bubble-row">
+            <div className="tilde-chat-thread" style={{ marginTop: 32 }}>
+              <article className="tilde-chat-message-user" data-bubble-tail="right">
+                <div className="tilde-chat-user-bubble-row">
                   <UserMessageBubble platform={platform} text={body} />
                   <MessageCopyAction
                     ariaLabel="Copy message"

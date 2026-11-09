@@ -5,7 +5,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
     binary =
       Path.join(
         System.tmp_dir!(),
-        "comma-install-go-#{SystemsRuntime.Proc.unique_integer([:positive])}"
+        "tilde-install-go-#{SystemsRuntime.Proc.unique_integer([:positive])}"
       )
 
     source = Path.expand("../../../connector/salix-connect", __DIR__)
@@ -35,7 +35,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
     root =
       Path.join(
         System.tmp_dir!(),
-        "comma-install-#{SystemsRuntime.Proc.unique_integer([:positive])}"
+        "tilde-install-#{SystemsRuntime.Proc.unique_integer([:positive])}"
       )
 
     home = Path.join(root, "target-home")
@@ -88,7 +88,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
       {processes, 0} = System.cmd("ps", ["-ax", "-o", "pid=,command="])
 
       for line <- String.split(processes, "\n"),
-          String.contains?(line, home <> "/.comma/devices/") or
+          String.contains?(line, home <> "/.tilde/devices/") or
             String.contains?(line, home <> "/.local/share/salix/go/"),
           [pid, _] <- [String.split(String.trim(line), ~r/\s+/, parts: 2)] do
         System.cmd("kill", ["-TERM", pid], stderr_to_stdout: true)
@@ -113,7 +113,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
     result = invoke(ctx.router, %{"name" => name})
     refute result.error, result.content
     install = Jason.decode!(result.content)
-    state = Path.join(ctx.home, ".comma/devices/#{install["device_id"]}")
+    state = Path.join(ctx.home, ".tilde/devices/#{install["device_id"]}")
     File.mkdir_p!(state)
     File.write!(Path.join(state, "connector.pid"), System.pid())
 
@@ -164,7 +164,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
 
     install = invoke(ctx.router, %{"name" => "Real read-only device"}).content |> Jason.decode!()
     assert {_, 0} = run_install(install["command"], ctx.home, "yes", target_env)
-    state = Path.join(ctx.home, ".comma/devices/#{install["device_id"]}")
+    state = Path.join(ctx.home, ".tilde/devices/#{install["device_id"]}")
 
     assert eventually(fn ->
              case SalixEnv.Control.get_environment(install["device_id"], ctx.group, ctx.tenant) do
@@ -177,7 +177,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
     {:ok, device} = SalixEnv.Control.get_environment(install["device_id"], ctx.group, ctx.tenant)
     target = %{device_id: install["device_id"], environment_id: device["environment_id"]}
 
-    assert {:ok, %{"content" => "COMMA_CONNECTOR_READ_OK\n"}} =
+    assert {:ok, %{"content" => "TILDE_CONNECTOR_READ_OK\n"}} =
              SalixWeb.EnvDispatch.request(ctx.router["agent_id"], target, "read", %{
                "path" => install["verification_path"]
              })
@@ -195,7 +195,7 @@ defmodule SalixWeb.DeviceConnectionToolTest do
     assert {:ok, %{records: [only]}} = SalixEnv.Registry.page_by_group(ctx.group, limit: 20)
     assert only["device_id"] == install["device_id"]
 
-    assert {:ok, %{"content" => "COMMA_CONNECTOR_READ_OK\n"}} =
+    assert {:ok, %{"content" => "TILDE_CONNECTOR_READ_OK\n"}} =
              SalixWeb.EnvDispatch.request(ctx.router["agent_id"], target, "read", %{
                "path" => install["verification_path"]
              })

@@ -29,7 +29,7 @@ defmodule SystemsObservability.ApplicationTest do
     systems_root = Path.expand("../../..", __DIR__)
 
     script = ~S"""
-    release = Mix.Release.from_config!(:comma, Mix.Project.config(), [])
+    release = Mix.Release.from_config!(:tilde, Mix.Project.config(), [])
 
     mode = fn application ->
       release.applications
@@ -40,7 +40,7 @@ defmodule SystemsObservability.ApplicationTest do
     exporter_mode = mode.(:opentelemetry_exporter)
     observability_mode = mode.(:systems_observability)
 
-    Application.put_env(:comma, :enabled_subsystems, [])
+    Application.put_env(:tilde, :enabled_subsystems, [])
     Application.put_env(:systems_observability, :port, 0)
 
     {:ok, _} =

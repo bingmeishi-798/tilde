@@ -25,9 +25,9 @@ import {
   type ClientId,
   type CoreMessage,
   type Sql,
-} from "@comma/core-kernel";
-import { NodeSql } from "@comma/core-kernel/node-sql";
-import { settle, TestTime } from "@comma/core-kernel/testing";
+} from "@tilde/core-kernel";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
+import { settle, TestTime } from "@tilde/core-kernel/testing";
 import { Effect, type Scope } from "effect";
 import { createHash, randomFillSync } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -121,7 +121,7 @@ type Pending = {
   body: Pieces;
 };
 
-/** Main's Tasks cache from before the core (`comma.sqlite`, schema 10): an account's workspaces and rows, newest first. */
+/** Main's Tasks cache from before the core (`tilde.sqlite`, schema 10): an account's workspaces and rows, newest first. */
 function readLegacyTasks(
   path: string,
   audience: string,
@@ -798,7 +798,7 @@ class UtilityHost implements Host {
 }
 
 /**
- * This device's endpoint on the station's native addon (`@comma/mesh/station-native`), loaded from `meshAddon` (the
+ * This device's endpoint on the station's native addon (`@tilde/mesh/station-native`), loaded from `meshAddon` (the
  * station the app carries, as Main says) when Stations first needs it, with the relays the control plane named (none:
  * direct addresses only), and Salix as the relay of last resort when the addon has it. `peers`: where stations are, when Main knows (an Electron e2e's loopback station).
  */
@@ -818,7 +818,7 @@ function nativeStations(
                 `the station's mesh addon is not there (${meshAddon ?? "no station"})`
               );
             const { bindNativeEndpoint, loadNativeMesh } =
-              await import("@comma/mesh/station-native");
+              await import("@tilde/mesh/station-native");
             return bindNativeEndpoint(loadNativeMesh(meshAddon), {
               secretKey,
               relays,
@@ -922,7 +922,7 @@ export function startCoreUtility(parent: ParentPort): void {
       // A test clock's core sends each change at once: gathering them would wait on the clock too.
       core = new Core(host, time ? { clock: time.clock, coalesceMs: 0 } : {});
       core.runner.onDefect = (error) =>
-        console.error("comma core: a fiber failed", error);
+        console.error("tilde core: a fiber failed", error);
       for (const queued of early.splice(0)) handle(queued);
       return;
     }

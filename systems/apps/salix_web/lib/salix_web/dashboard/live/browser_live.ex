@@ -64,7 +64,7 @@ defmodule SalixWeb.Dashboard.BrowserLive do
     ~H"""
     <div class="space-y-6">
       <h1 class="text-xl font-semibold">Browser Run</h1>
-      <p>Cloud browsers for agent tools and Comma. Credentials stay on the server. Existing browsers retain their original account.</p>
+      <p>Cloud browsers for agent tools and Tilde. Credentials stay on the server. Existing browsers retain their original account.</p>
       <section :for={{scope, settings} <- [{"global", @global}, {"tenant", @tenant}]} class="rounded border p-4 space-y-3">
         <h2 class="font-semibold"><%= if scope == "global", do: "Global default", else: "Tenant override" %></h2>
         <p :if={settings[:error]} role="alert">Settings are unavailable.</p>

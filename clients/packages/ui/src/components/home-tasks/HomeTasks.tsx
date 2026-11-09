@@ -1,5 +1,5 @@
-import { messages } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
+import { messages } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
 import {
   type CSSProperties,
   useCallback,
@@ -23,7 +23,7 @@ import {
   applyManualOrder,
 } from "../task-board";
 import type { TaskSummaryViewModel } from "../task-workspace/TaskSummaryCard";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
 import type { TaskStatusBucket } from "../task-workspace/taskStatus";
 import { ScrollArea } from "../scroll-area";
 import { HomeTaskCard } from "./HomeTaskCard";
@@ -74,7 +74,7 @@ export function HomeTasks<T extends TaskSummaryViewModel>({
   tasks,
   renderTaskBadges,
 }: HomeTasksProps<T>) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   /**
    * Card order the user set by dragging, per status. Session-local, like the
    * Tasks board: it layers over the projection's order, and tasks that arrive
@@ -288,7 +288,7 @@ export function HomeTasks<T extends TaskSummaryViewModel>({
       </header>
       <div
         className={homeTasksViewport}
-        style={{ "--comma-home-tasks-dir": direction } as CSSProperties}
+        style={{ "--tilde-home-tasks-dir": direction } as CSSProperties}
       >
         {outgoing ? (
           <ScrollArea
@@ -360,7 +360,7 @@ export function HomeTasks<T extends TaskSummaryViewModel>({
                     const style =
                       entry.state === "new"
                         ? ({
-                            "--comma-home-tasks-new-index": Math.min(
+                            "--tilde-home-tasks-new-index": Math.min(
                               newIndex++,
                               HOME_TASKS_MAX_NEW_STAGGER
                             ),

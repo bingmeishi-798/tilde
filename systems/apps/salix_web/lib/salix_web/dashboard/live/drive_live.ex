@@ -4,7 +4,7 @@ defmodule SalixWeb.Dashboard.DriveLive do
   agents' `/drive` mount reaches, for the current tenant and as the
   deployment-wide platform default. A group's own binding (org, network,
   space and API key) is managed on the group page's Drive tab; a binding
-  Comma's Workspace convergence minted appears there too, marked `comma`.
+  Tilde's Workspace convergence minted appears there too, marked `tilde`.
   """
   use SalixWeb.Dashboard, :live_view
 
@@ -74,7 +74,7 @@ defmodule SalixWeb.Dashboard.DriveLive do
       <p class="text-sm text-neutral-500">
         Agents read and write a group's Drive at <code>/drive/...</code> through the
         Synchronicity control plane named here. Each group also needs a Drive binding
-        (its org, network, space and API key) on its group page; Comma creates those for its
+        (its org, network, space and API key) on its group page; Tilde creates those for its
         Workspaces, an operator enters them for anything else.
       </p>
 

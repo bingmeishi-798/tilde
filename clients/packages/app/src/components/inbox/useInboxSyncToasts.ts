@@ -1,6 +1,6 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { ProductInboxListResult } from "@comma/core-client";
-import { toast } from "@comma/ui/components/toast";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { ProductInboxListResult } from "@tilde/core-client";
+import { toast } from "@tilde/ui/components/toast";
 import { useEffect } from "react";
 import { productInboxErrorMessage } from "../../product-inbox";
 
@@ -17,8 +17,8 @@ export function useInboxSyncToasts(
   loadMoreError: string | undefined,
   onLoadMore: (() => void) | undefined
 ) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const source = result?.source;
   const syncErrorCode = result?.errorCode;
   const syncDegraded =

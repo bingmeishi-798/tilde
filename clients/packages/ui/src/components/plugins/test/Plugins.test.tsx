@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, fireEvent, render, screen, within } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import {
   PluginCatalog,
@@ -8,7 +8,7 @@ import {
   type PluginCategory,
   type PluginDefinition,
 } from "../Plugins";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 const notionPlugin: PluginDefinition = {
   id: "notion",
@@ -52,8 +52,8 @@ const zhCatalogCopy = {
 const zhDetailCopy = {
   backLabel: "返回插件列表",
   descriptionLabel: "描述",
-  installLabel: "添加到 Comma",
-  installPluginAriaLabel: (name: string) => `将 ${name} 添加到 Comma`,
+  installLabel: "添加到 Tilde",
+  installPluginAriaLabel: (name: string) => `将 ${name} 添加到 Tilde`,
   manageLabel: "管理",
   mcpsLabel: "MCP",
   skillsLabel: "技能",
@@ -81,7 +81,7 @@ describe("Plugins", () => {
     });
 
     expect(openButton).toHaveAttribute("data-slot", "plugin-installed-card");
-    expect(openButton).toHaveClass("comma-plugin-card");
+    expect(openButton).toHaveClass("tilde-plugin-card");
     expect(within(openButton).getByText("Installed")).toBeInTheDocument();
 
     await user.click(openButton);
@@ -241,11 +241,11 @@ describe("Plugins", () => {
   });
 
   it.each([
-    { commaSetting: false, source: "system preference", systemMatches: true },
-    { commaSetting: true, source: "Comma setting", systemMatches: false },
+    { tildeSetting: false, source: "system preference", systemMatches: true },
+    { tildeSetting: true, source: "Tilde setting", systemMatches: false },
   ])(
     "keeps only a short opacity reveal when reduced motion is requested by $source",
-    async ({ commaSetting, systemMatches }) => {
+    async ({ tildeSetting, systemMatches }) => {
       const user = userEvent.setup();
       const animate = vi.fn(
         (
@@ -280,8 +280,8 @@ describe("Plugins", () => {
         value: matchMedia,
       });
 
-      if (commaSetting) {
-        document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+      if (tildeSetting) {
+        document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
       }
 
       try {
@@ -334,7 +334,7 @@ describe("Plugins", () => {
           },
         ]);
       } finally {
-        document.documentElement.removeAttribute("data-comma-reduced-motion");
+        document.documentElement.removeAttribute("data-tilde-reduced-motion");
       }
     }
   );
@@ -514,7 +514,7 @@ describe("Plugins", () => {
       );
 
       expect(githubSource).toHaveStyle({ height: "16px", width: "16px" });
-      expect(longMask?.id).toMatch(/^github-plugin-mask-long-comma-plugin-flight-\d+$/);
+      expect(longMask?.id).toMatch(/^github-plugin-mask-long-tilde-plugin-flight-\d+$/);
       expect(githubSource?.querySelector("rect[mask]")).toHaveAttribute(
         "mask",
         `url(#${longMask?.id})`
@@ -1143,7 +1143,7 @@ describe("Plugins", () => {
     const onManageMcps = vi.fn();
     const plugin: PluginDefinition = {
       ...linearPlugin,
-      description: "Connect issues, projects, and roadmaps to Comma.",
+      description: "Connect issues, projects, and roadmaps to Tilde.",
       mcps: [
         {
           id: "linear-mcp",
@@ -1168,7 +1168,7 @@ describe("Plugins", () => {
     );
 
     expect(
-      screen.getByText("Connect issues, projects, and roadmaps to Comma.")
+      screen.getByText("Connect issues, projects, and roadmaps to Tilde.")
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: "Linear" })
@@ -1179,9 +1179,9 @@ describe("Plugins", () => {
     expect(screen.getByRole("heading", { name: "Skills" })).toBeInTheDocument();
     expect(screen.getByText("Triage issues")).toBeInTheDocument();
 
-    const addButton = screen.getByRole("button", { name: "Add to Comma Linear" });
+    const addButton = screen.getByRole("button", { name: "Add to Tilde Linear" });
 
-    expect(addButton.closest("article")).not.toHaveClass("comma-plugin-list-item");
+    expect(addButton.closest("article")).not.toHaveClass("tilde-plugin-list-item");
 
     await user.click(addButton);
     await user.click(screen.getByRole("button", { name: "Manage" }));
@@ -1216,7 +1216,7 @@ describe("Plugins", () => {
     });
 
     expect(uninstallButton.closest("article")).not.toHaveClass(
-      "comma-plugin-list-item"
+      "tilde-plugin-list-item"
     );
 
     await user.click(uninstallButton);
@@ -1299,7 +1299,7 @@ describe("Plugins", () => {
   it("uses injected detail copy for sections, actions, and name-aware ARIA", () => {
     const plugin = {
       ...linearPlugin,
-      description: "Connect issues, projects, and roadmaps to Comma.",
+      description: "Connect issues, projects, and roadmaps to Tilde.",
       mcps: [{ id: "linear-mcp", name: "Linear MCP" }],
       skills: [{ id: "triage-issues", name: "Triage issues" }],
     } satisfies PluginDefinition;
@@ -1323,8 +1323,8 @@ describe("Plugins", () => {
     expect(screen.getByRole("heading", { name: "技能" })).toBeVisible();
     expect(screen.getByRole("button", { name: "管理" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "将 Linear 添加到 Comma" })
-    ).toHaveTextContent("添加到 Comma");
+      screen.getByRole("button", { name: "将 Linear 添加到 Tilde" })
+    ).toHaveTextContent("添加到 Tilde");
 
     rerender(detail(true));
 

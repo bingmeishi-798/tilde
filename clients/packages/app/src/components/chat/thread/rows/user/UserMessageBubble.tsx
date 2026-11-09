@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ChevronDownSmallIcon } from "@comma/ui/components/icons";
-import { isReducedMotionEnabled } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ChevronDownSmallIcon } from "@tilde/ui/components/icons";
+import { isReducedMotionEnabled } from "@tilde/ui/tokens";
 import {
   useCallback,
   useId,
@@ -56,7 +56,7 @@ export function UserMessageBubble({
   renderContent?: ((text: string) => ReactNode | undefined) | undefined;
   text: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const contentId = useId();
   const slotElementRef = useRef<HTMLDivElement | null>(null);
   const bubbleElementRef = useRef<HTMLDivElement | null>(null);
@@ -119,11 +119,11 @@ export function UserMessageBubble({
     if (outgoingLaunchId === undefined) return undefined;
     // This commit inserts the row. Until the flight launches the transcript
     // stays where it was painted, the newest turn at the send held in place.
-    const column = slotElementRef.current?.closest(".comma-chat-column");
+    const column = slotElementRef.current?.closest(".tilde-chat-column");
     const reference =
       outgoingTranscriptAnchor && column
         ? column.querySelector<HTMLElement>(
-            `.comma-chat-turn-shell[data-turn-key="${CSS.escape(outgoingTranscriptAnchor.turnKey)}"]`
+            `.tilde-chat-turn-shell[data-turn-key="${CSS.escape(outgoingTranscriptAnchor.turnKey)}"]`
           )
         : null;
     transcriptHoldRef.current =
@@ -248,9 +248,9 @@ export function UserMessageBubble({
   ]);
 
   return (
-    <div className="comma-chat-user-bubble-slot" ref={slotElementRef}>
+    <div className="tilde-chat-user-bubble-slot" ref={slotElementRef}>
       <div
-        className="comma-chat-user-bubble"
+        className="tilde-chat-user-bubble"
         data-expanded={overflowing ? String(expanded) : undefined}
         data-outgoing-measurement={
           outgoingLaunchId !== undefined &&
@@ -270,27 +270,27 @@ export function UserMessageBubble({
         style={getMessagePlatformBubbleStyle(platform)}
       >
         <div
-          className="comma-chat-user-bubble-content"
+          className="tilde-chat-user-bubble-content"
           data-testid="chat-user-bubble-content"
           id={contentId}
           ref={contentElementRef}
         >
           {head}
           {parts === undefined ? null : (
-            <span className="comma-chat-user-bubble-tail" ref={tailElementRef}>
+            <span className="tilde-chat-user-bubble-tail" ref={tailElementRef}>
               {tail}
             </span>
           )}
         </div>
         <div
           aria-hidden
-          className="comma-chat-user-bubble-rem-probe"
+          className="tilde-chat-user-bubble-rem-probe"
           ref={remProbeRef}
         />
         {overflowing ? (
           <>
-            <span aria-hidden className="comma-chat-user-bubble-fade" />
-            <div className="comma-chat-user-bubble-toggle-row">
+            <span aria-hidden className="tilde-chat-user-bubble-fade" />
+            <div className="tilde-chat-user-bubble-toggle-row">
               <button
                 aria-controls={contentId}
                 aria-expanded={expanded}
@@ -299,7 +299,7 @@ export function UserMessageBubble({
                     ? messagesApi.chat_message_collapse()
                     : messagesApi.chat_message_expand()
                 }
-                className="comma-chat-user-bubble-toggle"
+                className="tilde-chat-user-bubble-toggle"
                 data-no-press-feedback
                 onClick={() => {
                   const content = contentElementRef.current;

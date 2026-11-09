@@ -38,9 +38,9 @@ Transport failure returns `:archive_unreadable`.
 Do not return an empty page or `:not_found` for unreadable committed history.
 Page request counts are bounded, but transferred bytes depend on the selected segment sizes.
 
-## Comma Task search
+## Tilde Task search
 
-`GET /v1/comma/groups/:group_id/conversations/search?q=...&limit=...` requires authorization for the exact Group.
+`GET /v1/tilde/groups/:group_id/conversations/search?q=...&limit=...` requires authorization for the exact Group.
 It calls `SalixIM.Conversations.search_group_tasks/3` for canonical `agent_task` Conversations.
 `search_group_conversations` is not a fallback or a migration reader.
 Unavailable or unsealed generations fail closed. Queries never scan canonical S3.
@@ -82,7 +82,7 @@ Use approved mainline artifacts and the source-owner preparation stage, not a le
 
 ### Mail Task associations
 
-Task `source_refs.comma_mail` stores the connection, thread, message, and source URL. The Conversation stays its owner.
+Task `source_refs.tilde_mail` stores the connection, thread, message, and source URL. The Conversation stays its owner.
 A reconnect can change the connection ID. No cross-account or cross-reconnect mailbox identity is inferred.
 One thread can have several Tasks. A lookup never claims uniqueness.
 ConversationSearch projects the account and thread into an indexed positive lookup within its existing writer generation.
@@ -100,7 +100,7 @@ Logs suppress secrets. Public responses omit stored contents.
 
 Saved storage belongs to `(tenant_id, group_id)`.
 Router and Worker tasks share HttpOnly cookies and first-party local storage.
-Signing in grants those tasks account access. Comma shows this scope.
+Signing in grants those tasks account access. Tilde shows this scope.
 Storage survives closure, task completion, Agent changes, and same-Group migration.
 Replacement Groups need explicit storage transfer or the original identity.
 Group deletion holds admission. Failure preserves storage and admission. Success clears storage and rejects late admission.
@@ -111,7 +111,7 @@ Both human-only paths keep ownership through clearing. Failed deletion keeps dat
 Clear rejects stale saves. With no saved batches it returns `browser_storage_not_saved`. A later failure returns `browser_storage_partially_saved`. Committed batches survive.
 
 Commands check user and workspace authorization and exact tenant and Group scope.
-Restricted Task-panel sessions have no access. Provider tokens, IDs, and CDP URLs never reach Comma.
+Restricted Task-panel sessions have no access. Provider tokens, IDs, and CDP URLs never reach Tilde.
 Electron reuses main-owned `/v1`, without renderer credentials or new capabilities.
 The Browser header requires the current Participant's ready browser.
 Visible chats check one Participant and binding at first and ten seconds after completion.

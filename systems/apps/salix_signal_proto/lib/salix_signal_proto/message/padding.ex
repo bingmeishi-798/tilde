@@ -9,7 +9,7 @@ defmodule SalixSignalProto.Message.Padding do
   encrypted body is a multiple of 80 bytes.
 
   Removing the padding keeps every byte before the last `0x80`, which may be
-  followed only by `0x00` bytes. Any other input is malformed, and Comma treats
+  followed only by `0x00` bytes. Any other input is malformed, and Tilde treats
   a malformed padding as an undecryptable message (CRS-05 §4, open question
   4).
   """

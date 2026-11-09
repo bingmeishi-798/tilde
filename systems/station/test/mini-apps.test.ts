@@ -22,7 +22,7 @@ const git = (cwd: string, ...args: string[]) =>
 
 const APP = "0b8f8f5e-6a43-4c51-9b7c-1f2f3a4b5c6d";
 
-/// A bare "GitHub" repository acme/app whose main holds comma-app.json and a .gitignore leaving out the builds.
+/// A bare "GitHub" repository acme/app whose main holds tilde-app.json and a .gitignore leaving out the builds.
 function origin(manifest: Json): { root: string; bare: string } {
   const root = mkdtempSync(join(tmpdir(), "miniapp-origin-"));
   const bare = join(root, "acme", "app.git");
@@ -30,7 +30,7 @@ function origin(manifest: Json): { root: string; bare: string } {
   git(bare, "init", "--bare", "-b", "main");
   const seed = join(root, "seed");
   git(root, "clone", bare, seed);
-  writeFileSync(join(seed, "comma-app.json"), JSON.stringify(manifest));
+  writeFileSync(join(seed, "tilde-app.json"), JSON.stringify(manifest));
   writeFileSync(join(seed, ".gitignore"), "dist/\ndist-worker/\n");
   writeFileSync(join(seed, "main.ts"), "console.log(1);\n");
   git(seed, "add", ".");
@@ -98,12 +98,12 @@ test("app_deploy saves and pushes the worktree, then packs what was built and se
   const r = await rig(manifest, async (request, tasks) => {
     asked.push(request);
     // What is deployed is on GitHub already when Salix is asked.
-    pushedAtAsk = git(bare, "rev-parse", "comma/app1");
+    pushedAtAsk = git(bare, "rev-parse", "tilde/app1");
     read = await readFiles(tasks, request);
     return { app_id: request.app_id, version: 3, state: "ready", name: "Habit tracker", summary: "Habit tracker — preview version 3" };
   });
   bare = r.bare;
-  const { session, workspace } = await r.join("cnv_1", "comma/app1", true);
+  const { session, workspace } = await r.join("cnv_1", "tilde/app1", true);
   // What the agent built, and a change it did not commit.
   mkdirSync(join(workspace, "dist", "assets", "x".repeat(90)), { recursive: true });
   writeFileSync(join(workspace, "dist", "index.html"), "<!doctype html><div id=root></div>");
@@ -125,10 +125,10 @@ test("app_deploy saves and pushes the worktree, then packs what was built and se
   assert.equal(request.commit, git(workspace, "rev-parse", "HEAD"));
   assert.equal(pushedAtAsk, request.commit);
   assert.equal(git(r.bare, "show", `${request.commit}:main.ts`), "console.log(2);");
-  assert.equal(git(r.bare, "log", "-1", "--format=%s", "comma/app1"), "Deploy: Add streaks");
-  assert.deepEqual(request.files.map((f: Json) => f.name), ["comma-app.json", "bundle.tar", "source.tar.gz", "worker.js"]);
+  assert.equal(git(r.bare, "log", "-1", "--format=%s", "tilde/app1"), "Deploy: Add streaks");
+  assert.deepEqual(request.files.map((f: Json) => f.name), ["tilde-app.json", "bundle.tar", "source.tar.gz", "worker.js"]);
   assert.deepEqual(request.files.map((f: Json) => f.size), request.files.map((f: Json) => read[f.name]!.length));
-  assert.deepEqual(JSON.parse(read["comma-app.json"]!.toString()), manifest);
+  assert.deepEqual(JSON.parse(read["tilde-app.json"]!.toString()), manifest);
   assert.equal(read["worker.js"]!.toString(), "export default { fetch() {} };\n");
   // dist/ as ustar, paths relative to it, regular files only (the symbolic link is left out).
   const long = `assets/${"x".repeat(90)}/app-with-a-long-name.js`;
@@ -138,7 +138,7 @@ test("app_deploy saves and pushes the worktree, then packs what was built and se
   execFileSync("tar", ["-xf", "b.tar"], { cwd: extracted });
   assert.deepEqual(readFileSync(join(extracted, long)), big);
   // The source is the commit's, without the builds.
-  assert.deepEqual(listTar(read["source.tar.gz"]!, true), [".gitignore", "comma-app.json", "main.ts"]);
+  assert.deepEqual(listTar(read["source.tar.gz"]!, true), [".gitignore", "tilde-app.json", "main.ts"]);
   // Answered, the deploy's files are no longer served, nor kept.
   assert.deepEqual(await r.tasks.handle("salix", { method: "task.posted_file", task: "cnv_1", key: request.key, index: 0, offset: 0 }), { missing: "no such post" });
   assert.equal(existsSync(join(dirname(workspace), "app-deploys", request.key)), false);
@@ -148,7 +148,7 @@ test("app_deploy saves and pushes the worktree, then packs what was built and se
 test("a push that fails deploys nothing: Salix is not asked and nothing is packed", async () => {
   let asked = 0;
   const r = await rig({ name: "A" }, async () => (asked++, {}));
-  const { session, workspace } = await r.join("cnv_2", "comma/app2", true);
+  const { session, workspace } = await r.join("cnv_2", "tilde/app2", true);
   mkdirSync(join(workspace, "dist"));
   writeFileSync(join(workspace, "dist", "index.html"), "<p>x</p>");
   writeFileSync(join(workspace, "main.ts"), "console.log(3);\n");
@@ -163,7 +163,7 @@ test("a push that fails deploys nothing: Salix is not asked and nothing is packe
 test("a build that is missing is said, with what to do, and Salix is not asked", async () => {
   let asked = 0;
   const r = await rig({ name: "A", backend: { entry: "worker/index.ts" } }, async () => (asked++, {}));
-  const { session, workspace } = await r.join("cnv_3", "comma/app3", true);
+  const { session, workspace } = await r.join("cnv_3", "tilde/app3", true);
   await assert.rejects(run(r.tools, "app_deploy", session, {}), /dist\/index\.html is missing\. Build the app first/);
   mkdirSync(join(workspace, "dist"));
   writeFileSync(join(workspace, "dist", "index.html"), "<p>x</p>");
@@ -182,7 +182,7 @@ test("a deploy that did not get through is asked once more with the same key; Sa
     if (asked.length === 1) throw new Error("the connection closed");
     return answer;
   });
-  const { session, workspace } = await r.join("cnv_4", "comma/app4", true);
+  const { session, workspace } = await r.join("cnv_4", "tilde/app4", true);
   mkdirSync(join(workspace, "dist"));
   writeFileSync(join(workspace, "dist", "index.html"), "<p>x</p>");
   await assert.rejects(run(r.tools, "app_deploy", session, { notes: "first" }), (error: Error) => {
@@ -203,7 +203,7 @@ test("a deploy that did not get through is asked once more with the same key; Sa
     asked.push(request);
     throw new Refused("mini_app_mismatch");
   });
-  const other = await refusing.join("cnv_5", "comma/app5", true);
+  const other = await refusing.join("cnv_5", "tilde/app5", true);
   mkdirSync(join(other.workspace, "dist"));
   writeFileSync(join(other.workspace, "dist", "index.html"), "<p>x</p>");
   await assert.rejects(run(refusing.tools, "app_deploy", other.session, {}), /mini_app_mismatch/);
@@ -215,8 +215,8 @@ test("a deploy that did not get through is asked once more with the same key; Sa
 test("app_deploy and app_logs are offered only to a coding Session of a Task with a Mini App, and kept across a restart", async () => {
   const asked: Json[] = [];
   const r = await rig({ name: "A" }, async (request) => (asked.push(request), { lines: ["TypeError: x is undefined", "at fetch (index.js:3)"] }));
-  const app = await r.join("cnv_6", "comma/app6", true);
-  const plain = await r.join("cnv_7", "comma/app7", false);
+  const app = await r.join("cnv_6", "tilde/app6", true);
+  const plain = await r.join("cnv_7", "tilde/app7", false);
   const tokens: Record<string, string> = { app: app.session, plain: plain.session };
   const endpoint = (tools: Tool[]) => new McpEndpoint((token) => tokens[token], tools);
   const rpc = async (e: McpEndpoint, token: string, body: Json) => ((await e.handle("POST", `Bearer ${token}`, JSON.stringify(body))).body as Json);

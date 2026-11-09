@@ -1,6 +1,6 @@
 defmodule AlertRouter.Adapters.PostHog do
   @moduledoc """
-  Comma's versioned envelope for PostHog issue-created/reopened HTTP destinations.
+  Tilde's versioned envelope for PostHog issue-created/reopened HTTP destinations.
 
   The project and environment come from server configuration. One source issue
   occurrence is one incident generation; retries retain the original source time.
@@ -9,7 +9,7 @@ defmodule AlertRouter.Adapters.PostHog do
   alias AlertRouter.{CanonicalEvent, Catalog}
   alias AlertRouter.Adapters.Helpers
 
-  @policy ["posthog", "comma_client_critical_issue"]
+  @policy ["posthog", "tilde_client_critical_issue"]
 
   def configuration do
     config = SystemsRuntime.get_env(:alert_router, :posthog_webhook, [])
@@ -73,7 +73,7 @@ defmodule AlertRouter.Adapters.PostHog do
            ],
            policy_identity:
              if(payload["error_kind"] == "login_unavailable",
-               do: ["posthog", "comma_client_login_unavailable"],
+               do: ["posthog", "tilde_client_login_unavailable"],
                else: @policy
              ),
            source_state: payload["event"],

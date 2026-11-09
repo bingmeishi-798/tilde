@@ -6,7 +6,7 @@ import {
   type BrowserImportProfiles,
   type BrowserPageMenuItem,
   type BrowserSitePermissionsInput,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   browserSidebarCaptureInputSchema,
   browserSidebarCloseInputSchema,
@@ -31,7 +31,7 @@ import {
   type BrowserSidebarState,
   type BrowserSidebarUpdateInput,
   type SurfaceBounds,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { Session } from "electron";
 import { clockTimeoutSignal, realMainClock, type MainClock } from "../../clock";
 import type { BrowserSitePermissions } from "./site-permissions";
@@ -61,7 +61,7 @@ import {
   browserSidebarElementInspectorSource,
 } from "./element-inspector";
 
-export const BROWSER_SIDEBAR_PARTITION = "persist:comma-browser-sidebar";
+export const BROWSER_SIDEBAR_PARTITION = "persist:tilde-browser-sidebar";
 const BROWSER_SIDEBAR_ROLE = "browser-sidebar";
 const BROWSER_SIDEBAR_CLOSE_CONFIRMATION_TIMEOUT_MS = 250;
 const BROWSER_SIDEBAR_CAPTURE_ATTEMPTS = 3;
@@ -562,7 +562,7 @@ export class NativeBrowserSidebarService implements BrowserSidebarProvider {
     const ownerWindowId = CLIENT_BROWSER_OWNER_WINDOW_ID;
     const owner = this.#resolveOwnerWindow(ownerWindowId);
     if (!owner || owner.isDestroyed?.()) {
-      throw new Error("Comma's main window is unavailable for a browser tab.");
+      throw new Error("Tilde's main window is unavailable for a browser tab.");
     }
     if (!this.#onClientOpenTabRequested) {
       throw new Error("Opening an in-app browser tab is unavailable.");
@@ -588,7 +588,7 @@ export class NativeBrowserSidebarService implements BrowserSidebarProvider {
         if (this.#onClientOpenTabRequested?.(ownerWindowId, request) !== true) {
           this.#rejectPendingClientTabOpen(
             tabId,
-            new Error("Comma's main renderer is not ready to open a browser tab.")
+            new Error("Tilde's main renderer is not ready to open a browser tab.")
           );
         }
       } catch (error: unknown) {
@@ -776,7 +776,7 @@ export class NativeBrowserSidebarService implements BrowserSidebarProvider {
         }
         this.#rejectPendingClientTabOpen(
           tabId,
-          new Error("Comma has reached its retained in-app browser tab capacity.")
+          new Error("Tilde has reached its retained in-app browser tab capacity.")
         );
         return state;
       }
@@ -2334,10 +2334,10 @@ function nextMainTurn() {
 }
 
 const browserInspectionComposerActivateSource =
-  "globalThis.dispatchEvent(new CustomEvent('comma-browser-inspection-composer-activate', { detail: { resetDraft: true } }));";
+  "globalThis.dispatchEvent(new CustomEvent('tilde-browser-inspection-composer-activate', { detail: { resetDraft: true } }));";
 
 const browserInspectionComposerRestoreSource =
-  "globalThis.dispatchEvent(new CustomEvent('comma-browser-inspection-composer-activate', { detail: { resetDraft: false } }));";
+  "globalThis.dispatchEvent(new CustomEvent('tilde-browser-inspection-composer-activate', { detail: { resetDraft: false } }));";
 
 function parseInspectionComposerMessage(
   value: string
@@ -2483,7 +2483,7 @@ export function registerBrowserSidebarPagePreload(
 ) {
   session.registerPreloadScript({
     filePath,
-    id: "comma-browser-page",
+    id: "tilde-browser-page",
     type: "frame",
   });
 }

@@ -596,7 +596,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     } = viewportProps ?? {};
 
     // The scrollbars are what this state shows, so they carry it. On the root
-    // it keyed a rule over `.comma-scroll-area__scrollbar`, and every reveal and
+    // it keyed a rule over `.tilde-scroll-area__scrollbar`, and every reveal and
     // hide restyled the scrollbar of each area nested inside: all the code
     // blocks and tables of a transcript, twice per wheel.
     const setScrolling = useCallback((scrolling: boolean) => {
@@ -1479,7 +1479,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       <div
         {...rootProps}
         ref={rootRef}
-        className={cx("comma-scroll-area", className)}
+        className={cx("tilde-scroll-area", className)}
         data-slot="scroll-area"
         data-orientation={orientation}
         data-edge-axis={edgeAxis}
@@ -1495,7 +1495,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         <div
           {...viewportRestProps}
           ref={viewportRef}
-          className={cx("comma-scroll-area__viewport", viewportClassName)}
+          className={cx("tilde-scroll-area__viewport", viewportClassName)}
           data-slot="scroll-area-viewport"
           onScroll={handleScroll}
           onWheel={handleViewportWheel}
@@ -1504,7 +1504,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         >
           <div
             ref={contentRef}
-            className={cx("comma-scroll-area__content", contentClassName)}
+            className={cx("tilde-scroll-area__content", contentClassName)}
             data-slot="scroll-area-content"
             style={contentStyle}
           >
@@ -1516,7 +1516,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           <>
             <div
               aria-hidden
-              className="comma-scroll-area__edge-blur comma-scroll-area__edge-blur--start"
+              className="tilde-scroll-area__edge-blur tilde-scroll-area__edge-blur--start"
               data-axis={edgeAxis}
               data-edge="start"
               data-slot="scroll-area-edge-blur-start"
@@ -1524,7 +1524,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
             >
               {blurLayers.map((layer, index) => (
                 <div
-                  className="comma-scroll-area__edge-blur-layer"
+                  className="tilde-scroll-area__edge-blur-layer"
                   key={`start-${index}`}
                   style={
                     {
@@ -1544,7 +1544,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
             </div>
             <div
               aria-hidden
-              className="comma-scroll-area__edge-blur comma-scroll-area__edge-blur--end"
+              className="tilde-scroll-area__edge-blur tilde-scroll-area__edge-blur--end"
               data-axis={edgeAxis}
               data-edge="end"
               data-slot="scroll-area-edge-blur-end"
@@ -1552,7 +1552,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
             >
               {blurLayers.map((layer, index) => (
                 <div
-                  className="comma-scroll-area__edge-blur-layer"
+                  className="tilde-scroll-area__edge-blur-layer"
                   key={`end-${index}`}
                   style={
                     {
@@ -1576,7 +1576,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         {showVerticalScrollbar && (
           <div
             aria-hidden
-            className="comma-scroll-area__scrollbar comma-scroll-area__scrollbar--vertical"
+            className="tilde-scroll-area__scrollbar tilde-scroll-area__scrollbar--vertical"
             data-axis="vertical"
             data-slot="scroll-area-scrollbar"
             onPointerDown={(event) => beginScrollbarDrag("vertical", event)}
@@ -1584,7 +1584,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           >
             <div
               ref={verticalThumbRef}
-              className="comma-scroll-area__thumb comma-scroll-area__thumb--vertical"
+              className="tilde-scroll-area__thumb tilde-scroll-area__thumb--vertical"
               data-slot="scroll-area-thumb"
             />
           </div>
@@ -1592,7 +1592,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         {showHorizontalScrollbar && (
           <div
             aria-hidden
-            className="comma-scroll-area__scrollbar comma-scroll-area__scrollbar--horizontal"
+            className="tilde-scroll-area__scrollbar tilde-scroll-area__scrollbar--horizontal"
             data-axis="horizontal"
             data-slot="scroll-area-scrollbar"
             onPointerDown={(event) => beginScrollbarDrag("horizontal", event)}
@@ -1600,7 +1600,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           >
             <div
               ref={horizontalThumbRef}
-              className="comma-scroll-area__thumb comma-scroll-area__thumb--horizontal"
+              className="tilde-scroll-area__thumb tilde-scroll-area__thumb--horizontal"
               data-slot="scroll-area-thumb"
             />
           </div>

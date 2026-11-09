@@ -8,7 +8,7 @@ defmodule SalixAgent.TaskAgent do
     * `ensure/2` answers the recorded id. A Group without one gets an internal
       Worker with a fixed id made from the Group id (`id/1`), so concurrent and
       repeated calls make one Agent, and the Group then records it.
-    * A product that already ran its Group's Tasks on one Worker (Comma's
+    * A product that already ran its Group's Tasks on one Worker (Tilde's
       Workspace Worker) gives that Worker as `adopt`. The Group records it
       instead and no Agent is made.
     * A guest (router-only) Tenant has no Task agent.

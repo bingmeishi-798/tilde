@@ -1,4 +1,4 @@
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import {
   GithubProviderLogo,
@@ -38,7 +38,7 @@ describe("ProviderBrandLogos", () => {
       "data-provider-logo",
       expectedLogo
     );
-    expect(container.querySelector("svg")).not.toHaveAttribute("data-comma-icon");
+    expect(container.querySelector("svg")).not.toHaveAttribute("data-tilde-icon");
   });
 
   it("renders the eight supplied provider marks as decorative 24px artwork", () => {

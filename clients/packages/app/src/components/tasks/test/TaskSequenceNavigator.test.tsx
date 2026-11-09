@@ -1,4 +1,4 @@
-import { act, render, screen } from "@comma/test-utils/render";
+import { act, render, screen } from "@tilde/test-utils/render";
 import {
   Outlet,
   RouterProvider,
@@ -38,7 +38,7 @@ vi.mock("../../chat/ChatProvider", async (original) => ({
   ...(await original<object>()),
   useOptionalChatRegistry: () => (withRegistry ? registry : null),
 }));
-vi.mock("@comma/core-client", async (original) => ({
+vi.mock("@tilde/core-client", async (original) => ({
   ...(await original<object>()),
   useCall: () => prepare,
 }));

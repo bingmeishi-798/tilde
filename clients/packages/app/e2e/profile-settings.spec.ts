@@ -6,13 +6,13 @@ const apiBaseUrl = "http://127.0.0.1:65534";
 const session = {
   apiBaseUrl,
   email: "profile-e2e@example.com",
-  token: "comma_sess_profile_e2e",
+  token: "tilde_sess_profile_e2e",
   userId: "usr_profile_e2e",
 };
 const corsHeaders = (origin = "http://127.0.0.1:4173") => ({
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
-    "authorization,content-type,x-comma-session-transport",
+    "authorization,content-type,x-tilde-session-transport",
   "access-control-allow-methods": "GET,PATCH,PUT,DELETE,OPTIONS",
   "access-control-allow-origin": origin,
   vary: "origin",
@@ -45,18 +45,18 @@ test("keeps the sidebar profile avatar in sync with name and private avatar upda
       return;
     }
 
-    if (request.method() === "PATCH" && url.pathname === "/v1/comma/me/profile") {
+    if (request.method() === "PATCH" && url.pathname === "/v1/tilde/me/profile") {
       // Sign-in also records the device language on an account without one.
       const body = request.postDataJSON() as { locale?: string; name?: string };
       if (body.name !== undefined) name = body.name;
       if (body.locale !== undefined) locale = body.locale;
-    } else if (request.method() === "PUT" && url.pathname === "/v1/comma/me/avatar") {
+    } else if (request.method() === "PUT" && url.pathname === "/v1/tilde/me/avatar") {
       uploadContentType = request.headers()["content-type"];
       uploadBody = request.postDataBuffer() ?? undefined;
       avatarId = "avt_profile_e2e";
     } else if (
       request.method() === "GET" &&
-      url.pathname === "/v1/comma/me/avatar/avt_profile_e2e"
+      url.pathname === "/v1/tilde/me/avatar/avt_profile_e2e"
     ) {
       avatarFetches += 1;
       await route.fulfill({
@@ -78,17 +78,17 @@ test("keeps the sidebar profile avatar in sync with name and private avatar upda
   };
 
   await installBrowserTestSession(page, session);
-  await page.route(`${apiBaseUrl}/v1/comma/me/profile`, handleProfileRequest);
-  await page.route(`${apiBaseUrl}/v1/comma/me/avatar`, handleProfileRequest);
-  await page.route(`${apiBaseUrl}/v1/comma/me/avatar/**`, handleProfileRequest);
+  await page.route(`${apiBaseUrl}/v1/tilde/me/profile`, handleProfileRequest);
+  await page.route(`${apiBaseUrl}/v1/tilde/me/avatar`, handleProfileRequest);
+  await page.route(`${apiBaseUrl}/v1/tilde/me/avatar/**`, handleProfileRequest);
   await page.setViewportSize({ height: 800, width: 1280 });
   await page.goto("/#/settings");
 
   const settingsDialog = page.getByRole("dialog", { name: "Settings sections" });
   const settingsButton = page
-    .locator(".comma-sidebar-body")
+    .locator(".tilde-sidebar-body")
     .getByRole("button", { name: "Settings", exact: true });
-  const sidebarAvatar = page.locator(".comma-sidebar-body .comma-user-avatar");
+  const sidebarAvatar = page.locator(".tilde-sidebar-body .tilde-user-avatar");
 
   await expect(settingsDialog).toBeVisible();
   await page.keyboard.press("Escape");
@@ -319,7 +319,7 @@ test("renames from a dialog built to the Figma spec, driven by the keyboard", as
   };
 
   await installBrowserTestSession(page, session);
-  await page.route(`${apiBaseUrl}/v1/comma/me/profile`, handleProfileRequest);
+  await page.route(`${apiBaseUrl}/v1/tilde/me/profile`, handleProfileRequest);
   await page.goto("/#/settings");
 
   await page.getByRole("button", { name: "Profile" }).click();

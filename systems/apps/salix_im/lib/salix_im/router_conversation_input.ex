@@ -2,7 +2,7 @@ defmodule SalixIM.RouterConversationInput do
   @moduledoc """
   Product orchestration for a group's fixed Router conversation.
 
-  This Conversation supplies Comma and provider inputs to the same Router log.
+  This Conversation supplies Tilde and provider inputs to the same Router log.
   Provider effects use provider-owned delivery ports.
 
   Internal user mutations still enter through `ConversationServer`.
@@ -207,7 +207,7 @@ defmodule SalixIM.RouterConversationInput do
          "agent_group_id" => group_id,
          "router_agent_id" => router_agent["agent_id"],
          "kind" => "user_chat",
-         "title" => "Comma",
+         "title" => "Tilde",
          "status" => "active",
          "activity_status" => "idle",
          "created_by_agent_id" => router_agent["agent_id"],

@@ -1,7 +1,7 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import "../../../../../packages/app/src/styles.css";
 
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -49,26 +49,26 @@ import {
   type ChatParticipantStatus,
   type ConversationChannelState,
   type PendingSend,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import {
   ConversationView,
   type ConversationViewActions,
 } from "../../../../../packages/app/src/components/chat/conversation/ConversationView";
 import { fixedDraftSource } from "../../../../../packages/app/src/components/chat/composer/conversationDraft";
-import { CommaUiThemeProvider } from "../../../../../packages/app/src/components/commaUiTheme";
-import type { CommaUiThemeName } from "../../../../../packages/app/src/components/commaUiTheme";
+import { TildeUiThemeProvider } from "../../../../../packages/app/src/components/tildeUiTheme";
+import type { TildeUiThemeName } from "../../../../../packages/app/src/components/tildeUiTheme";
 import { fixtureSearch } from "../../../support/search";
 
 const introMarkdown = [
   "# Streaming Markdown Fixture",
   "",
-  "Comma renders **assistant output** while it is still arriving.",
+  "Tilde renders **assistant output** while it is still arriving.",
 ].join("\n");
 
 const fullMarkdown = [
   "# Streaming Markdown Fixture",
   "",
-  "Comma renders **assistant output** while it is still arriving. This covers ~~deleted text~~, ==highlighted text==, ++inserted text++, and `inlineCode()`.",
+  "Tilde renders **assistant output** while it is still arriving. This covers ~~deleted text~~, ==highlighted text==, ++inserted text++, and `inlineCode()`.",
   "",
   "```tsx",
   "type MarkdownStatus = 'streaming' | 'done'",
@@ -161,7 +161,7 @@ declare global {
       setOutgoingHistoryEnabled: (enabled: boolean) => void;
       setOutgoingUserText: (text: string) => void;
       setScenario: (scenario: ScenarioName) => void;
-      setTheme: (theme: CommaUiThemeName) => void;
+      setTheme: (theme: TildeUiThemeName) => void;
       startOutgoingUser: () => void;
     };
   }
@@ -205,7 +205,7 @@ function MarkdownStreamFixture() {
   const [outgoingUserReplied, setOutgoingUserReplied] = useState(false);
   const replyWhenOutgoingUserLandsRef = useRef(false);
   const outgoingLaunchId = useRef(0);
-  const [theme, setTheme] = useState<CommaUiThemeName>("Light mode");
+  const [theme, setTheme] = useState<TildeUiThemeName>("Light mode");
   const blurAnimation = useMemo(
     () => ({
       activeCharacters: 80,
@@ -573,7 +573,7 @@ function MarkdownStreamFixture() {
     updatedAt: 1,
   };
   return (
-    <CommaUiThemeProvider theme={theme}>
+    <TildeUiThemeProvider theme={theme}>
       <FixtureScope
         data-theme={theme}
         style={{
@@ -587,7 +587,7 @@ function MarkdownStreamFixture() {
       >
         <section
           aria-label="Conversation turn positioning"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="conversation-turn-fixture"
           style={{
@@ -615,7 +615,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Production conversation Markdown"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="conversation-markdown-fixture"
           style={{
@@ -643,7 +643,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Failure notices"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="notice-parity-fixture"
           style={{
@@ -673,7 +673,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Default conversation typography"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="conversation-default-fixture"
           style={{
@@ -698,7 +698,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Main conversation generated-file download contract"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="generated-file-download-main-fixture"
           style={{
@@ -724,7 +724,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Conversation timestamps"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="conversation-timestamp-fixture"
           style={{
@@ -751,7 +751,7 @@ function MarkdownStreamFixture() {
             them keeps its own separation from the content it reports on. */}
         <section
           aria-label="Actor attribution"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="actor-attribution-fixture"
           style={{
@@ -787,7 +787,7 @@ function MarkdownStreamFixture() {
 
         <section
           aria-label="Outgoing user spring motion"
-          className="comma-chat-route"
+          className="tilde-chat-route"
           data-variant="route"
           data-testid="outgoing-user-motion-fixture"
           style={{
@@ -931,7 +931,7 @@ function MarkdownStreamFixture() {
           />
         </section>
       </FixtureScope>
-    </CommaUiThemeProvider>
+    </TildeUiThemeProvider>
   );
 }
 

@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { fireEvent, render, screen, waitFor, within } from "@comma/test-utils/render";
+import { fireEvent, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { ChatPanel } from "../ChatPanel";
 import { ChatPanelImageGroup, stackSlotForDistance } from "../ChatPanelImageGroup";

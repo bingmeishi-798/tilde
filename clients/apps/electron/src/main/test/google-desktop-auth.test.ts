@@ -83,8 +83,8 @@ describe("SystemBrowserGoogleAuth", () => {
     expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
     const html = await response.text();
     expect(html).toContain('<html lang="zh-CN">');
-    expect(html).toContain("<h1>已登录 Comma</h1>");
-    expect(html).toContain("<p>你可以关闭此窗口并返回 Comma。</p>");
+    expect(html).toContain("<h1>已登录 Tilde</h1>");
+    expect(html).toContain("<p>你可以关闭此窗口并返回 Tilde。</p>");
   });
 
   it.each(
@@ -117,7 +117,7 @@ describe("SystemBrowserGoogleAuth", () => {
     expect(response.status).toBe(400);
     const html = await response.text();
     expect(html).toContain("<h1>Sign-in failed</h1>");
-    expect(html).not.toContain("Signed in to Comma");
+    expect(html).not.toContain("Signed in to Tilde");
   });
 
   it("accepts the loopback callback only once", async () => {

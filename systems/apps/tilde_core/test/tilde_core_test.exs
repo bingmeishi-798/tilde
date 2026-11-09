@@ -1,0 +1,1946 @@
+defmodule TildeCoreTest do
+  use SystemsClock.Case, async: false
+
+  use SalixAgent.TestSupport.Settle, scope: ["Elixir.Tilde"]
+  import Ecto.Query, only: [from: 2]
+  alias Tilde.Repo
+
+  defmodule ObservedS3 do
+    @behaviour SalixStore.S3
+    @observer_key {__MODULE__, :observer}
+
+    def observe_puts(pid), do: SystemsRuntime.PersistentTerm.put(@observer_key, pid)
+    def stop_observing, do: SystemsRuntime.PersistentTerm.erase(@observer_key)
+
+    @impl true
+    def put(key, body, opts) do
+      if pid = SystemsRuntime.PersistentTerm.get(@observer_key, nil),
+        do: SystemsRuntime.Proc.send(pid, {:s3_put, key, opts})
+
+      SalixStore.S3.Fake.put(key, body, opts)
+    end
+
+    @impl true
+    defdelegate put_stream(key, stream, opts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate multipart_create(key, opts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate multipart_upload_part(key, upload_id, part_number, body),
+      to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate multipart_complete(key, upload_id, parts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate multipart_abort(key, upload_id), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate get(key, opts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate stream(key, opts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate head(key), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate delete(key, opts), to: SalixStore.S3.Fake
+
+    @impl true
+    defdelegate list(prefix, opts), to: SalixStore.S3.Fake
+  end
+
+  defmodule RuntimeFake do
+    @behaviour Tilde.Salix.Client
+    @table __MODULE__
+
+    def reset! do
+      ensure_table!()
+      :ets.delete_all_objects(@table)
+      put(:test_pid, SystemsRuntime.Proc.self())
+      :ok
+    end
+
+    def set_router_reconciliation_result(result),
+      do: put(:router_reconciliation_result, result)
+
+    @impl true
+    def provision_workspace_scope(workspace) do
+      notify({:provision_workspace_scope, workspace["id"]})
+      :ok
+    end
+
+    @impl true
+    def resolve_workspace_scope(workspace) do
+      group_id = workspace["default_group_id"]
+      key = {:router_conversation_id, group_id}
+
+      # Concurrent callers race to allocate the Group's router conversation id
+      # (the "concurrent assistant ensure" test fans out twelve at once). The
+      # first insert wins; everyone else reads the id it stored.
+      conversation_id =
+        get(key) ||
+          case put_new(key, SalixStore.Ids.new_conversation_id()) do
+            {:ok, allocated} -> allocated
+            :exists -> get(key)
+          end
+
+      {:ok, Map.put(workspace, "router_conversation_id", conversation_id)}
+    end
+
+    @impl true
+    def ensure_group_router_conversation(workspace) do
+      conversation_id = workspace["router_conversation_id"]
+      now = SystemsClock.system_time(:second)
+
+      conversation = %{
+        "conversation_id" => conversation_id,
+        "group_id" => workspace["default_group_id"],
+        "kind" => "user_chat",
+        "title" => "Tilde",
+        "status" => "active",
+        "message_count" => 0,
+        "created_at" => now,
+        "updated_at" => now
+      }
+
+      # The conversation record is the atomic "already created" marker, so a
+      # check-then-insert cannot let two concurrent callers both create. Only
+      # the winner seeds messages and participants; `messages/1` and
+      # `participants/1` default to `[]` for a reader that arrives in between.
+      case put_new({:conversation, conversation_id}, conversation) do
+        {:ok, _conversation} ->
+          put({:messages, conversation_id}, [])
+
+          put({:participants, conversation_id}, [
+            %{"actor_type" => "user", "user_id" => "current", "state" => "active"},
+            %{
+              "actor_type" => "agent",
+              "agent_id" => workspace["router_agent_id"],
+              "state" => "active"
+            }
+          ])
+
+          update_counter(:create_count)
+
+        :exists ->
+          :ok
+      end
+
+      case get(:router_reconciliation_result, {:ok, %{"state" => "active"}}) do
+        {:ok, _router} -> get_group_conversation(workspace, conversation_id)
+        {:error, _reason} = error -> error
+      end
+    end
+
+    @impl true
+    def ensure_group_router_conversation(workspace, opts) do
+      with {:ok, conversation} <- ensure_group_router_conversation(workspace),
+           {:ok, %{"messages" => messages}} <-
+             get_group_conversation_with_messages(workspace, conversation["conversation_id"],
+               tail: opts |> Keyword.get(:message_limit, 1_000) |> max(1) |> min(1_000)
+             ) do
+        {:ok, Map.put(conversation, "messages", messages)}
+      end
+    end
+
+    @impl true
+    def append_group_router_conversation_message(workspace, attrs) do
+      with {:ok, conversation} <- ensure_group_router_conversation(workspace) do
+        append_group_conversation_message(
+          workspace,
+          conversation["conversation_id"],
+          attrs
+        )
+      end
+    end
+
+    def set_update_workspace_vm_result(workspace_id, result),
+      do: put({:update_workspace_vm_result, workspace_id}, result)
+
+    @impl true
+    def update_workspace_vm(workspace, vm) do
+      notify({:update_workspace_vm, workspace["id"], vm})
+      get({:update_workspace_vm_result, workspace["id"]}, :ok)
+    end
+
+    @impl true
+    def create_group_conversation(workspace, attrs) do
+      request_key = {:create_request, workspace["default_group_id"], attrs["client_request_id"]}
+
+      conversation_id =
+        get(request_key) ||
+          SalixStore.Ids.new_conversation_id()
+          |> tap(&put(request_key, &1))
+
+      unless get({:conversation, conversation_id}) do
+        now = SystemsClock.system_time(:second)
+        malformed_router_participant? = take_malformed_create?()
+
+        put({:conversation, conversation_id}, %{
+          "conversation_id" => conversation_id,
+          "group_id" => workspace["default_group_id"],
+          "kind" => attrs["kind"] || "user_chat",
+          "title" => attrs["title"] || "Conversation",
+          "status" => attrs["status"] || "active",
+          "message_count" => 0,
+          "created_at" => now,
+          "updated_at" => now
+        })
+
+        put({:messages, conversation_id}, [])
+
+        participants = [
+          %{
+            "actor_type" => "user",
+            "user_id" => attrs["user_id"],
+            "state" => "active"
+          }
+        ]
+
+        participants =
+          if malformed_router_participant? do
+            participants
+          else
+            participants ++
+              [
+                %{
+                  "actor_type" => "agent",
+                  "agent_id" => workspace["router_agent_id"],
+                  "state" => "active"
+                }
+              ]
+          end
+
+        put({:participants, conversation_id}, participants)
+      end
+
+      update_counter(:create_count)
+      notify({:create_group_conversation, workspace["default_group_id"], attrs})
+      {:ok, %{"conversation_id" => conversation_id}}
+    end
+
+    @impl true
+    def list_group_conversations(workspace, opts) do
+      kind = Keyword.get(opts, :kind)
+
+      conversations =
+        all()
+        |> Enum.flat_map(fn
+          {{:conversation, _id}, conversation} -> [conversation]
+          _ -> []
+        end)
+        |> Enum.filter(&(&1["group_id"] == workspace["default_group_id"]))
+        |> Enum.filter(&(is_nil(kind) or &1["kind"] == kind))
+        |> Enum.reject(&get({:hidden_from_list, &1["conversation_id"]}, false))
+
+      {:ok, %{"data" => conversations, "next_cursor" => nil, "has_more" => false}}
+    end
+
+    @impl true
+    def get_group_conversation(workspace, conversation_id) do
+      update_counter({:get_count, conversation_id})
+      expected_group_id = workspace["default_group_id"]
+
+      case take_failure(conversation_id) do
+        nil ->
+          case get({:conversation, conversation_id}) do
+            %{"group_id" => ^expected_group_id} = conversation ->
+              {:ok, conversation}
+
+            _ ->
+              {:error, :not_found}
+          end
+
+        reason ->
+          {:error, reason}
+      end
+    end
+
+    @impl true
+    def list_group_conversation_pins(workspace) do
+      pins =
+        get({:pins, workspace["default_group_id"]}, [])
+        |> Enum.sort_by(&{&1["pinned_at"], &1["conversation_id"]}, :desc)
+
+      {:ok, %{"data" => pins, "has_more" => false}}
+    end
+
+    @impl true
+    def pin_group_conversation(workspace, conversation_id) do
+      with {:ok, _conversation} <- get_group_conversation(workspace, conversation_id) do
+        pin = %{
+          "conversation_id" => conversation_id,
+          "pinned_at" => SystemsClock.system_time(:millisecond)
+        }
+
+        pins =
+          get({:pins, workspace["default_group_id"]}, [])
+          |> Enum.reject(&(&1["conversation_id"] == conversation_id))
+
+        put({:pins, workspace["default_group_id"]}, [pin | pins])
+        {:ok, pin}
+      end
+    end
+
+    @impl true
+    def unpin_group_conversation(workspace, conversation_id) do
+      with {:ok, _conversation} <- get_group_conversation(workspace, conversation_id) do
+        pins =
+          get({:pins, workspace["default_group_id"]}, [])
+          |> Enum.reject(&(&1["conversation_id"] == conversation_id))
+
+        put({:pins, workspace["default_group_id"]}, pins)
+        :ok
+      end
+    end
+
+    @impl true
+    def update_group_conversation(workspace, conversation_id, attrs) do
+      with {:ok, conversation} <- get_group_conversation(workspace, conversation_id) do
+        updated =
+          conversation
+          |> Map.merge(attrs)
+          |> Map.put("updated_at", SystemsClock.system_time(:second))
+
+        put({:conversation, conversation_id}, updated)
+        {:ok, updated}
+      end
+    end
+
+    @impl true
+    def get_group_conversation_with_messages(workspace, conversation_id, opts) do
+      with {:ok, conversation} <- get_group_conversation(workspace, conversation_id) do
+        messages = get({:messages, conversation_id}, [])
+
+        messages =
+          case Keyword.get(opts, :tail) do
+            tail when is_integer(tail) and tail > 0 -> Enum.take(messages, -tail)
+            _ -> Enum.take(messages, Keyword.get(opts, :limit, 200))
+          end
+
+        put({:last_snapshot_opts, conversation_id}, opts)
+
+        {:ok,
+         %{
+           "conversation" => conversation,
+           "messages" => messages
+         }}
+      end
+    end
+
+    @impl true
+    def subscribe_group_conversation(workspace, conversation_id, subscriber) do
+      with {:ok, conversation} <- get_group_conversation(workspace, conversation_id) do
+        subscribers = get({:subscribers, conversation_id}, MapSet.new())
+        put({:subscribers, conversation_id}, MapSet.put(subscribers, subscriber))
+
+        {:ok,
+         %{
+           "owner_pid" =>
+             SystemsRuntime.Proc.whereis(Tilde.AssistantChats) || SystemsRuntime.Proc.self(),
+           "tail_seq" => conversation["message_count"] || 0
+         }}
+      end
+    end
+
+    @impl true
+    def ensure_group_conversation_user_participant(workspace, conversation_id, user_id) do
+      with {:ok, _conversation} <- get_group_conversation(workspace, conversation_id) do
+        participants = get({:participants, conversation_id}, [])
+
+        participant = %{
+          "actor_type" => "user",
+          "user_id" => user_id,
+          "state" => "active"
+        }
+
+        unless Enum.any?(participants, &(&1["actor_type"] == "user" and &1["user_id"] == user_id)) do
+          put({:participants, conversation_id}, participants ++ [participant])
+        end
+
+        {:ok, participant}
+      end
+    end
+
+    @impl true
+    def reconcile_group_conversation_router_participant(_workspace, conversation_id) do
+      update_counter({:router_reconciliation_count, conversation_id})
+      get(:router_reconciliation_result, {:ok, %{"state" => "active"}})
+    end
+
+    @impl true
+    def list_group_conversation_participants(workspace, conversation_id, opts) do
+      with {:ok, _conversation} <- get_group_conversation(workspace, conversation_id) do
+        participants = get({:participants, conversation_id}, [])
+        limit = Keyword.get(opts, :limit, 50)
+        offset = decode_participant_cursor(Keyword.get(opts, :cursor))
+        page_participants = Enum.slice(participants, offset, limit)
+        next_offset = offset + length(page_participants)
+        has_more = next_offset < length(participants)
+
+        update_counter({:participant_list_count, conversation_id})
+
+        page = %{
+          "conversation_id" => conversation_id,
+          "participants" => page_participants,
+          "has_more" => has_more
+        }
+
+        page =
+          if has_more,
+            do: Map.put(page, "next_cursor", encode_participant_cursor(next_offset)),
+            else: page
+
+        {:ok, page}
+      end
+    end
+
+    @impl true
+    def get_group_conversation_messages(_workspace, conversation_id),
+      do: {:ok, get({:messages, conversation_id}, [])}
+
+    @impl true
+    def append_group_conversation_message(workspace, conversation_id, attrs) do
+      with {:ok, _conversation} <- get_group_conversation(workspace, conversation_id) do
+        request_id = attrs["client_request_id"]
+        messages = get({:messages, conversation_id}, [])
+
+        message =
+          Enum.find(messages, &(&1["client_request_id"] == request_id)) ||
+            attrs
+            |> Map.put("message_id", SalixStore.Ids.new_message_id())
+            |> Map.put_new("kind", "message")
+            |> Map.put_new("actor_type", "user")
+            |> Map.put_new("created_at", SystemsClock.system_time(:second))
+
+        inserted? = message not in messages
+        messages = if(inserted?, do: messages ++ [message], else: messages)
+        put({:messages, conversation_id}, messages)
+        update_conversation_meta(conversation_id, length(messages))
+
+        notify(
+          {:append_group_conversation_message, workspace["default_group_id"], conversation_id,
+           attrs}
+        )
+
+        notify_subscribers(conversation_id, message["message_id"], length(messages))
+
+        if reason = get({:fail_after_append, conversation_id}) do
+          put({:fail_after_append, conversation_id}, nil)
+          fail_get(conversation_id, reason)
+        end
+
+        {:ok,
+         %{
+           "conversation_id" => conversation_id,
+           "message_id" => message["message_id"],
+           "inserted" => inserted?
+         }}
+      end
+    end
+
+    @impl true
+    def reserve_group_conversation_message(_workspace, conversation_id, attrs) do
+      request_id = attrs["client_request_id"]
+      key = {:reserved_message, conversation_id, request_id}
+      message_id = get(key) || SalixStore.Ids.new_message_id() |> tap(&put(key, &1))
+      {:ok, %{"conversation_id" => conversation_id, "message_id" => message_id}}
+    end
+
+    @impl true
+    def accept_task_review(_workspace, conversation_id, review_version) do
+      notify({:accept_task_review, conversation_id, review_version})
+
+      case get({:conversation, conversation_id}) do
+        %{
+          "kind" => "agent_task",
+          "status" => "ready_for_review",
+          "updated_at" => ^review_version
+        } = conversation ->
+          accepted =
+            conversation
+            |> Map.put("status", "completed")
+            |> Map.put("updated_at", review_version + 1)
+
+          put({:conversation, conversation_id}, accepted)
+          {:ok, accepted}
+
+        nil ->
+          {:error, :not_found}
+
+        _conversation ->
+          {:error, :conflict}
+      end
+    end
+
+    @impl true
+    def switch_task_run(_workspace, conversation_id, run, user_id) do
+      notify({:switch_task_run, conversation_id, run, user_id})
+
+      case {get({:conversation, conversation_id}), run["runs_on"]} do
+        {%{"kind" => "agent_task"}, %{"kind" => "station", "device_id" => "dev-offline"}} ->
+          {:error, {:task_run_refused, :device_offline, "that station is not connected now"}}
+
+        {%{"kind" => "agent_task"} = conversation, runs_on} ->
+          put({:conversation, conversation_id}, Map.put(conversation, "runs_on", runs_on))
+          {:ok, conversation}
+
+        _other ->
+          {:error, :not_found}
+      end
+    end
+
+    @impl true
+    def set_task_status(_workspace, conversation_id, status, version, user_id) do
+      notify({:set_task_status, conversation_id, status, version, user_id})
+
+      case get({:conversation, conversation_id}) do
+        %{"kind" => "agent_task", "updated_at" => ^version} = conversation ->
+          ended =
+            conversation
+            |> Map.put("status", status)
+            |> Map.put("updated_at", version + 1)
+
+          put({:conversation, conversation_id}, ended)
+          {:ok, ended}
+
+        nil ->
+          {:error, :not_found}
+
+        _conversation ->
+          {:error, {:conflict, "Task changed; refresh and try again"}}
+      end
+    end
+
+    @impl true
+    def conversation_activity_context(_workspace, conversation_id) do
+      {:ok,
+       %{
+         conversation_id: conversation_id,
+         participant_id: SalixStore.Ids.new_participant_id()
+       }}
+    end
+
+    @impl true
+    def list_agent_skills(_workspace), do: {:ok, %{"skills" => []}}
+
+    @impl true
+    def write_agent_file(_workspace, path, _body), do: {:ok, %{"path" => path}}
+
+    @impl true
+    def read_agent_file(_workspace, _path, _max_bytes), do: {:error, :not_found}
+
+    @impl true
+    def read_agent_blob(_workspace, _agent_id, _ref, _max_bytes),
+      do: {:error, :not_found}
+
+    # The Loop rows of the Group's Tasks, as `put_task_loops/2` set them.
+    @impl true
+    def task_loops(workspace, conversation_ids) when length(conversation_ids) <= 50 do
+      notify({:task_loops, conversation_ids})
+      {:ok, Map.take(get({:task_loops, workspace["default_group_id"]}, %{}), conversation_ids)}
+    end
+
+    def put_task_loops(workspace, loops),
+      do: put({:task_loops, workspace["default_group_id"]}, loops)
+
+    # The pull requests of the Group's coding Tasks, as `put_task_pull_requests/2` set them; `:raise` fails the read.
+    @impl true
+    def task_pull_requests(workspace, conversation_ids) when length(conversation_ids) <= 50 do
+      case get({:task_pull_requests, workspace["default_group_id"]}, %{}) do
+        :raise -> raise "connection not available"
+        pull_requests -> {:ok, Map.take(pull_requests, conversation_ids)}
+      end
+    end
+
+    def put_task_pull_requests(workspace, pull_requests),
+      do: put({:task_pull_requests, workspace["default_group_id"]}, pull_requests)
+
+    def put_conversation(workspace, attrs \\ %{}) do
+      conversation_id = attrs["conversation_id"] || SalixStore.Ids.new_conversation_id()
+      now = SystemsClock.system_time(:second)
+
+      conversation =
+        attrs
+        |> Map.put("conversation_id", conversation_id)
+        |> Map.put("group_id", workspace["default_group_id"])
+        |> Map.put_new("kind", "agent_task")
+        |> Map.put_new("title", "Task")
+        |> Map.put_new("status", "running")
+        |> Map.put_new("message_count", 0)
+        |> Map.put_new("created_at", now)
+        |> Map.put_new("updated_at", now)
+
+      put({:conversation, conversation_id}, conversation)
+      put({:messages, conversation_id}, [])
+      put({:participants, conversation_id}, [])
+      conversation
+    end
+
+    def put_message(conversation_id, attrs) do
+      message =
+        attrs
+        |> Map.put_new("message_id", SalixStore.Ids.new_message_id())
+        |> Map.put_new("kind", "message")
+        |> Map.put_new("created_at", SystemsClock.system_time(:second))
+
+      messages = get({:messages, conversation_id}, []) ++ [message]
+      put({:messages, conversation_id}, messages)
+      update_conversation_meta(conversation_id, length(messages))
+      message
+    end
+
+    def put_messages(conversation_id, attrs_list) when is_list(attrs_list) do
+      messages =
+        Enum.map(attrs_list, fn attrs ->
+          attrs
+          |> Map.put_new("message_id", SalixStore.Ids.new_message_id())
+          |> Map.put_new("kind", "message")
+          |> Map.put_new("created_at", SystemsClock.system_time(:second))
+        end)
+
+      put({:messages, conversation_id}, messages)
+      update_conversation_meta(conversation_id, length(messages))
+      messages
+    end
+
+    def append_agent_message(conversation_id, content) do
+      put_message(conversation_id, %{
+        "actor_type" => "agent",
+        "agent_id" => "fake-agent",
+        "content" => [%{"type" => "text", "text" => content}]
+      })
+    end
+
+    def update_conversation(conversation_id, attrs) do
+      conversation = get({:conversation, conversation_id}) |> Map.merge(attrs)
+      put({:conversation, conversation_id}, conversation)
+      conversation
+    end
+
+    def fail_get(conversation_id, reason, attempts \\ 1),
+      do: put({:failure, conversation_id}, {reason, attempts})
+
+    def fail_after_append(conversation_id, reason),
+      do: put({:fail_after_append, conversation_id}, reason)
+
+    def hide_from_list(conversation_id), do: put({:hidden_from_list, conversation_id}, true)
+
+    def set_now(timestamp) when is_integer(timestamp), do: put(:now, timestamp)
+    def advance_now(seconds) when is_integer(seconds), do: set_now(now() + seconds)
+    def now, do: get(:now, SystemsClock.system_time(:second))
+
+    def delete_conversation(conversation_id) do
+      :ets.delete(@table, {:conversation, conversation_id})
+      :ets.delete(@table, {:messages, conversation_id})
+      :ets.delete(@table, {:participants, conversation_id})
+      :ok
+    end
+
+    def replace_participants(conversation_id, participants),
+      do: put({:participants, conversation_id}, participants)
+
+    def make_next_creates_malformed(count \\ 1) when is_integer(count) and count > 0,
+      do: put(:malformed_create_count, count)
+
+    def get_call_count(conversation_id), do: get({:get_count, conversation_id}, 0)
+    def create_count, do: get(:create_count, 0)
+    def participants(conversation_id), do: get({:participants, conversation_id}, [])
+    def messages(conversation_id), do: get({:messages, conversation_id}, [])
+    def last_snapshot_opts(conversation_id), do: get({:last_snapshot_opts, conversation_id})
+
+    def put_task_run(conversation_id, run), do: put({:task_run, conversation_id}, run)
+
+    @impl true
+    def task_run(_workspace, conversation_id) do
+      case get({:task_run, conversation_id}) do
+        nil -> {:error, :not_found}
+        run -> {:ok, run}
+      end
+    end
+
+    def participant_list_count(conversation_id),
+      do: get({:participant_list_count, conversation_id}, 0)
+
+    defp update_conversation_meta(conversation_id, count) do
+      case get({:conversation, conversation_id}) do
+        nil ->
+          :ok
+
+        conversation ->
+          put(
+            {:conversation, conversation_id},
+            conversation
+            |> Map.put("message_count", count)
+            |> Map.put("updated_at", SystemsClock.system_time(:second))
+          )
+      end
+    end
+
+    defp notify_subscribers(conversation_id, message_id, seq) do
+      group_id = get({:conversation, conversation_id})["group_id"]
+
+      Enum.each(get({:subscribers, conversation_id}, MapSet.new()), fn subscriber ->
+        SystemsRuntime.Proc.send(
+          subscriber,
+          {:conversation_message_created, group_id, conversation_id, message_id, seq}
+        )
+      end)
+    end
+
+    defp take_failure(conversation_id) do
+      case get({:failure, conversation_id}) do
+        {reason, attempts} when attempts > 1 ->
+          put({:failure, conversation_id}, {reason, attempts - 1})
+          reason
+
+        {reason, 1} ->
+          :ets.delete(@table, {:failure, conversation_id})
+          reason
+
+        _ ->
+          nil
+      end
+    end
+
+    defp take_malformed_create? do
+      case get(:malformed_create_count, 0) do
+        count when count > 0 ->
+          put(:malformed_create_count, count - 1)
+          true
+
+        _ ->
+          false
+      end
+    end
+
+    defp encode_participant_cursor(offset),
+      do: offset |> Integer.to_string() |> Base.url_encode64(padding: false)
+
+    defp decode_participant_cursor(nil), do: 0
+    defp decode_participant_cursor(""), do: 0
+
+    defp decode_participant_cursor(cursor) do
+      with {:ok, value} <- Base.url_decode64(cursor, padding: false),
+           {offset, ""} <- Integer.parse(value) do
+        offset
+      else
+        _ -> 0
+      end
+    end
+
+    defp update_counter(key),
+      do: :ets.update_counter(@table, key, {2, 1}, {key, 0})
+
+    defp notify(message),
+      do: SystemsRuntime.Proc.send(get(:test_pid, SystemsRuntime.Proc.self()), message)
+
+    # Atomic insert-if-absent, for the two create paths concurrent tests race.
+    defp put_new(key, value) do
+      ensure_table!()
+      if :ets.insert_new(@table, {key, value}), do: {:ok, value}, else: :exists
+    end
+
+    defp put(key, value) do
+      ensure_table!()
+      true = :ets.insert(@table, {key, value})
+      value
+    end
+
+    defp get(key, default \\ nil) do
+      ensure_table!()
+
+      case :ets.lookup(@table, key) do
+        [{^key, value}] -> value
+        [] -> default
+      end
+    end
+
+    defp all do
+      ensure_table!()
+      :ets.tab2list(@table)
+    end
+
+    defp ensure_table! do
+      case :ets.whereis(@table) do
+        :undefined ->
+          try do
+            :ets.new(@table, [:named_table, :public, read_concurrency: true])
+          rescue
+            ArgumentError -> @table
+          end
+
+        table ->
+          table
+      end
+    end
+  end
+
+  setup do
+    Process.put(:test_pid, SystemsRuntime.Proc.self())
+    RuntimeFake.reset!()
+
+    billing_owner = Ecto.Adapters.SQL.Sandbox.start_owner!(BillingCore.Repo, shared: true)
+    tilde_owner = Ecto.Adapters.SQL.Sandbox.start_owner!(Tilde.Repo, shared: true)
+
+    prev_backend = SystemsRuntime.get_env(:salix_store, :s3_backend)
+    prev_client = SystemsRuntime.get_env(:tilde_core, :salix_client)
+    prev_auth = SystemsRuntime.get_env(:tilde_core, :auth)
+
+    SystemsRuntime.put_env(:salix_store, :s3_backend, SalixStore.S3.Fake)
+    SystemsRuntime.put_env(:tilde_core, :salix_client, RuntimeFake)
+
+    SystemsRuntime.put_env(:tilde_core, :auth,
+      challenge_store: Tilde.AuthChallengeStore.Memory,
+      email_delivery: Tilde.EmailDelivery.Logger,
+      secret: "tilde-core-test-secret",
+      rate_limit_secret: "tilde-core-test-rate-limit-secret",
+      challenge_ttl_seconds: 900,
+      max_attempts: 3,
+      session_ttl_seconds: 3600,
+      auto_create_users: true,
+      resend_cooldown_seconds: 0,
+      email_request_limit: 1_000_000,
+      ip_request_limit: 1_000_000,
+      verification_failure_limit: 1_000_000,
+      provider_failure_threshold: 1_000_000,
+      expose_codes: true
+    )
+
+    ensure_fake_s3!()
+    Tilde.Migrations.LegacyS3Fixture.reset!()
+    Tilde.AuthChallengeStore.Memory.reset!()
+
+    on_exit(fn ->
+      restore_env(:salix_store, :s3_backend, prev_backend)
+      restore_env(:tilde_core, :salix_client, prev_client)
+      restore_env(:tilde_core, :auth, prev_auth)
+      Tilde.Migrations.LegacyS3Fixture.reset!()
+      Tilde.AuthChallengeStore.Memory.reset!()
+      Ecto.Adapters.SQL.Sandbox.stop_owner(billing_owner)
+      Ecto.Adapters.SQL.Sandbox.stop_owner(tilde_owner)
+    end)
+
+    :ok
+  end
+
+  test "assistant ensure resolves and reuses the Group fixed Router Conversation" do
+    {user, workspace, session} = setup_user_workspace("chat-thin@example.com")
+
+    assert {:ok, first} =
+             converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    assert {:ok, second} =
+             converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    assert first["id"] == second["id"]
+    assert first["kind"] == "user_chat"
+    assert SalixStore.Ids.valid_conversation_id?(first["id"])
+    assert RuntimeFake.create_count() == 1
+
+    {:ok, resolved_workspace} = RuntimeFake.resolve_workspace_scope(workspace)
+    assert first["id"] == resolved_workspace["router_conversation_id"]
+
+    assert Enum.any?(RuntimeFake.participants(first["id"]), fn participant ->
+             participant["actor_type"] == "agent" and
+               participant["agent_id"] == workspace["router_agent_id"]
+           end)
+
+    assert Enum.any?(RuntimeFake.participants(first["id"]), fn participant ->
+             participant["actor_type"] == "user" and participant["user_id"] == "current"
+           end)
+
+    assert first["group_id"] == workspace["default_group_id"]
+  end
+
+  test "concurrent assistant ensure converges on the same User x Group Chat" do
+    {user, workspace, session} = setup_user_workspace("chat-race@example.com")
+
+    statuses =
+      1..12
+      |> Task.async_stream(
+        fn _ ->
+          {:ok, conversation} =
+            Tilde.AssistantChats.ensure_chat(user, session, workspace["default_group_id"])
+
+          conversation["status"]
+        end,
+        max_concurrency: 12,
+        ordered: false
+      )
+      |> Enum.map(fn {:ok, status} -> status end)
+
+    assert Enum.uniq(statuses) == ["active"]
+    assert RuntimeFake.create_count() == 1
+
+    assert {:ok, conversation} =
+             converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    canonical_ids =
+      for _ <- 1..12 do
+        {:ok, current} =
+          Tilde.AssistantChats.ensure_chat(user, session, workspace["default_group_id"])
+
+        current["id"]
+      end
+
+    assert [_one_id] = Enum.uniq(canonical_ids)
+    assert hd(canonical_ids) == conversation["id"]
+    assert RuntimeFake.create_count() == 1
+  end
+
+  test "Chat send fails closed before append when Router authority is missing, ambiguous, or hidden" do
+    for {suffix, reason, expected} <- [
+          {"missing", :router_not_configured, :router_not_configured},
+          {"ambiguous", :ambiguous_router_participant, :ambiguous_router_participant},
+          {"hidden", :not_found, :not_found}
+        ] do
+      RuntimeFake.reset!()
+      {user, workspace, session} = setup_user_workspace("chat-router-#{suffix}@example.com")
+      assert {:ok, chat} = converge_assistant_chat(user, session, workspace["default_group_id"])
+      salix_id = stored_salix_id(chat)
+      RuntimeFake.set_router_reconciliation_result({:error, reason})
+
+      assert {:error, ^expected} =
+               Tilde.Conversations.send_message(
+                 user,
+                 session,
+                 workspace["default_group_id"],
+                 chat["id"],
+                 %{
+                   "client_request_id" => "fail-closed-#{suffix}",
+                   "message" => %{"content" => "must not append"}
+                 }
+               )
+
+      assert RuntimeFake.messages(salix_id) == []
+    end
+  end
+
+  test "message source device is resolved in the sending workspace without granting access" do
+    {user, workspace, session} = setup_user_workspace("client-device@example.com")
+    {:ok, chat} = converge_assistant_chat(user, session, workspace["default_group_id"])
+    tenant_id = workspace["salix_tenant_id"]
+    group_id = workspace["default_group_id"]
+    device_id = "dev_client_device"
+    foreign_device_id = "dev_foreign_client"
+
+    for {id, group, name} <- [
+          {device_id, group_id, "My laptop"},
+          {foreign_device_id, SalixStore.Ids.new_group_id(tenant_id), "Other workspace"}
+        ] do
+      assert {:ok, _, _, _} =
+               SalixEnv.Registry.reserve_connector_credential(
+                 tenant_id,
+                 group,
+                 id,
+                 "conn_" <> id,
+                 nil,
+                 %{"name" => name}
+               )
+    end
+
+    for {reported, expected} <- [
+          {device_id, %{"device_id" => device_id, "name" => "My laptop"}},
+          {foreign_device_id, nil},
+          {"dev_deleted", nil},
+          {nil, nil}
+        ] do
+      assert {:ok, _} =
+               Tilde.Conversations.send_message(user, session, group_id, chat["id"], %{
+                 "client_request_id" => "client-source-#{reported}",
+                 "client_device_id" => reported,
+                 "metadata" => %{
+                   "client_device" => %{"device_id" => foreign_device_id, "name" => "Forged"}
+                 },
+                 "message" => %{"content" => "this computer"}
+               })
+
+      message = RuntimeFake.messages(stored_salix_id(chat)) |> List.last()
+      assert get_in(message, ["metadata", "client_device"]) == expected
+      refute Map.has_key?(message["metadata"] || %{}, "allows_operations")
+    end
+  end
+
+  test "a message carries its sender's app language for the server's replies" do
+    {user, workspace, session} = setup_user_workspace("message-locale@example.com")
+    {:ok, user} = Tilde.Accounts.update_user(user["id"], %{"locale" => "zh-CN"})
+    {:ok, chat} = converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    assert {:ok, _} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               chat["id"],
+               %{
+                 "client_request_id" => "message-locale",
+                 "message" => %{"content" => "join https://meet.google.com/abc-defg-hij"}
+               }
+             )
+
+    message = RuntimeFake.messages(stored_salix_id(chat)) |> List.last()
+    assert message["metadata"]["locale"] == "zh-CN"
+  end
+
+  test "Chat send and read use the canonical Salix Conversation identity" do
+    {user, workspace, session} = setup_user_workspace("chat-canonical@example.com")
+    {:ok, conversation} = converge_assistant_chat(user, session, workspace["default_group_id"])
+    salix_id = stored_salix_id(conversation)
+
+    attrs = %{
+      "client_request_id" => "chat-send-1",
+      "message" => %{"content" => "hello"}
+    }
+
+    assert {:ok, first_send} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               conversation["id"],
+               attrs
+             )
+
+    assert {:ok, second_send} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               conversation["id"],
+               attrs
+             )
+
+    assert length(first_send["messages"]) == 1
+    assert length(second_send["messages"]) == 1
+    assert length(RuntimeFake.messages(salix_id)) == 1
+
+    raw_user_id = RuntimeFake.messages(salix_id) |> hd() |> Map.fetch!("message_id")
+    RuntimeFake.append_agent_message(salix_id, "done")
+
+    assert first_send["accepted_message_id"] == raw_user_id
+    assert second_send["accepted_message_id"] == raw_user_id
+
+    assert {:ok, retried} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               conversation["id"],
+               attrs
+             )
+
+    assert retried["accepted_message_id"] == raw_user_id
+    assert retried["final_message_id"] != raw_user_id
+
+    assert {:ok, detail} =
+             Tilde.Conversations.get(
+               user,
+               session,
+               workspace["default_group_id"],
+               conversation["id"]
+             )
+
+    assert Enum.map(detail["messages"], & &1["actor_type"]) == ["user", "agent"]
+    assert detail["status"] == "active"
+    assert hd(detail["messages"])["message_id"] == raw_user_id
+    assert List.last(detail["messages"])["agent_id"] == "fake-agent"
+    assert detail["id"] == salix_id
+  end
+
+  test "Conversation command matrix accepts only canonical Tasks and the fixed Router Chat" do
+    {user, workspace, session} = setup_user_workspace("verbs@example.com")
+    {:ok, chat} = converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    assert {:error, {:unsupported_for_kind, "user_chat", "patch"}} =
+             Tilde.Conversations.update(
+               user,
+               session,
+               workspace["default_group_id"],
+               chat["id"],
+               %{
+                 "title" => "local title"
+               }
+             )
+
+    assert {:error, {:unsupported_for_kind, "user_chat", "cancel"}} =
+             Tilde.Conversations.cancel(user, session, workspace["default_group_id"], chat["id"])
+
+    external_chat = RuntimeFake.put_conversation(workspace, %{"kind" => "user_chat"})
+
+    assert {:error, :not_found} =
+             Tilde.Conversations.get(
+               user,
+               session,
+               workspace["default_group_id"],
+               external_chat["conversation_id"]
+             )
+
+    task = RuntimeFake.put_conversation(workspace)
+    task_id = task["conversation_id"]
+
+    assert {:error, :invalid_conversation_title} =
+             Tilde.Conversations.update(
+               user,
+               session,
+               workspace["default_group_id"],
+               task_id,
+               %{}
+             )
+
+    assert {:error, {:unsupported_for_kind, "agent_task", "cancel"}} =
+             Tilde.Conversations.cancel(user, session, workspace["default_group_id"], task_id)
+
+    assert {:error, {:unsupported_for_kind, "agent_task", "events"}} =
+             Tilde.Conversations.events(user, session, workspace["default_group_id"], task_id)
+  end
+
+  test "canonical Task pins remain Group-owned and respect restricted Conversation scope" do
+    {user, workspace, session} = setup_user_workspace("task-pins@example.com")
+    group_id = workspace["default_group_id"]
+    pinned_task = RuntimeFake.put_conversation(workspace, %{"title" => "Pinned Task"})
+    other_task = RuntimeFake.put_conversation(workspace, %{"title" => "Other Task"})
+
+    assert {:ok, pin} =
+             Tilde.Conversations.pin_task(
+               user,
+               session,
+               group_id,
+               pinned_task["conversation_id"]
+             )
+
+    assert pin["conversation"]["id"] == pinned_task["conversation_id"]
+    assert pin["conversation"]["group_id"] == group_id
+
+    assert {:ok, _other_pin} =
+             Tilde.Conversations.pin_task(
+               user,
+               session,
+               group_id,
+               other_task["conversation_id"]
+             )
+
+    assert {:ok, %{"data" => listed}} =
+             Tilde.Conversations.list_pinned_tasks(user, session, group_id)
+
+    assert MapSet.new(Enum.map(listed, & &1["conversation"]["id"])) ==
+             MapSet.new([pinned_task["conversation_id"], other_task["conversation_id"]])
+
+    restricted_session =
+      Map.merge(session, %{
+        "restricted" => true,
+        "group_id" => group_id,
+        "conversation_id" => pinned_task["conversation_id"]
+      })
+
+    assert {:ok, %{"data" => [restricted_pin]}} =
+             Tilde.Conversations.list_pinned_tasks(user, restricted_session, group_id)
+
+    assert restricted_pin["conversation"]["id"] == pinned_task["conversation_id"]
+
+    assert {:error, :forbidden} =
+             Tilde.Conversations.unpin_task(
+               user,
+               restricted_session,
+               group_id,
+               other_task["conversation_id"]
+             )
+
+    assert :ok =
+             Tilde.Conversations.unpin_task(
+               user,
+               session,
+               group_id,
+               pinned_task["conversation_id"]
+             )
+
+    assert {:ok, %{"data" => [remaining]}} =
+             Tilde.Conversations.list_pinned_tasks(user, session, group_id)
+
+    assert remaining["conversation"]["id"] == other_task["conversation_id"]
+  end
+
+  test "Task rename updates only the canonical title through its Group" do
+    {user, workspace, session} = setup_user_workspace("task-rename@example.com")
+    group_id = workspace["default_group_id"]
+    task = RuntimeFake.put_conversation(workspace, %{"title" => "Original title"})
+    task_id = task["conversation_id"]
+
+    assert {:ok, renamed} =
+             Tilde.Conversations.update(user, session, group_id, task_id, %{
+               "title" => "  Renamed Task  "
+             })
+
+    assert renamed["id"] == task_id
+    assert renamed["group_id"] == group_id
+    assert renamed["title"] == "Renamed Task"
+
+    assert {:ok, listed} = Tilde.Conversations.list(user, session, group_id)
+    assert Enum.find(listed, &(&1["id"] == task_id))["title"] == "Renamed Task"
+
+    assert {:error, :invalid_conversation_title} =
+             Tilde.Conversations.update(user, session, group_id, task_id, %{"title" => "   "})
+
+    assert {:error, :invalid_conversation_title} =
+             Tilde.Conversations.update(user, session, group_id, task_id, %{
+               "status" => "completed",
+               "title" => "Not allowed"
+             })
+  end
+
+  test "Task review acceptance forwards the exact canonical version to Salix" do
+    {user, workspace, session} = setup_user_workspace("task-review@example.com")
+
+    task =
+      RuntimeFake.put_conversation(workspace, %{
+        "status" => "ready_for_review",
+        "updated_at" => 42_000
+      })
+
+    task_id = task["conversation_id"]
+
+    messages =
+      for index <- 1..1_005 do
+        %{
+          "actor_type" => "agent",
+          "content" => [%{"type" => "text", "text" => "review-#{index}"}]
+        }
+      end
+
+    RuntimeFake.put_messages(task_id, messages)
+    RuntimeFake.update_conversation(task_id, %{"updated_at" => 42_000})
+
+    assert {:ok, accepted} =
+             Tilde.Conversations.accept_task_review(
+               user,
+               session,
+               workspace["default_group_id"],
+               task_id,
+               %{"review_version" => 42_000},
+               message_limit: 24
+             )
+
+    settle_receive({:accept_task_review, ^task_id, 42_000})
+    assert accepted["id"] == task_id
+    assert accepted["status"] == "completed"
+    assert accepted["updated_at"] == 42_001
+    assert accepted["message_count"] == 1_005
+    assert length(accepted["messages"]) == 24
+
+    default_task = RuntimeFake.put_conversation(workspace, %{"status" => "ready_for_review"})
+    default_id = default_task["conversation_id"]
+    RuntimeFake.put_messages(default_id, messages)
+    RuntimeFake.update_conversation(default_id, %{"updated_at" => 43_000})
+
+    assert {:ok, default_accepted} =
+             Tilde.Conversations.accept_task_review(
+               user,
+               session,
+               workspace["default_group_id"],
+               default_id,
+               %{"review_version" => 43_000}
+             )
+
+    assert default_accepted["status"] == "completed"
+    assert default_accepted["message_count"] == 1_005
+    assert length(default_accepted["messages"]) == 1_000
+  end
+
+  test "manual Task status forwards the user, status and exact version to Salix" do
+    {user, workspace, session} = setup_user_workspace("task-status@example.com")
+    group_id = workspace["default_group_id"]
+    task = RuntimeFake.put_conversation(workspace, %{"status" => "active"})
+    task_id = task["conversation_id"]
+    RuntimeFake.update_conversation(task_id, %{"updated_at" => 42_000})
+
+    for attrs <- [
+          %{"status" => "active", "expected_updated_at" => 42_000},
+          %{"status" => "archived", "expected_updated_at" => 42_000},
+          %{"status" => "cancelled"},
+          %{"status" => "cancelled", "expected_updated_at" => "42000"}
+        ] do
+      assert {:error, :invalid_task_status} =
+               Tilde.Conversations.set_task_status(user, session, group_id, task_id, attrs)
+    end
+
+    refute_received {:set_task_status, _, _, _, _}
+
+    assert {:ok, ended} =
+             Tilde.Conversations.set_task_status(user, session, group_id, task_id, %{
+               "status" => "cancelled",
+               "expected_updated_at" => 42_000
+             })
+
+    user_id = user["id"]
+    settle_receive({:set_task_status, ^task_id, "cancelled", 42_000, ^user_id})
+    assert ended["id"] == task_id
+    assert ended["status"] == "cancelled"
+
+    assert {:error, {:conflict, _}} =
+             Tilde.Conversations.set_task_status(user, session, group_id, task_id, %{
+               "status" => "completed",
+               "expected_updated_at" => 42_000
+             })
+  end
+
+  test "a Task's run switch forwards the place, model and user to Salix, and says why one is refused" do
+    {user, workspace, session} = setup_user_workspace("task-run@example.com")
+    group_id = workspace["default_group_id"]
+    task = RuntimeFake.put_conversation(workspace, %{"status" => "active"})
+    task_id = task["conversation_id"]
+    model = %{"kind" => "catalog", "model" => "claude-opus-5-5", "allow_paid" => true}
+
+    for attrs <- [
+          %{},
+          %{"model" => model},
+          %{"runs_on" => "salix"},
+          %{"runs_on" => %{"kind" => "salix"}, "model" => "claude-opus-5-5"},
+          %{"runs_on" => %{"kind" => "salix"}, "other" => true}
+        ] do
+      assert {:error, {:bad_request, "runs_on is required"}} =
+               Tilde.Conversations.set_task_run(user, session, group_id, task_id, attrs)
+    end
+
+    refute_received {:switch_task_run, _, _, _}
+
+    assert {:ok, switched} =
+             Tilde.Conversations.set_task_run(user, session, group_id, task_id, %{
+               "runs_on" => %{"kind" => "salix"},
+               "model" => model
+             })
+
+    user_id = user["id"]
+
+    settle_receive(
+      {:switch_task_run, ^task_id, %{"runs_on" => %{"kind" => "salix"}, "model" => ^model},
+       ^user_id}
+    )
+
+    assert switched["id"] == task_id
+
+    assert {:error, {:task_run_refused, :device_offline, _message}} =
+             Tilde.Conversations.set_task_run(user, session, group_id, task_id, %{
+               "runs_on" => %{"kind" => "station", "device_id" => "dev-offline"},
+               "model" => nil
+             })
+  end
+
+  test "a coding Task's detail carries its run; another Task's carries none" do
+    {user, workspace, session} = setup_user_workspace("coding@example.com")
+    group_id = workspace["default_group_id"]
+
+    coding =
+      RuntimeFake.put_conversation(workspace, %{
+        "title" => "Coding Task",
+        "runs_on" => %{"kind" => "sandbox"}
+      })
+
+    run = %{
+      "place" => %{
+        "kind" => "sandbox",
+        "repo" => %{"owner" => "acme", "name" => "api", "branch" => "tilde/abc"},
+        "state" => "ready"
+      },
+      "model" => %{"kind" => "runtime", "provider" => "claude", "name" => "claude-opus-4-5"}
+    }
+
+    RuntimeFake.put_task_run(coding["conversation_id"], run)
+
+    assert {:ok, detail} =
+             Tilde.Conversations.get(user, session, group_id, coding["conversation_id"])
+
+    assert detail["run"] == run
+
+    plain = RuntimeFake.put_conversation(workspace, %{"title" => "Plain Task"})
+    RuntimeFake.put_task_run(plain["conversation_id"], run)
+
+    assert {:ok, plain_detail} =
+             Tilde.Conversations.get(user, session, group_id, plain["conversation_id"])
+
+    refute Map.has_key?(plain_detail, "run")
+  end
+
+  test "canonical Task long transcript, follow-up, and list stay Salix-owned" do
+    {user, workspace, session} = setup_user_workspace("task@example.com")
+    {:ok, chat} = converge_assistant_chat(user, session, workspace["default_group_id"])
+    task = RuntimeFake.put_conversation(workspace, %{"title" => "Long Task"})
+    worker_id = SalixStore.Ids.new_agent_id(workspace["default_group_id"])
+
+    RuntimeFake.put_messages(
+      task["conversation_id"],
+      for index <- 1..1_005 do
+        %{
+          "actor_type" => "agent",
+          "agent_id" => worker_id,
+          "content" => [%{"type" => "text", "text" => "task-#{index}"}]
+        }
+      end
+    )
+
+    task_id = task["conversation_id"]
+
+    assert {:ok, detail} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert RuntimeFake.last_snapshot_opts(task["conversation_id"]) == [tail: 1_000]
+    assert length(detail["messages"]) == 1_000
+    assert detail["message_count"] == 1_005
+    assert hd(detail["messages"])["content"] == [%{"type" => "text", "text" => "task-6"}]
+
+    assert Enum.uniq(Enum.map(detail["messages"], & &1["agent_id"])) == [worker_id]
+
+    assert List.last(detail["messages"])["content"] == [
+             %{"type" => "text", "text" => "task-1005"}
+           ]
+
+    assert detail["id"] == task_id
+
+    assert {:ok, followed_up} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               task_id,
+               %{"client_request_id" => "task-follow-up", "message" => %{"content" => "continue"}}
+             )
+
+    assert length(followed_up["messages"]) == 1_000
+    assert followed_up["message_count"] == 1_006
+    assert List.last(followed_up["messages"])["client_request_id"] == "task-follow-up"
+
+    assert {:ok, listed} =
+             Tilde.Conversations.list(user, session, workspace["default_group_id"])
+
+    assert Enum.map(listed, & &1["kind"]) == ["agent_task"]
+    assert Enum.any?(listed, &(&1["id"] == task_id))
+    refute Enum.any?(listed, &(&1["id"] == chat["id"]))
+  end
+
+  test "Task projection uses the authoritative Conversation status" do
+    {user, workspace, session} = setup_user_workspace("task-completion@example.com")
+
+    task =
+      RuntimeFake.put_conversation(workspace, %{
+        "status" => "completed"
+      })
+
+    task_id = task["conversation_id"]
+
+    assert {:ok, initial} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert initial["status"] == "completed"
+
+    RuntimeFake.update_conversation(task["conversation_id"], %{"activity_status" => "working"})
+
+    assert {:ok, unchanged} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert unchanged["status"] == "completed"
+
+    RuntimeFake.update_conversation(task["conversation_id"], %{"status" => "active"})
+
+    assert {:ok, refreshed} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert refreshed["status"] == "active"
+
+    assert {:ok, listed} =
+             Tilde.Conversations.list(user, session, workspace["default_group_id"])
+
+    assert Enum.find(listed, &(&1["id"] == task_id))["status"] == "active"
+
+    RuntimeFake.update_conversation(task["conversation_id"], %{"title" => "Still active"})
+
+    assert {:ok, still_active} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert still_active["status"] == "active"
+
+    RuntimeFake.update_conversation(task["conversation_id"], %{"status" => "failed"})
+
+    assert {:ok, failed} =
+             Tilde.Conversations.get(user, session, workspace["default_group_id"], task_id)
+
+    assert failed["status"] == "failed"
+  end
+
+  test "only a Loop Task reaches clients with its loop, its Loops read once per response" do
+    {user, workspace, session} = setup_user_workspace("task-loops@example.com")
+    group_id = workspace["default_group_id"]
+    put = &RuntimeFake.put_conversation(workspace, &1)["conversation_id"]
+    cron = %{"cron" => "0 9 * * *", "timezone" => "Asia/Shanghai"}
+    every = %{"every_minutes" => 360}
+    events = %{"events" => "new comments on PR #12"}
+
+    # A one-shot Task carries its command; a Task Schedule binding is no Loop.
+    one_shot =
+      put.(%{
+        "status" => "ready_for_review",
+        "updated_at" => 41_000,
+        "schedule" => %{"schedule_id" => nil, "command" => "Write the report once"}
+      })
+
+    scheduled =
+      put.(%{
+        "status" => "ready_for_review",
+        "updated_at" => 42_000,
+        "schedule" => %{"schedule_id" => "sch-review", "command" => "Check the site"}
+      })
+
+    [pending, active, interval, budget, failed, ended, incidental] =
+      for _ <- 1..7, do: put.(%{"status" => "active"})
+
+    RuntimeFake.put_task_loops(workspace, %{
+      pending => %{"status" => "pending", "trigger" => cron, "max_runs" => 5, "run_count" => 0},
+      active => %{
+        "status" => "active",
+        "trigger" => cron,
+        "ends_at" => 9_000_000,
+        "started_at" => 1_000,
+        "run_count" => 3,
+        "last_run_at" => 5_000,
+        "next_run_at" => 90_000
+      },
+      interval => %{
+        "status" => "active",
+        "trigger" => every,
+        "started_at" => 1_000,
+        "run_count" => 1,
+        "last_run_at" => 3_000,
+        "next_run_at" => 80_000
+      },
+      budget => %{
+        "status" => "paused",
+        "paused_by" => "budget",
+        "trigger" => events,
+        "stop_condition" => "PR #12 is merged",
+        "started_at" => 1_000,
+        "run_count" => 0,
+        "next_run_at" => 70_000
+      },
+      failed => %{
+        "status" => "failed",
+        "trigger" => every,
+        "started_at" => 1_000,
+        "run_count" => 0
+      },
+      ended => %{
+        "status" => "ended",
+        "ended_reason" => "max_runs",
+        "trigger" => every,
+        "max_runs" => 2,
+        "started_at" => 1_000,
+        "run_count" => 2,
+        "ended_at" => 7_000
+      },
+      # A Loop the Worker made in a plain Task makes no Loop Task.
+      incidental => %{"status" => "active", "run_count" => 0}
+    })
+
+    expected = %{
+      one_shot => nil,
+      scheduled => nil,
+      incidental => nil,
+      pending => %{"state" => "pending", "cadence" => cron, "max_runs" => 5, "wake_count" => 0},
+      active => %{
+        "state" => "active",
+        "cadence" => cron,
+        "ends_at" => 9_000_000,
+        "started_at" => 1_000,
+        "wake_count" => 3,
+        "last_wake_at" => 5_000,
+        "next_run_at" => 90_000
+      },
+      # A timed Loop says its next run, an events Loop does not.
+      interval => %{
+        "state" => "active",
+        "cadence" => every,
+        "started_at" => 1_000,
+        "wake_count" => 1,
+        "last_wake_at" => 3_000,
+        "next_run_at" => 80_000
+      },
+      budget => %{
+        "state" => "paused",
+        "reason" => "budget",
+        "cadence" => events,
+        "until" => "PR #12 is merged",
+        "started_at" => 1_000,
+        "wake_count" => 0
+      },
+      failed => %{
+        "state" => "paused",
+        "reason" => "failed",
+        "cadence" => every,
+        "started_at" => 1_000,
+        "wake_count" => 0
+      },
+      ended => %{
+        "state" => "ended",
+        "reason" => "max_runs",
+        "cadence" => every,
+        "max_runs" => 2,
+        "started_at" => 1_000,
+        "wake_count" => 2,
+        "ended_at" => 7_000
+      }
+    }
+
+    ids = Map.keys(expected)
+    loops = fn tasks -> Map.new(tasks, &{&1["id"], &1["loop"]}) end
+
+    one_read = fn read ->
+      result = read.()
+      assert_received {:task_loops, read_ids}
+      assert Enum.sort(read_ids) == Enum.sort(ids)
+      refute_received {:task_loops, _}
+      result
+    end
+
+    assert {:ok, listed} = one_read.(fn -> Tilde.Conversations.list(user, session, group_id) end)
+
+    assert {:ok, %{"data" => summaries}} =
+             one_read.(fn -> Tilde.Conversations.task_summaries(user, session, group_id, ids) end)
+
+    # One Task reads its own Loop.
+    one_task = fn id, read ->
+      assert {:ok, task} = read.()
+      assert task["loop"] == expected[id]
+      refute Map.has_key?(task, "schedule")
+      assert_received({:task_loops, [^id]})
+    end
+
+    for id <- ids do
+      one_task.(id, fn ->
+        with {:ok, pin} <- Tilde.Conversations.pin_task(user, session, group_id, id),
+             do: {:ok, pin["conversation"]}
+      end)
+
+      one_task.(id, fn -> Tilde.Conversations.get(user, session, group_id, id) end)
+      assert {:ok, preview} = Tilde.Conversations.preview(user, session, group_id, id)
+      refute Map.has_key?(preview, "loop")
+      refute Map.has_key?(preview, "schedule")
+    end
+
+    assert {:ok, %{"data" => pins}} =
+             one_read.(fn -> Tilde.Conversations.list_pinned_tasks(user, session, group_id) end)
+
+    for tasks <- [listed, summaries, Enum.map(pins, & &1["conversation"])] do
+      assert loops.(tasks) == expected
+      refute Enum.any?(tasks, &Map.has_key?(&1, "schedule"))
+    end
+
+    # A recurring Task's runs cannot complete it, so it offers no review.
+    assert {:ok, %{"review_version" => 41_000}} =
+             Tilde.Conversations.get(user, session, group_id, one_shot)
+
+    assert {:ok, read} = Tilde.Conversations.get(user, session, group_id, scheduled)
+    refute Map.has_key?(read, "review_version")
+  end
+
+  test "a coding Task reaches clients with its pull request, and a failed read leaves the list without" do
+    {user, workspace, session} = setup_user_workspace("task-pull-requests@example.com")
+    group_id = workspace["default_group_id"]
+    put = &RuntimeFake.put_conversation(workspace, &1)["conversation_id"]
+    coding = put.(%{"status" => "active"})
+    plain = put.(%{"status" => "active"})
+    url = "https://github.com/acme/api/pull/12"
+    pull_request = %{"number" => 12, "state" => "merged", "url" => url}
+    RuntimeFake.put_task_pull_requests(workspace, %{coding => pull_request})
+
+    pull_requests = fn tasks ->
+      for %{"id" => id} = task <- tasks,
+          id in [coding, plain],
+          into: %{},
+          do: {id, task["pull_request"]}
+    end
+
+    assert {:ok, listed} = Tilde.Conversations.list(user, session, group_id)
+    assert pull_requests.(listed) == %{coding => pull_request, plain => nil}
+    refute Map.has_key?(Enum.find(listed, &(&1["id"] == plain)), "pull_request")
+
+    RuntimeFake.put_task_pull_requests(workspace, :raise)
+
+    {result, log} =
+      ExUnit.CaptureLog.with_log(fn -> Tilde.Conversations.list(user, session, group_id) end)
+
+    assert {:ok, listed} = result
+    assert log =~ "task pull requests not read"
+
+    assert pull_requests.(listed) == %{coding => nil, plain => nil}
+  end
+
+  test "a Task reaches clients with when its latest run started, when Salix keeps it" do
+    {user, workspace, session} = setup_user_workspace("task-runs@example.com")
+    group_id = workspace["default_group_id"]
+    put = &RuntimeFake.put_conversation(workspace, &1)["conversation_id"]
+    ran = put.(%{"status" => "completed", "run_started_at" => 1_700_000_000_000})
+    older = put.(%{"status" => "completed"})
+
+    assert {:ok, listed} = Tilde.Conversations.list(user, session, group_id)
+
+    assert {:ok, %{"data" => summaries}} =
+             Tilde.Conversations.task_summaries(user, session, group_id, [ran, older])
+
+    for tasks <- [listed, summaries] do
+      runs = Map.new(tasks, &{&1["id"], &1["run_started_at"]})
+      assert runs[ran] == 1_700_000_000_000
+      assert Map.has_key?(runs, older) and runs[older] == nil
+    end
+  end
+
+  test "Tilde conversations preserve existing billing ownership and fee-control" do
+    prev_observer = SystemsRuntime.get_env(:tilde_core, :fee_control_observer)
+    SystemsRuntime.put_env(:tilde_core, :fee_control_observer, SystemsRuntime.Proc.self())
+    on_exit(fn -> restore_env(:tilde_core, :fee_control_observer, prev_observer) end)
+
+    {user, workspace, session} = setup_user_workspace("billing@example.com", issue_grant?: false)
+    issue_billing_grant(workspace)
+    {:ok, conversation} = converge_assistant_chat(user, session, workspace["default_group_id"])
+
+    assert {:ok, _sent} =
+             Tilde.Conversations.send_message(
+               user,
+               session,
+               workspace["default_group_id"],
+               conversation["id"],
+               %{
+                 "client_request_id" => "req-billing",
+                 "message" => %{"content" => "bill me"}
+               }
+             )
+
+    settle_receive(
+      {:tilde_fee_control_check, %BillingCore.FeeControl.Decision{allowed?: true},
+       %{
+         "billing_account_id" => billing_account_id,
+         "entrypoint" => "conversation_send"
+       }}
+    )
+
+    assert billing_account_id == workspace["billing_account_id"]
+
+    settle_receive({:append_group_conversation_message, group_id, _salix_id, message_attrs})
+    assert group_id == workspace["default_group_id"]
+    refute Map.has_key?(message_attrs["metadata"] || %{}, "billing_context")
+  end
+
+  test "restricted-session budget is consumed once per Conversation command identity" do
+    {:ok, user} = Tilde.Accounts.create_user(%{"email" => "budget-idempotency@example.com"})
+
+    {:ok, session} =
+      Tilde.Accounts.create_session(user["id"],
+        restricted: true,
+        session_source: "ops_api",
+        interaction_budget_remaining: 1
+      )
+
+    assert {:ok, first} = Tilde.Accounts.consume_budget(session, "cnv-public:req-1")
+    assert first["interaction_budget_remaining"] == 0
+
+    assert {:ok, retry} = Tilde.Accounts.consume_budget(session, "cnv-public:req-1")
+    assert retry["interaction_budget_remaining"] == 0
+
+    assert {:error, :budget_exhausted} =
+             Tilde.Accounts.consume_budget(session, "cnv-public:req-2")
+  end
+
+  test "restricted-session budget uses a durable PostgreSQL conditional write" do
+    {:ok, user} = Tilde.Accounts.create_user(%{"email" => "budget-cas@example.com"})
+
+    {:ok, session} =
+      Tilde.Accounts.create_session(user["id"],
+        restricted: true,
+        session_source: "ops_api",
+        interaction_budget_remaining: 1
+      )
+
+    assert {:ok, consumed} = Tilde.Accounts.consume_budget(session, "cnv-public:req-cas")
+    assert consumed["interaction_budget_remaining"] == 0
+
+    persisted = Repo.get!(Tilde.Accounts.AuthSession, session["id"])
+    assert persisted.interaction_budget_remaining == 0
+    assert Map.has_key?(persisted.consumed_interaction_ids, "cnv-public:req-cas")
+  end
+
+  test "concurrent restricted-session commands cannot overspend one durable credit" do
+    {:ok, user} = Tilde.Accounts.create_user(%{"email" => "budget-race@example.com"})
+
+    {:ok, session} =
+      Tilde.Accounts.create_session(user["id"],
+        restricted: true,
+        session_source: "ops_api",
+        interaction_budget_remaining: 1
+      )
+
+    results =
+      ["cnv-public:req-race-a", "cnv-public:req-race-b"]
+      |> Enum.map(fn operation_id ->
+        SystemsRuntime.Task.async(fn -> Tilde.Accounts.consume_budget(session, operation_id) end)
+      end)
+      |> SystemsRuntime.Task.await_many(:infinity)
+
+    assert Enum.count(results, &match?({:ok, _}, &1)) == 1
+    assert Enum.count(results, &match?({:error, :budget_exhausted}, &1)) == 1
+
+    persisted = Repo.get!(Tilde.Accounts.AuthSession, session["id"])
+    assert persisted.interaction_budget_remaining == 0
+    assert map_size(persisted.consumed_interaction_ids) == 1
+  end
+
+  test "the Cloud VM pass after the rollout sets each Workspace Group's switch from its vm" do
+    {_user, on, _session} = setup_user_workspace("vm-on@example.com", issue_grant?: false)
+    {_user, off, _session} = setup_user_workspace("vm-off@example.com", issue_grant?: false)
+
+    Repo.update_all(from(w in Tilde.Data.Workspace, where: w.id == ^off["id"]),
+      set: [vm: %{"enabled" => false}]
+    )
+
+    # A Workspace from before Workspaces had `vm`: its Group keeps the switch
+    # Salix derived from its Agents.
+    {_user, legacy, _session} = setup_user_workspace("vm-legacy@example.com", issue_grant?: false)
+    Repo.update_all(from(w in Tilde.Data.Workspace, where: w.id == ^legacy["id"]), set: [vm: nil])
+
+    assert {:ok, %{processed: 3, next_cursor: nil}} =
+             Tilde.Workspaces.converge_group_cloud_vm_page(nil)
+
+    on_id = on["id"]
+    off_id = off["id"]
+    legacy_id = legacy["id"]
+    assert_received {:update_workspace_vm, ^on_id, %{"enabled" => true}}
+    assert_received {:update_workspace_vm, ^off_id, %{"enabled" => false}}
+    refute_received {:update_workspace_vm, ^legacy_id, _vm}
+
+    # The last in the database's order: its collation does not order these ids
+    # byte by byte, as Enum.max/1 does.
+    last =
+      Repo.one(
+        from(w in Tilde.Data.Workspace,
+          where: w.id in ^[on_id, off_id, legacy_id],
+          order_by: [desc: w.id],
+          limit: 1,
+          select: w.id
+        )
+      )
+
+    assert {:ok, %{processed: 0, next_cursor: nil}} =
+             Tilde.Workspaces.converge_group_cloud_vm_page(last)
+  end
+
+  test "the Cloud VM pass after the rollout passes a switch Salix refuses and fails on any other error" do
+    {_user, refused, _session} =
+      setup_user_workspace("vm-refused@example.com", issue_grant?: false)
+
+    {_user, failing, _session} =
+      setup_user_workspace("vm-failing@example.com", issue_grant?: false)
+
+    RuntimeFake.set_update_workspace_vm_result(
+      refused["id"],
+      {:error, {:bad_request, "vm provider is not configured"}}
+    )
+
+    RuntimeFake.set_update_workspace_vm_result(failing["id"], {:error, :timeout})
+    failing_id = failing["id"]
+
+    # Salix may answer otherwise next time: the page fails, and the release
+    # runner runs it again.
+    assert {:error, {:workspace, ^failing_id, :timeout}} =
+             Tilde.Workspaces.converge_group_cloud_vm_page(nil)
+
+    RuntimeFake.set_update_workspace_vm_result(failing_id, :ok)
+
+    assert {:ok, %{processed: 2, next_cursor: nil}} =
+             Tilde.Workspaces.converge_group_cloud_vm_page(nil)
+  end
+
+  test "Workspace group binding revision changes only with the default Group mapping" do
+    {_user, workspace, _session} = setup_user_workspace("revision@example.com")
+    revision = Tilde.Workspaces.group_binding_revision(workspace)
+
+    renamed =
+      Map.put(workspace, "name", "Renamed") |> Map.put("updated_at", workspace["updated_at"] + 1)
+
+    assert Tilde.Workspaces.group_binding_revision(renamed) == revision
+
+    rotated =
+      Map.put(
+        workspace,
+        "router_agent_id",
+        SalixStore.Ids.new_agent_id(workspace["default_group_id"])
+      )
+
+    assert Tilde.Workspaces.group_binding_revision(rotated) == revision
+
+    remapped =
+      Map.put(
+        workspace,
+        "default_group_id",
+        SalixStore.Ids.new_group_id(workspace["salix_tenant_id"])
+      )
+
+    refute Tilde.Workspaces.group_binding_revision(remapped) == revision
+  end
+
+  defp setup_user_workspace(email, opts \\ []) do
+    {:ok, user} = Tilde.Accounts.create_user(%{"email" => email})
+    {:ok, created} = Tilde.Workspaces.create_for_user(user["id"], %{"name" => email})
+
+    operation =
+      Tilde.Repo.get_by!(Tilde.Data.ExternalOperation,
+        operation_type: "workspace_convergence",
+        owner_id: created["id"],
+        generation: 1
+      )
+
+    assert {:ok, %{status: "succeeded"}} =
+             Tilde.Workers.WorkspaceConvergence.run(operation.operation_id)
+
+    {:ok, workspace} = Tilde.Workspaces.get(created["id"])
+
+    if Keyword.get(opts, :issue_grant?, true) do
+      issue_billing_grant(workspace)
+    end
+
+    {:ok, session} = Tilde.Accounts.create_session(user["id"])
+    {user, workspace, session}
+  end
+
+  defp converge_assistant_chat(user, session, group_id) do
+    Tilde.AssistantChats.ensure_chat(user, session, group_id)
+  end
+
+  defp stored_salix_id(conversation), do: conversation["id"]
+
+  defp ensure_fake_s3! do
+    if SystemsRuntime.Proc.whereis(SalixStore.S3.Fake) do
+      SalixStore.S3.Fake.reset()
+    else
+      start_supervised!(SalixStore.S3.Fake)
+    end
+  end
+
+  defp issue_billing_grant(%{"billing_account_id" => account_id, "id" => workspace_id}) do
+    {:ok, _grant} =
+      BillingCore.Credits.issue_grant(%{
+        repo: BillingCore.Repo,
+        billing_account_id: account_id,
+        credits: 100,
+        valid_from: ~U[2026-06-17 00:00:00Z],
+        expires_at:
+          SystemsClock.utc_now() |> DateTime.add(30, :day) |> DateTime.truncate(:second),
+        source_type: "manual_contract",
+        source_id: "tilde-core-test:#{workspace_id}",
+        source_event_id: "tilde-core-test:#{workspace_id}",
+        idempotency_key: "tilde-core-test:#{workspace_id}:2026-07"
+      })
+
+    :ok
+  end
+
+  defp restore_env(app, key, nil), do: SystemsRuntime.delete_env(app, key)
+  defp restore_env(app, key, value), do: SystemsRuntime.put_env(app, key, value)
+end

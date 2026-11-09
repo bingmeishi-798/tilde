@@ -34,7 +34,7 @@ export function onboardingItemsFor({
 }
 
 /**
- * What an item came to. The user's reply says it, and Comma's answer
+ * What an item came to. The user's reply says it, and Tilde's answer
  * acknowledges it.
  * - `apps`: the apps connected when the user moved on, by name and by plugin
  *   id; none is a skip. `offered` is false when the catalog had no app to
@@ -42,7 +42,7 @@ export function onboardingItemsFor({
  * - `name`: the name the assistant goes by from here on, and whether the user
  *   gave it one now.
  * - `permissions`: the grants allowed when the user moved on, the ones still
- *   missing, and whether they include both Computer Use grants, which Comma
+ *   missing, and whether they include both Computer Use grants, which Tilde
  *   needs to work on the Mac; none allowed is a skip.
  */
 export type OnboardingItemResult =
@@ -79,20 +79,20 @@ export function onboardingItemDone(result: OnboardingItemResult) {
 }
 
 /**
- * Comma's greeting, once the intro has welcomed the user: what it does, no
+ * Tilde's greeting, once the intro has welcomed the user: what it does, no
  * group chats, what comes next.
  */
 export const greetingLineCount = 3;
 
 /**
- * How many lines Comma answers a reply with. The name gets two: an
+ * How many lines Tilde answers a reply with. The name gets two: an
  * acknowledgement, then what the Router does for the user from now on.
  */
 export function onboardingBridgeLineCount(result: OnboardingItemResult) {
   return result.item === "name" ? 2 : 1;
 }
 
-/** One of Comma's lines in the thread. */
+/** One of Tilde's lines in the thread. */
 export type OnboardingLine =
   | { kind: "greeting"; index: number }
   /** Asks for an item; the item's card comes under it once it has landed. */
@@ -129,14 +129,14 @@ type Sent = {
   /**
    * The invisible composer as the message left it, which its send motion
    * flies from. None: the message was simply there (a thread that starts
-   * further on, or Comma hurried along).
+   * further on, or Tilde hurried along).
    */
   source: OutgoingBubbleFrame | undefined;
 };
 
 export type OnboardingMessage =
   | (Sent & {
-      from: "comma";
+      from: "tilde";
       line: OnboardingLine;
       /**
        * The assistant's name when it said this: the label over its group.
@@ -148,10 +148,10 @@ export type OnboardingMessage =
   | (Sent & { from: "user"; result: OnboardingItemResult });
 
 /**
- * `intro`: the screen dims and the Comma mark welcomes the user, until they
+ * `intro`: the screen dims and the Tilde mark welcomes the user, until they
  * press Start (or it starts by itself).
- * `conversation`: Comma's greeting, then one exchange per item.
- * `shortcut`: the last step, where the Open Comma shortcut is taught (the
+ * `conversation`: Tilde's greeting, then one exchange per item.
+ * `shortcut`: the last step, where the Open Tilde shortcut is taught (the
  * macOS app with that shortcut set): the conversation steps back, and the
  * user presses the shortcut's keys.
  * `welcome`: the closing page.
@@ -167,8 +167,8 @@ export type OnboardingPhase =
 /**
  * Where a flow starts. The product starts at the intro; stories and tests may
  * start at the greeting, with an item's card up, just after an item was
- * answered (`after-*`: the user's reply and Comma's answer in the thread), at
- * the Open Comma shortcut once every item is answered, or at the welcome page.
+ * answered (`after-*`: the user's reply and Tilde's answer in the thread), at
+ * the Open Tilde shortcut once every item is answered, or at the welcome page.
  */
 export type OnboardingStart =
   | "intro"
@@ -179,7 +179,7 @@ export type OnboardingStart =
   | "welcome";
 
 /**
- * The Open Comma shortcut step: when the user had pressed every key of the
+ * The Open Tilde shortcut step: when the user had pressed every key of the
  * shortcut, on the UI clock (`uiClock.monotonic()`).
  */
 export type OnboardingShortcutStep = { pressedAt: number | undefined };
@@ -196,15 +196,15 @@ export type OnboardingThread = {
   finishing: { result: OnboardingItemResult; at: number } | undefined;
   results: OnboardingResults;
   /**
-   * The Open Comma shortcut step, where it is offered; none elsewhere (off
-   * macOS, no Open Comma shortcut set), and the welcome page follows the
+   * The Open Tilde shortcut step, where it is offered; none elsewhere (off
+   * macOS, no Open Tilde shortcut set), and the welcome page follows the
    * conversation.
    */
   shortcut: OnboardingShortcutStep | undefined;
 };
 
 export type OnboardingThreadAction =
-  /** Comma sends a line: with its send motion from `source`, or at once. */
+  /** Tilde sends a line: with its send motion from `source`, or at once. */
   | {
       type: "say";
       line: OnboardingLine;
@@ -231,7 +231,7 @@ export type OnboardingThreadAction =
   /** The user's reply is sent in the card's place. */
   | { type: "reply"; at: number; source?: OutgoingBubbleFrame | undefined }
   /**
-   * Comma says, at once, every line it has left before the next card (or
+   * Tilde says, at once, every line it has left before the next card (or
    * before the welcome page), and what is in flight lands.
    */
   | { type: "hurry"; speaker: string | undefined; at: number }
@@ -242,11 +242,11 @@ export type OnboardingThreadAction =
    */
   | { type: "welcome"; at: number }
   /**
-   * Whether the Open Comma shortcut step is offered, as the shortcut is set
+   * Whether the Open Tilde shortcut step is offered, as the shortcut is set
    * or not; it can change until the conversation is over.
    */
   | { type: "offer-shortcut"; offered: boolean }
-  /** The conversation is over: the Open Comma shortcut step starts. */
+  /** The conversation is over: the Open Tilde shortcut step starts. */
   | { type: "shortcut"; at: number }
   /** The user has pressed every key of the shortcut. */
   | { type: "shortcut-pressed"; at: number }
@@ -258,7 +258,7 @@ export function nextOnboardingItem(thread: OnboardingThread) {
 }
 
 /**
- * The line Comma says next, whenever it says it: the greeting's next line,
+ * The line Tilde says next, whenever it says it: the greeting's next line,
  * the answer to a reply, or after those the next item's question. None
  * while a question waits for its card, or once there is nothing left to ask.
  */
@@ -290,14 +290,14 @@ export function pendingOnboardingLine(
 export type OnboardingTiming = {
   /** From the start to the first line. */
   firstLine: number;
-  /** From one of Comma's lines being sent to the next one. */
+  /** From one of Tilde's lines being sent to the next one. */
   stagger: number;
-  /** From the user's reply landing to Comma's answer. */
+  /** From the user's reply landing to Tilde's answer. */
   replyBeat: number;
-  /** From Comma's last answer landing to the welcome page. */
+  /** From Tilde's last answer landing to the welcome page. */
   welcomeBeat: number;
   /**
-   * From Comma's last line landing to the Open Comma shortcut step, where it
+   * From Tilde's last line landing to the Open Tilde shortcut step, where it
    * is offered: long enough to read that line.
    */
   shortcutBeat: number;
@@ -321,7 +321,7 @@ export type OnboardingStep =
 /**
  * The onboarding's next step and when it is due, on the UI clock
  * (`uiClock.monotonic()`); none while it waits for the user (a card is up,
- * the Open Comma shortcut not pressed yet) or for a message to land.
+ * the Open Tilde shortcut not pressed yet) or for a message to land.
  */
 export function nextOnboardingStep(
   thread: OnboardingThread,
@@ -358,7 +358,7 @@ export function nextOnboardingStep(
 }
 
 /**
- * The Open Comma shortcut step waits for the user to press its keys; a beat
+ * The Open Tilde shortcut step waits for the user to press its keys; a beat
  * after they have, the welcome page follows.
  */
 function nextShortcutStep(
@@ -393,7 +393,7 @@ export function skippedOnboardingResult(
 function send(
   thread: OnboardingThread,
   message:
-    | { from: "comma"; line: OnboardingLine; speaker: string | undefined }
+    | { from: "tilde"; line: OnboardingLine; speaker: string | undefined }
     | { from: "user"; result: OnboardingItemResult },
   at: number,
   source: OutgoingBubbleFrame | undefined
@@ -433,7 +433,7 @@ export function initialOnboardingThread({
   at: number;
   items: readonly OnboardingItemId[];
   results?: OnboardingResults | undefined;
-  /** Whether the Open Comma shortcut step is offered. */
+  /** Whether the Open Tilde shortcut step is offered. */
   shortcut?: boolean | undefined;
   /** The assistant's name as the flow starts. */
   speaker: string;
@@ -476,7 +476,7 @@ export function initialOnboardingThread({
       line;
       line = pendingOnboardingLine(said)
     ) {
-      said = send(said, { from: "comma", line, speaker }, at, undefined);
+      said = send(said, { from: "tilde", line, speaker }, at, undefined);
     }
     return { ...said, phase: "shortcut", shortcut: unstartedShortcut };
   }
@@ -485,7 +485,7 @@ export function initialOnboardingThread({
   const stop = Math.max(0, items.indexOf(target)) + (answered ? 1 : 0);
   let name = speaker;
   const say = (line: OnboardingLine) => {
-    thread = send(thread, { from: "comma", line, speaker: name }, at, undefined);
+    thread = send(thread, { from: "tilde", line, speaker: name }, at, undefined);
   };
   for (let index = 0; index < greetingLineCount; index += 1) {
     say({ kind: "greeting", index });
@@ -553,7 +553,7 @@ export function onboardingThreadReducer(
         ? thread
         : send(
             thread,
-            { from: "comma", line: action.line, speaker: action.speaker },
+            { from: "tilde", line: action.line, speaker: action.speaker },
             action.at,
             action.source
           );
@@ -569,7 +569,7 @@ export function onboardingThreadReducer(
           speaker === undefined
             ? thread.messages
             : thread.messages.map((message) =>
-                message.from === "comma" && message.speaker === undefined
+                message.from === "tilde" && message.speaker === undefined
                   ? { ...message, speaker }
                   : message
               ),
@@ -603,7 +603,7 @@ export function onboardingThreadReducer(
       for (let line = pendingOnboardingLine(next); line; ) {
         next = send(
           next,
-          { from: "comma", line, speaker: action.speaker },
+          { from: "tilde", line, speaker: action.speaker },
           action.at,
           undefined
         );
@@ -653,10 +653,10 @@ export function fitOnboardingAppRows({
 /**
  * How deep the light behind the thread is, from 0 at the intro and the
  * greeting to 1 on the welcome page: each finished item takes it one step
- * deeper, and the welcome page (and the Open Comma shortcut before it) is one
+ * deeper, and the welcome page (and the Open Tilde shortcut before it) is one
  * step past the last item.
  *
- * A step is taken once Comma's answer to the item's reply has landed, in the
+ * A step is taken once Tilde's answer to the item's reply has landed, in the
  * quiet beat before its next line: the light never changes under a bubble in
  * flight.
  */
@@ -670,7 +670,7 @@ export function onboardingLightDepth(thread: OnboardingThread) {
 }
 
 /**
- * Whether Comma's greeting is over, its last line landed: the light calms
+ * Whether Tilde's greeting is over, its last line landed: the light calms
  * behind the thread then, in the beat before the first question is sent.
  */
 export function onboardingGreetingLanded(thread: OnboardingThread) {

@@ -52,7 +52,7 @@ defmodule SalixStore.TriagePatrolCursorsTest do
              })
 
     assert completed == %{
-             "schema" => "comma.triage-clickhouse-scan-state.v2",
+             "schema" => "tilde.triage-clickhouse-scan-state.v2",
              "committed" => captured_tail,
              "floor" => committed,
              "pass" => nil

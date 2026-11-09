@@ -39,8 +39,8 @@ defmodule BillingCommerce do
 
   defdelegate issue_manual_grant(attrs), to: ManualGrants
   defdelegate issue_bridge_org_grant(attrs), to: ManualGrants
-  defdelegate issue_comma_support_grant(attrs), to: ManualGrants
-  defdelegate issue_comma_admin_support_grant(attrs), to: ManualGrants
+  defdelegate issue_tilde_support_grant(attrs), to: ManualGrants
+  defdelegate issue_tilde_admin_support_grant(attrs), to: ManualGrants
   defdelegate issue_bridge_platform_unlimited(attrs), to: DefaultEntitlements
   defdelegate ensure_bridge_platform_unlimited_package(attrs \\ %{}), to: DefaultEntitlements
 

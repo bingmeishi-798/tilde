@@ -9,7 +9,7 @@ defmodule SalixSignal.Service.Endpoints do
   the current leaves, including Ed25519 leaves on the chat hosts; root B is
   held for future leaf rotation (section 3.2).
 
-  Comma uses the chat service over HTTP/1.1 with the WebSocket upgrade at
+  Tilde uses the chat service over HTTP/1.1 with the WebSocket upgrade at
   `chat.signal.org` (owner decision recorded in CRS-01).
   """
 

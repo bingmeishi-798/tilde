@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type {
   PluginNotice,
@@ -21,7 +21,7 @@ const WS = "ws-1";
 const plugin = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
   name: id[0]!.toUpperCase() + id.slice(1),
-  summary: `${id} for Comma`,
+  summary: `${id} for Tilde`,
   brand: id,
   category: "",
   installed: false,
@@ -30,7 +30,7 @@ const plugin = (id: string, extra: Record<string, unknown> = {}) => ({
   skills: [],
   ...extra,
 });
-const catalogPath = `/v1/comma/workspaces/${WS}/plugins`;
+const catalogPath = `/v1/tilde/workspaces/${WS}/plugins`;
 const workspace = { id: WS, group_id: "g-1", name: "Mine", status: "ready" };
 
 function setup(host = new FakeHost()) {
@@ -97,8 +97,8 @@ describe("the plugin catalog", () => {
     const [request] = t.api.seen("GET", catalogPath);
     expect(request?.headers).toEqual(
       expect.arrayContaining([
-        ["x-comma-client", "electron/macos/1.0.8"],
-        ["x-comma-client-capabilities", "device-plugins"],
+        ["x-tilde-client", "electron/macos/1.0.8"],
+        ["x-tilde-client-capabilities", "device-plugins"],
       ])
     );
   });
@@ -126,14 +126,14 @@ describe("the plugin catalog", () => {
 
   it("picks the preferred workspace when it can have plugins, and the first ready one when not", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/workspaces", {
+    t.api.on("GET", "/v1/tilde/workspaces", {
       data: [
         { ...workspace, id: "ws-0", status: "provisioning" },
         workspace,
         { ...workspace, id: "ws-2" },
       ],
     });
-    t.api.on("GET", "/v1/comma/workspaces/*", { data: [] });
+    t.api.on("GET", "/v1/tilde/workspaces/*", { data: [] });
     t.core.observeSession(signedIn());
     const preferred = t.watch<PluginsValue>({ topic: "plugins", prefer: "ws-2" });
     const fallback = t.watch<PluginsValue>({ topic: "plugins", prefer: "ws-0" });
@@ -826,7 +826,7 @@ describe("the onboarding's apps", () => {
     const t = setup();
     let ready = false;
     let reachable = false;
-    t.api.on("POST", "/v1/comma/me/bootstrap", () =>
+    t.api.on("POST", "/v1/tilde/me/bootstrap", () =>
       !reachable
         ? offline()
         : json(
@@ -856,7 +856,7 @@ describe("the onboarding's apps", () => {
     // retry_after is clamped to 10 s.
     ready = true;
     await t.time.pass(10_000, 500);
-    expect(t.api.seen("POST", "/v1/comma/me/bootstrap")).toHaveLength(3);
+    expect(t.api.seen("POST", "/v1/tilde/me/bootstrap")).toHaveLength(3);
     expect(apps()).toMatchObject({
       status: "ready",
       rows: [{ id: "google" }, { id: "github" }, { id: "zendesk" }],

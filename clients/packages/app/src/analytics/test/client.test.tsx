@@ -3,18 +3,18 @@ import type { CaptureResult } from "posthog-js";
 import {
   createSessionProblem,
   type SessionLifecycleSnapshot,
-} from "@comma/session-contract";
-import type { CoreClient } from "@comma/core-client";
+} from "@tilde/session-contract";
+import type { CoreClient } from "@tilde/core-client";
 import { createCoreSessionHostController } from "../../session/core-session-host-controller";
 import {
-  beginCommaMessageSend,
-  captureCommaPageView,
-  commaAnalyticsRoute,
-  sanitizeCommaAnalyticsEvent,
-  startCommaAnalytics,
-  markCommaClientReady,
-  reportCommaClientError,
-  reportCommaGoogleLoginFailure,
+  beginTildeMessageSend,
+  captureTildePageView,
+  tildeAnalyticsRoute,
+  sanitizeTildeAnalyticsEvent,
+  startTildeAnalytics,
+  markTildeClientReady,
+  reportTildeClientError,
+  reportTildeGoogleLoginFailure,
 } from "../client";
 
 const sdk = vi.hoisted(() => ({
@@ -46,7 +46,7 @@ function session(userId?: string): SessionLifecycleSnapshot {
         phase: "signed_in",
         principal: { userId, email: "private@example.com" },
         session: {
-          audience: "https://comma.test",
+          audience: "https://tilde.test",
           expiresAtEpochSeconds: 1_900_000_000,
           sessionId: "secret-session-id",
         },
@@ -61,7 +61,7 @@ function session(userId?: string): SessionLifecycleSnapshot {
 }
 
 function sanitizedError(error_detail: unknown) {
-  return sanitizeCommaAnalyticsEvent({
+  return sanitizeTildeAnalyticsEvent({
     uuid: "error-1",
     event: "$exception",
     properties: { error_kind: "unhandled_error", error_detail, $exception_list: [] },
@@ -78,10 +78,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   sdk.init.mockImplementation(() => sdk);
   sdk.get_property.mockReset();
-  vi.stubGlobal("COMMA_DEFINED_POSTHOG_KEY", "phc_test");
-  vi.stubGlobal("COMMA_DEFINED_POSTHOG_HOST", "https://posthog.comma.test");
-  vi.stubGlobal("COMMA_DEFINED_APP_VERSION", "1.2.3");
-  vi.stubGlobal("COMMA_DEFINED_BUILD_SHA", "a".repeat(40));
+  vi.stubGlobal("TILDE_DEFINED_POSTHOG_KEY", "phc_test");
+  vi.stubGlobal("TILDE_DEFINED_POSTHOG_HOST", "https://posthog.tilde.test");
+  vi.stubGlobal("TILDE_DEFINED_APP_VERSION", "1.2.3");
+  vi.stubGlobal("TILDE_DEFINED_BUILD_SHA", "a".repeat(40));
   window.history.replaceState(null, "", "/#/");
 });
 afterEach(() => {
@@ -93,7 +93,7 @@ afterEach(() => {
 function start(userId?: string, initialSnapshot = session(userId)) {
   let listener: ((snapshot: SessionLifecycleSnapshot) => void) | undefined;
   const unsubscribe = vi.fn();
-  dispose = startCommaAnalytics({
+  dispose = startTildeAnalytics({
     runtime: "web",
     lifecycle: {
       getSnapshotSync: () => initialSnapshot,
@@ -106,7 +106,7 @@ function start(userId?: string, initialSnapshot = session(userId)) {
   return { publish: (id?: string) => listener?.(session(id)), unsubscribe };
 }
 
-describe("Comma client analytics", () => {
+describe("Tilde client analytics", () => {
   it("captures Main's launch once after session resolution", async () => {
     const launch = { kind: "new_profile" as const, eventId: "stable-main-launch" };
     let publish!: (snapshot: SessionLifecycleSnapshot) => void;
@@ -116,7 +116,7 @@ describe("Comma client analytics", () => {
       principal: null,
       session: null,
     };
-    dispose = startCommaAnalytics({
+    dispose = startTildeAnalytics({
       runtime: "electron",
       desktopLaunch: Promise.resolve(launch),
       lifecycle: {
@@ -129,13 +129,13 @@ describe("Comma client analytics", () => {
     });
     await Promise.resolve();
     expect(
-      sdk.capture.mock.calls.some(([name]) => name === "comma_desktop_launched")
+      sdk.capture.mock.calls.some(([name]) => name === "tilde_desktop_launched")
     ).toBe(false);
     publish(session());
     publish(session("new-user"));
     expect(
-      sdk.capture.mock.calls.filter(([name]) => name === "comma_desktop_launched")
-    ).toEqual([["comma_desktop_launched", { launch_kind: "new_profile" }]]);
+      sdk.capture.mock.calls.filter(([name]) => name === "tilde_desktop_launched")
+    ).toEqual([["tilde_desktop_launched", { launch_kind: "new_profile" }]]);
   });
 
   it.each([
@@ -145,10 +145,10 @@ describe("Comma client analytics", () => {
   ])(
     "keeps the $name Web build from starting the SDK",
     async ({ flavor, selfhost, key }) => {
-      vi.stubEnv("COMMA_BUILD_FLAVOR", flavor);
-      vi.stubEnv("COMMA_SELFHOST_BUILD", selfhost);
-      vi.stubEnv("COMMA_POSTHOG_KEY", key);
-      vi.stubEnv("COMMA_POSTHOG_HOST", undefined);
+      vi.stubEnv("TILDE_BUILD_FLAVOR", flavor);
+      vi.stubEnv("TILDE_SELFHOST_BUILD", selfhost);
+      vi.stubEnv("TILDE_POSTHOG_KEY", key);
+      vi.stubEnv("TILDE_POSTHOG_HOST", undefined);
       vi.stubEnv("GITHUB_SHA", "a".repeat(40));
       // Vite loads build plugins in Node, outside this test's DOM module runner.
       const { loadConfigFromFile } = await import("vite");
@@ -164,7 +164,7 @@ describe("Comma client analytics", () => {
         undefined,
         "runner"
       );
-      for (const name of ["COMMA_DEFINED_POSTHOG_KEY", "COMMA_DEFINED_POSTHOG_HOST"])
+      for (const name of ["TILDE_DEFINED_POSTHOG_KEY", "TILDE_DEFINED_POSTHOG_HOST"])
         vi.stubGlobal(name, JSON.parse(loaded!.config.define![name]));
       start("user-a");
       expect(sdk.init).not.toHaveBeenCalled();
@@ -182,9 +182,9 @@ describe("Comma client analytics", () => {
       "rate_limited",
       "secret-token",
     ])
-      reportCommaGoogleLoginFailure(code);
+      reportTildeGoogleLoginFailure(code);
     expect(sdk.captureException).not.toHaveBeenCalled();
-    reportCommaGoogleLoginFailure("provider_unavailable");
+    reportTildeGoogleLoginFailure("provider_unavailable");
     expect(sdk.captureException).toHaveBeenCalledWith(expect.any(Error), {
       error_kind: "login_unavailable",
       login_error_code: "provider_unavailable",
@@ -193,15 +193,15 @@ describe("Comma client analytics", () => {
     sdk.captureException.mockImplementationOnce(() => {
       throw new Error("analytics offline");
     });
-    expect(() => reportCommaGoogleLoginFailure("network_unavailable")).not.toThrow();
+    expect(() => reportTildeGoogleLoginFailure("network_unavailable")).not.toThrow();
   });
-  it.each(["COMMA_DEFINED_POSTHOG_KEY", "COMMA_DEFINED_POSTHOG_HOST"])(
+  it.each(["TILDE_DEFINED_POSTHOG_KEY", "TILDE_DEFINED_POSTHOG_HOST"])(
     "makes no SDK calls without %s",
     (setting) => {
       vi.stubGlobal(setting, "");
       start();
       expect(sdk.init).not.toHaveBeenCalled();
-      beginCommaMessageSend("home")("failed", "server");
+      beginTildeMessageSend("home")("failed", "server");
       expect(sdk.capture).not.toHaveBeenCalled();
     }
   );
@@ -235,7 +235,7 @@ describe("Comma client analytics", () => {
         core,
         host: "electron",
       });
-      const stop = startCommaAnalytics({
+      const stop = startTildeAnalytics({
         runtime: "electron",
         lifecycle: controller.lifecycle,
       });
@@ -243,7 +243,7 @@ describe("Comma client analytics", () => {
         stop();
         controller.dispose?.();
       };
-      markCommaClientReady();
+      markTildeClientReady();
       expect(controller.lifecycle.getSnapshotSync()).toMatchObject({
         authority: { authorityInstanceId: "core" },
         phase: "initializing",
@@ -251,22 +251,22 @@ describe("Comma client analytics", () => {
       expect(sdk.reset).not.toHaveBeenCalled();
       expect(sdk.capture).not.toHaveBeenCalled();
       publish?.(actual);
-      expect(sdk.capture).toHaveBeenCalledWith("comma_session_state_changed", {
+      expect(sdk.capture).toHaveBeenCalledWith("tilde_session_state_changed", {
         phase,
         duration_ms: expect.any(Number),
       });
       expect(
-        sdk.capture.mock.calls.filter(([event]) => event === "comma_client_opened")
+        sdk.capture.mock.calls.filter(([event]) => event === "tilde_client_opened")
       ).toHaveLength(1);
       expect(
-        sdk.capture.mock.calls.filter(([event]) => event === "comma_client_ready")
+        sdk.capture.mock.calls.filter(([event]) => event === "tilde_client_ready")
       ).toHaveLength(1);
       expect(
         sdk.capture.mock.calls.filter(([event]) => event === "$pageview")
       ).toHaveLength(1);
       publish?.(actual);
       expect(
-        sdk.capture.mock.calls.filter(([event]) => event === "comma_client_opened")
+        sdk.capture.mock.calls.filter(([event]) => event === "tilde_client_opened")
       ).toHaveLength(1);
     }
   );
@@ -291,7 +291,7 @@ describe("Comma client analytics", () => {
       app_version: "1.2.3",
       build_sha: "a".repeat(40),
     });
-    expect(sdk.capture).toHaveBeenCalledWith("comma_client_opened");
+    expect(sdk.capture).toHaveBeenCalledWith("tilde_client_opened");
   });
 
   it("identifies only the stable user id, resets on logout and drops an old account's pending result", () => {
@@ -300,14 +300,14 @@ describe("Comma client analytics", () => {
     expect(sdk.identify.mock.calls).toEqual([
       ["user-a", undefined, expect.objectContaining({ initial_landing_page: "/app" })],
     ]);
-    const finish = beginCommaMessageSend("home");
+    const finish = beginTildeMessageSend("home");
     host.publish();
     host.publish("user-b");
     finish("accepted", "runtime");
     expect(sdk.reset).toHaveBeenCalledWith(true);
     expect(sdk.identify.mock.calls.map(([id]) => id)).toEqual(["user-a", "user-b"]);
     expect(
-      sdk.capture.mock.calls.some(([name]) => name === "comma_message_send_accepted")
+      sdk.capture.mock.calls.some(([name]) => name === "tilde_message_send_accepted")
     ).toBe(false);
     expect(JSON.stringify(sdk.capture.mock.calls)).not.toContain("private@example.com");
     expect(JSON.stringify(sdk.capture.mock.calls)).not.toContain("secret-session-id");
@@ -320,13 +320,13 @@ describe("Comma client analytics", () => {
       "",
       "/?oauth_handle=private#/inbox/ws_secret/grp_secret/cnv_secret?text=private"
     );
-    captureCommaPageView();
+    captureTildePageView();
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     expect(sdk.capture.mock.calls.filter(([event]) => event === "$pageview")).toEqual([
       ["$pageview", { route: "/" }],
       ["$pageview", { route: "/inbox/:workspaceId/:groupId/:conversationId" }],
     ]);
-    expect(commaAnalyticsRoute("#/unknown/private?token=private")).toBe("/other");
+    expect(tildeAnalyticsRoute("#/unknown/private?token=private")).toBe("/other");
   });
 
   it("keeps SDK failure out of the product flow", () => {
@@ -338,7 +338,7 @@ describe("Comma client analytics", () => {
     sdk.capture.mockImplementationOnce(() => {
       throw new Error("offline");
     });
-    expect(() => beginCommaMessageSend("home")("failed", "server")).not.toThrow();
+    expect(() => beginTildeMessageSend("home")("failed", "server")).not.toThrow();
   });
 
   it("removes SDK enrichment and rejects unsolicited event families", () => {
@@ -360,30 +360,30 @@ describe("Comma client analytics", () => {
       $set: { email: "private@example.com" },
       $set_once: { $initial_referrer: "https://private.test" },
     };
-    const result = sanitizeCommaAnalyticsEvent(event);
+    const result = sanitizeTildeAnalyticsEvent(event);
     expect(result?.properties).toEqual({
       distinct_id: "user-a",
       route: "/settings",
       token: "phc_test",
-      $current_url: "comma://client/settings",
+      $current_url: "tilde://client/settings",
       $pathname: "/settings",
     });
     expect(JSON.stringify(result)).not.toContain("private");
-    expect(sanitizeCommaAnalyticsEvent({ ...event, event: "$autocapture" })).toBeNull();
-    expect(sanitizeCommaAnalyticsEvent({ ...event, event: "$snapshot" })).toBeNull();
+    expect(sanitizeTildeAnalyticsEvent({ ...event, event: "$autocapture" })).toBeNull();
+    expect(sanitizeTildeAnalyticsEvent({ ...event, event: "$snapshot" })).toBeNull();
   });
 
   it("allows only canonical source Message IDs on visible replies", () => {
     const event: CaptureResult = {
       uuid: "event-1",
-      event: "comma_reply_first_visible",
+      event: "tilde_reply_first_visible",
       properties: { source_message_id: "msg1_1234567890123456789" },
     };
-    expect(sanitizeCommaAnalyticsEvent(event)?.properties.source_message_id).toBe(
+    expect(sanitizeTildeAnalyticsEvent(event)?.properties.source_message_id).toBe(
       "msg1_1234567890123456789"
     );
     expect(
-      sanitizeCommaAnalyticsEvent({
+      sanitizeTildeAnalyticsEvent({
         ...event,
         properties: { source_message_id: "private prompt" },
       })?.properties
@@ -397,14 +397,14 @@ describe("Comma client analytics", () => {
       principal: null,
       session: null,
     });
-    markCommaClientReady();
+    markTildeClientReady();
     expect(sdk.capture).not.toHaveBeenCalled();
     host.publish("user-a");
-    markCommaClientReady();
+    markTildeClientReady();
     host.publish("user-a");
     expect(
-      sdk.capture.mock.calls.filter(([event]) => event === "comma_client_ready")
-    ).toEqual([["comma_client_ready", { duration_ms: expect.any(Number) }]]);
+      sdk.capture.mock.calls.filter(([event]) => event === "tilde_client_ready")
+    ).toEqual([["tilde_client_ready", { duration_ms: expect.any(Number) }]]);
   });
 
   it("anonymizes early errors, deduplicates objects, ignores cancellation and bounds reports", () => {
@@ -415,9 +415,9 @@ describe("Comma client analytics", () => {
       session: null,
     });
     const failure = new TypeError("private message");
-    reportCommaClientError(failure, "react_uncaught");
-    reportCommaClientError(failure, "react_uncaught");
-    reportCommaClientError(
+    reportTildeClientError(failure, "react_uncaught");
+    reportTildeClientError(failure, "react_uncaught");
+    reportTildeClientError(
       new DOMException("cancelled", "AbortError"),
       "unhandled_rejection"
     );
@@ -427,11 +427,11 @@ describe("Comma client analytics", () => {
       severity: "critical",
     });
     for (let i = 0; i < 30; i++)
-      reportCommaClientError(new Error("private"), "unhandled_error");
+      reportTildeClientError(new Error("private"), "unhandled_error");
     expect(sdk.captureException).toHaveBeenCalledTimes(21);
     const upgraded = new Error("private upgraded");
-    reportCommaClientError(upgraded, "unhandled_rejection");
-    reportCommaClientError(upgraded, "react_uncaught");
+    reportTildeClientError(upgraded, "unhandled_rejection");
+    reportTildeClientError(upgraded, "react_uncaught");
     expect(sdk.captureException).toHaveBeenLastCalledWith(upgraded, {
       error_kind: "react_uncaught",
       severity: "critical",
@@ -455,7 +455,7 @@ describe("Comma client analytics", () => {
   });
 
   it("redacts exception messages, local paths, functions and malformed frames while keeping bundle coordinates", () => {
-    const result = sanitizeCommaAnalyticsEvent({
+    const result = sanitizeTildeAnalyticsEvent({
       uuid: "error-1",
       event: "$exception",
       properties: {
@@ -479,7 +479,7 @@ describe("Comma client analytics", () => {
                 },
                 { filename: "https://private/secret.ts", lineno: -1 },
                 {
-                  filename: "https://app.comma.test/assets/client-CG7ocHpJ.js",
+                  filename: "https://app.tilde.test/assets/client-CG7ocHpJ.js",
                   lineno: 3,
                 },
                 { filename: "file:///Users/private/secret-notes.js", lineno: 1 },
@@ -496,12 +496,12 @@ describe("Comma client analytics", () => {
     expect(frames[1]).toEqual({
       platform: "web:javascript",
       function: "redacted",
-      filename: "comma://assets/index-abc123.js",
+      filename: "tilde://assets/index-abc123.js",
       lineno: 42,
       colno: 7,
     });
     // Lazy chunks keep their names too; a script outside the bundle's assets does not.
-    expect(frames[3].filename).toBe("comma://assets/client-CG7ocHpJ.js");
+    expect(frames[3].filename).toBe("tilde://assets/client-CG7ocHpJ.js");
     expect(frames[4].filename).toBe("redacted");
   });
 
@@ -513,15 +513,15 @@ describe("Comma client analytics", () => {
       })
     );
     window.dispatchEvent(new ErrorEvent("error", { message: "Script error." }));
-    reportCommaClientError("private reason", "unhandled_rejection");
-    reportCommaClientError(
+    reportTildeClientError("private reason", "unhandled_rejection");
+    reportTildeClientError(
       Object.assign(new Error("private"), {
         name: "CoreFailed",
         failure: "worker_load",
       }),
       "core_fault"
     );
-    reportCommaClientError(
+    reportTildeClientError(
       Object.assign(new Error("private"), { failure: "worker_load" }),
       "core_fault"
     );

@@ -7,8 +7,8 @@ const defaultWorkspacePrefix = /^Default workspace\s+/i;
 // fallback instead.
 const provisionedRouterName = "router";
 
-/** The brand, not the build flavor's product name ("Comma Dev"). */
-export const assistantBrandName = "Comma";
+/** The brand, not the build flavor's product name ("Tilde Dev"). */
+export const assistantBrandName = "Tilde";
 
 export function routerDisplayName(name: string | undefined, fallback: string) {
   const displayName = name?.replace(defaultWorkspacePrefix, "").trim();

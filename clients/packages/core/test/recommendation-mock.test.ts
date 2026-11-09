@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { RecommendationMockValue } from "../src/contract.ts";
 import {
@@ -18,7 +18,7 @@ function setup() {
   const client = new CoreClient(inProcessOpener(core, host), {
     schedule: () => undefined,
   });
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [
       { id: "wsp_1", group_id: "grp_1", name: "Main" },
       { id: "wsp_2", group_id: "grp_2", name: "Other" },
@@ -45,7 +45,7 @@ describe("the dev app's recommendation mock", () => {
     const set = t.client.call("recommendationMock.set", { enabled: true });
     await t.time.pass(100);
     expect(await set).toEqual({ available: true, enabled: true, syncError: true });
-    expect(t.api.seen("GET", "/v1/comma/workspaces").length).toBeGreaterThanOrEqual(1);
+    expect(t.api.seen("GET", "/v1/tilde/workspaces").length).toBeGreaterThanOrEqual(1);
     expect(t.api.seen("PATCH", PATH).map((r) => r.body)).toEqual([
       { enabled: true, workspaceId: "wsp_1" },
     ]);
@@ -65,14 +65,14 @@ describe("the dev app's recommendation mock", () => {
 
     t.api.on(
       "POST",
-      "/v1/comma/workspaces/wsp_1/recommendations/refresh",
+      "/v1/tilde/workspaces/wsp_1/recommendations/refresh",
       json(429, { error: "rate_limited" })
     );
     const refresh = t.client.call("recommendationMock.refresh", {});
     await t.time.pass(100);
     expect(await refresh).toBeNull();
     expect(
-      t.api.seen("POST", "/v1/comma/workspaces/wsp_1/recommendations/refresh")
+      t.api.seen("POST", "/v1/tilde/workspaces/wsp_1/recommendations/refresh")
     ).toHaveLength(1);
   });
 });

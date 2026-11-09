@@ -1,25 +1,25 @@
 import userEvent from "@testing-library/user-event";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { render, screen, waitFor } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { render, screen, waitFor } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommaApiSessionTransport } from "../session/controller";
+import type { TildeApiSessionTransport } from "../session/controller";
 import {
-  CommaAuthContext,
-  type CommaAuthContextValue,
+  TildeAuthContext,
+  type TildeAuthContextValue,
 } from "../components/auth-context";
-import { CommaAppearanceProvider } from "../components/commaAppearance";
-import { CommaWebClientSettingsProvider } from "../components/commaClientSettings";
+import { TildeAppearanceProvider } from "../components/tildeAppearance";
+import { TildeWebClientSettingsProvider } from "../components/tildeClientSettings";
 import { RouterIdentityProvider } from "../components/router-identity/RouterIdentityProvider";
-import { CommaAppShortcutsProvider } from "../components/shortcuts/commaAppShortcuts";
+import { TildeAppShortcutsProvider } from "../components/shortcuts/tildeAppShortcuts";
 import { RecommendationMockDebugSettingsRoute } from "../devtools/recommendation-mock/RecommendationMockDebugSettingsRoute";
 
-const auth = (audience = "http://127.0.0.1"): CommaAuthContextValue => {
+const auth = (audience = "http://127.0.0.1"): TildeAuthContextValue => {
   const sessionController = new AbortController();
-  const sessionTransport: CommaApiSessionTransport = {
+  const sessionTransport: TildeApiSessionTransport = {
     applyHeaders: (headers) => {
-      headers["x-comma-session"] = "test-session";
+      headers["x-tilde-session"] = "test-session";
     },
     credentials: "include",
     reportSessionRejection: vi.fn(),
@@ -45,19 +45,19 @@ const auth = (audience = "http://127.0.0.1"): CommaAuthContextValue => {
 const renderRoute = (core: ReturnType<typeof createScriptedCore>, audience?: string) =>
   render(
     core.wrap(
-      <CommaWebClientSettingsProvider>
-        <CommaAuthContext.Provider value={auth(audience)}>
+      <TildeWebClientSettingsProvider>
+        <TildeAuthContext.Provider value={auth(audience)}>
           <RouterIdentityProvider>
-            <CommaAppearanceProvider>
-              <CommaAppShortcutsProvider>
-                <CommaI18nProvider>
+            <TildeAppearanceProvider>
+              <TildeAppShortcutsProvider>
+                <TildeI18nProvider>
                   <RecommendationMockDebugSettingsRoute />
-                </CommaI18nProvider>
-              </CommaAppShortcutsProvider>
-            </CommaAppearanceProvider>
+                </TildeI18nProvider>
+              </TildeAppShortcutsProvider>
+            </TildeAppearanceProvider>
           </RouterIdentityProvider>
-        </CommaAuthContext.Provider>
-      </CommaWebClientSettingsProvider>
+        </TildeAuthContext.Provider>
+      </TildeWebClientSettingsProvider>
     )
   );
 
@@ -73,7 +73,7 @@ describe("RecommendationMockDebugSettingsRoute", () => {
       onSubscribe: (topic) => subscribed.push(topic.topic),
     });
 
-    renderRoute(core, "https://salix-staging.comma.surf");
+    renderRoute(core, "https://remote.example.test");
     await userEvent.click(screen.getByRole("button", { name: "Debug" }));
     expect(
       screen.getByRole("switch", { name: "Show Session history" })

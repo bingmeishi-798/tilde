@@ -19,7 +19,7 @@ const app = useWebApp(
 /** The scenario's steps and assertions. */
 async function streamedReply(page: Page) {
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   const textbox = composer.getByRole("textbox", { name: "AI prompt" });
 
   await textbox.fill("Verify streamed completion state");

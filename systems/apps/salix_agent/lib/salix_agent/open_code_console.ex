@@ -14,8 +14,8 @@ defmodule SalixAgent.OpenCodeConsole do
 
   @base "https://opencode.ai/console"
   # The client the Console names on the page that approves a sign-in.
-  @client_id "comma"
-  @agent "comma"
+  @client_id "tilde"
+  @agent "tilde"
 
   @type device :: %{
           device_code: String.t(),

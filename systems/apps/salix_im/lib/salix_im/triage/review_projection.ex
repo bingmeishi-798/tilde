@@ -12,17 +12,17 @@ defmodule SalixIM.Triage.ReviewProjection do
   @spec slack(map(), map()) :: {:ok, map()} | {:error, term()}
   def slack(
         %{
-          "schema" => "comma.triage-model-input.v3",
+          "schema" => "tilde.triage-model-input.v3",
           "snapshot" => %{"source_authority" => authority}
         },
         %{"schema" => schema} = decision
       )
       when is_map(authority) and
-             schema in ["comma.triage-product-decision.v1", "comma.triage-product-decision.v2"] do
+             schema in ["tilde.triage-product-decision.v1", "tilde.triage-product-decision.v2"] do
     with {:ok, target} <- projected_target(authority) do
       artifact =
         %{
-          "schema" => "comma.triage-product-outcome.v1",
+          "schema" => "tilde.triage-product-outcome.v1",
           "delivery_mode" => "authoritative_obligations",
           "target" => target,
           "communication" => decision["communication"],
@@ -47,7 +47,7 @@ defmodule SalixIM.Triage.ReviewProjection do
 
   def slack(
         %{
-          "schema" => "comma.triage-model-input.v3",
+          "schema" => "tilde.triage-model-input.v3",
           "snapshot" => %{"source_authority" => authority}
         },
         %{"action" => action} = decision
@@ -56,7 +56,7 @@ defmodule SalixIM.Triage.ReviewProjection do
              is_map(authority) and is_map(decision) do
     with {:ok, target} <- projected_target(authority) do
       artifact = %{
-        "schema" => "comma.triage-review-artifact.v2",
+        "schema" => "tilde.triage-review-artifact.v2",
         "delivery_mode" => "review",
         "target" => target,
         "decision" => decision,
@@ -81,7 +81,7 @@ defmodule SalixIM.Triage.ReviewProjection do
     with {:ok, target_ts} <- target_ts(authority, events),
          {:ok, proposed_request} <- proposed_request(authority, target_ts, decision) do
       artifact = %{
-        "schema" => "comma.triage-review-artifact.v1",
+        "schema" => "tilde.triage-review-artifact.v1",
         "delivery_mode" => "review",
         "target" => %{
           "provider" => "slack",
@@ -115,7 +115,7 @@ defmodule SalixIM.Triage.ReviewProjection do
 
   defp maybe_put_companion_reaction(
          artifact,
-         %{"schema" => "comma.triage-product-decision.v2"} = decision
+         %{"schema" => "tilde.triage-product-decision.v2"} = decision
        ),
        do: Map.put(artifact, "companion_reaction", decision["companion_reaction"])
 

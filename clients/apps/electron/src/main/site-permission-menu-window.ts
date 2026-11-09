@@ -4,7 +4,7 @@ import {
   type BrowserPageMenuItem,
   type SitePermissionMenuAction,
   type SitePermissionMenuState,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { configureManagedWindow } from "./managed-window";
 import { createSitePermissionMenuWindowOptions } from "./window-options";
 import { getCurrentNativeCallerContext, type WebContentsRegistry } from "./modules/ipc";

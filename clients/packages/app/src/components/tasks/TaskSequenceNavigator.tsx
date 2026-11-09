@@ -1,9 +1,9 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { ArrowDownIcon, ArrowUpIcon } from "@comma/ui/components/icons";
-import { isEditableTarget } from "@comma/ui/components/settings-shortcut";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { cx } from "@comma/ui/components/utils";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ArrowDownIcon, ArrowUpIcon } from "@tilde/ui/components/icons";
+import { isEditableTarget } from "@tilde/ui/components/settings-shortcut";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { cx } from "@tilde/ui/components/utils";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { useOptionalChatRegistry } from "../chat/ChatProvider";
@@ -23,7 +23,7 @@ const layeredSurfaceSelector = `${typeSelectPopoverSelector}, dialog, [role="dia
  * while focus is outside a text field.
  */
 export function TaskSequenceNavigator({ conversationId }: { conversationId: string }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const sequence = useTaskSequence();
   const index =
     sequence?.entries.findIndex((entry) => entry.conversationId === conversationId) ??

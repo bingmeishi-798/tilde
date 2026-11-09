@@ -1,7 +1,7 @@
 // The local server's recommendation mock (a debug setting of the dev app on a local server): whether it can be used and
 // is on, read when shown and not kept after. Turning it on or off sends the account's first workspace
 // (as read now) with it; a refresh asks that workspace's recommendations again.
-import { CoreError, Priority, topicKey, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, topicKey, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { z } from "zod";
 import type { RecommendationMockStatus, RecommendationMockValue } from "./contract.ts";

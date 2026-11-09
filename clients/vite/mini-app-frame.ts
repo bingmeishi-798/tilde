@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { build } from "esbuild";
 
-// The Comma app runtime's document as a test page's sandboxed frame loads it
+// The Tilde app runtime's document as a test page's sandboxed frame loads it
 // (e2e/app-shell/mini-app-runtime.chromium.test.ts): the document the app
 // ships, with its policy, and before its own script the frame's realm
 // (e2e/ui-runtime/frame-realm.ts), as for the dynamic UI runtime
@@ -56,12 +56,12 @@ function miniAppFrame(alias: Record<string, string>) {
   served ??= (async () => {
     const worker = await bundle("e2e/ui-runtime/worker-prelude.ts", alias);
     const frame = await bundle("e2e/ui-runtime/frame-realm.ts", alias, {
-      COMMA_FRAME_WORKER_PRELUDE: JSON.stringify(worker),
+      TILDE_FRAME_WORKER_PRELUDE: JSON.stringify(worker),
     });
     const realm = frame.replaceAll("</script", "<\\/script");
     // An error of the frame's scripts goes on its document, where the test reads it.
     const errors =
-      "addEventListener('error',(e)=>{document.documentElement.dataset.commaFrameError=String(e.message)})";
+      "addEventListener('error',(e)=>{document.documentElement.dataset.tildeFrameError=String(e.message)})";
     const { miniAppRuntimeCsp, miniAppRuntimeDocument } = await runtime();
     return {
       body: miniAppRuntimeDocument().replace(

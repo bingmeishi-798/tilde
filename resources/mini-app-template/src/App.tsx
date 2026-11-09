@@ -18,7 +18,7 @@ import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { comma, CommaError } from "./comma/sdk";
+import { tilde, TildeError } from "./tilde/sdk";
 
 /**
  * The example app, built as DESIGN.md asks: two sections in a tab bar (phone)
@@ -84,7 +84,7 @@ function NotesProvider({ children }: { children: ReactNode }) {
 
   const report = useCallback((reason: unknown) => {
     setError(
-      reason instanceof CommaError
+      reason instanceof TildeError
         ? `${reason.code}: ${reason.message}`
         : String(reason),
     );
@@ -92,7 +92,7 @@ function NotesProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(() => {
     setError(null);
-    void comma.storage.user.get<Note[]>(notesKey).then((stored) => {
+    void tilde.storage.user.get<Note[]>(notesKey).then((stored) => {
       setNotes(stored?.value ?? []);
       setVersion(stored?.version ?? 0);
     }, report);
@@ -100,15 +100,15 @@ function NotesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     reload();
-    if (comma.supports("viewer"))
-      void comma.viewer().then((found) => setViewer(found.name), report);
+    if (tilde.supports("viewer"))
+      void tilde.viewer().then((found) => setViewer(found.name), report);
   }, [reload, report]);
 
   // `ifVersion` refuses a write when another device changed the notes first.
   const save = useCallback(
     async (next: Note[]) => {
       try {
-        const saved = await comma.storage.user.put(notesKey, next, {
+        const saved = await tilde.storage.user.put(notesKey, next, {
           ifVersion: version,
         });
         setNotes(next);
@@ -340,7 +340,7 @@ function SettingsScreen() {
         footer="Your notes are in your own store, synced across your devices."
       >
         <List>
-          <ListItem title="Version" trailing={String(comma.app.version)} />
+          <ListItem title="Version" trailing={String(tilde.app.version)} />
           <ListItem title="Notes" trailing={String(notes?.length ?? 0)} />
         </List>
       </ListSection>

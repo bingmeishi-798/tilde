@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { getCommaReleaseConfig } from "../src/release-config";
+import { getTildeReleaseConfig } from "../src/release-config";
 import { prepareDevElectronBundle } from "./dev-electron-bundle";
 
 const appRoot = resolve(import.meta.dirname, "..");
-const releaseConfig = getCommaReleaseConfig();
+const releaseConfig = getTildeReleaseConfig();
 const handlerName = `${releaseConfig.productName} URL Handler`;
 // Forge clears .vite while starting the source app. Keep its URL handler alive.
 const bundlePath = resolve(
@@ -14,8 +14,8 @@ const bundlePath = resolve(
   `${handlerName}.app`
 );
 const contentsPath = resolve(bundlePath, "Contents");
-const executablePath = resolve(contentsPath, "MacOS", "CommaURLHandler");
-const sourcePath = resolve(import.meta.dirname, "CommaDevURLHandler.swift");
+const executablePath = resolve(contentsPath, "MacOS", "TildeURLHandler");
+const sourcePath = resolve(import.meta.dirname, "TildeDevURLHandler.swift");
 
 function xml(value: string): string {
   return value
@@ -45,7 +45,7 @@ async function main() {
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleExecutable</key><string>CommaURLHandler</string>
+  <key>CFBundleExecutable</key><string>TildeURLHandler</string>
   <key>CFBundleIdentifier</key><string>${xml(`${releaseConfig.appBundleId}.url-handler`)}</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>${xml(handlerName)}</string>
@@ -53,10 +53,10 @@ async function main() {
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSUIElement</key><true/>
-  <key>CommaBuildFlavor</key><string>${xml(releaseConfig.flavor)}</string>
-  <key>CommaElectronExecutable</key><string>${xml(electronExecutable)}</string>
-  <key>CommaProjectRoot</key><string>${xml(appRoot)}</string>
-  <key>CommaURLScheme</key><string>${xml(releaseConfig.urlScheme)}</string>
+  <key>TildeBuildFlavor</key><string>${xml(releaseConfig.flavor)}</string>
+  <key>TildeElectronExecutable</key><string>${xml(electronExecutable)}</string>
+  <key>TildeProjectRoot</key><string>${xml(appRoot)}</string>
+  <key>TildeURLScheme</key><string>${xml(releaseConfig.urlScheme)}</string>
   <key>CFBundleURLTypes</key>
   <array><dict>
     <key>CFBundleURLName</key><string>${xml(releaseConfig.productName)}</string>

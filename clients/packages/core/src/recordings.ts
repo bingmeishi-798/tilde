@@ -8,13 +8,13 @@
 // which are small and short: a Quick Chat asks about at most two pauses at once (a third fails at once), and a send
 // waits for its turn, so the sends waiting number at most the Returns under way. Audio up to 30 MiB; one request each,
 // given up after a little over ten minutes (dictation: 10 s, the wait included).
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect, Option, Semaphore } from "effect";
 import { z } from "zod";
 import type { Ctx } from "./ctx.ts";
 import { readEvents } from "./sse.ts";
 
-const PATH = "/v1/comma/me/recordings/transcribe";
+const PATH = "/v1/tilde/me/recordings/transcribe";
 export const MAX_TRANSCRIBED_BYTES = 30 * 1024 * 1024;
 const MAX_IN_FLIGHT = 2;
 const MAX_DICTATIONS_IN_FLIGHT = 3;

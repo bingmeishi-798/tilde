@@ -1,4 +1,4 @@
-import { uiClock } from "@comma/ui/clock";
+import { uiClock } from "@tilde/ui/clock";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   createMemoryHistory,
@@ -9,16 +9,16 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Pane } from "tweakpane";
-import { Button } from "@comma/ui/components/Button";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { motionMessageSend } from "@comma/ui/tokens";
+import { Button } from "@tilde/ui/components/Button";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { motionMessageSend } from "@tilde/ui/tokens";
 import {
   ConversationView,
   type ConversationViewActions,
 } from "../conversation/ConversationView";
 import { fixedDraftSource } from "../composer/conversationDraft";
 import type { OutgoingBubblePlaybackRate } from "./outgoingBubbleMotion";
-import type { ChatMessage, ConversationChannelState } from "@comma/core/chat";
+import type { ChatMessage, ConversationChannelState } from "@tilde/core/chat";
 import {
   createOutgoingBubbleTimeline,
   messageSendChannels,
@@ -198,7 +198,7 @@ function Playground() {
       },
       send(text) {
         source.current = preview.current
-          ?.querySelector(".comma-chat-composer")
+          ?.querySelector(".tilde-chat-composer")
           ?.getBoundingClientRect();
         lastText.current = text;
         const id = `preview-${++sequence.current}`;
@@ -215,7 +215,7 @@ function Playground() {
     if (!source.current || state.messages.length < 2) return;
     return uiClock.frame(() => {
       const target = preview.current
-        ?.querySelector(".comma-chat-user-bubble-slot")
+        ?.querySelector(".tilde-chat-user-bubble-slot")
         ?.getBoundingClientRect();
       if (!target || !source.current) return;
       setDistances({
@@ -234,7 +234,7 @@ function Playground() {
       cancel = uiClock.frame(() => {
         const button = Array.from(
           preview.current?.querySelectorAll<HTMLButtonElement>(
-            ".comma-chat-composer button"
+            ".tilde-chat-composer button"
           ) ?? []
         ).find((element) => element.getAttribute("aria-label")?.startsWith("Send"));
         button?.click();

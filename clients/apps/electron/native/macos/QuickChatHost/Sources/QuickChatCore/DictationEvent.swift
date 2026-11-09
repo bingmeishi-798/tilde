@@ -1,6 +1,6 @@
 import Foundation
 
-/// What live dictation's socket says (`CommaWeb.DictationSocket`), and
+/// What live dictation's socket says (`TildeWeb.DictationSocket`), and
 /// `unavailable` when it failed or there is none.
 public enum DictationEvent: Equatable, Sendable {
     /// A segment's words so far, the whole segment each time.

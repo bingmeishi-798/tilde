@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage, ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatMessage, ChatParticipantStatus } from "@tilde/core/chat";
 import {
   focusFeedIds,
   focusTurnKey,

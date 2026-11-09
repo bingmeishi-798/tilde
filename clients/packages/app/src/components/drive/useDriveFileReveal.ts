@@ -1,5 +1,5 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
 import {
   useCallback,
   useEffect,
@@ -8,7 +8,7 @@ import {
   useState,
   type RefObject,
 } from "react";
-import type { CallFn } from "@comma/core-client";
+import type { CallFn } from "@tilde/core-client";
 import type { DriveSnapshot, DriveStore } from "./driveStore";
 
 export interface DriveRevealSearch {
@@ -37,7 +37,7 @@ export function useDriveFileReveal({
   snapshot: DriveSnapshot;
   store: DriveStore;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { space, path, reveal } = search;
   const [pending, setPending] = useState<{
     request: string;

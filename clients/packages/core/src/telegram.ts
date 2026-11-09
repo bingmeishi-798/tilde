@@ -4,7 +4,7 @@
 //
 // Bounds: one change at a time per core; a login reads the connection at most 200 times (about 5 minutes), one read
 // at a time, and stops when it links, is cancelled or the account changes. Kept in memory only.
-import { CoreError, Priority, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Value } from "@tilde/core-kernel";
 import { Effect, type Fiber } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -12,7 +12,7 @@ import {
   telegramConnectAttemptSchema,
   telegramDisconnectSchema,
   telegramIntegrationSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type { TelegramIntegration, TelegramValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
@@ -21,7 +21,7 @@ const CHECK_EVERY_MS = 1_500;
 const TOPIC = { topic: "telegram" };
 
 const telegramPath = (workspace: string) =>
-  route`/v1/comma/workspaces/${workspace}/integrations/telegram`;
+  route`/v1/tilde/workspaces/${workspace}/integrations/telegram`;
 
 /** Whether `next` shows a link the login made: a link where there was none, or another one. */
 function linked(
@@ -126,7 +126,7 @@ export class Telegram {
     );
   }
 
-  /** Which workspace: the account's only one (Comma v1 has one per account; anything else is shown as a failure). */
+  /** Which workspace: the account's only one (Tilde v1 has one per account; anything else is shown as a failure). */
   #workspace(): Effect.Effect<string, CoreError> {
     return this.#workspaces.refresh(Priority.shown).pipe(
       Effect.andThen(this.#account()),

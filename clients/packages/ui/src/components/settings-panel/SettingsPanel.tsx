@@ -277,7 +277,7 @@ const defaultSections: SettingsPanelSection[] = [
       {
         id: "menu-bar",
         title: "Show in menu bar",
-        description: "Keep Comma in the macOS menu bar when the main window is closed",
+        description: "Keep Tilde in the macOS menu bar when the main window is closed",
         control: { type: "toggle" },
       },
     ],
@@ -343,7 +343,7 @@ export const SettingsControlView = ({
         // `default` is what makes the trigger span its row; the `w-full`
         // override replaces that variant's fixed 20rem root with the row width.
         className={cx(
-          "comma-settings-dropdown",
+          "tilde-settings-dropdown",
           control.width === "fixed" && "w-full",
           fullWidth && "w-full"
         )}
@@ -413,7 +413,7 @@ export const SettingsControlView = ({
       <MenuTrigger>
         <Button
           aria-label={label}
-          className="comma-settings-dropdown min-w-0 w-full justify-between truncate"
+          className="tilde-settings-dropdown min-w-0 w-full justify-between truncate"
           data-slot="model-menu-trigger"
           hierarchy="secondary-gray"
           iconTrailing={<ChevronDownIcon className="size-4" />}

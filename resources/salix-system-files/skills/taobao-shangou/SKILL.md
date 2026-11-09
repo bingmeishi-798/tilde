@@ -7,7 +7,7 @@ activation: per-message
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 The 淘宝闪购 MCP servers are for merchants only. There is no consumer API. Use
-the H5 site in the Comma in-app browser. Alibaba shows slider captchas to the
+the H5 site in the Tilde in-app browser. Alibaba shows slider captchas to the
 cloud browser, which runs outside China.
 
 ## Flow on `https://h5.ele.me`

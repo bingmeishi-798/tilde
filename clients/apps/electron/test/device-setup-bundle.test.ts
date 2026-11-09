@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { compileFunction } from "node:vm";
 import { build } from "vite";
 import { expect, it, vi } from "vitest";
-import { sessionProductLease } from "@comma/session-contract";
+import { sessionProductLease } from "@tilde/session-contract";
 import { MainCredentialGate } from "../src/main/modules/session/main-credential-gate";
 import { acceptVerified } from "../src/test-support/session-gate";
 import type { DeviceSetupHost } from "../src/main/modules/device-setup";
@@ -29,7 +29,7 @@ it("starts device setup through the CommonJS Main bundle's native loader", async
   const chunk = bundle.output.find((item) => item.type === "chunk" && item.isEntry);
   if (chunk?.type !== "chunk") throw new Error("No device setup bundle");
   const appPath = resolve("apps/electron");
-  const binaryPath = resolve(appPath, "dist/native/macos/comma-device-bluetooth.node");
+  const binaryPath = resolve(appPath, "dist/native/macos/tilde-device-bluetooth.node");
   const nativeCall = vi.fn(async () => "null");
   const require = createRequire(resolve(appPath, "test/device-setup-bundle.test.ts"));
   const runtimeRequire = (id: string): unknown => {

@@ -1,4 +1,4 @@
-import { Button } from "@comma/ui/components/Button";
+import { Button } from "@tilde/ui/components/Button";
 import type { BftDailyBrief, BftDailyBriefRun } from "./api";
 import { formatCompact, formatRelative, formatTime } from "./format";
 import { messages } from "./messages";

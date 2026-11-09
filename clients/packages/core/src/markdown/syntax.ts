@@ -49,24 +49,24 @@ const cjkStrong: TokenizerExtension = {
 
 /** Inline math: `$$x$$`, `\\(x\\)`, or `$x$` opening before no space and closing after no space and before no digit. */
 const inlineMath: TokenizerExtension = {
-  name: "commaMath",
+  name: "tildeMath",
   level: "inline",
   start: (source) => /\$|\\\(/.exec(source)?.index,
   tokenizer(source) {
     const tex = /^\\\(([\s\S]+?)\\\)/.exec(source);
     if (tex)
-      return { type: "commaMath", raw: tex[0], text: tex[1]!.trim(), markup: "\\(\\)" };
+      return { type: "tildeMath", raw: tex[0], text: tex[1]!.trim(), markup: "\\(\\)" };
     const display = /^\$\$(?!\$)((?:\\.|[^\\$])+?)\$\$/.exec(source);
     if (display)
       return {
-        type: "commaMath",
+        type: "tildeMath",
         raw: display[0],
         text: display[1]!.trim(),
         markup: "$$",
       };
     const single = /^\$(?![\s$])((?:\\.|[^\\\n$])*?[^\\\s$])\$(?!\d)/.exec(source);
     if (single)
-      return { type: "commaMath", raw: single[0], text: single[1]!, markup: "$" };
+      return { type: "tildeMath", raw: single[0], text: single[1]!, markup: "$" };
     return undefined;
   },
 };
@@ -111,7 +111,7 @@ const spans: [kind: string, pattern: RegExp][] = [
 ];
 
 const markSpans: TokenizerExtension = {
-  name: "commaSpan",
+  name: "tildeSpan",
   level: "inline",
   start: (source) => /==|\+\+|~|\^/.exec(source)?.index,
   tokenizer(this: TokenizerThis, source) {
@@ -119,7 +119,7 @@ const markSpans: TokenizerExtension = {
       const match = pattern.exec(source);
       if (match)
         return {
-          type: "commaSpan",
+          type: "tildeSpan",
           raw: match[0],
           kind,
           text: match[1]!,
@@ -162,7 +162,7 @@ export class MarkdownAstBuilder extends MarkedAstBuilder {
       math: false,
       plugins: [
         {
-          name: "comma",
+          name: "tilde",
           type: "marked",
           // The builder reads each of these as one tokenizer, though its types name them marked's extensions.
           marked: {
@@ -196,7 +196,7 @@ export class MarkdownAstBuilder extends MarkedAstBuilder {
 
 function inline(token: Tokens.Generic, transform: InlineTransform): RootContent[] {
   if (token.type === "html") return [{ type: "html", value: token.raw }];
-  if (token.type === "commaMath")
+  if (token.type === "tildeMath")
     return [
       {
         type: "inlineMath",
@@ -204,7 +204,7 @@ function inline(token: Tokens.Generic, transform: InlineTransform): RootContent[
         data: { markup: token.markup as string },
       } as unknown as RootContent,
     ];
-  if (token.type === "commaSpan")
+  if (token.type === "tildeSpan")
     return [
       {
         type: token.kind as string,

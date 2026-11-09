@@ -79,8 +79,8 @@ theorem labelled_trace_simulation {framing : CodecFraming} {versions : VersionBy
     {labels : List ProductLabel}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before)
     (relation : ObserverRelation tracked before.store abstract)
     (trackedLabels : ∀ label ∈ labels, label.observer ∈ tracked)
@@ -105,8 +105,8 @@ theorem labelled_execution_safety {framing : CodecFraming} {versions : VersionBy
     {world : ResidentWorld} {labels : List ProductLabel}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (trace : LabelledTrace versions ResidentInitial world labels) :
     ∃ abstract, LabelSimulation {} abstract labels ∧
       ObserverRelation (labels.map ProductLabel.observer) world.store abstract ∧

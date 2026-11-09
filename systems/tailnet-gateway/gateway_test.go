@@ -352,7 +352,7 @@ func TestLoginLinkThenRestoreFromSavedStateAndDialPeers(t *testing.T) {
 	sock := serve(t, o.g)
 
 	// A new node waits for a tailnet admin to open its login link.
-	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "comma-grp"})
+	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "tilde-grp"})
 	pending := o.statusFor(ctx, 1, "needs_login")
 	if _, reply := request(t, sock, Request{Op: "dial", GroupID: "grp", Epoch: 1, Host: "nas", Port: 7}); reply.Code != "tailnet_needs_login" {
 		t.Fatalf("dial before approval: %+v", reply)
@@ -434,7 +434,7 @@ func TestLoginLinkThenRestoreFromSavedStateAndDialPeers(t *testing.T) {
 		early <- r
 	}()
 	waitParkedIn("[select", "(*Gateway).node(")
-	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 2, Hostname: "comma-grp", State: saved})
+	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 2, Hostname: "tilde-grp", State: saved})
 	if r := <-early; !r.OK {
 		t.Fatalf("dial sent before its start: %+v", r)
 	}
@@ -504,7 +504,7 @@ func TestLogoutWaitsForAQueuedStart(t *testing.T) {
 	ctx := t.Context()
 	control, controlURL := startControl(t)
 	o := newOwner(t, controlURL)
-	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "comma-grp"})
+	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "tilde-grp"})
 	pending := o.statusFor(ctx, 1, "needs_login")
 	control.CompleteAuth(pending.AuthURL)
 	o.statusFor(ctx, 1, "running")
@@ -519,7 +519,7 @@ func TestLogoutWaitsForAQueuedStart(t *testing.T) {
 	for range startSlots {
 		o.g.slots <- struct{}{}
 	}
-	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 2, Hostname: "comma-grp", State: saved})
+	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 2, Hostname: "tilde-grp", State: saved})
 	o.g.HandlePort(PortMessage{Type: "stop", GroupID: "grp", Epoch: 2, Logout: true})
 	stopped := func(f any) bool { s, ok := f.(Stopped); return ok && s.Epoch == 2 }
 	for !parkedIn("[chan receive", "(*node).close") {
@@ -545,7 +545,7 @@ func TestNodeStopsWhenTheOwnerCannotSaveItsState(t *testing.T) {
 	o := newOwner(t, controlURL)
 	o.refuse = true
 
-	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "comma-grp"})
+	o.g.HandlePort(PortMessage{Type: "start", GroupID: "grp", Epoch: 1, Hostname: "tilde-grp"})
 	o.await(ctx, func(f any) bool {
 		s, ok := f.(Status)
 		return ok && s.Code == "tailnet_state_not_saved"

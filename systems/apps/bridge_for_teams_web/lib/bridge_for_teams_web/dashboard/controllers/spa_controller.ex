@@ -89,7 +89,7 @@ defmodule BridgeForTeamsWeb.Dashboard.SPAController do
       {:error, _reason} ->
         conn
         |> put_resp_content_type("text/plain")
-        |> send_resp(503, "The dashboard is not built. Run `pnpm --filter @comma/bft build`.")
+        |> send_resp(503, "The dashboard is not built. Run `pnpm --filter @tilde/bft build`.")
     end
   end
 

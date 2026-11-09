@@ -61,7 +61,7 @@ const busy = new WeakMap<object, Exchange>();
 /** Records every request's connection and every JavaScript response body with its ETag. */
 export function parseFailureWatchPlugin(): Plugin {
   return {
-    name: "comma:parse-failure-watch",
+    name: "tilde:parse-failure-watch",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = req.url;

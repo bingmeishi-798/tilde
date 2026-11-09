@@ -137,7 +137,7 @@ export function HoverCard({
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [isInstant, setIsInstant] = useState(false);
   const cardIdRef = useRef<symbol | null>(null);
-  cardIdRef.current ??= Symbol("comma-hover-card");
+  cardIdRef.current ??= Symbol("tilde-hover-card");
   const id = cardIdRef.current;
   const makeInstant = useCallback(() => setIsInstant(true), []);
   const updateOpen = useCallback(
@@ -234,7 +234,7 @@ export function HoverCard({
       )}
       <HoverCardTooltip
         className={cx(
-          "comma-hover-card z-50 w-[320px] rounded-xl border-[0.5px] border-primary bg-popup-primary p-sm shadow-lg outline-none",
+          "tilde-hover-card z-50 w-[320px] rounded-xl border-[0.5px] border-primary bg-popup-primary p-sm shadow-lg outline-none",
           className
         )}
         boundaryRef={boundaryRef}

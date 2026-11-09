@@ -28,9 +28,9 @@ use crate::spoken::join_spoken;
 const FRAME_SAMPLES: usize = 2_048;
 const CLIP_SECONDS: usize = 60;
 const IN_FLIGHT: usize = 2;
-/// The last segment's final words come from the server's transcription of its audio (at most about 9 s after it ends),
-/// after the live recognizer's.
-const LIVE_END_SECONDS: f64 = 12.0;
+/// The last segment's final words come from the server's transcription of its audio. The server closes the socket's
+/// last words at 15 s after `end`; wait a second past that before settling on the provider's guess.
+const LIVE_END_SECONDS: f64 = 16.0;
 /// A clip's words are given up after this; Main answers every clip, but a restart drops the question.
 const TRANSCRIPT_SECONDS: f64 = 20.0;
 
@@ -222,6 +222,11 @@ impl Listening {
     /// How many times speech began.
     pub fn speech(&self) -> u32 {
         self.heard.speech.load(Ordering::Relaxed)
+    }
+
+    /// No live words yet, so a ticket may still make this listening live.
+    pub fn awaiting_live(&self) -> bool {
+        self.live == Live::Waiting
     }
 
     /// Words still on their way: live dictation's last, or clips being transcribed.

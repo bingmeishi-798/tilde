@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dialog } from "@comma/ui/components/dialog";
-import { Folder1Icon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Folder1Icon } from "@tilde/ui/components/icons";
 import { useState } from "react";
 import { formatDriveFileSize, type DriveSpace } from "./driveStore";
 
@@ -24,7 +24,7 @@ export function DriveSyncFoldersDialog({
   sizeOf: (spaceId: string) => number;
   spaces: readonly DriveSpace[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [chosen, setChosen] = useState<ReadonlySet<string>>(
     () => new Set(spaces.map((space) => space.id))
   );

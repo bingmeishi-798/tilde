@@ -79,7 +79,7 @@ defmodule SalixIM.TelegramSendTelemetryTest do
       connect: %{
         "provider" => "telegram",
         "status" => "connected",
-        "managed_by" => "comma_product",
+        "managed_by" => "tilde_product",
         "managed_peer_id" => "private-peer",
         "bot_token" => "private-token"
       }

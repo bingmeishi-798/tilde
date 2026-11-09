@@ -23,8 +23,8 @@ theorem InputOccurrence.conserved {framing : CodecFraming} {versions : VersionBy
     {prior : ResidentReachable versions world past} {key source payload : Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (occurrence : InputOccurrence versions prior key source payload) :
     ∃ session event now first last item,
       Command.inputEvent session source payload now first = .ok (event, last) ∧

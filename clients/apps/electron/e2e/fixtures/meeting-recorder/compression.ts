@@ -18,8 +18,8 @@ import {
   audioCaptureStartCapability,
   audioCaptureStopCapability,
   type SynchronicityState,
-} from "@comma/native-bridge";
-import { sessionProductLease } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import { sessionProductLease } from "@tilde/session-contract";
 import { realMainClock } from "../../../src/main/clock";
 import { AudioCaptureService } from "../../../src/main/modules/audio-capture";
 import { HelperRecordingEncoder } from "../../../src/main/modules/audio-capture/encoder";
@@ -30,16 +30,16 @@ import { MainNativeSessionAdmissionGuard } from "../../../src/main/modules/sessi
 import { acceptVerified } from "../../../src/test-support/session-gate";
 
 export async function compressionScenario(sampleRate: number, helperPath: string) {
-  const directory = await mkdtemp(join(tmpdir(), "comma-compression-e2e-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-compression-e2e-"));
   const localRoot = join(directory, "Drive");
   const recordingsDir = join(directory, "recordings");
   const authority = new MainCredentialGate({
     authorityInstanceId: "compression-e2e",
-    trustedAudience: "https://comma.example",
+    trustedAudience: "https://tilde.example",
   });
   const session = sessionProductLease(
     acceptVerified(authority, {
-      audience: "https://comma.example",
+      audience: "https://tilde.example",
       email: "fixture@example.com",
       expiresAtEpochSeconds: Math.floor(Date.now() / 1000) + 600,
       sessionId: "fixture",
@@ -228,7 +228,7 @@ export async function compressionScenario(sampleRate: number, helperPath: string
 
 /** Exercise the native encoder with a stereo source; the archive contract is always mono. */
 export async function stereoCompressionScenario(helperPath: string) {
-  const directory = await mkdtemp(join(tmpdir(), "comma-stereo-encoder-e2e-"));
+  const directory = await mkdtemp(join(tmpdir(), "tilde-stereo-encoder-e2e-"));
   try {
     const sampleRate = 48_000;
     const frames = sampleRate;

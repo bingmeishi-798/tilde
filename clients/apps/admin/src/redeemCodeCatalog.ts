@@ -1,7 +1,7 @@
 // Redeem code records as Billing shows them: never with plaintext, labelled by package and scope.
 import type { Types } from "effect";
 import type { AdminPackageVersion, AdminRedeemCode, AdminRedemption } from "./adminApi";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export const billingViewLimit = 100;
 

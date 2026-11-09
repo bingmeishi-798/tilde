@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -7,7 +7,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const path = "/v1/comma/groups/grp_1/conversations/cnv_1/messages/m2/context";
+const path = "/v1/tilde/groups/grp_1/conversations/cnv_1/messages/m2/context";
 const ask = {
   groupId: "grp_1",
   conversationId: "cnv_1",

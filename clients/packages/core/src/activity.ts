@@ -1,12 +1,12 @@
-// The person's presence at this computer, told to the server (`/v1/comma/auth/session/activity`): while they use the
-// computer and Comma can show them a Router reply in Home, proactive reminders stay in the App instead of also
+// The person's presence at this computer, told to the server (`/v1/tilde/auth/session/activity`): while they use the
+// computer and Tilde can show them a Router reply in Home, proactive reminders stay in the App instead of also
 // reaching Telegram or WeChat. The server counts the owner as present for ten minutes after a report, so a report
 // each minute of use keeps them present without a request per input. Only the desktop app has a presence (its host's
 // `desktop` ports: Main reads the system's idle time, its windows and the notification settings).
 //
 // Bounds: per device, one report a minute while signed in, one at a time; none while the computer has had no input
 // for five minutes or Home replies cannot be shown. A missed report only lets one reminder also reach the chats.
-import type { Scoped } from "@comma/core-kernel";
+import type { Scoped } from "@tilde/core-kernel";
 import { Duration, Effect, Stream } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -17,7 +17,7 @@ export const ACTIVITY_REPORT_MS = 60_000;
 /** Input in the last five minutes means the person is at the computer. */
 export const ACTIVITY_IDLE_LIMIT_SECONDS = 5 * 60;
 const ACTIVITY_REPORT_TIMEOUT_MS = 10_000;
-const PATH = "/v1/comma/auth/session/activity";
+const PATH = "/v1/tilde/auth/session/activity";
 
 /**
  * Reports the person's presence while an account is signed in, when the host has a desktop: one worker fiber per

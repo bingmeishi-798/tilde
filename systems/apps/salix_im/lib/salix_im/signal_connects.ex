@@ -10,7 +10,7 @@ defmodule SalixIM.SignalConnects do
 
   A peer is a Signal account (its ACI) for a private chat, or a Signal group
   (`group:<base64url group identifier>`). A binding names the peer and the
-  Comma Signal account (`account_id`, a `SalixSignal.Accounts` ID) that talks
+  Tilde Signal account (`account_id`, a `SalixSignal.Accounts` ID) that talks
   with it. Each binding holds the reservation `signal:peer:<account_id>:<peer>`,
   so one peer on one account routes to exactly one connect. A writer reserves
   before it lists the peer and releases after it removes the peer, so the
@@ -38,7 +38,7 @@ defmodule SalixIM.SignalConnects do
   # 8 characters of a 32-character alphabet without 0, 1, I and O: 40 bits.
   @code_alphabet ~c"23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
   @code_length 8
-  @command_prefix "comma connect"
+  @command_prefix "tilde connect"
 
   @doc "Words a sender types before the claim code."
   def command_prefix, do: @command_prefix
@@ -508,14 +508,14 @@ defmodule SalixIM.SignalConnects do
   # ---- codes ----
 
   @doc """
-  Parses a claim command (`comma connect ABCD-EFGH`, any case, spaces or a
+  Parses a claim command (`tilde connect ABCD-EFGH`, any case, spaces or a
   dash inside the code). Returns `{:ok, code}` or `:error`.
   """
   def parse_command(text) when is_binary(text) do
     normalized = text |> String.trim() |> String.downcase()
 
     case String.split(normalized, ~r/\s+/, parts: 3) do
-      ["comma", "connect", code] ->
+      ["tilde", "connect", code] ->
         case parse_code(code) do
           {:ok, code} -> {:ok, code}
           _ -> {:error, :invalid_claim}

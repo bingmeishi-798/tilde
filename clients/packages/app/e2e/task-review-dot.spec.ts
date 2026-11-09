@@ -31,8 +31,8 @@ test("viewing a needs-review task clears its dot in the inbox", async ({ page })
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-review-dot@comma.local",
-      token: "comma_sess_task_review_dot",
+      email: "task-review-dot@tilde.local",
+      token: "tilde_sess_task_review_dot",
     });
     await page.goto("/");
     await expect(inboxTabBadge(page)).toBeVisible();
@@ -97,19 +97,19 @@ test("viewing a needs-review task in Chat Sidebar clears its attention", async (
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-review-sidebar@comma.local",
-      token: "comma_sess_task_review_sidebar",
+      email: "task-review-sidebar@tilde.local",
+      token: "tilde_sess_task_review_sidebar",
     });
     await page.goto("/");
 
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     await composer.getByRole("textbox", { name: "AI prompt" }).fill("完成任务");
     await composer.getByRole("button", { name: "Send" }).click();
 
     const panelDot = content
       .getByTestId(`chat-task-item-${chatSmokeTaskConversation.id}`)
-      .locator(".comma-chat-task-item-dot");
+      .locator(".tilde-chat-task-item-dot");
     await expect(panelDot).toHaveAttribute("data-state", "visible");
 
     const inlineTask = content
@@ -135,8 +135,8 @@ test("does not clear task attention before its detail is loaded", async ({ page 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-review-pending@comma.local",
-      token: "comma_sess_task_review_pending",
+      email: "task-review-pending@tilde.local",
+      token: "tilde_sess_task_review_pending",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -178,8 +178,8 @@ test("keeps refreshed task attention until the newer detail is rendered", async 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-review-refresh@comma.local",
-      token: "comma_sess_task_review_refresh",
+      email: "task-review-refresh@tilde.local",
+      token: "tilde_sess_task_review_refresh",
     });
     await page.goto("/");
     await page.getByRole("link", { name: "Inbox" }).click();
@@ -236,8 +236,8 @@ test("clears the Inbox tab badge when no unread items remain", async ({ page }) 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-review-inbox-tab@comma.local",
-      token: "comma_sess_task_review_inbox_tab",
+      email: "task-review-inbox-tab@tilde.local",
+      token: "tilde_sess_task_review_inbox_tab",
     });
     await page.goto("/");
     await expect(inboxTabBadge(page)).toBeVisible();

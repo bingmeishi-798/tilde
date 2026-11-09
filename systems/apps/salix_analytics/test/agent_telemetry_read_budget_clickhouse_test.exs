@@ -55,7 +55,7 @@ defmodule SalixAnalytics.AgentTelemetryReadBudgetClickHouseTest do
        async, session_id)
     SELECT '', 'budget_test', concat('k', toString(number)), 1,
            toDate('2026-07-10'), '2026-07-10T10:00:00Z', '2026-07-10T10:00:00Z',
-           'tool_call', 'comma', 't-fat', 'g1', 'tool', 'tool_call', 'unattributed',
+           'tool_call', 'tilde', 't-fat', 'g1', 'tool', 'tool_call', 'unattributed',
            'probe', 'builtin', 'completed', 5, toDateTime64('2026-07-10 10:00:00.000', 3),
            false, 'sess-fat'
     FROM numbers(#{@fat_session_rows})
@@ -118,7 +118,7 @@ defmodule SalixAnalytics.AgentTelemetryReadBudgetClickHouseTest do
        async, session_id)
     SELECT '', 'budget_test', concat('s', toString(number)), 1,
            toDate('2026-07-10'), '2026-07-10T10:00:00Z', '2026-07-10T10:00:00Z',
-           'tool_call', 'comma', 't-small', 'g1', 'tool', 'tool_call', 'unattributed',
+           'tool_call', 'tilde', 't-small', 'g1', 'tool', 'tool_call', 'unattributed',
            'probe', 'builtin', 'completed', 5, toDateTime64('2026-07-10 10:00:00.000', 3),
            false, 'sess-small'
     FROM numbers(5)

@@ -1,5 +1,5 @@
-import { advance } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { advance } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 /* eslint-disable unicorn/require-post-message-target-origin -- TestPort models MessagePort, which has no target origin. */
 import {
   act,
@@ -7,10 +7,10 @@ import {
   render as baseRender,
   screen,
   waitFor,
-} from "@comma/test-utils/render";
-import type { ChatMessagePart } from "@comma/chat-contract";
-import type { ChatMessage } from "@comma/core/chat";
-import { messageMarkdown } from "@comma/core/markdown";
+} from "@tilde/test-utils/render";
+import type { ChatMessagePart } from "@tilde/chat-contract";
+import type { ChatMessage } from "@tilde/core/chat";
+import { messageMarkdown } from "@tilde/core/markdown";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -21,8 +21,8 @@ import {
 } from "../DynamicUiWidget";
 import { messageMarkdownElements } from "../../thread/inline/MessageInlineElements";
 import { AssistantResponseRow } from "../../thread/rows/assistant/AssistantResponseRow";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
-import { CommaUiThemeProvider } from "../../../commaUiTheme";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
+import { TildeUiThemeProvider } from "../../../tildeUiTheme";
 
 const identity = vi.hoisted(() => ({ userId: "alice" }));
 vi.mock("../../../../nativePlatformActions", async (importOriginal) => ({
@@ -30,7 +30,7 @@ vi.mock("../../../../nativePlatformActions", async (importOriginal) => ({
   supportsDynamicUiWidgets: () => true,
 }));
 vi.mock("../../../../session/react", () => ({
-  useSessionHostController: () => ({ apiBaseUrl: "https://comma.test", lifecycle: {} }),
+  useSessionHostController: () => ({ apiBaseUrl: "https://tilde.test", lifecycle: {} }),
   useSessionLifecycleSnapshot: () => ({ principal: { userId: identity.userId } }),
 }));
 
@@ -106,7 +106,7 @@ async function connect(frame: HTMLIFrameElement) {
     _target: string,
     ports: TestPort[]
   ) => {
-    if (data.type !== "comma-ui:init") return;
+    if (data.type !== "tilde-ui:init") return;
     initial = data;
     port = ports[0];
   }) as typeof window.postMessage);
@@ -115,7 +115,7 @@ async function connect(frame: HTMLIFrameElement) {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: frame.contentWindow,
-          data: { type: "comma-ui:ready" },
+          data: { type: "tilde-ui:ready" },
         })
       )
     );
@@ -250,11 +250,11 @@ function compileMessageMarkdown(
 describe("DynamicUiWidget host boundary", () => {
   it("updates application theme and custom palette without remounting the widget", async () => {
     const widget = (theme: "Light mode" | "Dark mode", background: string) => (
-      <CommaUiThemeProvider theme={theme}>
+      <TildeUiThemeProvider theme={theme}>
         <div style={{ "--color-bg-primary": background } as React.CSSProperties}>
           <DynamicUiWidget part={part} live groupId="group" workspaceId="workspace" />
         </div>
-      </CommaUiThemeProvider>
+      </TildeUiThemeProvider>
     );
     const { container, rerender } = render(widget("Light mode", "#f7eee2"));
     await waitFor(() => expect(container.querySelector("iframe")).not.toBeNull());
@@ -331,7 +331,7 @@ describe("DynamicUiWidget host boundary", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add to/i }));
     expect(draft).toHaveBeenCalledOnce();
     expect(draft).toHaveBeenCalledWith(
-      expect.stringContaining("comma:task/task-one"),
+      expect.stringContaining("tilde:task/task-one"),
       "message-one"
     );
     expect(screen.queryByRole("button", { name: /Add to/i })).toBeNull();
@@ -364,7 +364,7 @@ describe("DynamicUiWidget host boundary", () => {
       expect(screen.getAllByTestId("dynamic-ui-widget")).toHaveLength(2)
     );
     const row = view.container.querySelector("article")!;
-    const body = row.querySelector(".comma-chat-assistant-response-body");
+    const body = row.querySelector(".tilde-chat-assistant-response-body");
     expect(row).toHaveAttribute("data-widget", "true");
     expect(body).toHaveAttribute("data-widget", "true");
     view.rerender(reply([text, part]));
@@ -878,7 +878,7 @@ describe("DynamicUiWidget host boundary", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: window,
-          data: { type: "comma-ui:ready" },
+          data: { type: "tilde-ui:ready" },
         })
       )
     );
@@ -950,7 +950,7 @@ it("opens the host link menu at the frame's viewport position for safe links", a
 });
 
 it("previews a hovered widget link over its box and closes when the pointer leaves", async () => {
-  const href = "https://github.com/AFK-surf/Comma/pull/2427";
+  const href = "https://github.com/AFK-surf/Tilde/pull/2427";
   // The core has no preview of the link: the card is the generic one.
   const asked: Record<string, unknown>[] = [];
   const core = createScriptedCore({
@@ -1005,7 +1005,7 @@ it("previews a hovered widget link over its box and closes when the pointer leav
   const card = await screen.findByRole("tooltip");
   expect(card).toHaveTextContent("支付回跳后刷新");
   await waitFor(() =>
-    expect(card).toHaveTextContent("GitHub · github.com/AFK-surf/Comma/pull/2427")
+    expect(card).toHaveTextContent("GitHub · github.com/AFK-surf/Tilde/pull/2427")
   );
   expect(asked).toEqual([
     { topic: "linkPreview", workspace: "workspace", href, source: "" },

@@ -8,7 +8,7 @@ import "react-aria/private/interactions/useFocusVisible";
 import { act, cleanup } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterAll, afterEach, beforeEach, vi } from "vitest";
-import { baseLocale, initializeCommaI18n } from "@comma/i18n";
+import { baseLocale, initializeTildeI18n } from "@tilde/i18n";
 import { stopTimersOfEndedTests } from "./ended-test-timers";
 import { stepUserEventOnTestClock } from "./user-event-clock";
 
@@ -193,9 +193,9 @@ if (typeof Range !== "undefined") {
  */
 const jsdomCustomPropertyFloor = document.createElement("style");
 jsdomCustomPropertyFloor.textContent = `:root {
-  --comma-overlay-safe-top: 0px;
-  --comma-chat-user-bubble-collapsed-block-size: none;
-  --comma-chat-thread-top-inset: none;
+  --tilde-overlay-safe-top: 0px;
+  --tilde-chat-user-bubble-collapsed-block-size: none;
+  --tilde-chat-thread-top-inset: none;
 }`;
 document.head.append(jsdomCustomPropertyFloor);
 
@@ -206,7 +206,7 @@ document.head.append(jsdomCustomPropertyFloor);
 // without what an earlier file's user-event added (its clipboard stub, which
 // user-event removes only after the first file).
 type FirstPage = { url: string; navigator: Set<PropertyKey> };
-const firstPageKey = Symbol.for("comma.test.firstPage");
+const firstPageKey = Symbol.for("tilde.test.firstPage");
 const pageScope = globalThis as { [firstPageKey]?: FirstPage };
 const firstPage = (pageScope[firstPageKey] ??= {
   url: window.location.href,
@@ -265,8 +265,8 @@ afterEach(() => {
   globalThis.sessionStorage.clear();
   // Paraglide keeps the active locale in module state, which the next test
   // shares; a test that switched to another language must not leave it.
-  initializeCommaI18n([baseLocale], { documentLanguage: false });
-  Reflect.deleteProperty(globalThis, "commaNative");
+  initializeTildeI18n([baseLocale], { documentLanguage: false });
+  Reflect.deleteProperty(globalThis, "tildeNative");
   // A page load starts at its address.
   window.history.replaceState(null, "", startUrl);
   const root = document.documentElement;

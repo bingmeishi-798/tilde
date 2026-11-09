@@ -1,8 +1,8 @@
 import { useLayoutEffect, type RefObject } from "react";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import { findTextHighlights } from "./searchText";
 
-export const TASK_PREVIEW_SEARCH_HIGHLIGHT = "comma-task-preview-search-match";
+export const TASK_PREVIEW_SEARCH_HIGHLIGHT = "tilde-task-preview-search-match";
 export const TASK_PREVIEW_SEARCH_HIGHLIGHT_OVERLAY =
   "task-preview-search-highlight-overlay";
 export const TASK_PREVIEW_SEARCH_HIGHLIGHT_RECT = "task-preview-search-highlight-rect";
@@ -195,7 +195,7 @@ function paintFallbackOverlay(
       if (right <= left || bottom <= top) continue;
 
       const marker = root.ownerDocument.createElement("span");
-      marker.className = "comma-task-preview-search-highlight-rect";
+      marker.className = "tilde-task-preview-search-highlight-rect";
       marker.dataset.slot = TASK_PREVIEW_SEARCH_HIGHLIGHT_RECT;
       marker.style.left = `${left - rootBounds.left}px`;
       marker.style.top = `${top - rootBounds.top}px`;
@@ -260,7 +260,7 @@ function shouldSkipElement(element: HTMLElement) {
     element.hidden ||
     element.getAttribute("aria-hidden") === "true" ||
     element.classList.contains("hidden") ||
-    element.classList.contains("comma-chat-assistant-source-label")
+    element.classList.contains("tilde-chat-assistant-source-label")
   );
 }
 

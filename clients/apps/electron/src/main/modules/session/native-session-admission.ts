@@ -4,8 +4,8 @@ import {
   sessionProductLease,
   sessionProductLeaseSchema,
   type SessionProductLease,
-} from "@comma/session-contract";
-import type { NativeCommandContract } from "@comma/native-bridge";
+} from "@tilde/session-contract";
+import type { NativeCommandContract } from "@tilde/native-bridge";
 import { NativeSessionAdmissionError } from "../ipc";
 import {
   MainCredentialGate,

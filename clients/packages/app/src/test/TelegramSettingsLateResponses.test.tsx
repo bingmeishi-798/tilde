@@ -1,8 +1,8 @@
-import type { TelegramIntegration, TelegramValue } from "@comma/core/contract";
-import { flush } from "@comma/test-utils/fake-clock";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, within } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { TelegramIntegration, TelegramValue } from "@tilde/core/contract";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen, within } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSettings } from "./settingsHarness";
@@ -33,8 +33,8 @@ afterEach(() => {
 });
 
 const integration = (linked: boolean): TelegramIntegration => ({
-  bot_url: "https://t.me/CommaTestBot",
-  bot_username: "CommaTestBot",
+  bot_url: "https://t.me/TildeTestBot",
+  bot_username: "TildeTestBot",
   configured: true,
   link: linked
     ? {

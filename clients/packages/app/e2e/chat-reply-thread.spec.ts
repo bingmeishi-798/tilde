@@ -12,8 +12,8 @@ test("replying to a message gathers its thread and sends into it", async ({
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "reply@comma.local",
-      token: "comma_sess_reply_thread",
+      email: "reply@tilde.local",
+      token: "tilde_sess_reply_thread",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });

@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
-import { motionDistance, motionDuration, motionEasing } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
+import { motionDistance, motionDuration, motionEasing } from "@tilde/ui/tokens";
 import {
   useCallback,
   useEffect,
@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ChatAssistantDraft, ChatMessage } from "@comma/core/chat";
+import type { ChatAssistantDraft, ChatMessage } from "@tilde/core/chat";
 import { MessageRow } from "../rows/MessageRow";
 import {
   messageRelationships,
@@ -61,8 +61,8 @@ export function ReplyThreadOverlay({ selection, ...props }: ReplyThreadOverlayPr
   );
 }
 
-const TRANSCRIPT_COLUMN = ".comma-chat-scroll-viewport .comma-chat-column";
-const OVERLAY_VIEWPORT = ".comma-chat-reply-thread-viewport";
+const TRANSCRIPT_COLUMN = ".tilde-chat-scroll-viewport .tilde-chat-column";
+const OVERLAY_VIEWPORT = ".tilde-chat-reply-thread-viewport";
 
 function ReplyThreadLayer({
   assistantDraft,
@@ -77,7 +77,7 @@ function ReplyThreadLayer({
   onClosed: () => void;
   rootId: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const layerRef = useRef<HTMLElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const { draftId, thread } = useMemo(() => {
@@ -129,7 +129,7 @@ function ReplyThreadLayer({
   useLayoutEffect(() => {
     const layer = layerRef.current;
     const transcript = layer?.parentElement?.querySelector<HTMLElement>(
-      ".comma-chat-scroll-viewport"
+      ".tilde-chat-scroll-viewport"
     );
     if (!transcript) return;
     transcript.inert = true;
@@ -272,19 +272,19 @@ function ReplyThreadLayer({
   return (
     <section
       aria-label={messagesApi.chat_reply_thread()}
-      className="comma-chat-reply-thread"
+      className="tilde-chat-reply-thread"
       data-state={closing ? "closing" : "open"}
       data-testid="chat-reply-thread"
       ref={layerRef}
     >
       <ScrollArea
         className="min-h-0 flex-1"
-        contentClassName="comma-chat-reply-thread-content"
+        contentClassName="tilde-chat-reply-thread-content"
         edgeEffect="mask"
-        viewportClassName="comma-chat-reply-thread-viewport"
+        viewportClassName="tilde-chat-reply-thread-viewport"
       >
         <div
-          className="comma-chat-column comma-chat-reply-thread-column"
+          className="tilde-chat-column tilde-chat-reply-thread-column"
           ref={columnRef}
         >
           {/* Gathered together the messages are visibly one thread: no connectors. */}

@@ -29,7 +29,7 @@ function getHighlightWorker() {
 
   try {
     const worker = new Worker(new URL("./shikiHighlight.worker.ts", import.meta.url), {
-      name: "comma-shiki-highlight",
+      name: "tilde-shiki-highlight",
       type: "module",
     });
     worker.addEventListener("message", (event: MessageEvent<HighlightResponse>) => {

@@ -425,7 +425,7 @@ defmodule ProactivePrototype do
           decision: "synthetic typed-decision HTTP, real Decide facade",
           reply: "scripted LLM, real authorized message write",
           product_target:
-            "isolated Salix Router conversation; Comma account binding is not exercised"
+            "isolated Salix Router conversation; Tilde account binding is not exercised"
         }
       }
     end

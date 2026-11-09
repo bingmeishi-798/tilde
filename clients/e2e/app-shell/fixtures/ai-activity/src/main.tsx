@@ -4,16 +4,16 @@ import {
   AiActivity,
   AiWorkerActivity,
   type AiActivityEvent,
-} from "@comma/ui/components/ai-activity";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+} from "@tilde/ui/components/ai-activity";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ParticipantStatusSlot } from "../../../../../packages/app/src/components/chat/thread/activity/ActivityLine";
-import type { ChatParticipantStatus } from "@comma/core/chat";
+import type { ChatParticipantStatus } from "@tilde/core/chat";
 import { fixtureSearch } from "../../../support/search";
 
 if (new URLSearchParams(fixtureSearch()).has("manualReducedMotion")) {
-  document.documentElement.setAttribute("data-comma-reduced-motion", "true");
+  document.documentElement.setAttribute("data-tilde-reduced-motion", "true");
 }
 
 type MainProcessStepStage =

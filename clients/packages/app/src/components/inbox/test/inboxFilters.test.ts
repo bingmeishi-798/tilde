@@ -1,4 +1,4 @@
-import type { ProductInboxItem } from "@comma/core-client";
+import type { ProductInboxItem } from "@tilde/core-client";
 import { describe, expect, it } from "vitest";
 import {
   applyInboxFilters,
@@ -135,10 +135,10 @@ describe("inboxFilters", () => {
     const slackChat = item({ origin: "slack" });
     const slackDone = { ...doneTask, origin: "slack" };
     const slackRunning = { ...runningTask, origin: "slack" };
-    const commaRunning = { ...runningTask, id: "w1:comma", origin: "comma" };
+    const tildeRunning = { ...runningTask, id: "w1:tilde", origin: "tilde" };
 
     expect(
-      applyInboxFilters([slackChat, slackDone, slackRunning, commaRunning], {
+      applyInboxFilters([slackChat, slackDone, slackRunning, tildeRunning], {
         platforms: new Set(["slack"]),
         statuses: new Set(["in_progress"]),
       })
@@ -147,16 +147,16 @@ describe("inboxFilters", () => {
 
   it("supports multiple selected platforms and an explicitly empty selection", () => {
     const slack = item({ origin: "slack" });
-    const comma = item({ id: "w1:comma", origin: "comma" });
+    const tilde = item({ id: "w1:tilde", origin: "tilde" });
     const telegram = item({ id: "w1:telegram", origin: "telegram" });
-    const mixedItems = [slack, comma, telegram, chat];
+    const mixedItems = [slack, tilde, telegram, chat];
 
     expect(
       applyInboxFilters(mixedItems, {
         ...unfilteredInbox(),
-        platforms: new Set(["slack", "comma"]),
+        platforms: new Set(["slack", "tilde"]),
       })
-    ).toEqual([slack, comma]);
+    ).toEqual([slack, tilde]);
     const empty = { ...unfilteredInbox(), platforms: new Set<string>() };
     expect(isInboxFiltered(empty)).toBe(true);
     expect(applyInboxFilters(mixedItems, empty)).toEqual([]);
@@ -179,14 +179,14 @@ describe("inboxFilters", () => {
       countInboxItemsByPlatform([
         item({ origin: "slack" }),
         { ...doneTask, origin: "slack" },
-        { ...runningTask, origin: "comma" },
+        { ...runningTask, origin: "tilde" },
         item({ id: "w1:future", origin: "future-provider" }),
         chat,
       ])
     ).toEqual(
       new Map([
         ["slack", 2],
-        ["comma", 1],
+        ["tilde", 1],
         ["unspecified", 2],
       ])
     );

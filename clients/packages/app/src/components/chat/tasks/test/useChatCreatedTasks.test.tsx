@@ -1,8 +1,8 @@
-import type { ProductInboxListResult, TaskSummary } from "@comma/core-client";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
+import type { ProductInboxListResult, TaskSummary } from "@tilde/core-client";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
 import { afterEach, expect, it } from "vitest";
-import { messageReading, type ChatMessage } from "@comma/core/chat";
+import { messageReading, type ChatMessage } from "@tilde/core/chat";
 import {
   focusTurnKey,
   selectActivityFocusTarget,

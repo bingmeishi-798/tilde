@@ -1,14 +1,14 @@
-# Comma systems deployment guide
+# Tilde systems deployment guide
 
 Cluster updates follow the [rollout policy](../docs/release-operations.md#rollout-policy-and-human-shutdown-approval).
 Temporary service failures are acceptable during rolling updates. Full recovery must meet the documented convergence budgets.
 
-The platform ships as one `mix release comma` in one Docker image, built from [`Dockerfile`](Dockerfile).
+The platform ships as one `mix release tilde` in one Docker image, built from [`Dockerfile`](Dockerfile).
 Each pod runs the subsystems it selects.
 
 ## Self-hosted Compose
 
-The root `compose.yaml` starts Comma Web, Comma Admin, Comma Product, Salix, PostgreSQL, Redis, MinIO, ClickHouse, and a local SMTP inbox.
+The root `compose.yaml` starts Tilde Web, Tilde Admin, Tilde Product, Salix, PostgreSQL, Redis, MinIO, ClickHouse, and a local SMTP inbox.
 It builds the server's `runtime` target. It does not need the private meeting runtime source or the hosted release infrastructure.
 MinIO and its bucket client build from fixed upstream GitHub releases in `selfhost/Storage.Dockerfile`.
 The first build downloads public toolchains and dependencies. Allow enough disk space for build layers.
@@ -26,7 +26,7 @@ The first build downloads public toolchains and dependencies. Allow enough disk 
 Without an instance model key, configure your own provider account and model in Settings before chat.
 Provider calls use your account and can incur provider charges.
 Each new self-hosted Workspace gets the unlimited-metered entitlement.
-Comma records usage without Stripe or Comma credit purchases. Authorization and interaction budgets still apply.
+Tilde records usage without Stripe or Tilde credit purchases. Authorization and interaction budgets still apply.
 
 The `configure` service creates secrets once in the `config` volume.
 Later starts keep those secrets and regenerate runtime configuration from `.env`.
@@ -40,42 +40,42 @@ The optional test override supplies a deterministic local model and an explicit 
 Use a separate Compose project and free local ports. Never load this override into a real instance.
 
 ```sh
-docker compose -p comma-smoke -f compose.yaml -f selfhost/compose.test.yaml up -d --build
+docker compose -p tilde-smoke -f compose.yaml -f selfhost/compose.test.yaml up -d --build
 pnpm --dir clients exec playwright test --config packages/app/e2e/selfhost.playwright.config.ts
-docker compose -p comma-smoke -f compose.yaml -f selfhost/compose.test.yaml down
+docker compose -p tilde-smoke -f compose.yaml -f selfhost/compose.test.yaml down
 python3 -m unittest discover -s selfhost
 ```
 
 ### Public access
 
 Use your existing HTTPS reverse proxy for a public installation.
-Web, Admin, and the Comma Product API must use different origins on the same schemeful site: HTTPS on one registrable domain. For example:
+Web, Admin, and the Tilde Product API must use different origins on the same schemeful site: HTTPS on one registrable domain. For example:
 
 ```dotenv
-COMMA_PUBLIC_URL=https://app.example.com
-COMMA_ADMIN_URL=https://admin.example.com
-COMMA_API_URL=https://api.example.com
-COMMA_SALIX_URL=https://salix.example.com
+TILDE_PUBLIC_URL=https://app.example.com
+TILDE_ADMIN_URL=https://admin.example.com
+TILDE_API_URL=https://api.example.com
+TILDE_SALIX_URL=https://salix.example.com
 ```
 
-Proxy Web to port 8080, Admin to port 8082, the Comma Product API to port 8081, and Salix to port 4000.
+Proxy Web to port 8080, Admin to port 8082, the Tilde Product API to port 8081, and Salix to port 4000.
 The session cookie uses `SameSite=Lax`. Credentialed browser fetches need Web, Admin, and the Product API on the same site.
 Cross-site combinations such as `app.example.com`, `api.example.net`, and `admin.example.org` are not supported. CORS configuration does not remove this restriction.
 The configuration generator checks origin syntax and HTTPS. It does not check the public suffix list or the same-site relationship.
 For loopback access, use the same hostname in all browser and API URLs. Do not mix `localhost` with `127.0.0.1`.
 
 The Admin client is at `http://localhost:8082`.
-The configured owner email gets Admin access. The hosted `comma.surf` domain rule does not apply to self-hosted instances.
+The configured owner email gets Admin access. The hosted-domain rule does not apply to self-hosted instances.
 Explicit Admin allow and deny decisions keep precedence.
 
-Set `COMMA_OWNER_EMAIL` to create your first account. Public registration is off unless `COMMA_ALLOW_SIGNUP=true`.
+Set `TILDE_OWNER_EMAIL` to create your first account. Public registration is off unless `TILDE_ALLOW_SIGNUP=true`.
 Existing accounts can still sign in. Local loopback installations allow registration for evaluation.
 
 Keep the default loopback port bindings when the proxy runs on the same host.
 Preserve Host, Origin, cookies, WebSocket upgrades, and streaming responses.
 Disable proxy buffering for event streams. Do not expose database or BEAM ports.
-Set `COMMA_SMTP_HOST`, port, sender, username, and password for your mail provider.
-Use `COMMA_SMTP_TLS=always` for STARTTLS, or `COMMA_SMTP_SSL=true` for implicit TLS.
+Set `TILDE_SMTP_HOST`, port, sender, username, and password for your mail provider.
+Use `TILDE_SMTP_TLS=always` for STARTTLS, or `TILDE_SMTP_SSL=true` for implicit TLS.
 TLS verifies the relay certificate and hostname. Plaintext SMTP is an explicit option for a trusted internal relay.
 The configuration generator refuses remote HTTP origins and a public deployment with the local Mailpit relay.
 
@@ -87,7 +87,7 @@ docker compose up -d --build
 ```
 
 `down` keeps named volumes. Never add `-v` unless you intend to delete the instance.
-The Web build reads `COMMA_API_URL`. Rebuild it after a domain change.
+The Web build reads `TILDE_API_URL`. Rebuild it after a domain change.
 The served `/source.tar.gz` contains the source for that Web image build.
 Keep that download available when you serve modified versions.
 
@@ -99,7 +99,9 @@ To run commands on your own machine, enroll its Connector through the device set
 Cloud VMs are off by default for new self-hosted Workspaces. New Group cloud compute needs Cloudflare configuration.
 Meetings and Agent VMM host provisioning need their separately distributed runtimes.
 The default stack does not build the private `meetnative` source or bundle an ARM-only VMM image.
-This separation does not make those external runtimes open-source components of Comma.
+Live dictation uses the public `tilde_sherpa_asr` provider and the local sherpa-onnx streaming service.
+The first `asr` start downloads the bilingual Chinese/English model to the `asr-cache` volume.
+This separation does not make those external runtimes open-source components of Tilde.
 
 ### Upgrade and recovery
 
@@ -108,7 +110,7 @@ This separation does not make those external runtimes open-source components of 
 3. Keep the backup and its source revision together.
 4. Check out the next release.
 5. Run `docker compose up -d --build`.
-6. Check `docker compose ps` and `docker compose logs migrate comma`.
+6. Check `docker compose ps` and `docker compose logs migrate tilde`.
 7. Verify login, saved conversations, a model reply, and your device connections.
 
 The initializer is offline and idempotent. Do not run it against a serving hosted cluster.
@@ -119,10 +121,10 @@ Test recovery in an isolated Compose project before you rely on a backup.
 
 ## Subsystem selection
 
-`COMMA_SUBSYSTEMS` is a comma-separated list of subsystem names. Unset means every subsystem in the build.
+`TILDE_SUBSYSTEMS` is a comma-separated list of subsystem names. Unset means every subsystem in the build.
 
 ```sh
-COMMA_SUBSYSTEMS=salix bin/comma start
+TILDE_SUBSYSTEMS=salix bin/tilde start
 ```
 
 A node needs only the configuration of its selected subsystems. An unknown name fails at boot.
@@ -188,39 +190,39 @@ Required in prod:
 | `salix_dashboard.secret_key_base`                        | Phoenix session signing secret for `/dash`                                       |
 | `salix.database.url`                                     | Salix-owned PostgreSQL connection, required when `salix` is enabled              |
 | `billing.database.url`                                   | Billing-owned PostgreSQL connection, required by every billing-capable subsystem |
-| `comma.database.url`                                     | Comma-owned PostgreSQL connection, required when `comma_product` is enabled      |
+| `tilde.database.url`                                     | Tilde-owned PostgreSQL connection, required when `tilde_product` is enabled      |
 | `bridge_for_teams.database.url`                          | BFT-owned PostgreSQL connection, required when `bridge_for_teams` is enabled     |
 
-Optional Comma-to-Synchronicity provisioning uses one fail-closed section:
+Optional Tilde-to-Synchronicity provisioning uses one fail-closed section:
 
 | Config path                               | Meaning                                                                                              |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `comma.synchronicity.base_url`            | Synchronicity control-plane HTTPS origin. Literal loopback HTTP is allowed for local development.    |
-| `comma.synchronicity.provisioning_secret` | Shared bearer secret, at least 32 bytes. It must match Synchronicity's `CP_COMMA_PROVISIONING_SECRET`. |
+| `tilde.synchronicity.base_url`            | Synchronicity control-plane HTTPS origin. Literal loopback HTTP is allowed for local development.    |
+| `tilde.synchronicity.provisioning_secret` | Shared bearer secret, at least 32 bytes. It must match Synchronicity's `CP_TILDE_PROVISIONING_SECRET`. |
 
-Omit the whole `comma.synchronicity` object to disable provisioning.
+Omit the whole `tilde.synchronicity` object to disable provisioning.
 If the object is present, both fields are required. Unknown fields, malformed origins, or short secrets refuse boot.
 There are no `SYNC_*` environment fallbacks.
 
-Before Comma starts convergence, configure the Synchronicity control plane:
+Before Tilde starts convergence, configure the Synchronicity control plane:
 
-1. Set `CP_COMMA_PROVISIONING_ENABLED=true`.
-2. Set the same `CP_COMMA_PROVISIONING_SECRET`.
-3. Set `CP_COMMA_OIDC_PROVIDER_ID` to the shared Comma OIDC provider.
-4. Register that provider's confidential client in Comma Admin with Synchronicity's exact `/auth/callback/oidc` redirect URI.
+1. Set `CP_TILDE_PROVISIONING_ENABLED=true`.
+2. Set the same `CP_TILDE_PROVISIONING_SECRET`.
+3. Set `CP_TILDE_OIDC_PROVIDER_ID` to the shared Tilde OIDC provider.
+4. Register that provider's confidential client in Tilde Admin with Synchronicity's exact `/auth/callback/oidc` redirect URI.
 5. Copy its one-time secret into the Synchronicity OIDC provider configuration.
 
-The production OTP release does not ship Mix. Provision one Workspace or a bounded batch through the running Comma node:
+The production OTP release does not ship Mix. Provision one Workspace or a bounded batch through the running Tilde node:
 
 ```sh
-kubectl --context "$COMMA_KUBE_CONTEXT" -n comma exec pod/comma-0 -c comma -- \
-  bin/comma rpc 'Comma.Release.provision_synchronicity("wsp_...")'
+kubectl --context "$TILDE_KUBE_CONTEXT" -n tilde exec pod/tilde-0 -c tilde -- \
+  bin/tilde rpc 'Tilde.Release.provision_synchronicity("wsp_...")'
 
-kubectl --context "$COMMA_KUBE_CONTEXT" -n comma exec pod/comma-0 -c comma -- \
-  bin/comma rpc 'Comma.Release.provision_synchronicity(all_missing: true, limit: 100)'
+kubectl --context "$TILDE_KUBE_CONTEXT" -n tilde exec pod/tilde-0 -c tilde -- \
+  bin/tilde rpc 'Tilde.Release.provision_synchronicity(all_missing: true, limit: 100)'
 ```
 
-Resolve and verify `$COMMA_KUBE_CONTEXT` before either command. Select a ready `comma` Pod if `comma-0` is unavailable.
+Resolve and verify `$TILDE_KUBE_CONTEXT` before either command. Select a ready `tilde` Pod if `tilde-0` is unavailable.
 The batch processes Workspace ids in ascending order and saves each success at once.
 After a partial failure it raises, so the command exits nonzero. A new run skips rows that have both Synchronicity ids.
 There is no argument-free bulk mode.
@@ -230,8 +232,8 @@ It forces file browsing and cloud hosting on through the Synchronicity provision
 Release the matching Synchronicity behavior before you run it.
 
 ```sh
-kubectl --context "$COMMA_KUBE_CONTEXT" -n comma exec pod/comma-0 -c comma -- \
-  bin/comma rpc 'Comma.Release.provision_synchronicity(refresh_all: true, limit: 100)'
+kubectl --context "$TILDE_KUBE_CONTEXT" -n tilde exec pod/tilde-0 -c tilde -- \
+  bin/tilde rpc 'Tilde.Release.provision_synchronicity(refresh_all: true, limit: 100)'
 ```
 
 For the next page, add `after_id: "wsp_..."` with the returned `last_workspace_id`. Continue until `processed` is zero.
@@ -241,12 +243,12 @@ Use `all_missing` or `refresh_all`, not both.
 
 Convergence also mints one `member` org key per Workspace with the same secret.
 It stores the key as the Workspace group's Drive binding in Salix, so the agent can read and write the Workspace Drive at `/drive` ([`docs/tools-integrations.md`](../docs/tools-integrations.md)).
-The binding shows on the Salix dashboard group page (Drive tab), marked `comma`.
+The binding shows on the Salix dashboard group page (Drive tab), marked `tilde`.
 To replace one Workspace's key, for example after a suspected leak:
 
 ```sh
-kubectl --context "$COMMA_KUBE_CONTEXT" -n comma exec pod/comma-0 -c comma -- \
-  bin/comma rpc 'Comma.Synchronicity.rotate_agent_key("wsp_...")'
+kubectl --context "$TILDE_KUBE_CONTEXT" -n tilde exec pod/tilde-0 -c tilde -- \
+  bin/tilde rpc 'Tilde.Synchronicity.rotate_agent_key("wsp_...")'
 ```
 
 - `{:ok, :minted}`: the new key is stored and the old key is revoked.
@@ -254,14 +256,14 @@ kubectl --context "$COMMA_KUBE_CONTEXT" -n comma exec pod/comma-0 -c comma -- \
   Treat the listed keys as still valid. Run the command again, or wait for the next convergence, until it returns `{:ok, ...}`.
   The pending ids also show on the Drive tab. To end it by hand, revoke the listed key in the Synchronicity dashboard. The next retry reads `not-found` and clears it.
 - `{:ok, :manual}`: an operator saved or disabled the binding on the Drive tab. Convergence and rotation change nothing, including pending revocations.
-  Revoke the keys that the Drive tab still lists in the Synchronicity dashboard yourself. Comma no longer retries them.
+  Revoke the keys that the Drive tab still lists in the Synchronicity dashboard yourself. Tilde no longer retries them.
 
-The control plane must have the `api-keys` internal routes (`AFK-surf/synchronicity#146`).
+The control plane must have the `api-keys` internal routes.
 An older control plane returns 404, and the Workspace fails convergence as `synchronicity_invalid`.
 
 ### Drive for other deployments (Salix dashboard)
 
-A deployment without Comma Workspace provisioning (BridgeForTeams) configures Drive by hand in the Salix dashboard:
+A deployment without Tilde Workspace provisioning (BridgeForTeams) configures Drive by hand in the Salix dashboard:
 
 1. Under **Drive** (`/dash/drive`), set the control-plane origin as the platform default or per tenant.
 2. On each group page's **Drive** tab, set the Synchronicity org slug, network, space, and a `member` org API key minted in the Synchronicity dashboard (Settings, API keys).
@@ -285,9 +287,9 @@ A streamed response is bounded per read by `bulk_recv_ms`, so it can run past `b
 Watch `salix_store_inflight_oldest_age_seconds` against `budget_ms`.
 A sustained excess with falling `salix_operations_total` rates is the store-stall signature.
 
-Production also requires `REDIS_URL` (or the legacy alias `COMMA_REDIS_URL`) for distributed authentication and global rate limiting.
+Production also requires `REDIS_URL` (or the legacy alias `TILDE_REDIS_URL`) for distributed authentication and global rate limiting.
 There is no in-memory fallback when Redis is unavailable.
-Salix, Comma, Billing, and BFT have separate Repo and schema ownership, even when an environment maps their URLs to one Cloud SQL database.
+Salix, Tilde, Billing, and BFT have separate Repo and schema ownership, even when an environment maps their URLs to one Cloud SQL database.
 Do not infer or copy one URL from another at runtime.
 
 LLM provider configuration is per agent template only: `provider_config` with `protocol`, `base_url`, and `api_key` or `api_key_env`, plus the template's `model` and `max_tokens`.
@@ -314,7 +316,7 @@ Environment variables exist only for values that one shared JSON file cannot hol
 
 | Var                    | Meaning                                                           |
 | ---------------------- | ----------------------------------------------------------------- |
-| `COMMA_SUBSYSTEMS`     | per-pod subsystem selection                                       |
+| `TILDE_SUBSYSTEMS`     | per-pod subsystem selection                                       |
 | `SALIX_ADVERTISE_HOST` | k8s pod IP override for transfer URLs                             |
 | `RELEASE_COOKIE`       | BEAM cookie. Set it explicitly and keep it identical across the cluster |
 | `RELEASE_NODE`         | use `salix@<pod-ip>` with longnames in k8s                        |
@@ -339,7 +341,7 @@ Use a StatefulSet or Deployment (durable state is in PostgreSQL and object stora
 
 ```yaml
 env:
-  - name: COMMA_SUBSYSTEMS
+  - name: TILDE_SUBSYSTEMS
     value: salix # subsystems this pod runs (unset = all)
   - name: SALIX_ADVERTISE_HOST
     valueFrom: { fieldRef: { fieldPath: status.podIP } }
@@ -353,7 +355,7 @@ lifecycle:
   preStop:
     exec:
       command:
-        ["/bin/sh", "-c", "bin/comma rpc 'Comma.PodLifecycle.pre_stop([])' || true"]
+        ["/bin/sh", "-c", "bin/tilde rpc 'Tilde.PodLifecycle.pre_stop([])' || true"]
 terminationGracePeriodSeconds: 90
 startupProbe:
   httpGet: { path: /live, port: 4000 }
@@ -363,11 +365,11 @@ readinessProbe:
   httpGet: { path: /ready, port: 4000 }
 ```
 
-**Lifecycle and drain:** `Comma.PodLifecycle` owns the Pod-local contract for all enabled surfaces.
+**Lifecycle and drain:** `Tilde.PodLifecycle` owns the Pod-local contract for all enabled surfaces.
 `/live` proves only that the BEAM is alive. `/ready` has no side effects and checks local state only.
 Provider, Redis, S3, and remote-node failures do not take Pods out of readiness.
 
-The preStop hook withdraws readiness, drains this Pod's Comma Oban jobs, and then drains Salix actors.
+The preStop hook withdraws readiness, drains this Pod's Tilde Oban jobs, and then drains Salix actors.
 The Salix stage releases agent leases, hands work to the ring owner, and stops only this Pod's Cloudflare attachments.
 A rolling update does not destroy VMs. Recovery reconnects them from durable records.
 The hosted chart runs Cloud SQL Proxy as an `initContainers` sidecar with `restartPolicy: Always`, so it keeps running through preStop and shutdown.
@@ -379,7 +381,7 @@ Paused agents are S3 objects and use no compute.
 
 ### spinfoam (Background Loops and scripts)
 
-Salix pods run one [spinfoam](https://github.com/AFK-surf/spinfoam) child process per node for Agent background Loops and one-shot `script.run` programs.
+Salix pods run one spinfoam child process per node for Agent background Loops and one-shot `script.run` programs.
 See [`docs/salix/tasks-background-execution.md`](../docs/salix/tasks-background-execution.md), "Background loops" and "Scripts".
 The image downloads the release pinned in `systems/native/spinfoam/SPINFOAM_VERSION` and verifies it against the pinned `SHA256SUMS`.
 spinfoam's embedded compiler builds the agent-written C to eBPF and runs it in spinfoam's own VM.
@@ -388,7 +390,7 @@ At runtime the binary needs no host toolchain, sandbox, user namespaces, or priv
 When you enable or change the embedded compiler, confirm on staging before rollout:
 
 ```sh
-bin/comma rpc 'IO.inspect(SalixAgent.Loops.Host.status())'
+bin/tilde rpc 'IO.inspect(SalixAgent.Loops.Host.status())'
 ```
 
 The result must show `compiler.available: true` and `embedded: true`.
@@ -400,8 +402,8 @@ All objects share one execution thread. A busy script or build slows the node's 
 
 ### Single-VM deployment
 
-Use the [self-hosted Compose entry point](#self-hosted-compose) for the full Comma product.
-The Salix subsystem alone does not serve Comma login or the Web client.
+Use the [self-hosted Compose entry point](#self-hosted-compose) for the full Tilde product.
+The Salix subsystem alone does not serve Tilde login or the Web client.
 
 ### Operations
 
@@ -460,7 +462,7 @@ Coding and sandbox Tasks run on L4ES ([compute and devices](../docs/compute-devi
 
 See [`.github/CI.md`](../.github/CI.md).
 `.github/workflows/systems-docker.yml` copies each private input in `private/sources.lock.json` to `private/<name>` before the build.
-Builds without these inputs, including self-hosted builds, have no live ASR provider.
+Builds without these inputs still have live dictation through `tilde_sherpa_asr` and the local sherpa-onnx service.
 
 ## Cloudflare Group VM archives
 
@@ -486,6 +488,6 @@ Set `cloud_vm_archives.r2` in the environment config with the endpoint, bucket, 
 Old Connector images export to Salix S3 until their image updates. Old Salix S3 generations stay readable until a later archive replaces them.
 Restore uses a complete Salix S3 copy of the same generation if R2 cannot serve it.
 
-After Comma Deployment publishes the mainline Comma release, its Gateway image job runs automatically.
+After Tilde Deployment publishes the mainline Tilde release, its Gateway image job runs automatically.
 The [Gateway release procedure](cloudflare/salix-vm-gateway/RELEASE.md) owns the release contract.
 Cloudflare Group disk loss has product-owner approval. Deployment-wide shutdown still needs the documented human approval.

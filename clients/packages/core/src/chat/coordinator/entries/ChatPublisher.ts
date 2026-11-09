@@ -3,7 +3,7 @@ import {
   type ChatCommandReceipt,
   type ChatRuntimeDraftsSnapshot,
   type ChatRuntimeSnapshot,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type { ChatCoordinatorOptions } from "../hostContract";
 import { projectEntry } from "../projection/entryProjection";
 import type { ChatEntry } from "./chatEntry";

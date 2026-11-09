@@ -3,7 +3,7 @@
 `systems_observability` is the single VM-local reporter, `/metrics` endpoint,
 OTel SDK, and trace propagation kernel. Metric semantics stay in
 `SystemsObservability.Telemetry`, `BridgeForTeams.Telemetry`,
-`CommaProduct.Telemetry`, `Salix.Telemetry`, and `BillingTelemetry`.
+`TildeProduct.Telemetry`, `Salix.Telemetry`, and `BillingTelemetry`.
 
 ## Metrics
 
@@ -30,11 +30,11 @@ sum by (surface) (rate(salix_operations_total[5m]))
 sum by (surface) (rate(salix_operations_total{outcome!="ok"}[5m]))
   / clamp_min(sum by (surface) (rate(salix_operations_total[5m])), 1e-9)
 histogram_quantile(0.95, sum by (le, surface) (rate(salix_operations_duration_seconds_bucket[5m])))
-sum by (queue) (rate(comma_product_backlog_retries_total[5m]))
+sum by (queue) (rate(tilde_product_backlog_retries_total[5m]))
 ```
 
 `workload` is the Kubernetes runtime. `component` is the executing subsystem.
-`surface` is the initiating product (`bft`, `comma`, `salix`), or the internal
+`surface` is the initiating product (`bft`, `tilde`, `salix`), or the internal
 delivery writer that names itself: `schedule`, `timer`, or `auto_title`.
 `system` is only the fallback for a caller that set no surface. Do not use it for
 scheduled or internal work. The set is closed (`Salix.Telemetry` for metrics,

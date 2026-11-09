@@ -49,7 +49,7 @@ const (
 	// scopeLocalFileRead restricts the connector to serving read_ref for the
 	// Electron-managed local attachment index. Every other remote method is
 	// refused locally. Credential-scoped connectors also enforce this on the
-	// Server; Comma-started connectors use their generation-fenced reported scope
+	// Server; Tilde-started connectors use their generation-fenced reported scope
 	// only as a trusted routing/readiness projection.
 	scopeLocalFileRead = "local_file_read"
 
@@ -467,9 +467,9 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) > 1 && os.Args[1] == "comma-client" {
-		if err := runCommaClientCLI(os.Args[2:]); err != nil {
-			fmt.Fprintf(os.Stderr, "comma: %v\n", err)
+	if len(os.Args) > 1 && os.Args[1] == "tilde-client" {
+		if err := runTildeClientCLI(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "tilde: %v\n", err)
 			os.Exit(1)
 		}
 		return
@@ -701,7 +701,7 @@ func parseFlags() config {
 	cfg.computeRuntimeTenantID = getenv("SALIX_COMPUTE_TENANT_ID", "")
 	cfg.computeRuntimeProjectID = getenv("SALIX_COMPUTE_PROJECT_ID", "")
 	intervalSec := flag.Int("system-info-interval", getenvInt("SALIX_CONNECTOR_SYSTEM_INFO_INTERVAL", 300), "seconds between periodic system-info reports (0 disables)")
-	flag.BoolVar(&cfg.deviceMode, "device", false, "Connect a Comma-managed device with read-only access by default")
+	flag.BoolVar(&cfg.deviceMode, "device", false, "Connect a Tilde-managed device with read-only access by default")
 	flag.Parse()
 	cfg.systemInfoInterval = time.Duration(*intervalSec) * time.Second
 	explicit := map[string]bool{}
@@ -1078,7 +1078,7 @@ func validRunNonce(nonce string) bool {
 
 func openParentLifeline(cfg config) (*os.File, error) {
 	if cfg.parentLifelinePipe == "" {
-		file := os.NewFile(uintptr(cfg.parentLifelineFD), "comma-parent-lifeline")
+		file := os.NewFile(uintptr(cfg.parentLifelineFD), "tilde-parent-lifeline")
 		if file == nil {
 			return nil, fmt.Errorf("open --parent-lifeline-fd %d", cfg.parentLifelineFD)
 		}
@@ -2586,7 +2586,7 @@ func skipRegenerableArchiveCache(path, sourcePath string, entry os.DirEntry) boo
 	if !entry.IsDir() {
 		return false
 	}
-	relative, found := strings.CutPrefix(path, connectorHome+".comma/workspaces/")
+	relative, found := strings.CutPrefix(path, connectorHome+".tilde/workspaces/")
 	if !found {
 		return false
 	}
@@ -3753,7 +3753,7 @@ func (c *connector) dispatchSession(ctx context.Context, session *connectionSess
 	}
 	// The scope gate must precede every method so a scoped connector can never
 	// execute commands, touch host files, or drive runtimes regardless of what
-	// the remote side asks for. This is authoritative for a Comma-started full
+	// the remote side asks for. This is authoritative for a Tilde-started full
 	// bearer; credential-scoped connectors additionally enforce it Server-side.
 	deviceRead := c.cfg.deviceMode && (method == "read" || method == "list" || method == "stat" || method == "read_stream")
 	if method != "read_ref" && !deviceRead {
@@ -5744,12 +5744,12 @@ func (c *connector) deviceSystemInfo() map[string]any {
 	info := systemInfo()
 	source := "connector"
 	switch c.cfg.runtimeNamespace {
-	case "@comma-dev":
-		source = "comma_dev"
-	case "@comma-staging":
-		source = "comma_staging"
-	case "@comma":
-		source = "comma"
+	case "@tilde-dev":
+		source = "tilde_dev"
+	case "@tilde-staging":
+		source = "tilde_staging"
+	case "@tilde":
+		source = "tilde"
 	}
 	info["client_source"] = source
 	return info

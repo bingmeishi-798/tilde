@@ -10,8 +10,8 @@ test("sent plain URLs open through chat navigation", async ({ page }, testInfo) 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "links@comma.local",
-      token: "comma_sess_text_links",
+      email: "links@tilde.local",
+      token: "tilde_sess_text_links",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
@@ -29,7 +29,7 @@ test("sent plain URLs open through chat navigation", async ({ page }, testInfo) 
     await expect(content.locator('[data-message-id="msg-user-smoke"]')).toBeVisible();
     const selected = await bubble.evaluate((node) => {
       const range = document.createRange();
-      range.selectNodeContents(node.querySelector(".comma-chat-user-bubble") ?? node);
+      range.selectNodeContents(node.querySelector(".tilde-chat-user-bubble") ?? node);
       const selection = window.getSelection()!;
       selection.removeAllRanges();
       selection.addRange(range);
@@ -49,11 +49,11 @@ test("sent plain URLs open through chat navigation", async ({ page }, testInfo) 
       browser.getByRole("link", { name: "Open in browser" })
     ).toHaveAttribute("href", "https://example.com/docs?q=1&b=2");
     // The page itself stays quiet; only the reader's own press offers the desktop app.
-    const prompt = page.getByRole("dialog", { name: "Get the Comma desktop app" });
+    const prompt = page.getByRole("dialog", { name: "Get the Tilde desktop app" });
     await expect(prompt).toHaveCount(0);
     await browser.getByRole("button", { name: "Download the desktop app" }).click();
     await expect(prompt).toContainText(
-      "The built-in browser needs the Comma desktop app."
+      "The built-in browser needs the Tilde desktop app."
     );
     await prompt.getByRole("button", { name: "Cancel" }).click();
     await expect(prompt).not.toBeVisible();

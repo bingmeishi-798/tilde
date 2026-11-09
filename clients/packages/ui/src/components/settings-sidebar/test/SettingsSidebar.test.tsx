@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { SettingsIcon } from "../../icons";
 import { SettingsSidebar } from "../SettingsSidebar";

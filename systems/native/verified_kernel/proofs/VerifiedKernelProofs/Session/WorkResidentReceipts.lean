@@ -45,8 +45,8 @@ theorem landed_captured_receipts_durable {framing : CodecFraming} {objects : Obj
       (.tuple [a "ok", etag, outcome]) after)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded])) :
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded])) :
     (CapturedRevision.mk owner session (.committed write.stamped etag)).ReceiptsDurable ⟨after, objects⟩ := by
   intro source present
   obtain ⟨stampedHistory, snapshot, bytes, journal, rest, persisted, encoded, stored⟩ := write.retained_origin history cas
@@ -66,8 +66,8 @@ def ResidentReceiptsDurable (world : ResidentWorld) : Prop :=
 theorem ResidentStep.receipts_durable {framing : CodecFraming} {versions : VersionBytes} {before after : ResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (valid : ResidentInvariant framing versions before) (durable : ResidentReceiptsDurable before)
     (step : ResidentStep versions before after) : ResidentReceiptsDurable after := by
   have carried : ∀ captured ∈ before.captured, captured.ReceiptsDurable after.store :=
@@ -117,8 +117,8 @@ theorem ResidentReachable.receipts_durable {framing : CodecFraming} {versions : 
     {world : ResidentWorld} {past : List ResidentWorld}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : ResidentReachable versions world past) : ResidentReceiptsDurable world := by
   induction execution with
   | initial => intro captured member; cases member
@@ -130,8 +130,8 @@ theorem resident_duplicate_receipt_confirmation {framing : CodecFraming} {versio
     {source entry born checkpoint saved confirmed args : Term} {observations : List Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (sourceValue : RoundQuery.atomFirst entry "source_message_id" = source)
     (admission : AdmissionTrace

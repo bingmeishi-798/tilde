@@ -25,7 +25,7 @@ Mac with `env.exec`.
 ## Web
 
 For comments, favorites, or account pages, open `https://www.bilibili.com` in
-the Comma in-app browser. The user logs in with the Bilibili app QR code.
+the Tilde in-app browser. The user logs in with the Bilibili app QR code.
 
 Keep a low request rate to avoid account risk control. Posting comments,
 likes, coins, and follows are public. Confirm them first. Download only content

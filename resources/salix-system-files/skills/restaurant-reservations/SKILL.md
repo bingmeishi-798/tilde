@@ -21,14 +21,14 @@ CLI can also search OpenTable and Tock availability, but it does not book them.
 
 ## Browser systems
 
-- OpenTable and Tock block datacenter browsers. Use the Comma in-app browser
+- OpenTable and Tock block datacenter browsers. Use the Tilde in-app browser
   on opentable.com or exploretock.com. The user signs in (OpenTable uses a
   phone or email code).
 - SevenRooms: cloud browser on the venue widget
   `https://www.sevenrooms.com/reservations/<venue>`. Guests need name, email,
   and phone; no account.
-- Yelp reservations and waitlists: Comma in-app browser on yelp.com.
-- Reserve with Google: Comma in-app browser on Google Maps with the user's
+- Yelp reservations and waitlists: Tilde in-app browser on yelp.com.
+- Reserve with Google: Tilde in-app browser on Google Maps with the user's
   Google login, or follow its Reserve link to the partner site.
 
 ## Safety

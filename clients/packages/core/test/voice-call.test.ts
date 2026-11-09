@@ -1,4 +1,4 @@
-import { CoreClient, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { VoiceCallValue } from "../src/contract.ts";
 import type { VoiceCallSocketEvent, VoiceCallSocketOp } from "../src/host.ts";
@@ -13,7 +13,7 @@ import {
 // The desktop's call to the Router: a key for the call, Main's socket opened with it, `calling` until Salix answers
 // `session.started`, then `connected` until the socket closes; the key is deleted when the call ends.
 
-const keys = "/v1/comma/workspaces/wsp_1/voice-api-keys";
+const keys = "/v1/tilde/workspaces/wsp_1/voice-api-keys";
 const created = {
   key_id: "gak_call",
   name: "Desktop call",
@@ -33,7 +33,7 @@ function setup() {
       listener = next;
     },
   };
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp_1", group_id: "grp_1", name: "Main" }],
   });
   host.api.on("POST", keys, () => json(201, created));
@@ -88,7 +88,7 @@ describe("a desktop call to the Router", () => {
       text: JSON.stringify({
         type: "session.start",
         audio_format: "pcm16_24k",
-        client: "comma-desktop/1",
+        client: "tilde-desktop/1",
       }),
     });
     t.socket({

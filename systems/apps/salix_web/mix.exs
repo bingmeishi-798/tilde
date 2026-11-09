@@ -38,7 +38,7 @@ defmodule SalixWeb.MixProject do
       {:salix_calendar, in_umbrella: true},
       {:salix_env, in_umbrella: true},
       {:salix_cluster, in_umbrella: true},
-      # Voice call core: Twilio and comma.voice.v1 carrier sockets live here.
+      # Voice call core: Twilio and tilde.voice.v1 carrier sockets live here.
       {:salix_voice, in_umbrella: true},
       {:salix_signal, in_umbrella: true},
       # Compile the sourced-context processor contract without making Salix

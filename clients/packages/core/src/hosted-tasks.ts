@@ -1,6 +1,6 @@
-// The Tasks Comma's server does not keep (a Task a station hosts, stations/conversation.ts): what a Task's list and
-// page change of one is made where it is kept, and its facts read from there. It has no Worker of Comma's.
-import type { CoreError, Topic } from "@comma/core-kernel";
+// The Tasks Tilde's server does not keep (a Task a station hosts, stations/conversation.ts): what a Task's list and
+// page change of one is made where it is kept, and its facts read from there. It has no Worker of Tilde's.
+import type { CoreError, Topic } from "@tilde/core-kernel";
 import type { Effect } from "effect";
 import type { Account } from "./account.ts";
 import type { TaskSummary } from "./contract.ts";

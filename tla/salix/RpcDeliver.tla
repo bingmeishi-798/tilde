@@ -521,7 +521,7 @@ BypassCreate(reqSide) ==
 
 (* The round-9 P1-2 dimension, as a DOCUMENTATION GHOST (round-10 scope): *)
 (* an externally-born session whose binding has LEFT (rebind/flip away).  *)
-(* A NEW input id arriving afterwards must be refused (comma-31 read_only;  *)
+(* A NEW input id arriving afterwards must be refused (tilde-31 read_only;  *)
 (* committed ids keep acking as duplicates through the ledger).  These    *)
 (* two actions document the admission contract and its retired escape     *)
 (* (RpcDeliver_NoStrictWritable.cfg, expected violation); they do NOT     *)
@@ -613,7 +613,7 @@ NoSplitSession == laterStore \in {"none", commitRuntime}
 AtMostOneBirthStore == birthStores # {"int", "ext"}
 
 (* After the binding leaves an externally-born session, no NEW input is    *)
-(* ever admitted — the comma-31 read_only clause as an invariant.  Holds     *)
+(* ever admitted — the tilde-31 read_only clause as an invariant.  Holds     *)
 (* under StrictWritable; the expected violation without it is the round-9  *)
 (* capability-escape repro.                                                *)
 NoLateExternalAdmission == extLateInput # "admitted"

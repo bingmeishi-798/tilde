@@ -1,14 +1,14 @@
-# Recreates the standard dev tenants against the RUNNING dev node (comma@<host>).
+# Recreates the standard dev tenants against the RUNNING dev node (tilde@<host>).
 # Invoked by the reset-dev-db skill:
 #
-#   elixir --sname resetup_$RANDOM --cookie comma-dev-cookie .claude/skills/reset-dev-db/resetup.exs
+#   elixir --sname resetup_$RANDOM --cookie tilde-dev-cookie .claude/skills/reset-dev-db/resetup.exs
 #
 # All work happens via :erpc on the dev node; this script needs no mix deps.
 # The platform model credentials are read from ~/.pi/agent/models.json (volces-ark
 # provider) at runtime — never hardcode them here, this file is committed.
 
 {:ok, host} = :inet.gethostname()
-node = String.to_atom("comma@" <> to_string(host))
+node = String.to_atom("tilde@" <> to_string(host))
 call = fn mod, fun, args -> :erpc.call(node, mod, fun, args, 60_000) end
 
 %{"providers" => %{"volces-ark" => prov}} =
@@ -64,7 +64,7 @@ orgs =
   for {slug, name, email, user_name} <- [
         {"Tilde project", "Tilde project", "owner@example.com", "Example Owner"},
         {"test-1", "Test 1", "member@example.com", "testowner"},
-        {"board-demo", "Board Demo", "demo@comma.local", "Demo"}
+        {"board-demo", "Board Demo", "demo@tilde.local", "Demo"}
       ] do
     {:ok, %{code: code}} =
       call.(BridgeForTeams.OrgCreationInvites, :create_invite_code, [

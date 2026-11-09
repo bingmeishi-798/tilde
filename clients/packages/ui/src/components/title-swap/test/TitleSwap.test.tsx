@@ -1,10 +1,10 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@comma/test-utils/render";
+import { render } from "@tilde/test-utils/render";
 import { TitleSwap } from "../TitleSwap";
 
 const layers = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll(".comma-title-swap-text")).map((layer) => [
+  Array.from(container.querySelectorAll(".tilde-title-swap-text")).map((layer) => [
     layer.getAttribute("data-motion"),
     layer.textContent,
   ]);

@@ -15,7 +15,7 @@ defmodule SalixStore.TenantProfiles do
   alias SalixStore.{Repo, TenantConfigs}
 
   @name "product_profile"
-  @guest_router_purpose "comma_guest_router"
+  @guest_router_purpose "tilde_guest_router"
   @max_dependency_children 512
   @limit_page 100
 

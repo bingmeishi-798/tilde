@@ -1,4 +1,4 @@
-// The core under test: a host with storage and databases in memory, a fake Comma API answering by route (the auth
+// The core under test: a host with storage and databases in memory, a fake Tilde API answering by route (the auth
 // endpoints too), time on a TestClock the test moves (or the real clock, for a UI test), Web Locks and a hint channel
 // in memory (two hosts given the same share them, as two tabs' workers would), and a channel a CoreClient opens to it
 // in this thread.
@@ -8,11 +8,11 @@ import {
   type CoreMessage,
   type Sql,
   toJsonBytes,
-} from "@comma/core-kernel";
-import { NodeSql } from "@comma/core-kernel/node-sql";
-import { TestTime } from "@comma/core-kernel/testing";
+} from "@tilde/core-kernel";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
+import { TestTime } from "@tilde/core-kernel/testing";
 import { createHash } from "node:crypto";
-import type { CoreClient, CoreError } from "@comma/core-kernel/client";
+import type { CoreClient, CoreError } from "@tilde/core-kernel/client";
 import { Deferred, Effect, Result, type Scope } from "effect";
 import type { DriveEntry } from "../contract.ts";
 import { Core } from "../core.ts";
@@ -51,7 +51,7 @@ import {
   type WebSessionPorts,
 } from "../host.ts";
 
-export { TestTime, flush } from "@comma/core-kernel/testing";
+export { TestTime, flush } from "@tilde/core-kernel/testing";
 export { FakeMeetingMain, meetingFixture } from "./meeting.ts";
 export { FakeDesktop, FakeUpdates } from "./fake-desktop.ts";
 export { FakeStation, FakeStations, fakeCredential } from "./stations.ts";
@@ -101,7 +101,7 @@ export function offline(message = "network unreachable"): HostError {
 }
 
 /**
- * The Comma API as a test scripts it: handlers by method and path (a path ending in `*` matches what starts so), the
+ * The Tilde API as a test scripts it: handlers by method and path (a path ending in `*` matches what starts so), the
  * newest first; what no handler answers is a 404. `hold` keeps the next answer to a route until it is let go.
  */
 /** An event stream the test feeds: `event` sends one, `end` ends it, `fail` breaks it. */
@@ -161,7 +161,7 @@ export class FakeStream implements Pull<Uint8Array> {
   }
 }
 
-export class FakeCommaApi {
+export class FakeTildeApi {
   readonly requests: SeenRequest[] = [];
   /** Event streams opened, in order. */
   readonly streams: FakeStream[] = [];
@@ -297,11 +297,11 @@ export class FakeCommaApi {
 }
 
 /**
- * A Comma API answered by this thread's `fetch` at `origin` (a UI test that stubs `fetch`, as its UI's own requests
+ * A Tilde API answered by this thread's `fetch` at `origin` (a UI test that stubs `fetch`, as its UI's own requests
  * were stubbed before the core made them).
  */
-export function fetchedApi(origin = "https://api.comma.test"): FakeCommaApi {
-  const api = new FakeCommaApi();
+export function fetchedApi(origin = "https://api.tilde.test"): FakeTildeApi {
+  const api = new FakeTildeApi();
   for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
     api.on(
       method,
@@ -467,11 +467,11 @@ export class FakeDownloads implements DownloadPorts {
   readonly files = new Map<string, Uint8Array>();
   /** Each download's request, in order. */
   readonly requests: ApiRequest[] = [];
-  readonly #api: FakeCommaApi;
+  readonly #api: FakeTildeApi;
   readonly #open = new Map<number, { path: string; body: Uint8Array; told: boolean }>();
   #next = 1;
 
-  constructor(api: FakeCommaApi) {
+  constructor(api: FakeTildeApi) {
     this.#api = api;
   }
 
@@ -575,7 +575,7 @@ export class FakeHost implements Host {
   /** Direct connections to stations, when a test gives them (`FakeStations`). */
   stationMesh?: StationMeshPorts;
   readonly sessionSource: "host" | "core";
-  readonly api: FakeCommaApi;
+  readonly api: FakeTildeApi;
   readonly time: TestTime | null;
   readonly storage: Map<string, Uint8Array>;
   /** What fails in device storage now (a full or broken store). */
@@ -646,7 +646,7 @@ export class FakeHost implements Host {
   constructor(
     options: {
       time?: TestTime | null;
-      api?: FakeCommaApi;
+      api?: FakeTildeApi;
       sessionSource?: "host" | "core";
       /** Device storage, locks and hints another host has too (the next tab's worker). */
       storage?: Map<string, Uint8Array>;
@@ -658,13 +658,13 @@ export class FakeHost implements Host {
   ) {
     this.#randomCalls = options.randomFrom ?? 0;
     this.time = options.time === undefined ? new TestTime() : options.time;
-    this.api = options.api ?? new FakeCommaApi();
+    this.api = options.api ?? new FakeTildeApi();
     this.sessionSource = options.sessionSource ?? "host";
     this.storage = options.storage ?? new Map();
     this.locks = options.locks ?? new FakeLocks();
     this.hints = options.hints ?? new FakeHints();
     this.webSession = {
-      apiOrigin: "https://api.comma.test",
+      apiOrigin: "https://api.tilde.test",
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
       lock: (name) => this.locks.lock(name),
       channel: (name) => this.hints.open(name),
@@ -793,7 +793,7 @@ export function signedIn(
   userId = "user-1",
   options: { sessionId?: string; generation?: number; audience?: string } = {}
 ) {
-  const audience = options.audience ?? "https://api.comma.test";
+  const audience = options.audience ?? "https://api.tilde.test";
   const generation = options.generation ?? 1;
   return {
     authority: { authorityInstanceId: "authority-1", kind: "electron_main" },
@@ -826,7 +826,7 @@ export function signedOut(generation = 2) {
 }
 
 /** The product request `productCall` makes: a POST to the account's workspace `ws-1` (its browser storage cleared). */
-export const PRODUCT_PATH = "/v1/comma/workspaces/ws-1/browsers/clear-storage";
+export const PRODUCT_PATH = "/v1/tilde/workspaces/ws-1/browsers/clear-storage";
 
 /**
  * A product request a UI asks the core for (`browser.clearStorage`): made with the session's account and the lease

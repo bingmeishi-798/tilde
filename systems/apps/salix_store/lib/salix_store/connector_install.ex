@@ -1,5 +1,5 @@
 defmodule SalixStore.ConnectorInstall do
-  @moduledoc "Platform and artifact selection for Comma and Runner installation scripts."
+  @moduledoc "Platform and artifact selection for Tilde and Runner installation scripts."
 
   @platforms [
     {"darwin-arm64", "Darwin/arm64"},

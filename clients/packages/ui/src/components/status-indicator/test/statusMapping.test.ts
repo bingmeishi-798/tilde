@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
 import { statusIds } from "../StatusIndicator";
 import { indicatorIdToTaskStatus, taskStatusToIndicatorId } from "../statusMapping";
 

@@ -1,19 +1,19 @@
-import type { ChatMessagePart } from "@comma/chat-contract";
+import type { ChatMessagePart } from "@tilde/chat-contract";
 
 /**
  * Inline mention wire format for outgoing user messages.
  *
  * A mention travels inside the plain message text as a markdown link with the
- * `comma:` scheme — `[Fix login](comma:task/cnv1_abc)` — so the agent reads a
+ * `tilde:` scheme — `[Fix login](tilde:task/cnv1_abc)` — so the agent reads a
  * self-describing reference (title + canonical conversation id) with no new
  * transport field, other surfaces degrade to the readable title, and this
  * client re-projects the exact pattern back into the existing inline Task
  * chip. Only user-authored messages are parsed: assistant Task references
  * arrive as server-projected `conversation_ref` blocks and never enter here.
  */
-const TASK_MENTION_HREF_PREFIX = "comma:task/";
+const TASK_MENTION_HREF_PREFIX = "tilde:task/";
 const TASK_MENTION_PATTERN =
-  /\[([^\]\n]+)\]\(comma:task\/([A-Za-z0-9][A-Za-z0-9._-]*)\)/gu;
+  /\[([^\]\n]+)\]\(tilde:task\/([A-Za-z0-9][A-Za-z0-9._-]*)\)/gu;
 
 function mentionLabel(text: string, fallback: string) {
   return (
@@ -37,12 +37,12 @@ export function linkMentionPlainText(label: string, href: string) {
   return `[${mentionLabel(label, safeHref)}](${safeHref})`;
 }
 
-const MODEL_MENTION_HREF_PREFIX = "comma:model/";
+const MODEL_MENTION_HREF_PREFIX = "tilde:model/";
 const MODEL_MENTION_PATTERN =
-  /\[([^\]\n]{1,200})\]\(comma:model\/([A-Za-z0-9][A-Za-z0-9._:/@+-]{0,255}?)(?:\?effort=([a-z_]{1,32}))?\)/gu;
+  /\[([^\]\n]{1,200})\]\(tilde:model\/([A-Za-z0-9][A-Za-z0-9._:/@+-]{0,255}?)(?:\?effort=([a-z_]{1,32}))?\)/gu;
 
 /**
- * A model mention in the Router chat, `[GPT 5.5](comma:model/gpt-5.5)`: the server starts a Task with that model and
+ * A model mention in the Router chat, `[GPT 5.5](tilde:model/gpt-5.5)`: the server starts a Task with that model and
  * the rest of the message, instead of the Router's turn (`SalixIM.ModelMentionTask`).
  */
 export function modelMentionPlainText(name: string, modelId: string, effort?: string) {

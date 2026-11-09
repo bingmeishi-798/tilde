@@ -7,7 +7,7 @@ defmodule BillingStripe.BillingJSONRepairTest do
   end
 
   test "real Postgrex expressions converge without losing previous invoice ids or changing BFT data" do
-    comma = subscription("comma", "json_comma")
+    tilde = subscription("tilde", "json_tilde")
     bft = subscription("bridge", "json_bft")
     first = Jason.encode!(%{"stripe_invoice_id" => "in_first", "status" => "active"})
     second = Jason.encode!(%{"stripe_invoice_id" => "in_second", "status" => "canceled"})
@@ -15,13 +15,13 @@ defmodule BillingStripe.BillingJSONRepairTest do
     Ecto.Adapters.SQL.query!(
       BillingCore.Repo,
       "UPDATE billing_subscriptions SET source_metadata = $2 WHERE id = $1",
-      [comma.id, first]
+      [tilde.id, first]
     )
 
     Ecto.Adapters.SQL.query!(
       BillingCore.Repo,
       "UPDATE billing_subscriptions SET source_metadata = source_metadata || $2::jsonb WHERE id = $1",
-      [comma.id, second]
+      [tilde.id, second]
     )
 
     Ecto.Adapters.SQL.query!(
@@ -34,7 +34,7 @@ defmodule BillingStripe.BillingJSONRepairTest do
              Ecto.Adapters.SQL.query!(
                BillingCore.Repo,
                "SELECT source_metadata FROM billing_subscriptions WHERE id = $1",
-               [comma.id]
+               [tilde.id]
              ).rows
 
     assert is_list(raw)
@@ -47,7 +47,7 @@ defmodule BillingStripe.BillingJSONRepairTest do
              Ecto.Adapters.SQL.query!(
                BillingCore.Repo,
                "SELECT source_metadata FROM billing_subscriptions WHERE id = $1",
-               [comma.id]
+               [tilde.id]
              ).rows
 
     assert [[^first]] =
@@ -63,16 +63,16 @@ defmodule BillingStripe.BillingJSONRepairTest do
   end
 
   test "an invalid legacy expression reports its exact row and leaves it unchanged" do
-    comma = subscription("comma", "json_invalid")
+    tilde = subscription("tilde", "json_invalid")
 
     Ecto.Adapters.SQL.query!(
       BillingCore.Repo,
       "UPDATE billing_subscriptions SET source_metadata = $2 WHERE id = $1",
-      [comma.id, 7]
+      [tilde.id, 7]
     )
 
     assert_raise RuntimeError,
-                 ~r/invalid Comma billing JSON at billing_subscriptions.source_metadata/,
+                 ~r/invalid Tilde billing JSON at billing_subscriptions.source_metadata/,
                  fn ->
                    BillingCore.BillingJSONRepair.run(BillingCore.Repo)
                  end
@@ -81,7 +81,7 @@ defmodule BillingStripe.BillingJSONRepairTest do
              Ecto.Adapters.SQL.query!(
                BillingCore.Repo,
                "SELECT source_metadata FROM billing_subscriptions WHERE id = $1",
-               [comma.id]
+               [tilde.id]
              ).rows
   end
 

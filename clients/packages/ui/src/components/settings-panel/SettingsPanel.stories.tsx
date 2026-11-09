@@ -38,8 +38,8 @@ export const Default: Story = {
 };
 
 /**
- * One card per connected computer: what it is, what Comma may do there, and what
- * Comma found on it. States report in the trailing edge the controls share.
+ * One card per connected computer: what it is, what Tilde may do there, and what
+ * Tilde found on it. States report in the trailing edge the controls share.
  */
 export const RowStateAndMenu: Story = {
   render: () => (
@@ -76,7 +76,7 @@ export const RowStateAndMenu: Story = {
               id: "devices.office.operations",
               title: "Allow operations",
               description:
-                "Let Comma change files and run commands on this computer. With it off, Comma can only read files.",
+                "Let Tilde change files and run commands on this computer. With it off, Tilde can only read files.",
               control: { type: "toggle", checked: true },
             },
           ],
@@ -124,7 +124,7 @@ export const RowStateAndMenu: Story = {
               id: "devices.build.operations",
               title: "Allow operations",
               description:
-                "Let Comma change files and run commands on this computer. With it off, Comma can only read files.",
+                "Let Tilde change files and run commands on this computer. With it off, Tilde can only read files.",
               control: { type: "toggle", checked: false, disabled: true },
             },
           ],
@@ -149,14 +149,14 @@ const channelSections: SettingsPanelSection[] = [
           details: [
             {
               label: "Bot",
-              value: "@comma_workspace_bot",
+              value: "@tilde_workspace_bot",
               actionLabel: "Open in Telegram",
               onPress: () => {},
             },
             { label: "Account", value: "Ada Lovelace" },
           ],
           content: <p className="text-sm text-secondary">Replies go to this chat.</p>,
-          note: "Comma only reads messages sent to the bot.",
+          note: "Tilde only reads messages sent to the bot.",
         },
       },
     ],
@@ -235,7 +235,7 @@ export const SectionNote: Story = {
             {
               id: "models.profiles.add",
               title: "Add a subscription or API key",
-              description: "From any provider. Comma picks a profile for each model.",
+              description: "From any provider. Tilde picks a profile for each model.",
               control: { type: "button", label: "Add profile" },
             },
             {

@@ -85,7 +85,7 @@ defmodule SalixAnalytics.HistoricalLLMBackfillClickHouseTest do
          product_owner_id, tenant_id, group_id, actor_type, resource_kind,
          provider, sku, status, charge_status, quality, stale)
       VALUES ('', 'backfill_test', '#{key}', 1, toDate('#{String.slice(at, 0, 10)}'),
-              '#{at}', '#{at}', 'round', 'comma', 'ba', 'workspace', 'po', 't1', 'g1',
+              '#{at}', '#{at}', 'round', 'tilde', 'ba', 'workspace', 'po', 't1', 'g1',
               'agent', 'llm', #{provider_literal(provider)}, '#{sku}', 'ok',
               'unrated', '[]', false)
       """)

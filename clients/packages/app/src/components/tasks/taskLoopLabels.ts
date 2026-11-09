@@ -1,15 +1,15 @@
-import type { TaskLoop, TaskLoopCadence } from "@comma/core-client";
+import type { TaskLoop, TaskLoopCadence } from "@tilde/core-client";
 import {
   formatDate,
   formatList,
   formatNumber,
   formatTimeZoneName,
-  type CommaLocale,
-} from "@comma/i18n";
-import type { useCommaMessages } from "@comma/i18n/react";
-import { uiClock } from "@comma/ui/clock";
+  type TildeLocale,
+} from "@tilde/i18n";
+import type { useTildeMessages } from "@tilde/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 export const TASK_LOOP_FILTER_KEYS = [
   "scheduled",
@@ -45,7 +45,7 @@ export function taskLoopTriggerType(
 /** One name for each trigger type: on the chip, the filter option and the Properties heading. */
 export function taskLoopFilterLabel(
   key: TaskLoopFilterKey,
-  messages: CommaMessages
+  messages: TildeMessages
 ): string {
   switch (key) {
     case "scheduled":
@@ -59,11 +59,11 @@ export function taskLoopFilterLabel(
   }
 }
 
-export function taskLoopLabel(loop: TaskLoop, messages: CommaMessages): string {
+export function taskLoopLabel(loop: TaskLoop, messages: TildeMessages): string {
   return taskLoopFilterLabel(taskLoopFilterKey(loop), messages);
 }
 
-const counted = (count: number, locale: CommaLocale) => ({
+const counted = (count: number, locale: TildeLocale) => ({
   count,
   formattedCount: formatNumber(count, locale),
 });
@@ -71,7 +71,7 @@ const counted = (count: number, locale: CommaLocale) => ({
 /** Why a Loop is paused, as one short sentence; undefined for a reason this client does not know. */
 export function taskLoopPausedLabel(
   { reason }: Pick<TaskLoop, "reason">,
-  messages: CommaMessages
+  messages: TildeMessages
 ): string | undefined {
   switch (reason) {
     case "waiting":
@@ -99,8 +99,8 @@ export function taskLoopPausedLabel(
  */
 export function taskLoopCadenceLabel(
   cadence: TaskLoopCadence,
-  messages: CommaMessages,
-  locale: CommaLocale
+  messages: TildeMessages,
+  locale: TildeLocale
 ): string {
   if (cadence.events !== undefined) return cadence.events;
   const { pattern } = cadence;
@@ -166,8 +166,8 @@ export function taskLoopZoneClock(now: number = uiClock.now()): TaskLoopZoneCloc
  */
 export function taskLoopTriggerText(
   cadence: TaskLoopCadence,
-  messages: CommaMessages,
-  locale: CommaLocale,
+  messages: TildeMessages,
+  locale: TildeLocale,
   clock: TaskLoopZoneClock = taskLoopZoneClock()
 ): { text: string; title: string | undefined } {
   const rule = taskLoopCadenceLabel(cadence, messages, locale);
@@ -187,7 +187,7 @@ export function taskLoopTriggerText(
  */
 function taskLoopForeignZone(
   timezone: string | undefined,
-  locale: CommaLocale,
+  locale: TildeLocale,
   { now, readerOffset }: TaskLoopZoneClock
 ): { offset: string; name: string } | undefined {
   if (timezone === undefined) return undefined;
@@ -223,13 +223,13 @@ function steppedHourMinute(cron: string): number {
 }
 
 /** English writes a clock's minute (":05"). Chinese counts it ("第 5 分"). */
-function clockMinute(minute: number, locale: CommaLocale): string {
+function clockMinute(minute: number, locale: TildeLocale): string {
   return String(minute).padStart(locale === "zh-CN" ? 1 : 2, "0");
 }
 
 function wallTime(
   { hour, minute }: { hour: number; minute: number },
-  locale: CommaLocale
+  locale: TildeLocale
 ): string {
   return formatDate(Date.UTC(2000, 0, 1, hour, minute), locale, {
     hour: "numeric",
@@ -239,7 +239,7 @@ function wallTime(
 }
 
 /** 0 = Sunday … 6 = Saturday; 1 January 2023 was a Sunday. */
-function weekdayName(day: number, locale: CommaLocale): string {
+function weekdayName(day: number, locale: TildeLocale): string {
   return formatDate(Date.UTC(2023, 0, 1 + day), locale, {
     timeZone: "UTC",
     weekday: "short",

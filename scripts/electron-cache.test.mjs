@@ -161,7 +161,7 @@ test("only Electron jobs fetch its archive and peers reuse it before job cleanup
     writeFileSync(join(stale, "0"), "partial");
     await prefetch(first);
     assert.equal(downloads, 8);
-    const key = "comma-cache/Darwin-arm64/electron/45.0.0.tar";
+    const key = "tilde-cache/Darwin-arm64/electron/45.0.0.tar";
     assert.ok(
       objects.has(key),
       "publish before job cleanup or any later tests run",
@@ -185,7 +185,7 @@ test("only Electron jobs fetch its archive and peers reuse it before job cleanup
     rmSync(
       join(
         first.SYNCH_CACHE_SHARED_DIRECTORY,
-        "comma-toolchains",
+        "tilde-toolchains",
         Buffer.from(first.RUNNER_NAME).toString("hex"),
         "synch-cache/electron/45.0.0",
       ),

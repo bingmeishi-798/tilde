@@ -1,7 +1,7 @@
 import { expect, type Page, type Worker } from "@playwright/test";
 import { createRequire } from "node:module";
 import { build } from "vite";
-import { COALESCE_MS } from "@comma/core-kernel";
+import { COALESCE_MS } from "@tilde/core-kernel";
 
 const require = createRequire(import.meta.url);
 let clockBundle: Promise<string> | undefined;
@@ -15,7 +15,7 @@ function bundledClock() {
       minify: false,
       lib: {
         entry: require.resolve("@sinonjs/fake-timers"),
-        name: "CommaFakeTimers",
+        name: "TildeFakeTimers",
         formats: ["iife"],
       },
     },
@@ -54,23 +54,23 @@ export async function installCoreWorkerClock(
     .toBe(1);
   const core = worker!;
   if (!timers) {
-    await core.evaluate(`${await bundledClock()}; globalThis.__commaTestClock = CommaFakeTimers.install({
+    await core.evaluate(`${await bundledClock()}; globalThis.__tildeTestClock = TildeFakeTimers.install({
       now: Date.now(), toFake: ["Date"]
     }); undefined`);
     return {
       advance: (milliseconds: number) =>
-        core.evaluate(`globalThis.__commaTestClock.tickAsync(${milliseconds})`),
+        core.evaluate(`globalThis.__tildeTestClock.tickAsync(${milliseconds})`),
       dispose: () =>
         core
           .evaluate(
-            "globalThis.__commaTestClock.uninstall(); delete globalThis.__commaTestClock"
+            "globalThis.__tildeTestClock.uninstall(); delete globalThis.__tildeTestClock"
           )
           .catch(() => undefined),
     };
   }
   await core.evaluate(`${await bundledClock()};
     const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
-    globalThis.__commaTestClock = CommaFakeTimers.install({
+    globalThis.__tildeTestClock = TildeFakeTimers.install({
       now: Date.now(), toFake: ["Date", "setTimeout", "clearTimeout"], shouldClearNativeTimers: true
     });
     const fakeSetTimeout = globalThis.setTimeout, fakeClearTimeout = globalThis.clearTimeout;
@@ -89,11 +89,11 @@ export async function installCoreWorkerClock(
     undefined`);
   return {
     advance: (milliseconds: number) =>
-      core.evaluate(`globalThis.__commaTestClock.tickAsync(${milliseconds})`),
+      core.evaluate(`globalThis.__tildeTestClock.tickAsync(${milliseconds})`),
     async dispose() {
       await core
         .evaluate(
-          "globalThis.__commaTestClock.uninstall(); delete globalThis.__commaTestClock"
+          "globalThis.__tildeTestClock.uninstall(); delete globalThis.__tildeTestClock"
         )
         .catch(() => undefined);
     },

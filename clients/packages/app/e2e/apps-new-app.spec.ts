@@ -9,7 +9,7 @@ test("New app leaves a build request in Home's composer, ready to finish", async
 }) => {
   const stub = await startChatSmokeStub({
     extraRoutes: async (_req, url, res) => {
-      if (url.pathname !== `/v1/comma/workspaces/${chatSmokeWorkspace.id}/apps`)
+      if (url.pathname !== `/v1/tilde/workspaces/${chatSmokeWorkspace.id}/apps`)
         return false;
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({ data: [] }));
@@ -19,16 +19,16 @@ test("New app leaves a build request in Home's composer, ready to finish", async
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "apps@comma.local",
-      token: "comma_sess_apps",
+      email: "apps@tilde.local",
+      token: "tilde_sess_apps",
     });
     await page.goto("/#/apps");
     await page.getByRole("button", { name: "New app" }).first().click();
-    const editor = page.locator('.comma-chat-composer-frame [contenteditable="true"]');
+    const editor = page.locator('.tilde-chat-composer-frame [contenteditable="true"]');
     await expect(editor).toBeFocused();
-    await expect(editor).toHaveText("Build a Comma app that");
+    await expect(editor).toHaveText("Build a Tilde app that");
     await page.keyboard.type("tracks water");
-    await expect(editor).toHaveText("Build a Comma app that tracks water");
+    await expect(editor).toHaveText("Build a Tilde app that tracks water");
   } finally {
     await stub.close();
   }

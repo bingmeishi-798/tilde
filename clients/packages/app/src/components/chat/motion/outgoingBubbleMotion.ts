@@ -3,8 +3,8 @@ import {
   motionEasing,
   motionMessageSend,
   type MessageSendMotionConfig,
-} from "@comma/ui/tokens";
-import { scheduleLayoutRead, uiClock, type CancelUiTimer } from "@comma/ui/clock";
+} from "@tilde/ui/tokens";
+import { scheduleLayoutRead, uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import tailSVG from "../assets/message-tail.svg?raw";
 import { materialKeyframes } from "./materialKeyframes";
 import { createOutgoingBubbleTimeline } from "./outgoingBubbleMotionModel";
@@ -98,7 +98,7 @@ function captureComposerChrome(
   style: CSSStyleDeclaration
 ) {
   const chrome = document.createElement("div");
-  chrome.className = "comma-chat-outgoing-composer-chrome";
+  chrome.className = "tilde-chat-outgoing-composer-chrome";
   chrome.setAttribute("aria-hidden", "true");
   chrome.inert = true;
   Object.assign(chrome.style, {
@@ -262,7 +262,7 @@ function readGlideOffset(column: HTMLElement) {
  * the glide holds the transcript where it was painted, the layout has moved.
  */
 export function transcriptGlideOffset(element: Element) {
-  const column = element.closest<HTMLElement>(".comma-chat-column");
+  const column = element.closest<HTMLElement>(".tilde-chat-column");
   return column ? readGlideOffset(column) : 0;
 }
 
@@ -300,7 +300,7 @@ export function measureOutgoingTranscriptAnchor(
   root: HTMLElement | null | undefined
 ): OutgoingTranscriptAnchor | undefined {
   const turn = root?.querySelector<HTMLElement>(
-    '.comma-chat-turn-shell[data-chat-latest-turn="true"]'
+    '.tilde-chat-turn-shell[data-chat-latest-turn="true"]'
   );
   const turnKey = turn?.dataset.turnKey;
   if (!turn || !turnKey) return undefined;
@@ -313,7 +313,7 @@ export function measureOutgoingTranscriptAnchor(
  * anchors its turn: a follow write in between would move history first.
  */
 export function transcriptHeld(viewport: Element | null | undefined) {
-  const column = viewport?.querySelector<HTMLElement>(".comma-chat-column");
+  const column = viewport?.querySelector<HTMLElement>(".tilde-chat-column");
   return column ? (holdsByColumn.get(column)?.count ?? 0) > 0 : false;
 }
 
@@ -347,7 +347,7 @@ export function holdTranscript(
   reference: HTMLElement,
   referenceTop: number
 ): TranscriptHold | undefined {
-  const column = reference.closest<HTMLElement>(".comma-chat-column");
+  const column = reference.closest<HTMLElement>(".tilde-chat-column");
   if (!column || typeof column.animate !== "function") return undefined;
   const hold = column.animate([{ translate: "0px 0px" }, { translate: "0px 0px" }], {
     duration: 1,
@@ -429,8 +429,8 @@ const blockSizeProperties = new Set([
 export function settleScrollForComposerResize(slot: HTMLElement) {
   const viewport = slot.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
   const composer = slot
-    .closest(".comma-chat-route")
-    ?.querySelector<HTMLElement>(".comma-chat-composer");
+    .closest(".tilde-chat-route")
+    ?.querySelector<HTMLElement>(".tilde-chat-composer");
   if (
     !viewport ||
     typeof composer?.getAnimations !== "function" ||
@@ -538,7 +538,7 @@ export function animateOutgoingBubble({
   // (the first-launch onboarding marks it data-outgoing-lift) lays the slot
   // out at its full height at once and lifts what the slot pushes aside.
   const liftHost = slot.closest<HTMLElement>("[data-outgoing-lift]");
-  const column = liftHost ? null : slot.closest<HTMLElement>(".comma-chat-column");
+  const column = liftHost ? null : slot.closest<HTMLElement>(".tilde-chat-column");
   // The row's resting place. An earlier send's glide may still draw the
   // column lower than its layout; the flight aims where that glide ends.
   const measured = bubble.getBoundingClientRect();
@@ -554,7 +554,7 @@ export function animateOutgoingBubble({
   // Tailed bubbles paint their material on a masked pseudo-element, leaving
   // the outer background transparent. The flight still needs that material.
   const targetBackground =
-    style.getPropertyValue("--comma-chat-user-bubble-background").trim() ||
+    style.getPropertyValue("--tilde-chat-user-bubble-background").trim() ||
     style.backgroundColor;
   const targetTextStyle = readTextStyle(getComputedStyle(content));
   const targetTextWidth = content.getBoundingClientRect().width;
@@ -657,9 +657,9 @@ export function animateOutgoingBubble({
       "width",
       "z-index",
       "clip-path",
-      "--comma-chat-flight-width",
-      "--comma-chat-flight-height",
-      "--comma-chat-flight-tail-depth",
+      "--tilde-chat-flight-width",
+      "--tilde-chat-flight-height",
+      "--tilde-chat-flight-tail-depth",
     ])
       bubble.style.removeProperty(property);
     slot.removeAttribute("data-outgoing-presentation-slot");
@@ -699,7 +699,7 @@ export function animateOutgoingBubble({
   };
 
   bubble.dataset.outgoingPresentation = "flying";
-  bubble.style.setProperty("--comma-chat-flight-tail-depth", hasTail ? "7px" : "0px");
+  bubble.style.setProperty("--tilde-chat-flight-tail-depth", hasTail ? "7px" : "0px");
   if (!reducedMotion) {
     slot.dataset.outgoingPresentationSlot = "true";
     // The slot keeps the row's resting size while its bubble flies above it:
@@ -751,11 +751,11 @@ export function animateOutgoingBubble({
     // A larger material plane is clipped into the changing rounded rectangle.
     // Its dimensions are fixed for the flight and never reflow the transcript.
     bubble.style.setProperty(
-      "--comma-chat-flight-width",
+      "--tilde-chat-flight-width",
       `${Math.max(start.width, target.width) + timeline.config.width.maxOvershootPx}px`
     );
     bubble.style.setProperty(
-      "--comma-chat-flight-height",
+      "--tilde-chat-flight-height",
       `${Math.max(start.height, target.height) + timeline.config.height.maxOvershootPx}px`
     );
   }
@@ -823,7 +823,7 @@ export function animateOutgoingBubble({
     // A collapsed bubble's fade is drawn in the bubble's material. It comes in
     // as the source's material turns into it, trailing the change, so it
     // never shows as a band over the source's.
-    const fade = bubble.querySelector<HTMLElement>(".comma-chat-user-bubble-fade");
+    const fade = bubble.querySelector<HTMLElement>(".tilde-chat-user-bubble-fade");
     if (fade && typeof fade.animate === "function") {
       const stops: Keyframe[] = [
         { offset: 0, opacity: 0 },

@@ -45,7 +45,7 @@ defmodule SalixStore.Agent do
   def create(agent_id, node_id, sm, opts \\ []) do
     result = do_create(agent_id, node_id, sm, opts)
 
-    CommaLog.log("store_create", %{
+    TildeLog.log("store_create", %{
       agent_id: agent_id,
       node_id: node_id,
       result: result_label(result)
@@ -278,7 +278,7 @@ defmodule SalixStore.Agent do
     started = SystemsClock.monotonic_time()
     result = do_claim(agent_id, node_id, sm, opts, @claim_retries)
 
-    CommaLog.log("store_claim", %{
+    TildeLog.log("store_claim", %{
       agent_id: agent_id,
       node_id: node_id,
       steal: opts[:steal] == true,
@@ -422,7 +422,7 @@ defmodule SalixStore.Agent do
     started = SystemsClock.monotonic_time(:millisecond)
     result = do_commit(o, events, opts)
 
-    CommaLog.log("store_commit", %{
+    TildeLog.log("store_commit", %{
       agent_id: o.agent_id,
       epoch: o.epoch,
       seq: o.next_seq,
@@ -624,7 +624,7 @@ defmodule SalixStore.Agent do
   def release(%Owned{} = o, _opts \\ []) do
     result = do_release(o)
 
-    CommaLog.log("store_release", %{
+    TildeLog.log("store_release", %{
       agent_id: o.agent_id,
       epoch: o.epoch,
       result: result_label(result)

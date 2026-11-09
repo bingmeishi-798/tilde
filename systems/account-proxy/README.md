@@ -213,11 +213,11 @@ The Dashboard exposes only the authorization URL, attempt ID, and expiry.
 
 Private templates keep the provider choice. Runtime resolution supplies the trusted adapter route.
 Salix LLM dispatch keeps usage metering and request/response archive boundaries.
-Subscription traffic does not charge Comma model credits. Other product charges do not change.
+Subscription traffic does not charge Tilde model credits. Other product charges do not change.
 
 ## Diagnostic logs
 
-Subscription operations use the Elixir Logger and `CommaLog.Formatter` JSON output.
+Subscription operations use the Elixir Logger and `TildeLog.Formatter` JSON output.
 The Go worker writes JSON logs to standard error.
 
 Account logs cover selection, execution attempts, refresh, cooldown, quota queries, account mutations, and OAuth operations.

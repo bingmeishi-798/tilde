@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { CheckIcon, LoaderIcon } from "@comma/ui/components/icons";
+import { Button } from "@tilde/ui/components/Button";
+import { CheckIcon, LoaderIcon } from "@tilde/ui/components/icons";
 import { useLayoutEffect, useRef } from "react";
 import { OnboardingSwap } from "./OnboardingCard";
 
@@ -55,8 +55,8 @@ export function OnboardingRowAction({
     const layer = offeredRef.current;
     if (offered || !layer?.contains(document.activeElement)) return;
     layer
-      .closest(".comma-onboarding-card")
-      ?.querySelector<HTMLElement>(".comma-onboarding-primary")
+      .closest(".tilde-onboarding-card")
+      ?.querySelector<HTMLElement>(".tilde-onboarding-primary")
       ?.focus({ preventScroll: true });
   }, [offered]);
   const label = (
@@ -68,8 +68,8 @@ export function OnboardingRowAction({
           label: (
             // Only the spinner shows, so the button stays as narrow as its
             // action; what it waits for is read out.
-            <span className="comma-onboarding-action__pending">
-              <LoaderIcon className="comma-onboarding-action__spinner animate-spin" />
+            <span className="tilde-onboarding-action__pending">
+              <LoaderIcon className="tilde-onboarding-action__spinner animate-spin" />
               <span className="app-sr-only">{pendingLabel}</span>
             </span>
           ),
@@ -80,27 +80,27 @@ export function OnboardingRowAction({
   );
 
   return (
-    <span className="comma-onboarding-action" data-state={state}>
-      <span aria-hidden="true" className="comma-onboarding-action__sizer">
-        <span className="comma-onboarding-action__done">
+    <span className="tilde-onboarding-action" data-state={state}>
+      <span aria-hidden="true" className="tilde-onboarding-action__sizer">
+        <span className="tilde-onboarding-action__done">
           <CheckIcon />
           {doneLabel}
         </span>
-        <span className="comma-onboarding-action__button">{label}</span>
+        <span className="tilde-onboarding-action__button">{label}</span>
         {settingsLabel ? (
-          <span className="comma-onboarding-action__button">{settingsLabel}</span>
+          <span className="tilde-onboarding-action__button">{settingsLabel}</span>
         ) : null}
       </span>
       <span
         aria-hidden={!offered || undefined}
-        className="comma-onboarding-action__layer"
+        className="tilde-onboarding-action__layer"
         data-on={offered}
         inert={!offered || undefined}
         ref={offeredRef}
       >
         <Button
           aria-label={actionAriaLabel}
-          className="comma-onboarding-action__button"
+          className="tilde-onboarding-action__button"
           data-pending={state === "pending" || undefined}
           hierarchy="secondary-gray"
           isPending={state === "pending"}
@@ -112,10 +112,10 @@ export function OnboardingRowAction({
       </span>
       <span
         aria-hidden="true"
-        className="comma-onboarding-action__layer"
+        className="tilde-onboarding-action__layer"
         data-on={state === "done"}
       >
-        <span className="comma-onboarding-action__done">
+        <span className="tilde-onboarding-action__done">
           <CheckIcon />
           {doneLabel}
         </span>
@@ -126,12 +126,12 @@ export function OnboardingRowAction({
       {settingsLabel && onSettings ? (
         <span
           aria-hidden={state !== "settings" || undefined}
-          className="comma-onboarding-action__layer"
+          className="tilde-onboarding-action__layer"
           data-on={state === "settings"}
           inert={state !== "settings" || undefined}
         >
           <Button
-            className="comma-onboarding-action__button"
+            className="tilde-onboarding-action__button"
             hierarchy="secondary-gray"
             onPress={onSettings}
             size="sm"

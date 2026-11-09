@@ -10,13 +10,13 @@ test("a first sign-in on the web shows the intro card, not the onboarding, until
     await page.setViewportSize({ width: 1280, height: 800 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "web-intro@comma.local",
+      email: "web-intro@tilde.local",
       onboardingCompleted: false,
-      token: "comma_sess_web_intro",
+      token: "tilde_sess_web_intro",
     });
     // Home reads its Routines at once: nothing waits for the card.
     const routines = page.waitForRequest((request) =>
-      /\/v1\/comma\/workspaces\/[^/]+\/recommendations$/.test(
+      /\/v1\/tilde\/workspaces\/[^/]+\/recommendations$/.test(
         new URL(request.url()).pathname
       )
     );
@@ -25,9 +25,9 @@ test("a first sign-in on the web shows the intro card, not the onboarding, until
     const prompt = page
       .getByRole("region", { name: "Content" })
       .getByRole("textbox", { name: "AI prompt" });
-    const card = page.getByRole("complementary", { name: "Comma on the web" });
+    const card = page.getByRole("complementary", { name: "Tilde on the web" });
     await expect(card).toBeVisible();
-    await expect(page.getByRole("dialog", { name: "Welcome to Comma" })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Welcome to Tilde" })).toHaveCount(0);
     await routines;
 
     // It rests in the window's bottom-right corner above the composer's line,

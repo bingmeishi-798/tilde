@@ -2,7 +2,7 @@ defmodule SalixSignalProto.Crypto.OracleTest do
   # Level 2 differential tests of layer C1 against the oracle's function mode
   # (ORACLE_INTERFACE.md sections 6.2 and 6.4), on the same random inputs.
   # Rejections are compared as accept versus reject only. Run with
-  # `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   #
   # Kyber1024 has no oracle operation (ORACLE_INTERFACE.md section 6.3); the
   # CRS-03 decapsulation vectors cover it at level 1, and pre-key sessions
@@ -63,7 +63,7 @@ defmodule SalixSignalProto.Crypto.OracleTest do
   end
 
   describe "XEd25519 (CRS-03 section 5)" do
-    property "the oracle verifies Comma signatures, and Comma verifies oracle signatures",
+    property "the oracle verifies Tilde signatures, and Tilde verifies oracle signatures",
              %{oracle: oracle} do
       check all(private <- binary(length: 32), message <- binary(max_length: 300), max_runs: 40) do
         public = <<5>> <> X25519.public_key(private)

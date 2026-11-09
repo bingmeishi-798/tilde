@@ -144,7 +144,7 @@ const stubs: Record<string, WebAppStubOptions["stub"]> = {
       assistantReply: "[Open docs](https://example.com/docs)",
       inlineTaskReference: true,
       includeTaskInInbox: true,
-      taskConversationExtras: { labels: ["lbl_work"], origin: "comma" },
+      taskConversationExtras: { labels: ["lbl_work"], origin: "tilde" },
       taskLabels: [{ id: "lbl_work", name: "Work", color: "blue" }],
       taskStatus: "completed",
     },
@@ -203,7 +203,7 @@ test("inline tasks reuse independent sidebar tabs and route explicit opens to ta
   page,
 }) => {
   await app.open(page);
-  const main = page.locator('.comma-chat-route[data-variant="home"]');
+  const main = page.locator('.tilde-chat-route[data-variant="home"]');
   await main.getByRole("textbox", { name: "AI prompt" }).fill("Create tasks");
   await main.getByRole("button", { name: "Send", exact: true }).click();
   const first = main.getByTestId(`chat-inline-task-${smokeTaskId}`);
@@ -219,10 +219,10 @@ test("inline tasks reuse independent sidebar tabs and route explicit opens to ta
     "data-router-identity-hidden",
     "true"
   );
-  await expect(routerGroup.locator(".comma-chat-assistant-source-label")).toHaveCount(
+  await expect(routerGroup.locator(".tilde-chat-assistant-source-label")).toHaveCount(
     0
   );
-  await expect(routerGroup.locator(".comma-chat-assistant-router-mark")).toHaveCount(0);
+  await expect(routerGroup.locator(".tilde-chat-assistant-router-mark")).toHaveCount(0);
   await first.click();
   const sidebar = page.getByTestId("chat-sidebar");
   await expect(sidebar.getByRole("tab", { name: taskTitle })).toBeVisible();
@@ -233,7 +233,7 @@ test("inline tasks reuse independent sidebar tabs and route explicit opens to ta
         .locator(".markdown-stream-bubble")
         .first()
         .boundingBox();
-      const input = await sidebar.locator(".comma-chat-composer").boundingBox();
+      const input = await sidebar.locator(".tilde-chat-composer").boundingBox();
       return Math.abs(bubble!.x - input!.x);
     },
     (value) => expect(value).toBeLessThanOrEqual(1)
@@ -278,10 +278,10 @@ test("archived inline tasks remain visible and inert, and task previews stay out
   page,
 }) => {
   await app.open(page);
-  const main = page.locator('.comma-chat-route[data-variant="home"]');
+  const main = page.locator('.tilde-chat-route[data-variant="home"]');
   await main
     .getByRole("textbox", { name: "AI prompt" })
-    .fill(`Check [${taskTitle}](comma:task/${smokeTaskId})`);
+    .fill(`Check [${taskTitle}](tilde:task/${smokeTaskId})`);
   await main.getByRole("button", { name: "Send", exact: true }).click();
   await main.getByRole("link", { name: "Open docs" }).click();
   const sidebar = page.getByTestId("chat-sidebar");
@@ -308,7 +308,7 @@ test("archived inline tasks remain visible and inert, and task previews stay out
   const card = page.locator('[data-slot="hover-card"]');
   await expect(card).toBeVisible();
   await expect(card.getByTestId("task-card-label")).toHaveText("Work");
-  await expect(card.getByTestId("task-card-platform")).toHaveText("Comma");
+  await expect(card.getByTestId("task-card-platform")).toHaveText("Tilde");
   await app.stub().call("setTaskPreviewsFailing", false);
 
   await eventually(
@@ -350,7 +350,7 @@ test("agent-created task docks above the composer, reveals its turn, and opens i
   await app.open(page);
 
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("请完成冒烟任务");
   await composer.getByRole("button", { name: "Send" }).click();
 
@@ -383,8 +383,8 @@ test("agent-created task docks above the composer, reveals its turn, and opens i
   // The panel docks above the input, inside the composer frame.
   expect(
     await page.evaluate(() => {
-      const dockedPanel = document.querySelector(".comma-chat-task-panel");
-      const composerShell = document.querySelector(".comma-chat-composer-shell");
+      const dockedPanel = document.querySelector(".tilde-chat-task-panel");
+      const composerShell = document.querySelector(".tilde-chat-composer-shell");
       return dockedPanel && composerShell
         ? Boolean(
             dockedPanel.compareDocumentPosition(composerShell) &
@@ -462,7 +462,7 @@ test("Quick Chat shows the person's words before a Router reply creates a Task c
   const spoken = content.locator(
     '[data-slot="chat-user-output"][data-message-id="msg-quick-chat"]'
   );
-  await expect(spoken.locator(".comma-chat-user-bubble")).toHaveText(quickChatWords);
+  await expect(spoken.locator(".tilde-chat-user-bubble")).toHaveText(quickChatWords);
   await expect(content.getByTestId("chat-task-card-" + smokeTaskId)).toHaveCount(0);
   await expect(content.getByTestId("chat-task-panel")).toHaveCount(0);
 
@@ -477,7 +477,7 @@ test("Quick Chat shows the person's words before a Router reply creates a Task c
   await waitForSettledMotion(reply);
   const [messageBox, wordsBox, cardBox] = await Promise.all([
     spoken.boundingBox(),
-    spoken.locator(".comma-chat-user-bubble").boundingBox(),
+    spoken.locator(".tilde-chat-user-bubble").boundingBox(),
     card.boundingBox(),
   ]);
   expect(messageBox).not.toBeNull();
@@ -495,7 +495,7 @@ test("Quick Chat shows the person's words before a Router reply creates a Task c
   await item.hover();
   await panel.getByTestId(`chat-task-reveal-${smokeTaskId}`).click();
   await expect(reply).toBeInViewport();
-  await expect(reply.locator(".comma-chat-assistant-response-body")).toHaveAttribute(
+  await expect(reply.locator(".tilde-chat-assistant-response-body")).toHaveAttribute(
     "data-reveal-highlight",
     "true"
   );
@@ -511,7 +511,7 @@ test("a stored Quick Chat message still opens the Task it names", async ({ page 
   const spoken = page.locator(
     '[data-slot="chat-user-output"][data-message-id="msg-quick-chat"]'
   );
-  await expect(spoken.locator(".comma-chat-user-bubble")).toHaveText(quickChatWords);
+  await expect(spoken.locator(".tilde-chat-user-bubble")).toHaveText(quickChatWords);
   const card = spoken.getByTestId(`chat-task-card-${smokeTaskId}`);
   await expect(card).toContainText(taskTitle);
   await card.click();
@@ -524,7 +524,7 @@ test("archive sits with a settled task's reveal actions", async ({ page }) => {
   await app.open(page);
 
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("创建可归档任务");
   await composer.getByRole("button", { name: "Send" }).click();
 
@@ -534,10 +534,10 @@ test("archive sits with a settled task's reveal actions", async ({ page }) => {
     name: "Archive task",
     exact: true,
   });
-  const dismiss = item.locator(".comma-chat-task-item-dismiss");
-  const reveal = item.locator(".comma-chat-task-item-reveal");
+  const dismiss = item.locator(".tilde-chat-task-item-dismiss");
+  const reveal = item.locator(".tilde-chat-task-item-reveal");
   const toggleSidebar = page
-    .getByTestId("comma-window-bar")
+    .getByTestId("tilde-window-bar")
     .getByRole("button", { name: "New tab" });
 
   // Open the Task, Dismiss, Reveal in Chat, Archive — one hover cluster.
@@ -627,7 +627,7 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
           "animationstart",
           (event) => {
             if (
-              event.animationName !== "comma-chat-task-item-reveal" ||
+              event.animationName !== "tilde-chat-task-item-reveal" ||
               !(event.target instanceof HTMLElement) ||
               event.target.dataset["testid"] !== `chat-task-item-${taskId}`
             )
@@ -649,11 +649,11 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
           },
           true
         );
-        Reflect.set(window, "__commaTaskRevealProbe", probe);
+        Reflect.set(window, "__tildeTaskRevealProbe", probe);
       },
       { taskId: smokeTaskId, pause: arrivalMode === "in-flight" }
     );
-    const home = page.locator('.comma-chat-route[data-variant="home"]');
+    const home = page.locator('.tilde-chat-route[data-variant="home"]');
     await home.getByRole("textbox", { name: "AI prompt" }).fill("创建可归档任务");
     await home.getByRole("button", { name: "Send" }).click();
     const panel = home.getByTestId("chat-task-panel");
@@ -662,14 +662,14 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
     await expect(item).toBeVisible();
     await expect(archive).toHaveCount(1);
     await eventually(
-      () => page.evaluate(() => Reflect.get(window, "__commaTaskRevealProbe").count),
+      () => page.evaluate(() => Reflect.get(window, "__tildeTaskRevealProbe").count),
       (value) => expect(value).toBe(1)
     );
     if (arrivalMode === "in-flight") {
       await expect(item).toHaveAttribute("data-arriving", "true");
       expect(
         await page.evaluate(() => {
-          const animation = Reflect.get(window, "__commaTaskRevealProbe")
+          const animation = Reflect.get(window, "__tildeTaskRevealProbe")
             .animation as Animation;
           return (
             animation.playState === "paused" &&
@@ -689,7 +689,7 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
       ).toBe(true);
       expect(
         await page.evaluate(
-          () => Reflect.get(window, "__commaTaskRevealProbe").duration
+          () => Reflect.get(window, "__tildeTaskRevealProbe").duration
         )
       ).toBe("0s");
     }
@@ -713,7 +713,7 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
       // synthetic animation events stand in for completion or cancellation.
       await expect(item).toHaveAttribute("data-arriving", "true");
       await page.evaluate(() =>
-        (Reflect.get(window, "__commaTaskRevealProbe").animation as Animation).play()
+        (Reflect.get(window, "__tildeTaskRevealProbe").animation as Animation).play()
       );
     }
     await expect(item).not.toHaveAttribute("data-arriving");
@@ -725,7 +725,7 @@ for (const arrivalMode of ["settled", "in-flight", "reduced-motion"] as const) {
     ).toBe(true);
     await waitForSettledMotion(item);
     expect(
-      await page.evaluate(() => Reflect.get(window, "__commaTaskRevealProbe").count)
+      await page.evaluate(() => Reflect.get(window, "__tildeTaskRevealProbe").count)
     ).toBe(1);
   });
 }
@@ -736,21 +736,21 @@ test("a revealed task turn releases the bounded window after handoff", async ({
   await app.open(page);
 
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("创建任务");
   await composer.getByRole("button", { name: "Send" }).click();
 
-  const thread = content.locator(".comma-home-chat .comma-chat-thread");
+  const thread = content.locator(".tilde-home-chat .tilde-chat-thread");
   const firstTurn = content.locator('[data-message-id="msg-user-smoke"]');
   await expect(firstTurn).toHaveCount(0);
-  await expect(thread).toHaveAttribute("data-comma-turn-window-start", /^[1-9]\d*$/);
+  await expect(thread).toHaveAttribute("data-tilde-turn-window-start", /^[1-9]\d*$/);
 
   await content.getByTestId(`chat-task-reveal-${smokeTaskId}`).click();
-  await expect(thread).toHaveAttribute("data-comma-turn-window-start", "0");
+  await expect(thread).toHaveAttribute("data-tilde-turn-window-start", "0");
   await expect(firstTurn).toBeInViewport();
 
   const viewport = content.locator(
-    '.comma-home-chat [data-slot="scroll-area-viewport"]'
+    '.tilde-home-chat [data-slot="scroll-area-viewport"]'
   );
   await viewport.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
@@ -767,7 +767,7 @@ test("a revealed task turn releases the bounded window after handoff", async ({
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("继续");
   await composer.getByRole("button", { name: "Send" }).click();
 
-  await expect(thread).toHaveAttribute("data-comma-turn-window-start", "1");
+  await expect(thread).toHaveAttribute("data-tilde-turn-window-start", "1");
   await expect(firstTurn).toHaveCount(0);
   await expect(thread.locator("[data-chat-turn-anchor='true']")).toHaveCount(9);
 });
@@ -776,16 +776,16 @@ test("six tasks keep creation order and scroll inside the panel", async ({ page 
   await app.open(page);
 
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("请安排这些任务");
   await composer.getByRole("button", { name: "Send" }).click();
 
   const panel = content.getByTestId("chat-task-panel");
   await expect(panel).toBeVisible();
-  await expect(panel.locator(".comma-chat-task-item")).toHaveCount(6);
+  await expect(panel.locator(".tilde-chat-task-item")).toHaveCount(6);
 
   // Creation order: the announcing messages' transcript order, oldest first.
-  const titles = panel.locator(".comma-chat-task-item-title");
+  const titles = panel.locator(".tilde-chat-task-item-title");
   await expect(titles.first()).toHaveText(taskTitle);
   await expect(titles.nth(1)).toHaveText(taskFleet[0].title);
   await expect(titles.last()).toHaveText(taskFleet[4].title);
@@ -816,7 +816,7 @@ test("six tasks keep creation order and scroll inside the panel", async ({ page 
   // The row's actions lie over its trailing edge; they take no share of the
   // row at rest. Beside the Home rails the chat column is narrow, and a
   // settled row, which carries both actions, used to have no title left.
-  const settledTitle = settledItem.locator(".comma-chat-task-item-title");
+  const settledTitle = settledItem.locator(".tilde-chat-task-item-title");
   const titleFits = () =>
     settledTitle.evaluate((title) => ({
       shown: title.clientWidth,
@@ -843,7 +843,7 @@ test("six tasks keep creation order and scroll inside the panel", async ({ page 
   // Revealing a settled row acknowledges it: reveal, then clear.
   // Running rows only reveal and stay docked.
   await panel.getByTestId("chat-task-reveal-cnv_task_fleet_4").click();
-  await expect(panel.locator(".comma-chat-task-item")).toHaveCount(5);
+  await expect(panel.locator(".tilde-chat-task-item")).toHaveCount(5);
   await expect(panel.getByTestId("chat-task-item-cnv_task_fleet_4")).toHaveCount(0);
   await panel.getByTestId("chat-task-reveal-cnv_task_fleet_5").click();
   await expect(panel.getByTestId("chat-task-item-cnv_task_fleet_5")).toBeVisible();
@@ -855,7 +855,7 @@ test("six tasks keep creation order and scroll inside the panel", async ({ page 
   // The core records the acknowledgement before the row disappears.
   // The worker round trip need not finish within one renderer frame.
   await panel.getByTestId("chat-task-dismiss-cnv_task_fleet_2").click();
-  await expect(panel.locator(".comma-chat-task-item")).toHaveCount(4);
+  await expect(panel.locator(".tilde-chat-task-item")).toHaveCount(4);
   await expect(panel.getByTestId("chat-task-item-cnv_task_fleet_2")).toHaveCount(0);
 });
 
@@ -864,12 +864,12 @@ test("six tasks keep creation order and scroll inside the panel", async ({ page 
 test("a revealed turn holds while the run keeps working", async ({ page }) => {
   // Reveal is the reader leaving the tail on purpose. A run that is still
   // working must not read that as "following" and pull them back down to its
-  // thinking indicator a second later (COMMA-269); its next message belongs in
+  // thinking indicator a second later (TILDE-269); its next message belongs in
   // the unseen pill, and the reader decides when to go back.
   await app.open(page);
 
   const content = page.getByRole("region", { name: "Content" });
-  const composer = content.locator(".comma-chat-composer");
+  const composer = content.locator(".tilde-chat-composer");
   await composer.getByRole("textbox", { name: "AI prompt" }).fill("请完成冒烟任务");
   await composer.getByRole("button", { name: "Send" }).click();
 
@@ -878,7 +878,7 @@ test("a revealed turn holds while the run keeps working", async ({ page }) => {
 
   const announcing = content.locator('[data-message-id="msg-assistant-smoke"]');
   const viewport = content.locator(
-    '.comma-home-chat [data-slot="scroll-area-viewport"]'
+    '.tilde-home-chat [data-slot="scroll-area-viewport"]'
   );
   const readTop = () => viewport.evaluate((element) => Math.round(element.scrollTop));
 
@@ -898,7 +898,7 @@ test("a revealed turn holds while the run keeps working", async ({ page }) => {
 
   await expect(announcing).toBeInViewport();
   expect(Math.abs((await readTop()) - revealedTop)).toBeLessThanOrEqual(2);
-  const pill = content.locator(".comma-chat-new-pill");
+  const pill = content.locator(".tilde-chat-new-pill");
   await expect(pill).toBeVisible();
 
   // Pressing it is how the reader asks for the tail back.
@@ -927,7 +927,7 @@ test("focus returning to a chip the run has scrolled past leaves the reader at t
 
   const content = page.getByRole("region", { name: "Content" });
   // The pressed chip opens the Task beside the chat, with a composer of its own.
-  const composer = content.locator(".comma-home-chat .comma-chat-composer");
+  const composer = content.locator(".tilde-home-chat .tilde-chat-composer");
   const prompt = composer.getByRole("textbox", { name: "AI prompt" });
   await prompt.fill("请完成冒烟任务");
   await composer.getByRole("button", { name: "Send" }).click();
@@ -936,12 +936,12 @@ test("focus returning to a chip the run has scrolled past leaves the reader at t
   );
 
   const viewport = content.locator(
-    '.comma-home-chat [data-slot="scroll-area-viewport"]'
+    '.tilde-home-chat [data-slot="scroll-area-viewport"]'
   );
   const chip = content
     .locator('[data-message-id="msg-assistant-smoke"]')
     .getByTestId(`chat-inline-task-${smokeTaskId}`);
-  const pill = content.locator(".comma-chat-new-pill");
+  const pill = content.locator(".tilde-chat-new-pill");
   const distanceFromBottom = () =>
     viewport.evaluate(
       (element) => element.scrollHeight - element.clientHeight - element.scrollTop

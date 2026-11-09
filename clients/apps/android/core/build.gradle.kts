@@ -74,7 +74,7 @@ abstract class MeshNative @Inject constructor(private val exec: ExecOperations) 
         out.parentFile.mkdirs()
         val now = if (got) "linked" else "none"
         if (got) {
-            File(said.toString().trim(), "libcomma_mesh.a").copyTo(out, overwrite = true)
+            File(said.toString().trim(), "libtilde_mesh.a").copyTo(out, overwrite = true)
         } else {
             out.delete()
             logger.warn("The phones' iroh (client-mesh) is not prebuilt for this source: this build reaches no station.")
@@ -89,8 +89,8 @@ val repositoryRoot = rootProject.layout.projectDirectory.dir("../../..")
 val meshNative = tasks.register<MeshNative>("meshNative") {
     description = "Gets the phones' iroh for the core's engine."
     repository.set(repositoryRoot)
-    library.set(layout.buildDirectory.file("intermediates/comma-mesh/arm64-v8a/libcomma_mesh.a"))
-    linked.set(layout.buildDirectory.file("intermediates/comma-mesh/arm64-v8a/state"))
+    library.set(layout.buildDirectory.file("intermediates/tilde-mesh/arm64-v8a/libtilde_mesh.a"))
+    linked.set(layout.buildDirectory.file("intermediates/tilde-mesh/arm64-v8a/state"))
     // Whether it is current is native.ts's to say (the key of its sources): asked every build, answered from its cache.
     outputs.upToDateWhen { false }
 }
@@ -114,7 +114,7 @@ val bundleCore = tasks.register<BundleCore>("bundleCore") {
 }
 
 android {
-    namespace = "surf.comma.android.core"
+    namespace = "local.tilde.android.core"
     compileSdk {
         version = release(37)
     }
@@ -128,7 +128,7 @@ android {
             cmake {
                 arguments += listOf(
                     "-DANDROID_STL=c++_shared",
-                    "-DCOMMA_MESH_DIR=" + layout.buildDirectory.dir("intermediates/comma-mesh/arm64-v8a").get().asFile.path,
+                    "-DTILDE_MESH_DIR=" + layout.buildDirectory.dir("intermediates/tilde-mesh/arm64-v8a").get().asFile.path,
                 )
             }
         }
@@ -150,9 +150,9 @@ android {
     }
 }
 
-// `-Pcomma.clientCore=false` builds without the core's bytecode (and so without Node): the unit tests run a test core
+// `-Ptilde.clientCore=false` builds without the core's bytecode (and so without Node): the unit tests run a test core
 // and never load it, and CI runs them so.
-val withClientCore = providers.gradleProperty("comma.clientCore").orNull != "false"
+val withClientCore = providers.gradleProperty("tilde.clientCore").orNull != "false"
 
 androidComponents.onVariants { variant ->
     if (withClientCore) variant.sources.assets?.addGeneratedSourceDirectory(bundleCore, BundleCore::assets)

@@ -1,4 +1,4 @@
-# `@comma/layout-inspector`
+# `@tilde/layout-inspector`
 
 An opt-in React layout debugger for inspecting and previewing box-model CSS
 variables. Nothing is mounted automatically.
@@ -6,7 +6,7 @@ variables. Nothing is mounted automatically.
 ## Mount it
 
 ```tsx
-import { LayoutInspector } from "@comma/layout-inspector";
+import { LayoutInspector } from "@tilde/layout-inspector";
 
 export function DevTools() {
   return import.meta.env.DEV ? <LayoutInspector /> : null;
@@ -61,7 +61,7 @@ changes point to locations such as
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
-import { layoutInspectorSourcePlugin } from "@comma/layout-inspector/vite";
+import { layoutInspectorSourcePlugin } from "@tilde/layout-inspector/vite";
 
 export default defineConfig({
   plugins: [

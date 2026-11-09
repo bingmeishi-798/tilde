@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import { COMPUTE_TICK_MS } from "../src/desktop-pages.ts";
 import { FakeHost, inProcessOpener, startTestCore } from "../src/testing/index.ts";

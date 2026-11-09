@@ -10,7 +10,7 @@ defmodule Mix.Tasks.Salix.MeetingNotes.Replay do
   The default is plan-only: it performs no model, Slack, Canvas, Linear, or
   delivery call and prints only hashes/metrics. Pass `--run-model`, an explicit
   `--agent-id`, and a local export of the exact BFT LLM config to call only the
-  meeting-summary provider, without starting Comma applications or performing
+  meeting-summary provider, without starting Tilde applications or performing
   delivery/metering writes. Raw input, provider config, and model output are
   never printed.
 

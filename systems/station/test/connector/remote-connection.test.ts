@@ -339,7 +339,7 @@ test("the station registers its endpoint id and carries packets through Salix in
       const register = yield* peer.receive;
       assert.equal(register.method, "relay_register");
       assert.equal(register.params.endpoint_id, endpointId);
-      assert.ok(verify(null, Buffer.from("comma-salix-relay-v1:run-1:nonce-1"), publicKey, Buffer.from(register.params.signature, "base64")), "the registration is not signed by the station's key");
+      assert.ok(verify(null, Buffer.from("tilde-salix-relay-v1:run-1:nonce-1"), publicKey, Buffer.from(register.params.signature, "base64")), "the registration is not signed by the station's key");
       assert.equal(send, null, "packets went out before Salix accepted the registration");
       yield* peer.send({ id: register.id, type: "response", result: { ok: true } });
       yield* settle;

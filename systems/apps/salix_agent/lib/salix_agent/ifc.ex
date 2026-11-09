@@ -288,7 +288,7 @@ defmodule SalixAgent.IFC do
 
         cond do
           connect != "" and subject != "" -> {:provider_user, connect, subject}
-          subject != "" -> {:comma_user, subject}
+          subject != "" -> {:tilde_user, subject}
           true -> nil
         end
 
@@ -318,7 +318,7 @@ defmodule SalixAgent.IFC do
         if human_authored?(trusted_origin) do
           case text(value(trusted_origin, "participant_id")) do
             "" -> nil
-            participant -> {:comma_user, participant}
+            participant -> {:tilde_user, participant}
           end
         end
 

@@ -4,9 +4,9 @@ import {
   type PluginFailureReason,
   type PluginInstallOrigin,
   type PluginNotice,
-} from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 import { PluginCredentialsDialog } from "./PluginCredentialsDialog";
@@ -62,7 +62,7 @@ export function usePluginInstall() {
   );
 }
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 /** Why an install or reconnect failed, in the reader's words. */
 function reasonDescription(
@@ -141,7 +141,7 @@ function sayNotice(notice: PluginNotice, messages: Messages) {
  * Mount it once per window that has a toast stack.
  */
 export function PluginNotices() {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const { value } = useTopic({ topic: "pluginNotices" });
   const { value: session } = useTopic({ topic: "session" });

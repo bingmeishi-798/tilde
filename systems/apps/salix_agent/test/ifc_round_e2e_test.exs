@@ -37,7 +37,7 @@ defmodule SalixAgent.IFCRoundE2ETest do
   @participant_id "par1_0000000000000000931"
   @group_id "grp1_0000000000000000931"
   @encoded_source "groupconv:conv-ifc-e2e:msg1_0000000000000000931:par1_0000000000000000931"
-  @requester "comma_user|par1_0000000000000000931"
+  @requester "tilde_user|par1_0000000000000000931"
 
   # The Group's mode, and one resolver answer. Configured per test through the
   # same runtime seam production uses.

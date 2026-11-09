@@ -215,7 +215,7 @@ defmodule SalixAgent.MigrationToolsTest do
     assert out["reopened"] == 1
     assert finish(ctx, base) =~ "workspace/SOUL.md"
 
-    # Instructions change only at a person's request in Comma.
+    # Instructions change only at a person's request in Tilde.
     from_channel = Map.put(ctx, :trusted_origin, %{"provider" => "schedule"})
 
     assert run_error(from_channel, "migration.append_instructions", %{

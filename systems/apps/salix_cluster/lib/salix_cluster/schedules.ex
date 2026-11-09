@@ -15,7 +15,7 @@ defmodule SalixCluster.Schedules do
       {
         "id": "...",
         "interval_minutes": 5, # or cron + timezone, or one-shot run_at
-        "receiver": "agent" | "task" | "triage_follow_up" | "meeting_publication" | "comma_recommendation",
+        "receiver": "agent" | "task" | "triage_follow_up" | "meeting_publication" | "tilde_recommendation",
         "payload": {...},
         "created_at": unix_ms,
         "last_run": unix_ms | null
@@ -107,8 +107,8 @@ defmodule SalixCluster.Schedules do
     # The deterministic meeting base card (RFC PR6): the sweeper process
     # direct-posts through the idempotent participant outbox — no LLM turn.
     "meeting_publication" => Salix.Bindings.MeetingPublicationReceiver,
-    "comma_mail" => Salix.Bindings.CommaMailReceiver,
-    "comma_recommendation" => Salix.Bindings.CommaRecommendationReceiver
+    "tilde_mail" => Salix.Bindings.TildeMailReceiver,
+    "tilde_recommendation" => Salix.Bindings.TildeRecommendationReceiver
   }
 
   # ---- definition CRUD ----
@@ -688,7 +688,7 @@ defmodule SalixCluster.Schedules do
 
   defp put_claim_target(claim, %{"receiver" => "triage_follow_up"}), do: claim
   defp put_claim_target(claim, %{"receiver" => "meeting_publication"}), do: claim
-  defp put_claim_target(claim, %{"receiver" => "comma_recommendation"}), do: claim
+  defp put_claim_target(claim, %{"receiver" => "tilde_recommendation"}), do: claim
 
   defp put_claim_target(claim, schedule) do
     claim
@@ -1024,7 +1024,7 @@ defmodule SalixCluster.Schedules do
       else: {:error, :invalid_schedule}
   end
 
-  defp valid_receiver_binding?(%{"receiver" => "comma_mail", "payload" => payload} = params) do
+  defp valid_receiver_binding?(%{"receiver" => "tilde_mail", "payload" => payload} = params) do
     is_map(payload) and exact_keys?(payload, ~w(group_id conversation_id key generation)) and
       configured?(payload["group_id"]) and configured?(payload["conversation_id"]) and
       configured?(payload["key"]) and is_integer(payload["generation"]) and
@@ -1034,7 +1034,7 @@ defmodule SalixCluster.Schedules do
   end
 
   defp valid_receiver_binding?(
-         %{"receiver" => "comma_recommendation", "payload" => %{"profile_id" => id}} = params
+         %{"receiver" => "tilde_recommendation", "payload" => %{"profile_id" => id}} = params
        ) do
     exact_keys?(params["payload"], ~w(profile_id)) and configured?(id) and
       not Map.has_key?(params, "agent_id") and not Map.has_key?(params, "session_id") and

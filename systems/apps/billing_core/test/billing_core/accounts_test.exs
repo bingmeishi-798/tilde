@@ -21,8 +21,8 @@ defmodule BillingCore.AccountsTest do
              BillingCore.Accounts.ensure_account(%{
                repo: BillingCore.Repo,
                billing_account_id: "example-ba-compat_surface_guard",
-               surface: "comma",
-               required_surface: "comma",
+               surface: "tilde",
+               required_surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: "wsp_compat_before"
              })
@@ -31,8 +31,8 @@ defmodule BillingCore.AccountsTest do
              BillingCore.Accounts.ensure_account(%{
                repo: BillingCore.Repo,
                billing_account_id: "example-ba-compat_surface_guard",
-               surface: "comma",
-               required_surface: "comma",
+               surface: "tilde",
+               required_surface: "tilde",
                product_owner_type: "organization",
                product_owner_id: "org_compat_after"
              })
@@ -47,7 +47,7 @@ defmodule BillingCore.AccountsTest do
                product_owner_id: "org_surface_guard"
              })
 
-    assert ["comma", "organization", "org_compat_after"] ==
+    assert ["tilde", "organization", "org_compat_after"] ==
              account_row("example-ba-compat_surface_guard")
   end
 
@@ -55,8 +55,8 @@ defmodule BillingCore.AccountsTest do
     attrs = %{
       repo: BillingCore.Repo,
       billing_account_id: "example-ba-wsp_identity_guard",
-      surface: "comma",
-      required_surface: "comma",
+      surface: "tilde",
+      required_surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: "wsp_identity_guard",
       enforce_product_owner_identity: true
@@ -88,7 +88,7 @@ defmodule BillingCore.AccountsTest do
              |> Map.put(:product_owner_id, "wsp_identity_guard_updated")
              |> BillingCore.Accounts.verify_account()
 
-    assert ["comma", "workspace", "wsp_identity_guard"] ==
+    assert ["tilde", "workspace", "wsp_identity_guard"] ==
              account_row("example-ba-wsp_identity_guard")
   end
 

@@ -2,15 +2,15 @@ import type {
   ApplicationMenuCommand,
   AudioCaptureState,
   AudioCaptureStopResult,
-} from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { toast } from "@tilde/ui/components/toast";
 import { expect, it, vi } from "vitest";
-import { CommaAuthContext } from "../components/auth-context";
+import { TildeAuthContext } from "../components/auth-context";
 import { Composer } from "../components/chat/composer/Composer";
 import { fixedDraftSource } from "../components/chat/composer/conversationDraft";
-import { createTestCommaAuthValue } from "./productInboxProjectionHarness";
+import { createTestTildeAuthValue } from "./productInboxProjectionHarness";
 
 const navigate = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -40,7 +40,7 @@ it.each(["saved", "retained"] as const)(
       return state;
     };
     const driveFile = {
-      space: "comma-drive",
+      space: "tilde-drive",
       path: "recording/2026-09-08/manual-2026-09-08.m4a",
     };
     const openSaved = vi.fn(async () => ({ status: "opened" as const }));
@@ -95,9 +95,9 @@ it.each(["saved", "retained"] as const)(
     });
     const success = vi.spyOn(toast, "success");
     const error = vi.spyOn(toast, "error");
-    const auth = createTestCommaAuthValue();
+    const auth = createTestTildeAuthValue();
     render(
-      <CommaAuthContext.Provider value={auth}>
+      <TildeAuthContext.Provider value={auth}>
         <Composer
           draftSource={fixedDraftSource("")}
           onDraftChange={() => {}}
@@ -105,7 +105,7 @@ it.each(["saved", "retained"] as const)(
           showVoiceButton
           submitDisabled={false}
         />
-      </CommaAuthContext.Provider>
+      </TildeAuthContext.Provider>
     );
     if (resultKind === "saved") {
       await act(async () => menuCommand?.("record-start"));

@@ -1,10 +1,10 @@
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 import {
   isReducedMotionEnabled,
   motionDuration,
   motionEasing,
   spacing,
-} from "@comma/ui/tokens";
+} from "@tilde/ui/tokens";
 import {
   useCallback,
   useEffect,
@@ -52,9 +52,9 @@ const activationThreshold = spacing.xs;
 
 function setSidebarDragCursor(active: boolean) {
   if (active) {
-    document.documentElement.setAttribute("data-comma-sidebar-dragging", "true");
+    document.documentElement.setAttribute("data-tilde-sidebar-dragging", "true");
   } else {
-    document.documentElement.removeAttribute("data-comma-sidebar-dragging");
+    document.documentElement.removeAttribute("data-tilde-sidebar-dragging");
   }
 }
 
@@ -144,7 +144,7 @@ export function useSidebarNavReorder({
   }, [animateRowsFromTops]);
 
   const clearTransforms = useCallback(() => {
-    listRef.current?.style.removeProperty("--comma-sidebar-drag-shift");
+    listRef.current?.style.removeProperty("--tilde-sidebar-drag-shift");
     rowRefs.current.forEach((row) => {
       row.removeAttribute("data-pointer-dragging");
       row.removeAttribute("data-sidebar-drag-shift");
@@ -171,7 +171,7 @@ export function useSidebarNavReorder({
       // the link. Once the row is a drag, the click is its to swallow.
       drag.captureTarget.setPointerCapture(drag.pointerId);
       listRef.current?.style.setProperty(
-        "--comma-sidebar-drag-shift",
+        "--tilde-sidebar-drag-shift",
         `${drag.slotStep}px`
       );
       setSidebarDragCursor(true);

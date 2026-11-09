@@ -1,6 +1,6 @@
 defmodule SystemsObservability.Trace do
   @moduledoc """
-  Finite custom span boundary for Comma-owned operations.
+  Finite custom span boundary for Tilde-owned operations.
 
   Callers choose a compile-time operation key and may provide only bounded,
   non-identifying attributes. IDs and content belong in the W3C context or
@@ -11,7 +11,7 @@ defmodule SystemsObservability.Trace do
 
   @spans %{
     bft_salix: "bft.salix.call",
-    comma_salix: "comma.salix.call",
+    tilde_salix: "tilde.salix.call",
     salix_session_repair: "salix.session.repair",
     salix_session_activation: "salix.session.activation",
     salix_round_config_build: "salix.round.config.build",
@@ -42,7 +42,7 @@ defmodule SystemsObservability.Trace do
     salix_vm: "salix.vm.call",
     triage_recovery: "salix.triage.recovery",
     billing: "billing.operation",
-    background_job: "comma.background.job"
+    background_job: "tilde.background.job"
   }
 
   @attribute_keys ~w(component surface operation provider model_key job.kind async.kind)a

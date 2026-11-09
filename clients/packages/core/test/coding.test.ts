@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { CodingChanges, CodingHistory } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
 } from "../src/testing/index.ts";
 
 const WS = "wsp_1";
-const BASE = `/v1/comma/workspaces/${WS}/coding`;
+const BASE = `/v1/tilde/workspaces/${WS}/coding`;
 
 function setup() {
   const host = new FakeHost();
@@ -110,7 +110,7 @@ describe("coding sessions", () => {
     const t = setup();
     t.host.api
       .on("GET", `${BASE}/sessions/cnv_1`, {
-        repo: { owner: "acme", name: "api", base_ref: "main", branch: "comma/x" },
+        repo: { owner: "acme", name: "api", base_ref: "main", branch: "tilde/x" },
         state: "stopped",
         reason: null,
       })
@@ -157,7 +157,7 @@ describe("coding sessions", () => {
     expect(
       await t.client.call("coding.session", { workspaceId: WS, taskId: "cnv_1" })
     ).toEqual({
-      repo: { owner: "acme", name: "api", baseRef: "main", branch: "comma/x" },
+      repo: { owner: "acme", name: "api", baseRef: "main", branch: "tilde/x" },
       state: "stopped",
       reason: null,
     });

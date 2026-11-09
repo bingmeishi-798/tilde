@@ -22,7 +22,7 @@ describe("homeRailCollapse", () => {
     toggleCollapsedHomeRail("greet");
     expect(readCollapsedHomeRails()).toEqual({ greet: true, tasks: false });
     // What a fresh launch would read.
-    expect(JSON.parse(window.localStorage.getItem("comma.homeRailCollapsed")!)).toEqual(
+    expect(JSON.parse(window.localStorage.getItem("tilde.homeRailCollapsed")!)).toEqual(
       {
         greet: true,
         tasks: false,
@@ -60,7 +60,7 @@ describe("homeRailCollapse", () => {
       key,
       value
     ) {
-      if (key === "comma.homeRailCollapsed") {
+      if (key === "tilde.homeRailCollapsed") {
         throw new DOMException("Storage quota exhausted", "QuotaExceededError");
       }
       nativeSetItem.call(this, key, value);
@@ -74,16 +74,16 @@ describe("homeRailCollapse", () => {
 
     toggleCollapsedHomeRail("greet");
     expect(readCollapsedHomeRails()).toEqual({ greet: false, tasks: true });
-    expect(window.localStorage.getItem("comma.homeRailCollapsed")).toBeNull();
+    expect(window.localStorage.getItem("tilde.homeRailCollapsed")).toBeNull();
 
     // A real storage update still supersedes the volatile in-session shape.
     setItem.mockRestore();
     window.localStorage.setItem(
-      "comma.homeRailCollapsed",
+      "tilde.homeRailCollapsed",
       JSON.stringify({ greet: true, tasks: false })
     );
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "comma.homeRailCollapsed" })
+      new StorageEvent("storage", { key: "tilde.homeRailCollapsed" })
     );
     expect(readCollapsedHomeRails()).toEqual({ greet: true, tasks: false });
   });
@@ -92,11 +92,11 @@ describe("homeRailCollapse", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeCollapsedHomeRails(listener);
     window.localStorage.setItem(
-      "comma.homeRailCollapsed",
+      "tilde.homeRailCollapsed",
       JSON.stringify({ greet: false, tasks: true })
     );
     window.dispatchEvent(
-      new StorageEvent("storage", { key: "comma.homeRailCollapsed" })
+      new StorageEvent("storage", { key: "tilde.homeRailCollapsed" })
     );
     expect(listener).toHaveBeenCalledTimes(1);
     expect(readCollapsedHomeRails()).toEqual({ greet: false, tasks: true });
@@ -104,11 +104,11 @@ describe("homeRailCollapse", () => {
   });
 
   it("opens Home again on a corrupted or foreign payload", () => {
-    window.localStorage.setItem("comma.homeRailCollapsed", "{not json");
+    window.localStorage.setItem("tilde.homeRailCollapsed", "{not json");
     expect(readCollapsedHomeRails()).toEqual({ greet: false, tasks: false });
 
     window.localStorage.setItem(
-      "comma.homeRailCollapsed",
+      "tilde.homeRailCollapsed",
       JSON.stringify({ greet: 1 })
     );
     expect(readCollapsedHomeRails()).toEqual({ greet: false, tasks: false });

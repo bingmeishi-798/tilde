@@ -5,7 +5,7 @@ import type {
   ChatLeasedAttachLocalFilesInput,
   ChatLeasedAttachmentIdInput,
   ChatLeasedSetDraftInput,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { Duration, Effect } from "effect";
 import { ChatError } from "../api";
 import type { ChatEntries } from "./entries/ChatEntries";

@@ -7,27 +7,27 @@ import {
   createRouter,
   useParams,
 } from "@tanstack/react-router";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import {
   Toaster,
   registerToastObstructionTarget,
   toast,
   toastObstructionRightProperty,
-} from "@comma/ui/components/toast";
+} from "@tilde/ui/components/toast";
 import {
   claimNativeSurfaceSuppression,
   releaseNativeSurfaceSuppression,
-} from "@comma/ui/components/native-surface/nativeSurfaceSuppression";
+} from "@tilde/ui/components/native-surface/nativeSurfaceSuppression";
 import {
   maxBrowserSidebarSessionsPerOwner,
   type BrowserSidebarState,
-  type CommaNativeBridge,
-} from "@comma/native-bridge";
+  type TildeNativeBridge,
+} from "@tilde/native-bridge";
 import { StrictMode, act, useEffect, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CommaAppShortcutsProvider } from "../../shortcuts/commaAppShortcuts";
-import { CommaWebClientSettingsProvider } from "../../commaClientSettings";
+import { TildeAppShortcutsProvider } from "../../shortcuts/tildeAppShortcuts";
+import { TildeWebClientSettingsProvider } from "../../tildeClientSettings";
 import { ChatSidebar, ChatSidebarToggle } from "../ChatSidebar";
 import {
   ChatSidebarProvider,
@@ -37,17 +37,17 @@ import {
   useRegisterChatSidebarHost,
   type ChatSidebarHost,
 } from "../ChatSidebarContext";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
-type BrowserSidebarBridge = CommaNativeBridge["browserSidebar"];
+type BrowserSidebarBridge = TildeNativeBridge["browserSidebar"];
 
 const { nativeBridge, noop, sendMessage } = vi.hoisted(() => ({
   nativeBridge: {
     applicationMenu: {
-      onCommand: vi.fn<CommaNativeBridge["applicationMenu"]["onCommand"]>(
+      onCommand: vi.fn<TildeNativeBridge["applicationMenu"]["onCommand"]>(
         () => () => {}
       ),
-      update: vi.fn<CommaNativeBridge["applicationMenu"]["update"]>(async () => {}),
+      update: vi.fn<TildeNativeBridge["applicationMenu"]["update"]>(async () => {}),
     },
     browserSidebar: {
       capture: vi.fn<BrowserSidebarBridge["capture"]>(async () => ({
@@ -98,8 +98,8 @@ const { nativeBridge, noop, sendMessage } = vi.hoisted(() => ({
   sendMessage: vi.fn(),
 }));
 
-vi.mock("@comma/native-bridge", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@comma/native-bridge")>()),
+vi.mock("@tilde/native-bridge", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tilde/native-bridge")>()),
   getNativeBridge: () => nativeBridge,
 }));
 
@@ -175,12 +175,12 @@ const frameMs = 16;
 
 const control = (name: string) => screen.getByRole("button", { name });
 
-const commaCenterHost: ChatSidebarHost = {
-  conversationId: "comma-center",
+const tildeCenterHost: ChatSidebarHost = {
+  conversationId: "tilde-center",
   groupId: "grp_test",
   workspaceId: "workspace-1",
 };
-const commaCenterSessionId = JSON.stringify(["grp_test", "comma-center"]);
+const tildeCenterSessionId = JSON.stringify(["grp_test", "tilde-center"]);
 // No Toaster is mounted here; the body stands in as the registered reader.
 const toastObstruction = () =>
   document.body.style.getPropertyValue(toastObstructionRightProperty);
@@ -292,15 +292,15 @@ describe("ChatSidebarContext", () => {
     );
   });
 
-  it("keeps a sidebar session per main chat across Comma task promotion", async () => {
+  it("keeps a sidebar session per main chat across Tilde task promotion", async () => {
     render(
       <ChatSidebarProvider>
         <SidebarRegistryHarness />
       </ChatSidebarProvider>
     );
 
-    expect(await screen.findByTestId("active-host")).toHaveTextContent("comma-center");
-    expect(screen.getByTestId("comma-lineage")).toHaveTextContent("true");
+    expect(await screen.findByTestId("active-host")).toHaveTextContent("tilde-center");
+    expect(screen.getByTestId("tilde-lineage")).toHaveTextContent("true");
     expect(screen.getByTestId("unrelated-lineage")).toHaveTextContent("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Open task A" }));
@@ -316,9 +316,9 @@ describe("ChatSidebarContext", () => {
     expect(screen.getByTestId("active-sidebar-chat")).toHaveTextContent("task-b");
     expect(screen.getByTestId("task-b-lineage")).toHaveTextContent("true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Return to Comma assistant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Return to Tilde assistant" }));
     await waitFor(() =>
-      expect(screen.getByTestId("active-host")).toHaveTextContent("comma-center")
+      expect(screen.getByTestId("active-host")).toHaveTextContent("tilde-center")
     );
     expect(screen.getByTestId("active-sidebar-chat")).toHaveTextContent("task-a");
 
@@ -595,7 +595,7 @@ describe("ChatSidebar", () => {
     const toggle = screen.getByTestId("chat-sidebar-toggle");
     expect(sidebar).toHaveAttribute("data-open", "true");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(toggle).toHaveClass("comma-icon-button", "size-7", "p-xs");
+    expect(toggle).toHaveClass("tilde-icon-button", "size-7", "p-xs");
     expect(toggle).not.toHaveClass(
       "size-8",
       "p-xxs",
@@ -604,8 +604,8 @@ describe("ChatSidebar", () => {
       "hover:text-button-tertiary-fg-hover"
     );
     expect(toggle).toHaveStyle({
-      "--comma-button-hover-bg": "var(--color-sidebar-bg-item)",
-      "--comma-button-hover-fg": "var(--color-sidebar-icon-primary)",
+      "--tilde-button-hover-bg": "var(--color-sidebar-bg-item)",
+      "--tilde-button-hover-fg": "var(--color-sidebar-icon-primary)",
     });
     expect(await screen.findByTestId("mock-conversation-task-a")).toBeVisible();
 
@@ -792,7 +792,7 @@ describe("ChatSidebar", () => {
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.inspect).toHaveBeenCalledWith({
           action: "start",
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
         })
       );
       await waitFor(() => expect(sendMessage).toHaveBeenCalledOnce());
@@ -816,7 +816,7 @@ describe("ChatSidebar", () => {
       name: "Resize chat sidebar",
     });
     expect(resizeHandle).toHaveAccessibleDescription("Drag to resize");
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "440px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "440px" });
 
     fireEvent.pointerDown(resizeHandle, {
       button: 0,
@@ -825,16 +825,16 @@ describe("ChatSidebar", () => {
     });
     expect(sidebar).toHaveAttribute("data-resizing", "true");
     fireEvent.pointerMove(window, { clientX: 520, pointerId: 1 });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "520px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "520px" });
     fireEvent.pointerUp(window, { clientX: 520, pointerId: 1 });
     expect(sidebar).toHaveAttribute("data-resizing", "false");
 
     fireEvent.keyDown(resizeHandle, { key: "ArrowRight" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "504px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "504px" });
     fireEvent.keyDown(resizeHandle, { key: "Home" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "320px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "320px" });
     fireEvent.keyDown(resizeHandle, { key: "End" });
-    expect(sidebar).toHaveStyle({ "--comma-chat-sidebar-width": "720px" });
+    expect(sidebar).toHaveStyle({ "--tilde-chat-sidebar-width": "720px" });
   });
 
   it("opens nested tasks in separate tabs and expands the selected task to its detail route", async () => {
@@ -879,7 +879,7 @@ describe("ChatSidebar", () => {
         expect(nativeBridge.browserSidebar.open).toHaveBeenCalledWith(
           expect.objectContaining({
             navigationRevision: 1,
-            sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+            sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
             url: "https://example.com/docs",
           })
         )
@@ -890,7 +890,7 @@ describe("ChatSidebar", () => {
         expect(nativeBridge.browserSidebar.open).toHaveBeenCalledWith(
           expect.objectContaining({
             navigationRevision: 1,
-            sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+            sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
             url: "https://example.com/next",
           })
         )
@@ -1734,7 +1734,7 @@ describe("ChatSidebar", () => {
       fireEvent.click(screen.getByRole("tab", { name: "Task A" }));
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: false,
         })
       );
@@ -1970,7 +1970,7 @@ describe("ChatSidebar", () => {
       canGoBack: false,
       canGoForward: false,
       loading: false,
-      sessionId: `${commaCenterSessionId}::reload-page`,
+      sessionId: `${tildeCenterSessionId}::reload-page`,
       url: "https://example.com/docs",
       visible: true,
     };
@@ -2014,7 +2014,7 @@ describe("ChatSidebar", () => {
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.navigate).toHaveBeenCalledWith({
           action: "reload",
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
         })
       );
 
@@ -2031,7 +2031,7 @@ describe("ChatSidebar", () => {
       fireEvent.submit(screen.getByRole("form", { name: "Browser navigation" }));
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           url: "https://example.org/next",
         })
       );
@@ -2057,7 +2057,7 @@ describe("ChatSidebar", () => {
             x: 840,
             y: 40,
           },
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
         })
       );
       bounds.mockReturnValue({
@@ -2088,7 +2088,7 @@ describe("ChatSidebar", () => {
             x: 784,
             y: 40,
           },
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
         })
       );
       expect(nativeBridge.browserSidebar.open).toHaveBeenCalledOnce();
@@ -2097,7 +2097,7 @@ describe("ChatSidebar", () => {
       fireEvent.click(screen.getByRole("tab", { name: "Task A" }));
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: false,
         })
       );
@@ -2106,7 +2106,7 @@ describe("ChatSidebar", () => {
       fireEvent.click(screen.getByRole("tab", { name: "Documentation" }));
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: true,
         })
       );
@@ -2117,7 +2117,7 @@ describe("ChatSidebar", () => {
       fireEvent.click(toggle);
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: false,
         })
       );
@@ -2126,7 +2126,7 @@ describe("ChatSidebar", () => {
       fireEvent.click(toggle);
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: true,
         })
       );
@@ -2170,7 +2170,7 @@ describe("ChatSidebar", () => {
       act(() => claimNativeSurfaceSuppression(suppressionClaim));
       await waitFor(() => expect(createObjectURL).toHaveBeenCalledOnce());
       expect(
-        rendered.container.querySelector(".comma-chat-sidebar-browser-snapshot")
+        rendered.container.querySelector(".tilde-chat-sidebar-browser-snapshot")
       ).toHaveAttribute("src", "blob:browser-snapshot");
 
       await waitFor(() => expect(decode).toHaveBeenCalledOnce());
@@ -2330,7 +2330,7 @@ describe("ChatSidebar", () => {
       canGoBack: false,
       canGoForward: false,
       loading: false,
-      sessionId: `${commaCenterSessionId}::open-page`,
+      sessionId: `${tildeCenterSessionId}::open-page`,
       url: "https://example.com/docs",
       visible: true,
     };
@@ -2368,7 +2368,7 @@ describe("ChatSidebar", () => {
         },
         closeBeforeOpenSessionIds: [],
         navigationRevision: 1,
-        sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+        sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
         tabId: expect.any(String),
         url: "https://example.com/docs",
       });
@@ -2381,7 +2381,7 @@ describe("ChatSidebar", () => {
 
       await waitFor(() =>
         expect(nativeBridge.browserSidebar.update).toHaveBeenCalledWith({
-          sessionId: expect.stringContaining(`${commaCenterSessionId}::`),
+          sessionId: expect.stringContaining(`${tildeCenterSessionId}::`),
           visible: false,
         })
       );
@@ -2398,10 +2398,10 @@ describe("ChatSidebar", () => {
 });
 
 function SidebarRegistryHarness() {
-  const [host, setHost] = useState(commaCenterHost);
+  const [host, setHost] = useState(tildeCenterHost);
   const sidebar = useChatSidebar();
   useRegisterChatSidebarHost(host, {
-    commaCenter: host.conversationId === commaCenterHost.conversationId,
+    tildeCenter: host.conversationId === tildeCenterHost.conversationId,
   });
 
   return (
@@ -2425,8 +2425,8 @@ function SidebarRegistryHarness() {
       <output data-testid="active-browser-id">
         {sidebar.activeSession?.activeBrowserPageId ?? "none"}
       </output>
-      <output data-testid="comma-lineage">
-        {String(sidebar.canOpenChildChat(commaCenterHost))}
+      <output data-testid="tilde-lineage">
+        {String(sidebar.canOpenChildChat(tildeCenterHost))}
       </output>
       <output data-testid="task-a-lineage">
         {String(sidebar.canOpenChildChat(taskA))}
@@ -2437,12 +2437,12 @@ function SidebarRegistryHarness() {
       <output data-testid="unrelated-lineage">
         {String(sidebar.canOpenChildChat(unrelatedHost))}
       </output>
-      <button onClick={() => sidebar.openChat(commaCenterHost, taskA)} type="button">
+      <button onClick={() => sidebar.openChat(tildeCenterHost, taskA)} type="button">
         Open task A
       </button>
       <button
         onClick={() =>
-          sidebar.openBrowser(commaCenterHost, {
+          sidebar.openBrowser(tildeCenterHost, {
             title: "Documentation",
             url: "https://example.com/docs",
           })
@@ -2451,7 +2451,7 @@ function SidebarRegistryHarness() {
       >
         Open browser
       </button>
-      <button onClick={() => sidebar.selectChat(commaCenterHost)} type="button">
+      <button onClick={() => sidebar.selectChat(tildeCenterHost)} type="button">
         Select Chat tab
       </button>
       <button
@@ -2463,8 +2463,8 @@ function SidebarRegistryHarness() {
       >
         Promote A and open task B
       </button>
-      <button onClick={() => setHost(commaCenterHost)} type="button">
-        Return to Comma assistant
+      <button onClick={() => setHost(tildeCenterHost)} type="button">
+        Return to Tilde assistant
       </button>
       <button onClick={() => setHost(taskA)} type="button">
         Return to task A
@@ -2683,23 +2683,23 @@ function SidebarLayout() {
   );
 }
 
-function CommaCenterRoute() {
+function TildeCenterRoute() {
   const { activeSession, openBrowser, openChat, updateBrowserPage } = useChatSidebar();
-  useRegisterChatSidebarHost(commaCenterHost, { commaCenter: true });
+  useRegisterChatSidebarHost(tildeCenterHost, { tildeCenter: true });
   const activeBrowserPage = activeSession?.browserPages.find(
     (page) => page.id === activeSession.activeBrowserPageId
   );
 
   useEffect(() => {
-    openChat(commaCenterHost, taskA);
+    openChat(tildeCenterHost, taskA);
   }, [openChat]);
 
   return (
     <main data-testid="main-conversation">
-      comma-center
+      tilde-center
       <button
         onClick={() =>
-          openBrowser(commaCenterHost, {
+          openBrowser(tildeCenterHost, {
             title: "Documentation",
             url: "https://example.com/docs",
           })
@@ -2710,7 +2710,7 @@ function CommaCenterRoute() {
       </button>
       <button
         onClick={() =>
-          openBrowser(commaCenterHost, {
+          openBrowser(tildeCenterHost, {
             title: "Next documentation",
             url: "https://example.com/next",
           })
@@ -2722,7 +2722,7 @@ function CommaCenterRoute() {
       <button
         onClick={() => {
           if (!activeBrowserPage) return;
-          updateBrowserPage(commaCenterHost, activeBrowserPage.id, {
+          updateBrowserPage(tildeCenterHost, activeBrowserPage.id, {
             url: "https://example.com/two",
           });
         }}
@@ -2733,7 +2733,7 @@ function CommaCenterRoute() {
       <button
         onClick={() => {
           if (!activeBrowserPage) return;
-          updateBrowserPage(commaCenterHost, activeBrowserPage.id, {
+          updateBrowserPage(tildeCenterHost, activeBrowserPage.id, {
             url: "https://example.com/three",
           });
         }}
@@ -2825,8 +2825,8 @@ function resetBrowserSidebarMocks() {
 
 function renderSidebarRouter({ strictMode = false } = {}) {
   const rootRoute = createRootRoute({ component: SidebarLayout });
-  const commaCenterRoute = createRoute({
-    component: CommaCenterRoute,
+  const tildeCenterRoute = createRoute({
+    component: TildeCenterRoute,
     getParentRoute: () => rootRoute,
     path: "/",
   });
@@ -2842,17 +2842,17 @@ function renderSidebarRouter({ strictMode = false } = {}) {
   });
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: rootRoute.addChildren([commaCenterRoute, taskRoute, unsupportedRoute]),
+    routeTree: rootRoute.addChildren([tildeCenterRoute, taskRoute, unsupportedRoute]),
   });
 
   const app = (
-    <CommaWebClientSettingsProvider>
-      <CommaAppShortcutsProvider>
+    <TildeWebClientSettingsProvider>
+      <TildeAppShortcutsProvider>
         <ChatSidebarProvider>
           <RouterProvider router={router} />
         </ChatSidebarProvider>
-      </CommaAppShortcutsProvider>
-    </CommaWebClientSettingsProvider>
+      </TildeAppShortcutsProvider>
+    </TildeWebClientSettingsProvider>
   );
 
   return {
@@ -2874,13 +2874,13 @@ function renderCapacityFenceRouter() {
   });
 
   return render(
-    <CommaWebClientSettingsProvider>
-      <CommaAppShortcutsProvider>
+    <TildeWebClientSettingsProvider>
+      <TildeAppShortcutsProvider>
         <ChatSidebarProvider>
           <RouterProvider router={router} />
         </ChatSidebarProvider>
-      </CommaAppShortcutsProvider>
-    </CommaWebClientSettingsProvider>
+      </TildeAppShortcutsProvider>
+    </TildeWebClientSettingsProvider>
   );
 }
 

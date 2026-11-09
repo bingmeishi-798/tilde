@@ -1,18 +1,18 @@
-import { Button, type ButtonProps } from "@comma/ui/components/Button";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { cx } from "@comma/ui/components/utils";
+import { Button, type ButtonProps } from "@tilde/ui/components/Button";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { cx } from "@tilde/ui/components/utils";
 import type { CSSProperties, ReactNode } from "react";
 import { AppIcon, type AppIconName } from "./icons";
 
 const shellIconButtonStyle = {
-  "--comma-button-hover-bg": "var(--color-sidebar-bg-item)",
-  "--comma-button-hover-fg": "var(--color-sidebar-icon-primary)",
+  "--tilde-button-hover-bg": "var(--color-sidebar-bg-item)",
+  "--tilde-button-hover-fg": "var(--color-sidebar-icon-primary)",
 } as CSSProperties;
 
 /** Closing the window: solid red under the pointer, as Windows' own close button. */
 const shellIconButtonDangerStyle = {
-  "--comma-button-hover-bg": "var(--color-bg-error-solid)",
-  "--comma-button-hover-fg": "var(--color-fg-white)",
+  "--tilde-button-hover-bg": "var(--color-bg-error-solid)",
+  "--tilde-button-hover-fg": "var(--color-fg-white)",
 } as CSSProperties;
 
 type ShellIconButtonTone = "danger" | "default";
@@ -40,7 +40,7 @@ export function ShellIconButtonControl({
   return (
     <Button
       className={cx(
-        "comma-icon-button size-7 border-0 bg-transparent p-xs text-sidebar-icon-primary transition-colors duration-[50ms] focus-visible:shadow-focus-gray disabled:cursor-default disabled:text-sidebar-icon-disabled disabled:opacity-80",
+        "tilde-icon-button size-7 border-0 bg-transparent p-xs text-sidebar-icon-primary transition-colors duration-[50ms] focus-visible:shadow-focus-gray disabled:cursor-default disabled:text-sidebar-icon-disabled disabled:opacity-80",
         className
       )}
       hierarchy="tertiary-gray"
@@ -120,11 +120,11 @@ export function ShellIconButton({
         aria-label={label}
         className={cx(
           "shrink-0",
-          variant === "muted" && "comma-icon-button-muted bg-disabled",
+          variant === "muted" && "tilde-icon-button-muted bg-disabled",
           className
         )}
         disabled={disabled}
-        icon={<AppIcon name={icon} className={cx("comma-input-icon", iconClassName)} />}
+        icon={<AppIcon name={icon} className={cx("tilde-input-icon", iconClassName)} />}
         tone={tone}
         {...eventProps}
         {...expandedProps}

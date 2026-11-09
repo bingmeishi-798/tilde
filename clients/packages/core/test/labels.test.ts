@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskLabelsValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -13,7 +13,7 @@ import {
 import { comparable, replay } from "../src/testing/replay.ts";
 
 const G = "grp-a";
-const labelsPath = `/v1/comma/groups/${G}/task-labels`;
+const labelsPath = `/v1/tilde/groups/${G}/task-labels`;
 const catalog = (name: string, policy = "ask") => ({
   approval_policy: policy,
   colors: ["red"],
@@ -189,7 +189,7 @@ describe("the Task label catalog", () => {
 
   it("replaces a Task's labels with the ids it is given", async () => {
     const t = setup();
-    const task = `/v1/comma/groups/${G}/conversations/cnv_1`;
+    const task = `/v1/tilde/groups/${G}/conversations/cnv_1`;
     t.api.on("PATCH", task, { id: "cnv_1", labels: ["label-a"] });
     const assigned = t.client.call("taskLabels.assign", {
       group: G,
@@ -210,7 +210,7 @@ describe("the Task label catalog", () => {
 
   it("counts each label on the Group's first page of Tasks", async () => {
     const t = setup();
-    t.api.on("GET", `/v1/comma/groups/${G}/conversations`, {
+    t.api.on("GET", `/v1/tilde/groups/${G}/conversations`, {
       data: [{ labels: ["label-a"] }, { labels: ["label-a", "label-b"] }, {}],
     });
     const counts = t.watch<Record<string, number> | null>({

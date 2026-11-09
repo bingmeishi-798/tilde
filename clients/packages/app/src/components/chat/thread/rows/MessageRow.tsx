@@ -1,6 +1,6 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { cx } from "@comma/ui/components/utils";
-import { plainTextWithLinks } from "@comma/ui/components/markdown-stream/plainTextLinks";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { cx } from "@tilde/ui/components/utils";
+import { plainTextWithLinks } from "@tilde/ui/components/markdown-stream/plainTextLinks";
 import { memo, useCallback, useContext, type Ref } from "react";
 import {
   QUICK_CHAT_MESSAGE_TYPE,
@@ -8,7 +8,7 @@ import {
   type ChatImagePreviewRef,
   type ChatMessage,
   type LocalFilePreview,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 import { userMessageContentWithMentions } from "../inline/MessageInlineElements";
 import type { OutgoingPresentation } from "../outgoing/outgoingPresentation";
 import type {
@@ -77,12 +77,12 @@ export const MessageRow = memo(function MessageRow({
   showActions?: boolean;
   workspaceId: string;
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   // The core reads a person's message out of its wire text; one from another platform is shown as it came.
   const parsed = message.display ?? { body: message.text, quotes: [], files: [] };
   const displayBody = parsed.command ? `/${parsed.command}` : parsed.body;
   const defaultActorRole = useContext(ThreadDefaultActorRoleContext);
-  // A chat platform, or another Comma app the person sent it from.
+  // A chat platform, or another Tilde app the person sent it from.
   const sourceBadge = message.platformSource ?? otherClientSource(message.clientSource);
   const renderUserContent = useCallback(
     (body: string) =>
@@ -111,7 +111,7 @@ export const MessageRow = memo(function MessageRow({
     return (
       <article
         ref={articleRef}
-        className="comma-task-run-blocked-row"
+        className="tilde-task-run-blocked-row"
         data-message-id={message.messageId}
         data-source={message.source}
       >
@@ -141,8 +141,8 @@ export const MessageRow = memo(function MessageRow({
     <article
       ref={articleRef}
       className={cx(
-        "comma-chat-message-user",
-        message.delivery === "failed" && "comma-chat-message-failed"
+        "tilde-chat-message-user",
+        message.delivery === "failed" && "tilde-chat-message-failed"
       )}
       data-delivery={message.delivery}
       data-message-id={message.messageId}
@@ -179,7 +179,7 @@ export const MessageRow = memo(function MessageRow({
         workspaceId={workspaceId}
       />
       {parsed.body.trim() ? (
-        <div className="comma-chat-user-bubble-row">
+        <div className="tilde-chat-user-bubble-row">
           <UserMessageBubble
             onAnchorOutgoingTurn={onAnchorOutgoingTurn}
             onOutgoingAnimationComplete={onOutgoingAnimationComplete}
@@ -198,7 +198,7 @@ export const MessageRow = memo(function MessageRow({
           ) : sourceBadge ? (
             // Read-only surfaces (previews, shares) drop Copy but
             // still name where the message came from.
-            <div className="comma-chat-message-actions">
+            <div className="tilde-chat-message-actions">
               <MessagePlatformBadge platform={sourceBadge} />
             </div>
           ) : null}

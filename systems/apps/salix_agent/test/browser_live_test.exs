@@ -254,7 +254,7 @@ defmodule SalixAgent.BrowserLiveTest do
                state.conn,
                "Runtime.evaluate",
                %{
-                 expression: "localStorage.setItem('comma-storage-test','shared');",
+                 expression: "localStorage.setItem('tilde-storage-test','shared');",
                  returnByValue: true
                },
                state.tabs[tab]
@@ -264,7 +264,7 @@ defmodule SalixAgent.BrowserLiveTest do
              SalixAgent.Browser.Connection.command(state.conn, "Storage.setCookies", %{
                cookies: [
                  %{
-                   name: "comma-storage-test",
+                   name: "tilde-storage-test",
                    value: "shared",
                    domain: "example.com",
                    path: "/",
@@ -325,7 +325,7 @@ defmodule SalixAgent.BrowserLiveTest do
 
     assert Enum.any?(
              restored_cookies,
-             &(&1["name"] == "comma-storage-test" && &1["value"] == "shared")
+             &(&1["name"] == "tilde-storage-test" && &1["value"] == "shared")
            )
 
     assert {:ok, _} = Browser.provider().close(replacement, token)
@@ -343,7 +343,7 @@ defmodule SalixAgent.BrowserLiveTest do
              SalixAgent.Browser.Connection.command(
                state.conn,
                "Runtime.evaluate",
-               %{expression: "localStorage.getItem('comma-storage-test')", returnByValue: true},
+               %{expression: "localStorage.getItem('tilde-storage-test')", returnByValue: true},
                state.tabs[tab]
              )
 
@@ -352,7 +352,7 @@ defmodule SalixAgent.BrowserLiveTest do
 
     assert Enum.any?(
              cookies,
-             &(&1["name"] == "comma-storage-test" && &1["value"] == "shared" && &1["httpOnly"])
+             &(&1["name"] == "tilde-storage-test" && &1["value"] == "shared" && &1["httpOnly"])
            )
 
     assert {:ok, %{status: "closed"}} =

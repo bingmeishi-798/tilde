@@ -42,7 +42,7 @@ theorem PhysicalHistory.normalized_receipt_physical {framing : ArchivePublicatio
     {objects : ArchivePublication.Objects} {owner session bytes : ByteArray}
     {snapshot decodedState loaded source : Term} {sealed journal rest : List Term}
     (history : PhysicalHistory framing objects owner session snapshot sealed)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (normalized : Lifecycle.normalize decodedState journal = .ok (loaded, rest))
     (present : IdentityPresent (loaded.get (a "input_dedupe")) source) :

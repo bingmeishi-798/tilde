@@ -1,5 +1,5 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { act, render, screen } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { act, render, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore, type ReactNode } from "react";
 import {
@@ -11,26 +11,26 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { createTestCommaAuthValue } from "../../../test/productInboxProjectionHarness";
-import { CommaAuthContext } from "../../auth-context";
-import { CommaWebClientSettingsProvider } from "../../commaClientSettings";
-import { CommaAppShortcutsProvider } from "../../shortcuts/commaAppShortcuts";
+import { createTestTildeAuthValue } from "../../../test/productInboxProjectionHarness";
+import { TildeAuthContext } from "../../auth-context";
+import { TildeWebClientSettingsProvider } from "../../tildeClientSettings";
+import { TildeAppShortcutsProvider } from "../../shortcuts/tildeAppShortcuts";
 import { SidebarChrome } from "../SidebarChrome";
 import {
-  CommaCenterStatusProvider,
-  usePublishCommaCenterStatus,
-} from "../CommaCenterStatusContext";
+  TildeCenterStatusProvider,
+  usePublishTildeCenterStatus,
+} from "../TildeCenterStatusContext";
 import {
-  CommaSettingsOverlayProvider,
-  useCommaSettingsOverlay,
+  TildeSettingsOverlayProvider,
+  useTildeSettingsOverlay,
 } from "../../settingsOverlay";
 
 // Each rail item's render, by item id ("/inbox", "settings", ...).
 const railRenders = vi.hoisted(() => [] as string[]);
 
-vi.mock("@comma/ui/components/left-rail", async (importOriginal) => {
+vi.mock("@tilde/ui/components/left-rail", async (importOriginal) => {
   const [actual, React] = await Promise.all([
-    importOriginal<typeof import("@comma/ui/components/left-rail")>(),
+    importOriginal<typeof import("@tilde/ui/components/left-rail")>(),
     import("react"),
   ]);
   return {
@@ -46,7 +46,7 @@ function renderRail({
   children,
   initialEntry = "/",
 }: { children?: ReactNode; initialEntry?: string } = {}) {
-  const auth = createTestCommaAuthValue();
+  const auth = createTestTildeAuthValue();
   const rail = (
     <>
       {children}
@@ -56,19 +56,19 @@ function renderRail({
   );
   const rootRoute = createRootRoute({
     component: () => (
-      <CommaWebClientSettingsProvider>
-        <CommaAuthContext.Provider value={auth}>
-          <CommaAppShortcutsProvider>
-            <CommaCenterStatusProvider>
+      <TildeWebClientSettingsProvider>
+        <TildeAuthContext.Provider value={auth}>
+          <TildeAppShortcutsProvider>
+            <TildeCenterStatusProvider>
               {children ? (
-                <CommaSettingsOverlayProvider>{rail}</CommaSettingsOverlayProvider>
+                <TildeSettingsOverlayProvider>{rail}</TildeSettingsOverlayProvider>
               ) : (
                 rail
               )}
-            </CommaCenterStatusProvider>
-          </CommaAppShortcutsProvider>
-        </CommaAuthContext.Provider>
-      </CommaWebClientSettingsProvider>
+            </TildeCenterStatusProvider>
+          </TildeAppShortcutsProvider>
+        </TildeAuthContext.Provider>
+      </TildeWebClientSettingsProvider>
     ),
   });
   const pages = ["/", "/inbox", "/drive", "/tasks", "/plugins"].map((path) =>
@@ -84,7 +84,7 @@ function renderRail({
 
 describe("SidebarChrome", () => {
   beforeAll(() => {
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -188,8 +188,8 @@ function renderReplyRail(initialEntry: string) {
   const getSnapshot = () => snapshot;
   function ReplyPublisher() {
     const { owner, replyId } = useSyncExternalStore(subscribe, getSnapshot);
-    usePublishCommaCenterStatus(owner, { kind: "idle" }, replyId);
-    const { open, closeSettings } = useCommaSettingsOverlay();
+    usePublishTildeCenterStatus(owner, { kind: "idle" }, replyId);
+    const { open, closeSettings } = useTildeSettingsOverlay();
     return open ? <button onClick={closeSettings}>Close settings</button> : null;
   }
   return {

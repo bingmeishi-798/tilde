@@ -203,7 +203,7 @@ defmodule SalixStore.StationsTest do
       assert Workspaces.told(@tenant, @group) == %{id: @group, was: []}
       assert {:ok, %{"workspace" => @group, "workspace_was" => []}} = Stations.placement(station)
 
-      # A Group told another id (a Comma Workspace's, as its stations were enrolled).
+      # A Group told another id (a Tilde Workspace's, as its stations were enrolled).
       assert {:ok, %{id: "wsp_roster", was: [@group]}} =
                Workspaces.rename(@tenant, @group, "wsp_roster")
 
@@ -249,7 +249,7 @@ defmodule SalixStore.StationsTest do
       assert expires_at == session["expires_at"]
 
       assert %{
-               "iss" => "comma",
+               "iss" => "tilde",
                "ws" => @group,
                "sub" => "u_member",
                "role" => "user",
@@ -306,8 +306,8 @@ defmodule SalixStore.StationsTest do
 
     Events.publish(revocations)
     # Told once, for the Group subscribed to; the publisher sends before it returns.
-    assert_received {:comma_station_ws, :revoke, %{"kind" => "sub", "id" => "user-1", "at" => _}}
-    refute_received {:comma_station_ws, :revoke, _}
+    assert_received {:tilde_station_ws, :revoke, %{"kind" => "sub", "id" => "user-1", "at" => _}}
+    refute_received {:tilde_station_ws, :revoke, _}
   end
 
   test "revocations are told per Group, and only the Groups named" do

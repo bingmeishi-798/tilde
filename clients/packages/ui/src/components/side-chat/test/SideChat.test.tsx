@@ -77,7 +77,7 @@ describe("Side Chat UI", () => {
     render(<ComposerHarness onSubmit={onSubmit} />);
     const textarea = screen.getByRole("textbox", { name: "AI prompt" });
 
-    expect(textarea.closest(".comma-side-chat-input")).toHaveAttribute(
+    expect(textarea.closest(".tilde-side-chat-input")).toHaveAttribute(
       "data-multiline",
       "false"
     );
@@ -97,7 +97,7 @@ describe("Side Chat UI", () => {
     const textarea = screen.getByRole("textbox", { name: "AI prompt" });
 
     expect(textarea).toHaveStyle({ height: "80px", overflowY: "auto" });
-    expect(textarea.closest(".comma-side-chat-input")).toHaveAttribute(
+    expect(textarea.closest(".tilde-side-chat-input")).toHaveAttribute(
       "data-multiline",
       "true"
     );
@@ -117,7 +117,7 @@ describe("Side Chat UI", () => {
       render(<ComposerHarness onSubmit={vi.fn()} />);
       const textarea = screen.getByRole("textbox", { name: "AI prompt" });
       await user.type(textarea, "one{Shift>}{Enter}{/Shift}two");
-      expect(textarea.closest(".comma-side-chat-input")).toHaveAttribute(
+      expect(textarea.closest(".tilde-side-chat-input")).toHaveAttribute(
         "data-multiline",
         "true"
       );
@@ -125,7 +125,7 @@ describe("Side Chat UI", () => {
       await user.clear(textarea);
       await user.type(textarea, "short");
       expect(textarea).toHaveStyle({ height: "20px" });
-      expect(textarea.closest(".comma-side-chat-input")).toHaveAttribute(
+      expect(textarea.closest(".tilde-side-chat-input")).toHaveAttribute(
         "data-multiline",
         "false"
       );
@@ -222,7 +222,7 @@ describe("Side Chat UI", () => {
 
     const indicator = screen.getByText("Refreshing tasks");
     expect(indicator.closest('[data-slot="scroll-area-content"]')).toBeNull();
-    expect(indicator.parentElement).toHaveClass("comma-side-chat-cards-column");
+    expect(indicator.parentElement).toHaveClass("tilde-side-chat-cards-column");
   });
 
   it("reports status content height to its business container", () => {
@@ -247,7 +247,7 @@ describe("Side Chat UI", () => {
       />
     );
 
-    const progress = container.querySelectorAll(".comma-shiny-text");
+    const progress = container.querySelectorAll(".tilde-shiny-text");
     expect(progress).toHaveLength(1);
     expect(progress[0]).toHaveTextContent("Running tests");
     expect(container.querySelectorAll('[data-slot="task-card-meta-row"]')).toHaveLength(
@@ -256,7 +256,7 @@ describe("Side Chat UI", () => {
   });
 
   it("keeps the progress line on a running task with no current activity", () => {
-    // The Comma assistant surface showed an "In progress" card with no line at
+    // The Tilde assistant surface showed an "In progress" card with no line at
     // all, because an idle activity used to drop the row outright.
     const { container } = render(
       <SideChatCardsPanel
@@ -267,7 +267,7 @@ describe("Side Chat UI", () => {
       />
     );
 
-    const progress = container.querySelector(".comma-shiny-text");
+    const progress = container.querySelector(".tilde-shiny-text");
     expect(progress).toBeTruthy();
     expect(progress).toHaveTextContent("In progress");
   });

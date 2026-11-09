@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { FileSource } from "../src/contract.ts";
 import { FILE_READ_TIMEOUT_MS } from "../src/files.ts";
@@ -15,9 +15,9 @@ import { comparable, replay } from "../src/testing/replay.ts";
 import { FakeDesktop } from "../src/testing/fake-desktop.ts";
 
 const attachmentPath =
-  "/v1/comma/groups/g%201/conversations/c/messages/m/attachments/2";
-const blobPath = "/v1/comma/groups/g%201/agents/a/resources";
-const filesPath = "/v1/comma/groups/g%201/files";
+  "/v1/tilde/groups/g%201/conversations/c/messages/m/attachments/2";
+const blobPath = "/v1/tilde/groups/g%201/agents/a/resources";
+const filesPath = "/v1/tilde/groups/g%201/files";
 const blobRef = {
   hash: "a".repeat(64),
   kind: "blob" as const,
@@ -82,7 +82,7 @@ describe("a chat file's bytes", () => {
       `${filesPath}?${new URLSearchParams({ path })}`
     );
 
-    t.api.on("GET", "/v1/comma/me/avatar/rev%201", () =>
+    t.api.on("GET", "/v1/tilde/me/avatar/rev%201", () =>
       bytes(new Uint8Array([8]), "image/webp")
     );
     expect(await t.read({ source: "avatar", revision: "rev 1" })).toEqual({
@@ -360,7 +360,7 @@ describe("a chat file saved into Downloads", () => {
     await t.save({ source: "avatar", revision: "rev 1" }, "me.png");
     expect(t.desktop.streamedSaves).toEqual([
       {
-        path: "/v1/comma/me/avatar/rev%201",
+        path: "/v1/tilde/me/avatar/rev%201",
         fileName: "me.png",
         lease: expect.objectContaining({ sessionId: "session-user-1" }),
       },

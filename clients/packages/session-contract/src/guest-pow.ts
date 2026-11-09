@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Light SHA-256 proof of work for guest creation.
  *
- * `GET /v1/comma/auth/guest` returns a signed challenge. The client finds a
+ * `GET /v1/tilde/auth/guest` returns a signed challenge. The client finds a
  * decimal nonce so that `SHA-256(challenge + ":" + nonce)` starts with at
  * least `difficulty` zero bits, then sends both in the create request. One
  * solved challenge creates at most one guest, so each attempt uses a fresh
@@ -22,7 +22,7 @@ export const guestPowChallengeSchema = z.object({
   expires_at: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 });
 
-/** Remote `GET /v1/comma/auth/guest` body. `pow` is present when enabled. */
+/** Remote `GET /v1/tilde/auth/guest` body. `pow` is present when enabled. */
 export const guestAvailabilityRemoteSchema = z.object({
   enabled: z.boolean(),
   pow: guestPowChallengeSchema.optional(),

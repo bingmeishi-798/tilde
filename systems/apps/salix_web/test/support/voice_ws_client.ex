@@ -3,7 +3,7 @@ defmodule SalixWeb.VoiceWsClient do
   # WebSocket test client for the voice sockets. Every frame and the final
   # disconnect go to the owner as `{:ws, SystemsRuntime.Proc.self(), frame}` and
   # `{:ws_closed, SystemsRuntime.Proc.self(), close}`. With `auto_played: true` it answers each
-  # `output.mark` with `output.played`, as a comma.voice.v1 player does.
+  # `output.mark` with `output.played`, as a tilde.voice.v1 player does.
 
   use WebSockex
 

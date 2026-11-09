@@ -21,7 +21,7 @@ link. Say when data can be stale (for example, hours on holidays).
 ## Web
 
 yelp.com blocks datacenter browsers. For pages the API does not cover, or for
-reservations and waitlists, use the Comma in-app browser. See
+reservations and waitlists, use the Tilde in-app browser. See
 `restaurant-reservations` for booking rules.
 
 Writing reviews or messaging a business is public or sent in the user's name.

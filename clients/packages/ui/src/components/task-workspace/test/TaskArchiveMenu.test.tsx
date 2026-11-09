@@ -1,11 +1,11 @@
-import { initializeCommaI18n } from "@comma/i18n";
-import { fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TaskArchiveMenu, type TaskArchiveAction } from "../TaskArchiveMenu";
 
 describe("TaskArchiveMenu", () => {
-  beforeEach(() => initializeCommaI18n(["en"]));
+  beforeEach(() => initializeTildeI18n(["en"]));
 
   it.each([
     { inline: false, tagName: "DIV" },

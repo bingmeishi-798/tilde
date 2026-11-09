@@ -124,7 +124,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
     invalid_allowlists = [
       %{"profile" => %{}},
       %{"bot_token" => "xoxb-must-not-enter-context"},
-      %{"schema" => "comma.triage-identity-selector.v1", "unexpected" => "value"}
+      %{"schema" => "tilde.triage-identity-selector.v1", "unexpected" => "value"}
     ]
 
     Enum.each(invalid_allowlists, fn allowlist ->
@@ -161,12 +161,12 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
     assert_receive :thread_read
 
     identity = frozen["identity_context"]
-    assert identity["schema"] == "comma.triage-identity-context.v1"
+    assert identity["schema"] == "tilde.triage-identity-context.v1"
     assert identity["source_mode"] == "callback"
 
     self_agent = identity["self_agent"]
 
-    assert self_agent["principal_ref"] == "comma-agent://agt1_identity_router"
+    assert self_agent["principal_ref"] == "tilde-agent://agt1_identity_router"
 
     assert self_agent["source_ref"] ==
              "bft://projects/project-identity/agents/agent-row-identity"
@@ -187,7 +187,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
              "bot_user_id" => "U_SELF",
              "bot_id" => "B_SELF",
              "display_aliases" => ["BFT"],
-             "represents_principal_ref" => "comma-agent://agt1_identity_router",
+             "represents_principal_ref" => "tilde-agent://agt1_identity_router",
              "revision_sha256" => endpoint_revision(connect),
              "revision_status" => "exact"
            }
@@ -287,7 +287,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
              principal_ref kind relation_to_self evidence_tier display_aliases
            ))) == [
              %{
-               "principal_ref" => "comma-agent://agt1_identity_router",
+               "principal_ref" => "tilde-agent://agt1_identity_router",
                "kind" => "agent",
                "relation_to_self" => "self",
                "evidence_tier" => "self_endpoint",
@@ -569,7 +569,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
     event_time_connect = event_time_connect || connect
 
     %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "source_mode" => "callback",
       "source_authority" => source_authority(connect),
       "events" => [
@@ -579,7 +579,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
           "actor_id" => "U_TAYLOR",
           "text" => "Who is BFT?",
           "endpoint_provenance" => %{
-            "schema" => "comma.slack-endpoint-provenance.v1",
+            "schema" => "tilde.slack-endpoint-provenance.v1",
             "captured_at_ms" => 1_786_693_124_936,
             "callback_api_app_id" => event_time_connect["app_id"],
             "fast_path_bot_user_id" => event_time_connect["bot_user_id"],
@@ -656,7 +656,7 @@ defmodule BridgeForTeams.TriageIdentityContextTest do
 
   defp identity_allowlist(connect) do
     %{
-      "schema" => "comma.triage-identity-selector.v2",
+      "schema" => "tilde.triage-identity-selector.v2",
       "provider" => "slack",
       "operation" => "clickhouse.thread_current",
       "tenant_id" => connect["tenant_id"],

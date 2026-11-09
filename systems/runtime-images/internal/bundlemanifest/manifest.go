@@ -173,7 +173,7 @@ func inspectArchive(class, inputDigest, path string) (Image, error) {
 	return Image{
 		Class:          class,
 		InputDigest:    inputDigest,
-		Reference:      "comma.local/runtime/" + class + "@" + desc.Digest,
+		Reference:      "tilde.local/runtime/" + class + "@" + desc.Digest,
 		Platform:       "linux/arm64",
 		ArchiveSize:    int64(len(archive)),
 		ArchiveSHA256:  archiveSHA256,

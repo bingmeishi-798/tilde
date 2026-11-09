@@ -1,5 +1,5 @@
 /**
- * Semantic color tokens (light mode) — Comma Design System.
+ * Semantic color tokens (light mode) — Tilde Design System.
  * Source: Figma [data-theme="Light mode"] variable collection.
  */
 import { base } from "./base";

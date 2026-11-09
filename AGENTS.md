@@ -1,4 +1,4 @@
-# Comma Agent Instructions
+# Tilde Agent Instructions
 
 Development skills live in `.codex/skills` (aliased by `.claude/skills`) and
 `systems/.claude/skills`. Product Agent skills under
@@ -123,7 +123,7 @@ Client code (Electron, web, iOS/Android, client TypeScript core) has no TLA+ mod
 - Feature-level behavior stays in implementation tests and protocol docs. Removing its model does not remove its guarantee or regression tests.
   Old anchors to models outside the current roster are historical, not machine-checked evidence. Do not recreate them.
 
-## Comma App local development
+## Tilde App local development
 
 Treat staging interactions as real shared-environment operations.
 See [Development](docs/development.md).
@@ -238,7 +238,7 @@ stand-in. It does not depend on the parts that cannot be made deterministic,
 mainly the rendered UI.
 
 - Drive the chain through deterministic entry points: core calls and topics
-  (`startTestCore`, `FakeHost`, `FakeCommaApi`, `TestTime`), native-bridge
+  (`startTestCore`, `FakeHost`, `FakeTildeApi`, `TestTime`), native-bridge
   capabilities, Main's services and server APIs. Do not drive business behavior
   by clicking, typing or waiting for rendered UI.
 - Keep business logic out of the UI. When a behavior can be reached only through

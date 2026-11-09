@@ -33,7 +33,7 @@ defmodule SalixWeb.LLMProxy do
   end
 
   defp default_llm do
-    case SystemsRuntime.get_env(:comma_core, :default_agent_template) do
+    case SystemsRuntime.get_env(:tilde_core, :default_agent_template) do
       tmpl when is_map(tmpl) ->
         llm =
           (tmpl["provider_config"] || %{})

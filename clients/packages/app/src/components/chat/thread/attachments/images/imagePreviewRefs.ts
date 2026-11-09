@@ -1,6 +1,6 @@
 import { inlineMediaKindOf } from "../../../../../runtime-files/inlineMedia";
-import type { ChatAttachment, ChatImagePreviewRef } from "@comma/core/chat";
-import { MAX_ATTACHMENT_BYTES } from "@comma/core/chat";
+import type { ChatAttachment, ChatImagePreviewRef } from "@tilde/core/chat";
+import { MAX_ATTACHMENT_BYTES } from "@tilde/core/chat";
 
 export function agentBlobImagePreviewRef(
   attachment: ChatAttachment

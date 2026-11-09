@@ -18,18 +18,18 @@ type ToggleBaseProps = {
 const trackStyles = sortCx({
   default: {
     sm: {
-      root: "h-5 w-9 [--comma-toggle-thumb-size:16px] [--comma-toggle-thumb-inset:2px]",
+      root: "h-5 w-9 [--tilde-toggle-thumb-size:16px] [--tilde-toggle-thumb-inset:2px]",
     },
     md: {
-      root: "h-6 w-11 [--comma-toggle-thumb-size:20px] [--comma-toggle-thumb-inset:2px]",
+      root: "h-6 w-11 [--tilde-toggle-thumb-size:20px] [--tilde-toggle-thumb-inset:2px]",
     },
   },
   slim: {
     sm: {
-      root: "h-4 w-8 [--comma-toggle-thumb-size:16px] [--comma-toggle-thumb-inset:0px]",
+      root: "h-4 w-8 [--tilde-toggle-thumb-size:16px] [--tilde-toggle-thumb-inset:0px]",
     },
     md: {
-      root: "h-5.5 w-9 [--comma-toggle-thumb-size:18px] [--comma-toggle-thumb-inset:2px]",
+      root: "h-5.5 w-9 [--tilde-toggle-thumb-size:18px] [--tilde-toggle-thumb-inset:2px]",
     },
   },
 });
@@ -48,7 +48,7 @@ export const ToggleBase = ({
   return (
     <div
       className={cx(
-        "comma-toggle shrink-0 cursor-pointer rounded-full",
+        "tilde-toggle shrink-0 cursor-pointer rounded-full",
         // Hover darkens the track with a translucent overlay (styles.css) so
         // both states share one treatment; no per-state hover color swap here.
         isSelected ? "bg-brand-solid" : "bg-toggle",
@@ -60,7 +60,7 @@ export const ToggleBase = ({
         // Dimming is delayed (styles.css) so a preference write that resolves
         // quickly never flashes the control, while the control is genuinely
         // disabled the whole time.
-        isDisabled && "comma-toggle-disabled cursor-not-allowed opacity-50",
+        isDisabled && "tilde-toggle-disabled cursor-not-allowed opacity-50",
         isFocusVisible && "shadow-focus-brand",
         variant.root,
         className
@@ -69,10 +69,10 @@ export const ToggleBase = ({
       data-selected={isSelected ? "true" : "false"}
       data-slot="toggle-base"
     >
-      <div className="comma-toggle-thumb-motion" data-slot="toggle-thumb-motion">
+      <div className="tilde-toggle-thumb-motion" data-slot="toggle-thumb-motion">
         <div
           className={cx(
-            "comma-toggle-thumb size-full shadow-sm",
+            "tilde-toggle-thumb size-full shadow-sm",
             isDisabled ? "bg-toggle-button-fg-disabled" : "bg-fg-white",
             slim && "shadow-xs",
             // The border is always present and only its color changes: removing

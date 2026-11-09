@@ -38,7 +38,7 @@ defmodule BillingCommerce.ProviderCustomersTest do
   defp customer_attrs(account_id, customer_id) do
     %{
       billing_account_id: account_id,
-      surface: "comma",
+      surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: String.replace_prefix(account_id, "example-ba-", ""),
       provider: "stripe",

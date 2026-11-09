@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- custom combobox popup uses ARIA listbox/option semantics while keeping button mouse affordances. */
-import { useCommaMessages } from "@comma/i18n/react";
-import type { CommaSkill } from "@comma/core/api-schemas";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { TildeSkill } from "@tilde/core/api-schemas";
 
 export function SkillMentionMenu({
   activeIndex,
@@ -10,10 +10,10 @@ export function SkillMentionMenu({
 }: {
   activeIndex: number;
   onHover: (index: number) => void;
-  onSelect: (skill: CommaSkill) => void;
-  skills: CommaSkill[];
+  onSelect: (skill: TildeSkill) => void;
+  skills: TildeSkill[];
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
 
   if (skills.length === 0) {
     return null;
@@ -22,13 +22,13 @@ export function SkillMentionMenu({
   return (
     <div
       aria-label={messages.chat_skill_menu()}
-      className="comma-chat-skill-menu"
+      className="tilde-chat-skill-menu"
       role="listbox"
     >
       {skills.map((skill, index) => (
         <button
           aria-selected={index === activeIndex}
-          className="comma-chat-skill-option"
+          className="tilde-chat-skill-option"
           key={skill.location}
           onMouseDown={(event) => {
             event.preventDefault();
@@ -38,8 +38,8 @@ export function SkillMentionMenu({
           role="option"
           type="button"
         >
-          <span className="comma-chat-skill-name">{skill.name}</span>
-          <span className="comma-chat-skill-description">
+          <span className="tilde-chat-skill-name">{skill.name}</span>
+          <span className="tilde-chat-skill-description">
             {skill.description || skill.location}
           </span>
         </button>

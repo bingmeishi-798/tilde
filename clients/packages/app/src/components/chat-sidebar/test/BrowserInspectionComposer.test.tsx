@@ -1,27 +1,27 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
-import { browserInspectionComposerConsolePrefix } from "@comma/native-bridge";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
+import { browserInspectionComposerConsolePrefix } from "@tilde/native-bridge";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CommaWebClientSettingsProvider } from "../../commaClientSettings";
+import { TildeWebClientSettingsProvider } from "../../tildeClientSettings";
 import { BrowserInspectionComposer } from "../BrowserInspectionComposer";
 
 const renderComposer = () =>
   render(
-    <CommaWebClientSettingsProvider>
+    <TildeWebClientSettingsProvider>
       <BrowserInspectionComposer />
-    </CommaWebClientSettingsProvider>
+    </TildeWebClientSettingsProvider>
   );
 
 describe("BrowserInspectionComposer", () => {
   afterEach(() => {
     sessionStorage.clear();
-    delete document.documentElement.dataset.commaWindowRole;
-    delete document.body.dataset.commaWindowRole;
+    delete document.documentElement.dataset.tildeWindowRole;
+    delete document.body.dataset.tildeWindowRole;
     vi.restoreAllMocks();
   });
 
   it("restores a draft after renderer reload and resets it for a new inspection", () => {
     sessionStorage.setItem(
-      "comma-browser-inspection-composer-draft",
+      "tilde-browser-inspection-composer-draft",
       "Half-written prompt"
     );
     renderComposer();
@@ -32,7 +32,7 @@ describe("BrowserInspectionComposer", () => {
 
     fireEvent(
       window,
-      new CustomEvent("comma-browser-inspection-composer-activate", {
+      new CustomEvent("tilde-browser-inspection-composer-activate", {
         detail: { resetDraft: false },
       })
     );
@@ -43,13 +43,13 @@ describe("BrowserInspectionComposer", () => {
 
     fireEvent(
       window,
-      new CustomEvent("comma-browser-inspection-composer-activate", {
+      new CustomEvent("tilde-browser-inspection-composer-activate", {
         detail: { resetDraft: true },
       })
     );
     expect(screen.getByRole("textbox", { name: "AI prompt" })).toHaveTextContent("");
     expect(
-      sessionStorage.getItem("comma-browser-inspection-composer-draft")
+      sessionStorage.getItem("tilde-browser-inspection-composer-draft")
     ).toBeNull();
   });
 
@@ -57,7 +57,7 @@ describe("BrowserInspectionComposer", () => {
     const log = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const view = renderComposer();
 
-    expect(view.container.querySelector(".comma-chat-composer")).not.toBeNull();
+    expect(view.container.querySelector(".tilde-chat-composer")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Add attachment" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(log).toHaveBeenCalledWith(

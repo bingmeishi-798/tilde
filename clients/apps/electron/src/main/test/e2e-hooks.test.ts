@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { defaultAppPreferences } from "@comma/native-bridge";
+import { defaultAppPreferences } from "@tilde/native-bridge";
 import { describe, expect, it, vi } from "vitest";
 import {
   activateElectronE2eStatusTraySettings,
@@ -19,14 +19,14 @@ describe("Electron e2e hooks", () => {
     const hooks = resolveElectronE2eHooks({
       createUserDataPath: () => "/tmp/e2e",
       env: {
-        COMMA_API_BASE_URL: "https://api.e2e.test",
-        COMMA_ELECTRON_E2E_SYNCHRONICITY_MODE: "fake",
+        TILDE_API_BASE_URL: "https://api.e2e.test",
+        TILDE_ELECTRON_E2E_SYNCHRONICITY_MODE: "fake",
         NODE_ENV: "test",
       },
       isPackaged: false,
     });
 
-    applyElectronE2eStartHooks(hooks, { COMMA_ELECTRON_E2E_TEST_CLOCK: "1" });
+    applyElectronE2eStartHooks(hooks, { TILDE_ELECTRON_E2E_TEST_CLOCK: "1" });
 
     expect(hooks).toMatchObject({
       apiBaseUrl: "https://api.e2e.test",
@@ -35,37 +35,37 @@ describe("Electron e2e hooks", () => {
     expect(hooks.synchronicityMode).toBeUndefined();
     expect(() =>
       applyElectronE2eStartHooks(hooks, {
-        COMMA_ELECTRON_E2E_DEV_RENDERER_URL: "https://renderer.e2e.test",
+        TILDE_ELECTRON_E2E_DEV_RENDERER_URL: "https://renderer.e2e.test",
       } as never)
-    ).toThrow("COMMA_ELECTRON_E2E_DEV_RENDERER_URL is read at launch");
+    ).toThrow("TILDE_ELECTRON_E2E_DEV_RENDERER_URL is read at launch");
   });
 
   it("stays disabled outside Playwright test launches", () => {
     expect(
       resolveElectronE2eHooks({
         env: {
-          COMMA_API_BASE_URL: "https://api.comma.test",
-          COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
+          TILDE_API_BASE_URL: "https://api.tilde.test",
+          TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-dock-blocked",
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: "/tmp/evil-dock-release",
-          COMMA_ELECTRON_E2E_DEV_RENDERER_URL: "https://evil-dev.example",
-          COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN: "provider-id-token",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: "/tmp/evil-dock-release",
+          TILDE_ELECTRON_E2E_DEV_RENDERER_URL: "https://evil-dev.example",
+          TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN: "provider-id-token",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
             "/tmp/evil-login-disabled",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
-          COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
+          TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-main-ready-blocked",
-          COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
+          TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
             "/tmp/evil-main-ready-release",
-          COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
-          COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: "/tmp/evil-menu-hidden",
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+          TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: "/tmp/evil-menu-hidden",
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-tray-open-blocked",
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
             "/tmp/evil-tray-open-release",
-          COMMA_ELECTRON_RENDERER_URL: "https://evil.example",
-          COMMA_ELECTRON_E2E_CONNECTOR_MODE: "static",
+          TILDE_ELECTRON_RENDERER_URL: "https://evil.example",
+          TILDE_ELECTRON_E2E_CONNECTOR_MODE: "static",
           NODE_ENV: "development",
         },
         isPackaged: false,
@@ -74,28 +74,28 @@ describe("Electron e2e hooks", () => {
     expect(
       resolveElectronE2eHooks({
         env: {
-          COMMA_API_BASE_URL: "https://api.comma.test",
-          COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
+          TILDE_API_BASE_URL: "https://api.tilde.test",
+          TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-dock-blocked",
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: "/tmp/evil-dock-release",
-          COMMA_ELECTRON_E2E_DEV_RENDERER_URL: "https://evil-dev.example",
-          COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN: "provider-id-token",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: "/tmp/evil-dock-release",
+          TILDE_ELECTRON_E2E_DEV_RENDERER_URL: "https://evil-dev.example",
+          TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN: "provider-id-token",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
             "/tmp/evil-login-disabled",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
-          COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
+          TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-main-ready-blocked",
-          COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
+          TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
             "/tmp/evil-main-ready-release",
-          COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
-          COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: "/tmp/evil-menu-hidden",
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
+          TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+          TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH: "/tmp/evil-menu-hidden",
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
             "/tmp/evil-tray-open-blocked",
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
             "/tmp/evil-tray-open-release",
-          COMMA_ELECTRON_RENDERER_URL: "https://evil.example",
-          COMMA_ELECTRON_E2E_CONNECTOR_MODE: "static",
+          TILDE_ELECTRON_RENDERER_URL: "https://evil.example",
+          TILDE_ELECTRON_E2E_CONNECTOR_MODE: "static",
           NODE_ENV: "test",
         },
         isPackaged: true,
@@ -106,34 +106,34 @@ describe("Electron e2e hooks", () => {
   it("resolves renderer and app-preference lifecycle hooks only in e2e", () => {
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-e2e-user-data",
+        createUserDataPath: () => "/tmp/tilde-e2e-user-data",
         env: {
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH:
-            " /tmp/comma-preferences-drain ",
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH:
-            " /tmp/comma-preferences-state-blocked ",
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH:
-            " /tmp/comma-preferences-state-release ",
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH:
-            " /tmp/comma-preferences-ack-blocked ",
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH:
-            " /tmp/comma-preferences-ack-release ",
-          COMMA_ELECTRON_E2E_DEV_RENDERER_URL: " https://vite.comma.test/e2e ",
-          COMMA_ELECTRON_RENDERER_URL: " https://app.comma.test/e2e ",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_DRAIN_STARTED_MARKER_FILE_PATH:
+            " /tmp/tilde-preferences-drain ",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH:
+            " /tmp/tilde-preferences-state-blocked ",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_RELEASE_FILE_PATH:
+            " /tmp/tilde-preferences-state-release ",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_BLOCKED_MARKER_FILE_PATH:
+            " /tmp/tilde-preferences-ack-blocked ",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_UPDATE_ACK_RELEASE_FILE_PATH:
+            " /tmp/tilde-preferences-ack-release ",
+          TILDE_ELECTRON_E2E_DEV_RENDERER_URL: " https://vite.tilde.test/e2e ",
+          TILDE_ELECTRON_RENDERER_URL: " https://app.tilde.test/e2e ",
           NODE_ENV: "test",
         },
         isPackaged: false,
       })
     ).toEqual({
-      appPreferencesDrainStartedMarkerFilePath: "/tmp/comma-preferences-drain",
-      appPreferencesStateBlockedMarkerFilePath: "/tmp/comma-preferences-state-blocked",
-      appPreferencesStateReleaseFilePath: "/tmp/comma-preferences-state-release",
+      appPreferencesDrainStartedMarkerFilePath: "/tmp/tilde-preferences-drain",
+      appPreferencesStateBlockedMarkerFilePath: "/tmp/tilde-preferences-state-blocked",
+      appPreferencesStateReleaseFilePath: "/tmp/tilde-preferences-state-release",
       appPreferencesUpdateAckBlockedMarkerFilePath:
-        "/tmp/comma-preferences-ack-blocked",
-      appPreferencesUpdateAckReleaseFilePath: "/tmp/comma-preferences-ack-release",
-      devRendererUrl: "https://vite.comma.test/e2e",
-      rendererUrl: "https://app.comma.test/e2e",
-      fallbackUserDataPath: "/tmp/comma-e2e-user-data",
+        "/tmp/tilde-preferences-ack-blocked",
+      appPreferencesUpdateAckReleaseFilePath: "/tmp/tilde-preferences-ack-release",
+      devRendererUrl: "https://vite.tilde.test/e2e",
+      rendererUrl: "https://app.tilde.test/e2e",
+      fallbackUserDataPath: "/tmp/tilde-e2e-user-data",
     });
   });
 
@@ -141,8 +141,8 @@ describe("Electron e2e hooks", () => {
     expect(() =>
       resolveElectronE2eHooks({
         env: {
-          COMMA_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH:
-            "/tmp/comma-preferences-state-blocked",
+          TILDE_ELECTRON_E2E_APP_PREFERENCES_STATE_BLOCKED_MARKER_FILE_PATH:
+            "/tmp/tilde-preferences-state-blocked",
           NODE_ENV: "test",
         },
         isPackaged: false,
@@ -154,13 +154,13 @@ describe("Electron e2e hooks", () => {
 
   it("keeps explicitly backgrounded unpackaged and packaged test windows inactive", () => {
     const env = {
-      COMMA_ELECTRON_E2E_BACKGROUND_WINDOWS: "1",
+      TILDE_ELECTRON_E2E_BACKGROUND_WINDOWS: "1",
       NODE_ENV: "test",
     } as const;
 
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-background-e2e",
+        createUserDataPath: () => "/tmp/tilde-background-e2e",
         env,
         isPackaged: false,
       })
@@ -175,99 +175,99 @@ describe("Electron e2e hooks", () => {
   it("resolves the explicit Main readiness gate and tray Settings activation hook", () => {
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-e2e-user-data",
+        createUserDataPath: () => "/tmp/tilde-e2e-user-data",
         env: {
-          COMMA_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
-          COMMA_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
-            " /tmp/comma-main-ready-blocked ",
-          COMMA_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
-            " /tmp/comma-main-ready-release ",
+          TILDE_ELECTRON_E2E_ACTIVATE_STATUS_TRAY_SETTINGS: "1",
+          TILDE_ELECTRON_E2E_MAIN_READY_BLOCKED_MARKER_FILE_PATH:
+            " /tmp/tilde-main-ready-blocked ",
+          TILDE_ELECTRON_E2E_MAIN_READY_RELEASE_FILE_PATH:
+            " /tmp/tilde-main-ready-release ",
           NODE_ENV: "test",
         },
         isPackaged: false,
       })
     ).toEqual({
       activateStatusTraySettings: true,
-      mainReadyBlockedMarkerFilePath: "/tmp/comma-main-ready-blocked",
-      mainReadyReleaseFilePath: "/tmp/comma-main-ready-release",
-      fallbackUserDataPath: "/tmp/comma-e2e-user-data",
+      mainReadyBlockedMarkerFilePath: "/tmp/tilde-main-ready-blocked",
+      mainReadyReleaseFilePath: "/tmp/tilde-main-ready-release",
+      fallbackUserDataPath: "/tmp/tilde-e2e-user-data",
     });
   });
 
-  it("resolves the explicit tray Open Comma gate", () => {
+  it("resolves the explicit tray Open Tilde gate", () => {
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-e2e-user-data",
+        createUserDataPath: () => "/tmp/tilde-e2e-user-data",
         env: {
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
-            " /tmp/comma-tray-open-blocked ",
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
-            " /tmp/comma-tray-open-release ",
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_BLOCKED_MARKER_FILE_PATH:
+            " /tmp/tilde-tray-open-blocked ",
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
+            " /tmp/tilde-tray-open-release ",
           NODE_ENV: "test",
         },
         isPackaged: false,
       })
     ).toEqual({
-      statusTrayOpenMainBlockedMarkerFilePath: "/tmp/comma-tray-open-blocked",
-      statusTrayOpenMainReleaseFilePath: "/tmp/comma-tray-open-release",
-      fallbackUserDataPath: "/tmp/comma-e2e-user-data",
+      statusTrayOpenMainBlockedMarkerFilePath: "/tmp/tilde-tray-open-blocked",
+      statusTrayOpenMainReleaseFilePath: "/tmp/tilde-tray-open-release",
+      fallbackUserDataPath: "/tmp/tilde-e2e-user-data",
     });
   });
 
-  it("rejects an incomplete tray Open Comma gate", () => {
+  it("rejects an incomplete tray Open Tilde gate", () => {
     expect(() =>
       resolveElectronE2eHooks({
         env: {
-          COMMA_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
-            "/tmp/comma-tray-open-release",
+          TILDE_ELECTRON_E2E_STATUS_TRAY_OPEN_MAIN_RELEASE_FILE_PATH:
+            "/tmp/tilde-tray-open-release",
           NODE_ENV: "test",
         },
         isPackaged: false,
       })
     ).toThrow(
-      "The status tray Open Comma e2e gate requires both blocked-marker and release file paths."
+      "The status tray Open Tilde e2e gate requires both blocked-marker and release file paths."
     );
   });
 
   it("resolves explicit OS and login-item read-back fixtures", () => {
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-e2e-user-data",
+        createUserDataPath: () => "/tmp/tilde-e2e-user-data",
         env: {
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
-            " /tmp/comma-dock-blocked ",
-          COMMA_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: " /tmp/comma-dock-release ",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
-            " /tmp/comma-login-disabled ",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH:
-            " /tmp/comma-login-approved ",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH:
-            " /tmp/comma-login-registered ",
-          COMMA_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
-          COMMA_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH:
-            " /tmp/comma-menu-hidden ",
-          COMMA_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
-          COMMA_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS: " denied ",
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_BLOCKED_MARKER_FILE_PATH:
+            " /tmp/tilde-dock-blocked ",
+          TILDE_ELECTRON_E2E_DOCK_UPDATE_RELEASE_FILE_PATH: " /tmp/tilde-dock-release ",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_DISABLED_MARKER_FILE_PATH:
+            " /tmp/tilde-login-disabled ",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_APPROVED_MARKER_FILE_PATH:
+            " /tmp/tilde-login-approved ",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_REGISTERED_MARKER_FILE_PATH:
+            " /tmp/tilde-login-registered ",
+          TILDE_ELECTRON_E2E_LAUNCH_AT_LOGIN_STATUS: "requires-approval",
+          TILDE_ELECTRON_E2E_MENU_BAR_HIDDEN_MARKER_FILE_PATH:
+            " /tmp/tilde-menu-hidden ",
+          TILDE_ELECTRON_E2E_OPERATING_SYSTEM: "macos",
+          TILDE_ELECTRON_E2E_SYSTEM_NOTIFICATIONS_STATUS: " denied ",
           NODE_ENV: "test",
         },
         isPackaged: false,
       })
     ).toEqual({
-      dockUpdateBlockedMarkerFilePath: "/tmp/comma-dock-blocked",
-      dockUpdateReleaseFilePath: "/tmp/comma-dock-release",
-      launchAtLoginDisabledMarkerFilePath: "/tmp/comma-login-disabled",
-      launchAtLoginApprovedMarkerFilePath: "/tmp/comma-login-approved",
-      launchAtLoginRegisteredMarkerFilePath: "/tmp/comma-login-registered",
+      dockUpdateBlockedMarkerFilePath: "/tmp/tilde-dock-blocked",
+      dockUpdateReleaseFilePath: "/tmp/tilde-dock-release",
+      launchAtLoginDisabledMarkerFilePath: "/tmp/tilde-login-disabled",
+      launchAtLoginApprovedMarkerFilePath: "/tmp/tilde-login-approved",
+      launchAtLoginRegisteredMarkerFilePath: "/tmp/tilde-login-registered",
       launchAtLoginStatus: "requires-approval",
-      menuBarHiddenMarkerFilePath: "/tmp/comma-menu-hidden",
+      menuBarHiddenMarkerFilePath: "/tmp/tilde-menu-hidden",
       operatingSystem: "macos",
       systemNotificationsStatus: "denied",
-      fallbackUserDataPath: "/tmp/comma-e2e-user-data",
+      fallbackUserDataPath: "/tmp/tilde-e2e-user-data",
     });
   });
 
   it("blocks Main readiness until the e2e releases its file gate", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-main-ready-gate-test-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-main-ready-gate-test-"));
     const blockedMarkerFilePath = join(directory, "blocked");
     const releaseFilePath = join(directory, "release");
     let released = false;
@@ -295,7 +295,7 @@ describe("Electron e2e hooks", () => {
   });
 
   it("delays only the first app-preference acknowledgement", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-preferences-ack-gate-test-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-preferences-ack-gate-test-"));
     const blockedMarkerFilePath = join(directory, "blocked");
     const releaseFilePath = join(directory, "release");
     const snapshots = [
@@ -367,8 +367,8 @@ describe("Electron e2e hooks", () => {
     expect(activate).toHaveBeenCalledOnce();
   });
 
-  it("activates tray Open Comma only after the e2e releases its gate", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-tray-open-gate-test-"));
+  it("activates tray Open Tilde only after the e2e releases its gate", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "tilde-tray-open-gate-test-"));
     const blockedMarkerFilePath = join(directory, "blocked");
     const releaseFilePath = join(directory, "release");
     const activate = vi.fn();
@@ -400,32 +400,32 @@ describe("Electron e2e hooks", () => {
       {
         name: "can isolate the secure session file from the Chromium profile",
         env: {
-          COMMA_ELECTRON_E2E_SECURE_SESSION_FILE_PATH:
-            " /tmp/comma-session-fixture/secure-session.bin ",
+          TILDE_ELECTRON_E2E_SECURE_SESSION_FILE_PATH:
+            " /tmp/tilde-session-fixture/secure-session.bin ",
         },
         expected: {
-          secureSessionFilePath: "/tmp/comma-session-fixture/secure-session.bin",
+          secureSessionFilePath: "/tmp/tilde-session-fixture/secure-session.bin",
         },
       },
       {
         name: "keeps API base URL override separate from startup Session setup",
-        env: { COMMA_API_BASE_URL: " https://api.comma.test " },
-        expected: { apiBaseUrl: "https://api.comma.test" },
+        env: { TILDE_API_BASE_URL: " https://api.tilde.test " },
+        expected: { apiBaseUrl: "https://api.tilde.test" },
       },
       {
         name: "resolves a Main-only Google credential for unpackaged e2e launches",
-        env: { COMMA_ELECTRON_E2E_GOOGLE_ID_TOKEN: " provider-id-token " },
+        env: { TILDE_ELECTRON_E2E_GOOGLE_ID_TOKEN: " provider-id-token " },
         expected: { googleIdToken: "provider-id-token" },
       },
     ].map((row) => [row.name, row] as [string, typeof row])
   )("%s", (_name, { env, expected }) => {
     expect(
       resolveElectronE2eHooks({
-        createUserDataPath: () => "/tmp/comma-e2e-user-data",
+        createUserDataPath: () => "/tmp/tilde-e2e-user-data",
         env: { ...env, NODE_ENV: "test" },
         isPackaged: false,
       })
-    ).toEqual({ ...expected, fallbackUserDataPath: "/tmp/comma-e2e-user-data" });
+    ).toEqual({ ...expected, fallbackUserDataPath: "/tmp/tilde-e2e-user-data" });
   });
 
   it.each(["real", "static"] as const)(
@@ -433,16 +433,16 @@ describe("Electron e2e hooks", () => {
     (connectorMode) => {
       expect(
         resolveElectronE2eHooks({
-          createUserDataPath: () => "/tmp/comma-e2e-user-data",
+          createUserDataPath: () => "/tmp/tilde-e2e-user-data",
           env: {
-            COMMA_ELECTRON_E2E_CONNECTOR_MODE: connectorMode,
+            TILDE_ELECTRON_E2E_CONNECTOR_MODE: connectorMode,
             NODE_ENV: "test",
           },
           isPackaged: false,
         })
       ).toEqual({
         connectorMode,
-        fallbackUserDataPath: "/tmp/comma-e2e-user-data",
+        fallbackUserDataPath: "/tmp/tilde-e2e-user-data",
       });
     }
   );

@@ -1,17 +1,17 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Collapse, CollapseContent } from "@comma/ui/components/collapse";
-import { LoaderIcon } from "@comma/ui/components/icons";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Collapse, CollapseContent } from "@tilde/ui/components/collapse";
+import { LoaderIcon } from "@tilde/ui/components/icons";
 import {
   PluginArtwork,
   PluginDetailSection,
   type PluginDefinition,
-} from "@comma/ui/components/plugins";
+} from "@tilde/ui/components/plugins";
 import { useState } from "react";
 import type {
-  Plugin as CommaPlugin,
-  PluginAccountConfirmation as CommaPluginAccountConfirmation,
-} from "@comma/core-client";
+  Plugin as TildePlugin,
+  PluginAccountConfirmation as TildePluginAccountConfirmation,
+} from "@tilde/core-client";
 import { PluginBrandArtwork } from "./PluginBrandArtwork";
 import type {
   PluginConnectionSource,
@@ -31,7 +31,7 @@ const toolkitNames: Readonly<Record<string, string>> = {
 const rowActionClassName =
   "relative h-7 px-lg py-xs after:absolute after:inset-x-0 after:-inset-y-md";
 
-// An MCP OAuth grant lets the plugin's MCP tools act. Comma does not read your
+// An MCP OAuth grant lets the plugin's MCP tools act. Tilde does not read your
 // work through it, so it is not a personal source.
 const isMcpGrant = (source: PluginConnectionSource) =>
   source.kind === "native_mcp_oauth";
@@ -42,12 +42,12 @@ export function PluginPersonalSources({
   reauthorizingConnectionId,
   onReauthorize,
 }: {
-  plugin: Pick<CommaPlugin, "name" | "brand">;
+  plugin: Pick<TildePlugin, "name" | "brand">;
   personalSources: PersonalSourcesState;
   reauthorizingConnectionId: string | undefined;
   onReauthorize: (connectionId: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { error, retry } = personalSources;
   const sources = personalSources.sources?.filter((source) => !isMcpGrant(source));
 
@@ -139,7 +139,7 @@ function McpGrantReconnect({
   reconnecting: boolean;
   onPress: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <Button
       aria-label={messages.plugins_reconnect_named({ name })}
@@ -171,7 +171,7 @@ function PersonalSourceRow({
   reauthorizing: boolean;
   onReauthorize: (connectionId: string) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const { confirmation, pending, prepare, confirm, cancel } = personalSources;
   const needsAuthorization = source.state === "needs_authorization";
   // The grant exists but lacks a scope the plugin needs now, or was revoked.
@@ -286,13 +286,13 @@ function ConfirmationPanel({
   onConfirm,
   onCancel,
 }: {
-  confirmation: CommaPluginAccountConfirmation | undefined;
+  confirmation: TildePluginAccountConfirmation | undefined;
   confirming: boolean;
   disabled: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // The account stays on screen while the panel closes.
   const [shown, setShown] = useState(confirmation);
   if (confirmation && confirmation !== shown) setShown(confirmation);

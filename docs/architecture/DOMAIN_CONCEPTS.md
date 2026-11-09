@@ -4,7 +4,7 @@ Read this inventory before adding a domain entity or another representation of o
 Reuse an existing concept unless a distinct identity, ownership, or lifecycle requires a new entity.
 If a new entity is necessary, update this inventory in the same change.
 
-This inventory describes current Comma, Salix, and Bridge For Teams (BFT) concepts.
+This inventory describes current Tilde, Salix, and Bridge For Teams (BFT) concepts.
 It does not authorize the proposed entity consolidation or rename existing APIs.
 The sections group related concepts for navigation, not new services or database boundaries.
 A concept can be an entity, value, relationship, command, or projection. It does not necessarily need a table.
@@ -33,33 +33,33 @@ Calling stored data a projection does not authorize its deletion.
 
 | Concept | Meaning and boundary |
 | --- | --- |
-| User | A product identity that signs in and requests work. Comma and BFT own their respective users. A Comma `guest` User is a throwaway identity for [guest mode](#guest-mode). It never becomes a registered User. A Comma User holds the app language (`en` or `zh-CN`): a value on the User, not a device setting. Every signed-in device and server-written text (Routine, proactive messages, reminders, Telegram cards) follow it. A device keeps a local copy only to render before sign-in. |
+| User | A product identity that signs in and requests work. Tilde and BFT own their respective users. A Tilde `guest` User is a throwaway identity for [guest mode](#guest-mode). It never becomes a registered User. A Tilde User holds the app language (`en` or `zh-CN`): a value on the User, not a device setting. Every signed-in device and server-written text (Routine, proactive messages, reminders, Telegram cards) follow it. A device keeps a local copy only to render before sign-in. |
 | Login Identity | An authentication identity associated with a product User. It is not an Agent or an external message sender. |
 | Auth Session | Login credentials, expiry, and access scope. It is not an Agent Runtime Session. |
-| Workspace | Comma's authorization scope and product entry to its current Agent work scope. It also references billing and Drive resources. A `guest` Workspace has only a Router agent and shares the guest Tenant. A `standard` Workspace also starts with its Router alone; its Tasks run on its Group's Task agent. The stored default Worker id of older Workspaces is no longer read. |
+| Workspace | Tilde's authorization scope and product entry to its current Agent work scope. It also references billing and Drive resources. A `guest` Workspace has only a Router agent and shares the guest Tenant. A `standard` Workspace also starts with its Router alone; its Tasks run on its Group's Task agent. The stored default Worker id of older Workspaces is no longer read. |
 | Owner / Membership | A user's authority within a product scope. It is not Conversation participation. |
-| Tenant | The Salix isolation scope. Comma Workspace and BFT Organization store their respective Tenant mappings. Its existing config records own [Slack command templates](../../systems/apps/salix_im/lib/salix_im/slack_command_templates.ex); Apps copy these values without inheritance. |
-| Group | A Salix Agent work scope within a Tenant. Comma Workspace references its current Group and generation. The Group owns its outbound SSH client key and trusted SSH host keys (see [Outbound SSH Session](#outbound-ssh-session)). Its Cloud VM switch (`cloud_vm_enabled` on the Group record, [Salix.Control.Groups](../../systems/apps/salix_web/lib/salix/control/groups.ex)) alone decides whether its Agents may start the Group's Cloud VM and place Tasks there ([CloudVM.allowed?/1](../../systems/apps/salix_agent/lib/salix_agent/cloud_vm.ex)); no Agent has a Cloud VM setting. Comma sets it from the Workspace's `vm.enabled`, BFT from the Project's `vm_enabled`. Before the rollout, migration `20261019120001_group_cloud_vm_switch` ([SalixAgent.Migrations.GroupCloudVMSwitch](../../systems/apps/salix_agent/lib/salix_agent/migrations/group_cloud_vm_switch.ex)) turned it on for every Group with a live Agent that had `vm.enabled` or a Cloud VM binding. After the rollout, the release's post-rollout job ([Comma.Release](../../systems/apps/comma/lib/comma/release.ex)) runs that pass again, removes `vm` from every Agent record, then sets each Workspace's and Project's Group switch from the product's own fact. The marker `group_cloud_vm_switch_v1` in `salix_cutover_markers` records the next page, so a run cut off resumes there and a run after the last page does nothing. BFT queues a switch refused by a Salix node of the release before until a new node takes it. |
+| Tenant | The Salix isolation scope. Tilde Workspace and BFT Organization store their respective Tenant mappings. Its existing config records own [Slack command templates](../../systems/apps/salix_im/lib/salix_im/slack_command_templates.ex); Apps copy these values without inheritance. |
+| Group | A Salix Agent work scope within a Tenant. Tilde Workspace references its current Group and generation. The Group owns its outbound SSH client key and trusted SSH host keys (see [Outbound SSH Session](#outbound-ssh-session)). Its Cloud VM switch (`cloud_vm_enabled` on the Group record, [Salix.Control.Groups](../../systems/apps/salix_web/lib/salix/control/groups.ex)) alone decides whether its Agents may start the Group's Cloud VM and place Tasks there ([CloudVM.allowed?/1](../../systems/apps/salix_agent/lib/salix_agent/cloud_vm.ex)); no Agent has a Cloud VM setting. Tilde sets it from the Workspace's `vm.enabled`, BFT from the Project's `vm_enabled`. Before the rollout, migration `20261019120001_group_cloud_vm_switch` ([SalixAgent.Migrations.GroupCloudVMSwitch](../../systems/apps/salix_agent/lib/salix_agent/migrations/group_cloud_vm_switch.ex)) turned it on for every Group with a live Agent that had `vm.enabled` or a Cloud VM binding. After the rollout, the release's post-rollout job ([Tilde.Release](../../systems/apps/tilde/lib/tilde/release.ex)) runs that pass again, removes `vm` from every Agent record, then sets each Workspace's and Project's Group switch from the product's own fact. The marker `group_cloud_vm_switch_v1` in `salix_cutover_markers` records the next page, so a run cut off resumes there and a run after the last page does nothing. BFT queues a switch refused by a Salix node of the release before until a new node takes it. |
 
 Owners and entry points:
-[Comma accounts](../../systems/apps/comma_core/lib/comma/accounts.ex),
-[Workspace and Membership](../../systems/apps/comma_core/lib/comma/data/schemas.ex),
-[Workspace authorization](../../systems/apps/comma_core/lib/comma/workspaces.ex),
+[Tilde accounts](../../systems/apps/tilde_core/lib/tilde/accounts.ex),
+[Workspace and Membership](../../systems/apps/tilde_core/lib/tilde/data/schemas.ex),
+[Workspace authorization](../../systems/apps/tilde_core/lib/tilde/workspaces.ex),
 [BFT Organization](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/schema/organization.ex).
 
 The client core's [Electron session lifecycle](../../clients/packages/core/src/session/electron-lifecycle.ts) owns local Auth Session recovery; [Main's session host](../../clients/apps/electron/src/main/modules/session/session-host.ts) keeps its bearer and gate.
 A configured backend change removes credentials for other origins before login, without changing server sessions or unrelated profile data.
 
-Native Apple login reuses [Login Identity](../../systems/apps/comma_core/lib/comma/accounts/identity.ex) with `provider=apple`, Apple's issuer and token subject.
-[AppleAuth](../../systems/apps/comma_core/lib/comma/apple_auth.ex) verifies Apple's keys, client ID, nonce and token lifetime.
-Existing emails require OTP before linking. [AuthChallenges](../../systems/apps/comma_core/lib/comma/auth_challenges.ex) owns expiring, single-use nonce attempts and linking codes.
-[WatchPairing](../../systems/apps/comma_core/lib/comma/watch_pairing.ex) uses the same challenge owner for a two-minute grant.
-The grant creates an ordinary [Auth Session](../../systems/apps/comma_core/lib/comma/accounts/auth_session.ex) with `parent_session_id`.
+Native Apple login reuses [Login Identity](../../systems/apps/tilde_core/lib/tilde/accounts/identity.ex) with `provider=apple`, Apple's issuer and token subject.
+[AppleAuth](../../systems/apps/tilde_core/lib/tilde/apple_auth.ex) verifies Apple's keys, client ID, nonce and token lifetime.
+Existing emails require OTP before linking. [AuthChallenges](../../systems/apps/tilde_core/lib/tilde/auth_challenges.ex) owns expiring, single-use nonce attempts and linking codes.
+[WatchPairing](../../systems/apps/tilde_core/lib/tilde/watch_pairing.ex) uses the same challenge owner for a two-minute grant.
+The grant creates an ordinary [Auth Session](../../systems/apps/tilde_core/lib/tilde/accounts/auth_session.ex) with `parent_session_id`.
 Parent revocation rejects grants and child sessions. Natural parent expiry does not expire an issued child session.
-[CommaCore](../../clients/packages/apple-core/Sources/CommaCore/CommaClient.swift) owns each app's Keychain credential and stale-response fence.
+[TildeCore](../../clients/packages/apple-core/Sources/TildeCore/TildeClient.swift) owns each app's Keychain credential and stale-response fence.
 
 APNs targets are delivery-credential projections of Auth Session and Workspace, not compute Devices or new Task identities.
-[Notifications](../../systems/apps/comma_core/lib/comma/notifications.ex) owns each session/kind slot, token rotation, authorization and expiry.
+[Notifications](../../systems/apps/tilde_core/lib/tilde/notifications.ex) owns each session/kind slot, token rotation, authorization and expiry.
 A registration ID correlates token updates and deletion. It grants no authority. Revoked sessions and inaccessible Workspaces/Tasks reject delivery.
 Activity clients can allocate this existing UUID before POST and retain it until the enrollment or deletion settles.
 This addresses a committed registration whose response was lost. It does not create a version, ordering authority or new credential.
@@ -68,7 +68,7 @@ The client serializes HTTP settlement and exact-ID deletion. The UUID recovers a
 Each projection records a validated main-app bundle ID, APNs environment, and alert locale. These values create no new app or Device identity.
 Ordinary alert intent remains installation-local. The current Auth Session owns its `device` slot, including explicit opt-out and legacy reconciliation.
 Missing Tasks do not revoke this Session-owned address. Group index rebuilds update the aggregate Activity without creating a Task alert.
-[NativePush](../../systems/apps/comma_core/lib/comma/workers/native_push.ex) re-reads owner facts and sends bounded APNs projections.
+[NativePush](../../systems/apps/tilde_core/lib/tilde/workers/native_push.ex) re-reads owner facts and sends bounded APNs projections.
 [TaskActivityCoordinator](../../clients/apps/apple/iOS/TaskActivityCoordinator.swift) displays one Workspace activity with the two latest running or attention Tasks.
 The source is the existing Group and its canonical Conversations, regardless of message provider or client platform.
 [TaskActivityProjection](../../systems/apps/salix_im/lib/salix_im/task_activity_projection.ex) owns only a disposable display index under `ctl/group_task_activity/<group>/`.
@@ -88,9 +88,9 @@ Foreground invalidations share one refresh worker per selected Workspace, with a
 After each paginated recovery sweep, the listener waits 60 seconds. An unacknowledged remote start becomes eligible for retry after 120 seconds. APNs still controls device presentation.
 Dismissal suppresses the same Task ID cohort. Changed candidates or normal activity expiry permit renewed tracking.
 
-[RouterNotifications](../../systems/apps/comma_core/lib/comma/router_notifications.ex) projects unread replies from the existing canonical Router Conversation.
+[RouterNotifications](../../systems/apps/tilde_core/lib/tilde/router_notifications.ex) projects unread replies from the existing canonical Router Conversation.
 The Workspace owner retains the observed/read Message positions and counts in `Workspace.router_notification_state`.
-`comma_router_notification_messages` retains unread canonical Message IDs, sequence positions and count ordinals, without message content or credentials.
+`tilde_router_notification_messages` retains unread canonical Message IDs, sequence positions and count ordinals, without message content or credentials.
 These rows have no independent Message lifecycle. Exact canonical read acknowledgments advance the durable read position and remove covered projection rows.
 Enrollment establishes a history baseline. Each reconcile reads at most 100 new Messages. An owner job continues larger backlogs.
 Visible Router replies include canonical provider assistant receipts. Inbound, hidden and tool Messages do not count.
@@ -100,9 +100,9 @@ For a saved opt-in with explicit OS authorization, iOS requests the complete ale
 Unknown intent, opt-out, denial, and provisional authorization do not trigger this automatic request.
 Reuse is sufficient because these projections have no independent account, Task, Message or execution identity.
 
-Telegram Mini App access reuses [Auth Session](../../systems/apps/comma_core/lib/comma/accounts/auth_session.ex) with `session_source=channel_task_panel`. Its `channel_subject` is the verified Telegram user ID; Workspace and Group fields scope a 24-hour, read-only cookie. The current [Telegram link](../../systems/apps/comma_core/lib/comma/telegram_links.ex) owns the expected connection ID. [TelegramMiniAppAuth](../../systems/apps/comma_web/lib/comma_web/telegram_miniapp_auth.ex) checks it on every read and returns 401 if the connection changed, so a reconnect cannot revive a cookie from before disconnect. Task reads use the existing [Conversation](../../systems/apps/comma_core/lib/comma/conversations.ex) kind check; a panel cookie cannot read Router chat. This adds no User, Task, or Session identity.
+Telegram Mini App access reuses [Auth Session](../../systems/apps/tilde_core/lib/tilde/accounts/auth_session.ex) with `session_source=channel_task_panel`. Its `channel_subject` is the verified Telegram user ID; Workspace and Group fields scope a 24-hour, read-only cookie. The current [Telegram link](../../systems/apps/tilde_core/lib/tilde/telegram_links.ex) owns the expected connection ID. [TelegramMiniAppAuth](../../systems/apps/tilde_web/lib/tilde_web/telegram_miniapp_auth.ex) checks it on every read and returns 401 if the connection changed, so a reconnect cannot revive a cookie from before disconnect. Task reads use the existing [Conversation](../../systems/apps/tilde_core/lib/tilde/conversations.ex) kind check; a panel cookie cannot read Router chat. This adds no User, Task, or Session identity.
 
-Telegram Task review cards reuse the existing provider Participant and status delivery. At Task creation, [TaskConversationInput](../../systems/apps/salix_im/lib/salix_im/task_conversation_input.ex) asks the product adapter for the Workspace owner's bound private chat and adds one `task_status_personal` Participant. It subscribes to all status events and to no Messages. Only review, escalation and failure send new cards. Intermediate states retire the previous card, so a later review round sends a new card. [TelegramTaskCards](../../systems/apps/comma_web/lib/comma_web/telegram_task_cards.ex) authorizes each send against the current [Telegram link](../../systems/apps/comma_core/lib/comma/telegram_links.ex) and never resends an uncertain card. Its card, latest-card and change-prompt records are disposable interaction state. Reads reject a card after 14 days and a prompt after 24 hours. No job deletes the records. They hold IDs and the carded review version, never authority. A Task that stays in one attention status keeps one live card. The card records the end of its attention interval before an edit, so failed retirement cannot suppress a later review. Retirement clears the latest-card pointer only after a successful edit. Transient edits of a known message use the Participant owner's existing three-attempt budget. Exhaustion retains the failed delivery and card target. Ordered Participant delivery completes that budget before it processes a later card. Each click re-resolves the sender and calls `Comma.Conversations.accept_task_review/5` or `send_message/5`, so the Conversation owner keeps Task status and the Mini App stays read-only. This adds no Task, status, or card identity.
+Telegram Task review cards reuse the existing provider Participant and status delivery. At Task creation, [TaskConversationInput](../../systems/apps/salix_im/lib/salix_im/task_conversation_input.ex) asks the product adapter for the Workspace owner's bound private chat and adds one `task_status_personal` Participant. It subscribes to all status events and to no Messages. Only review, escalation and failure send new cards. Intermediate states retire the previous card, so a later review round sends a new card. [TelegramTaskCards](../../systems/apps/tilde_web/lib/tilde_web/telegram_task_cards.ex) authorizes each send against the current [Telegram link](../../systems/apps/tilde_core/lib/tilde/telegram_links.ex) and never resends an uncertain card. Its card, latest-card and change-prompt records are disposable interaction state. Reads reject a card after 14 days and a prompt after 24 hours. No job deletes the records. They hold IDs and the carded review version, never authority. A Task that stays in one attention status keeps one live card. The card records the end of its attention interval before an edit, so failed retirement cannot suppress a later review. Retirement clears the latest-card pointer only after a successful edit. Transient edits of a known message use the Participant owner's existing three-attempt budget. Exhaustion retains the failed delivery and card target. Ordered Participant delivery completes that budget before it processes a later card. Each click re-resolves the sender and calls `Tilde.Conversations.accept_task_review/5` or `send_message/5`, so the Conversation owner keeps Task status and the Mini App stays read-only. This adds no Task, status, or card identity.
 
 Native Slack, Feishu and Lark Task cards reuse one provider Participant with `role_label: "task_card"`. [TaskCardProjection](../../systems/apps/salix_im/lib/salix_im/task_card_projection.ex) owns the shared projection. It holds the title, lifecycle, latest public output and the last three visible Messages. [SlackTaskCard](../../systems/apps/salix_im/lib/salix_im/slack_task_card.ex), [FeishuTaskCard](../../systems/apps/salix_im/lib/salix_im/feishu_task_card.ex) and [LarkTaskCard](../../systems/apps/salix_im/lib/salix_im/lark_task_card.ex) own only the provider address, layout and write evidence. The Conversation owner keeps Task status. This adds no Task, status, or card identity.
 
@@ -113,12 +113,12 @@ The Feishu card is one interactive message that replies to the source message. L
 Feishu sends no message-metadata event, so the API response is the only write evidence. Each post sends a `uuid` from the card identity and the message that it replaces. Feishu sends at most one message per `uuid` in one hour. After an ambiguous post, the runtime replays the same `uuid` and adopts the returned address. If the replay cannot prove the address within 50 minutes, the runtime quarantines the card. It never posts a second card for the same address.
 
 The account scope and Agent work scope are distinct responsibilities.
-Comma presents both through Workspace. BFT separates Organization from Agent Swarm.
+Tilde presents both through Workspace. BFT separates Organization from Agent Swarm.
 These mappings do not make their IDs interchangeable.
 
 ### Review login credential
 
-The existing Comma User owns one optional `review_login_code_hash` value. This is not a new User kind or Login Identity.
+The existing Tilde User owns one optional `review_login_code_hash` value. This is not a new User kind or Login Identity.
 Accounts owns the User. Admin sets, replaces or clears the credential through the existing audited user update.
 `review_login_code` accepts six ASCII digits, `null` to clear, or omission to preserve.
 Setting requires a registered User with explicit Admin `deny`. Admin grants are refused while the credential exists.
@@ -135,38 +135,38 @@ Replacement/removal rejects old pending challenges, not verification already adm
 Clearing restores random email OTP and preserves Admin deny. Existing session revocation remains separate.
 Ordinary users retain random OTP. Apple/Google linking and SSH enrollment still require mailbox proof.
 
-Implementation: [User](../../systems/apps/comma_core/lib/comma/accounts/user.ex),
-[Admin](../../systems/apps/comma_core/lib/comma/admin.ex),
-[AuthChallenges](../../systems/apps/comma_core/lib/comma/auth_challenges.ex),
-[HTTP/Redis regression](../../systems/apps/comma_web/test/review_login_test.exs).
+Implementation: [User](../../systems/apps/tilde_core/lib/tilde/accounts/user.ex),
+[Admin](../../systems/apps/tilde_core/lib/tilde/admin.ex),
+[AuthChallenges](../../systems/apps/tilde_core/lib/tilde/auth_challenges.ex),
+[HTTP/Redis regression](../../systems/apps/tilde_web/test/review_login_test.exs).
 
 
 ### Product analytics projection
 
-[Comma.Analytics](../../systems/apps/comma_core/lib/comma/analytics.ex) projects existing Users and activity to PostHog.
+[Tilde.Analytics](../../systems/apps/tilde_core/lib/tilde/analytics.ex) projects existing Users and activity to PostHog.
 The User ID remains the person identity. Canonical email is a server-owned person property, never an event property.
 Website and web app first touch use the SDK anonymous identity until the session authority identifies an existing User.
 The shared [attribution policy](../../clients/packages/analytics/src/index.ts) stores only bounded public campaign fields.
 PostHog owns no account, authorization, Task, or financial lifecycle. Reuse needs no new domain entity or durable activity ledger.
 The bounded activity queue is volatile. A unique Oban job owns the profile-scan cursor and next due time.
 Source facts remain with their existing owners. Profile sweeps emit no registration events.
-[Export](../../systems/apps/comma_core/lib/comma/analytics/export.ex) rechecks registered Users and configured exclusions before delivery.
-Guest placeholders and BFT identities are excluded. See [operations and loss limits](../observability.md#comma-product-analytics).
+[Export](../../systems/apps/tilde_core/lib/tilde/analytics/export.ex) rechecks registered Users and configured exclusions before delivery.
+Guest placeholders and BFT identities are excluded. See [operations and loss limits](../observability.md#tilde-product-analytics).
 
 ### Guest mode
 
-Guest mode lets a person try Comma in the web client without sign-in. The Electron app and other bearer clients still require sign-in. It adds no entity. It adds a `kind` value to User and Workspace, a Tenant profile, and one Comma Operation type.
+Guest mode lets a person try Tilde in the web client without sign-in. The Electron app and other bearer clients still require sign-in. It adds no entity. It adds a `kind` value to User and Workspace, a Tenant profile, and one Tilde Operation type.
 
-- **Guest User.** `comma_users.kind = 'guest'` marks the User. Its email is an undeliverable `g-<hex>@guest.comma.invalid` placeholder. A database check keeps the kind and the placeholder domain together. Registered sign-in paths reject that domain. The guest has no Login Identity and gets no sign-up credits. It never becomes a registered User.
-- **Guest Auth Session.** `POST /v1/comma/auth/guest` creates the User and an ordinary `user_login` Auth Session with `auth_method = 'guest'`. Only the web Cookie transport can create a guest; other clients get `guest_web_only`. The request must carry a solved [GuestPow](../../systems/apps/comma_core/lib/comma/guest_pow.ex) challenge from `GET /v1/comma/auth/guest`. The client finds a nonce so that SHA-256 of the challenge and nonce starts with the policy's number of zero bits. The default of 12 bits takes well under 0.5 s on a phone. The challenge is signed, expires after ten minutes, and creates at most one guest. Guest creation has no client-address limit. [CommaWeb.GuestRoutes](../../systems/apps/comma_web/lib/comma_web/guest_routes.ex) is a fail-closed route allowlist. A guest reads its session and profile, bootstraps its Workspace, and uses its Router chat. Other routes return `guest_signup_required`.
-- **Guest Workspace.** `comma_workspaces.kind = 'guest'` has no Worker agent, no Task agent and no Cloud VM. Its Group is in the shared guest Tenant. The unique Tenant index covers only `standard` Workspaces. Guest Workspaces reject VM changes and skip Synchronicity, so the placeholder email stays in Comma.
-- **Guest Tenant profile.** [SalixStore.TenantProfiles](../../systems/apps/salix_store/lib/salix_store/tenant_profiles.ex) stores the `product_profile` tenant config. A `router_only` Tenant admits only Routers with the `comma_guest_router` purpose and no VM. [AgentControl](../../systems/apps/salix_agent/lib/salix_agent/agent_control.ex) applies this rule at agent creation and keeps the guest purpose, VM, tool and runtime fields fixed. The Cloudflare provider refuses a VM in the Tenant. The profile also sets the Tenant's per-node dependency admission limit, which all guests share.
+- **Guest User.** `tilde_users.kind = 'guest'` marks the User. Its email is an undeliverable `g-<hex>@guest.tilde.invalid` placeholder. A database check keeps the kind and the placeholder domain together. Registered sign-in paths reject that domain. The guest has no Login Identity and gets no sign-up credits. It never becomes a registered User.
+- **Guest Auth Session.** `POST /v1/tilde/auth/guest` creates the User and an ordinary `user_login` Auth Session with `auth_method = 'guest'`. Only the web Cookie transport can create a guest; other clients get `guest_web_only`. The request must carry a solved [GuestPow](../../systems/apps/tilde_core/lib/tilde/guest_pow.ex) challenge from `GET /v1/tilde/auth/guest`. The client finds a nonce so that SHA-256 of the challenge and nonce starts with the policy's number of zero bits. The default of 12 bits takes well under 0.5 s on a phone. The challenge is signed, expires after ten minutes, and creates at most one guest. Guest creation has no client-address limit. [TildeWeb.GuestRoutes](../../systems/apps/tilde_web/lib/tilde_web/guest_routes.ex) is a fail-closed route allowlist. A guest reads its session and profile, bootstraps its Workspace, and uses its Router chat. Other routes return `guest_signup_required`.
+- **Guest Workspace.** `tilde_workspaces.kind = 'guest'` has no Worker agent, no Task agent and no Cloud VM. Its Group is in the shared guest Tenant. The unique Tenant index covers only `standard` Workspaces. Guest Workspaces reject VM changes and skip Synchronicity, so the placeholder email stays in Tilde.
+- **Guest Tenant profile.** [SalixStore.TenantProfiles](../../systems/apps/salix_store/lib/salix_store/tenant_profiles.ex) stores the `product_profile` tenant config. A `router_only` Tenant admits only Routers with the `tilde_guest_router` purpose and no VM. [AgentControl](../../systems/apps/salix_agent/lib/salix_agent/agent_control.ex) applies this rule at agent creation and keeps the guest purpose, VM, tool and runtime fields fixed. The Cloudflare provider refuses a VM in the Tenant. The profile also sets the Tenant's per-node dependency admission limit, which all guests share.
 - **Guest tool policy.** [SalixAgent.GuestPolicy](../../systems/apps/salix_agent/lib/salix_agent/guest_policy.ex) is a fail-closed tool allowlist for the guest Router purpose. Disclosure and dispatch both apply it. It excludes agent, plugin, MCP, environment, device, Task and account tools, so one guest cannot publish Tenant-scoped definitions to another.
-- **Handoff and import.** `POST /v1/comma/auth/guest/handoff` revokes the guest sessions and stores a one-hour claim hash on the guest User. The claim is an HttpOnly `comma_guest_claim` Cookie and never appears in a response body. `POST /v1/comma/guest-imports` lets a registered User redeem that Cookie once from the web. It creates a `guest_import` Comma Operation. [GuestImport](../../systems/apps/comma_core/lib/comma/workers/guest_import.ex) writes a Markdown transcript of the guest Router chat to the account Router's files and sends one ordinary user message that attaches it. A retry reuses the file path and `client_request_id`, so the Conversation keeps one import message.
+- **Handoff and import.** `POST /v1/tilde/auth/guest/handoff` revokes the guest sessions and stores a one-hour claim hash on the guest User. The claim is an HttpOnly `tilde_guest_claim` Cookie and never appears in a response body. `POST /v1/tilde/guest-imports` lets a registered User redeem that Cookie once from the web. It creates a `guest_import` Tilde Operation. [GuestImport](../../systems/apps/tilde_core/lib/tilde/workers/guest_import.ex) writes a Markdown transcript of the guest Router chat to the account Router's files and sends one ordinary user message that attaches it. A retry reuses the file path and `client_request_id`, so the Conversation keeps one import message.
 - **Clients.** The Session principal carries `kind`. A missing value means `registered`. Only the web offers guest mode. It solves the proof of work with WebCrypto. It keeps only an expiry marker in `localStorage`, because the claim is an HttpOnly Cookie. The Session settles `signed_out` with reason `guest_handoff`. The next registered web sign-in, startup reconcile or focus probe redeems the claim. A transient failure keeps it until expiry. A rejected or expired claim is dropped. Renderers never receive the claim. Guest UI shows Home, the Router chat and a sign-up banner only.
-- **Policy.** The Comma Admin dashboard owns the `comma_guest_policy` singleton: enabled state, guest Tenant, daily creation limit, Tenant concurrency, guest session lifetime and proof-of-work difficulty. `create_guest_tenant` creates a new router-only Tenant for new guests. Existing guest Workspaces stay in their Tenant. There is no config file setting.
+- **Policy.** The Tilde Admin dashboard owns the `tilde_guest_policy` singleton: enabled state, guest Tenant, daily creation limit, Tenant concurrency, guest session lifetime and proof-of-work difficulty. `create_guest_tenant` creates a new router-only Tenant for new guests. Existing guest Workspaces stay in their Tenant. There is no config file setting.
 
-Owner: [Comma.GuestMode](../../systems/apps/comma_core/lib/comma/guest_mode.ex). A guest Router uses the platform default Router model. The guest has no credits, so that model must be on the free Router list.
+Owner: [Tilde.GuestMode](../../systems/apps/tilde_core/lib/tilde/guest_mode.ex). A guest Router uses the platform default Router model. The guest has no credits, so that model must be on the free Router list.
 Guest Users, Workspaces and Groups stay after import or expiry. Deletion of guest data needs a separate owner decision.
 
 ## 2. Agents and execution
@@ -178,14 +178,14 @@ Guest Users, Workspaces and Groups stay after import or expiry. Deletion of gues
 | Worker | An Agent that performs delegated work. One Worker can serve multiple independent Tasks. Triage's Group-owned selection references an ordinary Worker. An administrator chooses that Worker. An empty selection pauses new Triage assignments without creating an Agent. |
 | Task agent | The Worker that runs a Group's Task when the Task names no Worker. It is a relationship on the Group record (`task_agent_id`), not a new entity: the Agent is an ordinary internal Worker that Salix owns. See [Task agent](#task-agent). |
 | Model Choice | A catalog, station-runtime or platform model choice stored as a value on an Agent (`model`), an internal Runtime Session, or a Group as its default Task model (`default_task_model`). An Agent without one follows the Platform Model of its role. A Session's choice replaces its Agent's for that Session only. |
-| Platform Model | The one model members can choose besides their own Profiles' (Comma: "Comma"). Members see only its name. The platform configures, per tier, the internal model that serves it and pays for it. It is a Model Choice kind and one platform configuration record, not a template. |
+| Platform Model | The one model members can choose besides their own Profiles' (Tilde: "Tilde"). Members see only its name. The platform configures, per tier, the internal model that serves it and pays for it. It is a Model Choice kind and one platform configuration record, not a template. |
 | Model Catalog | Platform data that names models across sources. A catalog model has a model id, a display name, its maker, and one request id and protocol for each source that serves it. A source is an API-key provider or a subscription plan. It owns no credentials, tenant data, or Agent bindings. |
 | Runtime Session | An Agent's input, model, and tool execution context. A configured current Router has one canonical Session. A Worker can have many. An internal Session can hold its own model choice, which replaces its Agent's model for that Session only. |
 | Retired Session | A Session that ran on the retired External Runtime (Codex, Claude Code, Pi or Kimi run by the Go connector `salix-connect` or a Compute Workload). Its stored records stay as read-only history; it takes no input, and its id is never born again. Workers bound to a station replace the External Runtime. See [Retired Sessions](#retired-sessions). |
 | Station Binding | Where a Worker's Tasks run: a value on the Worker's Agent record (`station_binding`), not an entity. It names a station (`runs_on`: a device's station, or the Group's Cloud VM) and the runtime model it runs for them. See [Station Binding](#station-binding). |
 | Session Activity | One accepted execution activity. It is separate from an input batch, Task lifecycle, and device availability. |
 | Participant Status | The exact Participant's public activity and optional draft surface. The Participant resolves its Session privately. |
-| Condensed Workspace | One opt-in, ordered list of short statements about current facts per Group, keyed by Group ID with a monotonic revision. Every internal Router and Worker Session of the Group keeps the latest list in context. The Group field `condensed_workspace_enabled` turns it on. Agents write through `condensed_workspace.update`, and the Comma Workspace owner edits it directly. Turning it off keeps the statements. It grants no authority. |
+| Condensed Workspace | One opt-in, ordered list of short statements about current facts per Group, keyed by Group ID with a monotonic revision. Every internal Router and Worker Session of the Group keeps the latest list in context. The Group field `condensed_workspace_enabled` turns it on. Agents write through `condensed_workspace.update`, and the Tilde Workspace owner edits it directly. Turning it off keeps the statements. It grants no authority. |
 
 Owners and entry points:
 [AgentControl](../../systems/apps/salix_agent/lib/salix_agent/agent_control.ex),
@@ -210,7 +210,7 @@ An Agent write uses the Group memory IFC destination. Before it applies, the dec
 Below 15%, the tool rejects the update with a `rejection_id`. The same operations with that id as `force_override` skip the check.
 The thresholds (15% here, 50% for an update reminder, 70% for a rethink reminder) come from 62 labelled cases against jev-1.13 on 2026-10-05. They are not a statistical calibration.
 The id digests Group, Session and operations. It binds the override to the rejected content and is not a credential.
-A check that cannot run does not block the write. Comma edits skip it, and Comma allows only the Workspace owner.
+A check that cannot run does not block the write. Tilde edits skip it, and Tilde allows only the Workspace owner.
 The list grants no authority and changes no ownership, so no TLA+ model covers it.
 The round check reads only the 16 newest user and assistant messages with text through the kernel query `request_conversation_tail`, not the whole transcript.
 The Runtime Activity tab shows that read (`cw_evidence`) and the next activation's wait for the answer (`cw_wait`), with their wall-clock share.
@@ -228,12 +228,12 @@ A subscription-pool template becomes its catalog model. An own-endpoint template
 A global template becomes the platform model of a default's role and leaves the allowed list. Gone or refused templates are dropped.
 The pass fills only empty settings and leaves the template columns unchanged.
 The stored template records, Tenant template records and `ctl/system/agent_defaults.json` stay until a release task clears them.
-A deployment that names its one model (`llm.default_template`, a local or self-hosted installation) sets it up as the tier of each role not configured yet when Comma provisions a Workspace ([CommaWeb.SalixClient](../../systems/apps/comma_web/lib/comma_web/salix_client.ex)).
+A deployment that names its one model (`llm.default_template`, a local or self-hosted installation) sets it up as the tier of each role not configured yet when Tilde provisions a Workspace ([TildeWeb.SalixClient](../../systems/apps/tilde_web/lib/tilde_web/salix_client.ex)).
 A Platform Model change affects every Agent that follows it.
-Comma exposes its current Router and the Workspace's default Task model (Settings > Models); the response keeps an empty `workers` page, and `…/agent-models/workers` answers one, only for desktop apps already shipped. New Workers follow the platform model unless the Router chooses a catalog model.
-A Group's default Task model is a Model Choice value on the Group record (`default_task_model`), not an entity ([SalixAgent.TaskModel](../../systems/apps/salix_agent/lib/salix_agent/task_model.ex)). It is a catalog choice or the platform `worker` model, which its product sets: Comma's Settings > Models, and BFT's Agent Swarm settings (a catalog choice must be on the Organization's allowed list; an admin can also clear it). A BFT Router passes `model` on each Task the user named a model for instead of relying on the Worker's model. A Task inside Salix that names no model, through any create path, stores it as its Worker Session's choice ([SalixIM.TaskConversationInput](../../systems/apps/salix_im/lib/salix_im/task_conversation_input.ex)). A Group that has set none leaves the Worker's own model, which is the platform model unless the Worker has its own (BFT Workers configured in the dashboard). Choosing Comma's built-in model stores the platform model, so it outranks a Worker's earlier model. Comma migration `20261019100001_derive_default_task_models` gave each Workspace whose Task Worker had its own model that model as the default, once ([Comma.Migrations.DefaultTaskModels](../../systems/apps/comma_core/lib/comma/migrations/default_task_models.ex)).
+Tilde exposes its current Router and the Workspace's default Task model (Settings > Models); the response keeps an empty `workers` page, and `…/agent-models/workers` answers one, only for desktop apps already shipped. New Workers follow the platform model unless the Router chooses a catalog model.
+A Group's default Task model is a Model Choice value on the Group record (`default_task_model`), not an entity ([SalixAgent.TaskModel](../../systems/apps/salix_agent/lib/salix_agent/task_model.ex)). It is a catalog choice or the platform `worker` model, which its product sets: Tilde's Settings > Models, and BFT's Agent Swarm settings (a catalog choice must be on the Organization's allowed list; an admin can also clear it). A BFT Router passes `model` on each Task the user named a model for instead of relying on the Worker's model. A Task inside Salix that names no model, through any create path, stores it as its Worker Session's choice ([SalixIM.TaskConversationInput](../../systems/apps/salix_im/lib/salix_im/task_conversation_input.ex)). A Group that has set none leaves the Worker's own model, which is the platform model unless the Worker has its own (BFT Workers configured in the dashboard). Choosing Tilde's built-in model stores the platform model, so it outranks a Worker's earlier model. Tilde migration `20261019100001_derive_default_task_models` gave each Workspace whose Task Worker had its own model that model as the default, once ([Tilde.Migrations.DefaultTaskModels](../../systems/apps/tilde_core/lib/tilde/migrations/default_task_models.ex)).
 BFT Workers are retired (2026-10-19): the dashboard and CLI make no new Worker (create, rebind and archive answer 410 `workers_retired`), a Worker made before stays as read-only history, and its running Tasks and Schedules finish. Triage Tasks run on the swarm's Task agent at its default place and default Task model. A Slack connection delivers to the swarm's Router or binds each new thread to a Task of the Task agent (`inbound_tasks`, with the model those Tasks run; none: the default Task model) ([SalixIM.ProviderConnects](../../systems/apps/salix_im/lib/salix_im/provider_connects.ex)). BFT migration `20261019160001_bind_worker_slack_connections_to_tasks` bound each connection that delivered to a Worker to Tasks with that Worker's model, once; a thread bound to the Worker before stays bound to it ([SalixAgent.Migrations.SlackTaskBindings](../../systems/apps/salix_agent/lib/salix_agent/migrations/slack_task_bindings.ex)).
-No Router manages a Worker (Comma decided by 左子健, 2026-10-08; every product 2026-10-19, Workers retired): a Router is not offered `agent.list`, `agent.get`, `agent.create_worker`, `agent.update`, `agent.rebind_runtime` or `agent.archive` ([SalixAgent.ToolPolicy](../../systems/apps/salix_agent/lib/salix_agent/tool_policy.ex) `role_disabled_tools/1`), and it creates a Task without `agent_id`; the Group's [Task agent](#task-agent) takes it, the Task's `runs_on` chooses where it runs, else the Group's default place, and its `model` the model, else the Group's default Task model. A user's request for a Worker with a model, name or instructions becomes that `model` and content on each of their Tasks. Comma's `agent.models` lists the catalog models that the Tenant's usable Profiles serve ([CommaWeb.AgentManagement](../../systems/apps/comma_web/lib/comma_web/agent_management.ex)). In BFT a Task may take a catalog model the Router chose only when the Organization's allowed list has it (an empty list allows any; an allowed entry without an effort allows every effort, one with an effort only that effort; a choice without an effort takes `medium` when the model offers it); a refused one is `model_not_allowed` and creates no Task ([Salix.Bindings.AgentManagement](../../systems/apps/salix_web/lib/salix/bindings/agent_management.ex), `BridgeForTeams.Models.router_choice/2`). The platform model and a station's runtime models need no allowance. A BFT Router's `agent.models` lists only what that check accepts: an allowed model the Organization's Profiles can serve (an allowed entry without `allow_paid` needs a subscription), with only its allowed efforts and the allowed entries as `choices` (`BridgeForTeams.Models.router_model_filter/1`). Product-started Tasks, such as mail drafts and desktop meetings, run on the Group's [Task agent](#task-agent) too ([CommaWeb.AgentManagement](../../systems/apps/comma_web/lib/comma_web/agent_management.ex)), and a Linear Task runs where and on what the Workspace's defaults say. This adds no entity.
+No Router manages a Worker (Tilde decided by 左子健, 2026-10-08; every product 2026-10-19, Workers retired): a Router is not offered `agent.list`, `agent.get`, `agent.create_worker`, `agent.update`, `agent.rebind_runtime` or `agent.archive` ([SalixAgent.ToolPolicy](../../systems/apps/salix_agent/lib/salix_agent/tool_policy.ex) `role_disabled_tools/1`), and it creates a Task without `agent_id`; the Group's [Task agent](#task-agent) takes it, the Task's `runs_on` chooses where it runs, else the Group's default place, and its `model` the model, else the Group's default Task model. A user's request for a Worker with a model, name or instructions becomes that `model` and content on each of their Tasks. Tilde's `agent.models` lists the catalog models that the Tenant's usable Profiles serve ([TildeWeb.AgentManagement](../../systems/apps/tilde_web/lib/tilde_web/agent_management.ex)). In BFT a Task may take a catalog model the Router chose only when the Organization's allowed list has it (an empty list allows any; an allowed entry without an effort allows every effort, one with an effort only that effort; a choice without an effort takes `medium` when the model offers it); a refused one is `model_not_allowed` and creates no Task ([Salix.Bindings.AgentManagement](../../systems/apps/salix_web/lib/salix/bindings/agent_management.ex), `BridgeForTeams.Models.router_choice/2`). The platform model and a station's runtime models need no allowance. A BFT Router's `agent.models` lists only what that check accepts: an allowed model the Organization's Profiles can serve (an allowed entry without `allow_paid` needs a subscription), with only its allowed efforts and the allowed entries as `choices` (`BridgeForTeams.Models.router_model_filter/1`). Product-started Tasks, such as mail drafts and desktop meetings, run on the Group's [Task agent](#task-agent) too ([TildeWeb.AgentManagement](../../systems/apps/tilde_web/lib/tilde_web/agent_management.ex)), and a Linear Task runs where and on what the Workspace's defaults say. This adds no entity.
 
 Quick Chat sends an ordinary user Message to the Workspace's fixed Home Conversation.
 [QuickChat](../../clients/packages/core/src/quick-chat.ts) uses the same message endpoint as typed Chat.
@@ -244,7 +244,7 @@ This scheduling value grants no authority. Context for a later request stays que
 Current-source tool completions can still pass later requests. Each terminal reply settles only its own request after a successful send.
 The Router decides whether to answer, clarify, continue the intended Task, or create a new Task under its ordinary policy.
 Sending words does not create a Task or start a Worker. A Router reply can carry the actual Task reference.
-A Task's Comma summary names the Message it was created from (`parent_message_id`, from the Task's `source_refs`). It grants no authority.
+A Task's Tilde summary names the Message it was created from (`parent_message_id`, from the Task's `source_refs`). It grants no authority.
 The desktop Notch row of sent words shows the running Task made from their Message in the same row ([QuickChatService](../../clients/apps/electron/src/main/quick-chat.ts)).
 
 Each Task report names its stored `parent_conversation_id` to the delegator, as a routing fact with no authorization authority.
@@ -262,13 +262,15 @@ After 30 seconds without completed preparation, Main makes the row retryable wit
 Helper exit also makes a pending preparation retryable. Clicking edit or keeping a draft does not wait for network transcription.
 Audio closed without sending can therefore already have reached transcription.
 
-Electron routes Comma API GET event streams through one fixed, non-persistent network session.
-Other Comma API requests, including transcription uploads, use the default pool.
+Electron routes Tilde API GET event streams through one fixed, non-persistent network session.
+Other Tilde API requests, including transcription uploads, use the default pool.
 Both use Main's credential and lease checks ([API proxy](../../clients/apps/electron/src/main/protocol.ts)).
 The Electron dictation deadline is 10 seconds, including admission, HTTP queueing and response reads.
 The [Electron core](../../clients/packages/core/src/hosts/node.ts) aborts requests cancelled before response headers and closes streams when their scope ends.
 
-Dictation uses the transcription tier with reasoning effort `low`. Its model must accept `reasoning_effort`, as Gemini 3 Flash does.
+Dictation uses the transcription tier; with a Chat Completions audio model that tier gets reasoning effort `low`, while an `audio_transcriptions` endpoint ignores it.
+When the deployment has no streaming ASR provider, the dictation socket transcribes each two seconds of the segment once with this tier and sends the words as partials; each segment's final words come from the same tier.
+A provider configured with `"final": "provider"` supplies the segment's final words; the tier starts only after a one-second grace without them.
 [Transcribe.hedged/2](../../systems/apps/salix_llm/lib/salix_llm/transcribe.ex) retries after 3.5 seconds or a failure, with a 9-second budget.
 Meeting recordings retain the tier's configured reasoning effort.
 
@@ -292,6 +294,7 @@ The Platform Model replaces global templates for platform-funded models (decided
 [PlatformModels](../../systems/apps/salix_agent/lib/salix_agent/platform_models.ex) stores its name and, per tier (`router` and `worker` for Agents and Tasks; `summary` for meeting notes and the meeting Agent; `transcription` for meeting audio),
 the internal model: a platform Profile, the model id that Profile is asked for, an optional protocol and reasoning effort, and the
 context, output and image limits the runtime uses (`ctl/system/platform_models.json`, edited on the dashboard's Platform model page).
+The `transcription` tier takes either an audio-capable Chat Completions model (`input_audio`) or a dedicated speech-recognition endpoint with the `audio_transcriptions` protocol (`POST {base_url}/audio/transcriptions`, multipart).
 A Model Choice `{"kind": "platform", "tier": ...}` names an Agent tier. An Agent that follows the platform default takes its role's tier. Its calls carry `credential_scope` `platform` and are metered against the
 member's credits. Its public view holds only its name, so neither members nor the Router see the internal model, endpoint or limits.
 Migration `20261008200001_platform_models` ([Migrations.PlatformModels](../../systems/apps/salix_agent/lib/salix_agent/migrations/platform_models.ex))
@@ -303,21 +306,21 @@ A default template without an endpoint or key leaves its tier unconfigured and i
 A provider that needs more than an endpoint and a key gets a source of its own with an adapter, not Profile fields
 ([ProviderAdapters](../../systems/apps/salix_agent/lib/salix_agent/provider_adapters.ex)). The internal LMHub gateway is such a
 platform-only source: only the platform Tenant can connect it, it may use the cluster's plain HTTP address, members and stations
-do not see it (`/v1/comma/model-catalog` and `systems/profiles/sources.json` omit it), and its adapter adds the user agent the
+do not see it (`/v1/tilde/model-catalog` and `systems/profiles/sources.json` omit it), and its adapter adds the user agent the
 gateway admits the deployment by (`SALIX_LMHUB_USER_AGENT`, chart `runtime.lmhubUserAgent`, release spec `lmhubUserAgent`).
 
 A Model Choice is a value, not another template or entity ([SalixAgent.ModelChoice](../../systems/apps/salix_agent/lib/salix_agent/model_choice.ex)).
 A catalog choice holds a catalog or Custom Profile model id, an optional reasoning effort, `allow_paid`, and an optional pinned Profile.
 A runtime choice holds a model and effort for a Codex or Claude Code Worker, on a Compute runtime or a connected device.
 `ModelChoice.record/2` answers the unstored model record a choice stands for (model id, provider configuration, limits and presentation); `llm_config/1`, `media/2` and `public_json/1` read it.
-Comma and BFT store catalog, runtime and platform selections this way.
+Tilde and BFT store catalog, runtime and platform selections this way.
 Migration `20261008000101_agent_model_choices` copies each Agent's Tenant-private catalog or runtime template into `model` and keeps the `template_id`, so processes of the previous release resolve the same model until the rollout completes. The conversion checks template ownership but preserves choices whose Profile was deleted or whose model left the catalog. It preserves the model id, pinned Profile, effort and payment choice. Requests still use the normal model and Profile checks. Migration `20261009210001_template_pin_choices` ([SalixAgent.Migrations.TemplatePinChoices](../../systems/apps/salix_agent/lib/salix_agent/migrations/template_pin_choices.ex)) gives every Router and Worker still pinning a template its `model`: a subscription-pool template becomes the catalog choice of its model, an own-endpoint template becomes a Custom Profile of the Tenant (one per template) whose model the Agent chooses, and any other pin follows the platform model of its role.
 The Session state field `model` stores a Session's catalog choice.
 The Session takes it at birth, from the first delivery, and a `session_update` replaces or clears it. A fork copies it.
 While it is set, rounds, compaction and the status read resolve that choice instead of the Agent's model ([LlmResolver](../../systems/apps/salix_agent/lib/salix_agent/llm_resolver.ex)).
 The Agent's prompt, tools and runtime still apply, and its round snapshot stays shared by its Sessions.
 A Router sets it through the optional `model` of `im_api.internal.task.create` for a Worker on the internal runtime.
-The Worker Participant's payload carries it to the delivery that creates the Worker Session. The product checks it first: Comma checks it as `agent.create_worker` does, and BFT rejects it.
+The Worker Participant's payload carries it to the delivery that creates the Worker Session. The product checks it first: Tilde checks it as `agent.create_worker` does, and BFT rejects it.
 A Task can run on a Station. Explicit `runs_on`, Worker Station Binding, and the Group's configured default location keep their selected target.
 A Router's `im_api.internal.task.create` always names `runs_on.kind` and is refused without it. `{kind: default}` names no place, so the binding, the configured location or automatic placement below decides.
 Product-created Tasks (`SalixIM.TaskPlacement.create_task_conversation/4`) may still omit `runs_on`.
@@ -334,7 +337,7 @@ Only confirmed nonacceptance permits another automatic candidate. Missing identi
 These choices and projections add no entity.
 A Group's `default_task_place` is a value on its record: `{kind: salix}`, `{kind: cloud_vm}`, or `{kind: station, device_id}`.
 A coding Task's explicit `{kind: sandbox}` uses its [coding sandbox](#coding-sandboxes). Sandbox is not a Group default or an automatic Station candidate.
-Comma exposes it in Settings > Models. BFT exposes it in Agent Swarm settings.
+Tilde exposes it in Settings > Models. BFT exposes it in Agent Swarm settings.
 The product checks the configured location through the same placement contract as an explicit `runs_on`.
 Without a configured location, a runtime-model Task uses automatic placement.
 Without either a runtime model or a chosen location, a Task stays inside Salix.
@@ -343,7 +346,7 @@ The BFT dashboard delegates New task through the Group's Router and uses the sha
 Meeting runtime placement has its own per-Meeting lifecycle.
 See [TaskPlacement](../../systems/apps/salix_im/lib/salix_im/task_placement.ex) and [TaskPlace](../../systems/apps/salix_agent/lib/salix_agent/task_place.ex).
 
-A member of the Workspace may run a Task that exists on another model, and so perhaps in another place (Comma's `PUT …/conversations/:id/run`, [SalixIM.TaskRun](../../systems/apps/salix_im/lib/salix_im/task_run.ex)): the place is always named, and it and the model are checked as a new Task's are (`SalixIM.TaskPlacement.resolve/4`). The station that runs it now is invited first, with `replace` when it ran the Task already (a new Session takes the old one's place in the Task's thread); a station that refuses, or one too old to replace its Session, refuses the switch and nothing changes. A Worker inside Salix in the middle of a turn refuses the switch until the turn ends. Then the stations that ran it leave it (`task.leave`: their Sessions are handed nothing more, what they post is refused, and their turns are interrupted, not waited for, so a step in progress may finish; one not connected, or one that did not answer, is told again when it next says hello), the new one takes part and is given the Task from its start, and the Task's owner records the new `runs_on` (none inside Salix) and the Worker participant's delivery and `session_model` together, and writes the Worker a `task_run_switched` Message. A Worker inside Salix runs in a new Session made with the model (a Session takes its model when it is made) and reads the Task from its source start; a station's new Session is handed what its station had not answered. The Task keeps its id, Messages, status, labels and Router. Clients offer the switch on the Task panel's model and where the Task's model cannot start: a station's Session whose turn does not start posts its notice with `cannot_start`, which Salix keeps as a `task_run_blocked` Message ([SalixWeb.StationTasks](../../systems/apps/salix_web/lib/salix_web/station_tasks.ex)). This adds no entity.
+A member of the Workspace may run a Task that exists on another model, and so perhaps in another place (Tilde's `PUT …/conversations/:id/run`, [SalixIM.TaskRun](../../systems/apps/salix_im/lib/salix_im/task_run.ex)): the place is always named, and it and the model are checked as a new Task's are (`SalixIM.TaskPlacement.resolve/4`). The station that runs it now is invited first, with `replace` when it ran the Task already (a new Session takes the old one's place in the Task's thread); a station that refuses, or one too old to replace its Session, refuses the switch and nothing changes. A Worker inside Salix in the middle of a turn refuses the switch until the turn ends. Then the stations that ran it leave it (`task.leave`: their Sessions are handed nothing more, what they post is refused, and their turns are interrupted, not waited for, so a step in progress may finish; one not connected, or one that did not answer, is told again when it next says hello), the new one takes part and is given the Task from its start, and the Task's owner records the new `runs_on` (none inside Salix) and the Worker participant's delivery and `session_model` together, and writes the Worker a `task_run_switched` Message. A Worker inside Salix runs in a new Session made with the model (a Session takes its model when it is made) and reads the Task from its source start; a station's new Session is handed what its station had not answered. The Task keeps its id, Messages, status, labels and Router. Clients offer the switch on the Task panel's model and where the Task's model cannot start: a station's Session whose turn does not start posts its notice with `cannot_start`, which Salix keeps as a `task_run_blocked` Message ([SalixWeb.StationTasks](../../systems/apps/salix_web/lib/salix_web/station_tasks.ex)). This adds no entity.
 Salix keeps no Session for such a Worker. Salix is the station the Task is kept on, and a Session of the other station takes part in it, as between any two stations (`systems/station/docs/tasks.md`, [SalixWeb.StationTasks](../../systems/apps/salix_web/lib/salix_web/station_tasks.ex)): Salix invites the station before the Task is made (`task.invite`, answered at once; a refusal refuses the create), gives it every Message after what it had (`task.put`, until it has it), and takes what its Session writes as the Worker's Messages (`task.post`, once per key). The Worker Participant only authors those Messages: it is delivered nothing. Which Session of which station takes part, and how far it was given the Task, is a row of `station_task_sessions`.
 Existing Sessions have no choice and follow their Agent.
 
@@ -354,7 +357,7 @@ It is not an entity: the Group record holds its Agent id (`task_agent_id`, next 
 Reuse is sufficient because a Worker already has the Session, Participant and memory relationships a Task needs. Where the Task runs and its model stay values of the Task and the Group.
 
 - Owner: Salix. Products, Routers and people do not create, name, configure, bind or archive it. `TaskAgent.ensure/2` answers the recorded Agent. A Group without one gets an Agent with a fixed id made from the Group id (`agt1_<group body>_0000000000000000001`, a snowflake body never generated), created as a Salix-owned preallocated Agent, so concurrent and repeated calls converge on one Agent before the Group records it. A guest (router-only) Tenant has no Task agent (`guest_group`).
-- Comma: Comma migration `20261019230001_adopt_group_task_agents` ([Comma.Migrations.GroupTaskAgents](../../systems/apps/comma_core/lib/comma/migrations/group_task_agents.ex)) made the Worker that ran each Workspace's Tasks before (its stored default Worker, else its first unarchived internal Worker) its Group's Task agent, once; it created no Agent. That Worker keeps its name, so shipped desktop apps show the same executor. A Workspace without such a Worker gets the Agent Salix makes. Comma neither provisions nor reads a Workspace Worker: every Comma Task, Router-, product- or Linear-started, runs on the Task agent. Comma clients show a Task's place and model instead of its Agent ("on Mac Studio · Claude Sonnet"): Task reads and the Task status stream carry `run` (`place`: inside Comma, the Cloud VM or a station by name; `model`), read once per stream ([CommaWeb.SalixClient](../../systems/apps/comma_web/lib/comma_web/salix_client.ex) `task_run/2`). The Settings > Models `worker` entry and the admin `agent-models/worker` alias name the Task agent.
+- Tilde: Tilde migration `20261019230001_adopt_group_task_agents` ([Tilde.Migrations.GroupTaskAgents](../../systems/apps/tilde_core/lib/tilde/migrations/group_task_agents.ex)) made the Worker that ran each Workspace's Tasks before (its stored default Worker, else its first unarchived internal Worker) its Group's Task agent, once; it created no Agent. That Worker keeps its name, so shipped desktop apps show the same executor. A Workspace without such a Worker gets the Agent Salix makes. Tilde neither provisions nor reads a Workspace Worker: every Tilde Task, Router-, product- or Linear-started, runs on the Task agent. Tilde clients show a Task's place and model instead of its Agent ("on Mac Studio · Claude Sonnet"): Task reads and the Task status stream carry `run` (`place`: inside Tilde, the Cloud VM or a station by name; `model`), read once per stream ([TildeWeb.SalixClient](../../systems/apps/tilde_web/lib/tilde_web/salix_client.ex) `task_run/2`). The Settings > Models `worker` entry and the admin `agent-models/worker` alias name the Task agent.
 - Visibility: the Agent is not `hidden`, so Task code and memory consultation treat it as any Worker. The Router tools `agent.list`, `agent.get`, `agent.update`, `agent.rebind_runtime` and `agent.archive` leave it out ([AgentManagement](../../systems/apps/salix_agent/lib/salix_agent/agent_management.ex)), and BFT's Agent lists ask for pages without it (`page_agents/3` with `exclude_task_agent`, [BridgeForTeams.Agents](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/agents.ex)). A Salix node of the release before ignores that option and lists it until the rollout completes.
 
 ### Station Binding
@@ -369,7 +372,7 @@ It is a value of the Worker, not an entity: the Worker, the station and the Task
   `model` is a runtime Model Choice with provider `codex` or `claude`. Without a model id, the Station uses that runtime's authorized default.
   `binding_revision` counts rebinds.
 - Owner and checks: Agent Control writes it on create, configure and `rebind_station_worker` (revision CAS). Only a Worker takes one; the model must be a catalog model of that runtime ([AgentControl](../../systems/apps/salix_agent/lib/salix_agent/agent_control.ex)).
-- Tasks: a bound Worker is an internal Worker. `im_api.internal.task.create` gives each of its Tasks the binding's `runs_on` and model when the call names none; a call may name the same place and a model of the same runtime ([SalixIM.Provider.Internal](../../systems/apps/salix_im/lib/salix_im/provider/internal.ex)). The Task then runs on that station as any `runs_on` Task: a desktop station must be connected and take Tasks (`tasks` 2), the Cloud VM need not be running, and a named model must be one the station reports. A device that cannot take Tasks is refused with a reason ([StationReadiness](../../systems/apps/salix_store/lib/salix_store/station_readiness.ex)): `device_needs_station` (no `tasks`: the old connector; install the Comma desktop app or the station) or `station_outdated` (an older `tasks`; update the desktop app, or `stillfail update` on a standalone station). The BFT Devices page shows the same notice per device. Comma's Settings > Devices rows and device reads carry the same reason as `tasks_readiness` (`ready`, `device_needs_station`, `station_outdated`, or `offline` while the device is disconnected) with the station's `task_models`, projected from the device record the page already reads ([Comma.Devices](../../systems/apps/comma_core/lib/comma/devices.ex)).
+- Tasks: a bound Worker is an internal Worker. `im_api.internal.task.create` gives each of its Tasks the binding's `runs_on` and model when the call names none; a call may name the same place and a model of the same runtime ([SalixIM.Provider.Internal](../../systems/apps/salix_im/lib/salix_im/provider/internal.ex)). The Task then runs on that station as any `runs_on` Task: a desktop station must be connected and take Tasks (`tasks` 2), the Cloud VM need not be running, and a named model must be one the station reports. A device that cannot take Tasks is refused with a reason ([StationReadiness](../../systems/apps/salix_store/lib/salix_store/station_readiness.ex)): `device_needs_station` (no `tasks`: the old connector; install the Tilde desktop app or the station) or `station_outdated` (an older `tasks`; update the desktop app, or `stillfail update` on a standalone station). The BFT Devices page shows the same notice per device. Tilde's Settings > Devices rows and device reads carry the same reason as `tasks_readiness` (`ready`, `device_needs_station`, `station_outdated`, or `offline` while the device is disconnected) with the station's `task_models`, projected from the device record the page already reads ([Tilde.Devices](../../systems/apps/tilde_core/lib/tilde/devices.ex)).
 - Creation: BFT's "Run on a station" ([BridgeForTeams.Agents](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/agents.ex)) and the raw Agent API create or move bound Workers. Agent Control refuses External Runtime Workers (`runtime_config` kinds external, connected_runtime, compute_workload); `runtime_config` takes only kind internal.
 - Stored Pi and Kimi Workers retain their archive reason and data. Current Station bindings support Codex and Claude Code.
 
@@ -390,9 +393,9 @@ Image input follows the chosen model. A catalog choice that the Tenant's own Cod
 generates images with `gpt-image-2` through that subscription pool instead
 ([billing-models](../billing-models.md#codex-subscription-images)). This adds no entity.
 
-Members choose their own Profiles' models or Comma's built-in model (decided by 左子健, 2026-10-08), so the
-Comma Model Selection Policy that listed selectable global templates is retired. The administrator support path
-sets a catalog choice or the platform model. The `comma_model_selection_policy` table stays until a later release drops it.
+Members choose their own Profiles' models or Tilde's built-in model (decided by 左子健, 2026-10-08), so the
+Tilde Model Selection Policy that listed selectable global templates is retired. The administrator support path
+sets a catalog choice or the platform model. The `tilde_model_selection_policy` table stays until a later release drops it.
 
 The Model Catalog is separate from Profiles because a Profile binds models to one provider
 connection. The catalog says that `openai/gpt-5.5` at OpenRouter and `gpt-5.5` at OpenAI are
@@ -406,7 +409,7 @@ CLIProxyAPI SDK, because the subscription worker sends Antigravity model ids unc
 Sources name what an account pool account connects to. Model choices and accounts may
 reference catalog ids and source ids; the catalog references neither.
 
-A Profile has one structure and one logic for Comma and its stations:
+A Profile has one structure and one logic for Tilde and its stations:
 [systems/profiles](../../systems/profiles/src/lib.rs) holds the sources, the Profile, which Profiles
 serve a request and in what order, and how a runtime is given one. Salix loads it as a NIF
 ([SalixAgent.Profiles](../../systems/apps/salix_agent/lib/salix_agent/profiles.ex)); a station loads it
@@ -419,8 +422,8 @@ A catalog choice is a Model Choice with a catalog model id, a reasoning effort
 and `allow_paid`, and no endpoint or credential. [AccountPool](../../systems/apps/salix_agent/lib/salix_agent/account_pool.ex)
 chooses the Profile for each request: enabled subscription accounts whose plan serves the
 model first, then, when `allow_paid` is true, enabled API-key accounts whose source serves it.
-Only the Tenant's own Profiles serve a catalog choice; the platform pays only for the Comma
-model (decided by 左子健, 2026-10-08: members choose their own Profiles' models or one Comma
+Only the Tenant's own Profiles serve a catalog choice; the platform pays only for the Tilde
+model (decided by 左子健, 2026-10-08: members choose their own Profiles' models or one Tilde
 model, whose underlying model they do not see).
 A platform Profile is an ordinary API-key Profile stored under the reserved platform Tenant
 (`SalixStore.Ids.platform_tenant_id/0`).
@@ -429,7 +432,7 @@ Salix operators add, disable and delete platform Profiles on the dashboard's Pla
 `agent.models` and the catalog choice never list or accept a platform Profile's models.
 A Profile's `disabled_models` lists the model ids its owner turned off, at most 500.
 The Profile serves none of them: not automatically, not when an Agent keeps to it, and not in
-`agent.models` or the Comma picker. The list holds exclusions, so a model added to the catalog
+`agent.models` or the Tilde picker. The list holds exclusions, so a model added to the catalog
 starts on.
 A Cloud VM runtime bound to a subscription account receives the whole credential, so the
 runtime's own CLI does not read the list either.
@@ -513,7 +516,7 @@ Provider tickets and refresh timers remain in memory. They add no Message, Task 
 
 | Concept | Meaning and boundary |
 | --- | --- |
-| Assistant Chat / Router Conversation | Comma's fixed Router Conversation for the current Group. Group users share this Conversation. A person's message there that names a model (`[name](comma:model/<id>)`, with `?effort=<effort>` when one is chosen: the composer's @ model) reaches no Participant: it starts a Task with that model and the rest of the words ([ModelMentionTask](../../systems/apps/salix_im/lib/salix_im/model_mention_task.ex)). The person owns that Task and writes its first Message; the uploads the words name are shared into the Task agent's VFS at the same paths, while files on the person's computer stay with their one Message. The Router answers with the Task and is told about it without a round of its own. |
+| Assistant Chat / Router Conversation | Tilde's fixed Router Conversation for the current Group. Group users share this Conversation. A person's message there that names a model (`[name](tilde:model/<id>)`, with `?effort=<effort>` when one is chosen: the composer's @ model) reaches no Participant: it starts a Task with that model and the rest of the words ([ModelMentionTask](../../systems/apps/salix_im/lib/salix_im/model_mention_task.ex)). The person owns that Task and writes its first Message; the uploads the words name are shared into the Task agent's VFS at the same paths, while files on the person's computer stay with their one Message. The Router answers with the Task and is told about it without a round of its own. |
 | Conversation | The aggregate for visible collaboration facts. Its main kinds are user_chat and agent_task. |
 | Message | An ordered Conversation fact with an explicit sender, content, reply relationships, and optional attachments. Home can show owner-projected platform content. Views omit delivery control events and provider prompt envelopes. |
 | Participant | A Conversation delivery target. An Agent target identifies an Agent and an explicit Session. It is not a Message sender alias. |
@@ -522,7 +525,7 @@ Provider tickets and refresh timers remain in memory. They add no Message, Task 
 | Draft | Transient Participant text. It is not a Message, append intent, delivery receipt, or success signal. |
 
 Owners and entry points:
-[Comma.AssistantChats](../../systems/apps/comma_core/lib/comma/assistant_chats.ex),
+[Tilde.AssistantChats](../../systems/apps/tilde_core/lib/tilde/assistant_chats.ex),
 [RouterConversationInput](../../systems/apps/salix_im/lib/salix_im/router_conversation_input.ex),
 [ConversationServer](../../systems/apps/salix_im/lib/salix_im/conversation_server.ex),
 [ConversationActor](../../systems/apps/salix_im/lib/salix_im/conversation_actor.ex),
@@ -599,7 +602,7 @@ Implementation: [contract](../../systems/apps/salix_im/lib/salix_im/conversation
 
 ### IM question cards
 
-A Slack, Feishu, or Lark send's `question` parameter is a send parameter, not an entity, like the Comma question card above.
+A Slack, Feishu, or Lark send's `question` parameter is a send parameter, not an entity, like the Tilde question card above.
 It puts one to six options (the recommended one last and preselected) or a text field on the message, with a button that sends the answer.
 Anyone in the chat may answer. The first answer enters the Router as that person's message in the card's thread, through the same ingress as what they type there.
 The provider receipt keyed by the card's message takes one answer per card; a later press only tells the presser.
@@ -620,7 +623,7 @@ Implementation: [contract](../../systems/apps/salix_im/lib/salix_im/question_car
 | Human Review | Version-checked acceptance by a human. Router completion after verified delivery is a separate path, not evidence of human acceptance. |
 | Task Label / Proposal | A Group's classification catalog and label approval decisions. These are not IFC confidentiality labels. |
 | Archive / Restore | Shared Task archive transitions with a saved restore status. Archival is not deletion or an independent running lifecycle. Any ended Task can be archived. Archive clears a Task Schedule binding in the same write; the Schedule answers `inactive` at its next window and is deleted. Restore does not rebind it. |
-| Task Share | A public, read-only link to one Task up to a saved Message cutoff. It is Comma product authorization, not a Task fact or a login. |
+| Task Share | A public, read-only link to one Task up to a saved Message cutoff. It is Tilde product authorization, not a Task fact or a login. |
 | Loop Task | A Task for work that repeats or keeps watching something. It is a Task that shows one Background Loop it requested, not another entity: the Loop holds the work's cadence, limits, runs and state. It is not a Task Schedule. |
 | Task Panel Dismissal | A User's acknowledgement that clears one settled Task from the chat Task panel on every device. It is not Task lifecycle, Archive, or review acceptance. See [Task Panel Dismissal](#task-panel-dismissal). |
 
@@ -713,12 +716,12 @@ A Loop Task runs inside Salix. Its Worker creates the Loop with `loop.build` and
 A `task.create` with `loop` refuses a station or the Group Cloud VM, as an explicit `runs_on` or as the Worker's station binding, and a model of kind runtime. The Group's default place does not apply to a Loop Task.
 The Worker can still run commands on the Cloud VM with `env.exec`. One-shot Tasks keep the existing placement rules ([SalixIM.TaskPlacement](../../systems/apps/salix_im/lib/salix_im/task_placement.ex)).
 
-Comma projects `loop` only for Tasks with a requested Loop: on list pages, `task_summaries`, pinned Tasks, the pin response and the single-Task read.
+Tilde projects `loop` only for Tasks with a requested Loop: on list pages, `task_summaries`, pinned Tasks, the pin response and the single-Task read.
 The Task copies that the status, review, edit, archive and activity responses return carry it too. The preview has none, and no public field is named `schedule`.
 
 - The Loop row decides `state`: `pending`; `active`; `paused` with its pause reason (`budget`, `exited`, `quota` and `undeliverable`; a user or archive pause has no reason); `paused` with reason `failed` for a failed Loop; or `ended` with `reason` from `ended_reason`.
 - The fields are `cadence`, `max_runs`, `ends_at`, `until`, `started_at`, `wake_count` (the run count) and `last_wake_at`. `next_run_at` is present only for an active Loop with a timed cadence. `ended_at` is present only when ended.
-- Comma reads the Loops of a response's Tasks with one indexed read per 50 Tasks. A failed read fails the response.
+- Tilde reads the Loops of a response's Tasks with one indexed read per 50 Tasks. A failed read fails the response.
 - The projection never shows the Loop ID, config, program path, webhook or failure text.
 
 Each Loop has a trigger type: `Scheduled`, `On updates`, or `Other trigger` for a cadence that the client cannot read. An ended Loop keeps its trigger type.
@@ -746,7 +749,7 @@ Implementation:
 [Background Loops](../../systems/apps/salix_agent/lib/salix_agent/loops.ex),
 [Task owner port](../../systems/apps/salix_agent/lib/salix_agent/loops/task_owner.ex),
 [Task owner binding](../../systems/apps/salix_web/lib/salix/bindings/task_loop_owner.ex),
-[Comma projection](../../systems/apps/comma_core/lib/comma/conversations.ex),
+[Tilde projection](../../systems/apps/tilde_core/lib/tilde/conversations.ex),
 [placement](../../systems/apps/salix_web/lib/salix/bindings/agent_conversations.ex),
 [Router policy](../../systems/apps/salix_agent/lib/salix_agent/tool_policy.ex),
 [tests](../../systems/apps/salix_im/test/task_loop_test.exs),
@@ -754,7 +757,7 @@ Implementation:
 
 ### Task Share
 
-A Workspace owner can publish one `agent_task` Conversation at a public URL, `/s/<token>` on the Comma Web origin.
+A Workspace owner can publish one `agent_task` Conversation at a public URL, `/s/<token>` on the Tilde Web origin.
 The link shows the visible Messages and lets a reader download the files that Agents sent in the Task.
 
 Reuse is insufficient. An Auth Session is a login for a known User with a short expiry. A share reader has no User, and the link lasts until revocation.
@@ -763,7 +766,7 @@ Conversation metadata cannot hold the link: the public lookup needs a unique tok
 
 - Identity: a row ID and a unique 32-byte random token. The token is the only public authority.
 - Scope: one `agent_task` Conversation in the Workspace's current Group. At most one active share exists per Task.
-- Owner: [Comma.TaskShares](../../systems/apps/comma_core/lib/comma/task_shares.ex), table `comma_task_shares` in Comma PostgreSQL.
+- Owner: [Tilde.TaskShares](../../systems/apps/tilde_core/lib/tilde/task_shares.ex), table `tilde_task_shares` in Tilde PostgreSQL.
 - Lifecycle: active, then revoked. Update moves the cutoff and keeps the token. Reset revokes the token and issues a new one with the same cutoff. Workspace or creator deletion removes the row. Task archive does not revoke it.
 - Relationships: it references the Workspace, Group, Conversation, and creating User. It holds no Message or blob copy.
 
@@ -782,21 +785,21 @@ Its link opens while the station is connected; otherwise a read fails with `503`
 Its `snapshot` also keeps the Task's title, which the owner's list shows while the station is offline.
 
 The public projection is an allowlist. It keeps `seq`, role, creation time, and content blocks.
-It drops system rows, internal deliveries, app events, and Comma context Messages.
-It removes private `comma:` fences, text after the protocol marker, and a user's workspace upload list.
+It drops system rows, internal deliveries, app events, and Tilde context Messages.
+It removes private `tilde:` fences, text after the protocol marker, and a user's workspace upload list.
 These markers apply to the whole Message, in block order. A fence or marker in one block also hides the text of later blocks. Attachment blocks keep their original index.
 It returns no user, Agent, Participant, Group, Workspace, Conversation, or Message ID, and no VFS path or blob ref.
 
-Artifacts are downloadable `file` and `image` blocks of Agent Messages. A widget shows only its summary. A `conversation_ref` block, a `[title](comma:task/<id>)` mention, and a bare `comma:task/<id>` all become an unlabeled Task reference.
+Artifacts are downloadable `file` and `image` blocks of Agent Messages. A widget shows only its summary. A `conversation_ref` block, a `[title](tilde:task/<id>)` mention, and a bare `tilde:task/<id>` all become an unlabeled Task reference.
 
-[Public endpoints](../../systems/apps/comma_web/lib/comma_web/task_share_endpoints.ex) under `/v1/comma/public/shares/` read no Cookie or bearer credential.
+[Public endpoints](../../systems/apps/tilde_web/lib/tilde_web/task_share_endpoints.ex) under `/v1/tilde/public/shares/` read no Cookie or bearer credential.
 A Redis token bucket limits each peer and each link. If the limiter cannot decide, the request fails with `503`.
 Responses send `no-store`, `no-referrer`, and `noindex`. Downloads also send `attachment`, `nosniff`, and `sandbox`.
 
-The owner API under `/v1/comma/groups/:group_id/conversations/:conversation_id/share` needs a full Workspace owner session.
+The owner API under `/v1/tilde/groups/:group_id/conversations/:conversation_id/share` needs a full Workspace owner session.
 The share is a human disclosure by an authorized reader. The IFC model does not govern it.
 
-`GET /v1/comma/groups/:group_id/task-shares` lists the active shares of the Group, most recently shared first.
+`GET /v1/tilde/groups/:group_id/task-shares` lists the active shares of the Group, most recently shared first.
 It needs the same owner session. The query reads the share rows of one Workspace through its index.
 A page holds at most 50 shares and resolves their Task summaries through `task_summaries`, one Task read per share. A share whose Task no longer resolves leaves the page.
 Settings > Shared tasks reads this list and stops a link through the owner API.
@@ -819,13 +822,13 @@ Task review acceptance changes Task status. A dismissal changes only what one Us
 
 - Identity: the User and the Task (`task_id`). The Task id is an opaque value. A dismissal reads no Task and grants nothing.
 - Scope: one User, across Workspaces and devices.
-- Owner: [Comma.TaskPanelDismissals](../../systems/apps/comma_core/lib/comma/task_panel_dismissals.ex), table `comma_task_panel_dismissals` in Comma PostgreSQL.
+- Owner: [Tilde.TaskPanelDismissals](../../systems/apps/tilde_core/lib/tilde/task_panel_dismissals.ex), table `tilde_task_panel_dismissals` in Tilde PostgreSQL.
 - Lifecycle: Dismiss creates the row or moves `dismissed_at` to now. The `revision` never moves back. The Task's next run ends its effect, and the row stays until it is among the oldest. Each User keeps the 300 most recently dismissed rows. User deletion removes the rows.
 - Relationships: it references the User. It holds no Task, Workspace, or Message copy.
 
-In Telegram, Clear on a failed, completed, or cancelled Task card makes the same dismissal for the bound owner, at the Task's current run. [TelegramTaskCards](../../systems/apps/comma_web/lib/comma_web/telegram_task_cards.ex) re-resolves the sender for each click, as it does for review acceptance. `/tasks` leaves out the owner's dismissed settled Tasks by the same rule. The Mini App stays read-only and its All tasks list still shows every Task.
+In Telegram, Clear on a failed, completed, or cancelled Task card makes the same dismissal for the bound owner, at the Task's current run. [TelegramTaskCards](../../systems/apps/tilde_web/lib/tilde_web/telegram_task_cards.ex) re-resolves the sender for each click, as it does for review acceptance. `/tasks` leaves out the owner's dismissed settled Tasks by the same rule. The Mini App stays read-only and its All tasks list still shows every Task.
 
-`GET` and `POST` on `/v1/comma/me/task-panel-dismissals` need a full session. A write takes 1 to 300 `{task_id, revision}` pairs, with ids of at most 256 bytes. Each answer lists the User's rows, most recently dismissed first.
+`GET` and `POST` on `/v1/tilde/me/task-panel-dismissals` need a full session. A write takes 1 to 300 `{task_id, revision}` pairs, with ids of at most 256 bytes. Each answer lists the User's rows, most recently dismissed first.
 
 The [client core](../../clients/packages/core/src/task-panel-dismissals.ts) keeps a copy in the account database with the other marks, so the panel shows at once and works offline.
 It reads the server's list when the panel's marks topic goes live, and again when the User comes back to the window, at most once per 30 seconds.
@@ -861,18 +864,18 @@ It does not create another tenant or credential identity. See [storage and recov
 
 | Concept | Meaning and boundary |
 | --- | --- |
-| Capability Request | An existing durable permission, location, OAuth, runtime-auth, or IFC decision request. Its owner stores expiry and the winning result; the Session separately owns execution and result publication. A request an Agent raises in a Comma Conversation records that Conversation (`surface_kind` `conversation`); Comma clients show it there as a request card, a projection of the request and not an entity ([routes](../../systems/apps/comma_web/lib/comma_web/agent_request_endpoints.ex), [card](../../clients/packages/app/src/components/chat/requests/AgentRequestCard.tsx)). |
+| Capability Request | An existing durable permission, location, OAuth, runtime-auth, or IFC decision request. Its owner stores expiry and the winning result; the Session separately owns execution and result publication. A request an Agent raises in a Tilde Conversation records that Conversation (`surface_kind` `conversation`); Tilde clients show it there as a request card, a projection of the request and not an entity ([routes](../../systems/apps/tilde_web/lib/tilde_web/agent_request_endpoints.ex), [card](../../clients/packages/app/src/components/chat/requests/AgentRequestCard.tsx)). |
 | Tool / Provider Operation | An operation available to an Agent. An invocation is not a durable capability definition. |
 | Skill | Instructions and resources projected into runtime files. Packaged built-ins belong to the running node. Stored user skills overlay them. Regular skills preload catalog entries. Miniskills use per-message selection. |
 | Plugin Definition | A capability package with metadata and references. Referenced domains still own their resources. |
 | Group Enablement | The Plugin enablement choice for a Group. This does not establish OAuth, MCP, or device readiness. |
-| Plugin Installation | Comma's explicit installation evidence. It is separate from a default-enabled runtime capability. |
+| Plugin Installation | Tilde's explicit installation evidence. It is separate from a default-enabled runtime capability. |
 | IM Connect | A messaging integration connection and its provider context. It owns App-scoped Slack command aliases and synchronization state through [SlackCommands](../../systems/apps/salix_im/lib/salix_im/slack_commands.ex). A Group's single `voice` connect lists verified caller numbers and receives Router replies for every [Voice Call](#voice-call). A Group's single `signal` connect lists the Signal peers (people and Signal groups) bound to it on a [Signal Account](#signal-account). It is not the device Connector process. |
 | OAuth Binding / MCP Connection | Authorization and service access relationships. Plugin enablement does not own their lifecycles. |
 | Principal | The identity that requests a read or effect. Schedule and Group API-key principals, inbound or voice, act with their creator's authority. A key an Agent mints is created as `system`, which holds no membership. An Agent cannot mint a voice key. |
 | IFC Label / Policy | Audience restrictions and information-flow rules. These are not Task labels or product membership roles. |
 | API Key / Provider Credential | Credentials for inbound authority or provider access. An Agent Group API Key has a `kind`: `inbound` (`salix_gk_`) opens the Router post-message API and Loop events, and `voice` (`salix_vk_`) opens only voice readiness and sessions. [GroupApiKeys](../../systems/apps/salix_web/lib/salix/control/group_api_keys.ex) owns both kinds. They are not product users, templates, or billing identities. |
-| Mini App | A Workspace's sandboxed web application that a Coding Task builds and Comma clients run. See [Mini App](#mini-app). |
+| Mini App | A Workspace's sandboxed web application that a Coding Task builds and Tilde clients run. See [Mini App](#mini-app). |
 | Mini App Version | One immutable deploy of a Mini App: a frontend bundle, a source archive, and an optional backend script. |
 | Mini App Link / Install | A Mini App's sharing token, and another Workspace's relationship to a shared Mini App with its capability grants. |
 
@@ -883,8 +886,8 @@ Owners and entry points:
 [BuiltinSkills](../../systems/apps/salix_agent/lib/salix_agent/builtin_skills.ex),
 [SkillProjection](../../systems/apps/salix_agent/lib/salix_agent/skill_projection.ex),
 [Plugin control](../../systems/apps/salix_web/lib/salix/control/plugins.ex),
-[Comma.Plugins](../../systems/apps/comma_core/lib/comma/plugins.ex),
-[Installation records](../../systems/apps/comma_core/lib/comma/plugin_installations.ex),
+[Tilde.Plugins](../../systems/apps/tilde_core/lib/tilde/plugins.ex),
+[Installation records](../../systems/apps/tilde_core/lib/tilde/plugin_installations.ex),
 [IFC Principal](../../systems/apps/salix_ifc/lib/salix_ifc/principal.ex),
 [IFC Label](../../systems/apps/salix_ifc/lib/salix_ifc/label.ex),
 [IFC Policy](../../systems/apps/salix_ifc/lib/salix_ifc/policy.ex).
@@ -908,7 +911,7 @@ Public responses omit the token. Models receive tool schemas and results, not th
 App-only credentials permit only named public reads. OAuth exposes the official MCP tools, including writes, within the granted account scopes.
 Dispatch applies the App-only restriction with the credential resolved for that request. Cached discovery grants no write authority.
 X OAuth binding creation, replacement, alias or enabled changes, and deletion trigger background MCP discovery refresh.
-The worker reads 64 Group objects per page and refreshes one enabled X binding at a time. It skips Comma App-only bindings.
+The worker reads 64 Group objects per page and refreshes one enabled X binding at a time. It skips Tilde App-only bindings.
 OAuth completion does not wait for MCP discovery. Until refresh completes, Agents retain the previous tool catalog. Failed refresh requires MCP reconnect.
 X enforces OAuth scopes. Remote annotations do not grant App-only write access.
 X bills the developer app that issued the selected credential. Tenant app overrides and platform defaults retain their existing scope.
@@ -923,8 +926,8 @@ BFT checks project permissions before credential writes. Enabling the plugin rem
 The client core owns plugin credential submission. A window owns the password field.
 Tokens pass only through the transient install call and API request. Topics, notices, and SQLite contain no submitted token.
 The existing session lease fences the request. Sign-out clears the open credential form.
-Comma App supports only App-only Bearer Tokens for X. Its setup always asks for a token, even with an existing OAuth account.
-Comma stores `config_values.X_AUTH_MODE = app_only` with that token in the existing MCP binding.
+Tilde App supports only App-only Bearer Tokens for X. Its setup always asks for a token, even with an existing OAuth account.
+Tilde stores `config_values.X_AUTH_MODE = app_only` with that token in the existing MCP binding.
 This credential selection prevents OAuth lookup and refresh for that binding. It is not a new credential identity.
 Reads use the saved token. Writes remain blocked. Token removal retains the selection and cannot activate an unrelated OAuth account.
 The selection alone does not count as a configured credential. Uninstall preserves the independent OAuth account.
@@ -941,7 +944,7 @@ Create app opens the X Developer Console. X documents no creation-page prefill c
 X's official xurl bridge owns a local credential store. Salix must retain tenant apps and Group bindings, so its adapter reuses Req and the existing HTTP integration fixture.
 
 Owners: [plugin setup](../../systems/apps/salix_web/lib/salix/control/plugin_setup.ex),
-[Comma installation](../../systems/apps/comma_web/lib/comma_web/plugin_connections.ex),
+[Tilde installation](../../systems/apps/tilde_web/lib/tilde_web/plugin_connections.ex),
 [BFT setup](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/plugins.ex),
 [X OAuth](../../systems/apps/salix_store/lib/salix_store/oauth/adapters/x.ex),
 [MCP definition](../../systems/apps/salix_mcp/lib/salix_mcp/builtins.ex),
@@ -950,19 +953,19 @@ Owners: [plugin setup](../../systems/apps/salix_web/lib/salix/control/plugin_set
 ### Mac apps plugin
 
 The Mac apps (Calendar, Reminders, Contacts, Messages, Mail, Notes, Music, Maps, System Control, Vision) reuse Plugin Definition, Plugin Installation, the Group-owned MCP binding, Device and Connector. They add no entity.
-The per-app switches are a preference of one Mac, held by Comma's Main, not a domain fact. A Plugin per app would need ten installations sharing one binding.
+The per-app switches are a preference of one Mac, held by Tilde's Main, not a domain fact. A Plugin per app would need ten installations sharing one binding.
 
-- Plugin: the system plugin `mac-apps`, which only Comma on a Mac lists. Its one connection has kind `device_client`: the installing member's own Mac connects it, not an OAuth grant.
+- Plugin: the system plugin `mac-apps`, which only Tilde on a Mac lists. Its one connection has kind `device_client`: the installing member's own Mac connects it, not an OAuth grant.
 - Binding: `mac`, `placement: device`, pinned to the device's own Connector runtime (`RuntimeIds.device_runtime_id(device_id, "connector", "default")`), with the value `owner_user_id`.
   Installing from another Mac or as another member moves the binding to that device and owner. Uninstall deletes it.
-- Transport: the MCP definition's target `client:mac-apps` has transport `comma-client`. SalixMCP.Connection sends each JSON-RPC message with the Connector method `client_mcp`.
+- Transport: the MCP definition's target `client:mac-apps` has transport `tilde-client`. SalixMCP.Connection sends each JSON-RPC message with the Connector method `client_mcp`.
   The station forwards it to Main's client-control endpoint, which answers for the apps turned on. No port, URL or token on the device reaches Salix.
-- Owner: SalixMCP.Provider runs a `client:` binding only for a turn whose requester (CommaWeb.MacAppsRequester: the person's own turn, or a Worker's turn on the first command of an ordinary one-shot Task created from that person's own Router message, SalixIM.TaskExecution.task_requester/1) owns the device the binding reaches, read from the device registry; `owner_user_id` only records who installed it. Turns without a person, later commands into a Task, schedule fires, Loop wakes, scheduled and Loop Tasks fail. An Agent's `mcp_manager` cannot create or change such a binding, and only this system definition may use the `comma-client` transport.
-- Server: MacAppsHost, a Swift MCP server Main starts as its child, so macOS attributes permissions to Comma. A tool call never prompts; only the user's switch requests a permission, including macOS's question about capturing the screen without its window picker (turning Vision on takes one capture). A tool of an app turned off is not listed, and the Agent is told to ask the user to turn it on.
+- Owner: SalixMCP.Provider runs a `client:` binding only for a turn whose requester (TildeWeb.MacAppsRequester: the person's own turn, or a Worker's turn on the first command of an ordinary one-shot Task created from that person's own Router message, SalixIM.TaskExecution.task_requester/1) owns the device the binding reaches, read from the device registry; `owner_user_id` only records who installed it. Turns without a person, later commands into a Task, schedule fires, Loop wakes, scheduled and Loop Tasks fail. An Agent's `mcp_manager` cannot create or change such a binding, and only this system definition may use the `tilde-client` transport.
+- Server: MacAppsHost, a Swift MCP server Main starts as its child, so macOS attributes permissions to Tilde. A tool call never prompts; only the user's switch requests a permission, including macOS's question about capturing the screen without its window picker (turning Vision on takes one capture). A tool of an app turned off is not listed, and the Agent is told to ask the user to turn it on.
 - Lifecycle of the switches: Main's file `<userData>/mac-apps/switches.json`, read on every MCP message and shared by every workspace connected on that Mac. A change installs the plugin again, which rediscovers the tools. Uninstall deletes the workspace's binding and leaves the switches.
 
 Owners: [plugin setup](../../systems/apps/salix_web/lib/salix/control/plugin_setup.ex),
-[Comma installation](../../systems/apps/comma_web/lib/comma_web/plugin_connections.ex),
+[Tilde installation](../../systems/apps/tilde_web/lib/tilde_web/plugin_connections.ex),
 [MCP transport](../../systems/apps/salix_mcp/lib/salix_mcp/connection.ex),
 [owner check](../../systems/apps/salix_mcp/lib/salix_mcp/provider.ex),
 [station forwarding](../../systems/station/src/connector/connector.ts),
@@ -1063,13 +1066,13 @@ Reference contracts: [slash commands](https://docs.slack.dev/interactivity/imple
 They do not prove a live Slack task-card-to-result flow.
 The retained TLA+ inbox, lease, and Task delivery abstractions remain unchanged. No feature-level model claims this receipt protocol.
 
-For unlocked plugins, Comma's installed result requires explicit enabled state and an installation record.
+For unlocked plugins, Tilde's installed result requires explicit enabled state and an installation record.
 A system default or an installation record alone does not establish that result.
 Installation, enablement, and live connection readiness remain distinct facts.
 
-Comma iMessage uses an authorized User/Workspace-to-private-chat binding.
+Tilde iMessage uses an authorized User/Workspace-to-private-chat binding.
 This is a product authorization relationship, not another Conversation or IM Connect identity.
-[Comma.IMessageLinks](../../systems/apps/comma_core/lib/comma/imessage_links.ex) owns the binding and its temporary, ten-minute claim command.
+[Tilde.IMessageLinks](../../systems/apps/tilde_core/lib/tilde/imessage_links.ex) owns the binding and its temporary, ten-minute claim command.
 The Workspace ID identifies the binding. A sender can bind to one Workspace.
 The authenticated Workspace owner can replace, cancel, or disconnect it.
 The stored connect ID references the Salix-owned IM Connect.
@@ -1079,8 +1082,8 @@ A Photon binding reuses this relationship. It has the same Workspace identity, o
 A Photon attempt also names the handle that must send its code, the assigned line, and the Photon line assignment ID. The assignment is a provider seat that the binding references, not a product identity.
 The Photon cursor row is receiver progress for one Photon project. It keeps the handled Message IDs of its overlap window.
 
-Comma WeChat reuses IM Connect for QR attempts and active connections.
-[Comma.WeChatLinks](../../systems/apps/comma_core/lib/comma/wechat_links.ex) owns current and pending Workspace references.
+Tilde WeChat reuses IM Connect for QR attempts and active connections.
+[Tilde.WeChatLinks](../../systems/apps/tilde_core/lib/tilde/wechat_links.ex) owns current and pending Workspace references.
 [WeChatConnects](../../systems/apps/salix_im/lib/salix_im/wechat_connects.ex) owns the provider credential and attempt lifecycle.
 The Workspace owner starts, cancels, replaces or disconnects this relationship.
 A confirmed bot identity belongs to one active connect. A new attempt does not create a new product User.
@@ -1096,7 +1099,7 @@ No canonical Message, Conversation or participant lifecycle is added.
 
 ### Voice Call
 
-A Voice Call is one live call between a caller and a Group's Router. GPT-Live speaks with the caller through one carrier: Twilio or the `comma.voice.v1` API over WebSocket or HTTPS.
+A Voice Call is one live call between a caller and a Group's Router. GPT-Live speaks with the caller through one carrier: Twilio or the `tilde.voice.v1` API over WebSocket or HTTPS.
 Reuse is insufficient: a call is not a Session, Conversation, Message or Participant. It is a live media transport with its own admission, deadline, drain and charge. The IM Connect only binds callers and receives Router replies.
 Identity is the call ID (`vc_` and 26 base32 characters) that Salix mints at admission, together with the carrier and carrier call ID. Twilio supplies its `CallSid`. A WebSocket call uses its call ID. The carrier call ID keys the charge.
 Scope is one Group. A phone call binds through a verified caller number of the Group's voice IM Connect. A WebSocket call binds through a voice agent API key of that Group.
@@ -1115,9 +1118,9 @@ See [voice contracts](../messaging-voice.md#voice-calls).
 
 ### Signal Account
 
-A Signal Account is one Signal account that Comma registered as a primary device. It sends and receives Signal messages and calls for the Groups whose Signal IM Connects bind senders to it.
+A Signal Account is one Signal account that Tilde registered as a primary device. It sends and receives Signal messages and calls for the Groups whose Signal IM Connects bind senders to it.
 Reuse is insufficient: an IM Connect belongs to one Group, but one Signal Account serves many Groups. Its key and session state changes on almost every message and needs exactly one writer.
-Identity is a Comma-chosen account ID (UUID). It maps to one Signal ACI and device ID, which are unique among stored accounts. Scope is the platform (the shared number) or one Organization (a tenant-configured number).
+Identity is a Tilde-chosen account ID (UUID). It maps to one Signal ACI and device ID, which are unique among stored accounts. Scope is the platform (the shared number) or one Organization (a tenant-configured number).
 [Account.Server](../../systems/apps/salix_signal/lib/salix_signal/account/server.ex) owns the account. It runs on the `SalixCluster` ring owner of the account ID. It claims the account with a new owner epoch, and every write checks that epoch in the same transaction.
 The lifecycle is registering, active, re-registering and retired. Only active accounts run. A revoked device credential moves the account to re-registering.
 [Storage](../../systems/apps/salix_signal/lib/salix_signal/storage.ex) keeps the account record, pre-keys, sessions, remote identities, groups, sender keys, admitted envelopes and sent content in the `signal_*` tables, encrypted at rest. These rows are owned durable data. Their loss forces re-registration and a safety-number change for every contact.
@@ -1191,8 +1194,8 @@ See [Lark documents](../../systems/apps/salix_im/lib/salix_im/provider/lark/docs
 
 ### Mini App
 
-A user asks Comma to build an app. A Coding Task on an L4ES coding sandbox writes it in a GitHub repository and deploys it with the station tool `app_deploy`.
-Comma clients (Mac and web) run the app in a sandboxed frame. The app has no origin, page or URL of its own.
+A user asks Tilde to build an app. A Coding Task on an L4ES coding sandbox writes it in a GitHub repository and deploys it with the station tool `app_deploy`.
+Tilde clients (Mac and web) run the app in a sandboxed frame. The app has no origin, page or URL of its own.
 
 Reuse is insufficient:
 - A Salix Site is a public VFS directory of one Agent. It has no product owner, Workspace authorization, publication state or Version identity.
@@ -1203,11 +1206,11 @@ Reuse is insufficient:
 
 **Mini App**
 - Identity: a row ID (UUID) and a random slug `[a-z0-9]{8}`. The slug is an internal name for scripts, not a hostname.
-- Scope: one Comma Workspace and its current Group.
-- Owner: [Comma.MiniApps](../../systems/apps/comma_core/lib/comma/mini_apps.ex), table `comma_mini_apps` in Comma PostgreSQL.
+- Scope: one Tilde Workspace and its current Group.
+- Owner: [Tilde.MiniApps](../../systems/apps/tilde_core/lib/tilde/mini_apps.ex), table `tilde_mini_apps` in Tilde PostgreSQL.
 - Lifecycle: `active`, then `disabled` (by the owner, or by a platform takedown that the owner cannot undo), then `deleted`. Delete revokes the Link and removes Installs at once. The cleanup job then deletes the Cloudflare scripts, all objects under `miniapps/apps/<id>/` and the rows. It never deletes the GitHub repository.
 - Fields: name, description, icon (from the bundle), repository, live Version, visibility (`private`, `workspace` or `link`), creating User (none for an app the Router made), owner Workspace grants and sealed owner secrets.
-- A Workspace row cannot be deleted while it has apps. A Workspace deletion path must call `Comma.MiniApps.delete_workspace_apps/1` first.
+- A Workspace row cannot be deleted while it has apps. A Workspace deletion path must call `Tilde.MiniApps.delete_workspace_apps/1` first.
 
 **Mini App Version**
 - Identity: `(app_id, number)`, with a monotonic number. A deploy key is unique per app, so a repeated station request makes one Version.
@@ -1218,62 +1221,62 @@ Reuse is insufficient:
 - The digest is a client cache key and provenance, not a security check.
 
 **Mini App Link** has the Task Share token contract: one active link per app, a 32-byte random token, `active`, then `revoked`. Reset issues a new token.
-The token lets a signed-in or guest Comma user run the app inside Comma. It is not public read authority.
+The token lets a signed-in or guest Tilde user run the app inside Tilde. It is not public read authority.
 Reset, revoke, or a change of visibility away from `link` also removes the Installs of other Workspaces.
 
 **Mini App Install** is a relationship of a viewer Workspace and a Mini App. It holds that Workspace's capability grants and follows `live` or pins one Version.
 
-**Pairwise viewer ID**: an app sees an HMAC of (Comma User ID, app ID) under a server key. It is not a Comma User ID, and nothing stores it per viewer.
+**Pairwise viewer ID**: an app sees an HMAC of (Tilde User ID, app ID) under a server key. It is not a Tilde User ID, and nothing stores it per viewer.
 
 Builds are ordinary Coding Tasks with the Task value `mini_app {app_id}`. Placement accepts it only on a sandbox with the app's repository.
 The deploy request is valid only from the Task's sandbox on its current Workload generation.
 The Workspace Router manages shared and installed apps through the same product operations as the user API.
 Its current Workspace binding and the owner's active membership supply authority. Member-private apps remain outside the shared Router's scope.
 Publishing derives the build Task from the stored Version, accepts review, merges that commit and sets it live.
-The [Router adapter](../../systems/apps/comma_web/lib/comma_web/mini_app_management.ex) adds no entity or lifecycle owner.
+The [Router adapter](../../systems/apps/tilde_web/lib/tilde_web/mini_app_management.ex) adds no entity or lifecycle owner.
 
 App storage `user` and `app` documents use the Site documents layout: one object per key with CAS, under the app's prefix.
 Device storage is a client-core document per account, Workspace and app, like `dynamicUiState`.
 
-Implementation: [owner](../../systems/apps/comma_core/lib/comma/mini_apps.ex),
-[HTTP endpoints](../../systems/apps/comma_web/lib/comma_web/mini_app_endpoints.ex),
-[Salix ports](../../systems/apps/comma_web/lib/comma_web/mini_app_port.ex),
+Implementation: [owner](../../systems/apps/tilde_core/lib/tilde/mini_apps.ex),
+[HTTP endpoints](../../systems/apps/tilde_web/lib/tilde_web/mini_app_endpoints.ex),
+[Salix ports](../../systems/apps/tilde_web/lib/tilde_web/mini_app_port.ex),
 [placement](../../systems/apps/salix_im/lib/salix_im/task_placement.ex),
 [station deploy request](../../systems/apps/salix_web/lib/salix_web/station_tasks.ex),
 [station tools](../../systems/station/src/tools/apps.ts),
 [dispatch Worker](../../systems/cloudflare/miniapp-dispatch/src/app.ts),
 [client core](../../clients/packages/core/src/miniapps.ts),
 [runtime](../../clients/packages/chat-contract/src/mini-app/runtime.ts),
-[tests](../../systems/apps/comma_web/test/mini_apps_test.exs).
+[tests](../../systems/apps/tilde_web/test/mini_apps_test.exs).
 
 ## 6. Files and proactive work
 
 | Concept | Meaning and boundary |
 | --- | --- |
 | Artifact / Attachment | A work result and its message delivery reference. File existence alone does not establish attachment delivery. |
-| Agent Workspace / VFS | The Agent's file workspace. It is not Comma's authorization Workspace. |
-| Comma Drive / Drive Binding | User file access and synchronization, plus the Group's authority to access a Drive. |
+| Agent Workspace / VFS | The Agent's file workspace. It is not Tilde's authorization Workspace. |
+| Tilde Drive / Drive Binding | User file access and synchronization, plus the Group's authority to access a Drive. |
 | Schedule / Schedule Run | A time-based definition and one occurrence of its execution. They have separate identities and lifecycle facts. A Background Loop's trigger is a value on the Loop, not a Schedule. |
 | Heartbeat | A periodic Agent-work schedule. It is not the Connector's connection heartbeat. |
 | Background Loop | An Agent-owned eBPF program that spinfoam runs on the Agent's lease-holder node: the VFS path and hash of its compiled object, config, target Session, status, and checkpoint. It has no per-Loop capability grants: every Loop may call the closed host allowlist with its creator's authority. It has no occurrences (not a Schedule), no history (not a Runtime Session), and no visible collaboration facts (not a Task). Its declared trigger, limits, run count and end are values on the row. It can belong to one Task: `task_conversation_id`, set at creation and never changed, is a relationship value on the row, and a Task has at most one Loop. A Task's requested Loop is `pending` until the Task's Worker gives it its program, and `ended` keeps the row. See [Loop Tasks](#loop-tasks). Its incarnation is a fence value on the row, not another entity. A `script.run` program also runs in spinfoam but is a transient part of one tool call (no row, no incarnation, no checkpoint), not an entity. |
 | Calendar Item / Occurrence | A calendar object and one concrete occurrence. A Calendar Task does not contain the full Agent Task. |
-| Meeting / Meeting Task | Meeting work and its Task representation, including recording and results. Meeting and Runtime Session identities remain distinct. A Router `meeting.join` from a Comma user's message makes a Meeting with provider `comma` and a `comma_ref` (Conversation, message, sender, the Router that posts status); this is a source value, not another entity. |
-| Recommendation Profile / Run / Snapshot | Member-scoped settings, one generation attempt, and the current Comma Center result within a Workspace. Runs write in the User's app language; a language change starts one run per Profile with enabled sources. |
+| Meeting / Meeting Task | Meeting work and its Task representation, including recording and results. Meeting and Runtime Session identities remain distinct. A Router `meeting.join` from a Tilde user's message makes a Meeting with provider `tilde` and a `tilde_ref` (Conversation, message, sender, the Router that posts status); this is a source value, not another entity. |
+| Recommendation Profile / Run / Snapshot | Member-scoped settings, one generation attempt, and the current Tilde Center result within a Workspace. Runs write in the User's app language; a language change starts one run per Profile with enabled sources. |
 | Member Source Item | One normalized item that reaches a member through a connected source, with its current version. Collection writes it. Proactive attention reads arrivals and changes. Member Routine runs read current items. |
 
 Owners and entry points:
-[Attachments](../../systems/apps/comma_core/lib/comma/conversation_attachments.ex),
+[Attachments](../../systems/apps/tilde_core/lib/tilde/conversation_attachments.ex),
 [AgentWorkspace](../../systems/apps/salix_agent/lib/salix_agent/agent_workspace.ex),
-[Drive mapping](../../systems/apps/comma_core/lib/comma/synchronicity.ex),
+[Drive mapping](../../systems/apps/tilde_core/lib/tilde/synchronicity.ex),
 [Schedules](../../systems/apps/salix_agent/lib/salix_agent/schedules.ex),
 [Background Loops](../../systems/apps/salix_agent/lib/salix_agent/loops.ex),
 [CalendarItem](../../systems/apps/salix_calendar/lib/salix_calendar/item.ex),
 [MeetingState](../../systems/apps/salix_meet/lib/salix_meet/meeting_state.ex),
-[MeetingTasks](../../systems/apps/comma_core/lib/comma/meeting_tasks.ex),
-[Recommendations](../../systems/apps/comma_core/lib/comma/recommendations.ex).
+[MeetingTasks](../../systems/apps/tilde_core/lib/tilde/meeting_tasks.ex),
+[Recommendations](../../systems/apps/tilde_core/lib/tilde/recommendations.ex).
 
 An Attachment downloads at any size, streamed whole or in one byte range.
-Its media URL ([`ConversationAttachments.presign/2`](../../systems/apps/comma_core/lib/comma/conversation_attachments.ex)) is the blob store's signed, expiring URL for the attachment's blob.
+Its media URL ([`ConversationAttachments.presign/2`](../../systems/apps/tilde_core/lib/tilde/conversation_attachments.ex)) is the blob store's signed, expiring URL for the attachment's blob.
 It has no row and no lifecycle of its own, so it is not an entity: the Session that mints it is authorized once, when it mints it.
 Add to Context stores an Attachment as a composer upload (`/uploads/…` in the Router VFS) that points at the same blob.
 That file is an ordinary upload with the upload's authorization, not a second identity for the Attachment.
@@ -1328,9 +1331,9 @@ The Profile's `relevance_mode` selects generic or member collection. New profile
 The internal mode setter supersedes active runs and clears the snapshot without changing refresh settings.
 Discovery that only adds selected sources keeps the Snapshot valid for the new source revision while its replacement Run generates.
 A removed, disabled, or rebound selected source clears the Snapshot.
-[Member selection](../../systems/apps/comma_core/lib/comma/recommendation_member_selection.ex) derives bounded candidate IDs from admitted source facts.
+[Member selection](../../systems/apps/tilde_core/lib/tilde/recommendation_member_selection.ex) derives bounded candidate IDs from admitted source facts.
 These are transient projection references, not entities.
-The member's Router judges these candidates in one [bounded model request](../../systems/apps/comma_web/lib/comma_web/recommendation_renderer.ex) with its own model.
+The member's Router judges these candidates in one [bounded model request](../../systems/apps/tilde_web/lib/tilde_web/recommendation_renderer.ex) with its own model.
 The request runs without tools, a conversation turn, or a Router session.
 It selects, ranks, and names each suggestion. A generic briefing uses one Worker request.
 Member selection ranks suggestions across sources and keeps at most 18. A source has no quota. One connected mailbox is one source.
@@ -1351,7 +1354,7 @@ Cards, summary links, and composer actions share that content through `promptId`
 The client words the first-person request in the app language when it fills the composer.
 The prompt map belongs to the existing Snapshot. It has no independent identity, lifecycle, or authorization authority.
 Generation prepares the candidate projection once. Duplicate excerpts and empty fact maps are omitted from model input.
-[Source context](../../systems/apps/comma_web/lib/comma_web/recommendation_source_context.ex) attaches bounded platform excerpts to retained candidate URLs.
+[Source context](../../systems/apps/tilde_web/lib/tilde_web/recommendation_source_context.ex) attaches bounded platform excerpts to retained candidate URLs.
 This is a transient projection of the same authorized read, not a memory or preference entity.
 It keeps record status, descriptions, and search neighbors without per-candidate network calls. Search neighbors are not a complete thread.
 Each source has a separate 16 KiB context budget. It cannot reduce the 12 KB candidate budget.
@@ -1364,26 +1367,26 @@ Promotions, resolved matters, and chatter without an action remain excluded. Mis
 Source reads use existing tool DependencyJobs. Crashes return source failures, and owner cancellation stops the read and releases admission.
 The model request uses the existing LLM DependencyJob admission and the original run deadline.
 It retains the judging Agent and Run identity through existing billing and encrypted archive seams.
-Source evidence and Snapshot validation share [HTTP destination extraction](../../systems/apps/comma_core/lib/comma/recommendation_contract.ex).
+Source evidence and Snapshot validation share [HTTP destination extraction](../../systems/apps/tilde_core/lib/tilde/recommendation_contract.ex).
 A source field that starts with a URL can still contain prose. Whitespace separates its URLs from that prose.
 Formatting quoted context must not create a different destination or break its source binding.
 Each product adapter builds a source quote from the provider record at collection: title, author, status facts, and the words a person wrote with their format (plain, Markdown, HTML, Slack or mail text).
-[One module](../../systems/apps/comma_web/lib/comma_web/recommendation_source_quote.ex) turns each format into quote markup: one line per source line, "• " list items, `<https://…|label>` links, Slack mentions, and `&lt;`, `&gt;` and `&amp;` for literal characters. Mail ends before the messages it quotes.
+[One module](../../systems/apps/tilde_web/lib/tilde_web/recommendation_source_quote.ex) turns each format into quote markup: one line per source line, "• " list items, `<https://…|label>` links, Slack mentions, and `&lt;`, `&gt;` and `&amp;` for literal characters. Mail ends before the messages it quotes.
 The Snapshot renders the quote in the member's language within 601 UTF-16 units. The client shows quote markup and does not guess source formats. A new product adds an adapter, not a client parser.
 
-Comma-origin managed OAuth consent retains the authenticated owner's user and workspace IDs on the existing connection.
+Tilde-origin managed OAuth consent retains the authenticated owner's user and workspace IDs on the existing connection.
 This provenance is private. HTTP parameters cannot supply it, and a group-visible binding does not imply it.
-[RecommendationMemberIdentity](../../systems/apps/comma_web/lib/comma_web/recommendation_member_identity.ex) reads the live binding and connection for Linear, GitHub, Notion, and Slack.
+[RecommendationMemberIdentity](../../systems/apps/tilde_web/lib/tilde_web/recommendation_member_identity.ex) reads the live binding and connection for Linear, GitHub, Notion, and Slack.
 It uses the Linear viewer, GitHub user, explicit Notion user owner, or Slack authorized user and team. Organization and bot IDs cannot identify the member.
 This is a projection of the existing OAuth relationship, not a new identity entity or permission grant.
-A legacy connection without this provenance is a system fault, not a member task: the run skips the source and logs `routine_source_identity_missing`. The one-time [member identity backfill](../../systems/apps/comma_web/lib/comma_web/member_identity_backfill.ex) stamps it when the Workspace has only ever had its owner as a member and the binding is in that Workspace's default group. Any other legacy connection still needs a reconnect.
-[Member Source Consent](../../systems/apps/comma_core/lib/comma/member_source_consents.ex) is Comma's private relationship between a member and the Composio account they authorized.
+A legacy connection without this provenance is a system fault, not a member task: the run skips the source and logs `routine_source_identity_missing`. The one-time [member identity backfill](../../systems/apps/tilde_web/lib/tilde_web/member_identity_backfill.ex) stamps it when the Workspace has only ever had its owner as a member and the binding is in that Workspace's default group. Any other legacy connection still needs a reconnect.
+[Member Source Consent](../../systems/apps/tilde_core/lib/tilde/member_source_consents.ex) is Tilde's private relationship between a member and the Composio account they authorized.
 Its key is Workspace, User, and toolkit. Verified installation completion or an owner's confirmed account choice replaces that toolkit's account ID.
 It survives multi-step Google setup and the completion of an installation attempt. User or Workspace deletion removes it.
-Its update timestamp fences renewed consent, even when the connected-account ID stays the same. Comma disconnect removes the receipt.
+Its update timestamp fences renewed consent, even when the connected-account ID stays the same. Tilde disconnect removes the receipt.
 A receipt does not prove external user identity, current connection status, or read permission. Readers must check these separately.
-Neither Settings nor a source list can create a receipt. For an old Composio connection, the owner can confirm its exact account in Plugins after Comma reads the provider's own identity. The one-time member identity backfill also writes it when the Workspace has only ever had its owner as a member, the toolkit has exactly one active account, and the provider identity read accepts it as a personal account. With more than one account, the owner chooses.
-The confirmation attempt stores a generation, owner, account, provider identity, old receipt revision, and expiry in the existing Plugin Install Attempt. Comma checks these values again before it writes the receipt and queues source discovery. Cancellation, expiry, uninstall, or a later operation rejects the old attempt. An OAuth reconnection keeps the old account until the new connection completes. Completion then retires only the account that the old receipt named. Other accounts of the toolkit, such as meeting calendars, remain.
+Neither Settings nor a source list can create a receipt. For an old Composio connection, the owner can confirm its exact account in Plugins after Tilde reads the provider's own identity. The one-time member identity backfill also writes it when the Workspace has only ever had its owner as a member, the toolkit has exactly one active account, and the provider identity read accepts it as a personal account. With more than one account, the owner chooses.
+The confirmation attempt stores a generation, owner, account, provider identity, old receipt revision, and expiry in the existing Plugin Install Attempt. Tilde checks these values again before it writes the receipt and queues source discovery. Cancellation, expiry, uninstall, or a later operation rejects the old attempt. An OAuth reconnection keeps the old account until the new connection completes. Completion then retires only the account that the old receipt named. Other accounts of the toolkit, such as meeting calendars, remain.
 An installation attempt cannot own this relationship because completion clears its provider state. A Plugin Installation does not exist during partial setup.
 A Recommendation Profile cannot store it without creating default-UTC scheduling state before the first client read. The separate relationship avoids that side effect.
 The collector has an internal member option for Linear and GitHub. For Linear, it pins the consented connection and reads the viewer's assigned, unfinished issues.
@@ -1402,7 +1405,7 @@ Unsupported member sources fail instead of using generic data. The runtime selec
 Member Runs read this collection through [Member Source Items](#member-source-items), the only member read path. A Run collects first when the pool is too old for it.
 Runs retain private source subjects with evidence. Publication checks current bindings and copies subjects to the Profile.
 Every public envelope rechecks those bindings before exposing a member snapshot. Mode changes cannot expose a snapshot from the other mode.
-These checks observe Comma's current consent and connection state, not instantaneous provider-side revocation. Provider errors still fail collection.
+These checks observe Tilde's current consent and connection state, not instantaneous provider-side revocation. Provider errors still fail collection.
 Successful empty member reads skip model generation and publish no recommendation cards. Failed reads retain the existing failure or partial-source warning contract.
 Composio member discovery selects the receipt's exact account. A newer account cannot replace it without confirmation or a completed OAuth reconnection. Composio member reads check the exact account's group, toolkit, and active status, then resolve its provider self identity.
 Identity and member reads call each provider's official versioned API through a proxy session pinned to that account. Composio keeps the credential.
@@ -1413,7 +1416,7 @@ Only a failed identity read, or a source with nothing readable, fails the source
 Slack rejects bot identities. In a seven-day window it keeps up to 20 mentions from other senders.
 It also keeps the latest one-to-one direct message in up to 10 conversations, and up to 10 threads with the member whose latest message is from someone else.
 Slack managed reads use the consented user token and verify the live user and team against the OAuth subject.
-The [shared Slack reader](../../systems/apps/comma_web/lib/comma_web/recommendation_slack_member_source.ex) retains the same relationships and request bounds.
+The [shared Slack reader](../../systems/apps/tilde_web/lib/tilde_web/recommendation_slack_member_source.ex) retains the same relationships and request bounds.
 Discovery lists only the managed Slack binding. A Composio Slack account is never a Routine source. The Profile retains the member's enabled choice. Slack link previews and watch reads use the same binding.
 Old Composio accounts remain stored. Without an active managed binding, existing Composio sources still need their exact consent receipt.
 Gmail uses the authenticated mailbox and reads inbox threads from seven days addressed to it, whether read or unread.
@@ -1432,7 +1435,7 @@ An open item names the member in a people property and has a status outside the 
 It also reads at most five pages that the member last edited or created within seven days, with their outline and text tail.
 On the five most recently edited pages, open comments by others from seven days that mention the member lead the source.
 Each candidate relationship is necessary, not sufficient, evidence for a useful task. The Router must omit items without concrete member relevance or a reason to act.
-The authenticated Settings form owns mode, never provider identity or consent. Routine does not read Comma long-term memory or work preferences. The retired `work_context` column remains stored but unused. Existing migration sources remain unchanged. Changes reuse source-revision invalidation and preserve the refresh schedule. The member draft compiler drops tasks without same-source evidence references and removes summary paragraphs not grounded in retained tasks. This guards grounding, not semantic relevance. Live-provider relevance, provider shape verification, and performance validation remain incomplete.
+The authenticated Settings form owns mode, never provider identity or consent. Routine does not read Tilde long-term memory or work preferences. The retired `work_context` column remains stored but unused. Existing migration sources remain unchanged. Changes reuse source-revision invalidation and preserve the refresh schedule. The member draft compiler drops tasks without same-source evidence references and removes summary paragraphs not grounded in retained tasks. This guards grounding, not semantic relevance. Live-provider relevance, provider shape verification, and performance validation remain incomplete.
 
 A member can dismiss one Routine row's source item: a row's "Don't remind me" in the apps, or the owner's Router through `recommendation.dismiss`.
 The dismissal is a value on the Recommendation Profile, not another entity: a digest of the item's source ID and URL with its time.
@@ -1442,24 +1445,24 @@ Later runs leave its URL out of the evidence the model may cite, and the proacti
 A dismissal is a member preference. It does not resolve or hide the item at its source.
 The client that dismisses shows the answered envelope at once; other open clients, and any client after a Router dismissal, show it at their next envelope read.
 A briefing in state `stale`, or made more than a day ago, shows when it was made.
-Implementation: [Recommendations](../../systems/apps/comma_core/lib/comma/recommendations.ex).
+Implementation: [Recommendations](../../systems/apps/tilde_core/lib/tilde/recommendations.ex).
 
 A Recommendation is a product projection, not a Conversation Message.
 Its prompt action fills a composer draft. The user must send it to enter the Chat path.
 Every Routine row is a prompt action in both relevance modes. A row title is the member's own task.
-Its composer text asks Comma for help with that task in the first person, such as "Help me decide...", so Comma does not take over the member's part.
+Its composer text asks Tilde for help with that task in the first person, such as "Help me decide...", so Tilde does not take over the member's part.
 The member selection prompt therefore asks for titles that start with their verb.
 The draft compiler turns a text row that the model left as a plain source link into that request, followed by the link. Model-written prompts stay as written.
 A row that stands for an existing Task, which is mail with a confirmed Task, opens that Task instead. It leaves the rail when the Task ends. A prompt row that only mentions a Task keeps its prompt.
-Comma Workspace references a Synchronicity organization and default network. Salix owns the Group's Drive binding.
-A client with no Synchronicity node (the web client) reads the Drive through [Drive browse](../../systems/apps/comma_web/lib/comma_web/drive_browse.ex): the owner's hosted-replica view through the same binding, read-only. It is a read path, not another Drive identity.
+Tilde Workspace references a Synchronicity organization and default network. Salix owns the Group's Drive binding.
+A client with no Synchronicity node (the web client) reads the Drive through [Drive browse](../../systems/apps/tilde_web/lib/tilde_web/drive_browse.ex): the owner's hosted-replica view through the same binding, read-only. It is a read path, not another Drive identity.
 
 ### Agent migration import
 
 Importing an export of another agent platform (OpenClaw, Hermes, Claude Code, Codex, Pi) adds no entity. It is a set of Router tools over the Agent Workspace, the Skill catalog and the Router's instructions.
 
 - `migration.import` reads a zip the user uploaded to the Router VFS. Sizes are enforced while inflating. It leaves out known credential files (by name and private-key content), transcripts, logs and databases, stores every other file unchanged under `/imports/<platform>/<stamp>/files/` and writes `manifest.json` with one entry per file. Its writes carry the zip's own audience. It copies dated logs to `/memory/episodes/` and, where the Group does not label files, creates one Group skill (origin `imported`) per skill folder whose id and name are free.
-- The `agent-migration` built-in skill places the rest with `memory.write`, `skill.create` and `migration.append_instructions`, and records each outcome with `migration.resolve`. Appended persona text goes into one delimited section per import in `router_system_prompt`, after the instructions the Router ran with; a repeat call replaces that section only. Only a person writing in the Comma app can cause it.
+- The `agent-migration` built-in skill places the rest with `memory.write`, `skill.create` and `migration.append_instructions`, and records each outcome with `migration.resolve`. Appended persona text goes into one delimited section per import in `router_system_prompt`, after the instructions the Router ran with; a repeat call replaces that section only. Only a person writing in the Tilde app can cause it.
 - `migration.finish` fails while any manifest entry has no outcome or `/memory/index.md` is older than the import. It then writes `REPORT.md`.
 
 Owners: [Migration](../../systems/apps/salix_agent/lib/salix_agent/migration.ex), [platform layouts](../../systems/apps/salix_agent/lib/salix_agent/migration/platforms.ex), [tools](../../systems/apps/salix_agent/lib/salix_agent/tools/migration.ex), [skill](../../resources/salix-system-files/skills/agent-migration/SKILL.md).
@@ -1476,12 +1479,12 @@ Owners: [Migration](../../systems/apps/salix_agent/lib/salix_agent/migration.ex)
 | Workload | Stable work within Compute. New Workloads are shell, meeting_runtime or service; `external_worker` Workloads remain readable; default lists show only those that need recovery or cleanup. |
 | Allocation / Runtime Instance | Resource allocation and a particular execution instance. Allocation.generation fences allocation authority. RuntimeInstance.connection_epoch fences container execution. ProviderBinding/Host Session.connection_epoch fences the control connection. Host reconnect preserves the allocation generation and execution identity. Only a meeting_runtime is fenced to one container instance; after a Guest restart, another Workload adopts the new instance of its verified container generation. Explicit release or revoke retires allocation authority. These facts do not replace Environment or Workload identity. |
 | Compute Grant / Service Route | Compute access authority and service access routing. A Compute Grant is not a Billing Credit Grant. |
-| Station | A still.fail station in one Salix Group (a Comma Workspace's or a BridgeForTeams Project's), reached directly by members with an offline-verified credential. It is not a Device or Connector. See [Station](#station). |
-| Device Setup Offer | An offer in Home to set up one unprovisioned Comma device that a member's phone found nearby. It is not a Device: the device has no identity in Salix until it connects. See [Device Setup Offer](#device-setup-offer). |
+| Station | A still.fail station in one Salix Group (a Tilde Workspace's or a BridgeForTeams Project's), reached directly by members with an offline-verified credential. It is not a Device or Connector. See [Station](#station). |
+| Device Setup Offer | An offer in Home to set up one unprovisioned Tilde device that a member's phone found nearby. It is not a Device: the device has no identity in Salix until it connects. See [Device Setup Offer](#device-setup-offer). |
 | Device Secret | A Group's named, write-only key for one device on the user's local network, such as a miIO token. It is not a Device, a Connector credential or a Provider Credential. See [Device Secret](#device-secret). |
 
 Internal Workspace member Agents select shared Shell Workloads per call through `workload_id`.
-[Comma.ComputeAgentAccess](../../systems/apps/comma_core/lib/comma/compute_agent_access.ex) owns membership and Project Environment scope checks.
+[Tilde.ComputeAgentAccess](../../systems/apps/tilde_core/lib/tilde/compute_agent_access.ex) owns membership and Project Environment scope checks.
 The [ComputeAccess seam](../../systems/apps/salix_agent/lib/salix_agent/compute_access.ex) supplies bounded discovery and authorization to Compute tools.
 Workspace authority replaces per-Agent Grants for shared runtime and workspace operations only. It does not authorize private runtime carriers or service routing.
 The Virtual Compute plugin provides discovery and process tools by default. An explicit Workspace plugin disable blocks both tool families.
@@ -1513,18 +1516,18 @@ loop device, LUKS mount, and exact deletion. The Controller container receives
 only its mounted data directory.
 
 Owners and entry points:
-[Comma.Devices](../../systems/apps/comma_core/lib/comma/devices.ex),
+[Tilde.Devices](../../systems/apps/tilde_core/lib/tilde/devices.ex),
 [SalixEnv.Control](../../systems/apps/salix_env/lib/salix_env/control.ex),
 [Compute authority](../../systems/apps/salix_store/lib/salix_store/compute.ex),
 [ComputeContract](../../systems/apps/salix_store/lib/salix_store/compute_contract.ex),
 [ServiceRoutes](../../systems/apps/salix_store/lib/salix_store/service_routes.ex).
 
-[ChatDevices](../../systems/apps/comma_core/lib/comma/chat_devices.ex) is a read-only Device projection for authorized private chats.
+[ChatDevices](../../systems/apps/tilde_core/lib/tilde/chat_devices.ex) is a read-only Device projection for authorized private chats.
 It adds no Device, Conversation, Task, or authorization owner.
 One replaceable navigation record per IM Connect stores up to six device IDs and two opaque cursors, at most 16 KiB.
 The record has a fifteen-minute logical expiry. It contains no device facts, credentials, or authority.
 A random list marker identifies a displayed list only. It rejects stale numbered choices, including concurrent page changes.
-Comma rechecks the current User/Workspace binding and exact Device scope on each action.
+Tilde rechecks the current User/Workspace binding and exact Device scope on each action.
 Reads do not probe devices. Loss of this disposable projection requires a new list command, without loss of product facts.
 No physical deletion deadline or exactly-once provider reply is claimed.
 
@@ -1533,7 +1536,7 @@ No physical deletion deadline or exactly-once provider reply is claimed.
 A Station runs on a user's machine, a Group's managed Workload, or a Task's isolated sandbox in one Salix Group. Tasks run on two kinds of environment: a Station on the user's or Group's own hardware, or a sandbox the platform manages ([execution environments](../compute-devices.md#execution-environments)).
 The Group is the station's workspace: the Group id is the `workspace` a station holds and the `ws` of a member credential.
 Salix is the stations' control plane: it replaces still.fail cloud's control plane and also provides Cloud VM stations.
-It is an experimental integration. Membership is the owning product's: Comma's User, Auth Session, Workspace and Membership, or BridgeForTeams' Organization and Project roles.
+It is an experimental integration. Membership is the owning product's: Tilde's User, Auth Session, Workspace and Membership, or BridgeForTeams' Organization and Project roles.
 A Station owns its sessions, chats, and agent processes. Device, Connector, and Inbox identities do not represent these ownership duties.
 Members reach the Station over iroh with a member credential. Salix delegates Tasks through the authenticated Station protocol.
 On a machine with a Station, no device-side Connector is installed by this integration.
@@ -1542,38 +1545,38 @@ On a machine with a Station, no device-side Connector is installed by this integ
 - Scope and owner: [SalixStore.Stations](../../systems/apps/salix_store/lib/salix_store/stations.ex) owns `salix_stations` (keyed by tenant and Group, `kind` `device` or `cloud_vm`, `enrolled_by` an opaque product user id),
   `salix_station_signing_keys` and `salix_station_revocations` (per Group). It holds no membership logic. Every Group has a roster, whichever product owns it.
 - Members: the product that owns a Group answers a user's role in it, and the Group's name, through [SalixStore.StationMembers](../../systems/apps/salix_store/lib/salix_store/station_members.ex)
-  ([Comma.Stations.Members](../../systems/apps/comma_core/lib/comma/stations/members.ex): Membership role and Workspace name; [BridgeForTeams.StationMembers](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/station_members.ex): Organization owner/admin, else Project role, and Project name).
-  Any role but a read-only one (Comma's `viewer`) enrolls a station, which is then theirs (`enrolled_by`); a manager role (owner, admin) renames and removes; any role lists and gets credentials.
-  The same port answers whether the Group's workspace is in use: an active Comma Workspace; an active Project that is not archived, in an active Organization.
+  ([Tilde.Stations.Members](../../systems/apps/tilde_core/lib/tilde/stations/members.ex): Membership role and Workspace name; [BridgeForTeams.StationMembers](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/station_members.ex): Organization owner/admin, else Project role, and Project name).
+  Any role but a read-only one (Tilde's `viewer`) enrolls a station, which is then theirs (`enrolled_by`); a manager role (owner, admin) renames and removes; any role lists and gets credentials.
+  The same port answers whether the Group's workspace is in use: an active Tilde Workspace; an active Project that is not archived, in an active Organization.
   While it is not, the Group's stations get 404 as removed ones do, the control plane places no Cloud VM station there, and no notice is pushed. The rows stay. A Group no product owns is refused by no one.
 - Agent account source (a value in the station's config, not an entity): each Workspace and runtime (Codex, Claude Code) has `none`, `local`, `endpoint` (a model server the computer reaches, such as Ollama on localhost; its address stays on the station) or `workspace`, default `none` until the person chooses ([sources.ts](../../systems/station/src/accounts/sources.ts)).
   `local` uses this computer's own login. The station reads `~/.codex`, `~/.claude` and their session folders only while some Workspace has `local` for that runtime. `workspace` uses only the accounts Salix lends through that Workspace's desktop connection. `none` refuses new sessions with a reason and keeps existing ones. Sources never mix.
   Machine profiles from before this contract count as `none` until the person chooses `local` again. The desktop app reads and sets sources through the station's local admin interface (a 0600-token Unix socket or named pipe, address in `run/local-admin.address`), not over the mesh.
 - Change notices: whoever changes the roster, keys or revocations tells the presence sockets through [SalixStore.Stations.Events](../../systems/apps/salix_store/lib/salix_store/stations/events.ex), over the PubSub that `salix_store` itself runs.
   Every node that can write the roster runs it, whichever subsystems the node serves, so a revocation written on a node that serves no stations reaches the node that holds the socket.
-- Wire: [Comma.Stations](../../systems/apps/comma_core/lib/comma/stations.ex) serves the `/v1/comma/stations/*` contract (provider `comma`) from Salix's rows. A Comma client names its Comma Workspace; the Workspace gives the Group.
-- Move from Comma's tables, in one rolling release: [Comma.Stations.SalixCopy](../../systems/apps/comma_core/lib/comma/stations/salix_copy.ex) copies Comma's rows, keys (same kid and key material) and revocations to each Workspace's Group. The marker `station_roster_v1` in `salix_cutover_markers` says the phase.
+- Wire: [Tilde.Stations](../../systems/apps/tilde_core/lib/tilde/stations.ex) serves the `/v1/tilde/stations/*` contract (provider `tilde`) from Salix's rows. A Tilde client names its Tilde Workspace; the Workspace gives the Group.
+- Move from Tilde's tables, in one rolling release: [Tilde.Stations.SalixCopy](../../systems/apps/tilde_core/lib/tilde/stations/salix_copy.ex) copies Tilde's rows, keys (same kid and key material) and revocations to each Workspace's Group. The marker `station_roster_v1` in `salix_cutover_markers` says the phase.
   The owner chose a rolling release with transition code over the `exclusive` release mode for this move. This is an exception to the rule against rolling-window readers in [release operations](../release-operations.md#data-safety-and-recovery), for this release only.
-  1. Before the rollout, online migration `20261011100001_open_station_roster_window` makes Salix's rows Comma's and writes phase `window`.
-  2. During the rollout, servers of the release before still write `comma_stations`, `comma_station_signing_keys` and `comma_station_revocations`. Servers of this release write Salix's tables and never Comma's.
-     [Comma.Stations.Window](../../systems/apps/comma_core/lib/comma/stations/window.ex) merges Comma's rows into Salix before each read: a station's lookup, a Group's roster, the `state` frame, a credential, an enrollment.
+  1. Before the rollout, online migration `20261011100001_open_station_roster_window` makes Salix's rows Tilde's and writes phase `window`.
+  2. During the rollout, servers of the release before still write `tilde_stations`, `tilde_station_signing_keys` and `tilde_station_revocations`. Servers of this release write Salix's tables and never Tilde's.
+     [Tilde.Stations.Window](../../systems/apps/tilde_core/lib/tilde/stations/window.ex) merges Tilde's rows into Salix before each read: a station's lookup, a Group's roster, the `state` frame, a credential, an enrollment.
      A merge adds what Salix lacks, takes a later enrollment, applies a removal made after Salix's enrollment, keeps the later time of a revocation, and adds a signing key (to verify only when Salix already has a key of that status). It never undoes what a server of this release wrote.
-     Sockets of this release also hear Comma's PubSub (Workspace-id topics), and removals, revocations and replaced sockets are told there too. Presence counts sockets on either kind of server, and a device tool call goes to the PubSub the station's socket listens on.
-  3. After the rollout, the release's post-rollout job (`comma-release finish-agent-configuration`, the page of `Comma.Release.transfer_agent_configuration_page/1` after Group Compute and Cloudflare locations) runs `SalixCopy.finish/1`: one last merge, then phase `complete`.
-     From then on `Window` answers from one cached read of the marker and reads neither Comma's tables nor Comma's PubSub. Compose (`Comma.Release.migrate/0`, stack stopped) goes to `complete` at once.
-  An enrollment token is redeemed only by a server of the release that issued it (the old one names a Comma Workspace, the new one a Group): during the rollout a refused token is issued again.
+     Sockets of this release also hear Tilde's PubSub (Workspace-id topics), and removals, revocations and replaced sockets are told there too. Presence counts sockets on either kind of server, and a device tool call goes to the PubSub the station's socket listens on.
+  3. After the rollout, the release's post-rollout job (`tilde-release finish-agent-configuration`, the page of `Tilde.Release.transfer_agent_configuration_page/1` after Group Compute and Cloudflare locations) runs `SalixCopy.finish/1`: one last merge, then phase `complete`.
+     From then on `Window` answers from one cached read of the marker and reads neither Tilde's tables nor Tilde's PubSub. Compose (`Tilde.Release.migrate/0`, stack stopped) goes to `complete` at once.
+  An enrollment token is redeemed only by a server of the release that issued it (the old one names a Tilde Workspace, the new one a Group): during the rollout a refused token is issued again.
   Not carried over the window: a station renamed through a server of the release before; a signing key activated, replaced or removed there (operator commands only; run none during the rollout).
   Rollback: servers of the release before do not read Salix. A station enrolled, removed or renamed and a revocation written through this release's servers are unknown to them. Before they start again after `complete`, run `SalixCopy.reopen/0`, so that what they write is merged when this release returns.
-  The release after this one deletes `SalixCopy`, `Window`, the three Comma schemas and the post-rollout page. A later release drops the tables.
+  The release after this one deletes `SalixCopy`, `Window`, the three Tilde schemas and the post-rollout page. A later release drops the tables.
 - Workspace id: the `workspace` of the enroll answer and the `state` frame, and the `ws` of a member credential, are the id Salix keeps for the Group in `salix_station_workspaces`
   ([SalixStore.Stations.Workspaces](../../systems/apps/salix_store/lib/salix_store/stations/workspaces.ex)). No product code computes it. A Group with no row is told its Group id.
-  The move writes a row for each Comma Workspace that has a station which is not removed, with the Workspace id: those stations and their clients' credentials see no change.
+  The move writes a row for each Tilde Workspace that has a station which is not removed, with the Workspace id: those stations and their clients' credentials see no change.
   Every other Group (each BridgeForTeams Project, a Workspace with no station, a new one) is told its Group id.
   `Workspaces.rename/3` changes the id a Group is told and adds the id before to the row's `previous_ids`, which is only added to. The frame and the enroll answer carry them as `workspace_was`, oldest first.
   A station takes a new `workspace` whose `workspace_was` leads back to the first id it has as the same workspace: it keys remote jobs, their directories and its peer requests by that first id, and admits credentials, peer requests and tool calls under any of the ids
-  ([station docs](../../systems/station/docs/cloud.md#control-planes-stillfail-cloud-comma)). A desktop client that kept a credential a station refuses asks for a new one, once.
-  A later release renames the Comma rows to their Group ids. It is that data change only, for a Group whose every station that is not removed reports (`salix_stations.version`, sent at each connect) a version that knows `workspace_was`.
-- Lifecycle: a single-use, one-hour enrollment token ([OneTimeCredentials](../../systems/apps/comma_core/lib/comma/auth/one_time_credentials.ex)) admits it.
+  ([station docs](../../systems/station/docs/cloud.md#control-planes-stillfail-cloud-tilde)). A desktop client that kept a credential a station refuses asks for a new one, once.
+  A later release renames the Tilde rows to their Group ids. It is that data change only, for a Group whose every station that is not removed reports (`salix_stations.version`, sent at each connect) a version that knows `workspace_was`.
+- Lifecycle: a single-use, one-hour enrollment token ([OneTimeCredentials](../../systems/apps/tilde_core/lib/tilde/auth/one_time_credentials.ex)) admits it.
   Re-enrollment into the same Group is idempotent; into another Group moves it. Removal sets `removed_at`; the station then gets 404 or close code 4004.
   A new token takes a removed station back.
 - Managed execution locations: a Group can have a VMM Station and a Cloudflare Station.
@@ -1583,7 +1586,7 @@ On a machine with a Station, no device-side Connector is installed by this integ
   A stopped or deleting Station Workload is not recreated by an observation.
   New Group Cloud VMs use Cloudflare. Existing Group Workloads keep their provider, archive, device identity, and accepted Tasks.
   A valid existing Group VMM Station is reused. Multiple eligible Host registrations return a placement conflict.
-  Comma and BFT share placement; each product owns its installation and member authorization.
+  Tilde and BFT share placement; each product owns its installation and member authorization.
 - Managed Station admission: the control plane places the Station identified by an authenticated Workload connection.
   `SalixStore.ComputeStation` derives the connection target from the current Workload and its Group or Task owner.
   Connection registration, credentials, platform model access, and new commands use that target and current owner authorization.
@@ -1600,7 +1603,7 @@ On a machine with a Station, no device-side Connector is installed by this integ
   Each candidate is checked against its exact Registry record and product membership before admission.
   The projection adds no entity or authorization authority. One desktop Station can have Device relationships in several Groups.
   Device deletion removes its projection; a later verified registration rebuilds a missing row.
-- Online is a projection: an open presence socket on any node, tracked by [StationPresence](../../systems/apps/comma_web/lib/comma_web/station_presence.ex). It is not stored.
+- Online is a projection: an open presence socket on any node, tracked by [StationPresence](../../systems/apps/tilde_web/lib/tilde_web/station_presence.ex). It is not stored.
   Where an online station's mesh endpoint may be reached (its home relay and direct addresses, which it sends in a `reach` frame when they change) is kept in that presence entry only.
   Its peers get it in `peers` and clients in the stations list and `station` events. These are dialing hints: iroh authenticates the station by its key. They go when the socket goes.
 - Station Task index: a projection of the Tasks a station hosts (its own page chats, [station docs](../../systems/station/docs/tasks.md)), not an entity. The station owns the Tasks and their status.
@@ -1610,55 +1613,55 @@ On a machine with a Station, no device-side Connector is installed by this integ
   The station's connector ([task-index.ts](../../systems/station/src/connector/task-index.ts)) first asks what Salix holds with a page of no rows, sends what Salix lacks (all of it with `reset` for another epoch), and again after the station's writes move the index. A tombstone goes once the Salix of every connection holds it. A refusal other than `rate_limited` ends the sending until the next connection.
   Rows are numbered by revision within an epoch (`salix_stations.index_epoch`, `index_through`). A reset replaces the rows and a tombstone deletes one; a page Salix cannot continue from is not applied, and Salix answers what it holds.
   A page carries at most 200 rows and 64 KiB, a connection sends at most 4 pages a second, and a station holds at most 10,000 rows. Salix stamps the run's Device on each row.
-  Removing the station, or moving it to another Group, deletes its rows. A Device that expires does not. The Device records the station its Connector proved (`station_id` in [Comma.Devices](../../systems/apps/comma_core/lib/comma/devices.ex) rows).
-  Comma lists a Group's rows at `GET /v1/comma/groups/:group_id/station-tasks` (members, not a session restricted to one conversation; latest activity first, at most 500), and a task list stream opened with `?with=station_tasks` also says `station_tasks_invalidated` when a page changed what Salix holds ([Comma.Conversations](../../systems/apps/comma_core/lib/comma/conversations.ex) `station_tasks/3`).
+  Removing the station, or moving it to another Group, deletes its rows. A Device that expires does not. The Device records the station its Connector proved (`station_id` in [Tilde.Devices](../../systems/apps/tilde_core/lib/tilde/devices.ex) rows).
+  Tilde lists a Group's rows at `GET /v1/tilde/groups/:group_id/station-tasks` (members, not a session restricted to one conversation; latest activity first, at most 500), and a task list stream opened with `?with=station_tasks` also says `station_tasks_invalidated` when a page changed what Salix holds ([Tilde.Conversations](../../systems/apps/tilde_core/lib/tilde/conversations.ex) `station_tasks/3`).
   The client core keeps the last list read per workspace on the device (Account table `station_task`) and shows it as the `stationTasks` topic, read again while shown when that stream says so ([station-tasks.ts](../../clients/packages/core/src/station-tasks.ts)).
   The Tasks page lists them beside the Tasks Salix keeps, with the machine and model each runs on. The desktop app, which reaches the machines, makes a Task on one (`stations.newTask`, [tasks.ts](../../clients/packages/core/src/stations/tasks.ts)) and opens it on its station; other apps list them only.
   A Router sees the rows in `im_api.internal.task.list` (`station_tasks`, first page only), and reads and writes in such a Task through the station's Connector (`station:<station_id>:<thread>` as `conversation_id`; `task.read`, `task.say`, [SalixWeb.StationHostedTasks](../../systems/apps/salix_web/lib/salix_web/station_hosted_tasks.ex)); the Messages stay on the station, and a station that is offline answers neither. What a station says of its own Task carries no IFC label: in a Group whose IFC mode is `enforce`, the Router neither reads nor writes in it.
-- Member credential: an EdDSA JWT (`iss=comma`, `typ=comma-member+jwt`, 30 days, never past its session's expiry) bound to the user, the Group (`ws`), the product's role, the client iroh key and the session
+- Member credential: an EdDSA JWT (`iss=tilde`, `typ=tilde-member+jwt`, 30 days, never past its session's expiry) bound to the user, the Group (`ws`), the product's role, the client iroh key and the session
   ([Credential](../../systems/apps/salix_store/lib/salix_store/stations/credential.ex), `SalixStore.Stations.issue_credential/5`).
   [SigningKeys](../../systems/apps/salix_store/lib/salix_store/stations/signing_keys.ex) owns the Ed25519 keys (KEK custody and pending/signing/verify_only rotation as for the OAuth IdP).
   [Revocations](../../systems/apps/salix_store/lib/salix_store/stations/revocations.ex) keeps `sid` and `sub` rows per Group. The product names the Groups:
-  Comma writes `sid` rows when an Auth Session is revoked or signed out and `sub` rows when an account is disabled ([Comma.Stations.Revocations](../../systems/apps/comma_core/lib/comma/stations/revocations.ex));
+  Tilde writes `sid` rows when an Auth Session is revoked or signed out and `sub` rows when an account is disabled ([Tilde.Stations.Revocations](../../systems/apps/tilde_core/lib/tilde/stations/revocations.ex));
   BridgeForTeams writes `sub` rows when a member is removed from a Project or an Organization ([Memberships](../../systems/apps/bridge_for_teams_core/lib/bridge_for_teams/memberships.ex)).
   The product's database and Salix's are separate: the rows are written before the product's change commits, and stations are told after ([Events](../../systems/apps/salix_store/lib/salix_store/stations/events.ex)).
   Stations are told revocations of the last 31 days. They are values on the existing session and membership lifecycles, not new identities.
-- Push: station notices reuse the Auth Session-owned APNs `device` addresses through [Notifications](../../systems/apps/comma_core/lib/comma/notifications.ex). Recipients are active members of the Comma Workspace that is the station's Group, matched by email.
-- HTTP and presence: [StationEndpoints](../../systems/apps/comma_web/lib/comma_web/station_endpoints.ex) and [StationSocket](../../systems/apps/comma_web/lib/comma_web/station_socket.ex).
-- Defaults ([Config](../../systems/apps/comma_core/lib/comma/stations/config.ex)): the control plane is on wherever a KEK exists.
-  The KEK is `COMMA_STATION_SIGNING_KEK`, else HKDF-SHA256 of the subscription storage key under a station label.
-  The origin is `COMMA_STATION_ORIGIN`, else the request's own ([StationOrigin](../../systems/apps/comma_web/lib/comma_web/station_origin.ex)).
+- Push: station notices reuse the Auth Session-owned APNs `device` addresses through [Notifications](../../systems/apps/tilde_core/lib/tilde/notifications.ex). Recipients are active members of the Tilde Workspace that is the station's Group, matched by email.
+- HTTP and presence: [StationEndpoints](../../systems/apps/tilde_web/lib/tilde_web/station_endpoints.ex) and [StationSocket](../../systems/apps/tilde_web/lib/tilde_web/station_socket.ex).
+- Defaults ([Config](../../systems/apps/tilde_core/lib/tilde/stations/config.ex)): the control plane is on wherever a KEK exists.
+  The KEK is `TILDE_STATION_SIGNING_KEK`, else HKDF-SHA256 of the subscription storage key under a station label.
+  The origin is `TILDE_STATION_ORIGIN`, else the request's own ([StationOrigin](../../systems/apps/tilde_web/lib/tilde_web/station_origin.ex)).
   Relays default to n0's public iroh relays and the release manifest to still.fail's stable `station.json`.
 
 The wire contract is shared with the still.fail repository:
 signed requests carry `x-stillfail-station`, `x-stillfail-ts` (300-second window) and `x-stillfail-signature` over `<tag>:<origin>:<station>:<ts>:<sha256hex(body)>`;
-enrollment is `POST /v1/comma/stations/enroll` signed over `comma-station-enroll-v1:<origin>:<token>:<station>`;
-presence is `GET /v1/comma/stations/connect` signed over `comma-station-connect-v1:<origin>:<station>:<ts>`, with `state` and `revoke` frames, the station's `reach` frames, and text `ping`/`pong`;
-clients use `/v1/comma/stations/me`, `/v1/comma/workspaces/:id/stations` (list, rename, delete, SSE `events`) and `/v1/comma/workspaces/:id/station-credential`;
-stations post notices to `/v1/comma/stations/notify` and read `/stations/install.sh` and `/stations/releases/station.json`.
-Station bundles are still.fail release artifacts. Comma pins the manifest; the installer downloads the manifest's artifact
+enrollment is `POST /v1/tilde/stations/enroll` signed over `tilde-station-enroll-v1:<origin>:<token>:<station>`;
+presence is `GET /v1/tilde/stations/connect` signed over `tilde-station-connect-v1:<origin>:<station>:<ts>`, with `state` and `revoke` frames, the station's `reach` frames, and text `ping`/`pong`;
+clients use `/v1/tilde/stations/me`, `/v1/tilde/workspaces/:id/stations` (list, rename, delete, SSE `events`) and `/v1/tilde/workspaces/:id/station-credential`;
+stations post notices to `/v1/tilde/stations/notify` and read `/stations/install.sh` and `/stations/releases/station.json`.
+Station bundles are still.fail release artifacts. Tilde pins the manifest; the installer downloads the manifest's artifact
 (checked against its sha256 when given) or the release-base bundle built from the pinned commit, and refuses anything else.
 
-Device cutover (`COMMA_STATIONS_DEVICE_CUTOVER`, chart `stations.deviceCutover`, on unless set to `false`).
+Device cutover (`TILDE_STATIONS_DEVICE_CUTOVER`, chart `stations.deviceCutover`, on unless set to `false`).
 It adds no entity: it changes which existing path serves a user device, and only for a member who has enrolled a station in the Workspace.
 Everyone else keeps the Connector. It applies only while the control plane is available.
-Cloud VM and Compute Workload Workers, managed Group VM devices (a provider or provisioner, no member owner), and Groups that are not Comma Workspaces keep their paths.
+Cloud VM and Compute Workload Workers, managed Group VM devices (a provider or provisioner, no member owner), and Groups that are not Tilde Workspaces keep their paths.
 
-- Install: [SalixEnv.DeviceInstall](../../systems/apps/salix_env/lib/salix_env/device_install.ex) asks [Stations.DeviceInstall](../../systems/apps/comma_web/lib/comma_web/stations/device_install.ex).
+- Install: [SalixEnv.DeviceInstall](../../systems/apps/salix_env/lib/salix_env/device_install.ex) asks [Stations.DeviceInstall](../../systems/apps/tilde_web/lib/tilde_web/stations/device_install.ex).
   For a member with a station, Settings > Devices and the Router install tool return the one-hour station enrollment command (`kind: "station"`) and create no Connector credential.
   The enrollment is issued as that member (the signed-in user, or the requester of the Router tool turn), who must not be a read-only member.
   A turn without a known requester, or with no known public origin, gets the Connector.
 - Workers: a device Worker is bound to its device's station ([Station Binding](#station-binding)); the External Runtime path is retired for new Workers. A Task runs on a station through `runs_on` or its Worker's binding ([SalixWeb.StationTasks](../../systems/apps/salix_web/lib/salix_web/station_tasks.ex)), over the device's live Connector run; what the station's Session writes is the Worker's (`metadata.kind = "station_task"`), and Salix answers only the device whose Session takes part.
   Giving a station a Task is the `station.session` egress of `SalixAgent.IFC.Destination`; without a transcript to label, a Group in IFC `enforce` mode refuses `runs_on`.
-- Tool transport: device tool calls ride the station's presence socket by default ([StationTools](../../systems/apps/comma_web/lib/comma_web/station_tools.ex), `tool` and `tool_result` frames).
-  `COMMA_STATION_TOOLS_TRANSPORT=gateway` switches them to the separate iroh gateway ([Gateway](../../systems/apps/comma_web/lib/comma_web/stations/gateway.ex)); both carry the same §8 request and response.
-- Station tools read stations through [GroupDirectory](../../systems/apps/comma_web/lib/comma_web/stations/group_directory.ex), the control plane's rows and presence.
+- Tool transport: device tool calls ride the station's presence socket by default ([StationTools](../../systems/apps/tilde_web/lib/tilde_web/station_tools.ex), `tool` and `tool_result` frames).
+  `TILDE_STATION_TOOLS_TRANSPORT=gateway` switches them to the separate iroh gateway ([Gateway](../../systems/apps/tilde_web/lib/tilde_web/stations/gateway.ex)); both carry the same §8 request and response.
+- Station tools read stations through [GroupDirectory](../../systems/apps/tilde_web/lib/tilde_web/stations/group_directory.ex), the control plane's rows and presence.
   Agents see the `station.*` tools only when the gateway is configured and their Group has a station. The requester must have a role in the Group.
 
-The Comma station ([systems/station](../../systems/station/README.md)) is still.fail's station with the Connector built in: the same program is a Station to members and a Connector to Salix.
-It adds no entity. It connects to Salix with WebSocket or HTTPS, and to other stations and to client apps with iroh: `comma/mesh/1` ([@comma/mesh](../../clients/packages/mesh/README.md)) for client cores, with the member credential above.
+The Tilde station ([systems/station](../../systems/station/README.md)) is still.fail's station with the Connector built in: the same program is a Station to members and a Connector to Salix.
+It adds no entity. It connects to Salix with WebSocket or HTTPS, and to other stations and to client apps with iroh: `tilde/mesh/1` ([@tilde/mesh](../../clients/packages/mesh/README.md)) for client cores, with the member credential above.
 Salix is the relay of last resort for those iroh connections ([StationRelay](../../systems/apps/salix_web/lib/salix_web/station_relay.ex)): a station that proves its iroh endpoint id on its Connector run sends packets in binary frames, which Salix forwards to the runs carrying the named endpoint in the sender's Group. A station in several Groups (a desktop signed in to several Workspaces) registers on a run in each, and sends a peer's packets on the run it last heard that peer on. The packets stay end-to-end encrypted; a registration lives only as long as that run's socket.
-A member's client app reaches its Group's stations the same way through the client relay socket ([ClientRelaySocket](../../systems/apps/comma_web/lib/comma_web/client_relay_socket.ex)): it asks with its session for a one-minute, single-use ticket (`POST /v1/comma/workspaces/:id/station-relay`, a one-time credential), connects with it to `GET /v1/comma/station-relay`, and proves its endpoint id over the same challenge. The socket ends when the member leaves the Group, after three silent minutes, or after an hour.
+A member's client app reaches its Group's stations the same way through the client relay socket ([ClientRelaySocket](../../systems/apps/tilde_web/lib/tilde_web/client_relay_socket.ex)): it asks with its session for a one-minute, single-use ticket (`POST /v1/tilde/workspaces/:id/station-relay`, a one-time credential), connects with it to `GET /v1/tilde/station-relay`, and proves its endpoint id over the same challenge. The socket ends when the member leaves the Group, after three silent minutes, or after an hour.
 How each of the client's connections runs now (direct, an iroh relay or Salix) is shown on the computer's card in Settings → Devices; it is not stored.
 
 ### Local VMM disposal
@@ -1668,15 +1671,15 @@ The Host store owns its immutable scope, replay fence, namespace checkpoints, an
 The registration and Environment remain the resource identities. Disposal does not transfer cloud authority or replace their owners.
 A generic operation has no durable target mapping. Resource rows can disappear during deletion, so they cannot preserve the replay fence.
 The fence survives cleanup and restart. A new authorized installation uses new identities and does not inherit disposed data.
-Implementation: [Host disposal store](https://github.com/AFK-surf/agent-vmm/blob/main/internal/host/store/local_disposal.go).
+Implementation: the Host disposal store.
 
-### Comma node settings and Shell creation
+### Tilde node settings and Shell creation
 
 Settings > Devices presents the local node in the local device card and Workspace Workloads in a separate list.
-Its device list holds only the signed-in user's own Devices that connected at least once; the Group's Cloud VM is a separate section ([Comma.Devices.computers](../../systems/apps/comma_core/lib/comma/devices.ex)).
+Its device list holds only the signed-in user's own Devices that connected at least once; the Group's Cloud VM is a separate section ([Tilde.Devices.computers](../../systems/apps/tilde_core/lib/tilde/devices.ex)).
 This shared page adds no entity or lifecycle authority. Workloads without a proven device association keep their own owner status.
 Computer access is a value of the device, not an entity: one `off`, `read` or `full` per computer, kept once by its station (`tools.access`, [device/access.ts](../../systems/station/src/device/access.ts)) and followed by both its device connection and its device tools.
-Only the device's owner (`owner_user_id`) sets it, with `PUT /v1/comma/workspaces/:id/devices/:device_id/access` ([Comma.Devices.set_access](../../systems/apps/comma_core/lib/comma/devices.ex)); the 2-level `allow_operations` of clients from before maps onto it.
+Only the device's owner (`owner_user_id`) sets it, with `PUT /v1/tilde/workspaces/:id/devices/:device_id/access` ([Tilde.Devices.set_access](../../systems/apps/tilde_core/lib/tilde/devices.ex)); the 2-level `allow_operations` of clients from before maps onto it.
 A station from before or the Go connector has two levels. It gets Read and Full as `allow_operations`; Off is refused with its upgrade reason (`station_outdated`, `device_needs_station`).
 [useDeviceSettingsCategory](../../clients/packages/app/src/components/devices/useDeviceSettingsCategory.tsx) composes these views.
 An owner has one Compute Environment, enforced by its tenant/owner unique index.
@@ -1687,7 +1690,7 @@ Unowned historical records migrate only after the original subject, scope, and e
 [AgentVMMInstallations](../../systems/apps/salix_store/lib/salix_store/agent_vmm_installations.ex) remains the cloud installation owner.
 Linux headless installation reuses this Operation. Its `headless` delivery target belongs to the authorized User or Session and fixes the existing Workspace or Project Group.
 Cue and BFT expose command-only sibling APIs at `compute-nodes/agent-vmm/install-commands`. These do not relax the native Main-only `install-operations` capability.
-BFT preserves one live Host per Project. Comma permits multiple authorized Hosts.
+BFT preserves one live Host per Project. Tilde permits multiple authorized Hosts.
 [Headless](../../systems/apps/salix_store/lib/salix_store/agent_vmm_installations/headless.ex) projects the copy command, the public secret-free GET `agent-vmm/install.sh` bootstrap, and the public POST `install-operations/install.sh` script.
 The command gives the ticket as one `<operation_id>.<one_time_secret>` argument. The bootstrap sends it in the POST body, never in a URL. Script reads do not mutate the Operation. Existing exchange, apply and ACK retain their owners.
 An unconsumed ticket expires after 15 minutes. A consumed exchange keeps its fixed material deadline and exact Host identity.
@@ -1754,12 +1757,12 @@ Cached environment bytes are optional, with a 15-second freshness limit and exac
 Manual Workload reads contain at most 32 items and current owner phases. No per-environment polling or automatic pagination is added.
 A meeting_runtime Workload phase is `ready` from its runtime readiness. Another Agent VMM Workload is `ready` from container facts: observed and Allocation ready, container running, verified at the current Host connection epoch.
 `problem` is null or `{code, retryable}`. It shows the last reconciler error of the current generation as a fixed code: `capacity_unavailable`, `image_unavailable`, `runtime_instance_changed`, `host_unreachable` or `other`. It holds no raw message and does not change the phase.
-An Agent VMM Workload `location` has `registration_id` and the `device_id` of that registration's Comma Device, or null if the registration is missing. Each page reads these Devices in one batched query.
+An Agent VMM Workload `location` has `registration_id` and the `device_id` of that registration's Tilde Device, or null if the registration is missing. Each page reads these Devices in one batched query.
 
 Confirmation freezes the existing Workspace and installation identity. Main rejects a changed binding before drain or removal.
 Its `refresh` capability coalesces reads without installing, repairing, or changing desired state. `state.get` returns a snapshot.
 Connection, admission, readiness and work activity remain independent. An unknown result is not success or proof that children stopped.
-Main reads activity through the Comma installation GET after Workspace and exact Session delivery-target authorization. It never sends a Comma Session credential to the tenant API. Failed or absent activity observations are unknown; a genuine product 401 still invalidates the Session.
+Main reads activity through the Tilde installation GET after Workspace and exact Session delivery-target authorization. It never sends a Tilde Session credential to the tenant API. Failed or absent activity observations are unknown; a genuine product 401 still invalidates the Session.
 The UI presents a status and an applicable action. Diagnostic details retain technical facts. Salix creates the initial node Workload, idempotently, after the installation first becomes ready.
 Disabling drains this registration's allocations. Normal removal revokes this Workspace registration and stops its environments into Retained.
 Retained preserves private volumes and writable layers. Confirmed local disposal or an authorized Shell deletion removes its exact data scope. All paths preserve the shared Host and other registrations.
@@ -1781,7 +1784,7 @@ A pre-acceptance revision rejection refreshes only the matching Allocation gener
 An observed Host missing allocation-disposal-v1 produces host_update_required, without stopping independent work.
 These transitions do not change retained TLA+ Session acceptance or native-evidence abstractions. Runtime regressions cover deletion and bounded authorization. No physical deletion liveness is claimed under an unavailable Host.
 
-[Comma.Compute](../../systems/apps/comma_core/lib/comma/compute.ex) authorizes every creation and indexed request lookup.
+[Tilde.Compute](../../systems/apps/tilde_core/lib/tilde/compute.ex) authorizes every creation and indexed request lookup.
 `Workload.creation_request_scope/id/input` associates a client creation request with its canonical input. These values grant no authority and create no entity.
 [Compute](../../systems/apps/salix_store/lib/salix_store/compute.ex) commits that association with Allocation and Workload in one transaction.
 The unique scope/request index prevents duplicate placements. Same input returns the same objects, including after a lost response. Changed input returns a conflict.
@@ -1795,7 +1798,7 @@ Each round uses at most one page read and one exact request lookup. Hidden pages
 `Workload.runtime_update` was the image update operation of External Runtime Workloads. Updates are retired; a stored active phase still pauses that Workload's input ([ComputeWorkloadUpdate](../../systems/apps/salix_store/lib/salix_store/compute_workload_update.ex)).
 The `external` runtime image class and its `external.codex`, `external.claude` and `external.pi` templates are removed. A stored `external_worker` Workload remains readable and appears in default lists while it needs recovery or cleanup. When the reconciler meets a Workload whose template is no longer in the catalog, the Agent VMM provider makes no allocation, image or container request, and the claim is parked once as action-required `runtime_template_retired` with no timer retry; a running container and its volume are left as they are. Starting a deletion clears the parked claim, so deletion still runs.
 An authorized Workspace member deletes a stored `external_worker` Workload like a Shell: the Host disposes its allocation (container and volume). Its leftover `external_worker_bindings` and `external_worker_operations` rows are not owners and are removed when the deletion starts; a Shell's binding still blocks its deletion.
-`comma-release` no longer publishes an external catalog. The `compute_runtime_release` table keeps its stored row; no code reads or writes it.
+`tilde-release` no longer publishes an external catalog. The `compute_runtime_release` table keeps its stored row; no code reads or writes it.
 
 Compute Runtime authentication, control, and migration reuse the authorized exact
 Runtime Instance target. They do not add a remote Host proxy or a second Workload
@@ -1812,7 +1815,7 @@ Do not infer a new entity or a Compute relationship from these historical method
 The existing Connector credential owns initial-registration expiry and its committed registration timestamp.
 These fields add no identity or supervisor. [DeviceInstall](../../systems/apps/salix_env/lib/salix_env/device_install.ex) asks for local consent before first contact.
 [ConnectorTokens](../../systems/apps/salix_env/lib/salix_env/connector_tokens.ex) retains revocation and registration admission.
-Comma and BFT share platform/artifact selection through [ConnectorInstall](../../systems/apps/salix_store/lib/salix_store/connector_install.ex).
+Tilde and BFT share platform/artifact selection through [ConnectorInstall](../../systems/apps/salix_store/lib/salix_store/connector_install.ex).
 BFT retains Runner supervision, multiple Group configuration, and its directories.
 Cloud installation links issue the same Connector credential from the current Group Compute device and connector IDs.
 They do not grant tenant API keys or create another device identity. Non-runtime Go bootstrap preserves the original HOME.
@@ -1916,7 +1919,7 @@ Local tests do not prove cloud-provider progress.
 
 Retiring. By owner decision (2026-10), platform-managed execution is a per-Task [sandbox](#coding-sandboxes): the Cloudflare Cloud VM, one long-lived VM per Group with an archived disk, is retired in a later release, and nothing new is built on it. The Group VM on an Agent VMM Host stays as a VMM Station. This entry is the contract until that release ([execution environments](../compute-devices.md#execution-environments)).
 
-The Cloudflare Container runs the Comma station, the same station a person's machine runs.
+The Cloudflare Container runs the Tilde station, the same station a person's machine runs.
 It connects out to `/v1/connect` with its Workload's connect credential
 ([WorkloadCredential](../../systems/apps/salix_store/lib/salix_store/compute/workload_credential.ex)),
 which names the Workload and its generation and ends with that generation; a reset advances it.
@@ -1941,7 +1944,7 @@ A wake writes a manifest of the archive's signed part URLs to R2 and starts the 
 The image unpacks the archive onto the empty disk, then starts the station.
 The station therefore says hello with its own key, place, Sessions, and Task progress. A Container that cannot restore exits and starts no station.
 Cloudflare links `/home/sprite` to `/workspace/.salix/sprite-home` to retain migrated entry paths.
-The station's databases live under `/workspace/.comma/station`, so the archive carries its chats.
+The station's databases live under `/workspace/.tilde/station`, so the archive carries its chats.
 Central Salix Sessions, queues, and account credentials are product facts. Cloudflare disk copies are disposable under the Cloud VM data policy.
 Targets share the Group VM trust domain. They are not separate hostile-code sandboxes.
 
@@ -1952,6 +1955,14 @@ The station parks for an archive only while no request, process or chat is busy.
 Idle suspension retains the station's chats. Dispatch wakes the same VM.
 See [local setup](../development.md#cloud-vm-stations).
 
+### Local development runs
+
+A local development run records one desktop Agent invocation in one Git worktree. Its id belongs to the desktop installation. Git owns the worktree and branch. Electron Main owns the invocation, its last output, and the starting commit used for review. The Tasks page shows these records in its local development view. The existing server Task requires a remote Conversation and cannot represent a local invocation with this ownership.
+
+Main keeps the latest 40 run records locally. Each record can retain the task prompt and the last 8,000 characters of Agent output. After a restart, a previously running record has unknown process state. Opening a record reads its worktree and never restarts the Agent. A new run creates a separate worktree. Aged-out records leave their Git worktrees and branches on disk.
+
+Implementation: [Main owner](../../clients/apps/electron/src/main/modules/local-development.ts) and [Tasks view](../../clients/packages/app/src/components/tasks/LocalDevelopmentWorkspace.tsx).
+
 ### Coding sandboxes
 
 A sandbox Task runs on an L4ES sandbox of its own (`runs_on {kind: sandbox}`). With a GitHub repository (`repo`) it is a coding Task, with that repository checked out; without one it is a plain sandbox Task: the same sandbox, lifecycle, limit and metering, with no GitHub grant, git identity, checkout, save, diff or pull request.
@@ -1959,7 +1970,7 @@ This adds no entity: the session is a Task, its sandbox is a Compute Workload, a
 
 - Reuse: the Task keeps the conversation, Messages, status and owner, and the station protocol delegates it (`task.invite`, `task.put`, `task.post`).
   Group Stations serve reusable execution locations. A repository Task uses an isolated machine and a GitHub grant under its Task owner.
-  The grant is L4ES configuration on the sandbox, not a Comma or Salix entity. L4ES's proxy holds the Group's token, and the sandbox does not.
+  The grant is L4ES configuration on the sandbox, not a Tilde or Salix entity. L4ES's proxy holds the Group's token, and the sandbox does not.
   The Task's active Router participant can replace this ACL through `internal.task.update {conversation_id, github}`, or remove it with `github: false`.
   L4ES owns the saved ACL. Salix omits the initial grant when starting an existing sandbox, so stop/start preserves ACL changes.
   A deleted sandbox receives the initial Task grant when rebuilt. Repository `write` includes read access across branches. `push_refs` restricts writes only.
@@ -1982,19 +1993,19 @@ This adds no entity: the session is a Task, its sandbox is a Compute Workload, a
   It also holds `facts`: the token use, the branch's change totals and its pull request, as the sandbox and GitHub answered them last. They are values, not records: the sandbox and GitHub stay the authorities.
   The owner reads them when the Session ends a turn, and the coding endpoints keep what a read of the whole branch finds. Each part keeps the read that started last.
   The Task's run carries them (`facts`), so its panel shows them before its own reads of the sandbox answer.
-  The L4ES sandbox is semi-persistent: runs reuse it and its data disk, which is disposable L4ES state, not a Comma or Salix entity.
+  The L4ES sandbox is semi-persistent: runs reuse it and its data disk, which is disposable L4ES state, not a Tilde or Salix entity.
 - Limit: a Workspace's most live (`starting`, `ready`) sandboxes is a value, not an entity: the tenant config `coding_sandboxes` (`max_sandboxes`, 1-100), else the deployment default `SALIX_L4ES_MAX_SANDBOXES`.
-  Only a Comma admin sets it, through an audited Admin command. Placement and the L4ES workspace assertion read the same value ([SalixWeb.L4ES](../../systems/apps/salix_web/lib/salix_web/l4es.ex)).
+  Only a Tilde admin sets it, through an audited Admin command. Placement and the L4ES workspace assertion read the same value ([SalixWeb.L4ES](../../systems/apps/salix_web/lib/salix_web/l4es.ex)).
 - Owner and lifecycle: [SalixWeb.CodingSandboxes](../../systems/apps/salix_web/lib/salix_web/coding_sandboxes.ex) creates, invites, saves, stops and replaces sandboxes, as [compute and devices](../compute-devices.md#coding-sandboxes) says.
   A Task's status change reaches it through `SalixIM.Ports.TaskStations.task_status/3`. A placement reserves it through `sandbox/1`.
   Replacement waits for confirmation that the previous sandbox stopped. Unknown invite and stop results cannot start a second execution carrier.
   The selected account restricts profile access. Missing owner facts fail closed rather than expose every tenant account.
-- L4ES identity: L4ES admits Salix with workspace assertions that the Comma OAuth IdP key signs ([CommaWeb.Coding.L4ESAssertions](../../systems/apps/comma_web/lib/comma_web/coding/l4es_assertions.ex)). Members sign in to L4ES with Comma.
-  The L4ES workspace is `comma:<group id>`. It is L4ES's own record, not a Comma or Salix entity.
-  Its members are L4ES's records too. Before each sandbox create, Salix sets them to the Workspace's active non-viewer members ([CommaWeb.Coding.Members](../../systems/apps/comma_web/lib/comma_web/coding/members.ex)), by Comma user id. Comma's `WorkspaceMembership` is the authority for its Comma users there: the sync removes the others. Members that L4ES's own members add by login, such as GitHub users, stay. L4ES never asks Comma.
-  Salix adds the release's sandbox image to it as an L4ES custom image (`comma-<sha prefix>`), also L4ES's record, named by the release's image manifest.
-- Product surface: [CommaWeb.Coding.Endpoints](../../systems/apps/comma_web/lib/comma_web/coding/endpoints.ex) starts sessions and reads their state, changes, pull request and terminal link. Clients call them through `coding.*` ([core](../../clients/packages/core/src/coding.ts)).
-  The session branch's pull request is GitHub's record, not a Comma or Salix entity: Comma reads it, edits it, marks it ready and merges it with the Group's GitHub account ([SalixWeb.GitHub](../../systems/apps/salix_web/lib/salix_web/github.ex)), and opens it there once the sandbox is gone. A Task made with `repo.pull_request` has that pull request's head as its session branch, so it is found as the branch's own. Where no open pull request has the session branch as its head, one of another head whose head is the branch's last commit is the session's, open or merged (a Task that continues a pull request): the station, after pushing, and Salix answer it, and Comma opens no second one.
+- L4ES identity: L4ES admits Salix with workspace assertions that the Tilde OAuth IdP key signs ([TildeWeb.Coding.L4ESAssertions](../../systems/apps/tilde_web/lib/tilde_web/coding/l4es_assertions.ex)). Members sign in to L4ES with Tilde.
+  The L4ES workspace is `tilde:<group id>`. It is L4ES's own record, not a Tilde or Salix entity.
+  Its members are L4ES's records too. Before each sandbox create, Salix sets them to the Workspace's active non-viewer members ([TildeWeb.Coding.Members](../../systems/apps/tilde_web/lib/tilde_web/coding/members.ex)), by Tilde user id. Tilde's `WorkspaceMembership` is the authority for its Tilde users there: the sync removes the others. Members that L4ES's own members add by login, such as GitHub users, stay. L4ES never asks Tilde.
+  Salix adds the release's sandbox image to it as an L4ES custom image (`tilde-<sha prefix>`), also L4ES's record, named by the release's image manifest.
+- Product surface: [TildeWeb.Coding.Endpoints](../../systems/apps/tilde_web/lib/tilde_web/coding/endpoints.ex) starts sessions and reads their state, changes, pull request and terminal link. Clients call them through `coding.*` ([core](../../clients/packages/core/src/coding.ts)).
+  The session branch's pull request is GitHub's record, not a Tilde or Salix entity: Tilde reads it, edits it, marks it ready and merges it with the Group's GitHub account ([SalixWeb.GitHub](../../systems/apps/salix_web/lib/salix_web/github.ex)), and opens it there once the sandbox is gone. A Task made with `repo.pull_request` has that pull request's head as its session branch, so it is found as the branch's own. Where no open pull request has the session branch as its head, one of another head whose head is the branch's last commit is the session's, open or merged (a Task that continues a pull request): the station, after pushing, and Salix answer it, and Tilde opens no second one.
 - Station: [tasks/coding.ts](../../systems/station/src/tasks/coding.ts) keeps the checkout, pushes after turns, and answers `task.diff`, `task.save` and `task.pull_request`.
 
 ## 8. Billing and entitlements
@@ -2024,16 +2035,16 @@ Owners and entry points:
 
 Self-hosted Workspace convergence reuses Credit Grant and the existing
 `unlimited_metered` entitlement policy. It issues one idempotent grant per Workspace
-through [WorkspaceConvergence](../../systems/apps/comma_core/lib/comma/workers/workspace_convergence.ex).
+through [WorkspaceConvergence](../../systems/apps/tilde_core/lib/tilde/workers/workspace_convergence.ex).
 BillingCore remains the grant and admission authority. No separate self-hosted billing identity is introduced.
 
-Hosted Comma registration reuses User eligibility and Credit Grant. New self-service
+Hosted Tilde registration reuses User eligibility and Credit Grant. New self-service
 Eligible Users receive 20,000,000 credits without expiry in their earliest non-deleted
 owned Workspace, only on their registration UTC day. Historical and admin-created
 Users are ineligible. Recognized aliases and configured excluded email domains do not
 receive the gift. These checks do not change login identity. BFT and self-hosted
-Workspaces receive no registration gift. [SignupCredits](../../systems/apps/comma_core/lib/comma/billing/signup_credits.ex)
-locks the Comma User and issues a fixed per-User Grant through BillingCore's own
+Workspaces receive no registration gift. [SignupCredits](../../systems/apps/tilde_core/lib/tilde/billing/signup_credits.ex)
+locks the Tilde User and issues a fixed per-User Grant through BillingCore's own
 Repo. A shared BillingCore transaction lock enforces the configured daily USD cap,
 which defaults to 2,000. The transaction samples the UTC day after acquiring the lock
 and counts issued original credits by Grant insertion time. Spending or revocation
@@ -2043,11 +2054,11 @@ Workspace convergence delivers the gift before readiness; post-rollout release
 convergence closes the old-worker window with bounded User pages and the same helper.
 There is no Redeem Code, Purchase, or additional claim entity.
 
-Comma's free Router list is a Fee Control policy value, not a package, grant, or new model identity.
-[Comma.Billing.RouterModels](../../systems/apps/comma_core/lib/comma/billing/router_models.ex) owns the global provider/SKU list in `comma_billing_policy`.
+Tilde's free Router list is a Fee Control policy value, not a package, grant, or new model identity.
+[Tilde.Billing.RouterModels](../../systems/apps/tilde_core/lib/tilde/billing/router_models.ex) owns the global provider/SKU list in `tilde_billing_policy`.
 Admin updates the bounded singleton through the existing audit authority. Its revision prevents concurrent edits from overwriting each other.
 The Workspace Router relation determines eligibility. Each main-model Meter Event retains its admitted exemption until settlement.
-See [free Router billing](../billing-models.md#free-comma-router-models).
+See [free Router billing](../billing-models.md#free-tilde-router-models).
 
 ## 9. BFT product concepts and representations
 
@@ -2097,8 +2108,8 @@ See [Browser sidebar](../../clients/apps/electron/src/main/modules/browser-sideb
 and [Meeting recorder](../../clients/packages/core/src/meeting/recorder.ts) (the client core decides; Main's
 [meeting parts](../../clients/apps/electron/src/main/modules/meeting-recorder/index.ts) capture and keep files).
 
-Historical Comma.Data.Session describes migration and archive data.
-Serving login authority is [Comma.Accounts.AuthSession](../../systems/apps/comma_core/lib/comma/accounts/auth_session.ex).
+Historical Tilde.Data.Session describes migration and archive data.
+Serving login authority is [Tilde.Accounts.AuthSession](../../systems/apps/tilde_core/lib/tilde/accounts/auth_session.ex).
 Do not infer current authentication ownership from the old schema name.
 
 Actors, stores, RPC, CAS, outboxes, projections, and generation fences are implementation mechanisms.
@@ -2134,8 +2145,8 @@ See [the binding contract](../compute-devices.md#managed-runtime-credential-bind
 
 ### SSH login and terminal projection
 
-SSH keys reuse Login Identity under `Comma.Accounts`. The canonical key and its
-account binding remain in `comma_user_identities`. Revocation reuses `disabled_at`.
+SSH keys reuse Login Identity under `Tilde.Accounts`. The canonical key and its
+account binding remain in `tilde_user_identities`. Revocation reuses `disabled_at`.
 One account can have multiple SSH identities. A key has one account owner and
 cannot transfer or silently enroll after revocation. SSH connections create
 ordinary Auth Sessions with a reference to that identity. Google identity
@@ -2143,19 +2154,19 @@ cardinality remains unchanged. See [SSH account access](../identity-security.md#
 
 The terminal model, authentication handoff, and chat subscriber are ephemeral
 connection projections. They own no account or execution lifecycle. The terminal
-uses the existing shared Router Conversation through Comma's authorization layer.
+uses the existing shared Router Conversation through Tilde's authorization layer.
 It never creates a second Router Session or persists participant aggregates.
 
 The persisted SSH host key is endpoint configuration, not a User, Login Identity,
-or compute Device. Its owner is the Comma SSH listener. A shared database record
+or compute Device. Its owner is the Tilde SSH listener. A shared database record
 preserves the endpoint identity across process and replica replacement. Its
 lifecycle is first-use creation, continued reuse, and explicit operator rotation.
 The private material is separate from OAuth signing keys because SSH clients
 pin a different protocol identity with an independent trust lifecycle.
 
-Implementation: [Login Identity](../../systems/apps/comma_core/lib/comma/accounts/ssh_identities.ex),
-[endpoint key](../../systems/apps/comma_core/lib/comma/ssh_host_key.ex),
-[terminal chat](../../systems/apps/comma_ssh/lib/comma_ssh/chat.ex).
+Implementation: [Login Identity](../../systems/apps/tilde_core/lib/tilde/accounts/ssh_identities.ex),
+[endpoint key](../../systems/apps/tilde_core/lib/tilde/ssh_host_key.ex),
+[terminal chat](../../systems/apps/tilde_ssh/lib/tilde_ssh/chat.ex).
 
 ### Outbound SSH Session
 
@@ -2263,7 +2274,7 @@ Facts:
 
 - Identity: `(group_id, name)`. Saving an existing name replaces its value and
   metadata and keeps `created_at`.
-- Scope and owner: the existing Group. In Comma this is the Workspace's
+- Scope and owner: the existing Group. In Tilde this is the Workspace's
   default Group, so every Agent of the Workspace can use the secret.
   [DeviceSecrets](../../systems/apps/salix_agent/lib/salix_agent/device_secrets.ex)
   owns one JSON record per Group at `ctl/device_secrets/groups/<group_id>.json`,
@@ -2279,7 +2290,7 @@ Facts:
 - Lifecycle: the Agent creates, replaces and deletes secrets with
   `device.secret_save`, `device.secret_list` and `device.secret_delete`.
   Workspace owners list and delete them with `GET` and
-  `DELETE /v1/comma/workspaces/:workspace_id/device-secrets[/:name]`. No API
+  `DELETE /v1/tilde/workspaces/:workspace_id/device-secrets[/:name]`. No API
   returns a value. Group deletion removes the record before it removes the
   Group record. There is no Workspace export.
 - Relationships: `device.miio_request` takes `token_ref`, the name of a
@@ -2299,13 +2310,13 @@ Implementation: [store](../../systems/apps/salix_agent/lib/salix_agent/device_se
 [tools](../../systems/apps/salix_agent/lib/salix_agent/tools/device_secrets.ex),
 [miIO tool](../../systems/apps/salix_agent/lib/salix_agent/tools/miio.ex),
 [ONVIF auth](../../systems/apps/salix_agent/lib/salix_agent/onvif_ws_security.ex),
-[Comma routes](../../systems/apps/comma_web/lib/comma_web/router.ex).
+[Tilde routes](../../systems/apps/tilde_web/lib/tilde_web/router.ex).
 
 ### Device Setup Offer
 
-When the Comma Android app opens, it scans BLE briefly for unprovisioned Comma
+When the Tilde Android app opens, it scans BLE briefly for unprovisioned Tilde
 devices (the T-Circle-S3 advertises its model, state and a 4-hex short id) and
-reports them with `POST /v1/comma/workspaces/:workspace_id/nearby-devices`.
+reports them with `POST /v1/tilde/workspaces/:workspace_id/nearby-devices`.
 A new device gets an offer: a Router Message in Home with fixed template text
 and a `device_setup_offer` content block, which the reporting phone renders
 as a Connect button into Add device.
@@ -2320,8 +2331,8 @@ a Task.
 - Identity: `offer_id` (`dso_…`). Offers in `open`, `started` or `dismissed`
   suppress new offers for the same Workspace and short id for 30 minutes,
   under a transaction lock. `done` and `expired` offers do not suppress new offers.
-- Scope and owner: [DeviceSetupOffers](../../systems/apps/comma_web/lib/comma_web/device_setup_offers.ex)
-  owns `comma_device_setup_offers` rows in one Workspace and its Group.
+- Scope and owner: [DeviceSetupOffers](../../systems/apps/tilde_web/lib/tilde_web/device_setup_offers.ex)
+  owns `tilde_device_setup_offers` rows in one Workspace and its Group.
   Reporting and resolving need the same admission as minting a connector
   token: a full session of the Workspace owner.
 - Lifecycle: `open`, then `started` (setup began on the phone; another 30
@@ -2352,56 +2363,56 @@ a Task.
   app opening without a model call. The Router Message notifies like other
   Router replies.
 
-Implementation: [offers](../../systems/apps/comma_web/lib/comma_web/device_setup_offers.ex),
+Implementation: [offers](../../systems/apps/tilde_web/lib/tilde_web/device_setup_offers.ex),
 [Home product events](../../systems/apps/salix_im/lib/salix_im/conversation_server.ex),
 [connect observer](../../systems/apps/salix_env/lib/salix_env/registry.ex).
 
 ### Linear agent installation
 
-[Comma.LinearInstallations](../../systems/apps/comma_core/lib/comma/linear_installations.ex) owns a Linear Installation: one Linear organization that installed Comma as an agent, held by the Workspace that installed it.
+[Tilde.LinearInstallations](../../systems/apps/tilde_core/lib/tilde/linear_installations.ex) owns a Linear Installation: one Linear organization that installed Tilde as an agent, held by the Workspace that installed it.
 It is a product authorization relationship like the iMessage and Telegram bindings, not a Conversation, IM Connect, or Agent.
 Reuse is insufficient because no existing concept holds an `actor=app` OAuth installation with its organization identity and app user id.
 The holding Workspace's owner creates it and removes it for everyone. A Linear `OAuthApp revoked` webhook retires it; retired installations accept no sessions and post no activities, and the next connect installs again.
 The access token is a Salix OAuth connection referenced by `connection_id`; the installation adds no credential identity.
-The deployment's Linear OAuth application is configured under `:comma_web, :linear_agent`; installation uses `actor=app` with scopes `read write app:assignable app:mentionable`.
+The deployment's Linear OAuth application is configured under `:tilde_web, :linear_agent`; installation uses `actor=app` with scopes `read write app:assignable app:mentionable`.
 
-A Linear Member links one Linear user of that organization to one Workspace (`comma_linear_members`, same owner module).
+A Linear Member links one Linear user of that organization to one Workspace (`tilde_linear_members`, same owner module).
 It is a product identity link, not a Workspace member or an Agent: it records which Linear user the Workspace's owner is and the completion policy. It names no Worker: a Task for a delegated issue runs where and on what the Workspace's defaults say. The stored `worker_agent_id` is ignored and answered as null for desktop apps already shipped.
 Reuse is insufficient because Workspaces have one owner and no concept names a user of an external organization.
 Its identity is the pair (installation, Linear user id); a Workspace holds at most one link, and the latest authorization wins on both sides.
-A person creates it from their Workspace: they authorize as themselves (`actor=user`, scope `read`), which tells Comma their Linear user and organization; the person's token is revoked as soon as it is read. When the organization has no active installation, the callback continues in the same window to the `actor=app` installation, which the person's Workspace then holds; an installation that landed meanwhile is joined instead, and its holder stays. The install step refuses an organization other than the linked one; it revokes that token only when no Workspace holds that organization.
+A person creates it from their Workspace: they authorize as themselves (`actor=user`, scope `read`), which tells Tilde their Linear user and organization; the person's token is revoked as soon as it is read. When the organization has no active installation, the callback continues in the same window to the `actor=app` installation, which the person's Workspace then holds; an installation that landed meanwhile is joined instead, and its holder stays. The install step refuses an organization other than the linked one; it revokes that token only when no Workspace holds that organization.
 An `OAuthApp revoked` webhook retires the installation only after its own token fails a check, since a person revoking their own authorization reports the same event.
 The owner removes the link; removing the installation removes every link. A link that disappears leaves its Tasks in their Workspace.
-A Workspace that holds one organization's installation while linked to another sees and manages only the linked one; the held installation stays until that organization removes Comma.
+A Workspace that holds one organization's installation while linked to another sees and manages only the linked one; the held installation stays until that organization removes Tilde.
 
-`POST /v1/comma/integrations/linear/webhook` verifies `Linear-Signature` (HMAC-SHA256 over the raw body with the application's webhook secret) and a five-minute `webhookTimestamp` window, then answers inside Linear's five-second budget. Task creation runs after the answer.
+`POST /v1/tilde/integrations/linear/webhook` verifies `Linear-Signature` (HMAC-SHA256 over the raw body with the application's webhook secret) and a five-minute `webhookTimestamp` window, then answers inside Linear's five-second budget. Task creation runs after the answer.
 
-A Linear AgentSession maps to one `user_chat` Conversation with the Router in the Workspace of the member whose Linear user created it (`agentSession.creatorId`). [CommaWeb.LinearAgentSession](../../systems/apps/comma_web/lib/comma_web/linear_agent_session.ex) creates it with the Workspace owner and the Router as Participants, owned by the owner, and appends the issue as a `provider_user` Message the Router answers; the Router's Messages there become `response` activities, so a question, a triage or a summary needs no Worker; the Router's own model calls are billed like any chat message.
-The Workspace owner opens that chat in Comma by the session's link and writes in it like the Workspace chat: [Comma.Conversations](../../systems/apps/comma_core/lib/comma/conversations.ex) reads and accepts Messages for a `user_chat` whose `owner_user_id` is the Workspace owner and whose `source_refs` carry `linear`, beside Tasks and the Workspace chat. Linear sees whole exchanges: a Router Message answers the latest human Message before it, and only an answer to a Linear prompt becomes a `response`; an exchange the owner started in Comma stays in Comma.
-The `comma_linear_agent_sessions` row is the creation receipt and an inbound route index from the session to that chat and its Workspace, like the Telegram topic projection. A redelivered `created` webhook finds the same chat. It adds no Conversation, Session, or lifecycle authority.
+A Linear AgentSession maps to one `user_chat` Conversation with the Router in the Workspace of the member whose Linear user created it (`agentSession.creatorId`). [TildeWeb.LinearAgentSession](../../systems/apps/tilde_web/lib/tilde_web/linear_agent_session.ex) creates it with the Workspace owner and the Router as Participants, owned by the owner, and appends the issue as a `provider_user` Message the Router answers; the Router's Messages there become `response` activities, so a question, a triage or a summary needs no Worker; the Router's own model calls are billed like any chat message.
+The Workspace owner opens that chat in Tilde by the session's link and writes in it like the Workspace chat: [Tilde.Conversations](../../systems/apps/tilde_core/lib/tilde/conversations.ex) reads and accepts Messages for a `user_chat` whose `owner_user_id` is the Workspace owner and whose `source_refs` carry `linear`, beside Tasks and the Workspace chat. Linear sees whole exchanges: a Router Message answers the latest human Message before it, and only an answer to a Linear prompt becomes a `response`; an exchange the owner started in Tilde stays in Tilde.
+The `tilde_linear_agent_sessions` row is the creation receipt and an inbound route index from the session to that chat and its Workspace, like the Telegram topic projection. A redelivered `created` webhook finds the same chat. It adds no Conversation, Session, or lifecycle authority.
 A creator without a link gets one `error` activity that says how to connect; nothing starts.
 Follow-up prompts append `provider_user` Messages to the chat whose `source_message_id` is the Linear activity id.
 
 When the Router creates a Task while answering that chat, the Task carries the chat as `parent_conversation_id` and inherits its owner. At creation, `TaskConversationInput` asks the product (`origin_provider_participants_adapter`) for the Participants such a Task keeps: the session's `linear` Participant. The session row records the Task (`task_conversation_id`): one at a time, a Task created while the bound one still runs gets no Participant, and one created after it reached review or ended takes the binding over; the Task that lost the binding posts nothing more. Once the Task is seen to exist, the issue moves to its team's first `started` state unless it is already started, completed or canceled, and the session gets the Task link, labelled with the Task's title so the links of successive Tasks read apart; a Task that never comes to exist loses the binding again.
 The `stop` signal appends the request to the chat, then ends the bound Task as the owner of its Workspace through the existing manual status transition (`cancelled`, a soft stop) and answers once; without a Task it answers that nothing is running. The cancelled status then posts no error. A redelivered stop answers nothing; a stop after the Task ended says so and changes nothing.
-An `Issue` webhook ends the same way the Task still working (`active` or `escalated`) for that issue when the issue moves to a `completed` or `canceled` state, is deleted, or is taken away from Comma's app user (its `delegateId`, or `assigneeId`, leaves the app user): the reason lands in the Task as a Linear Message, the Task ends as cancelled by the owner, and the session hears that Comma stopped, except for a deleted issue, whose session is gone. A Task in review keeps its answer; any other issue change is ignored, including edits to an issue that was already closed. The sessions of an issue are found by (installation, issue id).
+An `Issue` webhook ends the same way the Task still working (`active` or `escalated`) for that issue when the issue moves to a `completed` or `canceled` state, is deleted, or is taken away from Tilde's app user (its `delegateId`, or `assigneeId`, leaves the app user): the reason lands in the Task as a Linear Message, the Task ends as cancelled by the owner, and the session hears that Tilde stopped, except for a deleted issue, whose session is gone. A Task in review keeps its answer; any other issue change is ignored, including edits to an issue that was already closed. The sessions of an issue are found by (installation, issue id).
 
 Outbound mirroring uses one `linear` provider Participant with role `linear_agent_session` on the chat and on the Task. Its payload carries the installation id, the session id and the surface (`chat` or `task`).
 In the Task, Worker Messages become `thought` activities. A `ready_for_review` or `completed` status becomes one `response` whose body is the latest Worker text; a repeated status with the same body posts nothing. `failed` and `cancelled` become `error`.
-A Message naming a GitHub pull request adds that link to the session beside the Comma links.
+A Message naming a GitHub pull request adds that link to the session beside the Tilde links.
 Issue state moves are best effort and never gate the Task: a review or completion applies the member's policy (`unchanged`, the team's In Review state, or its first `completed` state) unless the issue is already completed or canceled.
 Conversations own their lifecycle. Linear session state follows the posted activities and never changes them.
 
 ### Telegram Task topic projection
 
-[TelegramTaskTopics](../../systems/apps/salix_im/lib/salix_im/telegram_task_topics.ex) maps a Comma-managed private chat topic to an existing Task Conversation.
+[TelegramTaskTopics](../../systems/apps/salix_im/lib/salix_im/telegram_task_topics.ex) maps a Tilde-managed private chat topic to an existing Task Conversation.
 The connection and Task own the creation reservation. A topic address provides an indexed inbound route.
 The existing Telegram Participant owns outbound delivery. These records add no Task, Session, or lifecycle authority.
 An address never moves between Tasks. Disconnect retires transport access, without deleting the Task or its messages.
 Topic creation uncertainty requires operator recovery. Topic closure does not cancel work.
 The inbound index uses the existing bot, chat, and topic address. It rejects a retired connection after reconnect or Workspace switch.
 
-### Comma proactive attention relationships
+### Tilde proactive attention relationships
 
 Proactive attention adds no lifecycle entity. Automatic messages are on by default, and the owner can turn them off in Routine settings.
 Home Conversation metadata owns that switch beside the budget. ConversationActor checks it in the same write that reserves an automatic message.
@@ -2418,7 +2429,7 @@ A source recorded for the first time is a baseline and interrupts nobody. Only i
 With waiting items and an open budget, the consumer screens at most 24 items and 2.4 KB of Home history without a Router turn.
 Before the screening, the consumer groups the items into matters without a provider read or model call: items that name the same GitHub pull request, issue or Actions run, Linear issue, Notion page, Drive file, Slack thread or email address are one matter. A key that more than six items share joins nothing. The screening reads each matter through its newest item, with up to four others as `related`, and settles, retries or hands over every item of the matter together. Matters are run-local values, not entities.
 It returns the most urgent item, what happens if the owner does nothing (`cost`, `due` time and whether it is `reversible`), its urgency (critical, high, ask, normal or low) and a plain-text message. Importance does not depend on whether the item is work or personal. Mail and notices addressed to the owner are about the owner unless the evidence shows otherwise. The server sets a floor under critical, high, normal and low: a cost due within 48 hours, or a cost that cannot be undone and is due within seven days, is critical; any other cost is at least high. `ask` and `unclear` keep their level. `ask` marks a matter that waits on an unnamed person whom the owner plausibly is; the Router asks the owner instead of reminding them.
-The screening also reads the owner's latest Home matters, at most 20 changed within 60 days, as the notebook shows them: subject, state, level, the Router's decision and reason, cost and due time. It may answer that the item `continues` one of them, a later step of or new evidence about the same matter in another thread; the handoff carries that matter's subject, level and decision to the Router, and the notebook shows the two together. The screening also reads the owner's Router memory file `/memory/semantic/user.md`, the portrait first. The portrait adds no entity: it is a section of that file between `<!-- comma:portrait -->` markers, at most 1,536 bytes, one line per entry: a name or account of the owner, a duty, ongoing work, a place, a preference or an exclusion, each with the date it was last confirmed. The Router corrects it with its memory tools. Only a Workspace whose owner is its only member gets a portrait.
+The screening also reads the owner's latest Home matters, at most 20 changed within 60 days, as the notebook shows them: subject, state, level, the Router's decision and reason, cost and due time. It may answer that the item `continues` one of them, a later step of or new evidence about the same matter in another thread; the handoff carries that matter's subject, level and decision to the Router, and the notebook shows the two together. The screening also reads the owner's Router memory file `/memory/semantic/user.md`, the portrait first. The portrait adds no entity: it is a section of that file between `<!-- tilde:portrait -->` markers, at most 1,536 bytes, one line per entry: a name or account of the owner, a duty, ongoing work, a place, a preference or an exclusion, each with the date it was last confirmed. The Router corrects it with its memory tools. Only a Workspace whose owner is its only member gets a portrait.
 A portrait line can end with `watch:` targets that the input names: Slack channels (at most eight) and GitHub repositories (at most three); an exclusion's targets are never read. In the first collection of each hour, the Slack member read adds the last day's bot posts and requests in those channels, at most five threads each and ten in total, as `posted_where_your_work_is`, and the GitHub read adds each repository's failed Actions runs of the last day as `failed_in_your_repo`. The judgment gets each item's minutes since arrival; a login or verification code at most ten minutes old is critical, and the proactive skill sends it only to Home.
 A collection queues the day's portrait refresh. It reads the owner's own Slack messages of 30 days, at most 15 thread starts, at most 30 of the owner's own pool items from other sources (pull requests, assigned issues, edited pages), the Home history and the rest of the file, and asks the Router model once without tools. The server keeps an entry only with evidence from that input or as an unchanged earlier entry, and drops an entry not confirmed for 60 days unless it is an exclusion or a preference. It then rewrites only the portrait section through the Router's workspace operation, billed as storage. A failed refresh changes nothing. The notebook lists the portrait.
 The server validates the item ID and hands critical, high and ask items, with their urgency and assessment, to the canonical Router session as hidden Home input. Normal and low items stay in the daily briefing.
@@ -2438,10 +2449,10 @@ Background checks and due reminders cannot select personal IM delivery targets. 
 The Router uses ordinary reply tools. `proactive.act` with `track` updates source state without sending a message.
 Fixed system receipts, Task status cards, and direct Telegram Task topics retain their existing delivery contracts.
 Snooze, handled and other actions append hidden app events. Earlier reminders keep a stored `mail_reference` block. Clients render only their text.
-A proactive watch is a Background Loop with a Comma owner source binding, enrolled only when the owner asks Comma to follow one matter. Comma installs one bundled source-neutral program. Its `agent.notify` wakes become the owner's Home matter, not automatic, on the one proactive handoff path; the Router input keeps the Loop's origin and label. Salix lets a product that owns a Loop deliver its wakes through the authorization adapter's `deliver/4`; other Loops wake their Session directly.
+A proactive watch is a Background Loop with a Tilde owner source binding, enrolled only when the owner asks Tilde to follow one matter. Tilde installs one bundled source-neutral program. Its `agent.notify` wakes become the owner's Home matter, not automatic, on the one proactive handoff path; the Router input keeps the Loop's origin and label. Salix lets a product that owns a Loop deliver its wakes through the authorization adapter's `deliver/4`; other Loops wake their Session directly.
 Generic Loops remain Agent-authored. The binding pins a Workspace, user, connection, and consent revision. Slack, GitHub, Linear, and Notion watches pin the Group's active managed OAuth binding. The Loop may call only the pinned plugin MCP read and receives a bounded projection of it. A new watch that cannot start leaves no Loop; a replaced watch returns to its earlier recipe. Each Agent admits at most 16 product bindings. Loop pause/resume and durable events retain their existing owners.
 Collection deletes the default Home and Gmail Loops that earlier releases enrolled. It discards their pending events and reads those items from the sources.
-A Task may hold existing `source_refs.comma_mail` or `source_refs.proactive` correlation metadata. ConversationServer and ConversationActor own atomic association writes.
+A Task may hold existing `source_refs.tilde_mail` or `source_refs.proactive` correlation metadata. ConversationServer and ConversationActor own atomic association writes.
 This metadata grants no source authority. Every provider read independently checks current consent.
 ConversationSearch projects the account/thread for positive discovery only. Routine reads canonical Task status and never creates a Task from lookup absence.
 Home Conversation metadata owns bounded source interaction values, keyed by account/source reference. These are not new entities.
@@ -2457,7 +2468,7 @@ Existing mail_interactions keys and durable values remain in place. Personal App
 The value holds current message, owner, generation, handled state, one Schedule, optional Task, and an exact pending command. An automatic handoff adds its assessment and the earlier matter it continues.
 ConversationServer and ConversationActor serialize actions. They reserve, perform idempotent effects, append a Message or app event, and finalize.
 A failed operation remains pending. The owner can resume it after reload. Due retries resume their saved result before stale-generation checks.
-The shared scheduler's `comma_mail` receiver owns timing and occurrence settlement. It preserves its Schedule until the due result commits.
+The shared scheduler's `tilde_mail` receiver owns timing and occurrence settlement. It preserves its Schedule until the due result commits.
 Handled and snooze changes fence older final Home appends. A latest canonical Task read stops ended work without cross-Actor atomicity claims.
 A resolved reply delivers once to the existing active Task through its Actor. It cannot reopen a terminal Task.
 Routine projects handled source state and canonical Task status. A distinct new message can start new attention after the old message was handled or its linked Task ended.
@@ -2466,14 +2477,14 @@ The due decision projects at most eight recent mail messages, 4 KB body text, an
 A watch Loop screens fresh evidence with the decision tool. Only confident, complete quiet decisions avoid the Router.
 Uncertain, invalid, or unavailable screening decisions wake the canonical Router for a fresh source read and a Home decision.
 A due reminder rechecks its source. A resolved matter or ended Task stops it. Every other recheck reaches the Router, including one that cannot decide. The due event itself never sends a user message; the Router sends the reminder the owner asked for unless it is resolved.
-Comma conversations are also a proactive source. An owned Task that becomes escalated or failed is handed to the owner's Router as a Home matter with key `["task", task_id]`.
-Salix calls the product's Task status observer when it publishes a Task status; the publication recovery row makes that call at least once per change. For an escalated or failed Task the observer queues one Oban job per status version; other statuses touch no Comma state. It never mutates the Task.
+Tilde conversations are also a proactive source. An owned Task that becomes escalated or failed is handed to the owner's Router as a Home matter with key `["task", task_id]`.
+Salix calls the product's Task status observer when it publishes a Task status; the publication recovery row makes that call at least once per change. For an escalated or failed Task the observer queues one Oban job per status version; other statuses touch no Tilde state. It never mutates the Task.
 The job re-reads the Task, requires the Workspace owner, and presents the matter as automatic with the observation `status:message_tail_seq`. One escalation hands over once, also after the owner answered. The switch and the handoff budget apply.
 The collection chain closes the matter when the Task left escalated or failed, which re-arms the next escalation even after the matter was handled, and when the owner wrote in the Task after it asked. It checks at most eight task matters from Home metadata and never lists Tasks.
-`proactive.state` lists the owner's bound personal chats as `personal_targets`: the exact Telegram or WeChat reply tool and arguments, never credentials. A WeChat target is ready only after the owner wrote once since binding. The Router sends a reminder it decided on to each ready target after its Home reply only while `app_active` is false; the server sends nothing through them. `app_active` is true when a signed-in desktop App reported use in the last ten minutes. The App reports use at most once a minute through `POST /v1/comma/auth/session/activity`, only while the computer had input in the last five minutes, its main window is open, and its system and Router message notifications are on and allowed by the OS. Then a Router reply in Home reaches the owner as a banner or in the open window. [Sessions](../../systems/apps/comma_core/lib/comma/accounts/sessions.ex) records it as `active_at` on the existing Auth Session; it adds no presence entity.  One `notify` spends one notification for every channel.
+`proactive.state` lists the owner's bound personal chats as `personal_targets`: the exact Telegram or WeChat reply tool and arguments, never credentials. A WeChat target is ready only after the owner wrote once since binding. The Router sends a reminder it decided on to each ready target after its Home reply only while `app_active` is false; the server sends nothing through them. `app_active` is true when a signed-in desktop App reported use in the last ten minutes. The App reports use at most once a minute through `POST /v1/tilde/auth/session/activity`, only while the computer had input in the last five minutes, its main window is open, and its system and Router message notifications are on and allowed by the OS. Then a Router reply in Home reaches the owner as a banner or in the open window. [Sessions](../../systems/apps/tilde_core/lib/tilde/accounts/sessions.ex) records it as `active_at` on the existing Auth Session; it adds no presence entity.  One `notify` spends one notification for every channel.
 A published scheduled Routine briefing is handed to the Workspace owner's Router as the automatic Home matter `["routine", "briefing"]`, observed at its generation, with its first items as evidence. The Router notifies only when an item needs the owner today.
 Draft actions create one Task through the durable creation receipt. Retries recover that Task. Source-only reminders create no Task.
-The proactive notebook is a projection, not an entity. It is one Markdown file, `/Comma/Notebook.md`, in the Router's VFS. The owner reads it in Drive's System Files, read-only, without a device.
+The proactive notebook is a projection, not an entity. It is one Markdown file, `/Tilde/Notebook.md`, in the Router's VFS. The owner reads it in Drive's System Files, read-only, without a device.
 The server renders it from the owner's Home values, watch Loops, pool source states and the latest judged pool items. No model writes it.
 It also lists the latest published Routine briefing, also while a run refreshes it or after a failed run, with what happened to each item since, and marks quiet pool items that the briefing includes. Routine publication queues a render.
 It groups matters by what needs the owner, what comes up later, what waits, what the Router did not interrupt them about with its reason, and what is done. Each Home value keeps the time it last changed for this order.
@@ -2481,19 +2492,19 @@ Matter changes, owner-scheduled due reminders, collections and proactive checks 
 A lost or edited file is replaced by the next render.
 Every member's Router turn can read the Router's VFS. The notebook holds private source titles, so it is written only while the owner is the Workspace's only member. Otherwise the render deletes it.
 `proactive.state` returns its VFS path when the file exists, so the Router can point to it.
-Implementation: [product controls](../../systems/apps/comma_web/lib/comma_web/proactive.ex),
-[proactive notebook](../../systems/apps/comma_web/lib/comma_web/proactive_notebook.ex),
-[proactive consumer](../../systems/apps/comma_web/lib/comma_web/proactive_check.ex),
-[attention judgment](../../systems/apps/comma_web/lib/comma_web/recommendation_renderer.ex),
-[member portrait](../../systems/apps/comma_web/lib/comma_web/member_portrait.ex),
-[matters](../../systems/apps/comma_web/lib/comma_web/proactive_matters.ex),
-[linked evidence](../../systems/apps/comma_web/lib/comma_web/proactive_evidence.ex),
-[bundled watch and consent](../../systems/apps/comma_web/lib/comma_web/proactive_watch.ex),
-[personal destinations](../../systems/apps/comma_web/lib/comma_web/proactive_delivery.ex),
-[Routine projection](../../systems/apps/comma_web/lib/comma_web/proactive_routine.ex),
-[mail Task projection](../../systems/apps/comma_web/lib/comma_web/recommendation_mail_tasks.ex),
+Implementation: [product controls](../../systems/apps/tilde_web/lib/tilde_web/proactive.ex),
+[proactive notebook](../../systems/apps/tilde_web/lib/tilde_web/proactive_notebook.ex),
+[proactive consumer](../../systems/apps/tilde_web/lib/tilde_web/proactive_check.ex),
+[attention judgment](../../systems/apps/tilde_web/lib/tilde_web/recommendation_renderer.ex),
+[member portrait](../../systems/apps/tilde_web/lib/tilde_web/member_portrait.ex),
+[matters](../../systems/apps/tilde_web/lib/tilde_web/proactive_matters.ex),
+[linked evidence](../../systems/apps/tilde_web/lib/tilde_web/proactive_evidence.ex),
+[bundled watch and consent](../../systems/apps/tilde_web/lib/tilde_web/proactive_watch.ex),
+[personal destinations](../../systems/apps/tilde_web/lib/tilde_web/proactive_delivery.ex),
+[Routine projection](../../systems/apps/tilde_web/lib/tilde_web/proactive_routine.ex),
+[mail Task projection](../../systems/apps/tilde_web/lib/tilde_web/recommendation_mail_tasks.ex),
 [Home owner value](../../systems/apps/salix_im/lib/salix_im/mail_interaction.ex),
-[Home API and receiver](../../systems/apps/comma_web/lib/comma_web/home_mail.ex).
+[Home API and receiver](../../systems/apps/tilde_web/lib/tilde_web/home_mail.ex).
 
 ### Member source items
 
@@ -2518,11 +2529,11 @@ When the Composio settings have webhook ingress, collection also creates one tri
 A trigger event only schedules a read of that one source, at least one minute after the source's previous read. The event data is neither stored nor shown.
 The provider trigger stays provider-owned. Removing the source deletes only the recorded ID.
 Items grant no source authority. Consent and bindings authorize every collection.
-Implementation: [item pool](../../systems/apps/comma_core/lib/comma/member_source_items.ex),
-[collection](../../systems/apps/comma_web/lib/comma_web/member_source_ingest.ex),
-[triggers](../../systems/apps/comma_web/lib/comma_web/member_source_triggers.ex),
+Implementation: [item pool](../../systems/apps/tilde_core/lib/tilde/member_source_items.ex),
+[collection](../../systems/apps/tilde_web/lib/tilde_web/member_source_ingest.ex),
+[triggers](../../systems/apps/tilde_web/lib/tilde_web/member_source_triggers.ex),
 [ingress](../../systems/apps/salix_web/lib/salix_web/composio_webhook.ex),
-[retention](../../systems/apps/comma_core/lib/comma/workers/member_source_item_retention.ex).
+[retention](../../systems/apps/tilde_core/lib/tilde/workers/member_source_item_retention.ex).
 
 ### Platform alert handling
 
@@ -2565,7 +2576,7 @@ financial failures must not appear as model connection failures.
 A tenant-funded call (tenant credentials or an account pool) whose provider reports an
 exhausted account (HTTP 402, `insufficient_quota`, `billing_error`, a too-low credit
 balance) uses the same path with reason `provider_quota_exhausted`. Its notice names the
-provider account instead of Comma credits, and chat raises a provider toast rather than the credit toast.
+provider account instead of Tilde credits, and chat raises a provider toast rather than the credit toast.
 A platform-funded call with the same provider report uses the path with reason `model_unavailable`.
 The member cannot fund the platform's provider account. The Participant issue asks them to choose
 another model or try again later, and the notice keeps the model failure text.

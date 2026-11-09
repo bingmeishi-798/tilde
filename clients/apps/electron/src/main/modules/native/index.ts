@@ -1,7 +1,7 @@
 import type {
   LocalComputeOverview,
   LocalComputeDisposalResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import type { ConnectorService } from "../../connector";
 import { applicationMenuProvider } from "../../application-menu-provider";
 import {
@@ -15,7 +15,7 @@ import {
 import type {
   ChatLeasedPickAttachmentsInput,
   ChatPickAttachmentsResult,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import {
   generatedNativeCapabilityManifest,
   generatedNativeEventManifest,
@@ -28,8 +28,8 @@ import {
   type ClipboardWriteImageResult,
   type ClipboardWriteTextInput,
   type ClipboardWriteTextResult,
-  type CommaResolvedTheme,
-  type CommaClientSettings,
+  type TildeResolvedTheme,
+  type TildeClientSettings,
   type NativeCommandContract,
   type NativeInfo,
   type NativePeerConnectInput,
@@ -53,8 +53,8 @@ import {
   type ConnectorScopeState,
   type ConnectorScopeTarget,
   type ConnectorSetScopeInput,
-} from "@comma/native-bridge";
-import { type SessionProductLease } from "@comma/session-contract";
+} from "@tilde/native-bridge";
+import { type SessionProductLease } from "@tilde/session-contract";
 import {
   registerGeneratedNativeMainBindings,
   type NativeSessionAdmissionGuard,
@@ -63,6 +63,8 @@ import type { ChatAttachmentIntakeOutcome, MainChat } from "../chat";
 import type { BrowserSidebarProvider } from "../browser-sidebar";
 import type { FilesProvider } from "../files/downloads";
 import type { SynchronicityProvider } from "../synchronicity";
+import type { LocalDevelopmentProvider } from "../local-development";
+import type { LocalVoiceProvider } from "../local-voice";
 import type { MacAppsProvider } from "../mac-apps";
 import type { LocalFilePickerProvider } from "../local-files/picker";
 import type { RecommendationMediaProvider } from "../recommendation-media";
@@ -88,13 +90,13 @@ export interface NativeInfoProvider {
 
 export interface AppPreferencesProvider {
   initializeClientSettings(
-    input: CommaClientSettings
+    input: TildeClientSettings
   ): Promise<AppPreferences> | AppPreferences;
   openNotificationSettings(input: void): Promise<{ opened: boolean }>;
   /** macOS: opens Login Items, where the user allows the sleep guard daemon. */
   openLoginItemsSettings(input: void): Promise<{ opened: boolean }>;
   /**
-   * Asks the OS to let Comma notify (macOS prompts while it has not asked the
+   * Asks the OS to let Tilde notify (macOS prompts while it has not asked the
    * user yet) and resolves with the status the answer leaves behind.
    */
   requestNotificationAuthorization(input: void): Promise<SystemNotificationsStatus>;
@@ -115,8 +117,8 @@ export interface ConnectorRuntimeProvider {
 
 export interface WindowAppearanceProvider {
   setResolvedTheme(
-    input: CommaResolvedTheme
-  ): Promise<CommaResolvedTheme> | CommaResolvedTheme;
+    input: TildeResolvedTheme
+  ): Promise<TildeResolvedTheme> | TildeResolvedTheme;
 }
 
 export interface NotchProvider {
@@ -175,23 +177,23 @@ export interface TransportStatusProvider {
 export interface ComputeNodeProvider {
   hostMaintenanceState(
     input: void
-  ): Promise<import("@comma/native-bridge").HostMaintenanceState>;
+  ): Promise<import("@tilde/native-bridge").HostMaintenanceState>;
   maintainHost(
-    input: import("@comma/native-bridge").HostMaintenanceInput
-  ): Promise<import("@comma/native-bridge").HostMaintenanceState>;
+    input: import("@tilde/native-bridge").HostMaintenanceInput
+  ): Promise<import("@tilde/native-bridge").HostMaintenanceState>;
   resumeHostMaintenance(input: {
     requestId: string;
-  }): Promise<import("@comma/native-bridge").HostMaintenanceState>;
+  }): Promise<import("@tilde/native-bridge").HostMaintenanceState>;
   resetLocalRecord(input: void): Promise<ComputeNodeState>;
   recoveryCandidates(input: {
     workspaceId: string;
     cursor?: string;
-  }): Promise<import("@comma/native-bridge").ComputeRecoveryCandidates>;
+  }): Promise<import("@tilde/native-bridge").ComputeRecoveryCandidates>;
   recover(input: { key: string; confirmationId: string }): Promise<ComputeNodeState>;
   localWorkloads(input: {
     key: string;
     cursor?: string;
-  }): Promise<import("@comma/native-bridge").LocalComputeWorkloads>;
+  }): Promise<import("@tilde/native-bridge").LocalComputeWorkloads>;
   localOverview(input: {
     cursor?: string;
     workspaceId?: string;
@@ -476,6 +478,8 @@ export function registerNativeBridgeHandlers({
   connectorRuntime,
   macApps,
   synchronicity,
+  localDevelopment,
+  localVoice,
   voiceCall = noVoiceCall,
   windowAppearance,
   windows,
@@ -513,6 +517,8 @@ export function registerNativeBridgeHandlers({
   connectorRuntime: ConnectorRuntimeProvider;
   macApps: MacAppsProvider;
   synchronicity: SynchronicityProvider;
+  localDevelopment: LocalDevelopmentProvider;
+  localVoice: LocalVoiceProvider;
   /** Absent: no call socket (no core), and the window's audio goes nowhere. */
   voiceCall?: VoiceCallProvider;
   windowAppearance: WindowAppearanceProvider;
@@ -549,6 +555,8 @@ export function registerNativeBridgeHandlers({
       connectorRuntime,
       macApps,
       synchronicity,
+      localDevelopment,
+      localVoice,
       voiceCall,
       windowAppearance,
       windows,

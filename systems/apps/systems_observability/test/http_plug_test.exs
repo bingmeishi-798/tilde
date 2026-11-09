@@ -15,7 +15,7 @@ defmodule SystemsObservability.HTTPPlugTest do
     def call(conn, _opts) do
       conn =
         SystemsObservability.HTTPPlug.call(conn,
-          endpoint: :comma_product_api,
+          endpoint: :tilde_product_api,
           route: "/health"
         )
 
@@ -38,7 +38,7 @@ defmodule SystemsObservability.HTTPPlugTest do
   setup do
     http_counter =
       Enum.find(SystemsObservability.Telemetry.metrics(), fn metric ->
-        metric.name == [:comma, :system, :http, :requests, :total]
+        metric.name == [:tilde, :system, :http, :requests, :total]
       end)
 
     start_supervised!(
@@ -56,7 +56,7 @@ defmodule SystemsObservability.HTTPPlugTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn event, measurements, metadata, _ ->
           SystemsRuntime.Proc.send(test, {event, measurements, metadata})
         end,
@@ -68,16 +68,16 @@ defmodule SystemsObservability.HTTPPlugTest do
     conn = conn(:get, "/health")
 
     conn =
-      SystemsObservability.HTTPPlug.call(conn, endpoint: :comma_product_api, route: "/health")
+      SystemsObservability.HTTPPlug.call(conn, endpoint: :tilde_product_api, route: "/health")
 
     conn = send_resp(conn, 200, "ok")
 
     assert conn.status == 200
     assert conn.resp_body == "ok"
 
-    assert_receive {[:comma_system, :http, :stop], %{duration: duration},
+    assert_receive {[:tilde_system, :http, :stop], %{duration: duration},
                     %{
-                      endpoint: :comma_product_api,
+                      endpoint: :tilde_product_api,
                       route: "/health",
                       method: "GET",
                       status: 200
@@ -93,7 +93,7 @@ defmodule SystemsObservability.HTTPPlugTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn _event, _measurements, metadata, _ ->
           SystemsRuntime.Proc.send(test, {:route, metadata.route})
         end,
@@ -143,10 +143,10 @@ defmodule SystemsObservability.HTTPPlugTest do
     scrape = TelemetryMetricsPrometheus.Core.scrape(@reporter)
 
     assert scrape =~
-             ~s(comma_system_http_requests_total{endpoint="comma_product_api",method="GET",route="/health",status_class="2xx"} 1)
+             ~s(tilde_system_http_requests_total{endpoint="tilde_product_api",method="GET",route="/health",status_class="2xx"} 1)
 
     assert scrape =~
-             ~s(comma_system_http_requests_total{endpoint="comma_product_api",method="GET",route="/health",status_class="5xx"} 1)
+             ~s(tilde_system_http_requests_total{endpoint="tilde_product_api",method="GET",route="/health",status_class="5xx"} 1)
   end
 
   test "invalid exception status falls back to one bounded 500 completion" do
@@ -156,7 +156,7 @@ defmodule SystemsObservability.HTTPPlugTest do
     :ok =
       SystemsRuntime.Telemetry.attach(
         handler,
-        [:comma_system, :http, :stop],
+        [:tilde_system, :http, :stop],
         fn event, measurements, metadata, _ ->
           SystemsRuntime.Proc.send(test, {event, measurements, metadata})
         end,
@@ -167,17 +167,17 @@ defmodule SystemsObservability.HTTPPlugTest do
 
     :get
     |> conn("/health")
-    |> SystemsObservability.HTTPPlug.call(endpoint: :comma_product_api, route: "/health")
+    |> SystemsObservability.HTTPPlug.call(endpoint: :tilde_product_api, route: "/health")
 
     assert :ok ==
              SystemsObservability.HTTPPlug.complete_exception(%{plug_status: :invalid_status})
 
-    assert_receive {[:comma_system, :http, :stop], %{duration: duration},
-                    %{endpoint: :comma_product_api, route: "/health", method: "GET", status: 500}}
+    assert_receive {[:tilde_system, :http, :stop], %{duration: duration},
+                    %{endpoint: :tilde_product_api, route: "/health", method: "GET", status: 500}}
 
     assert duration >= 0
     assert :ok == SystemsObservability.HTTPPlug.complete(204)
-    refute_receive {[:comma_system, :http, :stop], _, _}, 10
+    refute_receive {[:tilde_system, :http, :stop], _, _}, 10
   end
 
   defp request(port, path) do

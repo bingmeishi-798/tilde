@@ -1,5 +1,5 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
-import { sessionExpectation } from "@comma/session-contract";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
+import { sessionExpectation } from "@tilde/session-contract";
 import { describe, expect, it } from "vitest";
 import type { ProductInboxListResult } from "../src/contract.ts";
 import { FakeMain } from "../src/testing/fake-main.ts";
@@ -14,8 +14,8 @@ import {
 
 const workspace = { group_id: "g", id: "wsp", name: "Work", status: "ready" };
 const otherWorkspace = { group_id: "g2", id: "wsp2", name: "Side", status: "ready" };
-const ensureHome = "/v1/comma/groups/g/assistant-chat";
-const messages = "/v1/comma/groups/g/conversations/home/messages";
+const ensureHome = "/v1/tilde/groups/g/assistant-chat";
+const messages = "/v1/tilde/groups/g/conversations/home/messages";
 const request = "0b8f2c4e-4f1a-4c6d-9b7e-2a1d3c5e7f90";
 const words = "Book a table for four";
 const home = {
@@ -45,7 +45,7 @@ function setup(nativeSession = false) {
       email: "user-1@example.test",
       expiresAtEpochSeconds: 4_000_000_000,
     };
-    host.api.on("GET", "/v1/comma/auth/session", () => {
+    host.api.on("GET", "/v1/tilde/auth/session", () => {
       const active = main.active;
       return active
         ? json(200, {
@@ -60,11 +60,11 @@ function setup(nativeSession = false) {
           })
         : json(401, { error: "unauthorized" });
     });
-    host.api.on("POST", "/v1/comma/auth/logout", { signed_out: true });
+    host.api.on("POST", "/v1/tilde/auth/logout", { signed_out: true });
   }
-  host.api.on("GET", "/v1/comma/workspaces", { data: [workspace] });
-  host.api.on("GET", "/v1/comma/groups/g/conversations", { data: [] });
-  host.api.onStream("/v1/comma/groups/g/conversations/events");
+  host.api.on("GET", "/v1/tilde/workspaces", { data: [workspace] });
+  host.api.on("GET", "/v1/tilde/groups/g/conversations", { data: [] });
+  host.api.onStream("/v1/tilde/groups/g/conversations/events");
   host.api.on("POST", ensureHome, home);
   host.api.on("POST", messages, json(202, receipt));
   const core = startTestCore(host);
@@ -116,7 +116,7 @@ describe("a Quick Chat message", () => {
       t.api.requests.filter((r) => r.method === "POST").map((r) => r.path)
     ).toEqual([`${ensureHome}?message_limit=1`, `${messages}?message_limit=1`]);
     expect(t.api.seen("POST", messages).map((r) => r.body)).toEqual([body]);
-    expect(t.api.seen("GET", "/v1/comma/groups/g/task-summaries")).toEqual([]);
+    expect(t.api.seen("GET", "/v1/tilde/groups/g/task-summaries")).toEqual([]);
   });
 
   it("lists the Task the Router made from the words with the id of their message", async () => {
@@ -129,7 +129,7 @@ describe("a Quick Chat message", () => {
       status: "active",
       parent_message_id: "m-new",
     };
-    t.api.on("GET", "/v1/comma/groups/g/conversations", { data: [task, home] });
+    t.api.on("GET", "/v1/tilde/groups/g/conversations", { data: [task, home] });
     const tasks = t.watch<ProductInboxListResult>({ topic: "tasks" });
     await t.time.pass(100);
     expect(
@@ -145,9 +145,9 @@ describe("a Quick Chat message", () => {
 
   it("uses the named workspace and preserves local and server workspace refusals", async () => {
     const t = setup();
-    const otherHome = "/v1/comma/groups/g2/assistant-chat";
-    const otherMessages = "/v1/comma/groups/g2/conversations/home2/messages";
-    t.api.on("GET", "/v1/comma/workspaces", { data: [workspace, otherWorkspace] });
+    const otherHome = "/v1/tilde/groups/g2/assistant-chat";
+    const otherMessages = "/v1/tilde/groups/g2/conversations/home2/messages";
+    t.api.on("GET", "/v1/tilde/workspaces", { data: [workspace, otherWorkspace] });
     t.api.on("POST", otherHome, { ...home, group_id: "g2", id: "home2" });
     t.api.on("POST", otherMessages, json(202, { accepted_message_id: "m-other" }));
 
@@ -200,7 +200,7 @@ describe("a Quick Chat message", () => {
 
   it("retries one server error after a second, keeping the original Home, request id and words when focus changes", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/workspaces", { data: [workspace, otherWorkspace] });
+    t.api.on("GET", "/v1/tilde/workspaces", { data: [workspace, otherWorkspace] });
     const answers = [json(502, { error: "bad_gateway" }), json(202, receipt)];
     t.api.on("POST", messages, () => answers.shift()!);
     const answer = t.send();
@@ -335,12 +335,12 @@ describe("a Quick Chat message", () => {
 });
 
 describe("a live dictation ticket", () => {
-  const tickets = "/v1/comma/me/dictation/tickets";
+  const tickets = "/v1/tilde/me/dictation/tickets";
 
   it("comes from the member's session with the socket to open", async () => {
     const t = setup();
     const ticket = {
-      url: "wss://api.comma.test/v1/comma/dictation",
+      url: "wss://api.tilde.test/v1/tilde/dictation",
       ticket: "dictation_id.secret",
       expires_at: 1_787_563_320,
     };

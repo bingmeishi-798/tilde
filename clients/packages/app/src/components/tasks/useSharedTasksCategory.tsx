@@ -1,9 +1,9 @@
-import { useCall, useDoing, useTopic } from "@comma/core-client";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { ScrollAreaLoadMore } from "@comma/ui/components/scroll-area";
-import { toast } from "@comma/ui/components/toast";
-import { type SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { useCall, useDoing, useTopic } from "@tilde/core-client";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { ScrollAreaLoadMore } from "@tilde/ui/components/scroll-area";
+import { toast } from "@tilde/ui/components/toast";
+import { type SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { useActiveWorkspace } from "../activeWorkspace";
 
 /**
@@ -12,8 +12,8 @@ import { useActiveWorkspace } from "../activeWorkspace";
  * one bounded page at a time (`taskShares`), as Archived tasks does.
  */
 export function useSharedTasksCategory(enabled: boolean): SettingsCategoryDefinition {
-  const messages = useCommaMessages(),
-    locale = useCommaLocale();
+  const messages = useTildeMessages(),
+    locale = useTildeLocale();
   const call = useCall();
   const resolved = useActiveWorkspace(enabled);
   const workspace = resolved?.workspace?.id ?? "";

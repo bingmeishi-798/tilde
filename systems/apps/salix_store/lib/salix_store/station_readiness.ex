@@ -3,10 +3,10 @@ defmodule SalixStore.StationReadiness do
   Whether a device can take Salix Tasks, read from the `tasks` capability its
   Connector run reports, and how its user upgrades it when it cannot.
 
-  - `tasks` 2: a Comma station that speaks the current Tasks protocol
+  - `tasks` 2: a Tilde station that speaks the current Tasks protocol
     (task.invite/put/post/hello): ready.
   - no `tasks`: the device runs the old Go connector (`salix-connect`), which
-    runs no Task: `device_needs_station`. Its user installs the Comma desktop
+    runs no Task: `device_needs_station`. Its user installs the Tilde desktop
     app (it includes the station) or the standalone station.
   - another `tasks` (1: task.changed/read/post): a station too old for the
     current protocol: `station_outdated`. Its user updates the desktop app, or
@@ -53,13 +53,13 @@ defmodule SalixStore.StationReadiness do
   def instructions(reason) when reason in [:device_needs_station, "device_needs_station"],
     do:
       "This device runs the old connector, which cannot take Tasks. " <>
-        "Install the Comma desktop app on it (it includes the station), " <>
-        "or install the station with the command from Add station in Comma."
+        "Install the Tilde desktop app on it (it includes the station), " <>
+        "or install the station with the command from Add station in Tilde."
 
   def instructions(reason) when reason in [:station_outdated, "station_outdated"],
     do:
       "This device's station is too old to take Tasks. " <>
-        "Update the Comma desktop app, or on a standalone station " <>
+        "Update the Tilde desktop app, or on a standalone station " <>
         "run `stillfail update` or use its Updates page."
 
   defp info(reason, tasks),

@@ -12,8 +12,8 @@ theorem landed_input_refines_acceptance {framing : CodecFraming} {versions : Ver
     {captured : CapturedRevision} {entry born checkpoint outcome : Term} {source etag : ByteArray}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) (member : captured ∈ before.captured)
     (submission : InputSubmission captured.cursor entry born checkpoint)
     (cas : HotCAS before.store.hot
@@ -67,8 +67,8 @@ theorem matching_confirmation_refines {framing : CodecFraming} {versions : Versi
     {world : ResidentWorld} {past : List ResidentWorld} {observer : FactProtocol.Observer}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : ResidentReachable versions world past) (backed : ObserverBacked world.store observer) :
     ConfirmationRefines world.store observer := by
   obtain ⟨registered, prefixTrace, relation⟩ := execution.observer_simulation (framing := framing) [observer] codec roundtrip

@@ -2,8 +2,8 @@ import type {
   ChatCommandReceipt,
   ChatLeasedAcknowledgeIntakeFailuresInput,
   ChatLeasedTarget,
-} from "@comma/chat-contract";
-import type { CommaConversation } from "../../api";
+} from "@tilde/chat-contract";
+import type { TildeConversation } from "../../api";
 import { claimDraftOwner, requireDraftOwner } from "../DraftEditor";
 import type { ChatEntries } from "../entries/ChatEntries";
 import type { ChatPublisher } from "../entries/ChatPublisher";
@@ -30,7 +30,7 @@ export class AttachmentIntake {
   incomingTarget(surfaceId: string):
     | (ChatLeasedTarget & {
         surfaceId: string;
-        conversation: Pick<CommaConversation, "kind" | "title"> | undefined;
+        conversation: Pick<TildeConversation, "kind" | "title"> | undefined;
       })
     | undefined {
     const candidates = [...this.#entries.values()].filter(

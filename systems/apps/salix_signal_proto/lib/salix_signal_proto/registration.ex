@@ -3,8 +3,8 @@ defmodule SalixSignalProto.Registration do
   JSON bodies of primary-device registration and account attributes
   (CRS-02 §3 and §5), and the account object that the service returns.
 
-  Comma registers primary devices with a phone number, with
-  `fetchesMessages: true` and no push token (CRS-02, Comma decisions 1 and 3).
+  Tilde registers primary devices with a phone number, with
+  `fetchesMessages: true` and no push token (CRS-02, Tilde decisions 1 and 3).
   The request therefore carries the full PNI group and no push field.
 
   Byte fields are standard base64 with padding. The service also accepts
@@ -107,7 +107,7 @@ defmodule SalixSignalProto.Registration do
   `{:recovery_password, bytes}` to re-register the same number without a
   session (CRS-02 §3.6). `aci` and `pni` are the pre-key stores of the two
   identities; their current signed EC pre-key and last-resort KEM pre-key
-  are sent. `skipDeviceTransfer` is true: Comma has no old device to transfer
+  are sent. `skipDeviceTransfer` is true: Tilde has no old device to transfer
   from.
   """
   @spec registration_body(

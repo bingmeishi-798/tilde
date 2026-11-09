@@ -82,7 +82,7 @@ async function hasRuleSubtreeRestyles(page: Page, act: () => Promise<void>) {
 
 const commits = (page: Page) => page.evaluate(() => window.notchWidthCommits ?? []);
 const previews = (page: Page) => page.evaluate(() => window.notchWidthPreviews ?? []);
-const shell = (page: Page) => page.locator(".comma-notch-width__shell");
+const shell = (page: Page) => page.locator(".tilde-notch-width__shell");
 const box = async (locator: Locator) => {
   const rect = await locator.boundingBox();
   if (!rect) throw new Error("Expected a visible element.");
@@ -131,7 +131,7 @@ test("the slider field sizes the Notch around the notch and saves where a drag l
   await expect(slider).toHaveAttribute("aria-valuenow", String(range.max));
   await expect.poll(async () => (await box(slider)).width).toBeCloseTo(field.width, 0);
   expect(await commits(page)).toEqual([range.max]);
-  const stage = await box(page.locator(".comma-notch-width__stage"));
+  const stage = await box(page.locator(".tilde-notch-width__stage"));
   const widest = await box(shell(page));
   expect(widest.x).toBeGreaterThan(stage.x);
   expect(widest.x + widest.width).toBeLessThan(stage.x + stage.width);
@@ -256,7 +256,7 @@ test("content changing inside Settings never has a :has() rule restyle the dialo
 
     // Another category replaces the whole panel; coming back mounts it anew.
     await page.getByRole("button", { exact: true, name: "Notifications" }).click();
-    await expect(page.locator(".comma-notch-width")).toHaveCount(0);
+    await expect(page.locator(".tilde-notch-width")).toHaveCount(0);
     await page.getByRole("button", { exact: true, name: "General" }).click();
     await expect(slider).toBeVisible();
   });

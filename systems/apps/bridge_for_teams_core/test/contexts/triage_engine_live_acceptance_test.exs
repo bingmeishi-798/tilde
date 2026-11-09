@@ -19,8 +19,8 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
   Excluded by default — `test/test_helper.exs` excludes `:live_llm`, so a normal
   suite never opens a socket to a model provider. To run:
 
-      COMMA_TRIAGE_EXPECTED_MODEL=<current product model> \\
-        COMMA_TRIAGE_LIVE_MODEL=<the same confirmed model> \\
+      TILDE_TRIAGE_EXPECTED_MODEL=<current product model> \\
+        TILDE_TRIAGE_LIVE_MODEL=<the same confirmed model> \\
         mix test apps/bridge_for_teams_core/test/contexts/triage_engine_live_acceptance_test.exs \\
         --include live_llm --only live_llm
 
@@ -33,14 +33,14 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
   are not evidence that an unrelated shell key belongs to the product. Keep
   credentials in the test process environment, never in fixtures or reports.
 
-    * `COMMA_TRIAGE_LIVE_API_KEY_ENV` — the NAME of the env var holding the key
+    * `TILDE_TRIAGE_LIVE_API_KEY_ENV` — the NAME of the env var holding the key
       (default `OPENAI_API_KEY`). The key is never written to a fixture or a
       durable proof. The harness stores it only in the encrypted platform
       Profile that serves the round's model, and deletes that Profile when the
       test exits.
-    * `COMMA_TRIAGE_LIVE_BASE_URL` — default `https://api.openai.com/v1`
-    * `COMMA_TRIAGE_LIVE_MODEL` — default `gpt-5.6-luna`, the adapter's own default
-    * `COMMA_TRIAGE_LIVE_PROTOCOL` — default `responses`, the ONE protocol on which
+    * `TILDE_TRIAGE_LIVE_BASE_URL` — default `https://api.openai.com/v1`
+    * `TILDE_TRIAGE_LIVE_MODEL` — default `gpt-5.6-luna`, the adapter's own default
+    * `TILDE_TRIAGE_LIVE_PROTOCOL` — default `responses`, the ONE protocol on which
       the adapter's strict `json_schema` response format is structurally
       enforced rather than advisory.
 
@@ -71,7 +71,7 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
   @moduletag timeout: 900_000
   @moduletag sandbox_ownership_timeout: 900_000
 
-  @key_env_var "COMMA_TRIAGE_LIVE_API_KEY_ENV"
+  @key_env_var "TILDE_TRIAGE_LIVE_API_KEY_ENV"
   @default_key_env "OPENAI_API_KEY"
   @default_base_url "https://api.openai.com/v1"
   @default_model "gpt-5.6-luna"
@@ -163,8 +163,8 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
   end
 
   defp profile! do
-    model = System.get_env("COMMA_TRIAGE_LIVE_MODEL") || @default_model
-    :ok = Harness.require_live_model!(model, System.get_env("COMMA_TRIAGE_EXPECTED_MODEL"))
+    model = System.get_env("TILDE_TRIAGE_LIVE_MODEL") || @default_model
+    :ok = Harness.require_live_model!(model, System.get_env("TILDE_TRIAGE_EXPECTED_MODEL"))
     key_env = System.get_env(@key_env_var) || @default_key_env
 
     if System.get_env(key_env) in [nil, ""] do
@@ -177,16 +177,16 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
     end
 
     %{
-      protocol: System.get_env("COMMA_TRIAGE_LIVE_PROTOCOL") || @default_protocol,
-      base_url: System.get_env("COMMA_TRIAGE_LIVE_BASE_URL") || @default_base_url,
+      protocol: System.get_env("TILDE_TRIAGE_LIVE_PROTOCOL") || @default_protocol,
+      base_url: System.get_env("TILDE_TRIAGE_LIVE_BASE_URL") || @default_base_url,
       model: model,
-      provider: System.get_env("COMMA_TRIAGE_LIVE_PROVIDER") || @default_provider,
+      provider: System.get_env("TILDE_TRIAGE_LIVE_PROVIDER") || @default_provider,
       api_key_env: key_env,
-      max_tokens: String.to_integer(System.get_env("COMMA_TRIAGE_LIVE_MAX_TOKENS") || "2000"),
+      max_tokens: String.to_integer(System.get_env("TILDE_TRIAGE_LIVE_MAX_TOKENS") || "2000"),
       context_tokens:
-        String.to_integer(System.get_env("COMMA_TRIAGE_LIVE_CONTEXT_TOKENS") || "0"),
+        String.to_integer(System.get_env("TILDE_TRIAGE_LIVE_CONTEXT_TOKENS") || "0"),
       reasoning_effort:
-        case System.get_env("COMMA_TRIAGE_LIVE_REASONING_EFFORT") do
+        case System.get_env("TILDE_TRIAGE_LIVE_REASONING_EFFORT") do
           value when value in [nil, ""] -> nil
           value -> value
         end
@@ -255,7 +255,7 @@ defmodule BridgeForTeams.TriageEngineLiveAcceptanceTest do
           else: "Meeting room reservation"
 
       payload = %{
-        "schema" => "comma.triage-context-entry.v1",
+        "schema" => "tilde.triage-context-entry.v1",
         "entry_id" => entry_id,
         "kind" => "project_fact",
         "subject" => subject,
@@ -509,8 +509,8 @@ defmodule BridgeForTeams.TriageEngineLiveHarnessWireTest do
       schema = get_in(request, ["text", "format", "schema"])
 
       case get_in(request, ["text", "format", "name"]) do
-        "comma_triage_product_decision_v2" -> product_decision(schema, request)
-        "comma_triage_decision_v1" -> legacy_decision(schema)
+        "tilde_triage_product_decision_v2" -> product_decision(schema, request)
+        "tilde_triage_decision_v1" -> legacy_decision(schema)
       end
     end
 

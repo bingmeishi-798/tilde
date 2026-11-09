@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 test("runtime bundle publication is content-addressed and immutable", () => {
-  const root = mkdtempSync(join(tmpdir(), "comma-runtime-r2-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-runtime-r2-"));
   const bundleDir = join(root, "dist");
   const transport = join(root, "r2");
   const fakeBin = join(root, "bin");
@@ -23,7 +23,7 @@ test("runtime bundle publication is content-addressed and immutable", () => {
     return {
       class: className,
       inputDigest: `sha256:${String(index + 1).repeat(64)}`,
-      reference: `comma.local/runtime/${className}@${manifestDigest}`,
+      reference: `tilde.local/runtime/${className}@${manifestDigest}`,
       platform: "linux/arm64",
       archiveSize: bytes.length,
       archiveSha256: sha,

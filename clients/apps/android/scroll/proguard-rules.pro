@@ -14,7 +14,7 @@
 # limitations under the License.
 
 # XML layoutManager values load classes by name and invoke one of these constructors.
--keep,allowoptimization public class * extends surf.comma.android.scroll.widget.RecyclerView$LayoutManager {
+-keep,allowoptimization public class * extends local.tilde.android.scroll.widget.RecyclerView$LayoutManager {
     public <init>(android.content.Context, android.util.AttributeSet, int, int);
     public <init>();
 }

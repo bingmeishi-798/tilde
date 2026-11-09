@@ -5,14 +5,14 @@ import {
   compactTypeScale,
   motionDuration,
   motionEasing,
-} from "@comma/ui/tokens";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import type { ChatMessagePart } from "@comma/chat-contract";
+} from "@tilde/ui/tokens";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import type { ChatMessagePart } from "@tilde/chat-contract";
 import { supportsDynamicUiWidgets } from "../../../nativePlatformActions";
-import { Button } from "@comma/ui/components/Button";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { ClockIcon, CircleInfoIcon, TrainIcon } from "@comma/ui/components/icons";
-import { useCommaUiThemeName } from "../../commaUiTheme";
+import { Button } from "@tilde/ui/components/Button";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { ClockIcon, CircleInfoIcon, TrainIcon } from "@tilde/ui/components/icons";
+import { useTildeUiThemeName } from "../../tildeUiTheme";
 import {
   createContext,
   useCallback,
@@ -21,7 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import {
   useSessionHostController,
   useSessionLifecycleSnapshot,
@@ -108,8 +108,8 @@ export function DynamicUiWidget(props: Props) {
 }
 
 function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const localeRef = useRef(locale);
   localeRef.current = locale;
   const session = useSessionHostController();
@@ -122,7 +122,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
   const openLinkMenuRef = useRef(openLinkMenu);
   openLinkMenuRef.current = openLinkMenu;
   useReportWidgetPresence();
-  const themeName = useCommaUiThemeName();
+  const themeName = useTildeUiThemeName();
   const currentTheme = useRef(themeName);
   currentTheme.current = themeName;
   const syncTheme = useRef<(() => void) | undefined>(undefined);
@@ -153,7 +153,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
   const user = snapshot.principal?.userId;
   const stateKey = user
     ? JSON.stringify([
-        "comma-ui:1",
+        "tilde-ui:1",
         session.apiBaseUrl,
         user,
         workspaceId,
@@ -339,7 +339,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
       if (
         initialized ||
         event.source !== frame.current?.contentWindow ||
-        event.data?.type !== "comma-ui:ready"
+        event.data?.type !== "tilde-ui:ready"
       )
         return;
       initialized = true;
@@ -588,7 +588,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
       }
       frame.current?.contentWindow?.postMessage(
         {
-          type: "comma-ui:init",
+          type: "tilde-ui:init",
           payload,
           state,
           icons: {
@@ -611,7 +611,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
       );
     };
     window.addEventListener("message", onReady);
-    frame.current?.contentWindow?.postMessage({ type: "comma-ui:hello" }, "*");
+    frame.current?.contentWindow?.postMessage({ type: "tilde-ui:hello" }, "*");
     return () => {
       startup?.();
       themeObserver?.disconnect();
@@ -653,7 +653,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
   return (
     <div
       ref={ref}
-      className="comma-chat-widget relative"
+      className="tilde-chat-widget relative"
       data-testid="dynamic-ui-widget"
       style={{ minHeight: !mounted && reading && !failure ? height : undefined }}
     >
@@ -664,9 +664,9 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
         <iframe
           key={`${stateKey}:${attempt}`}
           ref={frame}
-          src="comma-ui://runtime/"
+          src="tilde-ui://runtime/"
           onLoad={() =>
-            frame.current?.contentWindow?.postMessage({ type: "comma-ui:hello" }, "*")
+            frame.current?.contentWindow?.postMessage({ type: "tilde-ui:hello" }, "*")
           }
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
@@ -716,7 +716,7 @@ function NativeDynamicUiWidget({ part, live, groupId, workspaceId }: Props) {
             isDisabled={!draft}
             onPress={() => {
               draft?.(
-                `${proposal}${part.originTaskId ? `\n\n[Continue original task](comma:task/${part.originTaskId})` : ""}\n\n> ${part.summary.replaceAll("\n", "\n> ")}`,
+                `${proposal}${part.originTaskId ? `\n\n[Continue original task](tilde:task/${part.originTaskId})` : ""}\n\n> ${part.summary.replaceAll("\n", "\n> ")}`,
                 part.messageId
               );
               setProposal("");

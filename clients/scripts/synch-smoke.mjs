@@ -1,8 +1,8 @@
 // Starts a synchronicity node from the binary `build:native:synch` fetched for
 // this platform, in a throwaway data directory, asks it who it is, then runs
-// Comma's direct-control integration against that same binary. The release
+// Tilde's direct-control integration against that same binary. The release
 // archive's digest was checked when it was fetched; this proves both that the
-// binary runs on the shipping platform and that Comma speaks its pinned protocol.
+// binary runs on the shipping platform and that Tilde speaks its pinned protocol.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -23,11 +23,11 @@ const binary = join(
 );
 if (!existsSync(binary)) {
   console.error(
-    `no synch binary at ${binary}; run pnpm --filter @comma/electron build:native:synch first`
+    `no synch binary at ${binary}; run pnpm --filter @tilde/electron build:native:synch first`
   );
   process.exit(1);
 }
-const dataDir = mkdtempSync(join(tmpdir(), "comma-synch-smoke-"));
+const dataDir = mkdtempSync(join(tmpdir(), "tilde-synch-smoke-"));
 const run = (args) =>
   execFileSync(binary, [...args, "--data-dir", dataDir], {
     encoding: "utf8",
@@ -62,7 +62,7 @@ try {
   }
 }
 
-// Exercise Comma's own gRPC-over-local-socket client against this exact pinned
+// Exercise Tilde's own gRPC-over-local-socket client against this exact pinned
 // binary too. The test covers metadata authentication, typed commands,
 // multi-chunk Put/Read above the renderer ceiling, and daemon token rotation.
 execFileSync(
@@ -76,7 +76,7 @@ execFileSync(
   ],
   {
     cwd: process.cwd(),
-    env: { ...process.env, COMMA_SYNCH_CONTROL_TEST_BINARY: binary },
+    env: { ...process.env, TILDE_SYNCH_CONTROL_TEST_BINARY: binary },
     stdio: "inherit",
   }
 );

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { bundle, hermesTools } from "./mobile-bundle.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dir = mkdtempSync(join(tmpdir(), "comma-mobile-check-"));
+const dir = mkdtempSync(join(tmpdir(), "tilde-mobile-check-"));
 try {
   const script = join(dir, "core.js");
   await bundle(script);

@@ -1,5 +1,5 @@
-import { uiClock } from "@comma/ui/clock";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { uiClock } from "@tilde/ui/clock";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useSessionHistory,
@@ -15,7 +15,7 @@ import {
   type WorkerStep,
 } from "./workerProgress";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
 export type ShownStep = { at: number | undefined; words: string };
 
@@ -80,8 +80,8 @@ export type WorkerStepsView = {
  * three-record preview cannot hold them.
  */
 export function useWorkerSteps(input: SessionHistoryInput): WorkerStepsView {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const { snapshot, transportError } = useSessionHistory(input, "latest");
   const records = useHistoryRecords(snapshot);
   const items = usePresentedRecords(records);

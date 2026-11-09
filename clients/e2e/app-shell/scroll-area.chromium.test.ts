@@ -211,7 +211,7 @@ test("an area lands its first edge state with its content, then eases for the re
         const target = event.target;
         if (
           !(target instanceof HTMLElement) ||
-          !/comma-scroll-area__(viewport|edge-blur)/.test(target.className)
+          !/tilde-scroll-area__(viewport|edge-blur)/.test(target.className)
         )
           return;
         runs.push({
@@ -413,7 +413,7 @@ test("hover and message append keep style work local without changing pointer be
     "cursor",
     "text"
   );
-  await expect(page.locator("[data-comma-functional-cursor]")).toHaveCSS(
+  await expect(page.locator("[data-tilde-functional-cursor]")).toHaveCSS(
     "cursor",
     "col-resize"
   );
@@ -459,14 +459,14 @@ test("hover and message append keep style work local without changing pointer be
   await expect(action).toHaveCSS("opacity", "0");
 
   await page.evaluate(() => {
-    document.documentElement.dataset.commaPointerCursors = "false";
+    document.documentElement.dataset.tildePointerCursors = "false";
   });
   await expect(page.getByTestId("enabled-label")).toHaveCSS("cursor", "default");
   await expect(page.getByTestId("cursor-button").locator("span")).toHaveCSS(
     "cursor",
     "default"
   );
-  await expect(page.locator("[data-comma-functional-cursor]")).toHaveCSS(
+  await expect(page.locator("[data-tilde-functional-cursor]")).toHaveCSS(
     "cursor",
     "col-resize"
   );

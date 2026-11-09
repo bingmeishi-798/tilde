@@ -1,6 +1,7 @@
-import { act, renderHook, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import type { MentionTask } from "@comma/core/contract";
+import { act, renderHook, waitFor } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import type { MentionTask } from "@tilde/core/contract";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -160,5 +161,42 @@ describe("Drive mention items", () => {
       ])
     );
     expect(subscribed).toContain("drive");
+  });
+
+  it("lists the hosted Drive on a desktop whose instance runs no local node", async () => {
+    resetDriveStoreForTest();
+    // A personal desktop keeps the native shell but its core has no Drive node;
+    // the @ menu must read the hosted Drive instead of an empty node index.
+    installNativeBridgeMock({ platform: "electron" });
+    const core = createScriptedCore({
+      values: (topic) =>
+        topic.topic === "drive"
+          ? {
+              node: { status: "off" },
+              devices: [],
+              spaces,
+              files,
+              originDeviceId: "",
+              versionPolicy: "newest",
+              localSyncEnabled: false,
+              localSyncRoot: "",
+              syncHistory: [],
+              transfers: [],
+            }
+          : undefined,
+    });
+    const { result } = renderHook(
+      () => useComposerMentionSources({ groupId: undefined, workspaceId: undefined }),
+      { wrapper: ({ children }) => core.wrap(children) }
+    );
+    act(() => result.current.drive.onMenuQueryChange?.(""));
+    await waitFor(() =>
+      expect(result.current.drive.items.map((item) => item.file.id)).toEqual([
+        "new",
+        "also-new",
+        "mid",
+        "old",
+      ])
+    );
   });
 });

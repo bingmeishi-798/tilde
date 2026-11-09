@@ -12,8 +12,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/config"
-	"github.com/AFK-surf/comma/systems/cli/bft/internal/output"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/config"
+	"github.com/AFK-local/tilde/systems/cli/bft/internal/output"
 )
 
 func TestAuthLoginStartsDeviceLoginPollsAndPersistsConfig(t *testing.T) {
@@ -1791,7 +1791,7 @@ func TestMeetingCalendarStatusStoppedWorkerReturns2InJSONAndText(t *testing.T) {
 					"plan_error_count": 0, "candidate_error_count": 0, "autojoin_error_count": 0,
 				},
 				"events": []map[string]any{{
-					"title":    "Comma Team's Stand-up Meeting",
+					"title":    "Tilde Team's Stand-up Meeting",
 					"plan":     map[string]any{"status": "planned"},
 					"autojoin": map[string]any{"status": "not_started"},
 				}},

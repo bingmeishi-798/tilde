@@ -36,7 +36,7 @@ export function hermesTools(): { hermesc: string; hermes: string } {
       hermes: join(dirname(process.env.HERMESC), "hermes"),
     };
   const version = hermesVersion();
-  const cache = join(repository, "node_modules/.cache/comma-hermes", version);
+  const cache = join(repository, "node_modules/.cache/tilde-hermes", version);
   const folder =
     process.platform === "darwin"
       ? "osx-bin"

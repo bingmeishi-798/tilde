@@ -17,11 +17,11 @@ defmodule SalixIFC.CodecTest do
   @principals [
     :system,
     {:provider_user, "T0ABC", "U123"},
-    {:comma_user, "user_1"},
+    {:tilde_user, "user_1"},
     {:agent, "agent_1"},
     {:schedule, "sched_1", {:provider_user, "T0ABC", "U123"}},
     {:schedule, "sched_1", {:schedule, "sched_2", :system}},
-    {:api_key, "gak_1", {:comma_user, "user_1"}},
+    {:api_key, "gak_1", {:tilde_user, "user_1"}},
     {:api_key, "gak_1", :system}
   ]
 
@@ -213,12 +213,12 @@ defmodule SalixIFC.CodecTest do
   end
 
   test "an inbound API key acts as, and is keyed by, its creator" do
-    api_key = {:api_key, "gak_1", {:comma_user, "u1"}}
+    api_key = {:api_key, "gak_1", {:tilde_user, "u1"}}
     assert Principal.valid?(api_key)
-    assert Principal.authority(api_key) == {:comma_user, "u1"}
-    assert Codec.encode_principal!(Principal.key(api_key)) == "comma_user|u1"
-    assert Codec.encode_principal!(api_key) == "api_key|gak_1|comma_user|u1"
-    assert Codec.decode_principal("api_key|gak_1|comma_user|u1") == {:ok, api_key}
+    assert Principal.authority(api_key) == {:tilde_user, "u1"}
+    assert Codec.encode_principal!(Principal.key(api_key)) == "tilde_user|u1"
+    assert Codec.encode_principal!(api_key) == "api_key|gak_1|tilde_user|u1"
+    assert Codec.decode_principal("api_key|gak_1|tilde_user|u1") == {:ok, api_key}
     assert Codec.encode_principal({:api_key, "gak|1", :system}) == :error
     assert Codec.decode_principal("api_key|gak_1|nonsense") == :error
   end

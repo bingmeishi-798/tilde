@@ -4,9 +4,9 @@ import {
   type BrowserSidebarState,
   type SurfaceBounds,
   type SurfaceList,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { describe, expect, it, vi, type Mock } from "vitest";
-import { fakeTimersStepWhenIdle } from "@comma/test-utils/settle";
+import { fakeTimersStepWhenIdle } from "@tilde/test-utils/settle";
 import {
   BROWSER_SIDEBAR_PARTITION,
   BROWSER_SIDEBAR_WEB_PREFERENCES,
@@ -21,7 +21,7 @@ import {
   browserSidebarStateSchema,
   maxBrowserSidebarFaviconBytes,
   maxBrowserSidebarSessionsPerOwner,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { BROWSER_AGENT_COMMAND_TIMEOUT_MS } from "../modules/browser-sidebar/agent";
 import { browserSidebarElementInspectorRectSource } from "../modules/browser-sidebar/element-inspector";
 import { NativeSurfaceService } from "../modules/surfaces";
@@ -485,10 +485,10 @@ describe("NativeBrowserSidebarService", () => {
         case "Page.getFrameTree":
           return { frameTree: { frame: { id: "main", loaderId: "doc-1" } } };
         case "Runtime.evaluate":
-          if (call.includes("__commaAgent.resolve(")) {
+          if (call.includes("__tildeAgent.resolve(")) {
             return { result: { value: { ref: "e1", next: 2 } } };
           }
-          if (call.includes("__commaAgent.snapshot(")) {
+          if (call.includes("__tildeAgent.snapshot(")) {
             return {
               result: {
                 value: {
@@ -500,7 +500,7 @@ describe("NativeBrowserSidebarService", () => {
               },
             };
           }
-          if (call.includes("__commaAgent.clickPoint(el")) {
+          if (call.includes("__tildeAgent.clickPoint(el")) {
             return { result: { value: { value: { x: 40, y: 20 } } } };
           }
           return { result: { value: { value: null } } };
@@ -732,7 +732,7 @@ describe("NativeBrowserSidebarService", () => {
       status: "selected",
     });
     expect(executeJavaScript.mock.calls.at(-1)?.[0]).toContain(
-      "comma-browser-sidebar-element-inspector"
+      "tilde-browser-sidebar-element-inspector"
     );
 
     const pendingSelection = deferred<unknown>();
@@ -747,7 +747,7 @@ describe("NativeBrowserSidebarService", () => {
     });
     await selecting.promise;
     expect(executeJavaScript.mock.calls.at(-1)?.[0]).toContain(
-      "comma-browser-sidebar-element-inspector"
+      "tilde-browser-sidebar-element-inspector"
     );
     await expect(
       harness.service.inspect({ action: "cancel", sessionId: "host-a" })
@@ -937,7 +937,7 @@ describe("NativeBrowserSidebarService", () => {
       harness.views[0]!.webContents.executeJavaScript.mock.calls.map(
         ([source]) => source
       )
-    ).toContain("globalThis.commaBrowserSidebarElementInspector?.highlight();");
+    ).toContain("globalThis.tildeBrowserSidebarElementInspector?.highlight();");
     expect(harness.owner.children).toEqual([harness.views[0], composer]);
     expect(composer.setVisible).toHaveBeenLastCalledWith(false);
     expect(composer.webContents.close).not.toHaveBeenCalled();
@@ -2307,7 +2307,7 @@ function createOwnerWindow() {
       isMainFrame: boolean;
     }) => {
       for (const listener of lifecycleListeners.get("did-start-navigation") ?? []) {
-        listener({}, "app://comma/", isInPlace, isMainFrame);
+        listener({}, "app://tilde/", isInPlace, isMainFrame);
       }
     },
     emitRenderProcessGone: () => {
@@ -2525,7 +2525,7 @@ function answerPageScripts(
     if (source === browserSidebarElementInspectorRectSource) {
       return rects.length > 1 ? rects.shift() : rects[0];
     }
-    if (source.includes("comma-browser-sidebar-element-inspector")) {
+    if (source.includes("tilde-browser-sidebar-element-inspector")) {
       return await (selections.shift() ?? { status: "cancelled" });
     }
     return undefined;
@@ -2556,7 +2556,7 @@ describe("installBrowserSidebarSecurity window-open policy", () => {
     const page = createSecurityTarget((url) =>
       dispatchMiniAppRunLink(url, [], open, () => {})
     );
-    const url = "https://app.comma.surf/#/apps/other/a1/run";
+    const url = "http://127.0.0.1:8080/#/apps/other/a1/run";
     expect(page.requestWindow(url)).toEqual({ action: "deny" });
     expect(page.navigate("will-navigate", url).preventDefault).toHaveBeenCalledOnce();
     expect(open).toHaveBeenCalledTimes(2);
@@ -2645,7 +2645,7 @@ describe("installBrowserSidebarSecurity window-open policy", () => {
 
     expect(popup.target.session.setPermissionCheckHandler).toHaveBeenCalled();
     expect(
-      popup.navigate("will-redirect", "comma-connector://callback").preventDefault
+      popup.navigate("will-redirect", "tilde-connector://callback").preventDefault
     ).toHaveBeenCalled();
     expect(
       popup.navigate("will-navigate", "https://notion.so/callback").preventDefault
@@ -2667,11 +2667,11 @@ describe("installBrowserSidebarSecurity window-open policy", () => {
     expect(
       browserFacingUserAgent(
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-          "(KHTML, like Gecko) Comma/0.0.1 Chrome/148.0.7778.265 Electron/42.4.1 Safari/537.36"
+          "(KHTML, like Gecko) Tilde/0.0.1 Chrome/148.0.7778.265 Electron/42.4.1 Safari/537.36"
       )
     ).toBe(
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-        "(KHTML, like Gecko) Comma/0.0.1 Chrome/148.0.7778.265 Safari/537.36"
+        "(KHTML, like Gecko) Tilde/0.0.1 Chrome/148.0.7778.265 Safari/537.36"
     );
   });
 });

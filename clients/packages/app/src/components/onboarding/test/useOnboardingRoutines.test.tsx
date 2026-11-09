@@ -1,4 +1,4 @@
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { OnboardingWorkspace } from "../useOnboardingWorkspace";

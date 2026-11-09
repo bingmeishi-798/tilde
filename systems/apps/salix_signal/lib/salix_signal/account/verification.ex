@@ -3,9 +3,9 @@ defmodule SalixSignal.Account.Verification do
   Verification sessions: proof of control of a phone number before
   registration (CRS-02 §2).
 
-  Comma has no push token, so a new session always asks for a captcha
+  Tilde has no push token, so a new session always asks for a captcha
   (CRS-15 §5). An operator solves it once on the registration captcha page
-  (`captcha_page/1`) and gives Comma the `signalcaptcha://` text. The flow of a
+  (`captcha_page/1`) and gives Tilde the `signalcaptcha://` text. The flow of a
   captcha-only client (CRS-02 §2.7):
 
   1. `create/2`: the session asks for `captcha`.
@@ -123,7 +123,7 @@ defmodule SalixSignal.Account.Verification do
   @doc """
   Asks for a code by `:sms` or `:voice` (CRS-02 §2.5).
 
-  Options: `:client` (default `"comma-signal"`; any value that is not `ios` and does
+  Options: `:client` (default `"tilde-signal"`; any value that is not `ios` and does
   not start with `android` selects the "unknown" SMS format) and
   `:languages` (list sent as `Accept-Language`).
   """
@@ -138,7 +138,7 @@ defmodule SalixSignal.Account.Verification do
 
     body = %{
       "transport" => Atom.to_string(channel),
-      "client" => Keyword.get(opts, :client, "comma-signal")
+      "client" => Keyword.get(opts, :client, "tilde-signal")
     }
 
     with_session_path(session_id, "/code", fn path ->

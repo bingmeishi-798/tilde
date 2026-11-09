@@ -44,8 +44,8 @@ test("a worker file without bound bytes is descriptive, while an unavailable bou
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "file-download@comma.local",
-      token: "comma_sess_file_download",
+      email: "file-download@tilde.local",
+      token: "tilde_sess_file_download",
     });
     await page.route("**/messages/msg_worker_file/attachments/*", async (route) => {
       attachmentRequests += 1;
@@ -136,8 +136,8 @@ test("a temporary attachment failure can be retried to download the worker's byt
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "file-retry@comma.local",
-      token: "comma_sess_file_retry",
+      email: "file-retry@tilde.local",
+      token: "tilde_sess_file_retry",
     });
     await page.addInitScript(() => {
       window.open = () => null;
@@ -270,8 +270,8 @@ test("an agent's file over 10 MB downloads without leaving the conversation or c
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "file-archive@comma.local",
-      token: "comma_sess_file_archive",
+      email: "file-archive@tilde.local",
+      token: "tilde_sess_file_archive",
     });
     await page.route(
       "**/messages/msg_worker_archive/attachments/0/media",

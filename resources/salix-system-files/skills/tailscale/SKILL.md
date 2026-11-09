@@ -26,20 +26,20 @@ Use the user's conversation language. Keep commands, tags, names and addresses u
 ## Connect the Group
 
 Only the Router connects or disconnects the Group. A Worker asks the Router or the user.
-The user can also do this in the Comma app settings or the Bridge For Teams dashboard.
+The user can also do this in the Tilde app settings or the Bridge For Teams dashboard.
 
 ### 1. Prepare the tailnet policy
 
-The Group's node requests the tag `tag:comma-agent`. A tagged node does not expire, and the tailnet policy controls exactly what it can reach.
+The Group's node requests the tag `tag:tilde-agent`. A tagged node does not expire, and the tailnet policy controls exactly what it can reach.
 Ask the tailnet admin to add the tag and a grant to the tailnet policy file (Access controls in the Tailscale admin console). Example:
 
 ```json
 {
   "tagOwners": {
-    "tag:comma-agent": ["autogroup:admin"]
+    "tag:tilde-agent": ["autogroup:admin"]
   },
   "grants": [
-    { "src": ["tag:comma-agent"], "dst": ["tag:homelab"], "ip": ["22", "443"] }
+    { "src": ["tag:tilde-agent"], "dst": ["tag:homelab"], "ip": ["22", "443"] }
   ]
 }
 ```
@@ -72,7 +72,7 @@ The link stops working after 30 minutes. Call `tailnet.connect` again for a new 
 - `tailnet_mismatch`: the link was approved in another tailnet. The node left that tailnet. Check the tailnet name with the user, then connect again.
 - `tailnet_host_unknown`: no peer has that name. Call `tailnet.peers`.
 - `tailnet_destination_not_allowed`: the address is not a peer and not inside an approved subnet route. Only tailnet devices are reachable through the node.
-- `tailnet_connect_failed`: the device is offline, the tailnet policy does not grant the port to `tag:comma-agent`, or nothing listens on the port. Ask the admin to check the grant.
+- `tailnet_connect_failed`: the device is offline, the tailnet policy does not grant the port to `tag:tilde-agent`, or nothing listens on the port. Ask the admin to check the grant.
 - `tailnet_unavailable` or `tailnet_starting`: retry after a few seconds.
 
 ## Disconnect
@@ -83,4 +83,4 @@ Call `tailnet.disconnect` with `user_confirmed: true` only after the user confir
 
 - Pasting an auth key, an OAuth client secret or an API key. The Group needs only the login link.
 - Using the Group's node as an exit node, or reaching the internet through the tailnet.
-- Granting `tag:comma-agent` access to `*` when the user wants only some devices.
+- Granting `tag:tilde-agent` access to `*` when the user wants only some devices.

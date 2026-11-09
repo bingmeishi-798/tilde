@@ -44,12 +44,12 @@ export default defineConfig({
       // A development-server reload creates another document and pageview.
       // Keep the real SDK on a stable build with its own analytics configuration.
       command:
-        "env -u COMMA_POSTHOG_KEY -u COMMA_SELFHOST_BUILD pnpm --filter @comma/web exec vite build --config ../../packages/app/e2e/analytics/vite.config.ts --configLoader runner --outDir ../../test-results/analytics-web && pnpm --filter @comma/web exec vite preview --configLoader runner --outDir ../../test-results/analytics-web --host 127.0.0.1 --port 4187 --strictPort",
+        "env -u TILDE_POSTHOG_KEY -u TILDE_SELFHOST_BUILD pnpm --filter @tilde/web exec vite build --config ../../packages/app/e2e/analytics/vite.config.ts --configLoader runner --outDir ../../test-results/analytics-web && pnpm --filter @tilde/web exec vite preview --configLoader runner --outDir ../../test-results/analytics-web --host 127.0.0.1 --port 4187 --strictPort",
       env: {
         // Exercise the hosted build with no injected project token. Only the
         // collector changes, so test events cannot reach the real project.
-        COMMA_BUILD_FLAVOR: "prod",
-        COMMA_POSTHOG_HOST: posthogHost,
+        TILDE_BUILD_FLAVOR: "prod",
+        TILDE_POSTHOG_HOST: posthogHost,
       },
       url: "http://127.0.0.1:4187",
       reuseExistingServer: false,

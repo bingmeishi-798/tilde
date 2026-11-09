@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { SessionBrowserValue } from "../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const path = "/v1/comma/workspaces/wsp/browsers";
+const path = "/v1/tilde/workspaces/wsp/browsers";
 const shown: Topic = {
   topic: "sessionBrowser",
   workspace: "wsp",

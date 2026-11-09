@@ -13,14 +13,14 @@ defmodule SalixWeb.LoopEventsTest do
     prev = SystemsRuntime.get_env(:salix_store, :s3_backend)
     prev_llm = SystemsRuntime.get_env(:salix_agent, :llm)
     prev_api_token = SystemsRuntime.get_env(:salix_web, :api_token)
-    # Comma registers its member source item pool as a Composio signal reader at
+    # Tilde registers its member source item pool as a Composio signal reader at
     # boot. These tests cover Salix Loop delivery only.
     prev_signal = SystemsRuntime.get_env(:salix_web, :composio_signal_mod)
     SystemsRuntime.put_env(:salix_store, :s3_backend, SalixStore.S3.Fake)
     SystemsRuntime.put_env(:salix_web, :api_token, "test-token")
     SystemsRuntime.delete_env(:salix_web, :composio_signal_mod)
 
-    Comma.PodLifecycle.reset_for_test()
+    Tilde.PodLifecycle.reset_for_test()
     SalixCluster.NodeLifecycle.reset()
 
     if SystemsRuntime.Proc.whereis(SalixStore.S3.Fake) do
@@ -45,7 +45,7 @@ defmodule SalixWeb.LoopEventsTest do
       SystemsRuntime.put_env(:salix_agent, :llm, prev_llm)
       restore_env(:salix_web, :api_token, prev_api_token)
       restore_env(:salix_web, :composio_signal_mod, prev_signal)
-      Comma.PodLifecycle.reset_for_test()
+      Tilde.PodLifecycle.reset_for_test()
       SalixCluster.NodeLifecycle.reset()
     end)
 

@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Comma's runtime sets data-theme="light" or "dark" on <html>. */
+/* Tilde's runtime sets data-theme="light" or "dark" on <html>. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * The app's look is Comma's design system. Inside Comma, the runtime sets
- * Comma's tokens on <html> as --comma-* variables (src/comma/sdk.ts,
+ * The app's look is Tilde's design system. Inside Tilde, the runtime sets
+ * Tilde's tokens on <html> as --tilde-* variables (src/tilde/sdk.ts,
  * MiniAppInit.tokens): colors, radius, type and shadows. Every shadcn/ui and
- * Tailwind token below reads its Comma value. The second value is Comma's own
+ * Tailwind token below reads its Tilde value. The second value is Tilde's own
  * value, for `npm run dev` and tests.
  *
  * Keep this mapping. Only when the user asks for their own look (in the
@@ -16,48 +16,48 @@
  * here, and nowhere in the components.
  */
 :root {
-  --background: var(--comma-background, oklch(1 0 0));
-  --foreground: var(--comma-foreground, oklch(0.2223 0 0));
-  --card: var(--comma-background, oklch(1 0 0));
-  --card-foreground: var(--comma-foreground, oklch(0.2223 0 0));
-  --popover: var(--comma-background, oklch(1 0 0));
-  --popover-foreground: var(--comma-foreground, oklch(0.2223 0 0));
-  --primary: var(--comma-primary, rgb(32 91 255));
-  --primary-foreground: var(--comma-primary-foreground, rgb(255 255 255));
-  --secondary: var(--comma-surface, oklch(0.9851 0 0));
-  --secondary-foreground: var(--comma-foreground, oklch(0.2223 0 0));
-  --muted: var(--comma-surface, oklch(0.9851 0 0));
-  --muted-foreground: var(--comma-subtle, oklch(0.481 0 0));
-  --accent: var(--comma-surface-strong, oklch(0.9701 0 0));
-  --accent-foreground: var(--comma-foreground, oklch(0.2223 0 0));
-  --destructive: var(--comma-danger, rgb(217 45 32));
-  --success: var(--comma-success, rgb(7 148 85));
-  --warning: var(--comma-warning, rgb(247 144 9));
-  --border: var(--comma-border, oklch(0.9065 0 0));
-  --border-subtle: var(--comma-border-subtle, oklch(0.9581 0 0));
-  --input: var(--comma-border, oklch(0.9065 0 0));
-  --ring: var(--comma-primary, rgb(32 91 255));
+  --background: var(--tilde-background, oklch(1 0 0));
+  --foreground: var(--tilde-foreground, oklch(0.2223 0 0));
+  --card: var(--tilde-background, oklch(1 0 0));
+  --card-foreground: var(--tilde-foreground, oklch(0.2223 0 0));
+  --popover: var(--tilde-background, oklch(1 0 0));
+  --popover-foreground: var(--tilde-foreground, oklch(0.2223 0 0));
+  --primary: var(--tilde-primary, rgb(32 91 255));
+  --primary-foreground: var(--tilde-primary-foreground, rgb(255 255 255));
+  --secondary: var(--tilde-surface, oklch(0.9851 0 0));
+  --secondary-foreground: var(--tilde-foreground, oklch(0.2223 0 0));
+  --muted: var(--tilde-surface, oklch(0.9851 0 0));
+  --muted-foreground: var(--tilde-subtle, oklch(0.481 0 0));
+  --accent: var(--tilde-surface-strong, oklch(0.9701 0 0));
+  --accent-foreground: var(--tilde-foreground, oklch(0.2223 0 0));
+  --destructive: var(--tilde-danger, rgb(217 45 32));
+  --success: var(--tilde-success, rgb(7 148 85));
+  --warning: var(--tilde-warning, rgb(247 144 9));
+  --border: var(--tilde-border, oklch(0.9065 0 0));
+  --border-subtle: var(--tilde-border-subtle, oklch(0.9581 0 0));
+  --input: var(--tilde-border, oklch(0.9065 0 0));
+  --ring: var(--tilde-primary, rgb(32 91 255));
   --font-sans: var(
-    --comma-font,
+    --tilde-font,
     "Inter Variable",
     "SF Pro Display",
     -apple-system,
     system-ui,
     sans-serif
   );
-  --elevation-xs: var(--comma-shadow-xs, 0 1px 2px 0 rgb(16 24 40 / 0.05));
+  --elevation-xs: var(--tilde-shadow-xs, 0 1px 2px 0 rgb(16 24 40 / 0.05));
   --elevation-sm: var(
-    --comma-shadow-sm,
+    --tilde-shadow-sm,
     0 1px 2px 0 rgb(16 24 40 / 0.06),
     0 1px 3px 0 rgb(16 24 40 / 0.1)
   );
   --elevation-md: var(
-    --comma-shadow-md,
+    --tilde-shadow-md,
     0 2px 4px -2px rgb(16 24 40 / 0.06),
     0 4px 8px -2px rgb(16 24 40 / 0.1)
   );
   --elevation-lg: var(
-    --comma-shadow-lg,
+    --tilde-shadow-lg,
     0 4px 6px -2px rgb(16 24 40 / 0.03),
     0 12px 16px -4px rgb(16 24 40 / 0.08)
   );
@@ -66,28 +66,28 @@
 /*
  * Type roles (DESIGN.md §6): the app sets text by role, as an iOS or macOS app
  * does, never by size. A role's size follows the pointer, as the two platforms
- * differ: with a mouse it is Comma's desktop scale (13px body); on a touch
+ * differ: with a mouse it is Tilde's desktop scale (13px body); on a touch
  * screen (a phone, an iPad) it is iOS's default Dynamic Type scale (17px body).
  */
 :root {
-  --type-large-title: var(--comma-text-2xl, 1.5rem);
-  --type-large-title-leading: var(--comma-text-2xl-leading, 2rem);
-  --type-title-1: var(--comma-text-xl, 1.25rem);
-  --type-title-1-leading: var(--comma-text-xl-leading, 1.875rem);
-  --type-title-2: var(--comma-text-lg, 1.125rem);
-  --type-title-2-leading: var(--comma-text-lg-leading, 1.75rem);
-  --type-title-3: var(--comma-text-md, 0.9375rem);
-  --type-title-3-leading: var(--comma-text-md-leading, 1.5rem);
-  --type-body: var(--comma-text-sm, 0.8125rem);
-  --type-body-leading: var(--comma-text-sm-leading, 1.25rem);
-  --type-callout: var(--comma-text-sm, 0.8125rem);
-  --type-callout-leading: var(--comma-text-sm-leading, 1.25rem);
-  --type-subheadline: var(--comma-text-xs, 0.75rem);
-  --type-subheadline-leading: var(--comma-text-xs-leading, 1.125rem);
-  --type-footnote: var(--comma-text-xs, 0.75rem);
-  --type-footnote-leading: var(--comma-text-xs-leading, 1.125rem);
-  --type-caption-1: var(--comma-text-xs, 0.75rem);
-  --type-caption-1-leading: var(--comma-text-xs-leading, 1.125rem);
+  --type-large-title: var(--tilde-text-2xl, 1.5rem);
+  --type-large-title-leading: var(--tilde-text-2xl-leading, 2rem);
+  --type-title-1: var(--tilde-text-xl, 1.25rem);
+  --type-title-1-leading: var(--tilde-text-xl-leading, 1.875rem);
+  --type-title-2: var(--tilde-text-lg, 1.125rem);
+  --type-title-2-leading: var(--tilde-text-lg-leading, 1.75rem);
+  --type-title-3: var(--tilde-text-md, 0.9375rem);
+  --type-title-3-leading: var(--tilde-text-md-leading, 1.5rem);
+  --type-body: var(--tilde-text-sm, 0.8125rem);
+  --type-body-leading: var(--tilde-text-sm-leading, 1.25rem);
+  --type-callout: var(--tilde-text-sm, 0.8125rem);
+  --type-callout-leading: var(--tilde-text-sm-leading, 1.25rem);
+  --type-subheadline: var(--tilde-text-xs, 0.75rem);
+  --type-subheadline-leading: var(--tilde-text-xs-leading, 1.125rem);
+  --type-footnote: var(--tilde-text-xs, 0.75rem);
+  --type-footnote-leading: var(--tilde-text-xs-leading, 1.125rem);
+  --type-caption-1: var(--tilde-text-xs, 0.75rem);
+  --type-caption-1-leading: var(--tilde-text-xs-leading, 1.125rem);
   --type-caption-2: 0.6875rem;
   --type-caption-2-leading: 0.875rem;
 }
@@ -118,37 +118,37 @@
 }
 
 [data-theme="dark"] {
-  --background: var(--comma-background, oklch(0.1689 0 0));
-  --foreground: var(--comma-foreground, oklch(0.9731 0 0));
-  --card: var(--comma-background, oklch(0.1689 0 0));
-  --card-foreground: var(--comma-foreground, oklch(0.9731 0 0));
-  --popover: var(--comma-background, oklch(0.1689 0 0));
-  --popover-foreground: var(--comma-foreground, oklch(0.9731 0 0));
-  --secondary: var(--comma-surface, oklch(0.2132 0 0));
-  --secondary-foreground: var(--comma-foreground, oklch(0.9731 0 0));
-  --muted: var(--comma-surface, oklch(0.2132 0 0));
-  --muted-foreground: var(--comma-subtle, oklch(0.7223 0 0));
-  --accent: var(--comma-surface-strong, oklch(0.277 0 0));
-  --accent-foreground: var(--comma-foreground, oklch(0.9731 0 0));
-  --destructive: var(--comma-danger, rgb(249 112 102));
-  --success: var(--comma-success, rgb(71 205 137));
-  --warning: var(--comma-warning, rgb(253 176 34));
-  --border: var(--comma-border, oklch(0.3291 0 0));
-  --border-subtle: var(--comma-border-subtle, oklch(0.277 0 0));
-  --input: var(--comma-border, oklch(0.3291 0 0));
-  --elevation-xs: var(--comma-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.32));
+  --background: var(--tilde-background, oklch(0.1689 0 0));
+  --foreground: var(--tilde-foreground, oklch(0.9731 0 0));
+  --card: var(--tilde-background, oklch(0.1689 0 0));
+  --card-foreground: var(--tilde-foreground, oklch(0.9731 0 0));
+  --popover: var(--tilde-background, oklch(0.1689 0 0));
+  --popover-foreground: var(--tilde-foreground, oklch(0.9731 0 0));
+  --secondary: var(--tilde-surface, oklch(0.2132 0 0));
+  --secondary-foreground: var(--tilde-foreground, oklch(0.9731 0 0));
+  --muted: var(--tilde-surface, oklch(0.2132 0 0));
+  --muted-foreground: var(--tilde-subtle, oklch(0.7223 0 0));
+  --accent: var(--tilde-surface-strong, oklch(0.277 0 0));
+  --accent-foreground: var(--tilde-foreground, oklch(0.9731 0 0));
+  --destructive: var(--tilde-danger, rgb(249 112 102));
+  --success: var(--tilde-success, rgb(71 205 137));
+  --warning: var(--tilde-warning, rgb(253 176 34));
+  --border: var(--tilde-border, oklch(0.3291 0 0));
+  --border-subtle: var(--tilde-border-subtle, oklch(0.277 0 0));
+  --input: var(--tilde-border, oklch(0.3291 0 0));
+  --elevation-xs: var(--tilde-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.32));
   --elevation-sm: var(
-    --comma-shadow-sm,
+    --tilde-shadow-sm,
     0 1px 2px 0 rgb(0 0 0 / 0.36),
     0 1px 3px 0 rgb(0 0 0 / 0.48)
   );
   --elevation-md: var(
-    --comma-shadow-md,
+    --tilde-shadow-md,
     0 2px 4px -2px rgb(0 0 0 / 0.36),
     0 4px 8px -2px rgb(0 0 0 / 0.48)
   );
   --elevation-lg: var(
-    --comma-shadow-lg,
+    --tilde-shadow-lg,
     0 4px 6px -2px rgb(0 0 0 / 0.24),
     0 12px 16px -4px rgb(0 0 0 / 0.4)
   );
@@ -157,29 +157,29 @@
 @theme inline {
   --font-sans: var(--font-sans);
 
-  /* Comma's radius scale. */
-  --radius-sm: var(--comma-radius-sm, 6px);
-  --radius-md: var(--comma-radius-md, 8px);
-  --radius-lg: var(--comma-radius-lg, 10px);
-  --radius-xl: var(--comma-radius-xl, 12px);
-  --radius-2xl: var(--comma-radius-2xl, 16px);
+  /* Tilde's radius scale. */
+  --radius-sm: var(--tilde-radius-sm, 6px);
+  --radius-md: var(--tilde-radius-md, 8px);
+  --radius-lg: var(--tilde-radius-lg, 10px);
+  --radius-xl: var(--tilde-radius-xl, 12px);
+  --radius-2xl: var(--tilde-radius-2xl, 16px);
 
-  /* Comma's type scale: 13px body (`text-sm`), 15px `text-base` and `text-md`. */
-  --text-xs: var(--comma-text-xs, 0.75rem);
-  --text-xs--line-height: var(--comma-text-xs-leading, 1.125rem);
-  --text-sm: var(--comma-text-sm, 0.8125rem);
-  --text-sm--line-height: var(--comma-text-sm-leading, 1.25rem);
-  --text-base: var(--comma-text-md, 0.9375rem);
-  --text-base--line-height: var(--comma-text-md-leading, 1.5rem);
-  --text-md: var(--comma-text-md, 0.9375rem);
-  --text-md--line-height: var(--comma-text-md-leading, 1.5rem);
-  --text-lg: var(--comma-text-lg, 1.125rem);
-  --text-lg--line-height: var(--comma-text-lg-leading, 1.75rem);
-  --text-xl: var(--comma-text-xl, 1.25rem);
-  --text-xl--line-height: var(--comma-text-xl-leading, 1.875rem);
-  --text-2xl: var(--comma-text-2xl, 1.5rem);
-  --text-2xl--line-height: var(--comma-text-2xl-leading, 2rem);
-  /* Large text is set tighter, as Comma sets it. */
+  /* Tilde's type scale: 13px body (`text-sm`), 15px `text-base` and `text-md`. */
+  --text-xs: var(--tilde-text-xs, 0.75rem);
+  --text-xs--line-height: var(--tilde-text-xs-leading, 1.125rem);
+  --text-sm: var(--tilde-text-sm, 0.8125rem);
+  --text-sm--line-height: var(--tilde-text-sm-leading, 1.25rem);
+  --text-base: var(--tilde-text-md, 0.9375rem);
+  --text-base--line-height: var(--tilde-text-md-leading, 1.5rem);
+  --text-md: var(--tilde-text-md, 0.9375rem);
+  --text-md--line-height: var(--tilde-text-md-leading, 1.5rem);
+  --text-lg: var(--tilde-text-lg, 1.125rem);
+  --text-lg--line-height: var(--tilde-text-lg-leading, 1.75rem);
+  --text-xl: var(--tilde-text-xl, 1.25rem);
+  --text-xl--line-height: var(--tilde-text-xl-leading, 1.875rem);
+  --text-2xl: var(--tilde-text-2xl, 1.5rem);
+  --text-2xl--line-height: var(--tilde-text-2xl-leading, 2rem);
+  /* Large text is set tighter, as Tilde sets it. */
   --text-lg--letter-spacing: -0.01em;
   --text-xl--letter-spacing: -0.01em;
   --text-2xl--letter-spacing: -0.02em;
@@ -217,7 +217,7 @@
   --text-caption-2: var(--type-caption-2);
   --text-caption-2--line-height: var(--type-caption-2-leading);
 
-  /* Comma's shadows. */
+  /* Tilde's shadows. */
   --shadow-xs: var(--elevation-xs);
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);

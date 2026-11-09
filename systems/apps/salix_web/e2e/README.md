@@ -56,7 +56,7 @@ MIX_ENV=dev mix run --no-start \
   -e '{:ok, _} = Application.ensure_all_started(:salix_store); :ok = SalixStore.TenantApiKeyCutover.run(); :ok = SalixStore.ProviderCredentialsCutover.run(); :ok = SalixStore.TenantConfigsCutover.run(); :ok = SalixStore.SchedulesCutover.run(); :ok = SalixStore.OAuthAppsCutover.run(); :ok = SalixStore.AgentConfigurationRollout.open(); :ok = SalixStore.AgentConfigurationRollout.complete(); {:ok, %{next_cursor: nil}} = SalixStore.ComputeMigration.transfer_page()'
 
 # Boot just Salix on :4000 with a known admin token
-COMMA_SUBSYSTEMS=salix MIX_ENV=dev mix run --no-halt &     # serves :4000/dash
+TILDE_SUBSYSTEMS=salix MIX_ENV=dev mix run --no-halt &     # serves :4000/dash
 
 # Run the suite
 cd apps/salix_web/e2e

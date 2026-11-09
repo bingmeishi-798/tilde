@@ -4,7 +4,7 @@
 //
 // Bounds: a saved value is at most 32 KiB of JSON text and a key at most 1 KiB; at most 256 keys are kept, and past
 // that the least recently saved go first (a lost state only starts the widget over).
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { Account } from "./account.ts";
 import type { DynamicUiStateValue } from "./contract.ts";

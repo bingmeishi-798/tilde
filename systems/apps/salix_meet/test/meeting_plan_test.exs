@@ -715,7 +715,7 @@ defmodule SalixMeet.MeetingPlanTest do
     for id <- schedule_ids, do: assert({:error, :not_found} = Schedules.get(id))
   end
 
-  test "Comma description writeback does not restart research, but a human edit does", %{
+  test "Tilde description writeback does not restart research, but a human edit does", %{
     group_id: group_id,
     item: item,
     occurrence: occurrence

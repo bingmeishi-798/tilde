@@ -59,7 +59,7 @@ COPY --from=go /usr/local/go /usr/local/go
 ENV PATH=/usr/local/go/bin:${PATH}
 
 ENV RUSTUP_HOME=/opt/rustup \
-    CARGO_HOME=/var/lib/comma-dev/cargo-home \
+    CARGO_HOME=/var/lib/tilde-dev/cargo-home \
     PATH=/usr/local/cargo/bin:${PATH}
 
 ENV ELAN_HOME=/opt/elan
@@ -70,9 +70,9 @@ COPY systems/native/verified_kernel/scripts/install-toolchain.sh /tmp/install-le
 RUN bash /tmp/install-lean-toolchain.sh /tmp/lean-toolchain \
     && chown -R vscode:vscode /opt/elan /opt/rustup /usr/local/cargo/bin
 
-COPY systems/devcontainer/entrypoint.sh /usr/local/bin/comma-devcontainer-entrypoint
-RUN chmod 0755 /usr/local/bin/comma-devcontainer-entrypoint
+COPY systems/devcontainer/entrypoint.sh /usr/local/bin/tilde-devcontainer-entrypoint
+RUN chmod 0755 /usr/local/bin/tilde-devcontainer-entrypoint
 
-WORKDIR /workspace/Comma
-ENTRYPOINT ["/usr/local/bin/comma-devcontainer-entrypoint"]
-CMD ["bash", "/workspace/Comma/systems/devcontainer/backend.sh"]
+WORKDIR /workspace/Tilde
+ENTRYPOINT ["/usr/local/bin/tilde-devcontainer-entrypoint"]
+CMD ["bash", "/workspace/Tilde/systems/devcontainer/backend.sh"]

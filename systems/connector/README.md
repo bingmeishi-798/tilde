@@ -25,10 +25,10 @@ binding stays on the stable device runtime.
 
 ## Run it
 
-Comma device settings use `salix-connect --device`. This mode starts with read-only
+Tilde device settings use `salix-connect --device`. This mode starts with read-only
 access and discovers local agents without starting them. The user enables
 operations in Settings > Devices before native agent execution. See
-[Comma device settings](../../docs/compute-devices.md) for access ownership,
+[Tilde device settings](../../docs/compute-devices.md) for access ownership,
 manual startup, and attachment-only connectors.
 
 ```sh
@@ -91,7 +91,7 @@ pandoc/Poppler, LibreOffice, ffmpeg, and 7-Zip), install Homebrew first and set
 `BFT_INSTALL_FALLBACK_TOOLS=1`. The installer checks this option before it
 downloads any release artifact.
 
-The Server-bound Computer Use helper target installs `Comma Computer Use.app`
+The Server-bound Computer Use helper target installs `Tilde Computer Use.app`
 at `<salix-connect dir>/native/macos/`, where `salix-connect` looks for it.
 One implementation replaces it: the runner's update and the installer (through
 `bft-runner computer-use-helper install`). It takes a lock beside the app,
@@ -111,7 +111,7 @@ unchanged.
 The helper is signed with the Developer ID. On a Mac that ran a helper with
 another signature, macOS does not carry its Screen Recording and Accessibility
 grants over. Grant them once by hand in that user's GUI session:
-`CommaComputerUseDaemon --permissions-status` reports the current grants, and
+`TildeComputerUseDaemon --permissions-status` reports the current grants, and
 `--permissions-ui` opens the authorization window. Nothing grants them
 automatically.
 

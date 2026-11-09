@@ -22,9 +22,9 @@ import type {
   ChatTarget,
   ChatWorkspaceResolution,
   ChatWorkspaceSkillsInput,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type { Effect } from "effect";
-import type { CommaGroupFile } from "../../comma/api-schemas";
+import type { TildeGroupFile } from "../../tilde/api-schemas";
 import type { AttachmentUploadInput } from "../model/conversationChannel";
 import { ConversationCommands } from "./ConversationCommands";
 import { DraftEditor } from "./DraftEditor";
@@ -171,7 +171,7 @@ export class ChatCoordinator implements ChatProvider {
   uploadDetachedFile(
     groupId: string,
     file: AttachmentUploadInput
-  ): Effect.Effect<CommaGroupFile, Error> {
+  ): Effect.Effect<TildeGroupFile, Error> {
     return this.#sends.uploadDetached(groupId, file);
   }
 

@@ -299,7 +299,7 @@ defmodule SalixSignalProto.CallSignaling do
   defp ice(_updates), do: nil
 
   # CRS-12 section 3.6: a hangup without its type (field 2) may be read as
-  # type 0 or dropped; Comma reads it as type 0, as Desktop and iOS do. Deployed
+  # type 0 or dropped; Tilde reads it as type 0, as Desktop and iOS do. Deployed
   # senders always encode the type, and so does `encode/1`.
   defp hangup(%Wire.Hangup{call_id: id} = hangup) when is_integer(id) do
     device = if hangup.device_id in [nil, 0], do: nil, else: hangup.device_id

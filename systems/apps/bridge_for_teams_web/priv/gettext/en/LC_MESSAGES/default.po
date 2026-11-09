@@ -1856,11 +1856,11 @@ msgid "Couldn't update the runner."
 msgstr ""
 
 #: lib/bridge_for_teams_web/station_notice.ex
-msgid "This device runs the old connector, which cannot take tasks. Install the Comma desktop app on it (it includes the station), or install the station with the command from Add station in Comma."
+msgid "This device runs the old connector, which cannot take tasks. Install the Tilde desktop app on it (it includes the station), or install the station with the command from Add station in Tilde."
 msgstr ""
 
 #: lib/bridge_for_teams_web/station_notice.ex
-msgid "This device's station is too old to take tasks. Update the Comma desktop app, or on a standalone station run `stillfail update` or use its Updates page."
+msgid "This device's station is too old to take tasks. Update the Tilde desktop app, or on a standalone station run `stillfail update` or use its Updates page."
 msgstr ""
 
 #: lib/bridge_for_teams_web/controllers/dashboard_swarm_connections.ex

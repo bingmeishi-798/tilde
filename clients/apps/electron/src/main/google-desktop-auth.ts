@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import * as oidc from "openid-client";
 import * as oauth from "oauth4webapi";
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 import { readMainLocale, type MainLocaleSource } from "./main-locale";
 import { renderOAuthCallbackPage } from "./oauth-callback-page";
 
@@ -221,7 +221,7 @@ class LoopbackCallback {
     locale,
     signal,
   }: {
-    locale: CommaLocale;
+    locale: TildeLocale;
     signal: AbortSignal;
   }): Promise<LoopbackCallback> {
     let resolveCallback!: (url: URL) => void;

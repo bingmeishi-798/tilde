@@ -1,4 +1,4 @@
-import type { ConversationProjection } from "@comma/chat-contract";
+import type { ConversationProjection } from "@tilde/chat-contract";
 import { describe, expect, it } from "vitest";
 import { projectionToChannelState } from "../../src/chat/view-state.ts";
 

@@ -18,7 +18,7 @@
 
 ## 链路追踪
 
-station 的 span 是 OpenTelemetry（OTLP JSON），经 still.fail cloud 转到 Axiom（`src/mesh/traces.ts`）。Comma 的控制面不收 station 的 trace。
+station 的 span 是 OpenTelemetry（OTLP JSON），经 still.fail cloud 转到 Axiom（`src/mesh/traces.ts`）。Tilde 的控制面不收 station 的 trace。
 
 - 只在配置打开时发，默认关闭。`stillfail-station` 启动时读，改了要重启：
 

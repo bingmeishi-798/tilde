@@ -1,6 +1,6 @@
-import { type SitePermissionMenuState } from "@comma/native-bridge";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+import { type SitePermissionMenuState } from "@tilde/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { SitePermissionMenuApp } from "../components/SitePermissionMenuApp";
 

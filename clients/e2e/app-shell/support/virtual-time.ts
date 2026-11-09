@@ -1,4 +1,4 @@
-import "@comma/test-utils/browser-commands";
+import "@tilde/test-utils/browser-commands";
 import { inject } from "vitest";
 import { commands } from "vitest/browser";
 import type { AdvanceOptions, TestPage } from "./child";
@@ -42,9 +42,9 @@ let running: Running | undefined;
 
 declare global {
   interface Window {
-    commaPageOpened?: (page: TestPage) => void;
+    tildePageOpened?: (page: TestPage) => void;
     /** The test page's document asks for its seed and entry (vitest.config.ts, servedTestPage). */
-    commaPageOpening?: (page: Window) => void;
+    tildePageOpening?: (page: Window) => void;
   }
 }
 
@@ -123,7 +123,7 @@ async function openTestPage(reloaded?: HTMLIFrameElement): Promise<void> {
   // loads from the run's build (vitest.config.ts, appShellPagesBuild), or
   // from the dev server, which wraps dynamic imports by Vitest's runner: the
   // page's own imports load directly.
-  const head = [`window.commaRandomSeed = ${pageSeed};`];
+  const head = [`window.tildeRandomSeed = ${pageSeed};`];
   if (inject("appShellPages") === "dev")
     head.push(
       "window.__vitest_browser_runner__ = Object.assign(" +
@@ -141,7 +141,7 @@ async function openTestPage(reloaded?: HTMLIFrameElement): Promise<void> {
   // The page calls back once it is ready (./child): a page that never loads
   // fails the test at its timeout.
   const page = await new Promise<TestPage>((resolve) => {
-    window.commaPageOpening = (view) => {
+    window.tildePageOpening = (view) => {
       const script = view.document.createElement("script");
       script.textContent = head.join("\n");
       view.document.head.append(script);
@@ -150,12 +150,12 @@ async function openTestPage(reloaded?: HTMLIFrameElement): Promise<void> {
       module.src = entry;
       view.document.head.append(module);
     };
-    window.commaPageOpened = resolve;
+    window.tildePageOpened = resolve;
     if (reloaded) reloaded.contentWindow!.location.reload();
     else document.body.append(frame);
   });
-  delete window.commaPageOpening;
-  delete window.commaPageOpened;
+  delete window.tildePageOpening;
+  delete window.tildePageOpened;
   // Its document timeline stands still: the page's animations move on page time.
   await commands.cdpSend("Animation.setPlaybackRate", { playbackRate: 0 });
   const advance = async (ms: number, options?: AdvanceOptions) => {

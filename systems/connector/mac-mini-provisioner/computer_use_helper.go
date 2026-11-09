@@ -15,14 +15,14 @@ import (
 )
 
 // salix-connect runs Computer Use through the helper app beside its binary:
-// <salix-connect dir>/native/macos/Comma Computer Use.app.
+// <salix-connect dir>/native/macos/Tilde Computer Use.app.
 const (
 	computerUseHelperComponent  = "computer-use-helper"
-	computerUseHelperAppName    = "Comma Computer Use.app"
-	computerUseHelperExecutable = "CommaComputerUseDaemon"
-	computerUseHelperArchive    = "comma-computer-use.tar.gz"
+	computerUseHelperAppName    = "Tilde Computer Use.app"
+	computerUseHelperExecutable = "TildeComputerUseDaemon"
+	computerUseHelperArchive    = "tilde-computer-use.tar.gz"
 	computerUseHelperRetryAfter = 10 * time.Minute
-	computerUseHelperWorkPrefix = ".comma-computer-use-"
+	computerUseHelperWorkPrefix = ".tilde-computer-use-"
 )
 
 var computerUseHelperStopWait = 5 * time.Second
@@ -310,8 +310,8 @@ func runComputerUseHelperCommand(args []string) error {
 	}
 	action := args[0]
 	flags := flag.NewFlagSet("computer-use-helper "+action, flag.ContinueOnError)
-	app := flags.String("app", "", "Comma Computer Use.app path")
-	archive := flags.String("archive", "", "verified comma-computer-use.tar.gz")
+	app := flags.String("app", "", "Tilde Computer Use.app path")
+	archive := flags.String("archive", "", "verified tilde-computer-use.tar.gz")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}

@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ProactiveValue, RecommendationsValue } from "../src/contract.ts";
 import type { CoreLimits } from "../src/limits.ts";
@@ -14,7 +14,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const path = "/v1/comma/workspaces/wsp_1/recommendations";
+const path = "/v1/tilde/workspaces/wsp_1/recommendations";
 const schedule = { enabled: true, hour: 8, minute: 0, timezone: "Asia/Singapore" };
 const source = {
   appId: "github",
@@ -51,7 +51,7 @@ function setup(host = new FakeHost(), limits?: Partial<CoreLimits>) {
   const client = new CoreClient(inProcessOpener(core, host), {
     schedule: () => undefined,
   });
-  host.api.on("GET", "/v1/comma/workspaces", {
+  host.api.on("GET", "/v1/tilde/workspaces", {
     data: [{ id: "wsp_1", group_id: "grp_1", name: "Main" }],
   });
   const values = new Map<string, unknown>();
@@ -247,13 +247,13 @@ describe("Home's briefing", () => {
 
   it("reads the workspace asked for, and saves a settings change to it as given", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/workspaces", {
+    t.api.on("GET", "/v1/tilde/workspaces", {
       data: [
         { id: "wsp_1", group_id: "grp_1", name: "Main" },
         { id: "wsp_2", group_id: "grp_2", name: "Second" },
       ],
     });
-    const second = "/v1/comma/workspaces/wsp_2/recommendations";
+    const second = "/v1/tilde/workspaces/wsp_2/recommendations";
     t.api.on("GET", second, envelope({ sources: [source] }));
     t.api.on(
       "PATCH",
@@ -310,8 +310,8 @@ describe("dismissing a briefing item", () => {
 describe("automatic messages", () => {
   it("reads the workspace's Group setting and saves a change once", async () => {
     const t = setup();
-    t.api.on("GET", "/v1/comma/groups/grp_1/proactive", { enabled: false });
-    t.api.on("PUT", "/v1/comma/groups/grp_1/proactive", { enabled: true });
+    t.api.on("GET", "/v1/tilde/groups/grp_1/proactive", { enabled: false });
+    t.api.on("PUT", "/v1/tilde/groups/grp_1/proactive", { enabled: true });
     const shown = t.watch<ProactiveValue>({ topic: "proactive", prefer: "wsp_1" });
     await t.time.pass(100);
     expect(shown()).toEqual({ kind: "ready", groupId: "grp_1", enabled: false });
@@ -319,7 +319,7 @@ describe("automatic messages", () => {
     await t.time.pass(100);
     await saved;
     expect(shown()).toMatchObject({ kind: "ready", enabled: true });
-    const put = t.api.seen("PUT", "/v1/comma/groups/grp_1/proactive");
+    const put = t.api.seen("PUT", "/v1/tilde/groups/grp_1/proactive");
     expect(put).toHaveLength(1);
     expect(put[0]!.body).toMatchObject({
       enabled: true,

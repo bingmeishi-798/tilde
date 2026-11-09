@@ -1,4 +1,4 @@
-# The Comma station on an Agent VMM Host: a Group's Cloud VM when the Group's
+# The Tilde station on an Agent VMM Host: a Group's Cloud VM when the Group's
 # Cloud VM provider is agent_vmm. It carries the same station release as the
 # Cloudflare Container (systems/station/scripts/bundle.sh, linux-arm64, its
 # native parts built for glibc 2.28) and the locked Claude and Codex CLIs the
@@ -112,15 +112,15 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir --only-binary 
       -r /tmp/file-tools-requirements.txt \
     && rm /tmp/file-tools-packages /tmp/file-tools-requirements.txt
 
-COPY --from=station . /opt/comma-station
-COPY systems/runtime-images/station/entrypoint.sh /usr/local/bin/comma-station-entrypoint
+COPY --from=station . /opt/tilde-station
+COPY systems/runtime-images/station/entrypoint.sh /usr/local/bin/tilde-station-entrypoint
 COPY --from=silk-build /out/silk-v3-decoder /usr/local/bin/silk-v3-decoder
 COPY systems/runtime-images/station/silk2wav /usr/local/bin/silk2wav
-RUN chmod 0755 /usr/local/bin/comma-station-entrypoint /usr/local/bin/silk2wav \
+RUN chmod 0755 /usr/local/bin/tilde-station-entrypoint /usr/local/bin/silk2wav \
     && test -x /usr/local/bin/silk-v3-decoder \
-    && /opt/comma-station/node/bin/node --version \
-    && test -x /opt/comma-station/mesh/target/release/stillfail-station \
-    && test -f /opt/comma-station/station/main.js \
+    && /opt/tilde-station/node/bin/node --version \
+    && test -x /opt/tilde-station/mesh/target/release/stillfail-station \
+    && test -f /opt/tilde-station/station/main.js \
     && install -d -o node -g node -m 0700 /workspace
 
 ENV HOME=/workspace
@@ -132,4 +132,4 @@ RUN test "$(id -u)" = "1000" \
     && test "$(claude --version | awk '{print $1}')" = "${CLAUDE_VERSION}" \
     && test ! -e /workspace/.claude \
     && test ! -e /workspace/.claude.json
-ENTRYPOINT ["/usr/local/bin/comma-station-entrypoint"]
+ENTRYPOINT ["/usr/local/bin/tilde-station-entrypoint"]

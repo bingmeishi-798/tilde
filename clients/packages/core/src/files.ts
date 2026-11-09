@@ -8,7 +8,7 @@
 // The desktop app also saves a chat file into Downloads (`files.save`): Main reads it, a message's attachment from its
 // media URL and any other file under the session, and writes it as it arrives, so a file of any size saves without the
 // core or a window holding it. Elsewhere (the web) a browser downloads a message's attachment from its media URL itself
-// (`files.link`). A media URL is the blob store's signed URL: the bytes never pass through the Comma server.
+// (`files.link`). A media URL is the blob store's signed URL: the bytes never pass through the Tilde server.
 //
 // A message's attachment in a Task a station hosts (`hosted`) is read from its station: whole and bounded as a read is,
 // or a part at a time (HOSTED_PART, its station's `/parts`) for a span or a save, at any size. The desktop saves it
@@ -21,8 +21,8 @@
 import {
   chatAgentBlobRefSchema,
   chatAttachmentDownloadMaxBytes,
-} from "@comma/chat-contract";
-import { CoreError, type HostError, utf8 } from "@comma/core-kernel";
+} from "@tilde/chat-contract";
+import { CoreError, type HostError, utf8 } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -70,7 +70,7 @@ export const fileSourceSchema = z.discriminatedUnion("source", [
 /** The most of a file of a Task a station hosts one read of a part takes: its station's part. */
 export const HOSTED_PART = 8 * 1024 * 1024;
 
-/** The files of Tasks Comma's server does not keep (a Task a station hosts): read where they are kept. */
+/** The files of Tasks Tilde's server does not keep (a Task a station hosts): read where they are kept. */
 export interface HostedFiles {
   owns(conversation: string): boolean;
   /** File `index` of message `message`: at most `max` bytes, failing `too_large` past them. */
@@ -138,7 +138,7 @@ function hostedAttachment(
 
 /**
  * `pendingAvatar` answers an avatar revision the server does not have yet: one on its way up, which the profile shows
- * meanwhile (profile.ts). `hosted` reads the files of Tasks Comma's server does not keep.
+ * meanwhile (profile.ts). `hosted` reads the files of Tasks Tilde's server does not keep.
  */
 export function registerFiles(
   ctx: Ctx,
@@ -312,7 +312,7 @@ function save(
     if (request.method !== "GET")
       return yield* Effect.fail(CoreError.invalid("not a file read with a GET"));
     const account = yield* ctx.session.account();
-    // An attachment is read from its media URL, so its bytes never pass through the Comma server; any other file
+    // An attachment is read from its media URL, so its bytes never pass through the Tilde server; any other file
     // through the API under the session.
     const from =
       source.source === "attachment"
@@ -383,9 +383,9 @@ function link(
 /** The request that reads `source`: for the core's own read, and for a download to the device (downloads.ts). */
 export function fileRequest(source: z.output<typeof fileSourceSchema>): FileRequest {
   const groupPath =
-    source.source === "avatar" ? "" : route`/v1/comma/groups/${source.group}`;
+    source.source === "avatar" ? "" : route`/v1/tilde/groups/${source.group}`;
   return source.source === "avatar"
-    ? { method: "GET" as const, path: route`/v1/comma/me/avatar/${source.revision}` }
+    ? { method: "GET" as const, path: route`/v1/tilde/me/avatar/${source.revision}` }
     : source.source === "attachment"
       ? {
           method: "GET" as const,
@@ -407,7 +407,7 @@ export function fileRequest(source: z.output<typeof fileSourceSchema>): FileRequ
  * The whole file, asked as its span up to one byte past the bound: an attachment answers no more than that and names its
  * whole size, so a larger one fails without the rest of it arriving.
  */
-/** A chat file whole (`files.read`): one a Task a station hosts from its station (`hosted`), else from Comma's server. */
+/** A chat file whole (`files.read`): one a Task a station hosts from its station (`hosted`), else from Tilde's server. */
 export function readFile(
   ctx: Ctx,
   hosted: HostedFiles | undefined,

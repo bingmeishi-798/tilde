@@ -22,7 +22,7 @@ because the S3 copies can hold an old secret. The cloud-VM config
 
 Prerequisites (the standard dev stack): MinIO on `127.0.0.1:19000`
 (podman container, creds `minioadmin`/`minioadmin`), Postgres per
-`config/config.exs` plus `config/runtime.exs`, and the dev node named `comma` with cookie `comma-dev-cookie`.
+`config/config.exs` plus `config/runtime.exs`, and the dev node named `tilde` with cookie `tilde-dev-cookie`.
 This recipe targets the native dev stack with host-network Podman. It does not
 reset the Dev Container or an isolated `make salix-dev-up` stack. Resolve that
 stack's actual targets before you adapt this procedure. Do not use a volume-wide
@@ -41,7 +41,7 @@ Before deletion, resolve the configured host, port, database, and role for the
 three named repos. Confirm them with read-only connections and bounded catalog
 queries. Verify the MinIO endpoint and bucket with a bounded object listing.
 Proceed only when existing authorization covers those databases and the entire
-bucket. Preserve all other databases and volumes, including Comma and AlertRouter.
+bucket. Preserve all other databases and volumes, including Tilde and AlertRouter.
 
 Tenant recreation is optional. Before using `resetup.exs`, inspect its current
 roster and model configuration. It can provision real agents and incur usage.
@@ -117,7 +117,7 @@ The OAuth and Composio defaults go back into Postgres below.
 
 Run the cutover owners for the empty store. They write their own completion
 markers. The list matches `run_salix_cutover_for_dev_compose/0` in
-`apps/comma/lib/comma/release.ex`. Check it before you adapt the list to a
+`apps/tilde/lib/tilde/release.ex`. Check it before you adapt the list to a
 different stack:
 
 ```bash
@@ -145,7 +145,7 @@ mix run --no-start -e '
 Run the long-running dev server in the background:
 
 ```bash
-elixir --sname comma --cookie comma-dev-cookie -S mix run --no-halt
+elixir --sname tilde --cookie tilde-dev-cookie -S mix run --no-halt
 ```
 
 Wait until `curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/dash/login`
@@ -158,7 +158,7 @@ The script runs over erpc against the live node. It defines the tenant roster,
 platform model, and billing grants. Filter the verbose output for status lines:
 
 ```bash
-elixir --sname resetup_$RANDOM --cookie comma-dev-cookie .claude/skills/reset-dev-db/resetup.exs 2>&1 |
+elixir --sname resetup_$RANDOM --cookie tilde-dev-cookie .claude/skills/reset-dev-db/resetup.exs 2>&1 |
   grep -E '^(platform model|package version|org |swarm |router |fee-control |re-setup)'
 ```
 

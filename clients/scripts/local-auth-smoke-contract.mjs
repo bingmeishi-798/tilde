@@ -6,15 +6,15 @@ export function cookieSessionHeaders(expectedSessionId, additionalHeaders = {}) 
   }
   return {
     ...additionalHeaders,
-    "x-comma-expected-auth-session-id": expectedSessionId,
-    "x-comma-session-lifecycle-version": SESSION_LIFECYCLE_VERSION,
-    "x-comma-session-transport": "cookie",
+    "x-tilde-expected-auth-session-id": expectedSessionId,
+    "x-tilde-session-lifecycle-version": SESSION_LIFECYCLE_VERSION,
+    "x-tilde-session-transport": "cookie",
   };
 }
 
 export function bearerSessionHeaders(additionalHeaders = {}) {
   return {
     ...additionalHeaders,
-    "x-comma-session-transport": "bearer",
+    "x-tilde-session-transport": "bearer",
   };
 }

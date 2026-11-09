@@ -63,7 +63,7 @@ export type Mesh = {
   openatNofollow(dirFd: number, name: string, directory: boolean): number;
   /// nofollow.rs: an absolute directory opened one component at a time, never following a symlink.
   openDirectoryNofollow(path: string): number;
-  // Profiles as Comma and the stations both use them (systems/profiles, native/mesh/src/profiles.rs): JSON in and out.
+  // Profiles as Tilde and the stations both use them (systems/profiles, native/mesh/src/profiles.rs): JSON in and out.
   profileSources(): string;
   profileRank(profiles: string, request: string): string[];
   profileState(profile: string, signals: string, model: string | null | undefined, now: number): string;

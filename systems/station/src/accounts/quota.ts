@@ -1,5 +1,5 @@
 // How much of a profile's allowance is used, where the provider says; what it says is read by the Profiles' logic
-// (systems/profiles quota.rs), as Comma's account-proxy answers are:
+// (systems/profiles quota.rs), as Tilde's account-proxy answers are:
 // - OpenCode Go: GET /zen/go/v1/usage (rolling, weekly and monthly windows);
 // - ChatGPT subscription (Codex): the app-server's account/rateLimits/read;
 // - Claude subscription: Claude Code's OAuth usage endpoint (what /usage shows), with the token Claude Code keeps in the

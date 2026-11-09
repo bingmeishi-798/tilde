@@ -8,7 +8,7 @@ import {
   type AdminWorkspaceSandboxLimit,
 } from "./adminApi";
 import { makeConfirmation, makeFailures, type Confirmation } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 /** The most a Workspace may set, as the server accepts. */
 export const MAX_SANDBOX_LIMIT = 100;

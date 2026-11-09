@@ -1,9 +1,9 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { cx } from "@comma/ui/components/utils";
-import { spacing } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { cx } from "@tilde/ui/components/utils";
+import { spacing } from "@tilde/ui/tokens";
 import { useId, useRef, useState } from "react";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { ConversationThread } from "../chat/thread/ConversationThread";
 import {
   InlineTaskLinkAdapterProvider,
@@ -43,7 +43,7 @@ export function TaskConversationPreview({
   showTitle = true,
   task,
 }: TaskConversationPreviewProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const titleId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const highlightOverlayRef = useRef<HTMLDivElement>(null);
@@ -105,7 +105,7 @@ export function TaskConversationPreview({
           </p>
         ) : (
           <div
-            className="comma-chat-route flex size-full min-h-0 min-w-0 flex-col bg-popup-secondary"
+            className="tilde-chat-route flex size-full min-h-0 min-w-0 flex-col bg-popup-secondary"
             data-slot="task-conversation-preview-thread"
             data-variant="command-preview"
           >
@@ -128,7 +128,7 @@ export function TaskConversationPreview({
         <div
           ref={highlightOverlayRef}
           aria-hidden="true"
-          className="comma-task-preview-search-highlight-overlay"
+          className="tilde-task-preview-search-highlight-overlay"
           data-slot={TASK_PREVIEW_SEARCH_HIGHLIGHT_OVERLAY}
         />
       </div>

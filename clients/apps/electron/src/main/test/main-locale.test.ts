@@ -1,9 +1,9 @@
-import { initializeCommaI18n, messages } from "@comma/i18n";
+import { initializeTildeI18n, messages } from "@tilde/i18n";
 import { afterEach, describe, expect, it } from "vitest";
 import { initializeElectronMainI18n } from "../main-locale";
 
 afterEach(() => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
 });
 
 describe("initializeElectronMainI18n", () => {
@@ -59,13 +59,13 @@ describe("initializeElectronMainI18n", () => {
   it("localizes the shutdown-safety dialog in Electron Main", () => {
     expect(
       messages.electron_shutdown_blocked_title(
-        { productName: "Comma" },
+        { productName: "Tilde" },
         { locale: "zh-CN" }
       )
-    ).toBe("Comma 无法安全退出");
+    ).toBe("Tilde 无法安全退出");
     expect(
       messages.electron_shutdown_blocked_detail(
-        { productName: "Comma" },
+        { productName: "Tilde" },
         { locale: "zh-CN" }
       )
     ).toContain("应用将保持打开");

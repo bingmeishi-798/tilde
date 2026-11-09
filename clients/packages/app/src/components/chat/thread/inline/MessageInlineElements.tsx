@@ -8,15 +8,15 @@ import type {
   ChatInlineMessagePartKind,
   ChatInlineTask,
   ChatMessagePart,
-} from "@comma/chat-contract";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useTopic, type ProductInboxItem } from "@comma/core-client";
-import { InlineTask, type InlineTaskProps } from "@comma/ui/components/inline-task";
-import { plainTextWithLinks } from "@comma/ui/components/markdown-stream/plainTextLinks";
+} from "@tilde/chat-contract";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useTopic, type ProductInboxItem } from "@tilde/core-client";
+import { InlineTask, type InlineTaskProps } from "@tilde/ui/components/inline-task";
+import { plainTextWithLinks } from "@tilde/ui/components/markdown-stream/plainTextLinks";
 import {
   taskStatusBucket,
   type TaskSummaryViewModel,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import { Link } from "@tanstack/react-router";
 import {
   createContext,
@@ -26,20 +26,20 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { CommaConversationPreview } from "@comma/core/api-schemas";
+import type { TildeConversationPreview } from "@tilde/core/api-schemas";
 import { useProductInboxItem } from "../../../../product-inbox";
-import { inlineMessagePartPlainText } from "@comma/core/chat";
-import { modelMentionsAsWords, splitUserTaskMentionParts } from "@comma/core/chat";
-export { messagePartsHaveInlineElements, sameMessageParts } from "@comma/core/chat";
-import { stripCommaProtocolMarkersPreservingWhitespace } from "@comma/core/chat";
-import type { ChatMessage } from "@comma/core/chat";
+import { inlineMessagePartPlainText } from "@tilde/core/chat";
+import { modelMentionsAsWords, splitUserTaskMentionParts } from "@tilde/core/chat";
+export { messagePartsHaveInlineElements, sameMessageParts } from "@tilde/core/chat";
+import { stripTildeProtocolMarkersPreservingWhitespace } from "@tilde/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import {
   elementKey,
   fromMarkdownTree,
   markdownTreeElements,
   partsDocument,
   type MarkdownTree,
-} from "@comma/core/markdown";
+} from "@tilde/core/markdown";
 import {
   escapeReservedInlineTags,
   type CompiledTrustedInlineDocument,
@@ -123,7 +123,7 @@ export const staticInlineTaskLinkAdapter = {
 } satisfies InlineTaskLinkAdapter;
 
 export const passiveInlineTaskLinkAdapter = {
-  render: () => <span className="comma-inline-task--passive" />,
+  render: () => <span className="tilde-inline-task--passive" />,
   showHoverPreview: false,
 } satisfies InlineTaskLinkAdapter;
 
@@ -232,7 +232,7 @@ function renderInlineMessagePart(
 }
 
 /**
- * Inline content for a user bubble: the user's own `[title](comma:task/<id>)`
+ * Inline content for a user bubble: the user's own `[title](tilde:task/<id>)`
  * mention links render as the same InlineTask chips assistant references use,
  * splicing the pill into the sentence position the mention was typed at.
  * Plain HTTP(S) URLs use the existing chat link routing. All other text stays literal.
@@ -284,7 +284,7 @@ export function messageMarkdownElements(
             ? ""
             : undefined,
       isBlock: (part) => part.kind === "dynamic-ui",
-      sanitizeMarkdown: stripCommaProtocolMarkersPreservingWhitespace,
+      sanitizeMarkdown: stripTildeProtocolMarkersPreservingWhitespace,
     }).content,
     inlineElements,
     nodes: fromMarkdownTree(message.markdown as MarkdownTree),
@@ -307,7 +307,7 @@ export function messagePartsPlainText(
     source += sentinel;
   });
   return replaceInlineSentinels(
-    stripCommaProtocolMarkersPreservingWhitespace(source),
+    stripTildeProtocolMarkersPreservingWhitespace(source),
     replacements,
     (text) => text
   );
@@ -355,12 +355,12 @@ export function MessageInlineTask({
   task: ChatInlineTask;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const taskLinkAdapter = useContext(InlineTaskLinkAdapterContext);
   // Each opening of the card asks the core again (it reads again only once what it keeps is old); what it answered
   // last stays shown meanwhile.
   const [asked, setAsked] = useState<{ conversationId: string; read: number }>();
-  const [preview, setPreview] = useState<CommaConversationPreview>();
+  const [preview, setPreview] = useState<TildeConversationPreview>();
   const [revokedConversationId, setRevokedConversationId] = useState<string>();
   const conversationId = task.conversationId;
   const { value: answer } = useTopic(
@@ -479,7 +479,7 @@ export function MessageInlineTask({
 
 export function taskSummary(
   task: ChatInlineTask,
-  preview: CommaConversationPreview | undefined,
+  preview: TildeConversationPreview | undefined,
   projectedTask?: ProductInboxItem
 ): TaskSummaryViewModel {
   const status = projectedTask?.status ?? preview?.status ?? task.status ?? "unknown";

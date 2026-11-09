@@ -1,5 +1,5 @@
 /**
- * Command palette layout tokens — Comma App.
+ * Command palette layout tokens — Tilde App.
  * Keep viewport-dependent preview rendering on one owned threshold so the
  * component does not drift from a duplicate CSS media query.
  */

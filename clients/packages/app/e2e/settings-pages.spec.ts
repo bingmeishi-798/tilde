@@ -17,7 +17,7 @@ test("web routes and every Settings category open, scroll and can be revisited",
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
       email: "settings-pages@example.com",
-      token: "comma_sess_settings_pages",
+      token: "tilde_sess_settings_pages",
     });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Performance.enable");
@@ -33,7 +33,7 @@ test("web routes and every Settings category open, scroll and can be revisited",
           await new Promise<void>((done) =>
             requestAnimationFrame(() => requestAnimationFrame(() => done()))
           );
-          const content = document.querySelector<HTMLElement>(".comma-content")!;
+          const content = document.querySelector<HTMLElement>(".tilde-content")!;
           const viewports = [
             ...content.querySelectorAll<HTMLElement>(
               '[data-slot="scroll-area-viewport"]'
@@ -104,7 +104,7 @@ test("web routes and every Settings category open, scroll and can be revisited",
     expect(errors).toEqual([]);
     const result = {
       scope:
-        "Production web CommaApp; deterministic local session/chat stub with its two default conversations and one skill. The default stub does not implement the plugin catalog or most provider settings; those routes expose their normal error/empty states. Navigation wall times include Playwright actionability and driver overhead; they are coverage observations, not microbenchmarks. Categories that need unimplemented provider endpoints report their normal dependency error. Native-only permission and compute controls require Electron and are not exercised by this browser test.",
+        "Production web TildeApp; deterministic local session/chat stub with its two default conversations and one skill. The default stub does not implement the plugin catalog or most provider settings; those routes expose their normal error/empty states. Navigation wall times include Playwright actionability and driver overhead; they are coverage observations, not microbenchmarks. Categories that need unimplemented provider endpoints report their normal dependency error. Native-only permission and compute controls require Electron and are not exercised by this browser test.",
       routeObservations,
       categories,
       observations,
@@ -113,8 +113,8 @@ test("web routes and every Settings category open, scroll and can be revisited",
       body: JSON.stringify(result, null, 2),
       contentType: "application/json",
     });
-    if (process.env.COMMA_PAGES_PERFORMANCE_OUTPUT) {
-      const directory = resolve(process.env.COMMA_PAGES_PERFORMANCE_OUTPUT);
+    if (process.env.TILDE_PAGES_PERFORMANCE_OUTPUT) {
+      const directory = resolve(process.env.TILDE_PAGES_PERFORMANCE_OUTPUT);
       await mkdir(directory, { recursive: true });
       await writeFile(
         join(directory, "settings-pages.json"),

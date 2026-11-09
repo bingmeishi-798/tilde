@@ -5,16 +5,16 @@ import {
   sessionExpectation,
   type SessionLifecycleSnapshot,
   type TerminalSessionSnapshot,
-} from "@comma/session-contract";
-import { HostError } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+} from "@tilde/session-contract";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import type { Core } from "../src/core.ts";
 import type { SessionAuthorityResume } from "../src/host.ts";
 import { FakeMain, type StoredCredential } from "../src/testing/fake-main.ts";
 import {
-  FakeCommaApi,
+  FakeTildeApi,
   FakeHost,
   inProcessOpener,
   json,
@@ -27,8 +27,8 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const audienceA = "https://api.comma.test";
-const audienceB = "https://api-b.comma.test";
+const audienceA = "https://api.tilde.test";
+const audienceB = "https://api-b.tilde.test";
 
 const bearer = (request: SeenRequest) =>
   (request.headers?.find(([k]) => k === "authorization")?.[1] ?? "").replace(
@@ -92,12 +92,12 @@ function setup(
     showsKeptAccount?: boolean;
     android?: boolean;
     ios?: boolean;
-    api?: FakeCommaApi;
+    api?: FakeTildeApi;
     time?: TestTime;
-    before?: (t: { api: FakeCommaApi; main: FakeMain }) => void;
+    before?: (t: { api: FakeTildeApi; main: FakeMain }) => void;
   } = {}
 ) {
-  const api = options.api ?? new FakeCommaApi();
+  const api = options.api ?? new FakeTildeApi();
   const host = new FakeHost({
     sessionSource: "core",
     api,
@@ -164,7 +164,7 @@ function harness(core: Core, host: FakeHost, main: FakeMain) {
       await time.pass(ms);
       return done;
     },
-    logouts: () => host.api.seen("POST", "/v1/comma/auth/logout").map(bearer),
+    logouts: () => host.api.seen("POST", "/v1/tilde/auth/logout").map(bearer),
     /** A window shows the connection's recovery: what the core says of it, and a way to stop showing it. */
     showRecovery() {
       let state: unknown;
@@ -179,18 +179,18 @@ function harness(core: Core, host: FakeHost, main: FakeMain) {
 }
 
 /** The server's session probe: the session a bearer names, or 401. */
-function serveSessions(api: FakeCommaApi, sessions: Record<string, unknown>) {
-  api.on("GET", "/v1/comma/auth/session", (request: SeenRequest) => {
+function serveSessions(api: FakeTildeApi, sessions: Record<string, unknown>) {
+  api.on("GET", "/v1/tilde/auth/session", (request: SeenRequest) => {
     const session = sessions[bearer(request)];
     return session ? json(200, session) : json(401, { error: "unauthorized" });
   });
 }
 
 function serveEmail(
-  api: FakeCommaApi,
+  api: FakeTildeApi,
   issue: (body: { code?: string }) => unknown = () => issuedSession()
 ) {
-  api.on("POST", "/v1/comma/auth/email/login", (request: SeenRequest) => ({
+  api.on("POST", "/v1/tilde/auth/email/login", (request: SeenRequest) => ({
     status: 200,
     headers: [["content-type", "application/json"]],
     body: new TextEncoder().encode(
@@ -200,10 +200,10 @@ function serveEmail(
       })
     ),
   }));
-  api.on("POST", "/v1/comma/auth/email/verify", (request: SeenRequest) =>
+  api.on("POST", "/v1/tilde/auth/email/verify", (request: SeenRequest) =>
     json(200, issue(request.body as { code?: string }))
   );
-  api.on("POST", "/v1/comma/auth/logout", json(200, { signed_out: true }));
+  api.on("POST", "/v1/tilde/auth/logout", json(200, { signed_out: true }));
 }
 
 async function startedSignedOut(t: Setup) {
@@ -238,7 +238,7 @@ describe("the Electron session lifecycle", () => {
       generation: 1,
       sessionId: "session-1",
     });
-    expect(t.api.seen("GET", "/v1/comma/auth/session").map(bearer)).toEqual([
+    expect(t.api.seen("GET", "/v1/tilde/auth/session").map(bearer)).toEqual([
       "main_secret",
     ]);
     expect(t.main.leaks(t.core.recorder!.dump())).toEqual([]);
@@ -249,7 +249,7 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       before: ({ api }) => {
         serveSessions(api, { main_secret: currentSession() });
-        api.holdBody("GET", "/v1/comma/auth/session");
+        api.holdBody("GET", "/v1/tilde/auth/session");
       },
     });
     await t.time.pass(4_990);
@@ -267,8 +267,8 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       before: ({ api }) => {
         serveSessions(api, { main_secret: currentSession() });
-        api.on("GET", "/v1/comma/auth/session", () =>
-          api.seen("GET", "/v1/comma/auth/session").length === 1
+        api.on("GET", "/v1/tilde/auth/session", () =>
+          api.seen("GET", "/v1/tilde/auth/session").length === 1
             ? json(503, { error: "unavailable" })
             : json(200, currentSession())
         );
@@ -291,16 +291,16 @@ describe("the Electron session lifecycle", () => {
       ok: false,
       error: { code: "conflict" },
     });
-    expect(t.api.seen("GET", "/v1/comma/auth/session")).toHaveLength(2);
+    expect(t.api.seen("GET", "/v1/tilde/auth/session")).toHaveLength(2);
   });
 
   it("recovers the connection while a window shows it: at 0, 1, 3, 10 and 30 seconds, then again when asked", async () => {
     const t = setup({
       stored: storedCredential(),
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", json(503, { error: "unavailable" })),
+        api.on("GET", "/v1/tilde/auth/session", json(503, { error: "unavailable" })),
     });
-    const probes = () => t.api.seen("GET", "/v1/comma/auth/session").length;
+    const probes = () => t.api.seen("GET", "/v1/tilde/auth/session").length;
     await t.time.pass(20);
     expect(t.state().phase).toBe("indeterminate");
     // No window shows it: the core waits.
@@ -318,7 +318,7 @@ describe("the Electron session lifecycle", () => {
     expect(probes()).toBe(6);
 
     // The person tries again: a new burst, until the server answers.
-    t.api.on("GET", "/v1/comma/auth/session", json(200, currentSession()));
+    t.api.on("GET", "/v1/tilde/auth/session", json(200, currentSession()));
     serveSessions(t.api, { main_secret: currentSession() });
     await t.ask("session.recover");
     await t.time.pass(100);
@@ -331,9 +331,9 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       stored: storedCredential(),
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", json(503, { error: "unavailable" })),
+        api.on("GET", "/v1/tilde/auth/session", json(503, { error: "unavailable" })),
     });
-    const probes = () => t.api.seen("GET", "/v1/comma/auth/session").length;
+    const probes = () => t.api.seen("GET", "/v1/tilde/auth/session").length;
     await t.time.pass(20);
     const shown = t.showRecovery();
     await t.time.pass(1_100, 100);
@@ -348,8 +348,8 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       showsKeptAccount: true,
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", () =>
-          api.seen("GET", "/v1/comma/auth/session").length === 1
+        api.on("GET", "/v1/tilde/auth/session", () =>
+          api.seen("GET", "/v1/tilde/auth/session").length === 1
             ? json(503, { error: "unavailable" })
             : json(200, currentSession())
         ),
@@ -393,7 +393,7 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       showsKeptAccount: true,
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", json(503, { error: "unavailable" })),
+        api.on("GET", "/v1/tilde/auth/session", json(503, { error: "unavailable" })),
     });
     await t.time.pass(20);
     const undecided = t.state();
@@ -418,7 +418,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       stored: storedCredential(),
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", json(503, { error: "unavailable" })),
+        api.on("GET", "/v1/tilde/auth/session", json(503, { error: "unavailable" })),
     });
     await t.time.pass(20);
     expect(t.state().phase).toBe("indeterminate");
@@ -444,13 +444,13 @@ describe("the Electron session lifecycle", () => {
         stored: storedCredential(),
         before: ({ api }) => {
           serveSessions(api, { main_secret: currentSession() });
-          api.on("POST", "/v1/comma/auth/logout", json(200, { signed_out: true }));
+          api.on("POST", "/v1/tilde/auth/logout", json(200, { signed_out: true }));
         },
       });
       await t.time.pass(20);
       const signedIn = t.state();
       const lease = t.core.session.lease()!;
-      const release = t.api.hold("GET", "/v1/comma/auth/session");
+      const release = t.api.hold("GET", "/v1/tilde/auth/session");
       const reconcile = t.start(
         t.lifecycle.reconcile({ expected: t.expected(), reason: "focus" })
       );
@@ -486,13 +486,13 @@ describe("the Electron session lifecycle", () => {
       async (status) => {
         const path =
           endpoint === "bootstrap"
-            ? "/v1/comma/me/bootstrap"
-            : "/v1/comma/groups/grp_1/assistant-chat";
+            ? "/v1/tilde/me/bootstrap"
+            : "/v1/tilde/groups/grp_1/assistant-chat";
         const t = setup({
           stored: storedCredential(),
           before: ({ api }) => {
             serveSessions(api, { main_secret: currentSession() });
-            api.on("POST", "/v1/comma/me/bootstrap", {
+            api.on("POST", "/v1/tilde/me/bootstrap", {
               status: "ready",
               workspace: {
                 group_id: "grp_1",
@@ -566,7 +566,7 @@ describe("the Electron session lifecycle", () => {
         storedCredential({ audience: audienceB, token: "pending_current" }),
       ],
       before: ({ api }) =>
-        api.on("POST", "/v1/comma/auth/logout", json(503, { error: "unavailable" })),
+        api.on("POST", "/v1/tilde/auth/logout", json(503, { error: "unavailable" })),
     });
     await t.time.pass(50);
     expect(t.state().phase).toBe("signed_out");
@@ -602,7 +602,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       stored: storedCredential(),
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", {
+        api.on("GET", "/v1/tilde/auth/session", {
           ...currentSession(),
           token: "reflected",
         }),
@@ -623,7 +623,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       stored: storedCredential(),
       before: ({ api }) =>
-        api.on("GET", "/v1/comma/auth/session", {
+        api.on("GET", "/v1/tilde/auth/session", {
           ...currentSession(),
           workspace_hint: "wsp_new",
         }),
@@ -682,7 +682,7 @@ describe("the Electron session lifecycle", () => {
     });
     expect(
       t.api.requests.every((r) =>
-        r.headers?.some(([k, v]) => k === "x-comma-session-transport" && v === "bearer")
+        r.headers?.some(([k, v]) => k === "x-tilde-session-transport" && v === "bearer")
       )
     ).toBe(true);
   });
@@ -691,11 +691,11 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       android: true,
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/google/attempt", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/google/attempt", (request: SeenRequest) => {
           expect(request.body).toEqual({ platform: "android" });
           return json(200, { ...googleAttempt, platform: "android" });
         });
-        api.on("POST", "/v1/comma/auth/google", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/google", (request: SeenRequest) => {
           expect(request.body).toEqual({
             attempt_id: "google-attempt-1",
             client_kind: "android",
@@ -722,16 +722,16 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       ios: true,
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/apple/attempt", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/apple/attempt", (request: SeenRequest) => {
           expect(request.body).toEqual({});
           return json(200, {
             attempt_id: "apple-attempt-1",
-            client_id: "surf.comma.ios",
+            client_id: "local.tilde.ios",
             expires_at: 1_900_000_000,
             nonce: "apple-nonce",
           });
         });
-        api.on("POST", "/v1/comma/auth/apple", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/apple", (request: SeenRequest) => {
           expect(request.body).toEqual({
             attempt_id: "apple-attempt-1",
             client_kind: "ios",
@@ -757,7 +757,7 @@ describe("the Electron session lifecycle", () => {
       ok: true,
       value: { status: "signed_in", snapshot: { phase: "signed_in" } },
     });
-    expect(shown).toEqual([{ clientId: "surf.comma.ios", nonce: "apple-nonce" }]);
+    expect(shown).toEqual([{ clientId: "local.tilde.ios", nonce: "apple-nonce" }]);
     expect(t.state().authority.kind).toBe("swiftui_keychain");
     expect(t.main.active?.token).toBe("issued_secret");
   });
@@ -766,17 +766,17 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       ios: true,
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/apple/attempt", {
+        api.on("POST", "/v1/tilde/auth/apple/attempt", {
           attempt_id: "apple-attempt-1",
-          client_id: "surf.comma.ios",
+          client_id: "local.tilde.ios",
           nonce: "apple-nonce",
         });
-        api.on("POST", "/v1/comma/auth/apple", {
+        api.on("POST", "/v1/tilde/auth/apple", {
           challenge_id: "link-challenge",
           email: "user@example.com",
           status: "otp_required",
         });
-        api.on("POST", "/v1/comma/auth/apple/link/verify", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/apple/link/verify", (request: SeenRequest) => {
           expect(request.body).toEqual({
             challenge_id: "link-challenge",
             client_kind: "ios",
@@ -816,9 +816,9 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       ios: true,
       before: ({ api }) =>
-        api.on("POST", "/v1/comma/auth/apple/attempt", {
+        api.on("POST", "/v1/tilde/auth/apple/attempt", {
           attempt_id: "apple-attempt-1",
-          client_id: "surf.comma.ios",
+          client_id: "local.tilde.ios",
           nonce: "apple-nonce",
         }),
     });
@@ -828,18 +828,18 @@ describe("the Electron session lifecycle", () => {
       ok: false,
       error: { code: "cancelled" },
     });
-    expect(t.api.requests.map((r) => r.path)).toEqual(["/v1/comma/auth/apple/attempt"]);
+    expect(t.api.requests.map((r) => r.path)).toEqual(["/v1/tilde/auth/apple/attempt"]);
     expect(t.state().phase).toBe("signed_out");
   });
 
   it("signs in with Google through Main's window, the bearer kept in Main", async () => {
     const t = setup({
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/google/attempt", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/google/attempt", (request: SeenRequest) => {
           expect(request.body).toEqual({ platform: "electron" });
           return json(200, googleAttempt);
         });
-        api.on("POST", "/v1/comma/auth/google", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/google", (request: SeenRequest) => {
           expect(request.body).toEqual({
             attempt_id: "google-attempt-1",
             authorization_code: "google-authorization-code",
@@ -876,8 +876,8 @@ describe("the Electron session lifecycle", () => {
     expect(JSON.stringify(result)).not.toContain("issued_secret");
     expect(t.main.active).toMatchObject({ token: "issued_secret" });
     expect(t.api.requests.map((r) => r.path)).toEqual([
-      "/v1/comma/auth/google/attempt",
-      "/v1/comma/auth/google",
+      "/v1/tilde/auth/google/attempt",
+      "/v1/tilde/auth/google",
     ]);
     expect(t.main.googleDone).toEqual([["grant-1", true]]);
   });
@@ -886,8 +886,8 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/google/attempt", json(200, googleAttempt));
-        api.on("POST", "/v1/comma/auth/google", json(200, issuedSession()));
+        api.on("POST", "/v1/tilde/auth/google/attempt", json(200, googleAttempt));
+        api.on("POST", "/v1/tilde/auth/google", json(200, issuedSession()));
       },
     });
     await startedSignedOut(t);
@@ -898,7 +898,7 @@ describe("the Electron session lifecycle", () => {
       await t.ask("session.google.desktop", { expected: first.attempt.expected })
     ).toMatchObject({ ok: true, value: { status: "signed_in" } });
     expect(t.state().phase).toBe("signed_in");
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")).toHaveLength(0);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")).toHaveLength(0);
     expect(t.core.session.value().attempt ?? null).toBeNull();
     expect(t.main.googleDone).toEqual([["grant-1", true]]);
   });
@@ -906,10 +906,10 @@ describe("the Electron session lifecycle", () => {
   it("shows the window's failure page when the server refuses Google's code", async () => {
     const t = setup({
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/google/attempt", googleAttempt);
+        api.on("POST", "/v1/tilde/auth/google/attempt", googleAttempt);
         api.on(
           "POST",
-          "/v1/comma/auth/google",
+          "/v1/tilde/auth/google",
           json(503, { error: "google_provider_unavailable" })
         );
       },
@@ -929,7 +929,7 @@ describe("the Electron session lifecycle", () => {
   it("answers a failed Google preparation without a retry and without opening the window", async () => {
     const t = setup({
       before: ({ api }) =>
-        api.on("POST", "/v1/comma/auth/google/attempt", json(503, {})),
+        api.on("POST", "/v1/tilde/auth/google/attempt", json(503, {})),
     });
     let opened = 0;
     t.main.google = () => {
@@ -951,13 +951,13 @@ describe("the Electron session lifecycle", () => {
   it("keeps one Google attempt through linking with an emailed code", async () => {
     const t = setup({
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/google/attempt", googleAttempt);
-        api.on("POST", "/v1/comma/auth/google", {
+        api.on("POST", "/v1/tilde/auth/google/attempt", googleAttempt);
+        api.on("POST", "/v1/tilde/auth/google", {
           challenge_id: "link-challenge",
           email: "user@example.com",
           status: "otp_required",
         });
-        api.on("POST", "/v1/comma/auth/google/link/verify", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/google/link/verify", (request: SeenRequest) => {
           expect(request.body).toEqual({
             challenge_id: "link-challenge",
             client_kind: "electron",
@@ -999,9 +999,9 @@ describe("the Electron session lifecycle", () => {
     expect(JSON.stringify(verified)).not.toContain("issued_secret");
     expect(t.main.active).toMatchObject({ token: "issued_secret" });
     expect(t.api.requests.map((r) => r.path)).toEqual([
-      "/v1/comma/auth/google/attempt",
-      "/v1/comma/auth/google",
-      "/v1/comma/auth/google/link/verify",
+      "/v1/tilde/auth/google/attempt",
+      "/v1/tilde/auth/google",
+      "/v1/tilde/auth/google/link/verify",
     ]);
   });
 
@@ -1009,8 +1009,8 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/login", () =>
-          api.seen("POST", "/v1/comma/auth/email/login").length === 2
+        api.on("POST", "/v1/tilde/auth/email/login", () =>
+          api.seen("POST", "/v1/tilde/auth/email/login").length === 2
             ? {
                 status: 429,
                 headers: [
@@ -1058,7 +1058,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/login", {
+        api.on("POST", "/v1/tilde/auth/email/login", {
           challenge_id: "challenge-1",
           expires_in: 900,
           resend_after: 30,
@@ -1084,7 +1084,7 @@ describe("the Electron session lifecycle", () => {
         })
       )
     ).toMatchObject({ ok: false, error: { code: "rate_limited", retryable: true } });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(1);
 
     await t.time.pass(29_000);
     expect(challenge()?.resendInSeconds).toBeUndefined();
@@ -1097,7 +1097,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/login", {
+        api.on("POST", "/v1/tilde/auth/email/login", {
           challenge_id: "challenge-1",
           expires_in: 900,
           resend_after: 60,
@@ -1119,7 +1119,7 @@ describe("the Electron session lifecycle", () => {
       ok: true,
       value: { challengeId: "challenge-1", resumed: true },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(1);
     // A resend before the code's delay is up is held by the core.
     expect(await request("person@example.com", true)).toMatchObject({
       ok: false,
@@ -1130,22 +1130,22 @@ describe("the Electron session lifecycle", () => {
       ok: true,
       value: { challengeId: "challenge-1" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(2);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(2);
     // A code that stopped working is not gone back to: the address asks for a new one.
     await t.time.pass(900_000);
     expect(await request("person@example.com")).toMatchObject({
       ok: true,
       value: { challengeId: "challenge-1" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(3);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(3);
   });
 
   it("counts a resend's wait as the longer of the code's delay and the address's retry-after, and does not hold the address of a code that still works", async () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/login", () =>
-          api.seen("POST", "/v1/comma/auth/email/login").length === 1
+        api.on("POST", "/v1/tilde/auth/email/login", () =>
+          api.seen("POST", "/v1/tilde/auth/email/login").length === 1
             ? json(200, {
                 challenge_id: "challenge-1",
                 expires_in: 900,
@@ -1212,8 +1212,8 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/login", () =>
-          api.seen("POST", "/v1/comma/auth/email/login").length === 1
+        api.on("POST", "/v1/tilde/auth/email/login", () =>
+          api.seen("POST", "/v1/tilde/auth/email/login").length === 1
             ? {
                 status: 429,
                 headers: [
@@ -1245,7 +1245,7 @@ describe("the Electron session lifecycle", () => {
       ok: false,
       error: { code: "rate_limited" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(1);
 
     await t.time.pass(25_000);
     expect(t.core.session.value().emailCooldown).toBeNull();
@@ -1267,11 +1267,11 @@ describe("the Electron session lifecycle", () => {
         );
         api.on(
           "POST",
-          "/v1/comma/auth/logout",
+          "/v1/tilde/auth/logout",
           offline("the revocation does not get through")
         );
-        api.on("POST", "/v1/comma/auth/email/login", () =>
-          api.seen("POST", "/v1/comma/auth/email/login").length === 2
+        api.on("POST", "/v1/tilde/auth/email/login", () =>
+          api.seen("POST", "/v1/tilde/auth/email/login").length === 2
             ? json(429, { error: "rate_limited" })
             : json(200, { challenge_id: "challenge-1" })
         );
@@ -1279,7 +1279,7 @@ describe("the Electron session lifecycle", () => {
     });
     await startedSignedOut(t);
     const first = await requested(t, "first@example.com");
-    const release = t.api.hold("POST", "/v1/comma/auth/email/verify");
+    const release = t.api.hold("POST", "/v1/tilde/auth/email/verify");
     const verification = t.start(
       t.lifecycle.verifyEmailLogin({
         attempt: first.attempt,
@@ -1298,7 +1298,7 @@ describe("the Electron session lifecycle", () => {
       )
       .finally(() => (replacementSettled = true));
     await t.time.pass(50);
-    expect(t.api.seen("POST", "/v1/comma/auth/email/login")).toHaveLength(2);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/login")).toHaveLength(2);
     expect(replacementSettled).toBe(false);
 
     release();
@@ -1322,12 +1322,12 @@ describe("the Electron session lifecycle", () => {
   it("settles signed out when a retryable Google start fails, and lets the next one start", async () => {
     const t = setup({
       before: ({ api }) => {
-        api.on("POST", "/v1/comma/auth/google/attempt", () =>
-          api.seen("POST", "/v1/comma/auth/google/attempt").length === 1
+        api.on("POST", "/v1/tilde/auth/google/attempt", () =>
+          api.seen("POST", "/v1/tilde/auth/google/attempt").length === 1
             ? json(429, { error: "rate_limited" })
             : json(200, googleAttempt)
         );
-        api.on("POST", "/v1/comma/auth/google", {
+        api.on("POST", "/v1/tilde/auth/google", {
           challenge_id: "link-challenge",
           email: "person@example.com",
           status: "otp_required",
@@ -1354,8 +1354,8 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/verify", () =>
-          api.seen("POST", "/v1/comma/auth/email/verify").length === 1
+        api.on("POST", "/v1/tilde/auth/email/verify", () =>
+          api.seen("POST", "/v1/tilde/auth/email/verify").length === 1
             ? json(401, { error: "invalid_verification_code" })
             : json(200, issuedSession())
         );
@@ -1387,12 +1387,12 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       before: ({ api }) => {
         serveEmail(api);
-        api.on("POST", "/v1/comma/auth/email/verify", (request: SeenRequest) => {
+        api.on("POST", "/v1/tilde/auth/email/verify", (request: SeenRequest) => {
           const { code } = request.body as { code?: string };
           if (code === "000000")
             return json(401, { error: "invalid_verification_code" });
           // The first try of the right code does not get through.
-          return api.seen("POST", "/v1/comma/auth/email/verify").length === 2
+          return api.seen("POST", "/v1/tilde/auth/email/verify").length === 2
             ? offline("the verification does not get through")
             : json(200, issuedSession());
         });
@@ -1418,7 +1418,7 @@ describe("the Electron session lifecycle", () => {
       ok: false,
       error: { code: "invalid_challenge" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")).toHaveLength(1);
     expect(await verify("123456")).toMatchObject({
       ok: false,
       error: { code: "network_unavailable" },
@@ -1428,7 +1428,7 @@ describe("the Electron session lifecycle", () => {
       ok: true,
       value: { phase: "signed_in" },
     });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")).toHaveLength(3);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")).toHaveLength(3);
   });
 
   it("lets only one verification of a challenge run at a time", async () => {
@@ -1440,7 +1440,7 @@ describe("the Electron session lifecycle", () => {
       challengeId: challenge.challengeId,
       code: "123456",
     };
-    const release = t.api.hold("POST", "/v1/comma/auth/email/verify");
+    const release = t.api.hold("POST", "/v1/tilde/auth/email/verify");
     const first = t.start(t.lifecycle.verifyEmailLogin(input));
     await t.time.pass(10);
     expect(await t.run(t.lifecycle.verifyEmailLogin(input))).toMatchObject({
@@ -1450,7 +1450,7 @@ describe("the Electron session lifecycle", () => {
     release();
     await t.time.pass(20);
     expect(await first).toMatchObject({ ok: true, value: { phase: "signed_in" } });
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")).toHaveLength(1);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")).toHaveLength(1);
   });
 
   it("queues a credential whose commit a replacement sign-in overtook, and commits the replacement's", async () => {
@@ -1541,7 +1541,7 @@ describe("the Electron session lifecycle", () => {
         );
         api.on(
           "POST",
-          "/v1/comma/auth/logout",
+          "/v1/tilde/auth/logout",
           offline("injected direct cleanup failure")
         );
         main.failNext("quarantine");
@@ -1573,7 +1573,7 @@ describe("the Electron session lifecycle", () => {
       })
     );
     await t.time.pass(20);
-    expect(t.api.seen("POST", "/v1/comma/auth/email/verify")).toHaveLength(2);
+    expect(t.api.seen("POST", "/v1/tilde/auth/email/verify")).toHaveLength(2);
 
     releaseFirstCommit();
     await t.time.pass(50);
@@ -1607,7 +1607,7 @@ describe("the Electron session lifecycle", () => {
         );
         api.on(
           "POST",
-          "/v1/comma/auth/logout",
+          "/v1/tilde/auth/logout",
           offline("injected direct cleanup failure")
         );
         for (let i = 0; i < 3; i++) main.failNext("quarantine");
@@ -1653,7 +1653,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({ before: ({ api }) => serveEmail(api) });
     await startedSignedOut(t);
     const challenge = await requested(t);
-    const release = t.api.hold("POST", "/v1/comma/auth/email/verify");
+    const release = t.api.hold("POST", "/v1/tilde/auth/email/verify");
     const verification = t.start(
       t.lifecycle.verifyEmailLogin({
         attempt: challenge.attempt,
@@ -1686,13 +1686,13 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       before: ({ api }) => {
         serveSessions(api, { main_secret: currentSession() });
-        api.on("POST", "/v1/comma/auth/logout", json(200, { signed_out: true }));
+        api.on("POST", "/v1/tilde/auth/logout", json(200, { signed_out: true }));
       },
     });
     await t.time.pass(20);
     const lease = t.core.session.lease()!;
     expect(t.main.admits(lease)).toBe(true);
-    const release = t.api.hold("POST", "/v1/comma/auth/logout");
+    const release = t.api.hold("POST", "/v1/tilde/auth/logout");
 
     const signedOut = await t.ask("session.signOut", { expected: t.expected() });
     expect(signedOut).toMatchObject({
@@ -1719,11 +1719,11 @@ describe("the Electron session lifecycle", () => {
       stored: storedCredential(),
       before: ({ api }) => {
         serveSessions(api, { main_secret: currentSession() });
-        api.on("POST", "/v1/comma/auth/logout", json(200, { signed_out: true }));
+        api.on("POST", "/v1/tilde/auth/logout", json(200, { signed_out: true }));
       },
     });
     await t.time.pass(20);
-    const release = t.api.hold("POST", "/v1/comma/auth/logout");
+    const release = t.api.hold("POST", "/v1/tilde/auth/logout");
     await t.ask("session.signOut", { expected: t.expected() });
     t.main.pending.push(
       storedCredential({ sessionId: "late-session", token: "late-session-secret" })
@@ -1741,7 +1741,7 @@ describe("the Electron session lifecycle", () => {
     const t = setup({
       pending: [storedCredential({ sessionId: "hung-session", token: "hung-secret" })],
       before: ({ api }) =>
-        api.on("POST", "/v1/comma/auth/logout", () => new Promise(() => {})),
+        api.on("POST", "/v1/tilde/auth/logout", () => new Promise(() => {})),
     });
     await t.time.pass(5_100);
     expect(t.logouts()).toEqual(["hung-secret"]);
@@ -1759,7 +1759,7 @@ describe("the Electron session lifecycle", () => {
         storedCredential({ sessionId: "forbidden-session", token: "forbidden" }),
       ],
       before: ({ api }) =>
-        api.on("POST", "/v1/comma/auth/logout", (request: SeenRequest) =>
+        api.on("POST", "/v1/tilde/auth/logout", (request: SeenRequest) =>
           bearer(request) === "already-revoked"
             ? json(401, { error: "unauthorized" })
             : json(403, { error: "forbidden" })
@@ -1782,7 +1782,7 @@ describe("the Electron session lifecycle", () => {
         }),
       ],
       before: ({ api, main }) => {
-        api.on("POST", "/v1/comma/auth/logout", json(401, { error: "unauthorized" }));
+        api.on("POST", "/v1/tilde/auth/logout", json(401, { error: "unauthorized" }));
         main.failNext("revoked");
       },
     });
@@ -1835,7 +1835,7 @@ describe("the Electron session lifecycle", () => {
         );
         api.on(
           "POST",
-          "/v1/comma/auth/logout",
+          "/v1/tilde/auth/logout",
           offline("injected direct cleanup failure")
         );
         main.failNext("commit");
@@ -1901,7 +1901,7 @@ describe("the Electron session lifecycle", () => {
     await t.time.pass(50);
 
     // The server saw the bearer, from Main; the core's whole log (every input, output and answer) never did.
-    expect(t.api.seen("GET", "/v1/comma/auth/session").map(bearer)).toEqual([
+    expect(t.api.seen("GET", "/v1/tilde/auth/session").map(bearer)).toEqual([
       "issued_secret",
     ]);
     expect(t.logouts()).toEqual(["issued_secret"]);
@@ -1918,7 +1918,7 @@ describe("the Electron session lifecycle", () => {
       before: ({ api }) => {
         serveSessions(api, { main_secret: currentSession() });
         api.on("POST", PRODUCT_PATH, json(200, { cleared: true }));
-        api.on("POST", "/v1/comma/auth/logout", json(200, { signed_out: true }));
+        api.on("POST", "/v1/tilde/auth/logout", json(200, { signed_out: true }));
       },
     });
     await t.time.pass(20);
@@ -1956,7 +1956,7 @@ describe("the Electron session lifecycle", () => {
 
   it("goes on with the lease Main kept when the core restarts and finds the same session", async () => {
     const time = new TestTime();
-    const api = new FakeCommaApi();
+    const api = new FakeTildeApi();
     serveSessions(api, { main_secret: currentSession() });
     const before = setup({ stored: storedCredential(), api, time });
     await time.pass(20);
@@ -1987,7 +1987,7 @@ describe("the Electron session lifecycle", () => {
 
   it("opens a new generation after a restart when Main closed its gate on a 401 while the core was away", async () => {
     const time = new TestTime();
-    const api = new FakeCommaApi();
+    const api = new FakeTildeApi();
     serveSessions(api, { main_secret: currentSession() });
     const before = setup({ stored: storedCredential(), api, time });
     await time.pass(20);
@@ -2012,7 +2012,7 @@ describe("the Electron session lifecycle", () => {
     });
     await t.time.pass(20);
     const lease = t.core.session.lease();
-    t.api.on("GET", "/v1/comma/auth/session", json(503, { error: "unavailable" }));
+    t.api.on("GET", "/v1/tilde/auth/session", json(503, { error: "unavailable" }));
     expect(await t.ask("session.reconcile", { reason: "focus" })).toMatchObject({
       ok: false,
       error: { code: "session_probe_unavailable" },
@@ -2021,7 +2021,7 @@ describe("the Electron session lifecycle", () => {
     expect(t.core.session.lease()).toBe(lease);
     serveSessions(t.api, { main_secret: currentSession() });
     await t.time.pass(1_000);
-    expect(t.api.seen("GET", "/v1/comma/auth/session")).toHaveLength(3);
+    expect(t.api.seen("GET", "/v1/tilde/auth/session")).toHaveLength(3);
     expect(t.core.session.lease()).toBe(lease);
   });
 

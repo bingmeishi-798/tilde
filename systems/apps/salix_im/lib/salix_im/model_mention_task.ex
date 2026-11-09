@@ -1,7 +1,7 @@
 defmodule SalixIM.ModelMentionTask do
   @moduledoc """
   A person's message to the Group's Router that names a model
-  (`[name](comma:model/<id>)`, or `comma:model/<id>?effort=<effort>`: the
+  (`[name](tilde:model/<id>)`, or `tilde:model/<id>?effort=<effort>`: the
   composer's @ model mention) starts a Task with that model and the rest of
   the message, without the Router's turn.
 
@@ -30,8 +30,8 @@ defmodule SalixIM.ModelMentionTask do
   alias SalixIM.{RouterConversationInput, TaskPlacement}
   alias SalixIM.Ports.{AgentWorkspace, TaskCreate}
 
-  @mention ~r/\[([^\]\n]{0,200})\]\(comma:model\/([A-Za-z0-9][A-Za-z0-9._:\/@+-]{0,255}?)(?:\?effort=([a-z_]{1,32}))?\)/u
-  # An attachment the composer uploaded (`Comma.GroupFiles`), as its words name it.
+  @mention ~r/\[([^\]\n]{0,200})\]\(tilde:model\/([A-Za-z0-9][A-Za-z0-9._:\/@+-]{0,255}?)(?:\?effort=([a-z_]{1,32}))?\)/u
+  # An attachment the composer uploaded (`Tilde.GroupFiles`), as its words name it.
   @upload ~r/\(workspace file: (\/uploads\/[A-Za-z0-9_-]{22}-[A-Za-z0-9._-]{1,255})\)/
   @title_bytes 120
 
@@ -126,7 +126,7 @@ defmodule SalixIM.ModelMentionTask do
   end
 
   @doc """
-  Starts a Task from the New task window (`CommaWeb.WindowTasks`) as a model
+  Starts a Task from the New task window (`TildeWeb.WindowTasks`) as a model
   mention in Home does, without the message in Home: the catalog `model` (and
   its `effort`) runs it, `text` is its first Message, and the uploads `text`
   names are shared into it first. Made once per `request_id` of `user_id`.
@@ -159,7 +159,7 @@ defmodule SalixIM.ModelMentionTask do
              router,
              user_id,
              mention,
-             "comma-window-task:" <> user_id <> ":" <> request_id,
+             "tilde-window-task:" <> user_id <> ":" <> request_id,
              %{"origin_agent_id" => router}
            ) do
       tell_router_later(
@@ -202,7 +202,7 @@ defmodule SalixIM.ModelMentionTask do
         router,
         user_id,
         mention,
-        "comma-model-task:" <> conversation_id <> ":" <> message_id,
+        "tilde-model-task:" <> conversation_id <> ":" <> message_id,
         %{
           "origin_agent_id" => router,
           "parent_conversation_id" => conversation_id,
@@ -349,8 +349,8 @@ defmodule SalixIM.ModelMentionTask do
     case RouterConversationInput.append_provider_input(
            group_id,
            source_id,
-           %{content: context, name: "Comma", role: "user", no_wake: true},
-           %{"provider" => "comma", "event_type" => "model_task"}
+           %{content: context, name: "Tilde", role: "user", no_wake: true},
+           %{"provider" => "tilde", "event_type" => "model_task"}
          ) do
       {:ok, _result} ->
         :ok

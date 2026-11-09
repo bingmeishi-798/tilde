@@ -86,7 +86,7 @@ export async function downloadOpenDropKitAsset(
   return Buffer.from(await response.arrayBuffer());
 }
 
-// Comma's reviewed pin owns the expected download bytes. This build-time check
+// Tilde's reviewed pin owns the expected download bytes. This build-time check
 // rejects a changed archive or corrupt cache before extraction. It does not
 // independently authenticate the release publisher.
 export async function fetchOpenDropKit(options: {
@@ -124,7 +124,7 @@ export async function fetchOpenDropKit(options: {
   );
   if (receipt.reuse()) return;
 
-  // Comma ships only the anonymous helper. A copy signed with the release's
+  // Tilde ships only the anonymous helper. A copy signed with the release's
   // AirDrop identity entitlements is private-entitled, and macOS refuses to
   // launch such a binary unless the Mac relaxes signature enforcement.
   function install(binary: string, bundle: string) {
@@ -147,7 +147,7 @@ export async function fetchOpenDropKit(options: {
   if (override) {
     install(override, dirname(override));
     receipt.save();
-    console.log(`OpenDropKit copied from COMMA_OPENDROPKIT_BINARY (${override}).`);
+    console.log(`OpenDropKit copied from TILDE_OPENDROPKIT_BINARY (${override}).`);
     return;
   }
   if (!selected) throw new Error(`No OpenDropKit release for ${platform}/${arch}.`);
@@ -170,9 +170,9 @@ export async function fetchOpenDropKit(options: {
   }
   if (digest() !== sha256) {
     rmSync(cached, { force: true });
-    throw new Error(`${archive} does not match Comma's pinned SHA-256.`);
+    throw new Error(`${archive} does not match Tilde's pinned SHA-256.`);
   }
-  const extracted = mkdtempSync(join(tmpdir(), "comma-opendropkit-"));
+  const extracted = mkdtempSync(join(tmpdir(), "tilde-opendropkit-"));
   try {
     execFileSync("tar", ["-xzf", cached, "-C", extracted]);
     const bundle = join(extracted, archive.replace(/\.tar\.gz$/u, ""));

@@ -128,7 +128,7 @@ test("TestArchiveCarriesFilesARunningProcessRemovesOrTruncatesMeanwhile", async 
 test("TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches", async () => {
   const root = tempDir();
   const connectorHome = ".salix/sprite-home/.local/share/salix/connector-home";
-  const workspace = join(root, connectorHome, ".comma/workspaces/session/repo");
+  const workspace = join(root, connectorHome, ".tilde/workspaces/session/repo");
   const files: Record<string, string> = {
     ".git/refs/heads/local": "unpushed commit",
     ".gitignore": "private.conf\n",
@@ -156,7 +156,7 @@ test("TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches", asyn
   for (const [name, content] of Object.entries(files)) put(join(workspace, name), content);
   put(join(root, ".salix/sprite-home/.cache/go-build/object"), "generated");
   put(join(root, connectorHome, ".local/share/pnpm/store/v10/object"), "generated");
-  put(join(root, "project/.comma/workspaces/session/repo/build/asset.txt"), "user-owned path");
+  put(join(root, "project/.tilde/workspaces/session/repo/build/asset.txt"), "user-owned path");
   const generatedHome = [
     ".npm/_cacache/object", ".cargo/registry/src/crate/lib.rs", ".gradle/caches/module.jar", ".android/cache/build.bin",
     ".m2/repository/library.jar", ".hex/cache.ets", "Library/Developer/Xcode/DerivedData/App/Build/object.o", "go/pkg/mod/example/module.go",
@@ -172,7 +172,7 @@ test("TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches", asyn
   const restored = tempDir();
   await run(restoreTarGz(await archiveOf(root), restored));
   assert.equal(readFileSync(join(restored, installation), "utf8"), "user-patched tool", "an installed tool patch changed");
-  const repo = join(restored, connectorHome, ".comma/workspaces/session/repo");
+  const repo = join(restored, connectorHome, ".tilde/workspaces/session/repo");
   for (const [name, content] of Object.entries(files)) {
     if (name.startsWith(".dart_tool/") || name.startsWith(".cxx/")) continue;
     assert.equal(readFileSync(join(repo, name), "utf8"), content, `user file ${name} changed`);
@@ -180,7 +180,7 @@ test("TestArchiveKeepsGitMetadataAndUserFilesWhileSkippingGeneratedCaches", asyn
   for (const name of [".dart_tool", ".cxx"]) assert.ok(!existsSync(join(repo, name)), `generated directory ${name} was restored`);
   assert.ok(!existsSync(join(restored, ".salix/sprite-home/.cache")), "a runtime cache was restored");
   assert.ok(!existsSync(join(restored, connectorHome, ".local/share/pnpm/store")), "a dependency store was restored");
-  assert.ok(existsSync(join(restored, "project/.comma/workspaces/session/repo/build/asset.txt")), "unrelated project data is missing");
+  assert.ok(existsSync(join(restored, "project/.tilde/workspaces/session/repo/build/asset.txt")), "unrelated project data is missing");
   for (const name of generatedHome) assert.ok(!existsSync(join(restored, connectorHome, name)), `generated home cache ${name} was restored`);
   for (const name of retainedHome) assert.ok(existsSync(join(restored, connectorHome, name)), `home configuration ${name} is missing`);
 });

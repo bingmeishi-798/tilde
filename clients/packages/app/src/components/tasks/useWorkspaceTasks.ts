@@ -1,16 +1,16 @@
 import { useTaskArchive, archiveDisabledReason } from "./useTaskArchive";
-import { useCommaMessages } from "@comma/i18n/react";
-import { useCommaLocale } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { useTildeLocale } from "@tilde/i18n/react";
 import {
   type ProductInboxHost,
   type ProductInboxItem,
   type ProductInboxListResult,
   type TaskLoop,
-} from "@comma/core-client";
+} from "@tilde/core-client";
 import {
   taskStatusBucket,
   type TaskWorkspaceTask,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   productInboxErrorMessage,
@@ -69,9 +69,9 @@ export function useWorkspaceTasks({
   enabled = true,
   stationTasks: withStationTasks = false,
 }: UseWorkspaceTasksOptions = {}): WorkspaceTasksState {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const archive = useTaskArchive();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // While disabled, every source holds the value it had when the surface was
   // last active, so nothing derived from it changes: a hidden rail does not
   // drop its cards and rebuild them, and a page switch renders none of them.

@@ -1,19 +1,19 @@
 import { LocalComputeLoginEntry } from "./LocalComputeLoginEntry";
 import { PluginNotices } from "./plugins/pluginInstall";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   Outlet,
   useMatches,
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { getNativeBridge, type NativeInfo } from "@comma/native-bridge";
+import { getNativeBridge, type NativeInfo } from "@tilde/native-bridge";
 import {
   ChatPanelVideoPictureInPictureProvider,
   ChatPanelVideoSurfaceProvider,
-} from "@comma/ui/components/chat-panel";
-import { OverlayPortalProvider } from "@comma/ui/components/portal";
-import { Toaster } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/chat-panel";
+import { OverlayPortalProvider } from "@tilde/ui/components/portal";
+import { Toaster } from "@tilde/ui/components/toast";
 import {
   Suspense,
   useCallback,
@@ -31,7 +31,7 @@ import { scrubLegacyRendererAuthMetadata } from "../apiBaseUrl";
 import { AutomaticUpdates } from "./AutomaticUpdates";
 import { DesktopAppPromptHost, needsDesktopApp } from "./DesktopAppPrompt";
 import { AppSettingsRoute } from "./AppSettingsRoute";
-import { CommaAuthGate, useCommaAuth } from "./AuthGate";
+import { TildeAuthGate, useTildeAuth } from "./AuthGate";
 import { WindowBar } from "./WindowBar";
 import { MiniAppFrameKeeper } from "./apps/MiniAppFrame";
 import { ChatConsumerBoundary, ChatSessionProvider } from "./chat/ChatProvider";
@@ -44,19 +44,19 @@ import {
   ChatSidebarProvider,
   useChatSidebarOpen,
 } from "./chat-sidebar/ChatSidebarContext";
-import { CommaSidebarPanel } from "./sidebar/SidebarPanel";
-import { CommaSidebarProvider, useCommaSidebar } from "./sidebar/SidebarContext";
+import { TildeSidebarPanel } from "./sidebar/SidebarPanel";
+import { TildeSidebarProvider, useTildeSidebar } from "./sidebar/SidebarContext";
 import {
-  CommaSettingsOverlayProvider,
-  useCommaSettingsOverlay,
+  TildeSettingsOverlayProvider,
+  useTildeSettingsOverlay,
 } from "./settingsOverlay";
 import {
   chatSidebarMaxWidthForFrame,
-  commaDefaultPrimaryContentMinWidth,
-  commaHomeGreetPreferredMinWidth,
-  commaHomeRailFoldsOpen,
-  commaHomeTasksPreferredWidth,
-  commaSidebarRailWidth,
+  tildeDefaultPrimaryContentMinWidth,
+  tildeHomeGreetPreferredMinWidth,
+  tildeHomeRailFoldsOpen,
+  tildeHomeTasksPreferredWidth,
+  tildeSidebarRailWidth,
   railFitsFrame,
 } from "./shellGeometry";
 import { isHomePath, showsProductRouteOutlet } from "./productShellPaths";
@@ -73,9 +73,9 @@ import {
 import { SidebarChrome } from "./sidebar/SidebarChrome";
 import { CommandPaletteProvider } from "./search/CommandPaletteContext";
 import {
-  CommaCenterStatusOwner,
-  CommaCenterStatusProvider,
-} from "./sidebar/CommaCenterStatusContext";
+  TildeCenterStatusOwner,
+  TildeCenterStatusProvider,
+} from "./sidebar/TildeCenterStatusContext";
 import { AppProductShortcutListener } from "./shortcuts/useAppShortcutListener";
 import { MeetingRecorderHost } from "./MeetingRecorderHost";
 import { DesktopCallAudio } from "./voice/DesktopCall";
@@ -84,12 +84,12 @@ import { TaskStepsProvider } from "./tasks/taskSteps";
 import { InboxFiltersProvider } from "./inbox/filters/InboxFiltersState";
 import { MessageNotificationSync } from "./notifications/MessageNotificationSync";
 import { AirDropToasts } from "./airdrop/AirDropToasts";
-import { CommaConnectorRuntimeOwner } from "./useCommaConnectorScope";
+import { TildeConnectorRuntimeOwner } from "./useTildeConnectorScope";
 import { OnboardingHost } from "./onboarding/OnboardingHost";
 import { WebIntroCard } from "./web-intro/WebIntroCard";
 import { LegacyActiveWorkspace } from "./activeWorkspace";
 
-declare const COMMA_DEFINED_BUILD_FLAVOR: string | undefined;
+declare const TILDE_DEFINED_BUILD_FLAVOR: string | undefined;
 
 export function settingsRouteComponentForBuildFlavor(buildFlavor: string | undefined) {
   return buildFlavor === "dev"
@@ -100,15 +100,15 @@ export function settingsRouteComponentForBuildFlavor(buildFlavor: string | undef
 // Vite replaces this value at build time. Prod/staging builds therefore drop
 // the Debug wrapper and its mock-only API/UI dependency graph.
 const SettingsRouteComponent =
-  typeof COMMA_DEFINED_BUILD_FLAVOR !== "undefined" &&
-  COMMA_DEFINED_BUILD_FLAVOR === "dev"
+  typeof TILDE_DEFINED_BUILD_FLAVOR !== "undefined" &&
+  TILDE_DEFINED_BUILD_FLAVOR === "dev"
     ? RecommendationMockDebugSettingsRoute
     : AppSettingsRoute;
 
-const CommaNavTraceRoot = import.meta.env.DEV
+const TildeNavTraceRoot = import.meta.env.DEV
   ? lazy(() =>
-      import("../devtools/CommaNavTraceRoot").then((module) => ({
-        default: module.CommaNavTraceRoot,
+      import("../devtools/TildeNavTraceRoot").then((module) => ({
+        default: module.TildeNavTraceRoot,
       }))
     )
   : null;
@@ -121,7 +121,7 @@ const NativeInfoContext = createContext<NativeInfo>({
 
 const DevLayoutInspector = import.meta.env.DEV
   ? lazy(() =>
-      import("@comma/layout-inspector").then((module) => ({
+      import("@tilde/layout-inspector").then((module) => ({
         default: module.LayoutInspector,
       }))
     )
@@ -130,7 +130,7 @@ const DevLayoutInspector = import.meta.env.DEV
 // Root layout: resolve native info once and expose it. The route hierarchy
 // decides workbench vs the authenticated product session. Settings is a
 // location of that session, not a competing layout.
-export function CommaRootLayout() {
+export function TildeRootLayout() {
   const nativeInfo = useNativeInfo();
 
   useEffect(() => {
@@ -147,9 +147,9 @@ export function CommaRootLayout() {
           `overflow: hidden` ancestor can clip the card or its shadow. */}
       <Toaster />
       <DesktopAppPromptHost />
-      {CommaNavTraceRoot ? (
+      {TildeNavTraceRoot ? (
         <Suspense fallback={null}>
-          <CommaNavTraceRoot />
+          <TildeNavTraceRoot />
         </Suspense>
       ) : null}
       {DevLayoutInspector ? (
@@ -166,23 +166,23 @@ export function CommaRootLayout() {
 // location inside that host, never a sibling match that tears an
 // already-committed Home down (that remounts Home and flashes the empty
 // Home starter).
-export function CommaAuthenticatedLayout() {
+export function TildeAuthenticatedLayout() {
   return (
-    <CommaAuthGate localManagementEntry={<LocalComputeLoginEntry />}>
-      <CommaAuthenticatedSession />
-    </CommaAuthGate>
+    <TildeAuthGate localManagementEntry={<LocalComputeLoginEntry />}>
+      <TildeAuthenticatedSession />
+    </TildeAuthGate>
   );
 }
 
-function CommaAuthenticatedSession() {
-  const { isGuest = false, productLease, sessionSignal } = useCommaAuth();
+function TildeAuthenticatedSession() {
+  const { isGuest = false, productLease, sessionSignal } = useTildeAuth();
 
   return (
     <ChatSessionProvider productLease={productLease} sessionSignal={sessionSignal}>
       <RouterIdentityProvider>
         <LegacyActiveWorkspace />
         <CommandPaletteProvider>
-          <CommaCenterStatusProvider>
+          <TildeCenterStatusProvider>
             <TaskStepsProvider>
               <InboxFiltersProvider>
                 {/* A guest Session has only its Router chat: no AirDrop owner.
@@ -196,7 +196,7 @@ function CommaAuthenticatedSession() {
                 <Outlet />
               </InboxFiltersProvider>
             </TaskStepsProvider>
-          </CommaCenterStatusProvider>
+          </TildeCenterStatusProvider>
         </CommandPaletteProvider>
       </RouterIdentityProvider>
     </ChatSessionProvider>
@@ -209,27 +209,27 @@ function CommaAuthenticatedSession() {
  * follow the running Tasks' Workers again, drive the Notch and the Connector
  * a second time, and hide the Notch when it closes.
  */
-function CommaProductSessionOwners() {
-  const { isGuest = false } = useCommaAuth();
+function TildeProductSessionOwners() {
+  const { isGuest = false } = useTildeAuth();
 
   return (
     <>
       <PluginNotices />
       {/* A guest Session has only its Router chat: no Connector or Tasks
           owners. */}
-      {isGuest ? null : <CommaConnectorRuntimeOwner />}
+      {isGuest ? null : <TildeConnectorRuntimeOwner />}
       <ChatConsumerBoundary>
         {isGuest ? null : <NotchTaskSync />}
         <MessageNotificationSync />
         <HomeConversationTargetBootstrap />
-        <CommaCenterStatusOwner />
+        <TildeCenterStatusOwner />
       </ChatConsumerBoundary>
     </>
   );
 }
 
-const productSessionOwners = <CommaProductSessionOwners />;
-const productSessionLayout = <CommaProductSessionLayout />;
+const productSessionOwners = <TildeProductSessionOwners />;
+const productSessionLayout = <TildeProductSessionLayout />;
 
 // Product session host: the window bar, the icon rail and the content panel.
 // Every product location — Settings included — is a surface inside that
@@ -243,7 +243,7 @@ const productSessionLayout = <CommaProductSessionLayout />;
 // observers not to drop preview leases. An animation in flight there waits
 // until Home shows again. Product portals render into the host below,
 // outside every chat-consumer boundary.
-export function CommaProductLayout() {
+export function TildeProductLayout() {
   // State, not a ref: an overlay mounted in the host's own commit, such as
   // Settings opened by a `/#/settings` link, finds no host on its first render
   // and renders nothing. The host arriving changes the portal context, which
@@ -256,14 +256,14 @@ export function CommaProductLayout() {
     () => productPortalHost,
     [productPortalHost]
   );
-  const { isGuest = false, userId } = useCommaAuth();
+  const { isGuest = false, userId } = useTildeAuth();
 
   return (
     <>
       {productSessionOwners}
       <OverlayPortalProvider getContainer={getProductPortalHost}>
         <div className="h-screen min-h-0 w-full">
-          <div data-comma-product-portal-host="" ref={setProductPortalHost} />
+          <div data-tilde-product-portal-host="" ref={setProductPortalHost} />
           {productSessionLayout}
           {/* First-launch introduction: route-independent, beside the shell and
               outside its content containment, one per signed-in account. The
@@ -282,7 +282,7 @@ export function CommaProductLayout() {
   );
 }
 
-function CommaProductSessionLayout() {
+function TildeProductSessionLayout() {
   const nativeInfo = useContext(NativeInfoContext);
   const accountKey = useProductAccountKey();
 
@@ -290,7 +290,7 @@ function CommaProductSessionLayout() {
     <ChatSidebarProvider>
       {/* Apps that chat cards run stay running across page switches, for this session. */}
       <MiniAppFrameKeeper account={accountKey}>
-        <CommaProductLayoutFrame nativeInfo={nativeInfo} />
+        <TildeProductLayoutFrame nativeInfo={nativeInfo} />
       </MiniAppFrameKeeper>
     </ChatSidebarProvider>
   );
@@ -307,30 +307,30 @@ function usePrimaryContentMinWidth() {
         (minimum, match) =>
           Math.max(
             minimum,
-            match.staticData.commaPrimaryContentMinWidth ??
-              commaDefaultPrimaryContentMinWidth
+            match.staticData.tildePrimaryContentMinWidth ??
+              tildeDefaultPrimaryContentMinWidth
           ),
-        commaDefaultPrimaryContentMinWidth
+        tildeDefaultPrimaryContentMinWidth
       ),
   });
 }
 
-function CommaProductLayoutFrame({ nativeInfo }: { nativeInfo: NativeInfo }) {
+function TildeProductLayoutFrame({ nativeInfo }: { nativeInfo: NativeInfo }) {
   // Held as state so the rail-fit observer attaches once the shell exists.
   const [shellElement, setShellElement] = useState<HTMLElement | null>(null);
 
   return (
     <main
-      className="comma-app-shell flex h-screen min-h-0 w-full min-w-0 bg-window pb-md pr-md text-primary"
+      className="tilde-app-shell flex h-screen min-h-0 w-full min-w-0 bg-window pb-md pr-md text-primary"
       data-os={nativeInfo.os}
       data-platform={nativeInfo.platform}
       ref={setShellElement}
     >
-      <CommaSettingsOverlayProvider>
-        <CommaRailFitProvider shellElement={shellElement}>
-          <CommaProductFrame />
-        </CommaRailFitProvider>
-      </CommaSettingsOverlayProvider>
+      <TildeSettingsOverlayProvider>
+        <TildeRailFitProvider shellElement={shellElement}>
+          <TildeProductFrame />
+        </TildeRailFitProvider>
+      </TildeSettingsOverlayProvider>
     </main>
   );
 }
@@ -338,7 +338,7 @@ function CommaProductLayoutFrame({ nativeInfo }: { nativeInfo: NativeInfo }) {
 // Feeds the rail its geometry veto. Lives between the shell and the frame so
 // the Chat Sidebar and route subscriptions re-render only this wrapper and the
 // rail provider; the frame below is the same element and is not re-rendered.
-function CommaRailFitProvider({
+function TildeRailFitProvider({
   children,
   shellElement,
 }: {
@@ -354,9 +354,9 @@ function CommaRailFitProvider({
   });
 
   return (
-    <CommaSidebarProvider chatSidebarOpen={chatSidebarOpen} railFits={railFits}>
+    <TildeSidebarProvider chatSidebarOpen={chatSidebarOpen} railFits={railFits}>
       {children}
-    </CommaSidebarProvider>
+    </TildeSidebarProvider>
   );
 }
 
@@ -396,7 +396,7 @@ function useRailFits({
 // and search hint never move with anything the row does. Chat consumers sit
 // inside keyed boundaries, so a product-lease generation bump remounts them
 // without touching the shell chrome around them.
-function CommaProductFrame() {
+function TildeProductFrame() {
   // Held as state, not a ref: the Chat Sidebar's slot measures this element in
   // a layout effect, and React attaches an ancestor's ref only after its
   // descendants' layout effects have run.
@@ -405,27 +405,27 @@ function CommaProductFrame() {
 
   return (
     <div
-      className="comma-window-frame relative flex min-h-0 w-full min-w-0 flex-col bg-window"
+      className="tilde-window-frame relative flex min-h-0 w-full min-w-0 flex-col bg-window"
       ref={setFrameElement}
     >
       <AppProductShortcutListener />
       <ChatConsumerBoundary>
         <WindowBar />
       </ChatConsumerBoundary>
-      <div className="comma-window-body flex min-h-0 min-w-0 flex-1">
-        <CommaSidebarPanel>
+      <div className="tilde-window-body flex min-h-0 min-w-0 flex-1">
+        <TildeSidebarPanel>
           <SidebarChrome />
-        </CommaSidebarPanel>
-        <CommaContent frameElement={frameElement} />
+        </TildeSidebarPanel>
+        <TildeContent frameElement={frameElement} />
       </div>
     </div>
   );
 }
 
-function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
-  const messages = useCommaMessages();
+function TildeContent({ frameElement }: { frameElement: HTMLElement | null }) {
+  const messages = useTildeMessages();
   const [recorderArea, setRecorderArea] = useState<HTMLDivElement | null>(null);
-  const { chatSidebarOpen, collapsed } = useCommaSidebar();
+  const { chatSidebarOpen, collapsed } = useTildeSidebar();
   const navigate = useNavigate();
   const handleConnectApps = useCallback(() => {
     void navigate({ to: "/plugins" });
@@ -444,8 +444,8 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
   });
   const accountKey = useProductAccountKey();
   const homeVisible = isHomePath(pathname);
-  const { open: settingsOpen } = useCommaSettingsOverlay();
-  const { isGuest = false } = useCommaAuth();
+  const { open: settingsOpen } = useTildeSettingsOverlay();
+  const { isGuest = false } = useTildeAuth();
   // A guest Session has only Home's Router chat and the app links it opens; other product routes return there.
   const guestRouteBlocked =
     isGuest && showsProductRouteOutlet(pathname) && !pathname.startsWith("/apps/link/");
@@ -462,14 +462,14 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
     workspace: routeWorkspace,
   }));
   const homeSurfaceRef = useRef<HTMLDivElement | null>(null);
-  const [railFolds, setRailFolds] = useState(commaHomeRailFoldsOpen);
+  const [railFolds, setRailFolds] = useState(tildeHomeRailFoldsOpen);
   // Collapsing a rail is a reading choice, not a geometry one: it survives
   // every window width the route can hold the rail at, route changes, and
   // the app's next launch (homeRailCollapse.ts).
   const railCollapsed = useCollapsedHomeRails();
   const [railWidths, setRailWidths] = useState({
-    greet: commaHomeGreetPreferredMinWidth,
-    tasks: commaHomeTasksPreferredWidth,
+    greet: tildeHomeGreetPreferredMinWidth,
+    tasks: tildeHomeTasksPreferredWidth,
   });
   const setRailWidth = useCallback((rail: "greet" | "tasks", width: number) => {
     setRailWidths((current) =>
@@ -498,7 +498,7 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
   return (
     <section
       aria-label={messages.shell_content()}
-      className="comma-content relative flex min-h-0 min-w-0 flex-1 overflow-clip bg-main-panel-bg"
+      className="tilde-content relative flex min-h-0 min-w-0 flex-1 overflow-clip bg-main-panel-bg"
       data-chat-sidebar-open={chatSidebarOpen ? "true" : "false"}
       data-sidebar-collapsed={collapsed ? "true" : "false"}
     >
@@ -506,16 +506,16 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
           area like the recorder: native browser views paint above the DOM. */}
       <ChatPanelVideoPictureInPictureProvider containment={recorderArea}>
         <div
-          className="comma-route-outlet relative flex min-h-0 min-w-0 flex-1"
+          className="tilde-route-outlet relative flex min-h-0 min-w-0 flex-1"
           ref={setRecorderArea}
-          data-testid="comma-route-outlet"
+          data-testid="tilde-route-outlet"
         >
           <ChatConsumerBoundary>
             {homeMounted ? (
               <div
                 aria-hidden={homeVisible ? undefined : true}
                 className="absolute inset-0 flex min-h-0 min-w-0"
-                data-comma-surface-paused={homeVisible ? undefined : "true"}
+                data-tilde-surface-paused={homeVisible ? undefined : "true"}
                 ref={homeSurfaceRef}
                 style={homeVisible ? undefined : { contentVisibility: "hidden" }}
               >
@@ -548,7 +548,7 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
               </div>
             ) : null}
           </ChatConsumerBoundary>
-          {settingsOpen ? <CommaSettingsSurface /> : null}
+          {settingsOpen ? <TildeSettingsSurface /> : null}
         </div>
         {/* Native browser views paint above DOM. Keep client controls in the route
           area; Main still owns capture across projection remounts. */}
@@ -556,7 +556,7 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
         {isGuest ? null : <DesktopCallAudio />}
         <ChatConsumerBoundary>
           <ChatSidebarSlot
-            appSidebarFloor={collapsed ? 0 : commaSidebarRailWidth}
+            appSidebarFloor={collapsed ? 0 : tildeSidebarRailWidth}
             frameElement={frameElement}
           />
         </ChatConsumerBoundary>
@@ -569,7 +569,7 @@ function CommaContent({ frameElement }: { frameElement: HTMLElement | null }) {
 // reconcile bumps the generation and remounts every chat consumer, but
 // nothing that is keyed by the account.
 function useProductAccountKey() {
-  const { productLease } = useCommaAuth();
+  const { productLease } = useTildeAuth();
   return JSON.stringify([
     productLease.audience,
     productLease.authorityInstanceId,
@@ -580,7 +580,7 @@ function useProductAccountKey() {
 // The settings modal renders beside the keyed chat-consumer boundary, so a
 // product-lease generation bump cannot wipe its local state; it re-keys only
 // when the signed-in session itself changes.
-function CommaSettingsSurface() {
+function TildeSettingsSurface() {
   const accountKey = useProductAccountKey();
 
   return <SettingsRouteComponent key={accountKey} />;
@@ -593,7 +593,7 @@ function CommaSettingsSurface() {
 // minus the route minimum). So the frame width commits once the window
 // settles, not once per resized frame: a per-frame commit re-rendered the
 // whole sidebar — and the conversation in it — on every frame of every window
-// drag. It lives here rather than in `CommaContent` so a page switch that moves
+// drag. It lives here rather than in `TildeContent` so a page switch that moves
 // the minimum does not re-render Home and its conversation.
 function ChatSidebarSlot({
   appSidebarFloor,
@@ -641,12 +641,12 @@ function useSettledElementWidth(element: HTMLElement | null) {
 }
 
 // Bare host for the dev-only runtime workbench: no auth gate, no shell chrome.
-export function CommaWorkbenchHost({ children }: { children: ReactNode }) {
+export function TildeWorkbenchHost({ children }: { children: ReactNode }) {
   const nativeInfo = useContext(NativeInfoContext);
 
   return (
     <main
-      className="comma-runtime-workbench-host h-screen min-h-0 w-full min-w-0"
+      className="tilde-runtime-workbench-host h-screen min-h-0 w-full min-w-0"
       data-os={nativeInfo.os}
       data-platform={nativeInfo.platform}
     >

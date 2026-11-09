@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import type { ReactNode } from "react";
 import { Button } from "../Button";
 import { MoreHorizontalIcon, SquareGridCircleIcon } from "../icons";
@@ -64,7 +64,7 @@ export function MiniAppChrome({
   className,
   children,
 }: MiniAppChromeProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const menu = (
     <MenuTrigger>
       <Button

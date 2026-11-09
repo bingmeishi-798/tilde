@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { app, BrowserWindow } from "electron";
 import log from "electron-log/main";
-import { baseLocale, messages } from "@comma/i18n";
+import { baseLocale, messages } from "@tilde/i18n";
 import {
   notchSideWidthRange,
   type NotchHostEvent,
@@ -14,14 +14,14 @@ import {
   type NotchScenePayload,
   type NotchStatus,
   type NotchTaskItem,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { realMainClock, type MainClock } from "./clock";
 import { readMainLocale, type MainLocaleSource } from "./main-locale";
 import { isMacOS } from "./os";
 
 /** The reader's Notch settings, which Main applies to every scene writer. */
 export interface NotchPresentation {
-  /** Whether Comma appears around the notch at all. */
+  /** Whether Tilde appears around the notch at all. */
   visible: boolean;
   /** Points the compact Notch reaches past each side of the physical notch. */
   sideWidth: number;
@@ -211,7 +211,7 @@ export class NotchService implements MainNotchTasks {
     if (!this.#pathExists(binaryPath)) {
       return {
         available: false,
-        reason: `NotchHost binary was not found at ${binaryPath}. Run pnpm --filter @comma/electron build:native.`,
+        reason: `NotchHost binary was not found at ${binaryPath}. Run pnpm --filter @tilde/electron build:native.`,
       };
     }
 
@@ -235,7 +235,7 @@ export class NotchService implements MainNotchTasks {
 
   /**
    * Applies Settings > General > Notch. Turning the Notch off ends NotchHost,
-   * so nothing Comma draws stays around the notch; the writers keep describing
+   * so nothing Tilde draws stays around the notch; the writers keep describing
    * their scenes, and turning it back on shows the latest one.
    */
   setPresentation(next: NotchPresentation) {
@@ -371,7 +371,7 @@ export class NotchService implements MainNotchTasks {
   }
 
   private retainScene(payload: NotchHostScenePayload) {
-    // The notification comma belongs to the moment it was sent; a restored scene
+    // The notification tilde belongs to the moment it was sent; a restored scene
     // appears without one. Absent fields keep their last value, as in NotchHost.
     const { notify: _notify, tasks, ...scene } = payload;
     if (tasks) this.rendererTasks = [...tasks];

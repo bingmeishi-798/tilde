@@ -8,7 +8,7 @@
 //
 // Bounds: two downloads at a time, one per file however many surfaces show it; no automatic retry (the person's next
 // action starts it again); progress is said at most as often as the topic emits.
-import { CoreError, type Topic, type Value, utf8 } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value, utf8 } from "@tilde/core-kernel";
 import { Effect, type Fiber, Result, Semaphore } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -40,7 +40,7 @@ type Running = {
 };
 
 export class Downloads {
-  /** Tasks Comma's server does not keep: their attachments are read where they are kept, not downloaded from it. */
+  /** Tasks Tilde's server does not keep: their attachments are read where they are kept, not downloaded from it. */
   hosted: HostedFiles | undefined;
   readonly #ctx: Ctx;
   readonly #ports: DownloadPorts | undefined;

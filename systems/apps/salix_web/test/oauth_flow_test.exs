@@ -291,36 +291,36 @@ defmodule SalixWeb.OAuthFlowTest do
   end
 
   test "only trusted product context survives OAuth as member provenance", %{group: group} do
-    member = %{"user_id" => "comma-user", "workspace_id" => "comma-workspace"}
+    member = %{"user_id" => "tilde-user", "workspace_id" => "tilde-workspace"}
 
     # Public request parameters cannot claim an authenticated product user.
     assert {:ok, untrusted} =
              OAuthFlow.start_authorization(tenant_id(), group, "github", %{
                "alias" => "untrusted",
-               "comma_member" => member
+               "tilde_member" => member
              })
 
     assert callback("github", %{"state" => untrusted["state"], "code" => "code"}).status == 200
     {:ok, completed} = AuthState.get(untrusted["state"])
     {:ok, connection} = SalixStore.OAuth.get(completed["connection_id"])
-    assert connection["comma_member"] == nil
+    assert connection["tilde_member"] == nil
 
     assert {:ok, trusted} =
              OAuthFlow.start_authorization(tenant_id(), group, "github", %{"alias" => "trusted"},
-               comma_member: member
+               tilde_member: member
              )
 
     # Callback parameters must not replace the server-stored subject.
     assert callback("github", %{
              "state" => trusted["state"],
              "code" => "code",
-             "comma_member" => "attacker"
+             "tilde_member" => "attacker"
            }).status == 200
 
     {:ok, completed} = AuthState.get(trusted["state"])
     {:ok, connection} = SalixStore.OAuth.get(completed["connection_id"])
-    assert connection["comma_member"] == member
-    refute Map.has_key?(hd(Salix.Control.OAuthBindings.list(group)), "comma_member")
+    assert connection["tilde_member"] == member
+    refute Map.has_key?(hd(Salix.Control.OAuthBindings.list(group)), "tilde_member")
   end
 
   test "a BFT member grant has no Group binding and only its owner deletes it", %{group: group} do

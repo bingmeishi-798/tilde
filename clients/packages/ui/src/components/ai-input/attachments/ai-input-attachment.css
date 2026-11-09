@@ -13,14 +13,14 @@
  * Transitions (not keyframes) so an interrupted mount retargets; the global
  * reduced-motion rule zeroes the durations.
  */
-.comma-ai-input-attachment-row {
+.tilde-ai-input-attachment-row {
   transition:
     opacity var(--motion-duration-state-change) var(--motion-easing-smooth-out),
     filter var(--motion-duration-state-change) var(--motion-easing-smooth-out);
 }
 
 @starting-style {
-  .comma-ai-input-attachment-row {
+  .tilde-ai-input-attachment-row {
     opacity: 0;
     filter: blur(var(--motion-blur-menu-enter));
   }
@@ -35,25 +35,25 @@
  * is silently dead. The scale leg re-states the shared button press tokens so
  * the close control can use its smaller, action-specific press scale.
  */
-.comma-ai-input-attachment-close {
+.tilde-ai-input-attachment-close {
   transition:
     opacity var(--motion-duration-state-change) var(--motion-easing-smooth-out),
     scale var(--button-press-current-duration) var(--button-press-easing);
 }
 
-.comma-ai-input-attachment-close[data-pressed] {
+.tilde-ai-input-attachment-close[data-pressed] {
   --button-press-current-duration: var(--button-press-in-duration);
 
   scale: var(--motion-scale-action-pressed);
 }
 
-:root[data-comma-reduced-motion="true"] .comma-ai-input-attachment-close {
+:root[data-tilde-reduced-motion="true"] .tilde-ai-input-attachment-close {
   scale: 1 !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-ai-input-attachment-close {
+  .tilde-ai-input-attachment-close {
     scale: 1 !important;
     transition: none !important;
   }

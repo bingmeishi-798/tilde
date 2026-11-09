@@ -4,25 +4,25 @@ import {
   formatRelativeTime,
   messages,
   taskStatusBucket,
-  type CommaLocale,
-} from "@comma/i18n";
-import type { ProductInboxItem, ProductInboxListResult } from "@comma/core/contract";
+  type TildeLocale,
+} from "@tilde/i18n";
+import type { ProductInboxItem, ProductInboxListResult } from "@tilde/core/contract";
 import {
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   quickChatShortcutText,
   resolveQuickChatShortcut,
   type AppPreferences,
   type QuickChatShortcut,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   sameSessionProductLease,
   type SessionProductLease,
-} from "@comma/session-contract";
-import type { StatusMenuRow } from "@comma/chat-contract";
+} from "@tilde/session-contract";
+import type { StatusMenuRow } from "@tilde/chat-contract";
 import { realMainClock, type MainClock } from "./clock";
 import type { StatusMenu } from "./native-status-menu";
 import type { StatusTrayUsageSnapshot } from "./status-tray-usage";
-import { shortcutAccelerator } from "./open-comma-shortcut";
+import { shortcutAccelerator } from "./open-tilde-shortcut";
 
 export interface StatusTrayIconLike {
   resize(options: { height: number; width: number }): StatusTrayIconLike;
@@ -42,21 +42,21 @@ export interface StatusTrayTask {
 
 /** The menu-bar menu's changing rows; everything else in it is fixed. */
 export interface StatusTrayContent {
-  /** The accelerator of the global shortcut, while it is the one that opens Comma. */
-  openCommaAccelerator?: string | undefined;
+  /** The accelerator of the global shortcut, while it is the one that opens Tilde. */
+  openTildeAccelerator?: string | undefined;
   /** The app's Settings chord, as the renderer publishes it for the app menu. */
   settingsAccelerator?: string | undefined;
   /** The In progress Tasks; without one, the menu has no Task section. */
   inProgressTasks: readonly StatusTrayTask[];
   /** Main's language, when the app language changed after the tray was created. */
-  locale?: CommaLocale | undefined;
+  locale?: TildeLocale | undefined;
   /** Quick Chat runs: the menu has a row that starts it. */
   quickChat?: boolean | undefined;
   /** What opens Quick Chat (`quickChatShortcut`); null is the platform's double tap. */
   quickChatShortcut?: QuickChatShortcut | null | undefined;
   /** The accelerator of Quick Chat's global shortcut, while it holds one. */
   quickChatAccelerator?: string | undefined;
-  /** Comma's credits and the person's own plans, for a signed-in session. */
+  /** Tilde's credits and the person's own plans, for a signed-in session. */
   usage?: StatusTrayUsageSnapshot | undefined;
 }
 
@@ -130,7 +130,7 @@ const approximateGlyphWidth = 6.6;
 const wideCharacter =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}　-〿！-｠]|\p{Extended_Pictographic}/u;
 
-export function createCommaStatusTrayIcon<Icon extends StatusTrayIconLike>({
+export function createTildeStatusTrayIcon<Icon extends StatusTrayIconLike>({
   iconPath,
   nativeImage,
   platform,
@@ -163,19 +163,19 @@ export function inProgressStatusTrayTasks(
     }));
 }
 
-/** Shows the chord only while it is the one that actually opens Comma. */
+/** Shows the chord only while it is the one that actually opens Tilde. */
 export function statusTrayPreferenceContent(
   preferences: AppPreferences
 ): Pick<
   StatusTrayContent,
-  "openCommaAccelerator" | "quickChatAccelerator" | "quickChatShortcut"
+  "openTildeAccelerator" | "quickChatAccelerator" | "quickChatShortcut"
 > {
-  const settings = preferences.clientSettings ?? defaultCommaClientSettings;
+  const settings = preferences.clientSettings ?? defaultTildeClientSettings;
   const quickChat = settings.quickChatShortcut;
   return {
-    openCommaAccelerator:
-      preferences.openCommaShortcutStatus === "registered"
-        ? shortcutAccelerator(settings.openCommaShortcut)
+    openTildeAccelerator:
+      preferences.openTildeShortcutStatus === "registered"
+        ? shortcutAccelerator(settings.openTildeShortcut)
         : undefined,
     quickChatAccelerator:
       quickChat &&
@@ -189,7 +189,7 @@ export function statusTrayPreferenceContent(
 
 /**
  * Keeps the menu's In progress Tasks current while the menu-bar item is shown
- * for a signed-in session, including while every Comma window is closed. It
+ * for a signed-in session, including while every Tilde window is closed. It
  * holds one ProductInbox subscription, which shares the runtime's single Task
  * event stream and refresh slot with the windows: no timer or request of its own.
  */
@@ -248,7 +248,7 @@ export function statusTrayTaskRoute(task: StatusTrayTask) {
     .join("/")}`;
 }
 
-export function createCommaStatusTray({
+export function createTildeStatusTray({
   content,
   createHost,
   locale = baseLocale,
@@ -270,7 +270,7 @@ export function createCommaStatusTray({
    * the menu calls `reinstall` to receive the rows again.
    */
   createHost(toolTip: string, reinstall: () => void): StatusTrayHost;
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   onOpenMainApp(): void;
   onOpenSettings(): void;
   onOpenTask(task: StatusTrayTask): void;
@@ -311,9 +311,9 @@ export function createCommaStatusTray({
     return [
       {
         click: onOpenMainApp,
-        id: "open-comma",
+        id: "open-tilde",
         label: messages.electron_tray_open({ productName }, language),
-        ...shortcut(next.openCommaAccelerator),
+        ...shortcut(next.openTildeAccelerator),
       },
       // Its shortcut starts it too: a double tap shows as text, a chord as the row's own.
       ...(next.quickChat
@@ -433,7 +433,7 @@ function percent(value: number) {
   return Math.round(Math.min(100, Math.max(0, value)));
 }
 
-/** The usage block: Comma's credits, each of the person's plans, Refresh and Usage settings. */
+/** The usage block: Tilde's credits, each of the person's plans, Refresh and Usage settings. */
 function usageRows(
   usage: StatusTrayUsageSnapshot,
   {
@@ -443,7 +443,7 @@ function usageRows(
     onRefreshUsage,
     productName,
   }: {
-    locale: CommaLocale;
+    locale: TildeLocale;
     now: number;
     onOpenUsageSettings(): void;
     onRefreshUsage(): void;
@@ -493,39 +493,39 @@ function usageRows(
     );
   };
 
-  const comma = usage.comma;
-  const commaRows: StatusTrayMenuItem[] =
-    comma.status !== "ready"
+  const tilde = usage.tilde;
+  const tildeRows: StatusTrayMenuItem[] =
+    tilde.status !== "ready"
       ? [
           header(messages.electron_tray_usage_header({ productName }, language)),
           meter(
-            "usage:comma",
+            "usage:tilde",
             messages.electron_tray_usage_credits({}, language),
-            comma.status === "loading"
+            tilde.status === "loading"
               ? messages.electron_tray_usage_loading({}, language)
               : messages.electron_tray_usage_unavailable({}, language)
           ),
         ]
       : [
           header(
-            comma.plan ?? messages.electron_tray_usage_header({ productName }, language)
+            tilde.plan ?? messages.electron_tray_usage_header({ productName }, language)
           ),
-          ...(comma.usage
+          ...(tilde.usage
             ? [
                 usedMeter(
-                  "usage:comma",
+                  "usage:tilde",
                   messages.electron_tray_usage_monthly_credits({}, language),
-                  percent(comma.usage.usedPercent),
-                  comma.usage.resetsAt,
-                  comma.usage.ends
+                  percent(tilde.usage.usedPercent),
+                  tilde.usage.resetsAt,
+                  tilde.usage.ends
                 ),
-                ...(comma.usage.otherCredits > 0
+                ...(tilde.usage.otherCredits > 0
                   ? [
                       meter(
                         "usage:extra",
                         messages.electron_tray_usage_extra_credits({}, language),
                         messages.electron_tray_usage_credits_left(
-                          { credits: credits(comma.usage.otherCredits) },
+                          { credits: credits(tilde.usage.otherCredits) },
                           language
                         )
                       ),
@@ -534,13 +534,13 @@ function usageRows(
               ]
             : [
                 meter(
-                  "usage:comma",
+                  "usage:tilde",
                   messages.electron_tray_usage_credits({}, language),
-                  comma.unlimited
+                  tilde.unlimited
                     ? messages.electron_tray_usage_unlimited({}, language)
-                    : comma.credits > 0
+                    : tilde.credits > 0
                       ? messages.electron_tray_usage_credits_left(
-                          { credits: credits(comma.credits) },
+                          { credits: credits(tilde.credits) },
                           language
                         )
                       : messages.electron_tray_usage_credits_none({}, language)
@@ -595,7 +595,7 @@ function usageRows(
                 language
               );
   return [
-    ...commaRows,
+    ...tildeRows,
     ...accountRows,
     {
       click: onRefreshUsage,
@@ -612,7 +612,7 @@ function usageRows(
 }
 
 /** How long until a reset, in its largest whole unit ("3h", "4d"; at least a minute). */
-function durationText(ms: number, locale: CommaLocale) {
+function durationText(ms: number, locale: TildeLocale) {
   const minutes = Math.max(1, Math.round(ms / 60_000));
   const [value, unit] =
     minutes >= 24 * 60
@@ -624,7 +624,7 @@ function durationText(ms: number, locale: CommaLocale) {
 }
 
 /** A provider's plan name as Settings shows it ("max" → "Max"). */
-function capitalized(plan: string, locale: CommaLocale) {
+function capitalized(plan: string, locale: TildeLocale) {
   return plan.charAt(0).toLocaleUpperCase(locale) + plan.slice(1);
 }
 
@@ -870,7 +870,7 @@ function electronItem(item: StatusTrayMenuItem): StatusTrayElectronItem {
 function quickChatShortcutRow(
   content: StatusTrayContent,
   platform: NodeJS.Platform,
-  language: { locale: CommaLocale }
+  language: { locale: TildeLocale }
 ) {
   const system = platform === "win32" ? "windows" : "macos";
   const quickChat = resolveQuickChatShortcut(content.quickChatShortcut, system);

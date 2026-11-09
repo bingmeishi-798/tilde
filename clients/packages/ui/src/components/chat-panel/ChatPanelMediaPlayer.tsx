@@ -1079,7 +1079,7 @@ export const ChatPanelMediaPlayer = ({
         >
           <MenuTrigger isOpen={rateMenuOpen} onOpenChange={handleRateMenuOpenChange}>
             <AriaButton
-              aria-keyshortcuts="Comma Period"
+              aria-keyshortcuts="Tilde Period"
               aria-label={`Playback speed ${formatPlaybackRate(controller.playbackRate)}`}
               className={cx(
                 controlBaseClassName,

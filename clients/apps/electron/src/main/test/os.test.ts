@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { toCommaOperatingSystem } from "../os";
+import { toTildeOperatingSystem } from "../os";
 
-describe("toCommaOperatingSystem", () => {
+describe("toTildeOperatingSystem", () => {
   it.each([
     ["darwin", "macos"],
     ["win32", "windows"],
     ["linux", "linux"],
     ["freebsd", "unknown"],
   ] as const)("maps %s to %s", (platform, expected) => {
-    expect(toCommaOperatingSystem(platform)).toBe(expected);
+    expect(toTildeOperatingSystem(platform)).toBe(expected);
   });
 });

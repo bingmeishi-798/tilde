@@ -1,5 +1,5 @@
 [package]
-name = "comma-mesh-wasm"
+name = "tilde-mesh-wasm"
 edition = "2024"
 version = "0.1.0"
 publish = false
@@ -7,7 +7,7 @@ description = "The client core's iroh in the browser (clients/packages/core/src/
 
 [lib]
 crate-type = ["cdylib"]
-name = "comma_mesh_wasm"
+name = "tilde_mesh_wasm"
 
 [dependencies]
 iroh = { version = "=1.0.3", default-features = false, features = ["tls-ring", "unstable-custom-transports"] }

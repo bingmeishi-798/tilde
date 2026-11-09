@@ -1,7 +1,7 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- the crop frame is a focusable pan surface; pointer drag, wheel zoom, and arrow/+/- keys have no native element. */
-import { Dialog } from "@comma/ui/components/dialog";
-import { Slider } from "@comma/ui/components/slider";
-import { useCommaMessages } from "@comma/i18n/react";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { Slider } from "@tilde/ui/components/slider";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   useEffect,
   useRef,
@@ -36,7 +36,7 @@ export interface AvatarCropDialogProps {
 }
 
 export function AvatarCropDialog({ file, onCancel, onConfirm }: AvatarCropDialogProps) {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const [image, setImage] = useState<LoadedImage>();
   const [zoom, setZoom] = useState(1);
   const [center, setCenter] = useState({ x: 0, y: 0 });

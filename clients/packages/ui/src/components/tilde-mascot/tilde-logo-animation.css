@@ -1,0 +1,126 @@
+/* The scene and nested wave use composited transforms over static SVG. */
+:where(.tilde-logo-animation) {
+  --tilde-logo-cycle: 3.6s;
+
+  position: relative;
+  display: block;
+  inline-size: var(--tilde-logo-size, 32px);
+  block-size: auto;
+  aspect-ratio: 1;
+  max-inline-size: min(80vw, 35rem);
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--color-text-primary);
+}
+
+.tilde-logo-animation__scene,
+.tilde-logo-animation__outer,
+.tilde-logo-animation__nested-tilde,
+.tilde-logo-animation svg {
+  position: absolute;
+  inset: 0;
+}
+
+.tilde-logo-animation svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tilde-logo-animation path {
+  fill: currentColor;
+}
+
+.tilde-logo-animation__nested-aperture {
+  fill: var(--color-bg-primary);
+}
+
+/* The cutout's aperture grows in the mask, in view-box units. */
+.tilde-logo-animation__aperture {
+  transform-box: view-box;
+  transform-origin: var(--tilde-logo-curl);
+}
+
+/* The default cycle (a 2s zoom, then a 1.4s hold) is one pair of keyframes
+   shared by every mark. A mark with its own timing names its own keyframes
+   through the two custom properties; the others must not, because adding or
+   removing @keyframes restyles every animated element in the document.
+   The zoom eases on --motion-loop-logo-zoom, its curve moving at most 60 times
+   a second. The wave holds at the zoom target before the next cycle. */
+@keyframes tilde-logo-zoom {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  58.8235% {
+    transform: var(--tilde-logo-zoom-target);
+  }
+
+  100% {
+    transform: var(--tilde-logo-zoom-target);
+  }
+}
+
+@keyframes tilde-logo-nested {
+  0% {
+    transform: scale(0);
+  }
+
+  0.5882% {
+    transform: scale(0);
+  }
+
+  58.8235% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tilde-logo-animation__scene {
+  animation: var(--tilde-logo-zoom-animation, tilde-logo-zoom) var(--tilde-logo-cycle)
+    var(--motion-loop-logo-zoom) infinite;
+  transform: translate(0, 0) scale(1);
+  transform-origin: 0 0;
+}
+
+/* The next wave grows from the curl of the current wave. */
+.tilde-logo-animation__nested-tilde {
+  transform-origin: var(--tilde-logo-curl);
+}
+
+.tilde-logo-animation__nested-tilde,
+.tilde-logo-animation__aperture {
+  transform: scale(0);
+  animation: var(--tilde-logo-nested-animation, tilde-logo-nested)
+    var(--tilde-logo-cycle) var(--motion-loop-logo-zoom) infinite;
+}
+
+.tilde-logo-animation__scene,
+.tilde-logo-animation__nested-tilde,
+.tilde-logo-animation__aperture {
+  animation-delay: var(--tilde-logo-delay, 0s);
+}
+
+.tilde-logo-animation[data-paused="true"] .tilde-logo-animation__scene,
+.tilde-logo-animation[data-paused="true"] .tilde-logo-animation__nested-tilde,
+.tilde-logo-animation[data-paused="true"] .tilde-logo-animation__aperture {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilde-logo-animation__scene,
+  .tilde-logo-animation__nested-tilde,
+  .tilde-logo-animation__aperture {
+    animation: none;
+  }
+}
+
+:root[data-tilde-reduced-motion="true"] .tilde-logo-animation__scene,
+:root[data-tilde-reduced-motion="true"] .tilde-logo-animation__nested-tilde,
+:root[data-tilde-reduced-motion="true"] .tilde-logo-animation__aperture {
+  animation: none;
+}

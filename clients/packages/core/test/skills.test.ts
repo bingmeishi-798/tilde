@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { SkillsValue } from "../src/contract.ts";
 import { base64, fromBase64 } from "../src/record.ts";
@@ -12,7 +12,7 @@ import {
 } from "../src/testing/index.ts";
 import { comparable, replay } from "../src/testing/replay.ts";
 
-const skills = (ws: string) => `/v1/comma/workspaces/${ws}/skills`;
+const skills = (ws: string) => `/v1/tilde/workspaces/${ws}/skills`;
 const skill = (name: string) => ({
   skill_id: name,
   name,

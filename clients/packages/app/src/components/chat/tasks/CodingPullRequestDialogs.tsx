@@ -1,9 +1,9 @@
-import type { CodingPullRequest } from "@comma/core/contract";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { Dialog } from "@comma/ui/components/dialog";
-import { PullRequestIcon } from "@comma/ui/components/icons";
-import { isImeKeyEvent } from "@comma/ui/components/utils";
+import type { CodingPullRequest } from "@tilde/core/contract";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { PullRequestIcon } from "@tilde/ui/components/icons";
+import { isImeKeyEvent } from "@tilde/ui/components/utils";
 import { useState, type KeyboardEvent } from "react";
 
 /**
@@ -22,7 +22,7 @@ export function PullRequestEditDialog({
   onSave: (changes: { title: string; body: string }) => void;
   pr: CodingPullRequest;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [title, setTitle] = useState(pr.title ?? "");
   const [body, setBody] = useState(pr.body ?? "");
   const unchanged = title === (pr.title ?? "") && body === (pr.body ?? "");
@@ -45,17 +45,17 @@ export function PullRequestEditDialog({
       showCloseButton
       title={messages.coding_pr_edit_title()}
       titleLeading={
-        <span className="comma-coding-pr-dialog-ref" data-state={pr.state}>
+        <span className="tilde-coding-pr-dialog-ref" data-state={pr.state}>
           <PullRequestIcon aria-hidden />
           {pr.number === null ? null : `#${pr.number}`}
         </span>
       }
       variant="compose"
     >
-      <div className="comma-coding-pr-dialog" data-testid="coding-pr-edit">
+      <div className="tilde-coding-pr-dialog" data-testid="coding-pr-edit">
         <input
           aria-label={messages.coding_pr_field_title()}
-          className="comma-coding-pr-dialog-title"
+          className="tilde-coding-pr-dialog-title"
           maxLength={256}
           onChange={(event) => setTitle(event.target.value)}
           onKeyDown={saveOnCommandEnter}
@@ -65,14 +65,14 @@ export function PullRequestEditDialog({
         />
         <textarea
           aria-label={messages.coding_pr_field_body()}
-          className="comma-coding-pr-dialog-body"
+          className="tilde-coding-pr-dialog-body"
           onChange={(event) => setBody(event.target.value)}
           onKeyDown={saveOnCommandEnter}
           placeholder={messages.coding_pr_body_placeholder()}
           readOnly={busy}
           value={body}
         />
-        <div className="comma-coding-pr-dialog-actions">
+        <div className="tilde-coding-pr-dialog-actions">
           <Button hierarchy="secondary-gray" onPress={onClose} size="xs">
             {messages.coding_pr_cancel()}
           </Button>
@@ -100,7 +100,7 @@ export function PullRequestMergeDialog({
   onMerge: () => void;
   pr: CodingPullRequest;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const checks = pr.checks;
   const checksNote = !checks
     ? null

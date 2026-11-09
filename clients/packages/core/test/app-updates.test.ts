@@ -1,5 +1,5 @@
-import { HostError } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import { APP_UPDATE_INTERVAL_MS } from "../src/app-updates.ts";
 import type { AppUpdateValue } from "../src/contract.ts";
@@ -59,7 +59,7 @@ describe("the app's update", () => {
     await t.time.pass(100);
     expect(t.value()).toEqual({
       downloading: false,
-      ready: { productName: "Comma Test", version: "0.0.2" },
+      ready: { productName: "Tilde Test", version: "0.0.2" },
     });
 
     await t.time.pass(3 * APP_UPDATE_INTERVAL_MS);
@@ -78,13 +78,13 @@ describe("the app's update", () => {
     const t = setup();
     t.updates.script.status = () => ({
       configured: true,
-      productName: "Comma Staging",
+      productName: "Tilde Staging",
       pendingRestart: release("0.0.3"),
     });
     t.updates.script.apply = () => false;
     await t.time.pass(10);
     expect(t.value()?.ready).toEqual({
-      productName: "Comma Staging",
+      productName: "Tilde Staging",
       version: "0.0.3",
     });
     expect(t.updates.count("check")).toBe(0);
@@ -101,7 +101,7 @@ describe("the app's update", () => {
       () => ({ configured: true, error: "the feed is broken" }),
     ];
     t.updates.script.status = () =>
-      failures.shift()?.() ?? { configured: true, productName: "Comma Test" };
+      failures.shift()?.() ?? { configured: true, productName: "Tilde Test" };
     t.updates.script.check = () => release("0.0.2");
     t.updates.script.download = () => false;
     await t.time.pass(10);

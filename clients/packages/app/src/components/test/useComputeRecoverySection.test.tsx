@@ -1,8 +1,8 @@
-import { act, renderHook } from "@comma/test-utils/render";
+import { act, renderHook } from "@tilde/test-utils/render";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({ candidates: vi.fn(), recover: vi.fn() }));
-vi.mock("@comma/native-bridge", async (original) => ({
+vi.mock("@tilde/native-bridge", async (original) => ({
   ...(await original<object>()),
   getNativeBridge: () => ({
     computeNode: { recoveryCandidates: mock.candidates, recover: mock.recover },

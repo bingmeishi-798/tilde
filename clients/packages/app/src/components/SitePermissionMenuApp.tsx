@@ -1,19 +1,19 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   getNativeBridge,
   emptySitePermissionMenuState,
   type SitePermissionMenuState,
   type SitePermissionMenuAction,
   type SitePermissionMenuSnapshot,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   ArrowLeftIcon,
   ChevronRightSmallIcon,
   GlobeIcon,
   SignInKeyIcon,
-} from "@comma/ui/components/icons";
-import { Menu, MenuItem, MenuSeparator } from "@comma/ui/components/menu";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+} from "@tilde/ui/components/icons";
+import { Menu, MenuItem, MenuSeparator } from "@tilde/ui/components/menu";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** The content of a single preloaded native child window. */
@@ -84,8 +84,8 @@ function SitePermissionMenuContent({
   ready: boolean;
 }) {
   const bridge = getNativeBridge();
-  const messages = useCommaMessages();
-  const zh = useCommaLocale() === "zh-CN";
+  const messages = useTildeMessages();
+  const zh = useTildeLocale() === "zh-CN";
   const site = snapshot.site;
   const [device, setDevice] = useState<"microphone" | "camera">();
   const [busy, setBusy] = useState(false);

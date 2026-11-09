@@ -22,7 +22,7 @@ defmodule SalixWeb.RouterInboxTest do
     SystemsRuntime.put_env(:salix_store, :s3_backend, SalixStore.S3.Fake)
     SystemsRuntime.put_env(:salix_web, :api_token, "test-token")
 
-    Comma.PodLifecycle.reset_for_test()
+    Tilde.PodLifecycle.reset_for_test()
     SalixCluster.NodeLifecycle.reset()
 
     if SystemsRuntime.Proc.whereis(SalixStore.S3.Fake) do
@@ -48,7 +48,7 @@ defmodule SalixWeb.RouterInboxTest do
       SystemsRuntime.put_env(:salix_agent, :llm, prev_llm)
       restore_env(:salix_web, :api_token, prev_api_token)
       restore_env(:salix_web, :router_inbox_rate_limits, prev_limits)
-      Comma.PodLifecycle.reset_for_test()
+      Tilde.PodLifecycle.reset_for_test()
       SalixCluster.NodeLifecycle.reset()
     end)
 

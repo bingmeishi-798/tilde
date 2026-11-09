@@ -1,8 +1,8 @@
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 
-import * as fixtures from "@comma/chat-contract/dynamic-ui-card-fixtures";
-import { cardEngine, type CardKind } from "@comma/chat-contract/dynamic-ui-cards";
-import { dynamicUiDocument } from "@comma/chat-contract/dynamic-ui-runtime";
+import * as fixtures from "@tilde/chat-contract/dynamic-ui-card-fixtures";
+import { cardEngine, type CardKind } from "@tilde/chat-contract/dynamic-ui-cards";
+import { dynamicUiDocument } from "@tilde/chat-contract/dynamic-ui-runtime";
 import { afterEach, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { cardIconMarkup, cardTokenProbe } from "../cardHost";

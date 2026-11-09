@@ -77,7 +77,7 @@ test("scrolling preserves loaded images and video nodes, geometry and playback p
     });
     // Wait beyond both observer bands before returning.
     await page.waitForTimeout(200);
-    await expect(page.locator("[data-comma-image-group-placeholder]")).toHaveCount(0);
+    await expect(page.locator("[data-tilde-image-group-placeholder]")).toHaveCount(0);
     await expect(image).toHaveAttribute("src", state.src!);
     await viewport.evaluate((element) => {
       element.scrollTop = 0;
@@ -193,7 +193,7 @@ test("sixty sequentially viewed images remain available without repeat loads and
   await expect(
     page.getByRole("img", { name: "image-0.png", exact: true })
   ).toBeVisible();
-  await expect(page.locator("[data-comma-image-group-placeholder]")).toHaveCount(0);
+  await expect(page.locator("[data-tilde-image-group-placeholder]")).toHaveCount(0);
   expect(await metrics()).toEqual(afterFirstVisits);
   expect(afterFirstVisits.imageReleases).toBe(0);
   await page.evaluate(() =>

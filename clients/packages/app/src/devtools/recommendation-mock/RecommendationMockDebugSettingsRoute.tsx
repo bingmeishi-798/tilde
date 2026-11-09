@@ -1,12 +1,12 @@
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import { useState } from "react";
-import { useCommaMessages } from "@comma/i18n/react";
-import type { SettingsCategoryDefinition } from "@comma/ui/components/settings";
+import { useTildeMessages } from "@tilde/i18n/react";
+import type { SettingsCategoryDefinition } from "@tilde/ui/components/settings";
 import { AppSettingsRoute } from "../../components/AppSettingsRoute";
-import { useCommaAuth } from "../../components/auth-context";
+import { useTildeAuth } from "../../components/auth-context";
 
 export function RecommendationMockDebugSettingsRoute() {
-  const auth = useCommaAuth();
+  const auth = useTildeAuth();
   // The dev app also targets staging. Its local-only debug endpoint must not
   // be probed with a real session: an upstream 401 invalidates the native lease.
   const hostname = new URL(auth.productLease.audience).hostname;
@@ -17,7 +17,7 @@ export function RecommendationMockDebugSettingsRoute() {
 }
 
 function LocalRecommendationMockDebugSettingsRoute() {
-  const m = useCommaMessages();
+  const m = useTildeMessages();
   const call = useCall();
   const { value: shown } = useTopic({ topic: "recommendationMock" }, { lingerMs: 0 });
   const status = shown?.status === "ready" ? shown : undefined;

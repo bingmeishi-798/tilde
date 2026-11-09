@@ -32,7 +32,7 @@ Install with `brew install yt-dlp` if it is missing. Copy results with
 
 ## Web
 
-For account actions that the API does not cover, use the Comma in-app browser
+For account actions that the API does not cover, use the Tilde in-app browser
 on youtube.com with the user's login.
 
 Uploading, deleting, commenting, and privacy changes are public or permanent.

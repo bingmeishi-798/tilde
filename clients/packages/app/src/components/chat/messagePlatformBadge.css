@@ -1,4 +1,4 @@
-.comma-chat-platform-badge {
+.tilde-chat-platform-badge {
   display: inline-flex;
   width: 24px;
   height: 28px;
@@ -7,16 +7,16 @@
   justify-content: center;
 }
 
-.comma-chat-platform-badge-icon {
+.tilde-chat-platform-badge-icon {
   width: 18px;
   height: 18px;
   flex: none;
-  color: var(--comma-chat-platform-color);
+  color: var(--tilde-chat-platform-color);
 }
 
-/* Another Comma app is a label, not an action: like a platform's round mark,
+/* Another Tilde app is a label, not an action: like a platform's round mark,
    a white glyph on a grey disc keeps it apart from Copy beside it. */
-.comma-chat-platform-badge[data-client-source] .comma-chat-platform-badge-icon {
+.tilde-chat-platform-badge[data-client-source] .tilde-chat-platform-badge-icon {
   box-sizing: border-box;
   padding: 3px;
   border-radius: 50%;
@@ -25,7 +25,7 @@
 }
 
 [data-theme="Dark mode"]
-  .comma-chat-platform-badge[data-client-source]
-  .comma-chat-platform-badge-icon {
+  .tilde-chat-platform-badge[data-client-source]
+  .tilde-chat-platform-badge-icon {
   background: var(--color-fg-senary);
 }

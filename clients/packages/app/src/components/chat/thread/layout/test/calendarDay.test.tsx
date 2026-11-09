@@ -8,8 +8,8 @@ const midnight = new Date(2026, 9, 23).getTime();
 // Each run loads the module afresh: its day check is shared by the renderer.
 async function openTranscript() {
   vi.resetModules();
-  const { installUiClock } = await import("@comma/ui/clock");
-  const { createVirtualUiClock } = await import("@comma/ui/clock/virtual");
+  const { installUiClock } = await import("@tilde/ui/clock");
+  const { createVirtualUiClock } = await import("@tilde/ui/clock/virtual");
   const { useStartOfToday } = await import("../calendarDay");
   const { formatConversationTimestamp } = await import("../messageTimestamp");
   const clock = createVirtualUiClock({ start: lastNight });

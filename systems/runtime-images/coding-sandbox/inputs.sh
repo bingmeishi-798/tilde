@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prints the input hash of the coding sandbox image at revision REV (default HEAD): the sha256 of the git tree
 # entries of everything its build reads. The Coding sandbox image workflow publishes the image of main under it
-# (coding-sandbox/inputs/<hash>.json), and a Comma release gives Salix the manifest of its own revision's hash,
+# (coding-sandbox/inputs/<hash>.json), and a Tilde release gives Salix the manifest of its own revision's hash,
 # so a release runs the sandbox image built from the same sources, however many commits since changed none of them.
 # Only trees are read: a clone without blobs (--filter=blob:none) is enough.
 #

@@ -1,4 +1,4 @@
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 
 /** Start after the draft commit, once the editor holds still. No layout observer.
  * `acceptedAt` is the acceptance time on the performance clock. */
@@ -224,7 +224,7 @@ function playSuggestionAcceptance(
       `${fontStyle} ${weight} ${fontSize} ${fontFamily}`;
     const start = Math.min(...glyphs.map((glyph) => glyph.left + bounds.left));
     overlay = doc.createElement("div");
-    overlay.className = "comma-suggestion-acceptance";
+    overlay.className = "tilde-suggestion-acceptance";
     overlay.setAttribute("aria-hidden", "true");
     Object.assign(overlay.style, {
       left: `${bounds.left - hostBounds.left - host.clientLeft + host.scrollLeft}px`,
@@ -237,7 +237,7 @@ function playSuggestionAcceptance(
     });
     const pieces = glyphs.map((piece) => {
       const glyph = doc.createElement("span");
-      glyph.className = "comma-suggestion-acceptance-glyph";
+      glyph.className = "tilde-suggestion-acceptance-glyph";
       glyph.textContent = piece.text;
       Object.assign(glyph.style, {
         left: `${piece.left}px`,
@@ -381,7 +381,7 @@ function playSuggestionAcceptance(
     // The band crosses the text, not the empty width of a wide editor, on the
     // glyph wave's schedule.
     editor.style.setProperty(
-      "--comma-suggestion-text-end",
+      "--tilde-suggestion-text-end",
       `${textBounds.right - bounds.left}px`
     );
     editor.dataset.suggestionShimmer = "true";
@@ -391,7 +391,7 @@ function playSuggestionAcceptance(
   const cancel = () => {
     delete editor.dataset.suggestionAccepting;
     delete editor.dataset.suggestionShimmer;
-    editor.style.removeProperty("--comma-suggestion-text-end");
+    editor.style.removeProperty("--tilde-suggestion-text-end");
     for (const animation of animations) animation.cancel();
     overlay?.remove();
     final?.removeEventListener("finish", cancel);
@@ -405,7 +405,7 @@ function playSuggestionAcceptance(
     reducedMotion?.removeEventListener("change", cancel);
   };
   const onEnd = (event: Event) => {
-    if ((event as AnimationEvent).animationName === "comma-suggestion-shimmer")
+    if ((event as AnimationEvent).animationName === "tilde-suggestion-shimmer")
       cancel();
   };
   if (final) final.addEventListener("finish", cancel);

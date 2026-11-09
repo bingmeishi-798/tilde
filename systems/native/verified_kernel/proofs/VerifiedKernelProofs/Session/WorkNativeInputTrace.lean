@@ -81,8 +81,8 @@ theorem InputLanding.has_witness {framing : CodecFraming} {versions : VersionByt
     {before : ResidentWorld} {past : List ResidentWorld}
     (call : InputLanding versions before) (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : Nonempty call.Witness := by
   have valid := (prior.conservation (framing := framing) codec roundtrip).1
   obtain ⟨sealed, history⟩ := (valid.2.2 call.captured call.member).1
@@ -99,8 +99,8 @@ noncomputable def InputLanding.witness {framing : CodecFraming} {versions : Vers
     {before : ResidentWorld} {past : List ResidentWorld}
     (call : InputLanding versions before) (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : call.Witness :=
   Classical.choice (call.has_witness (framing := framing) codec roundtrip prior)
 
@@ -108,8 +108,8 @@ noncomputable def InputLanding.receipt {framing : CodecFraming} {versions : Vers
     {before : ResidentWorld} {past : List ResidentWorld}
     (call : InputLanding versions before) (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : InputReceipt :=
   ⟨⟨call.captured.key, .work (call.witness (framing := framing) codec roundtrip prior).item⟩,
     call.submission.casCursor, .tuple [a "ok", .binary call.etag, call.outcome],

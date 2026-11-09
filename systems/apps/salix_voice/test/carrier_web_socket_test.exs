@@ -8,26 +8,26 @@ defmodule SalixVoice.Carrier.WebSocketTest do
       Jason.encode!(%{
         "type" => "session.start",
         "audio_format" => format,
-        "client" => "comma-voice/1"
+        "client" => "tilde-voice/1"
       })
 
     {:ok, [{:start, _}], state} = WebSocket.decode({:text, start}, WebSocket.new())
     state
   end
 
-  describe "comma.voice.v1 framing" do
+  describe "tilde.voice.v1 framing" do
     test "session.start opens the session and fixes the audio format" do
       start =
         Jason.encode!(%{
           "type" => "session.start",
           "audio_format" => "pcm16_24k",
-          "client" => "comma-voice/1",
+          "client" => "tilde-voice/1",
           "display_name" => " Ada ",
           "future_field" => true
         })
 
       assert {:ok, [{:start, info}], state} = WebSocket.decode({:text, start}, WebSocket.new())
-      assert info == %{audio_format: :pcm16_24k, client: "comma-voice/1", display_name: "Ada"}
+      assert info == %{audio_format: :pcm16_24k, client: "tilde-voice/1", display_name: "Ada"}
 
       assert {:ok, [{:audio, <<1, 2, 3, 4>>}], _} =
                WebSocket.decode({:binary, <<1, 2, 3, 4>>}, state)

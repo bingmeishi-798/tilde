@@ -51,7 +51,7 @@ defmodule BridgeForTeams.SourcedContext.Grounding do
   @project_agent_capability_keys ~w(schema project_id caller audience)
   @project_agent_caller_keys ~w(kind agent_id salix_agent_id)
   @project_agent_audience_keys ~w(scope surface)
-  @project_agent_schema "comma.bft-sourced-context-project-agent.v1"
+  @project_agent_schema "tilde.bft-sourced-context-project-agent.v1"
   @project_audience_scope "project-public-channels:v1"
 
   @triage_audience_keys ~w(
@@ -834,7 +834,7 @@ defmodule BridgeForTeams.SourcedContext.Grounding do
       exact_keys?(capability, @triage_capability_keys) and
         exact_keys?(caller, @triage_caller_keys) and
         exact_keys?(audience, @triage_audience_keys) and
-        value(capability, :schema) == "comma.bft-sourced-context-request.v1" and
+        value(capability, :schema) == "tilde.bft-sourced-context-request.v1" and
         same_ref?(value(capability, :org_id), org.id) and
         same_ref?(value(capability, :project_id), project.id) and
         value(caller, :kind) == "salix_agent" and

@@ -5,7 +5,7 @@ import {
   type ChatLeasedTarget,
   type ChatReleaseInput,
   type ChatRetainInput,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import type { ChatEntries } from "./entries/ChatEntries";
 import { chatKey, type SurfaceProjectionState } from "./entries/chatEntry";
 import type { ChatPublisher } from "./entries/ChatPublisher";

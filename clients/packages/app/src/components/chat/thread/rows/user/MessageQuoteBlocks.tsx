@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   aiInputMessageQuote,
   aiInputQuoteExcerpt,
@@ -6,8 +6,8 @@ import {
   aiInputQuotePreview,
   aiInputQuotePreviewText,
   aiInputQuotePreviewTitle,
-} from "@comma/ui/components/ai-input";
-import { HoverCard } from "@comma/ui/components/hover-card";
+} from "@tilde/ui/components/ai-input";
+import { HoverCard } from "@tilde/ui/components/hover-card";
 
 /**
  * Passages the sender quoted from the thread. Each one shows the passage's
@@ -22,14 +22,14 @@ export function MessageQuoteBlocks({
   messageId: string;
   quotes: readonly string[];
 }) {
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   if (quotes.length === 0) return null;
 
   return (
     <>
       {quotes.map((quote, index) => (
         <div
-          className="comma-chat-message-quote"
+          className="tilde-chat-message-quote"
           data-testid="chat-message-quote"
           // Two identical quotes in one message are legitimate, so the
           // position is part of the identity.

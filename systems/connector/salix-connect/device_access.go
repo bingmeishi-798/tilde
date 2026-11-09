@@ -37,7 +37,7 @@ func (c *connector) discoverDeviceRuntimes() {
 			"kind": "external", "provider": target.provider,
 			"command": target.identityMaterial, "identity_material": target.identityMaterial,
 			"ready": false, "status": "unavailable", "readiness_issue": "permission_required",
-			"readiness_message": "Allow operations in Comma Settings > Devices to use this agent.",
+			"readiness_message": "Allow operations in Tilde Settings > Devices to use this agent.",
 		}
 	}
 	c.runtimeInventory.mu.Lock()
@@ -51,7 +51,7 @@ func (c *connector) deviceRuntimeObservations() []map[string]any {
 		entry["ready"] = false
 		entry["status"] = "unavailable"
 		entry["readiness_issue"] = "permission_required"
-		entry["readiness_message"] = "Allow operations in Comma Settings > Devices to use this agent."
+		entry["readiness_message"] = "Allow operations in Tilde Settings > Devices to use this agent."
 	}
 	return entries
 }
@@ -144,15 +144,15 @@ func (c *connector) methodDeviceAccess(params map[string]any) (any, error) {
 	// scope command used by the local switch. The server cannot choose a second
 	// workspace: that identity comes from this child's Main-owned config.
 	if c.cfg.configPath != "" {
-		endpoint := strings.TrimRight(os.Getenv(commaClientControlURLEnv), "/")
-		token := os.Getenv(commaClientControlTokenEnv)
+		endpoint := strings.TrimRight(os.Getenv(tildeClientControlURLEnv), "/")
+		token := os.Getenv(tildeClientControlTokenEnv)
 		if endpoint == "" || token == "" || c.cfg.deviceWorkspaceID == "" {
-			return nil, errors.New("Comma device access owner is unavailable")
+			return nil, errors.New("Tilde device access owner is unavailable")
 		}
 		body, _ := json.Marshal(map[string]any{"module": "devices", "api": "set-access", "input": map[string]any{"workspaceId": c.cfg.deviceWorkspaceID, "allow_operations": allow}})
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		raw, err := commaClientResponse(ctx, http.MethodPost, endpoint+"/v1/invoke", token, bytes.NewReader(body))
+		raw, err := tildeClientResponse(ctx, http.MethodPost, endpoint+"/v1/invoke", token, bytes.NewReader(body))
 		if err != nil {
 			return nil, err
 		}

@@ -22,13 +22,13 @@ defmodule BillingCommerce.ManualGrants do
     |> issue_manual_grant()
   end
 
-  @spec issue_comma_support_grant(map()) :: {:ok, map()} | {:error, term()}
-  def issue_comma_support_grant(attrs) when is_map(attrs) do
+  @spec issue_tilde_support_grant(map()) :: {:ok, map()} | {:error, term()}
+  def issue_tilde_support_grant(attrs) when is_map(attrs) do
     workspace_id = required(attrs, :workspace_id)
 
     attrs
     |> Map.merge(%{
-      surface: "comma",
+      surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: workspace_id,
       source_type: attrs[:source_type] || attrs["source_type"] || "manual_contract"
@@ -39,13 +39,13 @@ defmodule BillingCommerce.ManualGrants do
   @doc """
   Issues or recovers the human Admin direct-grant command.
 
-  This narrow entry point owns the cross-database recovery contract for Comma
+  This narrow entry point owns the cross-database recovery contract for Tilde
   Admin. It reconciles an existing grant before consulting mutable account,
   package, or period state. Other manual-grant callers retain their legacy
   semantics.
   """
-  @spec issue_comma_admin_support_grant(map()) :: {:ok, map()} | {:error, term()}
-  def issue_comma_admin_support_grant(attrs) when is_map(attrs) do
+  @spec issue_tilde_admin_support_grant(map()) :: {:ok, map()} | {:error, term()}
+  def issue_tilde_admin_support_grant(attrs) when is_map(attrs) do
     with {:ok, identity} <- admin_grant_identity(attrs) do
       case existing_admin_manual_source(attrs, identity) do
         {:ok, source} ->
@@ -54,7 +54,7 @@ defmodule BillingCommerce.ManualGrants do
         :not_found ->
           with :ok <- verify_admin_expiry(identity),
                :ok <- verify_admin_account(attrs, identity),
-               {:ok, result} <- issue_comma_support_grant(attrs) do
+               {:ok, result} <- issue_tilde_support_grant(attrs) do
             if result.idempotent do
               duplicate_admin_result(result.manual_grant, identity)
             else
@@ -297,7 +297,7 @@ defmodule BillingCommerce.ManualGrants do
          idempotency_key: idempotency_key,
          operator: %{
            "id" => operator_id,
-           "type" => "comma_admin_user",
+           "type" => "tilde_admin_user",
            "reason" => reason
          },
          expires_at: %DateTime{} = expires_at,
@@ -309,7 +309,7 @@ defmodule BillingCommerce.ManualGrants do
               is_binary(package_version) and package_version != "" and
               is_binary(source_event_id) and source_event_id != "" and
               is_binary(operator_id) and operator_id != "" and is_binary(reason) do
-    expected_source_id = "comma_admin:#{workspace_id}"
+    expected_source_id = "tilde_admin:#{workspace_id}"
     expected_idempotency_key = ManualGrantCommands.billing_idempotency_key(source_event_id)
 
     if source_id == expected_source_id and idempotency_key == expected_idempotency_key do
@@ -325,7 +325,7 @@ defmodule BillingCommerce.ManualGrants do
          idempotency_key: expected_idempotency_key,
          operator_snapshot: %{
            "id" => operator_id,
-           "type" => "comma_admin_user",
+           "type" => "tilde_admin_user",
            "reason" => reason
          },
          expires_at: expires_at
@@ -342,7 +342,7 @@ defmodule BillingCommerce.ManualGrants do
       repo: repo(attrs),
       sql_runner: sql(attrs),
       billing_account_id: identity.billing_account_id,
-      required_surface: "comma",
+      required_surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: identity.workspace_id
     })

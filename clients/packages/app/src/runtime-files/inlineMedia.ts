@@ -1,7 +1,7 @@
 /**
  * Which attachments a message may paint in place instead of as a file card.
  *
- * The lists are closed on purpose. An entry must decode in every renderer Comma
+ * The lists are closed on purpose. An entry must decode in every renderer Tilde
  * ships (Electron's Chromium and current browsers) and must be inert bytes: a
  * format that can carry script or fetch external resources (SVG, HTML, PDF)
  * stays a file card and opens through the preview panel's isolated surfaces.

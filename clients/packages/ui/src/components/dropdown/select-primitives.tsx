@@ -259,7 +259,7 @@ interface SelectPopoverTopConstraintOptions {
 export const readOverlaySafeTopPx = (element: Element | null) => {
   if (!element || typeof window === "undefined") return 0;
   const raw = getComputedStyle(element)
-    .getPropertyValue("--comma-overlay-safe-top")
+    .getPropertyValue("--tilde-overlay-safe-top")
     .trim();
   if (!raw) return 0;
   const value = Number.parseFloat(raw);
@@ -725,7 +725,7 @@ export const SelectionAlignedRevealIndicator = ({
 }) => (
   <div
     aria-hidden="true"
-    className="comma-selection-reveal-indicator pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-4xl items-center justify-center"
+    className="tilde-selection-reveal-indicator pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-4xl items-center justify-center"
     data-slot="dropdown-scroll-down"
   >
     <span

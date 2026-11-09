@@ -72,7 +72,7 @@ test(`Chat task panel stress ${stressTaskCount} tasks`, async ({
 
   await page.evaluate(() => {
     const viewport = document.querySelector(
-      '.comma-chat-thread-zone [data-slot="scroll-area-viewport"]'
+      '.tilde-chat-thread-zone [data-slot="scroll-area-viewport"]'
     )!;
     const heights: number[] = [];
     const observer = new ResizeObserver((entries) => {
@@ -233,7 +233,7 @@ test("Right sidebar with a long transcript", async ({
   await page.waitForTimeout(250);
   const railRendered = () =>
     page
-      .locator(".comma-chat-sidebar-surface")
+      .locator(".tilde-chat-sidebar-surface")
       .evaluate((surface) =>
         [...surface.querySelectorAll("[data-message-id]")].some((row) =>
           row.checkVisibility()

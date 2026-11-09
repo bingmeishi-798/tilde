@@ -75,7 +75,7 @@ defmodule BridgeForTeams.Repo.Migrations.CreateOnboardingAndAgentTasks do
       add :title, :string, null: false
       add :description, :text
       add :category, :string, null: false
-      add :platform, :string, null: false, default: "comma"
+      add :platform, :string, null: false, default: "tilde"
       add :status, :string, null: false, default: "suggested"
       add :source, :string, null: false, default: "onboarding"
       add :payload, :map, null: false, default: %{}

@@ -9,7 +9,7 @@ defmodule SalixCalendar.AgentAPI do
   @max_occurrences 200
   @public_item_fields ~w(calendar_item_id calendar_id scheduling_link_id copy_role object participant_set_state attachment_set_state normalization_state present_fields source_fresh_at tombstoned_at revision meeting_qualification)
   @public_local_item_fields ~w(calendar_item_id calendar_id object revision created_at updated_at)
-  @local_calendar_identity %{"kind" => "comma_local_default"}
+  @local_calendar_identity %{"kind" => "tilde_local_default"}
   @default_duration "PT30M"
 
   def list_items(group_id, params, principal_ref \\ nil) when is_map(params) do
@@ -109,7 +109,7 @@ defmodule SalixCalendar.AgentAPI do
   end
 
   @doc """
-  Create one Comma-local Event from a human-authored request.
+  Create one Tilde-local Event from a human-authored request.
 
   `principal_ref` and `creation_request_id` are server-owned: the model supplies
   only the Event proposal. The calendar is the group's canonical local calendar,
@@ -161,7 +161,7 @@ defmodule SalixCalendar.AgentAPI do
   defp ensure_local_calendar(group_id),
     do:
       Server.ensure_calendar(group_id, @local_calendar_identity, %{
-        name: "Comma",
+        name: "Tilde",
         default_time_zone: "UTC"
       })
 

@@ -39,4 +39,4 @@ Implementation anchors:
 - Salix: PersonalMeshRegistry operation CAS and signed freshness receipt.
 - Product: Agent VMM.app join/revoke confirmation state machine.
 
-Run with `make tla` from the Comma repository root.
+Run with `make tla` from the Tilde repository root.

@@ -1598,7 +1598,7 @@ defmodule SalixIM.Triage.Runtime do
 
   defp identity_winning_source_anchor(input) do
     %{
-      "schema" => "comma.triage-winning-source-anchor.v1",
+      "schema" => "tilde.triage-winning-source-anchor.v1",
       "generation" => input["generation"],
       "source_mode" => input["source_mode"],
       "sealed_events" => input["events"],
@@ -1836,7 +1836,7 @@ defmodule SalixIM.Triage.Runtime do
   defp result_mode(%{identity_late_result?: true}), do: :identity
   defp result_mode(_active), do: :compatibility
 
-  defp persist_authoritative(namespace, %{"schema" => "comma.triage-bucket-fence.v2"} = fence) do
+  defp persist_authoritative(namespace, %{"schema" => "tilde.triage-bucket-fence.v2"} = fence) do
     with {:ok, authorized_projection} <-
            RunFence.authorize_projection_from_storage(namespace, fence) do
       Ledger.persist(namespace, authorized_projection)

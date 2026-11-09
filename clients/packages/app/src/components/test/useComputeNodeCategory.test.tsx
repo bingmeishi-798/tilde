@@ -1,6 +1,6 @@
-import { act, renderHook } from "@comma/test-utils/render";
+import { act, renderHook } from "@tilde/test-utils/render";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ComputeNodeState, HostMaintenanceState } from "@comma/native-bridge";
+import type { ComputeNodeState, HostMaintenanceState } from "@tilde/native-bridge";
 
 const mock = vi.hoisted(() => ({
   state: {} as ComputeNodeState,
@@ -10,7 +10,7 @@ const mock = vi.hoisted(() => ({
   configure: vi.fn(),
   creation: false,
 }));
-vi.mock("@comma/native-bridge", async (original) => ({
+vi.mock("@tilde/native-bridge", async (original) => ({
   ...(await original<object>()),
   getNativeBridge: () => bridge,
 }));

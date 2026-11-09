@@ -25,12 +25,12 @@ function groupMessages(messages: readonly OnboardingMessage[]) {
 }
 
 /**
- * The onboarding thread, as the chat shows a conversation: Comma's messages
+ * The onboarding thread, as the chat shows a conversation: Tilde's messages
  * on the left under its name, in the assistant's grey, with its mark at the
  * latest one; the user's on the right, in the chat's blue. Each is the
  * client's own message bubble, and the last of each side's run carries the
  * chat's tail on that side. Each is sent with the chat's send motion from the
- * invisible composer under the thread (`source`): Comma's lift off its start
+ * invisible composer under the thread (`source`): Tilde's lift off its start
  * edge, the user's off its end edge, as a sent message does. The item's card
  * hangs under the question that asked for it.
  *
@@ -68,12 +68,12 @@ export function OnboardingConversation({
     // pushes aside moves on the compositor (outgoingBubbleMotion.ts): the
     // thread itself, and the mark that keeps to its group's latest bubble.
     <div
-      className="comma-onboarding-thread__content"
+      className="tilde-onboarding-thread__content"
       data-outgoing-lift=""
       ref={contentRef}
     >
       {/* Each message is read out as it is sent, however many arrive at once
-          (Comma hurried along); a card's controls are not: focus brings the
+          (Tilde hurried along); a card's controls are not: focus brings the
           reader to them. */}
       <div aria-live="polite" className="app-sr-only" role="log">
         {messages.map((message) => (
@@ -83,15 +83,15 @@ export function OnboardingConversation({
       {groups.map((group, index) => {
         const first = group.messages[0]!;
         const last = group.messages.at(-1)!;
-        // The name the previous Comma group went by: when the user has just
+        // The name the previous Tilde group went by: when the user has just
         // renamed it, this group's label turns from that name into the new
         // one as it arrives.
         const previous = groups
           .slice(0, index)
-          .findLast((candidate) => candidate.from === "comma")?.messages[0];
-        const name = first.from === "comma" ? (first.speaker ?? speaker) : "";
+          .findLast((candidate) => candidate.from === "tilde")?.messages[0];
+        const name = first.from === "tilde" ? (first.speaker ?? speaker) : "";
         const formerName =
-          previous?.from === "comma" ? (previous.speaker ?? speaker) : undefined;
+          previous?.from === "tilde" ? (previous.speaker ?? speaker) : undefined;
         const renamed =
           !settled &&
           first.landedAt === undefined &&
@@ -103,7 +103,7 @@ export function OnboardingConversation({
         // under the question that asks for it.
         const asking =
           index === groups.length - 1 &&
-          last.from === "comma" &&
+          last.from === "tilde" &&
           last.line.kind === "question"
             ? last.line.item
             : undefined;
@@ -130,7 +130,7 @@ export function OnboardingConversation({
         if (group.from === "user") {
           return (
             <div
-              className="comma-onboarding-thread__group"
+              className="tilde-onboarding-thread__group"
               data-from="user"
               data-onboarding-part=""
               key={first.id}
@@ -141,33 +141,33 @@ export function OnboardingConversation({
         }
         return (
           <section
-            className="comma-onboarding-thread__group"
-            data-from="comma"
+            className="tilde-onboarding-thread__group"
+            data-from="tilde"
             key={first.id}
           >
-            <div className="comma-onboarding-thread__head" data-onboarding-part="">
+            <div className="tilde-onboarding-thread__head" data-onboarding-part="">
               <span
-                className="comma-chat-assistant-source-label comma-onboarding-thread__speaker"
+                className="tilde-chat-assistant-source-label tilde-onboarding-thread__speaker"
                 data-renamed={renamed === undefined ? undefined : ""}
               >
                 {/* The former name is drawn, not read: the label's text is the
-                    name Comma goes by now. */}
+                    name Tilde goes by now. */}
                 <span
-                  className="comma-onboarding-thread__name"
+                  className="tilde-onboarding-thread__name"
                   data-former-name={renamed}
                 >
-                  <span className="comma-onboarding-thread__name-text">{name}</span>
+                  <span className="tilde-onboarding-thread__name-text">{name}</span>
                 </span>
               </span>
-              {/* Comma speaks from the assistant's side: each bubble lifts off
+              {/* Tilde speaks from the assistant's side: each bubble lifts off
                   the composer from its start edge (outgoingBubbleMotion.ts). */}
               <div
-                className="comma-onboarding-thread__bubbles"
+                className="tilde-onboarding-thread__bubbles"
                 data-outgoing-align="start"
               >
                 {bubbles}
                 <span
-                  className="comma-onboarding-thread__avatar"
+                  className="tilde-onboarding-thread__avatar"
                   data-outgoing-follow=""
                 >
                   <MessageAvatar actorRole="router" />
@@ -213,7 +213,7 @@ const OnboardingBubble = memo(function OnboardingBubble({
       : undefined;
   return (
     <div
-      className="comma-onboarding-thread__bubble"
+      className="tilde-onboarding-thread__bubble"
       data-bubble-tail={tail}
       data-onboarding-message={id}
     >

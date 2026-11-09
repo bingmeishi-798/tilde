@@ -1,5 +1,5 @@
-import { Button } from "@comma/ui/components/Button";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useEffect, useState } from "react";
 import type {
   BftComposioSection,

@@ -1,14 +1,14 @@
-import { useCall } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Checkbox } from "@comma/ui/components/checkbox";
+import { useCall } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Checkbox } from "@tilde/ui/components/checkbox";
 import {
   CircleCheckIcon,
   MoreHorizontalIcon,
   TagLabelIcon,
   TrashCanIcon,
-} from "@comma/ui/components/icons";
-import { HoverCard } from "@comma/ui/components/hover-card";
-import { uiClock } from "@comma/ui/clock";
+} from "@tilde/ui/components/icons";
+import { HoverCard } from "@tilde/ui/components/hover-card";
+import { uiClock } from "@tilde/ui/clock";
 import {
   useCallback,
   useEffect,
@@ -18,9 +18,9 @@ import {
   type ReactNode,
 } from "react";
 import type {
-  CommaTaskLabelCatalog,
-  CommaTaskLabelProposal,
-} from "@comma/core/api-schemas";
+  TildeTaskLabelCatalog,
+  TildeTaskLabelProposal,
+} from "@tilde/core/api-schemas";
 import type { LabelProposalDecision } from "../../../tasks/LabelProposalList";
 import { taskLabelProposalLabels } from "../../../tasks/taskLabelProposal";
 import { TaskLabelChip } from "../../../tasks/taskChips";
@@ -31,9 +31,9 @@ type LabelChipProps = { color: string | undefined; name: string };
 type InlineTaskRef = { conversationId: string; title: string | undefined };
 type CardState = "pending" | "approved";
 type CardGroup = {
-  items: CommaTaskLabelProposal[];
+  items: TildeTaskLabelProposal[];
   key: string;
-  op: CommaTaskLabelProposal["op"];
+  op: TildeTaskLabelProposal["op"];
   state: CardState;
 };
 
@@ -48,9 +48,9 @@ const BATCH_CHIPS_SHOWN = 3;
  * the chat can place one card per reply that filed proposals.
  */
 export function conversationLabelProposals(
-  catalog: CommaTaskLabelCatalog | undefined,
+  catalog: TildeTaskLabelCatalog | undefined,
   conversationId: string
-): CommaTaskLabelProposal[] {
+): TildeTaskLabelProposal[] {
   return (catalog?.proposals ?? []).filter(
     (proposal) =>
       proposal.status !== "rejected" &&
@@ -80,7 +80,7 @@ export function ChatLabelProposals({
    * filed proposals and hands each card its own share; without it the card
    * shows every proposal of the conversation.
    */
-  proposals?: readonly CommaTaskLabelProposal[] | undefined;
+  proposals?: readonly TildeTaskLabelProposal[] | undefined;
   /**
    * The latest reply; a new one may have filed proposals. Undefined means
    * this card does not watch for them.
@@ -93,7 +93,7 @@ export function ChatLabelProposals({
   revealOnAppear?: boolean | undefined;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const { catalog, refresh } = useTaskLabelsCatalog(groupId);
   const policy = catalog?.approval_policy ?? "ask";
@@ -116,7 +116,7 @@ export function ChatLabelProposals({
   // as the same chip the Task card and panel wear.
   const describe = useCallback(
     (
-      proposal: CommaTaskLabelProposal
+      proposal: TildeTaskLabelProposal
     ): { labels: LabelChipProps[]; task?: InlineTaskRef; verb: string } => {
       const payload = proposal.payload;
       const byId = new Map((catalog?.labels ?? []).map((label) => [label.id, label]));
@@ -212,7 +212,7 @@ export function ChatLabelProposals({
   const decide = useCallback(
     async (
       key: string,
-      items: readonly CommaTaskLabelProposal[],
+      items: readonly TildeTaskLabelProposal[],
       decision: LabelProposalDecision,
       autoApprove = false
     ) => {
@@ -264,7 +264,7 @@ export function ChatLabelProposals({
   if (groups.length === 0) return null;
   return (
     <div
-      className="comma-chat-label-proposals"
+      className="tilde-chat-label-proposals"
       data-testid="chat-label-proposals"
       ref={cardsRef}
     >
@@ -274,7 +274,7 @@ export function ChatLabelProposals({
         return (
           <section
             aria-label={messages.settings_labels_proposals()}
-            className="comma-chat-notice-card comma-chat-label-proposals-card"
+            className="tilde-chat-notice-card tilde-chat-label-proposals-card"
             data-state={state}
             data-application-status={applicationStatus}
             data-testid={`chat-label-proposals-${op}${state === "approved" ? "-approved" : ""}`}
@@ -282,14 +282,14 @@ export function ChatLabelProposals({
           >
             {state === "approved" &&
             !["pending", "conflict"].includes(items[0]?.application_status ?? "") ? (
-              <CircleCheckIcon aria-hidden className="comma-chat-notice-card-icon" />
+              <CircleCheckIcon aria-hidden className="tilde-chat-notice-card-icon" />
             ) : op === "delete" ? (
-              <TrashCanIcon aria-hidden className="comma-chat-notice-card-icon" />
+              <TrashCanIcon aria-hidden className="tilde-chat-notice-card-icon" />
             ) : (
-              <TagLabelIcon aria-hidden className="comma-chat-notice-card-icon" />
+              <TagLabelIcon aria-hidden className="tilde-chat-notice-card-icon" />
             )}
-            <div className="comma-chat-notice-card-content">
-              <ul className="comma-chat-notice-card-copy comma-chat-label-proposals-list">
+            <div className="tilde-chat-notice-card-content">
+              <ul className="tilde-chat-notice-card-copy tilde-chat-label-proposals-list">
                 {op === "apply" ? (
                   // Each Task is its own sentence.
                   items.map((proposal) => {
@@ -358,9 +358,9 @@ export function ChatLabelProposals({
                   />
                 )}
               </ul>
-              <div className="comma-chat-notice-card-actions">
+              <div className="tilde-chat-notice-card-actions">
                 {state === "approved" ? (
-                  <span className="comma-chat-label-proposals-approved">
+                  <span className="tilde-chat-label-proposals-approved">
                     {items[0]?.application_status === "pending"
                       ? messages.chat_label_proposal_application_pending()
                       : items[0]?.application_status === "conflict"
@@ -370,9 +370,9 @@ export function ChatLabelProposals({
                           : messages.chat_label_proposal_approved()}
                   </span>
                 ) : (
-                  <div className="comma-chat-notice-card-actions-group">
+                  <div className="tilde-chat-notice-card-actions-group">
                     <button
-                      className="comma-chat-notice-card-action"
+                      className="tilde-chat-notice-card-action"
                       disabled={busy !== undefined}
                       onClick={() => void decide(key, items, "approve", false)}
                       type="button"
@@ -380,7 +380,7 @@ export function ChatLabelProposals({
                       {messages.settings_labels_proposal_approve()}
                     </button>
                     <button
-                      className="comma-chat-notice-card-action comma-chat-notice-card-action-quiet"
+                      className="tilde-chat-notice-card-action tilde-chat-notice-card-action-quiet"
                       disabled={busy !== undefined}
                       onClick={() => void decide(key, items, "reject", false)}
                       type="button"
@@ -391,7 +391,7 @@ export function ChatLabelProposals({
                 )}
                 {state === "approved" && applicationStatus === "pending" ? (
                   <button
-                    className="comma-chat-notice-card-action"
+                    className="tilde-chat-notice-card-action"
                     disabled={busy !== undefined}
                     onClick={() => void decide(key, items, "approve")}
                     type="button"
@@ -401,7 +401,7 @@ export function ChatLabelProposals({
                 ) : null}
                 <Checkbox
                   checked={policy === "auto"}
-                  className="comma-chat-label-proposals-auto"
+                  className="tilde-chat-label-proposals-auto"
                   disabled={busy !== undefined}
                   label={messages.chat_label_proposal_auto_approve()}
                   onChange={(event) =>
@@ -414,7 +414,7 @@ export function ChatLabelProposals({
                 .filter((item) => item.application_error)
                 .map((item) => (
                   <p
-                    className="comma-chat-label-proposals-error"
+                    className="tilde-chat-label-proposals-error"
                     key={item.id}
                     role="alert"
                   >
@@ -426,7 +426,7 @@ export function ChatLabelProposals({
         );
       })}
       {failed ? (
-        <p className="comma-chat-label-proposals-error" role="alert">
+        <p className="tilde-chat-label-proposals-error" role="alert">
           {messages.settings_labels_save_failed()}
         </p>
       ) : null}
@@ -456,10 +456,10 @@ function BatchRow({
 }: {
   after?: ReactNode;
   chips: BatchChip[];
-  op: CommaTaskLabelProposal["op"];
+  op: TildeTaskLabelProposal["op"];
   verb: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const shown = chips.slice(0, BATCH_CHIPS_SHOWN);
   const rest = chips.slice(BATCH_CHIPS_SHOWN);
   return (
@@ -468,9 +468,9 @@ function BatchRow({
       <BatchChipList chips={shown} />
       {rest.length > 0 ? (
         <HoverCard
-          className="comma-chat-label-proposals-more-card"
+          className="tilde-chat-label-proposals-more-card"
           content={
-            <ul className="comma-chat-label-proposals-more-list">
+            <ul className="tilde-chat-label-proposals-more-list">
               {rest.map(({ label, proposalId }) => (
                 <li
                   data-testid={`chat-label-proposal-${proposalId}`}
@@ -486,7 +486,7 @@ function BatchRow({
         >
           <button
             aria-label={messages.tasks_labels_more({ count: rest.length })}
-            className="comma-chat-label-proposals-more"
+            className="tilde-chat-label-proposals-more"
             data-testid="chat-label-proposals-more"
             type="button"
           >

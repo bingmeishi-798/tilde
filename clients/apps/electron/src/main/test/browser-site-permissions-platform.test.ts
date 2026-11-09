@@ -46,7 +46,7 @@ describe("native website permission UI", () => {
     electron.dialog.showMessageBox.mockResolvedValue({ response: 1 });
     expect(await platform.prompt(input)).toBe("block");
   });
-  it("opens Comma's dedicated menu with the document-bound callbacks and anchor", async () => {
+  it("opens Tilde's dedicated menu with the document-bound callbacks and anchor", async () => {
     const open = vi.fn(async () => {});
     const menu = { open } as unknown as SitePermissionMenuWindow;
     const input = {

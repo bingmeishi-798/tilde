@@ -18,7 +18,7 @@ Settings > AI 设置 > 开启 MCP 服务. It listens on `http://[::1]:3654/mcp`
 send JSON-RPC with `curl` through `env.exec`. It uses the client's login and
 can search, read details, add to cart, and submit orders.
 
-## Comma in-app browser
+## Tilde in-app browser
 
 Otherwise use the user's web login:
 1. Search at `https://s.taobao.com/search?q=<query>`.

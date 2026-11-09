@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   memo,
   useEffect,
@@ -83,9 +83,9 @@ export interface PluginCatalogCopy {
   openSkillAriaLabel: (name: string) => string;
 }
 
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
-const defaultPluginCatalogCopy = (messages: CommaMessages): PluginCatalogCopy => ({
+const defaultPluginCatalogCopy = (messages: TildeMessages): PluginCatalogCopy => ({
   addLabel: messages.plugins_add(),
   addPluginAriaLabel: (name) => messages.plugins_add_named({ name }),
   emptyLabel: messages.plugins_no_results(),
@@ -120,11 +120,11 @@ export interface PluginDetailCopy {
   tryPluginInChatAriaLabel: (name: string) => string;
 }
 
-const defaultPluginDetailCopy = (messages: CommaMessages): PluginDetailCopy => ({
+const defaultPluginDetailCopy = (messages: TildeMessages): PluginDetailCopy => ({
   backLabel: messages.plugins_back(),
   descriptionLabel: messages.plugins_description(),
-  installLabel: messages.plugins_add_to_comma(),
-  installPluginAriaLabel: (name) => messages.plugins_add_to_comma_named({ name }),
+  installLabel: messages.plugins_add_to_tilde(),
+  installPluginAriaLabel: (name) => messages.plugins_add_to_tilde_named({ name }),
   manageLabel: messages.plugins_manage(),
   mcpsLabel: messages.plugins_mcps(),
   skillsLabel: messages.plugins_skills(),
@@ -182,7 +182,7 @@ export const PluginInstalledCard = ({
   onOpen,
   className,
 }: PluginInstalledCardProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const resolvedInstalledLabel = installedLabel ?? messages.plugins_installed();
   const content = (
     <>
@@ -195,7 +195,7 @@ export const PluginInstalledCard = ({
   );
   const classes = cx(
     "flex min-h-[108px] min-w-0 flex-col items-start justify-center gap-md rounded-xl border border-primary bg-primary p-md text-left outline-none",
-    onOpen && "comma-plugin-card focus-visible:shadow-focus-gray",
+    onOpen && "tilde-plugin-card focus-visible:shadow-focus-gray",
     className
   );
 
@@ -258,7 +258,7 @@ export const PluginListItem = ({
     <article
       className={cx(
         "flex w-full items-center gap-lg rounded-xl p-md",
-        onOpen && "comma-plugin-list-item",
+        onOpen && "tilde-plugin-list-item",
         className
       )}
       data-slot="plugin-list-item"
@@ -324,14 +324,14 @@ export const PluginShowAll = ({
   buttonRef,
   className,
 }: PluginShowAllProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <button
       aria-controls={controls}
       aria-expanded={controls ? false : undefined}
       aria-label={ariaLabel}
       className={cx(
-        "comma-plugin-show-all flex items-center gap-lg rounded-xl p-md text-left outline-none focus-visible:shadow-focus-gray",
+        "tilde-plugin-show-all flex items-center gap-lg rounded-xl p-md text-left outline-none focus-visible:shadow-focus-gray",
         className
       )}
       data-slot="plugin-show-all"
@@ -379,7 +379,7 @@ const localFragmentAttributes = new Set(["href", "xlink:href"]);
 const localIdReferenceListAttributes = new Set(["aria-describedby", "aria-labelledby"]);
 
 const namespacePluginArtworkFlightIds = (artwork: HTMLElement) => {
-  const idSuffix = `-comma-plugin-flight-${pluginArtworkFlightId++}`;
+  const idSuffix = `-tilde-plugin-flight-${pluginArtworkFlightId++}`;
   const elements = [artwork, ...artwork.querySelectorAll<HTMLElement>("*")];
   const renamedIds = new Map<string, string>();
 
@@ -842,7 +842,7 @@ const PluginCategorySection = ({
           <>
             <Collapse open={expanded}>
               <CollapseContent
-                containerClassName="comma-plugin-reveal"
+                containerClassName="tilde-plugin-reveal"
                 id={hiddenContentId}
               >
                 <div className="flex flex-col gap-xxs" ref={hiddenPluginsRef}>
@@ -976,7 +976,7 @@ export const PluginCatalog = ({
   onTabChange,
   className,
 }: PluginCatalogProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const resolvedCopy = { ...defaultPluginCatalogCopy(messages), ...copy };
   const tabsId = useId();
   const [internalTab, setInternalTab] = useState(defaultTab);
@@ -1407,7 +1407,7 @@ export const PluginDetail = ({
   children,
   className,
 }: PluginDetailProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const resolvedCopy = { ...defaultPluginDetailCopy(messages), ...copy };
   const resolvedBackLabel = backLabel ?? resolvedCopy.backLabel;
   const resolvedInstallLabel = installLabel ?? resolvedCopy.installLabel;

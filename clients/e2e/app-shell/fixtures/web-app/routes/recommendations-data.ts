@@ -16,7 +16,7 @@ export const customProviderSource = {
   appName: "Custom CRM",
   connectionId: "local-custom-crm",
   enabled: true,
-  iconUrl: "https://assets.comma.test/custom-crm.svg",
+  iconUrl: "https://assets.tilde.test/custom-crm.svg",
   kind: "composio",
   label: "Custom CRM",
 };
@@ -67,7 +67,7 @@ export const oldMockEnvelope = {
           {
             action: {
               label: "Review old mock issue",
-              prompt: "Review COMMA-MOCK",
+              prompt: "Review TILDE-MOCK",
               requiresConfirmation: false,
               type: "open_task_form",
             },
@@ -80,8 +80,8 @@ export const oldMockEnvelope = {
               {
                 kind: "inline-link",
                 link: {
-                  href: "https://linear.app/comma/issue/COMMA-143",
-                  label: "COMMA-143",
+                  href: "https://linear.app/tilde/issue/TILDE-143",
+                  label: "TILDE-143",
                   sourceId: source.connectionId,
                 },
               },
@@ -90,7 +90,7 @@ export const oldMockEnvelope = {
                 kind: "inline-task",
                 task: {
                   conversationId: "cnv_mock_follow_up",
-                  label: "COMMA-144",
+                  label: "TILDE-144",
                 },
               },
             ],
@@ -107,7 +107,7 @@ export const oldMockEnvelope = {
           {
             action: {
               label: "Review next mock issue",
-              prompt: "Review COMMA-NEXT",
+              prompt: "Review TILDE-NEXT",
               requiresConfirmation: false,
               type: "open_task_form",
             },

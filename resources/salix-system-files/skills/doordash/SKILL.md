@@ -20,7 +20,7 @@ waitlist. Run it with `env.exec` on the user's Mac.
 
 ## Web fallback
 
-DoorDash challenges datacenter browsers, so use the Comma in-app browser on
+DoorDash challenges datacenter browsers, so use the Tilde in-app browser on
 `https://www.doordash.com` with the user's login. Set the delivery address
 first, then search, add items with options, and open checkout.
 

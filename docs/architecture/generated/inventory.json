@@ -2,284 +2,284 @@
   "schemaVersion": 4,
   "clientPackages": [
     {
-      "id": "comma_admin",
+      "id": "tilde_admin",
       "kind": "app",
-      "name": "@comma/admin",
+      "name": "@tilde/admin",
       "path": "clients/apps/admin/package.json",
       "dependencies": [
         {
-          "name": "@comma/config",
+          "name": "@tilde/config",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/i18n",
+          "name": "@tilde/i18n",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/ui",
+          "name": "@tilde/ui",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_app",
+      "id": "tilde_app",
       "kind": "package",
-      "name": "@comma/app",
+      "name": "@tilde/app",
       "path": "clients/packages/app/package.json",
       "dependencies": [
         {
-          "name": "@comma/chat-contract",
+          "name": "@tilde/chat-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/config",
+          "name": "@tilde/config",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/i18n",
+          "name": "@tilde/i18n",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/layout-inspector",
+          "name": "@tilde/layout-inspector",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/product-inbox-runtime",
+          "name": "@tilde/product-inbox-runtime",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/recommendation-contract",
+          "name": "@tilde/recommendation-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-history-runtime",
+          "name": "@tilde/session-history-runtime",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/ui",
+          "name": "@tilde/ui",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_bft",
+      "id": "tilde_bft",
       "kind": "app",
-      "name": "@comma/bft",
+      "name": "@tilde/bft",
       "path": "clients/apps/bft/package.json",
       "dependencies": [
         {
-          "name": "@comma/ui",
+          "name": "@tilde/ui",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_chat-contract",
+      "id": "tilde_chat-contract",
       "kind": "package",
-      "name": "@comma/chat-contract",
+      "name": "@tilde/chat-contract",
       "path": "clients/packages/chat-contract/package.json",
       "dependencies": []
     },
     {
-      "id": "comma_config",
+      "id": "tilde_config",
       "kind": "package",
-      "name": "@comma/config",
+      "name": "@tilde/config",
       "path": "clients/packages/config/package.json",
       "dependencies": []
     },
     {
-      "id": "comma_electron",
+      "id": "tilde_electron",
       "kind": "app",
-      "name": "@comma/electron",
+      "name": "@tilde/electron",
       "path": "clients/apps/electron/package.json",
       "dependencies": [
         {
-          "name": "@comma/app",
+          "name": "@tilde/app",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/chat-contract",
+          "name": "@tilde/chat-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/config",
+          "name": "@tilde/config",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/i18n",
+          "name": "@tilde/i18n",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/product-inbox-runtime",
+          "name": "@tilde/product-inbox-runtime",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-history-runtime",
+          "name": "@tilde/session-history-runtime",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_i18n",
+      "id": "tilde_i18n",
       "kind": "package",
-      "name": "@comma/i18n",
+      "name": "@tilde/i18n",
       "path": "clients/packages/i18n/package.json",
       "dependencies": []
     },
     {
-      "id": "comma_layout-inspector",
+      "id": "tilde_layout-inspector",
       "kind": "package",
-      "name": "@comma/layout-inspector",
+      "name": "@tilde/layout-inspector",
       "path": "clients/packages/layout-inspector/package.json",
       "dependencies": [
         {
-          "name": "@comma/test-utils",
+          "name": "@tilde/test-utils",
           "scope": "devDependencies"
         }
       ]
     },
     {
-      "id": "comma_native-bridge",
+      "id": "tilde_native-bridge",
       "kind": "package",
-      "name": "@comma/native-bridge",
+      "name": "@tilde/native-bridge",
       "path": "clients/packages/native-bridge/package.json",
       "dependencies": [
         {
-          "name": "@comma/chat-contract",
+          "name": "@tilde/chat-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_product-inbox-runtime",
+      "id": "tilde_product-inbox-runtime",
       "kind": "package",
-      "name": "@comma/product-inbox-runtime",
+      "name": "@tilde/product-inbox-runtime",
       "path": "clients/packages/product-inbox-runtime/package.json",
       "dependencies": [
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_recommendation-contract",
+      "id": "tilde_recommendation-contract",
       "kind": "package",
-      "name": "@comma/recommendation-contract",
+      "name": "@tilde/recommendation-contract",
       "path": "clients/packages/recommendation-contract/package.json",
       "dependencies": []
     },
     {
-      "id": "comma_session-contract",
+      "id": "tilde_session-contract",
       "kind": "package",
-      "name": "@comma/session-contract",
+      "name": "@tilde/session-contract",
       "path": "clients/packages/session-contract/package.json",
       "dependencies": []
     },
     {
-      "id": "comma_session-history-runtime",
+      "id": "tilde_session-history-runtime",
       "kind": "package",
-      "name": "@comma/session-history-runtime",
+      "name": "@tilde/session-history-runtime",
       "path": "clients/packages/session-history-runtime/package.json",
       "dependencies": [
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_test-utils",
+      "id": "tilde_test-utils",
       "kind": "package",
-      "name": "@comma/test-utils",
+      "name": "@tilde/test-utils",
       "path": "clients/packages/test-utils/package.json",
       "dependencies": [
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         }
       ]
     },
     {
-      "id": "comma_ui",
+      "id": "tilde_ui",
       "kind": "package",
-      "name": "@comma/ui",
+      "name": "@tilde/ui",
       "path": "clients/packages/ui/package.json",
       "dependencies": [
         {
-          "name": "@comma/i18n",
+          "name": "@tilde/i18n",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/layout-inspector",
+          "name": "@tilde/layout-inspector",
           "scope": "devDependencies"
         }
       ]
     },
     {
-      "id": "comma_web",
+      "id": "tilde_web",
       "kind": "app",
-      "name": "@comma/web",
+      "name": "@tilde/web",
       "path": "clients/apps/web/package.json",
       "dependencies": [
         {
-          "name": "@comma/app",
+          "name": "@tilde/app",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/chat-contract",
+          "name": "@tilde/chat-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/config",
+          "name": "@tilde/config",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/i18n",
+          "name": "@tilde/i18n",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/native-bridge",
+          "name": "@tilde/native-bridge",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/product-inbox-runtime",
+          "name": "@tilde/product-inbox-runtime",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-contract",
+          "name": "@tilde/session-contract",
           "scope": "dependencies"
         },
         {
-          "name": "@comma/session-history-runtime",
+          "name": "@tilde/session-history-runtime",
           "scope": "dependencies"
         }
       ]
@@ -376,7 +376,7 @@
           "scope": "development"
         },
         {
-          "name": "comma_log",
+          "name": "tilde_log",
           "scope": "runtime"
         }
       ]
@@ -401,9 +401,9 @@
       ]
     },
     {
-      "id": "comma",
-      "name": "comma",
-      "path": "systems/apps/comma/mix.exs",
+      "id": "tilde",
+      "name": "tilde",
+      "path": "systems/apps/tilde/mix.exs",
       "dependencies": [
         {
           "name": "systems_observability",
@@ -412,9 +412,9 @@
       ]
     },
     {
-      "id": "comma_core",
-      "name": "comma_core",
-      "path": "systems/apps/comma_core/mix.exs",
+      "id": "tilde_core",
+      "name": "tilde_core",
+      "path": "systems/apps/tilde_core/mix.exs",
       "dependencies": [
         {
           "name": "systems_observability",
@@ -435,9 +435,9 @@
       ]
     },
     {
-      "id": "comma_log",
-      "name": "comma_log",
-      "path": "systems/apps/comma_log/mix.exs",
+      "id": "tilde_log",
+      "name": "tilde_log",
+      "path": "systems/apps/tilde_log/mix.exs",
       "dependencies": [
         {
           "name": "systems_observability",
@@ -446,26 +446,26 @@
       ]
     },
     {
-      "id": "comma_ssh",
-      "name": "comma_ssh",
-      "path": "systems/apps/comma_ssh/mix.exs",
+      "id": "tilde_ssh",
+      "name": "tilde_ssh",
+      "path": "systems/apps/tilde_ssh/mix.exs",
       "dependencies": [
         {
-          "name": "comma_core",
+          "name": "tilde_core",
           "scope": "runtime"
         }
       ]
     },
     {
-      "id": "comma_tui",
-      "name": "comma_tui",
-      "path": "systems/apps/comma_tui/mix.exs",
+      "id": "tilde_tui",
+      "name": "tilde_tui",
+      "path": "systems/apps/tilde_tui/mix.exs",
       "dependencies": []
     },
     {
-      "id": "comma_web",
-      "name": "comma_web",
-      "path": "systems/apps/comma_web/mix.exs",
+      "id": "tilde_web",
+      "name": "tilde_web",
+      "path": "systems/apps/tilde_web/mix.exs",
       "dependencies": [
         {
           "name": "systems_observability",
@@ -484,7 +484,7 @@
           "scope": "runtime"
         },
         {
-          "name": "comma_core",
+          "name": "tilde_core",
           "scope": "runtime"
         },
         {
@@ -750,7 +750,7 @@
       "path": "systems/apps/salix_store/mix.exs",
       "dependencies": [
         {
-          "name": "comma_log",
+          "name": "tilde_log",
           "scope": "runtime"
         },
         {
@@ -852,7 +852,7 @@
       "dependencies": []
     }
   ],
-  "subsystemSource": "systems/apps/comma/lib/comma.ex",
+  "subsystemSource": "systems/apps/tilde/lib/tilde.ex",
   "subsystems": [
     {
       "name": "alert_router",
@@ -885,15 +885,15 @@
       ]
     },
     {
-      "name": "comma_product",
+      "name": "tilde_product",
       "apps": [
         "billing_core",
         "billing_commerce",
         "billing_stripe",
-        "comma_core",
-        "comma_web",
-        "comma_tui",
-        "comma_ssh"
+        "tilde_core",
+        "tilde_web",
+        "tilde_tui",
+        "tilde_ssh"
       ]
     },
     {
@@ -985,7 +985,7 @@
         "namespace": "connectorRuntime"
       },
       {
-        "id": "connectorRuntime.copyConnectCommand",
+        "id": "connectorRuntime.copyConnectTildend",
         "kind": "capability",
         "namespace": "connectorRuntime"
       },
@@ -2188,7 +2188,7 @@
         "events": 1,
         "states": 1,
         "leafIds": [
-          "connectorRuntime.copyConnectCommand",
+          "connectorRuntime.copyConnectTildend",
           "connectorRuntime.scope",
           "connectorRuntime.setScope",
           "connectorRuntime.state",
@@ -2508,26 +2508,26 @@
     "legacyRawIpc": {
       "path": "clients/apps/electron/src/main/index.ts",
       "channels": [
-        "comma:connector:configure",
-        "comma:connector:restart",
-        "comma:connector:start",
-        "comma:connector:status",
-        "comma:connector:stop",
-        "comma:connector:uninstall",
-        "comma:updates:apply",
-        "comma:updates:check",
-        "comma:updates:download",
-        "comma:updates:status"
+        "tilde:connector:configure",
+        "tilde:connector:restart",
+        "tilde:connector:start",
+        "tilde:connector:status",
+        "tilde:connector:stop",
+        "tilde:connector:uninstall",
+        "tilde:updates:apply",
+        "tilde:updates:check",
+        "tilde:updates:download",
+        "tilde:updates:status"
       ]
     }
   },
   "deployment": {
-    "path": "k8s/comma/chart/templates/application.yaml",
+    "path": "k8s/tilde/chart/templates/application.yaml",
     "workload": "StatefulSet",
     "enabledSubsystems": [
       "salix",
       "bridge_for_teams",
-      "comma_product"
+      "tilde_product"
     ],
     "ports": [
       {
@@ -2569,27 +2569,27 @@
     ],
     "services": [
       {
-        "name": "comma-alert-router",
+        "name": "tilde-alert-router",
         "port": 80,
         "targetPort": "http"
       },
       {
-        "name": "comma-headless",
+        "name": "tilde-headless",
         "port": 4400,
         "targetPort": "salix-transfer"
       },
       {
-        "name": "comma-salix",
+        "name": "tilde-salix",
         "port": 80,
         "targetPort": "salix-http"
       },
       {
-        "name": "comma-teams",
+        "name": "tilde-teams",
         "port": 80,
         "targetPort": "teams-http"
       },
       {
-        "name": "comma-product",
+        "name": "tilde-product",
         "port": 80,
         "targetPort": "product-http"
       }
@@ -2597,27 +2597,27 @@
   },
   "productConceptAnchors": [
     {
-      "concept": "Comma 用户",
+      "concept": "Tilde 用户",
       "layer": "产品身份",
-      "implementation": "Comma.Accounts.User",
-      "path": "systems/apps/comma_core/lib/comma/accounts/user.ex",
+      "implementation": "Tilde.Accounts.User",
+      "path": "systems/apps/tilde_core/lib/tilde/accounts/user.ex",
       "directTests": []
     },
     {
-      "concept": "Comma Workspace",
+      "concept": "Tilde Workspace",
       "layer": "产品范围",
-      "implementation": "Comma.Data.Workspace",
-      "path": "systems/apps/comma_core/lib/comma/data/schemas.ex",
+      "implementation": "Tilde.Data.Workspace",
+      "path": "systems/apps/tilde_core/lib/tilde/data/schemas.ex",
       "directTests": []
     },
     {
-      "concept": "Comma 当前 Assistant Chat",
+      "concept": "Tilde 当前 Assistant Chat",
       "layer": "产品入口",
-      "implementation": "Comma.AssistantChats",
-      "path": "systems/apps/comma_core/lib/comma/assistant_chats.ex",
+      "implementation": "Tilde.AssistantChats",
+      "path": "systems/apps/tilde_core/lib/tilde/assistant_chats.ex",
       "directTests": [
         {
-          "path": "systems/apps/comma_core/test/comma_core_test.exs",
+          "path": "systems/apps/tilde_core/test/tilde_core_test.exs",
           "name": "assistant ensure resolves and reuses the Group fixed Router Conversation"
         }
       ],
@@ -2773,21 +2773,21 @@
       ]
     },
     {
-      "concept": "Comma Workspace → Group scope revision",
+      "concept": "Tilde Workspace → Group scope revision",
       "layer": "产品授权",
-      "implementation": "Comma.WorkspaceGroupBinding",
-      "path": "systems/apps/comma_core/lib/comma/workspace_group_binding.ex",
+      "implementation": "Tilde.WorkspaceGroupBinding",
+      "path": "systems/apps/tilde_core/lib/tilde/workspace_group_binding.ex",
       "directTests": []
     },
     {
-      "concept": "Comma 控制面显式重新指定 Group Router：固定 Conversation 发送",
+      "concept": "Tilde 控制面显式重新指定 Group Router：固定 Conversation 发送",
       "layer": "产品生命周期",
-      "implementation": "Comma.Conversations.send_message/5",
-      "path": "systems/apps/comma_core/lib/comma/conversations.ex",
+      "implementation": "Tilde.Conversations.send_message/5",
+      "path": "systems/apps/tilde_core/lib/tilde/conversations.ex",
       "directTests": [
         {
-          "path": "systems/apps/comma_web/test/comma_api_test.exs",
-          "name": "the next Comma Chat send follows an explicitly reassigned Group Router"
+          "path": "systems/apps/tilde_web/test/tilde_api_test.exs",
+          "name": "the next Tilde Chat send follows an explicitly reassigned Group Router"
         }
       ]
     },
@@ -2804,53 +2804,53 @@
       ]
     },
     {
-      "concept": "Comma Center Recommendation 产品 Projection SSOT",
+      "concept": "Tilde Center Recommendation 产品 Projection SSOT",
       "layer": "产品 Projection",
-      "implementation": "Comma.Recommendations",
-      "path": "systems/apps/comma_core/lib/comma/recommendations.ex",
+      "implementation": "Tilde.Recommendations",
+      "path": "systems/apps/tilde_core/lib/tilde/recommendations.ex",
       "directTests": [
         {
-          "path": "systems/apps/comma_core/test/comma/recommendations_test.exs",
+          "path": "systems/apps/tilde_core/test/tilde/recommendations_test.exs",
           "name": "a repeated manual refresh atomically supersedes the active run and clears its evidence"
         },
         {
-          "path": "systems/apps/comma_core/test/comma/recommendations_test.exs",
+          "path": "systems/apps/tilde_core/test/tilde/recommendations_test.exs",
           "name": "source changes supersede an active run and stop exposing refreshing state"
         }
       ],
       "supportingSources": [
         {
           "label": "RecommendationProfile",
-          "path": "systems/apps/comma_core/lib/comma/data/recommendation_profile.ex"
+          "path": "systems/apps/tilde_core/lib/tilde/data/recommendation_profile.ex"
         },
         {
           "label": "RecommendationRun",
-          "path": "systems/apps/comma_core/lib/comma/data/recommendation_run.ex"
+          "path": "systems/apps/tilde_core/lib/tilde/data/recommendation_run.ex"
         }
       ]
     },
     {
       "concept": "Recommendation 有界 Source Collector 与受限 Renderer",
       "layer": "产品 Runtime",
-      "implementation": "CommaWeb.RecommendationSourceCollector",
-      "path": "systems/apps/comma_web/lib/comma_web/recommendation_source_collector.ex",
+      "implementation": "TildeWeb.RecommendationSourceCollector",
+      "path": "systems/apps/tilde_web/lib/tilde_web/recommendation_source_collector.ex",
       "directTests": [
         {
-          "path": "systems/apps/comma_web/test/local_recommendation_flow_test.exs",
+          "path": "systems/apps/tilde_web/test/local_recommendation_flow_test.exs",
           "name": "HTTP refresh durably queues work before collection and publishes one stateless model response"
         }
       ],
       "supportingSources": [
         {
           "label": "RecommendationRuntime",
-          "path": "systems/apps/comma_web/lib/comma_web/recommendation_runtime.ex"
+          "path": "systems/apps/tilde_web/lib/tilde_web/recommendation_runtime.ex"
         }
       ]
     },
     {
       "concept": "Recommendation 版本化 Contract 与 Electron Media Intake",
       "layer": "客户端边界",
-      "implementation": "@comma/recommendation-contract",
+      "implementation": "@tilde/recommendation-contract",
       "path": "clients/packages/recommendation-contract/src/index.ts",
       "directTests": [
         {

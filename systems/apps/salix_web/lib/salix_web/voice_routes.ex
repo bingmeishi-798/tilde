@@ -4,7 +4,7 @@ defmodule SalixWeb.VoiceRoutes do
   `SalixWeb.Router` so every route stays in the router's inventory:
 
     * `GET /v1/agent-groups/:group_id/voice` and `.../voice/sessions`: the
-      `comma.voice.v1` readiness and session routes, opened only by a voice
+      `tilde.voice.v1` readiness and session routes, opened only by a voice
       agent key (`salix_vk_`) of the path Group;
     * `GET /v1/voice/twilio/stream/:token`: the Twilio media socket;
     * `/v1/runtime/agent-groups/:group_id/im-connects/voice/...`: caller
@@ -20,9 +20,9 @@ defmodule SalixWeb.VoiceRoutes do
   alias SalixVoice.Carrier.WebSocket
   alias SalixVoice.Settings
 
-  @subprotocol "comma.voice.v1"
+  @subprotocol "tilde.voice.v1"
 
-  # -- comma.voice.v1 ------------------------------------------------------------
+  # -- tilde.voice.v1 ------------------------------------------------------------
 
   @doc "Readiness, accepted formats and limits, without starting a session."
   def readiness(conn, group_id) do
@@ -53,7 +53,7 @@ defmodule SalixWeb.VoiceRoutes do
     end
   end
 
-  @doc "Upgrades to a `comma.voice.v1` session after the key and Group checks."
+  @doc "Upgrades to a `tilde.voice.v1` session after the key and Group checks."
   def session(conn, group_id) do
     with {:ok, key} <- voice_key(conn, group_id),
          :ok <- subprotocol(conn),

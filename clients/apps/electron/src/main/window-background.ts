@@ -1,4 +1,4 @@
-import type { CommaResolvedTheme } from "@comma/native-bridge";
+import type { TildeResolvedTheme } from "@tilde/native-bridge";
 
 export const opaqueWindowBackgroundColors = {
   dark: "#0f0f10",
@@ -21,7 +21,7 @@ export interface OpaqueBrowserWindowLike {
   setBackgroundColor(backgroundColor: string): void;
 }
 
-/** Keeps native backing surfaces aligned with Comma's renderer-resolved appearance. */
+/** Keeps native backing surfaces aligned with Tilde's renderer-resolved appearance. */
 export class OpaqueWindowBackgroundController {
   readonly #releaseByWindow = new Map<OpaqueBrowserWindowLike, () => void>();
   #darkMode: boolean;
@@ -39,7 +39,7 @@ export class OpaqueWindowBackgroundController {
     return this.#darkMode;
   }
 
-  setResolvedTheme(theme: CommaResolvedTheme) {
+  setResolvedTheme(theme: TildeResolvedTheme) {
     if (this.#disposed) return theme;
     this.#darkMode = theme === "dark";
     this.#sync();

@@ -14,8 +14,8 @@ test("voice input in the browser offers the desktop app instead of recording", a
 }) => {
   await installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "desktop-prompt@comma.local",
-    token: "comma_sess_desktop_prompt",
+    email: "desktop-prompt@tilde.local",
+    token: "tilde_sess_desktop_prompt",
   });
   await page.goto("/");
 
@@ -28,8 +28,8 @@ test("voice input in the browser offers the desktop app instead of recording", a
   const voice = home.getByRole("button", { name: "Voice input" });
   await voice.click();
 
-  const prompt = page.getByRole("dialog", { name: "Get the Comma desktop app" });
-  await expect(prompt).toContainText("Voice input needs the Comma desktop app.");
+  const prompt = page.getByRole("dialog", { name: "Get the Tilde desktop app" });
+  await expect(prompt).toContainText("Voice input needs the Tilde desktop app.");
   await expect(home.locator('[data-slot="ai-input-voice-recording"]')).toHaveCount(0);
 
   await prompt.getByRole("button", { name: "Cancel" }).click();
@@ -40,14 +40,15 @@ test("voice input in the browser offers the desktop app instead of recording", a
   await expect(prompt).toBeVisible();
   await page
     .context()
-    .route("https://comma.surf/**", (route) =>
+    .route("**/download**", (route) =>
       route.fulfill({ status: 200, contentType: "text/html", body: "" })
     );
   const [download] = await Promise.all([
     page.waitForEvent("popup"),
     prompt.getByRole("button", { name: "Download" }).click(),
   ]);
-  expect(download.url()).toBe("https://comma.surf/download?start=mac");
+  expect(new URL(download.url()).pathname).toBe("/download");
+  expect(new URL(download.url()).search).toBe("?start=mac");
   await expect(prompt).not.toBeVisible();
 });
 
@@ -56,15 +57,15 @@ test("desktop-only settings in the browser offer the desktop app and keep their 
 }) => {
   await installBrowserTestSession(page, {
     apiBaseUrl: "http://127.0.0.1:65535",
-    email: "desktop-prompt@comma.local",
-    token: "comma_sess_desktop_prompt",
+    email: "desktop-prompt@tilde.local",
+    token: "tilde_sess_desktop_prompt",
   });
   await page.goto("/#/settings");
 
-  const prompt = page.getByRole("dialog", { name: "Get the Comma desktop app" });
+  const prompt = page.getByRole("dialog", { name: "Get the Tilde desktop app" });
   // Features only the macOS app has name the Mac app.
   const cases = [
-    ["General", "switch", "Launch Comma at login", "Launching at login", "desktop app"],
+    ["General", "switch", "Launch Tilde at login", "Launching at login", "desktop app"],
     [
       "General",
       "switch",
@@ -104,8 +105,8 @@ test("desktop-only settings in the browser offer the desktop app and keep their 
     }
     await expect(prompt).toContainText(
       app === "desktop app"
-        ? `${feature} needs the Comma desktop app.`
-        : `${feature} needs the Comma app for Mac.`
+        ? `${feature} needs the Tilde desktop app.`
+        : `${feature} needs the Tilde app for Mac.`
     );
     await expect(prompt).toBeFocused();
     await page.keyboard.press("Escape");
@@ -120,7 +121,7 @@ test("desktop-only settings in the browser offer the desktop app and keep their 
   const recording = page.getByRole("button", { name: /Start recording$/ });
   await recording.click();
   await page.getByRole("option", { name: "Auto", exact: true }).click();
-  await expect(prompt).toContainText("Meeting recording needs the Comma desktop app.");
+  await expect(prompt).toContainText("Meeting recording needs the Tilde desktop app.");
   await expect(prompt).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(recording).not.toContainText("Auto");

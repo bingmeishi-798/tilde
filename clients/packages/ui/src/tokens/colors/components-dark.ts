@@ -1,5 +1,5 @@
 /**
- * Component-scoped color tokens (dark mode) — Comma Design System.
+ * Component-scoped color tokens (dark mode) — Tilde Design System.
  * Source: Figma [data-theme="Dark mode"] → Component colors.
  */
 import { alphaDark, base } from "./base";
@@ -115,7 +115,7 @@ export const markdown = {
   textPrimary: grayDarkMode[50],
   textSecondary: grayDarkMode[400],
   textToolPrimary: grayDarkMode[500],
-  // Local semantic alias: Comma DS has no dedicated audio-control variable yet.
+  // Local semantic alias: Tilde DS has no dedicated audio-control variable yet.
   audioControlPrimary: grayLightMode[400],
   textInlinePrimary: grayLightMode[300],
   textInlineCode: error[400],
@@ -138,7 +138,7 @@ export const markdown = {
   soundVideoBgProgress: grayLightMode[600],
   soundVideoBgTracker: grayLightMode[50],
   soundVideoBarBorder: grayDarkMode[600],
-  // Local semantic alias for the media stage, composed from the Comma base palette.
+  // Local semantic alias for the media stage, composed from the Tilde base palette.
   soundVideoBgPreview: base.black,
 } as const;
 

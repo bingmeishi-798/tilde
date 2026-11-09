@@ -76,7 +76,7 @@
       "inputs": {
         "operation": "request verification code",
         "transport": "sms",
-        "client": "comma-signal",
+        "client": "tilde-signal",
         "languages": [
           "en-US",
           "de"
@@ -91,7 +91,7 @@
             "accept-language": "en-US,de",
             "content-type": "application/json"
           },
-          "body_utf8": "{\"transport\":\"sms\",\"client\":\"comma-signal\"}"
+          "body_utf8": "{\"transport\":\"sms\",\"client\":\"tilde-signal\"}"
         },
         "server_reply_used": {
           "id": "ZXhhbXBsZS12ZWN0b3Itc2Vzc2lvbi0wMDAx",
@@ -108,7 +108,7 @@
       "inputs": {
         "operation": "request verification code",
         "transport": "voice",
-        "client": "comma-signal",
+        "client": "tilde-signal",
         "languages": []
       },
       "outputs": {
@@ -119,7 +119,7 @@
           "headers": {
             "content-type": "application/json"
           },
-          "body_utf8": "{\"transport\":\"voice\",\"client\":\"comma-signal\"}"
+          "body_utf8": "{\"transport\":\"voice\",\"client\":\"tilde-signal\"}"
         },
         "server_reply_used": {
           "id": "ZXhhbXBsZS12ZWN0b3Itc2Vzc2lvbi0wMDAx",

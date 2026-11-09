@@ -23,7 +23,7 @@ defmodule SalixIFC.Codec do
       {:task, "c2"}                "task|c2"
 
       {:provider_user, "w1", "U1"} "provider_user|w1|U1"
-      {:comma_user, "u1"}            "comma_user|u1"
+      {:tilde_user, "u1"}            "tilde_user|u1"
       {:agent, "a1"}               "agent|a1"
       :system                      "system"
       {:schedule, "s1", creator}   "schedule|s1|<creator>"
@@ -128,7 +128,7 @@ defmodule SalixIFC.Codec do
   @spec encode_principal(Principal.t()) :: {:ok, binary} | :error
   def encode_principal(:system), do: {:ok, "system"}
   def encode_principal({:provider_user, c, u}), do: join(["provider_user", c, u])
-  def encode_principal({:comma_user, id}), do: join(["comma_user", id])
+  def encode_principal({:tilde_user, id}), do: join(["tilde_user", id])
   def encode_principal({:agent, id}), do: join(["agent", id])
 
   def encode_principal({:schedule, id, creator}) do
@@ -163,8 +163,8 @@ defmodule SalixIFC.Codec do
       ["system"] ->
         {:ok, :system}
 
-      ["comma_user", id] ->
-        present({:comma_user, id}, [id])
+      ["tilde_user", id] ->
+        present({:tilde_user, id}, [id])
 
       ["agent", id] ->
         present({:agent, id}, [id])

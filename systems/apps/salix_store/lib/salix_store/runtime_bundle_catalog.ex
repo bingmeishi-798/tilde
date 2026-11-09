@@ -9,7 +9,7 @@ defmodule SalixStore.RuntimeBundleCatalog do
   """
 
   @classes ~w(meeting shell station)
-  @runtime_bundle_public_base_url "https://comma-release.afk.surf"
+  @runtime_bundle_public_base_url "http://127.0.0.1:4000"
   @container_log_limit_bytes 1_048_576
   @provider_state_volume %{
     "role" => "provider_state",
@@ -34,7 +34,7 @@ defmodule SalixStore.RuntimeBundleCatalog do
       },
       egress_mode: "deny_all"
     },
-    # A Group's Cloud VM on an Agent VMM Host: the Comma station, which
+    # A Group's Cloud VM on an Agent VMM Host: the Tilde station, which
     # connects out to Salix with its Workload's connect credential.
     "station.default" => %{
       class: "station",
@@ -183,7 +183,7 @@ defmodule SalixStore.RuntimeBundleCatalog do
        when class in @classes and is_integer(archive_size) and
               archive_size > 0 and is_binary(archive_sha) and byte_size(archive_sha) == 64 and
               byte_size(manifest_sha) == 64 do
-    if reference == "comma.local/runtime/#{class}@sha256:#{manifest_sha}" and
+    if reference == "tilde.local/runtime/#{class}@sha256:#{manifest_sha}" and
          hex?(archive_sha) and hex?(manifest_sha) do
       {:ok, class}
     else
@@ -222,7 +222,7 @@ defmodule SalixStore.RuntimeBundleCatalog do
               byte_size(manifest_sha) == 64 and is_binary(archive_url) do
     uri = URI.parse(archive_url)
 
-    if reference == "comma.local/runtime/#{class}@sha256:#{manifest_sha}" and
+    if reference == "tilde.local/runtime/#{class}@sha256:#{manifest_sha}" and
          hex?(archive_sha) and hex?(manifest_sha) and uri.scheme == "https" and
          is_binary(uri.host) and uri.host != "" and is_nil(uri.userinfo) and
          is_nil(uri.query) and is_nil(uri.fragment) and
@@ -266,7 +266,7 @@ defmodule SalixStore.RuntimeBundleCatalog do
   end
 
   defp bundle_root,
-    do: SystemsRuntime.get_env(:salix_store, :runtime_bundle_root, "/opt/comma/runtime-images")
+    do: SystemsRuntime.get_env(:salix_store, :runtime_bundle_root, "/opt/tilde/runtime-images")
 
   defp field(value, key) when is_map(value),
     do: Map.get(value, key) || Map.get(value, Atom.to_string(key))

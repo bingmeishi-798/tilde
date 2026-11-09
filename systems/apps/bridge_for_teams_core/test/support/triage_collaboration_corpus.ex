@@ -299,7 +299,7 @@ defmodule BridgeForTeams.TriageCollaborationCorpus do
   defp web_documents(_case_data, _cache_dir), do: []
 
   defp read_cache!(nil, _name),
-    do: raise("COMMA_TRIAGE_COLLABORATION_CACHE must select the captured private local cache")
+    do: raise("TILDE_TRIAGE_COLLABORATION_CACHE must select the captured private local cache")
 
   defp read_cache!(cache_dir, name) do
     if Path.basename(name) != name, do: raise("invalid fixture cache filename")

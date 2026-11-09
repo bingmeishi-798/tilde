@@ -8,21 +8,21 @@ defmodule SystemsObservability.Telemetry do
 
   def metrics do
     http_options = [
-      event_name: [:comma_system, :http, :stop],
+      event_name: [:tilde_system, :http, :stop],
       tags: [:endpoint, :route, :method, :status_class],
       tag_values: &http_tags/1
     ]
 
     db_options = [
-      event_name: [:comma_system, :db, :query],
+      event_name: [:tilde_system, :db, :query],
       tags: [:component, :repo, :operation, :outcome],
       tag_values: &db_tags/1
     ]
 
     [
-      counter("comma.system.http.requests.total", http_options),
+      counter("tilde.system.http.requests.total", http_options),
       distribution(
-        "comma.system.http.duration.seconds",
+        "tilde.system.http.duration.seconds",
         http_options ++
           [
             measurement: :duration,
@@ -30,9 +30,9 @@ defmodule SystemsObservability.Telemetry do
             reporter_options: [buckets: @buckets]
           ]
       ),
-      counter("comma.system.db.queries.total", db_options),
+      counter("tilde.system.db.queries.total", db_options),
       distribution(
-        "comma.system.db.duration.seconds",
+        "tilde.system.db.duration.seconds",
         db_options ++
           [
             measurement: :duration,
@@ -40,8 +40,8 @@ defmodule SystemsObservability.Telemetry do
             reporter_options: [buckets: @buckets]
           ]
       ),
-      distribution("comma.system.db.pool.wait.seconds",
-        event_name: [:comma_system, :db, :query],
+      distribution("tilde.system.db.pool.wait.seconds",
+        event_name: [:tilde_system, :db, :query],
         measurement: :queue_time,
         tags: [:component, :repo],
         tag_values: &db_pool_tags/1,
@@ -53,20 +53,20 @@ defmodule SystemsObservability.Telemetry do
 
   defp runtime_metrics do
     [
-      last_value("comma.system.beam.memory.bytes",
+      last_value("tilde.system.beam.memory.bytes",
         event_name: [:vm, :memory],
         measurement: :total,
         unit: :byte
       ),
-      last_value("comma.system.beam.run.queue",
+      last_value("tilde.system.beam.run.queue",
         event_name: [:vm, :total_run_queue_lengths],
         measurement: :total
       ),
-      last_value("comma.system.beam.processes",
+      last_value("tilde.system.beam.processes",
         event_name: [:vm, :system_counts],
         measurement: :process_count
       ),
-      last_value("comma.system.beam.ports",
+      last_value("tilde.system.beam.ports",
         event_name: [:vm, :system_counts],
         measurement: :port_count
       )
@@ -78,10 +78,10 @@ defmodule SystemsObservability.Telemetry do
 
     [
       counter(
-        "comma.system.telemetry.handler.failures.total",
+        "tilde.system.telemetry.handler.failures.total",
         reason_options ++ [event_name: [:systems_observability, :handler, :failure]]
       ),
-      last_value("comma.system.telemetry.series.current",
+      last_value("tilde.system.telemetry.series.current",
         event_name: [:systems_observability, :series, :budget],
         measurement: :value
       )
@@ -90,8 +90,8 @@ defmodule SystemsObservability.Telemetry do
 
   defp startup_metrics do
     [
-      distribution("comma.system.startup.duration.seconds",
-        event_name: [:comma_system, :startup, :stop],
+      distribution("tilde.system.startup.duration.seconds",
+        event_name: [:tilde_system, :startup, :stop],
         measurement: :duration,
         unit: {:native, :second},
         reporter_options: [buckets: [1, 2.5, 5, 10, 30, 60, 120, 300, 600]]
@@ -135,7 +135,7 @@ defmodule SystemsObservability.Telemetry do
   defp reason_tags(_metadata), do: %{reason: "other"}
 
   defp db_component(value) do
-    finite(value, ~w(bridge_for_teams billing comma_product salix other))
+    finite(value, ~w(bridge_for_teams billing tilde_product salix other))
   end
 
   defp finite(value, allowed) when is_atom(value), do: finite(Atom.to_string(value), allowed)

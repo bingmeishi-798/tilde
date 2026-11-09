@@ -125,7 +125,7 @@ theorem load_trace_reflect {agent session : ByteArray} {objectKey etag cursor : 
     exact .resume observation rfl reloaded
 
 theorem load_snapshot_evidence {state : Term} {bytes : ByteArray} (observations : List Term)
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, state]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, state]))
     (ready : QueueReady state) : ReloadEvidence state (loadSnapshot bytes observations) := by
   have initial := normalizedResponse_evidence state observations ready
   have map := queueReady_isMap ready
@@ -139,7 +139,7 @@ theorem load_snapshot_evidence {state : Term} {bytes : ByteArray} (observations 
 
 theorem read_result_normalizes {agent session bytes etag : ByteArray} {snapshot cursor : Term}
     {observations : List Term}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, snapshot]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, snapshot]))
     (ready : QueueReady snapshot)
     (trace : LoadTrace
       (resident (some (.tuple [a "session_read_pending", .binary agent, .binary session, key agent session]))
@@ -169,13 +169,13 @@ theorem current_read_preserves {framing : Session.ArchivePublication.CodecFramin
     (started : SessionDomain.dispatch none (.tuple [i 1, a "session_read", i 1, a "start",
       .tuple [.binary agent, .binary session]]) = (some pending, response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (trace : LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",
         .tuple [.tuple [a "ok", .binary bytes, .binary etag], list observations]])) cursor) :
     objectKey = key agent session ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       ∃ state journal rest,
         Session.Lifecycle.normalize decodedState journal = .ok (state, rest) ∧
         state.get (a "agent_id") = .binary agent ∧ state.get (a "session_id") = .binary session ∧
@@ -199,7 +199,7 @@ theorem current_read_history {framing : Session.ArchivePublication.CodecFraming}
     (started : SessionDomain.dispatch none (.tuple [i 1, a "session_read", i 1, a "start",
       .tuple [.binary agent, .binary session]]) = (some pending, response (.tuple [a "read", objectKey])))
     (read : HotRead store objectKey bytes (.binary etag))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (trace : LoadTrace
       (SessionDomain.dispatch (some pending) (.tuple [i 1, a "session_read", i 1, a "read_result",

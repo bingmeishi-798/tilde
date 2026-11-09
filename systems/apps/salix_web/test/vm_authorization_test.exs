@@ -23,7 +23,7 @@ defmodule SalixWeb.VMAuthorizationTest do
     assert :ok =
              BillingCore.Accounts.ensure_account(%{
                billing_account_id: account,
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: account
              })
@@ -32,7 +32,7 @@ defmodule SalixWeb.VMAuthorizationTest do
       billing_account_id: account,
       provider: "openai",
       model: "gpt-4.1",
-      surface: "comma",
+      surface: "tilde",
       product_owner_type: "workspace",
       product_owner_id: account,
       fee_control_typed_sink: __MODULE__.ProjectionSink
@@ -53,7 +53,7 @@ defmodule SalixWeb.VMAuthorizationTest do
     assert :ok =
              BillingCore.Accounts.ensure_account(%{
                billing_account_id: account,
-               surface: "comma",
+               surface: "tilde",
                product_owner_type: "workspace",
                product_owner_id: account
              })
@@ -61,7 +61,7 @@ defmodule SalixWeb.VMAuthorizationTest do
     assert {:error, {:billing_unavailable, %{reason: "insufficient_credits"}}} =
              BillingCore.VoiceMetering.authorize(%{
                group_id: "group_voice",
-               owner_snapshot: %{"billing_account_id" => account, "surface" => "comma"}
+               owner_snapshot: %{"billing_account_id" => account, "surface" => "tilde"}
              })
 
     assert :ok = BillingCore.VoiceMetering.authorize(%{owner_snapshot: %{}})

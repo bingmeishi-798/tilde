@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { StationsHomeValue, StationsValue } from "../src/contract.ts";
 import {
@@ -11,7 +11,7 @@ import {
   signedIn,
   signedOut,
   startTestCore,
-  type FakeCommaApi,
+  type FakeTildeApi,
 } from "../src/testing/index.ts";
 
 const WS = "wsp_1";
@@ -30,10 +30,10 @@ const station = (id: string, extra: Record<string, unknown> = {}) => ({
   enrolled_by: "user-1",
   ...extra,
 });
-const listPath = (ws: string) => `/v1/comma/workspaces/${ws}/stations`;
-const eventsPath = (ws: string) => `/v1/comma/workspaces/${ws}/stations/events`;
-const credentialPath = (ws: string) => `/v1/comma/workspaces/${ws}/station-credential`;
-const relayPath = (ws: string) => `/v1/comma/workspaces/${ws}/station-relay`;
+const listPath = (ws: string) => `/v1/tilde/workspaces/${ws}/stations`;
+const eventsPath = (ws: string) => `/v1/tilde/workspaces/${ws}/stations/events`;
+const credentialPath = (ws: string) => `/v1/tilde/workspaces/${ws}/station-credential`;
+const relayPath = (ws: string) => `/v1/tilde/workspaces/${ws}/station-relay`;
 
 function setup(
   options: {
@@ -58,10 +58,10 @@ function setup(
       : stations.ports;
   const seconds = () => Math.floor(time.now() / 1000);
   host.api
-    .on("GET", "/v1/comma/stations/me", me())
+    .on("GET", "/v1/tilde/stations/me", me())
     .on("GET", listPath(WS), { stations: [station("st_a"), station("st_b")] })
     .onStream(eventsPath(WS))
-    .on("GET", "/v1/comma/workspaces", {
+    .on("GET", "/v1/tilde/workspaces", {
       data: [{ id: WS, group_id: "grp_1", name: "Main", status: "ready" }],
     });
   /** The control plane issues credentials for `ws`'s stations (again, after a test stopped it). */
@@ -110,7 +110,7 @@ function start(host: FakeHost, user = "user-1") {
 }
 
 /** The control plane answers nothing from now on. */
-function controlPlaneDown(api: FakeCommaApi) {
+function controlPlaneDown(api: FakeTildeApi) {
   for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"])
     api.on(method, "/*", offline());
   api.onStream(eventsPath(WS), 503).onStream(eventsPath(OTHER), 503);
@@ -140,7 +140,7 @@ describe("Stations", () => {
     const none = without.watch<StationsHomeValue>({ topic: "stationsHome" });
     await without.time.pass(100);
     expect(none()).toMatchObject({ state: "unavailable" });
-    expect(without.api.seen("GET", "/v1/comma/stations/me")).toHaveLength(0);
+    expect(without.api.seen("GET", "/v1/tilde/stations/me")).toHaveLength(0);
   });
 
   it("lists a workspace's stations with their presence, connects to each, and connects again after it went", async () => {
@@ -273,7 +273,7 @@ describe("Stations", () => {
     t.api.on("POST", relayPath(WS), () =>
       json(200, {
         ticket: `ticket-${++tickets}.secret`,
-        url: "wss://api.example.test/v1/comma/station-relay",
+        url: "wss://api.example.test/v1/tilde/station-relay",
       })
     );
     t.api.on("GET", listPath(WS), { stations: [station("st_a")] });
@@ -283,7 +283,7 @@ describe("Stations", () => {
     expect(links(value())).toEqual({ st_a: "online" });
     expect(t.stations.relaySockets).toEqual([
       expect.objectContaining({
-        url: "wss://api.example.test/v1/comma/station-relay",
+        url: "wss://api.example.test/v1/tilde/station-relay",
         ticket: "ticket-1.secret",
         open: true,
       }),
@@ -483,7 +483,7 @@ describe("Stations", () => {
     t.api
       .on("POST", `${listPath(WS)}/enrollments`, {
         token: "enr_1",
-        command: "curl -fsSL https://comma.test/stations/install.sh | sh -s -- enr_1",
+        command: "curl -fsSL https://tilde.test/stations/install.sh | sh -s -- enr_1",
         expires_at: 1_700_000_600,
       })
       .on("PATCH", `${listPath(WS)}/st_a`, station("st_a", { name: "Studio" }))
@@ -492,7 +492,7 @@ describe("Stations", () => {
     await t.time.pass(100);
     expect(await t.client.call("stations.enroll", { workspace: WS })).toEqual({
       token: "enr_1",
-      command: "curl -fsSL https://comma.test/stations/install.sh | sh -s -- enr_1",
+      command: "curl -fsSL https://tilde.test/stations/install.sh | sh -s -- enr_1",
       expiresAt: 1_700_000_600,
     });
     await t.client.call("stations.rename", {

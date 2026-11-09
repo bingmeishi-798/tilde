@@ -1,7 +1,7 @@
 defmodule SalixSignalProto.CallMedia.KeysOracleTest do
-  # Level 2 differential test for CRS-13 section 4: Comma's media key derivation
+  # Level 2 differential test for CRS-13 section 4: Tilde's media key derivation
   # against the oracle's X25519 agreement and HKDF on the same random inputs.
-  # Run with `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # Run with `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -10,7 +10,7 @@ defmodule SalixSignalProto.CallMedia.KeysOracleTest do
   @moduletag :signal_oracle
 
   setup_all do
-    [host, port] = System.fetch_env!("COMMA_SIGNAL_ORACLE") |> String.split(":")
+    [host, port] = System.fetch_env!("TILDE_SIGNAL_ORACLE") |> String.split(":")
 
     {:ok, socket} =
       :gen_tcp.connect(String.to_charlist(host), String.to_integer(port), [
@@ -71,7 +71,7 @@ defmodule SalixSignalProto.CallMedia.KeysOracleTest do
     Base.decode16!("ECFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF7F")
   ]
 
-  property "Comma rejects a peer key exactly when the oracle agreement does", %{socket: socket} do
+  property "Tilde rejects a peer key exactly when the oracle agreement does", %{socket: socket} do
     check all(
             private <- binary(length: 32),
             peer <- one_of([member_of(@low_order), binary(length: 32)]),
@@ -87,8 +87,8 @@ defmodule SalixSignalProto.CallMedia.KeysOracleTest do
         )
 
       ik = :binary.copy(<<9>>, 32)
-      comma_accepts? = match?({:ok, _}, Keys.derive(:callee, private, peer, ik, ik))
-      assert comma_accepts? == oracle_accepts?
+      tilde_accepts? = match?({:ok, _}, Keys.derive(:callee, private, peer, ik, ik))
+      assert tilde_accepts? == oracle_accepts?
     end
   end
 

@@ -1,8 +1,8 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { CommaLogoAnimation } from "@comma/ui/components/comma-mascot";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
-import { motionDuration } from "@comma/ui/tokens";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { TildeLogoAnimation } from "@tilde/ui/components/tilde-mascot";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
+import { motionDuration } from "@tilde/ui/tokens";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   introLeaveMs,
@@ -26,7 +26,7 @@ type IntroStage = "dim" | "welcome" | "starting" | "header";
 
 /**
  * The onboarding's opening, and then the head of its conversation. The
- * screen dims first (the light field does that); then the Comma mark arrives
+ * screen dims first (the light field does that); then the Tilde mark arrives
  * in the middle and starts thinking, and the welcome and Start follow under
  * it. Start begins the onboarding, and so does Start left alone for a while
  * (no countdown shows): the mark stops thinking and moves up to the top,
@@ -56,7 +56,7 @@ export function OnboardingIntro({
   /** Moves the focus to `control`, as the onboarding does for each part. */
   takeFocus: (control: HTMLElement) => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const titleId = useId();
   const [stage, setStage] = useState<IntroStage>(playing ? "dim" : "header");
   const [thinking, setThinking] = useState(false);
@@ -164,7 +164,7 @@ export function OnboardingIntro({
   return (
     <section
       aria-labelledby={welcoming ? titleId : undefined}
-      className="comma-onboarding-intro"
+      className="tilde-onboarding-intro"
       data-stage={stage}
       ref={sectionRef}
     >
@@ -172,24 +172,24 @@ export function OnboardingIntro({
           mark arrives on a frame that only has to start its motion. */}
       <div
         aria-hidden={stage === "dim" || undefined}
-        className="comma-onboarding-intro__column"
+        className="tilde-onboarding-intro__column"
         inert={stage === "dim"}
       >
-        <span aria-hidden="true" className="comma-onboarding-intro__mark" ref={logoRef}>
-          <CommaLogoAnimation
-            className="comma-onboarding-intro__logo"
+        <span aria-hidden="true" className="tilde-onboarding-intro__mark" ref={logoRef}>
+          <TildeLogoAnimation
+            className="tilde-onboarding-intro__logo"
             cutout
             paused={!thinking}
           />
         </span>
         {stage === "header" ? null : (
           <>
-            <h1 className="comma-onboarding-intro__title" id={titleId} ref={titleRef}>
+            <h1 className="tilde-onboarding-intro__title" id={titleId} ref={titleRef}>
               {messages.onboarding_intro_title()}
             </h1>
-            <span className="comma-onboarding-intro__action" ref={actionRef}>
+            <span className="tilde-onboarding-intro__action" ref={actionRef}>
               <Button
-                className="comma-onboarding-pill"
+                className="tilde-onboarding-pill"
                 hierarchy="secondary-gray"
                 isDisabled={stage !== "welcome" || leaving}
                 onPress={() => {

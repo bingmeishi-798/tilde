@@ -17,7 +17,7 @@ data and listing links. Do not enable `--ignore-robots-txt`.
 
 ## Booking: browser
 
-Use the cloud browser on `https://www.airbnb.com`, or the Comma in-app browser
+Use the cloud browser on `https://www.airbnb.com`, or the Tilde in-app browser
 for the user's own session.
 1. Open the listing. Read the total with fees, house rules, and the
    cancellation policy.

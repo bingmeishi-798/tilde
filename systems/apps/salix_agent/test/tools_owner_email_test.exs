@@ -100,7 +100,7 @@ defmodule SalixAgent.ToolsOwnerEmailTest do
 
     SystemsRuntime.put_env(:salix_store, :postmark_base_url, "http://127.0.0.1:#{port}")
     SystemsRuntime.put_env(:salix_store, :postmark_server_token, "test-token")
-    SystemsRuntime.put_env(:salix_agent, :owner_notification_from_email, "agents@comma.test")
+    SystemsRuntime.put_env(:salix_agent, :owner_notification_from_email, "agents@tilde.test")
     SystemsRuntime.put_env(:salix_agent, :group_context_mod, StubGroupContext)
     SystemsRuntime.put_env(:salix_agent, :owner_email_stub_group, %{"owner_emails" => @owners})
 
@@ -125,7 +125,7 @@ defmodule SalixAgent.ToolsOwnerEmailTest do
       for owner <- @owners, do: refute(out =~ owner)
 
       assert [%{body: body, token: "test-token"}] = MockPostmark.requests()
-      assert body["From"] == "agents@comma.test"
+      assert body["From"] == "agents@tilde.test"
       assert body["To"] == Enum.join(@owners, ",")
       assert body["Subject"] == "Report"
       assert body["TextBody"] == "All done."

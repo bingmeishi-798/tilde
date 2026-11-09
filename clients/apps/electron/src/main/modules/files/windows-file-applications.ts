@@ -12,7 +12,7 @@ type RunFile = (
 ) => Promise<unknown>;
 
 /** The variable the copied path reaches PowerShell in, so no path is ever parsed as script. */
-const copyPathVariable = "COMMA_COPY_FILE_PATH";
+const copyPathVariable = "TILDE_COPY_FILE_PATH";
 
 /**
  * Windows' part of the file applications: copying a file to the clipboard, so

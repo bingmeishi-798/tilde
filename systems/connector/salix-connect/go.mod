@@ -1,4 +1,4 @@
-module github.com/AFK-surf/comma/systems/connector/salix-connect
+module github.com/AFK-local/tilde/systems/connector/salix-connect
 
 go 1.26.9
 

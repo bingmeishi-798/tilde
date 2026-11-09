@@ -18,7 +18,7 @@ theorem encoded_preserves_work {framing : CodecFraming} {objects : Objects} {own
       (a "encode") nil = (some saved, request)) :
     ∃ snapshot bytes rest,
       Lifecycle.persistable stamped [] = .ok (snapshot, rest) ∧
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes ∧
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes ∧
       request = .tuple [a "cas", key, .binary bytes, cursor.etag] ∧
       PhysicalHistory framing objects owner session snapshot sealed ∧
       snapshot.get (a "segment_catalog") = cursor.working.get (a "segment_catalog") ∧

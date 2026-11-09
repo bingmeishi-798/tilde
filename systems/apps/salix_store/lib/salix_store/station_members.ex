@@ -12,11 +12,11 @@ defmodule SalixStore.StationMembers do
   A role is the product's own role name. `manager?/3` is whether the role may
   rename and remove the Group's stations, and `enroller?/3` whether it may
   enroll one (any role but a read-only one). The product also names the
-  Group as its stations show it (`workspace_name/2`): a Comma Workspace's
+  Group as its stations show it (`workspace_name/2`): a Tilde Workspace's
   name, a BridgeForTeams Project's name.
 
   Whether a Group's stations are served is the product's answer too
-  (`workspace_active?/2`): an active Comma Workspace, a BridgeForTeams Project
+  (`workspace_active?/2`): an active Tilde Workspace, a BridgeForTeams Project
   that is not archived. A Group no registered product owns is refused by no
   one: it has no members, and only the control plane places a station there.
   """

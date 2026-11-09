@@ -4,7 +4,7 @@ defmodule SalixIFC.LeanBoundaryTest do
 
   defp input do
     label = Label.new([{:tag, "private"}])
-    user = {:comma_user, "u"}
+    user = {:tilde_user, "u"}
 
     {%Effect{destination: label, request: "req", writers: :any},
      %Activation{requester: user, source_scope: label, consumed_refs: MapSet.new(["req"])},

@@ -62,8 +62,8 @@ test("reply previews load an older message only on demand and allow retry after 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "reply-history@comma.local",
-      token: "comma_sess_reply_history",
+      email: "reply-history@tilde.local",
+      token: "tilde_sess_reply_history",
     });
     await page.goto(
       `/#/tasks/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -81,7 +81,7 @@ test("reply previews load an older message only on demand and allow retry after 
     await expect(original).toContainText("The original worker proposal.");
     await expect(original).toBeFocused();
     await expect(original).toBeInViewport();
-    await expect(page.locator(".comma-chat-history-gap")).toHaveText("Later messages");
+    await expect(page.locator(".tilde-chat-history-gap")).toHaveText("Later messages");
     await expect(page.locator('[data-message-id="recent-reply"]')).toBeVisible();
     expect(reads).toBe(2);
   } finally {
@@ -115,8 +115,8 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
     await page.setViewportSize({ width: 1440, height: 1000 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "chat-bubbles@comma.local",
-      token: "comma_sess_chat_bubbles",
+      email: "chat-bubbles@tilde.local",
+      token: "tilde_sess_chat_bubbles",
     });
     await page.goto(
       `/#/tasks/${chatSmokeWorkspace.id}/${chatSmokeWorkspace.group_id}/${chatSmokeTaskConversation.id}`
@@ -128,7 +128,7 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
     await expect(replyOne.locator(".markdown-stream-bubble")).toHaveCount(3);
     await expect(replyTwo).toContainText("A long assistant reply");
     await userTwo.hover();
-    const userBubble = await userTwo.locator(".comma-chat-user-bubble").boundingBox();
+    const userBubble = await userTwo.locator(".tilde-chat-user-bubble").boundingBox();
     const userCopy = await userTwo
       .getByRole("button", { name: "Copy message" })
       .boundingBox();
@@ -150,11 +150,11 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
     expect(assistantCopy!.y).toBeLessThan(assistantBubble!.y + assistantBubble!.height);
     expect(assistantBubble!.width).toBeLessThanOrEqual(500);
     for (const row of [replyOne, replyTwo]) {
-      await expect(row.locator(".comma-chat-assistant-source-avatar")).toHaveCSS(
+      await expect(row.locator(".tilde-chat-assistant-source-avatar")).toHaveCSS(
         "width",
         "16px"
       );
-      await expect(row.locator(".comma-chat-assistant-source-avatar")).toHaveCSS(
+      await expect(row.locator(".tilde-chat-assistant-source-avatar")).toHaveCSS(
         "height",
         "16px"
       );
@@ -183,7 +183,7 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
         "data-panel-open",
         String(width === 1440)
       );
-      await page.locator(".comma-chat-body").evaluate(async (body) => {
+      await page.locator(".tilde-chat-body").evaluate(async (body) => {
         await Promise.allSettled(
           body.getAnimations().map((animation) => animation.finished)
         );
@@ -192,22 +192,22 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
         .poll(() =>
           page.evaluate(() => {
             const composer = document
-              .querySelector(".comma-chat-composer")!
+              .querySelector(".tilde-chat-composer")!
               .getBoundingClientRect();
             const viewport = document
-              .querySelector(".comma-chat-scroll-viewport")!
+              .querySelector(".tilde-chat-scroll-viewport")!
               .getBoundingClientRect();
             return Array.from(
-              document.querySelectorAll(".comma-chat-message-assistant")
+              document.querySelectorAll(".tilde-chat-message-assistant")
             ).reduce((error, row) => {
               const bubble = row
                 .querySelector(".markdown-stream-bubble")!
                 .getBoundingClientRect();
               const avatar = row
-                .querySelector(".comma-chat-assistant-source-avatar")!
+                .querySelector(".tilde-chat-assistant-source-avatar")!
                 .getBoundingClientRect();
               const actions = row
-                .querySelector(".comma-chat-message-actions")!
+                .querySelector(".tilde-chat-message-actions")!
                 .getBoundingClientRect();
               return Math.max(
                 error,
@@ -222,7 +222,7 @@ test("chat bubbles group blocks, keep actions beside messages, and tighten conse
         .toBeLessThanOrEqual(1);
       inputWidths.set(
         width,
-        (await page.locator(".comma-chat-composer").boundingBox())!.width
+        (await page.locator(".tilde-chat-composer").boundingBox())!.width
       );
     }
     // A one-pixel window resize must resize the input continuously.
@@ -282,7 +282,7 @@ test("sending responds immediately and streams one continuous reply", async ({
     // Activity handoff, even though the underlying source identity changes.
     stub.publishStreamingParticipantStatus("is thinking...");
     stub.publishStreamingActivity("thinking");
-    await expect(status.locator(".comma-chat-thinking-logo")).not.toHaveAttribute(
+    await expect(status.locator(".tilde-chat-thinking-logo")).not.toHaveAttribute(
       "data-participant-key",
       "optimistic-thinking"
     );
@@ -772,8 +772,8 @@ async function openChat(
 ) {
   await installBrowserTestSession(page, {
     apiBaseUrl: stub.baseUrl,
-    email: `comma-chat-${id}@comma.local`,
-    token: `comma_sess_chat_${id}`,
+    email: `tilde-chat-${id}@tilde.local`,
+    token: `tilde_sess_chat_${id}`,
   });
   await page.goto("/");
   const content = page.getByRole("region", { name: "Content" });
@@ -784,7 +784,7 @@ async function openChat(
 async function expectCurrentSummary(slot: Locator, text: string, timeout = 8_000) {
   await expect(
     slot.locator(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
     )
   ).toHaveText(text, { timeout });
 }
@@ -794,20 +794,20 @@ async function observeActivityContinuity(slot: Locator) {
   // must preserve the visible row, mark and its running CSS animation.
   await expect
     .poll(() =>
-      slot.locator(".comma-chat-thinking-logo").evaluate((avatar) => {
+      slot.locator(".tilde-chat-thinking-logo").evaluate((avatar) => {
         return getComputedStyle(avatar).opacity;
       })
     )
     .toBe("1");
   return slot.evaluateHandle((element) => {
-    const row = element.querySelector(".comma-chat-activity-row")!;
+    const row = element.querySelector(".tilde-chat-activity-row")!;
     const activity = element.querySelector('[data-slot="ai-activity"]')!;
-    const avatar = element.querySelector(".comma-chat-thinking-logo")!;
-    const logo = avatar.querySelector('[data-slot="comma-logo-animation"]')!;
-    const scene = logo.querySelector(".comma-logo-animation__scene")!;
+    const avatar = element.querySelector(".tilde-chat-thinking-logo")!;
+    const logo = avatar.querySelector('[data-slot="tilde-logo-animation"]')!;
+    const scene = logo.querySelector(".tilde-logo-animation__scene")!;
     const animation = scene.getAnimations()[0];
     const summary = element.querySelector(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
     )!;
     const probe = {
       samples: 0,
@@ -822,7 +822,7 @@ async function observeActivityContinuity(slot: Locator) {
       if ([element, row, activity, avatar, logo].some((node) => !node.isConnected)) {
         probe.detached += 1;
       }
-      if (element.querySelector('[data-slot="comma-logo-animation"]') !== logo) {
+      if (element.querySelector('[data-slot="tilde-logo-animation"]') !== logo) {
         probe.replaced += 1;
       }
       if (

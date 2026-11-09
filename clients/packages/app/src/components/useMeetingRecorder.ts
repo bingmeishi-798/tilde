@@ -1,4 +1,4 @@
-import { useCall, useTopic, type MeetingRecorderValue } from "@comma/core-client";
+import { useCall, useTopic, type MeetingRecorderValue } from "@tilde/core-client";
 import { useCallback, useState } from "react";
 
 const unavailable: MeetingRecorderValue = {

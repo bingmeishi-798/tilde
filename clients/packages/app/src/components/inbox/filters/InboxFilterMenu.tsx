@@ -1,18 +1,18 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   InfinityIcon,
   ChevronRightSmallIcon,
   CircleCheckIcon,
   Filter2Icon,
   SquareGridCircleIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuTrigger,
   SubmenuTrigger,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import {
   TaskSectionFilterPanel,
   TaskStatusFilterPanel,
@@ -21,9 +21,9 @@ import {
   type TaskStatusCounts,
   type TaskFilterSection,
   type TaskFilterOption,
-} from "@comma/ui/components/task-workspace";
-import { cx } from "@comma/ui/components/utils";
-import { motionDuration, spacing } from "@comma/ui/tokens";
+} from "@tilde/ui/components/task-workspace";
+import { cx } from "@tilde/ui/components/utils";
+import { motionDuration, spacing } from "@tilde/ui/tokens";
 import { Button as AriaButton } from "react-aria-components";
 import {
   InboxNotificationCount,
@@ -74,7 +74,7 @@ export function InboxFilterMenu({
   statusCounts,
   workspaceSelector,
 }: InboxFilterMenuProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const hasWorkspaceFilter =
     workspaceSelector !== undefined && workspaceSelector.workspaces.length > 1;
   const isFiltered = isInboxFiltered(filters);

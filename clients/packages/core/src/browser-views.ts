@@ -7,7 +7,7 @@
 //
 // Bounds: per shown view (one per open panel): one tabs read, one stream, one control command and one input command in
 // flight; at most 32 inputs waiting; only the newest frame is kept. Everything stops as soon as no window shows it.
-import { CoreError, type Topic, type Value, topicKey } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value, topicKey } from "@tilde/core-kernel";
 import { Duration, Effect, Option, Result } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -247,7 +247,7 @@ export class BrowserViews {
 
   #path(view: View): string {
     const t = view.topic;
-    return route`/v1/comma/workspaces/${String(t.workspace)}/browsers/${String(t.agent)}/${String(t.session)}`;
+    return route`/v1/tilde/workspaces/${String(t.workspace)}/browsers/${String(t.agent)}/${String(t.session)}`;
   }
 
   #post(

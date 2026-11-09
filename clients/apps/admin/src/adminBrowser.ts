@@ -1,6 +1,6 @@
 // The page Admin runs in: its URL and history, the width it is shown at, and the clipboard. Models use it through
 // Effect, so tests can run them against jsdom's page.
-import { legacyCommaLocaleStorageKey, type CommaLocale } from "@comma/i18n";
+import { legacyTildeLocaleStorageKey, type TildeLocale } from "@tilde/i18n";
 import { Context, Effect, Layer, Stream } from "effect";
 
 export class AdminBrowser extends Context.Service<
@@ -21,8 +21,8 @@ export class AdminBrowser extends Context.Service<
     /** Whether the page is as narrow as a phone (the navigation is a drawer there). */
     readonly narrow: Effect.Effect<boolean>;
     readonly copy: (text: string) => Effect.Effect<void, unknown>;
-    /** Keeps `locale` as the page's language (the key Comma's clients share) and reloads the page in it. */
-    readonly setLocale: (locale: CommaLocale) => Effect.Effect<void>;
+    /** Keeps `locale` as the page's language (the key Tilde's clients share) and reloads the page in it. */
+    readonly setLocale: (locale: TildeLocale) => Effect.Effect<void>;
   }
 >()("admin/AdminBrowser") {}
 
@@ -48,7 +48,7 @@ export const AdminBrowserLive = Layer.sync(AdminBrowser, () =>
     setLocale: (locale) =>
       Effect.sync(() => {
         try {
-          window.localStorage.setItem(legacyCommaLocaleStorageKey, locale);
+          window.localStorage.setItem(legacyTildeLocaleStorageKey, locale);
         } catch {
           // Without storage the page keeps following the browser's language.
         }

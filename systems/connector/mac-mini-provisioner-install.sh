@@ -218,7 +218,7 @@ install_computer_use_helper() {
     return 0
   fi
 
-  archive="$temp_dir/comma-computer-use.tar.gz"
+  archive="$temp_dir/tilde-computer-use.tar.gz"
   download "computer_use_helper" "$url" "$archive" "$expected_size"
   actual_sha="$(sha256_file "$archive")"
   [ "$actual_sha" = "$expected_sha" ] || fail "preflight.computer_use_helper_checksum_mismatch" \
@@ -929,7 +929,7 @@ PY
   runner_source="download"
   ok "bft-runner installed and verified"
 
-  computer_use_helper_app="$(dirname "$salix_connect_path")/native/macos/Comma Computer Use.app"
+  computer_use_helper_app="$(dirname "$salix_connect_path")/native/macos/Tilde Computer Use.app"
   computer_use_helper_url="$(expand_platform_url "${BFT_COMPUTER_USE_HELPER_URL:-}" "$platform")"
   computer_use_helper_sha="$(read_installed_component_digest "$config_path" computer-use-helper || true)"
   if [ -n "$computer_use_helper_url" ]; then

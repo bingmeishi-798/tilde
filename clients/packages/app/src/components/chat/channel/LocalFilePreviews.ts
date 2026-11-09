@@ -1,4 +1,4 @@
-import type { CoreClient } from "@comma/core-client";
+import type { CoreClient } from "@tilde/core-client";
 import {
   draftUploadIdOfPreviewRef,
   draftUploadPreviewRef,
@@ -6,9 +6,9 @@ import {
   type ChatImagePreviewRef,
   type ConversationChannelState,
   type DraftAttachment,
-} from "@comma/core/chat";
-import type { CommaNativeBridge } from "@comma/native-bridge";
-import type { SessionProductLease } from "@comma/session-contract";
+} from "@tilde/core/chat";
+import type { TildeNativeBridge } from "@tilde/native-bridge";
+import type { SessionProductLease } from "@tilde/session-contract";
 import { LocalFilePreviewCache } from "./LocalFilePreviewCache";
 
 const workspaceImagePreviewPathPattern =
@@ -30,7 +30,7 @@ export class LocalFilePreviews {
 
   constructor(
     client: CoreClient,
-    bridge: CommaNativeBridge,
+    bridge: TildeNativeBridge,
     {
       conversationId,
       groupId,

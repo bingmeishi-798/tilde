@@ -135,13 +135,13 @@ defmodule SalixStore.AgentVMMHostClient do
 
       headers = [
         {"content-length", "0"},
-        {"x-comma-import-request-id", request_id},
-        {"x-comma-image-reference", image["reference"]},
-        {"x-comma-archive-size", Integer.to_string(image["archiveSize"])},
-        {"x-comma-archive-sha256", image["archiveSha256"]},
-        {"x-comma-archive-url", image["archiveUrl"]},
-        {"x-comma-manifest-digest", image["manifestDigest"]},
-        {"x-comma-platform", image["platform"]}
+        {"x-tilde-import-request-id", request_id},
+        {"x-tilde-image-reference", image["reference"]},
+        {"x-tilde-archive-size", Integer.to_string(image["archiveSize"])},
+        {"x-tilde-archive-sha256", image["archiveSha256"]},
+        {"x-tilde-archive-url", image["archiveUrl"]},
+        {"x-tilde-manifest-digest", image["manifestDigest"]},
+        {"x-tilde-platform", image["platform"]}
       ]
 
       case http_client().post_import(
@@ -617,7 +617,7 @@ defmodule SalixStore.AgentVMMHostClient do
               byte_size(manifest_sha256) == 64 do
     uri = URI.parse(archive_url)
 
-    if reference == "comma.local/runtime/#{class}@sha256:#{manifest_sha256}" and
+    if reference == "tilde.local/runtime/#{class}@sha256:#{manifest_sha256}" and
          hex?(archive_sha256) and hex?(manifest_sha256) and uri.scheme == "https" and
          is_binary(uri.host) and uri.host != "" and is_nil(uri.userinfo) and is_nil(uri.query) and
          is_nil(uri.fragment) and

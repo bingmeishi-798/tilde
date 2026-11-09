@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@comma/test-utils/render";
+import { act, fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { motionDuration } from "../../../tokens/motion";
 import { RightSidebarBrowserToolbar } from "../RightSidebarBrowserToolbar";
@@ -6,12 +6,12 @@ import { RightSidebarBrowserToolbar } from "../RightSidebarBrowserToolbar";
 const reloadGlyph = () =>
   screen
     .getByRole("button", { name: /Reload|Stop loading/ })
-    .querySelector(".comma-icon-press-refresh")?.parentElement;
+    .querySelector(".tilde-icon-press-refresh")?.parentElement;
 
 const reloadIcon = () =>
   screen
     .getByRole("button", { name: /Reload|Stop loading/ })
-    .querySelector(".comma-icon-press-refresh");
+    .querySelector(".tilde-icon-press-refresh");
 
 describe("RightSidebarBrowserToolbar", () => {
   it("renders the search placeholder and submits the address on Enter", () => {

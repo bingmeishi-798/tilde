@@ -1,5 +1,5 @@
 defmodule BillingStripe.Payments do
-  @moduledoc "Resolve actual Stripe payments and the billed Comma subscription line."
+  @moduledoc "Resolve actual Stripe payments and the billed Tilde subscription line."
 
   def invoice_payment(invoice) do
     if invoice["paid_out_of_band"] == true or (invoice["amount_paid"] || 0) <= 0 do
@@ -85,7 +85,7 @@ defmodule BillingStripe.Payments do
 
           if (line["amount"] || 0) > 0 and is_binary(price) do
             case BillingCommerce.get_provider_plan(%{
-                   surface: "comma",
+                   surface: "tilde",
                    provider: "stripe",
                    provider_price_id: price
                  }) do
@@ -111,7 +111,7 @@ defmodule BillingStripe.Payments do
           (line["amount"] || 0) < 0,
           {:ok, plan} <- [
             BillingCommerce.get_provider_plan(%{
-              surface: "comma",
+              surface: "tilde",
               provider: "stripe",
               provider_price_id: price_id(line)
             })

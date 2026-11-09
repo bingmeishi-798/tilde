@@ -2,7 +2,7 @@
 // quotes, the text and workspace files it attached, and a command it names. The page element it was sent about is
 // context for the model alone. Every client shows the message from this (`ChatMessage.display`); none reads the wire
 // text again.
-import type { ChatMessagePart } from "@comma/chat-contract";
+import type { ChatMessagePart } from "@tilde/chat-contract";
 import {
   modelMentionsAsWords,
   splitUserTaskMentionParts,

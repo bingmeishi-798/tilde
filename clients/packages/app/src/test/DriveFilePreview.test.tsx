@@ -1,7 +1,7 @@
-import type { DriveFile, DriveValue } from "@comma/core/contract";
-import { act, fireEvent, render, screen, waitFor } from "@comma/test-utils/render";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { DriveFile, DriveValue } from "@tilde/core/contract";
+import { act, fireEvent, render, screen, waitFor } from "@tilde/test-utils/render";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetDriveStoreForTest } from "../components/drive/driveStore";
@@ -143,7 +143,7 @@ describe("Drive uses the shared file reader", () => {
 
   it("plays a large recording from a ranged stream without reading the whole file", async () => {
     const recording = { ...file, name: "recording.m4a", sizeBytes: 24_000_000 };
-    const streamUrl = "comma-drive://stream/0f8fad5b-d9cb-469f-a165-70867728950e";
+    const streamUrl = "tilde-drive://stream/0f8fad5b-d9cb-469f-a165-70867728950e";
     listed = [recording];
     const openStream = vi.fn(async () => ({
       status: "opened" as const,

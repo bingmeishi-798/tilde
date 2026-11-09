@@ -1,5 +1,5 @@
-import { sessionProductLease, type SessionProductLease } from "@comma/session-contract";
-import type { NativeCommandContract } from "@comma/native-bridge";
+import { sessionProductLease, type SessionProductLease } from "@tilde/session-contract";
+import type { NativeCommandContract } from "@tilde/native-bridge";
 import { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 import { NativeSessionAdmissionError } from "../modules/ipc";
@@ -10,9 +10,9 @@ import {
 } from "../modules/session";
 import { acceptVerified, beginInvalidation } from "../../test-support/session-gate";
 
-const audience = "https://api.comma.example";
+const audience = "https://api.tilde.example";
 const requiredContract = {
-  channel: "comma:test:required",
+  channel: "tilde:test:required",
   input: z.strictObject({
     session: z.object({
       audience: z.string(),
@@ -121,7 +121,7 @@ describe("MainNativeSessionAdmissionGuard", () => {
   it("does not require a product lease for lifecycle commands", async () => {
     const { guard } = createGuard();
     const lifecycleContract = {
-      channel: "comma:test:lifecycle",
+      channel: "tilde:test:lifecycle",
       input: z.void(),
       output: z.string(),
       sessionAdmission: "lifecycle",

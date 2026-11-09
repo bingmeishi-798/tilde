@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Focusable } from "react-aria-components";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { uiClock, type CancelUiTimer } from "../../clock";
 import { motionDuration } from "../../tokens";
 import { Tooltip } from "../tooltip";
@@ -68,7 +68,7 @@ const canExecuteDownload = (state: ChatPanelMediaDownloadState) =>
 const getDownloadCopy = (
   kind: ChatPanelMediaDownloadKind,
   state: ChatPanelMediaDownloadState,
-  messages: ReturnType<typeof useCommaMessages>
+  messages: ReturnType<typeof useTildeMessages>
 ) => {
   switch (state.status) {
     case "started":
@@ -221,7 +221,7 @@ export const ChatPanelMediaDownloadControl = ({
   icon,
   kind,
 }: ChatPanelMediaDownloadControlProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const feedbackId = useId();
   const buttonPressFeedback = usePointerPressFeedback<HTMLButtonElement>();
   const copy = getDownloadCopy(kind, controller.state, messages);

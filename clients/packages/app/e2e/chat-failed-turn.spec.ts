@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import type { SessionHistoryRecord } from "@comma/core-client";
+import type { SessionHistoryRecord } from "@tilde/core-client";
 import { installBrowserTestSession } from "../../../e2e/helpers/browser-auth";
 import {
   chatSmokeTaskConversation,
@@ -14,18 +14,18 @@ test("channel activity follows live participant updates, reconnects, and failure
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-channel-activity@comma.local",
-      token: "comma_sess_channel_activity",
+      email: "tilde-channel-activity@tilde.local",
+      token: "tilde_sess_channel_activity",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
     const slot = content.getByTestId("participant-status-slot");
-    await expectCurrentActivitySummary(slot, "Comma’s working on WeChat");
+    await expectCurrentActivitySummary(slot, "Tilde’s working on WeChat");
 
     stub.publishStreamingParticipantStatus("is thinking...");
     await expectCurrentActivitySummary(slot, "Thinking");
     const thinkingFrame = await slot
-      .locator(".comma-chat-thinking-bubble")
+      .locator(".tilde-chat-thinking-bubble")
       .evaluate((element) => {
         const style = getComputedStyle(element);
         const tail = getComputedStyle(element, "::before");
@@ -43,11 +43,11 @@ test("channel activity follows live participant updates, reconnects, and failure
       ["signal", "Signal"],
     ] as const) {
       stub.publishStreamingParticipantStatus("is thinking...", provider);
-      await expectCurrentActivitySummary(slot, `Comma’s working on ${name}`);
+      await expectCurrentActivitySummary(slot, `Tilde’s working on ${name}`);
       const pill = slot.locator(`[data-working-provider="${provider}"]`);
       await expect(pill).toBeVisible();
       await expect(pill).toBeInViewport({ ratio: 1 });
-      const viewport = content.locator(".comma-chat-scroll-viewport");
+      const viewport = content.locator(".tilde-chat-scroll-viewport");
       const viewportBounds = await viewport.boundingBox();
       const pillBounds = await pill.boundingBox();
       expect(pillBounds!.y).toBeGreaterThanOrEqual(viewportBounds!.y + 16);
@@ -73,21 +73,21 @@ test("channel activity follows live participant updates, reconnects, and failure
     }
 
     await page.reload();
-    await expectCurrentActivitySummary(slot, "Comma’s working on Signal");
+    await expectCurrentActivitySummary(slot, "Tilde’s working on Signal");
     await page.emulateMedia({ reducedMotion: "reduce" });
     const text = slot.locator(
-      '.comma-ai-activity-text-layer:not([aria-hidden="true"]) .comma-ai-activity-text-summary'
+      '.tilde-ai-activity-text-layer:not([aria-hidden="true"]) .tilde-ai-activity-text-summary'
     );
     await expect(text).toHaveCSS("background-image", "none");
 
     stub.publishStreamingParticipantStatus("is thinking...");
     await expect(slot.locator("[data-working-provider]")).toHaveCount(0);
     stub.publishStreamingParticipantStatus("is thinking...", "wechat");
-    await expectCurrentActivitySummary(slot, "Comma’s working on WeChat");
+    await expectCurrentActivitySummary(slot, "Tilde’s working on WeChat");
     stub.publishStreamingParticipantStatus("", undefined, "stopped");
     await expect(slot).toHaveAttribute("data-active", "false");
     stub.publishStreamingParticipantStatus("is thinking...", "telegram");
-    await expectCurrentActivitySummary(slot, "Comma’s working on Telegram");
+    await expectCurrentActivitySummary(slot, "Tilde’s working on Telegram");
     stub.publishStreamingParticipantStatus(
       "error: runtime failed",
       undefined,
@@ -212,13 +212,13 @@ test("Router Task work names the Task, shows its Worker's steps and opens the Ta
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-task-activity@comma.local",
-      token: "comma_sess_task_activity",
+      email: "tilde-task-activity@tilde.local",
+      token: "tilde_sess_task_activity",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
     const slot = content.getByTestId("participant-status-slot");
-    await expectCurrentActivitySummary(slot, "Comma’s working on WeChat");
+    await expectCurrentActivitySummary(slot, "Tilde’s working on WeChat");
 
     // A wait keeps its own words after the frame that started it is gone, and
     // its reason is not shown.
@@ -257,7 +257,7 @@ test("Router Task work names the Task, shows its Worker's steps and opens the Ta
     const line = `Reviewing an update on “${chatSmokeTaskConversation.title}”`;
     await expectCurrentActivitySummary(slot, line);
     const bubble = slot.getByRole("link", { name: line });
-    await expect(bubble.locator(".comma-chat-thinking-logo")).toHaveCount(1);
+    await expect(bubble.locator(".tilde-chat-thinking-logo")).toHaveCount(1);
     await expect(bubble.locator("[data-worker-avatar]")).toHaveCount(1);
 
     await bubble.hover();
@@ -328,8 +328,8 @@ test("a failed turn reports the model connection error at the transcript tail", 
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-failed-turn@comma.local",
-      token: "comma_sess_failed_turn",
+      email: "tilde-failed-turn@tilde.local",
+      token: "tilde_sess_failed_turn",
     });
     await page.goto("/");
 
@@ -363,8 +363,8 @@ test("a canonical non-model failure wins over a public tool failure frame", asyn
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "comma-non-model-failed-turn@comma.local",
-      token: "comma_sess_non_model_failed_turn",
+      email: "tilde-non-model-failed-turn@tilde.local",
+      token: "tilde_sess_non_model_failed_turn",
     });
     await page.goto("/");
 
@@ -398,7 +398,7 @@ const MODEL_REQUEST_FAILED =
   /\d{1,2}:\d{2}.* · The model request failed, so work stopped\. If this keeps happening, choose another model\.$/;
 
 async function expectCurrentActivitySummary(slot: Locator, text: string | RegExp) {
-  const layer = slot.locator('.comma-ai-activity-text-layer:not([aria-hidden="true"])');
+  const layer = slot.locator('.tilde-ai-activity-text-layer:not([aria-hidden="true"])');
   await expect(layer).toHaveAttribute("data-motion", "rest");
-  await expect(layer.locator(".comma-ai-activity-text-summary")).toHaveText(text);
+  await expect(layer.locator(".tilde-ai-activity-text-summary")).toHaveText(text);
 }

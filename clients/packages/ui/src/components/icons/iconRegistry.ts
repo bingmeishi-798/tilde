@@ -177,14 +177,14 @@ export const iconRegistry = [
     centralName: "IconOpenai",
     variant: filled,
     source: "central",
-    figmaSource: "Comma App / Tasks / Worker filter / Codex (openai, chatgpt)",
+    figmaSource: "Tilde App / Tasks / Worker filter / Codex (openai, chatgpt)",
   },
   {
     exportName: "ClaudeAiIcon",
     centralName: "IconClaudeai",
     variant: filled,
     source: "central",
-    figmaSource: "Comma App / Tasks / Worker filter / Claude (claudeai)",
+    figmaSource: "Tilde App / Tasks / Worker filter / Claude (claudeai)",
   },
   {
     exportName: "PlusIcon",
@@ -201,7 +201,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "1292:12682",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / AI input @ menu / Add files or folders (paperclip-1, attachment)",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / AI input @ menu / Add files or folders (paperclip-1, attachment)",
   },
   {
     exportName: "CirclePlusIcon",
@@ -209,14 +209,14 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "929:13141;929:13174",
-    figmaSource: "Comma App / Recommendations / footer action (circle-plus, add)",
+    figmaSource: "Tilde App / Recommendations / footer action (circle-plus, add)",
   },
   {
     exportName: "CircleMinusOutlineIcon",
     centralName: "IconCircleMinus",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / Routines / card dismiss (circle-minus, remove)",
+    figmaSource: "Tilde App / Routines / card dismiss (circle-minus, remove)",
   },
   {
     exportName: "LoadingCircleIcon",
@@ -341,7 +341,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1180:11256;3471:598450",
-    figmaSource: "Comma App / AI input drop / images-1, photos, pictures, shot",
+    figmaSource: "Tilde App / AI input drop / images-1, photos, pictures, shot",
   },
   {
     exportName: "VideoIcon",
@@ -349,14 +349,14 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1180:11433;3471:598450",
-    figmaSource: "Comma App / AI input drop / video, camera, movie, play",
+    figmaSource: "Tilde App / AI input drop / video, camera, movie, play",
   },
   {
     exportName: "AirDropIcon",
     centralName: "IconAirdrop",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / AirDrop toast / airdrop, file-sharing, radar",
+    figmaSource: "Tilde App / AirDrop toast / airdrop, file-sharing, radar",
   },
   {
     exportName: "FileTextIcon",
@@ -520,7 +520,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "7601:14308;7538:11975;7538:11870;310:999",
-    figmaSource: "Left Sidebar and Comma App Plugins search / magnifying-glass, search",
+    figmaSource: "Left Sidebar and Tilde App Plugins search / magnifying-glass, search",
   },
   {
     exportName: "MoreHorizontalIcon",
@@ -535,7 +535,7 @@ export const iconRegistry = [
     centralName: "IconDotGrid2x3",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / Recommendations / routine ordering drag handle",
+    figmaSource: "Tilde App / Recommendations / routine ordering drag handle",
   },
   {
     exportName: "PanelLeftIcon",
@@ -558,7 +558,7 @@ export const iconRegistry = [
     centralName: "IconColumnWideAdd",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / window bar / Chat Sidebar new tab",
+    figmaSource: "Tilde App / window bar / Chat Sidebar new tab",
   },
   {
     exportName: "TelegramBrandIcon",
@@ -598,7 +598,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "7538:9405",
-    figmaSource: "Left Sidebar / Comma Center title",
+    figmaSource: "Left Sidebar / Tilde Center title",
   },
   {
     exportName: "ChevronDoubleRightIcon",
@@ -606,7 +606,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "439:7808",
-    figmaSource: "Comma App / Tasks / right task chat / collapse",
+    figmaSource: "Tilde App / Tasks / right task chat / collapse",
   },
   {
     exportName: "ExpandSimpleIcon",
@@ -614,7 +614,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "439:8056",
-    figmaSource: "Comma App / Tasks / right task chat / expand",
+    figmaSource: "Tilde App / Tasks / right task chat / expand",
   },
   {
     exportName: "ChainLink3Icon",
@@ -629,7 +629,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "439:8064",
-    figmaSource: "Comma App / Tasks / right task chat / copy link",
+    figmaSource: "Tilde App / Tasks / right task chat / copy link",
   },
   {
     exportName: "UnpinIcon",
@@ -637,7 +637,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "14:3531;3473:603379",
-    figmaSource: "Comma App / Menu / unpin",
+    figmaSource: "Tilde App / Menu / unpin",
   },
   {
     exportName: "ArchiveIcon",
@@ -646,7 +646,7 @@ export const iconRegistry = [
     // Picked from Central for the Task menu's Archive action and the Settings
     // "Archived" category; no Figma node traced yet.
     source: "central",
-    figmaSource: "Comma App / Menu / archive (archive, box, storage)",
+    figmaSource: "Tilde App / Menu / archive (archive, box, storage)",
   },
   {
     exportName: "InboxDeleteIcon",
@@ -655,7 +655,7 @@ export const iconRegistry = [
     // Picked from Central for the Inbox "···" menu's Delete all / Delete all
     // read rows; no Figma node traced yet.
     source: "central",
-    figmaSource: "Comma App / Inbox / actions menu / delete (archive-junk, box, x)",
+    figmaSource: "Tilde App / Inbox / actions menu / delete (archive-junk, box, x)",
   },
   {
     exportName: "InboxMarkUnreadIcon",
@@ -664,7 +664,7 @@ export const iconRegistry = [
     // Picked from Central for the Inbox item menu's Mark as unread / Mark as
     // read row; no Figma node traced yet.
     source: "central",
-    figmaSource: "Comma App / Inbox / item menu / mark as unread (email-2-unread)",
+    figmaSource: "Tilde App / Inbox / item menu / mark as unread (email-2-unread)",
   },
   {
     exportName: "PinIcon",
@@ -672,7 +672,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "central",
     figmaSource:
-      "Comma App / Menu / Pin task, confirmed as pin in the Central Icons Figma library",
+      "Tilde App / Menu / Pin task, confirmed as pin in the Central Icons Figma library",
   },
   {
     exportName: "TrashCanIcon",
@@ -680,7 +680,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "14:3534;3473:603379",
-    figmaSource: "Comma App / Menu / trash-can, delete, remove, garbage, waste",
+    figmaSource: "Tilde App / Menu / trash-can, delete, remove, garbage, waste",
   },
   {
     exportName: "CheckIcon",
@@ -697,7 +697,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "1371:19133;1097:64015;1097:63897",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Checkbox / checked (list) — tick spans 8 of the 12px frame",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Checkbox / checked (list) — tick spans 8 of the 12px frame",
   },
   {
     exportName: "XIcon",
@@ -771,7 +771,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:17466",
-    figmaSource: "Comma App / Drive / sidebar entry (folder-2)",
+    figmaSource: "Tilde App / Drive / sidebar entry (folder-2)",
   },
   {
     exportName: "Cursor1Icon",
@@ -781,7 +781,7 @@ export const iconRegistry = [
     // realStrokeAppIconVariant).
     variant: realStroke,
     source: "central",
-    figmaSource: "Comma App / Drive / selection bar Ask Comma agent (cursor-1, arrow)",
+    figmaSource: "Tilde App / Drive / selection bar Ask Tilde agent (cursor-1, arrow)",
   },
   {
     exportName: "Folder1Icon",
@@ -789,7 +789,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / space rail + transfer reveal (folder-1)",
+    figmaSource: "Tilde App / Drive / space rail + transfer reveal (folder-1)",
   },
   {
     exportName: "FolderAddRightIcon",
@@ -797,7 +797,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / rail menu new folder (folder-add-right)",
+    figmaSource: "Tilde App / Drive / rail menu new folder (folder-add-right)",
   },
   {
     exportName: "FolderUploadIcon",
@@ -805,7 +805,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / upload folder (folder-upload)",
+    figmaSource: "Tilde App / Drive / upload folder (folder-upload)",
   },
   {
     exportName: "FolderEditIcon",
@@ -813,7 +813,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / space menu rename (folder-edit)",
+    figmaSource: "Tilde App / Drive / space menu rename (folder-edit)",
   },
   {
     exportName: "CloudOffIcon",
@@ -821,7 +821,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / space not synced to this device (cloud-off)",
+    figmaSource: "Tilde App / Drive / space not synced to this device (cloud-off)",
   },
   {
     exportName: "CloudSyncIcon",
@@ -829,7 +829,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / local sync trigger + panel (cloud-sync)",
+    figmaSource: "Tilde App / Drive / local sync trigger + panel (cloud-sync)",
   },
   {
     exportName: "CloudCheckIcon",
@@ -837,7 +837,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / local sync on (cloud-check)",
+    figmaSource: "Tilde App / Drive / local sync on (cloud-check)",
   },
   {
     exportName: "CloudUploadIcon",
@@ -845,7 +845,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / add-files menu upload files (cloud-upload)",
+    figmaSource: "Tilde App / Drive / add-files menu upload files (cloud-upload)",
   },
   {
     exportName: "HistoryIcon",
@@ -853,7 +853,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18062",
-    figmaSource: "Comma App / Drive / sync history (history)",
+    figmaSource: "Tilde App / Drive / sync history (history)",
   },
   {
     exportName: "BranchIcon",
@@ -861,7 +861,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18105",
-    figmaSource: "Comma App / Drive / file versions badge (branch)",
+    figmaSource: "Tilde App / Drive / file versions badge (branch)",
   },
   {
     exportName: "ArrowTopBottomIcon",
@@ -869,7 +869,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:18050",
-    figmaSource: "Comma App / Drive / transfer toolbar button (arrow-top-bottom)",
+    figmaSource: "Tilde App / Drive / transfer toolbar button (arrow-top-bottom)",
   },
   {
     exportName: "CloudSimpleUploadIcon",
@@ -877,7 +877,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:19066",
-    figmaSource: "Comma App / Drive / transfer empty state (cloud-simple-upload)",
+    figmaSource: "Tilde App / Drive / transfer empty state (cloud-simple-upload)",
   },
   {
     exportName: "FolderOpenIcon",
@@ -885,7 +885,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "1371:20442",
-    figmaSource: "Comma App / Drive / empty folder state (folder-open)",
+    figmaSource: "Tilde App / Drive / empty folder state (folder-open)",
   },
   {
     exportName: "CircleCheckFilledIcon",
@@ -893,7 +893,7 @@ export const iconRegistry = [
     variant: filled,
     source: "figma",
     figmaNodeId: "1364:13207",
-    figmaSource: "Comma App / Drive / transfer row success (circle-check, filled)",
+    figmaSource: "Tilde App / Drive / transfer row success (circle-check, filled)",
   },
   // Shared app/navigation icons.
   {
@@ -946,7 +946,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "1384:23998",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Left rail / Home (home-roof, house)",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Left rail / Home (home-roof, house)",
   },
   {
     exportName: "ClockIcon",
@@ -955,7 +955,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "1384:24039",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Window bar / Recent tasks (clock, time, timer)",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Window bar / Recent tasks (clock, time, timer)",
   },
   {
     exportName: "GaugeIcon",
@@ -1050,7 +1050,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7638:22320;7538:11883",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / people-circle, user-circle,avatar,profile",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / people-circle, user-circle,avatar,profile",
   },
   {
     exportName: "PaintBrushIcon",
@@ -1059,7 +1059,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7634:19099;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / paint-brush, design, color, appearance",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / paint-brush, design, color, appearance",
   },
   {
     exportName: "AudioIcon",
@@ -1068,7 +1068,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7634:19100;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / audio, music, playlist, musical-note",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / audio, music, playlist, musical-note",
   },
   {
     exportName: "CmdIcon",
@@ -1077,7 +1077,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7638:19369;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / cmd, command, apple, key",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / cmd, command, apple, key",
   },
   {
     exportName: "ApiConnectionIcon",
@@ -1085,7 +1085,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "central",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / api-connection, api, endpoint, model provider",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / api-connection, api, endpoint, model provider",
   },
   {
     exportName: "ConsoleSimpleIcon",
@@ -1093,7 +1093,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "central",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / console-simple, terminal, proxy, subscription",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / console-simple, terminal, proxy, subscription",
   },
   {
     exportName: "CreditCard2Icon",
@@ -1102,7 +1102,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7634:19101;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / credit-card-2, card, payment",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / credit-card-2, card, payment",
   },
   {
     exportName: "DevicesIcon",
@@ -1111,7 +1111,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7638:19129;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / devices, macbook, iphone, phone, connected",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / devices, macbook, iphone, phone, connected",
   },
   {
     exportName: "CallIcon",
@@ -1128,7 +1128,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "1484:17996",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Task properties / macbook, laptop, computer",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Task properties / macbook, laptop, computer",
   },
   {
     exportName: "PhoneDynamicIslandIcon",
@@ -1160,7 +1160,7 @@ export const iconRegistry = [
     centralName: "IconWindowApp",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / Right panel / Mini App running in its own window",
+    figmaSource: "Tilde App / Right panel / Mini App running in its own window",
   },
   {
     exportName: "WindowCursorIcon",
@@ -1169,14 +1169,14 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "299:5791;7638:19132;7538:11870",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / window-cursor, visit page, open app",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / window-cursor, visit page, open app",
   },
   {
     exportName: "BellIcon",
     centralName: "IconBell",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / bell, notifications",
+    figmaSource: "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Settings / bell, notifications",
   },
   {
     exportName: "Filter2Icon",
@@ -1184,7 +1184,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "439:7346",
-    figmaSource: "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Tasks toolbar / filter-2, sort",
+    figmaSource: "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Tasks toolbar / filter-2, sort",
   },
   {
     exportName: "SettingsSliderHorizontalIcon",
@@ -1193,7 +1193,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "439:7347",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Tasks toolbar / settings-slider-hor",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Tasks toolbar / settings-slider-hor",
   },
   {
     exportName: "SettingsSliderThreeIcon",
@@ -1202,28 +1202,28 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "929:13124",
     figmaSource:
-      "Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Comma Center recommendations / settings-slider-three",
+      "Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Tilde Center recommendations / settings-slider-three",
   },
   {
     exportName: "LayoutColumnIcon",
     centralName: "IconLayoutColumn",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / Tasks view picker / layout-column, grid, column",
+    figmaSource: "Tilde App / Tasks view picker / layout-column, grid, column",
   },
   {
     exportName: "BarsThreeIcon",
     centralName: "IconBarsThree2",
     variant: outlined,
     source: "central",
-    figmaSource: "Comma App / Tasks view picker / bars-three-2, menu, list, hamburger",
+    figmaSource: "Tilde App / Tasks view picker / bars-three-2, menu, list, hamburger",
   },
   {
     exportName: "SquareCursorIcon",
     centralName: "IconSquareCursor",
     variant: filled,
     source: "central",
-    figmaSource: "Comma App / Tasks filter / square-cursor, cursor box, arrow",
+    figmaSource: "Tilde App / Tasks filter / square-cursor, cursor box, arrow",
   },
   {
     exportName: "HelpCircleIcon",
@@ -1262,7 +1262,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "figma",
     figmaNodeId: "454:7128",
-    figmaSource: "Comma-App / sidebar browser tab / globus, map, earth, globe",
+    figmaSource: "Tilde-App / sidebar browser tab / globus, map, earth, globe",
   },
   {
     exportName: "SignInKeyIcon",
@@ -1359,7 +1359,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "236:7006;845:12215",
     figmaSource:
-      "Task List Item / content / Backlog; Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Backlog / circle-dashed",
+      "Task List Item / content / Backlog; Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Backlog / circle-dashed",
   },
   {
     exportName: "CircleInfoIcon",
@@ -1371,7 +1371,7 @@ export const iconRegistry = [
     // BubbleAlertIcon in the Needs Review slot (see its entry). Do not "fix"
     // the app back to this glyph from these node ids alone.
     figmaSource:
-      "Task List Item / content / Needs Review; Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Needs Review / circle-info, info circle, tooltip, information",
+      "Task List Item / content / Needs Review; Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Needs Review / circle-info, info circle, tooltip, information",
   },
   {
     exportName: "CircleCheckIcon",
@@ -1380,7 +1380,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "7538:17946;845:12260",
     figmaSource:
-      "Left Sidebar / pinned complete; Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Done / circle-check, check radio, circle, checkbox, check, checkmark, confirm",
+      "Left Sidebar / pinned complete; Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Done / circle-check, check radio, circle, checkbox, check, checkmark, confirm",
   },
   {
     exportName: "CircleXIcon",
@@ -1389,7 +1389,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "7538:17946;845:12274",
     figmaSource:
-      "Left Sidebar / pinned error; Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Cancel / circle-x, close, checkbox, remove",
+      "Left Sidebar / pinned error; Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / Cancel / circle-x, close, checkbox, remove",
   },
   {
     exportName: "LoaderIcon",
@@ -1398,7 +1398,7 @@ export const iconRegistry = [
     source: "figma",
     figmaNodeId: "7538:17946;845:12232",
     figmaSource:
-      "Left Sidebar / pinned loading; Comma App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / In progress / loader, spinner",
+      "Left Sidebar / pinned loading; Tilde App (P0HbtMUd3lTy0FcGn0ojxT) / Status Indicator / In progress / loader, spinner",
   },
   {
     exportName: "DifferenceModifiedIcon",
@@ -1432,7 +1432,7 @@ export const iconRegistry = [
     variant: outlined,
     source: "central",
     figmaSource:
-      "Comma App / Tasks error state / exclamation-triangle, error, warning, alert",
+      "Tilde App / Tasks error state / exclamation-triangle, error, warning, alert",
   },
   {
     exportName: "PlaceholderIcon",
@@ -1556,7 +1556,7 @@ export const iconRegistry = [
     variant: realStroke,
     source: "central",
     figmaSource:
-      "Comma App / Tasks filter / Platform / square-grid-circle, layout, grid, list, category, categories",
+      "Tilde App / Tasks filter / Platform / square-grid-circle, layout, grid, list, category, categories",
   },
   brandMark("apple", "IconApple"),
   brandMark("apple-music", "IconAppleMusic"),

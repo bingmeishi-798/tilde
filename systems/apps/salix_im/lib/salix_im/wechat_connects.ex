@@ -15,7 +15,7 @@ defmodule SalixIM.WeChatConnects do
         "group_id" => group_id,
         "connect_id" => id,
         "provider" => "wechat",
-        "managed_by" => "comma_product",
+        "managed_by" => "tilde_product",
         "owner_user_id" => owner_user_id,
         "status" => "pending",
         "login_status" => "wait",
@@ -41,7 +41,7 @@ defmodule SalixIM.WeChatConnects do
     with {:ok, rec} <- CasRecord.get(Keys.ctl_im_connect(group_id, id)),
          true <-
            rec["tenant_id"] == tenant_id and rec["group_id"] == group_id and
-             rec["provider"] == "wechat" and rec["managed_by"] == "comma_product" and
+             rec["provider"] == "wechat" and rec["managed_by"] == "tilde_product" and
              is_nil(rec["deleted_at"]) do
       {:ok, rec}
     else
@@ -68,7 +68,7 @@ defmodule SalixIM.WeChatConnects do
         with true <-
                rec["deleted_at"] != nil and rec["tenant_id"] == tenant_id and
                  rec["group_id"] == group_id and rec["provider"] == "wechat" and
-                 rec["managed_by"] == "comma_product",
+                 rec["managed_by"] == "tilde_product",
              :ok <- if(retry_release?, do: ProviderIdentity.release(rec), else: :ok) do
           # Pending/prepared attempts never admitted messages. Cancellation
           # discards only this temporary QR state; active connection history stays.

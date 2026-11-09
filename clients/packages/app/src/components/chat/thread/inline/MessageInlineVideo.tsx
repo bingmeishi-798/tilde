@@ -1,6 +1,6 @@
-import { useCall, useTopic } from "@comma/core-client";
-import { useCommaLocale } from "@comma/i18n/react";
-import { ChatPanelVideo } from "@comma/ui/components/chat-panel";
+import { useCall, useTopic } from "@tilde/core-client";
+import { useTildeLocale } from "@tilde/i18n/react";
+import { ChatPanelVideo } from "@tilde/ui/components/chat-panel";
 import {
   useCallback,
   useContext,
@@ -57,7 +57,7 @@ export function MessageInlineVideo({
   source: ConversationFileSource;
   testId: string;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const call = useCall();
   const openMediaMenu = useContext(MediaMenuContext);
   const key = conversationFileSourceKey(source);
@@ -168,14 +168,14 @@ export function MessageInlineVideo({
 
   return (
     <div
-      className="comma-chat-inline-video-frame"
+      className="tilde-chat-inline-video-frame"
       data-testid={testId}
       onErrorCapture={handleMediaError}
     >
       {url ? (
         <ChatPanelVideo
           alt={source.fileName}
-          className="comma-chat-inline-video"
+          className="tilde-chat-inline-video"
           // The stream answers CORS, so a frame can be copied from it.
           {...(streamUrl ? { crossOrigin: "anonymous" as const } : {})}
           poster=""
@@ -206,8 +206,8 @@ export function MessageInlineVideo({
         // Same box as the player's initial 16:9 frame, so the swap moves nothing.
         <div
           aria-hidden
-          className="chat-panel-video comma-chat-inline-video"
-          data-comma-inline-video-placeholder=""
+          className="chat-panel-video tilde-chat-inline-video"
+          data-tilde-inline-video-placeholder=""
         >
           <div className="chat-panel-video-stage" />
         </div>

@@ -1,29 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   DeviceSettings,
   type SettingsCategoryDefinition,
-} from "@comma/ui/components/settings";
-import { Dialog } from "@comma/ui/components/dialog";
-import { InputField } from "@comma/ui/components/input";
-import { uiClock } from "@comma/ui/clock";
+} from "@tilde/ui/components/settings";
+import { Dialog } from "@tilde/ui/components/dialog";
+import { InputField } from "@tilde/ui/components/input";
+import { uiClock } from "@tilde/ui/clock";
 import {
   useCall,
   useTopic,
   type DeviceAccess,
   type ShownDevice,
-} from "@comma/core-client";
-import { useCommaConnectorScope } from "../useCommaConnectorScope";
+} from "@tilde/core-client";
+import { useTildeConnectorScope } from "../useTildeConnectorScope";
 import { useWorkspacePreference } from "../activeWorkspace";
 import { useOptionalChatActionRegistry } from "../chat/ChatProvider";
 import { resolveWorkspaceChat } from "../chat/useWorkspaceChat";
-import { useCommaSettingsOverlay } from "../settingsOverlay";
+import { useTildeSettingsOverlay } from "../settingsOverlay";
 import { useMachineAccounts } from "./useMachineAccounts";
 import { AddComputerCommand } from "./AddComputerCommand";
 import { LinuxComputeCommand } from "./LinuxComputeCommand";
-import { AddCommaDeviceOption, AddDevice } from "./AddDevice";
+import { AddTildeDeviceOption, AddDevice } from "./AddDevice";
 import { prefillDeviceDraft } from "./routerDeviceDraft";
 
 import { useComputeSettingsController } from "../useComputeSettingsController";
@@ -34,12 +34,12 @@ export function useDeviceSettingsCategory(
   /** Settings' own navigation: opens another category (Models & API, to add a workspace account). */
   openCategory?: (categoryId: string) => void
 ): SettingsCategoryDefinition {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const navigate = useNavigate();
   const registry = useOptionalChatActionRegistry();
-  const overlay = useCommaSettingsOverlay();
-  const local = useCommaConnectorScope(enabled);
+  const overlay = useTildeSettingsOverlay();
+  const local = useTildeConnectorScope(enabled);
   const bridge = getNativeBridge();
   const workspaceId = useWorkspacePreference();
   // The core reads the computers (and this one, by its id) while the page shows them, every 15 s.
@@ -88,7 +88,7 @@ export function useDeviceSettingsCategory(
     kind: "rename" | "remove";
     id: string;
     name: string;
-    commaDevice: boolean;
+    tildeDevice: boolean;
   }>();
   const [deviceName, setDeviceName] = useState("");
   const [managementPending, setManagementPending] = useState(false);
@@ -164,7 +164,7 @@ export function useDeviceSettingsCategory(
     access: DeviceAccess
   ) => {
     setAccessError(false);
-    // This computer while Comma does not list it connected: its Connector takes Read or Full from this app.
+    // This computer while Tilde does not list it connected: its Connector takes Read or Full from this app.
     if (isLocal && device?.status !== "connected") {
       if (access === "off") setAccessError(true);
       else await local.setScope(access === "full" ? "" : "local_file_read");
@@ -197,7 +197,7 @@ export function useDeviceSettingsCategory(
           name: deviceName.trim(),
         });
       else
-        await call(management.commaDevice ? "deviceSetup.remove" : "devices.remove", {
+        await call(management.tildeDevice ? "deviceSetup.remove" : "devices.remove", {
           workspace: shownWorkspace,
           device: management.id,
         });
@@ -214,7 +214,7 @@ export function useDeviceSettingsCategory(
       kind,
       id: device.device_id,
       name: device.name,
-      commaDevice: !!device.isCommaDevice,
+      tildeDevice: !!device.isTildeDevice,
     });
     setDeviceName(device.name);
     setManagementError(false);
@@ -222,7 +222,7 @@ export function useDeviceSettingsCategory(
   // The Cloud VM belongs to the workspace: it can be renamed, not deleted here.
   const card = (device: ShownDevice | undefined, isLocal: boolean, isCloud = false) => {
     // The computer's one access value; a server from before says only whether it allows operations, and this
-    // computer, before Comma lists it, has its Connector's scope.
+    // computer, before Tilde lists it, has its Connector's scope.
     const access: DeviceAccess =
       device?.access ??
       (device
@@ -246,9 +246,9 @@ export function useDeviceSettingsCategory(
     })();
     const source = (
       {
-        comma_dev: "Comma Dev",
-        comma_staging: "Comma Staging",
-        comma: "Comma",
+        tilde_dev: "Tilde Dev",
+        tilde_staging: "Tilde Staging",
+        tilde: "Tilde",
         connector: "Connector",
       } as Record<string, string>
     )[device?.system_info?.client_source ?? ""];
@@ -555,7 +555,7 @@ export function useDeviceSettingsCategory(
           )
         : undefined,
       local: isLocal,
-      commaDevice: !!device?.isCommaDevice,
+      tildeDevice: !!device?.isTildeDevice,
       connected,
       ...(connected && tasksBlocker ? { notice: tasksBlocker } : {}),
       loading: connecting,
@@ -713,7 +713,7 @@ export function useDeviceSettingsCategory(
         uiClock.frame(() => {
           document
             .querySelector<HTMLElement>(
-              '.comma-chat-composer-frame [contenteditable="true"]'
+              '.tilde-chat-composer-frame [contenteditable="true"]'
             )
             ?.focus();
         });
@@ -772,7 +772,7 @@ export function useDeviceSettingsCategory(
                 shownWorkspace
                   ? (close) => (
                       <>
-                        <AddCommaDeviceOption
+                        <AddTildeDeviceOption
                           onSetUp={() => {
                             close();
                             setSettingUp(true);
@@ -907,7 +907,7 @@ export function useDeviceSettingsCategory(
             }
             description={
               management.kind === "remove"
-                ? management.commaDevice
+                ? management.tildeDevice
                   ? m.devices_remove_message({ name: management.name })
                   : m.settings_devices_remove_description({ name: management.name })
                 : undefined

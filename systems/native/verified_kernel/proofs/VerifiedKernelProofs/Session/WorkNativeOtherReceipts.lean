@@ -47,8 +47,8 @@ noncomputable def DuplicateCall.witness {framing : CodecFraming} {versions : Ver
     {before : ResidentWorld} {past : List ResidentWorld} (call : DuplicateCall before)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : call.Witness := by
   apply Classical.choice
   obtain ⟨⟨matched, event, fact, alias, origin, backed⟩, _⟩ := resident_duplicate_receipt_confirmation (framing := framing)
@@ -59,8 +59,8 @@ noncomputable def DuplicateCall.receipt {framing : CodecFraming} {versions : Ver
     {before : ResidentWorld} {past : List ResidentWorld} (call : DuplicateCall before)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : TerminalReceipt :=
   ⟨⟨call.captured.key, (call.witness (framing := framing) codec roundtrip prior).fact⟩,
     call.confirmed, call.captured.cursor.pack, .tuple [a "ok", a "duplicate"]⟩
@@ -115,8 +115,8 @@ noncomputable def LogLanding.witness {framing : CodecFraming} {versions : Versio
     {before : ResidentWorld} {past : List ResidentWorld} (call : LogLanding versions before)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : call.Witness := by
   apply Classical.choice
   obtain ⟨_, now, fact, token, origin, backed, returned⟩ := resident_log_confirmation (framing := framing)
@@ -127,8 +127,8 @@ noncomputable def LogLanding.receipt {framing : CodecFraming} {versions : Versio
     {before : ResidentWorld} {past : List ResidentWorld} (call : LogLanding versions before)
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (prior : ResidentReachable versions before past) : TerminalReceipt :=
   let witness := call.witness (framing := framing) codec roundtrip prior
   ⟨⟨call.captured.key, witness.fact⟩, call.episode.confirmed,

@@ -1,9 +1,9 @@
-import type { DevicesValue, ShownDevice } from "@comma/core/contract";
-import { flush } from "@comma/test-utils/fake-clock";
-import { controlIntersections } from "@comma/test-utils/intersection";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { act, fireEvent, render, within } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { DevicesValue, ShownDevice } from "@tilde/core/contract";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { controlIntersections } from "@tilde/test-utils/intersection";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { act, fireEvent, render, within } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { WebSettings } from "../../../test/settingsHarness";
 
@@ -28,7 +28,7 @@ function card(name: string) {
 
 /** The state its agent row shows on the card of `name`. */
 function agentStatus(name: string) {
-  return card(name).querySelector(".comma-device__agent-status");
+  return card(name).querySelector(".tilde-device__agent-status");
 }
 
 /** The one button in `scope` whose text is `label`. */
@@ -42,7 +42,7 @@ function buttonIn(scope: HTMLElement, label: string) {
 
 beforeEach(() => {
   installNativeBridgeMock({ platform: "web" });
-  localStorage.setItem("comma.activeWorkspaceId", workspaceId);
+  localStorage.setItem("tilde.activeWorkspaceId", workspaceId);
 });
 
 afterEach(() => {
@@ -264,10 +264,10 @@ it("names a runtime's sign-in when the station reports no login mode", async () 
   );
   fireEvent.click(details!);
   await flush();
-  const groups = [...document.querySelectorAll(".comma-device-details__group")];
+  const groups = [...document.querySelectorAll(".tilde-device-details__group")];
   const group = (name: string) =>
     groups.find((entry) =>
-      entry.querySelector(".comma-device-details__head")?.textContent?.startsWith(name)
+      entry.querySelector(".tilde-device-details__head")?.textContent?.startsWith(name)
     );
   expect(group("Claude Code")).toHaveTextContent("AuthenticationSigned in");
   expect(group("Codex")).toHaveTextContent("AuthenticationChatGPT");

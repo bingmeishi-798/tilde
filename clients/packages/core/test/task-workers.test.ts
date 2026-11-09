@@ -1,4 +1,4 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { TaskWorkersValue } from "../src/contract.ts";
 import {
@@ -8,7 +8,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const events = "/v1/comma/groups/g/conversations/events";
+const events = "/v1/tilde/groups/g/conversations/events";
 
 const statuses = (
   conversation: string,

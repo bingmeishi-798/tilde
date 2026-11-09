@@ -1,5 +1,5 @@
 import { openMiniAppRunLink } from "./miniAppRunLink";
-import { getNativeBridge } from "@comma/native-bridge";
+import { getNativeBridge } from "@tilde/native-bridge";
 
 export function supportsDynamicUiWidgets(): boolean {
   return getNativeBridge().platform === "electron";

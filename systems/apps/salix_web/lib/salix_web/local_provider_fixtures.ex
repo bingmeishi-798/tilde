@@ -5,7 +5,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     `SalixWeb.LocalComposioMock` (Composio tool executions and Tool Router
     proxy reads) and
-    `SalixWeb.LocalOAuthMock` (the `comma_local_search` remote-MCP tool) both
+    `SalixWeb.LocalOAuthMock` (the `tilde_local_search` remote-MCP tool) both
     project the entities defined here, so the same Slack thread, email, pull
     request, issues, page, event, and document appear consistently whichever
     transport a surface reads through.
@@ -35,36 +35,36 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
 
     @slack_team_id "TCOMMALOCAL"
     @slack_member_id "UCOMMALOCAL"
-    @slack_workspace_url "https://comma-local.slack.com"
+    @slack_workspace_url "https://tilde-local.slack.com"
     @slack_release_channel %{"id" => "C01234567", "name" => "release"}
     @slack_launch_channel %{"id" => "C0LAUNCH89", "name" => "launch"}
 
     @slack_users %{
-      "U_COMMA_DANA" => %{
+      "U_TILDE_DANA" => %{
         name: "dana",
         real_name: "Dana Wu",
         image_72: "https://avatars.slack-edge.com/2026-06-02/8973412650129_dana2c7f_72.png"
       },
-      "U_COMMA_MILO" => %{
+      "U_TILDE_MILO" => %{
         name: "milo",
         real_name: "Milo Chen",
         image_72: "https://avatars.slack-edge.com/2026-06-02/8973412650130_milo9e1b_72.png"
       }
     }
 
-    @github_repo "AFK-surf/Comma"
+    @github_repo "AFK-surf/Tilde"
     @github_pull_number 845
 
     @linear_issues [
       %{
-        identifier: "COMMA-143",
+        identifier: "TILDE-143",
         title: "Fix onboarding crash on first launch",
         state: %{"name" => "In Review", "type" => "started", "color" => "#f2c94c"},
         priority: 2,
         priority_label: "High"
       },
       %{
-        identifier: "COMMA-151",
+        identifier: "TILDE-151",
         title: "Ship the launch checklist",
         state: %{"name" => "In Progress", "type" => "started", "color" => "#5e6ad2"},
         priority: 1,
@@ -75,12 +75,12 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
     @notion_page_id "4b8e7d0d-9f1a-4ed8-9d6b-a8d11080a812"
 
     @calendar_event_id "evt123"
-    @calendar_email "local@comma.test"
+    @calendar_email "local@tilde.test"
     @drive_member_permission_id "05553201938472910001"
     @drive_dana_permission_id "05553201938472910002"
 
     # Shaped like a real Google Docs file id (44 url-safe chars).
-    @drive_document_id "1CommaLocalLaunchBrief_zX9tR4mQ7wA2bN8vC5dE1gH"
+    @drive_document_id "1TildeLocalLaunchBrief_zX9tR4mQ7wA2bN8vC5dE1gH"
 
     # ---- Slack: search.messages ----
 
@@ -93,7 +93,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
         "score" => 0.99,
         "type" => "message",
         "channel" => channel_with_flags(@slack_release_channel),
-        "user" => "U_COMMA_DANA",
+        "user" => "U_TILDE_DANA",
         "username" => "dana",
         "ts" => ts,
         "text" =>
@@ -123,7 +123,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
         "score" => 0.87,
         "type" => "message",
         "channel" => channel_with_flags(@slack_launch_channel),
-        "user" => "U_COMMA_MILO",
+        "user" => "U_TILDE_MILO",
         "username" => "milo",
         "ts" => ts,
         "text" =>
@@ -202,7 +202,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       %{
         "ok" => true,
         "url" => "#{@slack_workspace_url}/",
-        "team" => "Comma Local",
+        "team" => "Tilde Local",
         "user" => "local",
         "team_id" => @slack_team_id,
         "user_id" => @slack_member_id
@@ -298,8 +298,8 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
             "messageId" => "198f2ab4c7d3e011",
             "threadId" => "198f2ab4c7d3e011",
             "subject" => "Launch approval needed",
-            "sender" => "Dana Wu <dana@comma.test>",
-            "to" => "Comma Local User <#{@calendar_email}>",
+            "sender" => "Dana Wu <dana@tilde.test>",
+            "to" => "Tilde Local User <#{@calendar_email}>",
             "labelIds" => ["INBOX", "IMPORTANT", "UNREAD"],
             "messageTimestamp" => iso(hours_ago(3)),
             "messageText" =>
@@ -449,7 +449,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
           |> Map.merge(%{
             "priorityLabel" => issue.priority_label,
             "updatedAt" => iso(hours_ago(3)),
-            "team" => %{"key" => "COMMA"}
+            "team" => %{"key" => "TILDE"}
           })
       }
     end
@@ -459,7 +459,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
         "id" => "local-#{String.downcase(issue.identifier)}",
         "identifier" => issue.identifier,
         "title" => issue.title,
-        "url" => "https://linear.app/comma/issue/#{issue.identifier}",
+        "url" => "https://linear.app/tilde/issue/#{issue.identifier}",
         "priority" => issue.priority,
         "state" => issue.state,
         "assignee" => %{
@@ -487,7 +487,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       notion_page()
       |> Map.merge(%{
         "id" => page_id,
-        "url" => "https://www.notion.so/comma/Q3-plan-#{hex}"
+        "url" => "https://www.notion.so/tilde/Q3-plan-#{hex}"
       })
     end
 
@@ -497,7 +497,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       %{
         "id" => @notion_page_id,
         "object" => "page",
-        "url" => "https://www.notion.so/comma/Q3-plan-#{hex}",
+        "url" => "https://www.notion.so/tilde/Q3-plan-#{hex}",
         "icon" => %{"type" => "emoji", "emoji" => "🗺️"},
         "parent" => %{"type" => "workspace", "workspace" => true},
         "created_time" => iso(days_ago(27)),
@@ -538,11 +538,11 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
         "hangoutLink" => "https://meet.google.com/abc-defg-hij",
         "start" => %{"dateTime" => iso(starts_at)},
         "end" => %{"dateTime" => iso(ends_at)},
-        "organizer" => %{"email" => "dana@comma.local", "displayName" => "Dana Wu"},
+        "organizer" => %{"email" => "dana@tilde.local", "displayName" => "Dana Wu"},
         "attendees" => [
           %{"email" => @calendar_email, "self" => true, "responseStatus" => "accepted"},
-          %{"email" => "a@comma.local"},
-          %{"email" => "b@comma.local"}
+          %{"email" => "a@tilde.local"},
+          %{"email" => "b@tilde.local"}
         ],
         "updated" => iso(SystemsClock.utc_now())
       }
@@ -577,7 +577,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       %{
         "user" => %{
           "kind" => "drive#user",
-          "displayName" => "Comma Local User",
+          "displayName" => "Tilde Local User",
           "emailAddress" => @calendar_email,
           "permissionId" => @drive_member_permission_id,
           "me" => true
@@ -607,7 +607,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       %{
         "comments" => [
           %{
-            "id" => "AAABcommaLocal01",
+            "id" => "AAABtildeLocal01",
             "content" =>
               "+#{@calendar_email} can you confirm the launch date in the rollout section " <>
                 "before Thursday?",
@@ -630,17 +630,17 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
       }
     end
 
-    # ---- comma_local_search (remote-MCP mock) item projections ----
+    # ---- tilde_local_search (remote-MCP mock) item projections ----
 
     @doc """
-    The legacy recommendation-item projection served by the `comma_local_search`
+    The legacy recommendation-item projection served by the `tilde_local_search`
     remote-MCP tool, derived from the same entities as the Composio shapes so
     both transports cite identical links.
     """
     def mcp_recommendation_items("linear") do
       Enum.map(@linear_issues, fn issue ->
         node = linear_issue_node(issue)
-        verb = if issue.identifier == "COMMA-143", do: "Review ", else: "Follow up on "
+        verb = if issue.identifier == "TILDE-143", do: "Review ", else: "Follow up on "
 
         mcp_item(
           "linear-#{String.downcase(issue.identifier)}",
@@ -753,7 +753,7 @@ if Application.compile_env(:salix_web, :local_recommendation_mock_compiled, fals
           "Review recent project updates",
           "Review ",
           "recent project updates",
-          "https://example.com/comma-local/project-updates",
+          "https://example.com/tilde-local/project-updates",
           "Recent project activity is ready for a concise briefing.",
           "Summarize the most relevant recent project updates."
         )

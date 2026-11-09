@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { messages } from "@comma/i18n";
-import * as fixtures from "@comma/chat-contract/dynamic-ui-card-fixtures";
+import { messages } from "@tilde/i18n";
+import * as fixtures from "@tilde/chat-contract/dynamic-ui-card-fixtures";
 import {
   cardCss,
   cardEngine,
   type CardEngine,
   type CardKind,
   type TimerData,
-} from "@comma/chat-contract/dynamic-ui-cards";
-import { dynamicUiDocument } from "@comma/chat-contract/dynamic-ui-runtime";
-import { Button } from "@comma/ui/components/Button";
+} from "@tilde/chat-contract/dynamic-ui-cards";
+import { dynamicUiDocument } from "@tilde/chat-contract/dynamic-ui-runtime";
+import { Button } from "@tilde/ui/components/Button";
 import { cardBrandIcons, cardCopy, cardIconMarkup, cardTokenProbe } from "./cardHost";
 
 /**
- * The `comma.card` runtime templates, rendered by the same engine the sandboxed
- * iframe runs. Storybook's own Comma tokens stand in for the host-resolved ones.
+ * The `tilde.card` runtime templates, rendered by the same engine the sandboxed
+ * iframe runs. Storybook's own Tilde tokens stand in for the host-resolved ones.
  */
 const meta = {
   title: "Chat/Runtime cards",
@@ -280,7 +280,7 @@ const SandboxedCard = ({ kind, data }: { kind: CardKind; data: unknown }) => {
         channel ||
         !view ||
         event.source !== view ||
-        event.data?.type !== "comma-ui:ready"
+        event.data?.type !== "tilde-ui:ready"
       )
         return;
       const port = (channel = new MessageChannel()).port1;
@@ -294,11 +294,11 @@ const SandboxedCard = ({ kind, data }: { kind: CardKind; data: unknown }) => {
       port.start();
       view.postMessage(
         {
-          type: "comma-ui:init",
+          type: "tilde-ui:init",
           payload: {
             version: 1,
             html: '<section id="card"></section>',
-            script: `comma.card("card", ${JSON.stringify(kind)}, comma.data);`,
+            script: `tilde.card("card", ${JSON.stringify(kind)}, tilde.data);`,
             data,
           },
           state: {},
@@ -319,7 +319,7 @@ const SandboxedCard = ({ kind, data }: { kind: CardKind; data: unknown }) => {
     };
     window.addEventListener("message", onReady);
     const hello = () =>
-      frame.current?.contentWindow?.postMessage({ type: "comma-ui:hello" }, "*");
+      frame.current?.contentWindow?.postMessage({ type: "tilde-ui:hello" }, "*");
     const iframe = frame.current;
     iframe?.addEventListener("load", hello);
     hello();

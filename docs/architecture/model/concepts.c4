@@ -1,15 +1,15 @@
 model {
   // 第一层：只使用产品/用户语言。这里的节点不是进程、模块或数据库表。
   product_user = concept '用户' {
-    description '登录产品、获得授权并发起工作的人；Comma 用户与 BFT 用户是各自产品控制面的身份，不是 Salix Agent'
+    description '登录产品、获得授权并发起工作的人；Tilde 用户与 BFT 用户是各自产品控制面的身份，不是 Salix Agent'
   }
 
   product_account_scope = concept '账户与授权范围' {
-    description '决定用户能看见和管理什么：Comma 中由 Workspace 承担；BFT 中由 Organization 与 Membership 承担'
+    description '决定用户能看见和管理什么：Tilde 中由 Workspace 承担；BFT 中由 Organization 与 Membership 承担'
   }
 
   product_agent_scope = concept 'Agent 工作范围' {
-    description '一组协作 Agent、Conversation、能力和运行环境共同工作的范围：Comma Workspace 或 BFT Agent Swarm'
+    description '一组协作 Agent、Conversation、能力和运行环境共同工作的范围：Tilde Workspace 或 BFT Agent Swarm'
   }
 
   product_router = concept 'Router' {
@@ -52,13 +52,13 @@ model {
     description 'Task 或主动工作产生、可被用户查看和继续处理的结果'
   }
 
-  product_recommendation = concept 'Comma Center Recommendation' {
+  product_recommendation = concept 'Tilde Center Recommendation' {
     #projection
     description '成员在当前 Workspace 中看到的结构化 briefing 与至多六张版本化卡片；是产品 projection，不是 Conversation Message'
   }
 
   product_recommendation_action = concept 'Recommendation Action' {
-    description '严格注册的 open_url、open_task_form 或 send_to_comma；两种 prompt action 都只填充 composer 草稿，用户手动发送才进入既有 Assistant Chat path'
+    description '严格注册的 open_url、open_task_form 或 send_to_tilde；两种 prompt action 都只填充 composer 草稿，用户手动发送才进入既有 Assistant Chat path'
   }
 
 
@@ -70,7 +70,7 @@ model {
   }
 
   product_compute_environment = concept 'Compute Environment' {
-    description 'Comma Workspace 或 BFT Agent Swarm 拥有的计算环境；产品只表达 intent、retention 与 readiness，不选择 Provider'
+    description 'Tilde Workspace 或 BFT Agent Swarm 拥有的计算环境；产品只表达 intent、retention 与 readiness，不选择 Provider'
   }
 
   product_compute_workload = concept 'Compute Workload' {
@@ -86,7 +86,7 @@ model {
   }
 
   product_user .maps_to product_account_scope 'Owner / Membership：获得 0..N 个范围的访问权'
-  product_account_scope .owns product_agent_scope '包含 0..N 个 Agent 工作范围；Comma 当前由同一个 Workspace 同时承担两层'
+  product_account_scope .owns product_agent_scope '包含 0..N 个 Agent 工作范围；Tilde 当前由同一个 Workspace 同时承担两层'
   product_agent_scope .owns product_router '一般状态 0..1；chat-ready / active execution scope 恰好 1 个'
   product_agent_scope .owns product_worker '0..N 个 Worker'
   product_agent_scope .owns product_capability '范围内授权与配置'
@@ -106,13 +106,13 @@ model {
   product_conversation .owns product_message '0..N 条有序可见消息'
   product_user .generates product_message '作为具体 sender；sender identity 保存在 Message 上'
   product_task .generates product_result '0..N 个结果'
-  comma_workspace_product .owns product_recommendation '每个 Member×Workspace 恰好 0..1 个 profile/current snapshot'
+  tilde_workspace_product .owns product_recommendation '每个 Member×Workspace 恰好 0..1 个 profile/current snapshot'
   product_recommendation .owns product_recommendation_action '模板注册表约束的有界 action'
-  product_recommendation_action .maps_to comma_chat_product '仅 prompt action：填充用户当前 Comma Assistant Chat 的 composer 草稿'
+  product_recommendation_action .maps_to tilde_chat_product '仅 prompt action：填充用户当前 Tilde Assistant Chat 的 composer 草稿'
 
   // 第二层：同一组抽象在两个产品表面的稳定命名。
-  comma_workspace_product = concept 'Comma Workspace' {
-    description 'Comma 的个人授权范围，同时也是 Agent 工作范围'
+  tilde_workspace_product = concept 'Tilde Workspace' {
+    description 'Tilde 的个人授权范围，同时也是 Agent 工作范围'
   }
 
   bft_organization_product = concept 'BFT Organization' {
@@ -123,18 +123,18 @@ model {
     description 'Organization 下的 Agent 工作范围；代码中的历史名为 Project'
   }
 
-  comma_chat_product = concept 'Comma Assistant Chat' {
+  tilde_chat_product = concept 'Tilde Assistant Chat' {
     description '每个 User × Workspace × 当前 Group generation 的 Chat'
   }
 
-  comma_chat_product .maps_to product_conversation '当前 Chat 对应 kind = user_chat 的 Conversation；mutation 仍走既有 Chat path'
+  tilde_chat_product .maps_to product_conversation '当前 Chat 对应 kind = user_chat 的 Conversation；mutation 仍走既有 Chat path'
 
-  product_account_scope .maps_to comma_workspace_product 'Comma 产品命名'
+  product_account_scope .maps_to tilde_workspace_product 'Tilde 产品命名'
   product_account_scope .maps_to bft_organization_product 'BFT 产品命名'
-  product_agent_scope .maps_to comma_workspace_product 'Comma 中两层合一'
+  product_agent_scope .maps_to tilde_workspace_product 'Tilde 中两层合一'
   product_agent_scope .maps_to bft_swarm_product 'BFT 产品命名'
   bft_organization_product .owns bft_swarm_product '0:N；Organization 可以尚未创建 Agent Swarm'
-  product_chat .maps_to comma_chat_product 'Comma 产品命名'
+  product_chat .maps_to tilde_chat_product 'Tilde 产品命名'
 
   // 第三层：协作事实与执行上下文。Single Session 指这里的 Router runtime session。
   product_participant_target = concept 'Participant（接收目标）' {
@@ -179,7 +179,7 @@ model {
   }
 
   external_im_channel = concept '外部 IM Channel' {
-    description 'Feishu、Slack 等 Provider 持有的用户可见消息表面；不是 Comma/BFT 产品 Conversation'
+    description 'Feishu、Slack 等 Provider 持有的用户可见消息表面；不是 Tilde/BFT 产品 Conversation'
   }
 
   reassignment_previous_router = concept '重新指定前的 Router' {
@@ -246,15 +246,15 @@ model {
 
   // 第四层：产品概念到当前实现锚点。这里才出现模块、记录和字段。
   impl_product_users = code_module '产品 User 记录' {
-    description 'Comma.Accounts.User / BridgeForTeams.Schema.User；两套产品身份都不创建 Salix User'
+    description 'Tilde.Accounts.User / BridgeForTeams.Schema.User；两套产品身份都不创建 Salix User'
     technology 'Ecto schemas'
-    link ../../../systems/apps/comma_core/lib/comma/accounts/user.ex 'Comma User'
+    link ../../../systems/apps/tilde_core/lib/tilde/accounts/user.ex 'Tilde User'
   }
 
-  impl_comma_workspace = code_module 'Comma.Data.Workspace' {
+  impl_tilde_workspace = code_module 'Tilde.Data.Workspace' {
     description '保存 owner、salix_tenant_id、salix_group_id、router/worker agent id 与 group generation'
-    technology 'comma_workspaces + WorkspaceGroupBinding'
-    link ../../../systems/apps/comma_core/lib/comma/data/schemas.ex 'Workspace schema'
+    technology 'tilde_workspaces + WorkspaceGroupBinding'
+    link ../../../systems/apps/tilde_core/lib/tilde/data/schemas.ex 'Workspace schema'
   }
 
   impl_bft_scope = code_module 'BFT Organization / Project' {
@@ -264,9 +264,9 @@ model {
   }
 
   impl_chat_binding = code_module '当前 Chat Binding' {
-    description 'Comma AssistantChats 授权当前 Group 后直接解析 Group 固定 router_conversation_id'
+    description 'Tilde AssistantChats 授权当前 Group 后直接解析 Group 固定 router_conversation_id'
     technology 'Salix Group fixed Conversation'
-    link ../../../systems/apps/comma_core/lib/comma/assistant_chats.ex 'Comma fixed Chat entry'
+    link ../../../systems/apps/tilde_core/lib/tilde/assistant_chats.ex 'Tilde fixed Chat entry'
   }
 
   impl_conversation = code_module 'SalixIM.ConversationActor' {
@@ -365,19 +365,19 @@ model {
     link ../../../clients/apps/electron/src/main/modules/compute-node/index.ts 'Source'
   }
 
-  impl_recommendation_profile = code_module 'Comma.Recommendations + RecommendationProfile/Run' {
+  impl_recommendation_profile = code_module 'Tilde.Recommendations + RecommendationProfile/Run' {
     description 'PostgreSQL 行锁下持有设置、source_revision、requested/published generation、current snapshot 与 active run；source 变化立即隐藏旧 projection，publish/fail 结算 exact run'
-    technology 'Comma Core product SSOT + Ecto + Oban'
-    link ../../../systems/apps/comma_core/lib/comma/recommendations.ex 'Implementation owner'
+    technology 'Tilde Core product SSOT + Ecto + Oban'
+    link ../../../systems/apps/tilde_core/lib/tilde/recommendations.ex 'Implementation owner'
   }
 
-  impl_recommendation_runtime = code_module 'CommaWeb Recommendation Collector / Runtime' {
+  impl_recommendation_runtime = code_module 'TildeWeb Recommendation Collector / Runtime' {
     description '最多 12 个 exact selected Group OAuth bindings 或 Composio accounts、4 路并发、每 source 10 秒且总计 30 秒；只读 facts 先由 server 收集；无工具单次模型请求，产品 owner 结算 exact run'
-    technology 'Comma Web bounded collector + stateless RecommendationRenderer'
-    link ../../../systems/apps/comma_web/lib/comma_web/recommendation_runtime.ex 'Runtime adapter'
+    technology 'Tilde Web bounded collector + stateless RecommendationRenderer'
+    link ../../../systems/apps/tilde_web/lib/tilde_web/recommendation_runtime.ex 'Runtime adapter'
   }
 
-  impl_recommendation_contract = code_module '@comma/recommendation-contract + server validator' {
+  impl_recommendation_contract = code_module '@tilde/recommendation-contract + server validator' {
     description 'text-list@1 / media-list@1 的版本化 schema 与 bounded document/action contract；未知或 malformed generated card 不作为当前模板执行'
     technology 'Zod + Elixir strict validator + resource drift check'
     link ../../../clients/packages/recommendation-contract/src/index.ts 'Client SSOT'
@@ -390,10 +390,10 @@ model {
   }
 
   product_user .maps_to impl_product_users '产品身份落点'
-  comma_workspace_product .maps_to impl_comma_workspace 'Comma scope 落点'
+  tilde_workspace_product .maps_to impl_tilde_workspace 'Tilde scope 落点'
   bft_organization_product .maps_to impl_bft_scope 'Organization record'
   bft_swarm_product .maps_to impl_bft_scope 'Project record'
-  comma_chat_product .maps_to impl_chat_binding '当前 Group 固定 Chat 入口'
+  tilde_chat_product .maps_to impl_chat_binding '当前 Group 固定 Chat 入口'
   product_conversation .maps_to impl_conversation '权威消息事实 owner'
   product_conversation .maps_to impl_conversation_read_model '公开权威 snapshot 读取；无 lazy transcript projection'
   product_task .maps_to impl_task_create '显式 Task 创建入口'
@@ -409,10 +409,10 @@ model {
   worker_delegator_participant_target .maps_to impl_participant 'Worker delegator payload'
   product_router .maps_to impl_router_actor 'Role / session selection'
   product_worker .maps_to impl_worker_actor 'Role / session selection'
-  router_runtime_session .maps_to impl_internal_session 'Comma/BFT 当前产品路径使用 internal Router'
+  router_runtime_session .maps_to impl_internal_session 'Tilde/BFT 当前产品路径使用 internal Router'
   worker_runtime_session .maps_to impl_internal_session 'internal worker'
   worker_runtime_session .maps_to impl_retired_session '已退役 external worker 的只读历史'
-  product_compute_environment .maps_to impl_compute '共享 SSOT；Comma/BFT 只保存 ACL、intent 与 bounded projection'
+  product_compute_environment .maps_to impl_compute '共享 SSOT；Tilde/BFT 只保存 ACL、intent 与 bounded projection'
   product_compute_workload .maps_to impl_compute 'stable workload/generation'
   product_compute_workload .maps_to impl_compute_provider '按 policy/capability 放置，不由普通成员选择 provider'
   product_service_route .maps_to impl_service_route 'provider-neutral authority'
@@ -423,11 +423,11 @@ model {
   product_recommendation .maps_to impl_recommendation_media 'Electron-only progressive image enhancement；失败不改变 snapshot'
   product_recommendation_action .maps_to impl_recommendation_contract 'action kind 与字段由 schema 限定'
 
-  extend comma_platform {
+  extend tilde_platform {
     product_authority = component '产品事实与执行事实' {
       description '在产品概念明确之后，再区分每类事实由哪个控制面持有'
 
-      comma_fact = concept 'Comma 产品事实' {
+      tilde_fact = concept 'Tilde 产品事实' {
         description 'User、Auth Session、Workspace、授权、当前 Chat public binding 与 Inbox projection'
       }
 
@@ -448,7 +448,7 @@ model {
         description '产品事实事务提交后，以有界、可重试、幂等方式收敛执行 control plane'
       }
 
-      comma_fact .maps_to salix_fact 'Comma.Salix anti-corruption seam；Workspace → Tenant + Group'
+      tilde_fact .maps_to salix_fact 'Tilde.Salix anti-corruption seam；Workspace → Tenant + Group'
       bft_fact .generates reconcile_outbox '同一个 Postgres 事务'
       reconcile_outbox .projects salix_fact 'At-least-once / 幂等收敛'
       product_projection .projects salix_fact '冲突或不新鲜时重读 Salix 权威事实'

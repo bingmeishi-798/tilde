@@ -27,7 +27,7 @@ defmodule SalixIM.TriageProductObligationTest do
 
     authorization =
       put_in(authorization, [Access.key(:fence), "terminal", "evaluator"], %{
-        "schema" => "comma.triage-worker-assignment.v1"
+        "schema" => "tilde.triage-worker-assignment.v1"
       })
 
     assert {:ok, ordinary} =
@@ -48,7 +48,7 @@ defmodule SalixIM.TriageProductObligationTest do
     assert ProductObligation.valid?(primary)
     assert primary["communication"]["kind"] == "silence"
     assert primary["communication"]["source_refs"] == ["slack://T1/C1/100/101"]
-    assert hd(primary["delegations"])["worker_ref"] == "comma-agent://worker-1"
+    assert hd(primary["delegations"])["worker_ref"] == "tilde-agent://worker-1"
     assert primary["context_candidates"] != []
     assert authorization.fence["terminal"]["decision"]["communication"]["kind"] == "reply"
   end
@@ -130,7 +130,7 @@ defmodule SalixIM.TriageProductObligationTest do
       authorization()
       |> put_in(
         [Access.key(:fence), "terminal", "decision", "schema"],
-        "comma.triage-product-decision.v2"
+        "tilde.triage-product-decision.v2"
       )
       |> put_in(
         [Access.key(:fence), "terminal", "decision", "companion_reaction"],
@@ -177,10 +177,10 @@ defmodule SalixIM.TriageProductObligationTest do
       [Access.key(:fence), "terminal", "decision", "delegations", Access.at(0), "worker_ref"],
       "source://run/s003"
     )
-    |> put_in([Access.key(:alias_map), "sources", "comma-agent://worker-1"], "source://run/s003")
+    |> put_in([Access.key(:alias_map), "sources", "tilde-agent://worker-1"], "source://run/s003")
     |> put_in([Access.key(:raw_bundle), "product_context"], %{
       "facts" => [
-        %{"kind" => "available_investigation_worker", "source_ref" => "comma-agent://worker-1"}
+        %{"kind" => "available_investigation_worker", "source_ref" => "tilde-agent://worker-1"}
       ]
     })
   end
@@ -190,7 +190,7 @@ defmodule SalixIM.TriageProductObligationTest do
     source2 = "memory://P1/fact-1"
 
     decision = %{
-      "schema" => "comma.triage-product-decision.v1",
+      "schema" => "tilde.triage-product-decision.v1",
       "communication" => %{
         "kind" => "reply",
         "text" => "I found the answer.",

@@ -5,7 +5,7 @@
 // the new integration; a key change reads the keys again. A new key's plaintext is answered to the caller only.
 //
 // Bounds: one read per page shown, two requests (numbers, keys); each change is one request (keys: then one read).
-import { CoreError, Priority, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Topic, type Value } from "@tilde/core-kernel";
 import { DateTime, Effect, Option } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
@@ -14,7 +14,7 @@ import {
   voiceKeyCreatedSchema,
   voiceKeySchema,
   voiceVerificationSchema,
-} from "./comma/schemas.ts";
+} from "./tilde/schemas.ts";
 import type {
   VoiceChoice,
   VoiceIntegration,
@@ -24,8 +24,8 @@ import type {
 import { type Ctx, Live } from "./ctx.ts";
 import type { Workspaces } from "./workspaces.ts";
 
-const keysPath = (ws: string) => route`/v1/comma/workspaces/${ws}/voice-api-keys`;
-const linePath = (ws: string) => route`/v1/comma/workspaces/${ws}/integrations/voice`;
+const keysPath = (ws: string) => route`/v1/tilde/workspaces/${ws}/voice-api-keys`;
+const linePath = (ws: string) => route`/v1/tilde/workspaces/${ws}/integrations/voice`;
 
 const params = {
   string(raw: unknown, name: string, max = 256): string {

@@ -36,7 +36,7 @@ for (const count of [100, 5000]) {
     const history = page.getByTestId("session-history-page");
     await expect(history.locator("article")).toHaveCount(count + 1);
     const viewport = history
-      .locator('.comma-session-scroll [data-slot="scroll-area-viewport"]')
+      .locator('.tilde-session-scroll [data-slot="scroll-area-viewport"]')
       .first();
     await expect
       .poll(() =>
@@ -48,7 +48,7 @@ for (const count of [100, 5000]) {
       )
       .toEqual({ bounded: true, overflowing: true, tail: true });
     const live = history.locator('[data-record-id="tool:live"]');
-    const duration = live.locator(".comma-session-duration");
+    const duration = live.locator(".tilde-session-duration");
     await expect(duration).toBeVisible();
     const started = await duration.textContent();
     await expect.poll(() => duration.textContent()).not.toBe(started);
@@ -111,7 +111,7 @@ for (const count of [100, 5000]) {
       for (const index of [0, Math.floor(rowCount / 2), rowCount - 1]) {
         document
           .querySelector<HTMLElement>(
-            `.comma-session-overview-span[data-record-target="tool:tool-${index}"]`
+            `.tilde-session-overview-span[data-record-target="tool:tool-${index}"]`
           )!
           .click();
         await new Promise<void>((done) =>
@@ -130,7 +130,7 @@ for (const count of [100, 5000]) {
           '[data-testid="session-timeline-track"]'
         )!;
         const bars = [
-          ...track.querySelectorAll<HTMLElement>(".comma-session-overview-span"),
+          ...track.querySelectorAll<HTMLElement>(".tilde-session-overview-span"),
         ];
         const samples = [bars[1]!, bars[Math.floor(bars.length / 2)]!, bars.at(-2)!];
         const initial = samples.map((bar) => bar.offsetLeft);
@@ -182,7 +182,7 @@ for (const count of [100, 5000]) {
     expect(await duration.textContent()).toBe(completed);
     if (count === 100) {
       const bar = history.locator(
-        '.comma-session-overview-span[data-record-target="tool:live"]'
+        '.tilde-session-overview-span[data-record-target="tool:live"]'
       );
       const timeline = history.getByTestId("session-timeline-track");
       for (const width of [720, 1280]) {
@@ -236,12 +236,12 @@ for (const count of [100, 5000]) {
     if (count === 100) {
       await page.evaluate(() => window.sessionHistoryStress.startModel());
       await expect(
-        history.locator('[data-record-id="live-model"] .comma-session-duration')
+        history.locator('[data-record-id="live-model"] .tilde-session-duration')
       ).toBeVisible();
       // A model proposing a tool does not measure the tool execution itself.
       const proposed = history.locator('[data-record-id="tool:pending-tool"]');
       await expect(proposed).toHaveCount(1);
-      await expect(proposed.locator(".comma-session-duration")).toHaveCount(0);
+      await expect(proposed.locator(".tilde-session-duration")).toHaveCount(0);
       expect(closedDuration).not.toBe("1s");
       expect(hiddenDuration).toBe(closedDuration);
     }
@@ -271,7 +271,7 @@ test("Zoomed history keeps lane alignment when offscreen live work overlaps a fu
   await page.mouse.up();
   await history.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect(track.locator('[data-lane="1"]')).toHaveCount(0);
-  const tool = track.locator('.comma-session-overview-span[data-lane="2"]').first();
+  const tool = track.locator('.tilde-session-overview-span[data-lane="2"]').first();
   await expect(tool).toBeVisible();
   const initialTop = await tool.evaluate(
     (element) => (element as HTMLElement).offsetTop

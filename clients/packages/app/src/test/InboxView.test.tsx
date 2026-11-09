@@ -8,20 +8,20 @@ import {
   useParams,
 } from "@tanstack/react-router";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { initializeCommaI18n, type CommaLocale } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
-import { act, fireEvent, render, screen, within } from "@comma/test-utils/render";
+import { initializeTildeI18n, type TildeLocale } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
+import { act, fireEvent, render, screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProductInboxItem, ProductInboxListResult } from "@comma/core-client";
-import { Toaster, toast } from "@comma/ui/components/toast";
+import type { ProductInboxItem, ProductInboxListResult } from "@tilde/core-client";
+import { Toaster, toast } from "@tilde/ui/components/toast";
 import { InboxView } from "../components/inbox/InboxView";
 import { InboxFiltersProvider } from "../components/inbox/filters/InboxFiltersState";
 import { TaskSequenceNavigator } from "../components/tasks/TaskSequenceNavigator";
 import { TaskSequenceSourceProvider } from "../components/tasks/taskSequence";
-import type { MarkKind } from "@comma/core/contract";
-import { flush } from "@comma/test-utils/fake-clock";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import type { MarkKind } from "@tilde/core/contract";
+import { flush } from "@tilde/test-utils/fake-clock";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 
 const item = (over: Partial<ProductInboxItem> = {}): ProductInboxItem => ({
   id: "w1:c1",
@@ -92,7 +92,7 @@ describe("InboxView", () => {
   });
   afterEach(() => {
     toast.dismissAll();
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     window.localStorage.clear();
   });
 
@@ -159,7 +159,7 @@ describe("InboxView", () => {
     expect(screen.getByTestId("inbox-banner")).toHaveTextContent("Sync failed");
   });
 
-  it("formats Comma epoch-second timestamps as current relative time", async () => {
+  it("formats Tilde epoch-second timestamps as current relative time", async () => {
     const oneMinuteAgoInSeconds = Math.floor((Date.now() - 70_000) / 1000);
 
     renderInbox({
@@ -200,7 +200,7 @@ describe("InboxView", () => {
     const banner = screen.getByTestId("inbox-banner");
     expect(banner).toHaveTextContent("Showing local cache");
     expect(banner).toHaveTextContent(
-      "Comma could not reach the ProductInbox authority."
+      "Tilde could not reach the ProductInbox authority."
     );
     expect(screen.getByTestId("inbox-list")).toBeInTheDocument();
   });
@@ -398,7 +398,7 @@ describe("InboxView", () => {
         items: [
           item({ origin: "slack", title: "Slack chat" }),
           item({ id: "w1:feishu", origin: "feishu", title: "Feishu chat" }),
-          item({ id: "w1:comma", origin: "comma", title: "Comma chat" }),
+          item({ id: "w1:tilde", origin: "tilde", title: "Tilde chat" }),
           item({ id: "w1:legacy", title: "Legacy chat" }),
           item({ id: "w1:future", origin: "future-provider", title: "Future chat" }),
         ],
@@ -426,14 +426,14 @@ describe("InboxView", () => {
 
     await user.type(screen.getByRole("textbox", { name: "筛选…" }), "飞书");
     await flush();
-    expect(screen.queryByRole("menuitemcheckbox", { name: /Comma/ })).toBeNull();
+    expect(screen.queryByRole("menuitemcheckbox", { name: /Tilde/ })).toBeNull();
     await click(screen.getByRole("menuitemcheckbox", { name: /飞书/ }));
     expect(screen.getAllByTestId("inbox-item")).toHaveLength(1);
-    expect(screen.getByText("Comma chat")).toBeInTheDocument();
+    expect(screen.getByText("Tilde chat")).toBeInTheDocument();
 
     await user.clear(screen.getByRole("textbox", { name: "筛选…" }));
     await flush();
-    expect(screen.getByRole("menuitemcheckbox", { name: /Comma/ })).toHaveAttribute(
+    expect(screen.getByRole("menuitemcheckbox", { name: /Tilde/ })).toHaveAttribute(
       "aria-checked",
       "true"
     );
@@ -459,7 +459,7 @@ describe("InboxView", () => {
       source: "live-sync",
       items: [
         item({ origin: "slack", title: "Slack chat" }),
-        item({ id: "w1:comma", origin: "comma", title: "Comma chat" }),
+        item({ id: "w1:tilde", origin: "tilde", title: "Tilde chat" }),
         item({
           id: "w1:done",
           kind: "agent_task",
@@ -489,7 +489,7 @@ describe("InboxView", () => {
     expect(screen.getByRole("menuitemcheckbox", { name: /Slack/ })).toHaveTextContent(
       "3 notifications"
     );
-    await click(screen.getByRole("menuitemcheckbox", { name: /Comma/ }));
+    await click(screen.getByRole("menuitemcheckbox", { name: /Tilde/ }));
     expect(screen.getAllByTestId("inbox-item")).toHaveLength(2);
     expect(screen.getByText("Slack chat")).toBeInTheDocument();
     expect(screen.getByText("Slack running")).toBeInTheDocument();
@@ -518,11 +518,11 @@ describe("InboxView", () => {
           title: "Archived Slack chat",
         }),
         item({
-          id: "w1:comma",
+          id: "w1:tilde",
           kind: "agent_task",
-          origin: "comma",
+          origin: "tilde",
           status: "needs_review",
-          title: "Unread Comma task",
+          title: "Unread Tilde task",
         }),
         item({ id: "w1:telegram", origin: "telegram", title: "Telegram chat" }),
       ],
@@ -543,7 +543,7 @@ describe("InboxView", () => {
       { kind: "inboxDeleted", entries: [["w1:c1", 1_000]] },
     ]);
     expect(screen.getAllByTestId("inbox-item")).toHaveLength(1);
-    expect(screen.getByText("Unread Comma task")).toBeInTheDocument();
+    expect(screen.getByText("Unread Tilde task")).toBeInTheDocument();
 
     await click(screen.getByTestId("inbox-filter-trigger"));
     await click(screen.getByRole("menuitem", { name: "Platform" }));
@@ -1009,7 +1009,7 @@ async function closeInboxFilterMenu() {
 function renderInbox(
   result: ProductInboxListResult | null,
   props: Partial<ComponentProps<typeof InboxView>> = {},
-  locale?: CommaLocale,
+  locale?: TildeLocale,
   { toasts = false, Inbox }: { toasts?: boolean; Inbox?: () => ReactNode } = {}
 ) {
   const rootRoute = createRootRoute({
@@ -1041,7 +1041,7 @@ function renderInbox(
     ...render(
       core.wrap(
         locale ? (
-          <CommaI18nProvider locale={locale}>{content}</CommaI18nProvider>
+          <TildeI18nProvider locale={locale}>{content}</TildeI18nProvider>
         ) : (
           content
         )

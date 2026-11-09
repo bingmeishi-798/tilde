@@ -136,9 +136,9 @@ type Host = {
 
 let host: Host | undefined;
 /** The global clients/vite/ui-runtime-imports.ts rewrites `import()` to call. */
-const importHook = "__commaUiImport";
+const importHook = "__tildeUiImport";
 const this_test = () =>
-  (globalThis as { commaTestTitle?: string }).commaTestTitle ?? "";
+  (globalThis as { tildeTestTitle?: string }).tildeTestTitle ?? "";
 const debugRuntime = Boolean(
   (import.meta as { env?: Record<string, string> }).env?.VITE_UI_RUNTIME_DEBUG
 );

@@ -1070,7 +1070,7 @@ defmodule SalixLlm.ProviderTest do
       api_key: "oai-key",
       model: "gpt-5.2",
       metering_disabled: true,
-      billing_context: %{"surface" => "comma"}
+      billing_context: %{"surface" => "tilde"}
     ]
 
     {rec, on_delta} = recorder()
@@ -1089,7 +1089,7 @@ defmodule SalixLlm.ProviderTest do
     scrape = TelemetryMetricsPrometheus.Core.scrape(reporter)
 
     assert metric_line(scrape, "salix_llm_ttft_seconds_count", %{
-             "surface" => "comma",
+             "surface" => "tilde",
              "provider" => "openai",
              "model_key" => "gpt-5.2",
              "outcome" => "ok"
@@ -1102,7 +1102,7 @@ defmodule SalixLlm.ProviderTest do
           {"cache_write", 2}
         ] do
       assert metric_line(scrape, "salix_llm_tokens_total", %{
-               "surface" => "comma",
+               "surface" => "tilde",
                "provider" => "openai",
                "model_key" => "gpt-5.2",
                "kind" => kind
@@ -1146,7 +1146,7 @@ defmodule SalixLlm.ProviderTest do
       model: "claude-opus-4-8",
       thinking: %{"type" => "adaptive"},
       metering_disabled: true,
-      billing_context: %{"surface" => "comma"}
+      billing_context: %{"surface" => "tilde"}
     ]
 
     {_rec, on_delta} = recorder()
@@ -1172,7 +1172,7 @@ defmodule SalixLlm.ProviderTest do
     scrape = TelemetryMetricsPrometheus.Core.scrape(reporter)
 
     assert metric_line(scrape, "salix_llm_input_transformations_total", %{
-             "surface" => "comma",
+             "surface" => "tilde",
              "provider" => "anthropic",
              "kind" => "thinking_dropped",
              "reason" => "prefix_binding_mismatch"

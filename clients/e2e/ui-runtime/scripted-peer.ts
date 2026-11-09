@@ -5,7 +5,7 @@
 // rules as in the run that made the record: in the same round, at the same
 // world time.
 
-import type { Realm, SentMessage } from "@comma/test-utils/world/world";
+import type { Realm, SentMessage } from "@tilde/test-utils/world/world";
 
 /**
  * One message between a page and its worker, as the page saw it; a step of
@@ -124,7 +124,7 @@ export function absentRealm(realm: Realm, due: (at: number) => void): Realm {
 
 const unmarked = () =>
   new Error(
-    "The record does not say where the page rested: make it again (COMMA_WORLD_RECORDS=record)."
+    "The record does not say where the page rested: make it again (TILDE_WORLD_RECORDS=record)."
   );
 const shown = (data: unknown) => (JSON.stringify(data) ?? String(data)).slice(0, 160);
 const described = (entry: Exchanged) =>

@@ -1,4 +1,4 @@
-import type { ChatTaskRun } from "@comma/chat-contract";
+import type { ChatTaskRun } from "@tilde/chat-contract";
 import type {
   CodingChanges,
   CodingHistory,
@@ -6,10 +6,10 @@ import type {
   CodingHistoryItem,
   CodingStep,
   CodingUsage,
-} from "@comma/core/contract";
-import { useCall, useTopic } from "@comma/core-client";
-import { formatNumber } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
+} from "@tilde/core/contract";
+import { useCall, useTopic } from "@tilde/core-client";
+import { formatNumber } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
 import {
   ArrowUpRightIcon,
   BranchIcon,
@@ -29,9 +29,9 @@ import {
   MoreHorizontalIcon,
   PullRequestClosedIcon,
   PullRequestIcon,
-} from "@comma/ui/components/icons";
-import { HOVER_PANEL_ITEM, HoverPanel } from "@comma/ui/components/hover-card";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
+} from "@tilde/ui/components/icons";
+import { HOVER_PANEL_ITEM, HoverPanel } from "@tilde/ui/components/hover-card";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
 import {
   Menu,
   MenuItem,
@@ -41,9 +41,9 @@ import {
   getMenuPointerOffsets,
   menuClasses,
   type MenuPointerOffsets,
-} from "@comma/ui/components/menu";
-import { toast } from "@comma/ui/components/toast";
-import { Tooltip } from "@comma/ui/components/tooltip";
+} from "@tilde/ui/components/menu";
+import { toast } from "@tilde/ui/components/toast";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import { Button as AriaButton } from "react-aria-components";
 import {
   useCallback,
@@ -69,7 +69,7 @@ import {
 } from "./CodingPullRequestDialogs";
 
 /** The message catalog as the hook hands it out; the catalog exports no type of its own. */
-type CommaMessages = ReturnType<typeof useCommaMessages>;
+type TildeMessages = ReturnType<typeof useTildeMessages>;
 
 /**
  * A coding Task in the Task details panel: a Task that runs on a cloud sandbox of its own with a GitHub repository
@@ -126,18 +126,18 @@ export function DiffBlock({ diff, wrap = false }: { diff: string; wrap?: boolean
   const numbered = rows.some((row) => row.number !== null);
   return (
     <div
-      className="comma-diff"
+      className="tilde-diff"
       data-numbered={numbered ? "true" : undefined}
       data-wrap={wrap ? "true" : "false"}
     >
       {rows.map((row, index) => (
-        <div className="comma-diff-line" data-kind={row.kind} key={index}>
+        <div className="tilde-diff-line" data-kind={row.kind} key={index}>
           {numbered ? (
-            <span aria-hidden className="comma-diff-gutter">
+            <span aria-hidden className="tilde-diff-gutter">
               {row.number ?? ""}
             </span>
           ) : null}
-          <span className="comma-diff-code">{row.text === "" ? " " : row.text}</span>
+          <span className="tilde-diff-code">{row.text === "" ? " " : row.text}</span>
         </div>
       ))}
     </div>
@@ -188,7 +188,7 @@ const sandboxState = (place: SandboxPlace) =>
   SANDBOX_STATES.find((known) => known === place.state);
 
 /** What to do while the sandbox is not running; nothing while it is. */
-function sandboxHint(messages: CommaMessages, place: SandboxPlace): string | null {
+function sandboxHint(messages: TildeMessages, place: SandboxPlace): string | null {
   switch (sandboxState(place)) {
     case "starting":
       return messages.coding_hint_starting();
@@ -246,7 +246,7 @@ export function useTurnEnds(working: boolean | undefined): number {
 
 /** The Environment row of a coding Task's place: its sandbox, and where it stands at the row's end. */
 export function CodingSandboxRow({ place }: { place: SandboxPlace }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const state = sandboxState(place);
   const label =
     state === "starting"
@@ -261,22 +261,22 @@ export function CodingSandboxRow({ place }: { place: SandboxPlace }) {
               ? messages.coding_state_ended()
               : place.state;
   return (
-    <div className="comma-task-panel-row" data-testid="task-panel-run-place">
-      <span className="comma-task-panel-pill min-w-0">
+    <div className="tilde-task-panel-row" data-testid="task-panel-run-place">
+      <span className="tilde-task-panel-pill min-w-0">
         <CloudIcon className="size-5 shrink-0 text-quaternary" />
         <span className="truncate">{messages.coding_session_place()}</span>
       </span>
       {/* Running is the normal state and says nothing; any other trails the row. */}
       {state === "ready" ? null : (
         <output
-          className="comma-task-coding-state"
+          className="tilde-task-coding-state"
           data-state={state ?? "unknown"}
           data-testid="task-panel-sandbox-state"
         >
           {state === "starting" ? (
             <LoaderIcon aria-hidden />
           ) : (
-            <span aria-hidden className="comma-task-coding-dot" />
+            <span aria-hidden className="tilde-task-coding-dot" />
           )}
           {label}
         </output>
@@ -322,7 +322,7 @@ function RowMenu({
     <MenuTrigger>
       <AriaButton
         aria-label={label}
-        className="comma-task-panel-pill min-w-0"
+        className="tilde-task-panel-pill min-w-0"
         data-interactive="true"
       >
         {children}
@@ -342,7 +342,7 @@ function RowMenu({
             </Menu>
             <MenuSeparator />
             <p
-              className="comma-task-coding-menu-note"
+              className="tilde-task-coding-menu-note"
               data-testid="task-panel-coding-menu-note"
               id={noteId}
             >
@@ -375,7 +375,7 @@ export function CodingSandboxRows({
   onOpenTerminal?: ((url: string) => void) | undefined;
   place: SandboxPlace;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   // A Task without a repository has no repository or branch rows: its sandbox alone.
   const repo = place.repo ? `${place.repo.owner}/${place.repo.name}` : null;
@@ -385,7 +385,7 @@ export function CodingSandboxRows({
   const branchNote = branch && sandboxState(place) === "ended" ? hint : null;
   const [opening, setOpening] = useState(false);
   const repoUrl = `https://github.com/${repo ?? ""}`;
-  // The terminal's address is the sandbox's own on L4ES, where the member signs in with Comma: a tab can come back
+  // The terminal's address is the sandbox's own on L4ES, where the member signs in with Tilde: a tab can come back
   // to it. It is asked for at the press, since it answers only while the sandbox runs.
   const openTerminal = () => {
     if (!coding) return;
@@ -409,7 +409,7 @@ export function CodingSandboxRows({
   return (
     <>
       {repo ? (
-        <div className="comma-task-panel-row" data-testid="task-panel-coding-repo">
+        <div className="tilde-task-panel-row" data-testid="task-panel-coding-repo">
           <RowMenu
             items={[
               { id: "github", label: messages.coding_repo_open() },
@@ -431,7 +431,7 @@ export function CodingSandboxRows({
         </div>
       ) : null}
       {branch ? (
-        <div className="comma-task-panel-row" data-testid="task-panel-coding-branch">
+        <div className="tilde-task-panel-row" data-testid="task-panel-coding-branch">
           <RowMenu
             items={[
               { id: "copy", label: messages.coding_copy_branch() },
@@ -448,16 +448,16 @@ export function CodingSandboxRows({
             <span className="truncate">{branch}</span>
           </RowMenu>
           {place.repo?.baseRef ? (
-            <span className="comma-task-coding-trailing">
+            <span className="tilde-task-coding-trailing">
               {messages.coding_branch_base({ branch: place.repo.baseRef })}
             </span>
           ) : null}
         </div>
       ) : null}
       {coding && place.state === "ready" ? (
-        <div className="comma-task-panel-row" data-testid="task-panel-coding-terminal">
+        <div className="tilde-task-panel-row" data-testid="task-panel-coding-terminal">
           <button
-            className="comma-task-panel-pill min-w-0"
+            className="tilde-task-panel-pill min-w-0"
             data-interactive="true"
             disabled={opening}
             onClick={openTerminal}
@@ -468,10 +468,10 @@ export function CodingSandboxRows({
             {onOpenTerminal ? (
               <ChevronRightSmallIcon
                 aria-hidden
-                className="comma-task-coding-affordance"
+                className="tilde-task-coding-affordance"
               />
             ) : (
-              <ArrowUpRightIcon aria-hidden className="comma-task-coding-affordance" />
+              <ArrowUpRightIcon aria-hidden className="tilde-task-coding-affordance" />
             )}
           </button>
         </div>
@@ -480,8 +480,8 @@ export function CodingSandboxRows({
         <p
           className={
             place.state === "failed"
-              ? "comma-task-panel-feedback"
-              : "comma-task-panel-muted"
+              ? "tilde-task-panel-feedback"
+              : "tilde-task-panel-muted"
           }
           data-testid="task-panel-sandbox-hint"
         >
@@ -494,7 +494,7 @@ export function CodingSandboxRows({
 
 /** A changed file's status, where it is not simply modified. */
 export function codingFileStatus(
-  messages: CommaMessages,
+  messages: TildeMessages,
   status: string
 ): string | null {
   return status === "added"
@@ -512,9 +512,9 @@ export function CodingFileName({ path }: { path: string }) {
   const name = slash === -1 ? path : path.slice(slash + 1);
   const dir = slash === -1 ? null : path.slice(0, slash);
   return (
-    <span className="comma-task-coding-file" title={path}>
-      <span className="comma-task-coding-file-name">{name}</span>
-      {dir ? <span className="comma-task-coding-file-dir">{dir}</span> : null}
+    <span className="tilde-task-coding-file" title={path}>
+      <span className="tilde-task-coding-file-name">{name}</span>
+      {dir ? <span className="tilde-task-coding-file-dir">{dir}</span> : null}
     </span>
   );
 }
@@ -527,11 +527,11 @@ export function CodingLineCounts({
   additions: number;
   deletions: number;
 }) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   return (
-    <span className="comma-task-coding-counts">
-      <span className="comma-task-coding-add">+{formatNumber(additions, locale)}</span>
-      <span className="comma-task-coding-del">−{formatNumber(deletions, locale)}</span>
+    <span className="tilde-task-coding-counts">
+      <span className="tilde-task-coding-add">+{formatNumber(additions, locale)}</span>
+      <span className="tilde-task-coding-del">−{formatNumber(deletions, locale)}</span>
     </span>
   );
 }
@@ -548,7 +548,7 @@ export function proposable(pr: CodingPullRequest | null): boolean {
  * `merge`. The core learns what each answers for every surface; failures say GitHub's words in a toast.
  */
 export function usePullRequest(coding: CodingPanelTarget) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const { taskId, workspaceId } = coding;
   const { value } = useTopic({
@@ -636,7 +636,7 @@ export function usePullRequestWatch(coding: CodingPanelTarget, shown: boolean) {
  * own, `handle` takes their keys (false for a key not theirs), and `dialogs` render while one is open.
  */
 export function usePullRequestActions(pull: ReturnType<typeof usePullRequest>) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [editing, setEditing] = useState(false);
   // The pull request as the merge dialog opened on it: what the member confirms is what merges.
   const [merging, setMerging] = useState<CodingPullRequest | null>(null);
@@ -767,7 +767,7 @@ function conflicting(pr: CodingPullRequest) {
 }
 
 /** Where a pull request stands, in a word: conflicts count before its state. */
-function pullRequestStanding(messages: CommaMessages, pr: CodingPullRequest) {
+function pullRequestStanding(messages: TildeMessages, pr: CodingPullRequest) {
   if (conflicting(pr)) return messages.coding_pr_conflicting();
   if (pr.state === "merged") return messages.coding_pr_state_merged();
   if (pr.state === "closed") return messages.coding_pr_state_closed();
@@ -776,14 +776,14 @@ function pullRequestStanding(messages: CommaMessages, pr: CodingPullRequest) {
 }
 
 /** A pull request by its number, or the plain word before the number is known. */
-function pullRequestName(messages: CommaMessages, pr: CodingPullRequest) {
+function pullRequestName(messages: TildeMessages, pr: CodingPullRequest) {
   return pr.number === null
     ? messages.coding_pr()
     : messages.coding_pr_link({ number: String(pr.number) });
 }
 
 /** A pull request's checks in words, or null where none are known. */
-function checksText(messages: CommaMessages, pr: CodingPullRequest) {
+function checksText(messages: TildeMessages, pr: CodingPullRequest) {
   if (!pr.checks) return null;
   const { failed, passed, total } = pr.checks;
   return failed > 0
@@ -807,7 +807,7 @@ export function PullRequestGlyph({ pr }: { pr: CodingPullRequest }) {
   return (
     <span
       aria-hidden
-      className="comma-task-coding-pr-glyph"
+      className="tilde-task-coding-pr-glyph"
       data-conflicting={clash ? "true" : undefined}
       data-state={pr.state}
     >
@@ -829,14 +829,14 @@ export function PullRequestGlyph({ pr }: { pr: CodingPullRequest }) {
  * checks passed follow where known.
  */
 export function PullRequestLink({ pr }: { pr: CodingPullRequest }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const standing = pullRequestStanding(messages, pr);
   const name = pullRequestName(messages, pr);
   const checks = checksText(messages, pr);
   return (
     <button
       aria-label={[name, standing, checks].filter(Boolean).join(" · ")}
-      className="comma-task-coding-pr-link"
+      className="tilde-task-coding-pr-link"
       data-conflicting={conflicting(pr) ? "true" : undefined}
       data-state={pr.state}
       data-testid="task-panel-changes-pr"
@@ -847,7 +847,7 @@ export function PullRequestLink({ pr }: { pr: CodingPullRequest }) {
       <PullRequestGlyph pr={pr} />
       {name}
       {pr.checks ? (
-        <span className="comma-task-coding-pr-checks">
+        <span className="tilde-task-coding-pr-checks">
           {pr.checks.passed}/{pr.checks.total}
         </span>
       ) : null}
@@ -861,7 +861,7 @@ export function PullRequestLink({ pr }: { pr: CodingPullRequest }) {
  * it on GitHub; where it stands and how its checks go show on hover and focus.
  */
 function PullRequestTitle({ pr }: { pr: CodingPullRequest }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const standing = pullRequestStanding(messages, pr);
   const name = pullRequestName(messages, pr);
   const checks = checksText(messages, pr);
@@ -873,7 +873,7 @@ function PullRequestTitle({ pr }: { pr: CodingPullRequest }) {
     >
       <AriaButton
         aria-label={[pr.title, name, standing, checks].filter(Boolean).join(" · ")}
-        className="comma-task-panel-pill comma-task-coding-pr-title"
+        className="tilde-task-panel-pill tilde-task-coding-pr-title"
         data-conflicting={conflicting(pr) ? "true" : undefined}
         data-interactive="true"
         data-state={pr.state}
@@ -881,7 +881,7 @@ function PullRequestTitle({ pr }: { pr: CodingPullRequest }) {
         onPress={() => void openNativePlatformExternalUrl(pr.url)}
       >
         <PullRequestGlyph pr={pr} />
-        <span className="comma-task-coding-pr-name">{pr.title ?? name}</span>
+        <span className="tilde-task-coding-pr-name">{pr.title ?? name}</span>
       </AriaButton>
     </Tooltip>
   );
@@ -893,7 +893,7 @@ function PullRequestTitle({ pr }: { pr: CodingPullRequest }) {
  * all, which shines while they run. It opens them on GitHub; hovering it shows them by outcome.
  */
 function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const standing = checksStanding(pr);
   const checks = pr.checks;
   if (!checks || standing === null || !(pr.state === "open" || pr.state === "draft")) {
@@ -940,17 +940,17 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
   ].filter((row) => row.count > 0);
   return (
     <HoverPanel
-      className="comma-task-coding-checks-panel"
+      className="tilde-task-coding-checks-panel"
       content={
         <div data-testid="task-panel-changes-checks-panel">
-          <div className="comma-task-coding-checks-head">
-            <span className="comma-task-coding-checks-title">
+          <div className="tilde-task-coding-checks-head">
+            <span className="tilde-task-coding-checks-title">
               {messages.coding_pr_checks_title()}
             </span>
             <button
               {...{ [HOVER_PANEL_ITEM]: "" }}
               aria-label={messages.coding_pr_checks_open()}
-              className="comma-task-coding-checks-open"
+              className="tilde-task-coding-checks-open"
               data-no-press-feedback
               onClick={() => void openNativePlatformExternalUrl(url)}
               type="button"
@@ -958,12 +958,12 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
               <ArrowUpRightIcon aria-hidden />
             </button>
           </div>
-          <ul className="comma-task-coding-checks-rows">
+          <ul className="tilde-task-coding-checks-rows">
             {rows.map((row) => (
-              <li className="comma-task-coding-checks-row" key={row.outcome}>
+              <li className="tilde-task-coding-checks-row" key={row.outcome}>
                 <span
                   aria-hidden
-                  className="comma-task-coding-checks-mark comma-icon-slot"
+                  className="tilde-task-coding-checks-mark tilde-icon-slot"
                   data-outcome={row.outcome}
                 >
                   {row.outcome === "failed" ? (
@@ -972,8 +972,8 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
                     <CircleCheckIcon />
                   ) : null}
                 </span>
-                <span className="comma-task-coding-checks-label">{row.label}</span>
-                <span className="comma-task-coding-checks-count">{row.count}</span>
+                <span className="tilde-task-coding-checks-label">{row.label}</span>
+                <span className="tilde-task-coding-checks-count">{row.count}</span>
               </li>
             ))}
           </ul>
@@ -984,7 +984,7 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
     >
       <button
         aria-label={text}
-        className="comma-task-coding-pr-checks-chip"
+        className="tilde-task-coding-pr-checks-chip"
         data-checks={standing}
         data-testid="task-panel-changes-checks"
         onClick={() => void openNativePlatformExternalUrl(url)}
@@ -994,13 +994,13 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
           messages.coding_pr_checks_failing({ failed: String(checks.failed) })
         ) : (
           <>
-            <span aria-hidden className="comma-task-coding-pr-checks-dot" />
-            {/* While checks run, the count shines as the Routines "Generating…" line does (comma-shiny-text). */}
+            <span aria-hidden className="tilde-task-coding-pr-checks-dot" />
+            {/* While checks run, the count shines as the Routines "Generating…" line does (tilde-shiny-text). */}
             <span
               className={
                 standing === "pending"
-                  ? "comma-task-coding-pr-checks-count comma-shiny-text"
-                  : "comma-task-coding-pr-checks-count"
+                  ? "tilde-task-coding-pr-checks-count tilde-shiny-text"
+                  : "tilde-task-coding-pr-checks-count"
               }
             >
               {checks.passed}/{checks.total}
@@ -1014,10 +1014,10 @@ function PullRequestChecks({ pr }: { pr: CodingPullRequest }) {
 
 /**
  * Why the pull request cannot be made now, or null: the Worker's turn (it may push more), or a request on its way.
- * The sandbox need not run: once it is gone, Comma opens the branch it pushed on GitHub.
+ * The sandbox need not run: once it is gone, Tilde opens the branch it pushed on GitHub.
  */
 export function pullRequestBlock(
-  messages: CommaMessages,
+  messages: TildeMessages,
   state: { busy: boolean; working: boolean }
 ): string | null {
   if (state.working) return messages.coding_pr_wait_turn();
@@ -1051,8 +1051,8 @@ export function CreatePullRequestButton({
         {...(blocked === null ? {} : { "aria-disabled": true })}
         className={
           className
-            ? `comma-task-coding-action ${className}`
-            : "comma-task-coding-action"
+            ? `tilde-task-coding-action ${className}`
+            : "tilde-task-coding-action"
         }
         data-no-press-feedback={pressFeedback ? undefined : ""}
         data-testid={testId}
@@ -1113,8 +1113,8 @@ export function CodingChangesSection({
   place: SandboxPlace;
   working?: boolean | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const [changes, setChanges] = useState(() => rememberedCodingChanges(coding.taskId));
   const [failed, setFailed] = useState(false);
@@ -1205,7 +1205,7 @@ export function CodingChangesSection({
     <Tooltip content={messages.coding_view_changes()} placement="bottom">
       <AriaButton
         aria-label={`${totals} · ${messages.coding_view_changes()}`}
-        className="comma-task-panel-pill min-w-0"
+        className="tilde-task-panel-pill min-w-0"
         data-interactive="true"
         data-testid="task-panel-changes-open"
         onPress={() => onOpenChanges()}
@@ -1217,7 +1217,7 @@ export function CodingChangesSection({
       </AriaButton>
     </Tooltip>
   ) : (
-    <span aria-label={totals} className="comma-task-panel-pill min-w-0">
+    <span aria-label={totals} className="tilde-task-panel-pill min-w-0">
       {pr ? null : (
         <DifferenceModifiedIcon className="size-5 shrink-0 text-quaternary" />
       )}
@@ -1258,7 +1258,7 @@ export function CodingChangesSection({
     <MenuTrigger isOpen={menuOpen} onOpenChange={setMenuOpen}>
       <AriaButton
         aria-label={messages.coding_changes_menu()}
-        className="comma-task-coding-more"
+        className="tilde-task-coding-more"
         data-testid="task-panel-changes-menu"
       >
         <MoreHorizontalIcon />
@@ -1302,35 +1302,35 @@ export function CodingChangesSection({
   ) : null;
 
   return (
-    <section className="comma-task-panel-section" data-testid="task-panel-changes">
-      <h2 className="comma-task-panel-heading">{messages.coding_changes()}</h2>
+    <section className="tilde-task-panel-section" data-testid="task-panel-changes">
+      <h2 className="tilde-task-panel-heading">{messages.coding_changes()}</h2>
       {failed ? (
-        <p className="comma-task-panel-feedback" role="alert">
+        <p className="tilde-task-panel-feedback" role="alert">
           {messages.coding_changes_failed()}
         </p>
       ) : null}
       {changeTotals && !changed && !pr ? (
-        <p className="comma-task-panel-empty">{messages.coding_changes_none()}</p>
+        <p className="tilde-task-panel-empty">{messages.coding_changes_none()}</p>
       ) : null}
       {pr ? (
         // With a pull request, the line is its card: the title, then how its checks stand, its number and the lines.
         <div
-          className="comma-task-coding-pr"
+          className="tilde-task-coding-pr"
           data-testid="task-panel-changes-summary"
           onContextMenu={openMenu}
           ref={row}
         >
-          <div className="comma-task-coding-pr-head">
+          <div className="tilde-task-coding-pr-head">
             <PullRequestTitle pr={pr} />
             {menu}
           </div>
-          <div className="comma-task-coding-pr-meta">
+          <div className="tilde-task-coding-pr-meta">
             {pr.number === null ? null : (
-              <span className="comma-task-coding-pr-number">#{pr.number}</span>
+              <span className="tilde-task-coding-pr-number">#{pr.number}</span>
             )}
             {/* A branch merged into its base with a merge commit has nothing left to compare: no lines. */}
             {changed ? counts : null}
-            <span className="comma-task-coding-summary-end">
+            <span className="tilde-task-coding-summary-end">
               {propose}
               <PullRequestChecks pr={pr} />
             </span>
@@ -1338,14 +1338,14 @@ export function CodingChangesSection({
         </div>
       ) : changed ? (
         <div
-          className="comma-task-panel-row comma-task-coding-summary"
+          className="tilde-task-panel-row tilde-task-coding-summary"
           data-testid="task-panel-changes-summary"
           onContextMenu={openMenu}
           ref={row}
         >
           {counts}
           {/* The chip ends the line at the column's edge, with the rest's trailing text; the dots wait before it. */}
-          <span className="comma-task-coding-summary-end">
+          <span className="tilde-task-coding-summary-end">
             {menu}
             {propose}
           </span>
@@ -1404,8 +1404,8 @@ export function CodingRecordSections({
   place: SandboxPlace;
   working?: boolean | undefined;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const [history, setHistory] = useState(
     () => rememberedRecords.get(coding.taskId) ?? null
@@ -1467,16 +1467,16 @@ export function CodingRecordSections({
     : (history?.usage ?? facts?.usage ?? null);
   return (
     <>
-      <section className="comma-task-panel-section" data-testid="task-panel-execution">
-        <h2 className="comma-task-panel-heading">{messages.coding_history()}</h2>
+      <section className="tilde-task-panel-section" data-testid="task-panel-execution">
+        <h2 className="tilde-task-panel-heading">{messages.coding_history()}</h2>
         {usage ? <UsageBlock usage={usage} /> : null}
         {failed ? (
-          <p className="comma-task-panel-feedback" role="alert">
+          <p className="tilde-task-panel-feedback" role="alert">
             {messages.coding_history_failed()}
           </p>
         ) : null}
         {history && !usage ? (
-          <p className="comma-task-panel-empty">
+          <p className="tilde-task-panel-empty">
             {history.available
               ? messages.coding_usage_none()
               : messages.coding_record_unavailable()}
@@ -1484,21 +1484,21 @@ export function CodingRecordSections({
         ) : null}
       </section>
       {children}
-      <section className="comma-task-panel-section" data-testid="task-panel-activity">
-        <h2 className="comma-task-panel-heading">{messages.task_panel_activity()}</h2>
+      <section className="tilde-task-panel-section" data-testid="task-panel-activity">
+        <h2 className="tilde-task-panel-heading">{messages.task_panel_activity()}</h2>
         {history && requests.length === 0 ? (
-          <p className="comma-task-panel-empty">
+          <p className="tilde-task-panel-empty">
             {history.available
               ? messages.coding_activity_none()
               : messages.coding_record_unavailable()}
           </p>
         ) : null}
         {requests.length > 0 ? (
-          <ol className="comma-task-activity">
+          <ol className="tilde-task-activity">
             {history && history.start > 0 && place.state === "ready" ? (
-              <li className="comma-task-activity-group" data-fold="true">
+              <li className="tilde-task-activity-group" data-fold="true">
                 <button
-                  className="comma-task-activity-row"
+                  className="tilde-task-activity-row"
                   data-no-press-feedback
                   data-testid="task-panel-history-earlier"
                   disabled={reading}
@@ -1507,11 +1507,11 @@ export function CodingRecordSections({
                 >
                   <span
                     aria-hidden
-                    className="comma-task-activity-icon comma-icon-slot"
+                    className="tilde-task-activity-icon tilde-icon-slot"
                   >
                     {reading ? <LoaderIcon /> : <MoreHorizontalIcon />}
                   </span>
-                  <span className="comma-task-activity-text">
+                  <span className="tilde-task-activity-text">
                     {messages.coding_history_earlier()}
                   </span>
                 </button>
@@ -1536,24 +1536,24 @@ export function CodingRecordSections({
               );
               return (
                 <li
-                  className="comma-task-activity-group"
+                  className="tilde-task-activity-group"
                   data-testid="task-panel-history-request"
                   key={request.key}
                 >
                   {request.text !== null ? (
                     <RequestRow at={request.at} text={request.text} />
                   ) : null}
-                  <ol className="comma-task-activity-entries">
+                  <ol className="tilde-task-activity-entries">
                     {fold
                       ? [
                           ...fold.head.map(step),
                           <li
-                            className="comma-task-activity-item"
+                            className="tilde-task-activity-item"
                             data-fold="true"
                             key="fold"
                           >
                             <button
-                              className="comma-task-activity-row"
+                              className="tilde-task-activity-row"
                               data-no-press-feedback
                               data-testid="task-panel-history-more"
                               onClick={() =>
@@ -1565,11 +1565,11 @@ export function CodingRecordSections({
                             >
                               <span
                                 aria-hidden
-                                className="comma-task-activity-icon comma-icon-slot"
+                                className="tilde-task-activity-icon tilde-icon-slot"
                               >
                                 <MoreHorizontalIcon />
                               </span>
-                              <span className="comma-task-activity-text">
+                              <span className="tilde-task-activity-text">
                                 {messages.coding_history_more({
                                   count: formatNumber(fold.hidden, locale),
                                 })}
@@ -1592,8 +1592,8 @@ export function CodingRecordSections({
 
 /** What the session's model calls used, as a bar of the cached, fresh and written tokens. */
 function UsageBlock({ usage }: { usage: CodingUsage }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const compact = new Intl.NumberFormat(locale, { notation: "compact" });
   const percent = new Intl.NumberFormat(locale, {
     style: "percent",
@@ -1618,8 +1618,8 @@ function UsageBlock({ usage }: { usage: CodingUsage }) {
     },
   ];
   return (
-    <div className="comma-task-coding-usage" data-testid="task-panel-usage">
-      <p className="comma-task-coding-usage-line">
+    <div className="tilde-task-coding-usage" data-testid="task-panel-usage">
+      <p className="tilde-task-coding-usage-line">
         <span data-testid="task-panel-usage-line">
           {messages.coding_history_usage({
             tokens: compact.format(total),
@@ -1629,7 +1629,7 @@ function UsageBlock({ usage }: { usage: CodingUsage }) {
       </p>
       {total > 0 ? (
         <>
-          <div aria-hidden className="comma-task-coding-usage-bar">
+          <div aria-hidden className="tilde-task-coding-usage-bar">
             {parts
               .filter((part) => part.tokens > 0)
               .map((part) => (
@@ -1640,15 +1640,15 @@ function UsageBlock({ usage }: { usage: CodingUsage }) {
                 />
               ))}
           </div>
-          <ul className="comma-task-coding-usage-legend">
+          <ul className="tilde-task-coding-usage-legend">
             {parts.map((part) => (
               <li data-part={part.key} key={part.key}>
-                <span aria-hidden className="comma-task-coding-swatch" />
+                <span aria-hidden className="tilde-task-coding-swatch" />
                 <span>{part.label}</span>
-                <span className="comma-task-coding-usage-n">
+                <span className="tilde-task-coding-usage-n">
                   {compact.format(part.tokens)}
                 </span>
-                <span className="comma-task-coding-usage-pct">
+                <span className="tilde-task-coding-usage-pct">
                   {percent.format(part.tokens / total)}
                 </span>
               </li>
@@ -1665,15 +1665,15 @@ function RequestRow({ at, text }: { at: string | null; text: string }) {
   const time = useTimeLabel();
   const ms = at ? Date.parse(at) : Number.NaN;
   return (
-    <div className="comma-task-activity-row">
-      <span aria-hidden className="comma-task-activity-icon comma-icon-slot">
+    <div className="tilde-task-activity-row">
+      <span aria-hidden className="tilde-task-activity-icon tilde-icon-slot">
         <ChatBubbleIcon />
       </span>
-      <span className="comma-task-activity-text" data-kind="request">
-        <span className="comma-task-activity-title">{text}</span>
+      <span className="tilde-task-activity-text" data-kind="request">
+        <span className="tilde-task-activity-title">{text}</span>
         {Number.isFinite(ms) ? (
           <time
-            className="comma-task-activity-time"
+            className="tilde-task-activity-time"
             dateTime={new Date(ms).toISOString()}
           >
             {time(ms)}
@@ -1694,8 +1694,8 @@ function StepRow({
   open: boolean;
   step: CodingStep;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const thinking = step.kind === "thinking";
   const failed = !thinking && step.failed;
   const pending = !thinking && step.pending;
@@ -1717,11 +1717,11 @@ function StepRow({
           : null;
   const id = `coding-step-${step.id}`;
   return (
-    <li className="comma-task-activity-item" data-testid="task-panel-history-step">
+    <li className="tilde-task-activity-item" data-testid="task-panel-history-step">
       <button
         aria-controls={open ? id : undefined}
         aria-expanded={open}
-        className="comma-task-activity-row comma-task-coding-step"
+        className="tilde-task-activity-row tilde-task-coding-step"
         data-no-press-feedback
         onClick={onToggle}
         type="button"
@@ -1729,7 +1729,7 @@ function StepRow({
         {/* A step that went through keeps the glyph quiet: only a failure takes a colour. */}
         <span
           aria-hidden
-          className="comma-task-activity-icon comma-icon-slot"
+          className="tilde-task-activity-icon tilde-icon-slot"
           data-failed={failed ? "true" : undefined}
         >
           {thinking ? (
@@ -1742,12 +1742,12 @@ function StepRow({
             <CircleCheckFilledIcon />
           )}
         </span>
-        <span className="comma-task-activity-text comma-task-coding-step-text">
-          <span className="comma-task-coding-step-tool">{title}</span>
-          {hint ? <span className="comma-task-coding-step-hint">{hint}</span> : null}
+        <span className="tilde-task-activity-text tilde-task-coding-step-text">
+          <span className="tilde-task-coding-step-tool">{title}</span>
+          {hint ? <span className="tilde-task-coding-step-hint">{hint}</span> : null}
           {meta ? (
             <span
-              className="comma-task-activity-time"
+              className="tilde-task-activity-time"
               data-tone={failed ? "error" : undefined}
             >
               {meta}
@@ -1756,15 +1756,15 @@ function StepRow({
         </span>
       </button>
       {open ? (
-        <div className="comma-task-coding-detail" id={id}>
+        <div className="tilde-task-coding-detail" id={id}>
           {thinking ? (
-            <p className="comma-task-coding-thinking">{step.text}</p>
+            <p className="tilde-task-coding-thinking">{step.text}</p>
           ) : (
             <>
               <StepBody step={step} />
               {step.result !== null ? (
                 <>
-                  <span className="comma-task-coding-detail-label">
+                  <span className="tilde-task-coding-detail-label">
                     {messages.coding_history_output()}
                   </span>
                   <Code lang="text" text={step.result} />
@@ -1786,7 +1786,7 @@ function StepBody({ step }: { step: Extract<CodingStep, { kind: "tool" }> }) {
     case "edit":
       return (
         <>
-          <span className="comma-task-coding-detail-label font-mono">{body.path}</span>
+          <span className="tilde-task-coding-detail-label font-mono">{body.path}</span>
           <DiffBlock diff={body.diff} />
         </>
       );
@@ -1794,7 +1794,7 @@ function StepBody({ step }: { step: Extract<CodingStep, { kind: "tool" }> }) {
       return <DiffBlock diff={body.diff} />;
     case "read":
       return (
-        <span className="comma-task-coding-detail-label font-mono">
+        <span className="tilde-task-coding-detail-label font-mono">
           {body.path}
           {body.lines ? ` (${body.lines})` : ""}
         </span>

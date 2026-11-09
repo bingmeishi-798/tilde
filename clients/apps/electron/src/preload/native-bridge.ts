@@ -1,8 +1,8 @@
 import type {
   ConnectorConfig,
   ConnectorStatus,
-  CommaNativeBridge,
-  CommaOperatingSystem,
+  TildeNativeBridge,
+  TildeOperatingSystem,
   NativePeerConnectInput,
   NativePeerConnection,
   NativePeerMessagePort,
@@ -10,11 +10,11 @@ import type {
   NativeCommandContract,
   NativeCommandResult,
   NativeBridgeError,
-  CommaWindowMaterial,
+  TildeWindowMaterial,
   NativeRendererIdentity,
   NativeRendererWindowRole,
   NativeStateBridge,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   chatPickAttachmentsRendererInputSchema,
   createGeneratedNativePreloadBridge,
@@ -26,8 +26,8 @@ import {
   nativePeerPortChannel,
   parseNativePeerPortMessage,
   peersConnectContract,
-} from "@comma/native-bridge";
-import { chatAttachmentUploadMaxBytes } from "@comma/chat-contract";
+} from "@tilde/native-bridge";
+import { chatAttachmentUploadMaxBytes } from "@tilde/chat-contract";
 
 type Invoke = (channel: string, input?: unknown) => Promise<unknown>;
 
@@ -91,7 +91,7 @@ interface SerializedStateControls {
   ): () => void;
 }
 
-export type NativeBridgePreload = CommaNativeBridge & {
+export type NativeBridgePreload = TildeNativeBridge & {
   peerChannels: SerializedPeerControls;
   stateChannels: SerializedStateControls;
 };
@@ -170,29 +170,29 @@ export function createNativeBridgePreload(
 
   const connector = {
     status: () =>
-      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "comma:connector:status"),
+      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "tilde:connector:status"),
     configure: (config: ConnectorConfig) =>
       invokeLegacy<ConnectorStatus>(
         ipcRenderer.invoke,
-        "comma:connector:configure",
+        "tilde:connector:configure",
         config
       ),
     start: (config?: ConnectorConfig) =>
       invokeLegacy<ConnectorStatus>(
         ipcRenderer.invoke,
-        "comma:connector:start",
+        "tilde:connector:start",
         config
       ),
     stop: () =>
-      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "comma:connector:stop"),
+      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "tilde:connector:stop"),
     restart: (config?: ConnectorConfig) =>
       invokeLegacy<ConnectorStatus>(
         ipcRenderer.invoke,
-        "comma:connector:restart",
+        "tilde:connector:restart",
         config
       ),
     uninstall: () =>
-      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "comma:connector:uninstall"),
+      invokeLegacy<ConnectorStatus>(ipcRenderer.invoke, "tilde:connector:uninstall"),
   };
 
   return {
@@ -470,9 +470,9 @@ function createPeerConnector({
 
 /**
  * `core.open`: Main hands this window one end of a channel to the client core.
- * The port is passed on to the page itself (a window message `{commaCorePort}`
+ * The port is passed on to the page itself (a window message `{tildeCorePort}`
  * carrying it), so the core's messages reach the page without crossing the
- * context bridge; `{commaCoreClosed}` says the core's process went.
+ * context bridge; `{tildeCoreClosed}` says the core's process went.
  */
 function createCoreOpener({
   invoke,
@@ -491,7 +491,7 @@ function createCoreOpener({
     if (!message.success) return;
     const { channelId } = message.data;
     if (message.data.kind === "closed") {
-      window.postMessage({ commaCoreClosed: channelId }, location.origin);
+      window.postMessage({ tildeCoreClosed: channelId }, location.origin);
       return;
     }
     const port = (event as { ports?: unknown[] }).ports?.[0];
@@ -508,7 +508,7 @@ function createCoreOpener({
       arrived.get(channelId) ??
       (await new Promise<unknown>((resolve) => waiting.set(channelId, resolve)));
     arrived.delete(channelId);
-    window.postMessage({ commaCorePort: channelId }, location.origin, [
+    window.postMessage({ tildeCorePort: channelId }, location.origin, [
       port as MessagePort,
     ]);
     return { channelId };
@@ -646,7 +646,7 @@ async function invokeNativeCommand<Input, Output>(
 // Preload runs in the renderer context, so `navigator.platform` is available
 // without touching sandbox-forbidden Node globals. The synchronous `bridge.os`
 // must match what `native.info` later reports.
-function detectOperatingSystem(): CommaOperatingSystem {
+function detectOperatingSystem(): TildeOperatingSystem {
   const platform =
     typeof navigator === "undefined" ? "" : navigator.platform.toLowerCase();
 
@@ -664,7 +664,7 @@ function detectOperatingSystem(): CommaOperatingSystem {
 
 /** The material Main gave this window (window-options.ts), if any. */
 export function resolvePreloadWindowMaterial(argv: readonly string[]): {
-  windowMaterial?: CommaWindowMaterial;
+  windowMaterial?: TildeWindowMaterial;
 } {
   const material = readArgumentValue(argv, "--window-material");
   return material === "vibrancy" || material === "acrylic"

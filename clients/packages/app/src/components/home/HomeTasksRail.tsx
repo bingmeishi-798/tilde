@@ -1,7 +1,7 @@
-import { HomeTasks } from "@comma/ui/components/home-tasks";
+import { HomeTasks } from "@tilde/ui/components/home-tasks";
 import { openTaskTarget } from "../tasks/openTaskTarget";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
-import { uiClock } from "@comma/ui/clock";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
+import { uiClock } from "@tilde/ui/clock";
 import { useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useOpenTasksFilter } from "../tasks/taskChips";
@@ -50,9 +50,9 @@ export function HomeTasksRailLoading() {
 }
 
 /**
- * Comma home Tasks rail: the componentized task stack bound to the
+ * Tilde home Tasks rail: the componentized task stack bound to the
  * status-indicator switcher. Follows the same product-inbox projection as the
- * Tasks panel, so tasks created through the Comma Router agent appear here too;
+ * Tasks panel, so tasks created through the Tilde Router agent appear here too;
  * when one arrives live, the rail switches to its status bucket so the new
  * card's entrance is visible.
  */

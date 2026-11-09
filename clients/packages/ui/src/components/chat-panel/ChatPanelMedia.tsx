@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { uiClock, type CancelUiTimer } from "../../clock";
 import { isReducedMotionEnabled, spacing } from "../../tokens";
 import {
@@ -442,7 +442,7 @@ export const ChatPanelFile = ({
   testId,
   typeLabel,
 }: ChatPanelFileProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const resolvedType = resolveFileType({ fileName, mimeType, typeLabel });
 
   return (
@@ -495,7 +495,7 @@ export const ChatPanelVideo = ({
   crossOrigin,
   onContextMenu,
 }: ChatPanelVideoProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewInstantMotion, setPreviewInstantMotion] = useState(false);
   const suppliedAspectRatio = normalizeVideoAspectRatio(aspectRatio);

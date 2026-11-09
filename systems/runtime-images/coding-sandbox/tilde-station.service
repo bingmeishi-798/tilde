@@ -1,0 +1,16 @@
+[Unit]
+Description=Tilde station of a coding sandbox
+After=sbx-firstboot.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/run/sbx/secrets/SALIX_WORKLOAD_CREDENTIAL
+
+[Service]
+User=tilde
+Group=tilde
+EnvironmentFile=-/etc/sbx/env
+ExecStart=/usr/local/bin/tilde-station-start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

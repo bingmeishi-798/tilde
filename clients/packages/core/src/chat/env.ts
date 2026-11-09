@@ -1,7 +1,7 @@
 // What chat's engine needs of the world besides the API: timers, the time and randomness. The core gives them from
 // its Clock and the host's random bytes (chat/clock.ts), so a run can be recorded and played again; tests give their
 // own. The engine's long-lived work (a channel's connection) runs as fibers on the core's runner.
-import type { Runner } from "@comma/core-kernel";
+import type { Runner } from "@tilde/core-kernel";
 import { Duration, Effect, type Fiber } from "effect";
 
 /** A timer `after` started, to cancel it: a fiber sleeping on the core's Clock. */

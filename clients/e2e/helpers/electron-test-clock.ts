@@ -7,7 +7,7 @@ import type { ElectronApplication } from "@playwright/test";
  * expiries, and the core's login delays, retries, task previews and connection recovery are on these clocks.
  * Waits whose deadline another process keeps on the real clock (child processes ending, gRPC deadlines) stay real.
  */
-export const electronTestClockEnv = { COMMA_ELECTRON_E2E_TEST_CLOCK: "1" };
+export const electronTestClockEnv = { TILDE_ELECTRON_E2E_TEST_CLOCK: "1" };
 
 /**
  * Moves Main's and the core's clocks `ms` forward together. Each stop is the earliest timer due on either: both
@@ -23,9 +23,9 @@ export async function advanceTestClock(
   await app.evaluate((_electron, by) => {
     const core = (
       globalThis as {
-        commaE2eCore?: { advanceClock(ms: number): Promise<void> };
+        tildeE2eCore?: { advanceClock(ms: number): Promise<void> };
       }
-    ).commaE2eCore;
+    ).tildeE2eCore;
     if (!core) throw new Error("Launch the app with electronTestClockEnv.");
     return core.advanceClock(by);
   }, ms);

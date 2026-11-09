@@ -18,7 +18,7 @@ export async function sharedBuildDir(
   key: string,
   buildInto: (directory: string) => Promise<void>
 ): Promise<string> {
-  const runRoot = join(tmpdir(), `comma-e2e-builds-${process.ppid}`);
+  const runRoot = join(tmpdir(), `tilde-e2e-builds-${process.ppid}`);
   const directory = join(runRoot, key);
   await mkdir(runRoot, { recursive: true });
   let owner = true;

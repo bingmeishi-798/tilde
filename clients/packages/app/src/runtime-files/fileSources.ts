@@ -1,5 +1,5 @@
-import { chatAttachmentDownloadMaxBytes } from "@comma/chat-contract";
-import type { CallFn, FileSource } from "@comma/core-client";
+import { chatAttachmentDownloadMaxBytes } from "@tilde/chat-contract";
+import type { CallFn, FileSource } from "@tilde/core-client";
 
 /** A message attachment keeps its original conversation as the byte authority. */
 export interface ConversationFileSource {

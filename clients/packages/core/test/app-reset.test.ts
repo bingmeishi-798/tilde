@@ -1,6 +1,6 @@
 // The app reset (`app.reset`): the core lets go of the account, its host clears what the core kept on the device, and
 // the host is asked for a new core. A host that cannot reset answers unavailable and nothing is cleared.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import {

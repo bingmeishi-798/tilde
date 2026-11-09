@@ -1,4 +1,4 @@
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import { ContentHeader } from "../ContentHeader";
 
@@ -11,7 +11,7 @@ describe("ContentHeader", () => {
     );
 
     const header = screen.getByRole("banner", { name: "Page header" });
-    expect(header).toHaveClass("h-11", "items-center", "comma-content-header");
+    expect(header).toHaveClass("h-11", "items-center", "tilde-content-header");
     expect(header).toHaveAttribute("data-slot", "content-header");
     expect(header).toHaveAttribute("data-window-drag-region", "true");
     expect(header).toHaveClass("pl-xl", "pr-xl");

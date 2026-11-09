@@ -1,18 +1,18 @@
 import { StrictMode } from "react";
-import { CoreProvider, type CoreClient } from "@comma/core-client";
+import { CoreProvider, type CoreClient } from "@tilde/core-client";
 import { createRoot } from "react-dom/client";
 import {
-  CommaClientSettingsI18nProvider,
-  CommaSessionHostProvider,
-  CommaWebClientSettingsProvider,
+  TildeClientSettingsI18nProvider,
+  TildeSessionHostProvider,
+  TildeWebClientSettingsProvider,
   TaskPanelApp,
   createCoreSessionHostController,
-  readWebCommaClientSettings,
-} from "@comma/app/task-panel";
-import { initializeCommaI18n, resolveLocalePreference } from "@comma/i18n";
-import "@comma/app/styles.css";
+  readWebTildeClientSettings,
+} from "@tilde/app/task-panel";
+import { initializeTildeI18n, resolveLocalePreference } from "@tilde/i18n";
+import "@tilde/app/styles.css";
 
-import type { TaskPanelHost } from "@comma/app/task-panel";
+import type { TaskPanelHost } from "@tilde/app/task-panel";
 
 /** The subset of `Telegram.WebApp` that the Task panel uses. */
 export type TelegramApp = {
@@ -44,15 +44,15 @@ export function renderTaskPanel(
 ) {
   const root = document.getElementById("root");
   if (!root) throw new Error("Root element was not found.");
-  const initialSettings = readWebCommaClientSettings();
+  const initialSettings = readWebTildeClientSettings();
   const locale = resolveLocalePreference(initialSettings.localePreference);
-  initializeCommaI18n([locale]);
+  initializeTildeI18n([locale]);
   const controller = createCoreSessionHostController({ apiBaseUrl, core, locale });
   import.meta.hot?.dispose(() => controller.dispose?.());
   const rootView = createRoot(root);
   const supports = (version: string) => telegram?.isVersionAtLeast?.(version) === true;
   let showingPanel = false;
-  // A Telegram launch can renew only by reopening; a Comma sign-in cannot.
+  // A Telegram launch can renew only by reopening; a Tilde sign-in cannot.
   let telegramSession = result === "signed_in";
   if (telegram) {
     syncTelegramChrome(telegram, supports("6.9"));
@@ -78,15 +78,15 @@ export function renderTaskPanel(
       : undefined;
     rootView.render(
       <StrictMode>
-        <CommaWebClientSettingsProvider initialSettings={initialSettings}>
-          <CommaClientSettingsI18nProvider>
-            <CommaSessionHostProvider controller={controller}>
+        <TildeWebClientSettingsProvider initialSettings={initialSettings}>
+          <TildeClientSettingsI18nProvider>
+            <TildeSessionHostProvider controller={controller}>
               <CoreProvider client={core}>
                 <TaskPanelApp host={host} target={target} />
               </CoreProvider>
-            </CommaSessionHostProvider>
-          </CommaClientSettingsI18nProvider>
-        </CommaWebClientSettingsProvider>
+            </TildeSessionHostProvider>
+          </TildeClientSettingsI18nProvider>
+        </TildeWebClientSettingsProvider>
       </StrictMode>
     );
   }
@@ -99,8 +99,8 @@ export function renderTaskPanel(
         <h1 className="text-xl font-semibold">
           {accountMismatch
             ? chinese
-              ? "Comma 已登录其他账号"
-              : "A different Comma account is signed in"
+              ? "Tilde 已登录其他账号"
+              : "A different Tilde account is signed in"
             : chinese
               ? "无法验证 Telegram 身份"
               : "Telegram sign-in could not be verified"}
@@ -108,15 +108,15 @@ export function renderTaskPanel(
         <p className="text-sm text-tertiary">
           {accountMismatch
             ? chinese
-              ? "请先在 Comma 中切换账号，再从机器人打开任务面板。"
-              : "Switch accounts in Comma, then reopen the Task panel from the bot."
+              ? "请先在 Tilde 中切换账号，再从机器人打开任务面板。"
+              : "Switch accounts in Tilde, then reopen the Task panel from the bot."
             : chinese
-              ? "请重新从机器人打开任务面板，或使用 Comma 账号登录。"
-              : "Reopen the Task panel from the bot, or sign in with Comma."}
+              ? "请重新从机器人打开任务面板，或使用 Tilde 账号登录。"
+              : "Reopen the Task panel from the bot, or sign in with Tilde."}
         </p>
         {accountMismatch ? (
           <a className="text-sm font-medium text-brand-primary" href="/">
-            {chinese ? "打开 Comma" : "Open Comma"}
+            {chinese ? "打开 Tilde" : "Open Tilde"}
           </a>
         ) : (
           <button
@@ -127,7 +127,7 @@ export function renderTaskPanel(
             }}
             type="button"
           >
-            {chinese ? "使用 Comma 登录" : "Sign in with Comma"}
+            {chinese ? "使用 Tilde 登录" : "Sign in with Tilde"}
           </button>
         )}
       </main>

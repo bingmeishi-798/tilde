@@ -1,5 +1,5 @@
 {
-  "name": "@comma/ui",
+  "name": "@tilde/ui",
   "private": true,
   "version": "0.0.1",
   "type": "module",
@@ -35,8 +35,8 @@
     "@central-icons-react/round-filled-radius-2-stroke-2": "^1.1.300",
     "@central-icons-react/round-outlined-radius-2-stroke-1.5": "^1.1.315",
     "@central-icons-react/round-outlined-radius-2-stroke-2": "^1.1.296",
-    "@comma/core": "workspace:*",
-    "@comma/i18n": "workspace:*",
+    "@tilde/core": "workspace:*",
+    "@tilde/i18n": "workspace:*",
     "@radix-ui/react-collapsible": "^1.1.14",
     "cmdk": "^1.1.1",
     "katex": "^0.16.47",
@@ -53,7 +53,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@comma/layout-inspector": "workspace:*",
+    "@tilde/layout-inspector": "workspace:*",
     "@storybook/addon-a11y": "^10.4.6",
     "@storybook/addon-docs": "^10.4.6",
     "@storybook/addon-vitest": "^10.4.6",

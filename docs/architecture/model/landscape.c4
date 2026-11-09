@@ -1,5 +1,5 @@
 model {
-  comma_user = actor 'Comma 用户' {
+  tilde_user = actor 'Tilde 用户' {
     description '使用 Web 或 Electron 完成个人 Chat、Task 与文件工作'
   }
 
@@ -8,7 +8,7 @@ model {
   }
 
   operator = actor '开发与运维人员' {
-    description '发布、观测并排查 Comma 平台'
+    description '发布、观测并排查 Tilde 平台'
   }
 
   identity_email = external_system '身份与邮件服务' {
@@ -36,32 +36,32 @@ model {
     description 'Mac Connector、Cloudflare Sandbox gateway'
   }
 
-  comma_platform = software_system 'Comma Platform' {
+  tilde_platform = software_system 'Tilde Platform' {
     #current
-    description 'Comma 产品、BridgeForTeams 与共享 Salix 多 Agent 执行平台'
+    description 'Tilde 产品、BridgeForTeams 与共享 Salix 多 Agent 执行平台'
 
     clients = component '客户端运行时' {
       description '共享 React 产品界面，以及 Web 与 Electron 各自的宿主边界'
 
-      shared_react = component '@comma/app + @comma/ui' {
+      shared_react = component '@tilde/app + @tilde/ui' {
         description 'Web 与 Electron 共享的产品 shell、Chat、Inbox、Session UI 与设计系统'
         technology 'React + TypeScript'
         link ../../../clients/packages/app/src/index.tsx 'Source'
       }
 
-      web = application 'Comma Web' {
+      web = application 'Tilde Web' {
         description '浏览器 SPA；HttpOnly Cookie 是认证凭证权威'
         technology 'Vite + React + Cloudflare Worker hosting'
         link ../../../clients/apps/web/src/main.tsx 'Entry point'
       }
 
-      admin = application 'Comma Admin' {
+      admin = application 'Tilde Admin' {
         description '独立管理界面；使用受限的 Admin API surface'
         technology 'Vite + React + Cloudflare Worker hosting'
         link ../../../clients/apps/admin/src/main.tsx 'Entry point'
       }
 
-      electron = application 'Comma Electron' {
+      electron = application 'Tilde Electron' {
         description '桌面宿主；Main 持有 bearer、native capability 和本地数据协调权'
         technology 'Electron Forge + Vite + React'
 
@@ -127,43 +127,43 @@ model {
       electron.ipc_gateway .command electron.native_hosts 'Native Capability Handler'
     }
 
-    systems = application 'Comma Systems Release' {
-      description '一个 Elixir/Mix umbrella 与一个 release；按 COMMA_SUBSYSTEMS 选择启动的 OTP apps'
+    systems = application 'Tilde Systems Release' {
+      description '一个 Elixir/Mix umbrella 与一个 release；按 TILDE_SUBSYSTEMS 选择启动的 OTP apps'
       technology 'Elixir / OTP / BEAM'
-      link ../../../systems/apps/comma/lib/comma.ex 'Subsystem registry'
+      link ../../../systems/apps/tilde/lib/tilde.ex 'Subsystem registry'
 
-      comma_product = component 'Comma 产品控制面' {
+      tilde_product = component 'Tilde 产品控制面' {
         description '个人产品账户、Session、Workspace、授权、public Conversation binding 与 API'
 
-        comma_web = component 'comma_web' {
-          description 'Comma Product/Admin HTTP API 与 SSE surface'
+        tilde_web = component 'tilde_web' {
+          description 'Tilde Product/Admin HTTP API 与 SSE surface'
           technology 'Bandit + Plug'
-          link ../../../systems/apps/comma_web/lib/comma_web/router.ex 'Router'
+          link ../../../systems/apps/tilde_web/lib/tilde_web/router.ex 'Router'
         }
 
-        comma_core = component 'comma_core' {
-          description '账户、Workspace、Chat binding、Recommendation projection 与 Comma.Salix anti-corruption seam'
+        tilde_core = component 'tilde_core' {
+          description '账户、Workspace、Chat binding、Recommendation projection 与 Tilde.Salix anti-corruption seam'
           technology 'Elixir contexts + Ecto + Oban'
-          link ../../../systems/apps/comma_core/lib/comma/salix/client.ex 'Salix seam'
+          link ../../../systems/apps/tilde_core/lib/tilde/salix/client.ex 'Salix seam'
         }
 
-        recommendations = component 'Comma Center Recommendation 控制域' {
+        recommendations = component 'Tilde Center Recommendation 控制域' {
           #projection
           description 'Member×Workspace 的设置、generation/source_revision、active run、严格版本化 snapshot 与 freshness 的唯一产品 SSOT；不是 Conversation Message'
-          technology 'Comma.Recommendations + PostgreSQL row locks + Oban'
-          link ../../../systems/apps/comma_core/lib/comma/recommendations.ex 'Implementation owner'
+          technology 'Tilde.Recommendations + PostgreSQL row locks + Oban'
+          link ../../../systems/apps/tilde_core/lib/tilde/recommendations.ex 'Implementation owner'
         }
 
         recommendation_sources = component 'Recommendation Runtime Adapter / Source Collector' {
-          description 'Comma Web 有界只读收集已选 Group OAuth binding 或 Composio account facts；Oban 执行无工具单次模型请求，产品 owner 结算 exact run'
-          technology 'CommaWeb.RecommendationSourceCollector + RecommendationRuntime'
-          link ../../../systems/apps/comma_web/lib/comma_web/recommendation_source_collector.ex 'Collector'
+          description 'Tilde Web 有界只读收集已选 Group OAuth binding 或 Composio account facts；Oban 执行无工具单次模型请求，产品 owner 结算 exact run'
+          technology 'TildeWeb.RecommendationSourceCollector + RecommendationRuntime'
+          link ../../../systems/apps/tilde_web/lib/tilde_web/recommendation_source_collector.ex 'Collector'
         }
 
-        comma_web .local_call comma_core '鉴权并执行产品命令'
-        comma_web .local_call recommendations '授权后的读取、设置与 refresh'
-        comma_web .local_call recommendation_sources '为 exact run 执行有界 source collection / renderer delivery'
-        recommendations .async recommendation_sources 'Oban comma_discovery worker 经 configured runtime adapter 同步 source profile'
+        tilde_web .local_call tilde_core '鉴权并执行产品命令'
+        tilde_web .local_call recommendations '授权后的读取、设置与 refresh'
+        tilde_web .local_call recommendation_sources '为 exact run 执行有界 source collection / renderer delivery'
+        recommendations .async recommendation_sources 'Oban tilde_discovery worker 经 configured runtime adapter 同步 source profile'
         recommendation_sources .command recommendations '记录 source evidence；按 exact run/generation/source_revision publish/fail'
       }
 
@@ -198,7 +198,7 @@ model {
       }
 
       salix = component 'Salix 执行面' {
-        description '共享的 multi-tenant、多 Agent 执行 substrate；不拥有 Comma/BFT end-user/RBAC 模型'
+        description '共享的 multi-tenant、多 Agent 执行 substrate；不拥有 Tilde/BFT end-user/RBAC 模型'
 
         salix_web = component 'salix_web' {
           description 'Salix HTTP/SSE、控制面与 Connector ingress'
@@ -281,9 +281,9 @@ model {
         analytics .read_write storage_kernel '跟随持久事件'
       }
 
-      comma_product.comma_core .local_call salix.conversation_runtime 'Comma.Salix 边界；权威 Chat/Task 执行'
-      comma_product.recommendation_sources .command salix.agent_runtime '复用 Salix LLM 边界执行无工具请求，仅发送 server-collected facts'
-      comma_product.comma_core .local_call billing '产品计费策略'
+      tilde_product.tilde_core .local_call salix.conversation_runtime 'Tilde.Salix 边界；权威 Chat/Task 执行'
+      tilde_product.recommendation_sources .command salix.agent_runtime '复用 Salix LLM 边界执行无工具请求，仅发送 server-collected facts'
+      tilde_product.tilde_core .local_call billing '产品计费策略'
       bft.bft_core .local_call billing '组织计费策略'
       bft.bft_core .async bft.reconciler '事务内写入 reconcile_outbox'
       bft.reconciler .command salix.salix_web 'BridgeForTeams.Salix.Client 经由 :erpc'
@@ -292,7 +292,7 @@ model {
     data = component '数据所有权边界' {
       description '逻辑所有权与物理数据库部署分开表达'
 
-      comma_db = datastore 'Comma 产品 PostgreSQL Schema' {
+      tilde_db = datastore 'Tilde 产品 PostgreSQL Schema' {
         description '用户、Session、Workspace、public binding 与产品 projection 的 SoT'
         technology 'PostgreSQL / Ecto'
       }
@@ -379,14 +379,14 @@ model {
       description '由脚本从 package.json、mix.exs、capability leaves、legacy IPC 与 Helm template 生成；仅作为证据附录'
     }
 
-    clients.web .request systems.comma_product.comma_web 'HTTPS JSON/SSE；HttpOnly Cookie'
-    clients.admin .request systems.comma_product.comma_web 'HTTPS /v1/admin；受限 Cookie Surface'
-    clients.electron.main_session .request systems.comma_product.comma_web 'HTTPS 认证；Main 持有 bearer'
-    clients.electron.main_product .request systems.comma_product.comma_web '精确 Session Lease 下的 HTTPS JSON/SSE'
+    clients.web .request systems.tilde_product.tilde_web 'HTTPS JSON/SSE；HttpOnly Cookie'
+    clients.admin .request systems.tilde_product.tilde_web 'HTTPS /v1/admin；受限 Cookie Surface'
+    clients.electron.main_session .request systems.tilde_product.tilde_web 'HTTPS 认证；Main 持有 bearer'
+    clients.electron.main_product .request systems.tilde_product.tilde_web '精确 Session Lease 下的 HTTPS JSON/SSE'
     edge_runtimes.agent_vmm .request edge_runtimes.iroh_relay '已实现 relay fallback；不授予应用 authority'
-    systems.comma_product.comma_core .read_write data.comma_db '产品事实与 Projection'
-    systems.comma_product.recommendations .read_write data.comma_db 'Recommendation profile/run SSOT 与 row-lock settlement'
-    systems.comma_product.comma_core .read_write data.redis '认证 Challenge 协调'
+    systems.tilde_product.tilde_core .read_write data.tilde_db '产品事实与 Projection'
+    systems.tilde_product.recommendations .read_write data.tilde_db 'Recommendation profile/run SSOT 与 row-lock settlement'
+    systems.tilde_product.tilde_core .read_write data.redis '认证 Challenge 协调'
     systems.bft.bft_core .read_write data.bft_db 'BFT 事实、Outbox 与 Projection'
     systems.bft.bft_core .read_write data.redis '分布式认证与限流'
     systems.billing .read_write data.billing_db '账本与目录'
@@ -396,16 +396,16 @@ model {
     systems.salix.analytics .read_write data.clickhouse '类型化镜像与计量'
     systems.salix.integration_runtime .request model_providers 'LLM/媒体 Provider 协议'
     systems.salix.integration_runtime .request collaboration_providers 'IM/日历/OAuth/MCP API 与回调'
-    systems.comma_product.recommendation_sources .request collaboration_providers '有界只读：Salix 解析 Group OAuth binding 凭证并直连 GitHub/Linear/Notion；其他 provider 经 Composio exact connected-account recipe'
+    systems.tilde_product.recommendation_sources .request collaboration_providers '有界只读：Salix 解析 Group OAuth binding 凭证并直连 GitHub/Linear/Notion；其他 provider 经 Composio exact connected-account recipe'
     systems.salix.integration_runtime .command edge_runtimes.connector 'WebSocket Bridge 与执行 Stream'
     systems.salix.compute_providers .command edge_runtimes.runtime_agent 'Provider bootstrap 后 outbound attach'
     systems.salix.integration_runtime .command edge_runtimes.vm_gateway '受管 Cloud VM Attach/Control'
     edge_runtimes.vm_gateway .request runtime_providers 'Sandbox 生命周期'
-    systems.comma_product.comma_core .request identity_email 'OIDC Discovery/JWKS 与邮件投递'
+    systems.tilde_product.tilde_core .request identity_email 'OIDC Discovery/JWKS 与邮件投递'
     systems.billing .request commerce '官方 Provider Adapter'
   }
 
-  comma_user .request comma_platform '个人产品体验（Web / Electron）'
-  bft_user .request comma_platform '团队产品体验（Dashboard / LiveView）'
-  operator .request comma_platform '管理、发布与审计'
+  tilde_user .request tilde_platform '个人产品体验（Web / Electron）'
+  bft_user .request tilde_platform '团队产品体验（Dashboard / LiveView）'
+  operator .request tilde_platform '管理、发布与审计'
 }

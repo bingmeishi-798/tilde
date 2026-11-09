@@ -4,10 +4,10 @@
 // server never previews (most Outlook URLs) a provider round-trip on every hover.
 //
 // Bounds: one read in flight per link; at most 64 links kept (the least recently shown go first, never one shown now).
-import { type CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { type CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
-import { linkPreviewSchema } from "./comma/schemas.ts";
+import { linkPreviewSchema } from "./tilde/schemas.ts";
 import type { LinkPreview, LinkPreviewValue } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -87,7 +87,7 @@ export class LinkPreviews {
         .request(
           account.value,
           "GET",
-          `${route`/v1/comma/workspaces/${String(topic.workspace)}/recommendations`}/link-preview?${query}`,
+          `${route`/v1/tilde/workspaces/${String(topic.workspace)}/recommendations`}/link-preview?${query}`,
           linkPreviewSchema
         )
         .pipe(Effect.result);

@@ -7,7 +7,7 @@ import {
 } from "../../../e2e/p0/chat-stub";
 
 const token = "T".repeat(43);
-const shareApi = "https://share-api.comma.test";
+const shareApi = "https://share-api.tilde.test";
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
   "base64"
@@ -31,11 +31,11 @@ test("a Task owner previews a Task, then creates, copies, and stops its public l
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-share@comma.local",
-      token: "comma_sess_task_share",
+      email: "task-share@tilde.local",
+      token: "tilde_sess_task_share",
     });
     await page.route(
-      `${stub.baseUrl}/v1/comma/groups/*/conversations/*/share`,
+      `${stub.baseUrl}/v1/tilde/groups/*/conversations/*/share`,
       async (route) => {
         const request = route.request();
         const method = request.method();
@@ -178,8 +178,8 @@ test("Settings lists the shared Tasks and stops a link", async ({ page }) => {
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "task-share-list@comma.local",
-      token: "comma_sess_task_share_list",
+      email: "task-share-list@tilde.local",
+      token: "tilde_sess_task_share_list",
     });
     await page.route(
       (url) => url.pathname.endsWith("/task-shares") || url.pathname.endsWith("/share"),
@@ -245,27 +245,27 @@ test("Settings lists the shared Tasks and stops a link", async ({ page }) => {
   }
 });
 
-test("a public link shows the shared Task and its files without a Comma session", async ({
+test("a public link shows the shared Task and its files without a Tilde session", async ({
   context,
   page,
 }) => {
   const requests: { path: string; cookie: string | undefined }[] = [];
-  // A Comma session cookie for the API origin must never reach public reads.
+  // A Tilde session cookie for the API origin must never reach public reads.
   await context.addCookies([
     {
-      name: "comma_session",
+      name: "tilde_session",
       value: "private",
-      domain: "share-api.comma.test",
+      domain: "share-api.tilde.test",
       path: "/",
     },
   ]);
   await page.addInitScript((baseUrl) => {
-    localStorage.setItem("comma.apiBaseUrl", baseUrl);
+    localStorage.setItem("tilde.apiBaseUrl", baseUrl);
   }, shareApi);
 
-  await page.route(`${shareApi}/v1/comma/public/shares/**`, async (route) => {
+  await page.route(`${shareApi}/v1/tilde/public/shares/**`, async (route) => {
     const url = new URL(route.request().url());
-    const path = url.pathname.replace(`/v1/comma/public/shares/${token}`, "");
+    const path = url.pathname.replace(`/v1/tilde/public/shares/${token}`, "");
     requests.push({ path, cookie: (await route.request().allHeaders()).cookie });
     if (path === "") {
       return json(route, 200, {
@@ -361,7 +361,7 @@ test("a public link shows the shared Task and its files without a Comma session"
   // Public shares use window width, including at the exact desktop breakpoint.
   for (const width of [639, 640, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(page.locator(".comma-app-shell")).toHaveCSS(
+    await expect(page.locator(".tilde-app-shell")).toHaveCSS(
       "padding-left",
       width < 640 ? "4px" : "8px"
     );
@@ -390,9 +390,9 @@ test("a public link shows the shared Task and its files without a Comma session"
 
 test("a stopped or unknown public link says it is not available", async ({ page }) => {
   await page.addInitScript((baseUrl) => {
-    localStorage.setItem("comma.apiBaseUrl", baseUrl);
+    localStorage.setItem("tilde.apiBaseUrl", baseUrl);
   }, shareApi);
-  await page.route(`${shareApi}/v1/comma/public/shares/**`, (route) =>
+  await page.route(`${shareApi}/v1/tilde/public/shares/**`, (route) =>
     json(route, 404, { error: "not_found" })
   );
 

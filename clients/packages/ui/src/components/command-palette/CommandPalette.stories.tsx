@@ -88,7 +88,7 @@ const actionGroups: readonly CommandPaletteGroup[] = [
     items: [
       {
         value: "action-home",
-        title: "Go to Comma assistant",
+        title: "Go to Tilde assistant",
         icon: <HomeIcon />,
         meta: <CommandPaletteKeycaps keys={["G", "C"]} />,
       },
@@ -291,7 +291,7 @@ const CommandPaletteStory = ({
         {...(activeValue ? { activeValue } : {})}
         {...(emptyTitle ? { emptyTitle } : {})}
         groups={groups}
-        label="Search Comma"
+        label="Search Tilde"
         loading={loading}
         onActiveValueChange={(nextValue, source) => {
           setActiveValue(nextValue);
@@ -364,7 +364,7 @@ export const TaskHistory: Story = {
   ),
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
-    const input = await page.findByRole("combobox", { name: "Search Comma" });
+    const input = await page.findByRole("combobox", { name: "Search Tilde" });
     const modal = canvasElement.ownerDocument.querySelector<HTMLElement>(
       '[data-slot="command-palette-modal"]'
     );
@@ -379,7 +379,7 @@ export const TaskHistory: Story = {
       '[data-slot="scroll-area-viewport"]'
     );
     const reducedMotion =
-      canvasElement.ownerDocument.documentElement.dataset.commaReducedMotion === "true";
+      canvasElement.ownerDocument.documentElement.dataset.tildeReducedMotion === "true";
 
     await waitFor(() => {
       const previewRect = preview.getBoundingClientRect();
@@ -440,7 +440,7 @@ export const TaskHistory: Story = {
     const trigger = page.getByRole("button", { name: "Open search" });
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
-    const reopenedInput = page.getByRole("combobox", { name: "Search Comma" });
+    const reopenedInput = page.getByRole("combobox", { name: "Search Tilde" });
     await userEvent.click(reopenedInput);
     await expect(reopenedInput).toHaveFocus();
   },
@@ -499,7 +499,7 @@ export const ReducedMotionTaskHistory: Story = {
     );
 
     await waitFor(() => {
-      expect(document.documentElement.dataset.commaReducedMotion).toBe("true");
+      expect(document.documentElement.dataset.tildeReducedMotion).toBe("true");
       expect(overlay ? getComputedStyle(overlay).transitionDuration : "").toBe("0s");
       expect(modal ? getComputedStyle(modal).transitionDuration : "").toBe("0s");
     });
@@ -551,8 +551,8 @@ export const LoadingResults: Story = {
     const loading = document.querySelector<HTMLElement>(
       '[data-slot="command-palette-loading"]'
     );
-    const logo = loading?.querySelector('[data-slot="comma-logo-animation"]');
-    const scene = logo?.querySelector(".comma-logo-animation__scene");
+    const logo = loading?.querySelector('[data-slot="tilde-logo-animation"]');
+    const scene = logo?.querySelector(".tilde-logo-animation__scene");
 
     await expect(loading).toHaveAccessibleName("Loading results");
     await waitFor(() => expect(logo).toBeVisible());
@@ -561,7 +561,7 @@ export const LoadingResults: Story = {
     await expectStateFillsContent(document, "command-palette-loading");
     await waitFor(() => {
       const reducedMotion =
-        document.documentElement.dataset.commaReducedMotion === "true" ||
+        document.documentElement.dataset.tildeReducedMotion === "true" ||
         document.defaultView!.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const style = getComputedStyle(scene!);
       if (reducedMotion) {
@@ -605,7 +605,7 @@ export const LongTaskHistory: Story = {
     );
     const results = content?.firstElementChild;
     const scrollbar = results?.querySelector<HTMLElement>(
-      ".comma-scroll-area__scrollbar--vertical"
+      ".tilde-scroll-area__scrollbar--vertical"
     );
     const metas = Array.from(
       results?.querySelectorAll<HTMLElement>(

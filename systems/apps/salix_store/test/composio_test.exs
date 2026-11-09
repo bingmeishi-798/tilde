@@ -210,7 +210,7 @@ defmodule SalixStore.ComposioTest do
 
     assert {:ok, %{"redirect_url" => "https://connect.composio.dev/link/ln_1"}} =
              Composio.create_connect_link(@settings, "ac_live", "grp_1",
-               callback_url: "https://comma.example/done"
+               callback_url: "https://tilde.example/done"
              )
 
     [req] = MockComposio.requests("/api/v3/connected_accounts/link")
@@ -218,7 +218,7 @@ defmodule SalixStore.ComposioTest do
     assert req.body == %{
              "auth_config_id" => "ac_live",
              "user_id" => "grp_1",
-             "callback_url" => "https://comma.example/done"
+             "callback_url" => "https://tilde.example/done"
            }
   end
 

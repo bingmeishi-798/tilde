@@ -1,6 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
-import { initializeCommaI18n } from "@comma/i18n";
-import { CommaI18nProvider } from "@comma/i18n/react";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { TildeI18nProvider } from "@tilde/i18n/react";
 import "../src/styles.css";
 import {
   LayoutInspectorDecorator,
@@ -10,7 +10,7 @@ import { reducedMotionToolbarItems } from "../src/storybook/reducedMotion";
 import { ReducedMotionDecorator } from "./ReducedMotionDecorator";
 import { ThemeDecorator, themeToolbarItems } from "./ThemeDecorator";
 
-const locale = initializeCommaI18n(["en"]);
+const locale = initializeTildeI18n(["en"]);
 
 const preview: Preview = {
   decorators: [
@@ -18,9 +18,9 @@ const preview: Preview = {
     ReducedMotionDecorator,
     ThemeDecorator,
     (Story) => (
-      <CommaI18nProvider locale={locale}>
+      <TildeI18nProvider locale={locale}>
         <Story />
-      </CommaI18nProvider>
+      </TildeI18nProvider>
     ),
   ],
   globalTypes: {

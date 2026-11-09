@@ -377,7 +377,7 @@ defmodule SalixAgent.TriageCallProvenanceTest do
       "source_message_id" => ref,
       "agent_group_id" => ctx.group_id,
       "triage_delegation" => %{
-        "schema" => "comma.triage-delegation-origin.v1",
+        "schema" => "tilde.triage-delegation-origin.v1",
         "namespace_key" => "triage-test",
         "obligation_id" => obligation_id,
         "index" => index,

@@ -29,14 +29,14 @@ export function DeviceSetupStatus({
         ? CircleInfoIcon
         : DevicesIcon;
   return (
-    <div className="comma-device-setup-status" data-tone={tone}>
-      <span className="comma-device-setup-status__icon" aria-hidden>
+    <div className="tilde-device-setup-status" data-tone={tone}>
+      <span className="tilde-device-setup-status__icon" aria-hidden>
         <Icon className="size-6" />
       </span>
-      <div className="comma-device-setup-status__copy">
-        <p className="comma-device-setup-status__title">{title}</p>
+      <div className="tilde-device-setup-status__copy">
+        <p className="tilde-device-setup-status__title">{title}</p>
         {description && (
-          <p className="comma-device-setup-status__description">{description}</p>
+          <p className="tilde-device-setup-status__description">{description}</p>
         )}
       </div>
       {pending && <LoadingIndicator label={title} />}
@@ -58,7 +58,7 @@ export function DeviceSetupHelp({
       <Button
         hierarchy="tertiary-gray"
         size="sm"
-        className="comma-device-setup-help__trigger"
+        className="tilde-device-setup-help__trigger"
         iconLeading={<HelpCircleIcon />}
         iconTrailing={<ChevronDownSmallIcon />}
         aria-expanded={open}
@@ -67,7 +67,7 @@ export function DeviceSetupHelp({
       >
         {title}
       </Button>
-      <CollapseContent id={id} className="comma-device-setup-help__content">
+      <CollapseContent id={id} className="tilde-device-setup-help__content">
         {children}
       </CollapseContent>
     </Collapse>

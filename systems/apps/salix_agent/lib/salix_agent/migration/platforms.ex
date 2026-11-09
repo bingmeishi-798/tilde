@@ -89,7 +89,7 @@ defmodule SalixAgent.Migration.Platforms do
   end
 
   # Applies to every platform: secrets and transcripts never leave the
-  # user's machine through Comma storage.
+  # user's machine through Tilde storage.
   defp common(path) do
     base = Path.basename(path)
 
@@ -196,7 +196,7 @@ defmodule SalixAgent.Migration.Platforms do
       {~r/#{w}memory\/\.dreams\//, {:archive, "OpenClaw dreaming working files"}},
       {~r/#{w}memory\/[^\/]+\.md$/, :memory},
       {~r/#{w}(HEARTBEAT|BOOTSTRAP)\.md$/,
-       {:archive, "OpenClaw setup or heartbeat routine; Comma has its own"}},
+       {:archive, "OpenClaw setup or heartbeat routine; Tilde has its own"}},
       {~r/^workspace-[^\/]+\//,
        {:archive, "workspace of another OpenClaw agent; zip that folder to import it"}},
       {~r/#{w}\.openclaw(-repair)?\//, {:skip, @runtime}},
@@ -232,7 +232,7 @@ defmodule SalixAgent.Migration.Platforms do
       {~r/^CLAUDE\.md$/, :preferences},
       {~r/^projects\/[^\/]+\/memory\/[^\/]+\.md$/, :memory},
       {~r/^(agents|commands)\/.+\.md$/,
-       {:archive, "Claude Code subagent or command; no Comma equivalent"}},
+       {:archive, "Claude Code subagent or command; no Tilde equivalent"}},
       {~r/^(settings|settings\.local)\.json$/, {:skip, @credentials}},
       {~r/^projects\//, {:skip, @transcripts}},
       {~r/^(todos|shell-snapshots|statsig|plugins|ide|session-env|file-history|debug|cache|backups|telemetry)\//,
@@ -247,7 +247,7 @@ defmodule SalixAgent.Migration.Platforms do
       {~r/^memories\/(rollout_summaries\/|raw_memories\.md|phase2_workspace_diff\.md)/,
        {:archive, "Codex memory working files; MEMORY.md and memory_summary.md hold the result"}},
       {~r/^memories\/\.git\//, {:skip, @runtime}},
-      {~r/^rules\/.+\.rules$/, {:archive, "Codex command approval rules; no Comma equivalent"}},
+      {~r/^rules\/.+\.rules$/, {:archive, "Codex command approval rules; no Tilde equivalent"}},
       {~r/^[^\/]*\.toml$/, {:skip, @credentials}},
       {~r/^(secrets|proxy)\//, {:skip, @credentials}},
       {~r/^(sessions|archived_sessions|log)\//, {:skip, @transcripts}},

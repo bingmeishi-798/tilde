@@ -18,7 +18,7 @@ let setPageStartTime: ((animation: Animation, value: number) => void) | undefine
 
 declare global {
   interface Window {
-    commaHeldAnimations?: Map<Animation, unknown>;
+    tildeHeldAnimations?: Map<Animation, unknown>;
   }
 }
 
@@ -125,7 +125,7 @@ export function releaseAnimations() {
  */
 export function installAnimationHold(pageTime: () => number) {
   now = pageTime;
-  window.commaHeldAnimations = held;
+  window.tildeHeldAnimations = held;
   if (
     Object.getOwnPropertyDescriptor(Animation.prototype, "playState")?.get?.name ===
     "heldPlayState"

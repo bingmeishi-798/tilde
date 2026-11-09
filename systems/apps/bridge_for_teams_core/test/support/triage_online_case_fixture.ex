@@ -78,7 +78,7 @@ defmodule BridgeForTeams.TriageOnlineCaseFixture do
     refs_bytes = CanonicalJSON.encode!(refs)
 
     %{
-      "schema" => "comma.triage-model-input.v3",
+      "schema" => "tilde.triage-model-input.v3",
       "snapshot" => snapshot,
       "canonical_snapshot_bytes" => snapshot_bytes,
       "canonical_snapshot_sha256" => CanonicalJSON.sha256(snapshot_bytes),

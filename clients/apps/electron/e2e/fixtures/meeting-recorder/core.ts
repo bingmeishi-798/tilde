@@ -1,11 +1,11 @@
-// Test-only: the client core in the fixture's Main process, on a host whose Comma API is the fixture's and whose
+// Test-only: the client core in the fixture's Main process, on a host whose Tilde API is the fixture's and whose
 // meeting parts are Main's own (`MeetingRecorderMain`). Windows reach it through the real `core.open` channel.
 import { randomFillSync } from "node:crypto";
 import type { MessagePortMain } from "electron";
-import { Core, type ApiResponse, type Host, type MeetingPorts } from "@comma/core";
-import type { ClientId, CoreMessage } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
-import { NodeSql } from "@comma/core-kernel/node-sql";
+import { Core, type ApiResponse, type Host, type MeetingPorts } from "@tilde/core";
+import type { ClientId, CoreMessage } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
 import { Effect } from "effect";
 
 export type FixtureApi = (request: { method: string; path: string; body: unknown }) => {

@@ -1,15 +1,15 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import {
   Cursor1Icon,
   MacbookIcon,
   MediaExpandIcon,
   PanelRightIcon,
   XIcon,
-} from "@comma/ui/components/icons";
-import { registerKeepClearElement } from "@comma/ui/components/keep-clear/keepClear";
-import { usePointerPressFeedback } from "@comma/ui/components/chat-panel/usePointerPressFeedback";
-import { Tooltip } from "@comma/ui/components/tooltip";
-import { isReducedMotionEnabled, motionDuration } from "@comma/ui/tokens";
+} from "@tilde/ui/components/icons";
+import { registerKeepClearElement } from "@tilde/ui/components/keep-clear/keepClear";
+import { usePointerPressFeedback } from "@tilde/ui/components/chat-panel/usePointerPressFeedback";
+import { Tooltip } from "@tilde/ui/components/tooltip";
+import { isReducedMotionEnabled, motionDuration } from "@tilde/ui/tokens";
 import {
   useLayoutEffect,
   useRef,
@@ -66,7 +66,7 @@ export function ScreenStreamWindow({
   onExpand?: (() => void) | undefined;
   onClose(): void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [target, setTarget] = useState<ScreenStreamTarget>("app");
   const [wantsControl, setWantsControl] = useState(false);
   const [state, setState] = useState<ScreenStreamState>("connecting");
@@ -178,12 +178,12 @@ export function ScreenStreamWindow({
     return createPortal(
       <button
         aria-label={title}
-        className="comma-remote-screen"
+        className="tilde-remote-screen"
         data-depth={Math.min(depth, 3)}
         data-testid="remote-screen-behind"
         onClick={() => frontScreenCard(deckKey)}
         ref={card as RefObject<HTMLButtonElement>}
-        style={{ "--comma-remote-screen-ratio": ratio } as CSSProperties}
+        style={{ "--tilde-remote-screen-ratio": ratio } as CSSProperties}
         type="button"
       />,
       document.body
@@ -193,7 +193,7 @@ export function ScreenStreamWindow({
   return createPortal(
     <section
       aria-label={title}
-      className="comma-remote-screen"
+      className="tilde-remote-screen"
       data-control={control}
       data-dragging={dragging}
       data-full={full}
@@ -202,7 +202,7 @@ export function ScreenStreamWindow({
       data-testid={ready ? "remote-screen" : "remote-screen-pending"}
       onPointerDown={drag}
       ref={card}
-      style={{ "--comma-remote-screen-ratio": ratio } as CSSProperties}
+      style={{ "--tilde-remote-screen-ratio": ratio } as CSSProperties}
     >
       <ScreenStreamStage
         control={control}
@@ -215,14 +215,14 @@ export function ScreenStreamWindow({
         state={state}
         target={target}
       />
-      <div className="comma-remote-screen-name">
-        <span aria-hidden className="comma-remote-screen-dot" />
+      <div className="tilde-remote-screen-name">
+        <span aria-hidden className="tilde-remote-screen-dot" />
         <strong>{title}</strong>
         {count > 1 ? (
-          <span className="comma-remote-screen-count">1/{count}</span>
+          <span className="tilde-remote-screen-count">1/{count}</span>
         ) : null}
       </div>
-      <div className="comma-remote-screen-actions">
+      <div className="tilde-remote-screen-actions">
         <ScreenStreamAction
           icon={<MacbookIcon aria-hidden />}
           label={messages.remote_screen_desktop()}
@@ -395,7 +395,7 @@ export function ScreenStreamAction({
       <button
         aria-label={label}
         aria-pressed={pressed}
-        className="comma-remote-screen-action"
+        className="tilde-remote-screen-action"
         onClick={onClick}
         type="button"
         {...press}

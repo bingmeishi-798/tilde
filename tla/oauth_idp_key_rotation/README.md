@@ -3,7 +3,7 @@
 `OauthIdpRoutineRotation.tla` models the timed two-step routine rotation
 from [identity and security](../../docs/identity-security.md).
 
-All Comma pods share one signing-key table (`comma_oauth_signing_keys`), so
+All Tilde pods share one signing-key table (`tilde_oauth_signing_keys`), so
 the protocol exists for **relying parties** (RPs). RP JWKS caches refresh on
 their own clock, bounded by the v1 integration contract (max cache age 10
 minutes plus refresh cooldown). If a key becomes active before RP caches have

@@ -1,11 +1,11 @@
 defmodule Salix.Control.Tailnet do
   @moduledoc """
   The Group's Tailscale network (`SalixAgent.Tailnet`) for the human
-  surfaces: the Comma app settings, the BFT dashboard (over erpc) and the
+  surfaces: the Tilde app settings, the BFT dashboard (over erpc) and the
   Salix dashboard. Each call first checks that the Group belongs to the
   tenant. The router Agent uses the `tailnet.*` tools instead.
 
-  `actor` records who changed the settings: `comma_user:<id>`,
+  `actor` records who changed the settings: `tilde_user:<id>`,
   `bft_user:<id>` or `salix_admin`.
   """
 

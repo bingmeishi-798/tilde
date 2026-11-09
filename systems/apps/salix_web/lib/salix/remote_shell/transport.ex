@@ -70,7 +70,7 @@ defmodule Salix.RemoteShell.Transport do
             ref = SystemsRuntime.Proc.make_ref()
 
             options = [
-              user: ~c"comma",
+              user: ~c"tilde",
               auth_methods: ~c"",
               user_interaction: false,
               silently_accept_hosts: false,

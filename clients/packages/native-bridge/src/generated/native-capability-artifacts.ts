@@ -81,12 +81,24 @@ import {
   localComputeOverviewCapability,
   localComputeResumeCapability,
   localComputeWorkloadsCapability,
+  localDevelopmentHistoryCapability,
+  localDevelopmentHistoryChangedEvent,
+  localDevelopmentHistoryLeaf,
+  localDevelopmentLaunchCapability,
+  localDevelopmentPickRepositoryCapability,
+  localDevelopmentReadChangesCapability,
+  localDevelopmentStatusCapability,
   localFilesPickCapability,
   localFilesPreviewCapability,
   localStationAccountsCapability,
   localStationSetAccountSourceCapability,
   localStationSignInCapability,
   localStationStopSignInCapability,
+  localVoiceListenCapability,
+  localVoicePartialEvent,
+  localVoiceSpeakCapability,
+  localVoiceStatusCapability,
+  localVoiceStopCapability,
   macAppsCalendarEventsCapability,
   macAppsIconsCapability,
   macAppsOpenItemCapability,
@@ -184,6 +196,10 @@ import type {
 } from "../capability-leaves";
 
 export const generatedNativeCapabilityContracts = {
+  localVoiceStatus: localVoiceStatusCapability.contract,
+  localVoiceListen: localVoiceListenCapability.contract,
+  localVoiceSpeak: localVoiceSpeakCapability.contract,
+  localVoiceStop: localVoiceStopCapability.contract,
   computerUsePermissions: computerUsePermissionsCapability.contract,
   computerUsePermissionFlow: computerUsePermissionFlowCapability.contract,
   applicationMenuUpdate: applicationMenuUpdateCapability.contract,
@@ -207,6 +223,11 @@ export const generatedNativeCapabilityContracts = {
   localStationSetAccountSource: localStationSetAccountSourceCapability.contract,
   localStationSignIn: localStationSignInCapability.contract,
   localStationStopSignIn: localStationStopSignInCapability.contract,
+  localDevelopmentStatus: localDevelopmentStatusCapability.contract,
+  localDevelopmentHistory: localDevelopmentHistoryCapability.contract,
+  localDevelopmentPickRepository: localDevelopmentPickRepositoryCapability.contract,
+  localDevelopmentLaunch: localDevelopmentLaunchCapability.contract,
+  localDevelopmentReadChanges: localDevelopmentReadChangesCapability.contract,
   macAppsState: macAppsStateCapability.contract,
   macAppsSetEnabled: macAppsSetEnabledCapability.contract,
   macAppsOpenPrivacySettings: macAppsOpenPrivacySettingsCapability.contract,
@@ -331,6 +352,10 @@ export const generatedNativeCapabilityContracts = {
 } as const;
 
 export const generatedNativeWebFallbacks = {
+  localVoiceStatus: localVoiceStatusCapability.webFallback,
+  localVoiceListen: localVoiceListenCapability.webFallback,
+  localVoiceSpeak: localVoiceSpeakCapability.webFallback,
+  localVoiceStop: localVoiceStopCapability.webFallback,
   computerUsePermissions: computerUsePermissionsCapability.webFallback,
   computerUsePermissionFlow: computerUsePermissionFlowCapability.webFallback,
   applicationMenuUpdate: applicationMenuUpdateCapability.webFallback,
@@ -354,6 +379,11 @@ export const generatedNativeWebFallbacks = {
   localStationSetAccountSource: localStationSetAccountSourceCapability.webFallback,
   localStationSignIn: localStationSignInCapability.webFallback,
   localStationStopSignIn: localStationStopSignInCapability.webFallback,
+  localDevelopmentStatus: localDevelopmentStatusCapability.webFallback,
+  localDevelopmentHistory: localDevelopmentHistoryCapability.webFallback,
+  localDevelopmentPickRepository: localDevelopmentPickRepositoryCapability.webFallback,
+  localDevelopmentLaunch: localDevelopmentLaunchCapability.webFallback,
+  localDevelopmentReadChanges: localDevelopmentReadChangesCapability.webFallback,
   macAppsState: macAppsStateCapability.webFallback,
   macAppsSetEnabled: macAppsSetEnabledCapability.webFallback,
   macAppsOpenPrivacySettings: macAppsOpenPrivacySettingsCapability.webFallback,
@@ -479,6 +509,12 @@ export const generatedNativeWebFallbacks = {
 } as const;
 
 export const generatedNativePreloadBindings = {
+  localVoice: {
+    status: localVoiceStatusCapability.contract,
+    listen: localVoiceListenCapability.contract,
+    speak: localVoiceSpeakCapability.contract,
+    stop: localVoiceStopCapability.contract,
+  },
   computerUse: {
     getPermissions: computerUsePermissionsCapability.contract,
     openPermissionFlow: computerUsePermissionFlowCapability.contract,
@@ -509,6 +545,13 @@ export const generatedNativePreloadBindings = {
     setAccountSource: localStationSetAccountSourceCapability.contract,
     signIn: localStationSignInCapability.contract,
     stopSignIn: localStationStopSignInCapability.contract,
+  },
+  localDevelopment: {
+    status: localDevelopmentStatusCapability.contract,
+    history: localDevelopmentHistoryCapability.contract,
+    pickRepository: localDevelopmentPickRepositoryCapability.contract,
+    launch: localDevelopmentLaunchCapability.contract,
+    readChanges: localDevelopmentReadChangesCapability.contract,
   },
   macApps: {
     state: macAppsStateCapability.contract,
@@ -724,6 +767,12 @@ export const generatedNativePreloadEventBindings = {
   computeNode: {
     state: computeNodeStateChangedEvent,
   },
+  localDevelopment: {
+    history: localDevelopmentHistoryChangedEvent,
+  },
+  localVoice: {
+    partial: localVoicePartialEvent,
+  },
   audioCapture: {
     state: audioCaptureStateChangedEvent,
   },
@@ -795,6 +844,12 @@ export const generatedNativeStateBindings = {
       subscribe: computeNodeStateChangedEvent,
     },
   },
+  localDevelopment: {
+    history: {
+      get: localDevelopmentHistoryCapability.contract,
+      subscribe: localDevelopmentHistoryChangedEvent,
+    },
+  },
   audioCapture: {
     state: {
       get: audioCaptureStateCapability.contract,
@@ -816,6 +871,37 @@ export const generatedNativeStateBindings = {
 } as const;
 
 export const generatedNativeMainBindingsById = {
+  "localVoice.status": {
+    contract: localVoiceStatusCapability.contract,
+    id: localVoiceStatusCapability.id,
+    method: "status",
+    provider: "localVoice",
+    sessionAdmission: localVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStatusCapability.sessionAdmissionRationale,
+  },
+  "localVoice.listen": {
+    contract: localVoiceListenCapability.contract,
+    id: localVoiceListenCapability.id,
+    method: "listen",
+    provider: "localVoice",
+    sessionAdmission: localVoiceListenCapability.sessionAdmission,
+  },
+  "localVoice.speak": {
+    contract: localVoiceSpeakCapability.contract,
+    id: localVoiceSpeakCapability.id,
+    method: "speak",
+    provider: "localVoice",
+    sessionAdmission: localVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceSpeakCapability.sessionAdmissionRationale,
+  },
+  "localVoice.stop": {
+    contract: localVoiceStopCapability.contract,
+    id: localVoiceStopCapability.id,
+    method: "stop",
+    provider: "localVoice",
+    sessionAdmission: localVoiceStopCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStopCapability.sessionAdmissionRationale,
+  },
   "computerUse.getPermissions": {
     contract: computerUsePermissionsCapability.contract,
     id: computerUsePermissionsCapability.id,
@@ -973,6 +1059,51 @@ export const generatedNativeMainBindingsById = {
     sessionAdmission: localStationStopSignInCapability.sessionAdmission,
     sessionAdmissionRationale:
       localStationStopSignInCapability.sessionAdmissionRationale,
+  },
+  "localDevelopment.status": {
+    contract: localDevelopmentStatusCapability.contract,
+    id: localDevelopmentStatusCapability.id,
+    method: "status",
+    provider: "localDevelopment",
+    sessionAdmission: localDevelopmentStatusCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentStatusCapability.sessionAdmissionRationale,
+  },
+  "localDevelopment.history": {
+    contract: localDevelopmentHistoryCapability.contract,
+    id: localDevelopmentHistoryCapability.id,
+    method: "history",
+    provider: "localDevelopment",
+    sessionAdmission: localDevelopmentHistoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentHistoryCapability.sessionAdmissionRationale,
+  },
+  "localDevelopment.pickRepository": {
+    contract: localDevelopmentPickRepositoryCapability.contract,
+    id: localDevelopmentPickRepositoryCapability.id,
+    method: "pickRepository",
+    provider: "localDevelopment",
+    sessionAdmission: localDevelopmentPickRepositoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentPickRepositoryCapability.sessionAdmissionRationale,
+  },
+  "localDevelopment.launch": {
+    contract: localDevelopmentLaunchCapability.contract,
+    id: localDevelopmentLaunchCapability.id,
+    method: "launch",
+    provider: "localDevelopment",
+    sessionAdmission: localDevelopmentLaunchCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentLaunchCapability.sessionAdmissionRationale,
+  },
+  "localDevelopment.readChanges": {
+    contract: localDevelopmentReadChangesCapability.contract,
+    id: localDevelopmentReadChangesCapability.id,
+    method: "readChanges",
+    provider: "localDevelopment",
+    sessionAdmission: localDevelopmentReadChangesCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentReadChangesCapability.sessionAdmissionRationale,
   },
   "macApps.state": {
     contract: macAppsStateCapability.contract,
@@ -1975,6 +2106,45 @@ export const generatedNativeMainBindings = Object.values(
 
 export const generatedNativeCapabilityManifest = [
   {
+    bridge: localVoiceStatusCapability.bridge,
+    channel: localVoiceStatusCapability.channel,
+    id: localVoiceStatusCapability.id,
+    payloadClass: localVoiceStatusCapability.payloadClass,
+    permission: localVoiceStatusCapability.permission,
+    sessionAdmission: localVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStatusCapability.sessionAdmissionRationale,
+    transport: localVoiceStatusCapability.transport,
+  },
+  {
+    bridge: localVoiceListenCapability.bridge,
+    channel: localVoiceListenCapability.channel,
+    id: localVoiceListenCapability.id,
+    payloadClass: localVoiceListenCapability.payloadClass,
+    permission: localVoiceListenCapability.permission,
+    sessionAdmission: localVoiceListenCapability.sessionAdmission,
+    transport: localVoiceListenCapability.transport,
+  },
+  {
+    bridge: localVoiceSpeakCapability.bridge,
+    channel: localVoiceSpeakCapability.channel,
+    id: localVoiceSpeakCapability.id,
+    payloadClass: localVoiceSpeakCapability.payloadClass,
+    permission: localVoiceSpeakCapability.permission,
+    sessionAdmission: localVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceSpeakCapability.sessionAdmissionRationale,
+    transport: localVoiceSpeakCapability.transport,
+  },
+  {
+    bridge: localVoiceStopCapability.bridge,
+    channel: localVoiceStopCapability.channel,
+    id: localVoiceStopCapability.id,
+    payloadClass: localVoiceStopCapability.payloadClass,
+    permission: localVoiceStopCapability.permission,
+    sessionAdmission: localVoiceStopCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStopCapability.sessionAdmissionRationale,
+    transport: localVoiceStopCapability.transport,
+  },
+  {
     bridge: computerUsePermissionsCapability.bridge,
     channel: computerUsePermissionsCapability.channel,
     id: computerUsePermissionsCapability.id,
@@ -2167,6 +2337,61 @@ export const generatedNativeCapabilityManifest = [
     sessionAdmissionRationale:
       localStationStopSignInCapability.sessionAdmissionRationale,
     transport: localStationStopSignInCapability.transport,
+  },
+  {
+    bridge: localDevelopmentStatusCapability.bridge,
+    channel: localDevelopmentStatusCapability.channel,
+    id: localDevelopmentStatusCapability.id,
+    payloadClass: localDevelopmentStatusCapability.payloadClass,
+    permission: localDevelopmentStatusCapability.permission,
+    sessionAdmission: localDevelopmentStatusCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentStatusCapability.sessionAdmissionRationale,
+    transport: localDevelopmentStatusCapability.transport,
+  },
+  {
+    bridge: localDevelopmentHistoryCapability.bridge,
+    channel: localDevelopmentHistoryCapability.channel,
+    id: localDevelopmentHistoryCapability.id,
+    payloadClass: localDevelopmentHistoryCapability.payloadClass,
+    permission: localDevelopmentHistoryCapability.permission,
+    sessionAdmission: localDevelopmentHistoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentHistoryCapability.sessionAdmissionRationale,
+    transport: localDevelopmentHistoryCapability.transport,
+  },
+  {
+    bridge: localDevelopmentPickRepositoryCapability.bridge,
+    channel: localDevelopmentPickRepositoryCapability.channel,
+    id: localDevelopmentPickRepositoryCapability.id,
+    payloadClass: localDevelopmentPickRepositoryCapability.payloadClass,
+    permission: localDevelopmentPickRepositoryCapability.permission,
+    sessionAdmission: localDevelopmentPickRepositoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentPickRepositoryCapability.sessionAdmissionRationale,
+    transport: localDevelopmentPickRepositoryCapability.transport,
+  },
+  {
+    bridge: localDevelopmentLaunchCapability.bridge,
+    channel: localDevelopmentLaunchCapability.channel,
+    id: localDevelopmentLaunchCapability.id,
+    payloadClass: localDevelopmentLaunchCapability.payloadClass,
+    permission: localDevelopmentLaunchCapability.permission,
+    sessionAdmission: localDevelopmentLaunchCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentLaunchCapability.sessionAdmissionRationale,
+    transport: localDevelopmentLaunchCapability.transport,
+  },
+  {
+    bridge: localDevelopmentReadChangesCapability.bridge,
+    channel: localDevelopmentReadChangesCapability.channel,
+    id: localDevelopmentReadChangesCapability.id,
+    payloadClass: localDevelopmentReadChangesCapability.payloadClass,
+    permission: localDevelopmentReadChangesCapability.permission,
+    sessionAdmission: localDevelopmentReadChangesCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentReadChangesCapability.sessionAdmissionRationale,
+    transport: localDevelopmentReadChangesCapability.transport,
   },
   {
     bridge: macAppsStateCapability.bridge,
@@ -3501,6 +3726,18 @@ export const generatedNativeEventManifest = [
     target: computeNodeStateChangedEvent.target,
   },
   {
+    channel: localDevelopmentHistoryChangedEvent.channel,
+    id: localDevelopmentHistoryChangedEvent.id,
+    permission: localDevelopmentHistoryChangedEvent.permission,
+    target: localDevelopmentHistoryChangedEvent.target,
+  },
+  {
+    channel: localVoicePartialEvent.channel,
+    id: localVoicePartialEvent.id,
+    permission: localVoicePartialEvent.permission,
+    target: localVoicePartialEvent.target,
+  },
+  {
     channel: audioCaptureStateChangedEvent.channel,
     id: audioCaptureStateChangedEvent.id,
     permission: audioCaptureStateChangedEvent.permission,
@@ -3709,6 +3946,24 @@ export const generatedNativeStateManifest = [
     },
   },
   {
+    bridge: localDevelopmentHistoryLeaf.bridge,
+    get: {
+      channel: localDevelopmentHistoryLeaf.get.channel,
+      id: localDevelopmentHistoryLeaf.get.id,
+      permission: localDevelopmentHistoryLeaf.get.permission,
+      sessionAdmission: localDevelopmentHistoryLeaf.get.sessionAdmission,
+      sessionAdmissionRationale:
+        localDevelopmentHistoryLeaf.get.sessionAdmissionRationale,
+    },
+    id: localDevelopmentHistoryLeaf.id,
+    subscribe: {
+      channel: localDevelopmentHistoryLeaf.subscribe.channel,
+      id: localDevelopmentHistoryLeaf.subscribe.id,
+      permission: localDevelopmentHistoryLeaf.subscribe.permission,
+      target: localDevelopmentHistoryLeaf.subscribe.target,
+    },
+  },
+  {
     bridge: audioCaptureStateLeaf.bridge,
     get: {
       channel: audioCaptureStateLeaf.get.channel,
@@ -3762,6 +4017,85 @@ export const generatedNativeStateManifest = [
 ] as const;
 
 export const generatedNativeCapabilityIndex = {
+  "localVoice.status": {
+    artifacts: {
+      contract: "localVoiceStatusContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localVoice.status"]',
+      leaf: "localVoiceStatusCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localVoice.status"]',
+      mock: "localVoiceStatusCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localVoice.status",
+      webFallback: "generatedNativeWebFallbacks.localVoiceStatus",
+    },
+    bridge: localVoiceStatusCapability.bridge,
+    channel: localVoiceStatusCapability.channel,
+    handler: localVoiceStatusCapability.handler,
+    id: localVoiceStatusCapability.id,
+    payloadClass: localVoiceStatusCapability.payloadClass,
+    permission: localVoiceStatusCapability.permission,
+    sessionAdmission: localVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStatusCapability.sessionAdmissionRationale,
+    transport: localVoiceStatusCapability.transport,
+  },
+  "localVoice.listen": {
+    artifacts: {
+      contract: "localVoiceListenContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localVoice.listen"]',
+      leaf: "localVoiceListenCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localVoice.listen"]',
+      mock: "localVoiceListenCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localVoice.listen",
+      webFallback: "generatedNativeWebFallbacks.localVoiceListen",
+    },
+    bridge: localVoiceListenCapability.bridge,
+    channel: localVoiceListenCapability.channel,
+    handler: localVoiceListenCapability.handler,
+    id: localVoiceListenCapability.id,
+    payloadClass: localVoiceListenCapability.payloadClass,
+    permission: localVoiceListenCapability.permission,
+    sessionAdmission: localVoiceListenCapability.sessionAdmission,
+    transport: localVoiceListenCapability.transport,
+  },
+  "localVoice.speak": {
+    artifacts: {
+      contract: "localVoiceSpeakContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localVoice.speak"]',
+      leaf: "localVoiceSpeakCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localVoice.speak"]',
+      mock: "localVoiceSpeakCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localVoice.speak",
+      webFallback: "generatedNativeWebFallbacks.localVoiceSpeak",
+    },
+    bridge: localVoiceSpeakCapability.bridge,
+    channel: localVoiceSpeakCapability.channel,
+    handler: localVoiceSpeakCapability.handler,
+    id: localVoiceSpeakCapability.id,
+    payloadClass: localVoiceSpeakCapability.payloadClass,
+    permission: localVoiceSpeakCapability.permission,
+    sessionAdmission: localVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceSpeakCapability.sessionAdmissionRationale,
+    transport: localVoiceSpeakCapability.transport,
+  },
+  "localVoice.stop": {
+    artifacts: {
+      contract: "localVoiceStopContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localVoice.stop"]',
+      leaf: "localVoiceStopCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localVoice.stop"]',
+      mock: "localVoiceStopCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localVoice.stop",
+      webFallback: "generatedNativeWebFallbacks.localVoiceStop",
+    },
+    bridge: localVoiceStopCapability.bridge,
+    channel: localVoiceStopCapability.channel,
+    handler: localVoiceStopCapability.handler,
+    id: localVoiceStopCapability.id,
+    payloadClass: localVoiceStopCapability.payloadClass,
+    permission: localVoiceStopCapability.permission,
+    sessionAdmission: localVoiceStopCapability.sessionAdmission,
+    sessionAdmissionRationale: localVoiceStopCapability.sessionAdmissionRationale,
+    transport: localVoiceStopCapability.transport,
+  },
   "computerUse.getPermissions": {
     artifacts: {
       contract: "computerUsePermissionsContract",
@@ -4151,6 +4485,111 @@ export const generatedNativeCapabilityIndex = {
     sessionAdmissionRationale:
       localStationStopSignInCapability.sessionAdmissionRationale,
     transport: localStationStopSignInCapability.transport,
+  },
+  "localDevelopment.status": {
+    artifacts: {
+      contract: "localDevelopmentStatusContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localDevelopment.status"]',
+      leaf: "localDevelopmentStatusCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localDevelopment.status"]',
+      mock: "localDevelopmentStatusCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localDevelopment.status",
+      webFallback: "generatedNativeWebFallbacks.localDevelopmentStatus",
+    },
+    bridge: localDevelopmentStatusCapability.bridge,
+    channel: localDevelopmentStatusCapability.channel,
+    handler: localDevelopmentStatusCapability.handler,
+    id: localDevelopmentStatusCapability.id,
+    payloadClass: localDevelopmentStatusCapability.payloadClass,
+    permission: localDevelopmentStatusCapability.permission,
+    sessionAdmission: localDevelopmentStatusCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentStatusCapability.sessionAdmissionRationale,
+    transport: localDevelopmentStatusCapability.transport,
+  },
+  "localDevelopment.history": {
+    artifacts: {
+      contract: "localDevelopmentHistoryContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localDevelopment.history"]',
+      leaf: "localDevelopmentHistoryCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localDevelopment.history"]',
+      mock: "localDevelopmentHistoryCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localDevelopment.history",
+      webFallback: "generatedNativeWebFallbacks.localDevelopmentHistory",
+    },
+    bridge: localDevelopmentHistoryCapability.bridge,
+    channel: localDevelopmentHistoryCapability.channel,
+    handler: localDevelopmentHistoryCapability.handler,
+    id: localDevelopmentHistoryCapability.id,
+    payloadClass: localDevelopmentHistoryCapability.payloadClass,
+    permission: localDevelopmentHistoryCapability.permission,
+    sessionAdmission: localDevelopmentHistoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentHistoryCapability.sessionAdmissionRationale,
+    transport: localDevelopmentHistoryCapability.transport,
+  },
+  "localDevelopment.pickRepository": {
+    artifacts: {
+      contract: "localDevelopmentPickRepositoryContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localDevelopment.pickRepository"]',
+      leaf: "localDevelopmentPickRepositoryCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localDevelopment.pickRepository"]',
+      mock: "localDevelopmentPickRepositoryCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localDevelopment.pickRepository",
+      webFallback: "generatedNativeWebFallbacks.localDevelopmentPickRepository",
+    },
+    bridge: localDevelopmentPickRepositoryCapability.bridge,
+    channel: localDevelopmentPickRepositoryCapability.channel,
+    handler: localDevelopmentPickRepositoryCapability.handler,
+    id: localDevelopmentPickRepositoryCapability.id,
+    payloadClass: localDevelopmentPickRepositoryCapability.payloadClass,
+    permission: localDevelopmentPickRepositoryCapability.permission,
+    sessionAdmission: localDevelopmentPickRepositoryCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentPickRepositoryCapability.sessionAdmissionRationale,
+    transport: localDevelopmentPickRepositoryCapability.transport,
+  },
+  "localDevelopment.launch": {
+    artifacts: {
+      contract: "localDevelopmentLaunchContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localDevelopment.launch"]',
+      leaf: "localDevelopmentLaunchCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localDevelopment.launch"]',
+      mock: "localDevelopmentLaunchCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localDevelopment.launch",
+      webFallback: "generatedNativeWebFallbacks.localDevelopmentLaunch",
+    },
+    bridge: localDevelopmentLaunchCapability.bridge,
+    channel: localDevelopmentLaunchCapability.channel,
+    handler: localDevelopmentLaunchCapability.handler,
+    id: localDevelopmentLaunchCapability.id,
+    payloadClass: localDevelopmentLaunchCapability.payloadClass,
+    permission: localDevelopmentLaunchCapability.permission,
+    sessionAdmission: localDevelopmentLaunchCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentLaunchCapability.sessionAdmissionRationale,
+    transport: localDevelopmentLaunchCapability.transport,
+  },
+  "localDevelopment.readChanges": {
+    artifacts: {
+      contract: "localDevelopmentReadChangesContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["localDevelopment.readChanges"]',
+      leaf: "localDevelopmentReadChangesCapability",
+      mainBinding: 'generatedNativeMainBindingsById["localDevelopment.readChanges"]',
+      mock: "localDevelopmentReadChangesCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.localDevelopment.readChanges",
+      webFallback: "generatedNativeWebFallbacks.localDevelopmentReadChanges",
+    },
+    bridge: localDevelopmentReadChangesCapability.bridge,
+    channel: localDevelopmentReadChangesCapability.channel,
+    handler: localDevelopmentReadChangesCapability.handler,
+    id: localDevelopmentReadChangesCapability.id,
+    payloadClass: localDevelopmentReadChangesCapability.payloadClass,
+    permission: localDevelopmentReadChangesCapability.permission,
+    sessionAdmission: localDevelopmentReadChangesCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      localDevelopmentReadChangesCapability.sessionAdmissionRationale,
+    transport: localDevelopmentReadChangesCapability.transport,
   },
   "macApps.state": {
     artifacts: {
@@ -6758,6 +7197,26 @@ export const generatedNativeEventIndex = {
     permission: computeNodeStateChangedEvent.permission,
     target: computeNodeStateChangedEvent.target,
   },
+  "localDevelopment.history.changed": {
+    artifacts: {
+      leaf: "localDevelopmentHistoryChangedEvent",
+      mock: "localDevelopmentHistoryChangedEvent.mock",
+    },
+    channel: localDevelopmentHistoryChangedEvent.channel,
+    id: localDevelopmentHistoryChangedEvent.id,
+    permission: localDevelopmentHistoryChangedEvent.permission,
+    target: localDevelopmentHistoryChangedEvent.target,
+  },
+  "localVoice.partial": {
+    artifacts: {
+      leaf: "localVoicePartialEvent",
+      mock: "localVoicePartialEvent.mock",
+    },
+    channel: localVoicePartialEvent.channel,
+    id: localVoicePartialEvent.id,
+    permission: localVoicePartialEvent.permission,
+    target: localVoicePartialEvent.target,
+  },
   "audioCapture.state.changed": {
     artifacts: {
       leaf: "audioCaptureStateChangedEvent",
@@ -7056,6 +7515,31 @@ export const generatedNativeStateIndex = {
       target: computeNodeStateLeaf.subscribe.target,
     },
   },
+  "localDevelopment.history": {
+    artifacts: {
+      get: "generatedNativeStateBindings.localDevelopment.history.get",
+      leaf: "localDevelopmentHistoryLeaf",
+      mock: "localDevelopmentHistoryLeaf.mock",
+      subscribe: "generatedNativeStateBindings.localDevelopment.history.subscribe",
+      webFallback: "localDevelopmentHistoryLeaf.webFallback",
+    },
+    bridge: localDevelopmentHistoryLeaf.bridge,
+    get: {
+      channel: localDevelopmentHistoryLeaf.get.channel,
+      id: localDevelopmentHistoryLeaf.get.id,
+      permission: localDevelopmentHistoryLeaf.get.permission,
+      sessionAdmission: localDevelopmentHistoryLeaf.get.sessionAdmission,
+      sessionAdmissionRationale:
+        localDevelopmentHistoryLeaf.get.sessionAdmissionRationale,
+    },
+    id: localDevelopmentHistoryLeaf.id,
+    subscribe: {
+      channel: localDevelopmentHistoryLeaf.subscribe.channel,
+      id: localDevelopmentHistoryLeaf.subscribe.id,
+      permission: localDevelopmentHistoryLeaf.subscribe.permission,
+      target: localDevelopmentHistoryLeaf.subscribe.target,
+    },
+  },
   "audioCapture.state": {
     artifacts: {
       get: "generatedNativeStateBindings.audioCapture.state.get",
@@ -7130,6 +7614,13 @@ export const generatedNativeStateIndex = {
   },
 } as const;
 
+export const localVoiceStatusContract =
+  generatedNativeCapabilityContracts.localVoiceStatus;
+export const localVoiceListenContract =
+  generatedNativeCapabilityContracts.localVoiceListen;
+export const localVoiceSpeakContract =
+  generatedNativeCapabilityContracts.localVoiceSpeak;
+export const localVoiceStopContract = generatedNativeCapabilityContracts.localVoiceStop;
 export const computerUsePermissionsContract =
   generatedNativeCapabilityContracts.computerUsePermissions;
 export const computerUsePermissionFlowContract =
@@ -7164,6 +7655,16 @@ export const localStationSignInContract =
   generatedNativeCapabilityContracts.localStationSignIn;
 export const localStationStopSignInContract =
   generatedNativeCapabilityContracts.localStationStopSignIn;
+export const localDevelopmentStatusContract =
+  generatedNativeCapabilityContracts.localDevelopmentStatus;
+export const localDevelopmentHistoryContract =
+  generatedNativeCapabilityContracts.localDevelopmentHistory;
+export const localDevelopmentPickRepositoryContract =
+  generatedNativeCapabilityContracts.localDevelopmentPickRepository;
+export const localDevelopmentLaunchContract =
+  generatedNativeCapabilityContracts.localDevelopmentLaunch;
+export const localDevelopmentReadChangesContract =
+  generatedNativeCapabilityContracts.localDevelopmentReadChanges;
 export const macAppsStateContract = generatedNativeCapabilityContracts.macAppsState;
 export const macAppsSetEnabledContract =
   generatedNativeCapabilityContracts.macAppsSetEnabled;
@@ -7381,6 +7882,10 @@ export const synchronicitySetSpaceSettingsContract =
   generatedNativeCapabilityContracts.synchronicitySetSpaceSettings;
 
 export type NativeCapabilityTypeMap = {
+  "localVoice.status": typeof localVoiceStatusCapability;
+  "localVoice.listen": typeof localVoiceListenCapability;
+  "localVoice.speak": typeof localVoiceSpeakCapability;
+  "localVoice.stop": typeof localVoiceStopCapability;
   "computerUse.getPermissions": typeof computerUsePermissionsCapability;
   "computerUse.openPermissionFlow": typeof computerUsePermissionFlowCapability;
   "applicationMenu.update": typeof applicationMenuUpdateCapability;
@@ -7399,6 +7904,11 @@ export type NativeCapabilityTypeMap = {
   "localStation.setAccountSource": typeof localStationSetAccountSourceCapability;
   "localStation.signIn": typeof localStationSignInCapability;
   "localStation.stopSignIn": typeof localStationStopSignInCapability;
+  "localDevelopment.status": typeof localDevelopmentStatusCapability;
+  "localDevelopment.history": typeof localDevelopmentHistoryCapability;
+  "localDevelopment.pickRepository": typeof localDevelopmentPickRepositoryCapability;
+  "localDevelopment.launch": typeof localDevelopmentLaunchCapability;
+  "localDevelopment.readChanges": typeof localDevelopmentReadChangesCapability;
   "macApps.state": typeof macAppsStateCapability;
   "macApps.setEnabled": typeof macAppsSetEnabledCapability;
   "macApps.openPrivacySettings": typeof macAppsOpenPrivacySettingsCapability;
@@ -7538,6 +8048,8 @@ export type NativeEventTypeMap = {
   "session.state.changed": typeof sessionStateChangedEvent;
   "messageNotifications.event": typeof messageNotificationsEvent;
   "computeNode.state.changed": typeof computeNodeStateChangedEvent;
+  "localDevelopment.history.changed": typeof localDevelopmentHistoryChangedEvent;
+  "localVoice.partial": typeof localVoicePartialEvent;
   "audioCapture.state.changed": typeof audioCaptureStateChangedEvent;
   "voiceCall.audio": typeof voiceCallAudioEvent;
   "meetingPresence.state.changed": typeof meetingPresenceStateChangedEvent;
@@ -7556,6 +8068,7 @@ export type NativeStateTypeMap = {
   "onboarding.window": typeof onboardingWindowStateLeaf;
   "session.state": typeof sessionStateLeaf;
   "computeNode.state": typeof computeNodeStateLeaf;
+  "localDevelopment.history": typeof localDevelopmentHistoryLeaf;
   "audioCapture.state": typeof audioCaptureStateLeaf;
   "meetingPresence.state": typeof meetingPresenceStateLeaf;
   "airDrop.state": typeof airDropStateLeaf;
@@ -7612,6 +8125,13 @@ export type GeneratedNativeStateBridgeMethod<Leaf> =
     : never;
 
 export type GeneratedNativeBridge = {
+  localVoice: {
+    status: GeneratedNativeCommandBridgeMethod<typeof localVoiceStatusCapability>;
+    listen: GeneratedNativeCommandBridgeMethod<typeof localVoiceListenCapability>;
+    speak: GeneratedNativeCommandBridgeMethod<typeof localVoiceSpeakCapability>;
+    stop: GeneratedNativeCommandBridgeMethod<typeof localVoiceStopCapability>;
+    onPartial: GeneratedNativeEventBridgeMethod<typeof localVoicePartialEvent>;
+  };
   computerUse: {
     getPermissions: GeneratedNativeCommandBridgeMethod<
       typeof computerUsePermissionsCapability
@@ -7662,6 +8182,17 @@ export type GeneratedNativeBridge = {
     stopSignIn: GeneratedNativeCommandBridgeMethod<
       typeof localStationStopSignInCapability
     >;
+  };
+  localDevelopment: {
+    status: GeneratedNativeCommandBridgeMethod<typeof localDevelopmentStatusCapability>;
+    pickRepository: GeneratedNativeCommandBridgeMethod<
+      typeof localDevelopmentPickRepositoryCapability
+    >;
+    launch: GeneratedNativeCommandBridgeMethod<typeof localDevelopmentLaunchCapability>;
+    readChanges: GeneratedNativeCommandBridgeMethod<
+      typeof localDevelopmentReadChangesCapability
+    >;
+    history: GeneratedNativeStateBridgeMethod<typeof localDevelopmentHistoryLeaf>;
   };
   macApps: {
     setEnabled: GeneratedNativeCommandBridgeMethod<typeof macAppsSetEnabledCapability>;
@@ -8001,6 +8532,15 @@ export function createGeneratedNativePreloadBridge(
   helpers: GeneratedNativePreloadBridgeHelpers
 ): GeneratedNativeBridge {
   return {
+    localVoice: {
+      status: () => helpers.invoke(localVoiceStatusCapability.contract, undefined),
+      listen: (input: GeneratedNativeCommandInput<typeof localVoiceListenCapability>) =>
+        helpers.invoke(localVoiceListenCapability.contract, input),
+      speak: (input: GeneratedNativeCommandInput<typeof localVoiceSpeakCapability>) =>
+        helpers.invoke(localVoiceSpeakCapability.contract, input),
+      stop: () => helpers.invoke(localVoiceStopCapability.contract, undefined),
+      onPartial: (listener) => helpers.subscribe(localVoicePartialEvent, listener),
+    },
     computerUse: {
       getPermissions: () =>
         helpers.invoke(computerUsePermissionsCapability.contract, undefined),
@@ -8080,6 +8620,22 @@ export function createGeneratedNativePreloadBridge(
       stopSignIn: (
         input: GeneratedNativeCommandInput<typeof localStationStopSignInCapability>
       ) => helpers.invoke(localStationStopSignInCapability.contract, input),
+    },
+    localDevelopment: {
+      status: () =>
+        helpers.invoke(localDevelopmentStatusCapability.contract, undefined),
+      pickRepository: () =>
+        helpers.invoke(localDevelopmentPickRepositoryCapability.contract, undefined),
+      launch: (
+        input: GeneratedNativeCommandInput<typeof localDevelopmentLaunchCapability>
+      ) => helpers.invoke(localDevelopmentLaunchCapability.contract, input),
+      readChanges: (
+        input: GeneratedNativeCommandInput<typeof localDevelopmentReadChangesCapability>
+      ) => helpers.invoke(localDevelopmentReadChangesCapability.contract, input),
+      history: helpers.state({
+        get: localDevelopmentHistoryCapability.contract,
+        subscribe: localDevelopmentHistoryChangedEvent,
+      }),
     },
     macApps: {
       setEnabled: (
@@ -8463,6 +9019,17 @@ export function createGeneratedNativePreloadBridge(
 
 export function createGeneratedNativeWebBridge(): GeneratedNativeBridge {
   return {
+    localVoice: {
+      status: async () => localVoiceStatusCapability.webFallback,
+      listen: async (
+        _input: GeneratedNativeCommandInput<typeof localVoiceListenCapability>
+      ) => localVoiceListenCapability.webFallback,
+      speak: async (
+        _input: GeneratedNativeCommandInput<typeof localVoiceSpeakCapability>
+      ) => localVoiceSpeakCapability.webFallback,
+      stop: async () => localVoiceStopCapability.webFallback,
+      onPartial: () => () => {},
+    },
     computerUse: {
       getPermissions: async () => computerUsePermissionsCapability.webFallback,
       openPermissionFlow: async () => computerUsePermissionFlowCapability.webFallback,
@@ -8526,6 +9093,22 @@ export function createGeneratedNativeWebBridge(): GeneratedNativeBridge {
       stopSignIn: async (
         _input: GeneratedNativeCommandInput<typeof localStationStopSignInCapability>
       ) => localStationStopSignInCapability.webFallback,
+    },
+    localDevelopment: {
+      status: async () => localDevelopmentStatusCapability.webFallback,
+      pickRepository: async () => localDevelopmentPickRepositoryCapability.webFallback,
+      launch: async (
+        _input: GeneratedNativeCommandInput<typeof localDevelopmentLaunchCapability>
+      ) => localDevelopmentLaunchCapability.webFallback,
+      readChanges: async (
+        _input: GeneratedNativeCommandInput<
+          typeof localDevelopmentReadChangesCapability
+        >
+      ) => localDevelopmentReadChangesCapability.webFallback,
+      history: createGeneratedWebStateBridge<
+        GeneratedNativeStateSnapshot<typeof localDevelopmentHistoryLeaf>,
+        GeneratedNativeStateGetInput<typeof localDevelopmentHistoryLeaf>
+      >((_input) => localDevelopmentHistoryLeaf.webFallback),
     },
     macApps: {
       setEnabled: async (
@@ -8918,6 +9501,20 @@ export function createGeneratedNativeBridgeMock(
   helpers: GeneratedNativeBridgeMockHelpers
 ): GeneratedNativeBridge {
   return {
+    localVoice: {
+      status: helpers.command(async () => localVoiceStatusCapability.mock),
+      listen: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof localVoiceListenCapability>
+        ) => localVoiceListenCapability.mock
+      ),
+      speak: helpers.command(
+        async (_input: GeneratedNativeCommandInput<typeof localVoiceSpeakCapability>) =>
+          localVoiceSpeakCapability.mock
+      ),
+      stop: helpers.command(async () => localVoiceStopCapability.mock),
+      onPartial: helpers.event((_listener) => () => {}),
+    },
     computerUse: {
       getPermissions: helpers.command(
         async () => computerUsePermissionsCapability.mock
@@ -9005,6 +9602,28 @@ export function createGeneratedNativeBridgeMock(
         async (
           _input: GeneratedNativeCommandInput<typeof localStationStopSignInCapability>
         ) => localStationStopSignInCapability.mock
+      ),
+    },
+    localDevelopment: {
+      status: helpers.command(async () => localDevelopmentStatusCapability.mock),
+      pickRepository: helpers.command(
+        async () => localDevelopmentPickRepositoryCapability.mock
+      ),
+      launch: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof localDevelopmentLaunchCapability>
+        ) => localDevelopmentLaunchCapability.mock
+      ),
+      readChanges: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<
+            typeof localDevelopmentReadChangesCapability
+          >
+        ) => localDevelopmentReadChangesCapability.mock
+      ),
+      history: helpers.state(
+        (_input: GeneratedNativeStateGetInput<typeof localDevelopmentHistoryLeaf>) =>
+          localDevelopmentHistoryLeaf.mock
       ),
     },
     macApps: {
@@ -9567,6 +10186,10 @@ export function mergeGeneratedNativeBridgeOverrides(
   overrides: GeneratedNativeBridgeOverrides = {}
 ): GeneratedNativeBridge {
   return {
+    localVoice: {
+      ...bridge.localVoice,
+      ...overrides.localVoice,
+    },
     computerUse: {
       ...bridge.computerUse,
       ...overrides.computerUse,
@@ -9590,6 +10213,10 @@ export function mergeGeneratedNativeBridgeOverrides(
     localStation: {
       ...bridge.localStation,
       ...overrides.localStation,
+    },
+    localDevelopment: {
+      ...bridge.localDevelopment,
+      ...overrides.localDevelopment,
     },
     macApps: {
       ...bridge.macApps,

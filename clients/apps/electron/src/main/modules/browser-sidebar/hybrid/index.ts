@@ -16,7 +16,7 @@ export { WebAuthnError, pageCredentialRequestSchema } from "./webauthn";
 
 /**
  * `on`: scanning. `off`: Bluetooth is switched off. `denied`: the user did not
- * allow Comma to use Bluetooth. `unsupported`: this Mac has no Bluetooth LE.
+ * allow Tilde to use Bluetooth. `unsupported`: this Mac has no Bluetooth LE.
  * `pending`: not known yet, for example while macOS asks the user.
  */
 export type BluetoothState = "on" | "off" | "denied" | "unsupported" | "pending";

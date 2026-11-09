@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
-import { Checkbox } from "@comma/ui/components/checkbox";
+import { render, screen } from "@tilde/test-utils/render";
+import { Checkbox } from "@tilde/ui/components/checkbox";
 import { describe, expect, it, vi } from "vitest";
 
 describe("Checkbox", () => {
@@ -30,7 +30,7 @@ describe("Checkbox", () => {
     expect(container.querySelector('[data-slot="checkbox-control"]')).toHaveClass(
       "bg-brand-solid"
     );
-    const check = container.querySelector("span.opacity-100 [data-comma-icon]");
+    const check = container.querySelector("span.opacity-100 [data-tilde-icon]");
     expect(check).toHaveClass("size-full");
     expect(check).not.toHaveClass("size-[150%]");
   });
@@ -61,11 +61,11 @@ describe("Checkbox", () => {
 
     expect(screen.getByRole("checkbox", { name: "Done" })).toBeInTheDocument();
     expect(screen.getByText("1")).toBeInTheDocument();
-    expect(container.querySelector(".comma-icon-slot")).toHaveClass("size-4");
+    expect(container.querySelector(".tilde-icon-slot")).toHaveClass("size-4");
     expect(container.querySelector('[data-slot="checkbox-control"]')).toHaveClass(
       "opacity-0"
     );
-    expect(container.querySelectorAll(".comma-icon-slot > span.inset-px")).toHaveLength(
+    expect(container.querySelectorAll(".tilde-icon-slot > span.inset-px")).toHaveLength(
       2
     );
   });

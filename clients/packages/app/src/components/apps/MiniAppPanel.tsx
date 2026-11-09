@@ -13,7 +13,7 @@ export function MiniAppPanel({
 }) {
   return (
     <main
-      className="comma-embedded-task-panel bg-main-panel-bg p-sm text-primary"
+      className="tilde-embedded-task-panel bg-main-panel-bg p-sm text-primary"
       data-testid="mini-app-panel"
     >
       <MiniAppFrame

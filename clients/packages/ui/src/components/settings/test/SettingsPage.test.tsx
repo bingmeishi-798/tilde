@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { SettingsPage } from "../SettingsPage";
@@ -217,11 +217,11 @@ describe("SettingsPage", () => {
       "aria-current"
     );
     expect(container.querySelector('[data-slot="settings-page"]')).toHaveClass(
-      "comma-settings-page",
-      "[--comma-overlay-safe-top:2.75rem]"
+      "tilde-settings-page",
+      "[--tilde-overlay-safe-top:2.75rem]"
     );
     expect(screen.getByRole("region", { name: "Settings content" })).toHaveClass(
-      "comma-settings-content"
+      "tilde-settings-content"
     );
     expect(
       container.querySelector('[data-slot="settings-content-titlebar-drag"]')

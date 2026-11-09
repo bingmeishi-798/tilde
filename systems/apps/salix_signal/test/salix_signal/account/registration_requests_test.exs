@@ -7,7 +7,7 @@ defmodule SalixSignal.Account.RegistrationRequestsTest do
   # signatures are randomized, so they are checked by verification.
   #
   # The "check SVR2 credentials" case is not run: registration lock and
-  # secure value recovery are deferred (CRS-02, Comma decision 2).
+  # secure value recovery are deferred (CRS-02, Tilde decision 2).
   use SystemsClock.Case, async: true
 
   # Upper bounds on a loaded machine, not expectations: a TLS connect and
@@ -259,7 +259,7 @@ defmodule SalixSignal.Account.RegistrationRequestsTest do
       assert :binary.bin_to_list(Base.decode64!(a["unidentifiedAccessKey"])) ==
                e["unidentifiedAccessKey"]
 
-      # Comma advertises only the capability that the service requires.
+      # Tilde advertises only the capability that the service requires.
       assert a["capabilities"] == %{"spqr" => true}
       assert e["capabilities"]["spqr"] == true
     end

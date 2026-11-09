@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type { cardDataSchemas } from "./cardContract";
 
 /**
- * Data an Agent passes to `comma.card(id, kind, data)`, derived from the card
+ * Data an Agent passes to `tilde.card(id, kind, data)`, derived from the card
  * contract. The runtime templates own every visual decision; these fields
  * carry facts only.
  */
@@ -67,7 +67,7 @@ export const cardIconNames = [
 export type CardIconName = (typeof cardIconNames)[number];
 
 /**
- * Comma tokens the card templates read. The host resolves each one to a
+ * Tilde tokens the card templates read. The host resolves each one to a
  * concrete value for the current theme, so custom themes and text scaling
  * carry into the sandbox.
  */
@@ -158,7 +158,7 @@ export const cardRawTokens = [
   ...["lg", "title-3", "title-2", "title-1", "display-md", "display-lg"].map(
     (step) => `--text-${step}--letter-spacing`
   ),
-  "--comma-icon-stroke-width",
+  "--tilde-icon-stroke-width",
   "--font-weight-regular",
   "--font-weight-medium",
   "--font-weight-semibold",

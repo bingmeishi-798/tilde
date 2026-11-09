@@ -102,4 +102,4 @@ export const derivedSeed = (seed: number, order: number) =>
   (seed + order * 0x9e37_79b9) >>> 0;
 
 /** The URL fragment that carries a worker's seed (./worker-seed). */
-export const workerSeedParameter = "comma-random-seed";
+export const workerSeedParameter = "tilde-random-seed";

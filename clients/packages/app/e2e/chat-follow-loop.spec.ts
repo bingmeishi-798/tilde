@@ -23,20 +23,20 @@ test("a downward wheel reads a long reply without jumping to its tail", async ({
     await page.setViewportSize({ width: 1_000, height: 600 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "follow-loop-downward@comma.local",
-      token: "comma_sess_follow_loop_downward",
+      email: "follow-loop-downward@tilde.local",
+      token: "tilde_sess_follow_loop_downward",
     });
     await page.goto("/");
 
     const content = page.getByRole("region", { name: "Content" });
-    const composer = content.locator(".comma-chat-composer");
+    const composer = content.locator(".tilde-chat-composer");
     await composer
       .getByRole("textbox", { name: "AI prompt" })
       .fill("请生成足够长的回复用于滚动测试。");
     await composer.getByRole("button", { name: "Send" }).click();
     await expect(content.getByText("这是用于滚动回归的第 24 段回答。")).toBeVisible();
 
-    const viewport = content.locator(".comma-chat-scroll-viewport");
+    const viewport = content.locator(".tilde-chat-scroll-viewport");
     const readScrollTop = () => viewport.evaluate((node) => node.scrollTop);
     const distanceFromTail = () =>
       viewport.evaluate(
@@ -65,7 +65,7 @@ test("a downward wheel reads a long reply without jumping to its tail", async ({
     const growReply = () =>
       viewport.evaluate(async (node) => {
         const reply = node.querySelector<HTMLElement>(
-          '[data-chat-latest-turn="true"] .comma-chat-message-assistant:last-of-type'
+          '[data-chat-latest-turn="true"] .tilde-chat-message-assistant:last-of-type'
         );
         if (!reply) throw new Error("Missing the latest reply");
         const previousHeight = node.scrollHeight;
@@ -127,8 +127,8 @@ test("following the newest turn rescans nothing while it grows", async ({ page }
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "follow-loop@comma.local",
-      token: "comma_sess_follow_loop",
+      email: "follow-loop@tilde.local",
+      token: "tilde_sess_follow_loop",
     });
     // Counted from before the app loads so nothing in the thread's lifetime is
     // missed. Only selectors that name a turn are counted: those are the ones
@@ -137,8 +137,8 @@ test("following the newest turn rescans nothing while it grows", async ({ page }
     await page.addInitScript(() => {
       const counts = { scans: 0 };
       (
-        window as unknown as { commaFollowLoopProbe: typeof counts }
-      ).commaFollowLoopProbe = counts;
+        window as unknown as { tildeFollowLoopProbe: typeof counts }
+      ).tildeFollowLoopProbe = counts;
       const namesATurn = /data-chat-turn-anchor|data-chat-latest-turn/;
       const querySelector = Element.prototype.querySelector;
       const querySelectorAll = Element.prototype.querySelectorAll;
@@ -161,7 +161,7 @@ test("following the newest turn rescans nothing while it grows", async ({ page }
     );
 
     const content = page.getByRole("region", { name: "Content" });
-    const viewport = content.locator(".comma-chat-scroll-viewport:visible");
+    const viewport = content.locator(".tilde-chat-scroll-viewport:visible");
     await expect(content.getByText("第 60 条 Worker 记录。").last()).toBeVisible();
     await expect(viewport).toHaveCount(1);
     // Let the thread settle: mount and the first reveal legitimately resolve
@@ -169,11 +169,11 @@ test("following the newest turn rescans nothing while it grows", async ({ page }
     await page.waitForTimeout(800);
 
     const growth = await viewport.evaluate(async (node) => {
-      const probe = (window as unknown as { commaFollowLoopProbe: { scans: number } })
-        .commaFollowLoopProbe;
+      const probe = (window as unknown as { tildeFollowLoopProbe: { scans: number } })
+        .tildeFollowLoopProbe;
       const shell = node.querySelector<HTMLElement>('[data-chat-latest-turn="true"]');
       const grown = shell?.querySelector<HTMLElement>(
-        ".comma-chat-message-assistant:last-of-type"
+        ".tilde-chat-message-assistant:last-of-type"
       );
       if (!shell || !grown) throw new Error("Missing the latest turn to grow");
 
@@ -257,14 +257,14 @@ test("a wheel over a code block leaves the tail and stays away", async ({ page }
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "follow-loop-code-block@comma.local",
-      token: "comma_sess_follow_loop_code_block",
+      email: "follow-loop-code-block@tilde.local",
+      token: "tilde_sess_follow_loop_code_block",
     });
     await page.goto("/");
 
     await page.locator('[data-slot="task-card"]').first().click();
     const content = page.getByRole("region", { name: "Content" });
-    const viewport = content.locator(".comma-chat-scroll-viewport:visible");
+    const viewport = content.locator(".tilde-chat-scroll-viewport:visible");
     await expect(content.getByText("第 30 条 Worker 记录。").last()).toBeVisible();
     await expect(viewport).toHaveCount(1);
     await page.waitForTimeout(800);
@@ -287,7 +287,7 @@ test("a wheel over a code block leaves the tail and stays away", async ({ page }
     // is still following answers each resize by returning to the tail.
     await viewport.evaluate(async (node) => {
       const grown = node.querySelector<HTMLElement>(
-        '[data-chat-latest-turn="true"] .comma-chat-message-assistant:last-of-type'
+        '[data-chat-latest-turn="true"] .tilde-chat-message-assistant:last-of-type'
       );
       if (!grown) throw new Error("Missing the latest message to grow");
       const baseHeight = grown.getBoundingClientRect().height;
@@ -318,13 +318,13 @@ test("back-to-bottom is available without new messages after scrolling and resiz
   try {
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "back-bottom@comma.local",
-      token: "comma_sess_back_bottom",
+      email: "back-bottom@tilde.local",
+      token: "tilde_sess_back_bottom",
     });
     await page.goto("/");
     await page.locator('[data-slot="task-card"]').first().click();
     const content = page.getByRole("region", { name: "Content" });
-    const viewport = content.locator(".comma-chat-scroll-viewport:visible");
+    const viewport = content.locator(".tilde-chat-scroll-viewport:visible");
     await expect(viewport).toHaveCount(1);
     const button = content.getByRole("button", { name: "Back to bottom", exact: true });
     const distance = () =>
@@ -374,8 +374,8 @@ test("sending a long streaming reply shows return-to-bottom without a scroll ges
     await page.setViewportSize({ width: 1000, height: 600 });
     await installBrowserTestSession(page, {
       apiBaseUrl: stub.baseUrl,
-      email: "stream-bottom@comma.local",
-      token: "comma_sess_stream_bottom",
+      email: "stream-bottom@tilde.local",
+      token: "tilde_sess_stream_bottom",
     });
     await page.goto("/");
     const content = page.getByRole("region", { name: "Content" });
@@ -388,7 +388,7 @@ test("sending a long streaming reply shows return-to-bottom without a scroll ges
     await expect(draft).toContainText("Starting the reply.");
     stub.updateStreamingDraft(longReply);
     await expect(draft).toContainText("Streaming paragraph 28.");
-    const viewport = content.locator(".comma-chat-scroll-viewport");
+    const viewport = content.locator(".tilde-chat-scroll-viewport");
     // Text reaches the DOM a rendering update before the transcript's
     // ResizeObserver follows it. A new observer's first notification comes in
     // that update after the transcript's older one, so measure there.

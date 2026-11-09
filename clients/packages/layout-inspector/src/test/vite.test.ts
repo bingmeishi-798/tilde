@@ -33,15 +33,15 @@ describe("layout inspector Vite source plugin", () => {
     const code = result?.code;
 
     expect(code).toContain(
-      'data-comma-source="clients/packages/ui/src/Example.tsx:1:20"'
+      'data-tilde-source="clients/packages/ui/src/Example.tsx:1:20"'
     );
     expect(code).toContain(
-      'data-comma-source="clients/packages/ui/src/Example.tsx:4:5"'
+      'data-tilde-source="clients/packages/ui/src/Example.tsx:4:5"'
     );
     expect(code).toContain(
-      'data-comma-source="clients/packages/ui/src/Example.tsx:6:7"'
+      'data-tilde-source="clients/packages/ui/src/Example.tsx:6:7"'
     );
-    expect(code).not.toMatch(/<Card[^>]*data-comma-source/);
+    expect(code).not.toMatch(/<Card[^>]*data-tilde-source/);
   });
 
   it("preserves an explicitly supplied source location", async () => {
@@ -59,7 +59,7 @@ describe("layout inspector Vite source plugin", () => {
     ) => Promise<{ code: string } | null>;
 
     const result = await runTransform(
-      'export const Example = () => <div data-comma-source="manual.tsx:1:1" />;',
+      'export const Example = () => <div data-tilde-source="manual.tsx:1:1" />;',
       "/repo/Example.tsx"
     );
 

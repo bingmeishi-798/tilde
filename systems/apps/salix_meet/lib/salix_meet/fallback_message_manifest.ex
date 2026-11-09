@@ -103,12 +103,12 @@ defmodule SalixMeet.FallbackMessageManifest do
     kind = if index == 1, do: "canvas_failure", else: "canvas_failure_part_#{index}"
 
     digest =
-      ["comma-meeting-message-v1", meeting_id, kind]
+      ["tilde-meeting-message-v1", meeting_id, kind]
       |> Enum.join(<<0>>)
       |> Crypto.hex()
       |> binary_part(0, 32)
 
-    "comma_meeting_message_posted_" <> digest
+    "tilde_meeting_message_posted_" <> digest
   end
 
   defp manifest_shape_valid?(manifest) do

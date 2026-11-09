@@ -78,8 +78,8 @@ theorem initial_invariant (framing : CodecFraming) (versions : VersionBytes) :
 theorem Step.current {framing : CodecFraming} {versions : VersionBytes} {before after : World} {past : List World}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (safe : Invariant framing versions before past) (step : Step versions (before :: past) after) :
     after.hot.lineage framing after.objects ∧ after.hot.versioned versions ∧
       ObjectsExtend before.objects after.objects ∧
@@ -120,8 +120,8 @@ theorem Step.current {framing : CodecFraming} {versions : VersionBytes} {before 
 theorem Step.invariant {framing : CodecFraming} {versions : VersionBytes} {before after : World} {past : List World}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (safe : Invariant framing versions before past) (step : Step versions (before :: past) after) :
     Invariant framing versions after (before :: past) := by
   obtain ⟨lineage, tokens, extension, preserved⟩ := step.current codec roundtrip safe
@@ -148,8 +148,8 @@ inductive Reachable (versions : VersionBytes) : World → List World → Prop wh
 theorem Reachable.invariant {framing : CodecFraming} {versions : VersionBytes} {current : World} {past : List World}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : Reachable versions current past) : Invariant framing versions current past := by
   induction execution with
   | initial => exact initial_invariant framing versions
@@ -160,8 +160,8 @@ theorem Reachable.work_conserved {framing : CodecFraming} {versions : VersionByt
     {current earlier : World} {past : List World} {key item : Term}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : Reachable versions current past) (observed : earlier ∈ current :: past)
     (landed : earlier.work key item) : current.work key item :=
   (execution.invariant (framing := framing) codec roundtrip).2.2 earlier observed key (.work item) landed
@@ -170,8 +170,8 @@ theorem Reachable.fact_conserved {framing : CodecFraming} {versions : VersionByt
     {current earlier : World} {past : List World} {key : Term} {fact : IdentityFact}
     (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (execution : Reachable versions current past) (observed : earlier ∈ current :: past)
     (landed : earlier.fact key fact) : current.fact key fact :=
   (execution.invariant (framing := framing) codec roundtrip).2.2 earlier observed key fact landed

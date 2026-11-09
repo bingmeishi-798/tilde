@@ -472,7 +472,7 @@ defmodule SalixVoice.CallActorTest do
       assert model_opts.instructions =~ "call the user boss"
       assert model_opts.instructions =~ "lives in Beijing"
       assert model_opts.instructions =~ "delegate it"
-      refute model_opts.instructions =~ "voice of the Comma assistant"
+      refute model_opts.instructions =~ "voice of the Tilde assistant"
 
       assert {:ok, ^call, _info} = SalixVoice.attach(id, SystemsRuntime.Proc.self())
       emit(model, call, {:started, "router-session"})

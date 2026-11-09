@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render } from "@comma/test-utils/render";
+import { act, cleanup, render } from "@tilde/test-utils/render";
 import { afterEach, expect, it, vi } from "vitest";
 import { createMarkdownStreamDocumentNodes, MarkdownStream } from "../MarkdownStream";
 
@@ -195,7 +195,7 @@ it("clears an active reveal on the same content-to-compiled-nodes completion", (
 // paint may match its rules, so the stream's sheet never restyles other replies.
 it("marks only the live tail's text for reveal paint, and none once complete", () => {
   const paint = paintHarness();
-  const mark = "[data-comma-text-reveal]";
+  const mark = "[data-tilde-text-reveal]";
   const paintsMarked = () =>
     paint.ranges().every((range) => range.startContainer.parentElement?.matches(mark));
   const text = "A settled paragraph.\n\nThe arriving *live* tail.";

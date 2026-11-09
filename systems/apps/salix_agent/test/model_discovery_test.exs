@@ -121,6 +121,7 @@ defmodule SalixAgent.ModelDiscoveryTest do
     refute Map.has_key?(result, "api_key")
     assert [{"/v1/models", %{}, headers}] = Agent.get(state, & &1.calls)
     assert {"authorization", "Bearer discovery-secret"} in headers
+    assert {"x-opencode-session", "tilde-model-discovery"} in headers
   end
 
   test "bounds response bodies and reports failures without provider content or redirecting keys",

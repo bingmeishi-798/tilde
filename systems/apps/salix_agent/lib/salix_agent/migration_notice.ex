@@ -97,7 +97,7 @@ defmodule SalixAgent.MigrationNotice do
 
   defp summary(58), do: "BridgeForTeams Routers may choose a Worker's or a Task's model"
   defp summary(57), do: "Workers can be bound to a station; external runtimes are retired"
-  defp summary(56), do: "Comma Routers create Tasks without a Worker"
+  defp summary(56), do: "Tilde Routers create Tasks without a Worker"
   defp summary(55), do: "Routers may run a Task on a Cloud VM or station"
   defp summary(54), do: "Routers may choose a model for each Task"
 
@@ -130,7 +130,7 @@ defmodule SalixAgent.MigrationNotice do
 
   defp summary(38), do: "Worker creation requires purpose and retained creation provenance"
 
-  defp summary(39), do: "IM and Comma final replies settle without another model request"
+  defp summary(39), do: "IM and Tilde final replies settle without another model request"
 
   defp summary(44), do: "Workers deliver structured results as UI within the existing Task"
 
@@ -138,7 +138,7 @@ defmodule SalixAgent.MigrationNotice do
 
   defp summary(46), do: "Slack text sends split into thread replies and new channel topics"
 
-  defp summary(48), do: "Use C scripts and the IM API for Comma replies"
+  defp summary(48), do: "Use C scripts and the IM API for Tilde replies"
   defp summary(49), do: "A final source reply can accompany end_turn"
   defp summary(50), do: "Reply history preserves completion calls and delivered receipts"
 
@@ -164,11 +164,11 @@ defmodule SalixAgent.MigrationNotice do
 
   defp content(61),
     do:
-      "Routers: people can set a Group's default place to run Tasks in the product's settings (Comma: Settings > Models; BridgeForTeams: the Agent Swarm settings): inside Salix (the default), the Cloud VM, or a station. im_api.internal.task.create without runs_on now runs the Task there, unless its Worker is bound to a station or it has a model not of kind runtime, which runs inside Salix. The place is checked as one you name: an offline station, a Cloud VM that is off or not running, or a person's own computer for a Loop refuses the Task; tell the user. Give runs_on {kind: salix} to run a Task inside Salix whatever the default is. Existing Tasks are unchanged. Continue silently; this notice requests no new work."
+      "Routers: people can set a Group's default place to run Tasks in the product's settings (Tilde: Settings > Models; BridgeForTeams: the Agent Swarm settings): inside Salix (the default), the Cloud VM, or a station. im_api.internal.task.create without runs_on now runs the Task there, unless its Worker is bound to a station or it has a model not of kind runtime, which runs inside Salix. The place is checked as one you name: an offline station, a Cloud VM that is off or not running, or a person's own computer for a Loop refuses the Task; tell the user. Give runs_on {kind: salix} to run a Task inside Salix whatever the default is. Existing Tasks are unchanged. Continue silently; this notice requests no new work."
 
   defp content(60),
     do:
-      "Routers: im_api.internal.task.create without model and without runs_on now runs the Group's default Task model, which people set in the product's settings (Comma: Settings > Models; the platform model unless they changed it). Where none is set, the Worker's model applies as before. BridgeForTeams Routers: when the user named a model, pass it as model on each Task that should run it, including Tasks for a Worker created with that model; do not rely on the Worker's model. On a station, model {kind: runtime, provider: codex | claude} without a model id runs that station's default model; on the Cloud VM that is the platform model with Codex. Existing Tasks are unchanged. Continue silently; this notice requests no new work."
+      "Routers: im_api.internal.task.create without model and without runs_on now runs the Group's default Task model, which people set in the product's settings (Tilde: Settings > Models; the platform model unless they changed it). Where none is set, the Worker's model applies as before. BridgeForTeams Routers: when the user named a model, pass it as model on each Task that should run it, including Tasks for a Worker created with that model; do not rely on the Worker's model. On a station, model {kind: runtime, provider: codex | claude} without a model id runs that station's default model; on the Cloud VM that is the platform model with Codex. Existing Tasks are unchanged. Continue silently; this notice requests no new work."
 
   defp content(59),
     do:
@@ -180,11 +180,11 @@ defmodule SalixAgent.MigrationNotice do
 
   defp content(57),
     do:
-      "Routers: a Worker can be bound to a station. agent.create_worker takes runtime {kind: station, device_id} (a station from device.list) or {kind: cloud_vm}, with model {kind: runtime, provider: codex | claude, model?, reasoning_effort?}; every Task of that Worker runs there, and im_api.internal.task.create needs no runs_on or model for it. agent.rebind_runtime moves a bound Worker to another station. Connected and Compute runtimes are retired for new Workers; existing external Workers now run their Tasks on their device's station. A device that runs the old connector refuses the Task until its user installs the Comma station: tell the user. Read current help before the first call. Continue silently; this notice requests no new work."
+      "Routers: a Worker can be bound to a station. agent.create_worker takes runtime {kind: station, device_id} (a station from device.list) or {kind: cloud_vm}, with model {kind: runtime, provider: codex | claude, model?, reasoning_effort?}; every Task of that Worker runs there, and im_api.internal.task.create needs no runs_on or model for it. agent.rebind_runtime moves a bound Worker to another station. Connected and Compute runtimes are retired for new Workers; existing external Workers now run their Tasks on their device's station. A device that runs the old connector refuses the Task until its user installs the Tilde station: tell the user. Read current help before the first call. Continue silently; this notice requests no new work."
 
   defp content(56),
     do:
-      "Comma Routers: a Workspace has one Worker. im_api.internal.task.create takes agent_id as optional; omit it and that Worker takes the Task. Choose each Task's model with model as before. agent.list, agent.get, agent.create_worker, agent.update, agent.rebind_runtime and agent.archive are no longer offered to a Comma Router; agent.models stays. Other products still name the Worker. Existing Workers and Tasks are unchanged. Continue silently; this notice requests no new work."
+      "Tilde Routers: a Workspace has one Worker. im_api.internal.task.create takes agent_id as optional; omit it and that Worker takes the Task. Choose each Task's model with model as before. agent.list, agent.get, agent.create_worker, agent.update, agent.rebind_runtime and agent.archive are no longer offered to a Tilde Router; agent.models stays. Other products still name the Worker. Existing Workers and Tasks are unchanged. Continue silently; this notice requests no new work."
 
   defp content(55),
     do:
@@ -208,7 +208,7 @@ defmodule SalixAgent.MigrationNotice do
 
   defp content(48) do
     "js.run and js.run_file have been removed. script.run and script.run_file run one agent-authored integer C program, compiled to eBPF by the embedded compiler and executed once; JavaScript sources, prior JavaScript snippets, remembered js.run call shapes and the retired scripted reshaping of search results are not authoritative. Before the first script call, read script.sdk (the guide, the compiler rules and the exact spinfoam.h) unless it is already visible in this session. A program calls tools through salix.call with tool and args, sets its outcome with script.result and logs with script.log; every value is at most 16 KiB and larger tool results are cut and marked truncated. Skill scripts are now .c files run with script.run_file. Use these operations only if they appear in the current Tool Disclosure. Otherwise continue silently and do not mention this migration to the user." <>
-      " The standalone reply tool has been removed, including during repair. Send Comma messages through call with tool=im_api.internal.send_message and its current params schema. The reply_mode and final_outcome call fields are retired. Omit them on every send, including Worker reports to a Task and deliveries to the original user after a Worker result. This supersedes all older reply tool instructions and reply=on flags. Delivery does not end the activation. Continue unfinished work or call end_turn separately without resending. calendar.issue_feed_link returns the requesting human's feed_url; send that URL to them in your reply, and only where that one requester reads. Continue current work without asking the user to switch providers."
+      " The standalone reply tool has been removed, including during repair. Send Tilde messages through call with tool=im_api.internal.send_message and its current params schema. The reply_mode and final_outcome call fields are retired. Omit them on every send, including Worker reports to a Task and deliveries to the original user after a Worker result. This supersedes all older reply tool instructions and reply=on flags. Delivery does not end the activation. Continue unfinished work or call end_turn separately without resending. calendar.issue_feed_link returns the requesting human's feed_url; send that URL to them in your reply, and only where that one requester reads. Continue current work without asking the user to switch providers."
   end
 
   defp content(50) do
@@ -216,7 +216,7 @@ defmodule SalixAgent.MigrationNotice do
   end
 
   defp content(49) do
-    "If the requested work is complete and the current-source reply is unsent, call end_turn with outcome=done and reply={tool,params}. Include an ifc source declaration in reply when needed. The runtime uses the disclosed IM or Comma operation, sends the reply, and settles only after a successful result. If essential human input blocks all work, use outcome=blocked with a reason and an optional unsent question in reply. A standalone send only delivers its message. Continue independent work after an opening or progress reply, then call end_turn without reply. Do not repeat a successful send. This replaces earlier reply-completion instructions in stored prompts and migration notices. Continue silently; this notice requests no new work."
+    "If the requested work is complete and the current-source reply is unsent, call end_turn with outcome=done and reply={tool,params}. Include an ifc source declaration in reply when needed. The runtime uses the disclosed IM or Tilde operation, sends the reply, and settles only after a successful result. If essential human input blocks all work, use outcome=blocked with a reason and an optional unsent question in reply. A standalone send only delivers its message. Continue independent work after an opening or progress reply, then call end_turn without reply. Do not repeat a successful send. This replaces earlier reply-completion instructions in stored prompts and migration notices. Continue silently; this notice requests no new work."
   end
 
   defp content(47) do
@@ -228,7 +228,7 @@ defmodule SalixAgent.MigrationNotice do
   end
 
   defp content(45) do
-    "A dynamic_ui block is part of the answer, including when reusing earlier Task results. Forward the relevant block proactively with a short summary through rich internal.send_message instead of reducing it to plain text. For a requested redesign or interaction change, ask the original Worker in the same Task for a new ui.create version using existing facts. Re-sending the old block does not fulfill redesign. Widgets created before this notice used an older visual contract. On the next user request that would reuse one, ask its original Worker to regenerate its presentation once with current ui.create guidance and existing facts: choose a composition for the actual subject within Comma widget constraints, using the theme-aware card surface unless the user explicitly requests another treatment. Do not rewrite stored messages or regenerate merely because history is loaded. After that, reuse the new block normally. Research delegation rules and Worker-only ui.create remain unchanged."
+    "A dynamic_ui block is part of the answer, including when reusing earlier Task results. Forward the relevant block proactively with a short summary through rich internal.send_message instead of reducing it to plain text. For a requested redesign or interaction change, ask the original Worker in the same Task for a new ui.create version using existing facts. Re-sending the old block does not fulfill redesign. Widgets created before this notice used an older visual contract. On the next user request that would reuse one, ask its original Worker to regenerate its presentation once with current ui.create guidance and existing facts: choose a composition for the actual subject within Tilde widget constraints, using the theme-aware card surface unless the user explicitly requests another treatment. Do not rewrite stored messages or regenerate merely because history is loaded. After that, reuse the new block normally. Research delegation rules and Worker-only ui.create remain unchanged."
   end
 
   defp content(44) do
@@ -240,7 +240,7 @@ defmodule SalixAgent.MigrationNotice do
   end
 
   defp content(39) do
-    "Current-source terminal replies now cover IM and Comma, not only Telegram. When the current reminder enables it, set reply_mode=final and final_outcome=done|blocked on the outer call envelope, or directly on the Comma reply adapter. A successful final send ends the activation without another model request; do not send again or call end_turn afterward. Use progress while independent work remains. Final replies must be standalone, source-bound, with no running work or unresolved cards. Failed sends do not end the activation. Plain assistant text is still private runtime content. If no visible reply is needed, standalone end_turn remains available. Follow the current provider's supported reply operation and exact source destination."
+    "Current-source terminal replies now cover IM and Tilde, not only Telegram. When the current reminder enables it, set reply_mode=final and final_outcome=done|blocked on the outer call envelope, or directly on the Tilde reply adapter. A successful final send ends the activation without another model request; do not send again or call end_turn afterward. Use progress while independent work remains. Final replies must be standalone, source-bound, with no running work or unresolved cards. Failed sends do not end the activation. Plain assistant text is still private runtime content. If no visible reply is needed, standalone end_turn remains available. Follow the current provider's supported reply operation and exact source destination."
   end
 
   defp content(1) do
@@ -260,7 +260,7 @@ defmodule SalixAgent.MigrationNotice do
   end
 
   defp content(16) do
-    "In every user-visible internal Comma reply, each semantic mention of a concrete Task whose unique canonical conversation_id is known from trusted source context, a successful tool result, or a validated structured reference must be replaced at that exact sentence position with {\"type\":\"conversation_ref\",\"conversation_id\":\"<exact known id>\",\"kind\":\"agent_task\",\"presentation\":\"inline\"}. This applies to the current Task (including phrases such as \"this Task\"), a newly created Task, progress and completion reports, comparisons of multiple Tasks, and repeated mentions. Do not create a ref for generic uses of task, quoted or code examples, ambiguous titles, or unresolved names; use an authorized exact lookup or ask for clarification and never guess an ID. Raw conversation, message, participant, group, and agent IDs must remain only in structured tool parameters or content blocks, never visible text. Inline Task references are rich committed content: send ordered text/conversation_ref/text blocks with im_api.internal.send_message, never marker syntax or a streamed/plain draft."
+    "In every user-visible internal Tilde reply, each semantic mention of a concrete Task whose unique canonical conversation_id is known from trusted source context, a successful tool result, or a validated structured reference must be replaced at that exact sentence position with {\"type\":\"conversation_ref\",\"conversation_id\":\"<exact known id>\",\"kind\":\"agent_task\",\"presentation\":\"inline\"}. This applies to the current Task (including phrases such as \"this Task\"), a newly created Task, progress and completion reports, comparisons of multiple Tasks, and repeated mentions. Do not create a ref for generic uses of task, quoted or code examples, ambiguous titles, or unresolved names; use an authorized exact lookup or ask for clarification and never guess an ID. Raw conversation, message, participant, group, and agent IDs must remain only in structured tool parameters or content blocks, never visible text. Inline Task references are rich committed content: send ordered text/conversation_ref/text blocks with im_api.internal.send_message, never marker syntax or a streamed/plain draft."
   end
 
   defp content(21) do
@@ -268,16 +268,16 @@ defmodule SalixAgent.MigrationNotice do
   end
 
   defp content(22) do
-    "Version 22 supersedes version 17's Task-list guidance. Top-level task.list has been removed. When the current work requires listing internal Comma task/conversation resources, use im_api.internal.task.list if it appears in the current Tool Disclosure. The operation lists the authenticated group's resources without kind or title filtering. Read its current help only when the current work requires this operation and its parameters are unclear; do not rely on an older name or remembered call shape. Otherwise continue silently and do not mention this migration to the user."
+    "Version 22 supersedes version 17's Task-list guidance. Top-level task.list has been removed. When the current work requires listing internal Tilde task/conversation resources, use im_api.internal.task.list if it appears in the current Tool Disclosure. The operation lists the authenticated group's resources without kind or title filtering. Read its current help only when the current work requires this operation and its parameters are unclear; do not rely on an older name or remembered call shape. Otherwise continue silently and do not mention this migration to the user."
   end
 
   defp content(23) do
-    "Top-level task.create has been removed. When the current work requires creating a distinct internal Comma Task, use im_api.internal.task.create if it appears in the current Tool Disclosure. Before the first im_api.internal.task.create call, read its current help unless its current manual is already visible in this session; do not rely on an older name or remembered call shape. Existing Task work must stay on the existing Task rather than creating a replacement. Otherwise continue silently and do not mention this migration to the user."
+    "Top-level task.create has been removed. When the current work requires creating a distinct internal Tilde Task, use im_api.internal.task.create if it appears in the current Tool Disclosure. Before the first im_api.internal.task.create call, read its current help unless its current manual is already visible in this session; do not rely on an older name or remembered call shape. Existing Task work must stay on the existing Task rather than creating a replacement. Otherwise continue silently and do not mention this migration to the user."
   end
 
   defp content(27),
     do:
-      "Top-level conversation.add_agent_participant has been removed. A Router adds a known group-local Agent to an existing internal Comma conversation with im_api.internal.add_agent_participant when that operation appears in the current Tool Disclosure; use agent.list only when the agent_id is unknown. Do not rely on the old name or remembered call shape. Otherwise continue silently and do not mention this migration to the user."
+      "Top-level conversation.add_agent_participant has been removed. A Router adds a known group-local Agent to an existing internal Tilde conversation with im_api.internal.add_agent_participant when that operation appears in the current Tool Disclosure; use agent.list only when the agent_id is unknown. Do not rely on the old name or remembered call shape. Otherwise continue silently and do not mention this migration to the user."
 
   defp content(29),
     do:

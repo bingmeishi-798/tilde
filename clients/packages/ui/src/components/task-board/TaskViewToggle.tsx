@@ -1,4 +1,4 @@
-import { useCommaMessages } from "@comma/i18n/react";
+import { useTildeMessages } from "@tilde/i18n/react";
 import { useState, type ReactNode } from "react";
 import { BarsThreeIcon, LayoutColumnIcon } from "../icons";
 import { cx } from "../utils";
@@ -31,7 +31,7 @@ export const TaskViewToggle = ({
   boardLabel,
   className,
 }: TaskViewToggleProps) => {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [internalValue, setInternalValue] = useState<TaskView>(value ?? defaultValue);
   const selected = value ?? internalValue;
   const resolvedListLabel = listLabel ?? messages.tasks_list_view();

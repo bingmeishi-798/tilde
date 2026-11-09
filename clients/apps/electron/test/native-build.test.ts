@@ -18,7 +18,7 @@ import { describeMenuBarHost } from "./support/menu-bar-host-checks";
 
 const roots: string[] = [];
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "comma-native-build-"));
+  const root = mkdtempSync(join(tmpdir(), "tilde-native-build-"));
   roots.push(root);
   return root;
 }
@@ -65,12 +65,12 @@ describe.skipIf(process.platform !== "darwin")("native build integration", () =>
     const bin = join(root, "bin");
     const tools = join(root, "tools");
     const packageDir = join(root, "package");
-    const resources = join(packageDir, "Sources/CommaComputerUseDaemon/Resources");
+    const resources = join(packageDir, "Sources/TildeComputerUseDaemon/Resources");
     const app = join(root, "Helper.app");
     for (const path of [bin, tools, resources, app])
       mkdirSync(path, { recursive: true });
     for (const name of [
-      "ComputerUseHost_CommaComputerUseDaemon.bundle",
+      "ComputerUseHost_TildeComputerUseDaemon.bundle",
       "ComputerUseHost_CUShared.bundle",
       "ComputerUseHost_CUForeground.bundle",
       "PermissionFlow_PermissionFlow.bundle",
@@ -80,7 +80,7 @@ describe.skipIf(process.platform !== "darwin")("native build integration", () =>
     }
     execFileSync(
       "xcrun",
-      ["clang", "-x", "c", "-", "-o", join(bin, "CommaComputerUseDaemon")],
+      ["clang", "-x", "c", "-", "-o", join(bin, "TildeComputerUseDaemon")],
       { input: "int main() { return 0; }" }
     );
     writeFileSync(
@@ -147,7 +147,7 @@ esac
     run("--package-only");
     expect(readFileSync(log, "utf8")).toBe(builds);
     execFileSync("codesign", ["--verify", "--deep", "--strict", app]);
-    execFileSync(join(app, "Contents/MacOS/CommaComputerUseDaemon"));
+    execFileSync(join(app, "Contents/MacOS/TildeComputerUseDaemon"));
     expect(
       readFileSync(
         join(

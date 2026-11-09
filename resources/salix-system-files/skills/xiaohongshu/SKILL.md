@@ -24,7 +24,7 @@ through the user's Chrome session.
 
 ## In-app browser
 
-Without the MCP, open `https://www.xiaohongshu.com/explore` in the Comma in-app
+Without the MCP, open `https://www.xiaohongshu.com/explore` in the Tilde in-app
 browser. The user logs in with QR or SMS. Search with
 `https://www.xiaohongshu.com/search_result?keyword=<q>` and read note text from
 the page.

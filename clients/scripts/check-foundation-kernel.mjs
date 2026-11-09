@@ -62,7 +62,7 @@ check("web/shared packages do not depend on Electron runtime packages", () => {
   }
 });
 
-check("renderers make no Comma API requests beyond the shrinking allowlist", () => {
+check("renderers make no Tilde API requests beyond the shrinking allowlist", () => {
   // Requests belong to the client core (packages/core): a renderer subscribes to
   // its topics and makes its named calls. Files still doing it themselves are
   // listed; the list only shrinks.
@@ -78,8 +78,8 @@ check("renderers make no Comma API requests beyond the shrinking allowlist", () 
     .map((file) => path.relative(clientsRoot, file).split(path.sep).join("/"))
     .filter((file) => !/\/test\/|\.test\.|\.spec\.|\.stories\./.test(file));
   const kinds = {
-    requests: /\bcreateCommaApi\s*\(|(^|[^.\w])fetch\s*\(|new\s+EventSource\s*\(/m,
-    apiClient: /\bCommaApiClient\b|\buseChatApi\s*\(|\bapi\.[a-zA-Z]+\(/,
+    requests: /\bcreateTildeApi\s*\(|(^|[^.\w])fetch\s*\(|new\s+EventSource\s*\(/m,
+    apiClient: /\bTildeApiClient\b|\buseChatApi\s*\(|\bapi\.[a-zA-Z]+\(/,
   };
   const problems = [];
   for (const [kind, pattern] of Object.entries(kinds)) {
@@ -90,7 +90,7 @@ check("renderers make no Comma API requests beyond the shrinking allowlist", () 
     for (const file of found)
       if (!allowed.has(file))
         problems.push(
-          `${file} makes Comma API requests (${kind}); make them core calls and topics`
+          `${file} makes Tilde API requests (${kind}); make them core calls and topics`
         );
     for (const file of allowed)
       if (!found.has(file))
@@ -108,7 +108,7 @@ check(
     // Presentation timing goes through the one UI clock (packages/ui/src/clock),
     // which a test replaces with a virtual clock and steps. Files that still use
     // platform timers or clock reads directly are listed with their count; the
-    // counts only shrink. Comma Admin takes all of its time from its Effect services.
+    // counts only shrink. Tilde Admin takes all of its time from its Effect services.
     const allowlist = readJson(fromClients("scripts/ui-time-allowlist.json")).time;
     const files = [
       "apps/admin/src",
@@ -136,7 +136,7 @@ check(
       const allowed = allowlist[file] ?? 0;
       if (uses > allowed)
         problems.push(
-          `${file} uses platform timers or clock reads (${uses}, ${allowed} allowed); move business timing into the core, and use uiClock from @comma/ui/clock for presentation timing`
+          `${file} uses platform timers or clock reads (${uses}, ${allowed} allowed); move business timing into the core, and use uiClock from @tilde/ui/clock for presentation timing`
         );
       else if (uses < allowed)
         problems.push(
@@ -362,10 +362,10 @@ check("native partner leaf contracts are generated and up to date", async () => 
     "packages/chat-contract/generated/native-partner-contracts.schema.json"
   );
   const generatedSwiftFile = fromClients(
-    "packages/chat-contract/generated/CommaChatWire.generated.swift"
+    "packages/chat-contract/generated/TildeChatWire.generated.swift"
   );
   const generatedNotchSwiftFile = fromClients(
-    "apps/electron/native/macos/NotchHost/Sources/NotchHost/CommaNotchContracts.generated.swift"
+    "apps/electron/native/macos/NotchHost/Sources/NotchHost/TildeNotchContracts.generated.swift"
   );
   const expectedJSONSchema = await format(
     renderNativePartnerJSONSchema(nativePartnerProtocolRegistry),
@@ -384,23 +384,23 @@ check("native partner leaf contracts are generated and up to date", async () => 
 
   if (actualJSONSchema !== expectedJSONSchema) {
     fail(
-      "native partner JSON Schema artifacts are stale. Run `pnpm --filter @comma/native-bridge generate:partners`."
+      "native partner JSON Schema artifacts are stale. Run `pnpm --filter @tilde/native-bridge generate:partners`."
     );
   }
 
   if (actualSwift !== expectedSwift) {
     fail(
-      "native partner Swift artifacts are stale. Run `pnpm --filter @comma/native-bridge generate:partners`."
+      "native partner Swift artifacts are stale. Run `pnpm --filter @tilde/native-bridge generate:partners`."
     );
   }
 
   if (actualNotchSwift !== expectedNotchSwift) {
     fail(
-      "native partner NotchHost Swift artifacts are stale. Run `pnpm --filter @comma/native-bridge generate:partners`."
+      "native partner NotchHost Swift artifacts are stale. Run `pnpm --filter @tilde/native-bridge generate:partners`."
     );
   }
 
-  const generatedManifest = JSON.parse(actualJSONSchema)["x-comma-native-protocols"];
+  const generatedManifest = JSON.parse(actualJSONSchema)["x-tilde-native-protocols"];
   const expectedLeafIds = nativePartnerProtocolRegistry.map(({ id }) => id).toSorted();
   const generatedLeafIds = generatedManifest.map(({ id }) => id).toSorted();
 

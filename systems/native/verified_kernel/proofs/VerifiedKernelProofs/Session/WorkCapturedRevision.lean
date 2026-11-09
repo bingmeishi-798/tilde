@@ -55,7 +55,7 @@ theorem retained_captured_valid {framing : CodecFraming} {objects : Objects} {ve
     {sealed journal rest : List Term}
     (history : PhysicalHistory framing objects owner session state sealed)
     (persisted : Lifecycle.persistable state journal = .ok (snapshot, rest))
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes)
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes)
     (stored : HotRead store key bytes etag) (presentToken : etag ≠ nil)
     (address : key = StorageAddress.key owner session) (versioned : store.versioned versions)
     (codec : SnapshotCodec) :
@@ -75,8 +75,8 @@ theorem CapturedRevision.Valid.landed {framing : CodecFraming} {objects nextObje
     (staging : Staging objects captured.cursor nextObjects next)
     (write : WriteSubmission next.candidate continuation) (codec : SnapshotCodec)
     (roundtrip : ∀ snapshot bytes,
-      ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes →
-      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decoded]))
+      ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes →
+      ∃ decoded, ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decoded]))
     (lineage : before.lineage framing objects) (versioned : before.versioned versions)
     (cas : HotCAS before (.tuple [a "cas", write.requestedKey, write.requestedBytes, write.requestedBase]) result after) :
     after.lineage framing nextObjects ∧ ObjectsExtend objects nextObjects ∧

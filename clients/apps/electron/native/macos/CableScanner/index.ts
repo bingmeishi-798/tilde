@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
-export const cableScannerAddonFileName = "comma-cable-scanner.node";
+export const cableScannerAddonFileName = "tilde-cable-scanner.node";
 
 /** The Bluetooth state a scan reports; `pending` until macOS knows it. */
 export type CableScanBluetoothState =
@@ -71,7 +71,7 @@ function isNativeAddon(value: unknown): value is NativeCableScannerAddon {
 
 export function cableScannerCandidateBinaryPaths({
   cwd = process.cwd(),
-  environmentPath = process.env.COMMA_CABLE_SCANNER_PATH,
+  environmentPath = process.env.TILDE_CABLE_SCANNER_PATH,
   explicitPath,
   isPackaged = false,
   resourcesPath = (process as NodeJS.Process & { resourcesPath?: string })
@@ -97,20 +97,20 @@ export function cableScannerCandidateBinaryPaths({
     resolve(cwd, "dist/native/macos", cableScannerAddonFileName),
     resolve(cwd, "apps/electron/dist/native/macos", cableScannerAddonFileName),
     ...["Debug", "Release"].flatMap((configuration) => [
-      resolve(cwd, gypOutput, configuration, "comma_cable_scanner.node"),
+      resolve(cwd, gypOutput, configuration, "tilde_cable_scanner.node"),
       resolve(
         cwd,
         "apps/electron",
         gypOutput,
         configuration,
-        "comma_cable_scanner.node"
+        "tilde_cable_scanner.node"
       ),
       resolve(
         cwd,
         "clients/apps/electron",
         gypOutput,
         configuration,
-        "comma_cable_scanner.node"
+        "tilde_cable_scanner.node"
       ),
     ]),
   ];
@@ -186,7 +186,7 @@ export function loadCableScannerAddon(
   // Electron Forge bundles Main as CommonJS, where Vite replaces `import.meta`
   // with an empty object; the candidate paths are absolute.
   const require = createRequire(
-    resolve(process.cwd(), "comma-cable-scanner-loader.cjs")
+    resolve(process.cwd(), "tilde-cable-scanner-loader.cjs")
   );
   const candidates = cableScannerCandidateBinaryPaths({
     ...(options.binaryPath !== undefined ? { explicitPath: options.binaryPath } : {}),

@@ -5,12 +5,12 @@ defmodule BillingCommerce.PackageCatalogTest do
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(BillingCore.Repo)
-    seed_package("comma_monthly")
+    seed_package("tilde_monthly")
     :ok
   end
 
   test "package versions are immutable terms" do
-    attrs = version_attrs("comma_monthly", "2026-06")
+    attrs = version_attrs("tilde_monthly", "2026-06")
 
     assert {:ok, version} = PackageCatalog.create_package_version(attrs)
     assert version.grant_credits == 1_000
@@ -25,7 +25,7 @@ defmodule BillingCommerce.PackageCatalogTest do
   end
 
   test "provider lookup keys and descriptions do not change immutable commercial terms" do
-    attrs = version_attrs("comma_monthly", "2026-06")
+    attrs = version_attrs("tilde_monthly", "2026-06")
 
     old = %{
       attrs
@@ -42,8 +42,8 @@ defmodule BillingCommerce.PackageCatalogTest do
       attrs
       | usage_policy:
           Map.merge(attrs.usage_policy, %{
-            "stripe_lookup_key" => "comma_value_v1",
-            "description" => "Comma name"
+            "stripe_lookup_key" => "tilde_value_v1",
+            "description" => "Tilde name"
           })
     }
 
@@ -82,22 +82,22 @@ defmodule BillingCommerce.PackageCatalogTest do
 
   test "lists only latest issuable package versions" do
     assert {:ok, _} =
-             PackageCatalog.create_package_version(version_attrs("comma_monthly", "2026-05"))
+             PackageCatalog.create_package_version(version_attrs("tilde_monthly", "2026-05"))
 
     assert {:ok, current} =
-             PackageCatalog.create_package_version(version_attrs("comma_monthly", "2026-06"))
+             PackageCatalog.create_package_version(version_attrs("tilde_monthly", "2026-06"))
 
-    seed_package("comma_expired")
+    seed_package("tilde_expired")
 
     assert {:ok, _} =
              PackageCatalog.create_package_version(
-               version_attrs("comma_expired", "2026-05")
+               version_attrs("tilde_expired", "2026-05")
                |> Map.put(:expires_at, ~U[2026-06-01 00:00:00Z])
              )
 
     assert {:ok, %{data: versions}} =
              PackageCatalog.list_package_versions(%{
-               surface: "comma",
+               surface: "tilde",
                issuable_only?: true,
                latest_per_package?: true,
                at: ~U[2026-06-18 00:00:00Z]
@@ -105,17 +105,17 @@ defmodule BillingCommerce.PackageCatalogTest do
 
     listed_versions = Map.new(versions, &{&1.package_code, &1})
 
-    assert listed_versions["comma_monthly"].id == current.id
-    assert listed_versions["comma_monthly"].package_name == "Comma Monthly"
-    refute Map.has_key?(listed_versions, "comma_expired")
+    assert listed_versions["tilde_monthly"].id == current.id
+    assert listed_versions["tilde_monthly"].package_name == "Tilde Monthly"
+    refute Map.has_key?(listed_versions, "tilde_expired")
   end
 
   defp seed_package(code) do
     {:ok, _} =
       PackageCatalog.create_package(%{
         code: code,
-        surface: "comma",
-        name: "Comma Monthly"
+        surface: "tilde",
+        name: "Tilde Monthly"
       })
   end
 
@@ -123,7 +123,7 @@ defmodule BillingCommerce.PackageCatalogTest do
     %{
       package_code: package_code,
       version: version,
-      surface: "comma",
+      surface: "tilde",
       kind: "subscription",
       billing_period: "month",
       grant_credits: 1_000,

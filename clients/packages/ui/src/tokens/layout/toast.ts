@@ -1,5 +1,5 @@
 /**
- * Toast layout tokens — Comma Design System.
+ * Toast layout tokens — Tilde Design System.
  * Source: Figma Toast component set (7602:2355).
  */
 export const toastLayout = {

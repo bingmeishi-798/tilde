@@ -1,23 +1,23 @@
 import userEvent from "@testing-library/user-event";
-import { act, render, renderHook, screen, waitFor } from "@comma/test-utils/render";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { Toaster } from "@comma/ui/components/toast";
+import { act, render, renderHook, screen, waitFor } from "@tilde/test-utils/render";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { Toaster } from "@tilde/ui/components/toast";
 import { createContext, useContext } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeRoute } from "../components/RouteScreens";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { ChatSidebarProvider } from "../components/chat-sidebar/ChatSidebarContext";
 import { announceOnboardingHandoff } from "../components/onboarding/onboardingHandoff";
 import { useHoldOnboardingOpen } from "../components/onboarding/onboardingPresence";
 
 const analytics = vi.hoisted(() => ({ begin: vi.fn(), finish: vi.fn() }));
 vi.mock("../analytics/client", () => ({
-  beginCommaMessageSend: (surface: string) => {
+  beginTildeMessageSend: (surface: string) => {
     analytics.begin(surface);
     return analytics.finish;
   },
-  commaAnalyticsIdentity: () => "user-a",
-  captureCommaExperience: vi.fn(),
+  tildeAnalyticsIdentity: () => "user-a",
+  captureTildeExperience: vi.fn(),
 }));
 
 const harness = vi.hoisted(() => ({
@@ -97,17 +97,17 @@ const WorkspaceChatStateContext = createContext<typeof harness.chatState>({
 });
 
 vi.mock("../components/AuthGate", () => ({
-  useCommaAuth: () => ({ userEmail: "person@example.com" }),
+  useTildeAuth: () => ({ userEmail: "person@example.com" }),
 }));
 
 // The rail's data wiring is covered by its own tests; stub it so this suite
 // stays focused on the home layout.
 vi.mock("../components/home/HomeTasksRail", () => ({
   HomeTasksRail: () => (
-    <div data-comma-tasks-rail="live" data-testid="home-tasks-section" />
+    <div data-tilde-tasks-rail="live" data-testid="home-tasks-section" />
   ),
   HomeTasksRailLoading: () => (
-    <div data-comma-tasks-rail="loading" data-testid="home-tasks-section" />
+    <div data-tilde-tasks-rail="loading" data-testid="home-tasks-section" />
   ),
 }));
 
@@ -671,7 +671,7 @@ describe("HomeRoute startup draft", () => {
     expect(homeLayout).toContainElement(screen.getByTestId("home-tasks-rail"));
     expect(homeLayout).toContainElement(screen.getByTestId("home-tasks-section"));
     expect(screen.getByTestId("home-tasks-section")).toHaveAttribute(
-      "data-comma-tasks-rail",
+      "data-tilde-tasks-rail",
       "live"
     );
     expect(screen.getByRole("textbox", { name: "AI prompt" })).toBeEnabled();
@@ -680,7 +680,7 @@ describe("HomeRoute startup draft", () => {
     ).toBeNull();
   });
 
-  it("keeps Comma assistant history while Workspace Chat reloads", () => {
+  it("keeps Tilde assistant history while Workspace Chat reloads", () => {
     harness.homeConversationTarget = {
       conversationId: "cnv_home",
       groupId: "grp_test",
@@ -731,7 +731,7 @@ describe("HomeRoute startup draft", () => {
       screen.getByTestId("home-tasks-section")
     );
     expect(screen.getByTestId("home-tasks-section")).toHaveAttribute(
-      "data-comma-tasks-rail",
+      "data-tilde-tasks-rail",
       "loading"
     );
     expect(await screen.findByTestId("workspace-resolution")).toHaveTextContent(
@@ -764,7 +764,7 @@ describe("HomeRoute startup draft", () => {
     expect(homeLayout).toContainElement(screen.getByTestId("home-tasks-rail"));
     expect(homeLayout).toContainElement(screen.getByTestId("home-tasks-section"));
     expect(screen.getByTestId("home-tasks-section")).toHaveAttribute(
-      "data-comma-tasks-rail",
+      "data-tilde-tasks-rail",
       state.status === "unauthorized" ? "loading" : "live"
     );
     expect(await screen.findByTestId("workspace-resolution")).toHaveTextContent(

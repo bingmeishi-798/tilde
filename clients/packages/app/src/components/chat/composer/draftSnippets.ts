@@ -11,8 +11,8 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import type { AttachedText } from "@comma/core/chat";
-import type { RecommendationSource } from "@comma/recommendation-contract";
+import type { AttachedText } from "@tilde/core/chat";
+import type { RecommendationSource } from "@tilde/recommendation-contract";
 
 /**
  * Text staged for the next message as one tile: a Routine row's prompt, or a

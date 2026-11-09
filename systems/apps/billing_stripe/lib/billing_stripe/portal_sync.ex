@@ -1,5 +1,5 @@
 defmodule BillingStripe.PortalSync do
-  @moduledoc "Explicit operations for the nondefault Comma customer portal."
+  @moduledoc "Explicit operations for the nondefault Tilde customer portal."
 
   def sync(_catalog, opts \\ []) do
     api = SystemsRuntime.get_env(:billing_stripe, :stripe_api, BillingStripe.StripityAPI)
@@ -43,12 +43,12 @@ defmodule BillingStripe.PortalSync do
       matches =
         Enum.filter(data, fn portal ->
           not field(portal, :is_default) and
-            field(field(portal, :metadata) || %{}, :surface) == "comma"
+            field(field(portal, :metadata) || %{}, :surface) == "tilde"
         end)
 
       case Enum.reject([found | matches], &is_nil/1) do
         [_, _ | _] ->
-          {:error, :ambiguous_comma_portal}
+          {:error, :ambiguous_tilde_portal}
 
         candidates ->
           candidate = List.first(candidates)
@@ -67,16 +67,16 @@ defmodule BillingStripe.PortalSync do
   defp nondefault(portal) do
     surface = field(field(portal, :metadata) || %{}, :surface)
 
-    if field(portal, :is_default) or surface not in [nil, "comma"],
-      do: {:error, :portal_not_comma},
+    if field(portal, :is_default) or surface not in [nil, "tilde"],
+      do: {:error, :portal_not_tilde},
       else: :ok
   end
 
   defp params do
     %{
-      name: "Comma",
-      metadata: %{surface: "comma"},
-      business_profile: %{headline: "Comma billing"},
+      name: "Tilde",
+      metadata: %{surface: "tilde"},
+      business_profile: %{headline: "Tilde billing"},
       login_page: %{enabled: false},
       features: %{
         customer_update: %{enabled: false},
@@ -116,7 +116,7 @@ defmodule BillingStripe.PortalSync do
           Keyword.put(
             stripe_opts,
             :idempotency_key,
-            "comma:portal:bootstrap"
+            "tilde:portal:bootstrap"
           )
         )
     end

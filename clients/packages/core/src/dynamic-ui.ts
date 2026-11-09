@@ -7,7 +7,7 @@
 //
 // Bounds: one read in flight per widget, at most one retry each; at most 64 answers kept (the least recently shown go
 // first, never one a mounted message holds now).
-import { CoreError, type Topic, type Value } from "@comma/core-kernel";
+import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Duration, Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
 import type { DynamicUiValue } from "./contract.ts";
@@ -84,7 +84,7 @@ export class DynamicUis {
 
   #read(topic: Topic): Effect.Effect<void> {
     const ctx = this.#ctx;
-    const path = route`/v1/comma/groups/${String(topic.group)}/conversations/${String(topic.conversation)}/messages/${String(topic.message)}/attachments/${String(topic.index)}`;
+    const path = route`/v1/tilde/groups/${String(topic.group)}/conversations/${String(topic.conversation)}/messages/${String(topic.message)}/attachments/${String(topic.index)}`;
     return Effect.gen({ self: this }, function* () {
       const account = yield* ctx.session.account().pipe(Effect.option);
       if (Option.isNone(account)) return;

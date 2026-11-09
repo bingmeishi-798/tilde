@@ -2,9 +2,9 @@ defmodule SalixSignalProto.Service.FrameOracleTest do
   # Level 2 and 3 differential tests of the chat-socket client rules (CRS-01
   # sections 7.2, 7.3.1 and 10.1) against the oracle's reference chat client
   # (ORACLE_INTERFACE.md section 6.14). The oracle takes inner request or
-  # response messages; Comma decodes the same message inside its frame. Strings
+  # response messages; Tilde decodes the same message inside its frame. Strings
   # are valid UTF-8 because the oracle's test server cannot send anything
-  # else. Run with `--include signal_oracle` and COMMA_SIGNAL_ORACLE=host:port.
+  # else. Run with `--include signal_oracle` and TILDE_SIGNAL_ORACLE=host:port.
   use SystemsClock.Case, async: true
   use ExUnitProperties
 
@@ -24,7 +24,7 @@ defmodule SalixSignalProto.Service.FrameOracleTest do
   end
 
   describe "server requests (CRS-01 sections 7.2 and 10.1)" do
-    property "Comma reports the oracle client's events and answers the same requests", %{
+    property "Tilde reports the oracle client's events and answers the same requests", %{
       oracle: oracle
     } do
       check all(inner <- request_message(), max_runs: 60) do
@@ -40,15 +40,15 @@ defmodule SalixSignalProto.Service.FrameOracleTest do
         event = Frame.server_event(request)
         assert Enum.reject([event], &(&1 == :ignore)) == oracle_events(result["events"])
 
-        # Comma answers a pushed envelope only (after the owner acknowledges
-        # it); never queue-empty or anything else (Comma decision 3).
+        # Tilde answers a pushed envelope only (after the owner acknowledges
+        # it); never queue-empty or anything else (Tilde decision 3).
         assert result["client_answered"] == match?({:incoming_message, _, _}, event)
       end
     end
   end
 
-  describe "responses to Comma's requests (CRS-01 section 7.3.1)" do
-    property "Comma accepts, fails or drops each response as the oracle client does", %{
+  describe "responses to Tilde's requests (CRS-01 section 7.3.1)" do
+    property "Tilde accepts, fails or drops each response as the oracle client does", %{
       oracle: oracle
     } do
       check all(inner <- response_message(), max_runs: 300) do

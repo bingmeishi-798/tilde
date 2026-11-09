@@ -1,8 +1,8 @@
 // The client core's TokenDance sign-in with the utility process's real loopback listener and Main's real pages: only
-// the Comma API and TokenDance's key exchange are isolated, so the test never authorizes or charges an account.
-import { HostError, type ClientId, type CoreMessage } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
-import { NodeSql } from "@comma/core-kernel/node-sql";
+// the Tilde API and TokenDance's key exchange are isolated, so the test never authorizes or charges an account.
+import { HostError, type ClientId, type CoreMessage } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
 import { Effect } from "effect";
 import { createHash, randomFillSync } from "node:crypto";
 import { Core } from "../../../../packages/core/src/core";
@@ -28,7 +28,7 @@ export function startTokenDance(returnUrl: string) {
   const listeners = new Map<ClientId, (message: CoreMessage) => void>();
   const pages = loopbackAuthorizationPages(returnUrl);
   const desktop: DesktopPorts = {
-    app: { urlScheme: "comma-dev", productName: "Comma Dev" },
+    app: { urlScheme: "tilde-dev", productName: "Tilde Dev" },
     presence: Effect.succeed({ idleSeconds: 0, homeRepliesShown: false }),
     openExternal: (url) => Effect.sync(() => opened.resolve(url)),
     returnToApp: Effect.sync(() => void (returns += 1)),
@@ -96,7 +96,7 @@ export function startTokenDance(returnUrl: string) {
     phase: "signed_in",
     principal: { email: "isolated@example.test", userId: "isolated" },
     session: {
-      audience: "https://api.comma.test",
+      audience: "https://api.tilde.test",
       expiresAtEpochSeconds: 4_000_000_000,
       sessionId: "session-isolated",
     },

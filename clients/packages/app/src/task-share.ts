@@ -5,7 +5,7 @@ export {
   shareTokenFromPath,
 } from "./components/share/publicShareApi";
 export {
-  CommaClientSettingsI18nProvider,
-  CommaWebClientSettingsProvider,
-  readWebCommaClientSettings,
-} from "./components/commaClientSettings";
+  TildeClientSettingsI18nProvider,
+  TildeWebClientSettingsProvider,
+  readWebTildeClientSettings,
+} from "./components/tildeClientSettings";

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { initializeCommaI18n } from "@comma/i18n";
+import { initializeTildeI18n } from "@tilde/i18n";
 import {
   TaskWorkspace,
   type TaskWorkspaceTask,
-} from "@comma/ui/components/task-workspace";
+} from "@tilde/ui/components/task-workspace";
 import "../../src/styles.css";
 
-initializeCommaI18n(["en"]);
+initializeTildeI18n(["en"]);
 
 declare global {
   interface Window {
@@ -35,7 +35,7 @@ const makeTask = (index: number): TaskWorkspaceTask => ({
   messages: [],
 });
 const noop = () => undefined;
-const askComma = (tasks: readonly TaskWorkspaceTask[]) => {
+const askTilde = (tasks: readonly TaskWorkspaceTask[]) => {
   window.taskWorkspaceStress.selected = tasks.map((task) => task.id);
 };
 const visibleTasks = (tasks: readonly TaskWorkspaceTask[]) => {
@@ -66,7 +66,7 @@ function Fixture() {
     <div style={{ height: "100vh", display: "flex" }}>
       <TaskWorkspace
         initialView={location.search.includes("list") ? "list" : "board"}
-        onAskComma={askComma}
+        onAskTilde={askTilde}
         onOpenTask={noop}
         onVisibleTasksChange={visibleTasks}
         tasks={tasks}

@@ -1,6 +1,6 @@
 defmodule SalixStore.AgentVMMAdminCommands do
   @moduledoc """
-  Exact, tenant-scoped Comma Admin commands for Agent VMM owners.
+  Exact, tenant-scoped Tilde Admin commands for Agent VMM owners.
 
   The immutable receipt proves that one audited command committed. Business
   state remains owned by the existing installation, registration, and

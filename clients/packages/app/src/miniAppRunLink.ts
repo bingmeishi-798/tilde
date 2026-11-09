@@ -1,6 +1,6 @@
-import { parseMiniAppRunLink } from "@comma/config";
-import { messages } from "@comma/i18n";
-import { toast } from "@comma/ui/components/toast";
+import { parseMiniAppRunLink } from "@tilde/config";
+import { messages } from "@tilde/i18n";
+import { toast } from "@tilde/ui/components/toast";
 
 export function openMiniAppRunLink(value: string): boolean {
   const link = parseMiniAppRunLink(value, [window.location.origin]);

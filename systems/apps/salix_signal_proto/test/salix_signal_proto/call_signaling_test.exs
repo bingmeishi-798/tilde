@@ -1,7 +1,7 @@
 defmodule SalixSignalProto.CallSignalingTest do
   # CRS-12 has no oracle vectors: the oracle has no calling code. The byte
   # strings below are the worked encodings of CRS-12 section 11, which the
-  # CRS hand-encoded from its field tables. They check that Comma reads the
+  # CRS hand-encoded from its field tables. They check that Tilde reads the
   # tables the same way; they are not interoperability evidence (test levels
   # 6 and 7 are).
   use SystemsClock.Case, async: true
@@ -151,7 +151,7 @@ defmodule SalixSignalProto.CallSignalingTest do
 
     test "a hangup without its type means normal; a zero device means not given" do
       # CRS-12 section 3.6 lets a receiver read a missing type as 0 (as
-      # Desktop and iOS do) or drop the hangup (as Android does); Comma reads 0.
+      # Desktop and iOS do) or drop the hangup (as Android does); Tilde reads 0.
       assert {:ok, %{payload: {:hangup, 3, :normal, nil}}} =
                CallSignaling.decode(<<0x3A, 0x04, 0x08, 0x03, 0x18, 0x00>>)
     end

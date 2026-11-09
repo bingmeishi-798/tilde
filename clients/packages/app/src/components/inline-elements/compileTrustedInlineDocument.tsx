@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { partsDocument, partsDocumentNodes } from "@comma/core/markdown";
+import { partsDocument, partsDocumentNodes } from "@tilde/core/markdown";
 import type {
   MarkdownStreamInlineElements,
   MarkdownStreamNodes,
-} from "@comma/ui/components/markdown-stream";
+} from "@tilde/ui/components/markdown-stream";
 
-export { escapeReservedInlineTags } from "@comma/core/markdown";
+export { escapeReservedInlineTags } from "@tilde/core/markdown";
 
 export type CompiledTrustedInlineDocument = {
   content: string;

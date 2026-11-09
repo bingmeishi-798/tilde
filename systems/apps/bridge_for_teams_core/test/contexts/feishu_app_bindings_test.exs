@@ -400,7 +400,7 @@ defmodule BridgeForTeams.FeishuAppBindingsTest do
         "issuer" => "https://accounts.google.com",
         "client_id" => "google-client",
         "client_secret" => "google-secret",
-        "allowed_domains" => ["comma.surf"]
+        "allowed_domains" => ["tilde.local"]
       })
 
     assert {:error, {:sso_provider_conflict, "generic_oidc"}} =
@@ -451,7 +451,7 @@ defmodule BridgeForTeams.FeishuAppBindingsTest do
     {:ok, binding} =
       FeishuAppBindings.upsert_binding(org.id, %{
         "app_id" => "cli_partial",
-        "display_name" => "Comma",
+        "display_name" => "Tilde",
         "sso_enabled" => true,
         "bot_enabled" => true,
         "app_secret" => "shared-secret",
@@ -464,11 +464,11 @@ defmodule BridgeForTeams.FeishuAppBindingsTest do
     assert {:ok, updated} =
              FeishuAppBindings.upsert_binding(org.id, %{
                "id" => binding.id,
-               "display_name" => "Comma renamed",
+               "display_name" => "Tilde renamed",
                "verification_token" => "rotated-vtok"
              })
 
-    assert updated.display_name == "Comma renamed"
+    assert updated.display_name == "Tilde renamed"
     assert updated.sso_enabled
     assert updated.bot_enabled
     assert updated.app_secret_configured

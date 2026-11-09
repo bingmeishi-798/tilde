@@ -3,7 +3,7 @@ defmodule SalixStore.SlackTriageThreadSubscriptions do
   Immutable, generation-fenced continuation admissions created by confirmed
   BFT Triage replies.
 
-  A row proves only that Comma successfully replied once on this exact Slack
+  A row proves only that Tilde successfully replied once on this exact Slack
   thread under this exact provider generation and agent. It is a bounded
   Slack-ingress index, not Conversation state, a scheduler, a reply policy, or
   a second runtime. Callers must additionally pin the current provider

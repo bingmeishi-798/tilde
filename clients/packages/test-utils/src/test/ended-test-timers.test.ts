@@ -3,8 +3,8 @@ import { expect, it, vi } from "vitest";
 type TestTimers = {
   owner: { run<R>(signal: AbortSignal, step: () => R): R };
 };
-const { owner } = (globalThis as unknown as { commaTestTimers: TestTimers })
-  .commaTestTimers;
+const { owner } = (globalThis as unknown as { tildeTestTimers: TestTimers })
+  .tildeTestTimers;
 
 it("keeps an ended test's steps off the running test's fake timers", async () => {
   vi.useFakeTimers();

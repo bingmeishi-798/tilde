@@ -262,7 +262,7 @@ defmodule SalixCalendar.Actor do
     end
   end
 
-  # A source-bound human request commits one Comma-local Event. The actor validates
+  # A source-bound human request commits one Tilde-local Event. The actor validates
   # the calendar exists (it owns the calendar record) and delegates the item and
   # index persistence to `LocalItems`, the sole owner of local-item storage keys.
   defp create_local_item(state, proposal, owner, creation_request_id)

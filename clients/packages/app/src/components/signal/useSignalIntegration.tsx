@@ -1,27 +1,27 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { useCall, useTopic, type SignalCode } from "@comma/core-client";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { SignalProviderLogo } from "@comma/ui/components/provider-brand-logos";
+import { useCall, useTopic, type SignalCode } from "@tilde/core-client";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { SignalProviderLogo } from "@tilde/ui/components/provider-brand-logos";
 import {
   type SettingsControl,
   type SettingsPanelItem,
-} from "@comma/ui/components/settings-panel";
+} from "@tilde/ui/components/settings-panel";
 import {
   SignalCodePanel,
   SignalDialog,
   type SignalDialogState,
 } from "./SignalSettings";
 
-type Messages = ReturnType<typeof useCommaMessages>;
+type Messages = ReturnType<typeof useTildeMessages>;
 
-function formatDate(ms: number | null | undefined, locale: CommaLocale): string {
+function formatDate(ms: number | null | undefined, locale: TildeLocale): string {
   if (!ms) return "—";
   return new Date(ms).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
-function formatTime(ms: number, locale: CommaLocale): string {
+function formatTime(ms: number, locale: TildeLocale): string {
   return new Date(ms).toLocaleTimeString(locale, {
     hour: "numeric",
     minute: "2-digit",
@@ -76,8 +76,8 @@ export function useSignalIntegration(
   workspaceId: string | undefined,
   active: boolean
 ): { item: SettingsPanelItem; overlay: ReactNode } {
-  const m = useCommaMessages();
-  const locale = useCommaLocale();
+  const m = useTildeMessages();
+  const locale = useTildeLocale();
   const call = useCall();
   const { value: shown } = useTopic(
     active && workspaceId ? { topic: "signal", workspace: workspaceId } : null

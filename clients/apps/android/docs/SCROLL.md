@@ -1,6 +1,6 @@
-# comma 滚动模块
+# tilde 滚动模块
 
-Gradle 模块为 `:scroll`，namespace 为 `surf.comma.android.scroll`。
+Gradle 模块为 `:scroll`，namespace 为 `local.tilde.android.scroll`。
 
 - `widget`：RecyclerView、LinearLayoutManager、LinearSmoothScroller、ListAdapter、DiffUtil、ConcatAdapter 和 ItemTouchHelper，以及它们依赖的实现。
 - `physics`：惯性滚动、橡皮筋、回弹、速度采样和 Android 适配器。

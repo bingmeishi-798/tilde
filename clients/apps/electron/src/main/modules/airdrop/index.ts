@@ -128,7 +128,7 @@ export class AirDropService {
   #phase: "idle" | "starting" | "receiving" | "stopping" | "failed" = "idle";
   #receiverId: string | undefined;
   #directory: string | undefined;
-  #name = "Comma";
+  #name = "Tilde";
   #port: number | undefined;
   #error: string | undefined;
   #files: AirDropFile[] = [];
@@ -172,7 +172,7 @@ export class AirDropService {
       if (this.#disposed) throw new Error("AirDrop service is closed.");
       const status = this.status();
       if (!status.available || (this.#child && !rename)) return status;
-      const name = (await this.#options.resolveName?.()) ?? "Comma";
+      const name = (await this.#options.resolveName?.()) ?? "Tilde";
       // The helper advertises the name it started with; a new name needs a
       // new receiver, which ends a transfer in flight.
       if (this.#child) {

@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     // The page as built (`pnpm test:e2e:compute-visual` builds it first): nothing is compiled while a test loads it.
     command:
-      "pnpm --filter @comma/web exec vite preview --configLoader runner --config ../../packages/app/e2e/compute-visual/vite.config.ts --outDir ../../../../test-results/compute-visual-web --host 127.0.0.1 --port 4175 --strictPort",
+      "pnpm --filter @tilde/web exec vite preview --configLoader runner --config ../../packages/app/e2e/compute-visual/vite.config.ts --outDir ../../../../test-results/compute-visual-web --host 127.0.0.1 --port 4175 --strictPort",
     url: "http://127.0.0.1:4175/preview.html",
     reuseExistingServer: false,
   },

@@ -1,15 +1,15 @@
-// Drive's System Files space: what the Workspace's Router keeps in its Agent VFS, served by Comma on every platform
+// Drive's System Files space: what the Workspace's Router keeps in its Agent VFS, served by Tilde on every platform
 // next to the spaces devices publish. The server decides what is visible and writable; `writable` here only offers
 // what it will accept.
 //
 //   memory/          the Router's memory; files in the memory layout are editable
 //   imports/         raw files of a migration, read-only
-//   Comma/           what Comma renders for the owner (Notebook.md), read-only
+//   Tilde/           what Tilde renders for the owner (Notebook.md), read-only
 //   Skills/          one read-only file per skill, its SKILL.md
 //   Instructions.md  the Router's effective instructions; a save replaces them, a delete clears them
 //
 // Bounds: a load lists each root in at most 20 pages of 500 files and reads the instructions once.
-import { CoreError } from "@comma/core-kernel";
+import { CoreError } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import type { Account } from "../account.ts";
 import { route } from "../api.ts";
@@ -20,18 +20,18 @@ import {
   systemFileSchema,
   systemFilesPageSchema,
   systemFileWrittenSchema,
-} from "../comma/schemas.ts";
+} from "../tilde/schemas.ts";
 import type { DriveFile, Skill } from "../contract.ts";
 import type { Ctx } from "../ctx.ts";
 
-export const SYSTEM_SPACE = "comma-system-files";
-const ROOTS = ["/memory/", "/imports/", "/Comma/"] as const;
+export const SYSTEM_SPACE = "tilde-system-files";
+const ROOTS = ["/memory/", "/imports/", "/Tilde/"] as const;
 const MAX_PAGES = 20;
 // The paths `memory.write` may write (`SalixAgent.Tools.Memory.allowed_write_path?/1`).
 const MEMORY_WRITABLE =
   /^\/memory\/(index\.md|semantic\/(user|agent|people)\.md|semantic\/environments\/[^/]+\.md|scoped\/[^/]+\.md|episodes\/\d{4}-\d{2}-\d{2}\.md)$/;
 
-const base = (group: string) => route`/v1/comma/groups/${group}/system-files`;
+const base = (group: string) => route`/v1/tilde/groups/${group}/system-files`;
 const utf8 = new TextEncoder();
 
 /** The workspace whose System Files show: its Group and its skills. */
@@ -175,7 +175,7 @@ export function readSystemFile(
       .request(
         account,
         "GET",
-        `${route`/v1/comma/workspaces/${ref.workspace}/skills`}/${encodeURIComponent(ref.skill)}`,
+        `${route`/v1/tilde/workspaces/${ref.workspace}/skills`}/${encodeURIComponent(ref.skill)}`,
         skillDetailSchema
       )
       .pipe(Effect.map((skill) => ({ text: skill.content })));

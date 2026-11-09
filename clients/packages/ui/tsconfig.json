@@ -8,9 +8,9 @@
     "outDir": "dist",
     "rootDir": ".",
     "paths": {
-      "@comma/core/markdown": ["../core/src/markdown/index.ts"],
-      "@comma/i18n": ["../i18n/src/index.ts"],
-      "@comma/i18n/react": ["../i18n/src/react.tsx"]
+      "@tilde/core/markdown": ["../core/src/markdown/index.ts"],
+      "@tilde/i18n": ["../i18n/src/index.ts"],
+      "@tilde/i18n/react": ["../i18n/src/react.tsx"]
     },
     "noEmit": false
   },

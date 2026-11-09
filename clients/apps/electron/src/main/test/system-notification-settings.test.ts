@@ -19,23 +19,23 @@ describe("system notification settings", () => {
       runningMacAppBundleId(
         "/x/Electron.app/Contents/MacOS/Electron",
         (path) => (reads.push(path), plist("com.github.Electron")),
-        "surf.comma.desktop.dev"
+        "local.tilde.desktop.dev"
       )
     ).toBe("com.github.Electron");
     expect(reads).toEqual(["/x/Electron.app/Contents/Info.plist"]);
     // An unreadable bundle keeps the release id.
     expect(
       runningMacAppBundleId(
-        "/x/Comma.app/Contents/MacOS/Comma",
+        "/x/Tilde.app/Contents/MacOS/Tilde",
         () => {
           throw new Error("missing");
         },
-        "surf.comma.desktop"
+        "local.tilde.desktop"
       )
-    ).toBe("surf.comma.desktop");
+    ).toBe("local.tilde.desktop");
   });
 
-  it("tells a macOS that has not asked about Comma yet apart from one that allows or refuses it", () => {
+  it("tells a macOS that has not asked about Tilde yet apart from one that allows or refuses it", () => {
     expect(systemNotificationsStatusFromAuthorization("notDetermined")).toBe(
       "undetermined"
     );
@@ -48,7 +48,7 @@ describe("system notification settings", () => {
   });
 
   it("lets a banner go out unless macOS refused it or notifications are unsupported", () => {
-    // Router reminders stay in Comma for a user macOS has not asked yet (the
+    // Router reminders stay in Tilde for a user macOS has not asked yet (the
     // first banner prompts) and when the authorization could not be read.
     expect(systemNotificationsMayPost("available")).toBe(true);
     expect(systemNotificationsMayPost("undetermined")).toBe(true);
@@ -58,12 +58,12 @@ describe("system notification settings", () => {
     expect(systemNotificationsMayPost(undefined)).toBe(false);
   });
 
-  it("opens the macOS Notifications pane, and Comma's row when a bundle id is known", () => {
+  it("opens the macOS Notifications pane, and Tilde's row when a bundle id is known", () => {
     expect(systemNotificationSettingsUrl("macos")).toBe(
       "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
     );
-    expect(systemNotificationSettingsUrl("macos", "surf.comma.desktop")).toBe(
-      "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=surf.comma.desktop"
+    expect(systemNotificationSettingsUrl("macos", "local.tilde.desktop")).toBe(
+      "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=local.tilde.desktop"
     );
     expect(systemNotificationSettingsUrl("windows")).toBe("ms-settings:notifications");
     expect(systemNotificationSettingsUrl("linux")).toBeUndefined();
@@ -73,13 +73,13 @@ describe("system notification settings", () => {
     const openExternalUrl = vi.fn(async () => undefined);
     await expect(
       openSystemNotificationSettings({
-        bundleId: "surf.comma.desktop",
+        bundleId: "local.tilde.desktop",
         openExternalUrl,
         os: "macos",
       })
     ).resolves.toEqual({ opened: true });
     expect(openExternalUrl).toHaveBeenCalledWith(
-      "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=surf.comma.desktop"
+      "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=local.tilde.desktop"
     );
 
     await expect(

@@ -1,9 +1,9 @@
 /**
  * @vitest-environment jsdom
  */
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isAllowedAttachment, isImageAttachment } from "@comma/core/chat";
+import { isAllowedAttachment, isImageAttachment } from "@tilde/core/chat";
 import {
   nativePlatformClipboard,
   openNativePlatformExternalUrl,
@@ -13,7 +13,7 @@ import {
 const originalClipboard = navigator.clipboard;
 
 afterEach(() => {
-  Reflect.deleteProperty(globalThis, "commaNative");
+  Reflect.deleteProperty(globalThis, "tildeNative");
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
     value: originalClipboard,

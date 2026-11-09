@@ -1,7 +1,7 @@
 # MarkdownStream
 
 Use this component for incrementally arriving Markdown and completed documents.
-Import `MarkdownStream` from `@comma/ui` and load `@comma/ui/styles.css`.
+Import `MarkdownStream` from `@tilde/ui` and load `@tilde/ui/styles.css`.
 
 ## Document lifetime
 
@@ -14,7 +14,7 @@ can replace the affected subtree. Identity is not guaranteed for arbitrary
 insertion, reordering, or a new transport incarnation.
 
 Pass either `content` or parsed `nodes`. The client core parses both
-(`@comma/core/markdown`) and owns Markdown semantics, including document-wide
+(`@tilde/core/markdown`) and owns Markdown semantics, including document-wide
 links and footnotes. The document renderer
 owns the current AST and stable React paths. Markstream's public `NodeRenderer`
 owns batching, deferred visibility, and window layout.
@@ -60,7 +60,7 @@ is presentation data, not a Markdown source map.
 
 Durations and limits are in `textReveal.ts`. `maxAnimatedCharacters` can lower
 the active range limit. Each document has at most one animation-frame callback.
-Only enabled spans carry `data-comma-text-reveal`, the attribute the paint rules
+Only enabled spans carry `data-tilde-text-reveal`, the attribute the paint rules
 select. Settled and final text does not carry it, so a document's rules restyle
 only its live tail.
 
@@ -89,7 +89,7 @@ React keeps the `pre`, completed lines, and tokens as newer source arrives. The
 current tail can show as plain text. A completed unchanged line must not
 repeatedly fall back to plain text.
 
-Fence languages matching Comma's built-in AST names (such as `text` or `table`)
+Fence languages matching Tilde's built-in AST names (such as `text` or `table`)
 use the document's code renderer. They do not become prose or tables. Explicit custom
 language registrations and the existing diagram renderers still take priority.
 
@@ -148,6 +148,6 @@ File previews from Drive and chat attachments pass `documentResourcePolicy`
 with the host's `onOpenLink` callback, together with `htmlPolicy="escape"`.
 This instance-local mode leaves images as text placeholders, keeps Mermaid as
 source, and permits only explicit HTTP(S) links through the supplied host action.
-Relative links and Comma attachment/task decorators receive no document authority.
+Relative links and Tilde attachment/task decorators receive no document authority.
 Use this mode for file bytes whose embedded URLs must not trigger automatic
 network requests.

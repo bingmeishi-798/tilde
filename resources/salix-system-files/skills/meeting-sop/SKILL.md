@@ -8,9 +8,9 @@ description: Run a capability-aware meeting workflow from scheduling and prepara
 Complete only the phases the user requested. Reuse verified work from earlier phases instead
 of creating duplicate events, documents, messages, or archives.
 
-## Comma meeting tools
+## Tilde meeting tools
 
-When Comma's `meeting.*` tools handle a meeting step, their descriptions define the procedure,
+When Tilde's `meeting.*` tools handle a meeting step, their descriptions define the procedure,
 the output, and the destination. Follow them instead of the phases below:
 
 - To join the Google Meet from the current Slack or Feishu message, the Router calls

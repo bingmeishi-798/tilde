@@ -1,4 +1,4 @@
-// A control plane small enough for tests (still.fail cloud's or Comma's, contract v1): enrollment, the presence socket,
+// A control plane small enough for tests (still.fail cloud's or Tilde's, contract v1): enrollment, the presence socket,
 // signed posts. It checks every signature as the real ones do (Ed25519 by the station's id over the provider's tag) and
 // records what it was asked, so a test says what went over the wire.
 import { createHash, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
@@ -43,7 +43,7 @@ export class GrantKey {
   }
 }
 
-export type FakeOptions = { provider: "stillfail" | "comma"; gateways?: string[] };
+export type FakeOptions = { provider: "stillfail" | "tilde"; gateways?: string[] };
 
 export class FakeControlPlane {
   readonly asked: Asked[] = [];
@@ -55,7 +55,7 @@ export class FakeControlPlane {
   origin = "";
   private server: Server;
   private wss = new WebSocketServer({ noServer: true });
-  private provider: "stillfail" | "comma";
+  private provider: "stillfail" | "tilde";
 
   constructor(options: FakeOptions) {
     this.provider = options.provider;
@@ -74,10 +74,10 @@ export class FakeControlPlane {
     this.server.on("upgrade", (req, socket, head) => {
       const asked: Asked = { method: "GET", path: req.url ?? "", headers: req.headers, body: Buffer.alloc(0), verified: [] };
       this.asked.push(asked);
-      const want = this.provider === "comma" ? "/v1/comma/stations/connect" : "/v1/stations/connect";
+      const want = this.provider === "tilde" ? "/v1/tilde/stations/connect" : "/v1/stations/connect";
       const station = String(req.headers["x-stillfail-station"] ?? "");
       const ts = String(req.headers["x-stillfail-ts"] ?? "");
-      const tag = this.provider === "comma" ? "comma" : "stillfail";
+      const tag = this.provider === "tilde" ? "tilde" : "stillfail";
       if (asked.path !== want || !checks(station, `${tag}-station-connect-v1:${this.origin}:${station}:${ts}`, String(req.headers["x-stillfail-signature"] ?? ""))) {
         socket.end("HTTP/1.1 401 Unauthorized\r\n\r\n");
         return;
@@ -101,11 +101,11 @@ export class FakeControlPlane {
       type: "state", peers: [{ id: station, name: "studio", version: "1" }], workspace: "ws1", workspace_name: "Team", name: "studio",
       origin: this.origin, relay_urls: [], grant_keys: { keys: [this.grant.jwk] }, revocations: [],
     };
-    if (this.provider === "comma") state.gateway_keys = this.gateways;
+    if (this.provider === "tilde") state.gateway_keys = this.gateways;
     return state;
   }
 
-  /// A device tool request pushed as Comma does over the presence socket (contract §8, presence transport).
+  /// A device tool request pushed as Tilde does over the presence socket (contract §8, presence transport).
   tool(id: string, request: unknown) {
     for (const ws of this.sockets) ws.send(JSON.stringify({ type: "tool", id, request }));
   }
@@ -132,15 +132,15 @@ export class FakeControlPlane {
   release = { version: "0.1.9999" };
 
   private answer(a: Asked): [number, unknown] {
-    const comma = this.provider === "comma";
-    if (a.method === "GET" && a.path.split("?")[0] === (comma ? "/stations/releases/station.json" : "/releases/station.json")) return [200, this.release];
-    if (a.path === (comma ? "/v1/comma/stations/enroll" : "/v1/stations/enroll")) {
+    const tilde = this.provider === "tilde";
+    if (a.method === "GET" && a.path.split("?")[0] === (tilde ? "/stations/releases/station.json" : "/releases/station.json")) return [200, this.release];
+    if (a.path === (tilde ? "/v1/tilde/stations/enroll" : "/v1/stations/enroll")) {
       const { token, station, signature } = JSON.parse(a.body.toString());
-      const tag = comma ? "comma" : "stillfail";
+      const tag = tilde ? "tilde" : "stillfail";
       if (!checks(station, `${tag}-station-enroll-v1:${this.origin}:${token}:${station}`, signature)) return [401, { error: "invalid_signature" }];
       a.verified.push(tag);
       const answer: Record<string, unknown> = { workspace: "ws1", workspace_name: "Team", name: "studio", station, relay_urls: [], grant_keys: { keys: [this.grant.jwk] } };
-      if (comma) Object.assign(answer, { provider: "comma", gateway_keys: this.gateways });
+      if (tilde) Object.assign(answer, { provider: "tilde", gateway_keys: this.gateways });
       else answer.relay_url = "";
       return [200, answer];
     }
@@ -148,7 +148,7 @@ export class FakeControlPlane {
     const station = String(a.headers["x-stillfail-station"] ?? "");
     const ts = String(a.headers["x-stillfail-ts"] ?? "");
     const digest = sha256hex(a.body);
-    const tags = a.path.endsWith("/notify") ? [comma ? "comma-station-notify-v1" : "ember-station-notify-v1"] : ["stillfail-station-telemetry-v1"];
+    const tags = a.path.endsWith("/notify") ? [tilde ? "tilde-station-notify-v1" : "ember-station-notify-v1"] : ["stillfail-station-telemetry-v1"];
     for (const tag of tags) if (checks(station, `${tag}:${this.origin}:${station}:${ts}:${digest}`, String(a.headers["x-stillfail-signature"] ?? ""))) a.verified.push(tag);
     if (a.headers["x-ember-signature"]) {
       const emberTag = a.path.endsWith("/notify") ? "ember-station-notify-v1" : "ember-station-telemetry-v1";

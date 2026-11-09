@@ -20,7 +20,7 @@ defmodule SalixWeb.StationRelayTest do
     on_exit(&SystemsClock.reset/0)
   end
 
-  @prefix "comma-salix-relay-v1:"
+  @prefix "tilde-salix-relay-v1:"
 
   defp keypair do
     {public, private} = SystemsRuntime.Proc.generate_key(:eddsa, :ed25519)

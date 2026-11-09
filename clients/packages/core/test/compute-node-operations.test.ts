@@ -1,4 +1,4 @@
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import {
   FakeHost,
@@ -8,7 +8,7 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const base = "/v1/comma/workspaces/wsp/compute-nodes/agent-vmm/install-operations/op1";
+const base = "/v1/tilde/workspaces/wsp/compute-nodes/agent-vmm/install-operations/op1";
 const target = { workspaceId: "wsp", operationId: "op1" };
 const operation = (status: string) => ({
   operation: {
@@ -21,7 +21,7 @@ const operation = (status: string) => ({
 
 /** The session `signedIn()` gives the core, as Main names it. */
 const lease = {
-  audience: "https://api.comma.test",
+  audience: "https://api.tilde.test",
   authorityInstanceId: "authority-1",
   generation: 1,
   sessionId: "session-user-1",
@@ -79,10 +79,10 @@ describe("a compute node's install operation", () => {
 describe("Linux install command", () => {
   it("lets a member window request a Group-bound command without exposing a Main descriptor", async () => {
     const t = setup();
-    const path = "/v1/comma/workspaces/wsp/compute-nodes/agent-vmm/install-commands";
+    const path = "/v1/tilde/workspaces/wsp/compute-nodes/agent-vmm/install-commands";
     t.api.on("POST", path, {
       command:
-        "curl -fsSL 'https://api.comma.test/v1/compute/agent-vmm/install.sh' | sudo sh -s -- linux-op.secret",
+        "curl -fsSL 'https://api.tilde.test/v1/compute/agent-vmm/install.sh' | sudo sh -s -- linux-op.secret",
       expires_at: "2026-10-23T10:00:00Z",
       operation: { id: "linux-op" },
     });
@@ -93,7 +93,7 @@ describe("Linux install command", () => {
     await t.time.pass(100);
     await expect(answer).resolves.toEqual({
       command:
-        "curl -fsSL 'https://api.comma.test/v1/compute/agent-vmm/install.sh' | sudo sh -s -- linux-op.secret",
+        "curl -fsSL 'https://api.tilde.test/v1/compute/agent-vmm/install.sh' | sudo sh -s -- linux-op.secret",
       expiresAt: "2026-10-23T10:00:00Z",
     });
     expect(t.api.seen("POST", path)[0]!.headers).toContainEqual([
@@ -106,10 +106,10 @@ describe("Linux install command", () => {
 
 describe("Main's compute node requests", () => {
   const installs =
-    "/v1/comma/workspaces/wsp/compute-nodes/agent-vmm/install-operations";
+    "/v1/tilde/workspaces/wsp/compute-nodes/agent-vmm/install-operations";
   const descriptor = {
     exchange_url:
-      "https://api.comma.test/v1/compute/agent-vmm/install-operations/exchange",
+      "https://api.tilde.test/v1/compute/agent-vmm/install-operations/exchange",
     expires_at: "2026-08-25T00:00:00Z",
     one_time_secret: "ticket-secret",
     operation_id: "op1",
@@ -174,7 +174,7 @@ describe("Main's compute node requests", () => {
 });
 
 describe("Main's Connector credential requests", () => {
-  const tokens = "/v1/comma/workspaces/wsp/connector-token";
+  const tokens = "/v1/tilde/workspaces/wsp/connector-token";
 
   it("mints, revokes and names a refused stable device as the server did", async () => {
     const t = setup();

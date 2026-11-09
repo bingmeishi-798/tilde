@@ -28,8 +28,8 @@ func TestDesktopDeviceAccessUsesMainWorkspaceOwner(t *testing.T) {
 		_, _ = w.Write([]byte(`{"allows_operations":true}`))
 	}))
 	defer server.Close()
-	t.Setenv(commaClientControlURLEnv, server.URL)
-	t.Setenv(commaClientControlTokenEnv, "main-test-token")
+	t.Setenv(tildeClientControlURLEnv, server.URL)
+	t.Setenv(tildeClientControlTokenEnv, "main-test-token")
 	c := &connector{cfg: config{deviceMode: true, configPath: "main-owned.json", deviceWorkspaceID: "wsp_owned"}, scope: scopeLocalFileRead}
 	result, err := c.methodDeviceAccess(map[string]any{"allow_operations": true, "workspaceId": "wsp_other"})
 	if err != nil {

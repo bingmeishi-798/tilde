@@ -1,9 +1,9 @@
-import { useCall, useDoing, useTopic } from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { miniAppCapabilityLabel } from "@comma/ui/components/mini-apps";
-import { type SettingsCategoryDefinition } from "@comma/ui/components/settings";
-import { toast } from "@comma/ui/components/toast";
+import { useCall, useDoing, useTopic } from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { miniAppCapabilityLabel } from "@tilde/ui/components/mini-apps";
+import { type SettingsCategoryDefinition } from "@tilde/ui/components/settings";
+import { toast } from "@tilde/ui/components/toast";
 import { useActiveWorkspace } from "../activeWorkspace";
 
 type Item = SettingsCategoryDefinition["sections"][number]["items"][number];
@@ -15,7 +15,7 @@ type Item = SettingsCategoryDefinition["sections"][number]["items"][number];
 export function useMiniAppsSettingsCategory(
   enabled: boolean
 ): SettingsCategoryDefinition {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const call = useCall();
   const resolved = useActiveWorkspace(enabled);
   const workspace = resolved?.workspace?.id ?? "";

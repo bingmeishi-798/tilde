@@ -20,7 +20,7 @@ notifications), and only for people who take part in them (the sidebar's
 `mine`: they made the chat, spoke in it, or started it).
 
 The `notices` topic and the `push.*`, `notify.*`, `client.focus` and
-`notice.*` calls are in still.fail's client core, not in Comma's.
+`notice.*` calls are in still.fail's client core, not in Tilde's.
 
 ## What is noticed
 
@@ -59,8 +59,8 @@ The title is the chat's title as the sidebar shows it. Texts are one line
   pushes to each member's registrations. A device its push service answers
   404/410 (gone) for is dropped, with every account it was registered with.
 
-Comma's control plane takes the same body at `/v1/comma/stations/notify`, signed
-under `comma-station-notify-v1` in the `x-stillfail-*` headers only
+Tilde's control plane takes the same body at `/v1/tilde/stations/notify`, signed
+under `tilde-station-notify-v1` in the `x-stillfail-*` headers only
 (`src/cloud/provider.ts`).
 
 Push payload (Web Push: the encrypted body, `aes128gcm`. FCM: a data message,

@@ -4,47 +4,47 @@ import type {
   RecommendationsValue,
   TelegramIntegration,
   TelegramValue,
-} from "@comma/core/contract";
-import { initializeCommaI18n } from "@comma/i18n";
+} from "@tilde/core/contract";
+import { initializeTildeI18n } from "@tilde/i18n";
 import {
   appPreferencesSchema,
   defaultAppPreferences,
-  defaultCommaClientSettings,
+  defaultTildeClientSettings,
   type AppPreferences,
   type AppPreferencesPatch,
   type NativeStateBridge,
-} from "@comma/native-bridge";
-import { advance, flush } from "@comma/test-utils/fake-clock";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
-import { createScriptedCore, resolvedWorkspace } from "@comma/test-utils/scripted-core";
+} from "@tilde/native-bridge";
+import { advance, flush } from "@tilde/test-utils/fake-clock";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
+import { createScriptedCore, resolvedWorkspace } from "@tilde/test-utils/scripted-core";
 import {
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
+} from "@tilde/test-utils/native-bridge";
 import {
   APP_KEYBINDING_SEQUENCE_TIMEOUT_MS,
   detectAppKeybindingPlatform,
-} from "@comma/ui/components/settings-shortcut";
-import { toast } from "@comma/ui/components/toast";
+} from "@tilde/ui/components/settings-shortcut";
+import { toast } from "@tilde/ui/components/toast";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommaApiSessionTransport } from "../session/controller";
+import type { TildeApiSessionTransport } from "../session/controller";
 import { AppSettingsRoute } from "../components/AppSettingsRoute";
 import {
-  CommaAuthContext,
-  type CommaAuthContextValue,
+  TildeAuthContext,
+  type TildeAuthContextValue,
 } from "../components/auth-context";
 import {
-  CommaAppearanceProvider,
-  defaultCommaAppearancePreferences,
-} from "../components/commaAppearance";
+  TildeAppearanceProvider,
+  defaultTildeAppearancePreferences,
+} from "../components/tildeAppearance";
 import {
-  CommaClientSettingsI18nProvider,
-  CommaElectronClientSettingsProvider,
-  CommaWebClientSettingsProvider,
-  commaClientSettingsStorageKey,
-} from "../components/commaClientSettings";
+  TildeClientSettingsI18nProvider,
+  TildeElectronClientSettingsProvider,
+  TildeWebClientSettingsProvider,
+  tildeClientSettingsStorageKey,
+} from "../components/tildeClientSettings";
 import { RouterIdentityProvider } from "../components/router-identity/RouterIdentityProvider";
-import { CommaAppShortcutsProvider } from "../components/shortcuts/commaAppShortcuts";
+import { TildeAppShortcutsProvider } from "../components/shortcuts/tildeAppShortcuts";
 import type { AppShortcutPlatform } from "../components/shortcuts/appShortcutRegistry";
 
 const telegramSettings = () => within(screen.getByRole("region", { name: "Telegram" }));
@@ -56,14 +56,14 @@ const instructionsClosed = () =>
     setting("router.instructions").getByRole("button", { name: "Edit" });
   });
 
-const testSessionTransport = (signal: AbortSignal): CommaApiSessionTransport => ({
+const testSessionTransport = (signal: AbortSignal): TildeApiSessionTransport => ({
   applyHeaders: () => undefined,
   credentials: "include",
   reportSessionRejection: () => undefined,
   signal,
 });
 
-const defaultAuth = (): CommaAuthContextValue => {
+const defaultAuth = (): TildeAuthContextValue => {
   const sessionController = new AbortController();
   const sessionTransport = testSessionTransport(sessionController.signal);
 
@@ -93,25 +93,25 @@ const renderSettings = (
 ) =>
   render(
     core.wrap(
-      <CommaWebClientSettingsProvider>
-        <CommaClientSettingsI18nProvider>
-          <CommaAuthContext.Provider value={auth}>
+      <TildeWebClientSettingsProvider>
+        <TildeClientSettingsI18nProvider>
+          <TildeAuthContext.Provider value={auth}>
             <RouterIdentityProvider>
-              <CommaAppearanceProvider>
-                <CommaAppShortcutsProvider
+              <TildeAppearanceProvider>
+                <TildeAppShortcutsProvider
                   {...(appShortcutPlatform ? { platform: appShortcutPlatform } : {})}
                 >
                   <AppSettingsRoute />
-                </CommaAppShortcutsProvider>
-              </CommaAppearanceProvider>
+                </TildeAppShortcutsProvider>
+              </TildeAppearanceProvider>
             </RouterIdentityProvider>
-          </CommaAuthContext.Provider>
-        </CommaClientSettingsI18nProvider>
-      </CommaWebClientSettingsProvider>
+          </TildeAuthContext.Provider>
+        </TildeClientSettingsI18nProvider>
+      </TildeWebClientSettingsProvider>
     )
   );
 
-const renderProfileSettings = (auth: CommaAuthContextValue, core: Scripted) =>
+const renderProfileSettings = (auth: TildeAuthContextValue, core: Scripted) =>
   renderSettings(auth, undefined, core);
 
 // Only the Electron owner reports a client-settings write as pending; the web
@@ -119,24 +119,24 @@ const renderProfileSettings = (auth: CommaAuthContextValue, core: Scripted) =>
 const renderElectronSettings = (auth = defaultAuth()) =>
   render(
     createScriptedCore().wrap(
-      <CommaElectronClientSettingsProvider>
-        <CommaClientSettingsI18nProvider>
-          <CommaAuthContext.Provider value={auth}>
+      <TildeElectronClientSettingsProvider>
+        <TildeClientSettingsI18nProvider>
+          <TildeAuthContext.Provider value={auth}>
             <RouterIdentityProvider>
-              <CommaAppearanceProvider>
-                <CommaAppShortcutsProvider>
+              <TildeAppearanceProvider>
+                <TildeAppShortcutsProvider>
                   <AppSettingsRoute />
-                </CommaAppShortcutsProvider>
-              </CommaAppearanceProvider>
+                </TildeAppShortcutsProvider>
+              </TildeAppearanceProvider>
             </RouterIdentityProvider>
-          </CommaAuthContext.Provider>
-        </CommaClientSettingsI18nProvider>
-      </CommaElectronClientSettingsProvider>
+          </TildeAuthContext.Provider>
+        </TildeClientSettingsI18nProvider>
+      </TildeElectronClientSettingsProvider>
     )
   );
 
 const readStoredClientSettings = () =>
-  JSON.parse(localStorage.getItem(commaClientSettingsStorageKey)!);
+  JSON.parse(localStorage.getItem(tildeClientSettingsStorageKey)!);
 
 /** Quick Chat's shortcut recorder in Keyboard shortcuts. */
 const quickChatRecorder = () => screen.getByRole("button", { name: /^Quick Chat:/ });
@@ -158,7 +158,7 @@ describe("AppSettingsRoute", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    initializeCommaI18n(["en"]);
+    initializeTildeI18n(["en"]);
     localStorage.clear();
   });
 
@@ -183,7 +183,7 @@ describe("AppSettingsRoute", () => {
   });
   it("gates every Meeting control while a client-settings write is in flight", async () => {
     let preferences = appPreferencesSchema.parse({
-      clientSettings: defaultCommaClientSettings,
+      clientSettings: defaultTildeClientSettings,
       launchAtLogin: false,
       notificationSound: true,
       notifyRouterMessages: true,
@@ -201,7 +201,7 @@ describe("AppSettingsRoute", () => {
         ...preferences,
         ...patch,
         clientSettings: {
-          ...(preferences.clientSettings ?? defaultCommaClientSettings),
+          ...(preferences.clientSettings ?? defaultTildeClientSettings),
           ...patch.clientSettings,
         },
         revision: preferences.revision + 1,
@@ -362,7 +362,7 @@ describe("AppSettingsRoute", () => {
         telegramSettings().getByRole("button", { name: "Connect" })
       ).toBeDisabled();
       expect(core.sentTo("telegram.connect")).toEqual([]);
-      expect(screen.queryByText("Comma workspace")).not.toBeInTheDocument();
+      expect(screen.queryByText("Tilde workspace")).not.toBeInTheDocument();
     }
   );
 
@@ -375,8 +375,8 @@ describe("AppSettingsRoute", () => {
         shell: { openExternal },
       });
       const integration = (reconnected: boolean): TelegramIntegration => ({
-        bot_url: "https://t.me/CommaTestBot",
-        bot_username: "CommaTestBot",
+        bot_url: "https://t.me/TildeTestBot",
+        bot_username: "TildeTestBot",
         configured: true,
         connection_active: reconnected || active,
         link: {
@@ -486,7 +486,7 @@ describe("AppSettingsRoute", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(input.toString(), "https://api.example");
-        if (!url.pathname.startsWith("/v1/comma/me/avatar/"))
+        if (!url.pathname.startsWith("/v1/tilde/me/avatar/"))
           throw new Error(`Unexpected request: ${url.pathname}`);
         return new Response("existing-avatar", {
           headers: { "content-type": "image/png" },
@@ -516,7 +516,7 @@ describe("AppSettingsRoute", () => {
     const avatarButton = screen.getByRole("button", {
       name: "Choose image",
     });
-    expect(avatarButton.querySelector(".comma-user-avatar")).toBeInTheDocument();
+    expect(avatarButton.querySelector(".tilde-user-avatar")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
     await user.click(avatarButton);
     expect(inputClick).toHaveBeenCalledOnce();
@@ -576,9 +576,9 @@ describe("AppSettingsRoute", () => {
     await user.click(themes.getByRole("option", { name: "Dark" }));
     expect(document.documentElement.dataset.theme).toBe("Dark mode");
     expect(themeTrigger).toHaveTextContent("Dark");
-    // Stored, and restored by the appearance provider (commaAppearance.test.tsx).
+    // Stored, and restored by the appearance provider (tildeAppearance.test.tsx).
     expect(readStoredClientSettings().appearance).toEqual({
-      ...defaultCommaAppearancePreferences,
+      ...defaultTildeAppearancePreferences,
       theme: "dark",
     });
   });
@@ -611,19 +611,19 @@ describe("AppSettingsRoute", () => {
         .fontFamily
     ).toMatch(/^"Georgia", /);
     await user.click(dropdownOptions().getByRole("option", { name: "Georgia" }));
-    expect(document.documentElement.dataset.commaFontFamily).toBe("Georgia");
+    expect(document.documentElement.dataset.tildeFontFamily).toBe("Georgia");
     expect(document.documentElement.style.getPropertyValue("--font-sans")).toMatch(
       /^"Georgia", 'Inter Variable'/
     );
     await user.click(fontTrigger);
     await user.click(dropdownOptions().getByRole("option", { name: "Default" }));
-    expect(document.documentElement.dataset.commaFontFamily).toBeUndefined();
+    expect(document.documentElement.dataset.tildeFontFamily).toBeUndefined();
     expect(document.documentElement.style.getPropertyValue("--font-sans")).toBe("");
     await user.click(fontTrigger);
     await user.click(dropdownOptions().getByRole("option", { name: "Avenir Next" }));
     expect(fontTrigger).toHaveTextContent("Avenir Next");
     expect(readStoredClientSettings().appearance).toEqual({
-      ...defaultCommaAppearancePreferences,
+      ...defaultTildeAppearancePreferences,
       fontFamily: "Avenir Next",
     });
   });
@@ -635,7 +635,7 @@ describe("AppSettingsRoute", () => {
     const size = screen.getByRole("button", { name: /Select font size/ });
     await user.click(size);
     await user.click(dropdownOptions().getByRole("option", { name: "Large" }));
-    expect(document.documentElement.dataset.commaFontSize).toBe("large");
+    expect(document.documentElement.dataset.tildeFontSize).toBe("large");
     expect(size).toHaveTextContent("Large");
 
     const pointerCursors = screen.getByRole("switch", {
@@ -643,13 +643,13 @@ describe("AppSettingsRoute", () => {
     });
     await user.click(pointerCursors);
     expect(pointerCursors).toBeChecked();
-    expect(document.documentElement.dataset.commaPointerCursors).toBe("true");
+    expect(document.documentElement.dataset.tildePointerCursors).toBe("true");
     const reduceMotion = screen.getByRole("switch", { name: "Reduce motion" });
     await user.click(reduceMotion);
     expect(reduceMotion).toBeChecked();
-    expect(document.documentElement.dataset.commaReducedMotion).toBe("true");
+    expect(document.documentElement.dataset.tildeReducedMotion).toBe("true");
     expect(readStoredClientSettings().appearance).toEqual({
-      ...defaultCommaAppearancePreferences,
+      ...defaultTildeAppearancePreferences,
       fontSize: "large",
       pointerCursors: true,
       reducedMotion: true,
@@ -677,14 +677,14 @@ describe("AppSettingsRoute", () => {
     await advance(1_000);
     expect(transparency).toHaveAttribute("aria-valuenow", "51");
     expect(
-      document.documentElement.style.getPropertyValue("--comma-window-transparency")
+      document.documentElement.style.getPropertyValue("--tilde-window-transparency")
     ).toBe("51%");
     await user.click(translucency);
     expect(translucency).not.toBeChecked();
-    expect(document.documentElement.dataset.commaWindowTranslucency).toBe("off");
+    expect(document.documentElement.dataset.tildeWindowTranslucency).toBe("off");
     await flush();
     expect(readStoredClientSettings().appearance).toEqual({
-      ...defaultCommaAppearancePreferences,
+      ...defaultTildeAppearancePreferences,
       windowTranslucency: false,
       windowTransparency: 51,
     });
@@ -708,8 +708,8 @@ describe("AppSettingsRoute", () => {
     await user.click(dropdownOptions().getByRole("option", { name: "Soft Light" }));
 
     expect(document.documentElement.dataset.theme).toBe("Light mode");
-    expect(document.documentElement.dataset.commaTheme).toBe("light");
-    // Stored, and restored by the appearance provider (commaAppearance.test.tsx).
+    expect(document.documentElement.dataset.tildeTheme).toBe("light");
+    // Stored, and restored by the appearance provider (tildeAppearance.test.tsx).
     expect(readStoredClientSettings().appearance).toMatchObject({
       theme: "light",
     });
@@ -720,10 +720,10 @@ describe("AppSettingsRoute", () => {
 
   it("moves the custom color from the pad's sliders and presets, and forces or follows the scheme", async () => {
     localStorage.setItem(
-      commaClientSettingsStorageKey,
+      tildeClientSettingsStorageKey,
       JSON.stringify({
-        ...structuredClone(defaultCommaClientSettings),
-        appearance: { ...defaultCommaAppearancePreferences, theme: "custom" },
+        ...structuredClone(defaultTildeClientSettings),
+        appearance: { ...defaultTildeAppearancePreferences, theme: "custom" },
       })
     );
     renderSettings();
@@ -738,34 +738,34 @@ describe("AppSettingsRoute", () => {
     await user.keyboard("{ArrowUp}");
     expect(
       Number.parseFloat(
-        document.documentElement.style.getPropertyValue("--comma-theme-l")
+        document.documentElement.style.getPropertyValue("--tilde-theme-l")
       )
-    ).toBeGreaterThan(defaultCommaAppearancePreferences.customLightness);
+    ).toBeGreaterThan(defaultTildeAppearancePreferences.customLightness);
     expect(custom.getByRole("slider", { name: "Lightness" })).toHaveAttribute(
       "aria-valuenow",
       String(
         Math.round(
           (Number.parseFloat(
-            document.documentElement.style.getPropertyValue("--comma-theme-l")
+            document.documentElement.style.getPropertyValue("--tilde-theme-l")
           ) || 0) * 100
         )
       )
     );
 
     await user.click(custom.getByRole("button", { name: "Hue 263°" }));
-    expect(document.documentElement.style.getPropertyValue("--comma-theme-h")).toBe(
+    expect(document.documentElement.style.getPropertyValue("--tilde-theme-h")).toBe(
       "263deg"
     );
     expect(
       (
         themeTrigger.querySelector('[data-slot="theme-swatch"]') as HTMLElement | null
-      )?.style.getPropertyValue("--comma-theme-h")
+      )?.style.getPropertyValue("--tilde-theme-h")
     ).toBe("263deg");
 
     expect(custom.getByRole("button", { name: "Auto" })).toBeInTheDocument();
     await user.click(custom.getByRole("button", { name: "Dark", pressed: false }));
     expect(document.documentElement.dataset.theme).toBe("Dark mode");
-    expect(document.documentElement.dataset.commaTheme).toBe("custom");
+    expect(document.documentElement.dataset.tildeTheme).toBe("custom");
     await user.click(custom.getByRole("button", { name: "Auto" }));
     expect(readStoredClientSettings().appearance).toMatchObject({
       theme: "custom",
@@ -775,11 +775,11 @@ describe("AppSettingsRoute", () => {
 
   it("keeps Default reachable in the theme menu while Custom is selected", async () => {
     localStorage.setItem(
-      commaClientSettingsStorageKey,
+      tildeClientSettingsStorageKey,
       JSON.stringify({
-        ...structuredClone(defaultCommaClientSettings),
+        ...structuredClone(defaultTildeClientSettings),
         appearance: {
-          ...defaultCommaAppearancePreferences,
+          ...defaultTildeAppearancePreferences,
           theme: "custom",
         },
       })
@@ -812,12 +812,12 @@ describe("AppSettingsRoute", () => {
     ).not.toBeInTheDocument();
     await user.click(defaultOption);
 
-    expect(document.documentElement.dataset.commaTheme).toBe("default");
+    expect(document.documentElement.dataset.tildeTheme).toBe("default");
     expect(screen.getByRole("button", { name: /Select theme/ })).toHaveTextContent(
       "Default"
     );
     expect(readStoredClientSettings().appearance).toEqual(
-      defaultCommaAppearancePreferences
+      defaultTildeAppearancePreferences
     );
   });
 
@@ -945,7 +945,7 @@ describe("AppSettingsRoute", () => {
       values: (topic) => {
         if (topic.topic === "workspace") return resolvedWorkspace("ws-2");
         if (topic.topic === "router" && topic.workspace === "ws-2")
-          return { agent: "router", name: "Comma", reply_style: "default" };
+          return { agent: "router", name: "Tilde", reply_style: "default" };
         return undefined;
       },
     });
@@ -970,7 +970,7 @@ describe("AppSettingsRoute", () => {
       values: (topic) => {
         if (topic.topic === "workspace") return resolvedWorkspace("ws-2");
         if (topic.topic === "router" && topic.workspace === "ws-2")
-          return { agent: "router", name: "Comma", reply_style: "concise" };
+          return { agent: "router", name: "Tilde", reply_style: "concise" };
         return undefined;
       },
       calls: (name, params) => {
@@ -1039,9 +1039,9 @@ describe("AppSettingsRoute", () => {
 
   it("replays the onboarding from General for an account that finished it", async () => {
     localStorage.setItem(
-      commaClientSettingsStorageKey,
+      tildeClientSettingsStorageKey,
       JSON.stringify({
-        ...structuredClone(defaultCommaClientSettings),
+        ...structuredClone(defaultTildeClientSettings),
         onboardingCompletedUserIds: ["usr_other", "usr_ada"],
       })
     );
@@ -1093,7 +1093,7 @@ describe("AppSettingsRoute", () => {
     expect(reset).toBeEnabled();
     await user.click(reset);
     // Stored as no overrides, which the shortcuts provider reads back
-    // (commaAppShortcuts.test.tsx).
+    // (tildeAppShortcuts.test.tsx).
     expect(readStoredClientSettings().appShortcutOverrides).toEqual({});
     expect(
       inbox.getByRole("button", { name: "Go to Inbox: G then I" })
@@ -1101,7 +1101,7 @@ describe("AppSettingsRoute", () => {
     expect(reset).toBeDisabled();
   });
 
-  it("rejects app and Open Comma collisions in both editing directions", async () => {
+  it("rejects app and Open Tilde collisions in both editing directions", async () => {
     renderSettings();
 
     await user.click(screen.getByRole("button", { name: "Keyboard shortcuts" }));
@@ -1111,7 +1111,7 @@ describe("AppSettingsRoute", () => {
     });
     const appUsesCommand = appShortcut.getAttribute("aria-label")?.includes("Command");
     await user.click(appShortcut);
-    await user.keyboard("{Alt>}[Comma]{/Alt}");
+    await user.keyboard("{Alt>}[Tilde]{/Alt}");
 
     expect(
       screen.getByRole("button", {
@@ -1123,15 +1123,15 @@ describe("AppSettingsRoute", () => {
       screen.getByText("This shortcut is already used by another command.")
     ).toHaveAttribute("role", "alert");
 
-    await user.click(screen.getByRole("button", { name: "Open Comma: Alt + ," }));
+    await user.click(screen.getByRole("button", { name: "Open Tilde: Alt + ," }));
     await user.keyboard(appUsesCommand ? "{Meta>}b{/Meta}" : "{Control>}b{/Control}");
     await flush();
 
     expect(
-      screen.getByRole("button", { name: "Open Comma: Alt + ," })
+      screen.getByRole("button", { name: "Open Tilde: Alt + ," })
     ).toBeInTheDocument();
-    expect(readStoredClientSettings().openCommaShortcut).toEqual(
-      defaultCommaClientSettings.openCommaShortcut
+    expect(readStoredClientSettings().openTildeShortcut).toEqual(
+      defaultTildeClientSettings.openTildeShortcut
     );
     expect(
       screen.getAllByText("This shortcut is already used by another command.")
@@ -1172,16 +1172,16 @@ describe("AppSettingsRoute", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables the app default that collides with a stored Open Comma shortcut", async () => {
-    const openCommaShortcut = {
+  it("disables the app default that collides with a stored Open Tilde shortcut", async () => {
+    const openTildeShortcut = {
       key: "b",
       modifiers: { alt: false, control: false, meta: true, shift: false },
     };
     localStorage.setItem(
-      commaClientSettingsStorageKey,
+      tildeClientSettingsStorageKey,
       JSON.stringify({
-        ...structuredClone(defaultCommaClientSettings),
-        openCommaShortcut,
+        ...structuredClone(defaultTildeClientSettings),
+        openTildeShortcut,
       })
     );
 
@@ -1197,7 +1197,7 @@ describe("AppSettingsRoute", () => {
     expect(readStoredClientSettings().appShortcutOverrides).toEqual({
       "toggle-left-sidebar": null,
     });
-    expect(readStoredClientSettings().openCommaShortcut).toEqual(openCommaShortcut);
+    expect(readStoredClientSettings().openTildeShortcut).toEqual(openTildeShortcut);
   });
 
   it("shows no Computer use where the app has no helper to grant (outside macOS)", async () => {
@@ -1310,13 +1310,13 @@ describe("AppSettingsRoute", () => {
     renderSettings();
 
     const launchAtLogin = screen.getByRole("switch", {
-      name: "Launch Comma at login",
+      name: "Launch Tilde at login",
     });
     const showInMenuBar = screen.getByRole("switch", {
       name: "Show in menu bar",
     });
     const showInDock = screen.getByRole("switch", { name: "Show in dock" });
-    const showInAirDrop = screen.getByRole("switch", { name: "Show Comma in AirDrop" });
+    const showInAirDrop = screen.getByRole("switch", { name: "Show Tilde in AirDrop" });
     const keepAwake = screen.getByRole("switch", {
       name: "Keep awake with lid closed",
     });
@@ -1325,7 +1325,7 @@ describe("AppSettingsRoute", () => {
     expect(launchAtLogin).not.toBeChecked();
     expect(showInMenuBar).toBeChecked();
     expect(showInDock).toBeChecked();
-    // Existing preference files predate AirDrop; Comma stays visible by default.
+    // Existing preference files predate AirDrop; Tilde stays visible by default.
     expect(showInAirDrop).toBeChecked();
     expect(keepAwake).not.toBeChecked();
 
@@ -1393,7 +1393,7 @@ describe("AppSettingsRoute", () => {
     await user.click(keepAwake);
     await flush();
     const dialog = screen.getByRole("dialog", {
-      name: "Allow Comma in Login Items",
+      name: "Allow Tilde in Login Items",
     });
     expect(keepAwake).toBeChecked();
 
@@ -1406,7 +1406,7 @@ describe("AppSettingsRoute", () => {
     expect(keepAwake).not.toBeChecked();
     expect(
       screen.getByText(
-        "Waiting for your approval. Allow Comma in System Settings › General › Login Items, and this turns on."
+        "Waiting for your approval. Allow Tilde in System Settings › General › Login Items, and this turns on."
       )
     ).toBeInTheDocument();
 
@@ -1458,7 +1458,7 @@ describe("AppSettingsRoute", () => {
     await user.click(keepAwake);
     await flush();
     const dialog = screen.getByRole("dialog", {
-      name: "Allow Comma in Login Items",
+      name: "Allow Tilde in Login Items",
     });
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
@@ -1471,7 +1471,7 @@ describe("AppSettingsRoute", () => {
     ]);
   });
 
-  it("renames Comma in AirDrop while it shows there and clears back to the account's name", async () => {
+  it("renames Tilde in AirDrop while it shows there and clears back to the account's name", async () => {
     let preferences = appPreferencesSchema.parse({
       launchAtLogin: false,
       showInDock: true,
@@ -1495,16 +1495,16 @@ describe("AppSettingsRoute", () => {
     });
     renderSettings();
 
-    // Until renamed, Comma carries the account's name, in English.
+    // Until renamed, Tilde carries the account's name, in English.
     await flush();
     const edit = screen.getByRole("button", {
-      name: "Edit AirDrop name: Ada’s Comma",
+      name: "Edit AirDrop name: Ada’s Tilde",
     });
     await flush();
     expect(edit).toBeEnabled();
     await user.click(edit);
     const field = screen.getByRole("textbox", { name: "AirDrop name" });
-    expect(field).toHaveValue("Ada’s Comma");
+    expect(field).toHaveValue("Ada’s Tilde");
     await user.clear(field);
     await user.paste("Studio Mac");
     await user.keyboard("{Enter}");
@@ -1518,14 +1518,14 @@ describe("AppSettingsRoute", () => {
     await user.click(renamed);
     await user.clear(screen.getByRole("textbox", { name: "AirDrop name" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByRole("button", { name: "Edit AirDrop name: Ada’s Comma" });
+    await screen.findByRole("button", { name: "Edit AirDrop name: Ada’s Tilde" });
     expect(update.mock.calls.map(([patch]) => patch)).toEqual([
       { airDropName: "Studio Mac" },
       { airDropName: null },
     ]);
   });
 
-  it("offers no AirDrop name to edit while Comma is hidden from AirDrop", async () => {
+  it("offers no AirDrop name to edit while Tilde is hidden from AirDrop", async () => {
     let preferences = appPreferencesSchema.parse({
       launchAtLogin: false,
       showInDock: true,
@@ -1550,10 +1550,10 @@ describe("AppSettingsRoute", () => {
     renderSettings();
     await flush();
     expect(
-      screen.getByRole("button", { name: "Edit AirDrop name: Ada’s Comma" })
+      screen.getByRole("button", { name: "Edit AirDrop name: Ada’s Tilde" })
     ).toBeInTheDocument();
-    // Hidden from AirDrop, Comma has no name to edit.
-    const showInAirDrop = screen.getByRole("switch", { name: "Show Comma in AirDrop" });
+    // Hidden from AirDrop, Tilde has no name to edit.
+    const showInAirDrop = screen.getByRole("switch", { name: "Show Tilde in AirDrop" });
     await flush();
     expect(showInAirDrop).toBeEnabled();
     await user.click(showInAirDrop);
@@ -1707,7 +1707,7 @@ describe("AppSettingsRoute", () => {
     expect(system).toBeEnabled();
     expect(system).toBeChecked();
     expect(
-      screen.getByText("Comma sends system notifications to remind you.")
+      screen.getByText("Tilde sends system notifications to remind you.")
     ).toBeInTheDocument();
 
     // The master switch is the only one that stays interactive once it is
@@ -1723,7 +1723,7 @@ describe("AppSettingsRoute", () => {
     ]);
   });
 
-  it("lets the user turn system notifications on and opens System Settings when the OS denies Comma", async () => {
+  it("lets the user turn system notifications on and opens System Settings when the OS denies Tilde", async () => {
     const preferences = appPreferencesSchema.parse({
       launchAtLogin: false,
       showInDock: true,
@@ -1747,11 +1747,11 @@ describe("AppSettingsRoute", () => {
     await flush();
     expect(
       screen.getByText(
-        "Notifications for Comma are turned off in System Settings. Allow them there to turn this on."
+        "Notifications for Tilde are turned off in System Settings. Allow them there to turn this on."
       )
     ).toBeInTheDocument();
     // Stored as on, but the OS has the final say: nothing can be delivered,
-    // so the switch shows off until the user turns it on and allows Comma.
+    // so the switch shows off until the user turns it on and allows Tilde.
     expect(system).toBeEnabled();
     expect(system).not.toBeChecked();
     expect(
@@ -1767,7 +1767,7 @@ describe("AppSettingsRoute", () => {
     expect(system).toBeChecked();
     expect(
       screen.getByText(
-        "Notifications for Comma are turned off in System Settings. Open System Settings, then allow notifications for Comma."
+        "Notifications for Tilde are turned off in System Settings. Open System Settings, then allow notifications for Tilde."
       )
     ).toBeInTheDocument();
 
@@ -1777,7 +1777,7 @@ describe("AppSettingsRoute", () => {
     expect(system).not.toBeChecked();
   });
 
-  it("keeps the on choice when turning system notifications on while the OS denies Comma", async () => {
+  it("keeps the on choice when turning system notifications on while the OS denies Tilde", async () => {
     let preferences = appPreferencesSchema.parse({
       launchAtLogin: false,
       showInDock: true,
@@ -1817,7 +1817,7 @@ describe("AppSettingsRoute", () => {
     ]);
   });
 
-  it("keeps system notifications usable while macOS has not asked about Comma yet", async () => {
+  it("keeps system notifications usable while macOS has not asked about Tilde yet", async () => {
     let preferences = appPreferencesSchema.parse({
       launchAtLogin: false,
       showInDock: true,
@@ -1850,7 +1850,7 @@ describe("AppSettingsRoute", () => {
     expect(system).toBeEnabled();
     expect(system).toBeChecked();
     expect(
-      screen.getByText("Comma sends system notifications to remind you.")
+      screen.getByText("Tilde sends system notifications to remind you.")
     ).toBeInTheDocument();
     expect(
       screen.getByRole("switch", { name: "Router message notifications" })
@@ -1932,7 +1932,7 @@ describe("AppSettingsRoute", () => {
     renderSettings();
 
     const launchAtLogin = screen.getByRole("switch", {
-      name: "Launch Comma at login",
+      name: "Launch Tilde at login",
     });
     const showInMenuBar = screen.getByRole("switch", { name: "Show in menu bar" });
     const showInDock = screen.getByRole("switch", { name: "Show in dock" });
@@ -1975,7 +1975,7 @@ describe("AppSettingsRoute", () => {
     renderSettings();
 
     const launchAtLogin = screen.getByRole("switch", {
-      name: "Launch Comma at login",
+      name: "Launch Tilde at login",
     });
     await flush();
     expect(launchAtLogin).toBeDisabled();
@@ -2021,7 +2021,7 @@ describe("AppSettingsRoute", () => {
 
     await flush();
     expect(
-      screen.getByRole("switch", { name: "Launch Comma at login" })
+      screen.getByRole("switch", { name: "Launch Tilde at login" })
     ).toBeDisabled();
     expect(screen.getByRole("switch", { name: "Show in system tray" })).toBeEnabled();
     // The Dock, like AirDrop reception, exists only on macOS: no row to disable.
@@ -2029,7 +2029,7 @@ describe("AppSettingsRoute", () => {
       screen.queryByRole("switch", { name: "Show in dock" })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("switch", { name: "Show Comma in AirDrop" })
+      screen.queryByRole("switch", { name: "Show Tilde in AirDrop" })
     ).not.toBeInTheDocument();
   });
 
@@ -2049,7 +2049,7 @@ describe("AppSettingsRoute", () => {
     renderSettings();
 
     const launchAtLogin = screen.getByRole("switch", {
-      name: "Launch Comma at login",
+      name: "Launch Tilde at login",
     });
     await flush();
     expect(launchAtLogin).toBeEnabled();
@@ -2147,22 +2147,22 @@ describe("AppSettingsRoute", () => {
     expect(showInMenuBar).not.toBeChecked();
   });
 
-  it("shows Open Comma's default and clears it from its editor", async () => {
+  it("shows Open Tilde's default and clears it from its editor", async () => {
     renderSettings();
     await user.click(screen.getByRole("button", { name: "Keyboard shortcuts" }));
     await flush();
-    const shortcut = screen.getByRole("button", { name: "Open Comma: Alt + ," });
+    const shortcut = screen.getByRole("button", { name: "Open Tilde: Alt + ," });
     expect(shortcut).toBeEnabled();
     await user.click(shortcut);
     const clear = screen.getByRole("button", { name: "Clear shortcut" });
     expect(clear).toBeVisible();
     await user.click(clear);
     await flush();
-    expect(readStoredClientSettings().openCommaShortcut).toBeNull();
-    expect(screen.getByRole("button", { name: "Open Comma: Not set" })).toBeEnabled();
+    expect(readStoredClientSettings().openTildeShortcut).toBeNull();
+    expect(screen.getByRole("button", { name: "Open Tilde: Not set" })).toBeEnabled();
   });
 
-  it("does not reserve the native Open Comma shortcut on the web", async () => {
+  it("does not reserve the native Open Tilde shortcut on the web", async () => {
     installNativeBridgeMock({ platform: "web" });
     renderSettings();
 
@@ -2172,7 +2172,7 @@ describe("AppSettingsRoute", () => {
       name: /Toggle left sidebar: (?:Command|Control) \+ B/,
     });
     await user.click(appShortcut);
-    await user.keyboard("{Alt>}[Comma]{/Alt}");
+    await user.keyboard("{Alt>}[Tilde]{/Alt}");
 
     expect(
       screen.getByRole("button", { name: /^Toggle left sidebar: (?:Alt|Option) \+ ,$/ })

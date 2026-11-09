@@ -136,11 +136,13 @@ defmodule SalixAgent.SubscriptionStore do
   def wire_protocol("anthropic"), do: "anthropic_messages"
   def wire_protocol("chat_completions"), do: "openai_completions"
   def wire_protocol("responses"), do: "openai_responses"
+  def wire_protocol("audio_transcriptions"), do: "openai_audio_transcriptions"
   def wire_protocol(_), do: nil
 
   def stored_protocol("anthropic_messages"), do: "anthropic"
   def stored_protocol("openai_completions"), do: "chat_completions"
   def stored_protocol("openai_responses"), do: "responses"
+  def stored_protocol("openai_audio_transcriptions"), do: "audio_transcriptions"
   def stored_protocol(_), do: nil
 
   defp public_status("ok"), do: "active"
@@ -529,13 +531,13 @@ defmodule SalixAgent.SubscriptionStore do
     end
   end
 
-  # Comma apps released before Profiles parse only Codex and Claude
+  # Tilde apps released before Profiles parse only Codex and Claude
   # subscriptions and fail the whole page on any other account.
   @legacy_view "AND value->>'credential'='subscription' AND value->>'source' IN ('codex','claude')"
 
   @doc """
   One page of accounts. `:legacy` lists only Codex and Claude subscriptions,
-  the accounts that Comma apps released before Profiles can show.
+  the accounts that Tilde apps released before Profiles can show.
   """
   def list(tenant, after_id, view \\ :all) do
     filter = if view == :legacy, do: @legacy_view, else: ""

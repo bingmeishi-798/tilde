@@ -2,7 +2,7 @@ import {
   miniAppRuntimeCsp,
   miniAppRuntimeDocument,
   miniAppWebRuntimePath,
-} from "@comma/chat-contract/mini-app-runtime";
+} from "@tilde/chat-contract/mini-app-runtime";
 
 interface Env {
   ASSETS: {
@@ -10,11 +10,11 @@ interface Env {
   };
 }
 
-const commaApiPrefix = "/v1";
+const tildeApiPrefix = "/v1";
 const publicSharePath = /^\/s\/[^/]+\/?$/;
 const miniAppLinkPath = /^\/a\/[^/]+\/?$/;
-// Only production is for search. Staging and preview hosts stay out of indexes.
-const indexedHost = "app.comma.surf";
+// Only the production host is for search. Staging and preview hosts stay out of indexes.
+const indexedHost = "127.0.0.1";
 
 // A public Task Share link: the token stays out of referrers and indexes.
 async function servePublicShare(request: Request, env: Env): Promise<Response> {
@@ -34,7 +34,7 @@ async function servePublicShare(request: Request, env: Env): Promise<Response> {
   return response;
 }
 
-// The Comma app runtime (design AFK-surf/Cue#4070 §7.1): one fixed document
+// The Tilde app runtime (design AFK-surf/Cue#4070 §7.1): one fixed document
 // that a sandboxed frame loads. App content reaches it only over the frame's port.
 function serveMiniAppRuntime(): Response {
   return new Response(miniAppRuntimeDocument(), {
@@ -47,7 +47,7 @@ function serveMiniAppRuntime(): Response {
   });
 }
 
-// A Comma app link opens the normal app, which reads the token from the path.
+// A Tilde app link opens the normal app, which reads the token from the path.
 // The token stays out of referrers and indexes.
 async function serveMiniAppLink(request: Request, env: Env): Promise<Response> {
   const page = await env.ASSETS.fetch(new Request(new URL("/", request.url), request));
@@ -70,7 +70,7 @@ export default {
 };
 
 function serve(request: Request, pathname: string, env: Env): Promise<Response> {
-  if (pathname === commaApiPrefix || pathname.startsWith(`${commaApiPrefix}/`)) {
+  if (pathname === tildeApiPrefix || pathname.startsWith(`${tildeApiPrefix}/`)) {
     return Promise.resolve(
       Response.json(
         { error: "direct_api_origin_required" },

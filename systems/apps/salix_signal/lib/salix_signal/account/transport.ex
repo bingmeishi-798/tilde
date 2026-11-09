@@ -14,7 +14,7 @@ defmodule SalixSignal.Account.Transport do
     * a function `(method, path, opts) -> {:ok, response} | {:error,
       reason}`, for example a test service.
 
-  Comma sends plain HTTPS with an unrecognized `User-Agent`, so the service
+  Tilde sends plain HTTPS with an unrecognized `User-Agent`, so the service
   does not answer 498 "use websockets" (CRS-15 §1.2).
   """
 

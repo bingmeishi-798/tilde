@@ -11,9 +11,14 @@ import { recordUnitTests } from "./unit-record";
 // their IO is reported, not refused, and they record no execution. Every
 // other file runs on the deterministic harness.
 const repository = resolve(import.meta.dirname, "../../../..");
+// The list uses repository-relative paths with `/`; Windows `relative()` joins with `\`.
+const testPath = relative(repository, expect.getState().testPath ?? "").replaceAll(
+  "\\",
+  "/"
+);
 const doesRealIo = readFileSync(`${repository}/determinism/unit-real-io.txt`, "utf8")
   .split("\n")
-  .includes(relative(repository, expect.getState().testPath ?? ""));
+  .includes(testPath);
 
 if (doesRealIo) watchRealIo();
 else {

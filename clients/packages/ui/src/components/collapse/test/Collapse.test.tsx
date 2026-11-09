@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@comma/test-utils/render";
+import { render, screen } from "@tilde/test-utils/render";
 import { Collapse, CollapseContent } from "../Collapse";
 
 describe("Collapse", () => {

@@ -1,15 +1,15 @@
-import { taskStatusLabel } from "@comma/i18n";
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { Button } from "@comma/ui/components/Button";
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import { MarkdownStream } from "@comma/ui/components/markdown-stream";
-import { taskStatusBucket, taskStatusIcon } from "@comma/ui/components/task-workspace";
+import { taskStatusLabel } from "@tilde/i18n";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { Button } from "@tilde/ui/components/Button";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import { MarkdownStream } from "@tilde/ui/components/markdown-stream";
+import { taskStatusBucket, taskStatusIcon } from "@tilde/ui/components/task-workspace";
 import { useCallback, useContext, useMemo, useState } from "react";
-import { useCall } from "@comma/core-client";
+import { useCall } from "@tilde/core-client";
 import { readFileBlob } from "../../runtime-files/fileSources";
-import type { CommaConversationPreview } from "@comma/core/api-schemas";
-import type { ChatImagePreviewRef, ChatMessage } from "@comma/core/chat";
-import { MAX_ATTACHMENT_BYTES } from "@comma/core/chat";
+import type { TildeConversationPreview } from "@tilde/core/api-schemas";
+import type { ChatImagePreviewRef, ChatMessage } from "@tilde/core/chat";
+import { MAX_ATTACHMENT_BYTES } from "@tilde/core/chat";
 import { attachmentLabel } from "../chat/thread/attachments/attachmentLabels";
 import {
   InlineTaskLinkAdapterProvider,
@@ -65,10 +65,10 @@ export function TaskPanelReport({
   conversation,
   workspaceId,
 }: {
-  conversation: CommaConversationPreview;
+  conversation: TildeConversationPreview;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [retry, setRetry] = useState(0);
   const { id, group_id: groupId, status, title, updated_at: updatedAt } = conversation;
 
@@ -150,7 +150,7 @@ function LatestReply({
   groupId: string;
   workspaceId: string;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   // Keep structured parts in order. Only plain Markdown replies split their lead.
   const structured = messagePartsHaveInlineElements(message.parts);
   const { lead, body } = structured
@@ -161,12 +161,12 @@ function LatestReply({
   return (
     <section
       aria-label={messages.task_panel_latest_reply({ name: workerName })}
-      className="comma-embedded-task-reply"
+      className="tilde-embedded-task-reply"
     >
-      <p className="comma-embedded-task-eyebrow">
+      <p className="tilde-embedded-task-eyebrow">
         {messages.task_panel_latest_reply({ name: workerName })}
       </p>
-      {lead ? <p className="comma-embedded-task-lead">{lead}</p> : null}
+      {lead ? <p className="tilde-embedded-task-lead">{lead}</p> : null}
       <div data-folded={foldable && !open ? "" : undefined}>
         <MessageContent
           message={message}
@@ -178,7 +178,7 @@ function LatestReply({
       {foldable ? (
         <button
           aria-expanded={open}
-          className="comma-embedded-task-more"
+          className="tilde-embedded-task-more"
           onClick={() => setOpen((current) => !current)}
           type="button"
         >
@@ -196,23 +196,23 @@ function Progress({
   workerName,
   workspaceId,
 }: {
-  conversation: CommaConversationPreview;
+  conversation: TildeConversationPreview;
   workspaceId: string;
   latest: ChatMessage | undefined;
   messages: ChatMessage[];
   workerName: string;
 }) {
-  const messages = useCommaMessages();
-  const locale = useCommaLocale();
+  const messages = useTildeMessages();
+  const locale = useTildeLocale();
   const time = useTimeLabel();
   const [expanded, setExpanded] = useState<string>();
   const bucket = taskStatusBucket(conversation.status);
   return (
     <section
       aria-label={messages.task_panel_progress()}
-      className="comma-embedded-task-progress"
+      className="tilde-embedded-task-progress"
     >
-      <p className="comma-embedded-task-eyebrow">{messages.task_panel_progress()}</p>
+      <p className="tilde-embedded-task-eyebrow">{messages.task_panel_progress()}</p>
       <ol>
         {chatMessages.map((message) => {
           const actor =
@@ -240,20 +240,20 @@ function Progress({
             ].join(" · ");
           const row = (
             <>
-              <span className="comma-embedded-task-step-meta">
+              <span className="tilde-embedded-task-step-meta">
                 {actor} · <time>{time(message.createdAt)}</time>
               </span>
-              <span className="comma-embedded-task-step-summary">{summary}</span>
+              <span className="tilde-embedded-task-step-summary">{summary}</span>
             </>
           );
           return (
             <li data-current={current ? "" : undefined} key={message.messageId}>
               {current ? (
-                <div className="comma-embedded-task-step">{row}</div>
+                <div className="tilde-embedded-task-step">{row}</div>
               ) : (
                 <button
                   aria-expanded={open}
-                  className="comma-embedded-task-step"
+                  className="tilde-embedded-task-step"
                   onClick={() => setExpanded(open ? undefined : message.messageId)}
                   type="button"
                 >
@@ -261,7 +261,7 @@ function Progress({
                 </button>
               )}
               {open ? (
-                <div className="comma-embedded-task-step-full">
+                <div className="tilde-embedded-task-step-full">
                   <MessageContent
                     message={message}
                     content={message.text}
@@ -274,12 +274,12 @@ function Progress({
           );
         })}
         <li>
-          <div className="comma-embedded-task-step">
-            <span className="comma-embedded-task-step-meta">
+          <div className="tilde-embedded-task-step">
+            <span className="tilde-embedded-task-step-meta">
               <time>{time(conversation.updated_at)}</time>
             </span>
-            <span className="comma-embedded-task-step-summary">
-              <span aria-hidden className="comma-embedded-task-step-status">
+            <span className="tilde-embedded-task-step-summary">
+              <span aria-hidden className="tilde-embedded-task-step-status">
                 {taskStatusIcon(bucket)}
               </span>
               {taskStatusLabel(conversation.status, locale)}

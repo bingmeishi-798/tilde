@@ -8,7 +8,7 @@ for {app, repo} <- [
       {:bridge_for_teams_core, BridgeForTeams.Repo},
       {:billing_core, BillingCore.Repo},
       {:salix_store, SalixStore.Repo},
-      {:comma_core, Comma.Repo},
+      {:tilde_core, Tilde.Repo},
       {:alert_router, AlertRouter.Repo}
     ] do
   config = Application.fetch_env!(app, repo)

@@ -53,7 +53,7 @@ Do not add a local observer.
   按浏览器原生规则交给外层区域。Portal 出去的弹层不算嵌套，仍然是 `contain`。
 - 每个区域的 `overflow` 和边缘遮罩只作用于**自己的** viewport（子选择器），不会落到
   嵌套区域上。
-- 内容层 `.comma-scroll-area__content` 是 `position: relative` 的：子树里没有自己
+- 内容层 `.tilde-scroll-area__content` 是 `position: relative` 的：子树里没有自己
   定位祖先的 `position: absolute` 元素以它为包含块，随内容一起滚动。根节点也是定位
   的（滚动条和边缘层挂在它上面），以根节点为包含块的后代在 viewport 滚动时会留在
   原地。要钉在区域上的浮层（选择条、回到底部按钮）放在
@@ -82,7 +82,7 @@ Do not add a local observer.
   提供的 `onViewportResize`；回调只会在共享测量确认 block-size 变化之后触发。
   纵向区域在 OS 窗口 resize 期间暂不通知，停止后再通知一次；回调摆放指针目标
   （时间轴上的条）时传 `notifyViewportResizeDuringWindowResize`，让目标逐帧跟随新尺寸。
-- 区域的测量走帧的共享布局读阶段（`@comma/ui/clock` 的 `scheduleLayoutRead`）：
+- 区域的测量走帧的共享布局读阶段（`@tilde/ui/clock` 的 `scheduleLayoutRead`）：
   同一帧里所有区域先读同一次布局，再统一写滚动条和边缘状态。`onViewportResize`
   和 `onMetricsChange` 在读阶段内调用，回调可以读布局、写 `scrollTop`；要写样式或
   DOM 时，`onViewportResize` 返回写函数，由同一帧的写阶段执行；不要在回调里

@@ -1,5 +1,5 @@
 defmodule SalixSignal.Messaging.PipelineTest do
-  # Two Comma accounts exchange messages through a clean mock of the message
+  # Two Tilde accounts exchange messages through a clean mock of the message
   # service (CRS-03 §9.5, CRS-05, CRS-06, CRS-07): first contact, sealed
   # sending, receipts, the message kinds of CRS-05, redelivery and crashes
   # around the receive commit, owner fencing, device-list correction, retry

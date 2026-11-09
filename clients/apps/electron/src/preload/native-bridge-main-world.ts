@@ -40,9 +40,9 @@ type PreloadPeerBridgeRoot = Record<string, unknown> & {
   };
 };
 
-export function installCommaNativeMainWorldBridge(
-  preloadKey = "__commaNativePreload",
-  publicKey = "commaNative"
+export function installTildeNativeMainWorldBridge(
+  preloadKey = "__tildeNativePreload",
+  publicKey = "tildeNative"
 ) {
   const root = globalThis as Record<string, unknown>;
   const preloadBridge = root[preloadKey] as PreloadPeerBridgeRoot | undefined;

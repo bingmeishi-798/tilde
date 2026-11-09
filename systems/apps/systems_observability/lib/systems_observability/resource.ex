@@ -3,11 +3,11 @@ defmodule SystemsObservability.Resource do
 
   def identity(env \\ System.get_env()) do
     %{
-      environment: normalize_environment(env["COMMA_ENVIRONMENT"] || env["MIX_ENV"]),
-      cluster: value(env["COMMA_CLUSTER"]),
-      workload: value(env["COMMA_WORKLOAD"]),
+      environment: normalize_environment(env["TILDE_ENVIRONMENT"] || env["MIX_ENV"]),
+      cluster: value(env["TILDE_CLUSTER"]),
+      workload: value(env["TILDE_WORKLOAD"]),
       pod: value(env["POD_NAME"]),
-      revision: value(env["COMMA_REVISION"])
+      revision: value(env["TILDE_REVISION"])
     }
   end
 

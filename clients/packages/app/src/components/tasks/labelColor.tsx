@@ -30,7 +30,7 @@ export function labelDotStyle(color: string | undefined): CSSProperties | undefi
 /** The hollow mark standing for "no label" where labels are listed. */
 export function NoLabelDot({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden className={`comma-label-dot ${className}`} data-color="none" />
+    <span aria-hidden className={`tilde-label-dot ${className}`} data-color="none" />
   );
 }
 
@@ -46,7 +46,7 @@ export function LabelDot({
   return (
     <span
       aria-hidden
-      className={`comma-label-dot ${className}`}
+      className={`tilde-label-dot ${className}`}
       data-color={custom ? "custom" : (color ?? "gray")}
       style={labelDotStyle(color)}
     />

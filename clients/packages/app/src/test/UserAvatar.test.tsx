@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { describe, expect, it } from "vitest";
 import { getUserDisplayName, UserAvatar } from "../components/UserAvatar";
 

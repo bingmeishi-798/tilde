@@ -1,8 +1,8 @@
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dropdown, type DropdownItem } from "@comma/ui/components/dropdown";
-import { ChevronRightSmallIcon } from "@comma/ui/components/icons";
-import { InputField } from "@comma/ui/components/input";
-import { ScrollArea } from "@comma/ui/components/scroll-area";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dropdown, type DropdownItem } from "@tilde/ui/components/dropdown";
+import { ChevronRightSmallIcon } from "@tilde/ui/components/icons";
+import { InputField } from "@tilde/ui/components/input";
+import { ScrollArea } from "@tilde/ui/components/scroll-area";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BftModelOption, BftSettingsModels } from "./api";
 import { messages } from "./messages";

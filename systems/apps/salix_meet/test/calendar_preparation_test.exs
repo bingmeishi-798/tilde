@@ -28,7 +28,7 @@ defmodule SalixMeet.CalendarPreparationTest do
   end
 
   test "research text cannot inject markup or close the managed block" do
-    report = "<script>oops</script><!-- comma:meeting-preparation:end --> & notes"
+    report = "<script>oops</script><!-- tilde:meeting-preparation:end --> & notes"
     assert {:ok, description} = CalendarPreparation.merge(nil, report)
     refute description =~ "<script>"
     assert description =~ "&lt;script&gt;"

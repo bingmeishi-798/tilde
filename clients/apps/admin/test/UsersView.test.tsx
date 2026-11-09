@@ -1,4 +1,4 @@
-import { screen, within } from "@comma/test-utils/render";
+import { screen, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type {
@@ -14,7 +14,7 @@ import { mountModel, ok, pending, refuse, review, settle } from "./support";
 const owner: AdminUser = {
   id: "usr_owner",
   email: "owner@example.com",
-  name: "Comma Owner",
+  name: "Tilde Owner",
   status: "active",
   login_methods: [{ method: "email_otp", email: "owner@example.com" }],
   admin_access: { allowed: true, decision: null, source: "domain_default" },
@@ -89,7 +89,7 @@ it("pages users, searches by a fragment, and restarts from a stale cursor", asyn
   await mountUsers({ listUsers });
   const user = userEvent.setup({ delay: null });
 
-  const table = screen.getByRole("table", { name: "Comma users" });
+  const table = screen.getByRole("table", { name: "Tilde users" });
   expect(within(table).getByText("owner@example.com")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Load more" }));
   await settle();
@@ -157,7 +157,7 @@ it("creates a user, then opens its page and refreshes the list", async () => {
   await user.click(within(userPage).getByRole("button", { name: "Users" }));
   await settle();
   expect(window.location.search).toBe("");
-  expect(screen.getByRole("table", { name: "Comma users" })).toBeInTheDocument();
+  expect(screen.getByRole("table", { name: "Tilde users" })).toBeInTheDocument();
 });
 
 it("opens the account page named in the URL", async () => {
@@ -213,7 +213,7 @@ it("keeps a one-time support token visible when the user refetch fails", async (
   ).not.toBeInTheDocument();
   support.succeed({
     id: "sess_support_once",
-    token: "comma_sess_shown_once",
+    token: "tilde_sess_shown_once",
     expires_at: 1_784_880_900,
     restricted: true,
     interaction_budget_remaining: 10,
@@ -229,15 +229,15 @@ it("keeps a one-time support token visible when the user refetch fails", async (
   });
   expect(getUser).toHaveBeenCalledTimes(2);
   expect(drawer).not.toBeInTheDocument();
-  expect(within(userPage).getByText("comma_sess_shown_once")).toBeInTheDocument();
+  expect(within(userPage).getByText("tilde_sess_shown_once")).toBeInTheDocument();
   await user.click(within(userPage).getByRole("button", { name: "Copy token" }));
   await settle();
-  expect(view.browser.copied).toEqual(["comma_sess_shown_once"]);
+  expect(view.browser.copied).toEqual(["tilde_sess_shown_once"]);
   expect(within(userPage).getByRole("button", { name: "Copied" })).toBeInTheDocument();
 
   await user.click(within(userPage).getByRole("button", { name: "Done and clear" }));
   await settle();
-  expect(within(userPage).queryByText("comma_sess_shown_once")).not.toBeInTheDocument();
+  expect(within(userPage).queryByText("tilde_sess_shown_once")).not.toBeInTheDocument();
   expect(
     within(userPage).getByRole("heading", { name: "Account couldn’t be loaded" })
   ).toBeInTheDocument();

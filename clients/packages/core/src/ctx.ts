@@ -8,7 +8,7 @@ import {
   type Scoped,
   type Topic,
   topicKey,
-} from "@comma/core-kernel";
+} from "@tilde/core-kernel";
 import type { Effect } from "effect";
 import type { Api } from "./api.ts";
 import type { Host } from "./host.ts";
@@ -28,7 +28,7 @@ export interface Ctx {
   readonly limits: CoreLimits;
 }
 
-/** The lane every request to the Comma API runs in. */
+/** The lane every request to the Tilde API runs in. */
 export const API_LANE = "api";
 
 /** Fibers per live topic: `run` forks one in the topic's scope, `stop` interrupts what runs for it. */

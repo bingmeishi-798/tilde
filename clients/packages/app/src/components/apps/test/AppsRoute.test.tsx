@@ -1,16 +1,16 @@
-import type { MiniApp } from "@comma/core-client";
+import type { MiniApp } from "@tilde/core-client";
 import {
   render as baseRender,
   screen,
   waitFor,
   within,
-} from "@comma/test-utils/render";
-import type { SurfaceList } from "@comma/native-bridge";
+} from "@tilde/test-utils/render";
+import type { SurfaceList } from "@tilde/native-bridge";
 import {
   createNativeStateBridgeMock,
   installNativeBridgeMock,
-} from "@comma/test-utils/native-bridge";
-import { createScriptedCore, resolvedWorkspace } from "@comma/test-utils/scripted-core";
+} from "@tilde/test-utils/native-bridge";
+import { createScriptedCore, resolvedWorkspace } from "@tilde/test-utils/scripted-core";
 import userEvent from "@testing-library/user-event";
 import {
   createMemoryHistory,

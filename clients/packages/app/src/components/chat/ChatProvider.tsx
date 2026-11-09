@@ -1,7 +1,7 @@
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaLocale } from "@comma/i18n/react";
-import { useCall, useCore, type CoreClient } from "@comma/core-client";
-import { getNativeBridge } from "@comma/native-bridge";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeLocale } from "@tilde/i18n/react";
+import { useCall, useCore, type CoreClient } from "@tilde/core-client";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   createContext,
   useCallback,
@@ -13,8 +13,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { CommaConversation } from "@comma/core/api-schemas";
-import type { SessionProductLease } from "@comma/session-contract";
+import type { TildeConversation } from "@tilde/core/api-schemas";
+import type { SessionProductLease } from "@tilde/session-contract";
 import type { ChatChannel } from "./channel/ChatChannel";
 import { CoreConversationChannel } from "./channel/CoreConversationChannel";
 import { DraftSnippetsProvider } from "./composer/draftSnippets";
@@ -22,7 +22,7 @@ import {
   idleConversationChannelState,
   type ChatMessage,
   type ConversationChannelState,
-} from "@comma/core/chat";
+} from "@tilde/core/chat";
 
 export class StaleChatSessionError extends Error {
   constructor() {
@@ -54,7 +54,7 @@ export type ChatRegistryAttempt = {
 
 export type HomeConversationSummary = Readonly<
   Pick<
-    CommaConversation,
+    TildeConversation,
     | "created_at"
     | "freshness"
     | "group_id"
@@ -83,14 +83,14 @@ export type ChatRegistry = {
   ): ReturnType<ChatChannel["getSnapshot"]> | undefined;
   /** Paints a conversation the core read ahead of its opening (`chat.prepare`) until its channel reads it. */
   rememberConversationSnapshot(prepared: {
-    conversation: CommaConversation;
+    conversation: TildeConversation;
     messages: ChatMessage[];
   }): void;
   rememberHomeConversationTarget(
     workspaceId: string,
     groupId: string,
     conversationId: string,
-    conversation?: CommaConversation
+    conversation?: TildeConversation
   ): void;
   retireHomeConversationTarget(groupId: string, conversationId: string): void;
   retain(
@@ -155,7 +155,7 @@ let nextSessionIdentity = 0;
 
 export function ChatProvider({ children, ...sessionProps }: ChatSessionProviderProps) {
   // The core words chat's messages (errors, defaults) in this window's language.
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const call = useCall();
   useEffect(() => {
     void call("chat.locale", { locale }).catch(() => undefined);
@@ -182,7 +182,7 @@ export function ChatSessionProvider({
   productLease,
   sessionSignal,
 }: ChatSessionProviderProps) {
-  const locale = useCommaLocale();
+  const locale = useTildeLocale();
   const core = useCore();
   const owner = useRef<ChatSessionOwner>({
     current: undefined,
@@ -302,7 +302,7 @@ function createChatSession({
   sessionSignal,
 }: {
   core: CoreClient;
-  locale: CommaLocale;
+  locale: TildeLocale;
   owner: ChatSessionOwner;
   productLease: SessionProductLease;
   sessionSignal: AbortSignal | undefined;
@@ -317,7 +317,7 @@ function createChatSession({
   // The Home conversation target is a pair of identifiers, not conversation
   // content, so it may survive the provider remount a product-lease generation
   // bump forces (credential reconcile after a renderer 401/409, token
-  // refresh). Without the carry, the route-independent Comma assistant status
+  // refresh). Without the carry, the route-independent Tilde assistant status
   // owner unmounts after every reconcile and the sidebar card loses its
   // history until the user next visits Home. The carry identity deliberately
   // excludes the generation: any change of account, session, or authority
@@ -676,7 +676,7 @@ function createChatSession({
 }
 
 function homeConversationSummary(
-  conversation: CommaConversation,
+  conversation: TildeConversation,
   groupId: string,
   conversationId: string
 ): HomeConversationSummary {

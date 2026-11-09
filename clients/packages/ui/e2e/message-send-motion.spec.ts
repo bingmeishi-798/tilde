@@ -6,7 +6,7 @@ import {
 
 const story =
   "/iframe.html?id=app-components-chat-message-send-motion--spring-playground&viewMode=story";
-const flying = '.comma-chat-user-bubble[data-outgoing-presentation="flying"]';
+const flying = '.tilde-chat-user-bubble[data-outgoing-presentation="flying"]';
 
 /** Opens the playground on the test clock. */
 async function openPlayground(page: Page): Promise<VirtualTime> {
@@ -21,7 +21,7 @@ async function openPlayground(page: Page): Promise<VirtualTime> {
 async function stepToFlight(clock: VirtualTime) {
   await clock.advanceUntil(() =>
     document
-      .querySelector('.comma-chat-user-bubble[data-outgoing-presentation="flying"]')
+      .querySelector('.tilde-chat-user-bubble[data-outgoing-presentation="flying"]')
       ?.getAnimations()
       .some((animation) => animation.playState === "running")
   );
@@ -73,7 +73,7 @@ test("slow replay uses one playback rate for the bubble, text and input chrome",
     }
     await clock.advanceFrames(2);
     await expect(page.locator(flying)).toHaveCount(0);
-    await expect(page.locator(".comma-chat-user-bubble")).toHaveCount(1);
+    await expect(page.locator(".tilde-chat-user-bubble")).toHaveCount(1);
   }
 });
 
@@ -94,7 +94,7 @@ test("a quarter-speed replay survives the normal four-second launch expiry", asy
   await expect(bubble).toHaveCount(1);
   await clock.advance(duration / 0.25 - 4_200 + 2 * 16);
   await expect(bubble).toHaveCount(0);
-  await expect(page.locator(".comma-chat-user-bubble")).toHaveCount(1);
+  await expect(page.locator(".tilde-chat-user-bubble")).toHaveCount(1);
 });
 
 async function setControl(page: Page, name: string, value: number) {
@@ -113,7 +113,7 @@ test("the bubble and text scale together without visible intermediate wrapping",
   await stepToFlight(clock);
   const frames = await bubble.evaluate((element) => {
     const content = element.querySelector<HTMLElement>(
-      ".comma-chat-user-bubble-content"
+      ".tilde-chat-user-bubble-content"
     )!;
     const animations = element.getAnimations({ subtree: true });
     for (const animation of animations) animation.pause();
@@ -157,7 +157,7 @@ test("main chat replays the actual bubble with independent width, height and pos
   await page.getByRole("button", { name: "Multiline", exact: true }).click();
   // Let the composer finish growing to the new draft.
   await clock.advance(1_000);
-  const composer = page.locator(".comma-chat-composer");
+  const composer = page.locator(".tilde-chat-composer");
   await expect(composer).toBeInViewport();
   const source = await composer.boundingBox();
   const preview = page.getByRole("region", { name: "Conversation", exact: true });
@@ -213,5 +213,5 @@ test("main chat replays the actual bubble with independent width, height and pos
   expect(Math.abs(position!.y - start!.y)).toBeGreaterThan(5);
   await clock.advanceFrames(3);
   await expect(bubble).toHaveCount(0);
-  await expect(page.locator(".comma-chat-user-bubble")).toHaveCount(1);
+  await expect(page.locator(".tilde-chat-user-bubble")).toHaveCount(1);
 });

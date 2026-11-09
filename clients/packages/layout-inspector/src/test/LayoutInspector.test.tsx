@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from "@comma/test-utils/render";
+import { fireEvent, render, screen } from "@tilde/test-utils/render";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LayoutInspector } from "../LayoutInspector";
-import { stubProperty } from "@comma/test-utils/stub-property";
+import { stubProperty } from "@tilde/test-utils/stub-property";
 
 describe("LayoutInspector", () => {
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe("LayoutInspector", () => {
   it("portals its UI to the document body above app stacking contexts", () => {
     render(<LayoutInspector defaultActive />);
 
-    const inspector = screen.getByRole("status").closest(".comma-layout-inspector");
+    const inspector = screen.getByRole("status").closest(".tilde-layout-inspector");
 
     expect(inspector?.parentElement).toBe(document.body);
     expect(inspector).toHaveAttribute("data-react-aria-top-layer", "true");
@@ -61,24 +61,24 @@ describe("LayoutInspector", () => {
     expect(panel).not.toHaveTextContent("Variable previews");
     const boxModel = screen.getByTestId("layout-inspector-box-model");
     expect(boxModel).toHaveTextContent("240 × 120");
-    expect(boxModel.querySelector(".comma-layout-inspector__box-diagram")).toBeNull();
+    expect(boxModel.querySelector(".tilde-layout-inspector__box-diagram")).toBeNull();
     expect(
       boxModel.querySelector(
-        ':scope > .comma-layout-inspector__box-layer[data-inspector-kind="margin"]'
+        ':scope > .tilde-layout-inspector__box-layer[data-inspector-kind="margin"]'
       )
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Properties" })).toBeInTheDocument();
     const sections = panel.querySelectorAll(
-      ":scope > .comma-layout-inspector__panel-section"
+      ":scope > .tilde-layout-inspector__panel-section"
     );
     expect(sections).toHaveLength(2);
     expect(sections[0]).toHaveAttribute("data-testid", "layout-inspector-box-model");
-    expect(sections[1]).toHaveClass("comma-layout-inspector__properties");
+    expect(sections[1]).toHaveClass("tilde-layout-inspector__properties");
     expect(screen.getByRole("region", { name: "Layout changes" })).toBeInTheDocument();
     expect(
       screen
         .getByLabelText("Padding left variable")
-        .closest(".comma-layout-inspector__property")
+        .closest(".tilde-layout-inspector__property")
         ?.querySelector('[data-direction="left"]')
     ).toBeInTheDocument();
     expect(businessClick).not.toHaveBeenCalled();
@@ -92,12 +92,12 @@ describe("LayoutInspector", () => {
 
     expect(
       document.querySelector(
-        '.comma-layout-inspector__segment-label[data-inspector-property="padding-left"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="padding-left"]'
       )
     ).toHaveTextContent("p 4px");
     expect(
       document.querySelector(
-        '.comma-layout-inspector__segment-label[data-inspector-property="border-left-width"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="border-left-width"]'
       )
     ).not.toBeInTheDocument();
 
@@ -113,7 +113,7 @@ describe("LayoutInspector", () => {
     fireEvent.click(borderSwitch);
     expect(
       document.querySelector(
-        '.comma-layout-inspector__segment-label[data-inspector-property="border-left-width"]'
+        '.tilde-layout-inspector__segment-label[data-inspector-property="border-left-width"]'
       )
     ).toHaveTextContent("b 1px");
   });
@@ -221,7 +221,7 @@ describe("LayoutInspector", () => {
 
     const inspector = screen
       .getByTestId("layout-inspector-panel")
-      .closest(".comma-layout-inspector");
+      .closest(".tilde-layout-inspector");
     fireEvent.click(screen.getByRole("button", { name: "Inspector settings" }));
     expect(screen.getByRole("radio", { name: "Pixels" })).toBeChecked();
     expect(screen.queryByRole("radio", { name: "Both" })).not.toBeInTheDocument();

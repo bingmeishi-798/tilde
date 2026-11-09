@@ -640,7 +640,7 @@ defmodule BridgeForTeamsWeb.DashboardAPISettingsTest do
       {:ok, binding} =
         FeishuAppBindings.upsert_binding(org.id, %{
           "app_id" => "cli_manage",
-          "display_name" => "Comma",
+          "display_name" => "Tilde",
           "sso_enabled" => true,
           "bot_enabled" => true,
           "app_secret" => "shared-secret",
@@ -654,14 +654,14 @@ defmodule BridgeForTeamsWeb.DashboardAPISettingsTest do
 
       assert [
                %{
-                 "display_name" => "Comma renamed",
+                 "display_name" => "Tilde renamed",
                  "sso_enabled" => false,
                  "bot_enabled" => false
                }
              ] =
                conn
                |> put(feishu_app_path(org, binding.id), %{
-                 "display_name" => "Comma renamed",
+                 "display_name" => "Tilde renamed",
                  "sso_enabled" => false,
                  "bot_enabled" => false
                })

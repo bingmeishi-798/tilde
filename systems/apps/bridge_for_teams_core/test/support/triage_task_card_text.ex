@@ -1,6 +1,6 @@
 defmodule BridgeForTeams.TriageTaskCardText do
   @moduledoc """
-  Test-only ordered text observation of Comma's native Slack Task-card payload.
+  Test-only ordered text observation of Tilde's native Slack Task-card payload.
 
   This is not a Slack UI renderer or a general Block Kit parser. Keep repeated
   inline words and fail on unknown shapes; search-index deduplication is not a

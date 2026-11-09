@@ -283,7 +283,7 @@ their credentials). `last_seen` is when it last connected or disconnected.
   (hex Ed25519 over `<prefix>-station-connect-v1:<origin>:<station>:<ts>`) and
   `x-<prefix>-version`. A station that is not enrolled gets 404. It takes that
   as removed and asks again every 10 minutes, or at once when it is enrolled
-  anew. Comma's control plane is in [cloud.md](cloud.md).
+  anew. Tilde's control plane is in [cloud.md](cloud.md).
 - **From the cloud**: `{"type":"state","workspace","workspace_name","name","grant_keys","revocations"}`
   on connect and whenever these change (renamed, moved by re-enrolling), with
   the last 31 days' revocations (`{kind: "sub"|"sid", id, at}`: credentials of

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useCallback, useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import type { VisibleTaskStatusBucket } from "@comma/i18n";
+import type { VisibleTaskStatusBucket } from "@tilde/i18n";
 import type { TaskSummaryViewModel } from "../task-workspace";
 import {
   loadStatusIndicatorElement,
@@ -22,7 +22,7 @@ const storyTasks: TaskSummaryViewModel[] = [
     activityStatus: "running",
     id: "task-ui-library",
     statusBucket: "in_progress",
-    title: "Implement UI library to Comma repo",
+    title: "Implement UI library to Tilde repo",
     updatedAt: 1_778_025_600,
   },
   {
@@ -94,7 +94,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Comma home Tasks rail section (Figma Comma-App 1036:28913): status-bound task cards switched by the Status Indicator, with animated card entrances. The plus button in this story appends a task to the active status so the new-card motion can be previewed.",
+          "Tilde home Tasks rail section (Figma Tilde-App 1036:28913): status-bound task cards switched by the Status Indicator, with animated card entrances. The plus button in this story appends a task to the active status so the new-card motion can be previewed.",
       },
     },
   },
@@ -244,7 +244,7 @@ export const NewCardArrival: Story = {
       ...canvasElement.querySelectorAll<HTMLElement>('[data-state="new"]'),
     ];
     expect(
-      fresh.map((item) => item.style.getPropertyValue("--comma-home-tasks-new-index"))
+      fresh.map((item) => item.style.getPropertyValue("--tilde-home-tasks-new-index"))
     ).toEqual(["0", "1", "2"]);
 
     // The batch settles after its cascade so the cards rejoin the FLIP flow.

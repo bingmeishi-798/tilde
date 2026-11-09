@@ -1,10 +1,10 @@
-// Comma Admin's session: the httpOnly session Cookie the API sets (JavaScript never reads it), the sign-in that sets
+// Tilde Admin's session: the httpOnly session Cookie the API sets (JavaScript never reads it), the sign-in that sets
 // it (an emailed code, or Google), the sign-out that clears it, and the lease product requests are made for.
 //
 // The server contract is the web Cookie session's: every lifecycle request carries the session the page expects
-// (`x-comma-expected-auth-session-id`: `unknown` at startup, `none` to sign in, the session id otherwise), the
+// (`x-tilde-expected-auth-session-id`: `unknown` at startup, `none` to sign in, the session id otherwise), the
 // lifecycle version and the Cookie transport, and waits at most 8 s on the Clock. At startup the page asks
-// `GET /v1/comma/auth/session` once (a second time 250 ms later if it got no answer); while the server cannot be
+// `GET /v1/tilde/auth/session` once (a second time 250 ms later if it got no answer); while the server cannot be
 // reached it tries again 0, 1, 3, 10 and 30 s apart, then waits for the operator (or the browser going online).
 //
 // A product request refused with 401 ends its lease at once and checks that session: still valid gives a new lease,
@@ -14,7 +14,7 @@
 // An emailed code can be sent again once the server's `resend_after` (60 s when absent) has passed; a rate-limited
 // request can be asked again once its `Retry-After` has passed (when the browser may read it). Both waits are counted
 // down on the Clock into the login state.
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 import {
   Clock,
   Context,
@@ -285,9 +285,9 @@ export const AdminAuthLive = Layer.effectContext(
           ...(body ? { body } : {}),
           headers: {
             accept: "application/json",
-            "x-comma-expected-auth-session-id": expectedSessionId,
-            "x-comma-session-lifecycle-version": "1",
-            "x-comma-session-transport": "cookie",
+            "x-tilde-expected-auth-session-id": expectedSessionId,
+            "x-tilde-session-lifecycle-version": "1",
+            "x-tilde-session-transport": "cookie",
           },
           method,
           path,
@@ -348,7 +348,7 @@ export const AdminAuthLive = Layer.effectContext(
       const revision = googleRevision;
       yield* SubscriptionRef.set(google, undefined);
       yield* updateLogin((login) => ({ ...login, google: "loading" }));
-      const answer = yield* lifecycle("POST", "/v1/comma/auth/google/attempt", "none", {
+      const answer = yield* lifecycle("POST", "/v1/tilde/auth/google/attempt", "none", {
         platform: "web",
       }).pipe(Effect.option);
       const attempt =
@@ -408,7 +408,7 @@ export const AdminAuthLive = Layer.effectContext(
         if (attempt > 0) yield* Effect.sleep(recoveryBackoff);
         const answer = yield* lifecycle(
           "GET",
-          "/v1/comma/auth/session",
+          "/v1/tilde/auth/session",
           "unknown"
         ).pipe(Effect.option);
         if (Option.isSome(answer)) {
@@ -442,7 +442,7 @@ export const AdminAuthLive = Layer.effectContext(
         yield* SubscriptionRef.set(state, { phase: "invalidating" });
         const answer = yield* lifecycle(
           "GET",
-          "/v1/comma/auth/session",
+          "/v1/tilde/auth/session",
           lease.sessionId
         ).pipe(Effect.option);
         if (Option.isNone(answer)) {
@@ -466,7 +466,7 @@ export const AdminAuthLive = Layer.effectContext(
           if ((yield* currentLease) !== lease || !leaseIsOpen(lease)) return;
           const answer = yield* lifecycle(
             "GET",
-            "/v1/comma/auth/session",
+            "/v1/tilde/auth/session",
             lease.sessionId
           ).pipe(Effect.option);
           if (Option.isNone(answer) || answer.value.status >= 500) continue;
@@ -534,7 +534,7 @@ export const AdminAuthLive = Layer.effectContext(
           error: "",
           notice: "",
         }));
-        const answer = yield* lifecycle("POST", "/v1/comma/auth/email/login", "none", {
+        const answer = yield* lifecycle("POST", "/v1/tilde/auth/email/login", "none", {
           email,
         }).pipe(Effect.option);
         if (Option.isNone(answer)) return yield* failLogin("network_unavailable");
@@ -637,8 +637,8 @@ export const AdminAuthLive = Layer.effectContext(
       yield* updateLogin((value) => ({ ...value, busy: true, error: "", notice: "" }));
       const body = yield* complete(
         login.step.purpose === "google_link"
-          ? "/v1/comma/auth/google/link/verify"
-          : "/v1/comma/auth/email/verify",
+          ? "/v1/tilde/auth/google/link/verify"
+          : "/v1/tilde/auth/email/verify",
         { challenge_id: login.step.challengeId, code },
         "invalid_challenge"
       );
@@ -662,7 +662,7 @@ export const AdminAuthLive = Layer.effectContext(
           return;
         }
         const body = yield* complete(
-          "/v1/comma/auth/google",
+          "/v1/tilde/auth/google",
           { attempt_id: attempt.attempt_id, credential: token, nonce: attempt.nonce },
           "unknown"
         );
@@ -734,7 +734,7 @@ export const AdminAuthLive = Layer.effectContext(
       yield* SubscriptionRef.set(state, { phase: "signing_out" });
       const answer = yield* lifecycle(
         "POST",
-        "/v1/comma/auth/logout",
+        "/v1/tilde/auth/logout",
         lease.sessionId,
         {}
       ).pipe(Effect.option);

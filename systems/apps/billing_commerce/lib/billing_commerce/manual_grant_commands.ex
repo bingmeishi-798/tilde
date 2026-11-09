@@ -2,7 +2,7 @@ defmodule BillingCommerce.ManualGrantCommands do
   @moduledoc """
   Typed human-Admin boundary for package-backed manual grants.
 
-  Comma owns the target Workspace-to-Billing relationship. The browser may choose
+  Tilde owns the target Workspace-to-Billing relationship. The browser may choose
   only an issuable package, an explicit expiry, and the audited command
   envelope; account, owner, operator, source, and effective time remain
   server-owned.
@@ -95,12 +95,12 @@ defmodule BillingCommerce.ManualGrantCommands do
       package_code: command.package_code,
       package_version: command.package_version,
       source_type: "manual_adjustment",
-      source_id: "comma_admin:#{command.workspace_id}",
+      source_id: "tilde_admin:#{command.workspace_id}",
       source_event_id: command_id,
       idempotency_key: billing_idempotency_key(command_id),
       operator: %{
         "id" => command.operator_id,
-        "type" => "comma_admin_user",
+        "type" => "tilde_admin_user",
         "reason" => command.reason
       },
       valid_from: SystemsClock.utc_now(),
@@ -115,7 +115,7 @@ defmodule BillingCommerce.ManualGrantCommands do
 
   @spec billing_idempotency_key(String.t()) :: String.t()
   def billing_idempotency_key(command_id) when is_binary(command_id),
-    do: "comma_admin_grant:#{command_id}"
+    do: "tilde_admin_grant:#{command_id}"
 
   defp fingerprint(%Issue{} = command) do
     %{

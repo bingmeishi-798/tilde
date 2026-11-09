@@ -24,7 +24,7 @@ export const ContentHeader = ({
 }: ContentHeaderProps) => (
   <header
     className={cx(
-      "comma-content-header flex h-11 w-full shrink-0 items-center gap-md border-b-[0.5px] border-primary pl-xl pr-xl",
+      "tilde-content-header flex h-11 w-full shrink-0 items-center gap-md border-b-[0.5px] border-primary pl-xl pr-xl",
       className
     )}
     data-slot="content-header"

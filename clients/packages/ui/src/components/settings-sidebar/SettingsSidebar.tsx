@@ -138,7 +138,7 @@ export const SettingsSidebar = memo(function SettingsSidebar({
     <aside
       aria-label={ariaLabel}
       className={cx(
-        "comma-settings-sidebar flex min-w-0 shrink-0 flex-col",
+        "tilde-settings-sidebar flex min-w-0 shrink-0 flex-col",
         layout === "tabs"
           ? // The card's close control sits in this row's trailing corner, so the
             // row reserves its inset, its box and a gap. At 48px the row leaves

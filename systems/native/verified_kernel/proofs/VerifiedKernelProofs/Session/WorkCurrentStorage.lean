@@ -17,7 +17,7 @@ noncomputable def HotStore.replace (store : HotStore) (key : Term) (value : HotO
 
 def HotStore.current (store : HotStore) : HotSnapshots := fun key etag snapshot =>
   ∃ bytes, store key = some ⟨etag, bytes⟩ ∧
-    ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes
+    ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes
 
 def HotStore.matches (store : HotStore) (key base : Term) : Prop :=
   (base = nil ∧ store key = none) ∨ (base ≠ nil ∧ ∃ value, store key = some value ∧ value.etag = base)
@@ -49,7 +49,7 @@ theorem HotCAS.only_requested_key {before after : HotStore} {key base result : T
 /-- The applied write creates this current candidate, independently of reply delivery. -/
 theorem HotCAS.current_candidate {before after : HotStore} {key base result snapshot : Term} {bytes : ByteArray}
     (cas : HotCAS before (.tuple [a "cas", key, .binary bytes, base]) result after)
-    (encoded : ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes) :
+    (encoded : ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes) :
     ∃ etag, after.current key etag snapshot := by
   cases cas with
   | accepted key base bytes etag outcome condition =>
@@ -75,7 +75,7 @@ def HotRead (store : HotStore) (key : Term) (bytes : ByteArray) (etag : Term) : 
 
 theorem HotRead.snapshot_bytes {store : HotStore} {key etag snapshot : Term} {bytes : ByteArray}
     (read : HotRead store key bytes etag) (current : store.current key etag snapshot) :
-    ETF.encode (.tuple [a "comma_internal_session", i 3, snapshot]) = .ok bytes := by
+    ETF.encode (.tuple [a "tilde_internal_session", i 3, snapshot]) = .ok bytes := by
   obtain ⟨storedBytes, stored, encoded⟩ := current
   have same := congrArg HotObject.bytes (Option.some.inj (read.symm.trans stored))
   change bytes = storedBytes at same

@@ -1,5 +1,5 @@
-import { CoreClient, topicKey, type Topic } from "@comma/core-kernel/client";
-import { NodeSql } from "@comma/core-kernel/node-sql";
+import { CoreClient, topicKey, type Topic } from "@tilde/core-kernel/client";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { accountDbName } from "../src/account.ts";
@@ -15,8 +15,8 @@ import {
   startTestCore,
 } from "../src/testing/index.ts";
 
-const attachmentPath = "/v1/comma/groups/g/conversations/c/messages/m/attachments/2";
-const blobPath = "/v1/comma/groups/g/agents/a/resources";
+const attachmentPath = "/v1/tilde/groups/g/conversations/c/messages/m/attachments/2";
+const blobPath = "/v1/tilde/groups/g/agents/a/resources";
 const clip = new Uint8Array([1, 2, 3, 4]);
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const attachment: FileSource = {
@@ -192,7 +192,7 @@ describe("a file downloaded to the device", () => {
 
   it("drops the index an earlier core kept for files it had removed: they download again when shown", async () => {
     const host = new FakeHost();
-    const name = accountDbName("https://api.comma.test", "user-1");
+    const name = accountDbName("https://api.tilde.test", "user-1");
     const db = NodeSql.memory(true);
     db.exec(`
       CREATE TABLE doc (name TEXT PRIMARY KEY, json TEXT NOT NULL, read_at INTEGER NOT NULL);

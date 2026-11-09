@@ -13,11 +13,11 @@
 **/.vite/
 **/storybook-static/
 **/release/
-!systems/apps/comma/priv/release/
-!systems/apps/comma/priv/release/migration-manifest-v2.json
-!systems/apps/comma/priv/release/migration-v2-shadow-baseline.json
-!systems/ops/comma-release/release/
-!systems/ops/comma-release/release/**
+!systems/apps/tilde/priv/release/
+!systems/apps/tilde/priv/release/migration-manifest-v2.json
+!systems/apps/tilde/priv/release/migration-v2-shadow-baseline.json
+!systems/ops/tilde-release/release/
+!systems/ops/tilde-release/release/**
 **/coverage/
 **/playwright-report/
 **/test-results/
@@ -28,7 +28,7 @@ clients/packages/i18n/.paraglide-*/
 # swallow Elixir source under systems/**/artifacts/.
 clients/artifacts/
 dist-electron/
-# Velopack release output from pnpm --filter @comma/electron pack:velopack.
+# Velopack release output from pnpm --filter @tilde/electron pack:velopack.
 clients/apps/electron/Releases/
 *.tsbuildinfo
 .context

@@ -1,7 +1,7 @@
-import type { RouterKey, RouterKeysValue } from "@comma/core-client";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
-import { act, render, screen, waitFor, within } from "@comma/test-utils/render";
+import type { RouterKey, RouterKeysValue } from "@tilde/core-client";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
+import { act, render, screen, waitFor, within } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { jsonResponse, WebSettings } from "./settingsHarness";
@@ -27,7 +27,7 @@ const key = (extra: Partial<RouterKey> = {}): RouterKey => ({
   name: "Zendesk",
   prefix: secret.slice(0, 15),
   status: "active",
-  created_by: "comma_user:usr_inbound",
+  created_by: "tilde_user:usr_inbound",
   created_at: 1_700_000_000,
   post_message_url: postMessageUrl,
   ...extra,

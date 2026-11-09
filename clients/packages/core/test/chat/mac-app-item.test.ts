@@ -1,6 +1,6 @@
 // An Agent's Mac app cards in a window's view (`chatView`): each `mac_app_item` block of an agent message becomes
 // a card part in place of the cards' plain-text version; a person's message cannot carry one.
-import { CoreClient } from "@comma/core-kernel/client";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { describe, expect, it } from "vitest";
 import type { ChatViewValue } from "../../src/contract.ts";
 import {
@@ -10,7 +10,7 @@ import {
   startTestCore,
 } from "../../src/testing/index.ts";
 
-const base = "/v1/comma/groups/grp_1/conversations/cnv_1";
+const base = "/v1/tilde/groups/grp_1/conversations/cnv_1";
 const events = `${base}/events`;
 
 const card = {
@@ -42,7 +42,7 @@ function view(messages: unknown[]) {
   const host = new FakeHost();
   host.api
     .onStream(events)
-    .onStream("/v1/comma/groups/grp_1/conversations/events")
+    .onStream("/v1/tilde/groups/grp_1/conversations/events")
     .on("GET", base, {
       group_id: "grp_1",
       id: "cnv_1",

@@ -1,12 +1,12 @@
 import {
-  initializeCommaI18n,
-  readLegacyCommaLocalePreference,
+  initializeTildeI18n,
+  readLegacyTildeLocalePreference,
   resolveLocalePreference,
-} from "@comma/i18n";
+} from "@tilde/i18n";
 import { Effect, ManagedRuntime } from "effect";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@comma/ui/styles.css";
+import "@tilde/ui/styles.css";
 import { AdminApp } from "./AdminApp";
 import { adminLayer } from "./adminLayer";
 import { AdminRuntimeProvider } from "./adminRuntime";
@@ -14,8 +14,8 @@ import { AdminAuth } from "./auth";
 import { adminApiBaseUrl } from "./runtime";
 import "./styles.css";
 
-// The page's language: the one chosen in the account menu (shared with Comma's clients), else the browser's.
-initializeCommaI18n([resolveLocalePreference(readLegacyCommaLocalePreference())]);
+// The page's language: the one chosen in the account menu (shared with Tilde's clients), else the browser's.
+initializeTildeI18n([resolveLocalePreference(readLegacyTildeLocalePreference())]);
 
 const root = document.getElementById("root");
 

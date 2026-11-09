@@ -5,7 +5,7 @@ message: "A test defines a property on a global object or a DOM prototype and le
 note: |
   Test files share processes (clients/vitest.config.ts `sharedDomFiles`), so
   what a test puts on `window`, `navigator`, `document`, `CSS` or a prototype
-  reaches the files after it. Use `stubProperty` (@comma/test-utils/stub-property),
+  reaches the files after it. Use `stubProperty` (@tilde/test-utils/stub-property),
   `vi.spyOn` or `vi.stubGlobal`: each puts back what was there when the test ends.
 metadata:
   category: shared-state

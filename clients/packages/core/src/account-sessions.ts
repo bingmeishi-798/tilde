@@ -5,7 +5,7 @@
 //
 // Bounds: one read in flight per shown list, at most five pages of 100; each change is one request, then one read; a
 // pairing is one request.
-import { CoreError, Priority, type Value } from "@comma/core-kernel";
+import { CoreError, Priority, type Value } from "@tilde/core-kernel";
 import { Effect, Option } from "effect";
 import { z } from "zod";
 import type { Account } from "./account.ts";
@@ -79,7 +79,7 @@ export class AccountSessions {
                 .request(
                   account,
                   "DELETE",
-                  route`/v1/comma/auth/sessions/${id}`,
+                  route`/v1/tilde/auth/sessions/${id}`,
                   z.unknown()
                 )
                 .pipe(
@@ -99,7 +99,7 @@ export class AccountSessions {
               ctx.api.request(
                 account,
                 "POST",
-                "/v1/comma/auth/watch/pairing",
+                "/v1/tilde/auth/watch/pairing",
                 watchPairingSchema,
                 {}
               )
@@ -121,7 +121,7 @@ export class AccountSessions {
                 .request(
                   account,
                   "POST",
-                  "/v1/comma/auth/sessions/revoke-all",
+                  "/v1/tilde/auth/sessions/revoke-all",
                   z.object({ revoked_count: z.number().optional() }),
                   // Anything but `true` ends this session too.
                   { keep_current: true }
@@ -169,7 +169,7 @@ export class AccountSessions {
         const current = yield* ctx.api.request(
           account.value,
           "GET",
-          "/v1/comma/auth/session",
+          "/v1/tilde/auth/session",
           currentSchema
         );
         const rows: z.output<typeof pageSchema>["data"] = [];
@@ -180,7 +180,7 @@ export class AccountSessions {
           const answer = yield* ctx.api.request(
             account.value,
             "GET",
-            `/v1/comma/auth/sessions?${query}`,
+            `/v1/tilde/auth/sessions?${query}`,
             pageSchema
           );
           rows.push(...answer.data);

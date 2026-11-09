@@ -3,14 +3,14 @@ import type {
   LocalFilesPickResult,
   LocalFilesPreviewInput,
   LocalFilesPreviewResult,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   chatAttachmentUploadLimit,
   chatAttachmentUploadMaxBytes,
   chatImagePreviewMaxBytes,
   type ChatPickAttachmentError,
   type ChatAttachmentSource,
-} from "@comma/chat-contract";
+} from "@tilde/chat-contract";
 import { basename, extname } from "node:path";
 import { BrowserWindow, dialog, nativeImage, webContents } from "electron";
 import { getCurrentNativeCallerContext } from "../ipc";
@@ -74,7 +74,7 @@ type OpenDialog = (
 
 /**
  * A parentless panel opens modeless at the normal window level: behind Side
- * Chat's floating panel and, because that panel does not activate Comma, behind
+ * Chat's floating panel and, because that panel does not activate Tilde, behind
  * the active app. A sheet on the calling window stays in front of it.
  */
 const openDialogOnCallerWindow: OpenDialog = (

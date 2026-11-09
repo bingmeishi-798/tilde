@@ -92,7 +92,7 @@ export const Compose: Story = {
       title="New task"
       titleLeading={
         <span className="inline-flex h-3xl items-center rounded-full border-[0.5px] border-primary px-md text-xs text-secondary">
-          Comma cloud
+          Tilde cloud
         </span>
       }
       variant="compose"

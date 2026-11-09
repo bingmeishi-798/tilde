@@ -11,9 +11,9 @@ RUN pnpm config set registry "$NPM_REGISTRY" \
     && pnpm config set fetch-timeout 180000 \
     && pnpm config set fetch-retry-maxtimeout 600000 \
     && pnpm install --frozen-lockfile --ignore-scripts
-ARG COMMA_API_BASE_URL=http://localhost:8081
-RUN COMMA_SELFHOST_BUILD=true COMMA_BUILD_FLAVOR=prod COMMA_API_BASE_URL=${COMMA_API_BASE_URL} pnpm --dir clients/apps/web build
-RUN COMMA_SELFHOST_BUILD=true COMMA_BUILD_FLAVOR=prod COMMA_API_BASE_URL=${COMMA_API_BASE_URL} pnpm --dir clients/apps/admin build:prod
+ARG TILDE_API_BASE_URL=http://localhost:8081
+RUN TILDE_SELFHOST_BUILD=true TILDE_BUILD_FLAVOR=prod TILDE_API_BASE_URL=${TILDE_API_BASE_URL} pnpm --dir clients/apps/web build
+RUN TILDE_SELFHOST_BUILD=true TILDE_BUILD_FLAVOR=prod TILDE_API_BASE_URL=${TILDE_API_BASE_URL} pnpm --dir clients/apps/admin build:prod
 RUN node -e 'const fs=require("fs");for(const app of ["web","admin"]){const p=`clients/apps/${app}/dist/index.html`;fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace("</body>","<a href=\"/source.tar.gz\" style=\"position:fixed;bottom:4px;right:8px;font-size:11px;z-index:9999\">Source · AGPL-3.0</a></body>"))}'
 # Ship the corresponding source for this exact build, including local changes.
 RUN tar --exclude=node_modules --exclude=dist --exclude=.git -czf /source.tar.gz .

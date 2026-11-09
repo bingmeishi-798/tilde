@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ChatConversationRef } from "@comma/core/chat";
+import type { ChatConversationRef } from "@tilde/core/chat";
 import type { LocalFilePreviewLoader } from "../attachments/useLocalFilePreviews";
 import type { ConversationTurn } from "../layout/conversationLayout";
 import type { OutgoingPresentations } from "../outgoing/useOutgoingPresentations";

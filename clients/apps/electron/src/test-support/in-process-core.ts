@@ -2,10 +2,10 @@
 // (packages/core/src/hosts/node.ts), here as direct calls, so a Main test can sign in as the app does and see what
 // crosses the boundary. The core's other host parts (storage, databases, its own product requests) are the core's test
 // host's.
-import { Core, type BearerSessionPorts } from "@comma/core";
-import { FakeHost, inProcessOpener, Recorder } from "@comma/core/testing";
-import { HostError } from "@comma/core-kernel";
-import { CoreClient } from "@comma/core-kernel/client";
+import { Core, type BearerSessionPorts } from "@tilde/core";
+import { FakeHost, inProcessOpener, Recorder } from "@tilde/core/testing";
+import { HostError } from "@tilde/core-kernel";
+import { CoreClient } from "@tilde/core-kernel/client";
 import { Effect } from "effect";
 import type { MainSessionHost } from "../main/modules/session/session-host";
 

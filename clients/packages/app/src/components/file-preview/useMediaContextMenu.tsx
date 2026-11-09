@@ -1,11 +1,11 @@
-import { useCommaLocale, useCommaMessages } from "@comma/i18n/react";
-import { getNativeBridge } from "@comma/native-bridge";
+import { useTildeLocale, useTildeMessages } from "@tilde/i18n/react";
+import { getNativeBridge } from "@tilde/native-bridge";
 import {
   MediaContextMenu,
   type MediaContextMenuAction,
-} from "@comma/ui/components/menu/MediaContextMenu";
-import { toast } from "@comma/ui/components/toast";
-import { useTextEditContextMenuState } from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu/MediaContextMenu";
+import { toast } from "@tilde/ui/components/toast";
+import { useTextEditContextMenuState } from "@tilde/ui/components/menu";
 import {
   createContext,
   useCallback,
@@ -15,8 +15,8 @@ import {
   useState,
   type MouseEvent,
 } from "react";
-import type { ChatConversationFile } from "@comma/chat-contract";
-import type { AttachmentUploadInput } from "@comma/core/chat";
+import type { ChatConversationFile } from "@tilde/chat-contract";
+import type { AttachmentUploadInput } from "@tilde/core/chat";
 import {
   canCopyFile,
   copyFile,
@@ -115,8 +115,8 @@ export function useMediaContextMenu(
   onAttachFiles?: ((files: AttachmentUploadInput[]) => unknown) | undefined,
   onAttachConversationFiles?: ((files: ChatConversationFile[]) => unknown) | undefined
 ) {
-  const locale = useCommaLocale();
-  const messages = useCommaMessages();
+  const locale = useTildeLocale();
+  const messages = useTildeMessages();
   const triggerRef = useRef<Element | null>(null);
   const sourceRef = useRef<
     (MediaMenuSource & { copyFrame?: () => Promise<Blob> }) | null

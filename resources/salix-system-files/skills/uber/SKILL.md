@@ -7,7 +7,7 @@ activation: per-message
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 The Uber Rides API `request` scope is restricted, and Uber Eats has no ordering
-API. Use the web sites in the Comma in-app browser, where the user is signed
+API. Use the web sites in the Tilde in-app browser, where the user is signed
 in. Use the cloud browser only if the in-app browser is not available; Uber
 often challenges new logins there.
 

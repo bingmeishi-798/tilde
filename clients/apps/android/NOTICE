@@ -1,4 +1,4 @@
-comma scroll module — third-party notices
+tilde scroll module — third-party notices
 
 AndroidX RecyclerView
 https://android.googlesource.com/platform/frameworks/support/+/androidx-main/recyclerview/
@@ -24,7 +24,7 @@ The Apache-2.0 license text is included in
 app/src/main/assets/licenses/Apache-2.0.txt (assets/licenses/Apache-2.0.txt in the app).
 https://www.apache.org/licenses/LICENSE-2.0
 
-comma core module — third-party notices
+tilde core module — third-party notices
 
 React Native JSI (com.facebook.react:react-android, its JSI library only)
 https://github.com/facebook/react-native

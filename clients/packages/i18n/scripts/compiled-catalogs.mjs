@@ -24,8 +24,8 @@ const cachedOutputs = 40;
  * the host shares. None outside CI.
  */
 export const hostCache = () =>
-  process.env.COMMA_NODE_MODULES_CACHE
-    ? join(dirname(process.env.COMMA_NODE_MODULES_CACHE), "comma-i18n")
+  process.env.TILDE_NODE_MODULES_CACHE
+    ? join(dirname(process.env.TILDE_NODE_MODULES_CACHE), "tilde-i18n")
     : undefined;
 
 /**

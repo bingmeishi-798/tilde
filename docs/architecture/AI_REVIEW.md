@@ -29,8 +29,8 @@
 | Blocker   | 动态图把所有 Round 完成画成自动写入可见 Conversation                             | 当时先拆出 runtime transcript 与显式 IM/provider operation；第五轮曾加入 source-bound 窄例外，该历史合同现已由本文开头的 2026-08-25 amendment 取代 |
 | Important | “每个 Worker Participant 都新建 Session”遗漏 Worker delegator 复用 origin 的例外 | 新增 Assigned Worker、Router Delegator、Worker Delegator 三种明确 Participant，并增加 `04C`、`07B`                           |
 | Important | `04` 没有同时表达 Message sender 与 Router Participant target                    | `04` 改为 Router 主路径，显式加入 Message 与 Router Participant；Worker 对照拆到独立视图                                     |
-| Important | 缺少控制面显式重新指定 Group Router 的生命周期（此前文档称 Router rotation）     | 第一轮先新增通用 `04D`；第二轮发现 Comma/BFT 行为不同后，再拆成两条产品路径                                                    |
-| Important | 把 internal Router 误写成 Salix 平台级不变量                                     | `07` 同时画出 Internal/External Session Owner，并明确“Comma/BFT 当前 internal”只是产品约束                                     |
+| Important | 缺少控制面显式重新指定 Group Router 的生命周期（此前文档称 Router rotation）     | 第一轮先新增通用 `04D`；第二轮发现 Tilde/BFT 行为不同后，再拆成两条产品路径                                                    |
+| Important | 把 internal Router 误写成 Salix 平台级不变量                                     | `07` 同时画出 Internal/External Session Owner，并明确“Tilde/BFT 当前 internal”只是产品约束                                     |
 | Important | 维护流程仍允许普通 AI 自行完成语义复核                                           | README 与产品模型明确要求独立架构师 Agent 评审和 blocker 再复核                                                              |
 | Important | 只记录 HEAD、锚点只验证字符串，证据溯源不足                                      | 清单增加 20 个实现锚点和关键直接测试链接；评审基线在外部绑定，继续声明 marker 不证明业务语义                                 |
 
@@ -39,8 +39,8 @@
 | 级别      | 架构师 Agent 发现                                                       | 本轮处理                                                                                                                                                                       |
 | --------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 验收校正  | 首页仍展示全部视图 Gallery，曾被理解为“目录根级仍拍平”                  | 用户截图对应的是图内左上角目录菜单；已用构建后的真实 UI 复核，该菜单根级只有 6 个主题文件夹。README 同时明确：首页 Gallery 是浏览表面，不是目录层级                            |
-| Blocker   | `04B` 把 internal reply 与 Provider reply 合并，并统一指向 Conversation | 拆成不同 operation 与 sink：内部显式回复经 ConversationServer 进入产品 Conversation，Provider operation 进入外部 Channel；第五轮曾补 direct Comma source-bound 窄分支，现已退休 |
-| Blocker   | 第一轮 `04D` 把 Comma 保留 Conversation 的行为泛化到 BFT                  | 拆为 `04D · Comma` 与 `04E · BFT`：Comma 保留 Conversation 并 reconcile Participant；BFT 保留 binding 行、创建新 Conversation 并更新 `conversation_id`，两者都显式画出新旧 Session |
+| Blocker   | `04B` 把 internal reply 与 Provider reply 合并，并统一指向 Conversation | 拆成不同 operation 与 sink：内部显式回复经 ConversationServer 进入产品 Conversation，Provider operation 进入外部 Channel；第五轮曾补 direct Tilde source-bound 窄分支，现已退休 |
+| Blocker   | 第一轮 `04D` 把 Tilde 保留 Conversation 的行为泛化到 BFT                  | 拆为 `04D · Tilde` 与 `04E · BFT`：Tilde 保留 Conversation 并 reconcile Participant；BFT 保留 binding 行、创建新 Conversation 并更新 `conversation_id`，两者都显式画出新旧 Session |
 | Important | `Conversation → Router Session N:1` 缺少 Router Participant 条件        | 表格改为“带当前 Router Participant 的 Conversation → Router Session”；没有该 Participant 的 Conversation 不进入 Router Session                                                 |
 | Important | 产品主图只表达 Router 创建 Task，与 Worker 再委派不一致                 | `Agent Task` 改为 Router 或 Worker 委派，并在产品模型中同时加入两条 delegator 关系                                                                                             |
 | Important | 复核记录没有说明第二轮 verdict 和测试边界                               | 本节记录第二轮发现；最终结论必须等待这些修正完成后的再次独立复核                                                                                                               |
@@ -49,7 +49,7 @@
 
 | 级别       | 架构师 Agent 发现                                                                                             | 本轮处理                                                                                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blocker    | `04D` 错把 `RouterConversationInput` 的 Group 固定 Router Conversation reconcile 当作 Comma Assistant Chat 行为 | 当时改为明确的实现缺口：Comma binding 与 Conversation 保持，但发送路径只 ensure User Participant；重新指定前的 Router Participant 不会收敛到控制面当前 Router。该历史缺口已由后续变更修复 |
+| Blocker    | `04D` 错把 `RouterConversationInput` 的 Group 固定 Router Conversation reconcile 当作 Tilde Assistant Chat 行为 | 当时改为明确的实现缺口：Tilde binding 与 Conversation 保持，但发送路径只 ensure User Participant；重新指定前的 Router Participant 不会收敛到控制面当前 Router。该历史缺口已由后续变更修复 |
 | Important  | `.preview/png` 未清理，已经删除的旧视图仍会残留                                                               | 新增 `architecture:prepare-preview`，`architecture:build` 在导出前只清理并重建 `.preview/site` 与 `.preview/png` 两个精确目标                                                           |
 | Suggestion | `04B` 两条互斥可见回复路径可能被按顺序理解                                                                    | 关系标签增加“内部入口分支 / 外部入口分支”，继续保留不同 operation 和不同 sink                                                                                                           |
 
@@ -59,4 +59,4 @@
 
 独立架构师 Agent 的最终 verdict 为：**Blocker 0，Important 0；当前态架构原型语义收敛。**
 
-这项历史结论只表示当时材料准确反映当时生产代码。之后的“控制面显式重新指定 Group Router”变更已经补上 Comma Participant reconcile、集成回归、TLA+ 模型与图中证据锚点；本轮仍需再次由独立架构师复核。
+这项历史结论只表示当时材料准确反映当时生产代码。之后的“控制面显式重新指定 Group Router”变更已经补上 Tilde Participant reconcile、集成回归、TLA+ 模型与图中证据锚点；本轮仍需再次由独立架构师复核。

@@ -89,7 +89,7 @@ defmodule SalixIM.Triage.AddressingEvidence do
          "actor_kind" => "agent",
          "source_mode" => "clickhouse_etl",
          "endpoint_provenance" => %{
-           "schema" => "comma.slack-clickhouse-etl-provenance.v1"
+           "schema" => "tilde.slack-clickhouse-etl-provenance.v1"
          }
        }),
        do: true

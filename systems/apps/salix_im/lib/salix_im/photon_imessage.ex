@@ -1,12 +1,12 @@
 defmodule SalixIM.PhotonIMessage do
   @moduledoc """
   Narrow Req adapter for the Photon v2 REST API, the second
-  transport of Comma iMessage. It targets shared-pool (Free and Pro) lines:
+  transport of Tilde iMessage. It targets shared-pool (Free and Pro) lines:
   each person gets a line assignment, and a line sends only in a direct Space
   to a peer that has messaged it since its assignment.
 
   Photon publishes OpenAPI clients for TypeScript, Python, Go and Rust, but no
-  Elixir client. This module covers only the calls Comma uses.
+  Elixir client. This module covers only the calls Tilde uses.
   Redirects and automatic retries are disabled. The bearer belongs to one
   configured origin, and an ambiguous send is not evidence that nothing was sent.
   A `202` is Photon acceptance, not Apple delivery. No cross-call deduplication
@@ -32,7 +32,7 @@ defmodule SalixIM.PhotonIMessage do
   def project_id, do: config()[:project_id]
   # Receiver progress and connect records are keyed by the Photon project.
   def relay_id, do: "photon:" <> (project_id() || "")
-  def identity, do: config()[:identity] || "Comma"
+  def identity, do: config()[:identity] || "Tilde"
 
   @doc """
   Normalizes an iMessage handle as Photon matches it: E.164 for a phone
@@ -209,7 +209,7 @@ defmodule SalixIM.PhotonIMessage do
 
   @doc """
   Maps one received Photon Message to the transport-neutral iMessage event
-  that `CommaWeb.IMessageIntegration.handle_event/1` handles.
+  that `TildeWeb.IMessageIntegration.handle_event/1` handles.
   Read receipts, typing and other content without text or attachments map to `:ignore`.
   """
   def to_event(%{"id" => id, "sentBy" => sent_by, "space" => space, "content" => content} = msg)
@@ -600,7 +600,7 @@ defmodule SalixIM.PhotonIMessage do
     SystemsRuntime.Telemetry.execute(
       [:salix, :operation, :stop],
       %{duration: SystemsClock.monotonic_time() - started},
-      %{component: "salix_im", operation: operation, surface: "comma", outcome: outcome}
+      %{component: "salix_im", operation: operation, surface: "tilde", outcome: outcome}
     )
   rescue
     _ -> :ok
@@ -610,7 +610,7 @@ defmodule SalixIM.PhotonIMessage do
 
   defp idempotency_key(kind),
     do:
-      "comma-#{kind}-" <>
+      "tilde-#{kind}-" <>
         Base.url_encode64(SystemsRuntime.Proc.random_bytes(18), padding: false)
 
   defp require_configured, do: if(configured?(), do: :ok, else: {:error, :imessage_unavailable})

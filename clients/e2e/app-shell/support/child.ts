@@ -6,12 +6,12 @@
 //
 // Here, in the page's own realm, live the test clock (fake timers, frames and
 // held animations), the media fakes and the fixture mount. `./page` drives
-// them through `window.commaPage`.
+// them through `window.tildePage`.
 
 import interItalicUrl from "../../../packages/ui/src/fonts/InterVariable-Italic.woff2?url";
 import interUrl from "../../../packages/ui/src/fonts/InterVariable.woff2?url";
 import { withGlobal } from "@sinonjs/fake-timers";
-import { testEpoch } from "@comma/test-utils/test-epoch";
+import { testEpoch } from "@tilde/test-utils/test-epoch";
 import type { HttpRoute, RealmControl } from "../../ui-runtime/realm";
 import type { Exchanged } from "../../ui-runtime/scripted-peer";
 import {
@@ -129,8 +129,8 @@ export type TestPage = {
 
 declare global {
   interface Window {
-    commaPage?: TestPage;
-    commaPageReady?: Promise<void>;
+    tildePage?: TestPage;
+    tildePageReady?: Promise<void>;
   }
 }
 
@@ -179,8 +179,8 @@ const nativeFrames = { count: 0, time: 0, reasons: {} as Record<string, number> 
 // Why the page is waiting for a real frame, for the count by reason.
 let frameReason = "load";
 {
-  const request = window.commaNativeFrame!;
-  window.commaNativeFrame = (callback) => {
+  const request = window.tildeNativeFrame!;
+  window.tildeNativeFrame = (callback) => {
     const start = realNow();
     return request((time) => {
       nativeFrames.count += 1;
@@ -197,7 +197,7 @@ countLayoutWatchers();
 // page has loaded what it asked for once none is.
 let importsInFlight = 0;
 const importsSettled: (() => void)[] = [];
-(globalThis as { commaTrackImport?: unknown }).commaTrackImport = <T>(
+(globalThis as { tildeTrackImport?: unknown }).tildeTrackImport = <T>(
   loading: Promise<T>
 ) => {
   importsInFlight += 1;
@@ -216,7 +216,7 @@ const importsSettled: (() => void)[] = [];
 const resourceEntries = performance.getEntriesByType.bind(performance, "resource");
 // Real time the fixture's module took to load and its first render to settle.
 const mountTimes = { load: 0, render: 0 };
-const nativeFrame = () => new Promise((resolve) => window.commaNativeFrame!(resolve));
+const nativeFrame = () => new Promise((resolve) => window.tildeNativeFrame!(resolve));
 performance.setResourceTimingBufferSize(1_000_000);
 
 (scope as { setImmediate?: unknown }).setImmediate = yieldTask;
@@ -238,7 +238,7 @@ const clock = timers.install({
 // Random numbers from the test's seed (./random), before any page module
 // loads: libraries draw on them at load (react-aria's id prefix outside
 // NODE_ENV "test").
-const randomSeed = (window as { commaRandomSeed?: number }).commaRandomSeed ?? 0;
+const randomSeed = (window as { tildeRandomSeed?: number }).tildeRandomSeed ?? 0;
 const randomSeeded = installSeededRandom(window, randomSeed);
 seedNestedFrames(document, randomSeed);
 holdWorkers(window, randomSeed);
@@ -253,17 +253,17 @@ runFramesOnTestClock();
 markAttached(true);
 installAnimationHold(() => clock.now - testEpoch);
 
-const frames = window.commaVirtualTime!;
+const frames = window.tildeVirtualTime!;
 const frameWork = new Set<(elapsed: number) => void>();
 let elapsed = 0;
 let animationsFinished = false;
-window.commaAnimationFrame = () => {
+window.tildeAnimationFrame = () => {
   animationsFinished = driveAnimations(virtualFrameMs) || animationsFinished;
 };
 
 // Work posted on the page's message channels (React's scheduler) has run.
 function messagesIdle() {
-  const messages = window.commaPendingMessages;
+  const messages = window.tildePendingMessages;
   return !messages || messages.count === 0
     ? Promise.resolve()
     : new Promise<void>((resolve) => messages.idle.push(resolve));
@@ -380,7 +380,7 @@ const pageClock = {
   },
 };
 
-window.commaPage = {
+window.tildePage = {
   advance,
   elapsed: () => elapsed,
   async mount(moduleUrl, search, body) {
@@ -392,7 +392,7 @@ window.commaPage = {
       "*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }";
     document.head.append(loading);
     document.body.innerHTML = body;
-    (globalThis as { commaFixtureSearch?: string }).commaFixtureSearch = search;
+    (globalThis as { tildeFixtureSearch?: string }).tildeFixtureSearch = search;
     const name = /fixtures\/([^/]+)\/src\/main\.tsx?$/.exec(
       new URL(moduleUrl).pathname
     )?.[1];
@@ -436,7 +436,7 @@ window.commaPage = {
   nativeFrames: () => nativeFrames,
   mountTimes: () => mountTimes,
   release() {
-    delete window.commaAnimationFrame;
+    delete window.tildeAnimationFrame;
     releaseAnimations();
     clock.uninstall();
   },
@@ -461,7 +461,7 @@ for (const [url, style] of [
 // after the size reaches it: reading the size has it reach now, and a frame
 // later the event is behind it, not in the middle of the test.
 void window.innerWidth;
-await new Promise((resolve) => window.commaNativeFrame!(resolve));
-(parent as Window & { commaPageOpened?: (page: TestPage) => void }).commaPageOpened?.(
-  window.commaPage
+await new Promise((resolve) => window.tildeNativeFrame!(resolve));
+(parent as Window & { tildePageOpened?: (page: TestPage) => void }).tildePageOpened?.(
+  window.tildePage
 );

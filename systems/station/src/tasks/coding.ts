@@ -16,7 +16,7 @@
 //
 // A coding Session of a Task with a Mini App (`start.mini_app`) packs what its agent built for a deploy (`app_deploy`,
 // tools/apps.ts): the agent builds; the station saves and pushes the worktree as task.save does, then packs from the
-// worktree: the manifest `comma-app.json`, `bundle.tar` (dist/ as POSIX ustar, regular files only), `source.tar.gz`
+// worktree: the manifest `tilde-app.json`, `bundle.tar` (dist/ as POSIX ustar, regular files only), `source.tar.gz`
 // (git archive of HEAD), and `worker.js` (dist-worker/index.js) when the manifest names a backend.
 import { execFile } from "node:child_process";
 import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmdirSync, statSync, writeFileSync, writeSync } from "node:fs";
@@ -129,7 +129,7 @@ export class Coding {
     return true;
   }
 
-  /// The git identity commits are made with: the Task owner's, else the GitHub account's (COMMA_GIT_USER_NAME, COMMA_GIT_USER_EMAIL, given at
+  /// The git identity commits are made with: the Task owner's, else the GitHub account's (TILDE_GIT_USER_NAME, TILDE_GIT_USER_EMAIL, given at
   /// the sandbox's creation).
   async identity(name: string | undefined, email: string | undefined): Promise<void> {
     if (name) await run("git", ["config", "--global", "user.name", name], homedir(), QUICK_TIMEOUT_MS);
@@ -257,7 +257,7 @@ export class Coding {
 
   /// Commits what is not committed (as work in progress, or with `message`) and pushes. Before a sandbox is deleted,
   /// and before a Mini App deploy is packed.
-  async save(workspace: string, message = "Work in progress, saved by Comma before the sandbox stopped"): Promise<Standing> {
+  async save(workspace: string, message = "Work in progress, saved by Tilde before the sandbox stopped"): Promise<Standing> {
     const c = this.get(workspace);
     if (c === null) throw new CodingRefused("this Session works in no repository");
     const status = await this.git(c.worktree, ["status", "--porcelain"], QUICK_TIMEOUT_MS);
@@ -297,16 +297,16 @@ export class Coding {
     const standing = await this.save(workspace, message);
     if (standing.unpushed) throw new CodingRefused("Nothing was deployed: the session branch was not pushed.");
     const commit = (await this.git(c.worktree, ["rev-parse", "HEAD"], QUICK_TIMEOUT_MS)).stdout.trim();
-    const manifestPath = join(c.worktree, "comma-app.json");
+    const manifestPath = join(c.worktree, "tilde-app.json");
     let manifest: Json;
     try {
       manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     } catch (error) {
       const why =
-        (error as NodeJS.ErrnoException).code === "ENOENT" ? "there is no comma-app.json at the repository root" : `comma-app.json is not valid JSON (${(error as Error).message})`;
+        (error as NodeJS.ErrnoException).code === "ENOENT" ? "there is no tilde-app.json at the repository root" : `tilde-app.json is not valid JSON (${(error as Error).message})`;
       throw new CodingRefused(`Nothing was deployed: ${why}.`);
     }
-    if (manifest === null || typeof manifest !== "object" || Array.isArray(manifest)) throw new CodingRefused("Nothing was deployed: comma-app.json is not a JSON object.");
+    if (manifest === null || typeof manifest !== "object" || Array.isArray(manifest)) throw new CodingRefused("Nothing was deployed: tilde-app.json is not a JSON object.");
     const index = join(c.worktree, "dist", "index.html");
     if (!existsSync(index) || !statSync(index).isFile()) {
       throw new CodingRefused("Nothing was deployed: dist/index.html is missing. Build the app first (see the repository's AGENTS.md), then deploy again.");
@@ -314,14 +314,14 @@ export class Coding {
     const worker = join(c.worktree, "dist-worker", "index.js");
     const backend = manifest.backend !== undefined && manifest.backend !== null;
     if (backend && !(existsSync(worker) && statSync(worker).isFile())) {
-      throw new CodingRefused("Nothing was deployed: comma-app.json names a backend, but dist-worker/index.js is missing. Build the backend first, then deploy again.");
+      throw new CodingRefused("Nothing was deployed: tilde-app.json names a backend, but dist-worker/index.js is missing. Build the backend first, then deploy again.");
     }
     // Copies, so the agent changing its worktree while Salix reads the files does not change the deploy.
     mkdirSync(out, { recursive: true });
     const files: PackedFile[] = [];
     const add = (name: string) => files.push({ name, path: join(out, name), size: statSync(join(out, name)).size });
-    copyFileSync(manifestPath, join(out, "comma-app.json"));
-    add("comma-app.json");
+    copyFileSync(manifestPath, join(out, "tilde-app.json"));
+    add("tilde-app.json");
     writeUstar(join(c.worktree, "dist"), join(out, "bundle.tar"));
     add("bundle.tar");
     await this.git(c.worktree, ["archive", "--format=tar.gz", "-o", join(out, "source.tar.gz"), "HEAD"]);
@@ -336,7 +336,7 @@ export class Coding {
   /// The session's changes, and the commits its branch has past its base (newest first, at most DIFF_MAX_COMMITS).
   /// Without a scope, everything against the base: committed and not, and new files. `uncommitted`: what is not
   /// committed yet, new files included. `commit`: what one of the branch's commits changed. The branch's pull request
-  /// is Comma's to read from GitHub, sandbox or not.
+  /// is Tilde's to read from GitHub, sandbox or not.
   async diff(
     workspace: string,
     scope: { commit?: string; uncommitted?: boolean } = {},
@@ -456,7 +456,7 @@ export class Coding {
     if (carried?.merged === true) throw new CodingRefused(`the branch's work is merged already, in #${carried.number}`);
     const title = request.title || (await this.title(c));
     const args = ["pr", "create", "--repo", repo, "--head", c.branch, "--base", c.base_ref, "--title", title];
-    args.push("--body", request.body ?? "Opened from a Comma coding session.");
+    args.push("--body", request.body ?? "Opened from a Tilde coding session.");
     if (request.draft) args.push("--draft");
     const made = await run("gh", args, c.worktree, QUICK_TIMEOUT_MS * 2).catch((e: GitFailed) => {
       throw new CodingRefused(`gh pr create failed: ${e.run.stderr.trim().slice(0, 300)}`);

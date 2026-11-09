@@ -4,10 +4,10 @@
 // answer is kept as no suggestions: the composer keeps its default placeholder.
 //
 // Bounds: one read in flight per turn; at most 32 turns kept (the least recently shown go first, never one shown now).
-import type { Topic, Value } from "@comma/core-kernel";
+import type { Topic, Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import { route } from "./api.ts";
-import { commaChatSuggestionSchema, commaPageSchema } from "./comma/api-schemas.ts";
+import { tildeChatSuggestionSchema, tildePageSchema } from "./tilde/api-schemas.ts";
 import type { ChatSuggestion } from "./contract.ts";
 import { type Ctx, Live } from "./ctx.ts";
 
@@ -77,8 +77,8 @@ export class ChatSuggestions {
         .request(
           account.value,
           "POST",
-          `${route`/v1/comma/groups/${String(topic.group)}/conversations/${String(topic.conversation)}/suggestions`}?${query}`,
-          commaPageSchema(commaChatSuggestionSchema),
+          `${route`/v1/tilde/groups/${String(topic.group)}/conversations/${String(topic.conversation)}/suggestions`}?${query}`,
+          tildePageSchema(tildeChatSuggestionSchema),
           {}
         )
         .pipe(Effect.result);

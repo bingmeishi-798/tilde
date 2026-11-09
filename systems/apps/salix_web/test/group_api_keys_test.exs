@@ -106,7 +106,7 @@ defmodule Salix.Control.GroupApiKeysTest do
 
   test "rename, re-expire, delete, and the per-group cap", ctx do
     {:ok, created} =
-      GroupApiKeys.create(ctx.group_id, ctx.tenant_id, %{"name" => "Old"}, "comma_user:u1")
+      GroupApiKeys.create(ctx.group_id, ctx.tenant_id, %{"name" => "Old"}, "tilde_user:u1")
 
     key_id = created["key_id"]
     later = SystemsClock.system_time(:second) + 3_600
@@ -170,11 +170,11 @@ defmodule Salix.Control.GroupApiKeysTest do
   end
 
   test "the information-flow principal wraps the creator", ctx do
-    {:ok, from_comma} =
-      GroupApiKeys.create(ctx.group_id, ctx.tenant_id, %{"name" => "Comma"}, "comma_user:usr_1")
+    {:ok, from_tilde} =
+      GroupApiKeys.create(ctx.group_id, ctx.tenant_id, %{"name" => "Tilde"}, "tilde_user:usr_1")
 
-    assert GroupApiKeys.principal(from_comma) ==
-             "api_key|#{from_comma["key_id"]}|comma_user|usr_1"
+    assert GroupApiKeys.principal(from_tilde) ==
+             "api_key|#{from_tilde["key_id"]}|tilde_user|usr_1"
 
     {:ok, from_admin} =
       GroupApiKeys.create(ctx.group_id, ctx.tenant_id, %{"name" => "Admin"}, "salix_admin")

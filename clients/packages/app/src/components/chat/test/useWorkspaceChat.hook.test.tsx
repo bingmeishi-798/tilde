@@ -1,8 +1,8 @@
-import { renderHook, waitFor } from "@comma/test-utils/render";
-import type { WorkspaceChatValue } from "@comma/core/contract";
+import { renderHook, waitFor } from "@tilde/test-utils/render";
+import type { WorkspaceChatValue } from "@tilde/core/contract";
 import type { ReactNode } from "react";
-import { installNativeBridgeMock } from "@comma/test-utils/native-bridge";
-import { createScriptedCore } from "@comma/test-utils/scripted-core";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
+import { createScriptedCore } from "@tilde/test-utils/scripted-core";
 import { describe, expect, it } from "vitest";
 import { testProductLease } from "../../../test/productInboxProjectionHarness";
 import { ChatProvider } from "../ChatProvider";

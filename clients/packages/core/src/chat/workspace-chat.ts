@@ -1,12 +1,12 @@
-// The account's chat with Comma (`workspaceChat`): its default workspace's Group chat, or with `workspace` that
+// The account's chat with Tilde (`workspaceChat`): its default workspace's Group chat, or with `workspace` that
 // workspace's. The core resolves it once signed in and every client opens it from here. While the server still makes
 // the workspace, the core waits as long as it says (1–10 s) and asks again; a chat it found before is shown at once
 // (`kept`) and confirmed or replaced by the server's answer.
 //
 // Bound: one resolution at a time for each topic while it is shown, one request per wait while the workspace is made,
 // nothing after an answer that settles it. A chat not found waits for `workspaceChat.retry`.
-import type { ChatWorkspaceResolution } from "@comma/chat-contract";
-import { topicKey, type Topic, type Value } from "@comma/core-kernel";
+import type { ChatWorkspaceResolution } from "@tilde/chat-contract";
+import { topicKey, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect, Option, Result } from "effect";
 import type { WorkspaceChat, WorkspaceChatValue } from "../contract.ts";
 import { type Ctx, Live } from "../ctx.ts";

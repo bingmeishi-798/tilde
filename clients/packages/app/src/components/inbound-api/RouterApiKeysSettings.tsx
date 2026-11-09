@@ -1,29 +1,29 @@
-import { LoadingIndicator } from "@comma/ui/components/LoadingIndicator";
-import type { CommaLocale } from "@comma/i18n";
-import { useCommaMessages } from "@comma/i18n/react";
-import { Badge } from "@comma/ui/components/Badge";
-import { Button } from "@comma/ui/components/Button";
-import { CreatedSecretPanel } from "@comma/ui/components/settings";
-import { Dialog } from "@comma/ui/components/dialog";
+import { LoadingIndicator } from "@tilde/ui/components/LoadingIndicator";
+import type { TildeLocale } from "@tilde/i18n";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { Badge } from "@tilde/ui/components/Badge";
+import { Button } from "@tilde/ui/components/Button";
+import { CreatedSecretPanel } from "@tilde/ui/components/settings";
+import { Dialog } from "@tilde/ui/components/dialog";
 import {
   EditBigIcon,
   MoreHorizontalIcon,
   PlusIcon,
   TrashCanIcon,
-} from "@comma/ui/components/icons";
+} from "@tilde/ui/components/icons";
 import {
   Menu,
   MenuItem,
   MenuPopover,
   MenuSeparator,
   MenuTrigger,
-} from "@comma/ui/components/menu";
+} from "@tilde/ui/components/menu";
 import { useState } from "react";
 import { nativePlatformClipboard } from "../../nativePlatformActions";
 import type {
-  RouterKey as CommaRouterApiKey,
-  RouterKeyCreated as CommaRouterApiKeyCreated,
-} from "@comma/core-client";
+  RouterKey as TildeRouterApiKey,
+  RouterKeyCreated as TildeRouterApiKeyCreated,
+} from "@tilde/core-client";
 import { InlineTextEditor } from "../tasks/InlineTextEditor";
 
 export type RouterApiKeyDraft = { name: string };
@@ -32,11 +32,11 @@ export interface RouterApiKeysPageProps {
   /** Id of the key (or "create") whose write is in flight. */
   busy: string | undefined;
   /** The key just minted, plaintext included, until the person dismisses it. */
-  created: CommaRouterApiKeyCreated | undefined;
+  created: TildeRouterApiKeyCreated | undefined;
   error: string | undefined;
-  keys: readonly CommaRouterApiKey[] | undefined;
+  keys: readonly TildeRouterApiKey[] | undefined;
   loading: boolean;
-  locale: CommaLocale;
+  locale: TildeLocale;
   onCreate: (draft: RouterApiKeyDraft) => void;
   onDelete: (keyId: string) => void;
   onDismissCreated: () => void;
@@ -46,7 +46,7 @@ export interface RouterApiKeysPageProps {
   workspaceId: string | undefined;
 }
 
-function formatDate(seconds: number | null | undefined, locale: CommaLocale): string {
+function formatDate(seconds: number | null | undefined, locale: TildeLocale): string {
   if (!seconds) return "—";
   return new Date(seconds * 1000).toLocaleDateString(locale, {
     month: "short",
@@ -59,7 +59,7 @@ function formatDate(seconds: number | null | undefined, locale: CommaLocale): st
  * server with the key: it is on the Salix host, not this app's API, and its
  * path names the Salix group id.
  */
-export function routerApiKeyExample(created: CommaRouterApiKeyCreated): string {
+export function routerApiKeyExample(created: TildeRouterApiKeyCreated): string {
   return [
     `curl -X POST ${created.post_message_url} \\`,
     `  -H 'Authorization: Bearer ${created.key}' \\`,
@@ -72,10 +72,10 @@ function CreatedKeyPanel({
   created,
   onDismiss,
 }: {
-  created: CommaRouterApiKeyCreated;
+  created: TildeRouterApiKeyCreated;
   onDismiss: () => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return (
     <CreatedSecretPanel
       badge={messages.settings_inbound_api_shown_once()}
@@ -103,13 +103,13 @@ function KeyRow({
   onSetStatus,
 }: {
   busy: boolean;
-  apiKey: CommaRouterApiKey;
-  locale: CommaLocale;
+  apiKey: TildeRouterApiKey;
+  locale: TildeLocale;
   onDelete: (keyId: string) => void;
   onRename: (keyId: string, name: string) => void;
   onSetStatus: (keyId: string, status: "active" | "disabled") => void;
 }) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [renameRequest, setRenameRequest] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const active = apiKey.status === "active";
@@ -117,10 +117,10 @@ function KeyRow({
 
   return (
     <tr
-      className="comma-task-labels-row"
+      className="tilde-task-labels-row"
       data-testid={`inbound-api-key-${apiKey.key_id}`}
     >
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <InlineTextEditor
           disabled={busy}
           editRequest={renameRequest}
@@ -130,26 +130,26 @@ function KeyRow({
           value={apiKey.name}
         />
       </td>
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <code className="text-xs text-secondary">{apiKey.prefix}…</code>
       </td>
-      <td className="comma-task-labels-cell">
+      <td className="tilde-task-labels-cell">
         <Badge color={active ? "success" : "gray"} size="sm" type="pill-color">
           {active
             ? messages.settings_inbound_api_status_active()
             : messages.settings_inbound_api_status_disabled()}
         </Badge>
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-num">
+      <td className="tilde-task-labels-cell tilde-task-labels-num">
         {formatDate(apiKey.created_at, locale)}
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-num">
+      <td className="tilde-task-labels-cell tilde-task-labels-num">
         {formatDate(apiKey.last_used_at, locale)}
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-num">
+      <td className="tilde-task-labels-cell tilde-task-labels-num">
         {formatDate(apiKey.expires_at, locale)}
       </td>
-      <td className="comma-task-labels-cell comma-task-labels-actions">
+      <td className="tilde-task-labels-cell tilde-task-labels-actions">
         <MenuTrigger>
           <Button
             aria-label={actionsLabel}
@@ -230,7 +230,7 @@ export function RouterApiKeysPage({
   onSetStatus,
   workspaceId,
 }: RouterApiKeysPageProps) {
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   const [draftName, setDraftName] = useState<string>();
   const creating = draftName !== undefined;
   const name = draftName?.trim() ?? "";
@@ -244,9 +244,9 @@ export function RouterApiKeysPage({
   const noKeys = !loading && !error && keys !== undefined && keys.length === 0;
 
   return (
-    <div className="comma-task-labels-page" data-testid="inbound-api-settings">
+    <div className="tilde-task-labels-page" data-testid="inbound-api-settings">
       <header className="flex flex-col gap-xs">
-        <h1 className="comma-task-labels-title">
+        <h1 className="tilde-task-labels-title">
           {messages.settings_inbound_api_title()}
         </h1>
         <p className="m-0 text-sm text-tertiary">
@@ -258,7 +258,7 @@ export function RouterApiKeysPage({
         <CreatedKeyPanel created={created} onDismiss={onDismissCreated} />
       ) : null}
 
-      <div className="comma-task-labels-toolbar">
+      <div className="tilde-task-labels-toolbar">
         <div className="ml-auto">
           <Button
             className="h-auto px-lg py-xs"
@@ -309,35 +309,35 @@ export function RouterApiKeysPage({
       ) : null}
 
       {noKeys ? (
-        <div className="comma-task-labels-empty" data-testid="inbound-api-none">
-          <div className="comma-task-labels-state-stack">
+        <div className="tilde-task-labels-empty" data-testid="inbound-api-none">
+          <div className="tilde-task-labels-state-stack">
             {messages.settings_inbound_api_none()}
           </div>
         </div>
       ) : (
-        <table className="comma-task-labels-table">
+        <table className="tilde-task-labels-table">
           <thead>
-            <tr className="comma-task-labels-head">
-              <th className="comma-task-labels-cell" scope="col">
+            <tr className="tilde-task-labels-head">
+              <th className="tilde-task-labels-cell" scope="col">
                 {messages.settings_inbound_api_column_name()}
               </th>
-              <th className="comma-task-labels-cell" scope="col">
+              <th className="tilde-task-labels-cell" scope="col">
                 {messages.settings_inbound_api_column_prefix()}
               </th>
-              <th className="comma-task-labels-cell" scope="col">
+              <th className="tilde-task-labels-cell" scope="col">
                 {messages.settings_inbound_api_column_status()}
               </th>
-              <th className="comma-task-labels-cell comma-task-labels-num" scope="col">
+              <th className="tilde-task-labels-cell tilde-task-labels-num" scope="col">
                 {messages.settings_inbound_api_column_created()}
               </th>
-              <th className="comma-task-labels-cell comma-task-labels-num" scope="col">
+              <th className="tilde-task-labels-cell tilde-task-labels-num" scope="col">
                 {messages.settings_inbound_api_column_last_used()}
               </th>
-              <th className="comma-task-labels-cell comma-task-labels-num" scope="col">
+              <th className="tilde-task-labels-cell tilde-task-labels-num" scope="col">
                 {messages.settings_inbound_api_column_expires()}
               </th>
               <th
-                className="comma-task-labels-cell comma-task-labels-actions"
+                className="tilde-task-labels-cell tilde-task-labels-actions"
                 scope="col"
               >
                 <span className="app-sr-only">
@@ -350,12 +350,12 @@ export function RouterApiKeysPage({
             {error ? (
               <tr>
                 <td
-                  className="comma-task-labels-cell comma-task-labels-state"
+                  className="tilde-task-labels-cell tilde-task-labels-state"
                   colSpan={7}
                 >
                   <div
                     aria-live="polite"
-                    className="comma-task-labels-state-stack"
+                    className="tilde-task-labels-state-stack"
                     data-testid="inbound-api-error"
                   >
                     {error}
@@ -375,7 +375,7 @@ export function RouterApiKeysPage({
             {loading && !error ? (
               <tr>
                 <td
-                  className="comma-task-labels-cell comma-task-labels-state"
+                  className="tilde-task-labels-cell tilde-task-labels-state"
                   colSpan={7}
                 >
                   <span data-testid="inbound-api-loading">

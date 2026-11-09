@@ -1,8 +1,8 @@
 import type { UserConfig } from "vite";
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
-import localGroupSelectors from "../../../vite/comma-tailwind.ts";
-import { commaI18nVitePlugin } from "@comma/i18n/vite";
+import localGroupSelectors from "../../../vite/tilde-tailwind.ts";
+import { tildeI18nVitePlugin } from "@tilde/i18n/vite";
 import { layoutInspectorSourcePlugin } from "../../layout-inspector/src/vite.ts";
 import { resolve } from "node:path";
 import { mergeConfig } from "vite";
@@ -53,7 +53,7 @@ const config: StorybookConfig = {
         // plugin compiles again at each Vite server start with other runtime
         // options, so it rewrites the generated files while the browser is
         // importing them, and a story file then fails with a SyntaxError.
-        process.env.VITEST ? [] : commaI18nVitePlugin(),
+        process.env.VITEST ? [] : tildeI18nVitePlugin(),
         tailwindcss(),
         localGroupSelectors(),
       ],
@@ -95,14 +95,14 @@ const config: StorybookConfig = {
       resolve: {
         alias: [
           {
-            find: "@comma/layout-inspector",
+            find: "@tilde/layout-inspector",
             replacement: resolve(
               import.meta.dirname,
               "../../layout-inspector/src/index.ts"
             ),
           },
           {
-            find: /^@comma\/ui(?=\/|$)/,
+            find: /^@tilde\/ui(?=\/|$)/,
             replacement: resolve(import.meta.dirname, "../src"),
           },
         ],

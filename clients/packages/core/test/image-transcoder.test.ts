@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chatAttachmentUploadMaxBytes } from "@comma/chat-contract";
+import { chatAttachmentUploadMaxBytes } from "@tilde/chat-contract";
 import { createDarwinImageTranscoder } from "../src/hosts/image-transcoder.ts";
 
 const darwin = process.platform === "darwin";
@@ -16,13 +16,13 @@ afterEach(async () => {
 
 /** Each test owns its scratch root, so one test's leftovers never fail another. */
 async function tempRoot() {
-  const root = await mkdtemp(join(tmpdir(), "comma-image-transcoder-test-"));
+  const root = await mkdtemp(join(tmpdir(), "tilde-image-transcoder-test-"));
   roots.push(root);
   return root;
 }
 
 async function scratchDirectories(root: string) {
-  return (await readdir(root)).filter((name) => name.startsWith("comma-image-"));
+  return (await readdir(root)).filter((name) => name.startsWith("tilde-image-"));
 }
 
 /**

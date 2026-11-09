@@ -8,7 +8,7 @@ let package = Package(
         .macOS(.v14),
     ],
     products: [
-        .executable(name: "CommaComputerUseDaemon", targets: ["CommaComputerUseDaemon"]),
+        .executable(name: "TildeComputerUseDaemon", targets: ["TildeComputerUseDaemon"]),
     ],
     dependencies: [
         .package(
@@ -76,7 +76,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "CommaComputerUseDaemon",
+            name: "TildeComputerUseDaemon",
             dependencies: [
                 "CUShared",
                 "CUBackground",
@@ -100,7 +100,7 @@ let package = Package(
         .testTarget(
             name: "CUTests",
             dependencies: [
-                "CUShared", "CUBackground", "CUForeground", "CommaComputerUseDaemon",
+                "CUShared", "CUBackground", "CUForeground", "TildeComputerUseDaemon",
                 .product(name: "PermissionFlow", package: "PermissionFlow"),
             ]
         ),

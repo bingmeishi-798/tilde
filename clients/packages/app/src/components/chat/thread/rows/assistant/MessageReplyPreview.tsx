@@ -1,7 +1,7 @@
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
 import { memo, useContext, useState } from "react";
-import type { ChatMessage } from "@comma/core/chat";
+import type { ChatMessage } from "@tilde/core/chat";
 import { replyExcerpt } from "../../replies/replyExcerpt";
 import {
   ThreadDefaultActorRoleContext,
@@ -23,7 +23,7 @@ export const MessageReplyPreview = memo(function MessageReplyPreview({
 }) {
   const context = useContext(ThreadReplyActionsContext);
   const defaultRole = useContext(ThreadDefaultActorRoleContext);
-  const messagesApi = useCommaMessages();
+  const messagesApi = useTildeMessages();
   const [loading, setLoading] = useState(false);
   const text = target
     ? replyExcerpt(target, messagesApi)
@@ -32,7 +32,7 @@ export const MessageReplyPreview = memo(function MessageReplyPreview({
       : messagesApi.chat_reply_unavailable();
   return (
     <button
-      className="comma-chat-reply-preview"
+      className="tilde-chat-reply-preview"
       type="button"
       data-reply-preview-target={targetId}
       data-preview-avatar-hidden={defaultRole === "router" || undefined}
@@ -78,7 +78,7 @@ export const MessageReplyPreview = memo(function MessageReplyPreview({
           preview
         />
       ) : null}
-      <span className="comma-chat-reply-preview-bubble">{text}</span>
+      <span className="tilde-chat-reply-preview-bubble">{text}</span>
     </button>
   );
 });

@@ -109,9 +109,9 @@ defmodule SalixAgent.MemoryToolsTest do
     setup %{agent: a} do
       state =
         state_with(a, [
-          {"/memory/episodes/2025-01-01.md", "Saw comma note\nnothing here"},
-          {"/memory/index.md", "# Index\nComma notes live here\ntail"},
-          {"/memory/raw.txt", "comma but not markdown"}
+          {"/memory/episodes/2025-01-01.md", "Saw tilde note\nnothing here"},
+          {"/memory/index.md", "# Index\nTilde notes live here\ntail"},
+          {"/memory/raw.txt", "tilde but not markdown"}
         ])
 
       {:ok, state: state}
@@ -119,7 +119,7 @@ defmodule SalixAgent.MemoryToolsTest do
 
     test "case-insensitive matches over /memory markdown only, path-ascending, with context snippets",
          %{agent: a, state: state} do
-      {out, _} = run_json("memory.search", %{"query" => "COMMA"}, ctx(a, state))
+      {out, _} = run_json("memory.search", %{"query" => "TILDE"}, ctx(a, state))
 
       assert out["truncated"] == false
       assert [m1, m2] = out["matches"]
@@ -128,13 +128,13 @@ defmodule SalixAgent.MemoryToolsTest do
       assert m1["path"] == "/memory/episodes/2025-01-01.md"
       assert m1["line_start"] == 1
       assert m1["line_end"] == 2
-      assert m1["snippet"] == "     1→Saw comma note\n     2→nothing here\n"
+      assert m1["snippet"] == "     1→Saw tilde note\n     2→nothing here\n"
 
       # match on line 2 → snippet spans previous line .. next line
       assert m2["path"] == "/memory/index.md"
       assert m2["line_start"] == 1
       assert m2["line_end"] == 3
-      assert m2["snippet"] == "     1→# Index\n     2→Comma notes live here\n     3→tail\n"
+      assert m2["snippet"] == "     1→# Index\n     2→Tilde notes live here\n     3→tail\n"
 
       # the .txt file never matches
       refute Enum.any?(out["matches"], &(&1["path"] == "/memory/raw.txt"))

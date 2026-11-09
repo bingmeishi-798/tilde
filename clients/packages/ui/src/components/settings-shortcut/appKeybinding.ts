@@ -35,7 +35,7 @@ export type AppKeyCode =
   | "Digit7"
   | "Digit8"
   | "Digit9"
-  | "Comma"
+  | "Tilde"
   | "BracketLeft"
   | "BracketRight";
 
@@ -69,7 +69,7 @@ const digitCodes = Array.from(
   (_, index) => `Digit${index}` as AppKeyCode
 );
 const specialCodes = [
-  "Comma",
+  "Tilde",
   "BracketLeft",
   "BracketRight",
 ] as const satisfies readonly AppKeyCode[];
@@ -194,7 +194,7 @@ export const detectAppKeybindingPlatform = (): AppKeybindingPlatform => {
 };
 
 export const appKeyCodeLabel = (code: AppKeyCode): string => {
-  if (code === "Comma") return ",";
+  if (code === "Tilde") return ",";
   if (code === "BracketLeft") return "[";
   if (code === "BracketRight") return "]";
   if (code.startsWith("Digit")) return code.slice(5);

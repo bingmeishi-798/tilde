@@ -43,22 +43,22 @@ test(
     });
     try {
       useApi(apiStub.server);
-      await signIn({ email: "browser-overlay@comma.local", userId: apiStub.userId });
+      await signIn({ email: "browser-overlay@tilde.local", userId: apiStub.userId });
       await appWindow.evaluate(() => {
         const testWindow = window as typeof window & {
           e2eBrowserVisibility?: boolean | undefined;
         };
-        window.commaNative!.browserSidebar.onChanged((state) => {
+        window.tildeNative!.browserSidebar.onChanged((state) => {
           testWindow.e2eBrowserVisibility = state.visible;
         });
       });
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer.getByRole("textbox", { name: "AI prompt" }).fill("Open browser");
       await composer.getByRole("button", { name: "Send" }).click();
       await content.getByRole("link", { name: "Open browser" }).click();
-      const viewport = content.locator(".comma-chat-sidebar-browser-viewport");
-      const browserSnapshot = viewport.locator(".comma-chat-sidebar-browser-snapshot");
+      const viewport = content.locator(".tilde-chat-sidebar-browser-viewport");
+      const browserSnapshot = viewport.locator(".tilde-chat-sidebar-browser-snapshot");
       const lastNativeVisibility = () =>
         appWindow.evaluate(
           () =>
@@ -88,7 +88,7 @@ test(
             e2eReleaseSnapshotDecode?: () => void;
           };
           HTMLImageElement.prototype.decode = async function () {
-            if (!this.classList.contains("comma-chat-sidebar-browser-snapshot")) {
+            if (!this.classList.contains("tilde-chat-sidebar-browser-snapshot")) {
               return originalDecode.call(this);
             }
             HTMLImageElement.prototype.decode = originalDecode;
@@ -99,7 +99,7 @@ test(
           };
         });
         await appWindow.keyboard.press("ControlOrMeta+k");
-        const palette = appWindow.getByRole("dialog", { name: "Search Comma" });
+        const palette = appWindow.getByRole("dialog", { name: "Search Tilde" });
         await expect(palette).toBeVisible();
         await expect(browserSnapshot).toBeVisible();
         await appWindow.waitForTimeout(100);
@@ -165,7 +165,7 @@ test(
         `[New page](${browserStub.baseUrl}/new)`,
       ].join("\n\n"),
     });
-    const userDataDir = await mkdtemp(join(tmpdir(), "comma-browser-sidebar-e2e-"));
+    const userDataDir = await mkdtemp(join(tmpdir(), "tilde-browser-sidebar-e2e-"));
     recordElectronOnboardingCompleted(userDataDir, [apiStub.userId]);
     const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...hostEnv } = process.env;
     const app = await electron.launch({
@@ -173,9 +173,9 @@ test(
       cwd: electronAppDir,
       env: {
         ...hostEnv,
-        COMMA_API_BASE_URL: apiStub.baseUrl,
-        COMMA_ELECTRON_STARTUP_SESSION_EMAIL: "browser-sidebar@comma.local",
-        COMMA_ELECTRON_STARTUP_SESSION_TOKEN: "browser-sidebar-session-token",
+        TILDE_API_BASE_URL: apiStub.baseUrl,
+        TILDE_ELECTRON_STARTUP_SESSION_EMAIL: "browser-sidebar@tilde.local",
+        TILDE_ELECTRON_STARTUP_SESSION_TOKEN: "browser-sidebar-session-token",
         NODE_ENV: "test",
       },
     });
@@ -185,7 +185,7 @@ test(
       const appWindow = await findElectronWindowByNativeRole(app, "main-window");
       await appWindow.waitForLoadState("domcontentloaded");
       await appWindow.evaluate(() => {
-        const bridge = window.commaNative;
+        const bridge = window.tildeNative;
         if (!bridge) throw new Error("Native bridge is unavailable");
         const testWindow = window as typeof window & {
           e2eBrowserSidebarOpenCalls?: Array<{
@@ -219,7 +219,7 @@ test(
         bridge.browserSidebar.onChanged((state) => {
           testWindow.e2eBrowserSidebarStates?.push(state);
         });
-        window.commaNative = {
+        window.tildeNative = {
           ...bridge,
           browserSidebar: {
             ...bridge.browserSidebar,
@@ -260,7 +260,7 @@ test(
         };
       });
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer
         .getByRole("textbox", { name: "AI prompt" })
         .fill("Open the browser sidebar");
@@ -268,7 +268,7 @@ test(
       await content.getByRole("link", { name: "Open browser" }).click();
 
       const sidebar = content.getByTestId("chat-sidebar");
-      const viewport = sidebar.locator(".comma-chat-sidebar-browser-viewport");
+      const viewport = sidebar.locator(".tilde-chat-sidebar-browser-viewport");
       await expect(sidebar).toHaveAttribute("data-open", "true");
       await expect(sidebar.getByRole("textbox", { name: "Address" })).toHaveValue(
         `${browserStub.baseUrl}/a1`
@@ -324,7 +324,7 @@ test(
       const readNativeBrowserState = (sessionId: string) =>
         appWindow.evaluate(
           async ({ activeSessionId, bounds: nextBounds }) => {
-            const bridge = window.commaNative;
+            const bridge = window.tildeNative;
             if (!bridge) throw new Error("Native bridge is unavailable");
             const state = await bridge.browserSidebar.update({
               bounds: nextBounds,
@@ -356,7 +356,7 @@ test(
         .poll(() =>
           appWindow.evaluate(
             async ({ sessionId }) => {
-              const bridge = window.commaNative;
+              const bridge = window.tildeNative;
               if (!bridge) throw new Error("Native bridge is unavailable");
               return (
                 await bridge.browserSidebar.update({
@@ -404,7 +404,7 @@ test(
                 .find((contents) => contents.getURL() === pageUrl);
               if (!page) return false;
               return page.executeJavaScript(
-                `Boolean(document.querySelector('#comma-browser-sidebar-element-inspector'))`
+                `Boolean(document.querySelector('#tilde-browser-sidebar-element-inspector'))`
               );
             },
             { pageUrl: `${browserStub.baseUrl}/a1` }
@@ -427,7 +427,7 @@ test(
             const dispatch = window.dispatchEvent;
             window.dispatchEvent = function(event) {
               const result = dispatch.call(this, event);
-              if (event.type === 'comma-browser-inspection-composer-activate') {
+              if (event.type === 'tilde-browser-inspection-composer-activate') {
                 window.dispatchEvent = dispatch;
                 resolve(document.activeElement?.getAttribute('role') === 'textbox');
               }
@@ -500,7 +500,7 @@ test(
                 .find((contents) => contents.getURL() === pageUrl);
               if (!page) return false;
               return page.executeJavaScript(
-                `document.querySelector('#comma-browser-sidebar-element-inspector')?.style.display === 'block'`
+                `document.querySelector('#tilde-browser-sidebar-element-inspector')?.style.display === 'block'`
               );
             },
             { pageUrl: `${browserStub.baseUrl}/a1` }
@@ -541,7 +541,7 @@ test(
                 .find((contents) => contents.getURL() === pageUrl);
               if (!page) return false;
               return page.executeJavaScript(
-                `document.querySelector('#comma-browser-sidebar-element-inspector')?.style.display === 'block'`
+                `document.querySelector('#tilde-browser-sidebar-element-inspector')?.style.display === 'block'`
               );
             },
             { pageUrl: `${browserStub.baseUrl}/a1` }
@@ -605,7 +605,7 @@ test(
       `);
           inspectionComposer.insertText("Explain this selected\nelement");
           const multiline = await inspectionComposer.executeJavaScript(`
-        document.querySelector('.comma-chat-composer-shell')
+        document.querySelector('.tilde-chat-composer-shell')
           ?.getAttribute('data-compact-multiline')
       `);
           if (multiline !== "true") {
@@ -724,7 +724,7 @@ test(
       // the sidebar hides the live view behind a frame-accurate snapshot, and
       // hands the view back the moment the menu closes.
       const recentTasksMenu = appWindow.getByRole("menu", { name: "Recent tasks" });
-      const browserSnapshot = viewport.locator(".comma-chat-sidebar-browser-snapshot");
+      const browserSnapshot = viewport.locator(".tilde-chat-sidebar-browser-snapshot");
       const lastNativeVisibility = () =>
         appWindow.evaluate(
           ({ sessionId }) => {
@@ -754,14 +754,14 @@ test(
       // it stays clickable beside the open sidebar and the panel's top drag
       // region no longer keeps a strip clear for it.
       const sidebarToggle = appWindow
-        .getByTestId("comma-window-bar")
+        .getByTestId("tilde-window-bar")
         .getByRole("button", { name: "New tab" });
       await expect
         .poll(() =>
           sidebarToggle.evaluate((button) => {
             const rect = button.getBoundingClientRect();
-            const contentElement = document.querySelector(".comma-content");
-            const sidebarHeader = document.querySelector(".comma-chat-sidebar-header");
+            const contentElement = document.querySelector(".tilde-content");
+            const sidebarHeader = document.querySelector(".tilde-chat-sidebar-header");
             return {
               buttonRegion:
                 getComputedStyle(button).getPropertyValue("-webkit-app-region"),
@@ -775,8 +775,8 @@ test(
                 )
                 ?.closest("button")
                 ?.getAttribute("aria-label"),
-              inContent: button.closest(".comma-content") !== null,
-              inWindowBar: button.closest('[data-testid="comma-window-bar"]') !== null,
+              inContent: button.closest(".tilde-content") !== null,
+              inWindowBar: button.closest('[data-testid="tilde-window-bar"]') !== null,
               sidebarHeaderRegion: sidebarHeader
                 ? getComputedStyle(sidebarHeader).getPropertyValue("-webkit-app-region")
                 : undefined,
@@ -864,7 +864,7 @@ test(
         });
       });
       await appWindow.evaluate(async (sessionId) => {
-        const bridge = window.commaNative;
+        const bridge = window.tildeNative;
         if (!bridge) throw new Error("Native bridge is unavailable");
         await bridge.browserSidebar.close({ sessionId });
       }, productSessionId);
@@ -1097,7 +1097,7 @@ test(
         .click();
       await sidebar.getByRole("button", { name: "Open task", exact: true }).click();
       await content
-        .getByTestId("comma-route-outlet")
+        .getByTestId("tilde-route-outlet")
         .getByRole("link", { name: "Old page" })
         .click();
       await expect(appWindow).toHaveURL(
@@ -1157,7 +1157,7 @@ test(
       const taskOpenCountBeforeHiddenRecovery =
         await rendererOpenCallCount(taskOldPageSessionId);
       await appWindow.evaluate(async (sessionId) => {
-        const bridge = window.commaNative;
+        const bridge = window.tildeNative;
         if (!bridge) throw new Error("Native bridge is unavailable");
         await bridge.browserSidebar.close({ sessionId });
       }, taskOldPageSessionId);
@@ -1197,7 +1197,7 @@ test(
       );
       await sidebar.getByRole("button", { name: "Open task", exact: true }).click();
       await content
-        .getByTestId("comma-route-outlet")
+        .getByTestId("tilde-route-outlet")
         .getByRole("link", { name: "New page" })
         .click();
       await expect(appWindow).toHaveURL(
@@ -1240,7 +1240,7 @@ test(
       const taskOpenCountBeforeDelayedRemount =
         await rendererOpenCallCount(taskNewPageSessionId);
       await appWindow.evaluate(async (sessionId) => {
-        const bridge = window.commaNative;
+        const bridge = window.tildeNative;
         if (!bridge) throw new Error("Native bridge is unavailable");
         const testWindow = window as typeof window & {
           e2eBrowserSidebarDelayNextOpenSessionId?: string | undefined;
@@ -1377,7 +1377,7 @@ test(
       const bounds = { height: 500, width: 400, x: 800, y: 40 };
       const isolated = await appWindow.evaluate(
         async ({ baseUrl, bounds: nextBounds }) => {
-          const bridge = window.commaNative;
+          const bridge = window.tildeNative;
           if (!bridge) throw new Error("Native bridge is unavailable");
           const waitForReady = async (
             sessionId: string,
@@ -1471,7 +1471,7 @@ test(
           bounds: nextBounds,
           productSessionId: activeProductSession,
         }) => {
-          const bridge = window.commaNative;
+          const bridge = window.tildeNative;
           if (!bridge) throw new Error("Native bridge is unavailable");
           await Promise.all([
             bridge.browserSidebar.close({ sessionId: activeProductSession }),
@@ -1542,12 +1542,12 @@ test(
 
     try {
       useApi(apiStub.server);
-      await signIn({ email: "browser-popup@comma.local", userId: apiStub.userId });
+      await signIn({ email: "browser-popup@tilde.local", userId: apiStub.userId });
       const appWindow = mainWindow;
       await appWindow.waitForLoadState("domcontentloaded");
       await appWindow.evaluate(
         async ({ baseUrl }) => {
-          const bridge = window.commaNative;
+          const bridge = window.tildeNative;
           if (!bridge) throw new Error("Native bridge is unavailable");
           await bridge.browserSidebar.open({
             bounds: { height: 500, width: 400, x: 800, y: 40 },
@@ -1683,7 +1683,7 @@ test(
       // The redirect the provider lands on must reach the opener, and must carry
       // the cookies the opener already holds — that is the whole sign-in.
       expect(handshake.hasOpener).toBe(true);
-      expect(handshake.cookie).toContain("comma_e2e_sso=granted");
+      expect(handshake.cookie).toContain("tilde_e2e_sso=granted");
       // Providers answer `Electron/<version>` with a restricted sign-in flow.
       expect(handshake.userAgent).not.toContain("Electron/");
       expect(handshake.userAgent).toContain("Chrome/");
@@ -1726,11 +1726,11 @@ test(
 
     try {
       useApi(apiStub.server);
-      await signIn({ email: "browser-passkey@comma.local", userId: apiStub.userId });
+      await signIn({ email: "browser-passkey@tilde.local", userId: apiStub.userId });
       const appWindow = mainWindow;
       await appWindow.waitForLoadState("domcontentloaded");
       await appWindow.evaluate(async (url) => {
-        const bridge = window.commaNative;
+        const bridge = window.tildeNative;
         if (!bridge) throw new Error("Native bridge is unavailable");
         await bridge.browserSidebar.open({
           bounds: { height: 500, width: 400, x: 800, y: 40 },
@@ -1767,7 +1767,7 @@ const importTest = test.extend<{ applicationSupport: string }>({
   // Playwright requires fixture dependencies to use object destructuring.
   // eslint-disable-next-line no-empty-pattern
   applicationSupport: async ({}, use) => {
-    const directory = await mkdtemp(join(tmpdir(), "comma-browser-import-data-"));
+    const directory = await mkdtemp(join(tmpdir(), "tilde-browser-import-data-"));
     try {
       await use(directory);
     } finally {
@@ -1776,8 +1776,8 @@ const importTest = test.extend<{ applicationSupport: string }>({
   },
   sharedElectronEnv: async ({ applicationSupport }, use) => {
     await use({
-      COMMA_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY: applicationSupport,
-      COMMA_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD:
+      TILDE_ELECTRON_E2E_BROWSER_IMPORT_DIRECTORY: applicationSupport,
+      TILDE_ELECTRON_E2E_BROWSER_IMPORT_KEYCHAIN_PASSWORD:
         browserImportKeychainPassword,
     });
   },
@@ -1838,7 +1838,7 @@ importTest(
           sidebarCookies: await app.evaluate(async ({ session }) =>
             (
               await session
-                .fromPartition("persist:comma-browser-sidebar")
+                .fromPartition("persist:tilde-browser-sidebar")
                 .cookies.get({ domain: "127.0.0.1" })
             ).map(({ name, value }) => `${name}=${value}`)
           ),
@@ -1848,12 +1848,12 @@ importTest(
     try {
       sharedElectron.useApi(apiStub.server);
       await sharedElectron.signIn({
-        email: "browser-import@comma.local",
+        email: "browser-import@tilde.local",
         userId: apiStub.userId,
       });
       const appWindow = sharedElectron.mainWindow;
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer.getByRole("textbox", { name: "AI prompt" }).fill("Open browser");
       await composer.getByRole("button", { name: "Send" }).click();
       await content.getByRole("link", { name: "Open browser" }).click();
@@ -1885,7 +1885,7 @@ importTest(
         await app.evaluate(async ({ session }) =>
           (
             await session
-              .fromPartition("persist:comma-browser-sidebar")
+              .fromPartition("persist:tilde-browser-sidebar")
               .cookies.get({ domain: "localhost" })
           ).map(({ name, value }) => `${name}=${value}`)
         )
@@ -1982,7 +1982,7 @@ const phoneTest = test.extend<{ phone: CablePhone }>({
     }
   },
   sharedElectronEnv: async ({ phone }, use) => {
-    await use({ COMMA_ELECTRON_E2E_CABLE_PHONE_ORIGIN: phone.tunnelOrigin });
+    await use({ TILDE_ELECTRON_E2E_CABLE_PHONE_ORIGIN: phone.tunnelOrigin });
   },
 });
 
@@ -2022,12 +2022,12 @@ phoneTest(
     try {
       sharedElectron.useApi(apiStub.server);
       await sharedElectron.signIn({
-        email: "browser-phone-passkey@comma.local",
+        email: "browser-phone-passkey@tilde.local",
         userId: apiStub.userId,
       });
       const appWindow = sharedElectron.mainWindow;
       const content = appWindow.getByRole("region", { name: "Content" });
-      const composer = content.locator(".comma-chat-composer");
+      const composer = content.locator(".tilde-chat-composer");
       await composer.getByRole("textbox", { name: "AI prompt" }).fill("Open browser");
       await composer.getByRole("button", { name: "Send" }).click();
       await content.getByRole("link", { name: "Open browser" }).click();
@@ -2205,7 +2205,7 @@ async function startBrowserStub() {
           style="position:fixed;left:0;top:0;width:320px;height:160px"
         >Continue with Google</button>
         <script>
-          document.cookie = "comma_e2e_sso=granted; path=/";
+          document.cookie = "tilde_e2e_sso=granted; path=/";
           window.signInProbe = {};
           // A page that opens a window before anyone touches it is popup spam.
           window.signInProbe.unprompted =

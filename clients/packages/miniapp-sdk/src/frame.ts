@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import type {
-  Comma,
+  Tilde,
   MiniAppErrorCode,
   MiniAppFetchInit,
   MiniAppInit,
@@ -10,7 +10,7 @@ import type {
   MiniAppThemeChange,
 } from "./sdk";
 
-export interface FrameCommaOptions {
+export interface FrameTildeOptions {
   init: MiniAppInit;
   /** Sends one call to the host. Rejects with `{code, message}` when the host refuses it. */
   call(op: string, args: unknown): Promise<unknown>;
@@ -20,32 +20,32 @@ export interface FrameCommaOptions {
   capabilityOps: Record<string, readonly string[]>;
 }
 
-export interface FrameComma {
-  comma: Comma;
+export interface FrameTilde {
+  tilde: Tilde;
   setTheme(change: MiniAppThemeChange): void;
 }
 
 /**
- * The in-frame `window.comma`: the SDK over the runtime's port.
+ * The in-frame `window.tilde`: the SDK over the runtime's port.
  *
- * The Comma app runtime (@comma/chat-contract/mini-app-runtime) embeds this
+ * The Tilde app runtime (@tilde/chat-contract/mini-app-runtime) embeds this
  * function's source text in its document, so it must stay self-contained:
  * no imports at runtime, no references to anything outside its body.
  */
-export function createFrameComma(options: FrameCommaOptions): FrameComma {
+export function createFrameTilde(options: FrameTildeOptions): FrameTilde {
   // `code` is typed by the interface, not a class field: the class must stay
   // plain JavaScript for every transform it passes through (Playwright's
   // Babel rejects `declare` fields), and this function is sent as its source.
   // The constructor defines `code`, so the merge describes the object it makes.
   /* oxlint-disable typescript/no-unsafe-declaration-merging */
-  interface CommaError {
+  interface TildeError {
     readonly code: MiniAppErrorCode;
   }
-  class CommaError extends Error {
+  class TildeError extends Error {
     /* oxlint-enable typescript/no-unsafe-declaration-merging */
     constructor(code: MiniAppErrorCode, message: string) {
       super(message);
-      this.name = "CommaError";
+      this.name = "TildeError";
       Object.defineProperty(this, "code", { value: code, enumerable: true });
     }
   }
@@ -84,17 +84,17 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
 
   const invoke = async (op: string, args: unknown): Promise<unknown> => {
     if (!supports(op))
-      throw new CommaError("unsupported", `This app cannot use ${op} here.`);
+      throw new TildeError("unsupported", `This app cannot use ${op} here.`);
     try {
       return await options.call(op, args);
     } catch (error) {
-      if (error instanceof CommaError) throw error;
+      if (error instanceof TildeError) throw error;
       const raw = (error ?? {}) as { code?: unknown; message?: unknown };
       const code =
         typeof raw.code === "string" && errorCodes.has(raw.code)
           ? (raw.code as MiniAppErrorCode)
           : "failed";
-      throw new CommaError(
+      throw new TildeError(
         code,
         typeof raw.message === "string" ? raw.message : `${op} failed`
       );
@@ -103,7 +103,7 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
 
   const requireText = (name: string, value: unknown) => {
     if (typeof value !== "string")
-      throw new CommaError("invalid", `${name} must be a string.`);
+      throw new TildeError("invalid", `${name} must be a string.`);
     return value;
   };
 
@@ -148,7 +148,7 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
       headers["content-type"] ??= "application/x-www-form-urlencoded;charset=UTF-8";
       return body.toString();
     }
-    throw new CommaError(
+    throw new TildeError(
       "invalid",
       "Use a string, ArrayBuffer, Blob or URLSearchParams body."
     );
@@ -162,7 +162,7 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
       .replace(/[?#].*$/, "")
       .replace(/^(?:\.\/|\/)+/, "");
 
-  const comma: Comma = {
+  const tilde: Tilde = {
     app: Object.freeze({ ...init.app }),
     get theme() {
       return theme;
@@ -270,7 +270,7 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
     storage: { device: store("device"), user: store("user"), app: store("app") },
     asset: (path) => {
       const url = options.assetUrl(normalizeAsset(path));
-      if (!url) throw new CommaError("not_found", `The bundle has no file ${path}.`);
+      if (!url) throw new TildeError("not_found", `The bundle has no file ${path}.`);
       return url;
     },
     onTheme: (listener) => {
@@ -280,20 +280,20 @@ export function createFrameComma(options: FrameCommaOptions): FrameComma {
       };
     },
   };
-  Object.freeze(comma.ai);
-  Object.freeze(comma.chat);
-  Object.freeze(comma.tasks);
-  Object.freeze(comma.files);
-  Object.freeze(comma.drive);
-  Object.freeze(comma.calendar);
-  Object.freeze(comma.clipboard);
-  Object.freeze(comma.backend);
-  for (const scope of Object.values(comma.storage)) Object.freeze(scope);
-  Object.freeze(comma.storage);
-  Object.freeze(comma);
+  Object.freeze(tilde.ai);
+  Object.freeze(tilde.chat);
+  Object.freeze(tilde.tasks);
+  Object.freeze(tilde.files);
+  Object.freeze(tilde.drive);
+  Object.freeze(tilde.calendar);
+  Object.freeze(tilde.clipboard);
+  Object.freeze(tilde.backend);
+  for (const scope of Object.values(tilde.storage)) Object.freeze(scope);
+  Object.freeze(tilde.storage);
+  Object.freeze(tilde);
 
   return {
-    comma,
+    tilde,
     setTheme(change) {
       theme = change.theme === "dark" ? "dark" : "light";
       for (const listener of themeListeners) {

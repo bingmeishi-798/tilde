@@ -1,8 +1,8 @@
-import "@comma/ui/styles.css";
-import "@comma/app/styles.css";
+import "@tilde/ui/styles.css";
+import "@tilde/app/styles.css";
 
-import { initializeCommaI18n } from "@comma/i18n";
-import { render } from "@comma/test-utils/render";
+import { initializeTildeI18n } from "@tilde/i18n";
+import { render } from "@tilde/test-utils/render";
 import { afterEach, expect, it, vi } from "vitest";
 import { ChatTaskPanel } from "../ChatTaskPanel";
 import type { ChatCreatedTask } from "../useChatCreatedTasks";
@@ -25,7 +25,7 @@ const task = (index: number): ChatCreatedTask => ({
 });
 
 it("first paints its rows at the row height the font size sets, not the default's", async () => {
-  initializeCommaI18n(["en"]);
+  initializeTildeI18n(["en"]);
   // A larger font-size preference: a taller line, so rows taller than the default's.
   document.documentElement.style.setProperty("--text-sm--line-height", "32px");
   const view = render(
@@ -37,9 +37,9 @@ it("first paints its rows at the row height the font size sets, not the default'
       onReveal={vi.fn()}
     />
   );
-  const probe = view.container.querySelector(".comma-chat-task-panel-probe")!;
+  const probe = view.container.querySelector(".tilde-chat-task-panel-probe")!;
   const rows = view.container.querySelector<HTMLElement>(
-    ".comma-chat-task-panel-rows"
+    ".tilde-chat-task-panel-rows"
   )!;
 
   // Observers report in the order they were made: this one reports after the

@@ -28,7 +28,7 @@ function withoutComments(id: string, code: string) {
 /** Serves dependencies and generated message catalogs without source maps. */
 export function noDependencySourceMapsPlugin(): Plugin {
   return {
-    name: "comma:no-dependency-source-maps",
+    name: "tilde:no-dependency-source-maps",
     apply: "serve",
     enforce: "post",
     transform(code, id) {

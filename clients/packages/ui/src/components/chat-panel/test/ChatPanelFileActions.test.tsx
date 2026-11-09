@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { act, render, screen, waitFor } from "@comma/test-utils/render";
+import { act, render, screen, waitFor } from "@tilde/test-utils/render";
 import { describe, expect, it, vi } from "vitest";
 import { ChatPanelFile, type ChatPanelFileOpenInAction } from "../ChatPanelMedia";
 import { ChatPanelFileOpenInMenu } from "../ChatPanelFileOpenInMenu";

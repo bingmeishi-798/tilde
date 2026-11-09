@@ -1,7 +1,7 @@
 import { release } from "node:os";
 import type { BaseWindow, BrowserWindowConstructorOptions } from "electron";
-import type { CommaWindowMaterial } from "@comma/native-bridge";
-import { baseLocale, messages, type CommaLocale } from "@comma/i18n";
+import type { TildeWindowMaterial } from "@tilde/native-bridge";
+import { baseLocale, messages, type TildeLocale } from "@tilde/i18n";
 import {
   opaqueWindowBackgroundColor,
   windowMaterialBackgroundColor,
@@ -27,7 +27,7 @@ const windowsBackdropMaterialBuild = 22621;
 export function mainWindowMaterial(
   platform: NodeJS.Platform = process.platform,
   osRelease: string = release()
-): CommaWindowMaterial | null {
+): TildeWindowMaterial | null {
   if (platform === "darwin") return "vibrancy";
   if (platform === "win32") {
     const build = Number(osRelease.split(".")[2]);
@@ -76,7 +76,7 @@ export function createMainWindowOptions({
     title: productName,
     // Over a material the window ground is the system's frosted backdrop: the
     // renderer tints it with a translucent bg-window and keeps its white panels
-    // opaque (styles.css, [data-comma-window-material]).
+    // opaque (styles.css, [data-tilde-window-material]).
     backgroundColor:
       material === null
         ? opaqueWindowBackgroundColor(darkMode)
@@ -163,7 +163,7 @@ export function createRuntimeWorkbenchWindowOptions({
 /**
  * The first-launch onboarding: a transparent sheet over the display that holds
  * the main window, below its menu bar and over its Dock. It is created at the
- * normal window level; its presenter raises it above the Dock only while Comma
+ * normal window level; its presenter raises it above the Dock only while Tilde
  * is the active app, so the browser or System Settings come in front of it when
  * the onboarding opens them. It cannot be moved, resized, minimized, or taken
  * full screen; ⌘W closes it.
@@ -177,13 +177,13 @@ export function createOnboardingWindowOptions({
   windowRole,
 }: {
   bounds: { height: number; width: number; x: number; y: number };
-  locale?: CommaLocale;
+  locale?: TildeLocale;
   preloadPath: string;
   productName: string;
 } & RendererWindowIdentityOptions): BrowserWindowConstructorOptions {
   return {
     ...bounds,
-    // A click that brings Comma back from the browser or System Settings also
+    // A click that brings Tilde back from the browser or System Settings also
     // presses the control under it.
     acceptFirstMouse: true,
     backgroundColor: "#00000000",
@@ -194,7 +194,7 @@ export function createOnboardingWindowOptions({
     fullscreenable: false,
     hasShadow: false,
     // Left visible in Mission Control (no `hiddenInMissionControl`): hidden,
-    // AppKit treats the sheet as transient, with no window of Comma's on its
+    // AppKit treats the sheet as transient, with no window of Tilde's on its
     // desktop. Coming back to that desktop from a browser on another one
     // would then activate some other app, whose windows cover the onboarding.
     maximizable: false,
@@ -203,7 +203,7 @@ export function createOnboardingWindowOptions({
     resizable: false,
     roundedCorners: false,
     show: false,
-    // Windows has no Dock to bring Comma back: while the onboarding holds the
+    // Windows has no Dock to bring Tilde back: while the onboarding holds the
     // main window, its taskbar button is the onboarding's.
     skipTaskbar: process.platform === "darwin",
     title: messages.electron_onboarding_window_title({ productName }, { locale }),

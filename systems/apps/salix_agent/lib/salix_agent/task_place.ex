@@ -2,7 +2,7 @@ defmodule SalixAgent.TaskPlace do
   @moduledoc """
   A Group's default place to run Tasks: where a Task a Router creates runs
   when it names no place (`runs_on`). It is a value on the Group record
-  (`default_task_place`), which the Group's product sets (Comma Settings >
+  (`default_task_place`), which the Group's product sets (Tilde Settings >
   Models, the BridgeForTeams swarm settings).
 
     * `%{"kind" => "salix"}`: inside Salix. A Group that has set none runs its

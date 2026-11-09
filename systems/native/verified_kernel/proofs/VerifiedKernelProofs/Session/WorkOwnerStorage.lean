@@ -52,7 +52,7 @@ theorem persistable_owner {s t : Term} {j r : List Term}
   exact get_put_other _ _ (by decide)
 
 theorem load_trace_owner {resident : Option Term} {s t : Term} {bytes : ByteArray}
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, s]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, s]))
     (ready : QueueReady s) (owned : s.get (a "agent_id") ≠ nil)
     (trace : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))
@@ -69,7 +69,7 @@ theorem persist_load_owner {s snapshot decodedState loaded : Term} {bytes owner 
     {resident : Option Term} {rest : List Term}
     (ready : QueueReady s) (owned : s.get (a "agent_id") = .binary owner)
     (persisted : Lifecycle.persistable s [] = .ok (snapshot, rest))
-    (decoded : ETF.decode bytes = .ok (.tuple [a "comma_internal_session", i 3, decodedState]))
+    (decoded : ETF.decode bytes = .ok (.tuple [a "tilde_internal_session", i 3, decodedState]))
     (codec : ValueSemantics.Equivalent snapshot decodedState)
     (reload : ReloadTrace
       (SessionDomain.dispatch resident (.tuple [i 1, a "session", i 1, a "load", .binary bytes]))

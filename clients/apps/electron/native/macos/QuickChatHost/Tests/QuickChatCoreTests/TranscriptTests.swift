@@ -13,11 +13,11 @@ struct SpeechTextTests {
         #expect(speech.text == "帮我整理一下今天")
     }
 
-    @Test func chineseIsSpacedAsCommaWritesIt() {
+    @Test func chineseIsSpacedAsTildeWritesIt() {
         // One space between Chinese and a Latin word or digit, none inside Chinese.
         for (heard, written) in [
             ("整理成一个任务清单 ，然后发给 worker处理。", "整理成一个任务清单，然后发给 worker 处理。"),
-            ("用Comma整理 10月的meeting notes。 Then", "用 Comma 整理 10 月的 meeting notes。Then"),
+            ("用Tilde整理 10月的meeting notes。 Then", "用 Tilde 整理 10 月的 meeting notes。Then"),
             ("Summarize the thread.查一下日程", "Summarize the thread. 查一下日程"),
         ] {
             var speech = SpeechText()

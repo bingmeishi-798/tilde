@@ -1,6 +1,6 @@
-# Comma Android
+# Tilde Android
 
-The native Android client for Comma. It is written in Kotlin with Android Views.
+The native Android client for Tilde. It is written in Kotlin with Android Views.
 This directory is a standalone Gradle project. Open `clients/apps/android` in Android Studio. It does not use the pnpm workspace.
 
 Read [AGENTS.md](AGENTS.md) before you change code. The most important rule: every scrolling surface uses the `:scroll` module.
@@ -30,15 +30,15 @@ Set the SDK location with `ANDROID_HOME` or with `sdk.dir` in `local.properties`
 
 ## Client core
 
-The app's session, main chat, tasks and account settings (profile, signed-in devices, Comma devices and their credentials, voice keys) come from the client core, the TypeScript core that the desktop and web clients use (`clients/packages/core`).
+The app's session, main chat, tasks and account settings (profile, signed-in devices, Tilde devices and their credentials, voice keys) come from the client core, the TypeScript core that the desktop and web clients use (`clients/packages/core`).
 The `:core` module runs it in Hermes on a thread of its own (`clients/packages/core/native/engine.cpp`, shared with the iOS app, through `core/src/main/cpp/jni.cpp`).
 The core asks the app for what only the app has (`CoreHost.kt`):
 
-- requests to the Comma API. The app adds the bearer. The core never sees it (`SessionCustody.kt`).
+- requests to the Tilde API. The app adds the bearer. The core never sees it (`SessionCustody.kt`).
 - the databases, as SQLite files in the app's no-backup directory.
 - the Google account chooser.
 
-The app talks to the core with named calls and topics (`CommaCore.kt`).
+The app talks to the core with named calls and topics (`TildeCore.kt`).
 Message drawing and the voice call (`VoiceSession.kt`) stay in Kotlin.
 The core downloads media files (`downloads.start`, the `download` topic). The app writes the bytes from the network to the file (`HostDownloads.kt`).
 
@@ -70,17 +70,17 @@ The `Android Checks` job in `.github/workflows/client-checks.yml` runs these che
 
 ## Variants
 
-| Flavor  | applicationId                | Backend                           |
-| ------- | ---------------------------- | --------------------------------- |
-| dev     | `surf.comma.android.dev`     | `http://10.0.2.2:8787` by default |
-| staging | `surf.comma.android.staging` | `https://salix-staging.cue.surf`  |
-| prod    | `surf.comma.android`         | `https://salix.comma.surf`        |
+| Flavor  | applicationId                 | Backend                           |
+| ------- | ----------------------------- | --------------------------------- |
+| dev     | `local.tilde.android.dev`     | `http://10.0.2.2:8787` by default |
+| staging | `local.tilde.android.staging` | `http://10.0.2.2:8081`            |
+| prod    | `local.tilde.android`         | `http://127.0.0.1:8081`           |
 
 The app reads the address from `BuildConfig.BACKEND_BASE_URL`. Only dev allows clear-text HTTP. To change the dev address, use one of these settings. The first one that is set applies:
 
-1. The Gradle property `-Pcomma.devBaseUrl=...`.
-2. The environment variable `COMMA_DEV_BASE_URL`.
-3. `comma.devBaseUrl` in `local.properties`.
+1. The Gradle property `-Ptilde.devBaseUrl=...`.
+2. The environment variable `TILDE_DEV_BASE_URL`.
+3. `tilde.devBaseUrl` in `local.properties`.
 
 Build types:
 
@@ -113,7 +113,7 @@ Production uses the manual **Android Release** workflow on `main`, with public r
 It also submits that commit's internal Play version for production review.
 Run it after that commit's mainline Client Checks run succeeds.
 Staging publishes APKs only to the private source repository and does not sync public source.
-Production publishes APKs to [public releases](https://github.com/AFK-surf/Comma/releases).
+Production publishes APKs.
 Staging tags select the original source commit and do not change Latest.
 Production tags select the matching public source snapshot.
 Published APKs and tags are never replaced. A failed draft can resume on a rerun.
@@ -132,7 +132,7 @@ Client Checks also builds a production AAB for each mainline staging release.
 To upload without Android input changes, run **Client Checks** manually with `main` selected.
 Wait for that run to succeed before you run **Android Release** on the same commit.
 Android Release signs it with the production upload key and uploads it to Play internal testing.
-It uses `surf.comma.android` and the production backend. The staging APK keeps its existing package and backend.
+It uses `local.tilde.android` and the production backend. The staging APK keeps its existing package and backend.
 The Play AAB uses `1000000 + Client Checks run_number` as its version code.
 `version.properties` still owns the version name and the production APK version code.
 Use the same Play version code for internal testing and production review. A production submission promotes the existing internal bundle.
@@ -149,8 +149,8 @@ CI publishing requires these account settings:
 
 1. Enable the Google Play Android Developer API in the selected Google Cloud project.
 2. Create a dedicated Play publisher service account.
-3. Restrict GitHub OIDC to `AFK-surf/Cue`, `refs/heads/main`, and the `android-production` Environment.
-4. Grant that account app-scoped access to `surf.comma.android` in Play Console.
+3. Restrict GitHub OIDC to your repository's `main` branch and the `android-production` Environment.
+4. Grant that account app-scoped access to `local.tilde.android` in Play Console.
 5. Grant testing release and production release permissions for that app.
 6. Set `PLAY_WORKLOAD_IDENTITY_PROVIDER` and `PLAY_SERVICE_ACCOUNT` in GitHub's `android-production` Environment.
 
@@ -159,11 +159,11 @@ Complete Play's store listing, policy declarations and production access require
 
 ## Internal builds
 
-`stagingInternal` is the build for colleagues. It connects to staging and keeps the package name `surf.comma.android.staging`. It inherits the release configuration. It is not debuggable and contains no test data, demo pages, frame telemetry or JankStats.
+`stagingInternal` is the build for colleagues. It connects to staging and keeps the package name `local.tilde.android.staging`. It inherits the release configuration. It is not debuggable and contains no test data, demo pages, frame telemetry or JankStats.
 
 ### Signing key
 
-The internal build signs with a fixed key. The key must be outside this Git repository, not only outside this directory. The default location is `~/.comma-android/internal.keystore`.
+The internal build signs with a fixed key. The key must be outside this Git repository, not only outside this directory. The default location is `~/.tilde-android/internal.keystore`.
 
 To make the key one time, run:
 
@@ -177,10 +177,10 @@ Set these four values in the environment or in `local.properties`. Environment v
 
 ```properties
 # Optional. A custom path must also be outside the Git repository.
-COMMA_INTERNAL_KEYSTORE=~/.comma-android/internal.keystore
-COMMA_INTERNAL_KEY_ALIAS=comma-internal
-COMMA_INTERNAL_STORE_PASSWORD=<from the password manager>
-COMMA_INTERNAL_KEY_PASSWORD=<the same password>
+TILDE_INTERNAL_KEYSTORE=~/.tilde-android/internal.keystore
+TILDE_INTERNAL_KEY_ALIAS=tilde-internal
+TILDE_INTERNAL_STORE_PASSWORD=<from the password manager>
+TILDE_INTERNAL_KEY_PASSWORD=<the same password>
 ```
 
 Make `local.properties` readable only by you (`chmod 600 local.properties`). Do not put passwords in command arguments, logs or version control. Without a complete signing configuration, the internal build stops with an error. It never uses the debug key. Other builds, tests and lint do not need the key.
@@ -193,15 +193,15 @@ scripts/build-internal.sh
 
 The script builds `:app:assembleStagingInternal`, verifies the signature with `apksigner` and runs the release isolation check. Then it writes these files to `dist/`:
 
-- `comma-staging-<versionName>.apk` and its `.sha256` file.
-- `comma-staging-<versionName>-mapping.txt`, the R8 mapping for crash stack traces. Keep it with the APK of the same version.
+- `tilde-staging-<versionName>.apk` and its `.sha256` file.
+- `tilde-staging-<versionName>-mapping.txt`, the R8 mapping for crash stack traces. Keep it with the APK of the same version.
 - `CHANGELOG.txt`, the subjects of the commits in this directory since the previous internal build.
 
 The internal `versionName` is the `versionName` from `version.properties`, then the short commit SHA. If this directory has uncommitted or untracked changes, the name also ends with `-dirty`. Changes in other directories do not make a build dirty.
 
 Each successful build records HEAD with the local tag `android-internal/<versionCode>`. The script does not push tags and does not move a tag. It stops if the `versionCode` already tags a different commit, or if an earlier internal tag has a higher `versionCode`.
 
-The script does not include ASR credentials by default. To include the credentials from `local.properties`, add `-Pcomma.internal.asr=true`. The APK then contains the credentials.
+The script does not include ASR credentials by default. To include the credentials from `local.properties`, add `-Ptilde.internal.asr=true`. The APK then contains the credentials.
 
 Send the APK and its SHA-256 file to colleagues. If a device has a staging build with a different signature, uninstall it before the first install. This deletes the local data of that package. The script does not install, upload or push anything.
 
@@ -212,7 +212,7 @@ Send the APK and its SHA-256 file to colleagues. If a device has a staging build
 ```sh
 ./gradlew --max-workers=2 :app:assembleDevBenchmark :macrobenchmark:assembleBenchmark
 ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=surf.comma.android.macrobenchmark.ConversationBenchmarks
+  -Pandroid.testInstrumentationRunnerArguments.class=local.tilde.android.macrobenchmark.ConversationBenchmarks
 ```
 
 ## Credentials and local data
@@ -221,9 +221,9 @@ The app encrypts session credentials with a 256-bit AES-GCM key in the Android K
 
 ## Licenses
 
-Comma's original code is licensed under AGPL-3.0-only. See the repository [LICENSE](../../../LICENSE).
+The original code is licensed under AGPL-3.0-only. See the repository [LICENSE](../../../LICENSE).
 Third-party code, fonts and icons keep their own licenses:
 
 - [NOTICE](NOTICE) lists the Apache-2.0 code in `:scroll`. The source files keep their original headers.
 - `app/src/main/assets/licenses/` holds the license texts that ship in the app, including Inter and the KaTeX fonts (OFL).
-- `IconSources` (`app/src/main/java/surf/comma/android/ui/icons/IconSources.kt`) records the source and terms of every licensed icon and brand mark.
+- `IconSources` (`app/src/main/java/local/tilde/android/ui/icons/IconSources.kt`) records the source and terms of every licensed icon and brand mark.

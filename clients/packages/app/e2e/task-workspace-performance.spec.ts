@@ -74,7 +74,7 @@ for (const view of ["board", "list"] as const) {
       ]);
       expect(click.elements).toBeLessThan(500);
     });
-    await page.getByTestId("tasks-ask-comma").click();
+    await page.getByTestId("tasks-ask-tilde").click();
     expect(await page.evaluate(() => window.taskWorkspaceStress.selected)).toEqual([
       "task-0",
       "task-4",
@@ -89,7 +89,7 @@ for (const view of ["board", "list"] as const) {
       "Task 0 — review the implementation and the release notes."
     );
     await first.click({ modifiers: ["Shift"] });
-    await page.getByTestId("tasks-ask-comma").click();
+    await page.getByTestId("tasks-ask-tilde").click();
     expect(await page.evaluate(() => window.taskWorkspaceStress.selected)).toEqual([
       "task-0",
     ]);
@@ -118,7 +118,7 @@ test("Task view switching defers offscreen layout and preserves navigation", asy
         // React commits the click's own updates in a microtask of this task.
         // A transition renders in a later task.
         for (let index = 0; index < 5; index++) await Promise.resolve();
-        return window.commaRenderWork!.peek();
+        return window.tildeRenderWork!.peek();
       });
       await expect(page.getByTestId("tasks-list")).toBeVisible();
     });
@@ -163,7 +163,7 @@ test("Task view switching defers offscreen layout and preserves navigation", asy
   await first.focus();
   await expect(first).toBeInViewport();
   await first.press("Enter");
-  await page.getByTestId("tasks-ask-comma").click();
+  await page.getByTestId("tasks-ask-tilde").click();
   expect(await page.evaluate(() => window.taskWorkspaceStress.selected)).toEqual([
     "task-0",
     "task-499",

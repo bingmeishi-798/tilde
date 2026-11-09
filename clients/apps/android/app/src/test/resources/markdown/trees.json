@@ -3194,7 +3194,7 @@
    [
     "Made ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
@@ -3254,21 +3254,21 @@
    [
     "Created ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
     ],
     ". Next, ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-3"
      }
     ],
     "），然后",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-5"
      }
@@ -3283,7 +3283,7 @@
    [
     "Created ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
@@ -3292,7 +3292,7 @@
    ]
   ],
   [
-   "comma-inline",
+   "tilde-inline",
    {
     "key": "element-3"
    }
@@ -3304,7 +3304,7 @@
    [
     "First ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
@@ -3352,13 +3352,13 @@
    ]
   ]
  ],
- "parts:[{\"kind\":\"markdown\",\"text\":\"I found a Comma device nearby.\"},{\"kind\":\"device-setup-offer\",\"offer\":{\"offerId\":\"dso_test\",\"name\":\"Comma-5D28\",\"model\":\"t-circle-s3\",\"shortId\":\"5D28\",\"reporterDeviceId\":\"phone-one\",\"status\":\"done\",\"expiresAt\":9223372036854775807,\"revision\":2}}]": [
+ "parts:[{\"kind\":\"markdown\",\"text\":\"I found a Tilde device nearby.\"},{\"kind\":\"device-setup-offer\",\"offer\":{\"offerId\":\"dso_test\",\"name\":\"Tilde-5D28\",\"model\":\"t-circle-s3\",\"shortId\":\"5D28\",\"reporterDeviceId\":\"phone-one\",\"status\":\"done\",\"expiresAt\":9223372036854775807,\"revision\":2}}]": [
   [
    "p",
    [
-    "I found a Comma device nearby.",
+    "I found a Tilde device nearby.",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
@@ -3388,7 +3388,7 @@
    [
     "Made ",
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-1"
      }
@@ -3652,7 +3652,7 @@
  ],
  "parts:[{\"summary\":\"\",\"attachmentIndex\":0,\"kind\":\"dynamic-ui\",\"uiRef\":\"u1\"}]": [
   [
-   "comma-inline",
+   "tilde-inline",
    {
     "key": "element-0"
    }
@@ -3663,7 +3663,7 @@
    "p",
    [
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-0"
      }
@@ -3677,7 +3677,7 @@
    "p",
    [
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-0"
      }
@@ -3691,7 +3691,7 @@
    "p",
    [
     [
-     "comma-inline",
+     "tilde-inline",
      {
       "key": "element-0"
      }

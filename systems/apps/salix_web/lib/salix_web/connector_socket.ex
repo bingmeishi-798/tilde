@@ -2575,7 +2575,7 @@ defmodule SalixWeb.ConnectorSocket do
          }
        )
        when is_map(capabilities) and token_scope != "local_file_read" do
-    # The bearer is intentionally full for Comma desktop. Only an explicit
+    # The bearer is intentionally full for Tilde desktop. Only an explicit
     # connector scope update changes its connector-owned readiness state;
     # unrelated partial metadata must preserve the last reported scope. Every
     # accepted transition is stamped to this exact socket generation so a

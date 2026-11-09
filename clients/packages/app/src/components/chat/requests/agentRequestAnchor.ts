@@ -1,4 +1,4 @@
-import type { AgentRequest } from "@comma/core-client";
+import type { AgentRequest } from "@tilde/core-client";
 
 type AnchorableMessage = { messageId: string; role: string };
 

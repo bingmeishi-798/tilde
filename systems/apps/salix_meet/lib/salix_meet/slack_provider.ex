@@ -1,6 +1,6 @@
 defmodule SalixMeet.SlackProvider do
   @moduledoc """
-  Slack meeting provider for the COMMA-30 meeting-agent model.
+  Slack meeting provider for the TILDE-30 meeting-agent model.
 
   The entry point is called by `SalixIM.ProviderHTTP` after Slack signature,
   team, and event-receipt validation. It ports Willow's Slack meeting trigger
@@ -42,7 +42,7 @@ defmodule SalixMeet.SlackProvider do
   @canvas_link_min_attempts 12
   @canvas_body_grace_seconds 300
   @canvas_body_min_attempts 12
-  @canvas_body_probe_prefix "comma-canvas-body-"
+  @canvas_body_probe_prefix "tilde-canvas-body-"
   @artifact_retry_grace_seconds 300
   @artifact_retry_min_attempts 12
   @message_reconcile_grace_seconds 300
@@ -2064,7 +2064,7 @@ defmodule SalixMeet.SlackProvider do
       |> Enum.map(fn {chunk, index} ->
         %{
           "type" => "section",
-          "block_id" => "comma_meeting_fallback_#{content_id}_#{index}",
+          "block_id" => "tilde_meeting_fallback_#{content_id}_#{index}",
           "text" => %{"type" => "mrkdwn", "text" => chunk, "verbatim" => true}
         }
       end)
@@ -3240,7 +3240,7 @@ defmodule SalixMeet.SlackProvider do
       %{
         "schema_version" => 4,
         "ref" => ref,
-        "temporary_title" => "Comma summary delivery " <> ref,
+        "temporary_title" => "Tilde summary delivery " <> ref,
         "target_title" => canvas_title(state),
         "content_variant" => "rich",
         "content_fingerprint" => canvas_content_fingerprint(markdown),
@@ -3437,7 +3437,7 @@ defmodule SalixMeet.SlackProvider do
   defp append_canvas_body_probe(markdown, ""), do: markdown
 
   defp append_canvas_body_probe(markdown, body_probe) do
-    markdown <> "\n\n_Comma delivery ID: `#{body_probe}`_"
+    markdown <> "\n\n_Tilde delivery ID: `#{body_probe}`_"
   end
 
   defp canvas_content_fingerprint(markdown), do: "sha256:" <> Crypto.hex(markdown)
@@ -4979,12 +4979,12 @@ defmodule SalixMeet.SlackProvider do
 
   defp message_event_type(meeting_id, kind) do
     digest =
-      ["comma-meeting-message-v1", meeting_id, kind]
+      ["tilde-meeting-message-v1", meeting_id, kind]
       |> Enum.join(<<0>>)
       |> Crypto.hex()
       |> binary_part(0, 32)
 
-    "comma_meeting_message_posted_" <> digest
+    "tilde_meeting_message_posted_" <> digest
   end
 
   defp confirm_message_content(intent, text) when is_binary(text) do
@@ -5927,7 +5927,7 @@ defmodule SalixMeet.SlackProvider do
   end
 
   defp ignored_bot_mentions(connect) do
-    [connect["bot_user_id"], connect["app_name"], "comma", "salix", "bridge"]
+    [connect["bot_user_id"], connect["app_name"], "tilde", "salix", "bridge"]
     |> compact()
   end
 
@@ -5962,7 +5962,7 @@ defmodule SalixMeet.SlackProvider do
 
     digest =
       [
-        "comma30-meeting-v1",
+        "tilde30-meeting-v1",
         connect["tenant_id"],
         connect["group_id"],
         connect["connect_id"],

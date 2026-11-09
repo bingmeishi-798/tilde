@@ -1,4 +1,4 @@
-// An app link (`https://app.comma.surf/a/<token>`) opens the normal Comma SPA, not a page of the app: the web Worker
+// An app link (`http://127.0.0.1:8080/a/<token>`) opens the normal Tilde SPA, not a page of the app: the web Worker
 // serves the main document for `/a/<token>`. The app reads the token at boot and moves it into its own hash route
 // (`#/apps/link/<token>`), which a signed-out viewer keeps through sign-in or "Continue as guest". On Mac, Main opens
 // the same hash route in the main window.

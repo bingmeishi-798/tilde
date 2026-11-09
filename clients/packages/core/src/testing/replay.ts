@@ -1,9 +1,9 @@
 // A recorded run (record.ts) played again: a new core on a TestClock and a fresh fake host, told the same inputs at
 // the same times. Each request it makes is answered with what the log says that request was answered, when it says;
 // a request the log does not have, or an answer to one the core did not make, is a divergence and fails the replay.
-import { fromUtf8, HostError, type ClientId, type Sql } from "@comma/core-kernel";
-import { NodeSql } from "@comma/core-kernel/node-sql";
-import { TestTime } from "@comma/core-kernel/testing";
+import { fromUtf8, HostError, type ClientId, type Sql } from "@tilde/core-kernel";
+import { NodeSql } from "@tilde/core-kernel/node-sql";
+import { TestTime } from "@tilde/core-kernel/testing";
 import { HostUnsupported } from "../host.ts";
 import { Effect, type Scope } from "effect";
 import { Core } from "../core.ts";

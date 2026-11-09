@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { defaultCommaClientSettings } from "@comma/native-bridge";
+import { defaultTildeClientSettings } from "@tilde/native-bridge";
 import {
   createE2eSessionProjection,
   reflectedCorsRequestHeaders,
@@ -34,10 +34,10 @@ export async function installBrowserTestSession(
   registerBrowserSessionFixture(apiBaseUrl, session.token, projection);
 
   await page.addInitScript((baseUrl) => {
-    localStorage.setItem("comma.apiBaseUrl", baseUrl);
-    localStorage.removeItem("comma.sessionToken");
-    localStorage.removeItem("comma.userEmail");
-    localStorage.removeItem("comma.userAdmin");
+    localStorage.setItem("tilde.apiBaseUrl", baseUrl);
+    localStorage.removeItem("tilde.sessionToken");
+    localStorage.removeItem("tilde.userEmail");
+    localStorage.removeItem("tilde.userAdmin");
   }, apiBaseUrl);
   if (session.onboardingCompleted !== false) {
     await recordOnboardingCompleted(page, [projection.user.id]);
@@ -46,7 +46,7 @@ export async function installBrowserTestSession(
   await page.context().addCookies([
     {
       httpOnly: true,
-      name: "comma_session",
+      name: "tilde_session",
       sameSite: "Lax",
       secure: false,
       url: apiBaseUrl,
@@ -54,14 +54,14 @@ export async function installBrowserTestSession(
     },
   ]);
 
-  await page.route(`${apiBaseUrl}/v1/comma/auth/session`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/auth/session`, async (route) => {
     const request = route.request();
     const origin = request.headers().origin;
     const headers: Record<string, string> = {
       "access-control-allow-credentials": "true",
       "access-control-allow-headers": reflectedCorsRequestHeaders(
         request.headers()["access-control-request-headers"],
-        "authorization,content-type,x-comma-session-transport"
+        "authorization,content-type,x-tilde-session-transport"
       ),
       "access-control-allow-methods": "GET,POST,OPTIONS",
       "cache-control": "no-store",
@@ -95,14 +95,14 @@ export async function installBrowserTestSession(
     id: projection.user.id,
     name: null,
   };
-  await page.route(`${apiBaseUrl}/v1/comma/me/profile`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/me/profile`, async (route) => {
     const request = route.request();
     const origin = request.headers().origin;
     const headers: Record<string, string> = {
       "access-control-allow-credentials": "true",
       "access-control-allow-headers": reflectedCorsRequestHeaders(
         request.headers()["access-control-request-headers"],
-        "authorization,content-type,x-comma-session-transport"
+        "authorization,content-type,x-tilde-session-transport"
       ),
       "access-control-allow-methods": "GET,PATCH,OPTIONS",
       "cache-control": "no-store",
@@ -147,7 +147,7 @@ export async function recordOnboardingCompleted(
 ) {
   await page.addInitScript(
     ({ defaults, ids }) => {
-      const key = "comma.client-settings";
+      const key = "tilde.client-settings";
       const stored = localStorage.getItem(key);
       const settings = stored ? JSON.parse(stored) : defaults;
       const completed: string[] = settings.onboardingCompletedUserIds ?? [];
@@ -161,7 +161,7 @@ export async function recordOnboardingCompleted(
         })
       );
     },
-    { defaults: defaultCommaClientSettings, ids: [...userIds] }
+    { defaults: defaultTildeClientSettings, ids: [...userIds] }
   );
 }
 
@@ -171,7 +171,7 @@ export async function recordOnboardingCompleted(
  * the client settings those stores are migrated into.
  */
 export async function dismissWebIntro(page: Page) {
-  const card = page.getByRole("complementary", { name: "Comma on the web" });
+  const card = page.getByRole("complementary", { name: "Tilde on the web" });
   await card.getByRole("button", { name: "Close" }).click();
   await expect(card).toHaveCount(0);
 }

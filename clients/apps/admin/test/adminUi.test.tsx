@@ -1,4 +1,4 @@
-import { act, screen } from "@comma/test-utils/render";
+import { act, screen } from "@tilde/test-utils/render";
 import userEvent from "@testing-library/user-event";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";

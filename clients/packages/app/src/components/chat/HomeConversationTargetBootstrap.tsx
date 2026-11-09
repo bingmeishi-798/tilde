@@ -4,7 +4,7 @@ import { showsProductRouteOutlet } from "../productShellPaths";
 import { useChatRegistry, useHomeConversationTarget } from "./ChatProvider";
 import { useWorkspaceChat } from "./useWorkspaceChat";
 
-// The Comma assistant sidebar card is route-independent, but the Home
+// The Tilde assistant sidebar card is route-independent, but the Home
 // conversation target it renders was only ever resolved by HomeRoute — after a
 // cold renderer start on a non-Home product route (⌘R on /plugins, /tasks, …)
 // nothing resolved it and the card sat idle until the user visited Home. This

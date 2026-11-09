@@ -464,7 +464,7 @@ function recommendationSources(request, callableTools) {
       ? callableTools.has("composio.list_tools") &&
         callableTools.has("composio.get_tool") &&
         callableTools.has("composio.execute")
-      : callableTools.has(`mcp.${source.bindingAlias}.comma_local_search`),
+      : callableTools.has(`mcp.${source.bindingAlias}.tilde_local_search`),
   );
 }
 
@@ -486,12 +486,12 @@ function recommendationItems(result, source) {
 
   let payload =
     decoded.data && typeof decoded.data === "object" ? decoded.data : decoded;
-  // A server-bounded fact wraps oversized provider data as {_comma, value}.
-  if (payload?._comma && payload.value && typeof payload.value === "object") {
+  // A server-bounded fact wraps oversized provider data as {_tilde, value}.
+  if (payload?._tilde && payload.value && typeof payload.value === "object") {
     payload = payload.value;
   }
 
-  // The remote-MCP `comma_local_search` mock still answers with pre-shaped
+  // The remote-MCP `tilde_local_search` mock still answers with pre-shaped
   // recommendation items; provider-faithful Composio data is extracted below.
   const legacyItems = Array.isArray(payload?.items)
     ? payload.items.filter(
@@ -510,7 +510,7 @@ function recommendationItems(result, source) {
 }
 
 // A deterministic stand-in for the production renderer contract
-// (CommaWeb.RecommendationRuntime): each platform's record becomes one compact
+// (TildeWeb.RecommendationRuntime): each platform's record becomes one compact
 // item whose inline link uses the record's own citable URL — Slack permalink,
 // Linear url, Calendar htmlLink, Drive webViewLink, or the collector-derived
 // webUrl. Raw (uncollected) reads fall back to the same link derivations the
@@ -708,10 +708,10 @@ function decodedToolContent(result) {
   );
 }
 
-// Mirrors CommaWeb.RecommendationSourceCatalog: each production slug is executed
+// Mirrors TildeWeb.RecommendationSourceCatalog: each production slug is executed
 // with recipe-shaped arguments that satisfy its provider contract, instead of
 // one `{query}` payload that only a fictional tool would accept.
-export const LINEAR_ISSUES_QUERY = `query CommaRecommendationIssues($first: Int!) {
+export const LINEAR_ISSUES_QUERY = `query TildeRecommendationIssues($first: Int!) {
   issues(first: $first) {
     nodes {
       id
@@ -773,7 +773,7 @@ export function composioRecipeArguments(toolSlug) {
         q: "trashed = false",
       };
     default:
-      return { query: "recent activity for the Comma Center briefing" };
+      return { query: "recent activity for the Tilde Center briefing" };
   }
 }
 
@@ -978,7 +978,7 @@ function localRecommendationSnapshot(request, sourceResults) {
           action: {
             type:
               routineToolkit(source) === "github"
-                ? "send_to_comma"
+                ? "send_to_tilde"
                 : "open_task_form",
             label: item.title,
             prompt: routineActionPrompt(item),
@@ -1073,7 +1073,7 @@ function routineContent(input) {
         parts: parts(item),
         action: {
           type:
-            original.toolkit === "github" ? "send_to_comma" : "open_task_form",
+            original.toolkit === "github" ? "send_to_tilde" : "open_task_form",
           label: item.title,
           prompt: routineActionPrompt(item),
         },
@@ -1179,7 +1179,7 @@ export function decide(body) {
             : {
                 result: recommendationSourceResult(
                   messages,
-                  `mcp.${source.bindingAlias}.comma_local_search`,
+                  `mcp.${source.bindingAlias}.tilde_local_search`,
                 ),
               },
       };
@@ -1189,9 +1189,9 @@ export function decide(body) {
     if (unread) {
       if (unread.source.kind !== "composio") {
         return toolCall(
-          `mcp.${unread.source.bindingAlias}.comma_local_search`,
+          `mcp.${unread.source.bindingAlias}.tilde_local_search`,
           {
-            query: "recent activity for the Comma Center briefing",
+            query: "recent activity for the Tilde Center briefing",
             source: unread.source.bindingAlias,
           },
         );
@@ -1304,8 +1304,8 @@ export function decide(body) {
       return visibleMessage(
         context.currentId,
         moreRemain
-          ? "当前页没有可展示的内部 Comma 资源，后面仍可能有更多结果。"
-          : "没有找到内部 Comma 资源。",
+          ? "当前页没有可展示的内部 Tilde 资源，后面仍可能有更多结果。"
+          : "没有找到内部 Tilde 资源。",
       );
     }
 
@@ -1341,7 +1341,7 @@ export function decide(body) {
     }
     return visibleMessage(
       context.currentId,
-      "找到以下内部 Comma 资源：\n- ",
+      "找到以下内部 Tilde 资源：\n- ",
       extraContent,
     );
   }
@@ -1449,21 +1449,21 @@ export function decide(body) {
     return toolCall("im_api.telegram.send_message", {
       connect_id: connectId,
       chat_id: chatId,
-      text: "LOCAL_CHAT_OK：Comma → Salix → Group Router 本地链路已响应。",
+      text: "LOCAL_CHAT_OK：Tilde → Salix → Group Router 本地链路已响应。",
     });
   }
 
   if (conversationKind === "user_chat" && fromActorType === "user") {
     return visibleMessage(
       context.currentId,
-      "LOCAL_CHAT_OK：Comma → Salix → Group Router 本地链路已响应。",
+      "LOCAL_CHAT_OK：Tilde → Salix → Group Router 本地链路已响应。",
     );
   }
 
   if (context.currentId) {
     return visibleMessage(
       context.currentId,
-      "LOCAL_CHAT_OK：Comma → Salix → Group Router 本地链路已响应。",
+      "LOCAL_CHAT_OK：Tilde → Salix → Group Router 本地链路已响应。",
     );
   }
 
@@ -1622,7 +1622,7 @@ export function createMockServer({
   textDeltaIntervalMs = streamedTextDeltaIntervalMs,
 } = {}) {
   const requestLogPath =
-    logPath || process.env.LOG_PATH || "/tmp/comma-local-llm-requests.jsonl";
+    logPath || process.env.LOG_PATH || "/tmp/tilde-local-llm-requests.jsonl";
   const normalizedTextDeltaIntervalMs =
     Number.isFinite(textDeltaIntervalMs) && textDeltaIntervalMs >= 0
       ? textDeltaIntervalMs
@@ -1694,6 +1694,6 @@ if (isMainModule()) {
   // find its port taken.
   const port = Number(process.env.PORT || 23123);
   createMockServer().listen(port, "0.0.0.0", () => {
-    console.log(`Comma local mock LLM listening on ${port}`);
+    console.log(`Tilde local mock LLM listening on ${port}`);
   });
 }

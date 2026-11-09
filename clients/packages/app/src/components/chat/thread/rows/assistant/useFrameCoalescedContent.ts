@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { uiClock, type CancelUiTimer } from "@comma/ui/clock";
+import { uiClock, type CancelUiTimer } from "@tilde/ui/clock";
 
 export function useFrameCoalescedContent(content: string, activelyStreaming: boolean) {
   const [renderedContent, setRenderedContent] = useState(content);

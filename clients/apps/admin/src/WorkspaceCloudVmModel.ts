@@ -2,7 +2,7 @@
 import { Effect, SubscriptionRef } from "effect";
 import { AdminApi, createIdempotencyKey, type AdminWorkspaceVm } from "./adminApi";
 import { makeConfirmation, makeFailures, type Confirmation } from "./adminModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 export interface WorkspaceCloudVmState {
   readonly notice: string | undefined;

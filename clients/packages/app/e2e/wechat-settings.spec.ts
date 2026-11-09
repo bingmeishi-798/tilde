@@ -1,14 +1,14 @@
 import jsQR from "jsqr";
 import { expect, test } from "@playwright/test";
 import { installBrowserTestSession } from "../../../e2e/helpers/browser-auth";
-import type { WeChatConnection as CommaWeChatConnection } from "@comma/core-client";
+import type { WeChatConnection as TildeWeChatConnection } from "@tilde/core-client";
 
 const apiBaseUrl = "http://127.0.0.1:65534";
 const workspaceId = "wsp_wechat_e2e";
 
 test("the WeChat connection QR code encodes the login URL", async ({ page }) => {
-  let pending: CommaWeChatConnection | null = null;
-  let connection: CommaWeChatConnection | null = null;
+  let pending: TildeWeChatConnection | null = null;
+  let connection: TildeWeChatConnection | null = null;
   let nextStatus = "wait";
   let sequence = 0;
   let failActivation = false;
@@ -16,17 +16,17 @@ test("the WeChat connection QR code encodes the login URL", async ({ page }) => 
   await installBrowserTestSession(page, {
     apiBaseUrl,
     email: "wechat@example.test",
-    token: "comma_sess_wechat",
+    token: "tilde_sess_wechat",
     userId: "usr_wechat",
   });
-  await page.route(`${apiBaseUrl}/v1/comma/workspaces**`, async (route) => {
+  await page.route(`${apiBaseUrl}/v1/tilde/workspaces**`, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const method = request.method();
     const headers = {
       "access-control-allow-credentials": "true",
       "access-control-allow-headers":
-        "authorization,content-type,x-comma-session-transport",
+        "authorization,content-type,x-tilde-session-transport",
       "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
       "access-control-allow-origin":
         request.headers().origin || "http://127.0.0.1:4173",
@@ -35,7 +35,7 @@ test("the WeChat connection QR code encodes the login URL", async ({ page }) => 
     const respond = (body: unknown, status = 200) =>
       route.fulfill({ body: JSON.stringify(body), headers, status });
     if (method === "OPTIONS") return route.fulfill({ headers, status: 204, body: "" });
-    if (path === "/v1/comma/workspaces")
+    if (path === "/v1/tilde/workspaces")
       return respond({
         data: [{ group_id: "grp_wechat", id: workspaceId, name: "Main" }],
       });
@@ -51,7 +51,7 @@ test("the WeChat connection QR code encodes the login URL", async ({ page }) => 
         workspace_name: "Main",
       });
     if (!path.includes("/integrations/wechat")) return respond({}, 404);
-    expect(path).toContain(`/v1/comma/workspaces/${workspaceId}/`);
+    expect(path).toContain(`/v1/tilde/workspaces/${workspaceId}/`);
     if (method !== "GET") mutations.push(`${method} ${path}`);
     if (path.endsWith("/wechat/connect") && method === "POST") {
       pending = {
@@ -93,7 +93,7 @@ test("the WeChat connection QR code encodes the login URL", async ({ page }) => 
       }
       pending = {
         ...pending!,
-        login_status: nextStatus as CommaWeChatConnection["login_status"],
+        login_status: nextStatus as TildeWeChatConnection["login_status"],
       };
       return respond(pending);
     }

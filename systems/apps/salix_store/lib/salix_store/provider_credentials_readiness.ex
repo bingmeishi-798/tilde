@@ -6,7 +6,7 @@ defmodule SalixStore.ProviderCredentialsReadiness do
   Mirrors `SalixStore.TenantApiKeyReadiness`: the bounded check starts after
   `SalixStore.Repo` and stays false until the `provider_credentials_v1` marker
   exists. Kubernetes keeps the pod out of service (via
-  `Comma.PodLifecycle.ready(:salix)`) until it is true, so request handlers read
+  `Tilde.PodLifecycle.ready(:salix)`) until it is true, so request handlers read
   Postgres directly and never re-check the marker.
   """
 

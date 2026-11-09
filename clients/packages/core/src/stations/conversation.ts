@@ -16,10 +16,10 @@ import type {
   ChatMessage,
   ChatMessagePart,
   ConversationProjection,
-} from "@comma/chat-contract";
-import { CoreError, type Topic } from "@comma/core-kernel";
+} from "@tilde/chat-contract";
+import { CoreError, type Topic } from "@tilde/core-kernel";
 import { route } from "../api.ts";
-import { deviceSchema } from "../comma/schemas.ts";
+import { deviceSchema } from "../tilde/schemas.ts";
 import { Effect } from "effect";
 import type { Account } from "../account.ts";
 import type { TaskSummary } from "../contract.ts";
@@ -48,8 +48,8 @@ import type { StationTaskActions } from "./tasks.ts";
 import { firstLine } from "./views.ts";
 import type { ChatAttachmentIntakeClaim } from "../chat/coordinator/hostContract.ts";
 import {
-  COMMA_PROTOCOL_MARKER,
-  stripCommaProtocolMarkers,
+  TILDE_PROTOCOL_MARKER,
+  stripTildeProtocolMarkers,
 } from "../chat/model/protocol.ts";
 import { decodeUserMessage, userParts } from "../chat/model/userMessageText.ts";
 import type {
@@ -293,7 +293,7 @@ export class StationConversations
     if (text === "" && m.attachments.length === 0) return [];
     const person = m.kind === "person";
     const id = `${m.thread}:${m.seq}`;
-    const words = person ? stripCommaProtocolMarkers(text) : text;
+    const words = person ? stripTildeProtocolMarkers(text) : text;
     const decoded = person ? decodeUserMessage(words) : null;
     const display = decoded
       ? { ...decoded, quotes: [...m.quotes, ...decoded.quotes] }
@@ -313,7 +313,7 @@ export class StationConversations
         seq: m.seq,
         role: person ? "user" : "assistant",
         actorType: person ? "user" : m.kind === "agent" ? "agent" : "system",
-        // Its files are read from its station (`readAttachment`), as a Salix message's are from Comma's server.
+        // Its files are read from its station (`readAttachment`), as a Salix message's are from Tilde's server.
         attachments: m.attachments.map((file, attachmentIndex) => ({
           attachmentIndex,
           blockType: IMAGE.test(file.name) ? "image" : "file",
@@ -467,7 +467,7 @@ export class StationConversations
       yield* chats
         .send(
           at,
-          text.replaceAll(COMMA_PROTOCOL_MARKER, "[[comma-protocol-user]]"),
+          text.replaceAll(TILDE_PROTOCOL_MARKER, "[[tilde-protocol-user]]"),
           attachments,
           {
             ...(input.clientRequestId ? { id: input.clientRequestId } : {}),
@@ -564,9 +564,9 @@ export class StationConversations
 
   /**
    * Where it runs from its next turn, and with what: on another computer's station, whose Session is given it (the
-   * device's station, as Comma's server knows it); or on its own station, where its chat's session takes another runtime
+   * device's station, as Tilde's server knows it); or on its own station, where its chat's session takes another runtime
    * or model (another runtime goes on afresh, its past read back) and takes it up again when it ran elsewhere. Never
-   * inside Comma (`HOSTED_UNSUPPORTED`'s `comma`).
+   * inside Tilde (`HOSTED_UNSUPPORTED`'s `tilde`).
    */
   setTaskRun(input: In<"setTaskRun">): Effect.Effect<ChatCommandReceipt, CoreError> {
     return Effect.gen({ self: this }, function* () {
@@ -577,7 +577,7 @@ export class StationConversations
         : null;
       const { runsOn, model } = input.run;
       if (runsOn.kind !== "station" || model?.kind === "catalog")
-        return yield* Effect.fail(unsupported("run inside Comma"));
+        return yield* Effect.fail(unsupported("run inside Tilde"));
       const runtime = model?.kind === "runtime" ? model.provider : undefined;
       const named = model?.kind === "runtime" ? (model.model ?? null) : null;
       const station =
@@ -608,7 +608,7 @@ export class StationConversations
     });
   }
 
-  /** The station a computer of the workspace runs, as Comma's server knows it. */
+  /** The station a computer of the workspace runs, as Tilde's server knows it. */
   #stationOf(workspace: string, device: string): Effect.Effect<string, CoreError> {
     return Effect.suspend(() => {
       const account = this.#ctx.session.current();
@@ -618,7 +618,7 @@ export class StationConversations
         .request(
           account,
           "GET",
-          route`/v1/comma/workspaces/${workspace}/devices/${device}`,
+          route`/v1/tilde/workspaces/${workspace}/devices/${device}`,
           deviceSchema
         )
         .pipe(
@@ -652,7 +652,7 @@ export class StationConversations
   }
 
   /**
-   * Files of another conversation's messages: each is read from where it is kept (`files.read`: Comma's server, or the
+   * Files of another conversation's messages: each is read from where it is kept (`files.read`: Tilde's server, or the
    * station of a Task one hosts), then goes up as a file given whole.
    */
   attachConversationFiles(input: In<"attachConversationFiles">): ChatCommandReceipt {

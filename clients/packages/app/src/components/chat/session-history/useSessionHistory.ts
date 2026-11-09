@@ -1,6 +1,6 @@
-import { useCall, useTopic } from "@comma/core-client";
+import { useCall, useTopic } from "@tilde/core-client";
 import { useCallback, useEffect, useState } from "react";
-export type { SessionHistoryRecord, SessionHistoryValue } from "@comma/core-client";
+export type { SessionHistoryRecord, SessionHistoryValue } from "@tilde/core-client";
 
 /** A participant's session history in a conversation. */
 export interface SessionHistoryInput {

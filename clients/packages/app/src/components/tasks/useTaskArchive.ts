@@ -3,10 +3,10 @@ import {
   useTopic,
   type TaskSummariesValue,
   type TaskSummary,
-} from "@comma/core-client";
-import { useCommaMessages } from "@comma/i18n/react";
-import { toast } from "@comma/ui/components/toast";
-import { type TaskArchiveAction } from "@comma/ui/components/task-workspace/TaskArchiveMenu";
+} from "@tilde/core-client";
+import { useTildeMessages } from "@tilde/i18n/react";
+import { toast } from "@tilde/ui/components/toast";
+import { type TaskArchiveAction } from "@tilde/ui/components/task-workspace/TaskArchiveMenu";
 import { useCallback, useMemo, useRef } from "react";
 
 const NONE: ReadonlyMap<string, TaskSummary> = new Map();
@@ -66,7 +66,7 @@ export function useTaskSummary(
  */
 export function useTaskArchive() {
   const call = useCall();
-  const messages = useCommaMessages();
+  const messages = useTildeMessages();
   return useCallback(
     async (
       task: Pick<TaskSummary, "id" | "group_id" | "updated_at">,
@@ -100,7 +100,7 @@ export function useTaskArchive() {
 
 export function archiveDisabledReason(
   reason: string | null | undefined,
-  messages: ReturnType<typeof useCommaMessages>
+  messages: ReturnType<typeof useTildeMessages>
 ): string {
   switch (reason) {
     case "not_finished":
@@ -113,7 +113,7 @@ export function archiveDisabledReason(
 export function useArchiveAction(group: string, id: string): TaskArchiveAction {
   const summary = useTaskSummary(group, id),
     change = useTaskArchive(),
-    messages = useCommaMessages();
+    messages = useTildeMessages();
   return useMemo(
     () => ({
       disabledReason: summary?.archive_availability?.allowed

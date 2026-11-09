@@ -174,7 +174,7 @@ defmodule SalixIM.ConversationSearchProjection do
 
   # Correlation metadata is never an authority to read a mailbox or mutate a Task.
   defp mail_ref(conversation, key) do
-    case get_in(conversation, ["source_refs", "comma_mail", key]) do
+    case get_in(conversation, ["source_refs", "tilde_mail", key]) do
       value when is_binary(value) and byte_size(value) in 1..256 -> value
       _ -> nil
     end

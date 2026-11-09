@@ -48,7 +48,7 @@ import {
   makeWorkspaceSandboxLimitModel,
   type WorkspaceSandboxLimitModel,
 } from "./WorkspaceSandboxLimitModel";
-import { messages } from "@comma/i18n";
+import { messages } from "@tilde/i18n";
 
 type Services = AdminApi | AdminBrowser | AdminShellLinks;
 
@@ -404,7 +404,7 @@ const makeWorkspaceAgentModelsModel = (userId: string, workspaceId: string) =>
 
 /**
  * The key of an agent's model choice, as the command's confirmation names it: `default` follows the platform model of
- * the role, `catalog:<model>` is a catalog model. Undefined for a choice this page cannot make (Comma's built-in model
+ * the role, `catalog:<model>` is a catalog model. Undefined for a choice this page cannot make (Tilde's built-in model
  * chosen explicitly, or a runtime's model).
  */
 export function agentModelKey(agent: AdminWorkspaceAgentModel): string | undefined {

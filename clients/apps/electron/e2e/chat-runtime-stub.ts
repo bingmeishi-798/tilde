@@ -5,7 +5,7 @@ import { startElectronTestServer } from "./electron-test-server";
 
 export const runtimeAccountA = {
   conversationId: "cnv-public-runtime-a",
-  email: "runtime-a@comma.local",
+  email: "runtime-a@tilde.local",
   groupId: "grp1_1720000000000000001_1720000000000000002",
   token: "runtime-token-a",
   userId: "user-runtime-a",
@@ -14,7 +14,7 @@ export const runtimeAccountA = {
 
 export const runtimeAccountB = {
   conversationId: "cnv-public-runtime-b",
-  email: "runtime-b@comma.local",
+  email: "runtime-b@tilde.local",
   groupId: "grp1_1720000000000000003_1720000000000000004",
   token: "runtime-token-b",
   userId: "user-runtime-b",
@@ -142,7 +142,7 @@ export async function startChatRuntimeStub({
     const token = bearerToken(req);
     requests.push({ method, path, token });
 
-    if (method === "POST" && path === "/v1/comma/auth/email/login") {
+    if (method === "POST" && path === "/v1/tilde/auth/email/login") {
       const body = (await readJson(req)) as { email?: string };
       const account =
         body.email === runtimeAccountA.email ? runtimeAccountA : runtimeAccountB;
@@ -156,7 +156,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/auth/email/verify") {
+    if (method === "POST" && path === "/v1/tilde/auth/email/verify") {
       const body = (await readJson(req)) as { challenge_id?: string };
       emailVerifications.push(body);
       writeJson(
@@ -170,7 +170,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/auth/google/attempt") {
+    if (method === "POST" && path === "/v1/tilde/auth/google/attempt") {
       googleAttempts.push(await readJson(req));
       await googleAttemptGate;
       writeJson(res, {
@@ -182,7 +182,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/auth/google") {
+    if (method === "POST" && path === "/v1/tilde/auth/google") {
       googleCompletions.push(await readJson(req));
       if (googleLinkRequired) {
         writeJson(res, {
@@ -197,7 +197,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/auth/google/link/verify") {
+    if (method === "POST" && path === "/v1/tilde/auth/google/link/verify") {
       googleLinkVerifications.push(await readJson(req));
       writeJson(res, issuedSessionFor(runtimeAccountB));
       return;
@@ -205,7 +205,7 @@ export async function startChatRuntimeStub({
 
     if (
       method === "POST" &&
-      path === "/v1/comma/auth/logout" &&
+      path === "/v1/tilde/auth/logout" &&
       hangLogoutTokens.includes(token)
     ) {
       // The logout is delivered and the connection drops before any response,
@@ -224,7 +224,7 @@ export async function startChatRuntimeStub({
     // The group's change feed the client core follows for the conversations it keeps: open, and quiet.
     if (
       method === "GET" &&
-      path === `/v1/comma/groups/${account.groupId}/conversations/events` &&
+      path === `/v1/tilde/groups/${account.groupId}/conversations/events` &&
       url.searchParams.get("changes") === "1"
     ) {
       openSse(res);
@@ -254,7 +254,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "GET" && path === "/v1/comma/auth/session") {
+    if (method === "GET" && path === "/v1/tilde/auth/session") {
       if (sessionFailureCount > 0) {
         sessionFailureCount -= 1;
         writeJson(res, { error: "unavailable" }, 503);
@@ -265,12 +265,12 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/auth/logout") {
+    if (method === "POST" && path === "/v1/tilde/auth/logout") {
       writeJson(res, { signed_out: true });
       return;
     }
 
-    if (method === "POST" && path === "/v1/comma/me/bootstrap") {
+    if (method === "POST" && path === "/v1/tilde/me/bootstrap") {
       if (bootstrapFailureStatus) {
         writeRuntimeFailure(res, bootstrapFailureStatus);
         return;
@@ -288,7 +288,7 @@ export async function startChatRuntimeStub({
 
     if (
       method === "POST" &&
-      path === `/v1/comma/groups/${account.groupId}/assistant-chat`
+      path === `/v1/tilde/groups/${account.groupId}/assistant-chat`
     ) {
       if (account === runtimeAccountA) {
         notifyAResolutionStarted?.();
@@ -317,7 +317,7 @@ export async function startChatRuntimeStub({
 
     if (
       method === "GET" &&
-      path === `/v1/comma/workspaces/${account.workspaceId}/skills`
+      path === `/v1/tilde/workspaces/${account.workspaceId}/skills`
     ) {
       writeJson(res, { data: [] });
       return;
@@ -325,7 +325,7 @@ export async function startChatRuntimeStub({
 
     if (
       method === "GET" &&
-      path === `/v1/comma/workspaces/${account.workspaceId}/recommendations`
+      path === `/v1/tilde/workspaces/${account.workspaceId}/recommendations`
     ) {
       writeJson(res, emptyRoutineEnvelope);
       return;
@@ -333,7 +333,7 @@ export async function startChatRuntimeStub({
 
     if (
       method === "POST" &&
-      path === `/v1/comma/workspaces/${account.workspaceId}/local-file-refs`
+      path === `/v1/tilde/workspaces/${account.workspaceId}/local-file-refs`
     ) {
       const body = (await readJson(req)) as RuntimeLocalFileRegistration["body"];
       localFileRegistrations.push({ body, token });
@@ -344,13 +344,13 @@ export async function startChatRuntimeStub({
     if (
       method === "GET" &&
       path ===
-        `/v1/comma/groups/${account.groupId}/conversations/${account.conversationId}`
+        `/v1/tilde/groups/${account.groupId}/conversations/${account.conversationId}`
     ) {
       writeJson(res, conversationFor(account, messagesFor(account.token)));
       return;
     }
 
-    if (method === "POST" && path === `/v1/comma/groups/${account.groupId}/files`) {
+    if (method === "POST" && path === `/v1/tilde/groups/${account.groupId}/files`) {
       const body = await readBuffer(req);
       const file = parseMultipartFile(req.headers["content-type"], body);
       const filename = file?.filename ?? "file.bin";
@@ -373,7 +373,7 @@ export async function startChatRuntimeStub({
     }
 
     // A file the core uploads from Main as it is attached: the raw body, sent chunked as Main reads the file.
-    if (method === "PUT" && path === `/v1/comma/groups/${account.groupId}/files`) {
+    if (method === "PUT" && path === `/v1/tilde/groups/${account.groupId}/files`) {
       const bytes = await readBuffer(req);
       const filename = url.searchParams.get("name") ?? "file.bin";
       const upload = {
@@ -396,7 +396,7 @@ export async function startChatRuntimeStub({
       return;
     }
 
-    if (method === "GET" && path === `/v1/comma/groups/${account.groupId}/files`) {
+    if (method === "GET" && path === `/v1/tilde/groups/${account.groupId}/files`) {
       const requestedPath = url.searchParams.get("path") ?? "";
       const upload = uploads.find(
         (candidate) =>
@@ -431,7 +431,7 @@ export async function startChatRuntimeStub({
     if (
       method === "GET" &&
       path ===
-        `/v1/comma/groups/${account.groupId}/conversations/${account.conversationId}/messages`
+        `/v1/tilde/groups/${account.groupId}/conversations/${account.conversationId}/messages`
     ) {
       writeJson(res, { data: messagesFor(account.token) });
       return;
@@ -440,7 +440,7 @@ export async function startChatRuntimeStub({
     if (
       method === "POST" &&
       path ===
-        `/v1/comma/groups/${account.groupId}/conversations/${account.conversationId}/messages`
+        `/v1/tilde/groups/${account.groupId}/conversations/${account.conversationId}/messages`
     ) {
       const body = (await readJson(req)) as RuntimeMessageAttempt["body"];
       messageAttempts.push({ body, token });
@@ -480,7 +480,7 @@ export async function startChatRuntimeStub({
     if (
       method === "GET" &&
       path ===
-        `/v1/comma/groups/${account.groupId}/conversations/${account.conversationId}/events`
+        `/v1/tilde/groups/${account.groupId}/conversations/${account.conversationId}/events`
     ) {
       if (controlledAccountBEvents && account === runtimeAccountB) {
         accountBEventStreamCount += 1;

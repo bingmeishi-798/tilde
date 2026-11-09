@@ -25,7 +25,7 @@ import { AgentVMMCommandAdapter, runCommand } from "../modules/compute-node";
 
 const directories: string[] = [];
 async function temporary() {
-  const path = await mkdtemp(join(tmpdir(), "comma-host-preparation-"));
+  const path = await mkdtemp(join(tmpdir(), "tilde-host-preparation-"));
   directories.push(path);
   return path;
 }
@@ -190,7 +190,7 @@ async function publishFixture(
 
 describe("Host preparation", () => {
   it("prepares a pinned maintenance bundle even when an older Host is installed, and retains it outside the uninstall target", async () => {
-    vi.stubEnv("COMMA_R2_PUBLIC_BASE_URL", "https://example.test");
+    vi.stubEnv("TILDE_R2_PUBLIC_BASE_URL", "https://example.test");
     const config = resolveHostConfiguration("prod", {}, await temporary());
     await mkdir(config.appPath, { recursive: true });
     const bytes = await archiveFixture();
@@ -244,7 +244,7 @@ describe("Host preparation", () => {
   });
 
   it("keeps the preparation lock through maintenance execution and holds a concurrent ordinary ensure until it ends", async () => {
-    vi.stubEnv("COMMA_R2_PUBLIC_BASE_URL", "https://example.test");
+    vi.stubEnv("TILDE_R2_PUBLIC_BASE_URL", "https://example.test");
     const config = resolveHostConfiguration("prod", {}, await temporary());
     const bytes = await archiveFixture();
     const artifact = {
@@ -312,7 +312,7 @@ describe("Host preparation", () => {
   it("does not publish a download that completes after the local owner chose uninstall", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();
@@ -363,7 +363,7 @@ describe("Host preparation", () => {
   it("publishes a missing Host only after extraction and verification, then reuses it without downloading", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     // A large deflated executable must arrive complete, not truncated.
@@ -416,7 +416,7 @@ describe("Host preparation", () => {
   it("retains no installed Host after failed verification and retries only when requested", async () => {
     const config = resolveHostConfiguration(
       "staging",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();
@@ -442,7 +442,7 @@ describe("Host preparation", () => {
   it("re-downloads an incomplete bundle when its public URL is repaired", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();
@@ -465,7 +465,7 @@ describe("Host preparation", () => {
   it("keeps a failed attempt's error until the next attempt starts", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const fetcher = vi
@@ -491,7 +491,7 @@ describe("Host preparation", () => {
   it("refuses an HTTP redirect before requesting the insecure endpoint", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const fetcher = vi.fn(
@@ -513,7 +513,7 @@ describe("Host preparation", () => {
     const outside = await temporary();
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture({ symlinkTarget: outside });
@@ -529,7 +529,7 @@ describe("Host preparation", () => {
   });
 
   it("checks the existing published artifact pin before extracting or executing downloaded bytes", async () => {
-    vi.stubEnv("COMMA_R2_PUBLIC_BASE_URL", "https://releases.example.test");
+    vi.stubEnv("TILDE_R2_PUBLIC_BASE_URL", "https://releases.example.test");
     const config = resolveHostConfiguration("prod", {}, await temporary());
     const run = vi.fn(async (_command: string) => "");
     const preparation = new AgentVMMHostPreparation(
@@ -544,7 +544,7 @@ describe("Host preparation", () => {
   it("serializes preparation across owners of a shared directory: the second waits, then reuses the result", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();
@@ -576,7 +576,7 @@ describe("Host preparation", () => {
   it("stops waiting for another preparer at the caller's overall deadline", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     await mkdir(config.directory, { recursive: true });
@@ -610,7 +610,7 @@ describe("Host preparation", () => {
 
   it("shares the downloaded Host across dev, staging and prod and permits registration", async () => {
     const home = await temporary();
-    const env = { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" };
+    const env = { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" };
     const config = resolveHostConfiguration("dev", env, home);
     expect(resolveHostConfiguration("prod", env, home).appPath).toBe(config.appPath);
     expect(resolveHostConfiguration("staging", env, home).appPath).toBe(config.appPath);
@@ -646,16 +646,16 @@ describe("Host preparation", () => {
     await symlink(source, alias);
     const primary = resolveHostConfiguration(
       "dev",
-      { COMMA_VMM_SOURCE_PATH: source },
+      { TILDE_VMM_SOURCE_PATH: source },
       home
     );
     expect(
-      resolveHostConfiguration("dev", { COMMA_VMM_SOURCE_PATH: alias }, home).directory
+      resolveHostConfiguration("dev", { TILDE_VMM_SOURCE_PATH: alias }, home).directory
     ).toBe(primary.directory);
     expect(primary.instance).toBe("shared");
     expect(primary.appPath).not.toBe(resolveHostConfiguration("dev", {}, home).appPath);
     expect(
-      resolveHostConfiguration("prod", { COMMA_VMM_SOURCE_PATH: source }, home)
+      resolveHostConfiguration("prod", { TILDE_VMM_SOURCE_PATH: source }, home)
         .sourcePath
     ).toBeUndefined();
   });
@@ -664,7 +664,7 @@ describe("Host preparation", () => {
     const home = await temporary();
     const config = resolveHostConfiguration(
       "dev",
-      { COMMA_VMM_SOURCE_PATH: join(home, "source") },
+      { TILDE_VMM_SOURCE_PATH: join(home, "source") },
       home
     );
     let builds = 0;
@@ -727,7 +727,7 @@ describe("Host preparation", () => {
     const home = await temporary();
     const config = resolveHostConfiguration(
       "dev",
-      { COMMA_VMM_SOURCE_PATH: join(home, "source") },
+      { TILDE_VMM_SOURCE_PATH: join(home, "source") },
       home
     );
     const fetcher = vi.fn();
@@ -746,7 +746,7 @@ describe("Host preparation", () => {
   it("resumes an interrupted download with a Range request after it stops receiving data", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();
@@ -808,7 +808,7 @@ describe("Host preparation", () => {
   it("runs the Host disk preflight before installation, and skips it on a Host without the command", async () => {
     const config = resolveHostConfiguration(
       "prod",
-      { COMMA_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
+      { TILDE_VMM_DOWNLOAD_URL: "https://example.test/Host.zip" },
       await temporary()
     );
     const bytes = await archiveFixture();

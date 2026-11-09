@@ -12,11 +12,11 @@ type PermissionSessionTarget = Pick<
 >;
 
 const packagedRendererOrigin = "assets://.";
-const miniAppRuntimeUrl = "comma-app://runtime/";
+const miniAppRuntimeUrl = "tilde-app://runtime/";
 
-/** A dynamic UI widget or Comma app frame: it never navigates or redirects. */
+/** A dynamic UI widget or Tilde app frame: it never navigates or redirects. */
 const isSandboxedFrameUrl = (url: string | undefined) =>
-  Boolean(url?.startsWith("comma-ui:") || url?.startsWith("comma-app:"));
+  Boolean(url?.startsWith("tilde-ui:") || url?.startsWith("tilde-app:"));
 
 export function installWindowSecurity({
   allowedNavigationOrigins = [],
@@ -74,11 +74,11 @@ export function installWindowSecurity({
 }
 
 /**
- * The network guard of sandboxed frames: dynamic UI widgets (`comma-ui:`) and
- * Comma apps (`comma-app:`). A session has one `onBeforeRequest` listener, so
+ * The network guard of sandboxed frames: dynamic UI widgets (`tilde-ui:`) and
+ * Tilde apps (`tilde-app:`). A session has one `onBeforeRequest` listener, so
  * both live here.
  *
- * A Comma app frame loads only the runtime document and `blob:` / `data:`
+ * A Tilde app frame loads only the runtime document and `blob:` / `data:`
  * URLs (design AFK-surf/Cue#4070 §7.1). Every other request of the frame or a
  * frame inside it fails: http, https, WebSocket and every other scheme.
  */
@@ -93,13 +93,13 @@ export function installDynamicUiNetworkSecurity(
   >();
   const pending = new Map<number, number>();
   target.webRequest.onBeforeRequest((details, callback) => {
-    if (details.url.startsWith("comma-app:")) {
+    if (details.url.startsWith("tilde-app:")) {
       callback({ cancel: details.url !== miniAppRuntimeUrl });
       return;
     }
-    let app = details.referrer?.startsWith("comma-app:") ?? false;
+    let app = details.referrer?.startsWith("tilde-app:") ?? false;
     for (let ancestor = details.frame; ancestor && !app; ancestor = ancestor.parent)
-      app = ancestor.url.startsWith("comma-app:");
+      app = ancestor.url.startsWith("tilde-app:");
     if (app) {
       callback({
         cancel: !details.url.startsWith("blob:") && !details.url.startsWith("data:"),
@@ -108,13 +108,13 @@ export function installDynamicUiNetworkSecurity(
     }
     let frame = details.frame;
     let card =
-      pending.has(details.id) || (details.referrer?.startsWith("comma-ui:") ?? false);
+      pending.has(details.id) || (details.referrer?.startsWith("tilde-ui:") ?? false);
     while (frame) {
-      if (frame.url.startsWith("comma-ui:")) card = true;
+      if (frame.url.startsWith("tilde-ui:")) card = true;
       frame = frame.parent;
     }
-    if (details.url.startsWith("comma-ui:")) {
-      callback({ cancel: details.url !== "comma-ui://runtime/" });
+    if (details.url.startsWith("tilde-ui:")) {
+      callback({ cancel: details.url !== "tilde-ui://runtime/" });
       return;
     }
     const framelessScript =

@@ -239,7 +239,7 @@ defmodule SalixIM.TriagePostgresAuthoritativeCommitTest do
     scope = SalixIM.Triage.Bucketing.scope_key(receipt)
 
     bucket = %{
-      "schema" => "comma.triage-durable-bucket.v1",
+      "schema" => "tilde.triage-durable-bucket.v1",
       "bucket_scope" => scope,
       "open_generation" => ULID.generate(),
       "open_first_at" => nil,
@@ -258,7 +258,7 @@ defmodule SalixIM.TriagePostgresAuthoritativeCommitTest do
              )
 
     input = %{
-      "schema" => "comma.triage-input-snapshot.v2",
+      "schema" => "tilde.triage-input-snapshot.v2",
       "generation" => generation,
       "events" => [receipt["triage_event"]],
       "receipt_refs" => [receipt["receipt_ref"]],

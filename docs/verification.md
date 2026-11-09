@@ -20,7 +20,7 @@ Delivery admits input records, birth metadata, `context` facts, and supported wo
 Owner controls and unknown types fail closed before effects. `inputIdentitiesDistinct` checks every batch identity writer.
 The host repairs Session input UTF-8 before admission. The proof input is this canonical value.
 Rejection returns `invalid_delivery_events` without reserving the source ID.
-Full refinement is open in [#1799](https://github.com/AFK-surf/Comma/issues/1799).
+Full refinement is outside this model's scope.
 
 Archive proofs connect published catalog entries, pending writes, and fenced CAS to physical input facts.
 Semantic codecs ignore map order but keep field presence, list order, and scalar values.

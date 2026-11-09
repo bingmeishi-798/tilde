@@ -1,4 +1,4 @@
-import type { ChatSkill, ChatWorkspaceSkillsInput } from "@comma/chat-contract";
+import type { ChatSkill, ChatWorkspaceSkillsInput } from "@tilde/chat-contract";
 import { Effect } from "effect";
 import type { ChatEnv } from "../../env";
 import type { ChatSessionBoundary } from "../entries/sessionBoundary";

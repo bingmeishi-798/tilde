@@ -1540,7 +1540,7 @@ defmodule SalixIM.Provider.Slack do
   defp simple_slack_value(source, params), do: {:ok, str(params[source])}
 
   # Accepts a list or a comma-separated string of Slack user IDs and yields the
-  # trimmed, comma-joined form conversations.invite expects.
+  # trimmed, tilde-joined form conversations.invite expects.
   defp slack_users(users) do
     users =
       users

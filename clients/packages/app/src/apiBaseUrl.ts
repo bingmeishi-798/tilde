@@ -1,16 +1,16 @@
-import { getActiveCommaConfig } from "@comma/config";
+import { getActiveTildeConfig } from "@tilde/config";
 
-declare const COMMA_DEFINED_API_BASE_URL: string | undefined;
+declare const TILDE_DEFINED_API_BASE_URL: string | undefined;
 
-export const apiBaseUrlStorageKey = "comma.apiBaseUrl";
-const legacySessionTokenStorageKey = "comma.sessionToken";
-const legacyUserEmailStorageKey = "comma.userEmail";
-const legacyUserAdminStorageKey = "comma.userAdmin";
+export const apiBaseUrlStorageKey = "tilde.apiBaseUrl";
+const legacySessionTokenStorageKey = "tilde.sessionToken";
+const legacyUserEmailStorageKey = "tilde.userEmail";
+const legacyUserAdminStorageKey = "tilde.userAdmin";
 
 export function defaultApiBaseUrl() {
-  const activeConfig = getActiveCommaConfig();
+  const activeConfig = getActiveTildeConfig();
   const releaseApiBaseUrl =
-    normalizeStoredApiBaseUrl(definedCommaApiBaseUrl()) || activeConfig.apiBaseUrl;
+    normalizeStoredApiBaseUrl(definedTildeApiBaseUrl()) || activeConfig.apiBaseUrl;
 
   if (activeConfig.channel !== "dev") {
     localStorage.removeItem(apiBaseUrlStorageKey);
@@ -23,12 +23,12 @@ export function defaultApiBaseUrl() {
   );
 }
 
-export function storeCommaApiBaseUrl(baseUrl: string) {
+export function storeTildeApiBaseUrl(baseUrl: string) {
   localStorage.setItem(apiBaseUrlStorageKey, baseUrl);
 }
 
 // One-way cleanup for renderer-owned auth metadata left by builds before the
-// HttpOnly-cookie/Main-owned bearer migration. CommaRootLayout runs it for both
+// HttpOnly-cookie/Main-owned bearer migration. TildeRootLayout runs it for both
 // browser and Electron hosts when the app mounts.
 export function scrubLegacyRendererAuthMetadata() {
   localStorage.removeItem(legacySessionTokenStorageKey);
@@ -36,10 +36,10 @@ export function scrubLegacyRendererAuthMetadata() {
   localStorage.removeItem(legacyUserAdminStorageKey);
 }
 
-function definedCommaApiBaseUrl() {
-  return typeof COMMA_DEFINED_API_BASE_URL === "undefined"
+function definedTildeApiBaseUrl() {
+  return typeof TILDE_DEFINED_API_BASE_URL === "undefined"
     ? undefined
-    : COMMA_DEFINED_API_BASE_URL.trim() || undefined;
+    : TILDE_DEFINED_API_BASE_URL.trim() || undefined;
 }
 
 function normalizeStoredApiBaseUrl(baseUrl: string | null | undefined) {

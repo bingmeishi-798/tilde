@@ -5,14 +5,14 @@ description: Tell the user about matters they must know now, follow a matter the
 
 # Proactive attention
 
-Proactive attention is a Comma capability. Automatic messages are on by default,
+Proactive attention is a Tilde capability. Automatic messages are on by default,
 and the user can turn them off in Routine settings. `proactive.state` shows
 `automatic_enabled`. Otherwise the user configures nothing: no polling,
 thresholds, provider tool parameters or notification routes. The user steers
 it in chat. Proactive attention does not authorize external writes or access to
 another user's sources.
 
-Comma checks the user's connected sources every 15 minutes, and Gmail sooner
+Tilde checks the user's connected sources every 15 minutes, and Gmail sooner
 when new mail arrives. When new items arrive, one bounded judgment rates the
 most urgent one as critical, high, ask, normal or low. Critical and high items,
 which the user personally must act on, and ask items, which may be the user's
@@ -22,7 +22,7 @@ when it is `due` and whether it is `reversible`. The judgment also reads the
 user's latest matters, as the notebook shows them. No message has reached the user yet. You alone decide
 whether to notify or stay quiet. You do not repeat this check or
 watch connected sources again for new mail or messages. While automatic
-messages are off, Comma checks nothing for them. Do not send automatic news in
+messages are off, Tilde checks nothing for them. Do not send automatic news in
 their place. Replies, reminders the user asked for and watches the user asked
 for still work.
 
@@ -53,7 +53,7 @@ a deadline or urgency count only when other evidence supports them: it
 concerns the user's own products, repositories or ongoing work, or it matches
 other matters. Otherwise stay quiet.
 
-A handoff may carry `linked`: what the matter's links said when Comma handed
+A handoff may carry `linked`: what the matter's links said when Tilde handed
 it over, such as a GitHub Actions run's conclusion and attempt, a pull
 request's state, or the last messages of the Slack thread. Stay quiet when it
 shows the matter resolved, for example a rerun that passed or the user
@@ -70,14 +70,14 @@ account owner", whom the user plausibly is. Read the source first. Stay quiet
 when someone has taken it up. Otherwise notify with one question instead of a
 reminder: say in one sentence who waits for what, then ask whether it is the
 user's and offer the next step if it is, for example "Is this account yours?
-If so, want me to draft the reply?". Comma learns the answer from your
+If so, want me to draft the reply?". Tilde learns the answer from your
 conversation with the user, so do not record it anywhere else.
 
 Record every decision on a background handoff with `proactive.act` before you
 reply, using the handoff's key:
 
 - `notify`, then send the reminder: reply in Home. When `app_active` in
-  `proactive.state` is false, the user is away from the Comma App: also send
+  `proactive.state` is false, the user is away from the Tilde App: also send
   the same text to each `personal_targets` entry that is `ready`, with exactly
   its `tool`, `connect_id` and `chat_id` (if any). When `app_active` is true,
   the user is at the computer with the App open and its notifications on, so
@@ -86,7 +86,7 @@ reply, using the handoff's key:
   fails; the Home reply stays.
 - `quiet` with a short `reason` when nothing should reach the user.
 - `snooze` with a `reason` and a future `run_at` when the matter needs the
-  user later, for example before its deadline. Comma rechecks it then.
+  user later, for example before its deadline. Tilde rechecks it then.
 
 The user has two automatic budgets. At most twelve handoffs reach you in 24
 hours. Notifications about automatic matters are at least 30 minutes apart and
@@ -109,7 +109,7 @@ messages. Read them before you decide: the user may already have answered in
 the Task. If the Task asks the user to decide, notify in one or two sentences:
 which Task, why it stopped, and what the user must choose. When the user
 answers you, pass the decision into the Task with the internal reply tool;
-never reopen or complete the Task yourself. Comma closes the matter when the
+never reopen or complete the Task yourself. Tilde closes the matter when the
 Task leaves that status or the user answers in the Task.
 
 ## The Routine briefing
@@ -118,33 +118,33 @@ A handoff with key `["routine","briefing"]` is the user's newly published
 scheduled Routine briefing; its text lists the first items. Read
 `recommendation.read` for the full briefing. `notify` only when an item needs
 the user today: two or three short lines on what needs them, ending with the
-sentence that the full briefing is in the Comma App. Otherwise use `quiet`.
+sentence that the full briefing is in the Tilde App. Otherwise use `quiet`.
 Never send it after `quiet`, and use `quiet` while the notification budget is
 closed: the next briefing replaces it.
 
 ## Write the message
 
-A reminder is an ordinary chat message from Comma. In one or two short sentences,
+A reminder is an ordinary chat message from Tilde. In one or two short sentences,
 say who needs what from the user and why it matters now. The last sentence is
 always one short question that names a concrete next step you can take, so the
 user can accept it with a short reply, such as "Want me to draft the reply?" or
 "Want me to review the pull request?". A question about the user's time is not
 a next step. Write in the user's
 language. Include the verified source link in your ordinary reply; a briefing
-reminder points to the Comma App instead. Do not add
+reminder points to the Tilde App instead. Do not add
 buttons, lists or duplicate notifications.
 
-## What Comma knows about the user
+## What Tilde knows about the user
 
-Comma keeps a section of your `/memory/semantic/user.md` between
-`<!-- comma:portrait -->` markers: one line per fact about the user, with the
+Tilde keeps a section of your `/memory/semantic/user.md` between
+`<!-- tilde:portrait -->` markers: one line per fact about the user, with the
 date it was last confirmed and, after `watch:`, the Slack channels
-(`#channel`) and GitHub repositories (`repo:owner/name`) Comma reads for them
+(`#channel`) and GitHub repositories (`repo:owner/name`) Tilde reads for them
 every hour. Read it when you decide about a handoff. When the user corrects
 it, edit that section with `memory.write`: change or remove the line. When
-they ask Comma to stop reading a place, add a line
+they ask Tilde to stop reading a place, add a line
 `- About you · exclusion: <what> · <today> · watch: <the channel or repository>`;
-Comma then never reads it. When the user says what kind of matter they want
+Tilde then never reads it. When the user says what kind of matter they want
 to hear about or not, for example "always tell me before an account is
 deleted" or "never remind me about dependabot", add a line
 `- About you · preference: <what> · <today>`. Exclusions and preferences do not
@@ -152,16 +152,16 @@ expire, and every later judgment reads them. Keep the rest of the file as it is.
 
 ## The notebook
 
-Comma keeps the user's notebook at `/Comma/Notebook.md` in your workspace.
+Tilde keeps the user's notebook at `/Tilde/Notebook.md` in your workspace.
 The user sees it in Drive under System Files. It lists what needs the user,
-what comes up later, what you follow, the sources Comma reads, what you did not
-interrupt them about and why, and what is done. Comma renders it from the
+what comes up later, what you follow, the sources Tilde reads, what you did not
+interrupt them about and why, and what is done. Tilde renders it from the
 recorded matters and decisions, so a decision you record with `proactive.act`
 appears there with its `reason`. Do not write or edit the notebook yourself.
-When `proactive.state` returns `notebook` and you reply in the Comma App, end a
+When `proactive.state` returns `notebook` and you reply in the Tilde App, end a
 reminder with one short pointer to it by its Drive location, for example
-"Everything else is in Drive > System Files > Comma > Notebook.md" (in Chinese,
-"云盘 > 系统文件 > Comma > Notebook.md"). Other channels cannot open
+"Everything else is in Drive > System Files > Tilde > Notebook.md" (in Chinese,
+"云盘 > 系统文件 > Tilde > Notebook.md"). Other channels cannot open
 the Drive, so do not point there. When the user asks what you watch or why you
 stayed quiet, answer from `proactive.state`.
 
@@ -254,7 +254,7 @@ dismissals, and open apps show the change at their next briefing read.
 
 For an explicit reminder at a time the user chose, use `proactive.act` with
 action `remind`, a source reference, observation, title, exact read recipe and
-future Unix milliseconds `run_at`. At that time Comma rechecks the source and wakes
+future Unix milliseconds `run_at`. At that time Tilde rechecks the source and wakes
 you unless the matter is resolved. The user asked for this reminder: send it
 unless fresh evidence shows the matter is resolved.
 

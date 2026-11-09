@@ -1,7 +1,7 @@
-import { Button } from "@comma/ui/components/Button";
-import { Checkbox } from "@comma/ui/components/checkbox";
-import { Dropdown } from "@comma/ui/components/dropdown";
-import { Toggle } from "@comma/ui/components/toggle";
+import { Button } from "@tilde/ui/components/Button";
+import { Checkbox } from "@tilde/ui/components/checkbox";
+import { Dropdown } from "@tilde/ui/components/dropdown";
+import { Toggle } from "@tilde/ui/components/toggle";
 import { useEffect, useRef, useState } from "react";
 import {
   BftApiError,

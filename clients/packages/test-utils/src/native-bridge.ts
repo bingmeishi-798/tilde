@@ -1,6 +1,6 @@
 import type {
   ConnectorBridge,
-  CommaNativeBridge,
+  TildeNativeBridge,
   GeneratedNativeBridge,
   GeneratedNativeBridgeOverrides,
   NativePeerConnection,
@@ -8,15 +8,15 @@ import type {
   NativeStateBridge,
   NativeRendererIdentity,
   SurfacesBridge,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import {
   createGeneratedNativeBridgeMock,
   mergeGeneratedNativeBridgeOverrides,
-} from "@comma/native-bridge";
+} from "@tilde/native-bridge";
 import { vi } from "vitest";
 
-type CommaNativeBridgeMockOverrides = Omit<
-  Partial<CommaNativeBridge>,
+type TildeNativeBridgeMockOverrides = Omit<
+  Partial<TildeNativeBridge>,
   keyof GeneratedNativeBridge | "connector"
 > & {
   connector?: Partial<ConnectorBridge>;
@@ -26,8 +26,8 @@ type CommaNativeBridgeMockOverrides = Omit<
   };
 
 export function createNativeBridgeMock(
-  overrides: CommaNativeBridgeMockOverrides = {}
-): CommaNativeBridge {
+  overrides: TildeNativeBridgeMockOverrides = {}
+): TildeNativeBridge {
   const generatedBridge = mergeGeneratedNativeBridgeOverrides(
     createGeneratedNativeBridgeMock({
       command: (implementation) => vi.fn(implementation) as typeof implementation,
@@ -124,10 +124,10 @@ function createMockPeerConnection(peer: NativeRendererIdentity): NativePeerConne
 }
 
 export function installNativeBridgeMock(
-  overrides: CommaNativeBridgeMockOverrides = {}
+  overrides: TildeNativeBridgeMockOverrides = {}
 ) {
   const bridge = createNativeBridgeMock(overrides);
-  globalThis.commaNative = bridge;
+  globalThis.tildeNative = bridge;
   return bridge;
 }
 

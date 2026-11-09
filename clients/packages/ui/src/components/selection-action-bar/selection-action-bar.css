@@ -11,15 +11,15 @@
  * read as continuing the gesture, not as a separate slide. A double-click
  * never travelled, so it gets no travel either.
  */
-.comma-selection-action-bar {
+.tilde-selection-action-bar {
   /* Signed multiplier, not a length: one distance token, and the direction
      supplies only its sign. */
-  --comma-selection-action-bar-travel: 0;
+  --tilde-selection-action-bar-travel: 0;
 
   pointer-events: none;
   opacity: 0;
   transform: translateX(
-      calc(var(--comma-selection-action-bar-travel) * var(--spacing-md))
+      calc(var(--tilde-selection-action-bar-travel) * var(--spacing-md))
     )
     scale(var(--motion-scale-menu-enter));
   transform-origin: center bottom;
@@ -33,31 +33,31 @@
   will-change: opacity, transform;
 }
 
-.comma-selection-action-bar[data-placement="bottom"] {
+.tilde-selection-action-bar[data-placement="bottom"] {
   transform-origin: center top;
 }
 
-.comma-selection-action-bar[data-direction="forward"] {
-  --comma-selection-action-bar-travel: -1;
+.tilde-selection-action-bar[data-direction="forward"] {
+  --tilde-selection-action-bar-travel: -1;
 }
 
-.comma-selection-action-bar[data-direction="backward"] {
-  --comma-selection-action-bar-travel: 1;
+.tilde-selection-action-bar[data-direction="backward"] {
+  --tilde-selection-action-bar-travel: 1;
 }
 
-.comma-selection-action-bar[data-visible="true"] {
+.tilde-selection-action-bar[data-visible="true"] {
   pointer-events: auto;
   opacity: 1;
   transform: translateX(0) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .comma-selection-action-bar {
+  .tilde-selection-action-bar {
     transform: none;
     transition-property: opacity;
   }
 
-  .comma-selection-action-bar[data-visible="true"] {
+  .tilde-selection-action-bar[data-visible="true"] {
     transform: none;
   }
 }

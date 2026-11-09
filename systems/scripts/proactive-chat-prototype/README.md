@@ -33,7 +33,7 @@ Stop the running command with Ctrl-C.
 Stop the prototype dependencies when finished:
 
 ```sh
-docker stop comma-proactive-prototype-pg comma-proactive-prototype-redis
+docker stop tilde-proactive-prototype-pg tilde-proactive-prototype-redis
 ```
 
 The database belongs to this prototype, and each start resets it.
@@ -60,7 +60,7 @@ flowchart LR
 - Gmail query construction, MIME parsing, OAuth consent, and live trigger registration are not verified.
 - The decision fixture checks data flow and branching. It does not evaluate model usefulness or resistance to prompt injection.
 - An acknowledgement means processing reached the Session handoff. The viewer separately checks that a visible message exists.
-- The simulator creates an isolated Salix Router Conversation. Comma login, Workspace mapping, and client subscriptions are not verified.
+- The simulator creates an isolated Salix Router Conversation. Tilde login, Workspace mapping, and client subscriptions are not verified.
 
 ## Scenarios
 
@@ -82,7 +82,7 @@ Do not use provider redelivery as the model retry mechanism.
 
 ## Real-model Home acceptance
 
-`acceptance.exs` starts the real Comma API, Router, Worker, scheduler, and S3 adapter.
+`acceptance.exs` starts the real Tilde API, Router, Worker, scheduler, and S3 adapter.
 It replaces only the Gmail and Composio transport with fictional mail.
 It permits no outbound email operations.
 It is for diagnosing fictional mail with real models. It is not live Gmail acceptance.
@@ -91,20 +91,20 @@ This opt-in fixture requires an authorized model configuration in a private JSON
 Set `MAIL_ACCEPTANCE_MODEL_CONFIG` to that file. It contains `decide` and `llm` configuration.
 Never commit the configuration or `acceptance.local.json`, which contains a test session token.
 The fixture uses local PostgreSQL port 32787, Redis port 32786, and MinIO port 32790.
-Its databases are `comma_mail_acceptance`, `comma_mail_acceptance_comma`, and `comma_mail_acceptance_billing`.
-Its S3 bucket is `comma-proactive-acceptance`. Do not share these with another service.
+Its databases are `tilde_mail_acceptance`, `tilde_mail_acceptance_tilde`, and `tilde_mail_acceptance_billing`.
+Its S3 bucket is `tilde-proactive-acceptance`. Do not share these with another service.
 `--reset` resets the named Salix test database and creates a fresh fictional workspace.
 Omit it to keep the existing workspace and generated monitor for diagnosis.
 
 From `systems`, run:
 
 ```sh
-MIX_ENV=test SALIX_TEST_DB_PORT=32787 COMMA_TEST_DB_PORT=32787 \
+MIX_ENV=test SALIX_TEST_DB_PORT=32787 TILDE_TEST_DB_PORT=32787 \
 SALIX_TRANSFER_PORT=0 REDIS_URL=redis://127.0.0.1:32786/1 \
 mix run --no-start --no-compile scripts/proactive-chat-prototype/acceptance.exs --reset
 ```
 
-`CommaWeb.LocalRecommendationFlowTest` covers the product check, its judgment, and its message budget.
+`TildeWeb.LocalRecommendationFlowTest` covers the product check, its judgment, and its message budget.
 
 ## Decision comparison harness
 

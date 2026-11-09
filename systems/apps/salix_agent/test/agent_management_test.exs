@@ -194,7 +194,7 @@ defmodule SalixAgent.AgentManagementTest do
         :create,
         %{
           "name" => "Description",
-          "purpose" => "comma_recommendation",
+          "purpose" => "tilde_recommendation",
           "creation_reason" => "This test needs an independent Worker",
           "runtime" => %{"kind" => "internal"}
         },
@@ -202,10 +202,10 @@ defmodule SalixAgent.AgentManagementTest do
       )
 
     id = created["agent"]["agent_id"]
-    assert created["agent"]["purpose"] == "comma_recommendation"
+    assert created["agent"]["purpose"] == "tilde_recommendation"
     {:ok, stored} = Control.get(id)
     assert stored["purpose"] == ""
-    assert stored["management_purpose"] == "comma_recommendation"
+    assert stored["management_purpose"] == "tilde_recommendation"
     assert SalixAgent.AgentRuntimeConfig.from_control(stored)[:purpose] == ""
 
     assert {:ok, changed} =
