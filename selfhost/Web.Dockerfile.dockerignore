@@ -49,6 +49,14 @@
 **/out
 **/coverage
 clients/artifacts
+# Desktop packaging outputs are host artifacts, never web inputs.
+clients/apps/electron/Releases
+clients/apps/electron/out
+clients/apps/electron/native
+clients/apps/electron/.vite
+clients/apps/electron/.native-cache
+clients/apps/electron/build
+clients/apps/electron/dist
 systems/tmp
 systems/priv_build
 **/compose-*.local.json

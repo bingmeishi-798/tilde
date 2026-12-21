@@ -73,6 +73,12 @@ An explicitly selected native Meeting uses this runtime directly.
 
 Do not set `meetings.runtime_url`. It overrides `meetings.driver`.
 
+## Google Meet API key
+
+Native RPC calls read the Google Meet web API key from `MEET_GOOGLE_API_KEY`
+or `config :salix_meet_native, google_api_key: ...`. The key is not stored in
+the repository. A missing key returns `{:error, :missing_google_api_key}`.
+
 ## Tests
 
 Run the app tests from `systems/`:

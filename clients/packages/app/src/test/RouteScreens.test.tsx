@@ -231,6 +231,48 @@ describe("HomeRoute startup draft", () => {
     });
   });
 
+  it("starts a new Router session from Home and holds the control until accepted", async () => {
+    const completion = deferred<void>();
+    harness.chatState = readyState();
+    harness.conversationChannel.send.mockReturnValue(completion.promise);
+    render(homeUi());
+
+    const button = screen.getByTestId("home-new-session");
+    await userEvent.click(button);
+
+    expect(harness.conversationChannel.send).toHaveBeenCalledExactlyOnceWith(
+      "<salix-command>clear</salix-command>",
+      { consumeDraft: false }
+    );
+    expect(button).toBeDisabled();
+
+    completion.resolve();
+    await waitFor(() => expect(button).not.toBeDisabled());
+  });
+
+  it("disables the new-session control until Home has its conversation", async () => {
+    render(homeUi());
+
+    const button = screen.getByTestId("home-new-session");
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(harness.conversationChannel.send).not.toHaveBeenCalled();
+  });
+
+  it("reenables the new-session control when its send fails", async () => {
+    const completion = deferred<void>();
+    harness.chatState = readyState();
+    harness.conversationChannel.send.mockReturnValue(completion.promise);
+    render(homeUi());
+
+    const button = screen.getByTestId("home-new-session");
+    await userEvent.click(button);
+    expect(button).toBeDisabled();
+
+    completion.reject(new Error("session switch failed"));
+    await waitFor(() => expect(button).not.toBeDisabled());
+  });
+
   it.each(["loading", "error"] as const)(
     "sends only to the explicit workspace while its Home is %s",
     async (status) => {

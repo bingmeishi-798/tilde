@@ -139,6 +139,7 @@ defmodule SalixCluster.Schedules do
           "run_at",
           "status",
           "prompt",
+          "reply_conversation_id",
           "receiver",
           "payload",
           # Who this schedule acts for, and what its prompt was written from.
@@ -485,6 +486,7 @@ defmodule SalixCluster.Schedules do
       }
       |> put_ifc_origin(id, payload)
       |> put_meeting_origin(id, payload, scheduled_for_ms)
+      |> put_reply_conversation(id, source, payload)
 
     delivery_opts =
       [source_message_id: source]
@@ -530,6 +532,31 @@ defmodule SalixCluster.Schedules do
       inbox_payload
     end
   end
+
+  defp put_reply_conversation(inbox_payload, id, source, %{
+         "agent_id" => agent_id,
+         "reply_conversation_id" => conversation
+       }) do
+    origin = %{
+      "provider" => "schedule",
+      "schedule_id" => id,
+      "source_message_id" => source,
+      "agent_group_id" => Ids.group_id_from_agent!(agent_id),
+      "reply_conversation_id" => conversation
+    }
+
+    guidance =
+      "This scheduled run delivers its result to the original Tilde Conversation. " <>
+        "When the prompt calls for a visible result, send it once with call and tool=im_api.internal.send_message, " <>
+        "connect_id=internal, conversation_id=#{conversation}, and the result in content. " <>
+        "Check that the send succeeded, then call end_turn separately."
+
+    inbox_payload
+    |> Map.update!(:content, &(guidance <> "\n\nScheduled prompt:\n" <> &1))
+    |> Map.update(:trusted_origin, origin, &Map.merge(&1, origin))
+  end
+
+  defp put_reply_conversation(inbox_payload, _id, _source, _payload), do: inbox_payload
 
   defp classify_delivery_result(result) do
     case result do
@@ -811,6 +838,7 @@ defmodule SalixCluster.Schedules do
         "id",
         "receiver",
         "payload",
+        "reply_conversation_id",
         "ifc_creator",
         "ifc_label",
         "meeting_preparation"
@@ -1019,10 +1047,17 @@ defmodule SalixCluster.Schedules do
         (valid_run_at?(params) and not Map.has_key?(params, "interval_minutes") and
            not Map.has_key?(params, "cron"))
 
-    if recurrence_valid? and valid_receiver_binding?(params),
+    if recurrence_valid? and valid_receiver_binding?(params) and valid_reply_conversation?(params),
       do: :ok,
       else: {:error, :invalid_schedule}
   end
+
+  defp valid_reply_conversation?(%{"reply_conversation_id" => id} = params),
+    do:
+      params["receiver"] in [nil, "agent"] and Ids.valid_agent_id?(params["agent_id"]) and
+        Ids.valid_session_id?(params["session_id"]) and Ids.valid_conversation_id?(id)
+
+  defp valid_reply_conversation?(_params), do: true
 
   defp valid_receiver_binding?(%{"receiver" => "tilde_mail", "payload" => payload} = params) do
     is_map(payload) and exact_keys?(payload, ~w(group_id conversation_id key generation)) and

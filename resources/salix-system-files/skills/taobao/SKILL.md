@@ -6,9 +6,17 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
+## Android handoff
+
+For a phone request in signed-in Tilde Home, use `phone.request_action` with
+`action: "service.open"`. Use `taobao_orders` for orders and `taobao_search`
+for shopping. Include the user's search text only for shopping. An `opened`
+receipt means Taobao received the handoff. The user checks orders and confirms
+any purchase or payment on the official page.
+
 Taobao has no consumer ordering API (Taobao Union APIs are affiliate-only).
 The mobile app is blocked by risk control on emulators, and the cloud browser
-triggers slider captchas. Work on the user's Mac.
+triggers slider captchas. Work on the user's computer.
 
 ## Taobao desktop client MCP (if available)
 

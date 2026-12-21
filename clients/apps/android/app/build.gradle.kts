@@ -1,10 +1,89 @@
 import java.util.Properties
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.PrivateKey
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.provider.Property
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.aboutlibraries)
+}
+
+@CacheableTask
+abstract class VerifyArtifactChecksum : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val artifacts: ConfigurableFileCollection
+
+    @get:Input
+    abstract val artifactFileName: Property<String>
+
+    @get:Input
+    abstract val expectedSha256: Property<String>
+
+    @TaskAction
+    fun verify() {
+        val file = artifacts.files.singleOrNull { it.name == artifactFileName.get() }
+            ?: throw GradleException("Missing ${artifactFileName.get()} for checksum verification.")
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        check(digest.equals(expectedSha256.get(), ignoreCase = true)) {
+            "Checksum mismatch for ${file.name}: expected ${expectedSha256.get()}, got $digest."
+        }
+    }
+}
+
+@CacheableTask
+abstract class BundlePetAssets @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val artwork: DirectoryProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val expressions: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun bundle() {
+        files.sync {
+            into(assets)
+            from(artwork) {
+                into("pet")
+                include("default-pet*.png", "kws/zh-en-3m/*.onnx", "kws/zh-en-3m/tokens.txt", "kws/zh-en-3m/MODEL.md")
+            }
+            from(expressions) {
+                into("pet/expressions")
+                include("sleeping.png", "jogging.png", "思考-托腮.png", "眨眼-得意.png")
+            }
+        }
+    }
+}
+
+val bundlePetAssets = tasks.register<BundlePetAssets>("bundlePetAssets") {
+    artwork.set(rootProject.layout.projectDirectory.dir("../electron/resources/pet"))
+    expressions.set(rootProject.layout.projectDirectory.dir("../../packages/app/src/components/pet/expressions"))
+}
+
+val sherpaOnnxArtifact = configurations.detachedConfiguration(
+    project.dependencies.create(
+        "com.k2fsa.sherpa.onnx:sherpa-onnx-static-link-onnxruntime:2.0.1@aar"
+    )
+)
+val verifySherpaOnnx = tasks.register<VerifyArtifactChecksum>("verifySherpaOnnxChecksum") {
+    artifacts.from(sherpaOnnxArtifact)
+    artifactFileName.set("sherpa-onnx-static-link-onnxruntime-2.0.1.aar")
+    expectedSha256.set("07e042d97f3a6bd5b7fe74d4eef0513dc01a714b16c15a903250095aba43a575")
+}
+tasks.configureEach {
+    if (name.startsWith("compile") || name.startsWith("assemble") || name.startsWith("bundle")) {
+        dependsOn(verifySherpaOnnx)
+    }
 }
 
 fun String.asBuildConfigString(): String =
@@ -13,12 +92,13 @@ fun String.asBuildConfigString(): String =
 val localProperties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
     .asText.map { Properties().apply { load(it.reader()) } }.orElse(Properties())
 // Emulator -> host loopback. For a phone, use adb reverse tcp:8787 tcp:8787 with
-// -Ptilde.devBaseUrl=http://127.0.0.1:8787, or supply a reachable LAN URL.
+// -Ptilde.devBaseUrl=http://127.0.0.1:8787. For LAN access, set the server URL and -Ptilde.devLan=true.
 val devBaseUrl = providers.gradleProperty("tilde.devBaseUrl")
     .orElse(providers.environmentVariable("TILDE_DEV_BASE_URL"))
     .orElse(localProperties.map { it.getProperty("tilde.devBaseUrl", "http://10.0.2.2:8787") })
-// ASR credentials come only from untracked local.properties. Internal builds require
-// an explicit opt-in; release and benchmark always keep voice input unavailable.
+val devLan = providers.gradleProperty("tilde.devLan").map(String::toBooleanStrict).orElse(false)
+// Direct Doubao credentials are for local debugging. Signed-in voice input uses a Tilde ticket.
+// Internal builds require an explicit opt-in for the direct provider.
 val debugAsrApiKey = localProperties.map { it.getProperty("DOUBAO_ASR_API_KEY", "").trim() }
 val debugAsrResourceId = localProperties.map { it.getProperty("DOUBAO_ASR_RESOURCE_ID", "").trim() }
 val internalAsr = providers.gradleProperty("tilde.internal.asr").map {
@@ -131,6 +211,7 @@ android {
         ndk { abiFilters += "arm64-v8a" }
         buildConfigField("String", "DOUBAO_ASR_API_KEY", "\"\"")
         buildConfigField("String", "DOUBAO_ASR_RESOURCE_ID", "\"\"")
+        buildConfigField("boolean", "LOCAL_NETWORK_BACKEND", "false")
         // Sync traffic counters in logcat (no ids, text or credentials); on in debug and internal only.
         buildConfigField("boolean", "SYNC_DIAGNOSTICS", "false")
     }
@@ -141,6 +222,7 @@ android {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Tilde Dev")
             buildConfigField("String", "BACKEND_BASE_URL", devBaseUrl.get().asBuildConfigString())
+            buildConfigField("boolean", "LOCAL_NETWORK_BACKEND", devLan.get().toString())
         }
         create("staging") {
             dimension = "environment"
@@ -220,6 +302,9 @@ android {
 }
 
 // Only dev has a benchmark variant; every release remains fixture-free.
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(bundlePetAssets, BundlePetAssets::assets)
+}
 androidComponents.beforeVariants(androidComponents.selector().withBuildType("benchmark")) {
     if (it.productFlavors.none { flavor -> flavor.second == "dev" }) it.enable = false
 }
@@ -239,6 +324,7 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("interna
 }
 
 dependencies {
+    implementation("com.k2fsa.sherpa.onnx:sherpa-onnx-static-link-onnxruntime:2.0.1@aar")
     implementation("io.coil-kt.coil3:coil-core:3.3.0")
     implementation("io.coil-kt.coil3:coil-gif:3.3.0")
     implementation(libs.androidx.media3.exoplayer)
@@ -259,6 +345,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
+    implementation(libs.play.services.auth)
     debugImplementation(libs.androidx.metrics.performance)
     "benchmarkImplementation"(libs.androidx.metrics.performance)
     implementation(libs.androidx.profileinstaller)

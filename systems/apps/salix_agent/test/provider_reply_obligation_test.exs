@@ -119,7 +119,14 @@ defmodule SalixAgent.ProviderReplyObligationTest do
              "safety" => "write",
              "description" => "Create a durable internal Tilde Task.",
              "required_params" => ["content"],
-             "parameters" => %{"content" => "task command"}
+             "parameters" => %{"content" => "task command", "confirm_to_source" => "boolean"}
+           },
+           %{
+             "name" => "internal.send_message",
+             "safety" => "write",
+             "description" => "Send an internal Conversation Message.",
+             "required_params" => ["conversation_id", "content"],
+             "parameters" => %{"conversation_id" => "source chat", "content" => "blocks"}
            }
          ]
        }}
@@ -246,9 +253,32 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       {:ok,
        %{
          "created" => get_in(args, ["params", "test_auto_card"]) == true,
+         "sent" => true,
          "conversation_id" => @task_conversation_id,
          "conversation_kind" => "agent_task",
+         "conversation_ref" => %{
+           "type" => "conversation_ref",
+           "kind" => "agent_task",
+           "presentation" => "inline",
+           "conversation_id" => @task_conversation_id
+         },
          "worker_agent_id" => "agt1_0000000000000000001_0000000000000000002_0000000000000000009"
+       }}
+    end
+
+    def call_api(agent_id, "internal", "internal.send_message", args) do
+      params = args["params"]
+
+      SystemsRuntime.Proc.send(
+        SystemsRuntime.PersistentTerm.get(@owner_key),
+        {:tilde_task_receipt, agent_id, params}
+      )
+
+      {:ok,
+       %{
+         "sent" => true,
+         "conversation_id" => params["conversation_id"],
+         "message_id" => "task-receipt"
        }}
     end
   end
@@ -2122,6 +2152,78 @@ defmodule SalixAgent.ProviderReplyObligationTest do
     assert Jason.decode!(content)["task_topic"]["status"] == "ready"
   end
 
+  test "a confirmed Tilde handoff publishes its Task reference before the create tool returns",
+       %{agent_id: agent_id, session_id: session_id} do
+    home = "cnv1_2094348809378209998"
+    source = "msg1_2094348809378209999"
+    task_id = CaptureSlack.task_conversation_id()
+
+    ctx =
+      %{
+        agent_id: agent_id,
+        session_id: session_id,
+        group_id: "test-group",
+        role: "router",
+        runtime_kind: :internal,
+        source_message_id: source,
+        llm_tool_envelope: false,
+        trusted_origin: %{
+          "provider" => "internal",
+          "conversation_kind" => "user_chat",
+          "conversation_id" => home,
+          "source_actor_type" => "user",
+          "agent_group_id" => "test-group",
+          "source_message_id" => source
+        }
+      }
+      |> SalixAgent.TestSupport.with_plugin_projection()
+
+    ctx =
+      Map.put(
+        ctx,
+        :tool_disclosure,
+        SalixAgent.ToolDisclosure.materialize("router", :internal, ctx)
+      )
+
+    task =
+      SystemsRuntime.Task.async(fn ->
+        SalixAgent.SessionToolDispatch.execute(
+          [
+            %{
+              id: "tilde-create",
+              name: "im_api.internal.task.create",
+              args: %{
+                "connect_id" => "internal",
+                "content" => "Review the draft",
+                "test_auto_card" => true,
+                "confirm_to_source" => true
+              }
+            }
+          ],
+          ctx
+        )
+      end)
+
+    settle_receive({:reply_obligation_task_create, ^agent_id, _, pid})
+    refute_received {:tilde_task_receipt, _, _}
+    SystemsRuntime.Proc.send(pid, :reply_obligation_complete_task_create)
+    assert [%{error: false, content: content}] = settled_await(task)
+    assert Jason.decode!(content)["source_receipt"]["status"] == "recorded"
+
+    assert_received {:tilde_task_receipt, ^agent_id,
+                     %{
+                       "conversation_id" => ^home,
+                       "content" => [
+                         %{
+                           "type" => "conversation_ref",
+                           "kind" => "agent_task",
+                           "presentation" => "inline",
+                           "conversation_id" => ^task_id
+                         }
+                       ]
+                     }}
+  end
+
   # A Task created for a Worker report or a schedule has no Slack source. It
   # must not take a person's Slack reply target, admitted later in the same
   # activation, as a card that nobody publishes. A person keeps the card rule.
@@ -2162,7 +2264,12 @@ defmodule SalixAgent.ProviderReplyObligationTest do
           SalixAgent.ToolDisclosure.materialize("router", :internal, ctx)
         )
 
-      args = %{"connect_id" => "internal", "test_auto_card" => true, "content" => "Follow up"}
+      args = %{
+        "connect_id" => "internal",
+        "test_auto_card" => true,
+        "content" => "Follow up",
+        "confirm_to_source" => true
+      }
 
       task =
         SystemsRuntime.Task.async(fn ->
@@ -2175,6 +2282,7 @@ defmodule SalixAgent.ProviderReplyObligationTest do
       settle_receive({:reply_obligation_task_create, _, _, pid})
       SystemsRuntime.Proc.send(pid, :reply_obligation_complete_task_create)
       assert [%{error: false, content: content}] = settled_await(task)
+      refute_received {:tilde_task_receipt, _, _}
 
       result = %{
         name: "im_api.internal.task.create",

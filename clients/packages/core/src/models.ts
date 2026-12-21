@@ -105,6 +105,69 @@ const params = {
   },
 };
 
+const headerName = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const hasControlCharacter = (value: string): boolean => {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if ((code <= 31 && code !== 9) || code === 127) return true;
+  }
+  return false;
+};
+const reservedHeaders = new Set([
+  "accept-encoding",
+  "anthropic-version",
+  "authorization",
+  "connection",
+  "content-encoding",
+  "content-length",
+  "content-type",
+  "host",
+  "proxy-authorization",
+  "transfer-encoding",
+  "x-api-key",
+  "x-opencode-session",
+]);
+
+/** Request headers for a Profile; values stay out of logs and lists. */
+function requestHeaders(raw: unknown): Record<string, string> | undefined {
+  const value = (raw as Record<string, unknown> | null)?.default_headers;
+  if (value === undefined) return undefined;
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    throw CoreError.invalid("default_headers is an object");
+  const entries = Object.entries(value);
+  if (entries.length > 32) throw CoreError.invalid("default_headers is too long");
+  const headers: Record<string, string> = {};
+  for (const [name, headerValue] of entries) {
+    if (
+      name.length < 1 ||
+      name.length > 128 ||
+      !headerName.test(name) ||
+      reservedHeaders.has(name.toLowerCase())
+    )
+      throw CoreError.invalid("default_headers has an unsupported name");
+    if (
+      typeof headerValue !== "string" ||
+      headerValue.length > 4096 ||
+      hasControlCharacter(headerValue)
+    )
+      throw CoreError.invalid("default_headers has an unsupported value");
+    headers[name] = headerValue;
+  }
+  return headers;
+}
+
+function positiveInteger(raw: unknown, name: string): number | undefined {
+  const value = (raw as Record<string, unknown> | null)?.[name];
+  if (value === undefined || value === "") return undefined;
+  if (
+    !Number.isSafeInteger(value) ||
+    (value as number) < 1 ||
+    (value as number) > 10_000_000
+  )
+    throw CoreError.invalid(`${name} is a positive integer`);
+  return value as number;
+}
+
 const keyOf = (topic: Topic) => String(topic.prefer ?? "");
 const empty = (): Raw => ({
   workspace: null,
@@ -394,6 +457,12 @@ export class Models {
             baseUrl,
             protocol,
             discover,
+            defaultHeaders: requestHeaders(p),
+            maxTokens: positiveInteger(p, "max_tokens"),
+            contextTokens: positiveInteger(p, "context_tokens"),
+            reasoningEffort:
+              params.optional(p, "reasoning_effort", 32)?.trim() || undefined,
+            images: params.boolean(p, "images"),
           });
         },
       },
@@ -825,6 +894,11 @@ export class Models {
       baseUrl: string | undefined;
       protocol: string | undefined;
       discover: boolean;
+      defaultHeaders: Record<string, string> | undefined;
+      maxTokens: number | undefined;
+      contextTokens: number | undefined;
+      reasoningEffort: string | undefined;
+      images: boolean | undefined;
     }
   ): Effect.Effect<ModelProfile, CoreError> {
     return Effect.gen({ self: this }, function* () {
@@ -839,6 +913,7 @@ export class Models {
             base_url: input.baseUrl,
             protocol: input.protocol,
             ...(input.apiKey ? { api_key: input.apiKey } : {}),
+            ...(input.defaultHeaders ? { default_headers: input.defaultHeaders } : {}),
           }
         );
         listed = listedIds(found.data);
@@ -859,6 +934,11 @@ export class Models {
           ...(input.baseUrl ? { base_url: input.baseUrl } : {}),
           ...(input.protocol ? { protocol: input.protocol } : {}),
           ...(listed ? { models: listed } : {}),
+          ...(input.defaultHeaders ? { default_headers: input.defaultHeaders } : {}),
+          ...(input.maxTokens ? { max_tokens: input.maxTokens } : {}),
+          ...(input.contextTokens ? { context_tokens: input.contextTokens } : {}),
+          ...(input.reasoningEffort ? { reasoning_effort: input.reasoningEffort } : {}),
+          ...(input.images === undefined ? {} : { images: input.images }),
         }
       )) as ModelProfile;
       this.#each(workspace, (s) => {

@@ -71,6 +71,18 @@ import {
   connectorRuntimeStateChangedEvent,
   connectorRuntimeStateLeaf,
   coreOpenCapability,
+  desktopPetChangedEvent,
+  desktopPetConfigureCapability,
+  desktopPetImageCapability,
+  desktopPetMoveCapability,
+  desktopPetPoseCapability,
+  desktopPetPoseSequenceEvent,
+  desktopPetReactionCapability,
+  desktopPetResizeCapability,
+  desktopPetSetEnabledCapability,
+  desktopPetSetImageCapability,
+  desktopPetSetInteractiveCapability,
+  desktopPetStatusCapability,
   filesCopyDownloadCapability,
   filesListOpenApplicationsCapability,
   filesOpenDownloadCapability,
@@ -136,6 +148,22 @@ import {
   onboardingWindowChangedEvent,
   onboardingWindowStateLeaf,
   peersConnectCapability,
+  petVoiceAsrEvent,
+  petVoiceAudioCapability,
+  petVoiceCancelSpeechCapability,
+  petVoiceClearCredentialsCapability,
+  petVoiceEndListeningCapability,
+  petVoiceSetCredentialsCapability,
+  petVoiceSetProviderCapability,
+  petVoiceSetWakeEnabledCapability,
+  petVoiceSetWakeWordCapability,
+  petVoiceSpeakCapability,
+  petVoiceStartListeningCapability,
+  petVoiceStatusCapability,
+  petVoiceTestRecognitionCapability,
+  petVoiceTestSynthesisCapability,
+  petVoiceTtsEvent,
+  petVoiceWakeEvent,
   recommendationMediaLoadCapability,
   resumeHostMaintenanceCapability,
   sessionStateCapability,
@@ -196,6 +224,29 @@ import type {
 } from "../capability-leaves";
 
 export const generatedNativeCapabilityContracts = {
+  desktopPetStatus: desktopPetStatusCapability.contract,
+  desktopPetReaction: desktopPetReactionCapability.contract,
+  desktopPetPose: desktopPetPoseCapability.contract,
+  desktopPetSetEnabled: desktopPetSetEnabledCapability.contract,
+  desktopPetConfigure: desktopPetConfigureCapability.contract,
+  desktopPetSetInteractive: desktopPetSetInteractiveCapability.contract,
+  desktopPetMove: desktopPetMoveCapability.contract,
+  desktopPetResize: desktopPetResizeCapability.contract,
+  desktopPetSetImage: desktopPetSetImageCapability.contract,
+  desktopPetImage: desktopPetImageCapability.contract,
+  petVoiceStatus: petVoiceStatusCapability.contract,
+  petVoiceSetWakeEnabled: petVoiceSetWakeEnabledCapability.contract,
+  petVoiceSetWakeWord: petVoiceSetWakeWordCapability.contract,
+  petVoiceSetProvider: petVoiceSetProviderCapability.contract,
+  petVoiceSetCredentials: petVoiceSetCredentialsCapability.contract,
+  petVoiceClearCredentials: petVoiceClearCredentialsCapability.contract,
+  petVoiceTestSynthesis: petVoiceTestSynthesisCapability.contract,
+  petVoiceTestRecognition: petVoiceTestRecognitionCapability.contract,
+  petVoiceStartListening: petVoiceStartListeningCapability.contract,
+  petVoiceAudio: petVoiceAudioCapability.contract,
+  petVoiceEndListening: petVoiceEndListeningCapability.contract,
+  petVoiceSpeak: petVoiceSpeakCapability.contract,
+  petVoiceCancelSpeech: petVoiceCancelSpeechCapability.contract,
   localVoiceStatus: localVoiceStatusCapability.contract,
   localVoiceListen: localVoiceListenCapability.contract,
   localVoiceSpeak: localVoiceSpeakCapability.contract,
@@ -352,6 +403,29 @@ export const generatedNativeCapabilityContracts = {
 } as const;
 
 export const generatedNativeWebFallbacks = {
+  desktopPetStatus: desktopPetStatusCapability.webFallback,
+  desktopPetReaction: desktopPetReactionCapability.webFallback,
+  desktopPetPose: desktopPetPoseCapability.webFallback,
+  desktopPetSetEnabled: desktopPetSetEnabledCapability.webFallback,
+  desktopPetConfigure: desktopPetConfigureCapability.webFallback,
+  desktopPetSetInteractive: desktopPetSetInteractiveCapability.webFallback,
+  desktopPetMove: desktopPetMoveCapability.webFallback,
+  desktopPetResize: desktopPetResizeCapability.webFallback,
+  desktopPetSetImage: desktopPetSetImageCapability.webFallback,
+  desktopPetImage: desktopPetImageCapability.webFallback,
+  petVoiceStatus: petVoiceStatusCapability.webFallback,
+  petVoiceSetWakeEnabled: petVoiceSetWakeEnabledCapability.webFallback,
+  petVoiceSetWakeWord: petVoiceSetWakeWordCapability.webFallback,
+  petVoiceSetProvider: petVoiceSetProviderCapability.webFallback,
+  petVoiceSetCredentials: petVoiceSetCredentialsCapability.webFallback,
+  petVoiceClearCredentials: petVoiceClearCredentialsCapability.webFallback,
+  petVoiceTestSynthesis: petVoiceTestSynthesisCapability.webFallback,
+  petVoiceTestRecognition: petVoiceTestRecognitionCapability.webFallback,
+  petVoiceStartListening: petVoiceStartListeningCapability.webFallback,
+  petVoiceAudio: petVoiceAudioCapability.webFallback,
+  petVoiceEndListening: petVoiceEndListeningCapability.webFallback,
+  petVoiceSpeak: petVoiceSpeakCapability.webFallback,
+  petVoiceCancelSpeech: petVoiceCancelSpeechCapability.webFallback,
   localVoiceStatus: localVoiceStatusCapability.webFallback,
   localVoiceListen: localVoiceListenCapability.webFallback,
   localVoiceSpeak: localVoiceSpeakCapability.webFallback,
@@ -509,6 +583,33 @@ export const generatedNativeWebFallbacks = {
 } as const;
 
 export const generatedNativePreloadBindings = {
+  desktopPet: {
+    status: desktopPetStatusCapability.contract,
+    reaction: desktopPetReactionCapability.contract,
+    pose: desktopPetPoseCapability.contract,
+    setEnabled: desktopPetSetEnabledCapability.contract,
+    configure: desktopPetConfigureCapability.contract,
+    setInteractive: desktopPetSetInteractiveCapability.contract,
+    move: desktopPetMoveCapability.contract,
+    resize: desktopPetResizeCapability.contract,
+    setImage: desktopPetSetImageCapability.contract,
+    image: desktopPetImageCapability.contract,
+  },
+  petVoice: {
+    status: petVoiceStatusCapability.contract,
+    setWakeEnabled: petVoiceSetWakeEnabledCapability.contract,
+    setWakeWord: petVoiceSetWakeWordCapability.contract,
+    setProvider: petVoiceSetProviderCapability.contract,
+    setCredentials: petVoiceSetCredentialsCapability.contract,
+    clearCredentials: petVoiceClearCredentialsCapability.contract,
+    testSynthesis: petVoiceTestSynthesisCapability.contract,
+    testRecognition: petVoiceTestRecognitionCapability.contract,
+    startListening: petVoiceStartListeningCapability.contract,
+    audio: petVoiceAudioCapability.contract,
+    endListening: petVoiceEndListeningCapability.contract,
+    speak: petVoiceSpeakCapability.contract,
+    cancelSpeech: petVoiceCancelSpeechCapability.contract,
+  },
   localVoice: {
     status: localVoiceStatusCapability.contract,
     listen: localVoiceListenCapability.contract,
@@ -729,6 +830,15 @@ export const generatedNativePreloadEventBindings = {
   applicationMenu: {
     command: applicationMenuCommandEvent,
   },
+  desktopPet: {
+    changed: desktopPetChangedEvent,
+    poseSequence: desktopPetPoseSequenceEvent,
+  },
+  petVoice: {
+    wake: petVoiceWakeEvent,
+    asr: petVoiceAsrEvent,
+    tts: petVoiceTtsEvent,
+  },
   sitePermissionMenu: {
     changed: sitePermissionMenuChangedEvent,
   },
@@ -871,6 +981,197 @@ export const generatedNativeStateBindings = {
 } as const;
 
 export const generatedNativeMainBindingsById = {
+  "desktopPet.status": {
+    contract: desktopPetStatusCapability.contract,
+    id: desktopPetStatusCapability.id,
+    method: "status",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetStatusCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.reaction": {
+    contract: desktopPetReactionCapability.contract,
+    id: desktopPetReactionCapability.id,
+    method: "reaction",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetReactionCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetReactionCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.pose": {
+    contract: desktopPetPoseCapability.contract,
+    id: desktopPetPoseCapability.id,
+    method: "pose",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetPoseCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetPoseCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.setEnabled": {
+    contract: desktopPetSetEnabledCapability.contract,
+    id: desktopPetSetEnabledCapability.id,
+    method: "setEnabled",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetSetEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetEnabledCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.configure": {
+    contract: desktopPetConfigureCapability.contract,
+    id: desktopPetConfigureCapability.id,
+    method: "configure",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetConfigureCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetConfigureCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.setInteractive": {
+    contract: desktopPetSetInteractiveCapability.contract,
+    id: desktopPetSetInteractiveCapability.id,
+    method: "setInteractive",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetSetInteractiveCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      desktopPetSetInteractiveCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.move": {
+    contract: desktopPetMoveCapability.contract,
+    id: desktopPetMoveCapability.id,
+    method: "move",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetMoveCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetMoveCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.resize": {
+    contract: desktopPetResizeCapability.contract,
+    id: desktopPetResizeCapability.id,
+    method: "resize",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetResizeCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetResizeCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.setImage": {
+    contract: desktopPetSetImageCapability.contract,
+    id: desktopPetSetImageCapability.id,
+    method: "setImage",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetSetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetImageCapability.sessionAdmissionRationale,
+  },
+  "desktopPet.image": {
+    contract: desktopPetImageCapability.contract,
+    id: desktopPetImageCapability.id,
+    method: "image",
+    provider: "desktopPet",
+    sessionAdmission: desktopPetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetImageCapability.sessionAdmissionRationale,
+  },
+  "petVoice.status": {
+    contract: petVoiceStatusCapability.contract,
+    id: petVoiceStatusCapability.id,
+    method: "status",
+    provider: "petVoice",
+    sessionAdmission: petVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceStatusCapability.sessionAdmissionRationale,
+  },
+  "petVoice.setWakeEnabled": {
+    contract: petVoiceSetWakeEnabledCapability.contract,
+    id: petVoiceSetWakeEnabledCapability.id,
+    method: "setWakeEnabled",
+    provider: "petVoice",
+    sessionAdmission: petVoiceSetWakeEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetWakeEnabledCapability.sessionAdmissionRationale,
+  },
+  "petVoice.setWakeWord": {
+    contract: petVoiceSetWakeWordCapability.contract,
+    id: petVoiceSetWakeWordCapability.id,
+    method: "setWakeWord",
+    provider: "petVoice",
+    sessionAdmission: petVoiceSetWakeWordCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetWakeWordCapability.sessionAdmissionRationale,
+  },
+  "petVoice.setProvider": {
+    contract: petVoiceSetProviderCapability.contract,
+    id: petVoiceSetProviderCapability.id,
+    method: "setProvider",
+    provider: "petVoice",
+    sessionAdmission: petVoiceSetProviderCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetProviderCapability.sessionAdmissionRationale,
+  },
+  "petVoice.setCredentials": {
+    contract: petVoiceSetCredentialsCapability.contract,
+    id: petVoiceSetCredentialsCapability.id,
+    method: "setCredentials",
+    provider: "petVoice",
+    sessionAdmission: petVoiceSetCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetCredentialsCapability.sessionAdmissionRationale,
+  },
+  "petVoice.clearCredentials": {
+    contract: petVoiceClearCredentialsCapability.contract,
+    id: petVoiceClearCredentialsCapability.id,
+    method: "clearCredentials",
+    provider: "petVoice",
+    sessionAdmission: petVoiceClearCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceClearCredentialsCapability.sessionAdmissionRationale,
+  },
+  "petVoice.testSynthesis": {
+    contract: petVoiceTestSynthesisCapability.contract,
+    id: petVoiceTestSynthesisCapability.id,
+    method: "testSynthesis",
+    provider: "petVoice",
+    sessionAdmission: petVoiceTestSynthesisCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestSynthesisCapability.sessionAdmissionRationale,
+  },
+  "petVoice.testRecognition": {
+    contract: petVoiceTestRecognitionCapability.contract,
+    id: petVoiceTestRecognitionCapability.id,
+    method: "testRecognition",
+    provider: "petVoice",
+    sessionAdmission: petVoiceTestRecognitionCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestRecognitionCapability.sessionAdmissionRationale,
+  },
+  "petVoice.startListening": {
+    contract: petVoiceStartListeningCapability.contract,
+    id: petVoiceStartListeningCapability.id,
+    method: "startListening",
+    provider: "petVoice",
+    sessionAdmission: petVoiceStartListeningCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceStartListeningCapability.sessionAdmissionRationale,
+  },
+  "petVoice.audio": {
+    contract: petVoiceAudioCapability.contract,
+    id: petVoiceAudioCapability.id,
+    method: "audio",
+    provider: "petVoice",
+    sessionAdmission: petVoiceAudioCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceAudioCapability.sessionAdmissionRationale,
+  },
+  "petVoice.endListening": {
+    contract: petVoiceEndListeningCapability.contract,
+    id: petVoiceEndListeningCapability.id,
+    method: "endListening",
+    provider: "petVoice",
+    sessionAdmission: petVoiceEndListeningCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceEndListeningCapability.sessionAdmissionRationale,
+  },
+  "petVoice.speak": {
+    contract: petVoiceSpeakCapability.contract,
+    id: petVoiceSpeakCapability.id,
+    method: "speak",
+    provider: "petVoice",
+    sessionAdmission: petVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSpeakCapability.sessionAdmissionRationale,
+  },
+  "petVoice.cancelSpeech": {
+    contract: petVoiceCancelSpeechCapability.contract,
+    id: petVoiceCancelSpeechCapability.id,
+    method: "cancelSpeech",
+    provider: "petVoice",
+    sessionAdmission: petVoiceCancelSpeechCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceCancelSpeechCapability.sessionAdmissionRationale,
+  },
   "localVoice.status": {
     contract: localVoiceStatusCapability.contract,
     id: localVoiceStatusCapability.id,
@@ -2105,6 +2406,243 @@ export const generatedNativeMainBindings = Object.values(
 );
 
 export const generatedNativeCapabilityManifest = [
+  {
+    bridge: desktopPetStatusCapability.bridge,
+    channel: desktopPetStatusCapability.channel,
+    id: desktopPetStatusCapability.id,
+    payloadClass: desktopPetStatusCapability.payloadClass,
+    permission: desktopPetStatusCapability.permission,
+    sessionAdmission: desktopPetStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetStatusCapability.sessionAdmissionRationale,
+    transport: desktopPetStatusCapability.transport,
+  },
+  {
+    bridge: desktopPetReactionCapability.bridge,
+    channel: desktopPetReactionCapability.channel,
+    id: desktopPetReactionCapability.id,
+    payloadClass: desktopPetReactionCapability.payloadClass,
+    permission: desktopPetReactionCapability.permission,
+    sessionAdmission: desktopPetReactionCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetReactionCapability.sessionAdmissionRationale,
+    transport: desktopPetReactionCapability.transport,
+  },
+  {
+    bridge: desktopPetPoseCapability.bridge,
+    channel: desktopPetPoseCapability.channel,
+    id: desktopPetPoseCapability.id,
+    payloadClass: desktopPetPoseCapability.payloadClass,
+    permission: desktopPetPoseCapability.permission,
+    sessionAdmission: desktopPetPoseCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetPoseCapability.sessionAdmissionRationale,
+    transport: desktopPetPoseCapability.transport,
+  },
+  {
+    bridge: desktopPetSetEnabledCapability.bridge,
+    channel: desktopPetSetEnabledCapability.channel,
+    id: desktopPetSetEnabledCapability.id,
+    payloadClass: desktopPetSetEnabledCapability.payloadClass,
+    permission: desktopPetSetEnabledCapability.permission,
+    sessionAdmission: desktopPetSetEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetEnabledCapability.sessionAdmissionRationale,
+    transport: desktopPetSetEnabledCapability.transport,
+  },
+  {
+    bridge: desktopPetConfigureCapability.bridge,
+    channel: desktopPetConfigureCapability.channel,
+    id: desktopPetConfigureCapability.id,
+    payloadClass: desktopPetConfigureCapability.payloadClass,
+    permission: desktopPetConfigureCapability.permission,
+    sessionAdmission: desktopPetConfigureCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetConfigureCapability.sessionAdmissionRationale,
+    transport: desktopPetConfigureCapability.transport,
+  },
+  {
+    bridge: desktopPetSetInteractiveCapability.bridge,
+    channel: desktopPetSetInteractiveCapability.channel,
+    id: desktopPetSetInteractiveCapability.id,
+    payloadClass: desktopPetSetInteractiveCapability.payloadClass,
+    permission: desktopPetSetInteractiveCapability.permission,
+    sessionAdmission: desktopPetSetInteractiveCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      desktopPetSetInteractiveCapability.sessionAdmissionRationale,
+    transport: desktopPetSetInteractiveCapability.transport,
+  },
+  {
+    bridge: desktopPetMoveCapability.bridge,
+    channel: desktopPetMoveCapability.channel,
+    id: desktopPetMoveCapability.id,
+    payloadClass: desktopPetMoveCapability.payloadClass,
+    permission: desktopPetMoveCapability.permission,
+    sessionAdmission: desktopPetMoveCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetMoveCapability.sessionAdmissionRationale,
+    transport: desktopPetMoveCapability.transport,
+  },
+  {
+    bridge: desktopPetResizeCapability.bridge,
+    channel: desktopPetResizeCapability.channel,
+    id: desktopPetResizeCapability.id,
+    payloadClass: desktopPetResizeCapability.payloadClass,
+    permission: desktopPetResizeCapability.permission,
+    sessionAdmission: desktopPetResizeCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetResizeCapability.sessionAdmissionRationale,
+    transport: desktopPetResizeCapability.transport,
+  },
+  {
+    bridge: desktopPetSetImageCapability.bridge,
+    channel: desktopPetSetImageCapability.channel,
+    id: desktopPetSetImageCapability.id,
+    payloadClass: desktopPetSetImageCapability.payloadClass,
+    permission: desktopPetSetImageCapability.permission,
+    sessionAdmission: desktopPetSetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetImageCapability.sessionAdmissionRationale,
+    transport: desktopPetSetImageCapability.transport,
+  },
+  {
+    bridge: desktopPetImageCapability.bridge,
+    channel: desktopPetImageCapability.channel,
+    id: desktopPetImageCapability.id,
+    payloadClass: desktopPetImageCapability.payloadClass,
+    permission: desktopPetImageCapability.permission,
+    sessionAdmission: desktopPetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetImageCapability.sessionAdmissionRationale,
+    transport: desktopPetImageCapability.transport,
+  },
+  {
+    bridge: petVoiceStatusCapability.bridge,
+    channel: petVoiceStatusCapability.channel,
+    id: petVoiceStatusCapability.id,
+    payloadClass: petVoiceStatusCapability.payloadClass,
+    permission: petVoiceStatusCapability.permission,
+    sessionAdmission: petVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceStatusCapability.sessionAdmissionRationale,
+    transport: petVoiceStatusCapability.transport,
+  },
+  {
+    bridge: petVoiceSetWakeEnabledCapability.bridge,
+    channel: petVoiceSetWakeEnabledCapability.channel,
+    id: petVoiceSetWakeEnabledCapability.id,
+    payloadClass: petVoiceSetWakeEnabledCapability.payloadClass,
+    permission: petVoiceSetWakeEnabledCapability.permission,
+    sessionAdmission: petVoiceSetWakeEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetWakeEnabledCapability.sessionAdmissionRationale,
+    transport: petVoiceSetWakeEnabledCapability.transport,
+  },
+  {
+    bridge: petVoiceSetWakeWordCapability.bridge,
+    channel: petVoiceSetWakeWordCapability.channel,
+    id: petVoiceSetWakeWordCapability.id,
+    payloadClass: petVoiceSetWakeWordCapability.payloadClass,
+    permission: petVoiceSetWakeWordCapability.permission,
+    sessionAdmission: petVoiceSetWakeWordCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetWakeWordCapability.sessionAdmissionRationale,
+    transport: petVoiceSetWakeWordCapability.transport,
+  },
+  {
+    bridge: petVoiceSetProviderCapability.bridge,
+    channel: petVoiceSetProviderCapability.channel,
+    id: petVoiceSetProviderCapability.id,
+    payloadClass: petVoiceSetProviderCapability.payloadClass,
+    permission: petVoiceSetProviderCapability.permission,
+    sessionAdmission: petVoiceSetProviderCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetProviderCapability.sessionAdmissionRationale,
+    transport: petVoiceSetProviderCapability.transport,
+  },
+  {
+    bridge: petVoiceSetCredentialsCapability.bridge,
+    channel: petVoiceSetCredentialsCapability.channel,
+    id: petVoiceSetCredentialsCapability.id,
+    payloadClass: petVoiceSetCredentialsCapability.payloadClass,
+    permission: petVoiceSetCredentialsCapability.permission,
+    sessionAdmission: petVoiceSetCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetCredentialsCapability.sessionAdmissionRationale,
+    transport: petVoiceSetCredentialsCapability.transport,
+  },
+  {
+    bridge: petVoiceClearCredentialsCapability.bridge,
+    channel: petVoiceClearCredentialsCapability.channel,
+    id: petVoiceClearCredentialsCapability.id,
+    payloadClass: petVoiceClearCredentialsCapability.payloadClass,
+    permission: petVoiceClearCredentialsCapability.permission,
+    sessionAdmission: petVoiceClearCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceClearCredentialsCapability.sessionAdmissionRationale,
+    transport: petVoiceClearCredentialsCapability.transport,
+  },
+  {
+    bridge: petVoiceTestSynthesisCapability.bridge,
+    channel: petVoiceTestSynthesisCapability.channel,
+    id: petVoiceTestSynthesisCapability.id,
+    payloadClass: petVoiceTestSynthesisCapability.payloadClass,
+    permission: petVoiceTestSynthesisCapability.permission,
+    sessionAdmission: petVoiceTestSynthesisCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestSynthesisCapability.sessionAdmissionRationale,
+    transport: petVoiceTestSynthesisCapability.transport,
+  },
+  {
+    bridge: petVoiceTestRecognitionCapability.bridge,
+    channel: petVoiceTestRecognitionCapability.channel,
+    id: petVoiceTestRecognitionCapability.id,
+    payloadClass: petVoiceTestRecognitionCapability.payloadClass,
+    permission: petVoiceTestRecognitionCapability.permission,
+    sessionAdmission: petVoiceTestRecognitionCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestRecognitionCapability.sessionAdmissionRationale,
+    transport: petVoiceTestRecognitionCapability.transport,
+  },
+  {
+    bridge: petVoiceStartListeningCapability.bridge,
+    channel: petVoiceStartListeningCapability.channel,
+    id: petVoiceStartListeningCapability.id,
+    payloadClass: petVoiceStartListeningCapability.payloadClass,
+    permission: petVoiceStartListeningCapability.permission,
+    sessionAdmission: petVoiceStartListeningCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceStartListeningCapability.sessionAdmissionRationale,
+    transport: petVoiceStartListeningCapability.transport,
+  },
+  {
+    bridge: petVoiceAudioCapability.bridge,
+    channel: petVoiceAudioCapability.channel,
+    id: petVoiceAudioCapability.id,
+    payloadClass: petVoiceAudioCapability.payloadClass,
+    permission: petVoiceAudioCapability.permission,
+    sessionAdmission: petVoiceAudioCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceAudioCapability.sessionAdmissionRationale,
+    transport: petVoiceAudioCapability.transport,
+  },
+  {
+    bridge: petVoiceEndListeningCapability.bridge,
+    channel: petVoiceEndListeningCapability.channel,
+    id: petVoiceEndListeningCapability.id,
+    payloadClass: petVoiceEndListeningCapability.payloadClass,
+    permission: petVoiceEndListeningCapability.permission,
+    sessionAdmission: petVoiceEndListeningCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceEndListeningCapability.sessionAdmissionRationale,
+    transport: petVoiceEndListeningCapability.transport,
+  },
+  {
+    bridge: petVoiceSpeakCapability.bridge,
+    channel: petVoiceSpeakCapability.channel,
+    id: petVoiceSpeakCapability.id,
+    payloadClass: petVoiceSpeakCapability.payloadClass,
+    permission: petVoiceSpeakCapability.permission,
+    sessionAdmission: petVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSpeakCapability.sessionAdmissionRationale,
+    transport: petVoiceSpeakCapability.transport,
+  },
+  {
+    bridge: petVoiceCancelSpeechCapability.bridge,
+    channel: petVoiceCancelSpeechCapability.channel,
+    id: petVoiceCancelSpeechCapability.id,
+    payloadClass: petVoiceCancelSpeechCapability.payloadClass,
+    permission: petVoiceCancelSpeechCapability.permission,
+    sessionAdmission: petVoiceCancelSpeechCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceCancelSpeechCapability.sessionAdmissionRationale,
+    transport: petVoiceCancelSpeechCapability.transport,
+  },
   {
     bridge: localVoiceStatusCapability.bridge,
     channel: localVoiceStatusCapability.channel,
@@ -3636,6 +4174,36 @@ export const generatedNativeEventManifest = [
     target: applicationMenuCommandEvent.target,
   },
   {
+    channel: desktopPetChangedEvent.channel,
+    id: desktopPetChangedEvent.id,
+    permission: desktopPetChangedEvent.permission,
+    target: desktopPetChangedEvent.target,
+  },
+  {
+    channel: desktopPetPoseSequenceEvent.channel,
+    id: desktopPetPoseSequenceEvent.id,
+    permission: desktopPetPoseSequenceEvent.permission,
+    target: desktopPetPoseSequenceEvent.target,
+  },
+  {
+    channel: petVoiceWakeEvent.channel,
+    id: petVoiceWakeEvent.id,
+    permission: petVoiceWakeEvent.permission,
+    target: petVoiceWakeEvent.target,
+  },
+  {
+    channel: petVoiceAsrEvent.channel,
+    id: petVoiceAsrEvent.id,
+    permission: petVoiceAsrEvent.permission,
+    target: petVoiceAsrEvent.target,
+  },
+  {
+    channel: petVoiceTtsEvent.channel,
+    id: petVoiceTtsEvent.id,
+    permission: petVoiceTtsEvent.permission,
+    target: petVoiceTtsEvent.target,
+  },
+  {
     channel: sitePermissionMenuChangedEvent.channel,
     id: sitePermissionMenuChangedEvent.id,
     permission: sitePermissionMenuChangedEvent.permission,
@@ -4017,6 +4585,473 @@ export const generatedNativeStateManifest = [
 ] as const;
 
 export const generatedNativeCapabilityIndex = {
+  "desktopPet.status": {
+    artifacts: {
+      contract: "desktopPetStatusContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.status"]',
+      leaf: "desktopPetStatusCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.status"]',
+      mock: "desktopPetStatusCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.status",
+      webFallback: "generatedNativeWebFallbacks.desktopPetStatus",
+    },
+    bridge: desktopPetStatusCapability.bridge,
+    channel: desktopPetStatusCapability.channel,
+    handler: desktopPetStatusCapability.handler,
+    id: desktopPetStatusCapability.id,
+    payloadClass: desktopPetStatusCapability.payloadClass,
+    permission: desktopPetStatusCapability.permission,
+    sessionAdmission: desktopPetStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetStatusCapability.sessionAdmissionRationale,
+    transport: desktopPetStatusCapability.transport,
+  },
+  "desktopPet.reaction": {
+    artifacts: {
+      contract: "desktopPetReactionContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.reaction"]',
+      leaf: "desktopPetReactionCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.reaction"]',
+      mock: "desktopPetReactionCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.reaction",
+      webFallback: "generatedNativeWebFallbacks.desktopPetReaction",
+    },
+    bridge: desktopPetReactionCapability.bridge,
+    channel: desktopPetReactionCapability.channel,
+    handler: desktopPetReactionCapability.handler,
+    id: desktopPetReactionCapability.id,
+    payloadClass: desktopPetReactionCapability.payloadClass,
+    permission: desktopPetReactionCapability.permission,
+    sessionAdmission: desktopPetReactionCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetReactionCapability.sessionAdmissionRationale,
+    transport: desktopPetReactionCapability.transport,
+  },
+  "desktopPet.pose": {
+    artifacts: {
+      contract: "desktopPetPoseContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.pose"]',
+      leaf: "desktopPetPoseCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.pose"]',
+      mock: "desktopPetPoseCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.pose",
+      webFallback: "generatedNativeWebFallbacks.desktopPetPose",
+    },
+    bridge: desktopPetPoseCapability.bridge,
+    channel: desktopPetPoseCapability.channel,
+    handler: desktopPetPoseCapability.handler,
+    id: desktopPetPoseCapability.id,
+    payloadClass: desktopPetPoseCapability.payloadClass,
+    permission: desktopPetPoseCapability.permission,
+    sessionAdmission: desktopPetPoseCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetPoseCapability.sessionAdmissionRationale,
+    transport: desktopPetPoseCapability.transport,
+  },
+  "desktopPet.setEnabled": {
+    artifacts: {
+      contract: "desktopPetSetEnabledContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.setEnabled"]',
+      leaf: "desktopPetSetEnabledCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.setEnabled"]',
+      mock: "desktopPetSetEnabledCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.setEnabled",
+      webFallback: "generatedNativeWebFallbacks.desktopPetSetEnabled",
+    },
+    bridge: desktopPetSetEnabledCapability.bridge,
+    channel: desktopPetSetEnabledCapability.channel,
+    handler: desktopPetSetEnabledCapability.handler,
+    id: desktopPetSetEnabledCapability.id,
+    payloadClass: desktopPetSetEnabledCapability.payloadClass,
+    permission: desktopPetSetEnabledCapability.permission,
+    sessionAdmission: desktopPetSetEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetEnabledCapability.sessionAdmissionRationale,
+    transport: desktopPetSetEnabledCapability.transport,
+  },
+  "desktopPet.configure": {
+    artifacts: {
+      contract: "desktopPetConfigureContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.configure"]',
+      leaf: "desktopPetConfigureCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.configure"]',
+      mock: "desktopPetConfigureCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.configure",
+      webFallback: "generatedNativeWebFallbacks.desktopPetConfigure",
+    },
+    bridge: desktopPetConfigureCapability.bridge,
+    channel: desktopPetConfigureCapability.channel,
+    handler: desktopPetConfigureCapability.handler,
+    id: desktopPetConfigureCapability.id,
+    payloadClass: desktopPetConfigureCapability.payloadClass,
+    permission: desktopPetConfigureCapability.permission,
+    sessionAdmission: desktopPetConfigureCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetConfigureCapability.sessionAdmissionRationale,
+    transport: desktopPetConfigureCapability.transport,
+  },
+  "desktopPet.setInteractive": {
+    artifacts: {
+      contract: "desktopPetSetInteractiveContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.setInteractive"]',
+      leaf: "desktopPetSetInteractiveCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.setInteractive"]',
+      mock: "desktopPetSetInteractiveCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.setInteractive",
+      webFallback: "generatedNativeWebFallbacks.desktopPetSetInteractive",
+    },
+    bridge: desktopPetSetInteractiveCapability.bridge,
+    channel: desktopPetSetInteractiveCapability.channel,
+    handler: desktopPetSetInteractiveCapability.handler,
+    id: desktopPetSetInteractiveCapability.id,
+    payloadClass: desktopPetSetInteractiveCapability.payloadClass,
+    permission: desktopPetSetInteractiveCapability.permission,
+    sessionAdmission: desktopPetSetInteractiveCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      desktopPetSetInteractiveCapability.sessionAdmissionRationale,
+    transport: desktopPetSetInteractiveCapability.transport,
+  },
+  "desktopPet.move": {
+    artifacts: {
+      contract: "desktopPetMoveContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.move"]',
+      leaf: "desktopPetMoveCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.move"]',
+      mock: "desktopPetMoveCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.move",
+      webFallback: "generatedNativeWebFallbacks.desktopPetMove",
+    },
+    bridge: desktopPetMoveCapability.bridge,
+    channel: desktopPetMoveCapability.channel,
+    handler: desktopPetMoveCapability.handler,
+    id: desktopPetMoveCapability.id,
+    payloadClass: desktopPetMoveCapability.payloadClass,
+    permission: desktopPetMoveCapability.permission,
+    sessionAdmission: desktopPetMoveCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetMoveCapability.sessionAdmissionRationale,
+    transport: desktopPetMoveCapability.transport,
+  },
+  "desktopPet.resize": {
+    artifacts: {
+      contract: "desktopPetResizeContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.resize"]',
+      leaf: "desktopPetResizeCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.resize"]',
+      mock: "desktopPetResizeCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.resize",
+      webFallback: "generatedNativeWebFallbacks.desktopPetResize",
+    },
+    bridge: desktopPetResizeCapability.bridge,
+    channel: desktopPetResizeCapability.channel,
+    handler: desktopPetResizeCapability.handler,
+    id: desktopPetResizeCapability.id,
+    payloadClass: desktopPetResizeCapability.payloadClass,
+    permission: desktopPetResizeCapability.permission,
+    sessionAdmission: desktopPetResizeCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetResizeCapability.sessionAdmissionRationale,
+    transport: desktopPetResizeCapability.transport,
+  },
+  "desktopPet.setImage": {
+    artifacts: {
+      contract: "desktopPetSetImageContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.setImage"]',
+      leaf: "desktopPetSetImageCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.setImage"]',
+      mock: "desktopPetSetImageCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.setImage",
+      webFallback: "generatedNativeWebFallbacks.desktopPetSetImage",
+    },
+    bridge: desktopPetSetImageCapability.bridge,
+    channel: desktopPetSetImageCapability.channel,
+    handler: desktopPetSetImageCapability.handler,
+    id: desktopPetSetImageCapability.id,
+    payloadClass: desktopPetSetImageCapability.payloadClass,
+    permission: desktopPetSetImageCapability.permission,
+    sessionAdmission: desktopPetSetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetSetImageCapability.sessionAdmissionRationale,
+    transport: desktopPetSetImageCapability.transport,
+  },
+  "desktopPet.image": {
+    artifacts: {
+      contract: "desktopPetImageContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["desktopPet.image"]',
+      leaf: "desktopPetImageCapability",
+      mainBinding: 'generatedNativeMainBindingsById["desktopPet.image"]',
+      mock: "desktopPetImageCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.desktopPet.image",
+      webFallback: "generatedNativeWebFallbacks.desktopPetImage",
+    },
+    bridge: desktopPetImageCapability.bridge,
+    channel: desktopPetImageCapability.channel,
+    handler: desktopPetImageCapability.handler,
+    id: desktopPetImageCapability.id,
+    payloadClass: desktopPetImageCapability.payloadClass,
+    permission: desktopPetImageCapability.permission,
+    sessionAdmission: desktopPetImageCapability.sessionAdmission,
+    sessionAdmissionRationale: desktopPetImageCapability.sessionAdmissionRationale,
+    transport: desktopPetImageCapability.transport,
+  },
+  "petVoice.status": {
+    artifacts: {
+      contract: "petVoiceStatusContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.status"]',
+      leaf: "petVoiceStatusCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.status"]',
+      mock: "petVoiceStatusCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.status",
+      webFallback: "generatedNativeWebFallbacks.petVoiceStatus",
+    },
+    bridge: petVoiceStatusCapability.bridge,
+    channel: petVoiceStatusCapability.channel,
+    handler: petVoiceStatusCapability.handler,
+    id: petVoiceStatusCapability.id,
+    payloadClass: petVoiceStatusCapability.payloadClass,
+    permission: petVoiceStatusCapability.permission,
+    sessionAdmission: petVoiceStatusCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceStatusCapability.sessionAdmissionRationale,
+    transport: petVoiceStatusCapability.transport,
+  },
+  "petVoice.setWakeEnabled": {
+    artifacts: {
+      contract: "petVoiceSetWakeEnabledContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.setWakeEnabled"]',
+      leaf: "petVoiceSetWakeEnabledCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.setWakeEnabled"]',
+      mock: "petVoiceSetWakeEnabledCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.setWakeEnabled",
+      webFallback: "generatedNativeWebFallbacks.petVoiceSetWakeEnabled",
+    },
+    bridge: petVoiceSetWakeEnabledCapability.bridge,
+    channel: petVoiceSetWakeEnabledCapability.channel,
+    handler: petVoiceSetWakeEnabledCapability.handler,
+    id: petVoiceSetWakeEnabledCapability.id,
+    payloadClass: petVoiceSetWakeEnabledCapability.payloadClass,
+    permission: petVoiceSetWakeEnabledCapability.permission,
+    sessionAdmission: petVoiceSetWakeEnabledCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetWakeEnabledCapability.sessionAdmissionRationale,
+    transport: petVoiceSetWakeEnabledCapability.transport,
+  },
+  "petVoice.setWakeWord": {
+    artifacts: {
+      contract: "petVoiceSetWakeWordContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.setWakeWord"]',
+      leaf: "petVoiceSetWakeWordCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.setWakeWord"]',
+      mock: "petVoiceSetWakeWordCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.setWakeWord",
+      webFallback: "generatedNativeWebFallbacks.petVoiceSetWakeWord",
+    },
+    bridge: petVoiceSetWakeWordCapability.bridge,
+    channel: petVoiceSetWakeWordCapability.channel,
+    handler: petVoiceSetWakeWordCapability.handler,
+    id: petVoiceSetWakeWordCapability.id,
+    payloadClass: petVoiceSetWakeWordCapability.payloadClass,
+    permission: petVoiceSetWakeWordCapability.permission,
+    sessionAdmission: petVoiceSetWakeWordCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetWakeWordCapability.sessionAdmissionRationale,
+    transport: petVoiceSetWakeWordCapability.transport,
+  },
+  "petVoice.setProvider": {
+    artifacts: {
+      contract: "petVoiceSetProviderContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.setProvider"]',
+      leaf: "petVoiceSetProviderCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.setProvider"]',
+      mock: "petVoiceSetProviderCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.setProvider",
+      webFallback: "generatedNativeWebFallbacks.petVoiceSetProvider",
+    },
+    bridge: petVoiceSetProviderCapability.bridge,
+    channel: petVoiceSetProviderCapability.channel,
+    handler: petVoiceSetProviderCapability.handler,
+    id: petVoiceSetProviderCapability.id,
+    payloadClass: petVoiceSetProviderCapability.payloadClass,
+    permission: petVoiceSetProviderCapability.permission,
+    sessionAdmission: petVoiceSetProviderCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSetProviderCapability.sessionAdmissionRationale,
+    transport: petVoiceSetProviderCapability.transport,
+  },
+  "petVoice.setCredentials": {
+    artifacts: {
+      contract: "petVoiceSetCredentialsContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.setCredentials"]',
+      leaf: "petVoiceSetCredentialsCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.setCredentials"]',
+      mock: "petVoiceSetCredentialsCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.setCredentials",
+      webFallback: "generatedNativeWebFallbacks.petVoiceSetCredentials",
+    },
+    bridge: petVoiceSetCredentialsCapability.bridge,
+    channel: petVoiceSetCredentialsCapability.channel,
+    handler: petVoiceSetCredentialsCapability.handler,
+    id: petVoiceSetCredentialsCapability.id,
+    payloadClass: petVoiceSetCredentialsCapability.payloadClass,
+    permission: petVoiceSetCredentialsCapability.permission,
+    sessionAdmission: petVoiceSetCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceSetCredentialsCapability.sessionAdmissionRationale,
+    transport: petVoiceSetCredentialsCapability.transport,
+  },
+  "petVoice.clearCredentials": {
+    artifacts: {
+      contract: "petVoiceClearCredentialsContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.clearCredentials"]',
+      leaf: "petVoiceClearCredentialsCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.clearCredentials"]',
+      mock: "petVoiceClearCredentialsCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.clearCredentials",
+      webFallback: "generatedNativeWebFallbacks.petVoiceClearCredentials",
+    },
+    bridge: petVoiceClearCredentialsCapability.bridge,
+    channel: petVoiceClearCredentialsCapability.channel,
+    handler: petVoiceClearCredentialsCapability.handler,
+    id: petVoiceClearCredentialsCapability.id,
+    payloadClass: petVoiceClearCredentialsCapability.payloadClass,
+    permission: petVoiceClearCredentialsCapability.permission,
+    sessionAdmission: petVoiceClearCredentialsCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceClearCredentialsCapability.sessionAdmissionRationale,
+    transport: petVoiceClearCredentialsCapability.transport,
+  },
+  "petVoice.testSynthesis": {
+    artifacts: {
+      contract: "petVoiceTestSynthesisContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.testSynthesis"]',
+      leaf: "petVoiceTestSynthesisCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.testSynthesis"]',
+      mock: "petVoiceTestSynthesisCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.testSynthesis",
+      webFallback: "generatedNativeWebFallbacks.petVoiceTestSynthesis",
+    },
+    bridge: petVoiceTestSynthesisCapability.bridge,
+    channel: petVoiceTestSynthesisCapability.channel,
+    handler: petVoiceTestSynthesisCapability.handler,
+    id: petVoiceTestSynthesisCapability.id,
+    payloadClass: petVoiceTestSynthesisCapability.payloadClass,
+    permission: petVoiceTestSynthesisCapability.permission,
+    sessionAdmission: petVoiceTestSynthesisCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestSynthesisCapability.sessionAdmissionRationale,
+    transport: petVoiceTestSynthesisCapability.transport,
+  },
+  "petVoice.testRecognition": {
+    artifacts: {
+      contract: "petVoiceTestRecognitionContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.testRecognition"]',
+      leaf: "petVoiceTestRecognitionCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.testRecognition"]',
+      mock: "petVoiceTestRecognitionCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.testRecognition",
+      webFallback: "generatedNativeWebFallbacks.petVoiceTestRecognition",
+    },
+    bridge: petVoiceTestRecognitionCapability.bridge,
+    channel: petVoiceTestRecognitionCapability.channel,
+    handler: petVoiceTestRecognitionCapability.handler,
+    id: petVoiceTestRecognitionCapability.id,
+    payloadClass: petVoiceTestRecognitionCapability.payloadClass,
+    permission: petVoiceTestRecognitionCapability.permission,
+    sessionAdmission: petVoiceTestRecognitionCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceTestRecognitionCapability.sessionAdmissionRationale,
+    transport: petVoiceTestRecognitionCapability.transport,
+  },
+  "petVoice.startListening": {
+    artifacts: {
+      contract: "petVoiceStartListeningContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.startListening"]',
+      leaf: "petVoiceStartListeningCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.startListening"]',
+      mock: "petVoiceStartListeningCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.startListening",
+      webFallback: "generatedNativeWebFallbacks.petVoiceStartListening",
+    },
+    bridge: petVoiceStartListeningCapability.bridge,
+    channel: petVoiceStartListeningCapability.channel,
+    handler: petVoiceStartListeningCapability.handler,
+    id: petVoiceStartListeningCapability.id,
+    payloadClass: petVoiceStartListeningCapability.payloadClass,
+    permission: petVoiceStartListeningCapability.permission,
+    sessionAdmission: petVoiceStartListeningCapability.sessionAdmission,
+    sessionAdmissionRationale:
+      petVoiceStartListeningCapability.sessionAdmissionRationale,
+    transport: petVoiceStartListeningCapability.transport,
+  },
+  "petVoice.audio": {
+    artifacts: {
+      contract: "petVoiceAudioContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.audio"]',
+      leaf: "petVoiceAudioCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.audio"]',
+      mock: "petVoiceAudioCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.audio",
+      webFallback: "generatedNativeWebFallbacks.petVoiceAudio",
+    },
+    bridge: petVoiceAudioCapability.bridge,
+    channel: petVoiceAudioCapability.channel,
+    handler: petVoiceAudioCapability.handler,
+    id: petVoiceAudioCapability.id,
+    payloadClass: petVoiceAudioCapability.payloadClass,
+    permission: petVoiceAudioCapability.permission,
+    sessionAdmission: petVoiceAudioCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceAudioCapability.sessionAdmissionRationale,
+    transport: petVoiceAudioCapability.transport,
+  },
+  "petVoice.endListening": {
+    artifacts: {
+      contract: "petVoiceEndListeningContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.endListening"]',
+      leaf: "petVoiceEndListeningCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.endListening"]',
+      mock: "petVoiceEndListeningCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.endListening",
+      webFallback: "generatedNativeWebFallbacks.petVoiceEndListening",
+    },
+    bridge: petVoiceEndListeningCapability.bridge,
+    channel: petVoiceEndListeningCapability.channel,
+    handler: petVoiceEndListeningCapability.handler,
+    id: petVoiceEndListeningCapability.id,
+    payloadClass: petVoiceEndListeningCapability.payloadClass,
+    permission: petVoiceEndListeningCapability.permission,
+    sessionAdmission: petVoiceEndListeningCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceEndListeningCapability.sessionAdmissionRationale,
+    transport: petVoiceEndListeningCapability.transport,
+  },
+  "petVoice.speak": {
+    artifacts: {
+      contract: "petVoiceSpeakContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.speak"]',
+      leaf: "petVoiceSpeakCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.speak"]',
+      mock: "petVoiceSpeakCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.speak",
+      webFallback: "generatedNativeWebFallbacks.petVoiceSpeak",
+    },
+    bridge: petVoiceSpeakCapability.bridge,
+    channel: petVoiceSpeakCapability.channel,
+    handler: petVoiceSpeakCapability.handler,
+    id: petVoiceSpeakCapability.id,
+    payloadClass: petVoiceSpeakCapability.payloadClass,
+    permission: petVoiceSpeakCapability.permission,
+    sessionAdmission: petVoiceSpeakCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceSpeakCapability.sessionAdmissionRationale,
+    transport: petVoiceSpeakCapability.transport,
+  },
+  "petVoice.cancelSpeech": {
+    artifacts: {
+      contract: "petVoiceCancelSpeechContract",
+      handlerType: 'NativeCapabilityHandlerTypeMap["petVoice.cancelSpeech"]',
+      leaf: "petVoiceCancelSpeechCapability",
+      mainBinding: 'generatedNativeMainBindingsById["petVoice.cancelSpeech"]',
+      mock: "petVoiceCancelSpeechCapability.mock",
+      preloadBinding: "generatedNativePreloadBindings.petVoice.cancelSpeech",
+      webFallback: "generatedNativeWebFallbacks.petVoiceCancelSpeech",
+    },
+    bridge: petVoiceCancelSpeechCapability.bridge,
+    channel: petVoiceCancelSpeechCapability.channel,
+    handler: petVoiceCancelSpeechCapability.handler,
+    id: petVoiceCancelSpeechCapability.id,
+    payloadClass: petVoiceCancelSpeechCapability.payloadClass,
+    permission: petVoiceCancelSpeechCapability.permission,
+    sessionAdmission: petVoiceCancelSpeechCapability.sessionAdmission,
+    sessionAdmissionRationale: petVoiceCancelSpeechCapability.sessionAdmissionRationale,
+    transport: petVoiceCancelSpeechCapability.transport,
+  },
   "localVoice.status": {
     artifacts: {
       contract: "localVoiceStatusContract",
@@ -7047,6 +8082,56 @@ export const generatedNativeEventIndex = {
     permission: applicationMenuCommandEvent.permission,
     target: applicationMenuCommandEvent.target,
   },
+  "desktopPet.changed": {
+    artifacts: {
+      leaf: "desktopPetChangedEvent",
+      mock: "desktopPetChangedEvent.mock",
+    },
+    channel: desktopPetChangedEvent.channel,
+    id: desktopPetChangedEvent.id,
+    permission: desktopPetChangedEvent.permission,
+    target: desktopPetChangedEvent.target,
+  },
+  "desktopPet.poseSequence": {
+    artifacts: {
+      leaf: "desktopPetPoseSequenceEvent",
+      mock: "desktopPetPoseSequenceEvent.mock",
+    },
+    channel: desktopPetPoseSequenceEvent.channel,
+    id: desktopPetPoseSequenceEvent.id,
+    permission: desktopPetPoseSequenceEvent.permission,
+    target: desktopPetPoseSequenceEvent.target,
+  },
+  "petVoice.wake": {
+    artifacts: {
+      leaf: "petVoiceWakeEvent",
+      mock: "petVoiceWakeEvent.mock",
+    },
+    channel: petVoiceWakeEvent.channel,
+    id: petVoiceWakeEvent.id,
+    permission: petVoiceWakeEvent.permission,
+    target: petVoiceWakeEvent.target,
+  },
+  "petVoice.asr": {
+    artifacts: {
+      leaf: "petVoiceAsrEvent",
+      mock: "petVoiceAsrEvent.mock",
+    },
+    channel: petVoiceAsrEvent.channel,
+    id: petVoiceAsrEvent.id,
+    permission: petVoiceAsrEvent.permission,
+    target: petVoiceAsrEvent.target,
+  },
+  "petVoice.tts": {
+    artifacts: {
+      leaf: "petVoiceTtsEvent",
+      mock: "petVoiceTtsEvent.mock",
+    },
+    channel: petVoiceTtsEvent.channel,
+    id: petVoiceTtsEvent.id,
+    permission: petVoiceTtsEvent.permission,
+    target: petVoiceTtsEvent.target,
+  },
   "sitePermissionMenu.changed": {
     artifacts: {
       leaf: "sitePermissionMenuChangedEvent",
@@ -7614,6 +8699,47 @@ export const generatedNativeStateIndex = {
   },
 } as const;
 
+export const desktopPetStatusContract =
+  generatedNativeCapabilityContracts.desktopPetStatus;
+export const desktopPetReactionContract =
+  generatedNativeCapabilityContracts.desktopPetReaction;
+export const desktopPetPoseContract = generatedNativeCapabilityContracts.desktopPetPose;
+export const desktopPetSetEnabledContract =
+  generatedNativeCapabilityContracts.desktopPetSetEnabled;
+export const desktopPetConfigureContract =
+  generatedNativeCapabilityContracts.desktopPetConfigure;
+export const desktopPetSetInteractiveContract =
+  generatedNativeCapabilityContracts.desktopPetSetInteractive;
+export const desktopPetMoveContract = generatedNativeCapabilityContracts.desktopPetMove;
+export const desktopPetResizeContract =
+  generatedNativeCapabilityContracts.desktopPetResize;
+export const desktopPetSetImageContract =
+  generatedNativeCapabilityContracts.desktopPetSetImage;
+export const desktopPetImageContract =
+  generatedNativeCapabilityContracts.desktopPetImage;
+export const petVoiceStatusContract = generatedNativeCapabilityContracts.petVoiceStatus;
+export const petVoiceSetWakeEnabledContract =
+  generatedNativeCapabilityContracts.petVoiceSetWakeEnabled;
+export const petVoiceSetWakeWordContract =
+  generatedNativeCapabilityContracts.petVoiceSetWakeWord;
+export const petVoiceSetProviderContract =
+  generatedNativeCapabilityContracts.petVoiceSetProvider;
+export const petVoiceSetCredentialsContract =
+  generatedNativeCapabilityContracts.petVoiceSetCredentials;
+export const petVoiceClearCredentialsContract =
+  generatedNativeCapabilityContracts.petVoiceClearCredentials;
+export const petVoiceTestSynthesisContract =
+  generatedNativeCapabilityContracts.petVoiceTestSynthesis;
+export const petVoiceTestRecognitionContract =
+  generatedNativeCapabilityContracts.petVoiceTestRecognition;
+export const petVoiceStartListeningContract =
+  generatedNativeCapabilityContracts.petVoiceStartListening;
+export const petVoiceAudioContract = generatedNativeCapabilityContracts.petVoiceAudio;
+export const petVoiceEndListeningContract =
+  generatedNativeCapabilityContracts.petVoiceEndListening;
+export const petVoiceSpeakContract = generatedNativeCapabilityContracts.petVoiceSpeak;
+export const petVoiceCancelSpeechContract =
+  generatedNativeCapabilityContracts.petVoiceCancelSpeech;
 export const localVoiceStatusContract =
   generatedNativeCapabilityContracts.localVoiceStatus;
 export const localVoiceListenContract =
@@ -7882,6 +9008,29 @@ export const synchronicitySetSpaceSettingsContract =
   generatedNativeCapabilityContracts.synchronicitySetSpaceSettings;
 
 export type NativeCapabilityTypeMap = {
+  "desktopPet.status": typeof desktopPetStatusCapability;
+  "desktopPet.reaction": typeof desktopPetReactionCapability;
+  "desktopPet.pose": typeof desktopPetPoseCapability;
+  "desktopPet.setEnabled": typeof desktopPetSetEnabledCapability;
+  "desktopPet.configure": typeof desktopPetConfigureCapability;
+  "desktopPet.setInteractive": typeof desktopPetSetInteractiveCapability;
+  "desktopPet.move": typeof desktopPetMoveCapability;
+  "desktopPet.resize": typeof desktopPetResizeCapability;
+  "desktopPet.setImage": typeof desktopPetSetImageCapability;
+  "desktopPet.image": typeof desktopPetImageCapability;
+  "petVoice.status": typeof petVoiceStatusCapability;
+  "petVoice.setWakeEnabled": typeof petVoiceSetWakeEnabledCapability;
+  "petVoice.setWakeWord": typeof petVoiceSetWakeWordCapability;
+  "petVoice.setProvider": typeof petVoiceSetProviderCapability;
+  "petVoice.setCredentials": typeof petVoiceSetCredentialsCapability;
+  "petVoice.clearCredentials": typeof petVoiceClearCredentialsCapability;
+  "petVoice.testSynthesis": typeof petVoiceTestSynthesisCapability;
+  "petVoice.testRecognition": typeof petVoiceTestRecognitionCapability;
+  "petVoice.startListening": typeof petVoiceStartListeningCapability;
+  "petVoice.audio": typeof petVoiceAudioCapability;
+  "petVoice.endListening": typeof petVoiceEndListeningCapability;
+  "petVoice.speak": typeof petVoiceSpeakCapability;
+  "petVoice.cancelSpeech": typeof petVoiceCancelSpeechCapability;
   "localVoice.status": typeof localVoiceStatusCapability;
   "localVoice.listen": typeof localVoiceListenCapability;
   "localVoice.speak": typeof localVoiceSpeakCapability;
@@ -8033,6 +9182,11 @@ export type NativeCapabilityTypeMap = {
 
 export type NativeEventTypeMap = {
   "applicationMenu.command": typeof applicationMenuCommandEvent;
+  "desktopPet.changed": typeof desktopPetChangedEvent;
+  "desktopPet.poseSequence": typeof desktopPetPoseSequenceEvent;
+  "petVoice.wake": typeof petVoiceWakeEvent;
+  "petVoice.asr": typeof petVoiceAsrEvent;
+  "petVoice.tts": typeof petVoiceTtsEvent;
   "sitePermissionMenu.changed": typeof sitePermissionMenuChangedEvent;
   "appPreferences.state.changed": typeof appPreferencesChangedEvent;
   "connectorRuntime.state.changed": typeof connectorRuntimeStateChangedEvent;
@@ -8125,6 +9279,64 @@ export type GeneratedNativeStateBridgeMethod<Leaf> =
     : never;
 
 export type GeneratedNativeBridge = {
+  desktopPet: {
+    status: GeneratedNativeCommandBridgeMethod<typeof desktopPetStatusCapability>;
+    reaction: GeneratedNativeCommandBridgeMethod<typeof desktopPetReactionCapability>;
+    pose: GeneratedNativeCommandBridgeMethod<typeof desktopPetPoseCapability>;
+    setEnabled: GeneratedNativeCommandBridgeMethod<
+      typeof desktopPetSetEnabledCapability
+    >;
+    configure: GeneratedNativeCommandBridgeMethod<typeof desktopPetConfigureCapability>;
+    setInteractive: GeneratedNativeCommandBridgeMethod<
+      typeof desktopPetSetInteractiveCapability
+    >;
+    move: GeneratedNativeCommandBridgeMethod<typeof desktopPetMoveCapability>;
+    resize: GeneratedNativeCommandBridgeMethod<typeof desktopPetResizeCapability>;
+    setImage: GeneratedNativeCommandBridgeMethod<typeof desktopPetSetImageCapability>;
+    image: GeneratedNativeCommandBridgeMethod<typeof desktopPetImageCapability>;
+    onChanged: GeneratedNativeEventBridgeMethod<typeof desktopPetChangedEvent>;
+    onPoseSequence: GeneratedNativeEventBridgeMethod<
+      typeof desktopPetPoseSequenceEvent
+    >;
+  };
+  petVoice: {
+    status: GeneratedNativeCommandBridgeMethod<typeof petVoiceStatusCapability>;
+    setWakeEnabled: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceSetWakeEnabledCapability
+    >;
+    setWakeWord: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceSetWakeWordCapability
+    >;
+    setProvider: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceSetProviderCapability
+    >;
+    setCredentials: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceSetCredentialsCapability
+    >;
+    clearCredentials: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceClearCredentialsCapability
+    >;
+    testSynthesis: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceTestSynthesisCapability
+    >;
+    testRecognition: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceTestRecognitionCapability
+    >;
+    startListening: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceStartListeningCapability
+    >;
+    audio: GeneratedNativeCommandBridgeMethod<typeof petVoiceAudioCapability>;
+    endListening: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceEndListeningCapability
+    >;
+    speak: GeneratedNativeCommandBridgeMethod<typeof petVoiceSpeakCapability>;
+    cancelSpeech: GeneratedNativeCommandBridgeMethod<
+      typeof petVoiceCancelSpeechCapability
+    >;
+    onWake: GeneratedNativeEventBridgeMethod<typeof petVoiceWakeEvent>;
+    onAsr: GeneratedNativeEventBridgeMethod<typeof petVoiceAsrEvent>;
+    onTts: GeneratedNativeEventBridgeMethod<typeof petVoiceTtsEvent>;
+  };
   localVoice: {
     status: GeneratedNativeCommandBridgeMethod<typeof localVoiceStatusCapability>;
     listen: GeneratedNativeCommandBridgeMethod<typeof localVoiceListenCapability>;
@@ -8532,6 +9744,70 @@ export function createGeneratedNativePreloadBridge(
   helpers: GeneratedNativePreloadBridgeHelpers
 ): GeneratedNativeBridge {
   return {
+    desktopPet: {
+      status: () => helpers.invoke(desktopPetStatusCapability.contract, undefined),
+      reaction: (
+        input: GeneratedNativeCommandInput<typeof desktopPetReactionCapability>
+      ) => helpers.invoke(desktopPetReactionCapability.contract, input),
+      pose: (input: GeneratedNativeCommandInput<typeof desktopPetPoseCapability>) =>
+        helpers.invoke(desktopPetPoseCapability.contract, input),
+      setEnabled: (
+        input: GeneratedNativeCommandInput<typeof desktopPetSetEnabledCapability>
+      ) => helpers.invoke(desktopPetSetEnabledCapability.contract, input),
+      configure: (
+        input: GeneratedNativeCommandInput<typeof desktopPetConfigureCapability>
+      ) => helpers.invoke(desktopPetConfigureCapability.contract, input),
+      setInteractive: (
+        input: GeneratedNativeCommandInput<typeof desktopPetSetInteractiveCapability>
+      ) => helpers.invoke(desktopPetSetInteractiveCapability.contract, input),
+      move: (input: GeneratedNativeCommandInput<typeof desktopPetMoveCapability>) =>
+        helpers.invoke(desktopPetMoveCapability.contract, input),
+      resize: (input: GeneratedNativeCommandInput<typeof desktopPetResizeCapability>) =>
+        helpers.invoke(desktopPetResizeCapability.contract, input),
+      setImage: (
+        input: GeneratedNativeCommandInput<typeof desktopPetSetImageCapability>
+      ) => helpers.invoke(desktopPetSetImageCapability.contract, input),
+      image: () => helpers.invoke(desktopPetImageCapability.contract, undefined),
+      onChanged: (listener) => helpers.subscribe(desktopPetChangedEvent, listener),
+      onPoseSequence: (listener) =>
+        helpers.subscribe(desktopPetPoseSequenceEvent, listener),
+    },
+    petVoice: {
+      status: () => helpers.invoke(petVoiceStatusCapability.contract, undefined),
+      setWakeEnabled: (
+        input: GeneratedNativeCommandInput<typeof petVoiceSetWakeEnabledCapability>
+      ) => helpers.invoke(petVoiceSetWakeEnabledCapability.contract, input),
+      setWakeWord: (
+        input: GeneratedNativeCommandInput<typeof petVoiceSetWakeWordCapability>
+      ) => helpers.invoke(petVoiceSetWakeWordCapability.contract, input),
+      setProvider: (
+        input: GeneratedNativeCommandInput<typeof petVoiceSetProviderCapability>
+      ) => helpers.invoke(petVoiceSetProviderCapability.contract, input),
+      setCredentials: (
+        input: GeneratedNativeCommandInput<typeof petVoiceSetCredentialsCapability>
+      ) => helpers.invoke(petVoiceSetCredentialsCapability.contract, input),
+      clearCredentials: () =>
+        helpers.invoke(petVoiceClearCredentialsCapability.contract, undefined),
+      testSynthesis: (
+        input: GeneratedNativeCommandInput<typeof petVoiceTestSynthesisCapability>
+      ) => helpers.invoke(petVoiceTestSynthesisCapability.contract, input),
+      testRecognition: (
+        input: GeneratedNativeCommandInput<typeof petVoiceTestRecognitionCapability>
+      ) => helpers.invoke(petVoiceTestRecognitionCapability.contract, input),
+      startListening: () =>
+        helpers.invoke(petVoiceStartListeningCapability.contract, undefined),
+      audio: (input: GeneratedNativeCommandInput<typeof petVoiceAudioCapability>) =>
+        helpers.invoke(petVoiceAudioCapability.contract, input),
+      endListening: () =>
+        helpers.invoke(petVoiceEndListeningCapability.contract, undefined),
+      speak: (input: GeneratedNativeCommandInput<typeof petVoiceSpeakCapability>) =>
+        helpers.invoke(petVoiceSpeakCapability.contract, input),
+      cancelSpeech: () =>
+        helpers.invoke(petVoiceCancelSpeechCapability.contract, undefined),
+      onWake: (listener) => helpers.subscribe(petVoiceWakeEvent, listener),
+      onAsr: (listener) => helpers.subscribe(petVoiceAsrEvent, listener),
+      onTts: (listener) => helpers.subscribe(petVoiceTtsEvent, listener),
+    },
     localVoice: {
       status: () => helpers.invoke(localVoiceStatusCapability.contract, undefined),
       listen: (input: GeneratedNativeCommandInput<typeof localVoiceListenCapability>) =>
@@ -9019,6 +10295,70 @@ export function createGeneratedNativePreloadBridge(
 
 export function createGeneratedNativeWebBridge(): GeneratedNativeBridge {
   return {
+    desktopPet: {
+      status: async () => desktopPetStatusCapability.webFallback,
+      reaction: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetReactionCapability>
+      ) => desktopPetReactionCapability.webFallback,
+      pose: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetPoseCapability>
+      ) => desktopPetPoseCapability.webFallback,
+      setEnabled: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetSetEnabledCapability>
+      ) => desktopPetSetEnabledCapability.webFallback,
+      configure: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetConfigureCapability>
+      ) => desktopPetConfigureCapability.webFallback,
+      setInteractive: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetSetInteractiveCapability>
+      ) => desktopPetSetInteractiveCapability.webFallback,
+      move: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetMoveCapability>
+      ) => desktopPetMoveCapability.webFallback,
+      resize: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetResizeCapability>
+      ) => desktopPetResizeCapability.webFallback,
+      setImage: async (
+        _input: GeneratedNativeCommandInput<typeof desktopPetSetImageCapability>
+      ) => desktopPetSetImageCapability.webFallback,
+      image: async () => desktopPetImageCapability.webFallback,
+      onChanged: () => () => {},
+      onPoseSequence: () => () => {},
+    },
+    petVoice: {
+      status: async () => petVoiceStatusCapability.webFallback,
+      setWakeEnabled: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceSetWakeEnabledCapability>
+      ) => petVoiceSetWakeEnabledCapability.webFallback,
+      setWakeWord: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceSetWakeWordCapability>
+      ) => petVoiceSetWakeWordCapability.webFallback,
+      setProvider: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceSetProviderCapability>
+      ) => petVoiceSetProviderCapability.webFallback,
+      setCredentials: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceSetCredentialsCapability>
+      ) => petVoiceSetCredentialsCapability.webFallback,
+      clearCredentials: async () => petVoiceClearCredentialsCapability.webFallback,
+      testSynthesis: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceTestSynthesisCapability>
+      ) => petVoiceTestSynthesisCapability.webFallback,
+      testRecognition: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceTestRecognitionCapability>
+      ) => petVoiceTestRecognitionCapability.webFallback,
+      startListening: async () => petVoiceStartListeningCapability.webFallback,
+      audio: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceAudioCapability>
+      ) => petVoiceAudioCapability.webFallback,
+      endListening: async () => petVoiceEndListeningCapability.webFallback,
+      speak: async (
+        _input: GeneratedNativeCommandInput<typeof petVoiceSpeakCapability>
+      ) => petVoiceSpeakCapability.webFallback,
+      cancelSpeech: async () => petVoiceCancelSpeechCapability.webFallback,
+      onWake: () => () => {},
+      onAsr: () => () => {},
+      onTts: () => () => {},
+    },
     localVoice: {
       status: async () => localVoiceStatusCapability.webFallback,
       listen: async (
@@ -9501,6 +10841,102 @@ export function createGeneratedNativeBridgeMock(
   helpers: GeneratedNativeBridgeMockHelpers
 ): GeneratedNativeBridge {
   return {
+    desktopPet: {
+      status: helpers.command(async () => desktopPetStatusCapability.mock),
+      reaction: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetReactionCapability>
+        ) => desktopPetReactionCapability.mock
+      ),
+      pose: helpers.command(
+        async (_input: GeneratedNativeCommandInput<typeof desktopPetPoseCapability>) =>
+          desktopPetPoseCapability.mock
+      ),
+      setEnabled: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetSetEnabledCapability>
+        ) => desktopPetSetEnabledCapability.mock
+      ),
+      configure: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetConfigureCapability>
+        ) => desktopPetConfigureCapability.mock
+      ),
+      setInteractive: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetSetInteractiveCapability>
+        ) => desktopPetSetInteractiveCapability.mock
+      ),
+      move: helpers.command(
+        async (_input: GeneratedNativeCommandInput<typeof desktopPetMoveCapability>) =>
+          desktopPetMoveCapability.mock
+      ),
+      resize: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetResizeCapability>
+        ) => desktopPetResizeCapability.mock
+      ),
+      setImage: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof desktopPetSetImageCapability>
+        ) => desktopPetSetImageCapability.mock
+      ),
+      image: helpers.command(async () => desktopPetImageCapability.mock),
+      onChanged: helpers.event((_listener) => () => {}),
+      onPoseSequence: helpers.event((_listener) => () => {}),
+    },
+    petVoice: {
+      status: helpers.command(async () => petVoiceStatusCapability.mock),
+      setWakeEnabled: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceSetWakeEnabledCapability>
+        ) => petVoiceSetWakeEnabledCapability.mock
+      ),
+      setWakeWord: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceSetWakeWordCapability>
+        ) => petVoiceSetWakeWordCapability.mock
+      ),
+      setProvider: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceSetProviderCapability>
+        ) => petVoiceSetProviderCapability.mock
+      ),
+      setCredentials: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceSetCredentialsCapability>
+        ) => petVoiceSetCredentialsCapability.mock
+      ),
+      clearCredentials: helpers.command(
+        async () => petVoiceClearCredentialsCapability.mock
+      ),
+      testSynthesis: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceTestSynthesisCapability>
+        ) => petVoiceTestSynthesisCapability.mock
+      ),
+      testRecognition: helpers.command(
+        async (
+          _input: GeneratedNativeCommandInput<typeof petVoiceTestRecognitionCapability>
+        ) => petVoiceTestRecognitionCapability.mock
+      ),
+      startListening: helpers.command(
+        async () => petVoiceStartListeningCapability.mock
+      ),
+      audio: helpers.command(
+        async (_input: GeneratedNativeCommandInput<typeof petVoiceAudioCapability>) =>
+          petVoiceAudioCapability.mock
+      ),
+      endListening: helpers.command(async () => petVoiceEndListeningCapability.mock),
+      speak: helpers.command(
+        async (_input: GeneratedNativeCommandInput<typeof petVoiceSpeakCapability>) =>
+          petVoiceSpeakCapability.mock
+      ),
+      cancelSpeech: helpers.command(async () => petVoiceCancelSpeechCapability.mock),
+      onWake: helpers.event((_listener) => () => {}),
+      onAsr: helpers.event((_listener) => () => {}),
+      onTts: helpers.event((_listener) => () => {}),
+    },
     localVoice: {
       status: helpers.command(async () => localVoiceStatusCapability.mock),
       listen: helpers.command(
@@ -10186,6 +11622,14 @@ export function mergeGeneratedNativeBridgeOverrides(
   overrides: GeneratedNativeBridgeOverrides = {}
 ): GeneratedNativeBridge {
   return {
+    desktopPet: {
+      ...bridge.desktopPet,
+      ...overrides.desktopPet,
+    },
+    petVoice: {
+      ...bridge.petVoice,
+      ...overrides.petVoice,
+    },
     localVoice: {
       ...bridge.localVoice,
       ...overrides.localVoice,

@@ -56,12 +56,56 @@ class ChatViewTest {
             .put("oauth", JSONObject().put("provider", "github").put("reason", "An app keeps its code in GitHub."))))
         val shown = view.requests.first { it.requests.isNotEmpty() }
         assertEquals(CHAT, shown.conversationId)
-        assertEquals(listOf("cap-1" to "github"), shown.requests.map { it.id to it.provider })
+        assertEquals(listOf("cap-1" to "github"), shown.requests.map { it.id to (it.action as AgentRequest.AuthorizeAccount).provider })
 
         assertTrue(view.declineRequest("cap-1"))
         val (name, params) = core.calls.last()
         assertEquals("agentRequests.decline", name)
         assertEquals(listOf(GROUP, CHAT, "cap-1"), listOf("group", "conversation", "request").map(params::getString))
+    }
+
+    @Test fun `an alarm is reserved before the phone acts and only success is reported`() = runBlocking {
+        core.show(messages(1L..2L))
+        shown()
+        val alarm = AgentRequest.Alarm(2_000_000_000_000, "Wake up", canSet = true, claimedHere = true)
+        core.claimedAlarm = AgentRequest("cap-alarm", AgentRequestStatus.PENDING, null,
+            2_000_000_000_000, 1, "msg_test_1", alarm).json()
+
+        assertEquals(PhoneAlarmResult.FAILED, view.setPhoneAlarm("cap-alarm") { received, _ ->
+            assertEquals(alarm, received)
+            assertEquals("agentRequests.claimAlarm", core.calls.last().first)
+            PhoneAlarmResult.FAILED
+        })
+        assertFalse(core.calls.any { it.first == "agentRequests.completeAlarm" })
+
+        assertEquals(PhoneAlarmResult.CLOCK_HANDOFF, view.setPhoneAlarm("cap-alarm") { received, isCurrent ->
+            assertEquals(alarm, received)
+            assertTrue(isCurrent())
+            PhoneAlarmResult.CLOCK_HANDOFF
+        })
+        val (name, params) = core.calls.last()
+        assertEquals("agentRequests.completeAlarm", name)
+        assertEquals(listOf(GROUP, CHAT, "cap-alarm"), listOf("group", "conversation", "request").map(params::getString))
+        assertEquals("clock_handoff", params.getString("outcome"))
+    }
+
+    @Test fun `only the visible originating phone can automatically dispatch its command once`() = runBlocking {
+        shown()
+        fun alarm(id: String, canSet: Boolean, autoRun: Boolean) = AgentRequest(id, AgentRequestStatus.PENDING,
+            null, 2_000_000_000_000, 1, "msg_test_1",
+            AgentRequest.Alarm(2_000_000_000_000, "Lunch", canSet, claimedHere = false, autoRun = autoRun)).json()
+        core.requests.value = JSONObject().put("requests", JSONArray()
+            .put(alarm("manual", canSet = true, autoRun = false))
+            .put(alarm("other-phone", canSet = false, autoRun = true))
+            .put(alarm("automatic", canSet = true, autoRun = true)))
+        view.requests.first { it.requests.size == 3 }
+
+        assertNull(view.takeAutomaticPhoneRequest(1_999_999_000_000) { false })
+        view.setForeground(false)
+        assertNull(view.takeAutomaticPhoneRequest(1_999_999_000_000) { true })
+        view.setForeground(true)
+        assertEquals("automatic", view.takeAutomaticPhoneRequest(1_999_999_000_000) { true }?.id)
+        assertNull(view.takeAutomaticPhoneRequest(1_999_999_000_000) { true })
     }
 
     @Test fun `a message sent keeps its row when its canonical message replaces it`() = runBlocking {

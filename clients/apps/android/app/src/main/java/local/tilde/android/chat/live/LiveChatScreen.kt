@@ -14,6 +14,7 @@ import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +23,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import local.tilde.android.BuildConfig
 import local.tilde.android.R
+import local.tilde.android.platform.asr.SpeechRecognizer
 import local.tilde.android.platform.logging.AppLog
 import local.tilde.android.tasks.TaskSummary
 import local.tilde.android.ui.Background
@@ -29,6 +31,8 @@ import local.tilde.android.ui.theme.UiSansTypeface
 import local.tilde.android.tasks.ui.TaskRefCardLayout
 import local.tilde.android.tasks.ui.TaskTheme
 import local.tilde.android.auth.AuthState
+import local.tilde.android.alarm.LocalAlarmScheduler
+import local.tilde.android.alarm.SystemClockAlarm
 import local.tilde.android.voice.CallController
 import local.tilde.android.voice.CallControllerState
 import local.tilde.android.voice.ui.CallLog
@@ -44,8 +48,13 @@ import local.tilde.android.chat.render.codeLabels
 import local.tilde.android.chat.render.MessageLayoutPrecomputer
 import local.tilde.android.chat.render.PreparedChatMessage
 import local.tilde.android.chat.render.codeSyntaxTheme
+import local.tilde.android.conversation.AgentRequest
 import local.tilde.android.conversation.ChatView
+import local.tilde.android.conversation.Connection
 import local.tilde.android.conversation.ConversationState
+import local.tilde.android.conversation.MobileActionDispatch
+import local.tilde.android.conversation.PhoneAlarmResult
+import local.tilde.android.phone.PhoneActions
 import local.tilde.android.scroll.widget.RecyclerView
 import local.tilde.android.ui.connection.ConnectionRetryTarget
 import local.tilde.android.ui.connection.connectionAvailability
@@ -66,7 +75,7 @@ import kotlin.coroutines.resume
  * previous one has been committed, so bursts of streaming updates collapse into one list update
  * per commit.
  */
-class LiveChatScreen(
+class LiveChatScreen internal constructor(
     private val activity: ComponentActivity,
     private val repository: ChatView,
     private val session: StateFlow<AuthState>,
@@ -88,6 +97,7 @@ class LiveChatScreen(
     private val owner: androidx.lifecycle.LifecycleOwner = activity,
     /** A Task's conversation in its dock: no top bar of its own, the dock's header stands over the list instead. */
     private val embedded: Boolean = false,
+    private val phoneActions: PhoneActions? = null,
 ) {
     private val density = activity.resources.displayMetrics.density
     val root = FrameLayout(activity).apply { setBackgroundColor(activity.getColor(R.color.token_bg_primary)) }
@@ -117,7 +127,13 @@ class LiveChatScreen(
     )
     /** Frosts the list beneath the top bar and the floating composer. */
     private val body = BackdropBlurLayout(activity)
-    private val composer = ComposerView(activity)
+    private val composer = ComposerView(activity, createRecognizer = {
+        val origin = repository.state.value
+        if (origin.conversationId == null || origin.scope == null) null
+        else SpeechRecognizer.forSession(activity) {
+            repository.isCurrent(origin) && repository.state.value.conversationId == origin.conversationId
+        }
+    })
     private val flight = SendFlightView(activity, timeline)
     private val scrollToLatest = ScrollToLatestButton(activity)
     private val media = MediaGraph.get(activity)
@@ -162,9 +178,14 @@ class LiveChatScreen(
         override fun retryImage(questionMessageId: String, attachmentId: String) =
             questionImages.retry(questionMessageId, attachmentId)
     }
-    /** What the Agent's request cards do here: open the provider's page in the browser, decline through the core. */
+    private val runningPhoneRequest = MutableStateFlow<String?>(null)
+    private val phoneNotes = LinkedHashMap<String, Int>()
+
+    /** The user can respond to requests while this conversation is shown. */
     private val requests = object : AgentRequestCardHost {
         override val opened = HashSet<String>()
+        override val activePhoneRequest get() = runningPhoneRequest.value
+        override fun phoneNote(requestId: String) = phoneNotes[requestId]
 
         override fun authorize(url: String) {
             runCatching {
@@ -175,6 +196,104 @@ class LiveChatScreen(
         override fun decline(requestId: String, done: (Boolean) -> Unit) {
             owner.lifecycleScope.launch { done(repository.declineRequest(requestId)) }
         }
+
+        override fun canOpenClock(alarm: AgentRequest.Alarm, now: Long): Boolean =
+            SystemClockAlarm.canOpen(activity, alarm.triggerAt, now)
+
+        override fun setAlarm(requestId: String, openClock: Boolean, done: (Int?) -> Unit) =
+            startPhoneRequest(requestId, done) { performAlarm(requestId, openClock) }
+
+        override fun canRunMobileActions() = phoneActions != null
+
+        override fun runMobileAction(requestId: String) {
+            val phone = phoneActions ?: return
+            startPhoneRequest(requestId) {
+                when (repository.runPhoneAction(requestId, phone::prepare)) {
+                    MobileActionDispatch.SETTLED -> null
+                    MobileActionDispatch.SYNC_PENDING -> R.string.chat_request_mobile_sync_pending
+                    MobileActionDispatch.UNAVAILABLE, MobileActionDispatch.BUSY -> R.string.chat_request_mobile_not_ready
+                }
+            }
+        }
+    }
+
+    private fun startPhoneRequest(requestId: String, done: (Int?) -> Unit = {}, action: suspend () -> Int?) {
+        if (runningPhoneRequest.value != null) return
+        runningPhoneRequest.value = requestId
+        phoneNotes.remove(requestId)
+        refreshVisibleRequestCards()
+        // Permission and activity-result flows may pause this activity while the operation is running.
+        owner.lifecycleScope.launch {
+            try {
+                val note = action()
+                if (note != null) {
+                    phoneNotes[requestId] = note
+                    if (phoneNotes.size > 16) phoneNotes.remove(phoneNotes.keys.first())
+                }
+                done(note)
+            } finally {
+                runningPhoneRequest.value = null
+                refreshVisibleRequestCards()
+            }
+        }
+    }
+
+    private fun refreshVisibleRequestCards() {
+        for (index in 0 until timeline.childCount) (timeline.getChildAt(index) as? AgentRequestCardView)?.refreshPhoneActions()
+    }
+
+    private suspend fun performAlarm(requestId: String, openClock: Boolean, automatic: Boolean = false): Int? {
+        val recorded = withContext(Dispatchers.IO) { LocalAlarmScheduler.recordedAction(activity, requestId) }
+        val useTilde = recorded == LocalAlarmScheduler.RecordedAction.TILDE || (recorded == null && !openClock)
+        if (useTilde) {
+            val permissionMessage = requestTildeAlarmPermission()
+            if (permissionMessage != null) return permissionMessage
+        }
+        val result = repository.setPhoneAlarm(requestId, automatic) { alarm, isCurrent ->
+            when {
+                recorded == LocalAlarmScheduler.RecordedAction.CLOCK_HANDOFF -> PhoneAlarmResult.CLOCK_HANDOFF
+                recorded == LocalAlarmScheduler.RecordedAction.CLOCK_PENDING -> PhoneAlarmResult.CHECK_CLOCK
+                useTilde -> withContext(Dispatchers.IO) {
+                    if (isCurrent() && LocalAlarmScheduler.schedule(activity, requestId, alarm.triggerAt, alarm.label) ==
+                        LocalAlarmScheduler.Result.SCHEDULED
+                    ) PhoneAlarmResult.SCHEDULED else PhoneAlarmResult.FAILED
+                }
+                else -> {
+                    val canHandoff = {
+                        isCurrent() && (!automatic || activity.lifecycle.currentStateFlow.value == Lifecycle.State.RESUMED)
+                    }
+                    when (SystemClockAlarm.open(activity, requestId, alarm.triggerAt, alarm.label, canHandoff,
+                        skipUi = automatic && alarm.autoRun)) {
+                        SystemClockAlarm.Result.HANDED_OFF -> PhoneAlarmResult.CLOCK_HANDOFF
+                        SystemClockAlarm.Result.CHECK_CLOCK -> PhoneAlarmResult.CHECK_CLOCK
+                        SystemClockAlarm.Result.FAILED -> PhoneAlarmResult.FAILED
+                    }
+                }
+            }
+        }
+        if (result == PhoneAlarmResult.CLOCK_HANDOFF) {
+            withContext(Dispatchers.IO) { LocalAlarmScheduler.clearClockReceipt(activity, requestId) }
+        }
+        return when (result) {
+            PhoneAlarmResult.SCHEDULED, PhoneAlarmResult.CLOCK_HANDOFF -> null
+            PhoneAlarmResult.CHECK_CLOCK -> R.string.chat_request_alarm_check_clock
+            PhoneAlarmResult.UNAVAILABLE -> R.string.chat_request_alarm_unavailable
+            PhoneAlarmResult.FAILED -> R.string.chat_request_alarm_failed
+            PhoneAlarmResult.SYNC_PENDING -> R.string.chat_request_alarm_sync_pending
+        }
+    }
+
+    private fun requestTildeAlarmPermission(): Int? = when (LocalAlarmScheduler.unavailable(activity)) {
+        LocalAlarmScheduler.Result.MISSING_EXACT_ALARM_PERMISSION -> {
+            val opened = runCatching { activity.startActivity(LocalAlarmScheduler.exactAlarmSettingsIntent(activity)) }.isSuccess
+            if (opened) R.string.chat_request_alarm_allow_exact else R.string.chat_request_alarm_unavailable
+        }
+        LocalAlarmScheduler.Result.MISSING_NOTIFICATIONS -> {
+            val opened = runCatching { activity.startActivity(LocalAlarmScheduler.notificationSettingsIntent(activity)) }.isSuccess
+            if (opened) R.string.chat_request_alarm_allow_notifications else R.string.chat_request_alarm_unavailable
+        }
+        null -> null
+        else -> R.string.chat_request_alarm_unavailable
     }
     private val precomputer = MessageLayoutPrecomputer(
         cardHeights = TaskRefCardLayout(TaskTheme(activity), activity.getString(R.string.chat_task_ref), UiSansTypeface)
@@ -290,6 +409,25 @@ class LiveChatScreen(
 
     /** Starts following the conversation for as long as [activity] is started. */
     fun bind() {
+        if (phoneActions != null) owner.lifecycleScope.launch {
+            owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(repository.requests, repository.state, runningPhoneRequest, session) { _, state, running, auth ->
+                    running == null && state.connection == Connection.LIVE && auth is AuthState.Connected
+                }.collect { ready ->
+                    if (!ready) return@collect
+                    val now = System.currentTimeMillis()
+                    val request = repository.takeAutomaticPhoneRequest(now) { requests.canOpenClock(it, now) }
+                        ?: return@collect
+                    when (request.action) {
+                        is AgentRequest.Alarm -> startPhoneRequest(request.id) {
+                            performAlarm(request.id, openClock = true, automatic = true)
+                        }
+                        is AgentRequest.MobileAction -> requests.runMobileAction(request.id)
+                        is AgentRequest.AuthorizeAccount -> Unit
+                    }
+                }
+            }
+        }
         owner.lifecycleScope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 session.collect { renderConnection(lastState) }
@@ -365,6 +503,7 @@ class LiveChatScreen(
 
     fun release() {
         notice.removeCallbacks(noticeTick)
+        composer.cancelVoiceInput()
         sendFlow.release()
         uploadBinding?.cancel()
         draft.close()

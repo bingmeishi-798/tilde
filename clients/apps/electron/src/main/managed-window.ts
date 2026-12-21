@@ -2,6 +2,7 @@ type ManagedWindowId = string;
 type ManagedWindowRole =
   | "site-permission-menu"
   | "meeting-recorder-window"
+  | "desktop-pet-window"
   | "dev-workbench"
   | "main-window"
   | "onboarding-window";

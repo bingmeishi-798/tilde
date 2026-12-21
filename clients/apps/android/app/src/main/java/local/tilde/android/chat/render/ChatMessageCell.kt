@@ -1,16 +1,22 @@
 package local.tilde.android.chat.render
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PointF
 import android.graphics.RectF
+import android.graphics.Region
 import android.graphics.RenderNode
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
+import android.text.Layout
+import android.text.Spanned
 import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -132,6 +138,7 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
     private val scrollSlots = ArrayList<ScrollableBlockSlot>()
     private var downX = 0f
     private var downY = 0f
+    private var downLink: Uri? = null
     private var selectionAnchor: PointF? = null
     private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop
     private val actionTextPaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG)
@@ -172,7 +179,7 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
     private var firstVisibleBlock = 0
     private var lastVisibleBlock = -1
     private var actionMessageId: Long? = null
-    private val longPressDetector = GestureDetector(
+    private val messageGestures = GestureDetector(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onLongPress(event: MotionEvent) {
@@ -184,11 +191,19 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
                 onLongPress?.invoke(item)
             }
 
-            /** A closed brief opens from anywhere on it; an open one closes from its title or footer. */
             override fun onSingleTapUp(event: MotionEvent): Boolean {
-                val brief = prepared?.brief?.takeIf { it.expandable } ?: return false
                 // A gesture whose moves were coalesced away still ends far from where it began.
                 if (abs(event.x - downX) > touchSlop || abs(event.y - downY) > touchSlop) return false
+                downLink?.let { link ->
+                    if (linkAt(event.x, event.y) != link) return false
+                    val intent = Intent(Intent.ACTION_VIEW, link)
+                        .addCategory(Intent.CATEGORY_BROWSABLE)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(intent) }
+                    return true
+                }
+                // A closed brief opens from its body; an open one closes from its title or footer.
+                val brief = prepared?.brief?.takeIf { it.expandable } ?: return false
                 val onChrome = event.y < brief.titleTopPx + brief.title.height + BRIEF_TITLE_HIT_DP * density ||
                     event.y in (height - brief.footerBlockPx).toFloat()..(height - brief.bottomGapPx).toFloat()
                 if (brief.expanded && !onChrome) return false
@@ -240,7 +255,10 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
         selectionAnchor = null
         val previous = prepared
         val previousNodes = blockNodes
-        if (previous?.message?.id != item.message.id) settleTypingPop()
+        if (previous?.message?.id != item.message.id) {
+            downLink = null
+            settleTypingPop()
+        }
         val briefMoves = item.brief != null && previous?.brief != null && previous.message.id == item.message.id &&
             previous.cellHeightPx != item.cellHeightPx && isAttachedToWindow
         if (briefMoves) {
@@ -319,17 +337,97 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
     }
 
     /**
-     * Long presses are watched for here, before the children, so pressing and holding a code body
-     * or table opens the menu like the rest of the message. Moving past the touch slop cancels the
-     * press at the same distance a sideways scroll starts.
+     * Watch before the scroll children so a table link and the message's long press work inside
+     * them. The children still see the full gesture and own sideways scrolling.
      */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             downX = event.x
             downY = event.y
+            downLink = linkAt(downX, downY)
         }
-        longPressDetector.onTouchEvent(event)
-        return super.dispatchTouchEvent(event)
+        val handled = messageGestures.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) downLink = null
+        return super.dispatchTouchEvent(event) || handled
+    }
+
+    private fun linkAt(x: Float, y: Float): Uri? {
+        val item = prepared ?: return null
+        if (alpha == 0f || x < 0f || x >= width || y < 0f || y >= height) return null
+        if (actionHits.any { it.contains(x, y) } || copyHits.any { it.contains(x, y) }) return null
+        val drawingY = y - (reveals?.riseOffset(item.message.id) ?: 0f)
+        if (drawingY >= height - (item.brief?.footerBlockPx ?: 0)) return null
+        val column = columnLeftOf(item) + item.horizontalPaddingPx
+        val first = if (lastVisibleBlock < 0) 0 else firstVisibleBlock
+        val last = if (lastVisibleBlock < 0) item.blocks.lastIndex else lastVisibleBlock
+        for (index in first..last) {
+            val block = item.blocks[index]
+            if (drawingY < block.yOffsetPx) break
+            if (drawingY >= block.yOffsetPx + block.heightPx) continue
+            val cut = reveals?.frameFor(item)?.let { frame ->
+                revealCut.also { frame.track.cut(index, frame.revealedPx, it) }
+            }
+            if (cut?.kind == RevealCut.HIDDEN) return null
+            return when (block) {
+                is PreparedContentBlock.Text -> block.layout.linkAt(
+                    x - column - block.leftInsetPx - block.padPx, drawingY - block.yOffsetPx - block.padPx, cut,
+                )
+                is PreparedContentBlock.Table -> tableLinkAt(index, block, x, drawingY)
+                else -> null
+            }
+        }
+        return null
+    }
+
+    private fun tableLinkAt(index: Int, table: PreparedContentBlock.Table, x: Float, y: Float): Uri? {
+        val slot = scrollSlots.firstOrNull { it.blockIndex == index } ?: return null
+        val container = slot.container
+        val viewportX = x - container.left
+        if (viewportX < 0f || viewportX >= slot.viewportWidth) return null
+        val scroll = container.scrollOffset
+        val tableX = if (container.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            viewportX + slot.contentWidth - slot.viewportWidth - scroll
+        } else viewportX + scroll
+        val tableY = y - container.top
+        if (tableX < 0f || tableX >= slot.contentWidth || tableY < 0f || tableY >= slot.viewportHeight) return null
+        val column = table.columnEdges.indexAt(tableX.toInt())
+        val row = table.rowEdges.indexAt(tableY.toInt())
+        val cell = table.cells[row * (table.columnEdges.size - 1) + column]
+        return cell.layout.linkAt(tableX - cell.leftPx, tableY - cell.topPx)
+    }
+
+    private fun List<Int>.indexAt(offset: Int): Int {
+        val index = binarySearch(offset)
+        return if (index >= 0) index else -index - 2
+    }
+
+    private fun Layout.linkAt(x: Float, y: Float, cut: RevealCut? = null): Uri? {
+        val spans = text as? Spanned ?: return null
+        if (x < 0f || x >= width || y < 0f || y >= height) return null
+        val line = getLineForVertical(y.toInt())
+        val left = getLineLeft(line)
+        val right = getLineRight(line)
+        if (x < left || x >= right) return null
+        if (cut?.kind == RevealCut.PARTIAL) {
+            val revealedX = if (getParagraphDirection(line) >= 0) x - left else right - x
+            if (line > cut.line || (line == cut.line && revealedX >= cut.offsetPx)) return null
+        }
+        val first = getLineStart(line)
+        val last = getLineVisibleEnd(line)
+        val links = spans.getSpans(first, last, Uri::class.java)
+        if (links.isEmpty()) return null
+        // Use the same layout geometry as selection so the final glyph and bidi runs are hittable.
+        val path = Path()
+        val region = Region()
+        val clip = Region(0, getLineTop(line), width, getLineBottom(line))
+        for (link in links) {
+            val start = maxOf(first, spans.getSpanStart(link))
+            val end = minOf(last, spans.getSpanEnd(link))
+            if (start >= end) continue
+            getSelectionPath(start, end, path)
+            if (region.setPath(path, clip) && region.contains(x.toInt(), y.toInt())) return link
+        }
+        return null
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -787,6 +885,7 @@ class ChatMessageCell(context: Context) : FrameLayout(context), TimelineMediaCel
     override fun onDetachedFromWindow() {
         clearTextSelection()
         selectionAnchor = null
+        downLink = null
         settleTypingPop()
         typingLooping = false
         briefSpring.cancel()

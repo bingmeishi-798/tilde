@@ -259,7 +259,10 @@ describe("a span of a chat file", () => {
   });
 });
 
-function saving({ desktop = true } = {}) {
+function saving({
+  desktop = true,
+  mediaUrl = "https://blobs.example.test/b/clip?X-Amz-Signature=s",
+} = {}) {
   const host = new FakeHost();
   const fake = new FakeDesktop();
   if (desktop) host.desktop = fake;
@@ -272,7 +275,7 @@ function saving({ desktop = true } = {}) {
     "POST",
     `${attachmentPath}/media`,
     json(200, {
-      url: "https://blobs.example.test/b/clip?X-Amz-Signature=s",
+      url: mediaUrl,
       expires_at: 4_102_444_800,
     })
   );
@@ -362,6 +365,20 @@ describe("a chat file saved into Downloads", () => {
       {
         path: "/v1/tilde/me/avatar/rev%201",
         fileName: "me.png",
+        lease: expect.objectContaining({ sessionId: "session-user-1" }),
+      },
+    ]);
+  });
+
+  it("saves a self-hosted attachment through the session API", async () => {
+    const t = saving({ mediaUrl: "http://minio:9000/b/index.html?X-Amz-Signature=s" });
+    expect(await t.save(savedAttachment, "index.html")).toEqual({
+      value: { downloadRef: "download:index.html", fileName: "index.html" },
+    });
+    expect(t.desktop.streamedSaves).toEqual([
+      {
+        path: attachmentPath,
+        fileName: "index.html",
         lease: expect.objectContaining({ sessionId: "session-user-1" }),
       },
     ]);

@@ -14,8 +14,40 @@ defmodule SalixAgent.LLM.Error do
   def http(provider, status, body),
     do: Kernel.call(:error, {:http, provider, {status, error_data(body)}})
 
-  def transport(provider, reason),
-    do: Kernel.call(:error, {:transport, provider, preview(reason)})
+  def transport(provider, reason) do
+    Kernel.call(:error, {:transport, provider, preview(reason)})
+    |> mark_transport_reason(reason)
+  end
+
+  @doc false
+  def mark_transport_reason({:error, %{} = meta}, {:stream_idle_timeout, %{phase: :streaming}}) do
+    {:error, Map.put(meta, "transport_reason", "stream_idle_timeout")}
+  end
+
+  def mark_transport_reason(error, _reason), do: error
+
+  @doc false
+  def outage_message(
+        {:error,
+         %{
+           "retryable" => true,
+           "category" => "transport_error",
+           "transport_reason" => "stream_idle_timeout"
+         }}
+      ),
+      do: "The model response stopped streaming"
+
+  def outage_message(
+        {:error,
+         %{
+           "retryable" => true,
+           "category" => "retryable_provider_error",
+           "status" => 502
+         }}
+      ),
+      do: "The model gateway returned HTTP 502"
+
+  def outage_message(_error), do: nil
 
   def context_overflow(provider, details),
     do: Kernel.call(:error, {:context_overflow, provider, preview(details)})

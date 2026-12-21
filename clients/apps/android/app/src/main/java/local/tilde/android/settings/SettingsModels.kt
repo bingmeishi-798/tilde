@@ -26,6 +26,44 @@ data class DeviceSession(
     val current: Boolean,
 )
 
+/** A model connection the workspace may route through, as the core's `models` topic shows it. */
+data class ModelProvider(
+    val id: String,
+    val name: String?,
+    val source: String,
+    val disabled: Boolean,
+    val keyHint: String?,
+    val models: List<String>,
+    val maxTokens: Int?,
+    val contextTokens: Int?,
+    val reasoningEffort: String?,
+    val images: Boolean,
+    val headerNames: List<String>,
+    val sourceName: String,
+    val displayName: String,
+    val subscription: Boolean,
+    val endpoint: String?,
+    val protocol: String?,
+    val servableModels: Map<String, String>,
+    val disabledModels: Set<String>,
+)
+
+/** A shared model preset with an API-key connection method. */
+data class ModelProviderPreset(
+    val id: String,
+    val source: String,
+    val name: String,
+    val brand: String?,
+    val needsEndpoint: Boolean,
+    val keyOptional: Boolean,
+    val discover: Boolean,
+    val endpointHint: String?,
+    val protocols: List<String>,
+)
+
+/** Protocols accepted by the shared core's connection and discovery call. */
+internal val modelConnectionProtocols = listOf("chat_completions", "responses", "anthropic")
+
 /** A Connector device of the workspace: a computer or a Tilde device. Times are Unix seconds. */
 data class HomeDevice(
     val id: String,
@@ -55,7 +93,7 @@ enum class SettingsProblem { NETWORK, NAME_EMPTY, NAME_TOO_LONG, AVATAR_TOO_LARG
 /** A change that did not stick. The screen reverts to the server's value and says why. */
 enum class SettingsAction {
     LOAD_PROFILE, RENAME, CHANGE_AVATAR, REMOVE_AVATAR, LABEL_POLICY, LOAD_DEVICES, REMOVE_DEVICE, REMOVE_OTHER_DEVICES,
-    THEME, TEXT_SIZE, LANGUAGE,
+    THEME, TEXT_SIZE, LANGUAGE, LOAD_MODELS, CREATE_MODEL, DELETE_MODEL,
 }
 data class SettingsNotice(val action: SettingsAction, val problem: SettingsProblem)
 
@@ -71,6 +109,11 @@ data class SettingsState(
     val sessions: List<DeviceSession>? = null,
     val sessionsLoading: Boolean = false,
     val sessionsProblem: SettingsProblem? = null,
+    val models: List<ModelProvider>? = null,
+    val modelsWorkspace: String? = null,
+    val modelPresets: List<ModelProviderPreset> = emptyList(),
+    val modelsLoading: Boolean = false,
+    val modelsProblem: SettingsProblem? = null,
 )
 
 object ProfileRules {

@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useTildeMessages } from "@tilde/i18n/react";
+import { tildeBrandTitle } from "@tilde/core/chat";
 import { useChatRegistry } from "../ChatProvider";
 import type { SessionItemPresentation } from "./model/sessionHistoryPresentation";
 
@@ -35,7 +36,11 @@ export function useSessionOperation(item: SessionItemPresentation) {
   const name = useContext(ConversationName);
   const m = useTildeMessages();
   const destination = item.destination;
+  const destinationTitle = destination && name(destination.id);
   const title =
-    destination && (name(destination.id) || destination.name || m.chat_ref_fallback());
+    destination &&
+    (destinationTitle
+      ? tildeBrandTitle(destinationTitle)
+      : destination.name || m.chat_ref_fallback());
   return [title, item.operation].filter(Boolean).join(" · ");
 }

@@ -1,16 +1,22 @@
 package local.tilde.android.settings
 
+import android.os.Looper
+import android.text.method.PasswordTransformationMethod
 import android.view.View
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.view.allViews
 import androidx.core.view.isVisible
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -37,7 +43,10 @@ import local.tilde.android.conversation.scope
 import local.tilde.android.settings.devices.HomeDevices
 import local.tilde.android.settings.devices.MemoryPairedDeviceStore
 import local.tilde.android.ui.Appearance
+import local.tilde.android.ui.kit.CapsuleButton
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** The pages on a real activity, with the account settings on a fake of the client core. */
 @RunWith(RobolectricTestRunner::class)
@@ -122,6 +131,148 @@ class SettingsPagesTest {
         assertNotNull("a confirmation is shown", dialog)
         assertTrue(dialog.isShowing)
         return dialog.window!!.decorView.findViewById(R.id.settings_dialog_confirm)
+    }
+
+    private inline fun <reified T : View> pageViews(page: View): List<T> =
+        (page as SettingsPageLayout).sections.flatMap { it.allViews.filterIsInstance<T>().toList() }
+
+    private fun modelSettings(): View {
+        settle()
+        val page = show(ModelsPage(ctx))
+        renders.forEach { it() }
+        return page
+    }
+
+    private fun openModelRow(page: View, title: String): View {
+        val row = pageViews<SettingsRow>(page).firstOrNull { it.title.text.toString() == title }
+        assertNotNull("$title is an available choice", row)
+        row!!.performClick()
+        assertTrue("$title opens a settings page", opened.isNotEmpty())
+        return show(opened.last())
+    }
+
+    private fun clickModelButton(page: View, label: Int) {
+        pageViews<CapsuleButton>(page).single { it.text.toString() == activity.getString(label) }.performClick()
+        settle()
+    }
+
+    @Test fun modelUsageDeliversTheResultOnTheUiThread() {
+        Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { worker ->
+            val background = CoroutineScope(SupervisorJob() + worker)
+            try {
+                val liveAccount = SettingsRepository(sessions, core, background)
+                liveAccount.start()
+                runBlocking(worker) { assertEquals(1L, liveAccount.state.value.generation) }
+                val callbackThread = AtomicReference<Thread>()
+
+                liveAccount.readModelUsage("wsp_test") { result ->
+                    result.getOrThrow()
+                    callbackThread.set(Thread.currentThread())
+                }
+                runBlocking(worker) { }
+                settle()
+
+                assertEquals(Looper.getMainLooper().thread, callbackThread.get())
+            } finally {
+                background.cancel()
+            }
+        }
+    }
+
+    @Test fun modelUsageShowsProviderTotalsAndEachModelsLabeledCounts() {
+        val page = openModelRow(show(RootPage(ctx)), activity.getString(R.string.settings_model_usage))
+        val usage = pageViews<SettingsRow>(page).single { it.title.text.toString() == "deepseek-v4-flash" }
+        val numbers = java.text.NumberFormat.getIntegerInstance(activity.resources.configuration.locales[0])
+        assertEquals("wsp_test", core.called("billing.modelUsage").single().getString("workspace"))
+        assertEquals(
+            activity.getString(R.string.settings_model_usage_model_total, numbers.format(1298)),
+            usage.detail.text.toString(),
+        )
+        val details = usage.allViews.filterIsInstance<TextView>().filter { it.isVisible }.map { it.text.toString() }.toList()
+        assertTrue(details.containsAll(listOf(
+            activity.getString(R.string.settings_model_usage_input), numbers.format(1250),
+            activity.getString(R.string.settings_model_usage_output), numbers.format(48),
+        )))
+        val totalLabel = activity.getString(R.string.settings_model_usage_provider_total)
+        val groups = pageViews<SettingsSection>(page).filter { section ->
+            section.card.allViews.filterIsInstance<SettingsRow>().any { it.title.text.toString() == totalLabel }
+        }
+        assertEquals(listOf("deepseek", "openai"), groups.map { (it.getChildAt(0) as TextView).text.toString() })
+        val deepseek = groups[0].card.allViews.filterIsInstance<SettingsRow>().toList()
+        assertEquals(listOf(totalLabel, "deepseek-v4-flash", "deepseek-v4-pro"), deepseek.map { it.title.text.toString() })
+        assertTrue(deepseek.first().allViews.filterIsInstance<TextView>().any { it.text.toString() == numbers.format(2182) })
+        assertEquals(listOf(totalLabel, "gpt-5"),
+            groups[1].card.allViews.filterIsInstance<SettingsRow>().map { it.title.text.toString() }.toList())
+    }
+
+    @Test fun selectingAProviderUsesItsCatalogApiSource() {
+        val add = openModelRow(modelSettings(), "OpenAI")
+        val key = pageViews<EditText>(add).single()
+        assertTrue(key.transformationMethod is PasswordTransformationMethod)
+        clickModelButton(add, R.string.settings_models_connect)
+        assertTrue(core.called("models.createProfile").isEmpty())
+        key.setText(" test-key ")
+        clickModelButton(add, R.string.settings_models_connect)
+        val created = core.called("models.createProfile").single()
+        assertEquals("wsp_test", created.getString("workspace"))
+        assertEquals("openai", created.getString("source"))
+        assertEquals("OpenAI", created.getString("name"))
+        assertEquals("test-key", created.getString("api_key"))
+        assertFalse(created.has("base_url"))
+        assertFalse(created.optBoolean("discover"))
+    }
+
+    @Test fun aDiscoveryPresetUsesItsEndpointProtocolWithAnOptionalKey() {
+        val add = openModelRow(modelSettings(), "Ollama")
+        pageViews<EditText>(add).first().setText(" https://ollama.example.test/v1 ")
+        clickModelButton(add, R.string.settings_models_connect)
+        val created = core.called("models.createProfile").single()
+        assertEquals("custom", created.getString("source"))
+        assertEquals("Ollama", created.getString("name"))
+        assertEquals("https://ollama.example.test/v1", created.getString("base_url"))
+        assertEquals("chat_completions", created.getString("protocol"))
+        assertTrue(created.getBoolean("discover"))
+        assertFalse(created.has("api_key"))
+    }
+
+    @Test fun aConnectionCanBeRenamedWithoutSendingItsSavedKey() {
+        val page = openModelRow(modelSettings(), "api.example.test")
+        val (name, key) = pageViews<EditText>(page)
+        assertEquals("api.example.test", name.text.toString())
+        assertEquals("", key.text.toString())
+        name.setText(" Personal endpoint ")
+        clickModelButton(page, R.string.settings_save)
+        val updated = core.called("models.updateProfile").single()
+        assertEquals("wsp_test", updated.getString("workspace"))
+        assertEquals("profile-custom", updated.getString("profile"))
+        assertEquals("Personal endpoint", updated.getString("name"))
+        assertFalse(updated.has("api_key"))
+        assertEquals("Personal endpoint", account.state.value.models?.single()?.name)
+    }
+
+    @Test fun aConnectionCanStopOfferingOneOfItsModels() {
+        val page = openModelRow(modelSettings(), "api.example.test")
+        val model = pageViews<SettingsRow>(page).single { it.title.text.toString() == "Custom Model" }
+        assertTrue(model.findSwitch().checked)
+        model.performClick()
+        settle()
+        val offered = core.called("models.offer").single()
+        assertEquals("profile-custom", offered.getString("profile"))
+        assertEquals("custom-model", offered.getJSONArray("models").getString(0))
+        assertFalse(offered.getBoolean("on"))
+        renders.forEach { it() }
+        assertFalse(model.findSwitch().checked)
+    }
+
+    @Test fun removingAConnectionStillRequiresConfirmation() {
+        val page = openModelRow(modelSettings(), "api.example.test")
+        val remove = activity.getString(R.string.settings_models_delete)
+        pageViews<SettingsRow>(page).single { it.title.text.toString() == remove }.performClick()
+        assertTrue(core.called("models.deleteProfile").isEmpty())
+        confirmDialog().performClick()
+        settle()
+        assertEquals("profile-custom", core.called("models.deleteProfile").single().getString("profile"))
+        assertTrue(account.state.value.models!!.isEmpty())
     }
 
     @Test fun signingOutAsksFirst() {

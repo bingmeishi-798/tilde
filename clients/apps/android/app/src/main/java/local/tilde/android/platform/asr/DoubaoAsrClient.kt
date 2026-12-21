@@ -28,28 +28,20 @@ import java.util.concurrent.TimeUnit
  * Errors surface as [AsrError] codes only. Server and transport details go to the log without
  * request headers, so the key can never leak through an error message.
  */
-class DoubaoAsrClient(
+internal class DoubaoAsrClient(
     private val credentials: AsrCredentials,
     private val endpoint: String = DEFAULT_ENDPOINT,
     /** Where the socket is opened: the shared client, or a test's server in memory. */
     private val sockets: WebSocket.Factory = HTTP_CLIENT,
-) {
-    interface Listener {
-        /** Cumulative recognition so far, for live display. */
-        fun onPartial(text: String)
-        /** The final frame; [text] is the complete result. */
-        fun onFinal(text: String)
-        fun onError(error: AsrError)
-    }
-
+) : AsrStream {
     private val stateLock = Any()
     private var webSocket: WebSocket? = null
-    private var listener: Listener? = null
+    private var listener: AsrStream.Listener? = null
     private val sendQueue = AsrSendQueue()
     private var started = false
     private var terminal = false
 
-    fun start(listener: Listener) {
+    override fun start(listener: AsrStream.Listener) {
         synchronized(stateLock) {
             check(!started) { "DoubaoAsrClient is single-use" }
             started = true
@@ -71,7 +63,7 @@ class DoubaoAsrClient(
     }
 
     /** Sends one frame of 16-bit little-endian PCM. */
-    fun sendAudio(pcm: ByteArray, length: Int) {
+    override fun sendAudio(pcm: ByteArray, length: Int) {
         val failedSocket = synchronized(stateLock) {
             val socket = webSocket ?: return@synchronized null
             socket.takeUnless {
@@ -82,7 +74,7 @@ class DoubaoAsrClient(
     }
 
     /** Release: send the empty last frame and wait for the final result. */
-    fun finish() {
+    override fun finish() {
         val failedSocket = synchronized(stateLock) {
             val socket = webSocket ?: return@synchronized null
             socket.takeUnless { sendQueue.finish().all { outbound -> sendFrame(outbound, socket) } }
@@ -91,7 +83,7 @@ class DoubaoAsrClient(
     }
 
     /** Cancel: close immediately without waiting for a result. */
-    fun cancel() {
+    override fun cancel() {
         val socket = synchronized(stateLock) {
             sendQueue.cancel()
             terminal = true

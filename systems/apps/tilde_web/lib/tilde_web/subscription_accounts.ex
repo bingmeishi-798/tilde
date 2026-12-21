@@ -21,7 +21,13 @@ defmodule TildeWeb.SubscriptionAccounts do
       do:
         AccountPool.create(
           tenant,
-          Map.take(attrs, ~w(credential_kind source name api_key base_url protocol models))
+          Map.take(
+            attrs,
+            ~w(
+              credential_kind source name api_key base_url protocol models model_info
+              default_headers max_tokens context_tokens reasoning_effort images
+            )
+          )
         )
 
   def create(_, _), do: {:error, :invalid_input}

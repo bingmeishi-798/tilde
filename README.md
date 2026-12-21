@@ -6,8 +6,6 @@ Tilde is an open-source personal agent built to be sessionless. Your work, memor
 
 It breaks down your goals into Tasks and keeps working through agentic loops until the job is done.
 
-Built by AFK Inc., Tilde is our attempt to create an open agentic system that keeps you away from software and away from the keyboard.
-
 ## Philosophy
 
 - **Sessionless**
@@ -46,10 +44,10 @@ Built by AFK Inc., Tilde is our attempt to create an open agentic system that ke
 - **Keeps watch with Loops.** A Loop is a small program that your agent writes.
   It watches an inbox, a repository, or a feed, and wakes the agent only when
   something needs it. A quiet hour uses no large-model tokens.
-- **Works on your computers.** Salix connects your Mac. Tilde can read files
+- **Works on your computers.** Tilde can connect to your computer and read files
   there. When you turn on Allow operations, it can also change files, run
   commands, and hand work to Codex, Claude Code, Pi, or Kimi.
-- **Records your calls.** The Mac app can record a call, save it to Drive, and
+- **Records your calls.** Tilde can record a call, save it to Drive, and
   start a summary Task.
 - **Uses your models.** Bring your own API key, or a ChatGPT or Claude plan.
 
@@ -184,7 +182,7 @@ make dev
 
 `make dev` uses a deterministic mock model, so you do not need a model key. Sign
 in as `tilde-local@example.com` and read the code in Mailpit at
-<http://127.0.0.1:8025>. Use `make dev-electron` for the Mac app. Run the tests
+<http://127.0.0.1:8025>. Use `make dev-electron` for the desktop app. Run the tests
 from the repository root:
 
 ```sh

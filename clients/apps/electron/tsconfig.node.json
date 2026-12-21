@@ -18,6 +18,7 @@
     "scripts/**/*.ts",
     "native/macos/SleepGuard/index.ts",
     "src/app-version.ts",
+    "src/main/modules/desktop-pet/pose-encoder.ts",
     "src/release-config.ts",
     "src/test-support/electron-window.ts",
     "../../vite/*.ts"

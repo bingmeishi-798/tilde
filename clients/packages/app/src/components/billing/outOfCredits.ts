@@ -1,9 +1,12 @@
+import { getActiveTildeConfig } from "@tilde/config";
 import { messages, type TildeLocale } from "@tilde/i18n";
+import { getNativeBridge } from "@tilde/native-bridge";
 import { toast } from "@tilde/ui/components/toast";
+import { openNativePlatformExternalUrl } from "../../nativePlatformActions";
 
 export const OUT_OF_CREDITS_TOAST_ID = "out-of-credits";
 
-/** Settings › Usage & billing, where credits are added. */
+/** Open the web billing settings where Tilde credits are added. */
 export function openUsageBillingSettings() {
   openFundingSettings("usage-billing");
 }
@@ -15,7 +18,14 @@ export function openFundingSettings(
 ) {
   const query = new URLSearchParams({ category });
   if (category === "models" && profile) query.set("profile", profile);
-  window.location.hash = `/settings?${query.toString()}`;
+  const route = `/settings?${query.toString()}`;
+  if (category === "usage-billing" && getNativeBridge().platform === "electron") {
+    const url = new URL(getActiveTildeConfig().webBaseUrl);
+    url.hash = route;
+    void openNativePlatformExternalUrl(url.href);
+    return;
+  }
+  window.location.hash = route;
 }
 
 /**

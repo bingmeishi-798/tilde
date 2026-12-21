@@ -8,7 +8,8 @@ import { groupAgentRequestsByAnchor } from "../agentRequestAnchor";
 
 const NOW = 1_700_000_000_000;
 
-const request = (extra: Partial<AgentRequest> = {}): AgentRequest => ({
+type Authorization = Extract<AgentRequest, { type: "oauth_authorization" }>;
+const request = (extra: Partial<Authorization> = {}): Authorization => ({
   id: "cap-1",
   type: "oauth_authorization",
   status: "pending",
@@ -120,6 +121,64 @@ describe("An Agent's connect-account request", () => {
     act(() => vi.advanceTimersByTime(2_000));
     expect(receipt().textContent).toContain("The request expired");
   });
+});
+
+it("shows where to perform a mobile action and then shows the reported outcome", () => {
+  const mobile: Extract<AgentRequest, { type: "mobile_action" }> = {
+    id: "cap-mobile",
+    type: "mobile_action",
+    status: "pending",
+    outcome: null,
+    expiresAt: NOW + 90_000,
+    createdAt: NOW,
+    sourceMessageId: "msg-1",
+    mobile: {
+      action: "google_tasks.create",
+      title: "Buy groceries",
+      canRun: false,
+      claimedHere: false,
+      autoRun: false,
+    },
+  };
+  const { rerender } = show(mobile);
+  const card = screen.getByTestId("agent-request-card");
+  expect(within(card).getByText("Create a Google Task")).toBeTruthy();
+  expect(within(card).getByText("Buy groceries")).toBeTruthy();
+  expect(
+    within(card).getByText("Open this conversation on your Android phone to continue.")
+  ).toBeTruthy();
+  expect(within(card).queryByRole("button")).toBeNull();
+
+  rerender(
+    <AgentRequestCard
+      conversationId="cnv-1"
+      groupId="grp-1"
+      request={{ ...mobile, status: "completed", outcome: "created" }}
+    />
+  );
+  expect(receipt().textContent).toContain("Created on Android");
+  expect(receipt().textContent).toContain("Buy groceries");
+});
+
+it("asks the person to check Clock after a phone handed off the alarm", () => {
+  show({
+    id: "cap-alarm",
+    type: "mobile_alarm",
+    status: "completed",
+    outcome: "clock_handoff",
+    expiresAt: null,
+    createdAt: NOW,
+    sourceMessageId: "msg-1",
+    alarm: {
+      triggerAt: NOW + 60_000,
+      label: "Lunch",
+      canSet: false,
+      claimedHere: false,
+      autoRun: false,
+    },
+  });
+  expect(receipt().textContent).toContain("Sent to Clock. Check the Clock app.");
+  expect(receipt().textContent).toContain("Lunch");
 });
 
 describe("Where a request's card sits", () => {

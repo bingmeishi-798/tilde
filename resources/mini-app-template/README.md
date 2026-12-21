@@ -1,6 +1,6 @@
 # Tilde app template
 
-This is the template for Tilde apps. An app runs inside Tilde (Mac and web),
+This is the template for Tilde apps. An app runs inside Tilde (desktop and web),
 in a sandboxed frame. It has no network and no URL of its own. It uses Tilde
 through `window.tilde`: storage, the viewer, AI chat, Drive and more.
 

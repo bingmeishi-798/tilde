@@ -1091,6 +1091,11 @@ defmodule SalixAgent.Tools.Schemas do
           "type" => "string",
           "description" => "Prompt to execute when the schedule fires."
         },
+        "conversation_id" => %{
+          "type" => "string",
+          "description" =>
+            "Set to the current direct Tilde source conversation when the user requests delivery here. Omit for other destinations."
+        },
         "interval_minutes" => %{
           "type" => "integer",
           "description" =>

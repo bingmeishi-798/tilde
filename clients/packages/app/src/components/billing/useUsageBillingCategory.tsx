@@ -41,7 +41,7 @@ function billingReturn(): BillingReturn {
 }
 
 /**
- * The Settings › Usage & billing category, as five cards of rows: status
+ * The Settings › Subscriptions & credits category, as five cards of rows: status
  * first (which plan, how many credits, how much of this cycle is left), then
  * what is for sale (subscription plans, credit packs), then the redeem code.
  *
@@ -567,7 +567,7 @@ export function useUsageBillingCategory(enabled: boolean): SettingsCategoryDefin
   return {
     id: "usage-billing",
     icon: "usage-billing",
-    label: m.settings_usage_billing(),
+    label: m.settings_billing_management(),
     sections: [
       { id: "billing.plan", title: m.settings_your_plan(), items: planRows },
       {

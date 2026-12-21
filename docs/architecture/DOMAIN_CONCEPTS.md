@@ -69,7 +69,6 @@ Each projection records a validated main-app bundle ID, APNs environment, and al
 Ordinary alert intent remains installation-local. The current Auth Session owns its `device` slot, including explicit opt-out and legacy reconciliation.
 Missing Tasks do not revoke this Session-owned address. Group index rebuilds update the aggregate Activity without creating a Task alert.
 [NativePush](../../systems/apps/tilde_core/lib/tilde/workers/native_push.ex) re-reads owner facts and sends bounded APNs projections.
-[TaskActivityCoordinator](../../clients/apps/apple/iOS/TaskActivityCoordinator.swift) displays one Workspace activity with the two latest running or attention Tasks.
 The source is the existing Group and its canonical Conversations, regardless of message provider or client platform.
 [TaskActivityProjection](../../systems/apps/salix_im/lib/salix_im/task_activity_projection.ex) owns only a disposable display index under `ctl/group_task_activity/<group>/`.
 ConversationStore writes it through Conversation owner mutation and repair. The Group owner rebuilds it from canonical metadata with a persistent cursor.
@@ -434,6 +433,10 @@ A Profile's `disabled_models` lists the model ids its owner turned off, at most 
 The Profile serves none of them: not automatically, not when an Agent keeps to it, and not in
 `agent.models` or the Tilde picker. The list holds exclusions, so a model added to the catalog
 starts on.
+An API-key Profile for a user endpoint may carry request headers, a default reasoning effort,
+max output and context limits, and image support. Header values stay in sealed credentials;
+the public Profile lists only their names. Model discovery sends the headers. The Profile's
+limits and effort apply when it serves a request; an Agent or Task model choice's effort wins.
 A Cloud VM runtime bound to a subscription account receives the whole credential, so the
 runtime's own CLI does not read the list either.
 Every subscription provider is a plan. Its pool route sets the wire protocol;
@@ -516,7 +519,7 @@ Provider tickets and refresh timers remain in memory. They add no Message, Task 
 
 | Concept | Meaning and boundary |
 | --- | --- |
-| Assistant Chat / Router Conversation | Tilde's fixed Router Conversation for the current Group. Group users share this Conversation. A person's message there that names a model (`[name](tilde:model/<id>)`, with `?effort=<effort>` when one is chosen: the composer's @ model) reaches no Participant: it starts a Task with that model and the rest of the words ([ModelMentionTask](../../systems/apps/salix_im/lib/salix_im/model_mention_task.ex)). The person owns that Task and writes its first Message; the uploads the words name are shared into the Task agent's VFS at the same paths, while files on the person's computer stay with their one Message. The Router answers with the Task and is told about it without a round of its own. |
+| Assistant Chat / Router Conversation | Tilde's fixed Router Conversation for the current Group. Group users share this Conversation. Home's New chat sends the `clear` control command: the Router starts a new Session and the Conversation keeps its transcript. A person's message there that names a model (`[name](tilde:model/<id>)`, with `?effort=<effort>` when one is chosen: the composer's @ model) reaches no Participant: it starts a Task with that model and the rest of the words ([ModelMentionTask](../../systems/apps/salix_im/lib/salix_im/model_mention_task.ex)). The person owns that Task and writes its first Message; the uploads the words name are shared into the Task agent's VFS at the same paths, while files on the person's computer stay with their one Message. The Router answers with the Task and is told about it without a round of its own. |
 | Conversation | The aggregate for visible collaboration facts. Its main kinds are user_chat and agent_task. |
 | Message | An ordered Conversation fact with an explicit sender, content, reply relationships, and optional attachments. Home can show owner-projected platform content. Views omit delivery control events and provider prompt envelopes. |
 | Participant | A Conversation delivery target. An Agent target identifies an Agent and an explicit Session. It is not a Message sender alias. |
@@ -864,7 +867,7 @@ It does not create another tenant or credential identity. See [storage and recov
 
 | Concept | Meaning and boundary |
 | --- | --- |
-| Capability Request | An existing durable permission, location, OAuth, runtime-auth, or IFC decision request. Its owner stores expiry and the winning result; the Session separately owns execution and result publication. A request an Agent raises in a Tilde Conversation records that Conversation (`surface_kind` `conversation`); Tilde clients show it there as a request card, a projection of the request and not an entity ([routes](../../systems/apps/tilde_web/lib/tilde_web/agent_request_endpoints.ex), [card](../../clients/packages/app/src/components/chat/requests/AgentRequestCard.tsx)). |
+| Capability Request | A durable permission, location, phone action or alarm, OAuth, runtime-auth, or IFC decision request. Its owner stores expiry and the winning result. The Session owns execution and result publication. A phone action can reserve an Android login before the phone acts. An Agent's request in a Tilde Conversation records that Conversation (`surface_kind` `conversation`) for the request card projection ([routes](../../systems/apps/tilde_web/lib/tilde_web/agent_request_endpoints.ex), [card](../../clients/packages/app/src/components/chat/requests/AgentRequestCard.tsx)). |
 | Tool / Provider Operation | An operation available to an Agent. An invocation is not a durable capability definition. |
 | Skill | Instructions and resources projected into runtime files. Packaged built-ins belong to the running node. Stored user skills overlay them. Regular skills preload catalog entries. Miniskills use per-message selection. |
 | Plugin Definition | A capability package with metadata and references. Referenced domains still own their resources. |
@@ -1097,6 +1100,14 @@ Records are at most 64 KiB, read by exact key, and unavailable for quote resolut
 A new connect cannot read its predecessor's records. Missing records and expired provider media fail explicitly, without reconstructing absent content.
 No canonical Message, Conversation or participant lifecycle is added.
 
+Tilde Feishu reuses IM Connect for one bot per Workspace.
+[Tilde.FeishuLinks](../../systems/apps/tilde_core/lib/tilde/feishu_links.ex) owns the Workspace reference.
+[TildeWeb.FeishuIntegration](../../systems/apps/tilde_web/lib/tilde_web/feishu_integration.ex) drives prepare, activate, refresh and retire.
+The tenant Feishu app store owns the bot secrets, seals them at rest, and clears them on disconnect. The IM Connect carries app identity and a product-management marker only.
+The Workspace owner connects, revalidates or disconnects the bot. One Feishu app ID serves one connect.
+The bot reads direct messages with it, and group messages that mention it or continue its threads. Salix filters other group messages before Router admission; existing provider reads serve group history.
+No new User, Conversation, or message identity is added.
+
 ### Voice Call
 
 A Voice Call is one live call between a caller and a Group's Router. GPT-Live speaks with the caller through one carrier: Twilio or the `tilde.voice.v1` API over WebSocket or HTTPS.
@@ -1195,7 +1206,7 @@ See [Lark documents](../../systems/apps/salix_im/lib/salix_im/provider/lark/docs
 ### Mini App
 
 A user asks Tilde to build an app. A Coding Task on an L4ES coding sandbox writes it in a GitHub repository and deploys it with the station tool `app_deploy`.
-Tilde clients (Mac and web) run the app in a sandboxed frame. The app has no origin, page or URL of its own.
+Tilde clients (desktop and web) run the app in a sandboxed frame. The app has no origin, page or URL of its own.
 
 Reuse is insufficient:
 - A Salix Site is a public VFS directory of one Agent. It has no product owner, Workspace authorization, publication state or Version identity.

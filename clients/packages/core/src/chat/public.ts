@@ -1,5 +1,6 @@
 // What a UI may use of chat (`@tilde/core/chat`): the message shapes the core sends and the pure helpers that word
 // and lay them out. Effect-free, and no requests: the conversation itself is the core's (its `chat` topics and calls).
+export * from "./model/brand";
 export * from "./model/protocol";
 export * from "./model/userMessageText";
 export * from "./model/attachmentQuota";

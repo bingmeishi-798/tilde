@@ -19,6 +19,17 @@ dependencyResolutionManagement {
     repositories {
         google { content { excludeGroup("org.robolectric") } }
         mavenCentral()
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = "sherpaOnnxReleases"
+                    url = uri("https://github.com/k2-fsa/sherpa-onnx/releases/download")
+                    patternLayout { artifact("v[revision]/[artifact]-[revision].[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeModule("com.k2fsa.sherpa.onnx", "sherpa-onnx-static-link-onnxruntime") }
+        }
     }
 }
 

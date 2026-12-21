@@ -74,6 +74,8 @@ internal object LicenseCatalog {
                 "https://github.com/Helixform/FluidRecyclerView", LicenseText.Assets(listOf(SCROLL_NOTICE, APACHE))),
             LicenseEntry("fluid-scroll (scroll physics, modified)", null, listOf("Apache License 2.0"),
                 "https://github.com/ktiays/fluid-scroll", LicenseText.Assets(listOf(SCROLL_NOTICE, APACHE))),
+            LicenseEntry("sherpa-onnx", "2.0.1", listOf("Apache License 2.0"), "https://github.com/k2-fsa/sherpa-onnx",
+                LicenseText.Assets(listOf(APACHE))),
             LicenseEntry("Inter", null, listOf("SIL Open Font License 1.1"), "https://github.com/rsms/inter",
                 LicenseText.Assets(listOf("licenses/Inter-OFL.txt"))),
             // Shipped inside the math layout library; its own listing covers only its code.

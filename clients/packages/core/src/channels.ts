@@ -1,21 +1,26 @@
-// Messaging channels a workspace connects in Settings › Channels: WeChat (a QR code, sometimes a pairing code) and Signal
-// (a one-time code sent from a Signal chat). What the server says is kept in memory only: a QR address or a connection
-// code is never written to the device, and a new code's message is answered to the UI that asked for it alone.
+// Messaging channels a workspace connects in Settings › Channels: WeChat (a QR code, sometimes a pairing code), Signal
+// (a one-time code sent from a Signal chat), and Feishu (a self-built app's bot credentials). What the server says is
+// kept in memory only: a QR address or a connection code is never written to the device, and a new code's message is
+// answered to the UI that asked for it alone.
 //
 // Bounds, per workspace whose topic is live: one request at a time (a read, a check or what a person asked); a WeChat
 // attempt is checked every 3 s until it connects, stops or expires; Signal is read every 3 s while it has an unused
-// code (the server drops a code after ten minutes). A failure stops the checks until the person refreshes.
+// code (the server drops a code after ten minutes). Feishu has no attempt to poll. A failure stops the checks until the
+// person refreshes.
 import { CoreError, type Topic, type Value } from "@tilde/core-kernel";
 import { Effect } from "effect";
 import { z } from "zod";
 import { route } from "./api.ts";
 import {
+  feishuIntegrationSchema,
   signalIntegrationSchema,
   signalNumberSchema,
   wechatConnectionSchema,
   wechatIntegrationSchema,
 } from "./tilde/schemas.ts";
 import type {
+  FeishuIntegration,
+  FeishuValue,
   SignalCode,
   SignalIntegration,
   SignalNumber,
@@ -39,6 +44,8 @@ const wechatPath = (workspace: string) =>
   route`/v1/tilde/workspaces/${workspace}/integrations/wechat`;
 const signalPath = (workspace: string) =>
   route`/v1/tilde/workspaces/${workspace}/integrations/signal`;
+const feishuPath = (workspace: string) =>
+  route`/v1/tilde/workspaces/${workspace}/integrations/feishu`;
 
 const params = {
   string(raw: unknown, name: string): string {
@@ -53,9 +60,14 @@ const params = {
       throw CoreError.invalid("number is required");
     return v.trim();
   },
+  optionalString(raw: unknown, name: string): string | undefined {
+    const v = (raw as Record<string, unknown> | null)?.[name];
+    return typeof v === "string" && v !== "" ? v : undefined;
+  },
 };
 
 type WeChat = { state: WeChatIntegration | null; error: boolean; busy: boolean };
+type Feishu = { state: FeishuIntegration | null; error: boolean; busy: boolean };
 type Signal = {
   integration: SignalIntegration | null;
   number: SignalNumber | null;
@@ -69,6 +81,7 @@ export class Channels {
   readonly #ctx: Ctx;
   readonly #live: Live;
   readonly #wechat = new Map<string, WeChat>();
+  readonly #feishu = new Map<string, Feishu>();
   readonly #signal = new Map<string, Signal>();
   #accountKey: string | null = null;
 
@@ -90,6 +103,21 @@ export class Channels {
         this.#wechat.delete(topic.workspace as string);
       },
       compute: (topic): Value => ({ ok: this.#wechatValue(topic.workspace as string) }),
+    });
+    kernel.source("feishu", {
+      start: (topic) => {
+        this.#feishu.set(topic.workspace as string, {
+          state: null,
+          error: false,
+          busy: false,
+        });
+        this.#live.run(topic, this.#keepFeishu(topic.workspace as string));
+      },
+      stop: (topic) => {
+        this.#live.stop(topic);
+        this.#feishu.delete(topic.workspace as string);
+      },
+      compute: (topic): Value => ({ ok: this.#feishuValue(topic.workspace as string) }),
     });
     kernel.source("signal", {
       start: (topic) => {
@@ -113,12 +141,20 @@ export class Channels {
       // Another account (or none): nothing of the one before is shown or checked.
       this.#accountKey = key;
       for (const topic of kernel.store.liveTopics()) {
-        if (topic.topic !== "wechat" && topic.topic !== "signal") continue;
+        if (
+          topic.topic !== "wechat" &&
+          topic.topic !== "signal" &&
+          topic.topic !== "feishu"
+        )
+          continue;
         this.#live.stop(topic);
         const workspace = topic.workspace as string;
         if (topic.topic === "wechat") {
           this.#wechat.set(workspace, { state: null, error: false, busy: false });
           this.#live.run(topic, this.#keepWeChat(workspace, true));
+        } else if (topic.topic === "feishu") {
+          this.#feishu.set(workspace, { state: null, error: false, busy: false });
+          this.#live.run(topic, this.#keepFeishu(workspace));
         } else {
           this.#signal.set(workspace, {
             integration: null,
@@ -217,6 +253,48 @@ export class Channels {
                   this.#setWeChat(w, { connection: null, pending: null })
                 )
               )
+            )
+          );
+        },
+      },
+      "feishu.refresh": {
+        run: (p) => {
+          const workspace = params.string(p, "workspace");
+          return this.#feishuAction(workspace, (w) =>
+            this.#get(w, feishuPath(w), feishuIntegrationSchema).pipe(
+              Effect.tap((next) => Effect.sync(() => this.#setFeishu(w, next)))
+            )
+          );
+        },
+      },
+      "feishu.connect": {
+        doing: true,
+        run: (p) => {
+          const workspace = params.string(p, "workspace");
+          const appId = params.string(p, "app_id");
+          return this.#feishuAction(workspace, (w) =>
+            this.#send(w, "POST", `${feishuPath(w)}/connect`, feishuIntegrationSchema, {
+              app_id: appId,
+              ...(params.optionalString(p, "app_secret")
+                ? { app_secret: params.optionalString(p, "app_secret") }
+                : {}),
+              ...(params.optionalString(p, "verification_token")
+                ? { verification_token: params.optionalString(p, "verification_token") }
+                : {}),
+              ...(params.optionalString(p, "encrypt_key")
+                ? { encrypt_key: params.optionalString(p, "encrypt_key") }
+                : {}),
+            }).pipe(Effect.tap((next) => Effect.sync(() => this.#setFeishu(w, next))))
+          );
+        },
+      },
+      "feishu.disconnect": {
+        doing: true,
+        run: (p) => {
+          const workspace = params.string(p, "workspace");
+          return this.#feishuAction(workspace, (w) =>
+            this.#send(w, "DELETE", feishuPath(w), feishuIntegrationSchema).pipe(
+              Effect.tap((next) => Effect.sync(() => this.#setFeishu(w, next)))
             )
           );
         },
@@ -351,7 +429,7 @@ export class Channels {
       );
   }
 
-  #invalidate(name: "wechat" | "signal", workspace: string): void {
+  #invalidate(name: "wechat" | "feishu" | "signal", workspace: string): void {
     this.#ctx.kernel.store.invalidate({ topic: name, workspace } as Topic);
   }
 
@@ -495,6 +573,80 @@ export class Channels {
         }
         yield* Effect.sleep(CHECK_EVERY_MS);
       }
+    });
+  }
+
+  // Feishu
+
+  #feishuValue(workspace: string): FeishuValue {
+    const f = this.#feishu.get(workspace);
+    return {
+      state: f?.state ?? null,
+      error: f?.error ?? false,
+      busy: f?.busy ?? false,
+    };
+  }
+
+  #setFeishu(workspace: string, state: FeishuIntegration): void {
+    const f = this.#feishu.get(workspace);
+    if (!f) return;
+    f.state = state;
+    this.#invalidate("feishu", workspace);
+  }
+
+  /** One read when shown; Feishu has no attempt to check. */
+  #keepFeishu(workspace: string): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      const f = this.#feishu.get(workspace);
+      if (!f) return;
+      const ok = yield* this.#get(
+        workspace,
+        feishuPath(workspace),
+        feishuIntegrationSchema
+      ).pipe(
+        Effect.tap((next) => Effect.sync(() => this.#setFeishu(workspace, next))),
+        Effect.as(true),
+        Effect.orElseSucceed(() => false)
+      );
+      if (!ok) {
+        f.error = true;
+        this.#invalidate("feishu", workspace);
+      }
+    });
+  }
+
+  /** One change at a time; a failure shows until a refresh or another change. */
+  #feishuAction(
+    workspace: string,
+    work: (workspace: string) => Effect.Effect<unknown, CoreError>
+  ): Effect.Effect<null, CoreError> {
+    return Effect.suspend(() => {
+      const f = this.#feishu.get(workspace);
+      if (!f) return Effect.fail(CoreError.invalid("Feishu is not shown"));
+      if (f.busy) return Effect.fail(busy());
+      f.busy = true;
+      f.error = false;
+      this.#invalidate("feishu", workspace);
+      return work(workspace).pipe(
+        Effect.tap(() =>
+          Effect.sync(() => {
+            if (this.#feishu.get(workspace) === f) f.error = false;
+          })
+        ),
+        Effect.tapError(() =>
+          Effect.sync(() => {
+            if (this.#feishu.get(workspace) === f) f.error = true;
+          })
+        ),
+        Effect.ensuring(
+          Effect.sync(() => {
+            if (this.#feishu.get(workspace) !== f) return;
+            f.busy = false;
+            this.#invalidate("feishu", workspace);
+          })
+        ),
+        Effect.as(null)
+      );
     });
   }
 

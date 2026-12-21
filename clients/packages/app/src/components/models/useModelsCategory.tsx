@@ -10,7 +10,7 @@ import {
   type ModelPickerValue,
 } from "@tilde/ui/components/model-picker";
 import { ModelVendorIcon } from "@tilde/ui/components/model-icons/ModelVendorIcon";
-import { EditBigIcon, MoreHorizontalIcon } from "@tilde/ui/components/icons";
+import { EditBigIcon, MoreHorizontalIcon, XIcon } from "@tilde/ui/components/icons";
 import { Toggle } from "@tilde/ui/components/toggle";
 import { toast } from "@tilde/ui/components/toast";
 import { Tooltip } from "@tilde/ui/components/tooltip";
@@ -62,6 +62,12 @@ type View =
       baseUrl: string;
       /** The wire protocol of an endpoint outside the catalog. */
       protocol?: ModelProtocol;
+      /** Request headers sent to the endpoint; values stay on the server. */
+      headers: { name: string; value: string }[];
+      reasoningEffort: string;
+      maxTokens: string;
+      contextTokens: string;
+      images: boolean;
       busy: boolean;
       error?: string | undefined;
       /** The subscription this sign-in renews, instead of adding another. */
@@ -76,6 +82,37 @@ type View =
       busy: boolean;
       error?: string | undefined;
     };
+
+const requestHeaderName = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+const hasHeaderControl = (value: string) =>
+  [...value].some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 8 || (code >= 10 && code <= 31) || code === 127;
+  });
+
+const parsePositiveToken = (raw: string): number | undefined => {
+  const text = raw.trim();
+  if (!text) return undefined;
+  if (!/^\d+$/.test(text)) throw new Error("tokens");
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 1 || value > 10_000_000)
+    throw new Error("tokens");
+  return value;
+};
+const requestHeaderReserved = new Set([
+  "accept-encoding",
+  "anthropic-version",
+  "authorization",
+  "connection",
+  "content-encoding",
+  "content-length",
+  "content-type",
+  "host",
+  "proxy-authorization",
+  "transfer-encoding",
+  "x-api-key",
+  "x-opencode-session",
+]);
 
 const protocolLabels: Record<ModelProtocol, string> = {
   chat_completions: "OpenAI Chat Completions",
@@ -180,6 +217,70 @@ const nameField = (
     ),
   },
 });
+
+/**
+ * Request headers on a custom connection. Values are held only by the server:
+ * a stored Profile reports its header names, never their values.
+ */
+function HeadersEditor({
+  disabled,
+  onChange,
+  rows,
+}: {
+  disabled: boolean;
+  onChange: (rows: { name: string; value: string }[]) => void;
+  rows: { name: string; value: string }[];
+}) {
+  const m = useTildeMessages();
+  const update = (index: number, patch: { name?: string; value?: string }) =>
+    onChange(rows.map((row, at) => (at === index ? { ...row, ...patch } : row)));
+  return (
+    <div className="flex flex-col gap-sm">
+      {rows.map((row, index) => (
+        <div className="flex items-end gap-sm" key={index}>
+          <InputField
+            aria-label={m.settings_providers_header_name()}
+            className="w-full"
+            disabled={disabled}
+            fieldSize="sm"
+            placeholder="X-Header"
+            value={row.name}
+            wrapperClassName="min-w-0 flex-1"
+            onChange={(event) => update(index, { name: event.target.value })}
+          />
+          <InputField
+            aria-label={m.settings_providers_header_value()}
+            className="w-full"
+            disabled={disabled}
+            fieldSize="sm"
+            placeholder="value"
+            value={row.value}
+            wrapperClassName="min-w-0 flex-1"
+            onChange={(event) => update(index, { value: event.target.value })}
+          />
+          <Button
+            aria-label={m.settings_providers_header_remove()}
+            disabled={disabled}
+            hierarchy="tertiary-gray"
+            iconLeading={<XIcon className="size-4" />}
+            iconOnly
+            onPress={() => onChange(rows.filter((_row, at) => at !== index))}
+            size="sm"
+          />
+        </div>
+      ))}
+      <Button
+        className="self-start"
+        disabled={disabled || rows.length >= 32}
+        hierarchy="secondary-gray"
+        onPress={() => onChange([...rows, { name: "", value: "" }])}
+        size="sm"
+      >
+        {m.settings_providers_header_add()}
+      </Button>
+    </div>
+  );
+}
 
 /**
  * Settings → Model & API: the profiles (subscriptions and API keys) the
@@ -469,6 +570,11 @@ export function useModelsCategory(enabled: boolean): {
       method: "subscription",
       key: "",
       baseUrl: "",
+      headers: [],
+      reasoningEffort: "",
+      maxTokens: "",
+      contextTokens: "",
+      images: false,
       busy: false,
       reconnect: { id: account.id, version: account.version },
     });
@@ -1318,6 +1424,11 @@ export function useModelsCategory(enabled: boolean): {
               ...(only ? { method: only } : {}),
               key: "",
               baseUrl: "",
+              headers: [{ name: "", value: "" }],
+              reasoningEffort: "",
+              maxTokens: "",
+              contextTokens: "",
+              images: false,
               busy: false,
             });
             // A plan alone has nothing to fill in: its sign-in starts now.
@@ -1511,6 +1622,81 @@ export function useModelsCategory(enabled: boolean): {
           )
         );
 
+      if (isKey && entry.discover) {
+        fields.push(
+          {
+            id: "models.connect.headers",
+            title: m.settings_providers_headers(),
+            description: m.settings_providers_headers_description(),
+            layout: "field",
+            control: {
+              type: "custom",
+              content: (
+                <HeadersEditor
+                  disabled={busy}
+                  rows={current.headers}
+                  onChange={(headers) =>
+                    setView({ ...current, headers, error: undefined })
+                  }
+                />
+              ),
+            },
+          },
+          nameField(
+            "models.connect.reasoning-effort",
+            m.settings_providers_reasoning_effort(),
+            current.reasoningEffort,
+            (reasoningEffort) =>
+              setView({ ...current, reasoningEffort, error: undefined }),
+            {
+              description: m.settings_providers_reasoning_effort_description(),
+              placeholder: "low / medium / high",
+              disabled: busy,
+            }
+          ),
+          nameField(
+            "models.connect.max-tokens",
+            m.settings_providers_max_tokens(),
+            current.maxTokens,
+            (maxTokens) => setView({ ...current, maxTokens, error: undefined }),
+            {
+              description: m.settings_providers_max_tokens_description(),
+              type: "number",
+              placeholder: "32000",
+              disabled: busy,
+            }
+          ),
+          nameField(
+            "models.connect.context-tokens",
+            m.settings_providers_context_tokens(),
+            current.contextTokens,
+            (contextTokens) => setView({ ...current, contextTokens, error: undefined }),
+            {
+              description: m.settings_providers_context_tokens_description(),
+              type: "number",
+              placeholder: "128000",
+              disabled: busy,
+            }
+          ),
+          {
+            id: "models.connect.images",
+            title: m.settings_providers_images(),
+            description: m.settings_providers_images_description(),
+            control: {
+              type: "toggle",
+              checked: current.images,
+              disabled: busy,
+              onChange: (event) =>
+                setView({
+                  ...current,
+                  images: event.target.checked,
+                  error: undefined,
+                }),
+            },
+          }
+        );
+      }
+
       const attempt = signIn.state.attempt;
       // A browser sign-in that hands back a code is two steps, one row each:
       // open the page, then paste what it shows.
@@ -1626,6 +1812,61 @@ export function useModelsCategory(enabled: boolean): {
         const key = current.key.trim();
         const baseUrl = current.baseUrl.trim();
         const first = profiles.length === 0;
+        let advanced: {
+          default_headers?: Record<string, string>;
+          max_tokens?: number;
+          context_tokens?: number;
+          reasoning_effort?: string;
+          images?: boolean;
+        } = {};
+        if (entry.discover) {
+          const headers: Record<string, string> = {};
+          const seen = new Set<string>();
+          for (const row of current.headers) {
+            const headerName = row.name.trim();
+            const headerValue = row.value;
+            if (!headerName && !headerValue.trim()) continue;
+            const lower = headerName.toLowerCase();
+            if (
+              !headerName ||
+              headerName.length > 128 ||
+              !requestHeaderName.test(headerName) ||
+              requestHeaderReserved.has(lower) ||
+              seen.has(lower) ||
+              headerValue.length > 4096 ||
+              hasHeaderControl(headerValue)
+            ) {
+              setView({
+                ...current,
+                busy: false,
+                error: m.settings_providers_invalid_headers(),
+              });
+              return;
+            }
+            seen.add(lower);
+            headers[headerName] = headerValue;
+          }
+          try {
+            const maxTokens = parsePositiveToken(current.maxTokens);
+            const contextTokens = parsePositiveToken(current.contextTokens);
+            advanced = {
+              ...(Object.keys(headers).length ? { default_headers: headers } : {}),
+              ...(maxTokens ? { max_tokens: maxTokens } : {}),
+              ...(contextTokens ? { context_tokens: contextTokens } : {}),
+              ...(current.reasoningEffort.trim()
+                ? { reasoning_effort: current.reasoningEffort.trim() }
+                : {}),
+              ...(current.images ? { images: true } : {}),
+            };
+          } catch {
+            setView({
+              ...current,
+              busy: false,
+              error: m.settings_providers_invalid_tokens(),
+            });
+            return;
+          }
+        }
         setView({ ...current, busy: true, error: undefined });
         call("models.createProfile", {
           workspace,
@@ -1639,6 +1880,7 @@ export function useModelsCategory(enabled: boolean): {
           // An endpoint outside the catalog lists its models first; the
           // profile serves those ids.
           ...(entry.discover && protocol ? { discover: true } : {}),
+          ...advanced,
         }).then(
           (created) => {
             if (requested !== generation.current) return;
@@ -1658,11 +1900,15 @@ export function useModelsCategory(enabled: boolean): {
               error:
                 code === "no_models"
                   ? m.settings_providers_discover_none()
-                  : status === 400 || status === 422
-                    ? entry.discover
-                      ? m.settings_providers_discover_error()
-                      : m.settings_providers_key_error({ name })
-                    : message(reason),
+                  : code === "model_discovery_unauthorized"
+                    ? m.settings_providers_key_error({ name })
+                    : code === "invalid_input" || code === "invalid_model_configuration"
+                      ? m.settings_providers_invalid_connection()
+                      : status === 400 || status === 422
+                        ? entry.discover
+                          ? m.settings_providers_discover_error()
+                          : m.settings_providers_key_error({ name })
+                        : message(reason),
             });
           }
         );

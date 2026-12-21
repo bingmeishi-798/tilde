@@ -13,7 +13,8 @@
     "./testing": "./src/testing/index.ts",
     "./api-schemas": "./src/tilde/api-schemas.ts",
     "./chat": "./src/chat/public.ts",
-    "./markdown": "./src/markdown/index.ts"
+    "./markdown": "./src/markdown/index.ts",
+    "./pet-pronunciations": "./src/pet-pronunciations.ts"
   },
   "dependencies": {
     "@tilde/chat-contract": "workspace:*",

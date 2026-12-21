@@ -124,6 +124,14 @@ defmodule SalixAgent.ModelDiscoveryTest do
     assert {"x-opencode-session", "tilde-model-discovery"} in headers
   end
 
+  test "sends the connection's own headers with discovery", %{input: input, state: state} do
+    input = Map.put(input, "default_headers", %{"X-Custom" => "yes"})
+    assert {:ok, result} = ModelDiscovery.discover(input)
+    assert [{"/v1/models", %{}, headers}] = Agent.get(state, & &1.calls)
+    assert {"x-custom", "yes"} in headers
+    refute Jason.encode!(result) =~ "yes"
+  end
+
   test "bounds response bodies and reports failures without provider content or redirecting keys",
        %{input: input, state: state} do
     for {mode, expected} <- [

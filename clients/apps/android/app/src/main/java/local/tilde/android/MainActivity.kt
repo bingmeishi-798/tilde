@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -11,6 +12,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -52,6 +54,9 @@ import local.tilde.android.media.viewer.ImageViewerActivity
 import local.tilde.android.media.localViewerImage
 import local.tilde.android.notify.ReplyLink
 import local.tilde.android.notify.ReplyNotifications
+import local.tilde.android.phone.PhoneActions
+import local.tilde.android.quickchat.EXTRA_QUICK_CHAT
+import local.tilde.android.quickchat.quickChatIntent
 import local.tilde.android.ui.MessageActionsPopup
 import local.tilde.android.ui.widget.BackdropBlurLayout
 import local.tilde.android.voice.CallController
@@ -72,6 +77,10 @@ class MainActivity : ComponentActivity() {
     private val navigator = ChatNavigator()
     // Nothing depends on the answer: without the permission the chat works as before.
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        if (!allowed) Toast.makeText(this, R.string.local_network_permission_required, Toast.LENGTH_LONG).show()
+        startSession()
+    }
     private var nearby: NearbyDevices? = null
     private var nearbyReason: NearbyPermissionDialog? = null
     private val nearbyPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -100,7 +109,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (ConversationSourceFactory.useFixtures(intent)) showFixtures() else showLiveChat(savedInstanceState)
+        val launch = if (intent.getBooleanExtra(EXTRA_QUICK_CHAT, false)) quickChatIntent(this) else intent
+        if (ConversationSourceFactory.useFixtures(launch)) showFixtures() else showLiveChat(savedInstanceState)
     }
 
     private fun showLiveChat(savedInstanceState: Bundle?) {
@@ -112,6 +122,7 @@ class MainActivity : ComponentActivity() {
             onCall = ::onCall,
             voiceReady = { session.voiceReady() },
             router = true,
+            phoneActions = PhoneActions(this),
         )
         live = screen
         replies = ReplyNotifications.get(this)
@@ -126,25 +137,44 @@ class MainActivity : ComponentActivity() {
             addContentView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
         screen.bind()
-        openReply(intent)
-        openCall(intent)
-        lifecycleScope.launch { session.start() }
+        if (intent.getBooleanExtra(EXTRA_QUICK_CHAT, false)) {
+            if (savedInstanceState == null) requestQuickChat()
+        } else {
+            openReply(intent)
+            openCall(intent)
+        }
+        if (savedInstanceState == null && BuildConfig.LOCAL_NETWORK_BACKEND &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN && !granted(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        ) {
+            localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            startSession()
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                app.focusQuickChatIfReady()
                 combine(session.state, session.conversationScope) { _, _ -> }.collect { askNearbyPermission() }
             }
         }
         // Collected for the whole activity lifetime: it must react while the sign-in page is on top.
         lifecycleScope.launch {
             combine(session.state, session.conversationScope) { state, scope -> routeFor(state, scope != null) }
-                .collect { navigate(navigator.onRoute(it)) }
+                .collect {
+                    navigate(navigator.onRoute(it))
+                    app.focusQuickChatIfReady()
+                }
         }
+    }
+
+    private fun startSession() {
+        lifecycleScope.launch { auth?.start() }
     }
 
     private fun navigate(action: ChatNavigation) {
         when (action) {
             ChatNavigation.NONE -> Unit
-            ChatNavigation.OPEN_AUTH -> startActivity(Intent(this, AuthActivity::class.java))
+            ChatNavigation.OPEN_AUTH -> startActivity(Intent(this, AuthActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
             // Brings this activity back to the front and closes the sign-in page above it.
             ChatNavigation.RETURN_TO_CHAT -> startActivity(Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
@@ -155,8 +185,24 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        openReply(intent)
-        openCall(intent)
+        if (intent.getBooleanExtra(EXTRA_QUICK_CHAT, false)) {
+            val launch = quickChatIntent(this)
+            if (shell != null) {
+                navigate(navigator.onQuickChatOpened())
+                requestQuickChat()
+            } else if (!ConversationSourceFactory.useFixtures(launch)) {
+                // Replace a developer fixture screen with the live entry. Benchmarks always use fixtures.
+                startActivity(launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            }
+        } else {
+            openReply(intent)
+            openCall(intent)
+        }
+    }
+
+    private fun requestQuickChat() {
+        callScreen?.minimize()
+        shell?.requestQuickChat()
     }
 
     /** The call notification opens the call page; it never starts a call. */

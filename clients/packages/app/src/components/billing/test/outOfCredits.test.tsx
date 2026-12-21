@@ -1,8 +1,14 @@
 import { act, render, screen, waitFor } from "@tilde/test-utils/render";
+import { getActiveTildeConfig } from "@tilde/config";
+import { installNativeBridgeMock } from "@tilde/test-utils/native-bridge";
 import { Toaster, toast } from "@tilde/ui/components/toast";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
-import { OUT_OF_CREDITS_TOAST_ID, showOutOfCreditsToast } from "../outOfCredits";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  openUsageBillingSettings,
+  OUT_OF_CREDITS_TOAST_ID,
+  showOutOfCreditsToast,
+} from "../outOfCredits";
 
 // Sonner's store outlives each render, so every case dismisses what it raised.
 describe("showOutOfCreditsToast", () => {
@@ -10,9 +16,23 @@ describe("showOutOfCreditsToast", () => {
 
   afterEach(() => {
     window.location.hash = previousHash;
+    vi.unstubAllGlobals();
     act(() => {
       toast.dismissAll();
     });
+  });
+
+  it("opens the website for credit management from the desktop", () => {
+    const openExternal = vi.fn(async () => ({ ok: true as const }));
+    installNativeBridgeMock({ platform: "electron", shell: { openExternal } });
+
+    openUsageBillingSettings();
+
+    const url = new URL(
+      "/#/settings?category=usage-billing",
+      getActiveTildeConfig().webBaseUrl
+    );
+    expect(openExternal).toHaveBeenCalledWith({ url: url.href });
   });
 
   it("names the empty balance and leaves for billing from its one action", async () => {

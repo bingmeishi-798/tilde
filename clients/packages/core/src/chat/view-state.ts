@@ -2,6 +2,7 @@
 // conversation view renders.
 import type { ConversationProjection } from "@tilde/chat-contract";
 import type { ConversationChannelState } from "./model/conversationChannel.ts";
+import { tildeBrandDeep, tildeBrandText, tildeBrandTitle } from "./model/brand.ts";
 
 export function projectionToChannelState(
   projection: ConversationProjection
@@ -27,7 +28,7 @@ export function projectionToChannelState(
           origin: conversation.origin,
           review_version: conversation.reviewVersion,
           status: conversation.status,
-          title: conversation.title,
+          title: tildeBrandTitle(conversation.title),
           updated_at: conversation.updatedAt,
         }
       : undefined,
@@ -93,7 +94,10 @@ function contractMessageToChannelMessage(
     // The native snapshot has already passed chatMessageSchema. Preserve the
     // discriminated union verbatim so adding an inline kind cannot create a
     // third, silently lossy registry at this runtime handoff.
-    parts: message.parts ?? [{ kind: "markdown", text: message.text }],
+    text: tildeBrandText(message.text),
+    parts: message.parts?.map((part) =>
+      part.kind === "markdown" ? { ...part, text: tildeBrandText(part.text) } : part
+    ) ?? [{ kind: "markdown", text: tildeBrandText(message.text) }],
     refs: message.refs.map((reference) => ({
       ...reference,
       kind:
@@ -103,5 +107,9 @@ function contractMessageToChannelMessage(
       title: reference.title,
     })),
     status: message.status,
+    ...(message.markdown === undefined
+      ? {}
+      : { markdown: tildeBrandDeep(message.markdown) }),
+    ...(message.notice === undefined ? {} : { notice: tildeBrandDeep(message.notice) }),
   };
 }

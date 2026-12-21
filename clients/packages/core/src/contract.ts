@@ -98,6 +98,8 @@ export const TOPICS = {
   telegram: {},
   /** A workspace's WeChat connection and the attempt under way (checked every 3 s while it waits on the person). */
   wechat: { workspace: ["string", "req"] },
+  /** A workspace's Feishu bot connection and whether its tenant app holds the bot secrets. */
+  feishu: { workspace: ["string", "req"] },
   /** A workspace's Signal chats, unused codes and number (read every 3 s while a code is unused). */
   signal: { workspace: ["string", "req"] },
   /** A workspace's iMessage over Photon shared lines and the attempt under way (read every 3 s while it waits on the person). */
@@ -900,6 +902,18 @@ export interface BillingSummary {
   active_grants: BillingGrant[];
 }
 
+/** Recorded token use by model in one workspace, highest use first. */
+export interface BillingModelUsage {
+  window_days: number;
+  truncated: boolean;
+  data: {
+    provider: string;
+    model: string;
+    input_tokens: number;
+    output_tokens: number;
+  }[];
+}
+
 /** The credits the active grants started with, and how much of that is left (0–100, rounded). */
 export interface CreditAllowance {
   percent: number;
@@ -1062,6 +1076,34 @@ export interface WeChatIntegration {
 /** `state` is null until the first read; `error`: the last read or change failed (`wechat.refresh` reads again). */
 export interface WeChatValue {
   state: WeChatIntegration | null;
+  error: boolean;
+  busy: boolean;
+}
+
+/** The Workspace's Feishu bot connect. Secrets stay in the tenant Feishu app store. */
+export interface FeishuConnection {
+  connect_id: string;
+  status: string;
+  app_id: string;
+  app_name?: string | undefined;
+  bot_open_id?: string | undefined;
+  webhook_url?: string | undefined;
+  connection_active: boolean;
+  connected_at?: number | undefined;
+}
+
+export interface FeishuIntegration {
+  connection: FeishuConnection | null;
+  /** True when the tenant app store holds this tenant's Feishu app with a secret. */
+  app_configured: boolean;
+  app_id: string | null;
+  /** True when the tenant app store holds a Verification Token or Encrypt Key. */
+  verification_configured: boolean;
+}
+
+/** `state` is null until the first read; `error`: the last read or change failed (`feishu.refresh` reads again). */
+export interface FeishuValue {
+  state: FeishuIntegration | null;
   error: boolean;
   busy: boolean;
 }
@@ -1274,21 +1316,22 @@ export interface TaskLabelsValue {
 
 /**
  * An Agent's request to a person in a Conversation (a Capability Request), as its card shows it. The server owns its
- * status and outcome; the first decision wins, and every device sees it. Only the connect-account kind
- * (`oauth_authorization`) has a card so far.
+ * status and outcome; the first decision wins, and every device sees it.
  */
-export interface AgentRequest {
+interface AgentRequestFields {
   id: string;
-  type: "oauth_authorization";
   /** `expired`: its deadline passed with no decision. `cancelled`: the Agent withdrew it. */
   status: "pending" | "completed" | "expired" | "cancelled" | "failed";
-  /** How a completed request ended. */
-  outcome: "connected" | "declined" | null;
   /** Unix milliseconds. */
   expiresAt: number | null;
   createdAt: number | null;
   /** The person's message the Agent's turn served: the card sits under the reply to it. */
   sourceMessageId: string | null;
+}
+
+export interface AccountAuthorizationRequest extends AgentRequestFields {
+  type: "oauth_authorization";
+  outcome: "connected" | "declined" | null;
   oauth: {
     provider: string;
     alias: string;
@@ -1302,12 +1345,68 @@ export interface AgentRequest {
   };
 }
 
+export interface MobileAlarmRequest extends AgentRequestFields {
+  type: "mobile_alarm";
+  outcome: "scheduled" | "clock_handoff" | "declined" | null;
+  alarm: {
+    /** Unix milliseconds for this one alarm. */
+    triggerAt: number;
+    label: string;
+    canSet: boolean;
+    claimedHere: boolean;
+    autoRun: boolean;
+  };
+}
+
+export type MobileActionOutcome =
+  | "created"
+  | "opened"
+  | "declined"
+  | "unavailable"
+  | "unknown";
+
+export interface MobileActionRequest extends AgentRequestFields {
+  type: "mobile_action";
+  outcome: MobileActionOutcome | null;
+  mobile: {
+    action: "calendar.create_event" | "google_tasks.create" | "service.open";
+    title?: string;
+    /** Unix milliseconds for a calendar event. */
+    startAt?: number;
+    endAt?: number;
+    /** Local date (YYYY-MM-DD) for a Google task. */
+    due?: string;
+    destination?: "taobao_orders" | "taobao_search" | "railway_tickets";
+    query?: string;
+    /** This Android sign-in can claim the action or report its receipt. */
+    canRun: boolean;
+    claimedHere: boolean;
+    autoRun: boolean;
+  };
+}
+
+export type AgentRequest =
+  | AccountAuthorizationRequest
+  | MobileAlarmRequest
+  | MobileActionRequest;
+
 export interface AgentRequestsValue {
   requests: AgentRequest[];
   /** Nothing read yet. */
   loading: boolean;
   /** The last read failed; the stream retries. */
   error: boolean;
+}
+
+interface AgentRequestTarget {
+  group: string;
+  conversation: string;
+  request: string;
+  /**
+   * The host's sign-in when it started the command. The core compares it with the active account's lease and
+   * returns `session_changed` before HTTP if a different sign-in would handle the command.
+   */
+  session?: HostSessionLease;
 }
 
 export type CondensedWorkspace = {
@@ -2041,7 +2140,7 @@ export type ComputeNodeAuthorizationValue = {
   registrationId: string;
 };
 
-/** The session lease desktop Main acts for, named in its calls (`computeNode.*`, `connector.*`). */
+/** The product session a host names for a core command. */
 export type HostSessionLease = {
   audience: string;
   authorityInstanceId: string;
@@ -2591,6 +2690,16 @@ export interface ModelProfile {
     | { endpoint?: string | undefined; protocol?: string | undefined }
     | null
     | undefined;
+  /** The output limit every model this profile serves runs with. */
+  max_tokens?: number | null | undefined;
+  /** The context window advertised for its models. */
+  context_tokens?: number | null | undefined;
+  /** The reasoning effort sent when a model choice names none. */
+  reasoning_effort?: string | null | undefined;
+  /** Whether its models accept image input. */
+  images?: boolean | undefined;
+  /** Request header names set on the connection; values stay on the server. */
+  default_header_names?: string[] | undefined;
   /** A Codex quota reset whose result is not confirmed yet. */
   reset_attempt?: { request_id: string; outcome: string } | null | undefined;
   quota?:
@@ -2984,6 +3093,7 @@ export interface TopicValues {
   creditWarning: CreditWarning | null;
   telegram: TelegramValue;
   wechat: WeChatValue;
+  feishu: FeishuValue;
   signal: SignalValue;
   imessage: IMessageValue;
   linear: LinearValue;
@@ -3456,6 +3566,8 @@ export interface Calls {
    * `billing` topic again; one whose read is still running waits for that read.
    */
   "billing.refresh": { params: { workspace?: string }; result: null };
+  /** Reads the selected workspace's recorded model tokens. */
+  "billing.modelUsage": { params: { workspace: string }; result: BillingModelUsage };
   /** The person came back from Stripe: the balance is read again on a backoff for about 30 s, until it changes. */
   "billing.returned": { params: { workspace: string }; result: null };
   /** A Stripe checkout for a plan or credit pack; the UI opens `url`. */
@@ -4260,7 +4372,32 @@ export interface Calls {
   };
   /** Declines an Agent's request; the Agent's waiting call returns that the person declined. */
   "agentRequests.decline": {
-    params: { group: string; conversation: string; request: string };
+    params: AgentRequestTarget;
+    result: null;
+  };
+  /** Reserves a pending alarm for the current Android sign-in before setting it. */
+  "agentRequests.claimAlarm": {
+    params: AgentRequestTarget;
+    result: MobileAlarmRequest;
+  };
+  /** Reports the result of acting on the alarm that this Android sign-in reserved. */
+  "agentRequests.completeAlarm": {
+    params: AgentRequestTarget & {
+      outcome?: "scheduled" | "clock_handoff";
+    };
+    result: null;
+  };
+  /** The phone may execute the action only if this claim returns `execute: true`. */
+  "agentRequests.claimMobileAction": {
+    params: AgentRequestTarget;
+    result: { request: MobileActionRequest; execute: boolean };
+  };
+  /** Reports the outcome for the mobile action this Android sign-in claimed. */
+  "agentRequests.completeMobileAction": {
+    params: AgentRequestTarget & {
+      outcome: MobileActionOutcome;
+      itemId?: string;
+    };
     result: null;
   };
   "taskLabels.refresh": { params: { group: string }; result: null };
@@ -4330,6 +4467,20 @@ export interface Calls {
   "wechat.verify": { params: { workspace: string; code: string }; result: null };
   "wechat.cancel": { params: { workspace: string }; result: null };
   "wechat.disconnect": { params: { workspace: string }; result: null };
+  /** Reads the Feishu connection again. */
+  "feishu.refresh": { params: { workspace: string }; result: null };
+  /** Connects or revalidates the Workspace's Feishu bot; blanks reuse stored secrets. */
+  "feishu.connect": {
+    params: {
+      workspace: string;
+      app_id: string;
+      app_secret?: string;
+      verification_token?: string;
+      encrypt_key?: string;
+    };
+    result: null;
+  };
+  "feishu.disconnect": { params: { workspace: string }; result: null };
   "signal.refresh": { params: { workspace: string }; result: null };
   /** A one-time code to send from a Signal chat: answered to the caller only. */
   "signal.newCode": { params: { workspace: string }; result: SignalCode | null };
@@ -4424,6 +4575,12 @@ export interface Calls {
       base_url?: string;
       protocol?: ModelProtocol;
       discover?: boolean;
+      /** Headers sent with every request to this endpoint, discovery included. */
+      default_headers?: Record<string, string>;
+      max_tokens?: number;
+      context_tokens?: number;
+      reasoning_effort?: string;
+      images?: boolean;
     };
     result: ModelProfile;
   };

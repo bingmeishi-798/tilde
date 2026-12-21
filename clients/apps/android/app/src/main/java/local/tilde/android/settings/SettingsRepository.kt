@@ -2,6 +2,7 @@ package local.tilde.android.settings
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import local.tilde.android.auth.ConversationScope
@@ -22,6 +24,7 @@ import local.tilde.android.core.CoreApi
 import local.tilde.android.core.CoreBytes
 import local.tilde.android.core.CoreError
 import local.tilde.android.core.TopicValue
+import local.tilde.android.workspace.wireStrings
 import java.io.File
 
 /**
@@ -53,6 +56,7 @@ class SettingsRepository internal constructor(
     private var said = Said()
     private var labelsShown = false
     private var sessionsShown = false
+    private var modelsWorkspace: String? = null
 
     private data class Said(
         val profile: Profile? = null,
@@ -63,6 +67,11 @@ class SettingsRepository internal constructor(
         val sessions: List<DeviceSession>? = null,
         val sessionsLoading: Boolean = false,
         val sessionsFailed: Boolean = false,
+        val models: List<ModelProvider>? = null,
+        val modelsWorkspace: String? = null,
+        val modelPresets: List<ModelProviderPreset> = emptyList(),
+        val modelsLoading: Boolean = false,
+        val modelsFailed: Boolean = false,
     )
 
     fun start() {
@@ -80,6 +89,7 @@ class SettingsRepository internal constructor(
             said = Said()
             labelsShown = false
             sessionsShown = false
+            modelsWorkspace = null
             publish(next?.generation)
         }
         previous?.cancel()
@@ -185,6 +195,171 @@ class SettingsRepository internal constructor(
         }
     }
 
+    /** Follows the workspace's model connections while Settings shows them. */
+    fun showModels(workspace: String) {
+        if (workspace.isEmpty()) return
+        val current = synchronized(lock) { scope } ?: return
+        val first = synchronized(lock) {
+            if (modelsWorkspace == workspace) {
+                false
+            } else {
+                modelsWorkspace = workspace
+                true
+            }
+        }
+        if (first) {
+            edit(current) {
+                said = said.copy(
+                    models = null,
+                    modelsWorkspace = null,
+                    modelPresets = emptyList(),
+                    modelsLoading = true,
+                    modelsFailed = false,
+                )
+            }
+            show(
+                current,
+                JSONObject().put("topic", "models").put("prefer", workspace),
+            ) { snapshot, value ->
+                if (modelsWorkspace == workspace) readModels(snapshot, value) else snapshot
+            }
+        }
+        launch { attempt { core?.call("models.refresh") } }
+    }
+
+    /** Adds an API-key connection; [done] receives why it failed, or null. */
+    fun createModelProfile(
+        workspace: String,
+        params: JSONObject,
+        done: (Exception?) -> Unit,
+    ) = launch { current ->
+        val error = attempt {
+            core?.call("models.createProfile", JSONObject(params.toString()).put("workspace", workspace))
+        }
+        deliverToPage(current, error, done)
+    }
+
+    fun deleteModelProfile(workspace: String, id: String, done: (Exception?) -> Unit = {}) =
+        launch { current ->
+            val error = attempt {
+                core?.call("models.deleteProfile", JSONObject().put("workspace", workspace).put("profile", id))
+            }
+            deliverToPage(current, error, done)
+        }
+
+    fun updateModelProfile(
+        workspace: String,
+        id: String,
+        name: String?,
+        apiKey: String?,
+        disabled: Boolean?,
+        done: (Exception?) -> Unit,
+    ) = launch { current ->
+        val params = JSONObject().put("workspace", workspace).put("profile", id)
+        name?.let { params.put("name", it) }
+        apiKey?.let { params.put("api_key", it) }
+        disabled?.let { params.put("disabled", it) }
+        val error = attempt { core?.call("models.updateProfile", params) }
+        deliverToPage(current, error, done)
+    }
+
+    fun offerModel(workspace: String, profile: String, model: String, on: Boolean, done: (Exception?) -> Unit) =
+        launch { current ->
+            val params = JSONObject().put("workspace", workspace).put("profile", profile)
+                .put("models", JSONArray().put(model)).put("on", on)
+            val error = attempt { core?.call("models.offer", params) }
+            deliverToPage(current, error, done)
+        }
+
+    private fun readModels(said: Said, value: Any?): Said {
+        val json = value as? JSONObject
+        val sources = json?.optJSONObject("catalog")?.optJSONObject("sources")
+        val names = json?.optJSONArray("models").objects().mapNotNull { row ->
+            val id = row.string("id") ?: return@mapNotNull null
+            id to (row.string("name") ?: id)
+        }.toMap()
+        val providers = json?.optJSONArray("profiles")?.objects()?.mapNotNull {
+            readModelProvider(it, sources, names)
+        }
+        val failed = json?.optBoolean("error") == true
+        return said.copy(
+            models = providers ?: said.models.takeIf { json?.isNull("profiles") != true },
+            modelsWorkspace = json?.string("workspace"),
+            modelPresets = json?.optJSONArray("presets").objects().mapNotNull { readModelPreset(it, sources) },
+            modelsLoading = providers == null && !failed,
+            modelsFailed = failed,
+        )
+    }
+
+    private fun readModelPreset(row: JSONObject, sources: JSONObject?): ModelProviderPreset? {
+        val id = row.string("id")?.takeUnless { it == "custom" } ?: return null
+        val sourceId = row.string("keySource") ?: return null
+        val source = sources?.optJSONObject(sourceId) ?: return null
+        val discover = row.optJSONObject("discover")
+        val needsEndpoint = row.optBoolean("baseUrl") || discover != null
+        val protocols = when {
+            discover != null -> discover.string("protocol")?.let { listOf(it) } ?: modelConnectionProtocols
+            needsEndpoint -> wireStrings(source.optJSONArray("protocols"))
+            else -> emptyList()
+        }.filter { it in modelConnectionProtocols }
+        return ModelProviderPreset(
+            id = id,
+            source = sourceId,
+            name = row.string("name") ?: source.string("name") ?: sourceId,
+            brand = row.string("brand"),
+            needsEndpoint = needsEndpoint,
+            keyOptional = row.optBoolean("keyOptional"),
+            discover = discover != null,
+            endpointHint = discover?.string("placeholder"),
+            protocols = protocols,
+        )
+    }
+
+    private fun readModelProvider(
+        row: JSONObject,
+        sources: JSONObject?,
+        names: Map<String, String>,
+    ): ModelProvider? {
+        val id = row.string("id") ?: return null
+        val name = row.string("name")
+        val source = row.string("source") ?: "custom"
+        val sourceName = sources?.optJSONObject(source)?.string("name") ?: source
+        val connection = row.optJSONObject("connection")
+        val discoveredModels = wireStrings(row.optJSONArray("models"))
+        val servable = row.optJSONArray("servable")?.objects()?.mapNotNull { it.string("model") } ?: discoveredModels
+        return ModelProvider(
+            id = id,
+            name = name,
+            source = source,
+            disabled = row.optBoolean("disabled"),
+            keyHint = row.string("key_hint"),
+            models = discoveredModels,
+            maxTokens = row.optInt("max_tokens").takeIf { it > 0 },
+            contextTokens = row.optInt("context_tokens").takeIf { it > 0 },
+            reasoningEffort = row.string("reasoning_effort"),
+            images = row.optBoolean("images"),
+            headerNames = wireStrings(row.optJSONArray("default_header_names")),
+            sourceName = sourceName,
+            displayName = name?.takeIf(String::isNotBlank) ?: row.string("email") ?: sourceName,
+            subscription = row.optBoolean("subscription") || row.string("credential_kind") == "subscription_oauth",
+            endpoint = connection?.string("endpoint"),
+            protocol = connection?.string("protocol"),
+            servableModels = servable.associateWith { names[it] ?: it },
+            disabledModels = wireStrings(row.optJSONArray("disabled_models")).toSet(),
+        )
+    }
+
+    internal fun readModelUsage(workspace: String, done: (Result<ModelUsage>) -> Unit) = launch { current ->
+        val result = try {
+            val value = core?.call("billing.modelUsage", JSONObject().put("workspace", workspace)) as? JSONObject
+            Result.success(ModelUsage.read(requireNotNull(value)))
+        } catch (e: Exception) {
+            rethrowCancellation(e)
+            Result.failure(e)
+        }
+        deliverToPage(current, result, done)
+    }
+
     fun refreshSessions() {
         val scope = synchronized(lock) { scope } ?: return
         val first = synchronized(lock) { !sessionsShown.also { sessionsShown = true } }
@@ -236,6 +411,11 @@ class SettingsRepository internal constructor(
             sessions = s.sessions,
             sessionsLoading = s.sessionsLoading,
             sessionsProblem = SettingsProblem.SERVER.takeIf { s.sessionsFailed },
+            models = s.models,
+            modelsWorkspace = s.modelsWorkspace,
+            modelPresets = s.modelPresets,
+            modelsLoading = s.modelsLoading,
+            modelsProblem = SettingsProblem.SERVER.takeIf { s.modelsFailed },
         )
     }
 
@@ -249,6 +429,12 @@ class SettingsRepository internal constructor(
 
     private fun isCurrent(scope: ConversationScope): Boolean = synchronized(lock) {
         this.scope === scope && sessions.isCurrent(scope)
+    }
+
+    private suspend fun <T> deliverToPage(scope: ConversationScope, result: T, done: (T) -> Unit) {
+        withContext(Dispatchers.Main.immediate) {
+            if (isCurrent(scope)) done(result)
+        }
     }
 
     /** Runs [block] in the current generation. [always] runs once when it ends, or at once if there is none. */
@@ -295,6 +481,9 @@ class SettingsRepository internal constructor(
 
 private fun JSONObject.string(key: String): String? =
     if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
+
+private fun JSONArray?.objects(): List<JSONObject> =
+    if (this == null) emptyList() else (0 until length()).mapNotNull(::optJSONObject)
 
 private fun JSONObject.long(key: String): Long? =
     if (isNull(key) || !has(key)) null else optLong(key).takeIf { it > 0 }

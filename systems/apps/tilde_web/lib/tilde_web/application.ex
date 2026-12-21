@@ -12,6 +12,7 @@ defmodule TildeWeb.Application do
     SystemsRuntime.put_env(:salix_im, :wechat_command_handler, TildeWeb.WeChatCommands)
     SystemsRuntime.put_env(:tilde_core, :salix_client, TildeWeb.SalixClient)
     SystemsRuntime.put_env(:salix_agent, :agent_management_ports, TildeWeb.AgentManagement)
+    SystemsRuntime.put_env(:salix_agent, :mobile_alarm_source, TildeWeb.MobileAlarmSource)
 
     SystemsRuntime.put_env(
       :salix_agent,

@@ -1,3 +1,4 @@
+import { tildeBrandText } from "@tilde/core/chat";
 import type { SessionHistoryRecord } from "../useSessionHistory";
 
 export type SessionItemKind =
@@ -338,13 +339,15 @@ function presentSessionRecord(
           : kind === "unknown"
             ? `${labels.unknown} · ${record.kind}`
             : labels[kind],
-      summary: clip(
-        summary ||
-          (toolNames[0] === "im_api.internal.send_message"
-            ? ""
-            : kind === "model" || kind === "input"
-              ? labels.empty
-              : labels.structured)
+      summary: tildeBrandText(
+        clip(
+          summary ||
+            (toolNames[0] === "im_api.internal.send_message"
+              ? ""
+              : kind === "model" || kind === "input"
+                ? labels.empty
+                : labels.structured)
+        )
       ),
       tools: toolNames,
       duration,

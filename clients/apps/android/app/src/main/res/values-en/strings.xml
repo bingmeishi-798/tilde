@@ -40,6 +40,7 @@
         <item quantity="one">%1$d file added. Remove it to add another.</item>
         <item quantity="other">All %1$d files added. Remove one to add more.</item>
     </plurals>
+    <string name="quick_chat_tile">Tilde Quick Chat</string>
     <string name="composer_send">Send</string>
     <string name="composer_mic">Voice input. Tap to dictate, hold to talk</string>
     <string name="composer_voice_unavailable">Voice input is not available yet</string>
@@ -64,4 +65,18 @@
     <string name="composer_asr_network">Voice recognition could not connect. Check your network</string>
     <string name="composer_asr_microphone">The microphone is busy</string>
     <string name="composer_asr_failed">Voice recognition failed. Try again</string>
+    <string name="pet_title">Floating pet</string>
+    <string name="pet_overlay">Show floating pet</string>
+    <string name="pet_wake">Wake with “小猪小猪”</string>
+    <string name="pet_wake_description">Audio stays on this phone before wake. After wake, your Tilde service recognizes speech and the phone reads replies with an offline voice.</string>
+    <string name="pet_open_chat">Open Tilde chat</string>
+    <string name="pet_stop">Close floating pet</string>
+    <string name="pet_wake_running">Listening offline for “小猪小猪”</string>
+    <string name="pet_overlay_running">Tap the pet to open chat</string>
+    <string name="pet_open_failed">Could not open the pet. Check its display-over-other-apps permission.</string>
+    <string name="pet_microphone_unavailable">The microphone is unavailable. Check Tilde’s microphone permission in system settings.</string>
+    <string name="pet_microphone_busy">Wake is off while the call uses the microphone.</string>
+    <string name="pet_voice_unavailable">Speech recognition is temporarily unavailable.</string>
+    <string name="pet_speech_unavailable">Install an offline voice for this language in the system’s text-to-speech settings.</string>
+    <string name="pet_reply_unavailable">No reply yet. Open the chat to check.</string>
 </resources>

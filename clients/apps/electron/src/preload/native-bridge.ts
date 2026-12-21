@@ -110,6 +110,7 @@ interface NativeBridgePreloadOptions {
 const knownWindowRoles = new Set<NativeRendererWindowRole>([
   "site-permission-menu",
   "meeting-recorder-window",
+  "desktop-pet-window",
   "dev-workbench",
   "main-window",
   "onboarding-window",

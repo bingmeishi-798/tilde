@@ -1,6 +1,7 @@
 package local.tilde.android.chat.render
 
 import android.graphics.Typeface
+import android.net.Uri
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -8,6 +9,7 @@ import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.text.style.UnderlineSpan
+import android.util.Patterns
 import org.json.JSONArray
 import org.json.JSONObject
 import local.tilde.android.ui.theme.UiSansSemiBold
@@ -368,8 +370,16 @@ object MarkdownSpans {
         text: MarkdownText,
         colors: ChatPalette? = null,
         math: ((latex: String, display: Boolean) -> Any?)? = null,
+        linkifyPlainText: Boolean = false,
     ): SpannableStringBuilder {
         val out = SpannableStringBuilder(text.text)
+        fun markLink(start: Int, end: Int, uri: Uri?) {
+            if (start >= end) return
+            out.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            colors?.let { out.setSpan(ForegroundColorSpan(it.link), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            uri?.let { out.setSpan(it, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        }
+
         for (span in text.spans) {
             fun mark(what: Any) = out.setSpan(what, span.start, span.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             when (span.style) {
@@ -381,13 +391,21 @@ object MarkdownSpans {
                     mark(TypefaceSpan("monospace"))
                     colors?.let { mark(InlineCodeSpan(it.inlineCodeText, it.inlineCodeBackground)) }
                 }
-                MarkdownStyle.LINK -> {
-                    mark(UnderlineSpan())
-                    colors?.let { mark(ForegroundColorSpan(it.link)) }
-                }
+                MarkdownStyle.LINK -> markLink(span.start, span.end, webUri(span.href))
                 MarkdownStyle.MATH -> span.latex?.let { latex -> math?.invoke(latex, false)?.let(::mark) }
             }
         }
+        if (linkifyPlainText && "://" in text.text) {
+            val urls = Patterns.WEB_URL.matcher(text.text)
+            while (urls.find()) {
+                val uri = webUri(urls.group()) ?: continue
+                markLink(urls.start(), urls.end(), uri)
+            }
+        }
         return out
+    }
+
+    private fun webUri(href: String?): Uri? = href?.let(Uri::parse)?.normalizeScheme()?.takeIf {
+        (it.scheme == "http" || it.scheme == "https") && !it.host.isNullOrEmpty()
     }
 }

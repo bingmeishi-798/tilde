@@ -4147,6 +4147,20 @@ defmodule TildeWeb.RouterTest do
     assert billing_summary["active_subscription"] == nil
   end
 
+  test "workspace model usage checks ownership before reading analytics" do
+    owner = email_login!("model-usage-owner@example.com")
+    other = email_login!("model-usage-other@example.com")
+    workspace = create_ready_workspace!(owner["user"]["id"], "Model usage")
+    path = "/v1/tilde/workspaces/#{workspace["id"]}/billing/model-usage"
+    SystemsRuntime.put_env(:salix_analytics, :clickhouse, [])
+
+    assert %{"error" => "forbidden"} =
+             :get |> conn(path) |> user_auth(other["token"]) |> call() |> expect_json(403)
+
+    assert %{"error" => "model_usage_unavailable"} =
+             :get |> conn(path) |> user_auth(owner["token"]) |> call() |> expect_json(503)
+  end
+
   test "v1 workspace HTTP authorization and projection remain owner-only" do
     owner_session = email_login!("workspace-owner-only@example.com")
     attacker_session = email_login!("workspace-future-member@example.com")
@@ -6006,6 +6020,33 @@ defmodule TildeWeb.RouterTest do
       :get |> conn(base <> "/agent-models") |> user_auth(token) |> call() |> expect_json(200)
 
     assert get_in(shown, ["agents", "router", "selection", "model"]) == "relay-ai/model-1"
+
+    advanced =
+      :post
+      |> json_conn(base <> "/subscription-accounts", %{
+        "credential_kind" => "provider_api_key",
+        "source" => "custom",
+        "base_url" => unreachable,
+        "protocol" => "chat_completions",
+        "api_key" => "advanced-secret",
+        "models" => ["advanced-model"],
+        "default_headers" => %{"X-Custom" => "header-secret"},
+        "max_tokens" => 64_000,
+        "context_tokens" => 200_000,
+        "reasoning_effort" => "high",
+        "images" => true
+      })
+      |> user_auth(token)
+      |> call()
+      |> expect_json(200)
+
+    assert advanced["max_tokens"] == 64_000
+    assert advanced["context_tokens"] == 200_000
+    assert advanced["reasoning_effort"] == "high"
+    assert advanced["images"] == true
+    assert advanced["default_header_names"] == ["X-Custom"]
+    refute Jason.encode!(advanced) =~ "advanced-secret"
+    refute Jason.encode!(advanced) =~ "header-secret"
 
     # Removing the endpoint's Profile leaves the choice readable, so the page
     # still opens and the member can choose another model.

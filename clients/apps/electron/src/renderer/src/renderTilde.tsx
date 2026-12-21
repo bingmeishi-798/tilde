@@ -6,6 +6,7 @@ import {
   MeetingRecorderWindowApp,
   OnboardingWindowApp,
   SitePermissionMenuApp,
+  DesktopPetWindowApp,
   BrowserInspectionComposer,
   TildeClientSettingsI18nProvider,
   TildeElectronClientSettingsProvider,
@@ -56,6 +57,13 @@ if (isOnboardingWindow) {
   document.documentElement.dataset.tildeWindowRole = "onboarding";
   document.body.dataset.tildeWindowRole = "onboarding";
 }
+const isDesktopPetWindow = rendererRole === "desktop-pet-window";
+if (isDesktopPetWindow) {
+  // The pet window is transparent from its first paint: only the pet and its
+  // bubble or chat panel are visible.
+  document.documentElement.dataset.tildeWindowRole = "desktop-pet";
+  document.body.dataset.tildeWindowRole = "desktop-pet";
+}
 const windowMaterial = getNativeBridge().windowMaterial;
 if (rendererRole === "main-window" && windowMaterial) {
   // Main drew this window over a system material (window-options.ts): the
@@ -66,7 +74,9 @@ const RendererApp = isBrowserInspectionComposer
   ? BrowserInspectionComposer
   : isOnboardingWindow
     ? OnboardingWindowApp
-    : TildeApp;
+    : isDesktopPetWindow
+      ? DesktopPetWindowApp
+      : TildeApp;
 // Only TildeApp and OnboardingWindowApp mount a <Toaster />, so only they have a
 // toast surface; the onboarding window needs one for plugin authorization
 // failures. Say so explicitly rather than leaving it to whether a stack happens
@@ -74,7 +84,10 @@ const RendererApp = isBrowserInspectionComposer
 // <Toaster />, so a toast raised from a shared chat component here would be
 // retained forever in these long-lived accessory windows.
 setToastsEnabled(
-  !isSitePermissionMenu && !isMeetingRecorderWindow && !isBrowserInspectionComposer
+  !isSitePermissionMenu &&
+    !isMeetingRecorderWindow &&
+    !isBrowserInspectionComposer &&
+    !isDesktopPetWindow
 );
 
 async function renderTilde() {

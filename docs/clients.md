@@ -107,6 +107,25 @@ A provider configured with `"final": "provider"` supplies each segment's final w
 It knows only Mandarin and English, so its words are partials. A segment's final words are the `transcription` model's dictation of its audio; if that fails or exceeds what the audio can hold, the provider's.
 Bounds: two sockets per member on a node, 3 minutes of audio, 5 minutes of socket, 30 seconds without audio. The server stores no audio. [Socket](../systems/apps/tilde_web/lib/tilde_web/dictation_socket.ex).
 
+### Desktop pet
+
+The desktop pet is a transparent, always-on-top window (`desktop-pet-window`) over other apps.
+It draws the reader's picture, or the bundled default character, in idle, blink, listening, thinking, speaking, and happy states.
+Drag it to move it; click it to open or close its chat panel. It keeps at least 80 DIP on its nearest display.
+
+Settings > Desktop pet enables it. Its chat is the account's workspace chat, read through the core's `chatView` lease.
+The pet window shows the same messages and streaming reply as the main window; it holds no credential.
+
+Settings > Desktop pet > Wake word runs the bundled offline sherpa-onnx spotter in
+`clients/apps/electron/resources/pet/kws/`. It listens for the configured wake word (default `小猪小猪`);
+no audio leaves the computer before wake. After wake, the pet window records with echo cancellation and
+streams 16 kHz PCM to Main. The selected provider (Volcengine, iFlytek Xfyun, or Aliyun Bailian) recognizes
+speech and returns the spoken reply. Each provider keeps its own encrypted credentials in the OS store;
+Main never returns a key to a window. Each sentence speaks as it streams; speaking over the pet cancels it.
+Twenty seconds without speech resume wake listening. Settings tests one synthesized sample and one short
+recording. Local reaction and pose models classify replies and choose poses; model source and checksum are in
+`clients/apps/electron/resources/pet/kws/zh-en-3m/MODEL.md`.
+
 ## Chat dynamic UI
 
 Workers deliver Task widgets. Routers retain routing/blocks. [Tool rules](../systems/apps/salix_agent/lib/salix_agent/tools/dynamic_ui.ex) apply.

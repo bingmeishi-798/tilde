@@ -21,6 +21,7 @@ export interface NativeCallerContext {
   role:
     | "site-permission-menu"
     | "meeting-recorder-window"
+    | "desktop-pet-window"
     | "main-window"
     | "dev-workbench"
     | "onboarding-window"

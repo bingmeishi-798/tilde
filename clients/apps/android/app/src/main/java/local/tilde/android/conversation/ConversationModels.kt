@@ -3,6 +3,7 @@ package local.tilde.android.conversation
 import kotlinx.coroutines.flow.StateFlow
 import local.tilde.android.auth.AuthRepository
 import local.tilde.android.auth.ConversationScope
+import local.tilde.android.core.SessionLease
 
 /** What the conversation layer needs from the session owner. It never sees the credential. */
 interface ConversationSessions {
@@ -10,6 +11,8 @@ interface ConversationSessions {
     val scopes: StateFlow<ConversationScope?>
     /** False once the scope's generation has ended; late responses for it are dropped. */
     fun isCurrent(scope: ConversationScope): Boolean
+    /** The signed-in lease for phone actions in the main conversation. */
+    fun productLease(scope: ConversationScope): SessionLease? = null
 }
 
 /** The signed-in session as seen by the conversation layer. */
@@ -17,6 +20,7 @@ internal class AuthConversationSessions(private val auth: AuthRepository) : Conv
     override val scopes get() = auth.conversationScope
     override fun isCurrent(scope: ConversationScope) =
         auth.conversationScope.value === scope && auth.isCurrentGeneration(scope.generation)
+    override fun productLease(scope: ConversationScope) = auth.productSessionLease(scope)
 }
 
 enum class Connection { IDLE, CONNECTING, LIVE, RECONNECTING, BACKGROUND, PAUSED }

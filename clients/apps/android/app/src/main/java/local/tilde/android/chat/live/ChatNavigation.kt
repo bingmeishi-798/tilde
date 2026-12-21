@@ -66,6 +66,13 @@ class ChatNavigator {
         if (authOpen) leftForAuth = true
     }
 
+    /** The shortcut raised the chat from behind sign-in. Bring the same sign-in page forward. */
+    fun onQuickChatOpened(): ChatNavigation {
+        if (!authOpen) return ChatNavigation.NONE
+        leftForAuth = false
+        return ChatNavigation.OPEN_AUTH
+    }
+
     /**
      * The chat is visible again. Returning from the sign-in page without a session means the
      * user backed out of signing in, so the app closes rather than show an empty chat.

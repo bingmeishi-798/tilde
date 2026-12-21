@@ -436,6 +436,57 @@ describe("Settings › Model & API", () => {
     expect(t.api.seen("POST", profilesPath)).toHaveLength(1);
   });
 
+  it("sends a custom connection's headers and parameters to discovery and the profile", async () => {
+    const t = setup({ profiles: [] });
+    t.api.on("POST", `${base}/model-discovery`, () =>
+      json(200, { data: [{ id: "custom-model" }] })
+    );
+    t.api.on("POST", profilesPath, (request: SeenRequest) =>
+      json(201, {
+        ...(request.body as Json),
+        id: "profile-custom",
+        disabled: false,
+        status: "active",
+        version: "v1",
+      })
+    );
+    const created = t.client.call("models.createProfile", {
+      workspace: WS,
+      source: "custom",
+      base_url: "https://llm.example.com/v1",
+      protocol: "chat_completions",
+      discover: true,
+      api_key: "sk-secret",
+      default_headers: { "X-Custom": "yes" },
+      max_tokens: 64_000,
+      context_tokens: 200_000,
+      reasoning_effort: "high",
+      images: true,
+    });
+    await t.time.pass(100);
+    await created;
+    expect(t.api.seen("POST", `${base}/model-discovery`)[0]!.body).toEqual({
+      base_url: "https://llm.example.com/v1",
+      protocol: "chat_completions",
+      api_key: "sk-secret",
+      default_headers: { "X-Custom": "yes" },
+    });
+    expect(t.api.seen("POST", profilesPath)[0]!.body).toEqual({
+      credential_kind: "provider_api_key",
+      source: "custom",
+      name: "llm.example.com",
+      base_url: "https://llm.example.com/v1",
+      protocol: "chat_completions",
+      api_key: "sk-secret",
+      models: ["custom-model"],
+      default_headers: { "X-Custom": "yes" },
+      max_tokens: 64_000,
+      context_tokens: 200_000,
+      reasoning_effort: "high",
+      images: true,
+    });
+  });
+
   it("keeps a new API key out of every topic while it is saved", async () => {
     const t = setup({ profiles: [structuredClone(openaiKey)] });
     const shown = t.watch<ModelsValue>({ topic: "models", prefer: WS });

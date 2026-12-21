@@ -24,8 +24,8 @@ class AgentRequestTimelineTest {
     private fun request(id: String, source: String?, status: AgentRequestStatus = AgentRequestStatus.PENDING,
                         outcome: AgentRequestOutcome? = null, createdAt: Long = 1) =
         AgentRequest(id, status, outcome, expiresAt = null, createdAt = createdAt, sourceMessageId = source,
-            provider = "github", reason = "An app keeps its code in GitHub.",
-            authorizationUrl = "https://github.com/login/oauth/authorize?state=s", account = null)
+            action = AgentRequest.AuthorizeAccount("github", "An app keeps its code in GitHub.",
+                "https://github.com/login/oauth/authorize?state=s", null))
 
     private fun kinds(state: ConversationState, requests: List<AgentRequest>) =
         mapConversation(state, requests = requests).rows.map { row ->
@@ -61,8 +61,9 @@ class AgentRequestTimelineTest {
     }
 
     @Test fun `the core's request reads back the same, and a kind without a card is left out`() {
-        val read = request("cap-1", "msg_1", AgentRequestStatus.COMPLETED, AgentRequestOutcome.CONNECTED)
-            .copy(expiresAt = 2_000_000, account = "octocat")
+        val ended = request("cap-1", "msg_1", AgentRequestStatus.COMPLETED, AgentRequestOutcome.CONNECTED)
+        val read = ended.copy(expiresAt = 2_000_000,
+            action = (ended.action as AgentRequest.AuthorizeAccount).copy(account = "octocat"))
         assertEquals(read, AgentRequest.parse(read.json()))
         val value = JSONObject().put("requests", JSONArray()
             .put(read.json())
@@ -70,6 +71,6 @@ class AgentRequestTimelineTest {
         assertEquals(listOf(read), AgentRequest.list(value))
         // Only an https page opens in the browser.
         val plain = read.json().apply { getJSONObject("oauth").put("authorizationUrl", "http://example.com/authorize") }
-        assertEquals(null, AgentRequest.parse(plain)!!.authorizationUrl)
+        assertEquals(null, (AgentRequest.parse(plain)!!.action as AgentRequest.AuthorizeAccount).authorizationUrl)
     }
 }

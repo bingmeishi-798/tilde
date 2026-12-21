@@ -80,6 +80,7 @@ defmodule SalixAgent.Round do
         }
 
   @llm_request_max_retries 5
+  @llm_outage_max_retries 2
   @llm_request_retry_base_ms 250
   # A rate limit (429) or load shedding (529) clears on the provider's clock,
   # typically a one-minute window, so the ordinary millisecond backoff burns
@@ -460,16 +461,26 @@ defmodule SalixAgent.Round do
         "repair" => repair_request?
       } = view
 
+      source_context = %{
+        agent_id: context.agent_id,
+        session_id: session_id,
+        role: session_config.role,
+        tenant_id: session_config.tenant_id,
+        group_id: session_config.group_id,
+        source_message_id: source_message_id,
+        source_message_ids: source_message_ids,
+        reply_source_scope: SalixAgent.TerminalReply.source_scope(session),
+        trusted_origin: trusted_origin
+      }
+
+      mobile_alarm =
+        SalixAgent.PlatformCapabilities.mobile_alarm_plan(session, session_config, source_context)
+
       session_config =
-        SalixAgent.PlatformCapabilities.scope_config(session_config, %{
-          agent_id: context.agent_id,
-          session_id: session_id,
-          role: session_config.role,
-          source_message_id: source_message_id,
-          source_message_ids: source_message_ids,
-          reply_source_scope: SalixAgent.TerminalReply.source_scope(session),
-          trusted_origin: trusted_origin
-        })
+        SalixAgent.PlatformCapabilities.scope_config(
+          session_config,
+          Map.put(source_context, :mobile_alarm, mobile_alarm)
+        )
 
       activation_delta =
         ContextProviders.with_interaction_reminder(
@@ -478,6 +489,7 @@ defmodule SalixAgent.Round do
           session_config.tool_disclosure,
           trusted_origin
         )
+        |> ContextProviders.with_mobile_alarm_guidance(mobile_alarm)
 
       context =
         context
@@ -529,7 +541,7 @@ defmodule SalixAgent.Round do
       on_delta = fn text ->
         record_first_delta(text)
 
-        if not repair_request? and persistence_ready?(gate) do
+        if not repair_request? and is_nil(mobile_alarm) and persistence_ready?(gate) do
           SalixAgent.Notifier.notify(agent_id, {:delta, session_id, text})
         end
       end
@@ -540,7 +552,8 @@ defmodule SalixAgent.Round do
       on_tool_delta = fn fragment ->
         record_first_delta(fragment[:fragment])
 
-        unless repair_request? or not is_map(visible_reply_scope) or ifc_withholds_draft? or
+        unless repair_request? or not is_nil(mobile_alarm) or not is_map(visible_reply_scope) or
+                 ifc_withholds_draft? or
                  inspector_withholds_draft? do
           if persistence_ready?(gate) do
             stream =
@@ -664,6 +677,7 @@ defmodule SalixAgent.Round do
          on_delta: on_delta,
          stream_opts: stream_opts,
          archive_identity: archive_identity,
+         mobile_alarm: mobile_alarm,
          image_ctx: image_ctx,
          protocol: protocol
        }}
@@ -695,7 +709,8 @@ defmodule SalixAgent.Round do
       platform: platform,
       on_delta: on_delta,
       stream_opts: stream_opts,
-      archive_identity: archive_identity
+      archive_identity: archive_identity,
+      mobile_alarm: mobile_alarm
     } = prep
 
     request_input =
@@ -864,6 +879,9 @@ defmodule SalixAgent.Round do
                   request_timeout_ms,
                   provider_request
                 )
+
+              response =
+                SalixAgent.PlatformCapabilities.route_model_response(response, mobile_alarm)
 
               {response, meter_meta.execution_timing["duration_ms"], meter_meta}
             end)
@@ -2640,6 +2658,8 @@ defmodule SalixAgent.Round do
 
   defp maybe_retry_llm_provider_call(meter_ctx, fun, retries_done, reason, on_exhausted) do
     retry_number = retries_done + 1
+    outage_message = SalixAgent.LLM.Error.outage_message(reason)
+    max_retries = if outage_message, do: @llm_outage_max_retries, else: @llm_request_max_retries
     delay_ms = llm_retry_delay_ms(retry_number, reason)
     {attempt_duration_ms, attempt_started_ms} = llm_attempt_timing()
 
@@ -2650,7 +2670,7 @@ defmodule SalixAgent.Round do
       SalixAgent.AttemptTelemetry.emit(
         meter_ctx,
         retry_number,
-        @llm_request_max_retries + 1,
+        max_retries + 1,
         outcome,
         reason,
         delay,
@@ -2661,24 +2681,31 @@ defmodule SalixAgent.Round do
 
     cond do
       not retryable_llm_error?(reason, retries_done) or
-          retries_done >= @llm_request_max_retries ->
+          retries_done >= max_retries ->
         record_attempt.(:exhausted, 0)
-        on_exhausted.()
+        finish_provider_recovery(on_exhausted.(), outage_message)
 
       # The provider asked for a wait the request deadline cannot hold:
       # retrying early would only spend the attempt inside the same window.
       not retry_within_budget?(delay_ms, remaining_request_budget_ms()) ->
         record_attempt.(:abandoned, delay_ms)
-        log_llm_request_retry_abandoned(meter_ctx, retry_number, delay_ms, reason)
-        on_exhausted.()
+        log_llm_request_retry_abandoned(meter_ctx, retry_number, max_retries, delay_ms, reason)
+        finish_provider_recovery(on_exhausted.(), outage_message)
 
       true ->
         record_attempt.(:retry, delay_ms)
-        log_llm_request_retry(meter_ctx, retry_number, delay_ms, reason)
+        log_llm_request_retry(meter_ctx, retry_number, max_retries, delay_ms, reason)
         SystemsClock.sleep(delay_ms)
         retry_llm_provider_call(meter_ctx, fun, retry_number)
     end
   end
+
+  # The request owns outage recovery. A second activation would renew the same retry budget.
+  defp finish_provider_recovery({:error, %{} = meta}, message) when is_binary(message) do
+    {:error, Map.merge(meta, %{"retryable" => false, "message" => message})}
+  end
+
+  defp finish_provider_recovery(result, _message), do: result
 
   # Provider-classified permanent failures (HTTP 4xx contract errors — an
   # oversized request, an invalid parameter) never heal by resending the same
@@ -2785,31 +2812,31 @@ defmodule SalixAgent.Round do
     |> round()
   end
 
-  defp log_llm_request_retry(meter_ctx, retry_number, delay_ms, reason) do
+  defp log_llm_request_retry(meter_ctx, retry_number, max_retries, delay_ms, reason) do
     Logger.warning(
-      "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{@llm_request_max_retries} delay_ms=#{delay_ms}: #{retry_reason_preview(reason)}"
+      "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{max_retries} delay_ms=#{delay_ms}: #{retry_reason_preview(reason)}"
     )
 
     TildeLog.log("llm_request_retry", %{
       agent_id: meter_ctx[:agent_id],
       session_id: meter_ctx[:session_id],
       retry: retry_number,
-      max_retries: @llm_request_max_retries,
+      max_retries: max_retries,
       delay_ms: delay_ms,
       reason: retry_reason_preview(reason)
     })
   end
 
-  defp log_llm_request_retry_abandoned(meter_ctx, retry_number, delay_ms, reason) do
+  defp log_llm_request_retry_abandoned(meter_ctx, retry_number, max_retries, delay_ms, reason) do
     Logger.warning(
-      "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{@llm_request_max_retries} needs delay_ms=#{delay_ms} beyond the request deadline, giving up: #{retry_reason_preview(reason)}"
+      "internal session #{meter_ctx[:agent_id]}/#{meter_ctx[:session_id]} llm request failed; retry=#{retry_number}/#{max_retries} needs delay_ms=#{delay_ms} beyond the request deadline, giving up: #{retry_reason_preview(reason)}"
     )
 
     TildeLog.log("llm_request_retry_abandoned", %{
       agent_id: meter_ctx[:agent_id],
       session_id: meter_ctx[:session_id],
       retry: retry_number,
-      max_retries: @llm_request_max_retries,
+      max_retries: max_retries,
       delay_ms: delay_ms,
       reason: retry_reason_preview(reason)
     })

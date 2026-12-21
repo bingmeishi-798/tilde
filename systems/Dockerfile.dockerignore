@@ -31,6 +31,10 @@ clients/apps/electron/.native-cache/
 
 systems/private/*/_build/
 systems/private/*/deps/
+# Android Gradle outputs are host build artifacts, never image inputs.
+clients/apps/android/**/build/
+clients/apps/android/.gradle/
+clients/apps/android/**/.cxx/
 systems/profiles/target/
 systems/profiles/nif/target/
 systems/apps/salix_agent/priv/native/

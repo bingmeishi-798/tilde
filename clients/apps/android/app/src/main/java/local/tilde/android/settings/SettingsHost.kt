@@ -27,6 +27,7 @@ import local.tilde.android.notify.ReplyNotifications
 import local.tilde.android.notify.ReplyNotifier
 import local.tilde.android.settings.devices.HomeDeviceNotice
 import local.tilde.android.settings.devices.HomeDevices
+import local.tilde.android.workspace.WorkspaceGraph
 import java.io.File
 
 /**
@@ -47,7 +48,7 @@ internal class SettingsHost(
     override val local: LocalSettings by lazy { SettingsGraph.local(activity) }
     override val auth: AuthState get() = authRepository.state.value
     override val devices: HomeDevices by lazy { SettingsGraph.devices(activity) }
-    override val workspaces get() = local.tilde.android.workspace.WorkspaceGraph.get(activity).tasks.state.value.workspaces
+    override val workspaces get() = WorkspaceGraph.get(activity).tasks.state.value.workspaces
 
     val host = PageHost(activity, onEmpty).apply { keepsRoot = embedded }
     /** Whether the Settings tab is the one shown; a hidden tab leaves back to the tab that is. */
@@ -77,6 +78,7 @@ internal class SettingsHost(
     private val bluetoothOn = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         renderAll()
     }
+    internal val pet = PetSettings(activity, authRepository, showToast)
 
     override val replyNotifications = object : ReplyNotificationSetting {
         private val controller by lazy { ReplyNotifications.get(activity) }
@@ -130,11 +132,18 @@ internal class SettingsHost(
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    combine(account.state, local.state, authRepository.state, devices.state, local.tilde.android.workspace.WorkspaceGraph.get(activity).tasks.state) { _, _, _, _, _ -> }
+                    combine(
+                        account.state,
+                        local.state,
+                        authRepository.state,
+                        devices.state,
+                        WorkspaceGraph.get(activity).tasks.state,
+                    ) { _, _, _, _, _ -> }
                         .collect { renderAll() }
                 }
                 launch { merge(account.notices, local.notices).collect(::showNotice) }
                 launch { devices.notices.collect(::showDeviceNotice) }
+                launch { pet.state.collect { renderAll() } }
             }
         }
     }

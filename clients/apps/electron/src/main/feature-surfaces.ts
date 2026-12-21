@@ -6,6 +6,7 @@ export interface FeatureSurfaceManifestEntry {
   optionFactory:
     | "createSitePermissionMenuWindowOptions"
     | "createMeetingRecorderWindowOptions"
+    | "createDesktopPetWindowOptions"
     | "createMainWindowOptions"
     | "createOnboardingWindowOptions"
     | "createRuntimeWorkbenchWindowOptions";
@@ -21,6 +22,11 @@ export const FEATURE_SURFACES = [
     id: "meeting-recorder-window",
     kind: "window",
     optionFactory: "createMeetingRecorderWindowOptions",
+  },
+  {
+    id: "desktop-pet-window",
+    kind: "window",
+    optionFactory: "createDesktopPetWindowOptions",
   },
   {
     id: "main-window",

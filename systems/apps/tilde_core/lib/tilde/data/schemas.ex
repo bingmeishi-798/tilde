@@ -69,6 +69,7 @@ defmodule Tilde.Data.Workspace do
     field(:sync_network_id, :string)
     field(:wechat_connect_id, :string)
     field(:wechat_pending_connect_id, :string)
+    field(:feishu_connect_id, :string)
     # The Workspace owner reads its existing Router Conversation. This map
     # holds positions and counts, never Message content or delivery authority.
     field(:router_notification_state, :map, default: %{})

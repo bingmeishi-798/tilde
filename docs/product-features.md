@@ -8,7 +8,7 @@ Feature owners and tests, not deployment status.
 Canonical Conversation and Task facts remain on the server.
 Draft append, suggestions, optimistic thinking, message replies, previews, and Task cards are client projections.
 Send a draft only through the intended user action.
-Reply (menu, or iOS swipe right) gathers a message's thread. Sends answer it until closed.
+Reply (menu, or swipe right) gathers a message's thread. Sends answer it until closed.
 A stale asynchronous preview or send result must not affect another Conversation or account.
 
 Full chat offers four ranked follow-ups at most. Capsules send without consuming drafts.
@@ -84,7 +84,7 @@ A different pull request head refuses before review: "Deploy the latest changes 
 Rollback changes the live Version and leaves the repository unchanged. The Router can [publish and manage apps](tools-integrations.md#mini-app-build-tools-and-backends).
 
 Visibility is `private` (the creator; all members for an app the Router made), `workspace` or `link`.
-Links (`http://127.0.0.1:8080/a/<token>`) open in Tilde web or Mac. Registered viewers can Install the app in their Workspace or remix it into their own GitHub repository.
+Links (`http://127.0.0.1:8080/a/<token>`) open in Tilde web or desktop. Registered viewers can Install the app in their Workspace or remix it into their own GitHub repository.
 Web viewers can sign in or continue as guests. Guests reach only their link app's routes. They cannot list, create, install or remix apps.
 
 Apps use only declared capabilities.

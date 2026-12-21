@@ -237,6 +237,7 @@ internal class SettingsRow(context: Context, @DrawableRes icon: Int?, title: Cha
         isVisible = false
     }
     private val trailing = FrameLayout(context)
+    private val texts = LinearLayout(context).apply { orientation = VERTICAL }
 
     init {
         orientation = HORIZONTAL
@@ -254,11 +255,8 @@ internal class SettingsRow(context: Context, @DrawableRes icon: Int?, title: Cha
                 marginStart = context.dp(12)
             })
         }
-        val texts = LinearLayout(context).apply {
-            orientation = VERTICAL
-            addView(titleLine, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-            addView(detail, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(2) })
-        }
+        texts.addView(titleLine, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        texts.addView(detail, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(2) })
         addView(texts, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         fitValue()
         addView(trailing, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
@@ -275,6 +273,12 @@ internal class SettingsRow(context: Context, @DrawableRes icon: Int?, title: Cha
         detail.text = text
         detail.isVisible = !text.isNullOrEmpty()
         fitValue()
+    }
+
+    fun content(view: View) = apply {
+        texts.addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = resources.getDimensionPixelSize(R.dimen.spacing_md)
+        })
     }
 
     /** Beside a title with a description, a long value wraps rather than squeezing the title. */

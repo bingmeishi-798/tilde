@@ -5,14 +5,14 @@ const defaultWorkspacePrefix = /^Default workspace\s+/i;
 // What provisioning names every Router once that prefix is dropped: a role,
 // not a name anyone chose. An assistant without a name of its own takes the
 // fallback instead.
-const provisionedRouterName = "router";
+const provisionedRouterName = /^(?:router|comma)$/iu;
 
 /** The brand, not the build flavor's product name ("Tilde Dev"). */
 export const assistantBrandName = "Tilde";
 
 export function routerDisplayName(name: string | undefined, fallback: string) {
   const displayName = name?.replace(defaultWorkspacePrefix, "").trim();
-  return displayName && displayName.toLowerCase() !== provisionedRouterName
+  return displayName && !provisionedRouterName.test(displayName)
     ? displayName
     : fallback;
 }

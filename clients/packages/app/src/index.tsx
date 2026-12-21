@@ -383,6 +383,7 @@ export function TildeApp() {
 }
 
 export { MeetingRecorderWindowApp } from "./components/MeetingRecorderWindowApp";
+export { DesktopPetWindowApp } from "./components/pet/DesktopPetWindowApp";
 
 export { SitePermissionMenuApp } from "./components/SitePermissionMenuApp";
 export { TaskPanelApp } from "./components/tasks/TaskPanelApp";

@@ -77,6 +77,7 @@ class ComposerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     private val credentialProvider: AsrCredentialProvider = DebugLocalAsrCredentialProvider(),
+    private val createRecognizer: (() -> SpeechRecognizer?)? = null,
 ) : FrameLayout(context, attrs) {
 
     // ---- Public API ----
@@ -276,7 +277,7 @@ class ComposerView @JvmOverloads constructor(
         addView(pill, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         holdOverlay.visibility = GONE
         holdOverlay.alpha = 0f
-        model.voiceAvailable = credentialProvider.isAvailable
+        model.voiceAvailable = voiceAvailable()
         setupImeFollow()
         render(animate = false)
     }
@@ -731,7 +732,7 @@ class ComposerView @JvmOverloads constructor(
     // ---- Dictation (tap the microphone) ----
 
     private fun startDictation() {
-        model.voiceAvailable = credentialProvider.isAvailable
+        model.voiceAvailable = voiceAvailable()
         when (model.beginDictation()) {
             ComposerModel.VoiceStart.UNAVAILABLE -> return toast(R.string.composer_voice_unavailable)
             ComposerModel.VoiceStart.IGNORED -> return
@@ -875,7 +876,7 @@ class ComposerView @JvmOverloads constructor(
     private fun onLongPressElapsed() {
         val event = hold.longPressElapsed(SystemClock.uptimeMillis())
         if (event != HoldToTalk.Event.Start) return
-        model.voiceAvailable = credentialProvider.isAvailable
+        model.voiceAvailable = voiceAvailable()
         when (model.beginHold()) {
             ComposerModel.VoiceStart.UNAVAILABLE -> {
                 hold.cancel()
@@ -910,6 +911,7 @@ class ComposerView @JvmOverloads constructor(
 
             override fun onError(error: AsrError) {
                 removeCallbacks(holdTick)
+                recognizer = null
                 model.endHold(null, cancelled = true)
                 endHoldUi()
                 toastFor(error)
@@ -1023,9 +1025,12 @@ class ComposerView @JvmOverloads constructor(
 
     // ---- Recognizer ----
 
+    private fun voiceAvailable() = createRecognizer != null || credentialProvider.isAvailable
+
     private fun startRecognizer(callbacks: SpeechRecognizer.Callbacks) {
         stopRecognizer()
-        val created = SpeechRecognizer(credentialProvider)
+        val created = if (createRecognizer == null) SpeechRecognizer(credentialProvider) else createRecognizer.invoke()
+        if (created == null) return callbacks.onError(AsrError.NOT_CONFIGURED)
         recognizer = created
         created.start(callbacks)
     }
@@ -1033,6 +1038,18 @@ class ComposerView @JvmOverloads constructor(
     private fun stopRecognizer() {
         recognizer?.cancel()
         recognizer = null
+    }
+
+    internal fun cancelVoiceInput() {
+        when (model.voice) {
+            VoiceMode.DICTATION -> cancelDictation()
+            VoiceMode.HOLD -> {
+                hold.cancel()
+                releaseHoldTarget()
+                finishHold(cancelled = true)
+            }
+            VoiceMode.NONE -> Unit
+        }
     }
 
     private fun toastFor(error: AsrError) = toast(
@@ -1115,6 +1132,11 @@ class ComposerView @JvmOverloads constructor(
             "$KEY_MIC.$slot", ActivityResultContracts.RequestPermission(), ::onMicPermissionResult,
         )
         activity.onBackPressedDispatcher.addCallback(backCallback)
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (!isVisible) cancelVoiceInput()
     }
 
     override fun onDetachedFromWindow() {

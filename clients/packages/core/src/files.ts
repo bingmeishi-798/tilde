@@ -5,10 +5,9 @@
 // (`fileStream`, file-streams.ts). It asks for no more than its bound: an attachment, which can be of any size, answers
 // that span and names its whole size; the other sources are bounded by the server and answer whole.
 //
-// The desktop app also saves a chat file into Downloads (`files.save`): Main reads it, a message's attachment from its
-// media URL and any other file under the session, and writes it as it arrives, so a file of any size saves without the
-// core or a window holding it. Elsewhere (the web) a browser downloads a message's attachment from its media URL itself
-// (`files.link`). A media URL is the blob store's signed URL: the bytes never pass through the Tilde server.
+// The desktop app also saves a chat file into Downloads (`files.save`). Main reads a message's attachment from its
+// signed media URL when the host accepts it, or reads the attachment from the API under the session. Main streams the
+// file to disk. On the web, `files.link` gives the browser the blob store's signed URL.
 //
 // A message's attachment in a Task a station hosts (`hosted`) is read from its station: whole and bounded as a read is,
 // or a part at a time (HOSTED_PART, its station's `/parts`) for a span or a save, at any size. The desktop saves it
@@ -312,11 +311,13 @@ function save(
     if (request.method !== "GET")
       return yield* Effect.fail(CoreError.invalid("not a file read with a GET"));
     const account = yield* ctx.session.account();
-    // An attachment is read from its media URL, so its bytes never pass through the Tilde server; any other file
-    // through the API under the session.
-    const from =
+    const media =
       source.source === "attachment"
-        ? { url: (yield* mintMediaUrl(ctx, account, request.path)).url }
+        ? yield* mintMediaUrl(ctx, account, request.path)
+        : null;
+    const from =
+      media && canStreamSignedMediaOnDesktop(media.url)
+        ? { url: media.url }
         : { path: request.path, lease: account.lease };
     const saved = yield* desktop
       .saveStream({ ...from, fileName })
@@ -335,6 +336,17 @@ const mediaSchema = z.object({
   url: z.string().regex(/^https?:\/\//),
   expires_at: z.number(),
 });
+
+/** Main streams HTTPS and loopback HTTP media. Self-hosted stores can sign an internal HTTP address. */
+export function canStreamSignedMediaOnDesktop(address: string): boolean {
+  if (!URL.canParse(address)) return false;
+  const url = new URL(address);
+  return (
+    url.protocol === "https:" ||
+    (url.protocol === "http:" &&
+      (url.hostname === "localhost" || url.hostname === "127.0.0.1"))
+  );
+}
 
 /**
  * The media URL for the attachment `path` names (`POST …/media`), and when it expires: a URL the blob store signed, which

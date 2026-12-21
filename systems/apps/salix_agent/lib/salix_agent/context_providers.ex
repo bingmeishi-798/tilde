@@ -131,6 +131,32 @@ defmodule SalixAgent.ContextProviders do
     end
   end
 
+  @doc false
+  def with_mobile_alarm_guidance(delta, %{stage: stage, message_id: message_id})
+      when stage in [:request, :clarify] do
+    content =
+      case stage do
+        :request ->
+          "The current user's explicit phone alarm is served by alarm.request in this Tilde Home chat. " <>
+            "The originating Android login can submit a supported Clock alarm automatically. Wait for the phone receipt. Ask the user to use the card only if setup requires manual action."
+
+        :clarify ->
+          "This phone alarm needs a future time and a known time zone. Ask the user for the missing detail."
+      end
+
+    message = %{
+      "runtime_message_id" => "mobile-alarm-guidance:" <> message_id,
+      "runtime_message_type" => "runtime_guidance",
+      "summary" => "current phone alarm request",
+      "content_kind" => "model_context",
+      "content" => content
+    }
+
+    Map.update(delta || %{}, :messages, [message], &(&1 ++ [message]))
+  end
+
+  def with_mobile_alarm_guidance(delta, _plan), do: delta
+
   defp digest(term),
     do:
       :crypto.hash(:sha256, Jason.encode!(term))

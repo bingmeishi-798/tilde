@@ -345,6 +345,25 @@ describe("the low-credit warning", () => {
 });
 
 describe("the usage and billing page", () => {
+  it("reads the requested workspace's model tokens through core", async () => {
+    const t = setup();
+    const usage = {
+      window_days: 30,
+      truncated: false,
+      data: [
+        { provider: "openai", model: "test-model", input_tokens: 40, output_tokens: 7 },
+      ],
+    };
+    const path = "/v1/tilde/workspaces/ws-2/billing/model-usage";
+    t.api.on("GET", path, usage);
+
+    await expect(
+      t.client.call("billing.modelUsage", { workspace: "ws-2" })
+    ).resolves.toEqual(usage);
+    expect(t.api.seen("GET", path)).toHaveLength(1);
+    expect(t.api.seen("GET", plansPath)).toHaveLength(0);
+  });
+
   it("shows the preferred workspace's plans and balance, kept on the device for the next run", async () => {
     const t = setup();
     t.api.on("GET", summaryPath("ws-2"), summary(250));

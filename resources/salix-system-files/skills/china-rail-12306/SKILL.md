@@ -6,6 +6,14 @@ activation: per-message
 
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
+## Android handoff
+
+For an explicit phone booking request in signed-in Tilde Home, use
+`phone.request_action` with `action: "service.open"` and
+`destination: "railway_tickets"`. Wait for the device receipt. An `opened`
+receipt means the official page opened. The user completes real-name checks,
+booking and payment there.
+
 ## Search seats (keyless)
 
 1. Station codes: `web.http_request` GET

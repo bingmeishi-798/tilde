@@ -160,7 +160,16 @@ class AuthRepository internal constructor(
     }
 
     /** The lease of the session open now, for the core's calls that name it; null while none is. */
-    fun productLease(): JSONObject? = bearers.lease()?.toJson()
+    fun productLease(): JSONObject? = productSessionLease()?.toJson()
+
+    internal fun productSessionLease(): SessionLease? = bearers.lease()
+
+    /** A background action takes the lease only while its workspace and signed-in session still agree. */
+    internal fun productSessionLease(target: ConversationScope): SessionLease? = synchronized(lock) {
+        val signedIn = session?.takeIf { it.phase == "signed_in" && it.user?.id == target.accountId }
+        if (signedIn == null || mutableScope.value !== target) return@synchronized null
+        bearers.lease()?.takeIf { it.sessionId == signedIn.sessionId }
+    }
 
     fun isCurrentGeneration(generation: Long): Boolean = mutableScope.value?.generation == generation
 

@@ -1,10 +1,9 @@
 // Files a window's media element (audio, video, image) reads in ranges (`fileStream`), so a file of any size plays or
 // shows without being held whole.
-// A message's attachment plays from its media URL (`POST …/attachments/:index/media`): a URL the blob store signed, so
-// its bytes never pass through the Tilde server. It expires on its own, so it is minted again before it does. On the desktop app the host opens a URL for the file (Main's
-// `tilde-file://stream/<token>`) and forgets it once no window shows the topic: for an attachment Main reads the media
-// URL with no credential; for any other file whose bytes are a GET it adds the session's credential to each range the
-// element asks for. An attachment of a Task a station hosts (`hosted`), which only the core reaches, Main asks the core
+// A message's attachment can play from a signed media URL (`POST …/attachments/:index/media`). Core renews it before
+// it expires. On desktop, Main opens `tilde-file://stream/<token>` and closes it once no window shows the topic. Main
+// reads an accepted signed URL directly. For other GET sources, including attachments with internal HTTP media URLs,
+// it adds the session credential to each API range request. For a Task a station hosts (`hosted`), Main asks the core
 // for a range at a time (`core`: `files.readRange`, its station's part). Elsewhere (the web) the window reads the media
 // URL itself; any other file there, a station's among them, says `unsupported`, and the UI reads it (`files.read`, or
 // a part at a time).
@@ -18,7 +17,12 @@ import type { Topic, Value } from "@tilde/core-kernel";
 import { Effect, type Fiber } from "effect";
 import type { FileStreamValue } from "./contract.ts";
 import type { Ctx } from "./ctx.ts";
-import { fileRequest, fileSourceSchema, mintMediaUrl } from "./files.ts";
+import {
+  canStreamSignedMediaOnDesktop,
+  fileRequest,
+  fileSourceSchema,
+  mintMediaUrl,
+} from "./files.ts";
 import type { DesktopPorts } from "./host.ts";
 
 const TOPIC = "fileStream";
@@ -155,14 +159,21 @@ export class FileStreams {
         for (;;) {
           const media = yield* mintMediaUrl(this.#ctx, account, request.path);
           if (!current()) return;
+          const direct = !ports || canStreamSignedMediaOnDesktop(media.url);
           const url = ports
-            ? yield* ports.openStream({ url: media.url, type: request.type })
+            ? yield* ports.openStream({
+                ...(direct
+                  ? { url: media.url }
+                  : { path: request.path, lease: account.lease }),
+                type: request.type,
+              })
             : media.url;
           if (!current()) {
             if (ports) yield* Effect.ignore(ports.closeStream(url));
             return;
           }
           yield* ready(url);
+          if (!direct) return;
           yield* Effect.sleep(
             Math.max(media.expiresAtMs - this.#ctx.now() - REMINT_BEFORE_MS, 0)
           );

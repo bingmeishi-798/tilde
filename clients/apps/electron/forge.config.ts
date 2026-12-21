@@ -7,11 +7,15 @@ import { VitePlugin } from "@electron-forge/plugin-vite";
 import { FuseV1Options, FuseVersion } from "@electron/fuses";
 import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { notificationSoundPath } from "./scripts/dev-electron-bundle";
 import { appLocalizationsHook } from "./scripts/app-localizations";
 import { electronDownloadCache } from "./scripts/electron-download-cache";
 import { chromiumLocalesHook, trimVelopackNatives } from "./scripts/package-trim";
+import {
+  petReactionModelDirectory,
+  preparePetReactionModel,
+} from "./scripts/pet-reaction-model";
 import { getTildeReleaseConfig } from "./src/release-config";
 
 const require = createRequire(import.meta.url);
@@ -23,7 +27,13 @@ if (electronCacheRoot) {
 }
 const forgeOutDir =
   process.env.TILDE_FORGE_OUT_DIR ?? resolve(import.meta.dirname, "out");
-const packagedRuntimeDependencies = ["velopack", "@neon-rs/load"];
+const packagedRuntimeDependencies = [
+  "velopack",
+  "@neon-rs/load",
+  "sherpa-onnx",
+  "onnxruntime-node",
+  "onnxruntime-common",
+];
 /**
  * `@recappi/sdk` resolves its prebuilt binary from a per-triple sibling
  * package, so the packaged app needs both the loader and the one binary that
@@ -91,7 +101,7 @@ function toError(error: unknown) {
 
 const config: ForgeConfig = {
   outDir: forgeOutDir,
-  hooks: {},
+  hooks: { prePackage: preparePetReactionModel },
   packagerConfig: {
     ...(electronCacheRoot ? { download: { cacheRoot: electronCacheRoot } } : {}),
     name: releaseConfig.productName,
@@ -111,9 +121,12 @@ const config: ForgeConfig = {
     asar: {
       unpack:
         "{dist/native/**,node_modules/velopack/lib/native/**,node_modules/@recappi/**}",
+      unpackDir: "node_modules/onnxruntime-node/bin",
     },
     extraResource: [
       "dist/native",
+      "resources/pet",
+      petReactionModelDirectory,
       channelIconPngPath,
       notificationSoundPath,
       ...statusTrayIconPaths,
@@ -137,6 +150,22 @@ const config: ForgeConfig = {
 
             cpSync(source, destination, {
               dereference: true,
+              ...(dependency === "onnxruntime-node"
+                ? {
+                    filter: (path: string) => {
+                      const [binary, version, os, architecture] = relative(
+                        source,
+                        path
+                      ).split(sep);
+                      return (
+                        binary !== "bin" ||
+                        !version ||
+                        ((!os || os === platform) &&
+                          (!architecture || architecture === arch))
+                      );
+                    },
+                  }
+                : {}),
               force: true,
               recursive: true,
             });
@@ -176,6 +205,11 @@ const config: ForgeConfig = {
         {
           entry: "src/core.ts",
           config: "vite.core.config.ts",
+          target: "main",
+        },
+        {
+          entry: "src/main/pet-reaction-worker.ts",
+          config: "vite.main.config.ts",
           target: "main",
         },
       ],

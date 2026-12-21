@@ -21,6 +21,7 @@ import { route } from "./api.ts";
 import {
   billingChangePreviewSchema,
   billingChangeSchema,
+  billingModelUsageSchema,
   billingPlanSchema,
   billingSessionSchema,
   billingSummarySchema,
@@ -259,6 +260,23 @@ export class Billing {
     });
 
     kernel.calls({
+      "billing.modelUsage": {
+        run: (p) => {
+          const workspace = params.string(p, "workspace");
+          return ctx.session
+            .account()
+            .pipe(
+              Effect.flatMap((account) =>
+                ctx.api.request(
+                  account,
+                  "GET",
+                  route`/v1/tilde/workspaces/${workspace}/billing/model-usage`,
+                  billingModelUsageSchema
+                )
+              )
+            );
+        },
+      },
       "billing.refresh": {
         run: (p) => {
           const workspace = (p as { workspace?: unknown } | null)?.workspace;

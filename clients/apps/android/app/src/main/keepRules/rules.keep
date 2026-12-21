@@ -10,3 +10,6 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# The keyword spotter's JNI reads Kotlin configurations by field name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }

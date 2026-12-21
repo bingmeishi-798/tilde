@@ -23,9 +23,8 @@ class AsrCredentials(
 /**
  * Where ASR credentials come from.
  *
- * Today the only implementation reads a developer's local key compiled into debug builds.
- * Release builds will get short-lived credentials issued by the backend; that is a new
- * implementation of this interface (hence [credentials] suspends) and the composer is unchanged.
+ * The direct-provider development path reads a local key. The signed-in chat uses the Tilde
+ * dictation ticket instead.
  */
 interface AsrCredentialProvider {
     /** Cheap, synchronous: false means voice input is off in this build and the UI says so. */
@@ -37,7 +36,7 @@ interface AsrCredentialProvider {
 
 /**
  * Debug-only local key from `local.properties`, injected into `BuildConfig` of debug builds.
- * Release builds compile empty strings, so this reports unavailable there and voice degrades.
+ * Release builds compile empty strings, so the direct-provider path is unavailable there.
  */
 class DebugLocalAsrCredentialProvider(
     private val apiKey: String = BuildConfig.DOUBAO_ASR_API_KEY,

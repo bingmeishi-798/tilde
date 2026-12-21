@@ -4,6 +4,7 @@
 //   --list-devices              JSON {"devices":[{id,label,isDefault}]} on stdout, no engine
 //   --sample-rate <hz>          default 48000
 //   --device <id|default>       exactly that WASAPI capture endpoint
+//   --low-latency               event-driven capture for wake-word detection
 //   --encode-recording <wav> <m4a>
 //   stdout: raw Int16 LE mono frames at the requested rate, nothing else
 //   stderr: one JSON line per event: {"event":"ready"|"warning"|"error",...}
@@ -86,7 +87,9 @@ internal static class Program
     {
         using var enumerator = new MMDeviceEnumerator();
         using var device = FindDevice(enumerator, options.Device);
-        using var capture = new WasapiCapture(device);
+        using var capture = options.LowLatency
+            ? new WasapiCapture(device, true, 30)
+            : new WasapiCapture(device);
         var buffered = new BufferedWaveProvider(capture.WaveFormat)
         {
             BufferDuration = TimeSpan.FromSeconds(4),
@@ -308,6 +311,7 @@ internal static class Program
     private sealed class Options
     {
         public bool ListDevices { get; set; }
+        public bool LowLatency { get; set; }
         public int SampleRate { get; set; } = DefaultSampleRate;
         public string Device { get; set; } = "default";
         public (string Input, string Output)? Encode { get; set; }
@@ -321,6 +325,9 @@ internal static class Program
                 {
                     case "--list-devices":
                         options.ListDevices = true;
+                        break;
+                    case "--low-latency":
+                        options.LowLatency = true;
                         break;
                     case "--sample-rate" when index + 1 < args.Length &&
                                                int.TryParse(args[index + 1], out var rate):

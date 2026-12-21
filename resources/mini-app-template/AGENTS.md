@@ -1,6 +1,6 @@
 # Rules for coding agents
 
-This repository is a Tilde app. Tilde runs it inside the Tilde Mac and web apps,
+This repository is a Tilde app. Tilde runs it inside the Tilde desktop and web apps,
 in a sandboxed frame with no network and no URL of its own.
 
 ## Tech stack

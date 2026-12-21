@@ -7,7 +7,7 @@ activation: per-message
 Shared procedure: `/.runtime/skills/service-access/SKILL.md`.
 
 Douyin has no public agent API, and it shows slider challenges to datacenter
-browsers. Work on the user's Mac.
+browsers. Work on the user's computer.
 
 ## Download
 

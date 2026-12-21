@@ -151,6 +151,49 @@ defmodule SalixAgent.WorkerTaskFailureTest do
     assert text =~ "I stopped without a result"
   end
 
+  test "a sustained mid-stream stall stops one Task input after three attempts", %{agent: agent} do
+    Mock.script(List.duplicate(stalled_stream(), 18))
+    deliver_task_message(agent)
+    run(agent)
+
+    assert length(llm_requests()) == 3
+    assert [{"internal", "internal.send_message", %{"params" => params}}] = im_calls(agent)
+    assert params["conversation_id"] == @task
+    assert [%{"type" => "text", "text" => text}] = params["content"]
+    assert text =~ "model response stopped streaming"
+  end
+
+  test "a Worker still finishes when the stream recovers on the third attempt", %{agent: agent} do
+    complete = {:assistant, "", [%{id: "done", name: "end_turn", args: %{"outcome" => "done"}}]}
+    Mock.script([stalled_stream(), stalled_stream(), complete])
+    deliver_task_message(agent)
+    run(agent)
+
+    assert length(llm_requests()) == 3
+    assert im_calls(agent) == []
+  end
+
+  test "a repeated gateway refusal also stops without starting another model round", %{
+    agent: agent
+  } do
+    refusal = SalixAgent.LLM.Error.http("openai", 502, "upstream unavailable")
+    Mock.script(List.duplicate(refusal, 18))
+    deliver_task_message(agent)
+    run(agent)
+
+    assert length(llm_requests()) == 3
+    assert [{"internal", "internal.send_message", %{"params" => params}}] = im_calls(agent)
+    assert [%{"type" => "text", "text" => text}] = params["content"]
+    assert text =~ "HTTP 502"
+  end
+
+  defp stalled_stream do
+    SalixAgent.LLM.Error.transport(
+      "openai",
+      {:stream_idle_timeout, %{phase: :streaming, timeout_ms: 30_000}}
+    )
+  end
+
   defp deliver_task_message(agent) do
     {:ok, _session} =
       SalixAgent.InternalSessionStore.prepare_commit(agent, @session_id, [

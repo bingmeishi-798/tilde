@@ -60,15 +60,12 @@ After 30 seconds of unknown results, recovery records that uncertainty and never
 
 ### Request cards
 
-A request an Agent raises in a Tilde Conversation records it (`surface_kind` `conversation`; `surface_ref` names the Conversation and the person's message the turn served).
-The web, desktop, Android, and iOS apps show them as cards under the Agent's reply to that message.
-A pending request with no reply yet goes on the newest turn. A finished request whose turn is not loaded is not shown.
-A per-Conversation index makes a read list only that Conversation's requests.
-`GET /v1/tilde/groups/:g/conversations/:c/requests` lists every pending one, then the newest finished ones, at most 100. `/events` streams a snapshot and then each change. `POST …/:id/decline` declines one.
-A read fails when the store cannot be read.
-A member sees them only when they may read the Conversation. The projection omits the tenant, Session, Agent, and tool call.
-Only connect-account requests (`oauth_authorization`) have a card. The verified OAuth callback alone ends one as connected: the flow that started it, or another flow that connected the same provider and alias.
-A decline stores the ending before the Agent is told; delivery replays it. Clients show a pending request past its deadline as expired.
+Tilde shows `surface_kind: conversation` requests under the Agent's reply to the Message in `surface_ref`. A pending card without a reply goes on the newest turn. Finished cards require the turn to be loaded.
+`GET /v1/tilde/groups/:g/conversations/:c/requests` uses the Conversation index and fails on store errors. It includes all pending, then newest finished up to 100 total. `/events` streams a snapshot and changes. `POST …/:id/decline` records a decline before delivery. The card omits runtime IDs and treats overdue requests as expired.
+
+Conversation readers see `oauth_authorization`. Only a verified OAuth callback for the flow or the same provider and alias can connect it.
+
+`alarm.request` and `phone.request_action` use the same [phone action authority and receipt rules](agent-runtime.md#phone-actions).
 
 ### Runtime failure notification
 

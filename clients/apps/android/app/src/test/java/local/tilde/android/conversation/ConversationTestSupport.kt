@@ -16,6 +16,9 @@ const val CHAT = "cnv_test_main"
 internal class FakeSessions : ConversationSessions {
     override val scopes = MutableStateFlow<ConversationScope?>(null)
     override fun isCurrent(scope: ConversationScope) = scopes.value === scope
+    override fun productLease(scope: ConversationScope) = if (isCurrent(scope)) {
+        local.tilde.android.core.SessionLease("https://host.example", "core-test", scope.generation, "session-${scope.generation}")
+    } else null
 }
 
 internal fun scope(generation: Long, account: String = "usr_test_a", group: String = GROUP, chat: String = CHAT) =
@@ -169,6 +172,7 @@ internal fun ConversationState.texts() = timeline.map { entry ->
  * is kept) is the core's and is tested there.
  */
 internal class FakeChatViewCore : local.tilde.android.core.CoreApi {
+    @Volatile var claimedAlarm: JSONObject? = null
     /** Every send and retry handed to the core: the `chatView.send` params of that message. */
     val sends = CopyOnWriteArrayList<JSONObject>()
     val calls = CopyOnWriteArrayList<Pair<String, JSONObject>>()
@@ -235,6 +239,7 @@ internal class FakeChatViewCore : local.tilde.android.core.CoreApi {
 
     override suspend fun call(name: String, params: JSONObject): Any? = synchronized(lock) {
         calls += name to params
+        if (name == "agentRequests.claimAlarm") return@synchronized claimedAlarm
         val id = params.optString("clientRequestId")
         when (name) {
             "chatView.send" -> {

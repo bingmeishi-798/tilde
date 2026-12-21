@@ -87,4 +87,22 @@ mod tests {
         let taps = feed(&[(Down, 0.0), (Up, 80.0), (Other, 100.0), (Down, 200.0), (Up, 260.0)]);
         assert_eq!(taps, vec![Tap::Single, Tap::Single]);
     }
+
+    #[test]
+    fn only_two_unmodified_space_taps_toggle_the_pet() {
+        use Input::*;
+        let mut shortcut = crate::space_shortcut::SpaceTap::default();
+        assert!(!shortcut.handle(Down, 0.0, false));
+        assert!(!shortcut.handle(Down, 25.0, false));
+        assert!(!shortcut.handle(Up, 45.0, false));
+        assert!(!shortcut.handle(Down, 90.0, true));
+        assert!(!shortcut.handle(Up, 120.0, true));
+        assert!(!shortcut.handle(Down, 170.0, false));
+        assert!(!shortcut.handle(Up, 205.0, false));
+        assert!(!shortcut.handle(Other, 215.0, false));
+        assert!(!shortcut.handle(Down, 270.0, false));
+        assert!(!shortcut.handle(Up, 305.0, false));
+        assert!(!shortcut.handle(Down, 360.0, false));
+        assert!(shortcut.handle(Up, 390.0, false));
+    }
 }

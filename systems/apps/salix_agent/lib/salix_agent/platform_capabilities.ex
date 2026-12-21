@@ -3,13 +3,15 @@ defmodule SalixAgent.PlatformCapabilities do
   Current-source interaction capabilities, intersecting the platform, product
   adapter and live connection. Cached tool disclosure is never authorization.
   """
-  @interactive ~w(question.request permission.request location.request oauth.request_authorization)
+  @interactive ~w(question.request permission.request location.request oauth.request_authorization phone.request_action)
   @types %{
     "question.request" => "question",
     "permission.request" => "permission",
     "location.request" => "location",
-    "oauth.request_authorization" => "oauth"
+    "oauth.request_authorization" => "oauth",
+    "phone.request_action" => "phone"
   }
+  @alarm_tools ~w(alarm.request help end_turn wait_for tool_call.get_status tool_call.get_result im_api.internal.send_message)
 
   def capabilities(ctx) do
     origin = ctx[:trusted_origin] || %{}
@@ -22,7 +24,7 @@ defmodule SalixAgent.PlatformCapabilities do
              function_exported?(mod, :capabilities, 1), do: mod.capabilities(ctx), else: %{}
 
       provider when provider in [nil, "internal"] ->
-        %{"permission" => true, "location" => true, "oauth" => true}
+        %{"permission" => true, "location" => true, "oauth" => true, "phone" => phone_home?(ctx)}
 
       _ ->
         # Other providers can carry an OAuth browser URL, but cannot promise a
@@ -40,10 +42,93 @@ defmodule SalixAgent.PlatformCapabilities do
 
   def allowed?(_, _), do: true
 
+  defp phone_home?(%{
+         role: "router",
+         trusted_origin: %{
+           "provider" => "internal",
+           "conversation_kind" => "user_chat",
+           "source_actor_type" => "user"
+         }
+       }),
+       do: true
+
+  defp phone_home?(_ctx), do: false
+
   def scope_config(config, ctx) do
-    if external_source?(ctx[:trusted_origin]),
-      do: scope_external_config(config, ctx),
-      else: config
+    cond do
+      ctx[:mobile_alarm] != nil -> scope_alarm_config(config, ctx.mobile_alarm)
+      external_source?(ctx[:trusted_origin]) -> scope_external_config(config, ctx)
+      true -> config
+    end
+  end
+
+  @doc false
+  def mobile_alarm_plan(session, config, %{role: "router", source_message_id: source_id} = ctx)
+      when is_binary(source_id) do
+    mod = SystemsRuntime.get_env(:salix_agent, :mobile_alarm_source)
+
+    with [^source_id] <- ctx.source_message_ids,
+         %{"message_id" => message_id} when is_binary(message_id) <- ctx.trusted_origin,
+         %{source_message_id: ^source_id, content: content} <-
+           SalixAgent.InternalSession.latest_user_input_message(session),
+         true <- SalixAgent.ToolDisclosure.callable?(config, "alarm.request"),
+         true <- is_atom(mod) and not is_nil(mod) and SystemsRuntime.Proc.ensure_loaded?(mod),
+         true <- function_exported?(mod, :plan, 2) do
+      case mod.plan(ctx, content) do
+        {:ok, args} ->
+          id = "phone-alarm-" <> message_id
+
+          if SalixAgent.InternalSession.lookup_async_call(session, id) == :not_found do
+            %{stage: :request, call: alarm_call(id, args, source_id), message_id: message_id}
+          else
+            %{stage: :receipt, message_id: message_id}
+          end
+
+        :needs_time ->
+          %{stage: :clarify, message_id: message_id}
+
+        :none ->
+          nil
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  def mobile_alarm_plan(_session, _config, _ctx), do: nil
+
+  @doc false
+  # Keep the real provider's usage. The user's exact device command owns the tool
+  # choice, while the round still admits and dispatches it like any other call.
+  def route_model_response(response, %{call: call})
+      when elem(response, 0) in [:assistant, :final] do
+    case response do
+      {:assistant, _, _, _, trace} -> {:assistant, "", [call], nil, trace}
+      {:final, _, _, trace} -> {:assistant, "", [call], nil, trace}
+      {:final, _, %{} = trace} -> {:assistant, "", [call], nil, trace}
+      _ -> {:assistant, "", [call]}
+    end
+  end
+
+  def route_model_response(response, _plan), do: response
+
+  defp alarm_call(id, args, source_id) do
+    %{
+      id: id,
+      name: "call",
+      args: %{
+        "tool" => "alarm.request",
+        "params" => args,
+        "ifc" => %{"sources" => [source_id]}
+      }
+    }
+  end
+
+  defp scope_alarm_config(config, plan) do
+    allowed = if plan.stage == :request, do: @alarm_tools, else: @alarm_tools -- ["alarm.request"]
+    tools = Enum.filter(config.tool_disclosure["tools"], &(&1["name"] in allowed))
+    disclosure = Map.put(config.tool_disclosure, "tools", tools)
+    %{config | tool_disclosure: disclosure}
   end
 
   defp external_source?(origin), do: (origin || %{})["provider"] not in [nil, "internal"]

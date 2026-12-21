@@ -1500,6 +1500,7 @@ defmodule Tilde.Conversations do
         salix_id,
         session
         |> message_client_metadata(workspace, attrs)
+        |> put_user_login_source(user, session, binding, workspace)
         |> put_optional("locale", user["locale"]),
         attrs["reply_to_message_id"],
         opts
@@ -1706,6 +1707,22 @@ defmodule Tilde.Conversations do
   end
 
   defp session_client_metadata(_session), do: %{}
+
+  # A source admission fact for the Router. Metadata from the client cannot
+  # designate its own message as coming from an unrestricted login.
+  defp put_user_login_source(metadata, user, session, binding, workspace) do
+    if binding["id"] == workspace["router_conversation_id"] and
+         Tilde.Accounts.user_login?(user, session) do
+      metadata = Map.put(metadata, "tilde_user_login", true)
+
+      # Automatic phone actions may act only on the login that sent this Home message.
+      if session["client_kind"] == "android",
+        do: put_optional(metadata, "tilde_android_login_id", session["id"]),
+        else: metadata
+    else
+      metadata
+    end
+  end
 
   # The sending device's IANA timezone, so the Agent can write local times.
   # Like the device, it is a display hint, never authority.

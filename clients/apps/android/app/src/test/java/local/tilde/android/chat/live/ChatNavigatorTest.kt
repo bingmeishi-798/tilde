@@ -56,6 +56,17 @@ class ChatNavigatorTest {
         assertEquals(ChatNavigation.FINISH, navigator.onChatResumed(ChatRoute.AUTH))
     }
 
+    @Test fun `quick chat keeps the open sign-in flow until the workspace is ready`() {
+        val navigator = ChatNavigator()
+        navigator.onRoute(ChatRoute.AUTH)
+        navigator.onChatStopped()
+
+        assertEquals(ChatNavigation.OPEN_AUTH, navigator.onQuickChatOpened())
+        assertEquals(ChatNavigation.NONE, navigator.onChatResumed(ChatRoute.AUTH))
+        navigator.onChatStopped()
+        assertEquals(ChatNavigation.RETURN_TO_CHAT, navigator.onRoute(ChatRoute.CHAT))
+    }
+
     @Test fun `signing out while connected opens sign-in, and a new sign-in returns`() {
         val navigator = ChatNavigator()
         assertEquals(ChatNavigation.NONE, navigator.onRoute(ChatRoute.CHAT))

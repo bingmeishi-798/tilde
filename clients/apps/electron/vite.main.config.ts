@@ -42,7 +42,14 @@ export default defineConfig({
       // named export remains Electron's real DatabaseSync constructor.
       // @recappi/sdk is a NAPI addon: it must stay a runtime require so the
       // platform binary resolves from the packaged node_modules.
-      external: ["@recappi/sdk", "electron", "node:sqlite", "velopack"],
+      external: [
+        "@recappi/sdk",
+        "electron",
+        "node:sqlite",
+        "onnxruntime-node",
+        "sherpa-onnx",
+        "velopack",
+      ],
     },
   },
 });

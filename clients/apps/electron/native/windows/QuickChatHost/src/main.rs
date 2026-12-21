@@ -31,6 +31,7 @@ mod live;
 mod motion;
 mod record;
 mod spoken;
+mod space_shortcut;
 mod text;
 mod transcript;
 mod transcript_fit;
@@ -383,6 +384,9 @@ static TAPS: Mutex<Option<Recognizer>> = Mutex::new(None);
 static TAP_MODIFIER: AtomicU8 = AtomicU8::new(2);
 
 fn main() -> Result<()> {
+    if std::env::args_os().nth(1).is_some_and(|arg| arg == "--desktop-pet-shortcut") {
+        return space_shortcut::run();
+    }
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);

@@ -1,4 +1,5 @@
 <resources>
+    <string name="local_network_permission_required">Allow local network access for Tilde in Settings, then try again.</string>
     <string name="auth_welcome_title">Welcome to Tilde</string>
     <string name="auth_welcome_subtitle">Work anywhere with your agents</string>
     <string name="auth_email">Email</string>

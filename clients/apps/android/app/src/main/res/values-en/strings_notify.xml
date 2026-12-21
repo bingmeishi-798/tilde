@@ -6,4 +6,6 @@
     <string name="notify_channel_receiving_description">Keeps receiving a reply after you leave the app</string>
     <string name="notify_receiving_title">Receiving a reply</string>
     <string name="notify_reply_public">New reply</string>
+    <string name="notify_channel_alarms">Alarms</string>
+    <string name="notify_alarm_due">Alarm due</string>
 </resources>

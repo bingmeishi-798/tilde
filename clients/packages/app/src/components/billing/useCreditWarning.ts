@@ -97,7 +97,7 @@ export function useCreditWarning(workspaceId: string | undefined, active: boolea
             {
               label:
                 warning.threshold === 50
-                  ? messages.settings_usage_billing(undefined, { locale })
+                  ? messages.settings_billing_management(undefined, { locale })
                   : messages.chat_add_credits(undefined, { locale }),
               onPress: () => {
                 if (presented === shown) presented = undefined;

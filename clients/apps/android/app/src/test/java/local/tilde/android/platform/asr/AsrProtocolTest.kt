@@ -123,7 +123,7 @@ class AsrProtocolTest {
         var final: String? = null
         var failure: AsrError? = null
         val client = DoubaoAsrClient(AsrCredentials("test-key", "test-resource"), "wss://asr.test/", server)
-        client.start(object : DoubaoAsrClient.Listener {
+        client.start(object : AsrStream.Listener {
             override fun onPartial(text: String) {
                 partials += text
             }

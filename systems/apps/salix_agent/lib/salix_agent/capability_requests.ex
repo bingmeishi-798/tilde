@@ -11,7 +11,7 @@ defmodule SalixAgent.CapabilityRequests do
 
   require Logger
 
-  alias SalixAgent.{Control, GroupContext}
+  alias SalixAgent.{Control, GroupContext, MobileActions}
   alias SalixStore.{Ids, Keys, S3}
 
   @callback notify_capability_request(request :: map()) :: :ok
@@ -19,7 +19,8 @@ defmodule SalixAgent.CapabilityRequests do
   @list_read_concurrency 8
   @default_request_ttl_seconds 120
   @receipt_result_budget_ms 30_000
-  @request_types ~w(host_access computer_use_start location oauth_authorization ifc_declassify)
+  @request_types ~w(host_access computer_use_start location oauth_authorization ifc_declassify mobile_alarm mobile_action)
+  @fixed_requests ~w(mobile_alarm mobile_action)
 
   # How long one confirmed information-flow transfer stays confirmed. Long
   # enough for the Router to retry the effect it was refused for, short
@@ -81,7 +82,7 @@ defmodule SalixAgent.CapabilityRequests do
                Keys.ctl_capability_request(scope.group_id, request_id),
                record,
                fn current ->
-                 if terminal?(current) do
+                 if terminal?(current) or current["request_type"] in @fixed_requests do
                    current
                  else
                    current
@@ -169,7 +170,7 @@ defmodule SalixAgent.CapabilityRequests do
 
         request ->
           transition(request, fn current ->
-            if is_map(execution_result) do
+            if is_map(execution_result) and not phone_execution_committed?(current) do
               status =
                 if execution_result["status"] in ["failed", "error", "cancelled"],
                   do: "failed",
@@ -477,6 +478,227 @@ defmodule SalixAgent.CapabilityRequests do
       {:ok, completed}
     end
   end
+
+  @doc "The entitled login can still set this alarm. The claim write checks again against current state."
+  def mobile_alarm_claimable?(request, session_id) do
+    trigger_at = get_in(request, ["request_payload", "mobile_alarm", "trigger_at"])
+
+    visible_for_status?(request, "pending") and
+      phone_login_matches?(request, session_id) and
+      request["alarm_claim_session_id"] in [nil, session_id] and
+      is_integer(trigger_at) and trigger_at > SystemsClock.system_time(:millisecond)
+  end
+
+  @doc "Reserve one login session's right to schedule, or record that session's setup receipt."
+  def answer_mobile_alarm(
+        %{"request_type" => "mobile_alarm", "surface_ref" => %{"user_id" => user_id}} = request,
+        user_id,
+        session_id,
+        action
+      )
+      when is_binary(user_id) and is_binary(session_id) and
+             action in [:claim, :complete, :clock_handoff, :decline] do
+    with true <- phone_login_matches?(request, session_id),
+         {:ok, updated} <- transition(request, &mobile_alarm_transition(&1, session_id, action)),
+         true <- mobile_alarm_answered?(updated, session_id, action) do
+      if action != :claim, do: deliver_logged(updated)
+      {:ok, updated}
+    else
+      false -> {:error, {:conflict, "alarm request is no longer actionable"}}
+      {:error, _reason} = error -> error
+    end
+  end
+
+  def answer_mobile_alarm(_request, _user_id, _session_id, _action), do: {:error, :not_found}
+
+  defp mobile_alarm_transition(request, session_id, :claim) do
+    if is_nil(request["alarm_claim_session_id"]) and mobile_alarm_claimable?(request, session_id) do
+      request
+      |> Map.put("alarm_claim_session_id", session_id)
+      |> Map.put("updated_at", now())
+    else
+      request
+    end
+  end
+
+  defp mobile_alarm_transition(
+         %{"alarm_claim_session_id" => session_id} = request,
+         session_id,
+         action
+       )
+       when action in [:complete, :clock_handoff] do
+    response =
+      Map.put(
+        get_in(request, ["request_payload", "mobile_alarm"]),
+        "status",
+        alarm_receipt_status(action)
+      )
+
+    terminal_record(request, "completed", response, completed_result(response))
+  end
+
+  defp mobile_alarm_transition(request, session_id, :decline) do
+    if request["alarm_claim_session_id"] in [nil, session_id] and
+         not phone_execution_committed?(request) do
+      response = %{"status" => "declined"}
+      terminal_record(request, "completed", response, completed_result(response))
+    else
+      request
+    end
+  end
+
+  defp mobile_alarm_transition(request, _session_id, _action), do: request
+
+  defp mobile_alarm_answered?(
+         %{"status" => "pending", "alarm_claim_session_id" => id},
+         id,
+         :claim
+       ),
+       do: true
+
+  defp mobile_alarm_answered?(request, session_id, :claim),
+    do:
+      request["alarm_claim_session_id"] == session_id and
+        (mobile_alarm_outcome?(request, "scheduled") or
+           mobile_alarm_outcome?(request, "clock_handoff"))
+
+  defp mobile_alarm_answered?(request, session_id, action)
+       when action in [:complete, :clock_handoff],
+       do:
+         request["alarm_claim_session_id"] == session_id and
+           mobile_alarm_outcome?(request, alarm_receipt_status(action))
+
+  defp mobile_alarm_answered?(request, session_id, :decline),
+    do:
+      request["alarm_claim_session_id"] in [nil, session_id] and
+        mobile_alarm_outcome?(request, "declined")
+
+  defp mobile_alarm_outcome?(
+         %{"status" => "completed", "response_payload" => %{"status" => outcome}},
+         outcome
+       ),
+       do: true
+
+  defp mobile_alarm_outcome?(_request, _outcome), do: false
+
+  defp alarm_receipt_status(:complete), do: "scheduled"
+  defp alarm_receipt_status(:clock_handoff), do: "clock_handoff"
+
+  def phone_auto_run?(request, session_id) when is_binary(session_id),
+    do: get_in(request, ["surface_ref", "android_login_id"]) == session_id
+
+  def phone_auto_run?(_request, _session_id), do: false
+
+  def mobile_action_claimable?(request, session_id) do
+    visible_for_status?(request, "pending") and phone_login_matches?(request, session_id) and
+      request["mobile_claim_session_id"] in [nil, session_id]
+  end
+
+  @doc "Only the successful first reservation grants one Android login permission to execute the action."
+  def claim_mobile_action(
+        %{"request_type" => "mobile_action", "surface_ref" => %{"user_id" => user_id}} = request,
+        user_id,
+        session_id
+      )
+      when is_binary(user_id) and is_binary(session_id) do
+    key = Keys.ctl_capability_request(request["group_id"], request["request_id"])
+
+    result =
+      update_record_checked(key, fn current ->
+        cond do
+          current["mobile_claim_session_id"] == session_id and
+              phone_login_matches?(current, session_id) ->
+            {:error, {:already_claimed, current}}
+
+          mobile_action_claimable?(current, session_id) ->
+            {:ok,
+             current
+             |> Map.put("mobile_claim_session_id", session_id)
+             |> Map.put("updated_at", now())}
+
+          true ->
+            mobile_action_conflict()
+        end
+      end)
+
+    case result do
+      {:ok, claimed} ->
+        notify(claimed)
+        {:ok, claimed, true}
+
+      {:error, {:already_claimed, current}} ->
+        {:ok, current, false}
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  def claim_mobile_action(_request, _user_id, _session_id), do: {:error, :not_found}
+
+  def answer_mobile_action(
+        %{"request_type" => "mobile_action", "surface_ref" => %{"user_id" => user_id}} = request,
+        user_id,
+        session_id,
+        action
+      )
+      when is_binary(user_id) and is_binary(session_id) do
+    with true <- phone_login_matches?(request, session_id),
+         {:ok, receipt} <- mobile_action_receipt(request, action),
+         {:ok, updated} <-
+           transition(request, &settle_mobile_action(&1, session_id, action, receipt)),
+         true <- mobile_claim_owner?(updated, session_id, action),
+         true <- updated["status"] == "completed" and updated["response_payload"] == receipt do
+      deliver_logged(updated)
+      {:ok, updated}
+    else
+      false -> mobile_action_conflict()
+      {:error, _reason} = error -> error
+    end
+  end
+
+  def answer_mobile_action(_request, _user_id, _session_id, _action), do: {:error, :not_found}
+
+  defp mobile_action_receipt(request, :decline),
+    do: mobile_action_receipt(request, {:complete, "declined", nil})
+
+  defp mobile_action_receipt(request, {:complete, outcome, id}),
+    do: MobileActions.receipt(get_in(request, ["request_payload", "mobile_action"]), outcome, id)
+
+  defp mobile_action_receipt(_request, _action), do: {:error, :not_found}
+
+  defp settle_mobile_action(request, session_id, action, receipt) do
+    if mobile_claim_owner?(request, session_id, action),
+      do: terminal_record(request, "completed", receipt, completed_result(receipt)),
+      else: request
+  end
+
+  defp mobile_claim_owner?(request, _session_id, :decline),
+    do: is_nil(request["mobile_claim_session_id"])
+
+  defp mobile_claim_owner?(request, session_id, {:complete, _, _}),
+    do: request["mobile_claim_session_id"] == session_id
+
+  defp phone_login_matches?(request, session_id),
+    do: get_in(request, ["surface_ref", "android_login_id"]) in [nil, session_id]
+
+  # A claim permits an effect outside the server. Once granted, cancellation
+  # cannot assert that the phone did nothing or overwrite a later receipt.
+  defp phone_execution_committed?(%{
+         "request_type" => "mobile_action",
+         "mobile_claim_session_id" => id
+       }),
+       do: is_binary(id)
+
+  defp phone_execution_committed?(
+         %{"request_type" => "mobile_alarm", "alarm_claim_session_id" => id} = request
+       ),
+       do: phone_auto_run?(request, id)
+
+  defp phone_execution_committed?(_request), do: false
+
+  defp mobile_action_conflict,
+    do: {:error, {:conflict, "This phone action is no longer available on this login."}}
 
   def decide_host_access(group_id, request_id, attrs, tenant_id) do
     decide_permission(group_id, request_id, attrs, tenant_id, "host_access")
@@ -814,6 +1036,10 @@ defmodule SalixAgent.CapabilityRequests do
 
   defp tool_name_for_request(%{"request_type" => "location"}), do: "location.request"
 
+  defp tool_name_for_request(%{"request_type" => "mobile_alarm"}), do: "alarm.request"
+
+  defp tool_name_for_request(%{"request_type" => "mobile_action"}), do: "phone.request_action"
+
   defp tool_name_for_request(%{"request_type" => "oauth_authorization"}),
     do: "oauth.request_authorization"
 
@@ -829,22 +1055,38 @@ defmodule SalixAgent.CapabilityRequests do
   end
 
   defp cancel(request, reason) do
-    transition(request, fn current ->
-      result =
-        failed_result(
-          "capability_request_cancelled",
-          reason || "Request was cancelled",
-          %{"status" => "cancelled"},
-          "The request was cancelled."
-        )
+    result =
+      transition(request, fn current ->
+        if phone_execution_committed?(current),
+          do: current,
+          else: cancelled_record(current, reason)
+      end)
 
-      terminal_record(
-        current,
-        "cancelled",
-        %{"status" => "cancelled", "reason" => reason},
-        result
+    case result do
+      {:ok, updated} ->
+        if phone_execution_committed?(updated) or
+             (updated["request_type"] == "mobile_action" and updated["status"] != "cancelled") do
+          {:error,
+           {:conflict, "The phone action already started or finished. Check its receipt."}}
+        else
+          {:ok, updated}
+        end
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  defp cancelled_record(request, reason) do
+    result =
+      failed_result(
+        "capability_request_cancelled",
+        reason || "Request was cancelled",
+        %{"status" => "cancelled"},
+        "The request was cancelled."
       )
-    end)
+
+    terminal_record(request, "cancelled", %{"status" => "cancelled", "reason" => reason}, result)
   end
 
   # Persist the winning result before delivery; repeated delivery replays it.
@@ -959,15 +1201,30 @@ defmodule SalixAgent.CapabilityRequests do
   end
 
   defp expired_record(request) do
-    result =
-      failed_result(
-        "capability_request_expired",
-        "External capability request expired",
-        %{"status" => "expired"},
-        "The request expired before it was completed."
-      )
+    {response, result} =
+      if phone_execution_committed?(request) do
+        response = %{"status" => "unknown"}
 
-    terminal_record(request, "expired", %{"status" => "expired"}, result)
+        {response,
+         failed_result(
+           "phone_receipt_unknown",
+           "The phone did not report the result before the deadline",
+           response,
+           "The phone action result is unconfirmed. Check the target before retrying."
+         )}
+      else
+        response = %{"status" => "expired"}
+
+        {response,
+         failed_result(
+           "capability_request_expired",
+           "External capability request expired",
+           response,
+           "The request expired before it was completed."
+         )}
+      end
+
+    terminal_record(request, "expired", response, result)
   end
 
   defp find_request_for_tool_call(group_id, tenant_id, agent_id, session_id, tool_call_id) do

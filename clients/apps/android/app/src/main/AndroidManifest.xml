@@ -7,17 +7,28 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Communication mode, audio focus and call output selection. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Reply notifications; requested after the user first leaves a reply waiting. -->
+    <!-- Reply notifications and device-local alarms. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Keeps receiving a pending reply for a bounded time after the user leaves the app. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Finding and setting up a Tilde device from Settings › Devices; asked when adding one. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+    </queries>
     <application android:name=".TildeApplication" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name"
         android:supportsRtl="true" android:theme="@style/Theme.Chat"
@@ -33,6 +44,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service android:name=".quickchat.QuickChatTileService" android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:icon="@drawable/ic_tilde_mark" android:label="@string/quick_chat_tile">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <!-- Hands the camera app a private file to write the composer's photo into. -->
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.composer.files"
@@ -58,8 +76,20 @@
             android:windowSoftInputMode="adjustNothing" android:theme="@style/Theme.Tilde.Settings" />
         <service android:name=".notify.ReplyReceiverService" android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <receiver android:name=".alarm.LocalAlarmReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".voice.CallService" android:exported="false"
             android:stopWithTask="false" android:foregroundServiceType="microphone" />
+        <service android:name=".pet.PetService" android:exported="false"
+            android:stopWithTask="false" android:foregroundServiceType="specialUse|microphone">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled draggable Tilde pet displayed over other apps" />
+        </service>
         <!-- Lays out formulas in a process with no permissions, files or network of its own. -->
         <service android:name=".chat.math.MathLayoutService" android:exported="false"
             android:isolatedProcess="true" android:process=":math" />

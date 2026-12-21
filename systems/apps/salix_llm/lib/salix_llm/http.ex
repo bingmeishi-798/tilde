@@ -231,6 +231,7 @@ defmodule SalixLlm.Http do
 
             :stop ->
               Kernel.call(:transport_error, {protocol, Error.preview(reason)})
+              |> Error.mark_transport_reason(reason)
           end
       end
     after

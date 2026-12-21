@@ -21,7 +21,13 @@ import local.tilde.android.chat.render.PreparedChatMessage
 import local.tilde.android.conversation.AgentRequest
 import local.tilde.android.conversation.AgentRequestOutcome
 import local.tilde.android.conversation.AgentRequestStatus
+import local.tilde.android.conversation.MobileOperation
 import local.tilde.android.settings.filledButton
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.max
 
 /** The account names the cards show for the providers an Agent connects; others show their id, capitalized. */
@@ -42,7 +48,9 @@ internal fun decodeAgentRequest(payload: String?): AgentRequest? =
     runCatching { AgentRequest.parse(JSONObject(payload ?: return null)) }.getOrNull()
 
 /** How a request's card stands at [now]: open while it waits and its deadline has not passed, else a receipt. */
-internal enum class AgentRequestShown { OPEN, CONNECTED, DECLINED, EXPIRED, CANCELLED, FAILED }
+internal enum class AgentRequestShown {
+    OPEN, CONNECTED, SCHEDULED, CLOCK_HANDOFF, CREATED, OPENED, UNAVAILABLE, UNKNOWN, DECLINED, EXPIRED, CANCELLED, FAILED,
+}
 
 internal fun agentRequestShown(request: AgentRequest, now: Long): AgentRequestShown = when (request.status) {
     // A deadline that passed ends the request, though the server settles it only when it is next read.
@@ -50,7 +58,13 @@ internal fun agentRequestShown(request: AgentRequest, now: Long): AgentRequestSh
         if (request.expiresAt != null && now >= request.expiresAt) AgentRequestShown.EXPIRED else AgentRequestShown.OPEN
     AgentRequestStatus.COMPLETED -> when (request.outcome) {
         AgentRequestOutcome.CONNECTED -> AgentRequestShown.CONNECTED
+        AgentRequestOutcome.SCHEDULED -> AgentRequestShown.SCHEDULED
+        AgentRequestOutcome.CLOCK_HANDOFF -> AgentRequestShown.CLOCK_HANDOFF
         AgentRequestOutcome.DECLINED -> AgentRequestShown.DECLINED
+        AgentRequestOutcome.CREATED -> AgentRequestShown.CREATED
+        AgentRequestOutcome.OPENED -> AgentRequestShown.OPENED
+        AgentRequestOutcome.UNAVAILABLE -> AgentRequestShown.UNAVAILABLE
+        AgentRequestOutcome.UNKNOWN -> AgentRequestShown.UNKNOWN
         null -> AgentRequestShown.FAILED
     }
     AgentRequestStatus.EXPIRED -> AgentRequestShown.EXPIRED
@@ -68,6 +82,17 @@ internal interface AgentRequestCardHost {
 
     /** Declines request [requestId]; [done] says on the main thread whether the core took it. */
     fun decline(requestId: String, done: (Boolean) -> Unit)
+
+    /** Whether the Clock app can represent this time. */
+    fun canOpenClock(alarm: AgentRequest.Alarm, now: Long): Boolean
+
+    /** Reserves the alarm, acts on this phone, and reports the device's result. */
+    fun setAlarm(requestId: String, openClock: Boolean, done: (Int?) -> Unit)
+
+    fun canRunMobileActions(): Boolean
+    fun runMobileAction(requestId: String)
+    val activePhoneRequest: String? get() = null
+    fun phoneNote(requestId: String): Int? = null
 }
 
 /** The card's words, read once. */
@@ -80,18 +105,75 @@ internal class AgentRequestStrings(private val context: Context) {
     val expired: String = context.getString(R.string.chat_request_expired)
     val cancelled: String = context.getString(R.string.chat_request_cancelled)
     val failed: String = context.getString(R.string.chat_request_failed)
+    val setAlarm: String = context.getString(R.string.chat_request_alarm_set)
+    val openClock: String = context.getString(R.string.chat_request_alarm_open_clock)
+    val retryReceipt: String = context.getString(R.string.chat_request_alarm_retry_receipt)
+    val alarmOtherDevice: String = context.getString(R.string.chat_request_alarm_other_device)
+    val createOnPhone: String = context.getString(R.string.chat_request_mobile_create)
+    val openOnPhone: String = context.getString(R.string.chat_request_mobile_open)
+    val mobileOtherDevice: String = context.getString(R.string.chat_request_mobile_other_device)
+    private val locale = context.resources.configuration.locales[0]
+    private val date = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+        .withLocale(locale).withZone(ZoneId.systemDefault())
+    private val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
 
-    fun title(request: AgentRequest): String = context.getString(R.string.chat_request_connect_title, providerName(request.provider))
+    fun title(request: AgentRequest): String = when (val action = request.action) {
+        is AgentRequest.AuthorizeAccount -> context.getString(R.string.chat_request_connect_title, providerName(action.provider))
+        is AgentRequest.Alarm -> context.getString(R.string.chat_request_alarm_title)
+        is AgentRequest.MobileAction -> context.getString(when (val operation = action.operation) {
+            is MobileOperation.CalendarEvent -> R.string.chat_request_mobile_calendar
+            is MobileOperation.GoogleTask -> R.string.chat_request_mobile_google_task
+            is MobileOperation.OpenService -> when (operation.destination) {
+                MobileOperation.Destination.TAOBAO_ORDERS -> R.string.chat_request_mobile_taobao_orders
+                MobileOperation.Destination.TAOBAO_SEARCH -> R.string.chat_request_mobile_taobao_search
+                MobileOperation.Destination.RAILWAY_TICKETS -> R.string.chat_request_mobile_railway
+            }
+        })
+    }
+
+    fun detail(request: AgentRequest): String = when (val action = request.action) {
+        is AgentRequest.AuthorizeAccount -> action.reason
+        is AgentRequest.Alarm -> listOf(date.format(Instant.ofEpochMilli(action.triggerAt)), action.label)
+            .filter(String::isNotBlank).joinToString(" · ")
+        is AgentRequest.MobileAction -> when (val operation = action.operation) {
+            is MobileOperation.CalendarEvent -> {
+                val start = date.format(Instant.ofEpochMilli(operation.startAt))
+                val end = date.format(Instant.ofEpochMilli(operation.endAt))
+                "${operation.title}\n$start – $end"
+            }
+            is MobileOperation.GoogleTask -> listOfNotNull(operation.title, operation.due?.let { day.format(LocalDate.parse(it)) })
+                .joinToString(" · ")
+            is MobileOperation.OpenService -> operation.query.orEmpty()
+        }
+    }
 
     /** The receipt's line: how the request ended, and a note after it. */
-    fun outcome(request: AgentRequest, shown: AgentRequestShown): String = when (shown) {
-        AgentRequestShown.CONNECTED -> context.getString(R.string.chat_request_connected, providerName(request.provider)) +
-            (request.account?.let { " · $it" } ?: "")
-        AgentRequestShown.DECLINED -> context.getString(R.string.chat_request_declined, providerName(request.provider))
-        AgentRequestShown.EXPIRED -> expired
-        AgentRequestShown.CANCELLED -> cancelled
-        AgentRequestShown.FAILED, AgentRequestShown.OPEN -> failed
+    fun outcome(request: AgentRequest, shown: AgentRequestShown): String {
+        val oauth = request.action as? AgentRequest.AuthorizeAccount
+        return when (shown) {
+            AgentRequestShown.CONNECTED -> if (oauth == null) failed else
+                context.getString(R.string.chat_request_connected, providerName(oauth.provider)) + (oauth.account?.let { " · $it" } ?: "")
+            AgentRequestShown.SCHEDULED -> context.getString(R.string.chat_request_alarm_scheduled, detail(request))
+            AgentRequestShown.CLOCK_HANDOFF -> context.getString(R.string.chat_request_alarm_clock_sent, detail(request))
+            AgentRequestShown.CREATED -> context.getString(R.string.chat_request_mobile_created, detail(request))
+            AgentRequestShown.OPENED -> context.getString(R.string.chat_request_mobile_opened)
+            AgentRequestShown.UNAVAILABLE -> context.getString(R.string.chat_request_mobile_unavailable)
+            AgentRequestShown.UNKNOWN -> context.getString(R.string.chat_request_mobile_unknown)
+            AgentRequestShown.DECLINED -> when (request.action) {
+                is AgentRequest.Alarm -> context.getString(R.string.chat_request_alarm_declined)
+                is AgentRequest.MobileAction -> context.getString(R.string.chat_request_mobile_declined)
+                is AgentRequest.AuthorizeAccount -> context.getString(R.string.chat_request_declined, providerName(request.action.provider))
+            }
+            AgentRequestShown.EXPIRED -> expired
+            AgentRequestShown.CANCELLED -> cancelled
+            AgentRequestShown.FAILED, AgentRequestShown.OPEN -> failed
+        }
     }
+}
+
+private fun AgentRequestShown.succeeded() = when (this) {
+    AgentRequestShown.CONNECTED, AgentRequestShown.SCHEDULED, AgentRequestShown.CREATED, AgentRequestShown.OPENED -> true
+    else -> false
 }
 
 /**
@@ -119,7 +201,8 @@ internal class AgentRequestCardLayout(
         val mark = dp(MARK_DP)
         val column = width - headPad * 2 - mark - indicatorGap
         var text = prompt.height(strings.title(request), column)
-        if (request.reason.isNotBlank()) text += headGap + description.height(request.reason, column)
+        val detail = strings.detail(request)
+        if (detail.isNotBlank()) text += headGap + description.height(detail, column)
         headPad + max(mark, text) + footTop + buttonH + footInset + dp(SHADOW_ROOM_DP)
     }
 
@@ -132,7 +215,7 @@ internal class AgentRequestCardLayout(
     }
 
     private fun receiptStyle(shown: AgentRequestShown) =
-        if (shown == AgentRequestShown.CONNECTED) style.receiptAnswer else style.receiptMuted
+        if (shown.succeeded()) style.receiptAnswer else style.receiptMuted
 }
 
 /** The account's mark tile, and the mark in it. */
@@ -249,8 +332,12 @@ internal class AgentRequestCardView(
 
     private var item: PreparedChatMessage? = null
     private var request: AgentRequest? = null
+    private var binding = 0L
     private var declining = false
     private var declineFailed = false
+    private var settingAlarm = false
+    private var openClock = false
+    private var alarmNote: Int? = null
     // Not View.postDelayed, which holds its callbacks until the view is attached.
     private val clock = Handler(Looper.getMainLooper())
     private val tick = Runnable { render() }
@@ -262,22 +349,45 @@ internal class AgentRequestCardView(
         receipt.visibility = GONE
         authorize.setOnClickListener {
             val current = request ?: return@setOnClickListener
-            val url = current.authorizationUrl ?: return@setOnClickListener
             val host = hostOf() ?: return@setOnClickListener
-            host.opened += current.id
-            host.authorize(url)
+            if (agentRequestShown(current, now()) != AgentRequestShown.OPEN) return@setOnClickListener
+            when (val action = current.action) {
+                is AgentRequest.AuthorizeAccount -> {
+                    val url = action.authorizationUrl ?: return@setOnClickListener
+                    host.opened += current.id
+                    host.authorize(url)
+                }
+                is AgentRequest.Alarm -> {
+                    if (!authorize.isEnabled) return@setOnClickListener
+                    settingAlarm = true
+                    val origin = binding
+                    host.setAlarm(current.id, openClock) { note ->
+                        if (binding == origin) {
+                            settingAlarm = false
+                            alarmNote = note
+                            render()
+                        }
+                    }
+                }
+                is AgentRequest.MobileAction -> {
+                    if (!authorize.isEnabled) return@setOnClickListener
+                    host.runMobileAction(current.id)
+                }
+            }
             render()
         }
         decline.setOnClickListener {
             val current = request ?: return@setOnClickListener
             val host = hostOf() ?: return@setOnClickListener
-            if (declining) return@setOnClickListener
+            if (!decline.isEnabled || agentRequestShown(current, now()) != AgentRequestShown.OPEN) return@setOnClickListener
             declining = true
             declineFailed = false
+            val origin = binding
             host.decline(current.id) { taken ->
+                if (binding != origin) return@decline
                 declining = false
-                if (!taken) declineFailed = true
-                if (request?.id == current.id) render()
+                declineFailed = !taken
+                render()
             }
             render()
         }
@@ -292,8 +402,11 @@ internal class AgentRequestCardView(
     /** Shows [next]: the open card while it waits, its receipt once it ended. */
     fun show(next: AgentRequest?) {
         if (next?.id != request?.id) {
+            binding++
             declining = false
             declineFailed = false
+            settingAlarm = false
+            alarmNote = null
         }
         request = next
         render()
@@ -316,11 +429,31 @@ internal class AgentRequestCardView(
         val host = hostOf()
         val opened = host != null && current.id in host.opened
         title.text = strings.title(current)
-        markGlyph.setImageDrawable(local.tilde.android.routines.ProviderMarks.drawable(context, current.provider))
-        reason.text = current.reason
-        reason.isVisible = current.reason.isNotBlank()
+        val oauth = current.action as? AgentRequest.AuthorizeAccount
+        val alarm = current.action as? AgentRequest.Alarm
+        val mobile = current.action as? AgentRequest.MobileAction
+        val phoneBusy = host?.activePhoneRequest != null
+        val phoneNote = host?.phoneNote(current.id)
+        val canRunMobile = mobile != null && host?.canRunMobileActions() == true && (mobile.canRun || mobile.claimedHere)
+        openClock = alarm?.canSet == true && host?.canOpenClock(alarm, at) == true
+        if (oauth == null) {
+            markGlyph.setImageResource(if (mobile?.operation is MobileOperation.OpenService) R.drawable.ic_action_link else R.drawable.ic_history)
+            markGlyph.setColorFilter(style.textSecondary)
+        } else {
+            markGlyph.clearColorFilter()
+            markGlyph.setImageDrawable(local.tilde.android.routines.ProviderMarks.drawable(context, oauth.provider))
+        }
+        val detail = strings.detail(current)
+        reason.text = detail
+        reason.isVisible = detail.isNotBlank()
         val status = when {
             declineFailed -> strings.declineFailed
+            host?.activePhoneRequest == current.id -> context.getString(R.string.chat_request_mobile_working)
+            alarmNote != null -> context.getString(alarmNote!!)
+            phoneNote != null -> context.getString(phoneNote)
+            mobile?.claimedHere == true -> context.getString(R.string.chat_request_mobile_sync_pending)
+            mobile != null && !canRunMobile -> strings.mobileOtherDevice
+            alarm != null && !alarm.canSet -> strings.alarmOtherDevice
             opened -> strings.waiting
             else -> null
         }
@@ -328,10 +461,25 @@ internal class AgentRequestCardView(
         note.isVisible = status != null
         // The deadline closes the card into its receipt.
         current.expiresAt?.let { clock.postDelayed(tick, it - at) }
-        authorize.text = if (opened) strings.reopen else strings.authorize
-        authorize.isEnabled = host != null && current.authorizationUrl != null
+        authorize.text = when {
+            alarmNote == R.string.chat_request_alarm_sync_pending || phoneNote == R.string.chat_request_alarm_sync_pending ||
+                mobile?.claimedHere == true || phoneNote == R.string.chat_request_mobile_sync_pending -> strings.retryReceipt
+            mobile?.operation is MobileOperation.OpenService -> strings.openOnPhone
+            mobile != null -> strings.createOnPhone
+            openClock -> strings.openClock
+            alarm != null -> strings.setAlarm
+            opened -> strings.reopen
+            else -> strings.authorize
+        }
+        authorize.isEnabled = host != null && !declining && when {
+            mobile != null -> canRunMobile && !phoneBusy
+            alarm != null -> alarm.canSet && !settingAlarm && !phoneBusy &&
+                alarmNote != R.string.chat_request_alarm_check_clock && phoneNote != R.string.chat_request_alarm_check_clock
+            else -> oauth?.authorizationUrl != null
+        }
         authorize.alpha = if (authorize.isEnabled) 1f else DISABLED_ALPHA
-        decline.isEnabled = host != null && !declining
+        decline.isEnabled = host != null && !declining && !settingAlarm && host.activePhoneRequest != current.id &&
+            alarm?.claimedHere != true && mobile?.claimedHere != true
         decline.alpha = if (decline.isEnabled) 1f else DISABLED_ALPHA
         receipt.visibility = GONE
         if (form.visibility != VISIBLE) {
@@ -345,7 +493,7 @@ internal class AgentRequestCardView(
         form.visibility = GONE
         receipt.visibility = VISIBLE
         receiptTitle.text = strings.title(current)
-        val connected = shown == AgentRequestShown.CONNECTED
+        val connected = shown.succeeded()
         (if (connected) style.receiptAnswer else style.receiptMuted).applyTo(receiptOutcome)
         receiptOutcome.setTextColor(if (connected) style.textPrimary else style.textSecondary)
         receiptOutcome.text = strings.outcome(current, shown)
@@ -357,9 +505,10 @@ internal class AgentRequestCardView(
             setColor(if (connected) style.brand else style.bgTertiary)
         }
         receiptGlyph.setImageResource(when (shown) {
-            AgentRequestShown.CONNECTED -> R.drawable.ic_composer_check
+            AgentRequestShown.CONNECTED, AgentRequestShown.SCHEDULED, AgentRequestShown.CREATED, AgentRequestShown.OPENED ->
+                R.drawable.ic_composer_check
             AgentRequestShown.DECLINED -> R.drawable.ic_action_cross_small
-            AgentRequestShown.EXPIRED -> R.drawable.ic_history
+            AgentRequestShown.EXPIRED, AgentRequestShown.CLOCK_HANDOFF -> R.drawable.ic_history
             else -> R.drawable.ic_arrow_rotate_cw
         })
         receiptGlyph.setColorFilter(if (connected) style.onBrand else style.textTertiary)
@@ -375,8 +524,12 @@ internal class AgentRequestCardView(
     internal val noteShown: CharSequence? get() = note.text.takeIf { form.isVisible && note.isVisible }
 
     fun release() {
+        binding++
+        request = null
         clock.removeCallbacks(tick)
     }
+
+    fun refreshPhoneActions() = render()
 
     override fun onDetachedFromWindow() {
         clock.removeCallbacks(tick)

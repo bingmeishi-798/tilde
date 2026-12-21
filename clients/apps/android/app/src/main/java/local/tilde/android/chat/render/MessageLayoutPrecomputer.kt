@@ -702,7 +702,10 @@ class MessageLayoutPrecomputer(
             when (content) {
                 is MessageContent.Paragraph -> {
                     val laid = splitText(
-                        text = MarkdownSpans.spannable(content.text, inlineColors, inlineMath(bodyPaint, maxTextWidth)),
+                        text = MarkdownSpans.spannable(
+                            content.text, inlineColors, inlineMath(bodyPaint, maxTextWidth),
+                            linkifyPlainText = message.markdown == null,
+                        ),
                         paint = bodyPaint,
                         width = maxTextWidth,
                         extra = bodyExtra,

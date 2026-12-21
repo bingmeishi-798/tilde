@@ -26,6 +26,9 @@ import {
 import { defaultLocalRoots } from "./synchronicity/default-root";
 import { LocalDevelopmentProvider, localDevelopmentStore } from "./local-development";
 import { LocalVoiceProvider } from "./local-voice";
+import { DesktopPetWindowService } from "./desktop-pet";
+import { PetVoiceService } from "./pet-voice";
+import type { BrowserWindow } from "electron";
 import { resolveLocalDriveTarget } from "./synchronicity/local-path";
 import { FileMacAppsSwitches, MacAppsService } from "./mac-apps";
 import { MacAppsEngine } from "./mac-apps/engine";
@@ -54,6 +57,11 @@ import {
   audioCaptureStateChangedEvent,
   meetingPresenceStateChangedEvent,
   localVoicePartialEvent,
+  desktopPetChangedEvent,
+  desktopPetPoseSequenceEvent,
+  petVoiceWakeEvent,
+  petVoiceAsrEvent,
+  petVoiceTtsEvent,
   computeNodeStateChangedEvent,
   localDevelopmentHistoryChangedEvent,
   unavailableBrowserSidebarState,
@@ -115,6 +123,7 @@ import {
   type WindowsProvider,
   type ComputeNodeProvider,
   type ConnectorRuntimeProvider,
+  type PetVoiceProvider,
 } from "./native";
 import { AppPreferencesService, type AppPreferencesPlatform } from "../app-preferences";
 import type { OnboardingWindowProvider } from "../onboarding-window";
@@ -225,6 +234,19 @@ export interface ElectronMainRuntimeDeps {
   layoutMeetingRecorderWindow?: (input: MeetingRecorderWindowLayout) => void;
   dragMeetingRecorderWindow?: (input: MeetingRecorderWindowDrag) => void;
   setMeetingRecorderInteractive?: (interactive: boolean) => void;
+  /** The desktop pet window's renderer, its encrypted data folder and its offline wake model. */
+  desktopPet?: {
+    dataDirectory: string;
+    defaultImagePath: string;
+    modelDirectory: string;
+    reactionModelDirectory: string;
+    preloadPath: string;
+    secure(window: BrowserWindow): void;
+    shortcutHostPath?: string | undefined;
+    url: string;
+  };
+  /** The folder holding the offline wake word model's files. */
+  petVoiceModelDirectory?: string | undefined;
   /**
    * Loads the native audio SDK that meeting detection watches the machine's
    * apps through. Defaults to the real SDK.
@@ -440,6 +462,8 @@ export interface ElectronMainContext {
   audioCapture: AudioCaptureRuntime;
   meetingPresence: MeetingPresenceService;
   meetingRecorder: MeetingRecorderMain;
+  desktopPet: DesktopPetWindowService | undefined;
+  petVoice: PetVoiceProvider | undefined;
   voiceCall: VoiceCallSocket | undefined;
   browserSidebar: BrowserSidebarProvider;
   chat: MainChat;
@@ -596,6 +620,8 @@ export async function createElectronMainContext(
     registry: webContentsRegistry,
   });
   let meetingRecorder: MeetingRecorderMain | undefined;
+  let desktopPet: DesktopPetWindowService | undefined;
+  let petVoice: PetVoiceService | undefined;
   let airdrop: AirDropService | undefined;
   let airDropShown: boolean | undefined;
   let airDropSavedName: string | null | undefined;
@@ -660,6 +686,12 @@ export async function createElectronMainContext(
       followStatusTrayTasks();
       publishStatusTray();
       meetingRecorder?.preferencesChanged();
+      void desktopPet?.applyPreferences();
+      const wakeEnabled =
+        preferences.clientSettings?.desktopPetEnabled === true &&
+        preferences.clientSettings?.desktopPetWakeEnabled === true;
+      if (petVoice && petVoice.status().wakeEnabled !== wakeEnabled)
+        void petVoice.setWakeEnabled({ enabled: wakeEnabled });
       // Hiding Tilde from AirDrop stops the receiver, so nearby devices stop
       // seeing it, and a new name restarts it; a transfer already in flight
       // ends as failed.
@@ -1170,6 +1202,38 @@ export async function createElectronMainContext(
       return transcript.transcript;
     },
   });
+  if (deps.desktopPet) {
+    petVoice = new PetVoiceService({
+      credentialsPath: join(
+        deps.desktopPet.dataDirectory,
+        "pet-voice",
+        "credentials.bin"
+      ),
+      events: {
+        asr: (event) => nativeEventBus.emit(petVoiceAsrEvent, event),
+        tts: (event) => nativeEventBus.emit(petVoiceTtsEvent, event),
+        wake: (keyword) => nativeEventBus.emit(petVoiceWakeEvent, { keyword }),
+      },
+      logger: deps.logger
+        ? {
+            warn: (message) => deps.logger?.warn(message, { source: "pet-voice" }),
+          }
+        : { warn: () => undefined },
+      microphone,
+      modelDirectory: deps.petVoiceModelDirectory ?? deps.desktopPet.modelDirectory,
+      wakeWord: appPreferencesService.state().clientSettings?.desktopPetWakeWord,
+      saveWakeWord: (word) =>
+        appPreferencesService.update({
+          clientSettings: { desktopPetWakeWord: word },
+        }),
+    });
+    await petVoice.initialize();
+    if (
+      appPreferencesService.state().clientSettings?.desktopPetEnabled === true &&
+      appPreferencesService.state().clientSettings?.desktopPetWakeEnabled === true
+    )
+      await petVoice.setWakeEnabled({ enabled: true });
+  }
   const audioCapture = new AudioCaptureService({
     clock,
     loadNative: loadNativeAudio,
@@ -1335,6 +1399,36 @@ export async function createElectronMainContext(
       nativeEventBus.emit(surfacesChangedEvent, state);
     },
   });
+  if (deps.desktopPet) {
+    desktopPet = new DesktopPetWindowService({
+      dataDirectory: deps.desktopPet.dataDirectory,
+      defaultImagePath: deps.desktopPet.defaultImagePath,
+      emitChanged: (state) => nativeEventBus.emit(desktopPetChangedEvent, state),
+      emitPoseSequence: (poses) =>
+        nativeEventBus.emit(desktopPetPoseSequenceEvent, poses),
+      onClosed: () => {
+        void petVoice?.endListening();
+      },
+      logger: deps.logger
+        ? {
+            error: (message) => deps.logger?.error(message, { source: "desktop-pet" }),
+            warn: (message) => deps.logger?.warn(message, { source: "desktop-pet" }),
+          }
+        : {
+            error: () => undefined,
+            warn: () => undefined,
+          },
+      preloadPath: deps.desktopPet.preloadPath,
+      reactionModelDirectory: deps.desktopPet.reactionModelDirectory,
+      preferences: appPreferencesService,
+      registry: webContentsRegistry,
+      secure: deps.desktopPet.secure,
+      shortcutHostPath: deps.desktopPet.shortcutHostPath,
+      surfaces,
+      url: deps.desktopPet.url,
+    });
+    await desktopPet.initialize();
+  }
   const browserSitePermissionsPath = join(
     dirname(deps.appPreferencesFilePath),
     "browser-site-permissions.json"
@@ -1565,6 +1659,8 @@ export async function createElectronMainContext(
     browserSidebar,
     meetingPresence,
     meetingRecorder,
+    desktopPet,
+    petVoice,
     voiceCall,
     chat,
     clipboard,
@@ -1624,6 +1720,8 @@ export async function createElectronMainContext(
       await meetingPresence.close();
       await audioCapture.close();
       await localVoice.stop();
+      await petVoice?.stop();
+      desktopPet?.close();
       stopLocalFileCleanup();
       await localFileStartupCleanup.close();
       // Workspace connector children must not outlive Main; stop them before
@@ -1655,6 +1753,12 @@ export async function createElectronMainContext(
           connectorsRootDir,
           synchronicityDataDir,
           recordingsDir,
+          ...(deps.desktopPet
+            ? [
+                join(deps.desktopPet.dataDirectory, "desktop-pet"),
+                join(deps.desktopPet.dataDirectory, "pet-voice"),
+              ]
+            : []),
           computeNodeFilePath,
           localComputeJournalDirectory,
           airDropDataDir,
@@ -1694,6 +1798,8 @@ export function registerNativeBridgeHandlersFromContext(context: ElectronMainCon
     browserSidebar: context.browserSidebar,
     meetingPresence: context.meetingPresence,
     meetingRecorder: context.meetingRecorder,
+    ...(context.desktopPet ? { desktopPet: context.desktopPet } : {}),
+    ...(context.petVoice ? { petVoice: context.petVoice } : {}),
     ...(context.voiceCall
       ? {
           voiceCall: {
@@ -1869,6 +1975,18 @@ function grantsByRole({ isDevelopment }: { isDevelopment: boolean }) {
       "audio-capture.settings",
       "meeting-presence.read",
       "app-preferences.read",
+    ],
+    // The pet moves its own window, reads its picture, and runs the voice turn;
+    // its chat goes through the core, like every window's.
+    "desktop-pet-window": [
+      "application-menu.control",
+      "app-preferences.read",
+      "appearance.write",
+      "core.open",
+      "desktop-pet.control",
+      "native.info.read",
+      "pet-voice.control",
+      "session.state",
     ],
     "onboarding-window": onboardingWindowNativePermissions,
     ...(isDevelopment ? { "dev-workbench": devWorkbenchNativePermissions } : {}),

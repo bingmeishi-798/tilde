@@ -15,11 +15,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import local.tilde.android.auth.ConversationScope
 import local.tilde.android.core.CoreApi
 import local.tilde.android.core.CoreError
+import local.tilde.android.core.SessionLease
 import local.tilde.android.core.TopicValue
 import local.tilde.android.settings.devices.DeviceSetupOffer
 import local.tilde.android.core.CoreBytes
@@ -45,6 +47,8 @@ class ChatView internal constructor(
     private val main: Boolean = true,
     private val io: CoroutineDispatcher = Background.files,
     private val newRequestId: () -> String = { UUID.randomUUID().toString() },
+    private val surface: String = "android",
+    mobileReceipts: MobileActionReceipts? = null,
 ) {
     private val root = CoroutineScope(SupervisorJob() + io)
     private val lock = Any()
@@ -53,13 +57,16 @@ class ChatView internal constructor(
     private val mutableRequests = MutableStateFlow(AgentRequests())
     /** The Agent's requests in the conversation shown (the core's `agentRequests` topic), for their cards. */
     val requests: StateFlow<AgentRequests> = mutableRequests.asStateFlow()
+    private val mobileActions = if (core != null && mobileReceipts != null) MobileActionRequests(core, mobileReceipts) else null
+    // Kept by the process-owned chat so reopening the activity or reconnecting cannot repeat a consent prompt.
+    private val phoneAttempts = LinkedHashMap<Pair<String, Boolean>, Long>()
 
     /** A UI preparation can outlive the account that produced its snapshot. */
     fun isCurrent(state: ConversationState): Boolean = state.scope?.let(sessions::isCurrent) ?: (state.groupId == null)
 
-    private class Target(val scope: ConversationScope, val conversationId: String) {
+    private class Target(val scope: ConversationScope, val conversationId: String, val surface: String) {
         fun json(): JSONObject = JSONObject().put("workspace", scope.workspaceId).put("group", scope.groupId)
-            .put("conversation", conversationId).put("surface", SURFACE)
+            .put("conversation", conversationId).put("surface", surface)
     }
 
     // Guarded by [lock].
@@ -105,7 +112,7 @@ class ChatView internal constructor(
     private fun retarget() {
         val current = scope
         val conversation = if (main) current?.conversationId else opened
-        target = if (current != null && conversation != null) Target(current, conversation) else null
+        target = if (current != null && conversation != null) Target(current, conversation, surface) else null
         showing?.cancel()
         showing = null
         mutableState.value = target?.let { ConversationState(groupId = it.scope.groupId, conversationId = it.conversationId, scope = it.scope) }
@@ -167,8 +174,8 @@ class ChatView internal constructor(
     private fun current(): Target? = synchronized(lock) { target?.takeIf { sessions.isCurrent(it.scope) } }
 
     /** One of the core's calls for the conversation shown; null when there is none or the core refused. */
-    private suspend fun call(name: String, fill: JSONObject.() -> Unit = {}): Any? {
-        val current = current() ?: return null
+    private suspend fun call(name: String, expected: Target? = null, fill: JSONObject.() -> Unit = {}): Any? {
+        val current = current()?.takeIf { expected == null || it === expected } ?: return null
         return try {
             core?.call("chatView.$name", current.json().apply(fill))
         } catch (e: CancellationException) {
@@ -212,29 +219,37 @@ class ChatView internal constructor(
         clientRequestId: String = newRequestId(),
         /** The locations of the skills the message names, which activates them. */
         skills: List<String> = emptyList(),
+        /** A send from outside the composer must leave its draft and files in place. */
+        consumeDraft: Boolean = true,
+        /** The session that began a background action, fenced at admission by the core. */
+        session: SessionLease? = null,
         /** Rechecked just before the message is handed over, so a draft cannot cross sessions. */
         canSend: () -> Boolean = { true },
     ): String? {
         require(clientRequestId.isNotBlank())
-        if (!canSend()) return null
+        val target = current()?.takeIf { canSend() } ?: return null
         val sent = root.async {
-            call("send") {
+            if (!canSend()) return@async null
+            call("send", target) {
                 put("text", text)
                 put("clientRequestId", clientRequestId)
+                if (!consumeDraft) put("consumeDraft", false)
+                session?.let { put("session", it.toJson()) }
                 replyToMessageId?.let { put("replyToMessageId", it) }
                 if (skills.isNotEmpty()) put("skills", JSONArray(skills.map { JSONObject().put("location", it) }))
             }
         }
-        val shown = root.async { state.first { it.has(clientRequestId) } }
+        val shown = root.async { state.first { it.scope !== target.scope || it.has(clientRequestId) } }
         // The call answers once the server has the message; the message shows as soon as the core took it.
         val admitted = try {
             select {
-                shown.onAwait { true }
+                shown.onAwait { it.scope === target.scope && it.has(clientRequestId) }
                 sent.onAwait { receipt ->
                     // Answered already: the state that has the receipt's revision says whether the core took it.
                     val settled = (receipt as? JSONObject)?.optLong("revision")
-                        ?.let { revision -> state.first { it.revision >= revision || it.scope == null } }
-                    (settled ?: state.value).has(clientRequestId)
+                        ?.let { revision -> state.first { it.revision >= revision || it.scope !== target.scope } }
+                    val snapshot = settled ?: state.value
+                    snapshot.scope === target.scope && snapshot.has(clientRequestId)
                 }
             }
         } finally {
@@ -321,9 +336,12 @@ class ChatView internal constructor(
      */
     suspend fun declineRequest(requestId: String): Boolean {
         val current = current() ?: return false
+        val lease = sessions.productLease(current.scope)
         return try {
             core?.call("agentRequests.decline", JSONObject().put("group", current.scope.groupId)
-                .put("conversation", current.conversationId).put("request", requestId))
+                .put("conversation", current.conversationId).put("request", requestId).apply {
+                    lease?.let { put("session", it.toJson()) }
+                })
             core != null
         } catch (e: CancellationException) {
             throw e
@@ -332,14 +350,105 @@ class ChatView internal constructor(
         }
     }
 
+    /** The foreground chat takes an eligible command once. A claimed action can separately sync its receipt. */
+    internal fun takeAutomaticPhoneRequest(now: Long, canOpenClock: (AgentRequest.Alarm) -> Boolean): AgentRequest? {
+        val origin = current() ?: return null
+        if (!synchronized(lock) { main && foreground && target === origin } || sessions.productLease(origin.scope) == null) return null
+        val shown = requests.value.takeIf { it.scope === origin.scope && it.conversationId == origin.conversationId } ?: return null
+        synchronized(lock) { phoneAttempts.values.removeAll { it <= now } }
+        for (request in shown.requests.asReversed()) {
+            if (!request.isOpen(now)) continue
+            val recovery = (request.action as? AgentRequest.MobileAction)?.claimedHere == true
+            val attempt = request.id to recovery
+            val available = synchronized(lock) { attempt !in phoneAttempts && phoneAttempts.size < MAX_PHONE_ATTEMPTS }
+            if (!available) continue
+            val eligible = when (val action = request.action) {
+                is AgentRequest.MobileAction -> recovery || (action.canRun && action.autoRun)
+                is AgentRequest.Alarm -> action.autoRun && action.canSet && canOpenClock(action)
+                is AgentRequest.AuthorizeAccount -> false
+            }
+            if (eligible && synchronized(lock) {
+                    main && foreground && target === origin && phoneAttempts.size < MAX_PHONE_ATTEMPTS &&
+                        phoneAttempts.putIfAbsent(attempt, request.expiresAt ?: (now + PHONE_ATTEMPT_TTL_MILLIS)) == null
+                }) return request
+        }
+        return null
+    }
+
+    internal suspend fun runPhoneAction(requestId: String, prepare: suspend (MobileOperation) -> MobileActionPreparation): MobileActionDispatch {
+        val origin = current() ?: return MobileActionDispatch.UNAVAILABLE
+        val lease = sessions.productLease(origin.scope) ?: return MobileActionDispatch.UNAVAILABLE
+        val shown = requests.value.takeIf { it.scope === origin.scope && it.conversationId == origin.conversationId }
+        val request = shown?.requests?.firstOrNull { it.id == requestId } ?: return MobileActionDispatch.UNAVAILABLE
+        val actionTarget = MobileActionTarget(lease, origin.scope.groupId, origin.conversationId)
+        return mobileActions?.run(actionTarget, request, { current() === origin && sessions.productLease(origin.scope) == lease }, prepare)
+            ?: MobileActionDispatch.UNAVAILABLE
+    }
+
+    /** The server reserves one sign-in before Android acts, then records what the device did. */
+    internal suspend fun setPhoneAlarm(
+        requestId: String,
+        automatic: Boolean = false,
+        configure: suspend (AgentRequest.Alarm, isCurrent: () -> Boolean) -> PhoneAlarmResult,
+    ): PhoneAlarmResult {
+        val origin = current() ?: return PhoneAlarmResult.UNAVAILABLE
+        val engine = core ?: return PhoneAlarmResult.UNAVAILABLE
+        val lease = sessions.productLease(origin.scope)
+        if (automatic && lease == null) return PhoneAlarmResult.UNAVAILABLE
+        fun isCurrent() = current() === origin && (lease == null || sessions.productLease(origin.scope) == lease)
+        val params = JSONObject().put("group", origin.scope.groupId)
+            .put("conversation", origin.conversationId).put("request", requestId).apply {
+                lease?.let { put("session", it.toJson()) }
+            }
+        val claimed = try {
+            AgentRequest.parse(engine.call("agentRequests.claimAlarm", params) as? JSONObject)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: CoreError) {
+            null
+        } ?: return PhoneAlarmResult.UNAVAILABLE
+        val alarm = claimed.action as? AgentRequest.Alarm ?: return PhoneAlarmResult.UNAVAILABLE
+        if (!isCurrent() || claimed.id != requestId || !alarm.claimedHere || (automatic && !alarm.autoRun))
+            return PhoneAlarmResult.UNAVAILABLE
+        if (claimed.status == AgentRequestStatus.COMPLETED) {
+            return when (claimed.outcome) {
+                AgentRequestOutcome.SCHEDULED -> PhoneAlarmResult.SCHEDULED
+                AgentRequestOutcome.CLOCK_HANDOFF -> PhoneAlarmResult.CLOCK_HANDOFF
+                else -> PhoneAlarmResult.UNAVAILABLE
+            }
+        }
+        if (claimed.status != AgentRequestStatus.PENDING) return PhoneAlarmResult.UNAVAILABLE
+        val result = configure(alarm, ::isCurrent)
+        val receipt = result.receipt ?: return result
+        if (!isCurrent()) return PhoneAlarmResult.SYNC_PENDING
+
+        return try {
+            engine.call("agentRequests.completeAlarm", params.put("outcome", receipt.wire))
+            result
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: CoreError) {
+            PhoneAlarmResult.SYNC_PENDING
+        }
+    }
+
     fun close() {
         root.cancel()
     }
 
     private companion object {
-        /** The window this app is to the core: it has one. */
-        const val SURFACE = "android"
+        const val MAX_PHONE_ATTEMPTS = 64
+        const val PHONE_ATTEMPT_TTL_MILLIS = 86_400_000L
     }
+}
+
+internal enum class PhoneAlarmResult(val receipt: AgentRequestOutcome? = null) {
+    SCHEDULED(AgentRequestOutcome.SCHEDULED),
+    CLOCK_HANDOFF(AgentRequestOutcome.CLOCK_HANDOFF),
+    CHECK_CLOCK,
+    UNAVAILABLE,
+    FAILED,
+    SYNC_PENDING,
 }
 
 private fun ConversationState.has(clientRequestId: String): Boolean = timeline.any { entry ->

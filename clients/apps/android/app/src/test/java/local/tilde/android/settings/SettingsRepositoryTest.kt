@@ -3,12 +3,18 @@ package local.tilde.android.settings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.json.JSONObject
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +35,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * what the core sends to the server, are the core's and are tested there.
  */
 // All identifiers, names and addresses below are invented test data.
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
 
@@ -42,7 +49,12 @@ class SettingsRepositoryTest {
         owner.launch { repository.notices.collect { notices += it } }
     }
 
-    @After fun tearDown() = owner.cancel()
+    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After fun tearDown() {
+        owner.cancel()
+        Dispatchers.resetMain()
+    }
 
     /** The settings now: the repository and the fake core work in place, so a step's effect is there when it returns. */
     private fun await(condition: (SettingsState) -> Boolean) =
@@ -65,6 +77,36 @@ class SettingsRepositoryTest {
         assertEquals(1L, state.generation)
         assertEquals("ada@example.test", state.profile?.email)
         assertEquals(AvatarSource.Remote("av-1"), state.avatar)
+    }
+
+    @Test fun showsModelConnectionsAndAddsOne() = runBlocking<Unit> {
+        signedIn()
+        repository.showModels("wsp_test")
+        await { it.models?.size == 1 }
+        val shown = repository.state.value.models!!.single()
+        assertEquals("api.example.test", shown.name)
+        assertEquals(64_000, shown.maxTokens)
+        assertEquals(200_000, shown.contextTokens)
+        assertEquals("high", shown.reasoningEffort)
+        assertTrue(shown.images)
+        assertEquals(listOf("X-Custom"), shown.headerNames)
+
+        val done = CompletableDeferred<Exception?>()
+        repository.createModelProfile(
+            "wsp_test",
+            JSONObject()
+                .put("source", "custom")
+                .put("base_url", "https://other.example.test/v1")
+                .put("protocol", "chat_completions")
+                .put("discover", true)
+                .put("reasoning_effort", "medium"),
+        ) { done.complete(it) }
+        assertNull(done.await())
+        assertEquals(
+            "https://other.example.test/v1",
+            core.called("models.createProfile").single().getString("base_url"),
+        )
+        await { it.models?.size == 2 }
     }
 
     @Test fun aRenameIsAskedOfTheCoreWhichShowsIt() = runBlocking<Unit> {

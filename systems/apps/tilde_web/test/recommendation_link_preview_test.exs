@@ -369,7 +369,7 @@ defmodule TildeWeb.RecommendationLinkPreviewTest do
 
   describe "Google Calendar events" do
     # eid = base64("evt123 alex@tilde.local")
-    @event_href "https://www.google.com/calendar/event?eid=ZXZ0MTIzIHphbndlaUBjb21tYS5sb2NhbA"
+    @event_href "https://www.google.com/calendar/event?eid=ZXZ0MTIzIGFsZXhAdGlsZGUubG9jYWw"
 
     test "reads the exact event by calendar id + event id, never by iCalUID" do
       # An imported event: its iCalUID has nothing to do with its id.

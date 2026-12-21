@@ -18,6 +18,7 @@ import {
 import { messages, type TildeLocale } from "@tilde/i18n";
 import type { TildeNativeBridge } from "@tilde/native-bridge";
 import type { SessionProductLease } from "@tilde/session-contract";
+import { requestPetPoses } from "../../pet/usePetPoses";
 import type { ChatChannel, ChatSendOptions, QuestionCardAnswer } from "./ChatChannel";
 import { LocalFilePreviews } from "./LocalFilePreviews";
 import { OptimisticDraft } from "./optimisticDraft";
@@ -214,7 +215,9 @@ export class CoreConversationChannel implements ChatChannel {
       () => accept()
     );
     const admission = Promise.race([accepted, completion.then(() => undefined)]);
-    void admission.catch(() => undefined);
+    void admission
+      .then(() => requestPetPoses(this.#bridge, text))
+      .catch(() => undefined);
     void completion.catch(() => undefined);
     return Object.assign(completion, { accepted: admission });
   }

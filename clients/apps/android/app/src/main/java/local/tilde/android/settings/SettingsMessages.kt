@@ -24,5 +24,7 @@ internal object SettingsMessages {
         SettingsAction.REMOVE_DEVICE -> R.string.settings_devices_remove_failed
         SettingsAction.REMOVE_OTHER_DEVICES -> R.string.settings_devices_sign_out_others_failed
         SettingsAction.THEME, SettingsAction.TEXT_SIZE, SettingsAction.LANGUAGE -> R.string.settings_error_local
+        SettingsAction.LOAD_MODELS -> R.string.settings_models_failed
+        SettingsAction.CREATE_MODEL, SettingsAction.DELETE_MODEL -> R.string.settings_models_failed_action
     }
 }

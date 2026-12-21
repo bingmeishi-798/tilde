@@ -53,6 +53,10 @@ import {
   type ConnectorScopeState,
   type ConnectorScopeTarget,
   type ConnectorSetScopeInput,
+  type DesktopPetState,
+  type PetVoiceCredentialsInput,
+  type PetVoiceProviderId,
+  type PetVoiceStatus,
 } from "@tilde/native-bridge";
 import { type SessionProductLease } from "@tilde/session-contract";
 import {
@@ -448,6 +452,116 @@ export interface VoiceCallProvider {
 
 const noVoiceCall: VoiceCallProvider = { microphone() {}, played() {} };
 
+/** The transparent desktop pet window and the picture it wears. */
+export interface DesktopPetProvider {
+  status(input?: void): DesktopPetState;
+  pose(input: {
+    text: string;
+  }): Promise<import("@tilde/native-bridge").DesktopPetPose[]>;
+  reaction(input: {
+    question: string;
+    reply: string;
+  }): Promise<import("@tilde/native-bridge").DesktopPetReaction | null>;
+  setEnabled(input: { enabled: boolean }): Promise<DesktopPetState>;
+  configure(input: {
+    name?: string;
+    pinned?: boolean;
+    size?: number;
+  }): Promise<DesktopPetState>;
+  move(input: { snap?: boolean; x: number; y: number }): DesktopPetState;
+  resize(input: {
+    anchor: "bottom-left" | "bottom-right" | "top-left" | "top-right";
+    expanded?: boolean;
+    height: number;
+    preserveAnchor?: boolean;
+    width: number;
+  }): DesktopPetState;
+  setInteractive(input: { interactive: boolean }): DesktopPetState;
+  setImage(input: { bytes: Uint8Array; fileName: string }): Promise<DesktopPetState>;
+  image(input?: void): Promise<{
+    blinkDataUrl: string | null;
+    dataUrl: string | null;
+    happyDataUrl: string | null;
+    mouthDataUrl: string | null;
+    version: string | null;
+  }>;
+}
+
+/** The pet's offline wake word and its speech provider. */
+export interface PetVoiceProvider {
+  status(input?: void): PetVoiceStatus;
+  setWakeEnabled(input: { enabled: boolean }): Promise<PetVoiceStatus>;
+  setWakeWord(input: { word: string }): Promise<PetVoiceStatus>;
+  setProvider(input: { provider: PetVoiceProviderId }): Promise<PetVoiceStatus>;
+  setCredentials(input: PetVoiceCredentialsInput): Promise<PetVoiceStatus>;
+  clearCredentials(input?: void): Promise<PetVoiceStatus>;
+  testSynthesis(input: { text: string }): Promise<{ audio: string; error: string }>;
+  testRecognition(input: { pcm: Uint8Array }): Promise<{ error: string; text: string }>;
+  startListening(input?: void): Promise<PetVoiceStatus>;
+  audio(input: { pcm: Uint8Array }): void;
+  endListening(input?: void): void | Promise<void>;
+  speak(input: { requestId: string; text: string }): void | Promise<void>;
+  cancelSpeech(input?: void): void;
+}
+
+const unavailableDesktopPet: DesktopPetProvider = {
+  pose: async () => [],
+  reaction: async () => null,
+  status: () => ({
+    bounds: null,
+    enabled: false,
+    imageVersion: null,
+    name: "小猪",
+    pinned: true,
+    size: 220,
+    visible: false,
+  }),
+  setEnabled: () => Promise.reject(new Error("The desktop pet is unavailable.")),
+  configure: () => Promise.reject(new Error("The desktop pet is unavailable.")),
+  move: () => {
+    throw new Error("The desktop pet is unavailable.");
+  },
+  resize: () => {
+    throw new Error("The desktop pet is unavailable.");
+  },
+  setInteractive: () => {
+    throw new Error("The desktop pet is unavailable.");
+  },
+  setImage: () => Promise.reject(new Error("The desktop pet is unavailable.")),
+  image: async () => ({
+    blinkDataUrl: null,
+    dataUrl: null,
+    happyDataUrl: null,
+    mouthDataUrl: null,
+    version: null,
+  }),
+};
+
+const unavailablePetVoice: PetVoiceProvider = {
+  status: () => ({
+    available: false,
+    configured: false,
+    configuredProviders: [],
+    error: "The desktop pet voice service is unavailable.",
+    phase: "off",
+    provider: "volcengine",
+    wakeEnabled: false,
+    wakeWord: "小猪小猪",
+  }),
+  setWakeEnabled: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  setWakeWord: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  setProvider: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  setCredentials: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  clearCredentials: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  testSynthesis: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  testRecognition: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  startListening: () => Promise.reject(new Error("Pet voice is unavailable.")),
+  audio() {},
+  endListening() {},
+  speak() {},
+  cancelSpeech() {},
+};
+
 export function registerNativeBridgeHandlers({
   airDrop,
   core,
@@ -481,6 +595,8 @@ export function registerNativeBridgeHandlers({
   localDevelopment,
   localVoice,
   voiceCall = noVoiceCall,
+  desktopPet = unavailableDesktopPet,
+  petVoice = unavailablePetVoice,
   windowAppearance,
   windows,
 }: {
@@ -519,6 +635,8 @@ export function registerNativeBridgeHandlers({
   synchronicity: SynchronicityProvider;
   localDevelopment: LocalDevelopmentProvider;
   localVoice: LocalVoiceProvider;
+  desktopPet?: DesktopPetProvider;
+  petVoice?: PetVoiceProvider;
   /** Absent: no call socket (no core), and the window's audio goes nowhere. */
   voiceCall?: VoiceCallProvider;
   windowAppearance: WindowAppearanceProvider;
@@ -557,6 +675,8 @@ export function registerNativeBridgeHandlers({
       synchronicity,
       localDevelopment,
       localVoice,
+      desktopPet,
+      petVoice,
       voiceCall,
       windowAppearance,
       windows,

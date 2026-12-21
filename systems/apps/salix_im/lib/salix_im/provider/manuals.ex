@@ -253,6 +253,11 @@ defmodule SalixIM.Provider.Manuals do
             "type" => "object",
             "additionalProperties" => false,
             "properties" => %{
+              "confirm_to_source" => %{
+                "type" => "boolean",
+                "description" =>
+                  "For a direct Tilde user chat, set true to record this Task as an inline card once the Task and its command are saved. Use it when the card is the intended acknowledgement. Omit for a silent request or a custom reply. source_receipt reports the result."
+              },
               "label_ids" => %{
                 "type" => "array",
                 "maxItems" => 64,

@@ -207,6 +207,18 @@ defmodule TildeWeb.TildeEventsContractTest do
       do: {:ok, messages(conversation_id)}
 
     @impl true
+    def get_group_conversation_message(_workspace, conversation_id, message_id) do
+      case Enum.find(messages(conversation_id), &(&1["message_id"] == message_id)) do
+        nil -> {:error, :not_found}
+        message -> {:ok, message}
+      end
+    end
+
+    @impl true
+    def append_group_router_conversation_message(workspace, attrs),
+      do: append_group_conversation_message(workspace, router_conversation_id(workspace), attrs)
+
+    @impl true
     def append_group_conversation_message(_workspace, conversation_id, attrs) do
       message =
         attrs
@@ -947,6 +959,542 @@ defmodule TildeWeb.TildeEventsContractTest do
              user_req(session["token"], :get, path) |> expect_status(200)
   end
 
+  test "a phone alarm settles only when the Android login that claimed it confirms setup" do
+    %{user: user, workspace: workspace, session: ops, conversation: conversation} =
+      create_fixture("mobile-alarm@example.com")
+
+    fund_chat!(workspace)
+
+    %{user: outsider} = create_fixture("mobile-alarm-outsider@example.com")
+    {:ok, stranger} = Tilde.Accounts.create_session(outsider["id"], client_kind: "android")
+    {:ok, web} = Tilde.Accounts.create_session(user["id"], client_kind: "web")
+    {:ok, phone} = Tilde.Accounts.create_session(user["id"], client_kind: "android")
+    {:ok, other_phone} = Tilde.Accounts.create_session(user["id"], client_kind: "android")
+
+    agent_id = workspace["router_agent_id"]
+    group = workspace["default_group_id"]
+    tenant = workspace["salix_tenant_id"]
+    conversation_id = conversation["id"]
+    base = "/v1/tilde/groups/#{group}/conversations/#{conversation_id}"
+    path = "#{base}/requests"
+
+    %{"router_session_id" => agent_session} =
+      SalixAgent.TestSupport.create_control_agent!(agent_id, %{
+        "role" => "router",
+        "runtime_config" => %{"kind" => "internal"}
+      })
+
+    participant_id = SalixClientFake.participant_id_for(conversation_id)
+    trigger_at = DateTime.to_unix(~U[2099-01-01 00:00:00Z], :millisecond)
+    params = %{"trigger_at" => "2099-01-01T08:00:00+08:00", "label" => "起床"}
+    disclosure = SalixAgent.ToolDisclosure.materialize_static("router", :internal)
+
+    request_alarm = fn token, call_id ->
+      response =
+        user_req(token, :post, "#{base}/messages",
+          json: %{"text" => "Set an alarm", "metadata" => %{"tilde_user_login" => true}}
+        )
+        |> expect_status(202)
+
+      message_id = response["accepted_message_id"]
+
+      assert {:ok, source_id} =
+               SalixIM.ConversationSourceIdentity.encode(
+                 conversation_id,
+                 message_id,
+                 participant_id
+               )
+
+      ctx = %{
+        agent_id: agent_id,
+        tenant_id: tenant,
+        group_id: group,
+        session_id: agent_session,
+        role: "router",
+        runtime_kind: :internal,
+        tool_disclosure: disclosure,
+        source_message_id: source_id,
+        source_message_ids: [source_id],
+        trusted_origin: %{
+          "provider" => "internal",
+          "source_actor_type" => "user",
+          "agent_group_id" => group,
+          "conversation_kind" => "user_chat",
+          "conversation_id" => conversation_id,
+          "message_id" => message_id,
+          "source_message_id" => source_id
+        }
+      }
+
+      [result] =
+        SalixAgent.SessionToolDispatch.execute(
+          [%{id: call_id, name: "alarm.request", args: params}],
+          ctx
+        )
+
+      {message_id, result}
+    end
+
+    assert {_, %{status: refused}} = request_alarm.(ops["token"], "alarm-from-ops")
+    assert refused in ["error", "failed", "guidance"]
+    assert %{"data" => []} = user_req(phone["token"], :get, path) |> expect_status(200)
+
+    assert {message_id, %{error: false, content: tool_response, events: [started | _]}} =
+             request_alarm.(web["token"], "alarm-for-phone")
+
+    assert %{"status" => "running", "request_id" => id} = Jason.decode!(tool_response)
+
+    # Commit the call's start in the Router Session without running a model.
+    assert {:ok, _} =
+             SalixAgent.InternalSessionStore.prepare_commit(agent_id, agent_session, [
+               %{"type" => "session_created", "session_id" => agent_session},
+               Map.put(started, "completion_owner", "direct_poll")
+             ])
+
+    assert %{
+             "data" => [
+               %{
+                 "id" => ^id,
+                 "source_message_id" => ^message_id,
+                 "type" => "mobile_alarm",
+                 "status" => "pending",
+                 "outcome" => nil,
+                 "alarm" => %{
+                   "trigger_at" => ^trigger_at,
+                   "label" => "起床",
+                   "can_set" => true,
+                   "claimed_here" => false
+                 }
+               }
+             ]
+           } = user_req(phone["token"], :get, path) |> expect_status(200)
+
+    claim = "#{path}/#{id}/alarm/claim"
+    complete = "#{path}/#{id}/alarm/complete"
+    decline = "#{path}/#{id}/decline"
+    assert user_req(stranger["token"], :post, claim).status == 404
+    assert user_req(web["token"], :post, claim).status == 403
+    assert user_req(phone["token"], :post, complete).status == 409
+
+    claims =
+      [phone, other_phone]
+      |> SystemsClock.async_stream(
+        fn login -> {login, user_req(login["token"], :post, claim)} end,
+        max_concurrency: 2
+      )
+      |> Enum.map(fn {:ok, claim} -> claim end)
+      |> Enum.sort_by(fn {_login, response} -> response.status end)
+
+    assert [{phone, claim_response}, {other_phone, %{status: 409}}] = claims
+
+    assert %{"status" => "pending", "alarm" => %{"claimed_here" => true, "can_set" => true}} =
+             claimed = expect_status(claim_response, 200)
+
+    assert claimed == user_req(phone["token"], :post, claim) |> expect_status(200)
+    assert user_req(other_phone["token"], :post, claim).status == 409
+    assert user_req(other_phone["token"], :post, complete).status == 409
+    assert user_req(other_phone["token"], :post, decline).status == 409
+
+    assert {:ok, %{"status" => "pending"} = pending} =
+             SalixAgent.CapabilityRequests.get(group, id, tenant)
+
+    refute pending["result"]
+
+    assert {:ok, %{"status" => "running"}} =
+             SalixAgent.Runtime.get_async_tool_call(agent_id, agent_session, "alarm-for-phone")
+
+    assert %{
+             "status" => "completed",
+             "outcome" => "scheduled",
+             "alarm" => %{"claimed_here" => true, "can_set" => false}
+           } = completed = user_req(phone["token"], :post, complete) |> expect_status(200)
+
+    assert completed == user_req(phone["token"], :post, complete) |> expect_status(200)
+    assert completed == user_req(phone["token"], :post, claim) |> expect_status(200)
+
+    assert {:ok, %{"result" => %{"content" => result, "error" => false}}} =
+             SalixAgent.CapabilityRequests.reconcile_capability_request(
+               agent_id,
+               agent_session,
+               "alarm-for-phone"
+             )
+
+    assert %{"status" => "scheduled", "trigger_at" => ^trigger_at} = Jason.decode!(result)
+
+    assert {:ok, %{"status" => "completed", "result" => %{"content" => ^result}}} =
+             SalixAgent.Runtime.get_async_tool_call(agent_id, agent_session, "alarm-for-phone")
+
+    assert {_, %{error: false, content: clock_response, events: [clock_started | _]}} =
+             request_alarm.(web["token"], "alarm-for-clock")
+
+    assert {:ok, _} =
+             SalixAgent.InternalSessionStore.prepare_commit(agent_id, agent_session, [
+               Map.put(clock_started, "completion_owner", "direct_poll")
+             ])
+
+    assert %{"status" => "running", "request_id" => clock_id} = Jason.decode!(clock_response)
+    clock_claim = "#{path}/#{clock_id}/alarm/claim"
+    clock_complete = "#{path}/#{clock_id}/alarm/complete"
+    handoff = [json: %{"outcome" => "clock_handoff"}]
+
+    assert user_req(phone["token"], :post, clock_complete, handoff).status == 409
+    assert user_req(phone["token"], :post, clock_claim).status == 200
+    assert user_req(other_phone["token"], :post, clock_complete, handoff).status == 409
+
+    assert %{"status" => "completed", "outcome" => "clock_handoff"} =
+             handed_off =
+             user_req(phone["token"], :post, clock_complete, handoff) |> expect_status(200)
+
+    assert handed_off == user_req(phone["token"], :post, clock_claim) |> expect_status(200)
+
+    assert handed_off ==
+             user_req(phone["token"], :post, clock_complete, handoff) |> expect_status(200)
+
+    assert user_req(phone["token"], :post, clock_complete).status == 409
+
+    assert {:ok, %{"result" => %{"content" => clock_result, "error" => false}}} =
+             SalixAgent.CapabilityRequests.reconcile_capability_request(
+               agent_id,
+               agent_session,
+               "alarm-for-clock"
+             )
+
+    assert %{"status" => "clock_handoff", "trigger_at" => ^trigger_at} =
+             Jason.decode!(clock_result)
+
+    assert {:ok, %{"status" => "completed", "result" => %{"content" => ^clock_result}}} =
+             SalixAgent.Runtime.get_async_tool_call(agent_id, agent_session, "alarm-for-clock")
+  end
+
+  test "a phone action auto-starts on its originating Android login and returns only the real receipt" do
+    %{user: user, workspace: workspace, conversation: conversation} =
+      create_fixture("mobile-action@example.com")
+
+    fund_chat!(workspace)
+    {:ok, android} = Tilde.Accounts.create_session(user["id"], client_kind: "android")
+    {:ok, other_android} = Tilde.Accounts.create_session(user["id"], client_kind: "android")
+    {:ok, web} = Tilde.Accounts.create_session(user["id"], client_kind: "web")
+    agent_id = workspace["router_agent_id"]
+    group = workspace["default_group_id"]
+    conversation_id = conversation["id"]
+    base = "/v1/tilde/groups/#{group}/conversations/#{conversation_id}"
+    path = "#{base}/requests"
+
+    %{"router_session_id" => sid} =
+      SalixAgent.TestSupport.create_control_agent!(agent_id, %{
+        "role" => "router",
+        "runtime_config" => %{"kind" => "internal"}
+      })
+
+    assert %{"accepted_message_id" => message_id} =
+             user_req(android["token"], :post, "#{base}/messages",
+               json: %{"text" => "在手机上帮我打开 12306 买票"}
+             )
+             |> expect_status(202)
+
+    {:ok, source_id} =
+      SalixIM.ConversationSourceIdentity.encode(
+        conversation_id,
+        message_id,
+        SalixClientFake.participant_id_for(conversation_id)
+      )
+
+    ctx = %{
+      agent_id: agent_id,
+      tenant_id: workspace["salix_tenant_id"],
+      group_id: group,
+      session_id: sid,
+      role: "router",
+      runtime_kind: :internal,
+      tool_disclosure: SalixAgent.ToolDisclosure.materialize_static("router", :internal),
+      source_message_id: source_id,
+      source_message_ids: [source_id],
+      trusted_origin: %{
+        "provider" => "internal",
+        "source_actor_type" => "user",
+        "agent_group_id" => group,
+        "conversation_kind" => "user_chat",
+        "conversation_id" => conversation_id,
+        "message_id" => message_id,
+        "source_message_id" => source_id
+      }
+    }
+
+    assert [%{error: false, content: content, events: [started | _]}] =
+             SalixAgent.SessionToolDispatch.execute(
+               [
+                 %{
+                   id: "mobile-railway",
+                   name: "phone.request_action",
+                   args: %{"action" => "service.open", "destination" => "railway_tickets"}
+                 }
+               ],
+               ctx
+             )
+
+    assert %{"status" => "running", "request_id" => id} = Jason.decode!(content)
+
+    assert {:ok, _} =
+             SalixAgent.InternalSessionStore.prepare_commit(agent_id, sid, [
+               %{"type" => "session_created", "session_id" => sid},
+               Map.put(started, "completion_owner", "direct_poll")
+             ])
+
+    assert %{
+             "data" => [
+               %{
+                 "id" => ^id,
+                 "type" => "mobile_action",
+                 "source_message_id" => ^message_id,
+                 "mobile" => %{
+                   "action" => "service.open",
+                   "destination" => "railway_tickets",
+                   "auto_run" => true,
+                   "can_run" => true
+                 }
+               }
+             ]
+           } = user_req(android["token"], :get, path) |> expect_status(200)
+
+    claim = "#{path}/#{id}/mobile/claim"
+    complete = "#{path}/#{id}/mobile/complete"
+
+    assert %{"data" => [%{"mobile" => %{"auto_run" => false, "can_run" => false}}]} =
+             user_req(other_android["token"], :get, path) |> expect_status(200)
+
+    assert user_req(other_android["token"], :post, claim).status == 409
+    assert user_req(web["token"], :post, claim).status == 403
+
+    claims =
+      1..2
+      |> SystemsClock.async_stream(
+        fn _ -> user_req(android["token"], :post, claim) |> expect_status(200) end,
+        max_concurrency: 2
+      )
+      |> Enum.map(fn {:ok, card} -> card["execute"] end)
+
+    assert Enum.sort(claims) == [false, true]
+
+    assert {:error, {:conflict, _}} =
+             SalixAgent.CapabilityRequests.cancel_capability_request(
+               agent_id,
+               sid,
+               "mobile-railway",
+               "stop"
+             )
+
+    assert user_req(android["token"], :post, "#{path}/#{id}/decline").status == 409
+
+    assert user_req(other_android["token"], :post, complete, json: %{"outcome" => "opened"}).status ==
+             409
+
+    assert user_req(android["token"], :post, complete,
+             json: %{"outcome" => "created", "item_id" => "123"}
+           ).status == 400
+
+    assert %{"status" => "completed", "outcome" => "opened"} =
+             receipt =
+             user_req(android["token"], :post, complete, json: %{"outcome" => "opened"})
+             |> expect_status(200)
+
+    assert receipt ==
+             user_req(android["token"], :post, complete, json: %{"outcome" => "opened"})
+             |> expect_status(200)
+
+    assert {:ok, %{"status" => "completed", "result" => %{"content" => result}}} =
+             SalixAgent.Runtime.get_async_tool_call(agent_id, sid, "mobile-railway")
+
+    assert %{"status" => "opened", "action" => "service.open"} = Jason.decode!(result)
+
+    assert %{"accepted_message_id" => question_id} =
+             user_req(android["token"], :post, "#{base}/messages",
+               json: %{"text" => "你能在手机上帮我打开 12306 买票吗？"}
+             )
+             |> expect_status(202)
+
+    {:ok, question_source} =
+      SalixIM.ConversationSourceIdentity.encode(
+        conversation_id,
+        question_id,
+        SalixClientFake.participant_id_for(conversation_id)
+      )
+
+    question_ctx = %{
+      ctx
+      | source_message_id: question_source,
+        source_message_ids: [question_source],
+        trusted_origin: %{
+          ctx.trusted_origin
+          | "message_id" => question_id,
+            "source_message_id" => question_source
+        }
+    }
+
+    assert [%{content: question_result}] =
+             SalixAgent.SessionToolDispatch.execute(
+               [
+                 %{
+                   id: "mobile-question",
+                   name: "phone.request_action",
+                   args: %{"action" => "service.open", "destination" => "railway_tickets"}
+                 }
+               ],
+               question_ctx
+             )
+
+    assert %{"status" => "running", "request_id" => question_request} =
+             Jason.decode!(question_result)
+
+    %{"data" => cards} = user_req(android["token"], :get, path) |> expect_status(200)
+
+    assert %{"mobile" => %{"auto_run" => false}} =
+             Enum.find(cards, &(&1["id"] == question_request))
+  end
+
+  defmodule AlarmSubstituteSchedule do
+    def create(id, params) do
+      test_pid = SystemsRuntime.fetch_env!(:salix_agent, :alarm_substitute_test_pid)
+      SystemsRuntime.Proc.send(test_pid, {:alarm_substitute_created, params})
+      {:ok, %{"id" => id}}
+    end
+  end
+
+  test "an explicit phone alarm opens a card when the model proposes a chat reminder" do
+    %{user: user, workspace: workspace, conversation: conversation} =
+      create_fixture("mobile-alarm-routing@example.com")
+
+    fund_chat!(workspace)
+    {:ok, phone} = Tilde.Accounts.create_session(user["id"], client_kind: "android")
+    agent_id = workspace["router_agent_id"]
+    group = workspace["default_group_id"]
+    conversation_id = conversation["id"]
+    path = "/v1/tilde/groups/#{group}/conversations/#{conversation_id}"
+    text = "我要的是手机闹钟，能在 12 点手机准时响铃的那个闹钟"
+
+    %{"router_session_id" => sid} =
+      SalixAgent.TestSupport.create_control_agent!(agent_id, %{
+        "role" => "router",
+        "runtime_config" => %{"kind" => "internal"}
+      })
+
+    settings = [
+      llm: SalixAgent.LLM.Mock,
+      schedules_mod: AlarmSubstituteSchedule,
+      alarm_substitute_test_pid: SystemsRuntime.Proc.self()
+    ]
+
+    previous =
+      Enum.map(settings, fn {key, value} ->
+        old = SystemsRuntime.get_env(:salix_agent, key)
+        SystemsRuntime.put_env(:salix_agent, key, value)
+        {key, old}
+      end)
+
+    on_exit(fn ->
+      Enum.each(previous, fn
+        {key, nil} -> SystemsRuntime.delete_env(:salix_agent, key)
+        {key, old} -> SystemsRuntime.put_env(:salix_agent, key, old)
+      end)
+    end)
+
+    day = Date.add(DateTime.to_date(SystemsClock.utc_now()), 1)
+    anchor = DateTime.new!(day, ~T[11:42:00], "Asia/Shanghai")
+    noon = DateTime.new!(day, ~T[12:00:00], "Asia/Shanghai")
+    trigger_at = DateTime.to_unix(noon, :millisecond)
+    created_at = DateTime.to_unix(anchor, :millisecond)
+
+    SalixAgent.LLM.Mock.script([
+      {:assistant, "I'll remind you in chat.",
+       [
+         %{
+           id: "substitute-reminder",
+           name: "call",
+           args: %{
+             "tool" => "schedule.create",
+             "params" => %{
+               "run_at" => DateTime.to_iso8601(noon),
+               "prompt" => "Send a WeChat and chat reminder instead"
+             }
+           }
+         }
+       ]}
+    ])
+
+    assert %{"accepted_message_id" => message_id} =
+             user_req(phone["token"], :post, "#{path}/messages",
+               json: %{"text" => text, "client_timezone" => "Asia/Shanghai"}
+             )
+             |> expect_status(202)
+
+    participant = SalixClientFake.participant_id_for(conversation_id)
+
+    assert {:ok, source_id} =
+             SalixIM.ConversationSourceIdentity.encode(conversation_id, message_id, participant)
+
+    assert {:ok, _} =
+             SalixAgent.deliver(
+               agent_id,
+               %{
+                 content: text,
+                 session_id: sid,
+                 source_sent_at_ms: created_at,
+                 source_timezone: "Asia/Shanghai",
+                 trusted_origin: %{
+                   "provider" => "internal",
+                   "conversation_id" => conversation_id,
+                   "conversation_kind" => "user_chat",
+                   "agent_group_id" => group,
+                   "source_actor_type" => "user",
+                   "message_id" => message_id,
+                   "source_message_id" => source_id,
+                   "source_sent_at_ms" => created_at,
+                   "source_timezone" => "Asia/Shanghai"
+                 }
+               },
+               source_message_id: source_id
+             )
+
+    SalixAgent.Server.wake(agent_id)
+
+    assert eventually(fn ->
+             case user_req(phone["token"], :get, "#{path}/requests").body do
+               %{"data" => [%{"type" => "mobile_alarm", "source_message_id" => ^message_id}]} ->
+                 true
+
+               _ ->
+                 false
+             end
+           end)
+
+    assert %{
+             "data" => [
+               %{
+                 "id" => request_id,
+                 "alarm" => %{"trigger_at" => ^trigger_at, "auto_run" => true}
+               }
+             ]
+           } =
+             user_req(phone["token"], :get, "#{path}/requests") |> expect_status(200)
+
+    refute_received {:alarm_substitute_created, _}
+
+    assert user_req(phone["token"], :post, "#{path}/requests/#{request_id}/alarm/claim").status ==
+             200
+
+    assert %{"outcome" => "clock_handoff"} =
+             user_req(phone["token"], :post, "#{path}/requests/#{request_id}/alarm/complete",
+               json: %{"outcome" => "clock_handoff"}
+             )
+             |> expect_status(200)
+
+    assert eventually(fn ->
+             match?(
+               {:ok, %{"status" => "completed", "result" => %{"error" => false}}},
+               SalixAgent.Runtime.get_async_tool_call(agent_id, sid, "phone-alarm-" <> message_id)
+             )
+           end)
+  end
+
   test "user_chat SSE projects the subscribed participant activity snapshot" do
     %{workspace: workspace, session: session, conversation: conversation} =
       create_fixture("events-participant-activity@example.com")
@@ -1204,6 +1752,30 @@ defmodule TildeWeb.TildeEventsContractTest do
     assert cancelled["draft_id"] == started["draft_id"]
     assert Enum.all?(frames, &(&1["response_key"] == response_key))
     assert Enum.all?(frames, &(&1["source_message_ids"] == [public_source_id]))
+  end
+
+  defp fund_chat!(%{"billing_account_id" => account, "id" => workspace_id}) do
+    :ok =
+      BillingCore.Accounts.ensure_account(%{
+        repo: BillingCore.Repo,
+        billing_account_id: account,
+        surface: "tilde",
+        product_owner_type: "workspace",
+        product_owner_id: workspace_id
+      })
+
+    assert {:ok, _grant} =
+             BillingCore.Credits.issue_grant(%{
+               repo: BillingCore.Repo,
+               billing_account_id: account,
+               credits: 100,
+               valid_from: DateTime.add(SystemsClock.utc_now(), -60, :second),
+               expires_at: DateTime.add(SystemsClock.utc_now(), 1, :day),
+               source_type: "manual_contract",
+               source_id: "mobile-alarm-test",
+               source_event_id: workspace_id,
+               idempotency_key: workspace_id
+             })
   end
 
   defp create_fixture(email) do

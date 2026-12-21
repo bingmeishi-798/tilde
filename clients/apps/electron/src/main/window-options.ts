@@ -12,6 +12,7 @@ export interface RendererWindowIdentityOptions {
   windowRole:
     | "site-permission-menu"
     | "meeting-recorder-window"
+    | "desktop-pet-window"
     | "dev-workbench"
     | "main-window"
     | "onboarding-window";
@@ -217,6 +218,56 @@ export function createOnboardingWindowOptions({
       // The onboarding's intro sound plays as it opens, before the user has
       // pressed anything in this window.
       autoplayPolicy: "no-user-gesture-required",
+      additionalArguments: createRendererWindowIdentityArguments({
+        windowId,
+        windowRole,
+      }),
+    },
+  };
+}
+
+/**
+ * The desktop pet: a transparent, frameless window that stays above other
+ * applications and takes no space in the taskbar. Its renderer draws the pet
+ * and its bubble; Main moves and resizes it, and passes pointer events through
+ * wherever the renderer is not showing the pet or its chat panel.
+ */
+export function createDesktopPetWindowOptions({
+  bounds,
+  preloadPath,
+  windowId,
+  windowRole,
+}: {
+  bounds: { height: number; width: number; x: number; y: number };
+  preloadPath: string;
+  windowId: string;
+  windowRole: RendererWindowIdentityOptions["windowRole"];
+}): BrowserWindowConstructorOptions {
+  return {
+    ...bounds,
+    acceptFirstMouse: true,
+    alwaysOnTop: true,
+    backgroundColor: "#00000000",
+    enableLargerThanScreen: true,
+    focusable: true,
+    frame: false,
+    fullscreenable: false,
+    hasShadow: false,
+    maximizable: false,
+    minimizable: false,
+    movable: false,
+    resizable: false,
+    roundedCorners: false,
+    show: false,
+    skipTaskbar: true,
+    transparent: true,
+    webPreferences: {
+      backgroundThrottling: false,
+      preload: preloadPath,
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      webSecurity: true,
       additionalArguments: createRendererWindowIdentityArguments({
         windowId,
         windowRole,

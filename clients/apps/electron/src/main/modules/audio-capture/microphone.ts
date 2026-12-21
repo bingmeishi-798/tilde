@@ -22,6 +22,7 @@ export interface MicrophoneSession {
 
 export interface MicrophoneStartInput {
   deviceId?: string;
+  lowLatency?: boolean;
   onError: (error: Error) => void;
   onFrames: (frames: Float32Array) => void;
   sampleRate: number;
@@ -128,6 +129,7 @@ export class HelperMicrophoneCapture implements MicrophoneCapture {
     const child = this.#spawn(this.#executablePath, [
       "--sample-rate",
       String(Math.round(input.sampleRate)),
+      ...(input.lowLatency && process.platform === "win32" ? ["--low-latency"] : []),
       ...(input.deviceId ? ["--device", input.deviceId] : []),
     ]);
     const decoder = new Int16FrameDecoder(input.onFrames);

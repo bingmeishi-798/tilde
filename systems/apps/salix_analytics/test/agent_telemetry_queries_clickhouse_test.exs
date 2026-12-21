@@ -382,6 +382,51 @@ defmodule SalixAnalytics.AgentTelemetryQueriesClickHouseTest do
     assert row["salix_agent_id"] == "ag-int"
   end
 
+  test "workspace model usage sums only the recorded tokens for that workspace and window" do
+    now = SystemsClock.utc_now()
+    recent = DateTime.add(now, -60, :second)
+
+    scope = [
+      tenant_id: "usage-tenant",
+      group_id: "usage-group",
+      product_owner_type: "workspace",
+      product_owner_id: "usage-workspace",
+      billing_account_id: "usage-billing",
+      model: "used-model"
+    ]
+
+    row = fn key, at, attrs ->
+      llm(key, "usage-session", "usage-agent", at, Keyword.merge(scope, attrs))
+    end
+
+    assert {:ok, 5} =
+             ClickHouseTyped.insert([
+               row.("usage:1", recent, prompt_tokens: 50, completion_tokens: 5),
+               row.("usage:2", recent,
+                 prompt_tokens: 20,
+                 completion_tokens: 8,
+                 charge_status: "not_billable"
+               ),
+               row.("usage:3", recent, prompt_tokens: 900, group_id: "other-group"),
+               row.("usage:4", recent, prompt_tokens: 800, product_owner_id: "other-workspace"),
+               row.("usage:5", DateTime.add(now, -31, :day), prompt_tokens: 60)
+             ])
+
+    assert {:ok,
+            %{
+              window_days: 30,
+              truncated: false,
+              data: [
+                %{
+                  "provider" => "openrouter",
+                  "model" => "used-model",
+                  "input_tokens" => 70,
+                  "output_tokens" => 13
+                }
+              ]
+            }} = Queries.workspace_model_usage("usage-tenant", "usage-group", "usage-workspace")
+  end
+
   test "llm_overview counts retries and measures first word from streaming calls only" do
     assert {:ok, [row]} = Queries.llm_overview("t1", @window)
 

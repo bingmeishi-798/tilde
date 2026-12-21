@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
 import local.tilde.android.platform.logging.AppLog
 import kotlin.concurrent.thread
 
@@ -14,15 +15,16 @@ import kotlin.concurrent.thread
  * Each read block (100 ms) is handed to `onFrame` on the capture thread.
  * The caller must hold RECORD_AUDIO before calling [start].
  */
-class AudioRecorder {
+class AudioRecorder(private val voiceCommunication: Boolean = false) {
     private var record: AudioRecord? = null
+    private var echoCanceler: AcousticEchoCanceler? = null
     @Volatile private var running = false
     private var worker: Thread? = null
 
     /** @return false when the microphone is busy or could not be initialised. */
     @SuppressLint("MissingPermission")
     @Synchronized
-    fun start(onFrame: (ByteArray, Int) -> Unit): Boolean {
+    fun start(onFailure: () -> Unit = {}, onFrame: (ByteArray, Int) -> Unit): Boolean {
         if (running) return true
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
@@ -30,7 +32,7 @@ class AudioRecorder {
         if (minBuf <= 0) return false
         val rec = try {
             AudioRecord(
-                AUDIO_SOURCE,
+                if (voiceCommunication) MediaRecorder.AudioSource.VOICE_COMMUNICATION else AUDIO_SOURCE,
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
@@ -45,6 +47,11 @@ class AudioRecorder {
             return false
         }
         record = rec
+        if (voiceCommunication && AcousticEchoCanceler.isAvailable()) {
+            echoCanceler = runCatching {
+                AcousticEchoCanceler.create(rec.audioSessionId)?.apply { enabled = true }
+            }.getOrNull()
+        }
         running = true
         try {
             rec.startRecording()
@@ -52,6 +59,8 @@ class AudioRecorder {
             AppLog.warn(TAG, error, "Unable to start recording")
             running = false
             record = null
+            echoCanceler?.release()
+            echoCanceler = null
             rec.release()
             return false
         }
@@ -60,9 +69,15 @@ class AudioRecorder {
             try {
                 while (running) {
                     val count = rec.read(buf, 0, buf.size)
-                    if (count <= 0) break
+                    if (count < 0) {
+                        if (running) onFailure()
+                        break
+                    }
                     if (running) onFrame(buf, count)
                 }
+            } catch (error: RuntimeException) {
+                if (running) onFailure()
+                AppLog.warn(TAG, error, "Audio capture stopped")
             } finally {
                 running = false
             }
@@ -82,6 +97,8 @@ class AudioRecorder {
         worker?.join(300)
         worker?.takeIf(Thread::isAlive)?.interrupt()
         worker = null
+        echoCanceler?.release()
+        echoCanceler = null
         activeRecord?.release()
         record = null
     }

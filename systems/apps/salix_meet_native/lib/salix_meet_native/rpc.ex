@@ -5,7 +5,7 @@ defmodule SalixMeetNative.Rpc do
 
   @base_url "https://meet.google.com/$rpc/google.rtc.meetings.v1."
   @meetings_base_url "https://meetings.googleapis.com/$rpc/google.rtc.meetings.v1."
-  @api_key "REMOVED_GOOGLE_API_KEY"
+  @google_api_key_env "MEET_GOOGLE_API_KEY"
   @origin "https://meet.google.com"
   @rtcclient "CAEQqgMYASABKAg4AQ=="
   @safari_ua "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15"
@@ -25,7 +25,15 @@ defmodule SalixMeetNative.Rpc do
   @type auth :: {:bearer, String.t()} | {:api_key, String.t() | nil}
 
   def base_url, do: @base_url
-  def api_key, do: @api_key
+
+  def api_key do
+    key =
+      Application.get_env(:salix_meet_native, :google_api_key) ||
+        System.get_env(@google_api_key_env)
+
+    if is_binary(key) and String.trim(key) != "", do: String.trim(key), else: nil
+  end
+
   def rtcclient, do: @rtcclient
   def safari_ua, do: @safari_ua
 
@@ -42,31 +50,33 @@ defmodule SalixMeetNative.Rpc do
   def call_meet(method, service, body, auth, ctx \\ %{}, opts \\ []) do
     {payload, gzip?} = maybe_gzip(body)
 
-    headers =
-      %{
-        "content-type" => "application/x-protobuf",
-        "x-goog-encode-response-if-executable" => "base64",
-        "x-goog-authuser" => "0",
-        "x-goog-meeting-rtcclient" => Map.get(ctx, :rtcclient) || @rtcclient,
-        "x-goog-meeting-debugid" => Map.get(ctx, :debugid) || debug_id(),
-        "user-agent" => @safari_ua,
-        "origin" => @origin,
-        "referer" => referer(ctx)
-      }
-      |> put_if(gzip?, "content-encoding", "gzip")
-      |> put_if(method == "CreateMeetingDevice", "x-goog-ext-174067345-bin", "CgIIAw==")
-      |> put_if_present("x-goog-meeting-token", Map.get(ctx, :token))
-      |> put_if_present("x-goog-meeting-identifier", Map.get(ctx, :identifier))
-      |> put_if_present("x-compass-routing-destination", Map.get(ctx, :compass))
-      |> put_auth(auth)
+    with {:ok, auth} <- resolve_auth(auth) do
+      headers =
+        %{
+          "content-type" => "application/x-protobuf",
+          "x-goog-encode-response-if-executable" => "base64",
+          "x-goog-authuser" => "0",
+          "x-goog-meeting-rtcclient" => Map.get(ctx, :rtcclient) || @rtcclient,
+          "x-goog-meeting-debugid" => Map.get(ctx, :debugid) || debug_id(),
+          "user-agent" => @safari_ua,
+          "origin" => @origin,
+          "referer" => referer(ctx)
+        }
+        |> put_if(gzip?, "content-encoding", "gzip")
+        |> put_if(method == "CreateMeetingDevice", "x-goog-ext-174067345-bin", "CgIIAw==")
+        |> put_if_present("x-goog-meeting-token", Map.get(ctx, :token))
+        |> put_if_present("x-goog-meeting-identifier", Map.get(ctx, :identifier))
+        |> put_if_present("x-compass-routing-destination", Map.get(ctx, :compass))
+        |> put_auth(auth)
 
-    post(
-      @base_url <> service <> "/" <> method,
-      headers,
-      payload,
-      Keyword.get(opts, :timeout_ms, 20_000),
-      opts
-    )
+      post(
+        @base_url <> service <> "/" <> method,
+        headers,
+        payload,
+        Keyword.get(opts, :timeout_ms, 20_000),
+        opts
+      )
+    end
   end
 
   # meetings.googleapis.com $rpc: minimal Bearer set (ResolveMeetingSpace / GetMeetingSpace).
@@ -78,18 +88,22 @@ defmodule SalixMeetNative.Rpc do
         "authorization" => "Bearer " <> bearer,
         "x-goog-meeting-rtcclient" => Map.get(ctx, :rtcclient) || @rtcclient
       }
-      |> put_if(Map.get(ctx, :send_api_key, false), "x-goog-api-key", @api_key)
-      |> put_if_present("x-goog-meeting-token", Map.get(ctx, :token))
-      |> put_if_present("x-goog-meeting-identifier", Map.get(ctx, :identifier))
-      |> put_if_present("x-compass-routing-destination", Map.get(ctx, :compass))
 
-    post(
-      @meetings_base_url <> service <> "/" <> method,
-      headers,
-      body,
-      Keyword.get(opts, :timeout_ms, 20_000),
-      opts
-    )
+    with {:ok, headers} <- maybe_put_api_key(headers, Map.get(ctx, :send_api_key, false)) do
+      headers =
+        headers
+        |> put_if_present("x-goog-meeting-token", Map.get(ctx, :token))
+        |> put_if_present("x-goog-meeting-identifier", Map.get(ctx, :identifier))
+        |> put_if_present("x-compass-routing-destination", Map.get(ctx, :compass))
+
+      post(
+        @meetings_base_url <> service <> "/" <> method,
+        headers,
+        body,
+        Keyword.get(opts, :timeout_ms, 20_000),
+        opts
+      )
+    end
   end
 
   # ---- replay builders (browser token-factory handoff / guest path) ----
@@ -128,28 +142,30 @@ defmodule SalixMeetNative.Rpc do
 
   @spec call(%Client{}, String.t(), String.t(), binary(), keyword()) :: response()
   def call(%Client{} = client, service, method, body, opts \\ []) do
-    headers =
-      client.headers
-      |> Map.put("x-goog-api-key", @api_key)
-      |> Map.put_new("x-goog-authuser", "0")
-      |> put_browser_headers(client.user_agent)
+    with {:ok, key} <- require_api_key() do
+      headers =
+        client.headers
+        |> Map.put("x-goog-api-key", key)
+        |> Map.put_new("x-goog-authuser", "0")
+        |> put_browser_headers(client.user_agent)
 
-    headers =
-      if client.cookie != "" do
-        headers
-        |> Map.put("cookie", client.cookie)
-        |> Map.put("authorization", sapisidhash(client.cookie))
-      else
-        headers
-      end
+      headers =
+        if client.cookie != "" do
+          headers
+          |> Map.put("cookie", client.cookie)
+          |> Map.put("authorization", sapisidhash(client.cookie))
+        else
+          headers
+        end
 
-    post(
-      @base_url <> service <> "/" <> method,
-      headers,
-      body,
-      Keyword.get(opts, :timeout_ms, 20_000),
-      opts
-    )
+      post(
+        @base_url <> service <> "/" <> method,
+        headers,
+        body,
+        Keyword.get(opts, :timeout_ms, 20_000),
+        opts
+      )
+    end
   end
 
   # ---- shared ----
@@ -267,7 +283,28 @@ defmodule SalixMeetNative.Rpc do
   defp put_auth(headers, {:bearer, token}),
     do: Map.put(headers, "authorization", "Bearer " <> token)
 
-  defp put_auth(headers, {:api_key, key}), do: Map.put(headers, "x-goog-api-key", key || @api_key)
+  defp put_auth(headers, {:api_key, key}), do: Map.put(headers, "x-goog-api-key", key)
+
+  defp resolve_auth({:api_key, key}) when is_binary(key) and key != "", do: {:ok, {:api_key, key}}
+
+  defp resolve_auth({:api_key, _}) do
+    with {:ok, key} <- require_api_key(), do: {:ok, {:api_key, key}}
+  end
+
+  defp resolve_auth(auth), do: {:ok, auth}
+
+  defp maybe_put_api_key(headers, false), do: {:ok, headers}
+
+  defp maybe_put_api_key(headers, true) do
+    with {:ok, key} <- require_api_key(), do: {:ok, Map.put(headers, "x-goog-api-key", key)}
+  end
+
+  defp require_api_key do
+    case api_key() do
+      key when is_binary(key) -> {:ok, key}
+      _ -> {:error, :missing_google_api_key}
+    end
+  end
 
   defp put_if(headers, false, _key, _value), do: headers
   defp put_if(headers, _true, key, value), do: Map.put(headers, key, value)

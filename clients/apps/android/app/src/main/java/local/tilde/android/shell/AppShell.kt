@@ -76,6 +76,8 @@ class AppShell(
     private var launchRouter = true
     private var routerScope: ConversationScope? = null
     private var focusAfterOpening = false
+    private data class QuickChatRequest(val accountId: String?)
+    private var quickChatRequest: QuickChatRequest? = null
     private var dockMinimized = false
     private var dockRaised = false
     /** Whether the app is on screen; the router chat keeps its stream only while it is and no Task covers it. */
@@ -188,6 +190,7 @@ class AppShell(
                                 launchRouter = false
                                 showRouter(focus = false, animate = false)
                             }
+                            focusQuickChatIfReady()
                         }
                 }
             }
@@ -423,6 +426,7 @@ class AppShell(
         val unread = if (routerOpen || seenReplySeq == Long.MAX_VALUE) 0 else replies.count { it.message.seq > seenReplySeq }
         val replying = state.reply.pending || state.timeline.any { it is TimelineEntry.Draft }
         tabBar.setRouter(unread, replying)
+        focusQuickChatIfReady()
     }
 
     private fun markRepliesSeen() {
@@ -438,10 +442,43 @@ class AppShell(
         showTab(AppTab.SETTINGS)
     }
 
-    /** A tapped reply notification: the Task dock steps down and the router chat comes forward. */
-    fun revealRouter() {
+    /** The Task dock steps down and the router chat comes forward. */
+    fun revealRouter(focus: Boolean = false) {
         if (dock.isOpen) dock.minimize()
-        openRouter()
+        showRouter(focus, animate = !focus)
+    }
+
+    fun requestQuickChat() {
+        quickChatRequest = QuickChatRequest(store.auth.savedAccount?.id)
+        focusQuickChatIfReady()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) focusQuickChatIfReady()
+    }
+
+    internal fun focusQuickChatIfReady() {
+        val request = quickChatRequest ?: return
+        val auth = store.auth.state.value
+        if (auth == AuthState.Unconfigured || (auth is AuthState.Login && request.accountId != null)) {
+            quickChatRequest = null
+            return
+        }
+        val connected = auth as? AuthState.Connected ?: return
+        if (request.accountId != null && request.accountId != connected.account.id) {
+            quickChatRequest = null
+            return
+        }
+        // The kept scope may be shown while the session is checked. Focus once the confirmed chat
+        // has taken its place and the activity can raise the keyboard.
+        val scope = routerScope ?: return
+        if (scope !== store.auth.conversationScope.value || scope !== routerRepository.state.value.scope ||
+            scope.accountId != connected.account.id || scope.conversationId != connected.selection.chatId ||
+            scope.groupId != connected.selection.workspace.groupId ||
+            !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !hasWindowFocus()) return
+        quickChatRequest = null
+        revealRouter(focus = true)
     }
 
     companion object {

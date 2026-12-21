@@ -20,4 +20,6 @@
     <item name="settings_dialog_confirm" type="id" />
     <item name="settings_workspace" type="id" />
     <item name="settings_notifications_toggle" type="id" />
+    <item name="settings_models" type="id" />
+    <item name="settings_models_add" type="id" />
 </resources>

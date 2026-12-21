@@ -6,6 +6,55 @@ defmodule SalixAgent.Tools.TaskCard do
   # Use the same authorization, archive, timeout and provider delivery path as
   # an explicit provider tool call. Only an admitted human source supplies
   # the destination. A worker result cannot publish a new Task surface.
+  def after_create(
+        result,
+        %{
+          role: "router",
+          confirm_to_source: true,
+          trusted_origin:
+            %{
+              "provider" => "internal",
+              "conversation_kind" => "user_chat",
+              "source_actor_type" => "user"
+            } = origin
+        } = ctx
+      ) do
+    with %{"created" => true, "sent" => true, "conversation_id" => task_id}
+         when is_binary(task_id) and task_id != "" <- result,
+         %{
+           "type" => "conversation_ref",
+           "kind" => "agent_task",
+           "presentation" => "inline",
+           "conversation_id" => ^task_id
+         } = ref <- result["conversation_ref"],
+         true <- origin["agent_group_id"] == ctx[:group_id],
+         source when is_binary(source) and source != "" <- ctx[:source_message_id],
+         ^source <- origin["source_message_id"],
+         home when is_binary(home) and home != "" <- origin["conversation_id"] do
+      call = %{
+        id: to_string(ctx[:tool_call_id]) <> ":source-receipt",
+        name: "im_api.internal.send_message",
+        ifc: ctx[:ifc_declaration],
+        args: %{
+          "connect_id" => "internal",
+          "conversation_id" => home,
+          "request_id" => "created-task:" <> task_id,
+          "content" => [ref]
+        }
+      }
+
+      receipt =
+        case publish_with_budget(call, ctx) do
+          %{"status" => "recorded"} = receipt -> receipt
+          _ -> %{"status" => "unconfirmed", "request_id" => call.args["request_id"]}
+        end
+
+      Map.put(result, "source_receipt", receipt)
+    else
+      _ -> result
+    end
+  end
+
   def after_create(result, %{trusted_origin: %{"provider" => "telegram"}} = ctx) do
     origin = ctx.trusted_origin
     target = origin["provider_context"] || %{}
@@ -257,6 +306,12 @@ defmodule SalixAgent.Tools.TaskCard do
          ) do
       [%{content: content} = receipt] ->
         case Jason.decode(content) do
+          {:ok, %{"sent" => true, "conversation_id" => conversation, "message_id" => message}}
+          when call.name == "im_api.internal.send_message" and is_binary(message) ->
+            if conversation == call.args["conversation_id"],
+              do: %{"status" => "recorded", "message_id" => message},
+              else: failed_delivery()
+
           {:ok, %{"status" => "ready", "message_thread_id" => _} = details} ->
             details
 

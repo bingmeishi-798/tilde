@@ -3,6 +3,7 @@ import { useAirDropNameSetting } from "./useAirDropNameSetting";
 import { useProactiveSetting } from "./recommendations/useProactiveSetting";
 import { useComputerUsePermissions } from "./useComputerUsePermissions";
 import { useWeChatIntegration } from "./useWeChatIntegration";
+import { useFeishuIntegration } from "./useFeishuIntegration";
 import { useModelsCategory } from "./models/useModelsCategory";
 import { useArchivedTasksCategory } from "./tasks/useArchivedTasksCategory";
 import { useSharedTasksCategory } from "./tasks/useSharedTasksCategory";
@@ -12,6 +13,7 @@ import { useTaskLabelsCategory } from "./tasks/useTaskLabelsCategory";
 import { useCondensedWorkspaceCategory } from "./condensed-workspace/useCondensedWorkspaceCategory";
 import { useRouterApiKeysCategory } from "./inbound-api/useRouterApiKeysCategory";
 import { useVoiceSettingsCategory } from "./voice/useVoiceSettingsCategory";
+import { useDesktopPetSettingsCategory } from "./pet/useDesktopPetSettingsCategory";
 import { useSignalIntegration } from "./signal/useSignalIntegration";
 import { useIMessageIntegration } from "./imessage/useIMessageIntegration";
 import { useTailscaleCategory } from "./tailscale/useTailscaleCategory";
@@ -101,6 +103,7 @@ import {
 } from "./shortcuts/globalShortcutConflict";
 import { useWorkspacePreference } from "./activeWorkspace";
 import { useUsageBillingCategory } from "./billing/useUsageBillingCategory";
+import { useModelUsageCategory } from "./billing/useModelUsageCategory";
 import {
   openNativePlatformExternalUrl,
   openNativePlatformExternalUrlFromUserAction,
@@ -229,6 +232,7 @@ export function AppSettingsRoute({
   const onboardingReplay = useOnboardingReplaySection();
   const auth = useTildeAuth();
   const guest = auth.isGuest === true;
+  const electronRuntime = getNativeBridge().platform === "electron";
   // Every category reader below keys off this id, so a guest never loads the
   // account-wide categories it cannot open.
   const activeCategoryId =
@@ -236,7 +240,9 @@ export function AppSettingsRoute({
       ? "general"
       : selectedCategoryId === "compute-node"
         ? "devices"
-        : selectedCategoryId;
+        : electronRuntime && selectedCategoryId === "usage-billing"
+          ? "model-usage"
+          : selectedCategoryId;
   const [guestDiscardOpen, setGuestDiscardOpen] = useState(false);
   const [guestSignUpPending, setGuestSignUpPending] = useState(false);
   const beginGuestSignUp = () => {
@@ -293,8 +299,14 @@ export function AppSettingsRoute({
     activeCategoryId === "voice",
     clientSettings.settings.voiceLabsEnabled
   );
+  const desktopPetCategory = useDesktopPetSettingsCategory(
+    activeCategoryId === "desktop-pet"
+  );
   const usageBillingCategory = useUsageBillingCategory(
     activeCategoryId === "usage-billing"
+  );
+  const modelUsageCategory = useModelUsageCategory(
+    activeCategoryId === "model-usage" && !guest
   );
   const proactive = useProactiveSetting(activeCategoryId === "recommendations");
   // The account's profile as the core keeps it, read while Profile shows.
@@ -355,6 +367,10 @@ export function AppSettingsRoute({
   const telegramAttempt = telegram?.attempt ?? undefined;
   const telegramPending = telegram?.busy ?? false;
   const wechatItem = useWeChatIntegration(
+    telegramWorkspaceId,
+    activeCategoryId === "channels"
+  );
+  const feishuItem = useFeishuIntegration(
     telegramWorkspaceId,
     activeCategoryId === "channels"
   );
@@ -435,7 +451,6 @@ export function AppSettingsRoute({
   const [shortcutConflicts, setShortcutConflicts] = useState<
     Partial<Record<AppShortcutId, true>>
   >({});
-  const electronRuntime = getNativeBridge().platform === "electron";
   // Only a main window Main drew over a system material (macOS, Windows 11)
   // has a translucent ground to turn off or tune (window-options.ts).
   const windowMaterial = getNativeBridge().windowMaterial !== undefined;
@@ -1798,7 +1813,8 @@ export function AppSettingsRoute({
               },
             ],
           },
-          usageBillingCategory,
+          modelUsageCategory,
+          ...(!electronRuntime ? [usageBillingCategory] : []),
         ],
       },
       {
@@ -2080,6 +2096,9 @@ export function AppSettingsRoute({
               "ClawBot",
               "signal",
               "imessage",
+              "feishu",
+              "lark",
+              "飞书",
               "linear",
               "消息",
             ],
@@ -2113,6 +2132,7 @@ export function AppSettingsRoute({
                 ],
               },
               { id: "wechat.account", title: "", items: [wechatItem] },
+              { id: "feishu.account", title: "", items: [feishuItem] },
               { id: "signal.account", title: "", items: [signalChannel.item] },
               ...(imessageItem
                 ? [{ id: "imessage.account", title: "", items: [imessageItem] }]
@@ -2133,6 +2153,7 @@ export function AppSettingsRoute({
         label: m.settings_group_system(),
         categories: [
           voiceCategory,
+          ...(desktopOnly ? [] : [desktopPetCategory]),
           // Computer Use is the macOS app's (its helper): a desktop app
           // elsewhere (Windows) has nothing to grant; the web offers the app.
           ...(desktopOnly || computerUse.available ? [computerUseCategory] : []),

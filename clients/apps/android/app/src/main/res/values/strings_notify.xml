@@ -6,4 +6,6 @@
     <string name="notify_channel_receiving_description">离开 App 后继续接收正在生成的回复</string>
     <string name="notify_receiving_title">正在接收回复</string>
     <string name="notify_reply_public">新回复</string>
+    <string name="notify_channel_alarms">闹钟</string>
+    <string name="notify_alarm_due">闹钟时间到了</string>
 </resources>

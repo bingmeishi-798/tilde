@@ -1214,9 +1214,7 @@ describe("RecommendationRail", () => {
 
     // The model's own opener never reaches the heading, and it is not repeated
     // in the body either.
-    expect(
-      screen.getByRole("heading", { name: "Good morning, Alex." })
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Good morning, Alex." })).toBeVisible();
     expect(screen.queryByText(/clearest path through today/)).toBeNull();
     expect(screen.getByText(/Linear has 2 updates/)).toBeVisible();
   });

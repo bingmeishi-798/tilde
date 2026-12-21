@@ -9,7 +9,7 @@ This skill is for the Router. A Worker or a coding agent does not create apps:
 the build Task's coding agent follows the rules in the app's repository
 (`AGENTS.md`), not this skill.
 
-A Tilde app is a small web app that runs inside Tilde (Mac and web). Its source
+A Tilde app is a small web app that runs inside Tilde (desktop and web). Its source
 is a private GitHub repository in the Workspace's connected GitHub account. A
 coding Task on a sandbox builds it and deploys preview versions into the Task.
 

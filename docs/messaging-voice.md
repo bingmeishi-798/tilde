@@ -4,18 +4,18 @@
 
 ## Tilde iMessage
 
-Tilde iMessage has two transports for the same binding. The Willow Mac relay with official BlueBubbles uses one shared iMessage account. [Photon shared lines](#photon-shared-lines) give each person a line from a pool.
+Tilde iMessage has two transports: the Willow Mac relay with official BlueBubbles shares one iMessage account; [Photon shared lines](#photon-shared-lines) give each person a line from a pool.
 Tilde owns the Workspace binding. Salix owns the provider connection and Router delivery.
-It takes private text and images only, not groups, SMS, or other destinations. Only Photon supports typing. The relay has no Settings entry. Settings › Channels shows iMessage only when Photon is configured.
+It takes private text and images only, not groups, SMS, or other destinations. Only Photon supports typing and has a Settings entry; Settings › Channels shows iMessage only when Photon is configured.
 For the relay, the API creates a ten-minute claim command that binds its sender and chat to the user's default Workspace. Authenticated calls cancel attempts and disconnect bindings.
 
 Only the configured origin gets the bearer, without redirects. Sends need the binding's exact sender and chat.
 
 Malformed values and group messages get no private-chat authority.
 Limits: 1 MiB per event, ten images of 20 MiB per message, 1,000 expired claims pruned per pass, a 120-second database checkout per pass, and bounded HTTP waits.
-A process pauses after three failed owning passes without a success. To resume from the saved cursor, restore the dependency and restart the receiver. Lock contention prevents a fixed total time bound.
+A process pauses after three failed owning passes without a success; resume from the saved cursor after restoring the dependency and restarting the receiver. Lock contention prevents a fixed total time bound.
 
-A text or image send makes one HTTP attempt. A timeout, error, or no acknowledgement returns `imessage_delivery_unknown`, `retryable=false`. The Agent stops the turn and asks for verification in Messages. A relay message ID acknowledges, not proves Apple delivery. No cross-call deduplication.
+A text or image send makes one HTTP attempt. A timeout, error, or no acknowledgement returns `imessage_delivery_unknown`, `retryable=false`; the Agent stops and asks for verification in Messages. A relay message ID acknowledges, not proves Apple delivery. No cross-call deduplication.
 
 Accept with a separate relay origin and database, after confirming the shared Apple identity and stopping any previous consumer. Keep the previous configuration and data. Check binding, inbound chat, text and image replies, disconnect, and rebind with a test contact; fixtures do not prove delivery. A rollback disables the receiver and keeps binding tables.
 
@@ -35,17 +35,16 @@ Replies go only to the bound Space, from its line.
 Settings shows the line, code, prefilled `sms:` link, and time left, read every 3 s until the attempt connects, ends, or expires.
 The [receiver](../systems/apps/tilde_web/lib/tilde_web/imessage_photon_runtime.ex) lists received Messages from the Photon API, oldest first, at most five pages of 100 per pass.
 A verified webhook starts a pass at once; a 60-second timer also starts one, which recovers missed webhooks.
-Photon lists are eventually consistent, so each pass rereads a two-minute overlap, whose handled IDs the text cursor keeps. A Message visible only after the overlap is not received.
+Photon lists are eventually consistent; each pass rereads a two-minute overlap that the text cursor keeps. A Message visible only after the overlap is not received.
 
-`POST /v1/tilde/integrations/imessage/photon/webhook` verifies [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md). It checks `webhook-id`, `webhook-timestamp`, and each `v1,<base64>` value in `webhook-signature`. The MAC is HMAC-SHA256 of `<id>.<timestamp>.<raw body>`, with the base64-decoded `whsec_` secret. The timestamp must be within five minutes.
-The Elixir reference library re-encodes a parsed JSON map and reads the wall clock directly. The adapter verifies the original bytes and uses `SystemsClock`, so it implements this narrow check locally.
-Without the check, any caller can start passes and use the Photon rate limit. Photon issues the secret; Tilde verifies it. A failed check returns 401 and starts no pass.
-The body grants nothing: the receiver reads Messages from the API, and the timer still receives them when webhooks fail.
+`POST /v1/tilde/integrations/imessage/photon/webhook` verifies [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md): `webhook-id`, `webhook-timestamp`, and each `v1,<base64>` value in `webhook-signature`. The MAC is HMAC-SHA256 of `<id>.<timestamp>.<raw body>` with the base64-decoded `whsec_` secret; the timestamp must be within five minutes.
+The adapter verifies the original bytes with `SystemsClock`.
+Without the check, any caller can start passes and use the Photon rate limit. Photon issues the secret; Tilde verifies it. A failed check returns 401 and starts no pass; the body grants nothing, and the receiver reads Messages from the API.
 
 Each send uses a new idempotency key. A 4xx refusal returns `imessage_send_rejected`, `delivery_status=not_sent`, and provider diagnostics.
 A timeout, 5xx, or missing Message ID returns `imessage_delivery_unknown`. Photon acceptance is not Apple delivery.
 An image needs an upload and a send; its caption follows as separate text. A caption that fails after image acceptance returns unknown delivery.
-Agent discovery exposes ordinary text and image sends. Spectrum SDK support does not establish v2 REST support or a plan capability matrix.
+Discovery exposes text and image sends; SDK support does not prove REST support or plan capability.
 Existing callers can name `reply_to_message_id` or call `imessage.react`. Targets must belong to the bound Space.
 Only HTTP 409 `SPACE_NOT_SENDABLE` with detail `Replies are not supported for this Space` permits one ordinary text or image send.
 That request omits the parent and uses a new key. Success includes `reply_fallback=ordinary_message`, not an inline reply.
@@ -70,31 +69,37 @@ Activation rechecks authorization and references. Disconnect retires current and
 Tencent's SDK needs the OpenClaw Node runtime, so Elixir uses Req and OTP AES. QR URLs need approved WeChat HTTPS origins, without redirects.
 Browser responses omit tokens and forbid caching. Only the scanned account's private messages enter its Workspace, never groups.
 
-IM Connect stores one batch of at most 100 messages or 1 MiB before staging. Oversized batches cannot advance the cursor.
-Revision CAS advances after Router admission or a product-command reply. The final head commits the cursor.
-A 30 s lease reduces concurrency, but grants no delivery authority. Stale workers may replay, but cannot advance newer state.
-Passes repeat 5 s after completion. Pending inputs survive restart and deployment. Older binaries cannot drain them, so use forward repair.
+IM Connect stores one batch of at most 100 messages or 1 MiB before staging; oversized batches cannot advance the cursor.
+Revision CAS advances after Router admission or a product-command reply; the final head commits the cursor.
+A 30 s lease reduces concurrency but grants no delivery authority; stale workers may replay but cannot advance newer state.
+Passes repeat 5 s after completion. Pending inputs survive restart and deployment; older binaries cannot drain them, so use forward repair.
 
 Current text and transcripts supply authority, never quotes. Quotes parse once, without recursion.
 ID-only quotes resolve observed inputs and replies within one connect and peer: 10 direct items, 4 exact reads, no scans.
 Quotes have a 64 KiB limit and seven-day logical expiry. Missing originals stay explicit, without a summary in their place.
 Quotes grant no delivery authority or access to unobserved history.
 
-Downloads share a 15 s soft budget. CDN connections time out after 5 s, without credentials or redirects. One transient retry shares the budget. Total wall time is unbounded.
+Downloads share a 15 s soft budget. CDN connections time out after 5 s, without credentials or redirects; one transient retry shares the budget. Total wall time is unbounded.
 CDN URLs and keys stay private. Peer authorization precedes staging and Session admission.
 Raw voice and video need tools. Receipts prove neither transcription nor understanding.
 
 Video accepts mp4, mov, webm, mkv, and avi paths, without transcoding or playback guarantees.
-Captions are separate. Media can fail after a caption succeeds.
+Captions are separate; media can fail after a caption succeeds.
 No drafts or status text leave. Presentation failure cannot reject input.
-Each peer actor keeps typing tickets and 32 source IDs, refreshes at most every 4 s, and stops after 30 min or 60 s idle. Its requests time out after 2 s, without retries.
+Each peer actor keeps typing tickets and 32 source IDs, refreshes at most every 4 s, and stops after 30 min or 60 s idle; requests time out after 2 s, without retries.
+
+## Tilde Feishu
+
+Settings › Channels connects one Feishu bot per Workspace. Tenant app store seals secrets; disconnect clears them; the connect keeps identity only.
+Feishu posts `im.message.receive_v1` to `<public base>/v1/im/feishu/events?app_id=<id>` over public HTTPS; no long connection.
+The bot reads direct messages and group threads that mention it or continue its threads; the Router reads other history.
 
 ## Telegram questions and replies
 
-`question.request` sends a native question in the current authorized Telegram chat. Choices use inline buttons. Otherwise the user replies in text.
-Delivery ends the activation. The answer becomes a new input. A chosen card shows the answer without buttons. Repeated callbacks enqueue nothing.
+`question.request` sends a native question in the current authorized Telegram chat; choices use inline buttons, otherwise the user replies in text.
+Delivery ends the activation. The answer becomes a new input; a chosen card shows it without buttons. Repeated callbacks enqueue nothing.
 
-Untargeted replies and questions quote the source message. Explicit targets stay unchanged.
+Untargeted replies and questions quote the source message; explicit targets stay unchanged.
 References use Telegram IDs, never Salix or guessed IDs. Tilde never retries an ambiguous send without its reference.
 
 ## Voice calls
@@ -141,10 +146,10 @@ Twilio and OpenAI have no official Elixir SDK: `Carrier.Twilio`, `TwilioClient`,
 
 Each voice Group has one `voice` IM Connect, elected by the `ProviderIdentity` reservation `voice:group:<group_id>`. It lists at most 20 verified numbers and delivers every call, WebSocket ones too.
 
-A number binds only after Twilio Verify approves an SMS code (10 codes per Group and 5 per number each hour).
-Each binding reserves `voice:<carrier>:<line>:<e164>`, so a number on a line routes to one connect. A number held by another Group gets 409 `voice_number_in_use`.
-Removal ends its live call (`revoked`). A holder no longer listing the number routes nothing; another Group may take it after 60 s.
-Tilde exposes `/v1/tilde/workspaces/:workspace_id/integrations/voice` for the default Group, without the connect, PIN hash or custom voice ID.
+A number binds only after Twilio Verify approves an SMS code (10 per Group, 5 per number hourly).
+Each binding reserves `voice:<carrier>:<line>:<e164>`, so a number on a line routes to one connect; a number held by another Group gets 409 `voice_number_in_use`.
+Removal ends its live call (`revoked`); an unlisted holder routes nothing; another Group may take it after 60 s.
+Tilde exposes `/v1/tilde/workspaces/:workspace_id/integrations/voice` for the default Group; it omits the connect, PIN hash and custom voice ID.
 
 ## WebSocket voice API
 

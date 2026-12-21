@@ -88,6 +88,16 @@ defmodule Tilde.Accounts do
     end
   end
 
+  @doc "Whether the current user session is an unrestricted registered login."
+  def user_login?(
+        %{"id" => user_id} = user,
+        %{"user_id" => user_id, "session_source" => "user_login", "restricted" => false}
+      )
+      when is_binary(user_id),
+      do: user["kind"] != "guest"
+
+  def user_login?(_user, _session), do: false
+
   @doc """
   The language and time zone an Agent should assume for a Workspace member:
   the account `locale` and the member's Routine profile `timezone`. Each is

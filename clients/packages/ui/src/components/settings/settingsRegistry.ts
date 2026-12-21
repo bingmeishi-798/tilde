@@ -12,6 +12,7 @@ export type SettingsCategoryIcon =
   | "channels"
   | "inbound-api"
   | "voice"
+  | "desktop-pet"
   | "profile"
   | "appearance"
   | "meeting"

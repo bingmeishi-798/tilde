@@ -6,6 +6,7 @@ describe("onboardingAssistantName", () => {
     expect(onboardingAssistantName(undefined)).toBe("Tilde");
     expect(onboardingAssistantName("  ")).toBe("Tilde");
     expect(onboardingAssistantName("Default workspace Router")).toBe("Tilde");
+    expect(onboardingAssistantName("Comma")).toBe("Tilde");
   });
 
   it("uses the name the user gave, as written", () => {

@@ -136,6 +136,85 @@ defmodule SalixStore.Crypto do
 
   def unseal_slack_configuration(_, _), do: {:error, :configuration_credentials_unavailable}
 
+  @doc "Envelope-encrypt one Feishu tenant app secret for storage."
+  @spec seal_feishu_tenant_app_secret(String.t(), String.t(), String.t()) ::
+          {:ok, String.t()} | {:error, atom()}
+  def seal_feishu_tenant_app_secret(value, tenant_id, field)
+      when is_binary(value) and is_binary(tenant_id) and is_binary(field) do
+    if value == "" do
+      {:ok, ""}
+    else
+      with {:ok, key} <- feishu_tenant_app_key() do
+        iv = SystemsRuntime.Proc.random_bytes(12)
+        aad = "feishu-tenant-app-v1:" <> tenant_id <> ":" <> field
+
+        {ciphertext, tag} =
+          :crypto.crypto_one_time_aead(:aes_256_gcm, key, iv, value, aad, true)
+
+        {:ok, "v1." <> Base.url_encode64(iv <> tag <> ciphertext, padding: false)}
+      end
+    end
+  end
+
+  def seal_feishu_tenant_app_secret(_, _, _), do: {:error, :invalid_feishu_tenant_app_secret}
+
+  @doc "Decrypt a stored Feishu tenant app secret. Legacy plaintext values pass through."
+  @spec unseal_feishu_tenant_app_secret(String.t() | nil, String.t(), String.t()) ::
+          {:ok, String.t()} | {:error, atom()}
+  def unseal_feishu_tenant_app_secret(value, tenant_id, field)
+      when is_binary(value) and is_binary(tenant_id) and is_binary(field) do
+    case value do
+      "" ->
+        {:ok, ""}
+
+      "v1." <> encoded ->
+        with {:ok, key} <- feishu_tenant_app_key(),
+             {:ok, <<iv::binary-size(12), tag::binary-size(16), ciphertext::binary>>} <-
+               Base.url_decode64(encoded, padding: false),
+             plaintext when is_binary(plaintext) <-
+               :crypto.crypto_one_time_aead(
+                 :aes_256_gcm,
+                 key,
+                 iv,
+                 ciphertext,
+                 "feishu-tenant-app-v1:" <> tenant_id <> ":" <> field,
+                 tag,
+                 false
+               ) do
+          {:ok, plaintext}
+        else
+          _ -> {:error, :invalid_feishu_tenant_app_secret}
+        end
+
+      legacy ->
+        {:ok, legacy}
+    end
+  rescue
+    _ -> {:error, :invalid_feishu_tenant_app_secret}
+  end
+
+  def unseal_feishu_tenant_app_secret(nil, _tenant_id, _field), do: {:ok, ""}
+  def unseal_feishu_tenant_app_secret(_, _, _), do: {:error, :invalid_feishu_tenant_app_secret}
+
+  # Feishu tenant app records use the always-present Tilde auth secret so
+  # toggling compute runtime does not change the storage key. An explicit
+  # salix_store key may override it for Salix-only deployments.
+  defp feishu_tenant_app_key do
+    secret =
+      SystemsRuntime.get_env(:salix_store, :feishu_tenant_app_secret) ||
+        auth_secret(SystemsRuntime.get_env(:tilde_core, :auth, []))
+
+    if is_binary(secret) and byte_size(secret) >= 16 do
+      {:ok, :crypto.hash(:sha256, "feishu-tenant-app-seal\0" <> secret)}
+    else
+      {:error, :credential_sealer_unavailable}
+    end
+  end
+
+  defp auth_secret(auth) when is_list(auth), do: Keyword.get(auth, :secret)
+  defp auth_secret(auth) when is_map(auth), do: Map.get(auth, :secret) || Map.get(auth, "secret")
+  defp auth_secret(_auth), do: nil
+
   defp runtime_capability_key do
     derived_key("runtime-capability-seal")
   end

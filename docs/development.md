@@ -126,7 +126,7 @@ Neither Tilde App nor the dev-container starts the Gateway. Run it in a separate
 ### Configuration
 
 The Gateway and its variables are in `systems/gateway/salix-vmm-gateway/main.go`. Set the Salix Gateway variables from `systems/config/runtime.exs`.
-Certificate paths must exist inside the Salix container. Container loopback does not reach the Mac. Use a host address the container resolves.
+Certificate paths must exist inside the Salix container. Container loopback does not reach the host. Use a host address the container resolves.
 Keep existing credentials, keys, certificates, and data when you restart this stack.
 
 ### Startup and verification

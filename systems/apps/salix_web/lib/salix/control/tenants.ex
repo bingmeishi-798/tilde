@@ -281,6 +281,9 @@ defmodule Salix.Control.Tenants do
 
       {:error, :not_found} ->
         {:error, :not_configured}
+
+      {:error, _reason} ->
+        {:error, :unavailable}
     end
   rescue
     # A store fault must read as unavailable (the retired S3 path surfaced its

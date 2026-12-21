@@ -105,6 +105,8 @@ internal class RootPage(private val ctx: SettingsContext) : SettingsPage {
     private val workspaceSection = SettingsSection(activity, null).add(workspace)
     private val notifications = SettingsRow(activity, R.drawable.ic_settings_bell, activity.getString(R.string.settings_notifications))
     private val labels = SettingsRow(activity, R.drawable.ic_filter_label, activity.getString(R.string.settings_task_labels))
+    private val models = SettingsRow(activity, R.drawable.ic_settings_workspace, activity.getString(R.string.settings_models))
+    private val modelUsage = SettingsRow(activity, null, activity.getString(R.string.settings_model_usage))
     private val language = SettingsRow(activity, R.drawable.ic_settings_globe, activity.getString(R.string.settings_language))
     private val theme = SettingsRow(activity, R.drawable.ic_settings_theme, activity.getString(R.string.settings_theme))
     private val textSize = SettingsRow(activity, R.drawable.ic_settings_text_size, activity.getString(R.string.settings_font_size))
@@ -140,7 +142,16 @@ internal class RootPage(private val ctx: SettingsContext) : SettingsPage {
         notifications.value(null, chevron = true).onClick { ctx.open(NotificationsPage(ctx)) }
         labels.id = R.id.settings_label_changes
         labels.value(null, chevron = true).onClick { ctx.open(local.tilde.android.labels.TaskLabelsPage(ctx)) }
-        layout.section(SettingsSection(activity, activity.getString(R.string.settings_section_tilde)).add(notifications).add(labels))
+        models.id = R.id.settings_models
+        models.value(null, chevron = true).onClick { ctx.open(ModelsPage(ctx)) }
+        modelUsage.value(null, chevron = true).onClick { ctx.open(ModelUsagePage(ctx)) }
+        val tilde = SettingsSection(activity, activity.getString(R.string.settings_section_tilde))
+            .add(notifications).add(labels).add(models).add(modelUsage)
+        if (ctx is SettingsHost) {
+            tilde.add(SettingsRow(activity, R.drawable.ic_tilde_mark, activity.getString(R.string.pet_title))
+                .value(null, chevron = true).onClick { ctx.open(PetSettingsPage(ctx)) })
+        }
+        layout.section(tilde)
 
         val devices = SettingsRow(activity, R.drawable.ic_settings_signed_in, activity.getString(R.string.settings_signed_in_devices))
             .value(null, chevron = true).onClick { ctx.open(DevicesPage(ctx)) }
@@ -211,6 +222,8 @@ internal class RootPage(private val ctx: SettingsContext) : SettingsPage {
             ReplyNotificationState.BLOCKED -> R.string.settings_reply_notifications_blocked
         }), chevron = true)
         labels.isVisible = connected != null
+        models.isVisible = connected != null
+        modelUsage.isVisible = connected != null
         val local = ctx.local.state.value
         language.value(languageLabel(local.language))
         theme.value(themeLabel(local.theme))

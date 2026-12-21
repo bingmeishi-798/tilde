@@ -336,6 +336,44 @@ describe("a window's channel on a conversation", () => {
     expect(sent).toBe(true);
   });
 
+  it("requests a pet pose once for an accepted desktop chat message", async () => {
+    const pose = vi.fn(async () => []);
+    installNativeBridgeMock({
+      desktopPet: { pose },
+      platform: "electron",
+      self: { role: "main-window", windowId: "win_main" },
+    });
+    let deliver!: (receipt: { revision: number }) => void;
+    const view = scriptView((name) =>
+      name === "chatView.send"
+        ? new Promise((resolve) => {
+            deliver = resolve;
+          })
+        : null
+    );
+    const calls = vi.spyOn(view.core.client, "call");
+    const channel = open(view.core);
+    view.show({});
+    const prompt = "先叉个腰，再眨两下眼";
+    await channel.setDraft(prompt);
+    expect(pose).not.toHaveBeenCalled();
+
+    const result = channel.send(prompt, { clientRequestId: "pose-request" });
+    await flush();
+    expect(pose).not.toHaveBeenCalled();
+    calls.mock.calls.find(([name]) => name === "chatView.send")?.[2]?.({
+      accepted: true,
+    });
+    await result.accepted;
+    expect(pose).toHaveBeenCalledExactlyOnceWith({ text: prompt });
+
+    deliver({ revision: 2 });
+    await result;
+    await channel.retry("pose-request");
+    expect(pose).toHaveBeenCalledTimes(1);
+    channel.stop();
+  });
+
   it("keeps a sent image's thumbnail as its message reads it by the path it uploaded to", async () => {
     installNativeBridgeMock({
       platform: "web",

@@ -428,7 +428,11 @@ defmodule SalixAgent.AccountPool do
             record["id"],
             expected,
             fn current ->
-              with {:ok, ciphertext} <- Store.seal(tenant, record["id"], key_credentials(key)) do
+              credentials =
+                key_credentials(key)
+                |> Map.merge(existing_headers(tenant, current))
+
+              with {:ok, ciphertext} <- Store.seal(tenant, record["id"], credentials) do
                 Store.update(
                   tenant,
                   current
@@ -520,7 +524,10 @@ defmodule SalixAgent.AccountPool do
          do: Store.list_bindings(tenant, account_id, after_id)
   end
 
-  @source_fields ~w(credential_kind source name api_key base_url protocol models model_info)
+  @source_fields ~w(
+    credential_kind source name api_key base_url protocol models model_info
+    default_headers max_tokens context_tokens reasoning_effort images
+  )
   @wire %{
     "anthropic" => "anthropic_messages",
     "chat_completions" => "openai_completions",
@@ -535,7 +542,8 @@ defmodule SalixAgent.AccountPool do
          true <- source["platform_only"] != true or tenant == platform_tenant(),
          {:ok, key} <- source_key(attrs["source"], attrs["api_key"]),
          {:ok, name} <- provider_name(attrs["name"] || source["name"] <> " API Key"),
-         {:ok, endpoints} <- source_endpoints(source, attrs) do
+         {:ok, endpoints} <- source_endpoints(source, attrs),
+         {:ok, advanced, credentials} <- advanced_fields(attrs) do
       protocol = Enum.find(source["protocols"], &Map.has_key?(endpoints, &1))
       # Anthropic and an Anthropic-native Custom endpoint take `x-api-key`.
       auth = if attrs["source"] in ["anthropic", "custom"], do: "api_key", else: "bearer"
@@ -566,7 +574,8 @@ defmodule SalixAgent.AccountPool do
          }
          |> Map.merge(stored_connection(connection))
          |> put_key_hint(key)
-         |> Map.merge(custom_models(attrs)), key_credentials(key)}
+         |> Map.merge(custom_models(attrs))
+         |> Map.merge(advanced), Map.merge(key_credentials(key), credentials)}
       end
     else
       {:error, _} = error -> error
@@ -608,6 +617,60 @@ defmodule SalixAgent.AccountPool do
 
   defp custom_models(_), do: %{}
 
+  # Connection parameters that belong to the Profile rather than one model:
+  # headers stay in its encrypted credentials; values others may read are
+  # reported with the Profile.
+  defp advanced_fields(attrs) do
+    with {:ok, headers} <- SalixAgent.ModelHeaders.normalize(attrs["default_headers"]),
+         {:ok, max_tokens} <- positive_optional(attrs["max_tokens"]),
+         {:ok, context_tokens} <- positive_optional(attrs["context_tokens"]),
+         {:ok, effort} <- effort_optional(attrs["reasoning_effort"]),
+         {:ok, images} <- boolean_optional(attrs["images"]) do
+      public =
+        %{}
+        |> maybe_put_positive("max_tokens", max_tokens)
+        |> maybe_put_positive("context_tokens", context_tokens)
+        |> maybe_put_effort(effort)
+        |> maybe_put_images(images)
+        |> then(fn fields ->
+          case SalixAgent.ModelHeaders.names(headers) do
+            [] -> fields
+            names -> Map.put(fields, "default_header_names", names)
+          end
+        end)
+
+      credentials =
+        if headers == %{}, do: %{}, else: %{"default_headers" => headers}
+
+      {:ok, public, credentials}
+    end
+  end
+
+  defp positive_optional(nil), do: {:ok, nil}
+
+  defp positive_optional(value) when is_integer(value) and value > 0 and value <= 10_000_000,
+    do: {:ok, value}
+
+  defp positive_optional(_value), do: {:error, :invalid_input}
+
+  defp effort_optional(nil), do: {:ok, nil}
+
+  defp effort_optional(value) when is_binary(value) and byte_size(value) in 1..32,
+    do: if(String.trim(value) == "", do: {:error, :invalid_input}, else: {:ok, value})
+
+  defp effort_optional(_value), do: {:error, :invalid_input}
+
+  defp boolean_optional(nil), do: {:ok, nil}
+  defp boolean_optional(value) when is_boolean(value), do: {:ok, value}
+  defp boolean_optional(_value), do: {:error, :invalid_input}
+
+  defp maybe_put_positive(fields, _key, nil), do: fields
+  defp maybe_put_positive(fields, key, value), do: Map.put(fields, key, value)
+  defp maybe_put_effort(fields, nil), do: fields
+  defp maybe_put_effort(fields, value), do: Map.put(fields, "reasoning_effort", value)
+  defp maybe_put_images(fields, nil), do: fields
+  defp maybe_put_images(fields, value), do: Map.put(fields, "images", value)
+
   # What a Custom endpoint says of its listed models: context and output
   # limits, image input and reasoning efforts. A field of the wrong kind, or a
   # model it does not list, is dropped, not the endpoint.
@@ -643,6 +706,18 @@ defmodule SalixAgent.AccountPool do
 
   defp key_credentials(nil), do: %{}
   defp key_credentials(key), do: %{"api_key" => key}
+
+  # Replacing a key keeps the connection's headers, which belong to the
+  # Profile rather than to the key.
+  defp existing_headers(tenant, record) do
+    case Store.open(tenant, record["id"], record["credentials"]) do
+      {:ok, %{"default_headers" => headers}} when is_map(headers) ->
+        %{"default_headers" => headers}
+
+      _ ->
+        %{}
+    end
+  end
 
   # A keyless Profile has no hint; the public `key_hint` is then null.
   defp put_key_hint(record, nil), do: Map.delete(record, "key_hint")
@@ -1701,7 +1776,7 @@ defmodule SalixAgent.AccountPool do
     case Store.open(tenant, record["id"], record["credentials"]) do
       {:ok, credentials} when is_map(credentials) ->
         credentials = renew_console(tenant, record, credentials)
-        key_opts(base, record, request, protocol, credentials["api_key"], scope)
+        key_opts(base, record, request, protocol, credentials, scope)
 
       _ ->
         nil
@@ -1868,7 +1943,9 @@ defmodule SalixAgent.AccountPool do
 
   # The Profile's own credential only: the template's key never reaches a
   # Profile's endpoint. Only a Custom endpoint may have none.
-  defp key_opts(base, record, request, protocol, key, scope) do
+  defp key_opts(base, record, request, protocol, credentials, scope) do
+    key = credentials["api_key"]
+    headers = credentials["default_headers"] || %{}
     {session, base} = Map.pop(Map.drop(base, @route_fields), "route_session")
 
     auth =
@@ -1897,9 +1974,42 @@ defmodule SalixAgent.AccountPool do
         "model" => request,
         "credential_scope" => scope
       })
+      |> profile_connection_defaults(record)
+      |> put_profile_headers(headers)
       |> put_source_headers(record, session)
     end
   end
+
+  # A Profile's own limits and default effort apply to every model it serves.
+  # An Agent's or Task's chosen effort stays; the Profile's fills a gap.
+  defp profile_connection_defaults(opts, record) do
+    opts
+    |> put_profile_positive("max_tokens", record["max_tokens"])
+    |> put_profile_positive("context_tokens", record["context_tokens"])
+    |> put_profile_effort(record["reasoning_effort"])
+    |> put_profile_images(record["images"])
+  end
+
+  defp put_profile_positive(opts, _key, nil), do: opts
+  defp put_profile_positive(opts, _key, value) when not is_integer(value), do: opts
+  defp put_profile_positive(opts, key, value), do: Map.put(opts, key, value)
+
+  defp put_profile_effort(opts, effort) when is_binary(effort) and effort != "" do
+    if opts["reasoning_effort"] in [nil, ""],
+      do: Map.put(opts, "reasoning_effort", effort),
+      else: opts
+  end
+
+  defp put_profile_effort(opts, _effort), do: opts
+
+  defp put_profile_images(opts, true), do: Map.put(opts, "supports_images", true)
+  defp put_profile_images(opts, _images), do: opts
+
+  defp put_profile_headers(opts, headers) when is_map(headers) and map_size(headers) > 0 do
+    Map.update(opts, "default_headers", headers, &SalixAgent.ModelHeaders.merge(&1, headers))
+  end
+
+  defp put_profile_headers(opts, _headers), do: opts
 
   # OpenCode Go and OpenCode-style custom gateways refuse a request without an
   # `x-opencode-session` id (HTTP 400 `MissingSessionID`): one per Session

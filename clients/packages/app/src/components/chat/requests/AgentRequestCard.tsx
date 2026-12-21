@@ -1,6 +1,6 @@
-import type { AgentRequest } from "@tilde/core-client";
+import type { AgentRequest, MobileActionRequest } from "@tilde/core-client";
 import { useCall } from "@tilde/core-client";
-import { useTildeMessages } from "@tilde/i18n/react";
+import { useTildeI18n, useTildeMessages } from "@tilde/i18n/react";
 import { Button } from "@tilde/ui/components/Button";
 import {
   ArrowUpRightIcon,
@@ -66,14 +66,143 @@ const clock = (seconds: number) =>
  * ends; the card shows what it says, so every device shows the same ending. Connecting an account opens the
  * provider's page in the browser; the provider's verified answer ends the request, and the card becomes its receipt.
  */
-export const AgentRequestCard = memo(function AgentRequestCard({
-  request,
-  groupId,
-  conversationId,
-}: {
+type RequestCardProps = {
   request: AgentRequest;
   groupId: string;
   conversationId: string;
+};
+
+export const AgentRequestCard = memo(function AgentRequestCard(
+  props: RequestCardProps
+) {
+  const { request } = props;
+  if (request.type === "mobile_alarm") return <AlarmRequestCard request={request} />;
+  if (request.type === "mobile_action") return <MobileActionCard request={request} />;
+  return <AccountRequestCard {...props} request={request} />;
+});
+
+function MobileActionCard({ request }: { request: MobileActionRequest }) {
+  const messages = useTildeMessages();
+  const titleId = useId();
+  const { action, destination, title: itemTitle, query } = request.mobile;
+  const titles = {
+    "calendar.create_event": messages.agent_request_mobile_calendar,
+    "google_tasks.create": messages.agent_request_mobile_task,
+    "service.open": messages.agent_request_mobile_service,
+  };
+  const destinations = {
+    taobao_orders: messages.agent_request_mobile_taobao_orders,
+    taobao_search: messages.agent_request_mobile_taobao_search,
+    railway_tickets: messages.agent_request_mobile_railway_tickets,
+  };
+  const title =
+    action === "service.open" && destination
+      ? destinations[destination]()
+      : titles[action]();
+  const detail = itemTitle ?? query;
+  if (request.status === "pending") {
+    return (
+      <AgentCard state="pending" testId="agent-request-card" titleId={titleId}>
+        <AgentCardHead reason={detail} title={title} titleId={titleId} />
+        <p className="tilde-agent-card-note">{messages.agent_request_mobile_phone()}</p>
+      </AgentCard>
+    );
+  }
+
+  const outcomes = {
+    created: messages.agent_request_mobile_created,
+    opened: messages.agent_request_mobile_opened,
+    declined: messages.agent_request_mobile_declined,
+    unavailable: messages.agent_request_mobile_unavailable,
+    unknown: messages.agent_request_mobile_unknown,
+  };
+  const outcome = request.status === "completed" ? request.outcome : null;
+  const status = outcome
+    ? outcomes[outcome]()
+    : request.status === "expired"
+      ? messages.agent_request_expired()
+      : request.status === "cancelled"
+        ? messages.agent_request_cancelled()
+        : messages.agent_request_failed();
+  return (
+    <AgentReceipt
+      about={title}
+      label={title}
+      muted={outcome !== "created" && outcome !== "opened"}
+      note={detail}
+      outcome={status}
+      testId="agent-request-receipt"
+    />
+  );
+}
+
+function AlarmRequestCard({
+  request,
+}: {
+  request: Extract<AgentRequest, { type: "mobile_alarm" }>;
+}) {
+  const messages = useTildeMessages();
+  const { locale } = useTildeI18n();
+  const titleId = useId();
+  const pending = request.status === "pending";
+  const seconds = useSecondsLeft(request.expiresAt, pending);
+  const expired = request.status === "expired" || (pending && seconds === 0);
+  const title = messages.agent_request_alarm_title();
+  const time = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    timeZoneName: "short",
+  }).format(request.alarm.triggerAt);
+  const detail = [time, request.alarm.label].filter(Boolean).join(" · ");
+
+  if (!pending || expired) {
+    const scheduled = request.status === "completed" && request.outcome === "scheduled";
+    const handedOff =
+      request.status === "completed" && request.outcome === "clock_handoff";
+    const outcome = scheduled
+      ? messages.agent_request_alarm_scheduled()
+      : handedOff
+        ? messages.agent_request_alarm_clock_handoff()
+        : expired
+          ? messages.agent_request_expired()
+          : request.outcome === "declined"
+            ? messages.agent_request_alarm_declined()
+            : request.status === "cancelled"
+              ? messages.agent_request_cancelled()
+              : messages.agent_request_failed();
+    return (
+      <AgentReceipt
+        about={title}
+        label={title}
+        muted={!scheduled}
+        note={detail}
+        outcome={outcome}
+        testId="agent-request-receipt"
+      />
+    );
+  }
+
+  return (
+    <AgentCard state="pending" testId="agent-request-card" titleId={titleId}>
+      <AgentCardHead
+        mark={<ClockIcon aria-hidden="true" />}
+        reason={detail}
+        title={title}
+        titleId={titleId}
+      />
+      <p className="tilde-agent-card-note">{messages.agent_request_alarm_phone()}</p>
+    </AgentCard>
+  );
+}
+
+function AccountRequestCard({
+  request,
+  groupId,
+  conversationId,
+}: Omit<RequestCardProps, "request"> & {
+  request: Extract<AgentRequest, { type: "oauth_authorization" }>;
 }) {
   const messages = useTildeMessages();
   const call = useCall();
@@ -243,4 +372,4 @@ export const AgentRequestCard = memo(function AgentRequestCard({
       />
     </AgentCard>
   );
-});
+}

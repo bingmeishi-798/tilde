@@ -26,6 +26,8 @@ import { HomeTasksRail, HomeTasksRailLoading } from "./home/HomeTasksRail";
 import { useHomeRailFolded } from "./home/HomeRailFolds";
 import { HomeRailCollapseHandle } from "./home/HomeRailHandle";
 import { AppIcon, type AppIconName } from "./icons";
+import { Button } from "@tilde/ui/components/Button";
+import { Tooltip } from "@tilde/ui/components/tooltip";
 import {
   useChatSidebarActions,
   useRegisterChatSidebarHost,
@@ -562,6 +564,33 @@ function HomeConversation({
       setDraft,
     ]
   );
+  // Home is the Group's long-lived Router Conversation. Starting a new chat
+  // clears the Router's context through the `clear` control command: the
+  // transcript stays, and Tilde answers in it once the new session begins.
+  const [startingNewSession, setStartingNewSession] = useState(false);
+  const startNewSession = useCallback(() => {
+    if (startingNewSession || !isBound || !channel) return;
+    onPendingErrorClear();
+    setStartingNewSession(true);
+    let sending: unknown;
+    try {
+      sending = send("<salix-command>clear</salix-command>", {
+        consumeDraft: false,
+      });
+    } catch {
+      setStartingNewSession(false);
+      return;
+    }
+    void Promise.resolve(sending)
+      .catch(() => undefined)
+      .finally(() => setStartingNewSession(false));
+  }, [channel, isBound, onPendingErrorClear, send, startingNewSession]);
+  const newSessionDisabled =
+    !isBound ||
+    !channel ||
+    workspaceState.status !== "ready" ||
+    composerDisabled ||
+    startingNewSession;
   const state: ConversationViewState = isBound
     ? conversation.state
     : idleConversationChannelState;
@@ -656,6 +685,8 @@ function HomeConversation({
       composerPresentation={composerPresentation}
       draftSource={draftSource}
       groupId={groupId}
+      newSessionDisabled={newSessionDisabled}
+      onNewSession={startNewSession}
       // A guest has no Tasks or in-app browser; links open normally.
       onOpenConversationRef={guest ? undefined : handleOpenConversationRef}
       onOpenInTildeBrowser={guest ? undefined : handleOpenInTildeBrowser}
@@ -678,6 +709,8 @@ function HomeConversationSurface({
   draftSource,
   groupId,
   localVoiceSession,
+  newSessionDisabled,
+  onNewSession,
   onOpenConversationRef,
   onOpenInTildeBrowser,
   recommendationsContent,
@@ -693,6 +726,8 @@ function HomeConversationSurface({
   draftSource: ComposerDraftSource;
   groupId?: string | undefined;
   localVoiceSession?: SessionProductLease | undefined;
+  newSessionDisabled: boolean;
+  onNewSession: () => unknown;
   onOpenConversationRef?: ((conversationRef: ChatConversationRef) => void) | undefined;
   onOpenInTildeBrowser?: ((url: string) => void) | undefined;
   recommendationsContent?: ReactNode;
@@ -738,8 +773,30 @@ function HomeConversationSurface({
   // Without voice labs Home's chat keeps its own layout: no row for the call.
   const callEnabled = useDesktopCallEnabled();
   const homeAccessory = useMemo(
-    () => (callEnabled ? <HomeCallControl workspaceId={workspaceId} /> : undefined),
-    [callEnabled, workspaceId]
+    () => (
+      <div className="flex items-center gap-sm">
+        <Tooltip
+          content={messages.home_new_session()}
+          placement="bottom"
+          supportingText={messages.home_new_session_description()}
+        >
+          <Button
+            data-testid="home-new-session"
+            disabled={newSessionDisabled}
+            hierarchy="secondary-gray"
+            iconLeading={<AppIcon name="edit" className="size-4" />}
+            onPress={() => {
+              void onNewSession();
+            }}
+            size="sm"
+          >
+            {messages.home_new_session()}
+          </Button>
+        </Tooltip>
+        {callEnabled ? <HomeCallControl workspaceId={workspaceId} /> : null}
+      </div>
+    ),
+    [callEnabled, messages, newSessionDisabled, onNewSession, workspaceId]
   );
 
   return (

@@ -13,7 +13,7 @@ defmodule SalixAgent.Tools.AsyncOps do
     * `wait_clear` — `%{"type" => "wait_clear", "session_id" => sid}`
     * `async_tool_call_cancelled` — marks a background tool call cancelled
 
-  `permission.request` and `location.request` create durable request records,
+  `permission.request`, `location.request`, and `alarm.request` create durable request records,
   mark the corresponding `tool_call_id` as running, and return an
   auto-wait event so the agent can be woken by completion or timeout.
 
@@ -39,6 +39,7 @@ defmodule SalixAgent.Tools.AsyncOps do
     AsyncToolResults,
     CapabilityRequestStore,
     InternalSessionStore,
+    MobileActions,
     Runtime,
     Waits
   }
@@ -51,6 +52,7 @@ defmodule SalixAgent.Tools.AsyncOps do
 
   @normal_auto_wait_seconds AsyncPolicy.normal_tool_auto_wait_seconds()
   @user_interaction_auto_wait_seconds AsyncPolicy.user_interaction_tool_auto_wait_seconds()
+  @phone_action_wait_seconds AsyncPolicy.wait_for_default_seconds()
   @visible_request_opts [safety: "write"]
   @request_location_default_timeout @user_interaction_auto_wait_seconds
   @request_location_max_timeout 1800
@@ -61,6 +63,7 @@ defmodule SalixAgent.Tools.AsyncOps do
           [
             {String.t(), String.t(), (map(), map() -> term()), pos_integer()}
             | {String.t(), String.t(), (map(), map() -> term()), pos_integer(), keyword()}
+            | {String.t(), String.t(), map(), (map(), map() -> term()), pos_integer(), keyword()}
           ]
   def defs do
     [
@@ -79,6 +82,39 @@ defmodule SalixAgent.Tools.AsyncOps do
          "In the internal host app, creates a location request with an auto-wait for the user's response.",
        &__MODULE__.request_location/2, @user_interaction_auto_wait_seconds,
        @visible_request_opts},
+      {"alarm.request",
+       "For an explicit local phone alarm in the signed-in Tilde Home chat, request an Android setup. " <>
+         "Ask for the missing time or time zone if you cannot resolve an unambiguous instant. " <>
+         "A scheduled result means Tilde registered its own Android alarm. Tell the user that Tilde will deliver the alarm notification. " <>
+         "A clock_handoff result means the setup request was sent to the Android Clock. Only the Clock can confirm its entry. " <>
+         "A clear command from the same Android sign-in can set up automatically. While pending, wait for the device receipt. Ask before substituting a chat reminder.",
+       %{
+         "type" => "object",
+         "properties" => %{
+           "trigger_at" => %{
+             "type" => "string",
+             "description" =>
+               "A future RFC3339 timestamp with a UTC offset, for example 2027-01-04T07:30:00+08:00."
+           },
+           "label" => %{
+             "type" => "string",
+             "maxLength" => 80,
+             "description" => "Optional short alarm label."
+           }
+         },
+         "required" => ["trigger_at"],
+         "additionalProperties" => false
+       }, &__MODULE__.request_alarm/2, @user_interaction_auto_wait_seconds,
+       [roles: ["router"], runtimes: [:internal], safety: "write"]},
+      {"phone.request_action",
+       "Carry out one explicitly requested action on Android from the signed-in Tilde Home chat. " <>
+         "calendar.create_event writes an event to the phone calendar (title, start_at, end_at). " <>
+         "google_tasks.create writes to the user's Google Tasks after Android consent (title, optional due date, no reminder). " <>
+         "service.open requests a jump to an official Taobao orders, Taobao shopping, or railway 12306 page. An opened receipt proves only that Android accepted the jump. " <>
+         "The originating phone starts a recognized explicit command automatically. Ask the user to review inferred details on the card. The user decides any system, account or payment prompts. " <>
+         "A created receipt confirms the item. Unavailable, declined and unknown do not. Never repeat an unknown write.",
+       MobileActions.schema(), &__MODULE__.request_phone_action/2, @phone_action_wait_seconds,
+       [roles: ["router"], runtimes: [:internal], safety: "write"]},
       {"tool_call.get_status", "Return the current status for a tool call by tool_call_id.",
        &__MODULE__.get_tool_call_status/2, @normal_auto_wait_seconds},
       {"tool_call.get_result",
@@ -256,6 +292,144 @@ defmodule SalixAgent.Tools.AsyncOps do
        request
      )}
   end
+
+  @doc false
+  def request_alarm(args, ctx) do
+    trigger_at = alarm_trigger!(args["trigger_at"])
+    resolved = phone_source!(ctx)
+    source = phone_surface(resolved, ctx, resolved["explicit_alarm_at"] == trigger_at)
+    label = alarm_label!(args["label"])
+    sid = session_id(args, ctx)
+    tool_call_id = tool_call_id(ctx)
+    alarm = %{"trigger_at" => trigger_at, "label" => label}
+
+    request =
+      create_capability_request!(%{
+        "source_agent_id" => ctx.agent_id,
+        "source_session_id" => sid,
+        "tool_call_id" => tool_call_id,
+        "request_type" => "mobile_alarm",
+        "tenant_id" => ctx.tenant_id,
+        "group_id" => ctx.group_id,
+        "surface_kind" => "conversation",
+        "surface_ref" => source,
+        "request_payload" => %{"mobile_alarm" => alarm}
+      })
+
+    content =
+      Jason.encode!(%{
+        "status" => "running",
+        "request_id" => request["request_id"],
+        "tool_call_id" => tool_call_id,
+        "message" => "Waiting for the user to set the alarm in Tilde on Android."
+      })
+
+    {content,
+     async_request_events(
+       "alarm.request",
+       sid,
+       tool_call_id,
+       alarm,
+       "mobile alarm confirmation",
+       @user_interaction_auto_wait_seconds,
+       request
+     )}
+  end
+
+  @doc false
+  def request_phone_action(args, ctx) do
+    action =
+      case MobileActions.validate(args) do
+        {:ok, action} -> action
+        {:error, reason} -> raise ArgumentError, reason
+      end
+
+    resolved = phone_source!(ctx)
+
+    source =
+      phone_surface(resolved, ctx, MobileActions.automatic?(action, resolved["command_text"]))
+
+    sid = session_id(args, ctx)
+    call_id = tool_call_id(ctx)
+
+    request =
+      create_capability_request!(%{
+        "source_agent_id" => ctx.agent_id,
+        "source_session_id" => sid,
+        "tool_call_id" => call_id,
+        "request_type" => "mobile_action",
+        "tenant_id" => ctx.tenant_id,
+        "group_id" => ctx.group_id,
+        "surface_kind" => "conversation",
+        "surface_ref" => source,
+        "expires_at" => SystemsClock.system_time(:second) + @phone_action_wait_seconds,
+        "request_payload" => %{"mobile_action" => action}
+      })
+
+    content =
+      Jason.encode!(%{
+        "status" => "running",
+        "request_id" => request["request_id"],
+        "tool_call_id" => call_id,
+        "message" => "The phone action is awaiting a device receipt."
+      })
+
+    {content,
+     async_request_events(
+       "phone.request_action",
+       sid,
+       call_id,
+       action,
+       "phone action",
+       @phone_action_wait_seconds,
+       request
+     )}
+  end
+
+  defp phone_source!(ctx) do
+    mod = SystemsRuntime.get_env(:salix_agent, :mobile_alarm_source)
+
+    case mod && mod.resolve(ctx) do
+      {:ok, source} -> source
+      _ -> raise "A phone action requires a user's current signed-in Tilde Home chat."
+    end
+  end
+
+  defp phone_surface(source, ctx, automatic?) do
+    fields = Map.take(source, ~w(user_id conversation_id message_id))
+    android_login = source["android_login_id"]
+
+    if automatic? and is_binary(android_login) and
+         ctx[:source_message_ids] == [ctx[:source_message_id]],
+       do: Map.put(fields, "android_login_id", android_login),
+       else: fields
+  end
+
+  defp alarm_trigger!(value) do
+    with true <- is_binary(value) and byte_size(value) <= 40,
+         true <-
+           Regex.match?(
+             ~r/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})\z/i,
+             value
+           ),
+         {:ok, timestamp, _offset} <- DateTime.from_iso8601(String.upcase(value)),
+         trigger_at <- DateTime.to_unix(timestamp, :millisecond),
+         true <- trigger_at > SystemsClock.system_time(:millisecond) do
+      trigger_at
+    else
+      _ -> raise "trigger_at must be a future RFC3339 timestamp with a UTC offset."
+    end
+  end
+
+  defp alarm_label!(nil), do: ""
+
+  defp alarm_label!(value) when is_binary(value) and byte_size(value) <= 320 do
+    if String.length(value) <= 80 and not Regex.match?(~r/[\p{Cc}\p{Zl}\p{Zp}]/u, value),
+      do: String.trim(value),
+      else: raise("label must be at most 80 characters on one line.")
+  end
+
+  defp alarm_label!(_value), do: raise("label must be at most 80 characters on one line.")
 
   @doc false
   def get_tool_call_status(args, ctx) do

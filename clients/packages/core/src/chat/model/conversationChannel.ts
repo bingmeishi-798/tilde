@@ -1,4 +1,5 @@
 import { baseLocale, messages as tildeMessages, type TildeLocale } from "@tilde/i18n";
+import { tildeBrandTitle } from "./brand.ts";
 import {
   chatAttachmentDownloadMaxFileNameBytes,
   type ChatCodingFacts,
@@ -2171,7 +2172,9 @@ export class ConversationChannel {
       // `/events` is a user_chat-only contract; agent_task detail follows the
       // Group Task-list invalidation stream and exact conditional reads.
       kind: "user_chat",
-      title: stringValue(raw.title) ?? this.state.conversation?.title ?? "",
+      title: tildeBrandTitle(
+        stringValue(raw.title) ?? this.state.conversation?.title ?? ""
+      ),
       status: event.status ?? this.state.conversation?.status ?? "completed",
       activity_status:
         stringValue(raw.activity_status) ?? this.state.conversation?.activity_status,

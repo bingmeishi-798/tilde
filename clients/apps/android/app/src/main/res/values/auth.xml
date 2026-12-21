@@ -1,4 +1,5 @@
 <resources>
+    <string name="local_network_permission_required">请在系统设置中允许 Tilde 访问本地网络，然后重试。</string>
     <style name="Theme.Tilde.Auth" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/token_bg_brand_solid</item>
         <item name="colorOnPrimary">@android:color/white</item>

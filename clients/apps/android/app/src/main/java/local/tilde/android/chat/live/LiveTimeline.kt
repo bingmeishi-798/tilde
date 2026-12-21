@@ -303,9 +303,15 @@ private class RowBuilder(
 
     /** Request cards, each a row of its own in the current turn. */
     fun requests(requests: List<AgentRequest>) {
-        for (request in requests)
-            add("request:${request.id}", ChatRole.AGENT, request.reason, request.createdAt ?: 0L, LiveRowKinds.AGENT_REQUEST,
+        for (request in requests) {
+            val detail = when (val action = request.action) {
+                is AgentRequest.AuthorizeAccount -> action.reason
+                is AgentRequest.Alarm -> action.label
+                is AgentRequest.MobileAction -> ""
+            }
+            add("request:${request.id}", ChatRole.AGENT, detail, request.createdAt ?: 0L, LiveRowKinds.AGENT_REQUEST,
                 request.json().toString())
+        }
     }
 
     /** The questions a message asks, each a card of its own after its text, files and task cards. */

@@ -13,6 +13,14 @@ Do not persist a live process or connector-run ID as the stable Agent identity.
 
 Routers coordinate intent and delegate ordinary Worker Tasks.
 Role instructions do not replace server tool authorization. See [Tools](tools-integrations.md) and [IFC](verification.md).
+
+## Phone actions
+
+`alarm.request` and `phone.request_action` require a registered user's current direct Home Message. Tilde records the Android login at message acceptance. Only that login can act automatically on a recognized explicit command. This prevents a second signed-in phone from acting on the first phone's task. The card asks the user to review unrecognized commands and inferred details. The request feed omits the login ID.
+
+`alarm.request` takes a future RFC3339 `trigger_at` and optional `label`. A recognized explicit alarm limits the turn to setup and reply. The originating Android login tries the next valid Clock occurrence without an extra tap. Other alarms offer the card. POST `…/:id/alarm/claim` reserves the login. POST `…/:id/alarm/complete` records its result. `scheduled` confirms a Tilde alarm. `clock_handoff` confirms submission to Clock. Check Clock for its entry.
+
+`phone.request_action` accepts a calendar event, a Google Tasks item, or a listed official destination. Android opens the system or account consent when required. It POSTs `…/:id/mobile/claim` before acting. Only the first successful claim gives execution authority. Decline or cancel before that claim. Once claimed, a missing receipt at expiry is unknown. A retry can report the same result. POST `…/:id/mobile/complete` records the claimant's receipt and resumes the original tool. `created` requires the item identifier. `opened` records the Android handoff. The user completes checkout in the official app. Do not repeat an unknown write.
 External Sessions are retired. Their stored history stays read-only
 ([Retired Sessions](architecture/DOMAIN_CONCEPTS.md#retired-sessions)).
 
@@ -24,6 +32,7 @@ Late results must not revive a cancelled owner or obsolete activation.
 Core delivery staging uses a bounded RPC deadline and owner and Session fences.
 Model requests have 600 s, including retries. Router round requests have 300 s.
 A stream fails after 120 s without a first SSE event, or 30 s between events. `: keep-alive` comments are not events.
+For a mid-stream stall or HTTP 502, allow three attempts within the request deadline. After exhaustion, report the cause and settle that input. A new input can start another request.
 Go Connectors follow this contract. Salix owns liveness.
 
 Unconditional progress excludes S3 and database availability.

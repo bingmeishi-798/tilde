@@ -718,6 +718,48 @@ function getGeneratedBridgeMember(bridge: unknown, namespace: string, method: st
 
 function sampleCommandInput(id: string) {
   switch (id) {
+    case "desktopPet.setEnabled":
+    case "petVoice.setWakeEnabled":
+      return { enabled: true };
+    case "desktopPet.configure":
+      return { pinned: false };
+    case "desktopPet.reaction":
+      return { question: "I finished!", reply: "I'm so happy for you." };
+    case "desktopPet.pose":
+      return { text: "Can you show me a pose?" };
+    case "desktopPet.move":
+      return { snap: true, x: 300, y: 200 };
+    case "desktopPet.setInteractive":
+      return { interactive: true };
+    case "desktopPet.resize":
+      return { anchor: "bottom-right", width: 460, height: 680 };
+    case "desktopPet.setImage":
+      return { bytes: new Uint8Array([1]), fileName: "pet.png" };
+    case "petVoice.setProvider":
+      return { provider: "aliyun" };
+    case "petVoice.setWakeWord":
+      return { word: "你好小猪" };
+    case "petVoice.setCredentials":
+      return { apiKey: "test-key", provider: "aliyun", voice: "longxiaochun" };
+    case "petVoice.testRecognition":
+    case "petVoice.audio":
+      return { pcm: new Uint8Array(3_200) };
+    case "petVoice.testSynthesis":
+      return { text: "Hello." };
+    case "petVoice.speak":
+      return { requestId: "pet-tts-1", text: "Hello." };
+    case "localVoice.listen":
+      return { session: TEST_SESSION_PRODUCT_LEASE };
+    case "localVoice.speak":
+      return { text: "Hello." };
+    case "localDevelopment.launch":
+      return {
+        path: "D:/project",
+        agents: ["codex"],
+        prompt: "Inspect the repository.",
+      };
+    case "localDevelopment.readChanges":
+      return { id: "run-1" };
     case "voiceCall.microphone":
       return new Uint8Array(960);
     case "voiceCall.played":

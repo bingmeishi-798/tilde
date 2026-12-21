@@ -6296,6 +6296,17 @@
         "postgres.tilde_core.migration-ledger/20261107000001=workspace-group-billing-surface-converged-to-tilde"
       ],
       "repair": "retry_idempotent_group_billing_surface_pass"
+    },
+    {
+      "id": "tilde-20261118100000",
+      "owner": "tilde_core",
+      "store": "postgres",
+      "version": 20261118100000,
+      "source": "systems/apps/tilde_core/priv/repo/migrations/20261118100000_add_workspace_feishu_connections.exs",
+      "checksum": "sha256:6c9f53f8ba40d13d2ce231d145196b7936a7303933632cbf7aa8ab18a5178c2d",
+      "postconditions": [
+        "tilde_core.migration-ledger/20261118100000=workspace-feishu-connection-ready"
+      ]
     }
   ],
   "orderingConstraints": [

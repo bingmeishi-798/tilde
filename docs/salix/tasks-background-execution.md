@@ -2,22 +2,22 @@
 
 ## Canonical lifecycle
 
-Tasks use Conversation-owned status. Cards only project it. Participants are Agents.
-The owning Router can complete a delivered one-shot or Loop Task with no pending work or decision. This excludes recurring, Triage, and legacy Workflow Tasks.
-Messages never reopen Tasks. Escalation means blocked work needs the initiator, not routine approval.
-Clients show an `escalated` Task as Needs input. A Worker's question card reaches the Router, which sets the Task `escalated` while the person answers and `active` when work resumes.
+The Conversation owns Task status. Cards project it. Participants are Agents.
+The owning Router can complete delivered one-shot or Loop Tasks once work and decisions settle. Recurring, Triage, and legacy Workflow Tasks follow separate rules.
+Reopening requires a status change. Escalate only when blocked work needs the initiator. The Router receives the Worker's question card, sets `escalated` (Needs input), and restores `active` when work resumes.
 
-A Router prompt notice ends the source reply with each Task's confirmed status and its consequence. If the reply is already sent, follow up promptly.
-Report failed writes truthfully, suppress same-status retries, and explain reopening.
+Close the source reply with confirmed Task statuses and consequences. Follow up promptly after a sent reply.
+In a direct Tilde chat, `confirm_to_source` on `im_api.internal.task.create` records the acknowledgement card after the Task and command commit.
+Report failed writes, suppress same-status retries, and explain reopening.
 Terminal Slack notices keep exact source/target, Session, installation, and IFC checks. They add no internal-write authority and no exactly-once delivery.
 
 ## Ordinary Tasks
 
 Each Task has one Worker. Routers delegate commands and own status. Workers publish Messages.
-One create-only metadata write commits a new Task and its first command. Earlier failures leave no Task. A same-request retry drops uncommitted Messages.
-After a grace period, `SalixIM.TaskWorkerWatch` reminds a silent Worker once, then tells the initiator once in that Task.
-If the Router stops after a Worker result on an active Task, the watch tells the Router once per result. This excludes recurring, Workflow, and Triage Tasks, and a Loop Task while its Loop is active.
-The watch covers only a Worker whose Salix Session reports activity. A [station Task](#station-tasks) has no such Session.
+One create-only write commits the Task and first command. Earlier failures leave no Task. A same-request retry drops uncommitted Messages.
+After a grace period, `SalixIM.TaskWorkerWatch` reminds a silent Worker once, then tells the initiator once in the Task.
+On an active Task, if the Router stops after a Worker result, the watch tells it once per result. This excludes recurring, Workflow, Triage, and active Loops.
+The watch covers Workers whose Salix Sessions report activity. [Station Tasks](#station-tasks) use a separate watch.
 
 For a Task with a QQ card, the watch also posts working, blocked and paused notices to that card.
 

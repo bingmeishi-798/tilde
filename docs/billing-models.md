@@ -77,6 +77,9 @@ Raw usage stays available for cost analysis. No automatic cost valuation or dura
 Workspace-owner APIs at `/v1/tilde/workspaces/:workspace_id/subscription-accounts` expose AccountPool import, versioned update and delete, quota refresh and OAuth.
 The owner enforces tenant scope, encryption, versions, and OAuth ownership. Credential-free responses set `Cache-Control: no-store`.
 UI pages show 25 accounts, with no account or quota polling. JSON imports (BFT only) allow two megabytes and clear on category or workspace change or cancellation.
+An API-key Profile for a user endpoint may carry request headers, a default reasoning effort, max output and context tokens, and image support.
+Header values are encrypted; responses list only their names. Model discovery sends the headers.
+Profile limits and effort apply when the Profile serves a request. A model choice's effort wins.
 
 Codex menus show `Reset quota (N resets left)` and require confirmation. Unknown counts show `count unknown`. Unknown or zero counts disable new resets.
 Pending attempts retry with the same key across reloads. Claude cannot reset.
@@ -94,7 +97,7 @@ The desktop menu-bar menu shows the subscription cycle's credit use and the 5-ho
 API-key profiles show no usage. Main holds the `billing` and `models` topics for the active workspace and runs no timer.
 Opening the menu reads the balance and profiles again at most once a minute. Refresh reads the balance and the quota of each shown plan.
 One read runs at a time; a Refresh chosen during another read runs after it.
-The Usage and Model pages read on each entry, because the menu can hold their topics.
+The Subscriptions & credits and Model pages read on each entry, because the menu can hold their topics.
 Cycle use compares the remaining credits of the subscription cycle grants with their issued credits (`original_credits` in the billing summary).
 [Code](../clients/apps/electron/src/main/status-tray-usage.ts).
 
@@ -104,6 +107,9 @@ Before mutation, read active grants, source, redemption and Stripe events, error
 VM availability uses typed `resource_kind = vm` decisions and grant transitions. Best-effort wakes require reconciliation from PostgreSQL facts.
 
 ## LLM usage delivery
+
+The Usage & billing page on desktop and Android reads the Workspace's recorded input and output tokens by provider and model for the last 30 days.
+The read requires a full session and Workspace ownership. It includes metered API-key and subscription calls and shows at most the 100 models with the most recorded tokens. Reads use the existing ClickHouse deadline and scope to one Workspace. The page reports unavailable data and indicates when more models exist.
 
 LLM completion admits a fixed usage row and charge inputs to node-local ETS. It does not wait for ClickHouse or ledger charging.
 Fee authorization precedes provider calls.

@@ -15,6 +15,7 @@ import org.robolectric.annotation.LooperMode
 import local.tilde.android.conversation.AgentRequest
 import local.tilde.android.conversation.AgentRequestOutcome
 import local.tilde.android.conversation.AgentRequestStatus
+import local.tilde.android.conversation.MobileOperation
 import java.time.Duration
 
 // Invented test data only.
@@ -26,6 +27,10 @@ class AgentRequestCardViewTest {
         override val opened = HashSet<String>()
         val authorized = mutableListOf<String>()
         val declined = mutableListOf<String>()
+        val alarmRequests = mutableListOf<String>()
+        val mobileRequests = mutableListOf<String>()
+        var hasClock = false
+        var askedToOpenClock = false
         var takes = true
 
         override fun authorize(url: String) {
@@ -36,6 +41,20 @@ class AgentRequestCardViewTest {
             declined += requestId
             done(takes)
         }
+
+        override fun canOpenClock(alarm: AgentRequest.Alarm, now: Long) = hasClock
+
+        override fun setAlarm(requestId: String, openClock: Boolean, done: (Int?) -> Unit) {
+            alarmRequests += requestId
+            askedToOpenClock = openClock
+            done(null)
+        }
+
+        override fun canRunMobileActions() = true
+
+        override fun runMobileAction(requestId: String) {
+            mobileRequests += requestId
+        }
     }
 
     private var now = 1_000_000L
@@ -43,9 +62,8 @@ class AgentRequestCardViewTest {
     private fun request(status: AgentRequestStatus = AgentRequestStatus.PENDING, outcome: AgentRequestOutcome? = null,
                         expiresAt: Long? = now + 90_000, account: String? = null) =
         AgentRequest("cap-1", status, outcome, expiresAt, createdAt = now - 1_000, sourceMessageId = "msg-1",
-            provider = "github", reason = "An app keeps its code in GitHub.",
-            authorizationUrl = "https://github.com/login/oauth/authorize?state=s".takeIf { status == AgentRequestStatus.PENDING },
-            account = account)
+            action = AgentRequest.AuthorizeAccount("github", "An app keeps its code in GitHub.",
+                "https://github.com/login/oauth/authorize?state=s".takeIf { status == AgentRequestStatus.PENDING }, account))
 
     private fun withCard(host: Host? = Host(), block: (AgentRequestCardView, Host?) -> Unit) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
@@ -86,6 +104,34 @@ class AgentRequestCardViewTest {
         assertEquals("The request expired", card.receiptLine)
     }
 
+    @Test fun `a phone acts on an eligible alarm when tapped and shows the confirmed receipt`() = withCard { card, host ->
+        val pending = request().copy(action = AgentRequest.Alarm(now + 120_000, "Wake up", canSet = true, claimedHere = false))
+        card.show(decodeAgentRequest(pending.json().toString()))
+        assertTrue(host!!.alarmRequests.isEmpty())
+        assertEquals("Set with Tilde", card.authorize.text)
+        card.authorize.performClick()
+        assertEquals(listOf(pending.id), host.alarmRequests)
+        assertFalse(host.askedToOpenClock)
+        assertNull(card.receiptLine)
+
+        card.show(pending.copy(status = AgentRequestStatus.COMPLETED, outcome = AgentRequestOutcome.SCHEDULED))
+        assertTrue(card.receiptLine.toString().startsWith("Alarm set by Tilde"))
+        assertTrue(card.receiptLine.toString().contains("Wake up"))
+    }
+
+    @Test fun `a Clock handoff asks the person to check the entry in Clock`() = withCard { card, host ->
+        val pending = request().copy(action = AgentRequest.Alarm(now + 120_000, "Wake up", canSet = true, claimedHere = false))
+        host!!.hasClock = true
+        card.show(pending)
+        assertEquals("Add to Clock", card.authorize.text)
+        card.authorize.performClick()
+        assertTrue(host.askedToOpenClock)
+
+        card.show(pending.copy(status = AgentRequestStatus.COMPLETED, outcome = AgentRequestOutcome.CLOCK_HANDOFF))
+        assertTrue(card.receiptLine.toString().startsWith("Sent to Clock"))
+        assertTrue(card.receiptLine.toString().endsWith("Check the Clock app."))
+    }
+
     @Test fun `an ended request shows how it ended, and a page that cannot answer shows the card without actions`() {
         withCard { card, _ ->
             card.show(request(AgentRequestStatus.COMPLETED, AgentRequestOutcome.CONNECTED, account = "octocat"))
@@ -101,5 +147,16 @@ class AgentRequestCardViewTest {
             assertFalse(card.authorize.isEnabled)
             assertFalse(card.decline.isEnabled)
         }
+    }
+
+    @Test fun `an opened ticket action confirms only handing off the page`() = withCard { card, host ->
+        val service = MobileOperation.OpenService(MobileOperation.Destination.RAILWAY_TICKETS, null)
+        val pending = request().copy(action = AgentRequest.MobileAction(service, canRun = true, claimedHere = false))
+        card.show(decodeAgentRequest(pending.json().toString()))
+        assertTrue(host!!.mobileRequests.isEmpty())
+        card.authorize.performClick()
+        assertEquals(listOf(pending.id), host.mobileRequests)
+        card.show(pending.copy(status = AgentRequestStatus.COMPLETED, outcome = AgentRequestOutcome.OPENED))
+        assertEquals("Asked your phone to open the link", card.receiptLine)
     }
 }

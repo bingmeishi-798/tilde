@@ -15,6 +15,7 @@ defmodule TildeWeb.Router do
                                         :local_recommendation_mock_compiled,
                                         false
                                       )
+  @agent_requests_path ~r{^/v1/tilde/groups/[^/]+/conversations/[^/]+/requests(?:/|$)}
 
   @default_tilde_sse_wait_ms 1_000
   @max_tilde_sse_wait_ms 30_000
@@ -116,6 +117,9 @@ defmodule TildeWeb.Router do
         String.starts_with?(conn.request_path, "/v1/tilde/integrations/telegram/") or
         String.starts_with?(conn.request_path, "/v1/tilde/integrations/linear/") or
           String.starts_with?(conn.request_path, "/oauth2/") ->
+        register_before_send(conn, &put_resp_header(&1, "cache-control", "no-store"))
+
+      Regex.match?(@agent_requests_path, conn.request_path) ->
         register_before_send(conn, &put_resp_header(&1, "cache-control", "no-store"))
 
       true ->
@@ -2383,6 +2387,40 @@ defmodule TildeWeb.Router do
     end)
   end
 
+  get "/v1/tilde/workspaces/:workspace_id/integrations/feishu" do
+    with_user(conn, fn user, session ->
+      feishu_result(
+        conn,
+        feishu_authorized(session, fn ->
+          TildeWeb.FeishuIntegration.state(user, session, workspace_id)
+        end)
+      )
+    end)
+  end
+
+  post "/v1/tilde/workspaces/:workspace_id/integrations/feishu/connect" do
+    with_user(conn, fn user, session ->
+      feishu_result(
+        conn,
+        feishu_authorized(session, fn ->
+          TildeWeb.FeishuIntegration.connect(user, session, workspace_id, conn.body_params)
+        end),
+        201
+      )
+    end)
+  end
+
+  delete "/v1/tilde/workspaces/:workspace_id/integrations/feishu" do
+    with_user(conn, fn user, session ->
+      feishu_result(
+        conn,
+        feishu_authorized(session, fn ->
+          TildeWeb.FeishuIntegration.disconnect(user, session, workspace_id)
+        end)
+      )
+    end)
+  end
+
   get "/v1/tilde/workspaces/:workspace_id/integrations/imessage" do
     with_user(conn, fn user, session ->
       case TildeWeb.IMessageIntegration.state(user, session, workspace_id) do
@@ -3932,6 +3970,29 @@ defmodule TildeWeb.Router do
     end)
   end
 
+  get "/v1/tilde/workspaces/:workspace_id/billing/model-usage" do
+    with_user(conn, fn user, session ->
+      with :ok <- full_workspace_session(session),
+           {:ok, workspace} <- Tilde.Workspaces.authorize(user, session, workspace_id) do
+        case SalixAnalytics.AgentTelemetryQueries.workspace_model_usage(
+               workspace["salix_tenant_id"],
+               workspace["default_group_id"],
+               workspace_id
+             ) do
+          {:ok, usage} ->
+            conn
+            |> put_resp_header("cache-control", "no-store")
+            |> send_json(200, usage)
+
+          {:error, _reason} ->
+            send_error(conn, 503, :model_usage_unavailable)
+        end
+      else
+        {:error, reason} -> tilde_error(conn, reason)
+      end
+    end)
+  end
+
   post "/v1/tilde/workspaces/:workspace_id/billing/checkout" do
     with_user(conn, fn user, session ->
       with :ok <- full_workspace_session(session),
@@ -4222,6 +4283,22 @@ defmodule TildeWeb.Router do
 
   post "/v1/tilde/groups/:group_id/conversations/:conversation_id/requests/:request_id/decline" do
     TildeWeb.AgentRequestEndpoints.decline(conn, group_id, conversation_id, request_id)
+  end
+
+  post "/v1/tilde/groups/:group_id/conversations/:conversation_id/requests/:request_id/alarm/claim" do
+    TildeWeb.AgentRequestEndpoints.claim_alarm(conn, group_id, conversation_id, request_id)
+  end
+
+  post "/v1/tilde/groups/:group_id/conversations/:conversation_id/requests/:request_id/alarm/complete" do
+    TildeWeb.AgentRequestEndpoints.complete_alarm(conn, group_id, conversation_id, request_id)
+  end
+
+  post "/v1/tilde/groups/:group_id/conversations/:conversation_id/requests/:request_id/mobile/claim" do
+    TildeWeb.AgentRequestEndpoints.claim_mobile(conn, group_id, conversation_id, request_id)
+  end
+
+  post "/v1/tilde/groups/:group_id/conversations/:conversation_id/requests/:request_id/mobile/complete" do
+    TildeWeb.AgentRequestEndpoints.complete_mobile(conn, group_id, conversation_id, request_id)
   end
 
   get "/v1/tilde/groups/:group_id/conversations/:conversation_id/participants/:participant_id/history/events" do
@@ -5560,6 +5637,30 @@ defmodule TildeWeb.Router do
 
   defp linear_integration_error(conn, _reason),
     do: send_error(conn, 502, :linear_integration_unavailable)
+
+  defp feishu_result(conn, result, status \\ 200)
+
+  defp feishu_authorized(session, fun) do
+    case full_workspace_session(session) do
+      :ok -> fun.()
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp feishu_result(conn, {:ok, result}, status),
+    do: conn |> put_resp_header("cache-control", "no-store") |> send_json(status, result)
+
+  defp feishu_result(conn, {:error, reason}, _status) when reason in [:not_found, :forbidden],
+    do: tilde_error(conn, reason)
+
+  defp feishu_result(conn, {:error, {:bad_request, _message} = reason}, _status),
+    do: tilde_error(conn, reason)
+
+  defp feishu_result(conn, {:error, :feishu_link_busy}, _status),
+    do: send_error(conn, 409, :feishu_link_busy)
+
+  defp feishu_result(conn, {:error, _reason}, _status),
+    do: send_error(conn, 502, :feishu_integration_unavailable)
 
   defp wechat_result(conn, result, status \\ 200)
 

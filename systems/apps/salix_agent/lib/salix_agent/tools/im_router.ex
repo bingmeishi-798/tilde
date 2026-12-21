@@ -806,9 +806,18 @@ defmodule SalixAgent.Tools.ImRouter do
           )
 
           result =
-            if provider == "internal" and api == "internal.task.create",
-              do: SalixAgent.Tools.TaskCard.after_create(result, ctx),
-              else: result
+            if provider == "internal" and api == "internal.task.create" do
+              confirm_to_source? =
+                params["confirm_to_source"] == true and
+                  is_nil(params["source_message_id"]) and is_nil(params["triage_delegation_ref"])
+
+              SalixAgent.Tools.TaskCard.after_create(
+                result,
+                Map.put(ctx, :confirm_to_source, confirm_to_source?)
+              )
+            else
+              result
+            end
 
           with_ifc(encode_provider_result(result), ifc)
 

@@ -136,6 +136,59 @@ defmodule SalixIM.FeishuStoreSecretSourceTest do
     assert message =~ "not configured"
   end
 
+  test "Tilde-managed connects start disabled and are not changed from the Salix API", %{
+    tenant: tenant,
+    group_id: group_id
+  } do
+    FakeTenantAppStore.put(tenant, %{
+      "app_id" => "cli_managed",
+      "app_secret" => "tenant-secret",
+      "verification_token" => "tenant-vtok"
+    })
+
+    assert {:ok, connect} =
+             SalixIM.ProviderConnects.ensure_managed_feishu_im_connect(
+               tenant,
+               group_id,
+               "user-owner",
+               %{"app_id" => "cli_managed", "app_name" => "Tilde Feishu"}
+             )
+
+    refute is_nil(connect["disabled_at"])
+
+    {:ok, rec} =
+      SalixStore.CasRecord.get(Keys.ctl_im_connect(group_id, connect["connect_id"]))
+
+    assert rec["managed_by"] == "tilde_product"
+    assert rec["owner_user_id"] == "user-owner"
+
+    assert {:error, {:bad_request, message}} =
+             SalixIM.ProviderConnects.update_feishu_im_connect(
+               tenant,
+               group_id,
+               connect["connect_id"],
+               %{"app_id" => "cli_managed"}
+             )
+
+    assert message =~ "Tilde Settings"
+
+    assert :ok =
+             SalixIM.ProviderConnects.activate_managed_feishu_im_connect(
+               tenant,
+               group_id,
+               connect["connect_id"]
+             )
+
+    assert {:ok, active} =
+             SalixIM.ProviderConnects.get_active_connect_by_id(
+               group_id,
+               connect["connect_id"],
+               "feishu"
+             )
+
+    assert is_nil(active["disabled_at"])
+  end
+
   defp restore(app, key, nil), do: SystemsRuntime.delete_env(app, key)
   defp restore(app, key, value), do: SystemsRuntime.put_env(app, key, value)
 

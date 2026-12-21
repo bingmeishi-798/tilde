@@ -319,6 +319,21 @@ export const billingPlanSchema = z
   })
   .strip();
 
+export const billingModelUsageSchema = z
+  .object({
+    window_days: z.number().int().positive(),
+    truncated: z.boolean(),
+    data: z.array(
+      z.object({
+        provider: z.string(),
+        model: z.string().min(1),
+        input_tokens: z.number().int().nonnegative(),
+        output_tokens: z.number().int().nonnegative(),
+      })
+    ),
+  })
+  .strip();
+
 export const billingSummarySchema = z
   .object({
     billing_account_id: z.string(),
@@ -443,6 +458,28 @@ export const wechatIntegrationSchema = z
   .object({
     connection: wechatConnectionSchema.nullable(),
     pending: wechatConnectionSchema.nullable(),
+  })
+  .strip();
+
+export const feishuConnectionSchema = z
+  .object({
+    connect_id: z.string().min(1),
+    status: z.string().min(1),
+    app_id: z.string(),
+    app_name: z.string().optional(),
+    bot_open_id: z.string().optional(),
+    webhook_url: z.string().optional(),
+    connection_active: z.boolean(),
+    connected_at: z.number().int().optional(),
+  })
+  .strip();
+
+export const feishuIntegrationSchema = z
+  .object({
+    connection: feishuConnectionSchema.nullable(),
+    app_configured: z.boolean(),
+    app_id: z.string().nullable(),
+    verification_configured: z.boolean(),
   })
   .strip();
 
@@ -1239,6 +1276,11 @@ export const modelProfileSchema = z.object({
     .object({ endpoint: z.string().optional(), protocol: z.string().optional() })
     .nullable()
     .optional(),
+  max_tokens: z.number().int().positive().nullable().optional(),
+  context_tokens: z.number().int().positive().nullable().optional(),
+  reasoning_effort: z.string().nullable().optional(),
+  images: z.boolean().optional(),
+  default_header_names: z.array(z.string()).max(32).optional(),
   reset_attempt: z
     .object({ request_id: z.string(), outcome: z.string() })
     .nullable()

@@ -59,6 +59,8 @@ defmodule SalixAnalytics.AgentTelemetryQueries do
   # 15 minutes: a session with LLM/tool activity but no terminal run row is
   # only "unaccounted for" once it has been silent past this grace window.
   @stale_grace_seconds 900
+  @model_usage_days 30
+  @model_usage_limit 100
 
   # ============================ agent_run_events ============================
 
@@ -458,6 +460,37 @@ defmodule SalixAnalytics.AgentTelemetryQueries do
   end
 
   # ============================ llm_call_events ============================
+
+  @doc "The last 30 days of recorded input and output tokens by provider and model for one Tilde Workspace."
+  def workspace_model_usage(tenant_id, group_id, workspace_id)
+      when is_binary(tenant_id) and is_binary(group_id) and is_binary(workspace_id) do
+    to = SystemsClock.utc_now()
+    opts = [group_id: group_id, from: DateTime.add(to, -@model_usage_days, :day), to: to]
+
+    sql = fn db ->
+      """
+      SELECT coalesce(provider, '') AS provider, model,
+             sum(prompt_tokens) AS input_tokens, sum(completion_tokens) AS output_tokens
+      FROM #{events(db, "llm_call_events")}
+      WHERE #{scope(opts)}
+        AND surface = 'tilde' AND product_owner_type = 'workspace'
+        AND product_owner_id = {workspace_id:String} AND notEmpty(coalesce(model, ''))
+      GROUP BY provider, model
+      HAVING input_tokens + output_tokens > 0
+      ORDER BY input_tokens + output_tokens DESC, provider, model
+      LIMIT #{@model_usage_limit + 1}
+      FORMAT JSONEachRow
+      """
+    end
+
+    with {:ok, rows} <-
+           ClickHouseRead.run(sql, binds(tenant_id, opts) ++ [workspace_id: workspace_id],
+             query: "workspace_model_usage"
+           ) do
+      {data, more} = Enum.split(rows, @model_usage_limit)
+      {:ok, %{data: data, window_days: @model_usage_days, truncated: more != []}}
+    end
+  end
 
   @doc """
   Headline LLM tile numbers. One row: `calls`, `failed`, `retried`

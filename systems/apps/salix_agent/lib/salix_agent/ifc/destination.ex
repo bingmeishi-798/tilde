@@ -736,6 +736,10 @@ defmodule SalixAgent.IFC.Destination do
   defp tool("tool_call.get_result", _args, _ctx), do: {:read, %{}}
   defp tool("tool_call.get_status", _args, _ctx), do: {:read, %{}}
 
+  defp tool(name, _args, %{trusted_origin: %{"conversation_id" => conversation_id}})
+       when name in ["alarm.request", "phone.request_action"],
+       do: {:egress, %{"kind" => "conversation", "conversation_id" => conversation_id}}
+
   defp tool("schedule.create", args, ctx) do
     # A schedule is checked twice: once here, against the destination its
     # creator declared, and again at every fire with current membership.

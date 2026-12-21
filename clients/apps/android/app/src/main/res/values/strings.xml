@@ -40,6 +40,7 @@
     <plurals name="composer_attach_full">
         <item quantity="other">已添加 %1$d 个附件，达到上限</item>
     </plurals>
+    <string name="quick_chat_tile">Tilde 快捷聊天</string>
     <string name="composer_send">发送</string>
     <string name="composer_mic">语音输入。点一下听写，按住说话</string>
     <string name="composer_voice_unavailable">语音暂不可用</string>
@@ -64,4 +65,18 @@
     <string name="composer_asr_network">语音识别连接失败，请检查网络</string>
     <string name="composer_asr_microphone">麦克风被占用，无法录音</string>
     <string name="composer_asr_failed">语音识别出错了，请再试一次</string>
+    <string name="pet_title">悬浮宠物</string>
+    <string name="pet_overlay">显示悬浮宠物</string>
+    <string name="pet_wake">用「小猪小猪」唤醒</string>
+    <string name="pet_wake_description">唤醒前，录音在手机上处理。唤醒后，语音由当前 Tilde 服务识别，回复由手机的离线语音朗读。</string>
+    <string name="pet_open_chat">打开 Tilde 聊天</string>
+    <string name="pet_stop">关闭悬浮宠物</string>
+    <string name="pet_wake_running">正在离线等待「小猪小猪」</string>
+    <string name="pet_overlay_running">轻点宠物打开聊天</string>
+    <string name="pet_open_failed">无法启动悬浮宠物，请检查悬浮窗权限。</string>
+    <string name="pet_microphone_unavailable">麦克风不可用，请检查系统里的 Tilde 麦克风权限。</string>
+    <string name="pet_microphone_busy">通话占用了麦克风，唤醒已关闭。</string>
+    <string name="pet_voice_unavailable">语音识别暂时不可用。</string>
+    <string name="pet_speech_unavailable">请在系统文字转语音设置中安装相应的离线语音。</string>
+    <string name="pet_reply_unavailable">暂未收到回复，可打开聊天查看。</string>
 </resources>

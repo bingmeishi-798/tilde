@@ -93,6 +93,59 @@ defmodule SalixStore.ProviderCredentialsCutoverTest do
     assert :ok = ProviderCredentialsCutover.run()
   end
 
+  test "Feishu tenant app secrets are sealed at rest and legacy plaintext rows re-seal" do
+    now = 1_753_300_100
+
+    record = %{
+      "tenant_id" => "ten_seal",
+      "app_id" => "cli_seal",
+      "app_secret" => "plain-secret",
+      "verification_token" => "plain-vtoken",
+      "encrypt_key" => "plain-ekey",
+      "updated_at" => now
+    }
+
+    assert {:ok, stored} = FeishuTenantApps.put(record)
+    assert stored["app_secret"] == "plain-secret"
+    assert stored["verification_token"] == "plain-vtoken"
+    assert stored["encrypt_key"] == "plain-ekey"
+
+    assert {:ok, %{rows: [[secret, token, key]]}} =
+             Repo.query!(
+               "SELECT app_secret, verification_token, encrypt_key FROM feishu_tenant_apps WHERE tenant_id = 'ten_seal'"
+             )
+
+    assert Enum.all?([secret, token, key], &String.starts_with?(&1, "v1."))
+    refute secret =~ "plain-secret"
+    refute token =~ "plain-vtoken"
+    refute key =~ "plain-ekey"
+
+    assert {:ok, %{"app_secret" => "plain-secret"}} = FeishuTenantApps.get("ten_seal")
+
+    Repo.query!(
+      "INSERT INTO feishu_tenant_apps (tenant_id, app_id, app_secret, verification_token, encrypt_key, updated_at) " <>
+        "VALUES ('ten_legacy', 'cli_legacy', 'legacy-secret', 'legacy-vtoken', 'legacy-ekey', now() at time zone 'utc')"
+    )
+
+    assert {:ok, %{"app_secret" => "legacy-secret", "verification_token" => "legacy-vtoken"}} =
+             FeishuTenantApps.get("ten_legacy")
+
+    assert :ok = FeishuTenantApps.encrypt_legacy_rows()
+
+    assert {:ok, %{rows: [[legacy_secret, legacy_token, legacy_key]]}} =
+             Repo.query!(
+               "SELECT app_secret, verification_token, encrypt_key FROM feishu_tenant_apps WHERE tenant_id = 'ten_legacy'"
+             )
+
+    assert Enum.all?([legacy_secret, legacy_token, legacy_key], &String.starts_with?(&1, "v1."))
+    refute legacy_secret =~ "legacy-secret"
+
+    assert {:ok, %{"app_secret" => "legacy-secret", "verification_token" => "legacy-vtoken"}} =
+             FeishuTenantApps.get("ten_legacy")
+
+    assert :ok = FeishuTenantApps.encrypt_legacy_rows()
+  end
+
   test "an empty control store cuts over to a trivially-equal marker" do
     assert :ok = ProviderCredentialsCutover.run()
     assert ProviderCredentialsCutover.marker_present?()

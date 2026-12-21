@@ -2162,17 +2162,20 @@ defmodule SalixIM.Provider.Internal do
     do: {:error, "inline Task presentation requires type conversation_ref"}
 
   defp send_message(scope, params) do
+    tool_context = SalixIM.Provider.current_tool_context()
+
     with :ok <-
            validate_param_keys(
              params,
              @send_message_params,
              "im_api.internal.send_message"
            ),
+         {:ok, params} <- scheduled_reply_params(params, tool_context),
          {:ok, activation_provenance} <-
            SalixIM.SendTiming.measure("im_send_authorize", fn ->
              MeetingActivationAuthorization.provenance_for_tool_context(
                scope.group_id,
-               SalixIM.Provider.current_tool_context()
+               tool_context
              )
            end),
          {:ok, delivery_filter} <- validate_delivery_filter(params["delivery_filter"]),
@@ -2216,6 +2219,25 @@ defmodule SalixIM.Provider.Internal do
               {:error, control_error(reason)}
           end
       end
+    end
+  end
+
+  defp scheduled_reply_params(params, tool_context) do
+    case context_value(tool_context, "trusted_origin") do
+      %{
+        "provider" => "schedule",
+        "reply_conversation_id" => conversation_id,
+        "source_message_id" => source_id
+      } ->
+        if params["conversation_id"] == conversation_id and
+             context_value(tool_context, "source_message_id") == source_id do
+          {:ok, Map.put(params, "request_id", source_id)}
+        else
+          {:error, "scheduled Tilde reply must target the original conversation"}
+        end
+
+      _other ->
+        {:ok, params}
     end
   end
 

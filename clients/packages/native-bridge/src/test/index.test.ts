@@ -648,37 +648,42 @@ describe("native bridge contracts", () => {
   });
 
   it("publishes event leaves as first-class generated manifest entries", () => {
-    expect(nativeEventRegistry.map((event) => event.id)).toEqual([
-      "applicationMenu.command",
-      "sitePermissionMenu.changed",
-      "appPreferences.state.changed",
-      "connectorRuntime.state.changed",
-      "macApps.state.changed",
-      "browserSidebar.changed",
-      "browserSidebar.openTabRequested",
-      "surfaces.changed",
-      "surfaces.windowFullScreen.changed",
-      "surfaces.windowMaximized.changed",
-      "onboarding.window.changed",
-      "onboarding.handoff",
-      "notch.event",
-      "session.state.changed",
-      "messageNotifications.event",
-      "computeNode.state.changed",
-      "localDevelopment.history.changed",
-      "localVoice.partial",
-      "audioCapture.state.changed",
-      "voiceCall.audio",
-      "meetingPresence.state.changed",
-      "surfaces.windowResizeSettled",
-      "airDrop.state.changed",
-    ]);
     expect(generatedNativeEventManifest).toEqual([
       {
         channel: "tilde:application-menu:command",
         id: "applicationMenu.command",
         permission: "application-menu.control",
         target: { role: "main-window", type: "role" },
+      },
+      {
+        channel: "tilde:desktop-pet:changed",
+        id: "desktopPet.changed",
+        permission: "desktop-pet.control",
+        target: { type: "all" },
+      },
+      {
+        channel: "tilde:desktop-pet:pose-sequence",
+        id: "desktopPet.poseSequence",
+        permission: "desktop-pet.control",
+        target: { role: "desktop-pet-window", type: "role" },
+      },
+      {
+        channel: "tilde:pet-voice:wake",
+        id: "petVoice.wake",
+        permission: "pet-voice.control",
+        target: { role: "desktop-pet-window", type: "role" },
+      },
+      {
+        channel: "tilde:pet-voice:asr",
+        id: "petVoice.asr",
+        permission: "pet-voice.control",
+        target: { role: "desktop-pet-window", type: "role" },
+      },
+      {
+        channel: "tilde:pet-voice:tts",
+        id: "petVoice.tts",
+        permission: "pet-voice.control",
+        target: { role: "desktop-pet-window", type: "role" },
       },
       {
         channel: "tilde:site-permission-menu:changed",

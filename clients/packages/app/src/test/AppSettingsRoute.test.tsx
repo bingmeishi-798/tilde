@@ -162,6 +162,65 @@ describe("AppSettingsRoute", () => {
     localStorage.clear();
   });
 
+  it("shows provider subtotals and each model's token breakdown for the active workspace", async () => {
+    const reads: unknown[] = [];
+    const core = createScriptedCore({
+      values: (topic) =>
+        topic.topic === "workspace" ? resolvedWorkspace("ws-2") : undefined,
+      calls: (name, params) => {
+        if (String(name) !== "billing.modelUsage") return null;
+        reads.push(params);
+        return {
+          window_days: 30,
+          data: [
+            {
+              provider: "deepseek",
+              model: "deepseek-v4-flash",
+              input_tokens: 1250,
+              output_tokens: 48,
+            },
+            {
+              provider: "openai",
+              model: "gpt-5",
+              input_tokens: 700,
+              output_tokens: 300,
+            },
+            {
+              provider: "deepseek",
+              model: "deepseek-v4-pro",
+              input_tokens: 840,
+              output_tokens: 44,
+            },
+          ],
+          truncated: true,
+        };
+      },
+    });
+    renderSettings(defaultAuth(), undefined, core);
+    await user.click(screen.getByRole("button", { name: "Usage & billing" }));
+
+    const deepseek = within(screen.getByRole("region", { name: "deepseek" }));
+    expect(deepseek.getByText("Total tokens for listed models")).toBeInTheDocument();
+    expect(deepseek.getByText("2,182")).toBeInTheDocument();
+    expect(deepseek.getByText("deepseek-v4-flash")).toBeInTheDocument();
+    expect(deepseek.getByText("deepseek-v4-pro")).toBeInTheDocument();
+    expect(deepseek.getByText("1,298 tokens total")).toBeInTheDocument();
+    expect(deepseek.getAllByText("Input tokens")).toHaveLength(2);
+    expect(deepseek.getAllByText("Output tokens")).toHaveLength(2);
+    expect(deepseek.getByText("1,250")).toBeInTheDocument();
+    expect(deepseek.getByText("48")).toBeInTheDocument();
+    expect(
+      screen.getByText("Showing the 3 models with the most recorded tokens")
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "openai" })).getByText("gpt-5")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Subscriptions & credits" })
+    ).toBeNull();
+    expect(reads).toEqual([{ workspace: "ws-2" }]);
+  });
+
   it("persists Meeting controls with Reminder, visible recorder and Smart summary defaults", async () => {
     // The recorder's notch, and so its row, is the macOS app's.
     installNativeBridgeMock({ platform: "electron", os: "macos" });

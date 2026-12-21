@@ -572,6 +572,72 @@ it("connects Ollama as an endpoint whose models are listed, and says the first p
   await waitFor(() => expect(row("profile-ollama")).toBeInTheDocument());
 });
 
+it("sends a custom endpoint's headers, effort, output and context", async () => {
+  const state: State = { profiles: [] };
+  const saved: ModelProfile = {
+    id: "profile-custom",
+    credential_kind: "provider_api_key",
+    source: "custom",
+    name: "api.example.com",
+    models: ["custom-model"],
+    connection: {
+      endpoint: "https://api.example.com/v1",
+      protocol: "openai_completions",
+    },
+    max_tokens: 64000,
+    context_tokens: 200000,
+    reasoning_effort: "high",
+    images: true,
+    default_header_names: ["X-Custom"],
+    disabled: false,
+    status: "active",
+    version: "v1",
+  };
+  const t = await openModels(state, {
+    "models.createProfile": () => {
+      state.profiles.push(saved);
+      t.changed();
+      return saved;
+    },
+  });
+  render(<Toaster />);
+  await t.user.click(screen.getByRole("button", { name: "Add profile" }));
+  await t.user.click(
+    within(screen.getByRole("region", { name: "Local & custom" })).getByRole("button", {
+      name: "Custom",
+    })
+  );
+  const form = settingsContent();
+  await t.user.type(
+    form.getByRole("textbox", { name: "Base URL" }),
+    "https://api.example.com/v1"
+  );
+  await t.user.type(form.getByLabelText("API key (optional)"), "sk-test");
+  await t.user.type(form.getByRole("textbox", { name: "Header name" }), "X-Custom");
+  await t.user.type(form.getByRole("textbox", { name: "Value" }), "yes");
+  await t.user.type(form.getByRole("textbox", { name: "Reasoning effort" }), "high");
+  await t.user.type(form.getByLabelText("Max output tokens"), "64000");
+  await t.user.type(form.getByLabelText("Context window tokens"), "200000");
+  await t.user.click(form.getByRole("switch", { name: "Image input" }));
+  await t.user.click(form.getByRole("button", { name: "Connect" }));
+
+  expect(t.called("models.createProfile")).toEqual([
+    {
+      workspace,
+      source: "custom",
+      base_url: "https://api.example.com/v1",
+      protocol: "chat_completions",
+      discover: true,
+      api_key: "sk-test",
+      default_headers: { "X-Custom": "yes" },
+      reasoning_effort: "high",
+      max_tokens: 64000,
+      context_tokens: 200000,
+      images: true,
+    },
+  ]);
+});
+
 it("asks after a profile is added, and Not now turns it off again", async () => {
   const state: State = { profiles: [] };
   const t = await openModels(state, {

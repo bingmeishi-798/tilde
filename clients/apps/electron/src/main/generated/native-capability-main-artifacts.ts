@@ -3,19 +3,18 @@
 
 import { generatedNativeMainBindings } from "@tilde/native-bridge";
 import type { NativeCommandContract } from "@tilde/native-bridge";
-import type { LocalVoiceProvider } from "../modules/local-voice";
-import type { ComputerUsePermissionProvider } from "../connector";
-import type { ApplicationMenuProvider } from "../application-menu-provider";
 import type {
   AppPreferencesProvider,
   ClipboardProvider,
   ComputeNodeProvider,
   ConnectorRuntimeProvider,
   CoreProvider,
+  DesktopPetProvider,
   NativeChatProvider,
   NativeInfoProvider,
   NotchProvider,
   PeersProvider,
+  PetVoiceProvider,
   SessionProvider,
   ShellProvider,
   SurfaceListProvider,
@@ -24,6 +23,9 @@ import type {
   WindowAppearanceProvider,
   WindowsProvider,
 } from "../modules/native/index";
+import type { LocalVoiceProvider } from "../modules/local-voice";
+import type { ComputerUsePermissionProvider } from "../connector";
+import type { ApplicationMenuProvider } from "../application-menu-provider";
 import type { LocalStationProvider } from "../modules/local-station/index";
 import type { LocalDevelopmentProvider } from "../modules/local-development";
 import type { MacAppsProvider } from "../modules/mac-apps/index";
@@ -55,6 +57,8 @@ export interface NativeSessionAdmissionGuard {
 }
 
 export type NativeCapabilityProviderMap = {
+  desktopPet: DesktopPetProvider;
+  petVoice: PetVoiceProvider;
   localVoice: LocalVoiceProvider;
   computerUse: ComputerUsePermissionProvider;
   applicationMenu: ApplicationMenuProvider;
@@ -91,6 +95,29 @@ export type NativeCapabilityProviderMap = {
 };
 
 export type NativeCapabilityHandlerTypeMap = {
+  "desktopPet.status": DesktopPetProvider["status"];
+  "desktopPet.reaction": DesktopPetProvider["reaction"];
+  "desktopPet.pose": DesktopPetProvider["pose"];
+  "desktopPet.setEnabled": DesktopPetProvider["setEnabled"];
+  "desktopPet.configure": DesktopPetProvider["configure"];
+  "desktopPet.setInteractive": DesktopPetProvider["setInteractive"];
+  "desktopPet.move": DesktopPetProvider["move"];
+  "desktopPet.resize": DesktopPetProvider["resize"];
+  "desktopPet.setImage": DesktopPetProvider["setImage"];
+  "desktopPet.image": DesktopPetProvider["image"];
+  "petVoice.status": PetVoiceProvider["status"];
+  "petVoice.setWakeEnabled": PetVoiceProvider["setWakeEnabled"];
+  "petVoice.setWakeWord": PetVoiceProvider["setWakeWord"];
+  "petVoice.setProvider": PetVoiceProvider["setProvider"];
+  "petVoice.setCredentials": PetVoiceProvider["setCredentials"];
+  "petVoice.clearCredentials": PetVoiceProvider["clearCredentials"];
+  "petVoice.testSynthesis": PetVoiceProvider["testSynthesis"];
+  "petVoice.testRecognition": PetVoiceProvider["testRecognition"];
+  "petVoice.startListening": PetVoiceProvider["startListening"];
+  "petVoice.audio": PetVoiceProvider["audio"];
+  "petVoice.endListening": PetVoiceProvider["endListening"];
+  "petVoice.speak": PetVoiceProvider["speak"];
+  "petVoice.cancelSpeech": PetVoiceProvider["cancelSpeech"];
   "localVoice.status": LocalVoiceProvider["status"];
   "localVoice.listen": LocalVoiceProvider["listen"];
   "localVoice.speak": LocalVoiceProvider["speak"];
@@ -256,6 +283,35 @@ export function registerGeneratedNativeMainBindings({
   sessionAdmissionGuard: NativeSessionAdmissionGuard;
 }) {
   const handlers: NativeCapabilityHandlerMap = {
+    "desktopPet.status": async (input) => providers.desktopPet.status(input),
+    "desktopPet.reaction": async (input) => providers.desktopPet.reaction(input),
+    "desktopPet.pose": async (input) => providers.desktopPet.pose(input),
+    "desktopPet.setEnabled": async (input) => providers.desktopPet.setEnabled(input),
+    "desktopPet.configure": async (input) => providers.desktopPet.configure(input),
+    "desktopPet.setInteractive": async (input) =>
+      providers.desktopPet.setInteractive(input),
+    "desktopPet.move": async (input) => providers.desktopPet.move(input),
+    "desktopPet.resize": async (input) => providers.desktopPet.resize(input),
+    "desktopPet.setImage": async (input) => providers.desktopPet.setImage(input),
+    "desktopPet.image": async (input) => providers.desktopPet.image(input),
+    "petVoice.status": async (input) => providers.petVoice.status(input),
+    "petVoice.setWakeEnabled": async (input) =>
+      providers.petVoice.setWakeEnabled(input),
+    "petVoice.setWakeWord": async (input) => providers.petVoice.setWakeWord(input),
+    "petVoice.setProvider": async (input) => providers.petVoice.setProvider(input),
+    "petVoice.setCredentials": async (input) =>
+      providers.petVoice.setCredentials(input),
+    "petVoice.clearCredentials": async (input) =>
+      providers.petVoice.clearCredentials(input),
+    "petVoice.testSynthesis": async (input) => providers.petVoice.testSynthesis(input),
+    "petVoice.testRecognition": async (input) =>
+      providers.petVoice.testRecognition(input),
+    "petVoice.startListening": async (input) =>
+      providers.petVoice.startListening(input),
+    "petVoice.audio": async (input) => providers.petVoice.audio(input),
+    "petVoice.endListening": async (input) => providers.petVoice.endListening(input),
+    "petVoice.speak": async (input) => providers.petVoice.speak(input),
+    "petVoice.cancelSpeech": async (input) => providers.petVoice.cancelSpeech(input),
     "localVoice.status": async (input) => providers.localVoice.status(input),
     "localVoice.listen": async (input) => providers.localVoice.listen(input),
     "localVoice.speak": async (input) => providers.localVoice.speak(input),

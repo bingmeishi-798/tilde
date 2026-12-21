@@ -139,6 +139,7 @@ def verify_task_contract(descriptors, mapping_path):
 
 
 def build_config_values(dump, mapping=None):
+    dump = dump.replace('\r\n', '\n')
     original = PREFIX + 'BuildConfig;'
     target = mapping.classes.get(original) if mapping else original
     assert target, 'BuildConfig not mapped'
@@ -181,7 +182,7 @@ def inspect(apk, dexdump, fixtures, debug, internal=False, allow_internal_asr=Fa
         metrics = sorted(value for value in descriptors if value.startswith('Landroidx/metrics/'))
         # aapt2 shortens paths in benchmark/release even when R8 is off; use the resource table.
         resources = subprocess.run([str(dexdump.with_name('aapt2')), 'dump', 'resources', str(apk)],
-                                   check=True, capture_output=True, text=True).stdout
+                                   check=True, capture_output=True, encoding='utf-8').stdout
         images = sorted(re.findall(r'resource \S+ drawable/(fixture_image_\d+)\s+'
                                    r'\(nodpi\) \(file\) (\S+) type=PNG', resources))
         if fixtures:
@@ -240,14 +241,14 @@ def inspect(apk, dexdump, fixtures, debug, internal=False, allow_internal_asr=Fa
         assert bool(developer_strings) == debug, f'Settings developer strings present={developer_strings}, expected {debug}'
         manifest = subprocess.run([str(dexdump.with_name('aapt2')), 'dump', 'xmltree', '--file',
                                    'AndroidManifest.xml', str(apk)],
-                                  check=True, capture_output=True, text=True).stdout
+                                  check=True, capture_output=True, encoding='utf-8').stdout
         assert ('TasksDemoActivity' in manifest) == debug, 'Task demo manifest entry mismatch'
         assert ('MediaDemoActivity' in manifest) == debug, 'Media demo manifest entry mismatch'
         assert 'ImagePreviewActivity' not in manifest, 'Retired viewer still registered'
         assert 'ImageViewerActivity' in manifest and 'MediaFileProvider' in manifest, 'Missing media manifest entries'
         assert ('ComposerDemoActivity' in manifest) == debug, 'Composer demo manifest entry mismatch'
         badging = subprocess.run([str(dexdump.with_name('aapt2')), 'dump', 'badging', str(apk)],
-                                 check=True, capture_output=True, text=True).stdout
+                                 check=True, capture_output=True, encoding='utf-8').stdout
         assert ('application-debuggable' in badging) == debug, 'APK debuggable flag mismatch'
         if internal:
             assert badging.startswith("package: name='local.tilde.android.staging' "), 'Internal application ID mismatch'

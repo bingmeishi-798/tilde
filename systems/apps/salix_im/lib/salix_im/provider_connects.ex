@@ -1374,7 +1374,7 @@ defmodule SalixIM.ProviderConnects do
   end
 
   def update_telegram_im_connect(tenant_id, group_id, connect_id, attrs) when is_map(attrs) do
-    with :ok <- reject_managed_telegram_mutation(group_id, connect_id),
+    with :ok <- reject_managed_product_mutation(group_id, connect_id),
          {:ok, bot} <- validate_telegram_bot_token(attrs["bot_token"]) do
       update_secret_connect(
         tenant_id,
@@ -1418,7 +1418,7 @@ defmodule SalixIM.ProviderConnects do
           |> Map.put("app_name", nonblank(attrs["app_name"], "Bridge"))
           |> Map.put("app_id", app_id)
           |> Map.put("bot_open_id", bot_open_id)
-          |> Map.put("webhook_url", public_base_url() <> "/v1/im/feishu/events")
+          |> Map.put("webhook_url", feishu_webhook_url(app_id))
           |> Map.put("status", "connected")
           |> Map.put("last_error", "")
           |> Map.put("connected_at", now())
@@ -1429,11 +1429,89 @@ defmodule SalixIM.ProviderConnects do
   end
 
   def update_feishu_im_connect(tenant_id, group_id, connect_id, attrs) when is_map(attrs) do
+    with :ok <- reject_managed_product_mutation(group_id, connect_id),
+         {:ok, current} <- get_active_or_disabled_connect(group_id, connect_id),
+         true <- current["tenant_id"] == tenant_id and current["provider"] == "feishu" do
+      do_update_feishu_im_connect(tenant_id, group_id, connect_id, current, attrs)
+    else
+      false -> {:error, :not_found}
+      other -> other
+    end
+  end
+
+  @doc """
+  Tilde Settings only: prepare a Feishu bot connect owned by the product.
+
+  The connect starts disabled. Tilde activates it after its Workspace
+  reference commits, so no message path opens before the binding exists.
+  The bot secrets stay in the tenant Feishu app store; the record carries
+  only app identity.
+  """
+  def ensure_managed_feishu_im_connect(tenant_id, group_id, owner_user_id, attrs)
+      when is_map(attrs) do
     app_id = trim(attrs["app_id"])
 
+    with :ok <- reject_feishu_connect_secrets(attrs),
+         {:ok, attrs} <- resolve_feishu_bot_secrets(tenant_id, attrs),
+         {:ok, token} <- validate_feishu_credentials(app_id, attrs["app_secret"]),
+         :ok <- ProviderIdentity.ensure_available("feishu", app_id) do
+      bot_open_id = fetch_feishu_bot_open_id(token)
+
+      create_secret_connect(
+        tenant_id,
+        group_id,
+        "feishu",
+        attrs,
+        ["app_id"],
+        fn rec ->
+          rec
+          |> Map.put("app_name", nonblank(attrs["app_name"], "Feishu"))
+          |> Map.put("app_id", app_id)
+          |> Map.put("bot_open_id", bot_open_id)
+          |> Map.put("webhook_url", feishu_webhook_url(app_id))
+          |> Map.put("managed_by", "tilde_product")
+          |> Map.put("owner_user_id", owner_user_id)
+          |> Map.put("status", "connected")
+          |> Map.put("last_error", "")
+          |> Map.put("connected_at", now())
+          |> Map.put("disabled_at", now())
+        end,
+        identity: {"feishu", app_id}
+      )
+    end
+  end
+
+  @doc "Tilde Settings only, after the Workspace reference has committed."
+  def refresh_managed_feishu_im_connect(tenant_id, group_id, connect_id, attrs)
+      when is_map(attrs) do
     with {:ok, current} <- get_active_or_disabled_connect(group_id, connect_id),
-         true <- current["tenant_id"] == tenant_id and current["provider"] == "feishu",
-         :ok <- reject_feishu_connect_secrets(attrs),
+         true <- current["managed_by"] == "tilde_product" and current["provider"] == "feishu",
+         {:ok, _connect} <-
+           do_update_feishu_im_connect(tenant_id, group_id, connect_id, current, attrs),
+         :ok <- activate_managed_feishu_im_connect(tenant_id, group_id, connect_id),
+         {:ok, active} <- get_active_connect_by_id(group_id, connect_id, "feishu") do
+      {:ok, im_connect_public(active)}
+    else
+      false -> {:error, :not_found}
+      other -> other
+    end
+  end
+
+  @doc "Tilde lifecycle coordinator only; the Workspace reference must already be committed."
+  def activate_managed_feishu_im_connect(tenant_id, group_id, connect_id) do
+    with {:ok, rec} <- get_active_or_disabled_connect(group_id, connect_id),
+         true <- rec["managed_by"] == "tilde_product" and rec["provider"] == "feishu" do
+      set_im_connect_disabled(tenant_id, group_id, connect_id, false)
+    else
+      false -> {:error, :not_found}
+      other -> other
+    end
+  end
+
+  defp do_update_feishu_im_connect(tenant_id, group_id, connect_id, current, attrs) do
+    app_id = trim(attrs["app_id"])
+
+    with :ok <- reject_feishu_connect_secrets(attrs),
          {:ok, attrs} <- resolve_feishu_bot_secrets(tenant_id, attrs),
          {:ok, token} <- validate_feishu_credentials(app_id, attrs["app_secret"]),
          :ok <- ProviderIdentity.ensure_available("feishu", app_id, connect_id) do
@@ -1459,7 +1537,7 @@ defmodule SalixIM.ProviderConnects do
               |> Map.put("app_name", nonblank(attrs["app_name"], "Bridge"))
               |> Map.put("app_id", app_id)
               |> Map.put("bot_open_id", bot_open_id)
-              |> Map.put("webhook_url", public_base_url() <> "/v1/im/feishu/events")
+              |> Map.put("webhook_url", feishu_webhook_url(app_id))
               |> Map.put("status", "connected")
               |> Map.put("last_error", "")
               |> Map.put("connected_at", now())
@@ -1467,9 +1545,6 @@ defmodule SalixIM.ProviderConnects do
           )
         end
       )
-    else
-      false -> {:error, :not_found}
-      other -> other
     end
   end
 
@@ -1762,12 +1837,12 @@ defmodule SalixIM.ProviderConnects do
     do: set_im_connect_disabled(tenant_id, group_id, connect_id, true)
 
   def enable_im_connect(tenant_id, group_id, connect_id) do
-    with :ok <- reject_managed_telegram_mutation(group_id, connect_id) do
+    with :ok <- reject_managed_product_mutation(group_id, connect_id) do
       set_im_connect_disabled(tenant_id, group_id, connect_id, false)
     end
   end
 
-  defp reject_managed_telegram_mutation(group_id, connect_id) do
+  defp reject_managed_product_mutation(group_id, connect_id) do
     case get_active_or_disabled_connect(group_id, connect_id) do
       {:ok, %{"managed_by" => "tilde_product", "provider" => "wechat"}} ->
         {:error, {:bad_request, "Manage this WeChat connection in Tilde Settings"}}
@@ -1777,6 +1852,9 @@ defmodule SalixIM.ProviderConnects do
 
       {:ok, %{"managed_by" => "tilde_product", "provider" => "telegram"}} ->
         {:error, {:bad_request, "Manage this Telegram connection in Tilde Settings"}}
+
+      {:ok, %{"managed_by" => "tilde_product", "provider" => "feishu"}} ->
+        {:error, {:bad_request, "Manage this Feishu connection in Tilde Settings"}}
 
       {:ok, _connect} ->
         :ok
@@ -4465,6 +4543,12 @@ defmodule SalixIM.ProviderConnects do
     SystemsRuntime.get_env(:salix_im, :public_base_url, "http://127.0.0.1:4000")
     |> trim()
     |> String.trim_trailing("/")
+  end
+
+  # URL verification carries no app_id in the envelope; the query routes it.
+  defp feishu_webhook_url(app_id) do
+    public_base_url() <>
+      "/v1/im/feishu/events?app_id=" <> URI.encode_www_form(trim(app_id))
   end
 
   defp random_id, do: Base.url_encode64(SystemsRuntime.Proc.random_bytes(9), padding: false)

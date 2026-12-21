@@ -266,6 +266,100 @@ defmodule SalixCluster.ScheduleToolTest do
   end
 
   describe "firing" do
+    test "a one-shot reminder returns to the direct Tilde conversation that requested it" do
+      agent_id = SalixAgent.TestSupport.new_agent_id()
+      group_id = Ids.group_id_from_agent!(agent_id)
+      router = SalixAgent.TestSupport.create_control_agent!(agent_id, %{"role" => "router"})
+      SalixAgent.TestSupport.create_control_group!(group_id, %{"router_agent_id" => agent_id})
+      {:ok, session_id} = SalixStore.RuntimeIds.persisted_router_session_id(router)
+
+      for {app, key, implementation} <- [
+            {:salix_im, :agent_delivery_mod, Salix.Bindings.IMAgentDelivery},
+            {:salix_agent, :conversation_source_mod, SalixIM.ConversationSource},
+            {:salix_agent, :im_provider_mod, SalixIM.Provider},
+            {:salix_agent, :visible_reply_mod, Salix.Bindings.AgentVisibleReply}
+          ] do
+        previous = SystemsRuntime.get_env(app, key)
+        SystemsRuntime.put_env(app, key, implementation)
+        on_exit(fn -> restore(app, key, previous) end)
+      end
+
+      on_exit(&SalixIM.TestSupport.Fleet.stop_all!/0)
+
+      assert {:ok, %{"conversation_id" => conversation_id}} =
+               SalixIM.RouterConversationInput.ensure(group_id)
+
+      due_at = SystemsClock.system_time(:millisecond) + 60_000
+      run_at = DateTime.to_iso8601(DateTime.from_unix!(due_at, :millisecond))
+      reminder = [%{"type" => "text", "text" => "该喝水了。"}]
+
+      SalixAgent.LLM.Mock.script([
+        model_call("schedule-tilde-reminder", "schedule.create", %{
+          "run_at" => run_at,
+          "conversation_id" => conversation_id,
+          "prompt" => "提醒用户喝水。"
+        }),
+        {:final, "done"}
+      ])
+
+      assert {:ok, %{"message_id" => input_id}} =
+               SalixIM.RouterConversationInput.append_user_message(group_id, %{
+                 "content" => "一分钟后在这里提醒我喝水。"
+               })
+
+      assert eventually(fn -> match?({:ok, [_]}, Schedules.list_by_agents([agent_id])) end)
+      assert :ok = SalixAgent.TestSupport.await_session_quiet(agent_id, session_id)
+      assert {:ok, [%{"id" => schedule_id}]} = Schedules.list_by_agents([agent_id])
+      source_id = "schedule:#{schedule_id}:#{due_at}"
+
+      reply = %{
+        "connect_id" => "internal",
+        "conversation_id" => conversation_id,
+        "content" => reminder
+      }
+
+      SalixAgent.LLM.Mock.script([
+        model_call("send-tilde-reminder", "im_api.internal.send_message", reply),
+        model_call(
+          "retry-tilde-reminder",
+          "im_api.internal.send_message",
+          Map.put(reply, "request_id", "fresh-model-request")
+        ),
+        {:final, "done"}
+      ])
+
+      assert {:ok, %{fired: []}} = Schedules.run_once(now: due_at - 1)
+
+      assert {:ok, []} =
+               SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
+                 after_id: input_id
+               )
+
+      assert {:ok, %{fired: [^schedule_id], failed: []}} = Schedules.run_once(now: due_at)
+      assert :ok = SalixAgent.TestSupport.await_session_quiet(agent_id, session_id)
+      assert {:ok, state} = SessionData.read(agent_id, session_id)
+
+      assert Enum.any?(state.messages, fn message ->
+               match?(
+                 %{
+                   source_message_id: ^source_id,
+                   trusted_origin: %{
+                     "provider" => "schedule",
+                     "reply_conversation_id" => ^conversation_id
+                   }
+                 },
+                 message
+               )
+             end)
+
+      assert {:ok, %{fired: []}} = Schedules.run_once(now: due_at + 1)
+
+      assert {:ok, [%{"actor_type" => "agent", "content" => ^reminder}]} =
+               SalixIM.Conversations.list_group_conversation_messages(group_id, conversation_id,
+                 after_id: input_id
+               )
+    end
+
     test "a due one-shot schedule wakes the Router and executes Feishu delivery exactly once" do
       agent_id = SalixAgent.TestSupport.new_agent_id()
 
@@ -372,6 +466,38 @@ defmodule SalixCluster.ScheduleToolTest do
   end
 
   describe "ownership and validation errors" do
+    test "a Tilde reminder rejects a different conversation", %{ctx: ctx} do
+      group_id = Ids.group_id_from_agent!(ctx.agent_id)
+
+      ctx =
+        Map.merge(ctx, %{
+          role: "router",
+          group_id: group_id,
+          source_message_id: "request",
+          trusted_origin: %{
+            "provider" => "internal",
+            "source_actor_type" => "user",
+            "conversation_kind" => "user_chat",
+            "source_message_id" => "request",
+            "agent_group_id" => group_id,
+            "conversation_id" => Ids.new_conversation_id()
+          }
+        })
+
+      assert_raise RuntimeError, "conversation_id must match the direct Tilde request", fn ->
+        Tool.create_schedule(
+          %{
+            "prompt" => "p",
+            "interval_minutes" => 5,
+            "conversation_id" => Ids.new_conversation_id()
+          },
+          ctx
+        )
+      end
+
+      assert {:ok, []} = Schedules.list_by_agents([ctx.agent_id])
+    end
+
     test "deleting another agent's schedule raises schedule not found", %{ctx: ctx} do
       id = Ids.new_schedule_id()
 
@@ -413,6 +539,10 @@ defmodule SalixCluster.ScheduleToolTest do
 
   defp restore(app, key, nil), do: SystemsRuntime.delete_env(app, key)
   defp restore(app, key, value), do: SystemsRuntime.put_env(app, key, value)
+
+  defp model_call(id, tool, params) do
+    {:assistant, "", [%{id: id, name: "call", args: %{"tool" => tool, "params" => params}}]}
+  end
 
   # The user messages the woken round absorbed into the transcript with
   # exactly this content — the rpc-world equivalent of the staged inbox

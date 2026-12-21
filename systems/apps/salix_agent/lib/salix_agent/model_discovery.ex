@@ -1,6 +1,8 @@
 defmodule SalixAgent.ModelDiscovery do
   @moduledoc "Bounded, read-only discovery of a user's provider models."
 
+  alias SalixAgent.ModelHeaders
+
   @protocols ~w(responses chat_completions anthropic audio_transcriptions)
   @body_limit 2_000_000
 
@@ -30,9 +32,14 @@ defmodule SalixAgent.ModelDiscovery do
       task = SystemsRuntime.Task.async(fn -> pages(connection, nil, [], 5) end)
 
       case SystemsClock.yield(task, 15_000) || SystemsRuntime.Task.shutdown(task, :brutal_kill) do
-        {:ok, {:ok, result}} -> {:ok, Map.merge(connection |> Map.drop(["api_key"]), result)}
-        {:ok, error} -> error
-        _ -> {:error, :model_discovery_timeout}
+        {:ok, {:ok, result}} ->
+          {:ok, Map.merge(connection |> Map.drop(["api_key", "default_headers"]), result)}
+
+        {:ok, error} ->
+          error
+
+        _ ->
+          {:error, :model_discovery_timeout}
       end
     end
   end
@@ -43,11 +50,13 @@ defmodule SalixAgent.ModelDiscovery do
     # no key; a key that is given must be usable.
     key = if attrs["api_key"] in [nil, ""], do: nil, else: attrs["api_key"]
 
-    with true <- Enum.all?(Map.keys(attrs), &(&1 in ~w(base_url api_key protocol))),
+    with true <-
+           Enum.all?(Map.keys(attrs), &(&1 in ~w(base_url api_key protocol default_headers))),
          true <- endpoint?(base),
          true <-
            is_nil(key) or
-             (is_binary(key) and byte_size(key) in 1..8192 and String.trim(key) != "") do
+             (is_binary(key) and byte_size(key) in 1..8192 and String.trim(key) != ""),
+         {:ok, headers} <- ModelHeaders.normalize(attrs["default_headers"]) do
       uri = URI.parse(String.trim(base))
 
       inferred =
@@ -64,6 +73,7 @@ defmodule SalixAgent.ModelDiscovery do
          %{
            "base_url" => normalize_url(base, protocol),
            "api_key" => key,
+           "default_headers" => headers,
            "protocol" => protocol,
            "provider" => if(protocol == "anthropic", do: "anthropic", else: "openai")
          }}
@@ -116,7 +126,10 @@ defmodule SalixAgent.ModelDiscovery do
 
     # OpenCode-style gateways reject a request without a session id
     # (HTTP 400 missing session header). Discovery is a single read.
-    headers = headers ++ [{"x-opencode-session", "tilde-model-discovery"}]
+    headers =
+      headers ++
+        ModelHeaders.tuples(connection["default_headers"]) ++
+        [{"x-opencode-session", "tilde-model-discovery"}]
 
     params =
       if anthropic,

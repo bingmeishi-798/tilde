@@ -144,6 +144,26 @@ describe("a file a media element plays in ranges", () => {
     expect(shown.value()).toEqual({ status: "unsupported", url: null });
   });
 
+  it("previews a self-hosted attachment under the session without renewing its media URL", async () => {
+    const t = setup();
+    t.api.on("POST", `${attachmentPath}/media`, () =>
+      json(200, {
+        url: "http://minio:9000/b/clip?X-Amz-Signature=s",
+        expires_at: Math.floor(t.time.now() / 1000) + 120,
+      })
+    );
+    const shown = t.watch(attachment);
+    await t.time.pass(100);
+    expect(shown.value()).toEqual({ status: "ready", url: "tilde-file://stream/1" });
+    expect(t.desktop.streams.get("tilde-file://stream/1")).toEqual({
+      path: attachmentPath,
+      type: "video/mp4",
+      lease: expect.objectContaining({ sessionId: "session-user-1" }),
+    });
+    await t.time.pass(61_000);
+    expect(t.api.seen("POST", `${attachmentPath}/media`)).toHaveLength(1);
+  });
+
   it("opens nothing for a file not read with a GET, or for a type that is not audio, video or an image", async () => {
     const t = setup();
     const blob = t.watch({

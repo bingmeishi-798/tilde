@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="spacing_md">8dp</dimen>
     <!-- Shared spacing token: DESIGN §4 xl. -->
     <dimen name="spacing_xl">16dp</dimen>
     <!-- Shared spacing token: DESIGN §4 3xl. -->

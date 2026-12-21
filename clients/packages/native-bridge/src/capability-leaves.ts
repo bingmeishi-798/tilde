@@ -837,6 +837,7 @@ export const nativeCorePortMessageSchema = z.discriminatedUnion("kind", [
 export type NativeRendererWindowRole =
   | "site-permission-menu"
   | "meeting-recorder-window"
+  | "desktop-pet-window"
   | "dev-workbench"
   | "main-window"
   | "onboarding-window"
@@ -1155,6 +1156,12 @@ export type GlobalShortcut = z.infer<typeof globalShortcutSchema>;
 export const globalShortcutBindingSchema = globalShortcutSchema.nullable();
 export type GlobalShortcutBinding = z.infer<typeof globalShortcutBindingSchema>;
 
+export const defaultDesktopPetWakeWord = "小猪小猪";
+const desktopPetWakeWordSchema = z
+  .string()
+  .trim()
+  .regex(/^\p{Script=Han}{2,12}$/u);
+
 export const defaultOpenTildeShortcut: GlobalShortcut = {
   key: "tilde",
   modifiers: { alt: true, control: false, meta: false, shift: false },
@@ -1279,6 +1286,12 @@ export const tildeClientSettingsSchema = z
     computerUseScreenEnabled: z.boolean().default(false),
     // Debug: shows the Condensed Workspace settings category.
     condensedWorkspaceSettingsVisible: z.boolean().default(false),
+    // The transparent desktop pet window, and whether its offline wake word listens.
+    desktopPetEnabled: z.boolean().default(false),
+    desktopPetWakeEnabled: z.boolean().default(false),
+    desktopPetName: z.string().trim().min(1).max(32).default("小猪"),
+    desktopPetWakeWord: desktopPetWakeWordSchema.default(defaultDesktopPetWakeWord),
+    desktopPetSize: z.number().int().min(80).max(400).default(220),
     // Debug: shows Settings › Voice › Calls (call voice, custom voice, Router calls).
     voiceLabsEnabled: z.boolean().default(false),
     meetingStartRecording: z.enum(["reminder", "auto"]).default("reminder"),
@@ -1319,6 +1332,11 @@ export const tildeClientSettingsPatchSchema = z
     sessionHistoryEnabled: z.boolean().optional(),
     computerUseScreenEnabled: z.boolean().optional(),
     condensedWorkspaceSettingsVisible: z.boolean().optional(),
+    desktopPetEnabled: z.boolean().optional(),
+    desktopPetWakeEnabled: z.boolean().optional(),
+    desktopPetName: z.string().trim().min(1).max(32).optional(),
+    desktopPetWakeWord: desktopPetWakeWordSchema.optional(),
+    desktopPetSize: z.number().int().min(80).max(400).optional(),
     voiceLabsEnabled: z.boolean().optional(),
     meetingStartRecording: z.enum(["reminder", "auto"]).optional(),
     meetingHideRecorder: z.boolean().optional(),
@@ -1745,6 +1763,7 @@ export const nativeRendererIdentitySchema = z.object({
   role: z.enum([
     "site-permission-menu",
     "meeting-recorder-window",
+    "desktop-pet-window",
     "dev-workbench",
     "main-window",
     "onboarding-window",
@@ -7821,7 +7840,795 @@ export const localVoiceStopCapability = defineNativeCapability({
   webFallback: undefined,
 });
 
+/* ------------------------------------------------------------ desktop pet */
+
+/** The pet's name, as its bubble and settings show it. */
+export const desktopPetNameSchema = z.string().trim().min(1).max(32);
+export const desktopPetSizeSchema = z.number().int().min(80).max(400);
+
+export const desktopPetBoundsSchema = z
+  .object({
+    height: z.number().int().min(80).max(1_600),
+    width: z.number().int().min(80).max(1_600),
+    x: z.number().int().min(-32_768).max(32_768),
+    y: z.number().int().min(-32_768).max(32_768),
+  })
+  .strict();
+
+/**
+ * What Main and every window know of the pet: whether it runs, where its
+ * window is, and which picture it wears. The picture itself is read by its own
+ * capability; `imageVersion` changes when the bytes do.
+ */
+export const desktopPetStateSchema = z
+  .object({
+    bounds: desktopPetBoundsSchema.nullable(),
+    enabled: z.boolean(),
+    imageVersion: z.string().max(64).nullable(),
+    name: desktopPetNameSchema,
+    pinned: z.boolean(),
+    size: desktopPetSizeSchema,
+    visible: z.boolean(),
+    wakeWord: desktopPetWakeWordSchema.optional(),
+  })
+  .strict();
+export type DesktopPetState = z.output<typeof desktopPetStateSchema>;
+export const desktopPetReactionSchema = z.enum([
+  "happy",
+  "proud",
+  "surprised",
+  "angry",
+]);
+export type DesktopPetReaction = z.output<typeof desktopPetReactionSchema>;
+export const desktopPetPoseSchema = z.enum([
+  ...desktopPetReactionSchema.options,
+  "idle",
+  "blinking",
+  "thinking",
+  "sleeping",
+]);
+export type DesktopPetPose = z.output<typeof desktopPetPoseSchema>;
+export const desktopPetPoseLimit = 8;
+const desktopPetPoseSequenceSchema = z
+  .array(desktopPetPoseSchema)
+  .max(desktopPetPoseLimit);
+
+const desktopPetFixture: DesktopPetState = {
+  bounds: null,
+  enabled: false,
+  imageVersion: null,
+  name: "小猪",
+  pinned: true,
+  size: 220,
+  visible: false,
+};
+
+export const desktopPetStatusCapability = defineNativeCapability({
+  bridge: { method: "status", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:status",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "status",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.status",
+  input: z.void(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetReactionCapability = defineNativeCapability({
+  bridge: { method: "reaction", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:reaction",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "reaction",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.reaction",
+  input: z
+    .object({
+      question: z.string().trim().min(1).max(1_600),
+      reply: z.string().trim().min(1).max(1_600),
+    })
+    .strict(),
+  mock: null,
+  output: desktopPetReactionSchema.nullable(),
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Chooses a character pose using an offline emotion model on the supplied exchange.",
+  webFallback: null,
+});
+
+export const desktopPetPoseCapability = defineNativeCapability({
+  bridge: { method: "pose", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:pose",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "pose",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.pose",
+  input: z.object({ text: z.string().trim().min(1).max(1600) }).strict(),
+  mock: [],
+  output: desktopPetPoseSequenceSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Recognizes pose requests locally and sends the action sequence to the visible pet window.",
+  webFallback: [],
+});
+
+export const desktopPetSetEnabledCapability = defineNativeCapability({
+  bridge: { method: "setEnabled", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:set-enabled",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "setEnabled",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.setEnabled",
+  input: z.object({ enabled: z.boolean() }).strict(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetConfigureCapability = defineNativeCapability({
+  bridge: { method: "configure", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:configure",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "configure",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.configure",
+  input: z
+    .object({
+      name: desktopPetNameSchema.optional(),
+      pinned: z.boolean().optional(),
+      size: desktopPetSizeSchema.optional(),
+    })
+    .strict()
+    .refine((patch) => Object.keys(patch).length > 0, {
+      message: "At least one pet setting must be provided.",
+    }),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Changes this computer's pet name and window size without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetMoveCapability = defineNativeCapability({
+  bridge: { method: "move", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:move",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "move",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.move",
+  input: z
+    .object({
+      margins: z
+        .object({
+          bottom: z.number().int().min(0).max(400),
+          left: z.number().int().min(0).max(400),
+          right: z.number().int().min(0).max(400),
+          top: z.number().int().min(0).max(400),
+        })
+        .strict()
+        .optional(),
+      snap: z.boolean().optional(),
+      x: z.number().int().min(-32_768).max(32_768),
+      y: z.number().int().min(-32_768).max(32_768),
+    })
+    .strict(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetSetInteractiveCapability = defineNativeCapability({
+  bridge: { method: "setInteractive", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:set-interactive",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "setInteractive",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.setInteractive",
+  input: z.object({ interactive: z.boolean() }).strict(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Lets this computer's pet window pass pointer events through its transparent ground.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetResizeCapability = defineNativeCapability({
+  bridge: { method: "resize", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:resize",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "resize",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.resize",
+  input: z
+    .object({
+      anchor: z.enum(["bottom-left", "bottom-right", "top-left", "top-right"]),
+      expanded: z.boolean().optional(),
+      height: z.number().int().min(80).max(1_600),
+      preserveAnchor: z.boolean().optional(),
+      width: z.number().int().min(80).max(1_600),
+    })
+    .strict(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetSetImageCapability = defineNativeCapability({
+  bridge: { method: "setImage", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:set-image",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "setImage",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.setImage",
+  input: z
+    .object({
+      bytes: z.custom<Uint8Array>(
+        (value) =>
+          value instanceof Uint8Array &&
+          value.byteLength > 0 &&
+          value.byteLength <= 12_000_000,
+        { message: "The pet picture must be 12 MB or less." }
+      ),
+      fileName: z.string().trim().min(1).max(255),
+    })
+    .strict(),
+  mock: desktopPetFixture,
+  output: desktopPetStateSchema,
+  payloadClass: "binary",
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: desktopPetFixture,
+});
+
+export const desktopPetImageCapability = defineNativeCapability({
+  bridge: { method: "image", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:image",
+  handler: {
+    exportName: "DesktopPetProvider",
+    member: "image",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "desktopPet",
+  },
+  id: "desktopPet.image",
+  input: z.void(),
+  mock: {
+    blinkDataUrl: null,
+    dataUrl: null,
+    happyDataUrl: null,
+    mouthDataUrl: null,
+    version: null,
+  },
+  output: z
+    .object({
+      blinkDataUrl: z.string().max(20_000_000).nullable(),
+      happyDataUrl: z.string().max(20_000_000).nullable(),
+      mouthDataUrl: z.string().max(20_000_000).nullable(),
+      dataUrl: z.string().max(20_000_000).nullable(),
+      version: z.string().max(64).nullable(),
+    })
+    .strict(),
+  payloadClass: "binary",
+  permission: "desktop-pet.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Controls this computer's transparent pet window and its picture without Session state or authenticated transport.",
+  webFallback: {
+    blinkDataUrl: null,
+    dataUrl: null,
+    happyDataUrl: null,
+    mouthDataUrl: null,
+    version: null,
+  },
+});
+
+export const desktopPetChangedEvent = defineNativeEvent({
+  bridge: { method: "onChanged", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:changed",
+  id: "desktopPet.changed",
+  mock: desktopPetFixture,
+  payload: desktopPetStateSchema,
+  permission: "desktop-pet.control",
+  target: { type: "all" },
+});
+
+export const desktopPetPoseSequenceEvent = defineNativeEvent({
+  bridge: { method: "onPoseSequence", namespace: "desktopPet" },
+  channel: "tilde:desktop-pet:pose-sequence",
+  id: "desktopPet.poseSequence",
+  mock: ["thinking", "proud"],
+  payload: desktopPetPoseSequenceSchema.min(1),
+  permission: "desktop-pet.control",
+  target: { type: "role", role: "desktop-pet-window" },
+});
+
+/* ------------------------------------------------------------- pet voice */
+
+export const petWakeWord = defaultDesktopPetWakeWord;
+export const petVoiceProviderSchema = z.enum(["volcengine", "xfyun", "aliyun"]);
+export type PetVoiceProviderId = z.output<typeof petVoiceProviderSchema>;
+
+export const petVoicePhaseSchema = z.enum([
+  "off",
+  "dormant",
+  "listening",
+  "thinking",
+  "speaking",
+]);
+export type PetVoicePhase = z.output<typeof petVoicePhaseSchema>;
+
+export const petVoiceStatusSchema = z
+  .object({
+    available: z.boolean(),
+    configured: z.boolean(),
+    configuredProviders: z.array(petVoiceProviderSchema),
+    error: z.string().max(300).nullable(),
+    phase: petVoicePhaseSchema,
+    provider: petVoiceProviderSchema,
+    wakeEnabled: z.boolean(),
+    wakeWord: z.string().max(32),
+  })
+  .strict();
+export type PetVoiceStatus = z.output<typeof petVoiceStatusSchema>;
+
+const petVoiceFixture: PetVoiceStatus = {
+  available: false,
+  configured: false,
+  configuredProviders: [],
+  error: null,
+  phase: "off",
+  provider: "volcengine",
+  wakeEnabled: false,
+  wakeWord: petWakeWord,
+};
+
+export const petVoiceStatusCapability = defineNativeCapability({
+  bridge: { method: "status", namespace: "petVoice" },
+  channel: "tilde:pet-voice:status",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "status",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.status",
+  input: z.void(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceSetWakeEnabledCapability = defineNativeCapability({
+  bridge: { method: "setWakeEnabled", namespace: "petVoice" },
+  channel: "tilde:pet-voice:set-wake-enabled",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "setWakeEnabled",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.setWakeEnabled",
+  input: z.object({ enabled: z.boolean() }).strict(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceSetWakeWordCapability = defineNativeCapability({
+  bridge: { method: "setWakeWord", namespace: "petVoice" },
+  channel: "tilde:pet-voice:set-wake-word",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "setWakeWord",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.setWakeWord",
+  input: z.object({ word: desktopPetWakeWordSchema }).strict(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale: "Changes this computer's offline wake word.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceCredentialsSchema = z.discriminatedUnion("provider", [
+  z
+    .object({
+      apiKey: z.string().trim().min(8).max(512),
+      asrResourceId: z.string().trim().min(1).max(128),
+      provider: z.literal("volcengine"),
+      ttsResourceId: z.string().trim().min(1).max(128),
+      voice: z.string().trim().min(1).max(128),
+    })
+    .strict(),
+  z
+    .object({
+      apiKey: z.string().trim().min(8).max(512),
+      apiSecret: z.string().trim().min(8).max(512),
+      appId: z.string().trim().min(1).max(128),
+      provider: z.literal("xfyun"),
+      voice: z.string().trim().min(1).max(128),
+    })
+    .strict(),
+  z
+    .object({
+      apiKey: z.string().trim().min(8).max(512),
+      provider: z.literal("aliyun"),
+      voice: z.string().trim().min(1).max(128),
+    })
+    .strict(),
+]);
+export type PetVoiceCredentialsInput = z.output<typeof petVoiceCredentialsSchema>;
+
+export const petVoiceSetProviderCapability = defineNativeCapability({
+  bridge: { method: "setProvider", namespace: "petVoice" },
+  channel: "tilde:pet-voice:set-provider",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "setProvider",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.setProvider",
+  input: z.object({ provider: petVoiceProviderSchema }).strict(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Switches this computer's configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceSetCredentialsCapability = defineNativeCapability({
+  bridge: { method: "setCredentials", namespace: "petVoice" },
+  channel: "tilde:pet-voice:set-credentials",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "setCredentials",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.setCredentials",
+  input: petVoiceCredentialsSchema,
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceClearCredentialsCapability = defineNativeCapability({
+  bridge: { method: "clearCredentials", namespace: "petVoice" },
+  channel: "tilde:pet-voice:clear-credentials",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "clearCredentials",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.clearCredentials",
+  input: z.void(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+export const petVoiceTestSynthesisCapability = defineNativeCapability({
+  bridge: { method: "testSynthesis", namespace: "petVoice" },
+  channel: "tilde:pet-voice:test-synthesis",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "testSynthesis",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.testSynthesis",
+  input: z.object({ text: z.string().trim().min(1).max(500) }).strict(),
+  mock: { audio: "", error: "" },
+  output: z
+    .object({
+      audio: z.string().max(8_000_000),
+      error: z.string().max(500),
+    })
+    .strict(),
+  payloadClass: "binary",
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Synthesizes one sample with this computer's selected speech provider and its stored key.",
+  webFallback: { audio: "", error: "" },
+});
+
+export const petVoiceTestRecognitionCapability = defineNativeCapability({
+  bridge: { method: "testRecognition", namespace: "petVoice" },
+  channel: "tilde:pet-voice:test-recognition",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "testRecognition",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.testRecognition",
+  input: z
+    .object({
+      pcm: z.custom<Uint8Array>(
+        (value) =>
+          value instanceof Uint8Array &&
+          value.byteLength > 0 &&
+          value.byteLength <= 200_000,
+        { message: "The test recording must be 200 KB or less." }
+      ),
+    })
+    .strict(),
+  mock: { error: "", text: "" },
+  output: z
+    .object({
+      error: z.string().max(500),
+      text: z.string().max(4_000),
+    })
+    .strict(),
+  payloadClass: "binary",
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Recognizes one short recording with this computer's selected speech provider and its stored key.",
+  webFallback: { error: "", text: "" },
+});
+
+export const petVoiceStartListeningCapability = defineNativeCapability({
+  bridge: { method: "startListening", namespace: "petVoice" },
+  channel: "tilde:pet-voice:start-listening",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "startListening",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.startListening",
+  input: z.void(),
+  mock: petVoiceFixture,
+  output: petVoiceStatusSchema,
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: petVoiceFixture,
+});
+
+/** One 16 kHz mono PCM16 frame of the pet window's microphone. */
+export const petVoiceAudioCapability = defineNativeCapability({
+  bridge: { method: "audio", namespace: "petVoice" },
+  channel: "tilde:pet-voice:audio",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "audio",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.audio",
+  input: z
+    .object({
+      pcm: z.custom<Uint8Array>(
+        (value) =>
+          value instanceof Uint8Array &&
+          value.byteLength > 0 &&
+          value.byteLength <= 65_536,
+        { message: "One microphone frame must be 64 KB or less." }
+      ),
+    })
+    .strict(),
+  mock: undefined,
+  output: z.void(),
+  payloadClass: "binary",
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: undefined,
+});
+
+export const petVoiceEndListeningCapability = defineNativeCapability({
+  bridge: { method: "endListening", namespace: "petVoice" },
+  channel: "tilde:pet-voice:end-listening",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "endListening",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.endListening",
+  input: z.void(),
+  mock: undefined,
+  output: z.void(),
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: undefined,
+});
+
+export const petVoiceSpeakCapability = defineNativeCapability({
+  bridge: { method: "speak", namespace: "petVoice" },
+  channel: "tilde:pet-voice:speak",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "speak",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.speak",
+  input: z
+    .object({
+      requestId: z.string().trim().min(1).max(64),
+      text: z.string().trim().min(1).max(2_000),
+    })
+    .strict(),
+  mock: undefined,
+  output: z.void(),
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: undefined,
+});
+
+export const petVoiceCancelSpeechCapability = defineNativeCapability({
+  bridge: { method: "cancelSpeech", namespace: "petVoice" },
+  channel: "tilde:pet-voice:cancel-speech",
+  handler: {
+    exportName: "PetVoiceProvider",
+    member: "cancelSpeech",
+    module: "../../../apps/electron/src/main/modules/native/index",
+    provider: "petVoice",
+  },
+  id: "petVoice.cancelSpeech",
+  input: z.void(),
+  mock: undefined,
+  output: z.void(),
+  permission: "pet-voice.control",
+  sessionAdmission: "local_only",
+  sessionAdmissionRationale:
+    "Runs this computer's offline wake word and its user-configured speech provider without Session state or authenticated transport.",
+  webFallback: undefined,
+});
+
+export const petVoiceWakeEvent = defineNativeEvent({
+  bridge: { method: "onWake", namespace: "petVoice" },
+  channel: "tilde:pet-voice:wake",
+  id: "petVoice.wake",
+  mock: { keyword: petWakeWord },
+  payload: z.object({ keyword: z.string().max(32) }).strict(),
+  permission: "pet-voice.control",
+  target: { type: "role", role: "desktop-pet-window" },
+});
+
+/** What the provider heard: a partial guess, a committed turn, or why the turn failed. */
+export const petVoiceAsrEvent = defineNativeEvent({
+  bridge: { method: "onAsr", namespace: "petVoice" },
+  channel: "tilde:pet-voice:asr",
+  id: "petVoice.asr",
+  mock: { kind: "partial", message: "", text: "" },
+  payload: z
+    .object({
+      kind: z.enum(["partial", "final", "error"]),
+      message: z.string().max(300),
+      text: z.string().max(4_000),
+    })
+    .strict(),
+  permission: "pet-voice.control",
+  target: { type: "role", role: "desktop-pet-window" },
+});
+
+/** One synthesized reply segment: Base64 MP3, then done, or why it failed. */
+export const petVoiceTtsEvent = defineNativeEvent({
+  bridge: { method: "onTts", namespace: "petVoice" },
+  channel: "tilde:pet-voice:tts",
+  id: "petVoice.tts",
+  mock: { audio: "", kind: "done", message: "", requestId: "mock" },
+  payload: z
+    .object({
+      audio: z.string().max(8_000_000),
+      kind: z.enum(["audio", "done", "error"]),
+      message: z.string().max(300),
+      requestId: z.string().max(64),
+    })
+    .strict(),
+  permission: "pet-voice.control",
+  target: { type: "role", role: "desktop-pet-window" },
+});
+
 export const nativeCapabilityRegistry = [
+  desktopPetStatusCapability,
+  desktopPetReactionCapability,
+  desktopPetPoseCapability,
+  desktopPetSetEnabledCapability,
+  desktopPetConfigureCapability,
+  desktopPetSetInteractiveCapability,
+  desktopPetMoveCapability,
+  desktopPetResizeCapability,
+  desktopPetSetImageCapability,
+  desktopPetImageCapability,
+  petVoiceStatusCapability,
+  petVoiceSetWakeEnabledCapability,
+  petVoiceSetWakeWordCapability,
+  petVoiceSetProviderCapability,
+  petVoiceSetCredentialsCapability,
+  petVoiceClearCredentialsCapability,
+  petVoiceTestSynthesisCapability,
+  petVoiceTestRecognitionCapability,
+  petVoiceStartListeningCapability,
+  petVoiceAudioCapability,
+  petVoiceEndListeningCapability,
+  petVoiceSpeakCapability,
+  petVoiceCancelSpeechCapability,
   localVoiceStatusCapability,
   localVoiceListenCapability,
   localVoiceSpeakCapability,
@@ -7973,6 +8780,11 @@ export const nativeCapabilityRegistry = [
 
 export const nativeEventRegistry = [
   applicationMenuCommandEvent,
+  desktopPetChangedEvent,
+  desktopPetPoseSequenceEvent,
+  petVoiceWakeEvent,
+  petVoiceAsrEvent,
+  petVoiceTtsEvent,
   sitePermissionMenuChangedEvent,
   appPreferencesChangedEvent,
   connectorRuntimeStateChangedEvent,

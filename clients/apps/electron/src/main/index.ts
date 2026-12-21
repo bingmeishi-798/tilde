@@ -450,7 +450,8 @@ function installStatusTray() {
     onOpenSettings: openStatusTraySettings,
     onOpenTask: (task) => requestOpenMainAppRoute(statusTrayTaskRoute(task)),
     onOpenTasks: () => requestOpenMainAppRoute("/tasks"),
-    onOpenUsageSettings: () => requestOpenMainAppRoute(billingSettingsRoute),
+    onOpenUsageSettings: () =>
+      requestOpenMainAppRoute("/settings?category=model-usage"),
     onMenuOpened: () => appContext?.statusTrayUsageOpened(),
     onQuickChat: () => appContext?.startQuickChat(),
     onRefreshUsage: () => appContext?.refreshStatusTrayUsage(),
@@ -675,6 +676,13 @@ function microphoneHelperPath(isPackaged: boolean, appPath: string) {
   return isPackaged
     ? join(process.resourcesPath, "native", ...parts, name)
     : join(appPath, "dist", "native", ...parts, name);
+}
+
+/** The pet's bundled assets: the offline wake model and its fallback art. */
+function desktopPetResourcesPath(isPackaged: boolean, appPath: string) {
+  return isPackaged
+    ? join(process.resourcesPath, "pet")
+    : join(appPath, "resources", "pet");
 }
 
 function readLaunchAtLogin(): LaunchAtLoginReadback {
@@ -1175,9 +1183,12 @@ const openTildeShortcut = new OpenTildeShortcut(globalShortcut, requestOpenMainA
 const quickChatShortcut = new OpenTildeShortcut(globalShortcut, () => {
   appContext?.startQuickChat();
 });
+const desktopPetShortcut = "CommandOrControl+Alt+P";
 app.on("will-quit", () => {
   openTildeShortcut.dispose();
   quickChatShortcut.dispose();
+  if (app.isReady() && globalShortcut.isRegistered(desktopPetShortcut))
+    globalShortcut.unregister(desktopPetShortcut);
   statusMenu.dispose();
 });
 // Quitting needs no cleanup: the daemon restores sleep when this process's
@@ -1196,6 +1207,16 @@ async function createElectronMainContext() {
   else if (!(activeMainClock instanceof ManualMainClock))
     activeMainClock = new ManualMainClock();
   const rendererURL = e2eHooks.rendererUrl ?? appRendererUrl();
+  const windowsQuickChatHostPath =
+    process.platform === "win32"
+      ? join(
+          app.isPackaged ? process.resourcesPath : join(app.getAppPath(), "dist"),
+          "native",
+          "win32",
+          process.arch,
+          "QuickChatHost.exe"
+        )
+      : undefined;
   const observabilityFileLocation = "userData/agent-observability/native-events.jsonl";
   const observabilityFilePath = join(
     app.getPath("userData"),
@@ -1316,6 +1337,32 @@ async function createElectronMainContext() {
     dragMeetingRecorderWindow: (input) => meetingRecorderWindow?.drag(input),
     setMeetingRecorderInteractive: (interactive) =>
       meetingRecorderWindow?.setInteractive(interactive),
+    desktopPet: {
+      dataDirectory: app.getPath("userData"),
+      defaultImagePath: join(
+        desktopPetResourcesPath(app.isPackaged, app.getAppPath()),
+        "default-pet.png"
+      ),
+      modelDirectory: join(
+        desktopPetResourcesPath(app.isPackaged, app.getAppPath()),
+        "kws",
+        "zh-en-3m"
+      ),
+      reactionModelDirectory: app.isPackaged
+        ? join(process.resourcesPath, "pet-reactions")
+        : join(app.getAppPath(), "dist", "pet-reactions"),
+      preloadPath: join(__dirname, "preload.js"),
+      shortcutHostPath:
+        process.env.NODE_ENV === "test" ? undefined : windowsQuickChatHostPath,
+      secure: (window) =>
+        installWindowSecurity({
+          handleAppLink: handleMiniAppRunUrl,
+          allowedNavigationOrigins: allowedRendererOrigins(forgeRendererURL()),
+          logger: log,
+          webContents: window.webContents,
+        }),
+      url: withHashRoute(e2eHooks.rendererUrl ?? appRendererUrl(), "/desktop-pet"),
+    },
     appVersion: displayVersion,
     authApiBaseUrl,
     devServerUrl: forgeRendererURL(),
@@ -1608,17 +1655,9 @@ async function createElectronMainContext() {
       ? {}
       : {
           quickChat: {
-            ...(process.platform === "win32"
+            ...(windowsQuickChatHostPath
               ? {
-                  hostPath: join(
-                    app.isPackaged
-                      ? process.resourcesPath
-                      : join(app.getAppPath(), "dist"),
-                    "native",
-                    "win32",
-                    process.arch,
-                    "QuickChatHost.exe"
-                  ),
+                  hostPath: windowsQuickChatHostPath,
                   appUserModelId: releaseConfig.appUserModelId,
                 }
               : {
@@ -1700,6 +1739,13 @@ function startElectronApp() {
   void app
     .whenReady()
     .then(async () => {
+      if (
+        process.platform !== "win32" &&
+        !globalShortcut.register(desktopPetShortcut, () => {
+          appContext?.desktopPet?.toggleVisibility();
+        })
+      )
+        log.warn("The desktop pet shortcut is already in use.");
       configureElectronAboutPanel(app, {
         displayVersion,
         productName: releaseConfig.productName,
@@ -1719,10 +1765,14 @@ function startElectronApp() {
       });
       installSessionSecurity(session.defaultSession, {
         microphoneOrigins: allowedRendererOrigins(devServerUrl),
-        // Only the desktop's voice call records in the page, and only with voice labs on.
-        microphoneAllowed: async () =>
-          (await appContext?.appPreferences.state())?.clientSettings
-            ?.voiceLabsEnabled === true,
+        // The desktop's voice call and its pet conversation record in the page:
+        // the call only with voice labs on, the pet only while it is enabled.
+        microphoneAllowed: async () => {
+          const settings = (await appContext?.appPreferences.state())?.clientSettings;
+          return (
+            settings?.voiceLabsEnabled === true || settings?.desktopPetEnabled === true
+          );
+        },
       });
       installDynamicUiNetworkSecurity(session.defaultSession, { clock: mainClock });
       installApplicationMenu({

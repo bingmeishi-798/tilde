@@ -31,7 +31,7 @@ Set the SDK location with `ANDROID_HOME` or with `sdk.dir` in `local.properties`
 ## Client core
 
 The app's session, main chat, tasks and account settings (profile, signed-in devices, Tilde devices and their credentials, voice keys) come from the client core, the TypeScript core that the desktop and web clients use (`clients/packages/core`).
-The `:core` module runs it in Hermes on a thread of its own (`clients/packages/core/native/engine.cpp`, shared with the iOS app, through `core/src/main/cpp/jni.cpp`).
+The `:core` module runs it in Hermes on a thread of its own (`clients/packages/core/native/engine.cpp`, shared with the desktop and web clients, through `core/src/main/cpp/jni.cpp`).
 The core asks the app for what only the app has (`CoreHost.kt`):
 
 - requests to the Tilde API. The app adds the bearer. The core never sees it (`SessionCustody.kt`).
@@ -41,6 +41,12 @@ The core asks the app for what only the app has (`CoreHost.kt`):
 The app talks to the core with named calls and topics (`TildeCore.kt`).
 Message drawing and the voice call (`VoiceSession.kt`) stay in Kotlin.
 The core downloads media files (`downloads.start`, the `download` topic). The app writes the bytes from the network to the file (`HostDownloads.kt`).
+
+## Desktop pet and phone actions
+
+Settings > Desktop pet shows an overlay pet over other apps and can start an offline wake listener (default wake word 「小猪小猪」) with the bundled sherpa-onnx model. Before wake, audio stays on the phone in the local keyword spotter; after wake, speech uses the current Tilde session's dictation ticket. The overlay asks for overlay and microphone permissions only when the user enables it, and stops when the conversation scope changes or permission is removed.
+
+Chat cards for `alarm.request` and `phone.request_action` claim and complete only requests for the signed-in account and this Android installation. The app schedules local alarms, opens fixed official service pages, and writes calendar events or Google Tasks through system APIs. Receipts stay in a bounded local outbox; it stores no task content or credentials. The Quick Chat tile opens the app at the current chat after normal sign-in checks.
 
 The Gradle task `:core:bundleCore` compiles the core to Hermes bytecode with the Node tools of the repository.
 Before the first build, run `pnpm install` in the repository root.
@@ -89,7 +95,7 @@ Build types:
 - `benchmark` exists only for dev. It inherits the release optimization, uses local fixtures and is signed with the debug key.
 - `internal` exists only for staging. See [Internal builds](#internal-builds).
 
-Voice input uses Doubao ASR credentials from `local.properties` (`DOUBAO_ASR_API_KEY`, `DOUBAO_ASR_RESOURCE_ID`). Only debug builds read them by default. Release and benchmark builds always have empty credentials. Without credentials, voice input shows as unavailable.
+Signed-in voice input uses a short-lived dictation ticket from the app's Tilde server. The debug provider can read `DOUBAO_ASR_API_KEY` and `DOUBAO_ASR_RESOURCE_ID` from `local.properties`. Release and benchmark builds leave those credentials empty.
 
 ## Versions
 
