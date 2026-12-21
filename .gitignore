@@ -56,6 +56,7 @@ config.json
 
 # Electron / native client outputs
 clients/apps/electron/.dev-electron/
+clients/apps/electron/build/Keychain/
 clients/apps/electron/native/**/.build/
 systems/connector/salix-connect/native/**/.build/
 clients/apps/electron/native/**/.swiftpm/

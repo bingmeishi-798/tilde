@@ -51,7 +51,7 @@ with `:erpc.call(:"tilde@<hostname>", Mod, :fun, [args])`. Useful calls:
 dashboard pages redirect to `/onboarding`), `Conversations.list_project_conversation_messages/3`.
 Use script files, not `elixir -e` one-liners. Quoting and match errors in
 one-liners fail silently.
-Standard dev tenants: Tilde project, test-1, board-demo (`demo@tilde.local`, project demo-swarm).
+Standard dev tenants: example-org, test-1, board-demo (`demo@tilde.local`, project demo-swarm).
 
 ## Gotchas
 

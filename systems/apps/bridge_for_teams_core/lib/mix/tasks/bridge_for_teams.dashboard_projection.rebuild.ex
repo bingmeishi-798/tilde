@@ -2,8 +2,8 @@ defmodule Mix.Tasks.BridgeForTeams.DashboardProjection.Rebuild do
   @moduledoc """
   Rebuild BridgeForTeams project dashboard snapshots.
 
-      mix bridge_for_teams.dashboard_projection.rebuild --org Tilde project --dry-run
-      mix bridge_for_teams.dashboard_projection.rebuild --org Tilde project --project swarm-slug
+      mix bridge_for_teams.dashboard_projection.rebuild --org example-org --dry-run
+      mix bridge_for_teams.dashboard_projection.rebuild --org example-org --project swarm-slug
   """
   use Mix.Task
 

@@ -62,7 +62,7 @@ end
 # ---- 3. Orgs via invite redemption (user + org + owner membership) ----
 orgs =
   for {slug, name, email, user_name} <- [
-        {"Tilde project", "Tilde project", "owner@example.com", "Example Owner"},
+        {"example-org", "Example Org", "owner@example.com", "Example Owner"},
         {"test-1", "Test 1", "member@example.com", "testowner"},
         {"board-demo", "Board Demo", "demo@tilde.local", "Demo"}
       ] do
@@ -101,7 +101,7 @@ for {slug, org, _user} <- orgs do
   IO.puts("org #{slug}: 800-credit grant")
 end
 
-for {slug, org, _user} <- orgs, slug in ["Tilde project", "test-1"] do
+for {slug, org, _user} <- orgs, slug in ["example-org", "test-1"] do
   {:ok, _} =
     call.(BridgeForTeams.Billing, :issue_manual_contract_grant, [
       org.id,
@@ -120,7 +120,7 @@ end
 # ---- 6. Swarms (creator = owner, so owner-first default binding resolves) ----
 projects =
   for {slug, org, user, pname, pslug} <- [
-        {"Tilde project", elem(Enum.at(orgs, 0), 1), elem(Enum.at(orgs, 0), 2), "Tilde project", "Tilde project"},
+        {"example-org", elem(Enum.at(orgs, 0), 1), elem(Enum.at(orgs, 0), 2), "Example Org", "example-org"},
         {"test-1", elem(Enum.at(orgs, 1), 1), elem(Enum.at(orgs, 1), 2), "testbot", "testbot"},
         {"board-demo", elem(Enum.at(orgs, 2), 1), elem(Enum.at(orgs, 2), 2), "Demo Swarm", "demo-swarm"}
       ] do
