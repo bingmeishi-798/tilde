@@ -106,7 +106,8 @@ This separation does not make those external runtimes open-source components of 
 ### Upgrade and recovery
 
 1. Stop the stack with `docker compose down`.
-2. Back up all five named volumes: config, postgres, objects, clickhouse, and redis.
+2. Back up all five persistent data volumes: config, postgres, objects, clickhouse, and redis.
+   The `asr-cache` volume holds a rebuildable speech-model cache and needs no backup.
 3. Keep the backup and its source revision together.
 4. Check out the next release.
 5. Run `docker compose up -d --build`.

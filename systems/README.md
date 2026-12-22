@@ -49,9 +49,11 @@ for storage conditionals (including `storage.atomic_operations` for GCS) and
 
 ### Getting started
 
-The team setup needs only Docker Desktop or OrbStack. The Dev Container image
-pins Elixir, OTP, Node, pnpm, native build tools, and service dependencies.
-From the repository root:
+The containerized backend needs Docker Desktop, OrbStack, or Docker Engine with
+Compose v2.24 or later, running. The host commands below need `make`. Running
+Web or Electron on the host also needs Node.js 24 or later and pnpm 10.25.0. The
+Dev Container image pins Elixir, OTP, Node, pnpm, native build tools, and
+service dependencies. From the repository root:
 
 ```sh
 make dev-backend
@@ -77,10 +79,21 @@ make dev-container-rebuild  # only when the Dev Container Dockerfile or toolchai
 Run Web and Electron from the host with host-installed client dependencies:
 
 ```sh
-pnpm --dir clients install # first host setup only
+pnpm install              # repository root; first host setup only
 make dev                  # container backend + host Web on :5174
 make dev-electron         # container backend + native Electron
 ```
+
+Open `http://127.0.0.1:5174` for Web. Sign in as `tilde-local@example.com` and
+read the login code at `http://127.0.0.1:8025`. Without `make`, run:
+
+```sh
+docker compose -f systems/docker-compose.dev.yml -f systems/docker-compose.devcontainer.yml up -d --wait --wait-timeout 600 devcontainer
+pnpm --dir clients dev:web
+```
+
+For Electron instead of Web, run
+`node systems/scripts/tilde-local-dev-electron.mjs` after the backend starts.
 
 When the backend is ready, these checks must succeed:
 

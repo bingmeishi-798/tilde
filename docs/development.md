@@ -3,6 +3,28 @@
 Follow [AGENTS.md](../AGENTS.md), package instructions, [Testing](testing.md), and [Release operations](release-operations.md).
 Commands are in the manifests and the root Makefile. Local runs do not validate releases.
 
+## Local setup
+
+Prerequisites: Docker Desktop or Docker Engine with Compose v2.24 or later
+running, Node.js 24 or later, pnpm 10.25.0, and `make` on Linux, macOS, or WSL.
+Windows without `make` can use the direct Compose and `pnpm` commands in the
+root [README](../README.md#development).
+
+From the repository root:
+
+```sh
+pnpm install
+make dev
+```
+
+Open `http://127.0.0.1:5174`. Sign in as `tilde-local@example.com` and read the
+login code in Mailpit at `http://127.0.0.1:8025`. `make dev-electron` starts the
+desktop app against the same backend. For backend lifecycle commands, reset
+steps, and real-provider setup, see
+[systems/README.md](../systems/README.md#getting-started).
+
+Do not mix `localhost` and `127.0.0.1` in one local login flow.
+
 ## Tilde App
 
 For staging UI work, run from the root:

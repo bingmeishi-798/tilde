@@ -79,7 +79,7 @@ not need a Tilde account or a private repository token.
 
 ### Requirements
 
-- Docker Engine with Compose v2.24 or later.
+- Docker Desktop or Docker Engine with Compose v2.24 or later, running.
 - Enough disk space for the build layers. The first build downloads public
   toolchains, including Lean, Elixir, Go, and Node.
 - A model provider account for real model calls. The default stack does not
@@ -151,11 +151,12 @@ hosts need runtimes that this repository does not include.
 
 ### Upgrades and backups
 
-Stop the stack before an upgrade. Back up all five named volumes together:
-`config`, `postgres`, `objects`, `clickhouse`, and `redis`. The `config` volume
-holds the encryption key and authentication secrets. Do not delete it or
-regenerate its secrets. `docker compose down` keeps your data. Do not add `-v`
-unless you want to delete the instance.
+Stop the stack before an upgrade. Back up all five persistent data volumes
+together: `config`, `postgres`, `objects`, `clickhouse`, and `redis`. The
+`config` volume holds the encryption key and authentication secrets. Do not
+delete it or regenerate its secrets. The `asr-cache` volume holds a speech model
+downloaded on first use; it needs no backup. `docker compose down` keeps your
+data. Do not add `-v` unless you want to delete the instance.
 
 Read the [self-hosting guide](systems/DEPLOYMENT.md#self-hosted-compose) before
 a public deployment, an upgrade, or a restore.
@@ -172,18 +173,34 @@ tla/            # TLA+ models of core distributed protocols
 
 ## Development
 
-Install the client dependencies once, then start the local backend and the Web
-client:
+### Requirements
+
+- Docker Desktop or Docker Engine with Compose v2.24 or later, running.
+- Node.js 24 or later and pnpm 10.25.0. `package.json` pins the pnpm version.
+- `make` on Linux, macOS, or WSL. Windows without `make` can run the direct
+  commands below.
+
+Install the dependencies once, then start the local backend and Web client:
 
 ```sh
 pnpm install
 make dev
 ```
 
-`make dev` uses a deterministic mock model, so you do not need a model key. Sign
-in as `tilde-local@example.com` and read the code in Mailpit at
-<http://127.0.0.1:8025>. Use `make dev-electron` for the desktop app. Run the tests
-from the repository root:
+Open <http://127.0.0.1:5174>. `make dev` uses a deterministic mock model, so
+you do not need a model key. Sign in as `tilde-local@example.com` and read the
+code in Mailpit at <http://127.0.0.1:8025>.
+
+Without `make`, run the same steps from the repository root:
+
+```sh
+docker compose -f systems/docker-compose.dev.yml -f systems/docker-compose.devcontainer.yml up -d --wait --wait-timeout 600 devcontainer
+pnpm --dir clients dev:web
+```
+
+Use `make dev-electron` for the desktop app, or
+`node systems/scripts/tilde-local-dev-electron.mjs` after the backend starts.
+Run the tests from the repository root in WSL or a shell with `make`:
 
 ```sh
 make test-clients
