@@ -209,5 +209,5 @@ The original code is licensed under [AGPL-3.0-only](LICENSE). Third-party
 components keep their own licenses. If you serve a modified version, keep the
 `/source.tar.gz` download available.
 
-Contributions require the [Tilde CLA](CLA.md). See
+Contributions are accepted under [AGPL-3.0-only](LICENSE). See
 [CONTRIBUTING.md](CONTRIBUTING.md).
